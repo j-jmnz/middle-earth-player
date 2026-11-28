@@ -38,6 +38,9 @@ export const ledgerEntrySchema = z.strictObject({
   // The Return of the King's encounter cards: how many Sauron's Eye icons the card prints in the bottom left corner of its text box (Orc-hold prints one,
   // The Lidless Eye two), which a Fortitude test counts (mec113.fortitude-tests). The line that prints the icon in its text is written with the words Sauron's Eye.
   eyeIcons: z.number().int().nonnegative().optional(),
+  // Challenge of the Wainriders' encounter cards: the racing result printed in the lower right-hand corner of the card (vom.racing-x-tests): STRAIGHT, TURN or WILD (counts as both), or "none" when the corner prints no result.
+  // No source carries it, so the reader records it, "none" included, for every card of the scenario's encounter sets.
+  racingMark: z.enum(["straight", "turn", "wild", "none"]).optional(),
 });
 export type LedgerEntry = z.infer<typeof ledgerEntrySchema>;
 
