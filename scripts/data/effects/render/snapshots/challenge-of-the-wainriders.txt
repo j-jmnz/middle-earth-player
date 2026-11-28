@@ -45,7 +45,7 @@ Scenario piles that place cards with no record (staging: 22070 Narrow Pass; stag
     only if The Challengers is at the same stage of the circuit as The Wainriders (false in a game with no circuit)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
-    - this card: stat engagedWhileRacing 1, while this card is in play
+    - this card: stat engagedWhileRacing (while The Challengers stand at The Wainriders' stage, the card is considered engaged with each player: the table marks it and it adds no Threat) 1, while this card is in play
     - this card: stat noThreatContribution 1, while this card is in play
     - this card: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
 

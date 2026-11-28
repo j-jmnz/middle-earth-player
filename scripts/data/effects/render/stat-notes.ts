@@ -29,6 +29,7 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   racingExtraResult: " (while this card is in the staging area each racing test requires 1 more matching result)",
   race: " (the Race keyword: player card effects place no progress on this stage, it is defeated in the quest phase only, stays in play, and all progress on it is removed at the end of the phase for each stage defeated this phase, not the current one; the Restrict beside it stops only the quest's own advance, not the engine's quest-phase defeat; The Challengers moves instead)",
   wainridersAdvance: " (the engine advances The Wainriders while the damage on its stage equals the stage's quest points, the excess going on the next stage)",
+  engagedWhileRacing: " (while The Challengers stand at The Wainriders' stage, the card is considered engaged with each player: the table marks it and it adds no Threat)",
   circuitEnds: " (the engine ends the game at two circuits: The Challengers' wins it, The Wainriders' loses it)",
   noteThreatRaised: " (the table notes each player's raised threat until the end of that round, for the condition raisedThreatThisRound; the Setup sets it for the rest of the game)",
   raisedThreat: " (the player raised their threat; noted by the engine until the end of the round)",

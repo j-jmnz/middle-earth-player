@@ -20,12 +20,16 @@ export const table = (layout: Layout = {}, effects: readonly Effect[] = EFFECTS)
 export type Made = ReturnType<typeof table>;
 
 /** The circuit as the Setup builds it, The Challengers at `challengers` steps and The Wainriders at `wainriders` (the quest stage is the one The Challengers is at): the objectives enter the staging area and `withCircuit` (the layout field `circuit`) holds the rest. `base` is the state to build on (the table's own by default). */
-export function circuit(made: Made, challengers = 0, wainriders = 0, base?: ScenarioState): ScenarioState {
+export function circuit(made: Made, challengers?: number, wainriders?: number, base?: ScenarioState): ScenarioState {
   const start = opened(made, base).state;
   // A state that holds the circuit already (a test built it at other steps) is kept as it is.
-  if (flagged(start, "table", "circuit")) return start;
+  if (flagged(start, "table", "circuit")) {
+    // Steps that differ from the held ones are a mistake in the test: the circuit is not rebuilt.
+    if ((challengers != null && challengers !== stepsOf(start, "22065")) || (wainriders != null && wainriders !== stepsOf(start, "22064"))) throw new Error("circuit(): the base already holds a circuit at other steps");
+    return start;
+  }
   const placed = run(made, start, { verb: "PlaceCircuitObjectives", codes: ["22064", "22065"] });
-  return settle(syncConstants(withCircuit(placed, challengers, wainriders), made.ctx), made.ctx, []);
+  return settle(syncConstants(withCircuit(placed, challengers ?? 0, wainriders ?? 0), made.ctx), made.ctx, []);
 }
 
 export const withProgress = (state: ScenarioState, progress: number): ScenarioState => updateCard(state, state.questStage ?? "", { progress });

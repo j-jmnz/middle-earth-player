@@ -6,8 +6,14 @@ import { raceStatName } from "../../words/scenarios/mordor/race-test.ts";
 /** The seat as the table's words name it: "Player 2", or "you" in a solo game. */
 export const seatWho = (seatCount: number, seat: number): string => (seatCount > 1 ? `Player ${seat + 1}` : "you");
 
+/** The stage and the lap of an objective that has gone through `steps` stages (both counted from 1, the lap held at `laps`). */
+const stageAndLap = (steps: number, lap: number, laps: number): { stage: number; lapNo: number } => ({ stage: (steps % lap) + 1, lapNo: Math.min(laps, Math.floor(steps / lap) + 1) });
+
 /** "stage 3 of 6, lap 1 of 2" for a stage the objective has gone through `steps` stages to reach. */
-export const placeWords = (steps: number, lap: number, laps: number): string => `stage ${(steps % lap) + 1} of ${lap}, lap ${Math.min(laps, Math.floor(steps / lap) + 1)} of ${laps}`;
+export const placeWords = (steps: number, lap: number, laps: number): string => {
+  const { stage, lapNo } = stageAndLap(steps, lap, laps);
+  return `stage ${stage} of ${lap}, lap ${lapNo} of ${laps}`;
+};
 
 /** The Lead dial's word: how far The Challengers are ahead of The Wainriders, in stages (the disc says "+2", "-1" or "Level"). */
 export const leadWord = (lead: number): string => (lead === 0 ? "Level" : lead > 0 ? `+${lead}` : `\u2212${-lead}`);
@@ -27,7 +33,10 @@ export function leadWords(challengers: number, wainriders: number, lap: number, 
 
 /** The Lead dial's panel: for each objective, its stage of 6, its lap of 2 and the stages it has done. */
 export function leadLists(challengers: number, wainriders: number, lap: number, laps: number): readonly { heading: string; lines: readonly string[] }[] {
-  const side = (heading: string, steps: number) => ({ heading, lines: [`Stage ${(steps % lap) + 1} of ${lap}`, `Lap ${Math.min(laps, Math.floor(steps / lap) + 1)} of ${laps}`, `${steps} of ${lap * laps} stages done`] });
+  const side = (heading: string, steps: number) => {
+    const { stage, lapNo } = stageAndLap(steps, lap, laps);
+    return { heading, lines: [`Stage ${stage} of ${lap}`, `Lap ${lapNo} of ${laps}`, `${steps} of ${lap * laps} stages done`] };
+  };
   return [side("The Challengers", challengers), side("The Wainriders", wainriders)];
 }
 

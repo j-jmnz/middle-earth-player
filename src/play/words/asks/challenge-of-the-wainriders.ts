@@ -1,15 +1,15 @@
 import type { Ask } from "../asks.ts";
 import { vengeanceOfMordorAsks } from "../mordor-asks.ts";
+import { raceStatName } from "../scenarios/mordor/race-test.ts";
 
 // The choice words of Challenge of the Wainriders (vengeance-of-mordor part 6), one entry for each Pick and Choose of its records: `<record id> @<instruction path> <verb | option id>` (src/play/words/asks.ts; docs/design-system-table.md, Choice tray).
 // `pnpm test scenario challenge-of-the-wainriders --words` fails on a Pick or Choose with neither an entry nor words of its own, and `WORDS_DUMP=challenge-of-the-wainriders` prints each sentence.
 // A racing test is asked of the first player alone: its sentence leads with the results needed now (`{need}`, read from the table), then says what to exhaust and what X is, and each row shows the stat that is X.
 const CHAMPION_PICK: Ask = { note: "{card}: choose Wainrider Champion. It attacks each engaged player. With no attack, damage equal to its Threat goes on The Wainriders' stage.", verb: "Choose" };
 
-const STAT = { willpower: "Willpower", attack: "Attack", defense: "Defense" } as const;
-const racing = (stat: keyof typeof STAT, result: "STRAIGHT" | "TURN", why: string): Ask => ({
+const racing = (stat: Parameters<typeof raceStatName>[0], result: "STRAIGHT" | "TURN", why: string): Ask => ({
   why,
-  note: `Racing ${STAT[stat]} test: {need} ${result} needed (WILD counts). Exhaust 1 ready character you control; X is its ${STAT[stat]}: the top X encounter cards are discarded.`,
+  note: `Racing ${raceStatName(stat)} test: {need} ${result} needed (WILD counts). Exhaust 1 ready character you control; X is its ${raceStatName(stat)}: the top X encounter cards are discarded.`,
   verb: "Exhaust",
   rowStats: [stat],
 });

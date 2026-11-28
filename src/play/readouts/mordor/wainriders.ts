@@ -35,8 +35,9 @@ export function wainridersDials(game: ScenarioState, ctx: ReduceContext, nameOf:
   if (!view) return [];
   const total = view.lap * view.laps;
   const lead = view.challengers - view.wainriders;
+  const leadText = leadWords(view.challengers, view.wainriders, view.lap, view.laps, game.seatCount);
   const dials: TableDial[] = [
-    { id: "lead", testID: "wainriders-lead", label: "Lead", name: "The Challengers' lead over The Wainriders, in stages:", value: lead, limit: total, filled: view.challengers, goal: true, word: leadWord(lead), limitWords: leadLimitWords(total), notch: view.lap, note: leadWords(view.challengers, view.wainriders, view.lap, view.laps, game.seatCount), lists: leadLists(view.challengers, view.wainriders, view.lap, view.laps), said: leadWords(view.challengers, view.wainriders, view.lap, view.laps, game.seatCount), foot: leadFoot(view.lap, view.laps) },
+    { id: "lead", testID: "wainriders-lead", label: "Lead", name: "The Challengers' lead over The Wainriders, in stages:", value: lead, limit: total, filled: view.challengers, goal: true, word: leadWord(lead), limitWords: leadLimitWords(total), notch: view.lap, note: leadText, lists: leadLists(view.challengers, view.wainriders, view.lap, view.laps), said: leadText, foot: leadFoot(view.lap, view.laps) },
   ];
   const stage = view.wainridersStage;
   if (stage) {

@@ -99,6 +99,11 @@ describe("the Race keyword (vom.race-keyword, 22075:B:1)", () => {
     const made = tableFromLayout("challenge-of-the-wainriders", { seats: 1, stage: "22075", phase: "Quest", setAside: ["22064", "22065"], heroes: [{ code: "01005", seat: 0 }] }, { extra: ["01005"] });
     const state = circuit(made);
     const stage = idOf(state, "22075");
+    // Control: the same Response without the Race keyword's stage (no circuit) shows 2 progress.
+    const control = tableFromLayout("challenge-of-the-wainriders", { seats: 1, stage: "22075", phase: "Quest", heroes: [{ code: "01005", seat: 0 }] }, { extra: ["01005"] });
+    const free = opened(control).state;
+    const freeStage = idOf(free, "22075");
+    expect(resolveRecords(free, control.ctx, "01005", "response", idOf(free, "01005")).state.cards[freeStage]?.progress).toBe(2);
     const played = resolveRecords(state, made.ctx, "01005", "response", idOf(state, "01005"));
     expect(played.state.cards[stage]?.progress).toBe(0);
     expect(played.steps.some((step) => step.kind === "progress" && step.targetId === stage)).toBe(false);
