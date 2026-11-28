@@ -7,13 +7,13 @@ const DECK = (count: number): string[] => Array.from({ length: count }, () => "f
 export const screens: ScreenMoment[] = [
   {
     name: "deck-clock",
-    note: "22106:B:2: two-handed on stage 1B with a full deck each. The \"Discard\" dial says X (2: the main quest card and 1 side quest are in play, plus 1) and its note lists each deck; each seat mark counts its deck (\"P1 · 31\"); no warning.",
+    note: "22106:B:2: two-handed on stage 1B with a full deck each. The \"Discard\" dial says X (3: the main quest card and 1 side quest are in play, plus 1) and its note lists each deck; each seat mark counts its deck (\"P1 · 31\"); no warning.",
     layout: { stage: "22106", side: "B", phase: "Quest", seats: 2, deckOf: DECK(31), staging: ["22092"] },
   },
   {
     name: "deck-empties",
-    note: "22106:B:2, 22107:B:2: two-handed, Player 2's deck holds 2 cards and X is 2. The \"Discard\" dial warns critical and names Player 2's deck; the seat mark \"P2 · 2\" is critical and Player 1's is not.",
-    layout: { stage: "22106", side: "B", phase: "Quest", seats: 2, deckOf: [...DECK(30), ...Array.from({ length: 2 }, () => ({ code: "filler", seat: 1 }))], staging: ["22092"] },
+    note: "22106:B:2, 22107:B:2: two-handed, Player 2's deck holds 2 cards and X is 3. The \"Discard\" dial warns critical and names Player 2's deck; the seat mark \"P2 · 2\" is critical and Player 1's is not.",
+    layout: { stage: "22106", side: "B", phase: "Quest", seats: 2, deckOf: [...Array.from({ length: 30 }, () => ({ code: "filler", seat: 0 })), ...Array.from({ length: 2 }, () => ({ code: "filler", seat: 1 }))], staging: ["22092"] },
   },
   {
     name: "tunnels-and-patrol",
@@ -23,6 +23,6 @@ export const screens: ScreenMoment[] = [
   {
     name: "deeps-count",
     note: "22101:A:1: two-handed, 3 cards lie facedown under Hideous Deeps (2 of Player 1's deck, 1 of Player 2's). The \"Deeps\" dial counts them and its note says whose; the Player 1 seat mark note says 2 of its cards lie there.",
-    layout: { stage: "22106", side: "B", phase: "Quest", seats: 2, deckOf: DECK(25), staging: ["22101"], under: [{ code: "filler", to: "22101" }, { code: "filler", to: "22101" }, { code: "filler", to: "22101" }] },
+    layout: { stage: "22106", side: "B", phase: "Quest", seats: 2, deckOf: DECK(25), staging: ["22101"], under: [{ code: "filler", to: "22101", owner: 0 }, { code: "filler", to: "22101", owner: 0 }, { code: "filler", to: "22101", owner: 1 }] },
   },
 ];

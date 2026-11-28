@@ -104,6 +104,12 @@ describe("the asks and the moments", () => {
     expect(Object.keys(ASKS).every((key) => /^(2209|2210)/.test(key))).toBe(true);
   });
 
+  it("builds the Deeps moment with the cards owned", () => {
+    const moment = screens.find((one) => one.name === "deeps-count")!;
+    const made = tableFromLayout(ID, moment.layout);
+    expect(scenarioDials(made.state, made.ctx, (code) => code).find((dial) => dial.id === "deeps")).toMatchObject({ value: 3 });
+  });
+
   it("builds each shot moment with the piece it names", () => {
     const wanted: Record<string, string> = { "deck-clock": "discard", "deck-empties": "discard", "tunnels-and-patrol": "cap", "deeps-count": "deeps" };
     for (const moment of screens) {

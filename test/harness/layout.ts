@@ -104,7 +104,7 @@ export type Layout = {
   // Hero stand-ins held as The Long Arm of Mordor leaves them (16071:A:1, 16073:A:1): with no `under`, a hero in the staging area (a Captive no card holds); with `under`, a hero the enemy with that code guards.
   staged?: readonly { hero: string; under?: string }[];
   // Cards lying facedown under the first card with the code `to` (the enemies under The Black Gate, 144027:A:2); `up` lays one faceup (the enemy under Narrow Alleyway, 16016:A:1).
-  under?: readonly { code: string; to: string; up?: true }[];
+  under?: readonly { code: string; to: string; up?: true; owner?: number }[];
   // Modifiers a card of the table holds from another, as its When Revealed record leaves them (the +2 and the immunity Southron Champion gives its enemy, 16040:A:1): the first card with `code` holds each from the first card with `from`, for as long as that card is in play.
   modified?: readonly { code: string; from: string; stats: readonly (readonly [Modifier["stat"], number])[] }[];
   // The Night objective in play beside the current quest (The Stone of Erech, 50301:A:1): a code, or a code with its progress.
@@ -275,9 +275,11 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
     const spawned = spawn(state, claim.code, { zone: "staging" });
     state = claimedBy(spawned.state, spawned.id, idOf(spawned.state, claim.by));
   }
-  for (const hidden of layout.under ?? []) {
+  for (const [index, hidden] of (layout.under ?? []).entries()) {
     const spawned = spawn(state, hidden.code, { zone: "under", locationId: idOf(state, hidden.to) }, "down");
-    state = hidden.up ? updateCard(spawned.state, spawned.id, { face: "up" }) : spawned.state;
+    const faced = hidden.up ? updateCard(spawned.state, spawned.id, { face: "up" }) : spawned.state;
+    // `owner`: the card is a player's, stacked under the host as a deck card is (Hideous Deeps, 22101:A:1).
+    state = hidden.owner != null ? updateCard(faced, spawned.id, { owner: hidden.owner, stackedAt: index }) : faced;
   }
   for (const held of layout.modified ?? []) {
     const [holder, source] = [idOf(state, held.code), idOf(state, held.from)];

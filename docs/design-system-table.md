@@ -177,6 +177,17 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 - **The racing test log group**: "Racing test passed" or "Racing test failed", one line with the character, X, the marks counted against the results needed.
 - **Choices**: the racing test's sheet says the stat, the result, the results needed and that X cards are discarded; Chariot Driver's choice names the damage and its attack.
 
+### Under the Ash Mountains' table pieces
+
+`docs/scenarios/vengeance-of-mordor/under-the-ash-mountains.md` (Table); code `readouts/mordor/ash-mountains.ts`, `ash-mountains-words.ts`, `words/asks/under-the-ash-mountains.ts`; test `scenarios/under-the-ash-mountains-table.test.ts`, moments `test/scenarios/under-the-ash-mountains/screens.ts`. Up to four dials and one seat mark. The deck clock comes first, so when two seats and four dials scroll the 667 by 375 top bar the clock stays whole and the later dials scroll under the edge fade.
+
+- **Discard dial**: X, the cards the end of the round takes from every deck (1 more than the quest cards in play); no ring. It warns critical, and names the player, when the next end of the round empties a deck. Its note lists each deck. Shown on stage 1B and 2B.
+- **Seat marks**: the cards left in each deck ("P1 · 31", solo "Deck 31"), critical when that deck is at or under X; the note says the cards of that seat under Hideous Deeps.
+- **Tunnels dial**: the resources on The Tunnels of Torech Gorgor against the 3 that let progress in; a goal dial. Its tap shows the card.
+- **Cap dial**: the progress placed on the main quest this round against the 5 Torech Gorgor Patrol allows while it is staged; "near" at the cap. A current side quest is not counted.
+- **Deeps dial**: the cards facedown under Hideous Deeps, whoever owns them; the note says whose.
+- **Choices**: every shadow and engaged choice is owned by the player asked; a deck discard that can empty the deck arms a "Tap again" caution.
+
 ### The Black Serpent's table pieces
 
 `docs/scenarios/haradrim/the-black-serpent.md` (Table); code `readouts/haradrim/serpent.ts`, `words/scenarios/haradrim/serpent-table.ts`; test `scenarios/the-black-serpent-table.test.ts`. No new widget. The Serpent stays in the staging area and is considered engaged with each player who holds a Harad objective (`engagedWithClaimers`): a bone chip says "Engaged" (two-handed "Engaged P1", or "Engaged · All" when both seats are engaged; the reader names the seats), standing a row above the engagement-cost pill when the card wears one, the empty engagement area says "The Black Serpent is engaged with you" in place of "No enemy engaged", the quest readout adds "The Black Serpent: engaged, adds no threat" while it adds none, and its preview says whom it is engaged with. It is never offered for optional engagement while it cannot leave the staging area (`neverEngaged`). Its preview gives the totals the stage number makes ("X is the stage number of the main quest: Threat 2, Attack 4, Defense 3 now."). The Guarded chip and the carried line are general (Keyword chips, marks, combat and guards). A claim is a `claim` step: the banner and the log say "Banner of the Serpent is claimed: attached to Aragorn, Player 1".
