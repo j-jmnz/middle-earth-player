@@ -58,7 +58,7 @@ Each build restores what an earlier run built, so most releases compile only wha
 | Cache | Job | Key | Holds |
 | --- | --- | --- | --- |
 | `node-cache-<os>-<arch>-pnpm-` | every job that installs, `test.yml`'s too, `desktop` on all three OSes | lockfile | The pnpm store, under setup-node's key, so `test.yml` and `release.yml` share entries; pruned before it is saved (`.github/actions/install`). |
-| `metro-web-` | `web` | lockfile, `babel.config.js`, `metro.config.js`, commit | The Metro transforms of the desktop's web export, as the native builds keep theirs (`.github/actions/metro-cache`). |
+| `metro-web-` | `web` | lockfile, `babel.config.js`, `metro.config.js`, commit | The Metro transforms of the desktop's web export, as the native builds keep theirs (`.github/actions/metro-cache`). The web build inlines the public app config, version included, into the files that read `process.env.APP_MANIFEST` (expo-constants), so those transforms vary on a hash of that config (`scripts/metro/vary-app-manifest.cjs`); without it, an export kept the version of the build that first filled the cache. |
 | `desktop-electron-<os>-` | `desktop` | lockfile | The Electron binary and electron-builder's tools (`electron_config_cache`, which `pnpm desktop pack` also hands electron-builder, and `ELECTRON_BUILDER_CACHE`), restored before the install, which would otherwise download Electron. |
 | `scans-<os>-` | `assets` | `data/sources.json` and the packing code | The packed card pictures (`.github/actions/pack-assets`). |
 | `ccache-android-` | `android` | lockfile | ccache's compiled C and C++ of every native module, at most 1 GB; CMake launches the compilers through it. |
