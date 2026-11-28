@@ -98,7 +98,7 @@ export const amountExprSchema = z.strictObject({
   guardedCost: z.literal(true).optional(),
   // The Siege values added up for this round (docs/scenarios/standalone-scenarios/attack-on-dol-guldur.md, Attack on Dol Guldur, reading 4): each destroyed enemy and each explored location adds its printed Siege value (TallySiege), "X is the total siege value of each location explored and each enemy destroyed this round" (50907:A:1). 0 once the round is over. Read by the wilderland family.
   siegeTally: z.literal(true).optional(),
-  // The damage on the card the answered event is about beyond its printed hit points: "for each excess point of damage dealt" (18049:A:2). Read by the wilderland family.
+  // The damage on the card the answered event is about beyond its hit points as modified (damage on it less its modified hit points): "for each excess point of damage dealt" (18049:A:2). Read by the wilderland family.
   excessOf: z.literal("subject").optional(),
   // The total Threat of the enemies in the staging area, no location or other card: "where X is the total Threat of each enemy in the staging area" (22064:A:2). An enemy that adds no Threat to the staging area is left out. Read by the mordor family.
   stagingEnemyThreat: z.literal(true).optional(),

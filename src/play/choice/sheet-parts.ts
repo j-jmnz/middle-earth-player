@@ -26,14 +26,14 @@ export function statOf(game: ScenarioState, ctx: ReduceContext, id: string, stat
   return card ? [{ icon: stat, value: modifiedStat(game, card, stat, ctx.cards), word: STAT_WORDS[stat] }] : [];
 }
 
-/** The stats an asks entry's `rowStats` puts on each row of its pick: the Threat and the engagement cost of an enemy the players choose among (17132:A:1), the Threat and quest points of a location (21077:A:1), each as the engine reads it now. */
+/** The stats an asks entry's `rowStats` puts on each row of its pick: the Threat and the engagement cost of an enemy the players choose among (17132:A:1), the Threat and quest points of a location (21077:A:1), each as the engine reads it now, and the Willpower, Attack or Defense a racing test counts (22075:B:2). */
 export function rowStats(game: ScenarioState, ctx: ReduceContext, id: string, kinds: readonly RowStat[] | undefined): SheetStat[] {
   const card = game.cards[id];
   if (!kinds || !card) return [];
   const cost = engagementCostOf(game, card, ctx.cards);
   const points = printedOf(ctx.cards, card.code).type === "location" ? modifiedStat(game, card, "questPoints", ctx.cards) : null;
   return kinds.flatMap((kind): SheetStat[] => {
-    if (kind === "threat") return statOf(game, ctx, id, "threat");
+    if (kind === "threat" || kind === "willpower" || kind === "attack" || kind === "defense") return statOf(game, ctx, id, kind);
     if (kind === "questPoints") return points == null ? [] : [{ icon: "questPoints", value: points, word: "Quest points" }];
     return cost == null ? [] : [{ icon: "engagementCost", value: cost, word: "Engagement cost" }];
   });

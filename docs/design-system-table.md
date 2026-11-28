@@ -170,12 +170,12 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 
 `docs/scenarios/vengeance-of-mordor/challenge-of-the-wainriders.md` (Table); code `readouts/mordor/wainriders.ts`, `wainriders-words.ts`, `words/asks/challenge-of-the-wainriders.ts`; test `scenarios/challenge-of-the-wainriders-table.test.ts`, moments `test/scenarios/challenge-of-the-wainriders/screens.ts`. Three dials and one seat mark; the Lead dial is first, so when two seats and three dials scroll the 667 by 375 top bar it stays whole.
 
-- **Lead dial**: the disc says "+n", "Level" or "-n", the stages The Challengers are ahead of The Wainriders; the ring fills with The Challengers' stages done against 12; a goal dial. The note gives each objective's stage of 6 and lap of 2.
+- **Lead dial**: the disc says "+n", "Level" or "−n", the stages The Challengers are ahead of The Wainriders; the ring fills with The Challengers' stages done against 12 and a short bar marks the end of the first lap at 6; a goal dial. The note gives each objective's stage of 6 and lap of 2 and, while The Challengers are ahead, the two cards that change (Aggressive Racer gains surge; Veteran Wainrider gets +2 Threat and cannot leave the staging area). A tap opens a panel with both sides' stage of 6, lap of 2 and stages done.
 - **Damage dial**: the damage on The Wainriders' stage against its quest points; it warms, and warns critical on their last stage.
-- **Need dial**: the results the current race stage's racing test needs now, with its stat, result and the last test's outcome in the note.
-- **Seat marks**: "P1 · Champion" (solo "Champion") while Wainrider Champion is considered engaged; the card wears the "Engaged" chip.
-- **The racing test log group**: "Racing test passed" or "Racing test failed", one line with the character, X, the marks counted against the results needed.
-- **Choices**: the racing test's sheet says the stat, the result, the results needed and that X cards are discarded; Chariot Driver's choice names the damage and its attack.
+- **Need dial**: the results the current race stage's racing test needs now; its caption is the result (TURN or STRAIGHT), and its note gives the stat, where each result comes from (a part of 0 is left out), "WILD counts as STRAIGHT or TURN" and the last test's outcome.
+- **Seat marks**: "P1 · In" (solo "Champ In", the City Guard's form) while Wainrider Champion is considered engaged; the card wears the "Engaged" chip.
+- **The racing test log group**: "Racing Attack test passed" (the stat named) or "failed", one line: "Player 1 exhausts Aragorn (Willpower 4 = X): 2 of 4 discarded cards show TURN or WILD, 2 needed: passed" (solo "You exhaust"); with no ready character "No ready character to exhaust: the racing test fails".
+- **Choices**: the racing test's sheet speaks to the chooser and leads with the need ("Racing Defense test: 2 STRAIGHT needed (WILD counts). Exhaust 1 ready character you control; X is its Defense: the top X encounter cards are discarded."), each row shows the stat that is X; Chariot Driver's choice names the damage and its attack.
 
 ### The Black Serpent's table pieces
 

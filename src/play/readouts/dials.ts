@@ -26,6 +26,8 @@ export type TableDial = {
   // The stage the quest is at among several in play together: the dial wears an accent ring (the note says it in words).
   current?: true;
   note?: string;
+  // A value the ring marks with a short radial bar (the lap line of the Lead dial of Challenge of the Wainriders).
+  notch?: number;
   // The disc says this word in place of the number (the Day and Night dial: "Day"); the number only tells the dial that it changed.
   word?: string;
   // The icon under the number (the damage token on a Battleground location's dial): absent, none.
@@ -63,6 +65,7 @@ export function dialProps(dial: TableDial) {
     warn: dial.warn,
     current: dial.current,
     note: dial.note,
+    notch: dial.notch,
     word: dial.word,
     hint: dial.cardId ? (dial.extra && dial.extra.length > 0 ? "Shows the stage and its cards" : "Shows the card") : dial.pile ? "Shows the cards" : undefined,
   } as const;

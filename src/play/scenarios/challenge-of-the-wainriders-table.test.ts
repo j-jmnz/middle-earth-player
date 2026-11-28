@@ -5,12 +5,13 @@ import { describe, expect, it } from "vitest";
 
 import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 import { screens } from "../../../test/scenarios/challenge-of-the-wainriders/screens.ts";
+import { captionOf } from "../chrome/top-bar-layout.ts";
 import { dialProps } from "../readouts/dials.ts";
 import { consideredChip } from "../readouts/haradrim/serpent.ts";
 import { wainridersDetail } from "../readouts/mordor/wainriders.ts";
-import { raceTestLine } from "../readouts/mordor/wainriders-words.ts";
 import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { ASKS } from "../words/asks/challenge-of-the-wainriders.ts";
+import { raceTestLine, raceTestTitle } from "../words/scenarios/mordor/race-test.ts";
 
 const ID = "challenge-of-the-wainriders";
 const CHAMPION = "22066";
@@ -26,16 +27,25 @@ describe("the Lead dial (22064:A:1, 22065:A:1)", () => {
     expect(lead).toMatchObject({ id: "lead", testID: "wainriders-lead", label: "Lead", value: 2, word: "+2", limit: 12, filled: 3, goal: true, limitWords: "12 stages done win the game" });
     expect(lead?.note).toContain("The Challengers are at stage 4 of 6, lap 1 of 2, with 3 of 12 stages done");
     expect(lead?.note).toContain("The Wainriders are at stage 2 of 6, lap 1 of 2, with 1 of 12 done");
-    expect(lead?.note).toContain("2 stages ahead of The Wainriders: encounter cards gain surge");
+    expect(lead?.note).toContain("2 stages ahead of The Wainriders: Aggressive Racer gains surge, and Veteran Wainrider gets +2 Threat and cannot leave the staging area");
+    // The ring marks the end of the first lap and the panel gives both sides' stage and lap.
+    expect(lead).toMatchObject({ notch: 6 });
+    expect(lead?.lists).toEqual([
+      { heading: "The Challengers", lines: ["Stage 4 of 6", "Lap 1 of 2", "3 of 12 stages done"] },
+      { heading: "The Wainriders", lines: ["Stage 2 of 6", "Lap 1 of 2", "1 of 12 stages done"] },
+    ]);
+    expect(dialProps(lead!).notch).toBe(6);
     expect(lead?.warn).toBeUndefined();
   });
 
   it("says Level at the same stage, with the Champion engaged, and a minus while The Wainriders are ahead", () => {
     const [level] = dialsOf({ stage: "22075", circuit: { challengers: 2, wainriders: 2 } });
     expect(level).toMatchObject({ value: 0, word: "Level" });
-    expect(level?.note).toContain("Wainrider Champion is considered engaged with each player");
+    expect(level?.note).toContain("Wainrider Champion is considered engaged with you");
+    const [pair] = dialsOf({ stage: "22075", seats: 2, circuit: { challengers: 2, wainriders: 2 } });
+    expect(pair?.note).toContain("Wainrider Champion is considered engaged with each player");
     const [behind] = dialsOf({ stage: "22075", circuit: { challengers: 1, wainriders: 2 } });
-    expect(behind).toMatchObject({ value: -1, word: "-1" });
+    expect(behind).toMatchObject({ value: -1, word: "\u22121" });
     expect(behind?.note).toContain("The Wainriders are 1 stage ahead");
   });
 
@@ -73,28 +83,32 @@ describe("the Damage dial (22064:A:2)", () => {
 describe("the Need dial (22075:B:2, 22072:A:1)", () => {
   it("says the stat and result of the stage's racing test and the one result it needs", () => {
     const need = dialsOf({ stage: "22075", circuit: { challengers: 2, wainriders: 0 } }).find((dial) => dial.id === "need");
-    expect(need).toMatchObject({ testID: "wainriders-need", label: "Need", value: 1 });
-    expect(need?.note).toContain("racing Willpower test needs 1 TURN result");
+    expect(need).toMatchObject({ testID: "wainriders-need", label: "Need", short: "TURN", value: 1 });
+    expect(need?.note).toContain("racing Willpower test needs 1 TURN result. WILD counts as STRAIGHT or TURN.");
+    expect(need?.note).not.toContain("plus 0");
   });
 
   it("adds one for each Ravine Ledge in the staging area", () => {
     const need = dialsOf({ stage: "22075", circuit: { challengers: 2, wainriders: 0 }, staging: ["22072"] }).find((dial) => dial.id === "need");
     expect(need?.value).toBe(2);
-    expect(need?.note).toContain("plus 1 for Ravine Ledge");
+    expect(need?.note).toContain("needs 2 TURN results: 1, plus 1 for Ravine Ledge in the staging area");
   });
 });
 
 describe("the seat marks and the Champion's card (22066:A:3)", () => {
   it("marks each seat while the Champion is considered engaged, at the same stage only", () => {
     const same = built({ stage: "22075", seats: 2, circuit: { challengers: 2, wainriders: 2 }, staging: [CHAMPION] });
-    expect(seatMarks(same.state, same.ctx).map((mark) => [mark.seat, mark.label])).toEqual([[0, "P1 · Champion"], [1, "P2 · Champion"]]);
+    expect(seatMarks(same.state, same.ctx).map((mark) => [mark.seat, mark.label])).toEqual([[0, "P1 · In"], [1, "P2 · In"]]);
+    // Each mark fits the caption whole.
+    for (const mark of seatMarks(same.state, same.ctx)) expect(captionOf(mark.label)).toBe(mark.label);
     const apart = built({ stage: "22075", seats: 2, circuit: { challengers: 3, wainriders: 1 }, staging: [CHAMPION] });
     expect(seatMarks(apart.state, apart.ctx)).toEqual([]);
   });
 
-  it("is one mark \"Champion\" solo, and the card says whom it is engaged with", () => {
+  it("is one mark \"Champ In\" solo, and the card says whom it is engaged with", () => {
     const solo = built({ stage: "22075", seats: 1, circuit: { challengers: 2, wainriders: 2 }, staging: [CHAMPION] });
-    expect(seatMarks(solo.state, solo.ctx).map((mark) => mark.label)).toEqual(["Champion"]);
+    expect(seatMarks(solo.state, solo.ctx).map((mark) => mark.label)).toEqual(["Champ In"]);
+    expect(captionOf("Champ In")).toBe("Champ In");
     const id = idOf(solo.state, CHAMPION);
     expect(consideredChip(solo.state, id)).toBeTruthy();
     expect(wainridersDetail(solo.state, id)).toContain("Considered engaged with you");
@@ -105,9 +119,15 @@ describe("the seat marks and the Champion's card (22066:A:3)", () => {
 
 describe("the racing test's log line (22075:B:2)", () => {
   const name = (id: string) => (id === "i1" ? "Aragorn" : id);
-  it("says the character, X, the marks counted against the results needed and the verdict", () => {
-    expect(raceTestLine({ kind: "raceTest", characterId: "i1", stat: "willpower", result: "turn", x: 4, discardedIds: ["a", "b", "c", "d"], marked: 2, needed: 2, success: true }, name)).toBe("Aragorn exhausts: Willpower 4. 2 of 4 cards show TURN or WILD, 2 needed: passed");
-    expect(raceTestLine({ kind: "raceTest", characterId: null, stat: "defense", result: "straight", x: 0, discardedIds: [], marked: 0, needed: 1, success: false }, name)).toBe("No ready character to exhaust: Defense 0. 0 of 0 cards show STRAIGHT or WILD, 1 needed: failed");
+  const turn = { kind: "raceTest", seat: 0, characterId: "i1", stat: "willpower", result: "turn", x: 4, discardedIds: ["a", "b", "c", "d"], marked: 2, needed: 2, success: true } as const;
+  it("says who exhausts which character, X, the marks counted against the results needed and the verdict", () => {
+    expect(raceTestLine(turn, name, "Player 1")).toBe("Player 1 exhausts Aragorn (Willpower 4 = X): 2 of 4 discarded cards show TURN or WILD, 2 needed: passed");
+    expect(raceTestLine(turn, name, null)).toBe("You exhaust Aragorn (Willpower 4 = X): 2 of 4 discarded cards show TURN or WILD, 2 needed: passed");
+    expect(raceTestLine({ ...turn, characterId: null, stat: "defense", result: "straight", x: 0, discardedIds: [], marked: 0, needed: 1, success: false }, name, null)).toBe("No ready character to exhaust: the racing test fails");
+  });
+
+  it("names the stat in the group title", () => {
+    expect([raceTestTitle("attack", true), raceTestTitle("defense", false)]).toEqual(["Racing Attack test passed", "Racing Defense test failed"]);
   });
 });
 

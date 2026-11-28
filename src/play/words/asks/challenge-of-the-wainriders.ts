@@ -3,14 +3,15 @@ import { vengeanceOfMordorAsks } from "../mordor-asks.ts";
 
 // The choice words of Challenge of the Wainriders (vengeance-of-mordor part 6), one entry for each Pick and Choose of its records: `<record id> @<instruction path> <verb | option id>` (src/play/words/asks.ts; docs/design-system-table.md, Choice tray).
 // `pnpm test scenario challenge-of-the-wainriders --words` fails on a Pick or Choose with neither an entry nor words of its own, and `WORDS_DUMP=challenge-of-the-wainriders` prints each sentence.
-// A racing test is asked of the first player alone ("exhaust a ready character"): its sentence names the stat that is X, the result counted and the results needed now (`{need}`, read from the table), so the sheet is never a bare "Choose".
+// A racing test is asked of the first player alone: its sentence leads with the results needed now (`{need}`, read from the table), then says what to exhaust and what X is, and each row shows the stat that is X.
 const CHAMPION_PICK: Ask = { note: "{card}: choose Wainrider Champion. It attacks each engaged player. With no attack, damage equal to its Threat goes on The Wainriders' stage.", verb: "Choose" };
 
 const STAT = { willpower: "Willpower", attack: "Attack", defense: "Defense" } as const;
 const racing = (stat: keyof typeof STAT, result: "STRAIGHT" | "TURN", why: string): Ask => ({
   why,
-  note: `Racing ${STAT[stat]} test: the first player exhausts 1 ready character they control. X is its ${STAT[stat]}: discard the top X encounter cards. Each one that shows ${result} or WILD counts. {need} needed now (1, plus 1 for each stage done this round and for each Ravine Ledge in the staging area).`,
+  note: `Racing ${STAT[stat]} test: {need} ${result} needed (WILD counts). Exhaust 1 ready character you control; X is its ${STAT[stat]}: the top X encounter cards are discarded.`,
   verb: "Exhaust",
+  rowStats: [stat],
 });
 
 export const ASKS: Readonly<Record<string, Ask>> = {
@@ -18,7 +19,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 22068:A:1 (When Revealed): the first player chooses: 3 damage on The Wainriders' stage, or Chariot Driver attacks the first player.
   "22068:whenRevealed:1 @0 Choose": { owned: true, why: "it was revealed.", note: "Either place 3 damage on The Wainriders' stage, or {card} attacks you now." },
   "22068:whenRevealed:1 @0 damage": { label: "Place 3 damage on The Wainriders' stage" },
-  "22068:whenRevealed:1 @0 attack": { label: "{card} attacks {owner} now ({attack} Attack)", bind: { attack: { stat: "attack", of: "self" } } },
+  "22068:whenRevealed:1 @0 attack": { label: "{card} attacks you now ({attack} Attack)", bind: { attack: { stat: "attack", of: "self" } } },
 
   // 22071:A:2 (Forced after Crowded Track becomes the active location): each player searches the encounter deck and discard pile for an enemy and adds it to the staging area.
   "22071:forced:1 @0.0 SearchMove": { owned: true, why: "it became the active location.", note: "Search the encounter deck and discard pile: choose an enemy to add to the staging area. The encounter deck is shuffled afterward.", verb: "Add", rowStats: ["threat", "engagementCost"] },
@@ -35,7 +36,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "220730:whenRevealed:1 @1 Pick": CHAMPION_PICK,
 
   // 22075:A:1 (Setup): the first player adds Wainrider Champion; each other player adds a different location to the staging area.
-  "22075:setup:1 @2.0 SearchMove": { owned: true, note: "choose a location from the encounter deck, different from the other players' locations, to add to the staging area at Setup.", verb: "Add", rowStats: ["threat", "questPoints"] },
+  "22075:setup:1 @2.0 SearchMove": { owned: true, note: "Choose a location from the encounter deck, different from the other players' locations, to add to the staging area at Setup.", verb: "Add", rowStats: ["threat", "questPoints"] },
 
   // The racing tests of the six race stages (their B:2 lines): the stat that is X, the result counted.
   "22075:forced:1 @0 RacingTest": racing("defense", "STRAIGHT", "its stage was defeated."),
