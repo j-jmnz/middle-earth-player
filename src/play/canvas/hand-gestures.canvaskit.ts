@@ -21,7 +21,7 @@ import { GRAB_STEP, grabPoint, hoverCard, stepCard, wheelAdvance } from "./hand-
 import { SCRUB_SLOP } from "./hand-scrub.ts";
 import { useTableGestures as usePhoneGestures, type Scrub } from "./hand-gestures.native";
 import { hitSlot } from "../layout/hits.ts";
-import { registerHand, type HandAct } from "./web/hand-keys.ts";
+import { arrowLift, registerHand, type HandAct } from "./web/hand-keys.ts";
 import { timing } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 
@@ -108,11 +108,9 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
       const count = spread.ids.length;
       if (live.get() || count === 0) return;
       if (act === "prev" || act === "next") {
-        const by = act === "next" ? 1 : -1;
-        const from = open.get() ? index.get() : -1;
+        const next = arrowLift(act, count, open.get(), index.get());
         raise();
         keyed.set(true);
-        const next = from < 0 ? (by > 0 ? 0 : count - 1) : stepCard(from, count, by);
         if (next !== index.get()) lifting(next);
         return;
       }
@@ -125,7 +123,7 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
     },
     [spread, live, open, index, keyed, raise, lifting, close, onTap, onPreview],
   );
-  useEffect(() => registerHand({ keyed: () => keyed.get() && open.get(), run: onKey }), [keyed, open, onKey]);
+  useEffect(() => registerHand({ ready: () => !live.get() && spread.ids.length > 0, keyed: () => keyed.get() && open.get(), run: onKey }), [live, spread, keyed, open, onKey]);
 
   // The page's own events. Removed when the table goes, and bound again when it shows (an Activity).
   useEffect(() => {
