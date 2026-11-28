@@ -1,0 +1,28 @@
+// The keyboard's settings on the web and the desktop (docs/design-system-table.md, Pointer and keys): whether the single character shortcuts work (table-shortcuts.ts) and
+// whether the dock's buttons show their keys. They are not table settings, since the phone has no such keys and its settings stay as they are (docs/architecture.md,
+// Screens): src/screens/settings/store.canvaskit.ts keeps them in user.db's `settings` table under their own key, and the web's Settings page draws their rows.
+import { createStore } from "zustand/vanilla";
+
+export type KeyPrefs = {
+  // Space, the numbers, Z and ?. Off leaves Escape and Ctrl+Z or Cmd+Z.
+  shortcuts: boolean;
+  // A small key label on each dock button that has a key.
+  hints: boolean;
+};
+
+export const DEFAULT_KEY_PREFS: KeyPrefs = { shortcuts: true, hints: true };
+
+/** The stored value, defaulted where a key is missing or not a boolean. */
+export function parseKeyPrefs(value: unknown): KeyPrefs {
+  const row = typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+  const flag = (stored: unknown, fallback: boolean) => (typeof stored === "boolean" ? stored : fallback);
+  return { shortcuts: flag(row.shortcuts, DEFAULT_KEY_PREFS.shortcuts), hints: flag(row.hints, DEFAULT_KEY_PREFS.hints) };
+}
+
+export type KeyPrefsState = { prefs: KeyPrefs; update: (change: Partial<KeyPrefs>) => void; hydrate: (prefs: KeyPrefs) => void };
+
+export const keyPrefs = createStore<KeyPrefsState>()((set, get) => ({
+  prefs: DEFAULT_KEY_PREFS,
+  update: (change) => set({ prefs: { ...get().prefs, ...change } }),
+  hydrate: (prefs) => set({ prefs }),
+}));

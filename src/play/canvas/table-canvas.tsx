@@ -9,6 +9,8 @@ import { ReaderTable } from "./reader-table.tsx";
 import { RowFeetProbe } from "./row-feet-probe.tsx";
 import type { TableCanvasProps } from "./table-canvas-types.ts";
 import { relayKeys } from "./table-keys.ts";
+import { ShortcutSheet } from "../chrome/web/shortcut-sheet.tsx";
+import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
 
 const Drawn = lazy(() => import("./table-canvas.native.tsx").then((module) => ({ default: module.TableCanvas })));
 
@@ -23,10 +25,17 @@ function ListTable(props: TableCanvasProps) {
   );
 }
 
-// The keys the table maps, wherever the focus is (table-keys.ts), while the table is on screen.
+// The keys the table maps, wherever the focus is (table-keys.ts), while the table is on screen, and the shortcut list the ? key opens (shortcut-sheet.tsx).
 function TableKeys() {
-  useEffect(() => relayKeys(), []);
-  return null;
+  useEffect(() => {
+    const unbind = relayKeys();
+    return () => {
+      unbind();
+      // A list left open does not open again over the next table.
+      shortcutSheet.getState().set(false);
+    };
+  }, []);
+  return <ShortcutSheet />;
 }
 
 function TableOrList(props: TableCanvasProps) {

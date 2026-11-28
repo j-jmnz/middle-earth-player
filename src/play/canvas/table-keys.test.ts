@@ -1,7 +1,8 @@
 // The table's key relay on the web (table-keys.ts): which keys it sends to the root, and that it lets go.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { relayKeys, relays, typingIn } from "./table-keys.ts";
+import { closesSheet, movesFocus, relayed, relayKeys, relays, takes, typingIn } from "./table-keys.ts";
+import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
 
 const inside = new Set<unknown>();
 const root = { contains: (node: unknown) => inside.has(node) };
@@ -33,6 +34,13 @@ describe("relays", () => {
     expect(relays(press("Escape", { target: button }), root)).toBe(false);
   });
 
+  it("leaves the dock's keys to the capture listener, and Z with the shortcuts off", () => {
+    expect(relays(press(" "), root)).toBe(false);
+    expect(relays(press("1"), root)).toBe(false);
+    expect(relays(press("z"), root, false)).toBe(false);
+    expect(relays(press("z", { ctrlKey: true }), root, false)).toBe(true);
+  });
+
   it("leaves every other key, a repeat, a handled key, typing in a field and a page with no table", () => {
     expect(relays(press("a"), root)).toBe(false);
     expect(relays(press("Enter"), root)).toBe(false);
@@ -43,36 +51,138 @@ describe("relays", () => {
   });
 });
 
-describe("relayKeys", () => {
-  it("sends the key to the root as a key down, not to a hidden root, and unbinds", () => {
-    const listeners = new Map<string, (event: unknown) => void>();
-    const dispatched: { type: string; key: string }[] = [];
-    let visible = true;
-    const table = { contains: () => false, checkVisibility: () => visible, dispatchEvent: (event: { type: string; key: string }) => dispatched.push(event) };
-    class FakeKeyboardEvent {
-      type: string;
-      key: string;
-      constructor(type: string, init: { key: string }) {
-        this.type = type;
-        this.key = init.key;
-      }
+describe("takes", () => {
+  // A react-native-web button: a div with a role, which the CONTROL selector matches.
+  const control = { tagName: "DIV", matches: () => true };
+
+  it("takes Space, a number and ? wherever they are pressed, inside the root too", () => {
+    inside.add(control);
+    expect(takes(press(" ", { target: control }), root)).toBe(true);
+    expect(takes(press("2"), root)).toBe(true);
+    expect(takes(press("?", { shiftKey: true }), root)).toBe(true);
+  });
+
+  it("leaves Space to a control the keyboard moved to, but not to one a click focused, and never a number", () => {
+    expect(takes(press(" ", { target: control }), root, true, true)).toBe(false);
+    expect(takes(press(" ", { target: control }), root, true, false)).toBe(true);
+    expect(takes(press(" ", { target: { tagName: "BODY", matches: () => false } }), root, true, true)).toBe(true);
+    expect(takes(press("1", { target: control }), root, true, true)).toBe(true);
+  });
+
+  it("leaves Escape and Undo, typing, a handled key, the shortcuts off and a page with no table", () => {
+    expect(takes(press("Escape"), root)).toBe(false);
+    expect(takes(press("z"), root)).toBe(false);
+    expect(takes(press(" ", { target: { tagName: "INPUT" } }), root)).toBe(false);
+    expect(takes(press(" ", { defaultPrevented: true }), root)).toBe(false);
+    expect(takes(press(" "), root, false)).toBe(false);
+    expect(takes(press(" "), null)).toBe(false);
+  });
+});
+
+describe("movesFocus", () => {
+  it("is Tab only", () => {
+    expect(movesFocus("Tab")).toBe(true);
+    expect(["ArrowDown", " ", "Enter", "1"].map(movesFocus)).toEqual([false, false, false, false]);
+  });
+});
+
+describe("closesSheet", () => {
+  it("is Escape, ? or Space, never a held key", () => {
+    expect(closesSheet({ key: "Escape" })).toBe(true);
+    expect(closesSheet({ key: "?" })).toBe(true);
+    expect(closesSheet({ key: " " })).toBe(true);
+    expect(closesSheet({ key: "Tab" })).toBe(false);
+    expect(closesSheet({ key: " ", repeat: true })).toBe(false);
+  });
+});
+
+// A page with a table root and a window whose listeners the test calls by hand, a capture listener under its own name.
+function stubPage() {
+  const listeners = new Map<string, (event: unknown) => void>();
+  const dispatched: { type: string; key: string }[] = [];
+  const page = { visible: true };
+  const table = { contains: () => false, checkVisibility: () => page.visible, dispatchEvent: (event: { type: string; key: string }) => dispatched.push(event) };
+  class FakeKeyboardEvent {
+    type: string;
+    key: string;
+    constructor(type: string, init: { key: string }) {
+      this.type = type;
+      this.key = init.key;
     }
-    vi.stubGlobal("KeyboardEvent", FakeKeyboardEvent);
-    vi.stubGlobal("document", { querySelector: () => table });
-    vi.stubGlobal("window", {
-      addEventListener: (type: string, listener: (event: unknown) => void) => listeners.set(type, listener),
-      removeEventListener: (type: string, listener: (event: unknown) => void) => {
-        if (listeners.get(type) === listener) listeners.delete(type);
-      },
-    });
+  }
+  vi.stubGlobal("KeyboardEvent", FakeKeyboardEvent);
+  vi.stubGlobal("document", { querySelector: () => table });
+  vi.stubGlobal("window", {
+    addEventListener: (type: string, listener: (event: unknown) => void, capture?: boolean) => listeners.set(`${type}${capture === true ? " capture" : ""}`, listener),
+    removeEventListener: (type: string, listener: (event: unknown) => void, capture?: boolean) => {
+      const name = `${type}${capture === true ? " capture" : ""}`;
+      if (listeners.get(name) === listener) listeners.delete(name);
+    },
+  });
+  return { listeners, dispatched, page };
+}
+
+// A key event the listeners can stop.
+const event = (key: string) => {
+  const stopped = { prevented: false, stopped: false };
+  return { stopped, event: { ...press(key), preventDefault: () => (stopped.prevented = true), stopPropagation: () => (stopped.stopped = true) } };
+};
+
+describe("relayKeys", () => {
+  it("sends Escape to the root as a key down, not to a hidden root, and unbinds", () => {
+    const { listeners, dispatched, page } = stubPage();
     const unbind = relayKeys();
     listeners.get("keydown")?.(press("Escape"));
     listeners.get("keydown")?.(press("a"));
     expect(dispatched).toMatchObject([{ type: "keydown", key: "Escape" }]);
-    visible = false;
+    page.visible = false;
     listeners.get("keydown")?.(press("z"));
     expect(dispatched).toHaveLength(1);
     unbind();
     expect(listeners.size).toBe(0);
+  });
+
+  it("takes Space before any control, sends it to the root marked as relayed, and lets the copy pass", () => {
+    const { listeners, dispatched } = stubPage();
+    const unbind = relayKeys();
+    const space = event(" ");
+    listeners.get("keydown capture")?.(space.event);
+    expect(space.stopped).toEqual({ prevented: true, stopped: true });
+    expect(dispatched).toMatchObject([{ key: " " }]);
+    expect(relayed(dispatched[0])).toBe(true);
+    expect(relayed(space.event)).toBe(false);
+    listeners.get("keydown capture")?.(dispatched[0]);
+    expect(dispatched).toHaveLength(1);
+    unbind();
+  });
+
+  it("closes the open shortcut list on Escape and sends nothing to the table", () => {
+    const { listeners, dispatched } = stubPage();
+    const unbind = relayKeys();
+    shortcutSheet.getState().set(true);
+    const escape = event("Escape");
+    listeners.get("keydown capture")?.(escape.event);
+    // A stopped key never reaches the window's own bubble listener.
+    if (!escape.stopped.stopped) listeners.get("keydown")?.(escape.event);
+    expect(shortcutSheet.getState().open).toBe(false);
+    expect(escape.stopped.stopped).toBe(true);
+    expect(dispatched).toHaveLength(0);
+    unbind();
+  });
+
+  it("stops Z and every other key while the list is open, leaves Tab and Enter to it, and keeps it open", () => {
+    const { listeners, dispatched } = stubPage();
+    const unbind = relayKeys();
+    shortcutSheet.getState().set(true);
+    const undo = event("z");
+    const tab = event("Tab");
+    listeners.get("keydown capture")?.(undo.event);
+    listeners.get("keydown capture")?.(tab.event);
+    expect(undo.stopped).toEqual({ prevented: true, stopped: true });
+    expect(tab.stopped).toEqual({ prevented: false, stopped: false });
+    expect(shortcutSheet.getState().open).toBe(true);
+    expect(dispatched).toHaveLength(0);
+    shortcutSheet.getState().set(false);
+    unbind();
   });
 });

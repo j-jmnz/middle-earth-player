@@ -1,6 +1,7 @@
 // The table settings' store on the web and the desktop (store.ts is the phone's, unchanged; metro.config.js serves this file in its place on the web platform only, and it
 // imports the phone's without the file extension). The desktop build starts a profile that has stored no interface size at the step its window suits (default-scale.ts)
-// and stores that step once, so later launches open at it whatever their window; every other read, and the write, are the phone's.
+// and stores that step once, so later launches open at it whatever their window; every other read, and the write, are the phone's. The keyboard's settings, which the
+// phone has none of, are bound beside them (web/key-prefs-store.ts).
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { Dimensions } from "react-native";
@@ -10,6 +11,7 @@ import { bindTableSettings as bindPhoneSettings, readTableSettings as readPhoneS
 import { parseSettings, tableSettings, type TableSettings, type UiScaleOption } from "../../ui/table-settings";
 import { settings } from "../data/user-schema";
 import { desktopBuild } from "../nav/desktop";
+import { bindKeyPrefs } from "./web/key-prefs-store";
 
 export { writeTableSettings };
 
@@ -38,13 +40,17 @@ export function readTableSettings<TRun>(user: Db<TRun>): TableSettings {
 
 /**
  * The phone's binding (store.ts: load, then write every change back), and on the desktop's first launch the window's interface size, set through the store so the
- * binding stores it. Returns the unsubscribe.
+ * binding stores it; the keyboard's settings are bound the same way. Returns the unsubscribe.
  */
 export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) => void): () => void {
   const unbind = bindPhoneSettings(user, warn);
+  const unbindKeys = bindKeyPrefs(user, warn);
   const scale = readScale(user, warn);
   if (scale) tableSettings.getState().update({ uiScale: scale });
-  return unbind;
+  return () => {
+    unbind();
+    unbindKeys();
+  };
 }
 
 function readScale<TRun>(user: Db<TRun>, warn: (message: string) => void): UiScaleOption | null {
