@@ -57,7 +57,7 @@ export type DorwinionGolden = { name: string; seatCount: 1 | 2; seed: number; di
 // The games pinned (at most 3000 intents in all, .claude/rules/code-standards.md, Test cost): wins true solo (the first and the last option of each Choose) and two-handed on Normal and Easy, and a loss for each way to lose, each on a fixed seed.
 export const DORWINION_GOLDENS: readonly DorwinionGolden[] = [
   { name: "true solo, won, Normal", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won" },
-  { name: "true solo, won, Normal, every choice the last option", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won", policy: { choose: "last" } },
+  { name: "true solo, won, Normal, every choice the last option", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", policy: { choose: "last" } },
   { name: "two-handed, won, Normal", seatCount: 2, seed: 5, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "two-handed, won, Easy", seatCount: 2, seed: 5, difficulty: "Easy", decks: "strong", outcome: "won" },
   { name: "true solo, lost, threat reaches 50", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },

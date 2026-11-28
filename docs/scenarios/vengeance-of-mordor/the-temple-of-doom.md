@@ -9,6 +9,7 @@ Vengeance of Mordor part 3 (A Shadow in the East), standalone only, on Easy and 
 ## Data
 
 - Thane Ulchor has Indestructible and is immune to player card effects; Hall of Horrors and Thane Ulchor read X from the quest stages in the victory display.
+- Stage 1 (The Forgotten Temple, 21080) prints no quest points on 1A and a dash in the shield of 1B, so `questPoints` stays null: progress cannot be placed on it and its Forced line (2 resource tokens) advances it.
 - Each stage 2B stops progress while there are 4 quest stages in the victory display; Tribute to Mordor cannot be the active quest while Thane Ulchor has hit points.
 
 ## Readings

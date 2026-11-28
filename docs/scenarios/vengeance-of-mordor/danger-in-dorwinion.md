@@ -10,6 +10,7 @@ Vengeance of Mordor part 2 (A Shadow in the East), standalone only, on Easy and 
 
 - Evidence of the Cult has Guarded (enemy) (`hrd.guarded-x`, `hrd.guarded-x-example`); Priest of Sauron, The Governor and Black Númenórean are Victory 6 and immune to player card effects.
 - Stage 2B (21078) prints its quest points as 0 (the scan shows a 0 in the quest-points shield, read against `https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/A-Shadow-in-the-East/The-Shadow-of-Mordor-2B.jpg`), so `data/cards/ASitE.json` is right and needs no override; the preview says "No quest points" for it, which is right, and the gate (21078:B:2) is the stage's only hold.
+- Printed quest points (`data/overrides.json`, read from the scans): the side quests Shadow of Fear (21043) 6 and Unwelcome Travelers (21052) 5, Victory 10 each (Hall of Beorn gives them none; the 8/8 printed beside the Threat icon is the set number). Stage 3A and 3B of Leader of the Cult (21079) print no quest points box (3B shows an empty shield), so `questPoints` stays null and the stage is not defeated by progress.
 - Stage 3B: the Cultist takes at most X damage each round, X the printed quest points of the active location; when it is defeated the players win.
 
 ## Readings
