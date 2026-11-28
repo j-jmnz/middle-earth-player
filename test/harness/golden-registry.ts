@@ -115,7 +115,7 @@ import * as running from "../scenarios/the-river-running/game.ts";
 import * as dorwinion from "../scenarios/danger-in-dorwinion/game.ts";
 import * as templedoom from "../scenarios/the-temple-of-doom/game.ts";
 import * as ruin from "../scenarios/wrath-and-ruin/game.ts";
-// import * as ulfast from "../scenarios/the-city-of-ulfast/game.ts";
+import * as ulfast from "../scenarios/the-city-of-ulfast/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
 
@@ -243,6 +243,7 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("danger-in-dorwinion", "Danger in Dorwinion", dorwinion.DORWINION_GOLDENS, dorwinion.dorwinionWorld, dorwinion.playGolden),
   entry("the-temple-of-doom", "The Temple of Doom", templedoom.TEMPLEDOOM_GOLDENS, templedoom.templedoomWorld, templedoom.playGolden),
   entry("wrath-and-ruin", "Wrath and Ruin", ruin.RUIN_GOLDENS, ruin.ruinWorld, ruin.playGolden),
+  entry("the-city-of-ulfast", "The City of Ulfast", ulfast.ULFAST_GOLDENS, ulfast.ulfastWorld, ulfast.playGolden),
   entry("the-massing-at-osgiliath", "The Massing at Osgiliath", osgiliath.OSGILIATH_GOLDENS, osgiliath.osgiliathWorld, osgiliath.playGolden),
   entry("the-battle-of-lake-town", "The Battle of Lake-town", town.TOWN_GOLDENS, town.townWorld, town.playGolden),
   entry("the-stone-of-erech", "The Stone of Erech", erech.ERECH_GOLDENS, erech.erechWorld, erech.playGolden),
@@ -257,5 +258,4 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("the-mines-of-moria", "The Mines of Moria", mines.MINES_GOLDENS, mines.minesWorld, mines.playGolden),
   entry("escape-from-khazad-dum", "Escape from Khazad-dûm", khazad.KHAZAD_GOLDENS, khazad.khazadWorld, khazad.playGolden),
   entry("the-hunt-for-the-dreadnaught", "The Hunt for the Dreadnaught", dreadnaught.DREADNAUGHT_GOLDENS, dreadnaught.dreadnaughtWorld, dreadnaught.playGolden),
-  // entry("the-city-of-ulfast", "The City of Ulfast", ulfast.ULFAST_GOLDENS, ulfast.ulfastWorld, ulfast.playGolden),
 ];
