@@ -269,7 +269,7 @@ export function putOnStage(from: ScenarioState, stageId: string, wanted: number,
   const capped = printedCap ?? (points != null && flagged(state, stageId, "stageCapped") ? points : null);
   const room = advancing || capped != null ? Math.min(amount, Math.max(0, (capped ?? points ?? 0) - stage.progress)) : amount;
   // "No more than X progress can be placed on this stage this round" (21085:B:2).
-  const placed = Math.min(room, stageCapRoom(state, stageId));
+  const placed = Math.min(room, stageCapRoom(state, stageId, cause, cards));
   let next = state;
   if (placed > 0) {
     next = updateCard(next, stageId, { progress: stage.progress + placed });

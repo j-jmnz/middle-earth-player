@@ -5,7 +5,7 @@ import { z } from "zod";
 import type { CatalogFamily } from "../family-manifest.ts";
 import { verbFlags } from "../verb-flags.ts";
 import { pickSchema } from "../effect-schema-pick.ts";
-import { cardRefSchema } from "../effect-schema-amount.ts";
+import { amountSchema, cardRefSchema } from "../effect-schema-amount.ts";
 import { when } from "../effect-schema-conditions.ts";
 
 const VERBS = [
@@ -54,9 +54,29 @@ const VERBS = [
   z.strictObject({ verb: z.literal("DiscardCopiesOfLooked"), ...when }),
   // "If attacking enemy is City Guard, attach Extra Vigil to it" (22045:A:2): the shadow card the source is attaches to the attacking enemy when its title is `title`, faceup, and leaves the shadow cards so the attack does not discard it; for any other attacker nothing happens.
   z.strictObject({ verb: z.literal("AttachShadowToAttacker"), title: z.string().min(1), ...when }),
+  // "Build the circuit (see insert)" (22075:A:1; vom.the-circuit): the six quest stages become the circuit in their order (each holds `circuitStage`, 1 to 6) and the table holds `circuit`, which switches the rest of the Challenge of the Wainriders rules on. A Setup verb.
+  verbFlags(z.strictObject({ verb: z.literal("BuildCircuit"), ...when }), { setupRuns: "top" }),
+  // "Place The Wainriders and The Challengers objective cards at this stage" (22075:A:1): the set-aside objectives `codes` enter play in the staging area; each counts the stages it has gone through (`circuitSteps`), 0 at the first stage. A Setup verb.
+  verbFlags(z.strictObject({ verb: z.literal("PlaceCircuitObjectives"), codes: z.array(z.string().min(1)).length(2), ...when }), { setupRuns: "top" }),
+  // "Make a racing Defense test. To pass requires 1 STRAIGHT result, plus an additional STRAIGHT result for each stage you have completed this round" (22075:B:2 to 22080:B:2, 22072:A:2; vom.racing-x-tests): the first player exhausts one ready character he controls (he chooses), X is its `stat`, the top X cards of the encounter deck are
+  // discarded one at a time (an empty deck is refilled from the discard pile), and the test is passed when the discarded cards show `base` results of `result` (a WILD counts as both), plus one for each stage completed this round with `perStageDone`, plus one for each card in the staging area that holds `racingExtraResult`.
+  // With no ready character X is 0. The table then holds `racePassed` or `raceFailed` until the next test, for the condition `circuit`.
+  verbFlags(z.strictObject({ verb: z.literal("RacingTest"), stat: z.enum(["willpower", "attack", "defense"]), result: z.enum(["straight", "turn"]), base: z.number().int().positive(), perStageDone: z.literal(true).optional(), ...when }), { runsInFrame: true }),
+  // "Place 2 damage on The Wainriders' stage" (22067:A:3, 22068:A:1, 22064:A:2 ...): damage tokens go on the stage card The Wainriders is at (no cap; the objective advances when they reach its quest points, 22064:A:1).
+  z.strictObject({ verb: z.literal("PlaceWainridersDamage"), amount: amountSchema, ...when }),
+  // "remove an equal amount of damage from The Wainriders' stage" (22070:A:1): damage comes off that stage, never below 0.
+  z.strictObject({ verb: z.literal("RemoveWainridersDamage"), amount: amountSchema, ...when }),
+  // "this stage is not defeated and all progress here is discarded" (22080:B:2): the current race stage loses all its progress and stays the current quest, The Challengers where it is.
+  z.strictObject({ verb: z.literal("UndefeatRaceStage"), ...when }),
+  // "advance this card to the next quest stage in the circuit" (22065:A:1): the race stage the players defeated is done (a lap with stage 6, the win at the second); The Challengers moves to the next stage and, when the racing test was passed, the excess progress goes on it. Run last by the stage's own Forced effect, so the racing test and
+  // its failure effect come first (vom.racing-x-tests-example).
+  z.strictObject({ verb: z.literal("AdvanceChallengers"), ...when }),
 ] as const;
 
-const TRIGGERS = [] as const;
+const TRIGGERS = [
+  // About a race stage that is the current quest and has as much progress as quest points, in the quest phase (22075:B:2 to 22080:B:2: "Forced: When this stage is defeated"); queued by the settle sweep of families/mordor/circuit.ts.
+  "raceStageDefeated",
+] as const;
 
 const FLAGS = [
   // On a table: a seat's raised threat is noted until the end of the round (the Setup of Danger in Dorwinion sets it), for the condition `raisedThreatThisRound` (21048:A:2).
@@ -84,6 +104,28 @@ const FLAGS = [
   "engagedByCost",
   // On the table (22042:A:1): a player engaged with an enemy that holds `engagedByCost` cannot reduce his threat by any effect (guard.ts, called from families/quest/threat.ts).
   "engagedThreatLock",
+  // Challenge of the Wainriders (vom.the-circuit, families/mordor/circuit.ts). On the table: the circuit is built (BuildCircuit).
+  "circuit",
+  // On a quest stage: its place in the circuit, 1 to 6 (engine use).
+  "circuitStage",
+  // On The Challengers and The Wainriders: the quest stages each has gone through, 0 to 12 (engine use); a lap is 6.
+  "circuitSteps",
+  // On the table until the end of the round: the stages the players completed this round, for "each stage you have completed this round" (engine use).
+  "circuitDoneRound",
+  // On a race stage (engine use): its racing test is waiting (`raceDefeating`); it was defeated this round and loses its progress once the quest phase ends (`raceDefeated`).
+  "raceDefeating",
+  "raceDefeated",
+  // On the table until the next racing test (engine use): the last test was passed or failed (condition `circuit`).
+  "racePassed",
+  "raceFailed",
+  // On a staged card (22072:A:1): each racing test requires 1 more matching result while it is in the staging area.
+  "racingExtraResult",
+  // On a quest stage with Race (22075:B:1): the Race keyword's bar on player card effects that place progress on it (src/rules/families/mordor/circuit.ts).
+  "race",
+  // On The Wainriders and The Challengers: the lines the engine runs (22064:A:1, 22065:A:1, 22065:A:2); the record holds the flag so the line has an owner.
+  "wainridersAdvance",
+  "challengersAdvance",
+  "circuitEnds",
 ] as const;
 
 export const manifest = { name: "mordor", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

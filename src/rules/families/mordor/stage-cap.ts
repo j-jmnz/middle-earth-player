@@ -3,6 +3,9 @@
 // a `stageProgressPlaced` count on the stage. A cap of 0 holds the stage shut, which is why the cap is read from the modifiers and not as a flag (a flag needs an amount above 0). The tightest cap held applies.
 import type { ScenarioState } from "../../core/state.ts";
 import { modifierActive } from "../../core/state.ts";
+import type { Cause } from "../../core/cause.ts";
+import type { PrintedCard } from "../../core/printed.ts";
+import { playerCardBarred } from "./circuit.ts";
 
 /** The tightest cap the stage card holds this round and the progress it took under it, or null with no cap. */
 export function stageCapOf(state: ScenarioState, stageId: string): { cap: number; placed: number } | null {
@@ -12,8 +15,9 @@ export function stageCapOf(state: ScenarioState, stageId: string): { cap: number
   return { cap: Math.min(...caps), placed };
 }
 
-/** How much more progress the stage card can take this round under the caps it holds; Number.MAX_SAFE_INTEGER with none. */
-export function stageCapRoom(state: ScenarioState, stageId: string): number {
+/** How much more progress the stage card can take this round under the caps it holds; Number.MAX_SAFE_INTEGER with none. A race stage takes none from a player card's effect (22075:B:1). */
+export function stageCapRoom(state: ScenarioState, stageId: string, cause: Cause, cards: ReadonlyMap<string, PrintedCard>): number {
+  if (playerCardBarred(state, stageId, cause, cards)) return 0;
   const held = stageCapOf(state, stageId);
   return held == null ? Number.MAX_SAFE_INTEGER : Math.max(0, held.cap - held.placed);
 }

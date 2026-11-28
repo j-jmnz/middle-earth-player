@@ -72,7 +72,8 @@ function placeDamageHere(state: ScenarioState, assigned: string, amount: number,
   let next = updateCard(cap > 0 ? { ...shield.state, roundDamage: { ...state.roundDamage, [id]: taken + dealt } } : shield.state, id, { damage });
   const hurt = dealt > 0 && inPlay(instance.zone);
   // An indestructible enemy keeps its damage but is never destroyed; it hears that it took damage (the Watcher in the Water, 142024:A:3).
-  if (indestructible(state, id, printed)) return hurt ? queueEvent(next, { trigger: "damaged", seat: instance.controller, cardId: id, subject: id, amount: dealt }) : next;
+  // A record that hears damage dealt to enemies in general (Narrow Pass, 22070:A:1) offers it before the enemy keeps it (`enemyDamageHeard`).
+  if (indestructible(state, id, printed)) return hurt ? queueEvent(state.enemyDamageHeard?.includes(instance.code) === true ? queueEvent(next, { trigger: "damageDealt", seat: instance.controller, cardId: id, subject: id, amount: dealt }) : next, { trigger: "damaged", seat: instance.controller, cardId: id, subject: id, amount: dealt }) : next;
   const lethal = printed.health != null && damage >= modifiedStat(next, instance, "hitPoints", cards);
   // Damage dealt to a character is first offered to the Responses that cancel it ("cancel X damage just dealt", rr.cancel).
   // A character it would destroy is destroyed by the sweep once they have had their chance (destroyOverwhelmed, damageHeld).

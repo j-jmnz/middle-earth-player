@@ -446,6 +446,7 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("engagedByCostWithEach") }),
   // The players' main quest stage and the Orcs' stage have the same number (`sameStage`), or not (`differentStage`): "While the players are not at the same stage as the Orcs" (17040:A:1; hrd.orcs-area-different-stage); `at`: the Orcs' stage has this number ("if Uruk Chieftain is at stage 2D", 17049:B:2). False in a game with no Orcs' area. Read by the haradrim family.
   z.strictObject({ kind: z.literal("orcsStage"), is: z.enum(["sameStage", "differentStage"]).optional(), at: z.number().int().positive().optional() }),
+  z.strictObject({ kind: z.literal("circuit"), is: z.enum(["ahead", "sameStage", "racePassed", "raceFailed"]) }), // Challenge of the Wainriders (vom.the-circuit): The Challengers is ahead of The Wainriders, at their stage, or the last racing test passed or failed. Read by the mordor family.
   // The active location prints a Wizardry line ("If no Wizardry effect is triggered this way", 143062:A:1, read with `not`; false with no active location). Read by the wizardry family.
   z.strictObject({ kind: z.literal("hasWizardry") }),
   // The player guarding Gollum may choose a new player now: no card says the guard cannot change and another player is still in the game ("must choose a new player to guard Gollum, if able", 02135:A:1; the option is offered only then, rr.effects). Read by the guardian family.

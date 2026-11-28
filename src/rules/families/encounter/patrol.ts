@@ -12,7 +12,7 @@ export function markEnemyDamage(state: ScenarioState, ctx: ReduceContext): Scena
   const dealt = new Set(Object.values(state.cards).map((card) => card.code));
   const heard = new Set<string>();
   for (const effect of ctx.effects) {
-    if (effect.trigger !== "damageDealt" || !dealt.has(effect.cardCode) || printedOf(ctx.cards, effect.cardCode).type !== "enemy") continue;
+    if (effect.trigger !== "damageDealt" || !dealt.has(effect.cardCode) || !["enemy", "location"].includes(printedOf(ctx.cards, effect.cardCode).type)) continue;
     if (effect.subject === "self") heard.add(effect.cardCode);
     else if (typeof effect.subject === "object" && effect.subject.type === "enemy") for (const code of dealt) if (printedOf(ctx.cards, code).type === "enemy") heard.add(code);
   }

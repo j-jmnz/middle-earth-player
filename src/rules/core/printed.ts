@@ -81,6 +81,8 @@ export type Keywords = {
   spectral: boolean;
   // Dire (mec113.dire): read from the current quest card by families/black-gate/dire.ts.
   dire: boolean;
+  // The racing result in the lower-right corner of an encounter card of Challenge of the Wainriders (vom.racing-x-tests); null when it prints none.
+  racingMark: "straight" | "turn" | "wild" | null;
   // PASS (dwd.locate-test): the card passes a locate test it is discarded for (families/long-dark/).
   pass: boolean;
   // Ambush (dwd.ambush): the enemy makes the players engagement checks against it when it enters play (families/encounter/ambush.ts).
@@ -164,6 +166,7 @@ const EMPTY_KEYWORDS: Keywords = {
   phantom: false,
   spectral: false,
   dire: false,
+  racingMark: null,
   pass: false,
   ambush: false,
   statsX: false,
@@ -468,6 +471,7 @@ export function printedFromCard(card: PrintedSource): PrintedCard {
       phantom: keywords.phantom === true,
       spectral: keywords.spectral === true,
       dire: keywords.dire === true,
+      racingMark: keywords.racingMark ?? null,
       pass: keywords.pass === true,
       ambush: keywords.ambush === true,
       statsX: keywords.statsX === true,

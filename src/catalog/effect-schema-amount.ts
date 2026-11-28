@@ -100,6 +100,8 @@ export const amountExprSchema = z.strictObject({
   siegeTally: z.literal(true).optional(),
   // The damage on the card the answered event is about beyond its printed hit points: "for each excess point of damage dealt" (18049:A:2). Read by the wilderland family.
   excessOf: z.literal("subject").optional(),
+  // The total Threat of the enemies in the staging area, no location or other card: "where X is the total Threat of each enemy in the staging area" (22064:A:2). An enemy that adds no Threat to the staging area is left out. Read by the mordor family.
+  stagingEnemyThreat: z.literal(true).optional(),
   // The resource tokens on the cards that match, added up ("+1 quest point for each resource token on a Raider enemy in play", 12042:A:2).
   resourcesOn: pickSchema.optional(),
   // With `resourcesOn` or `archeryOf`: the most on any one of those cards, not the sum, as for resource tokens ("X is the highest number of resources on a Raider enemy in play", 12161:A:1). 0 when none matches.
