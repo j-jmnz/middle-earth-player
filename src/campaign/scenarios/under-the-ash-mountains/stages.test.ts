@@ -9,7 +9,7 @@ import type { ScenarioState } from "../../../rules/core/state.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { placeQuestProgress } from "../../../rules/quest/quest.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
-import { idOf, resolveRecords, send, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { idOf, legalIntents, resolveRecords, send, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 
 import { ID, S1, S2, TUNNELS, HAUNT, DARKNESS, PATROL, table, settled, deckOfCosts, discardCodes, fromDeck, toDiscard } from "../../../../test/scenarios/under-the-ash-mountains/lines-kit.ts";
@@ -108,23 +108,52 @@ describe("The stages (22106:B:1, 22106:B:2, 22107:A:1, 22107:B:1, 22107:B:2, 221
   });
 });
 
-describe("noEventShuffle (22106:B:1, 22107:B:1): Will of the West", () => {
+describe("noEventShuffle (22106:B:1, 22107:B:1): events that shuffle a discard pile", () => {
   const WILL = "01049";
-  const will = (stage: string, discarded: number, effects: typeof EFFECTS = EFFECTS) => {
-    const made = tableFromLayout(ID, { seats: 1, stage, phase: "Planning", heroResources: 4, hand: [WILL], deckOf: deckOfCosts(1, 1, 1, 1) }, { extra: [WILL], effects });
+  const COUNCIL = "08010";
+  const LORE = "10190";
+  // A table with the event in the hand and four cards in the discard pile; `free` drops the stage's flag record (the card in any other game).
+  const scene = (code: string, stage: string, all: typeof EFFECTS, free: boolean) => {
+    const effects = free ? all.filter((effect) => !effect.lines.includes(`${stage}:B:1`)) : all;
+    const made = tableFromLayout(ID, { seats: 1, stage, phase: "Planning", heroResources: 4, hand: [code], deckOf: deckOfCosts(1, 1, 1, 1) }, { extra: [code], effects });
     // The stand-in hero is a Spirit hero here: Will of the West is a Spirit event.
     (made.ctx.cards as Map<string, NonNullable<ReturnType<typeof made.cards.get>>>).set("dh1", { ...made.ctx.cards.get("dh1")!, sphere: "spirit" });
-    const state = toDiscard(...Array.from({ length: discarded }, () => "c1"))(made.state);
-    const cardId = idOf(state, WILL);
-    let run = send({ state: { ...syncConstants(state, made.ctx), activeSeat: 0 }, steps: [] }, { type: "PlayCard", cardId, payments: [{ heroId: made.hero, amount: 1 }] }, made.ctx);
-    for (let guard = 0; guard < 6 && run.state.window?.kind === "choose"; guard += 1) run = send(run, { type: "Choose", optionId: run.state.window.options[0] ?? "" }, made.ctx);
-    return settle({ ...run.state, window: null, mode: "stopped" }, made.ctx, []);
+    const synced = syncConstants(toDiscard("c1", "c1", "c1", "c1")(made.state), made.ctx);
+    const state = { ...synced, activeSeat: 0 };
+    return { made, state, cardId: idOf(state, code) };
+  };
+  const offered = (code: string, stage: string, effects: typeof EFFECTS, free = false): boolean => {
+    const { made, state, cardId } = scene(code, stage, effects, free);
+    return legalIntents(state, made.ctx).some((intent) => intent.type === "PlayCard" && intent.cardId === cardId);
+  };
+  const play = (code: string, stage: string, effects: typeof EFFECTS, free = false) => {
+    const { made, state, cardId } = scene(code, stage, effects, free);
+    let run = send({ state, steps: [] }, { type: "PlayCard", cardId, payments: [{ heroId: made.hero, amount: code === LORE ? 3 : 1 }] }, made.ctx);
+    const seen: string[] = [];
+    for (let guard = 0; guard < 6 && run.state.window?.kind === "choose"; guard += 1) {
+      seen.push(...run.state.window.options);
+      run = send(run, { type: "Choose", optionId: run.state.window.options[0] ?? "" }, made.ctx);
+    }
+    return { done: settle({ ...run.state, window: null, mode: "stopped" }, made.ctx, []), seen };
   };
   const stays = (done: ScenarioState): number => done.seats[0]?.discard.filter((id) => done.cards[id]?.code === "c1").length ?? 0;
-  lineSpec("22106:B:1", "with stage 1 in play Will of the West (01049) leaves the discard pile where it is", (effects) => {
-    expect(stays(will(S1, 2, effects))).toBe(2);
+  lineSpec("22106:B:1", "with stage 1 in play Will of the West (01049) is not offered, and it is offered without the flag", (effects) => {
+    expect(offered(WILL, S1, effects)).toBe(false);
+    expect(offered(WILL, S1, effects, true)).toBe(true);
   });
-  lineSpec("22107:B:1", "with stage 2 in play Will of the West (01049) leaves the discard pile where it is", (effects) => {
-    expect(stays(will(S2, 2, effects))).toBe(2);
+  lineSpec("22107:B:1", "with stage 2 in play Will of the West (01049) is not offered", (effects) => {
+    expect(offered(WILL, S2, effects)).toBe(false);
+  });
+  lineSpec("22106:B:1", "The White Council (08010) does not offer its shuffle option, and offers it without the flag", (effects) => {
+    const barred = play(COUNCIL, S1, effects);
+    expect(barred.seen).not.toContain("shuffle");
+    expect(stays(barred.done)).toBe(4);
+    expect(play(COUNCIL, S1, effects, true).seen).toContain("shuffle");
+  });
+  lineSpec("22107:B:1", "Lore of Ancient Arnor (10190) stays offered with stage 2 in play: it returns 2 cards to the hand (alone) and shuffles nothing", (effects) => {
+    expect(offered(LORE, S2, effects)).toBe(true);
+    const done = play(LORE, S2, effects).done;
+    expect(done.seats[0]?.hand.some((id) => done.cards[id]?.code === "c1")).toBe(true);
+    expect([done.seats[0]?.deck.length, stays(done)]).toEqual([0, 2]);
   });
 });

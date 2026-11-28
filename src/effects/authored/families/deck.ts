@@ -43,11 +43,13 @@ function search(pick: Omit<PickSpec, "type" | "control" | "from">): Instruction[
 }
 
 const gondorAlly: PickSpec = { type: "card", control: "you", from: "deck", top: 5, cardType: "ally", trait: "Gondor" };
+// While a stage holds `noEventShuffle` (Under the Ash Mountains, 22106:B:1) an event cannot shuffle a discard pile into a deck: an ability whose whole effect that is, or an option of one, is not offered (effect-authoring.md, An optional ability whose whole effect is barred).
+const NO_EVENT_SHUFFLE_FREE: Condition = { kind: "flag", stat: "noEventShuffle", holder: "table", is: false };
 const lowThreat: Condition = { kind: "threat", max: 39, valour: true };
 
 export const RECORDS: readonly Effect[] = [
   // 01049 Will of the West: the event is removed from the game instead of going to the discard pile.
-  {"id":"01049:action:1","cardCode":"01049","lines":["01049:A:1"],"timing":"action","instructions":[{"verb":"Pick","pick":{"type":"player","control":"any"}},{"verb":"ShuffleDiscardIntoDeck","who":"picked"},{"verb":"MoveCard","card":"self","to":"removed"}]},
+  {"id":"01049:action:1","cardCode":"01049","lines":["01049:A:1"],"timing":"action","condition":NO_EVENT_SHUFFLE_FREE,"instructions":[{"verb":"Pick","pick":{"type":"player","control":"any"}},{"verb":"ShuffleDiscardIntoDeck","who":"picked"},{"verb":"MoveCard","card":"self","to":"removed"}]},
   // 01054 Fortune or Fate
   {"id":"01054:action:1","cardCode":"01054","lines":["01054:A:1"],"timing":"action","instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any","from":"discard","intoPlay":true}},{"verb":"PutIntoPlay","card":"picked","who":"owner"}]},
   // 01067 Gandalf's Search: X is what was paid for it; the actor looks and chooses, the card goes to its owner's hand.
@@ -81,7 +83,7 @@ export const RECORDS: readonly Effect[] = [
     {"id":"ready","requires":{"kind":"canPick","pick":{"type":"hero","control":"you"}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"you"}},{"verb":"Ready","target":"picked"}]},
     {"id":"resource","requires":{"kind":"canPick","pick":{"type":"hero","control":"you"}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"you"}},{"verb":"AddResources","amount":1,"to":"picked"}]},
     {"id":"draw","instructions":[{"verb":"Draw","amount":1}]},
-    {"id":"shuffle","requires":{"kind":"canPick","pick":{"type":"card","control":"you","from":"discard"}},"instructions":[{"verb":"Pick","pick":{"type":"card","control":"you","from":"discard"}},{"verb":"PutOnDeck","position":"shuffle"}]}]}]}]},
+    {"id":"shuffle","requires":{"kind":"all","conditions":[{"kind":"canPick","pick":{"type":"card","control":"you","from":"discard"}},NO_EVENT_SHUFFLE_FREE]},"instructions":[{"verb":"Pick","pick":{"type":"card","control":"you","from":"discard"}},{"verb":"PutOnDeck","position":"shuffle"}]}]}]}]},
   // 08032 Message from Elrond: the chosen player may give one card from the hand to another player; with no other player in the game the Action changes nothing, so it is not offered.
   {"id":"08032:action:1","cardCode":"08032","lines":["08032:A:1"],"timing":"action","condition":{"kind":"otherPlayer"},"instructions":[{"verb":"Pick","pick":{"type":"player","control":"any"}},{"verb":"ActAs","who":"pickedPlayer"},{"verb":"Each","pick":{"type":"card","control":"you","from":"hand"},"upTo":1,"when":{"kind":"otherPlayer"},"instructions":[{"verb":"Pick","pick":{"type":"player","control":"other"}},{"verb":"GivePicked"},{"verb":"Delay","until":"endOfRound","subject":"picked","instructions":[{"verb":"MoveCard","to":"deckShuffle","from":["hand","play"]}]}]}]},
   // 10003 Rallying Cry: the Response moves the ally that left play from the discard pile; the Valour Action is a lasting effect
