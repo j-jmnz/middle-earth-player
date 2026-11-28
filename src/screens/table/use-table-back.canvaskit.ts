@@ -2,7 +2,7 @@
 // phone's by its own name) with the computer's shortcuts (src/ui/web/table-shortcuts.ts; docs/design-system-table.md, Pointer and keys). Where each key goes is
 // web/table-key-route.ts: Escape and Undo run the phone's handler as they are (Z only while Keyboard shortcuts is on), Space and 1 to 9 press a dock's buttons
 // (play/choice/dock/web/dock-slots.ts) or the quest advance screen's Progress, ? opens the shortcut list, and the arrows, Enter and the others act on the drawn hand
-// (play/canvas/web/hand-keys.ts). It also gives the web a working Alert.alert (src/ui/web/alert.ts), which the table menu's Resign asks through.
+// (play/canvas/web/hand-keys.ts); the Enter after the hand's Enter presses the sheet it opened. It also gives the web a working Alert.alert (src/ui/web/alert.ts), which the table menu's Resign asks through.
 import { useEffect, useEffectEvent } from "react";
 import { Alert } from "react-native";
 
@@ -14,7 +14,7 @@ import { tableKey } from "../../ui/web/table-shortcuts";
 import { playLayers } from "../../play/chrome/back-steps";
 import { coverDocks, pressDock } from "../../play/choice/dock/web/dock-slots";
 import { relayed } from "../../play/canvas/table-keys";
-import { handState, registerHandGate, runHand } from "../../play/canvas/web/hand-keys";
+import { endConfirm, handState, registerHandGate, runHand } from "../../play/canvas/web/hand-keys";
 import type { BackLayers } from "../../play/chrome/back";
 import { routeKey, tableOpen } from "./web/table-key-route";
 import { useTableBack as usePhoneTableBack, type TableBackArgs } from "./use-table-back.ts";
@@ -33,7 +33,11 @@ function momentOf(a: TableBackArgs): { advance: { shown: boolean; asks: boolean 
 }
 
 function onKey(a: TableBackArgs, event: { nativeEvent: KeyInput }, phone: (event: { nativeEvent: KeyInput }) => void): void {
-  const route = routeKey(tableKey(event.nativeEvent, keyPrefs.getState().prefs.shortcuts, handState().keyed), {
+  const hand = handState();
+  const key = tableKey(event.nativeEvent, keyPrefs.getState().prefs.shortcuts, hand.keyed, hand.confirms);
+  // Enter's confirm is used once, whether it pressed the primary or found the sheet gone.
+  if (key?.kind === "confirm") endConfirm();
+  const route = routeKey(key, {
     relayed: relayed(event.nativeEvent),
     sheetOpen: shortcutSheet.getState().open,
     ...momentOf(a),
@@ -43,6 +47,7 @@ function onKey(a: TableBackArgs, event: { nativeEvent: KeyInput }, phone: (event
   else if (route.kind === "help") shortcutSheet.getState().set(true);
   else if (route.kind === "progress") a.advance.close();
   else if (route.kind === "hand") runHand(route.act);
+  else if (route.kind === "confirm") pressDock("primary");
   else pressDock(route.slot);
 }
 
@@ -53,6 +58,11 @@ export function useTableBack(a: TableBackArgs): (event: { nativeEvent: KeyInput 
   const open = useEffectEvent(() => tableOpen(momentOf(a)));
   useEffect(() => registerHandGate(() => open()), []);
   // The quest advance screen takes Space for its Continue while its stage asks nothing, so the table's dock under it wears no key labels (dock-slots.ts).
+  // A sheet the hand's Enter opened and the player closed another way (Cancel, a click) leaves no confirm for the next Enter.
+  const overlay = a.open.overlay;
+  useEffect(() => {
+    if (!overlay) endConfirm();
+  }, [overlay]);
   const covered = a.advance.shown != null && !a.advance.asks;
   useEffect(() => {
     coverDocks(covered);

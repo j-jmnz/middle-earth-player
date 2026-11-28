@@ -104,6 +104,13 @@ describe("the hand's keys", () => {
     expect(takes(press("ArrowRight", { target: slider }), root, true, false, drawn)).toBe(false);
   });
 
+  it("takes Enter as the confirm after the hand's Enter, and leaves it to a control the keyboard moved to", () => {
+    const confirming = { ready: true, keyed: false, confirms: true };
+    expect(takes(press("Enter"), root, true, false, confirming)).toBe(true);
+    expect(takes(press("Enter", { target: control }), root, true, true, confirming)).toBe(false);
+    expect(takes(press("Enter"), root, true, false, drawn)).toBe(false);
+  });
+
   it("leaves Enter to a control the keyboard moved to", () => {
     expect(takes(press("Enter", { target: control }), root, true, true, raised)).toBe(false);
     expect(takes(press("Enter", { target: control }), root, true, false, raised)).toBe(true);

@@ -16,7 +16,7 @@ import type { KeyInput } from "../../ui/key-shortcuts.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
 import { shown } from "../../ui/web/shown.ts";
-import { handState } from "./web/hand-keys.ts";
+import { endConfirm, handState } from "./web/hand-keys.ts";
 
 // The table screen's root: the View that takes `onKeyDown` (screens/kit/chrome-frame.tsx), whose testID the web renders as `data-testid`.
 const ROOT = '[data-testid="table"]';
@@ -38,12 +38,12 @@ const shortcutsOn = (): boolean => keyPrefs.getState().prefs.shortcuts;
 const taken = (key: TableKey | null): boolean => key != null && key.kind !== "escape" && key.kind !== "undo";
 
 // The drawn hand as the keys see it (web/hand-keys.ts, handState): whether one takes keys, and whether a key holds it open.
-export type HandNow = { ready: boolean; keyed: boolean };
+export type HandNow = { ready: boolean; keyed: boolean; confirms?: boolean };
 const NO_HAND: HandNow = { ready: false, keyed: false };
 
 /** Whether Escape or Undo is sent to the root: not already handled, not typing, and pressed outside the root. */
 export function relays(event: Pressed, root: Root | null, shortcuts = true, hand: HandNow = NO_HAND): boolean {
-  const key = tableKey(event, shortcuts, hand.keyed);
+  const key = tableKey(event, shortcuts, hand.keyed, hand.confirms === true);
   if (root === null || event.defaultPrevented === true || key == null || taken(key) || typingIn(event.target)) return false;
   return !inRoot(event.target, root);
 }
@@ -75,12 +75,12 @@ export function movesFocus(key: string): boolean {
  * not Space or Enter on a control the keyboard moved to.
  */
 export function takes(event: Pressed, root: Root | null, shortcuts = true, keyboardMoved = false, hand: HandNow = NO_HAND): boolean {
-  const key = tableKey(event, shortcuts, hand.keyed);
+  const key = tableKey(event, shortcuts, hand.keyed, hand.confirms === true);
   if (root === null || key == null || event.defaultPrevented === true || !taken(key) || typingIn(event.target)) return false;
   if (key.kind === "hand" && !hand.ready) return false;
   // A slider (a volume row) moves on the arrows itself.
   if (key.kind === "hand" && (key.act === "prev" || key.act === "next") && isSlider(event.target)) return false;
-  const pressKey = key.kind === "primary" || (key.kind === "hand" && key.act === "play");
+  const pressKey = key.kind === "primary" || key.kind === "confirm" || (key.kind === "hand" && key.act === "play");
   return !(pressKey && keyboardControl(event.target, keyboardMoved));
 }
 
@@ -120,6 +120,7 @@ export function relayKeys(): () => void {
   let keyboardMoved = false;
   const pointer = () => {
     keyboardMoved = false;
+    endConfirm();
   };
   const listener = (event: KeyboardEvent) => {
     if (shortcutSheet.getState().open) return;

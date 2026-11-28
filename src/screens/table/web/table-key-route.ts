@@ -9,7 +9,7 @@ import { undoAllowed, type BackLayers } from "../../../play/chrome/back.ts";
 import type { DockSlot } from "../../../play/choice/dock/web/dock-slots.ts";
 import type { HandAct, TableKey } from "../../../ui/web/table-shortcuts.ts";
 
-export type KeyRoute = { kind: "phone" } | { kind: "help" } | { kind: "progress" } | { kind: "dock"; slot: DockSlot } | { kind: "hand"; act: HandAct };
+export type KeyRoute = { kind: "phone" } | { kind: "help" } | { kind: "progress" } | { kind: "dock"; slot: DockSlot } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
 
 export type KeyMoment = {
   // The relay sent this key (table-keys.ts, relayed).
@@ -33,6 +33,8 @@ export function routeKey(key: TableKey | null, now: KeyMoment): KeyRoute | null 
   // The hand is the table's: under the quest advance screen or a layer over the table no key reaches it, as no pointer does.
   const open = tableOpen(now);
   if (key.kind === "hand") return open ? { kind: "hand", act: key.act } : null;
+  // The Enter after the one that opened the raised card's sheet presses that sheet's primary, only while the sheet is still open over the table.
+  if (key.kind === "confirm") return open && now.layers.overlayOpen ? { kind: "confirm" } : null;
   const slot: DockSlot = key.kind === "primary" ? "primary" : key.index;
   if (now.advance.shown) {
     const l = now.layers;

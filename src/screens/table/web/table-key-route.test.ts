@@ -56,4 +56,12 @@ describe("routeKey", () => {
     expect(tableOpen(moment({}, { readingOpen: true }))).toBe(false);
     expect(tableOpen(moment({ advance: { shown: true, asks: false } }))).toBe(false);
   });
+
+  it("confirms the sheet the hand's Enter opened only while it is open over the table", () => {
+    const confirm = { kind: "confirm" } as const;
+    expect(routeKey(confirm, moment({}, { overlayOpen: true }))).toEqual({ kind: "confirm" });
+    expect(routeKey(confirm, moment())).toBeNull();
+    expect(routeKey(confirm, moment({ relayed: false }, { overlayOpen: true }))).toBeNull();
+    expect(routeKey(confirm, moment({}, { overlayOpen: true, previewOpen: true }))).toBeNull();
+  });
 });

@@ -1,7 +1,7 @@
 // The hand by key (hand-keys.ts): which card an arrow lifts, and when a hand takes keys at all.
 import { describe, expect, it } from "vitest";
 
-import { arrowLift, handState, registerHand, registerHandGate, runHand, type HandAct } from "./hand-keys.ts";
+import { arrowLift, endConfirm, handState, registerHand, registerHandGate, runHand, type HandAct } from "./hand-keys.ts";
 import { tableKey } from "../../../ui/web/table-shortcuts.ts";
 
 const hand = (ready: boolean, keyed: boolean, ran: HandAct[] = []) => ({ ready: () => ready, keyed: () => keyed, run: (act: HandAct) => void ran.push(act) });
@@ -26,14 +26,14 @@ describe("arrowLift", () => {
 
 describe("handState", () => {
   it("takes no key with no hand, no gate, an empty or live hand, or a layer over the table", () => {
-    expect(handState()).toEqual({ ready: false, keyed: false });
+    expect(handState()).toEqual({ ready: false, keyed: false, confirms: false });
     const unbindHand = registerHand(hand(true, true));
     expect(handState().ready).toBe(false);
     let clear = false;
     const unbindGate = registerHandGate(() => clear);
-    expect(handState()).toEqual({ ready: false, keyed: false });
+    expect(handState()).toEqual({ ready: false, keyed: false, confirms: false });
     clear = true;
-    expect(handState()).toEqual({ ready: true, keyed: true });
+    expect(handState()).toEqual({ ready: true, keyed: true, confirms: false });
     unbindGate();
     unbindHand();
   });
@@ -58,6 +58,23 @@ describe("handState", () => {
     unbindFirst();
     runHand("next");
     expect([first, second]).toEqual([["prev"], ["next"]]);
+    unbindGate();
+  });
+
+  it("leaves the next Enter to confirm only after Enter opened a card from a hand a key raised", () => {
+    const unbindGate = registerHandGate(() => true);
+    const unbindKeyed = registerHand(hand(true, true));
+    runHand("play");
+    expect(handState().confirms).toBe(true);
+    endConfirm();
+    expect(handState().confirms).toBe(false);
+    runHand("next");
+    expect(handState().confirms).toBe(false);
+    unbindKeyed();
+    const unbindPointer = registerHand(hand(true, false));
+    runHand("play");
+    expect(handState().confirms).toBe(false);
+    unbindPointer();
     unbindGate();
   });
 });

@@ -60,6 +60,16 @@ describe("the hand's keys", () => {
   });
 });
 
+describe("Enter's confirm", () => {
+  it("makes Enter the confirm only after the hand's Enter opened a sheet, once the hand is down, never held", () => {
+    expect(tableKey(key("Enter"), true, false, true)).toEqual({ kind: "confirm" });
+    expect(tableKey(key("Enter"), true, false, false)).toBeNull();
+    expect(tableKey(key("Enter"), true, true, true)).toEqual({ kind: "hand", act: "play" });
+    expect(tableKey(key("Enter", { repeat: true }), true, false, true)).toBeNull();
+    expect(tableKey(key("Enter"), false, false, true)).toBeNull();
+  });
+});
+
 describe("the list", () => {
   it("names a key for the first nine answers only", () => {
     expect(buttonKey(0)).toBe("1");

@@ -4,7 +4,8 @@
 //
 // A hand takes keys only while the key would run on it: it has cards and no spotlight plays (the hook's `ready`), and the table screen's gate says nothing stands over
 // the table (use-table-back.canvaskit.ts registers it). Otherwise the relay leaves every key to the page: Escape goes to the table's Back, and the arrows to a volume
-// slider in a panel. The latest hand and gate mounted are the ones the keys reach, as the docks' (dock-slots.ts).
+// slider in a panel. The latest hand and gate mounted are the ones the keys reach, as the docks' (dock-slots.ts). The Enter that opens the raised card's sheet
+// leaves the next Enter to confirm it (table-shortcuts.ts).
 import type { HandAct } from "../../../ui/web/table-shortcuts.ts";
 
 export type { HandAct };
@@ -39,17 +40,29 @@ export function registerHandGate(open: () => boolean): () => void {
   return push(gates, open);
 }
 
-/** Whether a drawn hand takes keys now, and whether a key has opened it (never while it takes none, so Escape then stays the table's Back). */
-export function handState(): { ready: boolean; keyed: boolean } {
+// Enter opened the raised card's sheet (a Play sheet), so the next Enter confirms it. Ended by that Enter, by the sheet closing, by a press of the pointer and by
+// the next key on the hand.
+let confirming = false;
+
+/** Whether a drawn hand takes keys now, whether a key has opened it (never while it takes none, so Escape then stays the table's Back), and whether Enter confirms. */
+export function handState(): { ready: boolean; keyed: boolean; confirms: boolean } {
   const hand = hands.at(-1);
   const gate = gates.at(-1);
   const ready = hand != null && gate != null && hand.ready() && gate();
-  return { ready, keyed: ready && hand.keyed() };
+  return { ready, keyed: ready && hand.keyed(), confirms: confirming };
 }
 
-/** Runs a key's act on the drawn hand, if there is one. */
+/** Runs a key's act on the drawn hand, if there is one: Enter's leaves the next Enter to confirm what it opened. */
 export function runHand(act: HandAct): void {
-  hands.at(-1)?.run(act);
+  const hand = hands.at(-1);
+  if (!hand) return;
+  confirming = act === "play" && hand.keyed();
+  hand.run(act);
+}
+
+/** Ends Enter's confirm: it confirmed, or the sheet it opened is gone, or the pointer took over. */
+export function endConfirm(): void {
+  confirming = false;
 }
 
 /**
