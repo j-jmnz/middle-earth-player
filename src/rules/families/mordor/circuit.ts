@@ -78,6 +78,16 @@ export function circuitAmount(state: ScenarioState, found: Exclude<Parameters<ty
   return total;
 }
 
+/** What the table reads of the circuit: the stages each objective has gone through (a lap is 6, two end the game), the stage The Wainriders stand on with the damage on it and its quest points, the stage The Challengers stand on, and the current quest. Null while the table holds no circuit. */
+export type CircuitView = { challengers: number; wainriders: number; laps: number; lap: number; wainridersStage: CardInstance | null; challengersStage: CardInstance | null; points: number; stageOf: (stage: CardInstance) => number };
+export function circuitView(state: ScenarioState, ctx: ReduceContext): CircuitView | null {
+  if (!circuitOn(state)) return null;
+  const challengers = stepsOf(state, CHALLENGERS);
+  const wainriders = stepsOf(state, WAINRIDERS);
+  const wainridersStage = stageAt(state, wainriders) ?? null;
+  return { challengers, wainriders, laps: LAPS, lap: LAP, wainridersStage, challengersStage: stageAt(state, challengers) ?? null, points: wainridersStage ? pointsOf(state, wainridersStage, ctx) : 0, stageOf: (stage) => heldAmount(state, stage.id, "circuitStage") };
+}
+
 /** BuildCircuit: each quest stage of the quest holds its place in the circuit and the table holds `circuit`. */
 export function buildCircuit(state: ScenarioState): ScenarioState {
   let next = hold(state, "table", "circuit", 1);
@@ -86,6 +96,20 @@ export function buildCircuit(state: ScenarioState): ScenarioState {
     if (card) next = hold(next, card.id, "circuitStage", index + 1);
   });
   return next;
+}
+
+/** The table as the Setup and some stages' play leave it (a scene's `circuit`): the circuit built, The Challengers and The Wainriders at the steps given (the objectives are in play already) and the stage The Challengers is at the current quest. */
+export function withCircuit(state: ScenarioState, challengers: number, wainriders: number, damage = 0): ScenarioState {
+  let next = buildCircuit(state);
+  for (const [code, steps] of [[CHALLENGERS, challengers], [WAINRIDERS, wainriders]] as const) {
+    const card = objectiveOf(next, code);
+    if (card && steps > 0) next = hold(next, card.id, "circuitSteps", steps);
+  }
+  const marked = stageAt(next, wainriders);
+  if (marked && damage > 0) next = updateCard(next, marked.id, { damage });
+  const from = next.questStage ? next.cards[next.questStage] : undefined;
+  const to = stageAt(next, challengers);
+  return from && to && from.id !== to.id ? swapStage(next, from, to) : next;
 }
 
 /** PlaceCircuitObjectives: the set-aside objectives enter play in the staging area, at the first stage (0 steps each). */

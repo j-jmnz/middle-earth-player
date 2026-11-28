@@ -17,6 +17,7 @@ import { markCapture } from "../../src/rules/families/captured/entry.ts";
 import { markEnemyDamage } from "../../src/rules/families/encounter/patrol.ts";
 import { takeHidden } from "../../src/rules/families/pelargir/hidden.ts";
 import { takeControlOfLocation } from "../../src/rules/families/pelargir/location-control.ts";
+import { withCircuit } from "../../src/rules/families/mordor/circuit.ts";
 import { withTemperature } from "../../src/rules/families/haradrim/heat.ts";
 import { withOrcsArea } from "../../src/rules/families/haradrim/orcs-area.ts";
 import { markSeatedRows } from "../../src/rules/families/encounter/seated.ts";
@@ -94,6 +95,8 @@ export type Layout = {
   committed?: readonly string[];
   // The codes of the cards that lie exhausted (every card of the code: a hero stand-in, an ally of `play`).
   exhaustedCards?: readonly string[];
+  // The circuit of Challenge of the Wainriders as the Setup builds it, The Challengers and The Wainriders at these steps (0 to 12, a lap is 6): both objectives lie in the staging area and the stage The Challengers is at is the current quest.
+  circuit?: { challengers: number; wainriders: number; damage?: number };
   // The pursuit value of The Uruk-hai, as its quest card's Setup set it (mec112.pursuit); absent: no tracker.
   pursuit?: number;
   // A hero stand-in lies faceup as a Captive under the card with the code `under` (The Uruk-hai, 143069:A:1); a list holds one for each (the allies and Abaan under the cards of The Dungeons of Cirith Gurat: the card named is the character).
@@ -286,6 +289,10 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
   }
   for (const held of layout.captive ? [layout.captive].flat() : []) state = holdCaptive(state, idOf(state, held.hero), idOf(state, held.under));
   if (layout.pursuit != null) state = { ...state, pursuit: layout.pursuit };
+  if (layout.circuit) {
+    for (const code of ["22064", "22065"]) state = spawn(state, code, { zone: "staging" }, "up").state;
+    state = withCircuit(state, layout.circuit.challengers, layout.circuit.wainriders, layout.circuit.damage);
+  }
   for (const code of layout.exhaustedCards ?? []) for (const id of idsOf(state, code)) state = updateCard(state, id, { exhausted: true });
   if (layout.timeCounters != null && state.questStage) state = updateCard(state, state.questStage, { resources: layout.timeCounters });
   // `addModifier` takes card ids, so the seat's modifier is pushed as the stage's record leaves it.

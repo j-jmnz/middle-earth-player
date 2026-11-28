@@ -27,7 +27,7 @@ function noted(state: ScenarioState, passed: boolean): ScenarioState {
 }
 
 /** The results the test needs: `base`, one more for each stage completed this round (`perStageDone`) and one more for each card in the staging area that holds `racingExtraResult` (22072:A:1). */
-export function required(state: ScenarioState, instruction: Verb<"RacingTest">): number {
+export function required(state: ScenarioState, instruction: Pick<Verb<"RacingTest">, "base" | "perStageDone">): number {
   const extra = state.staging.reduce((total, id) => total + heldAmount(state, id, "racingExtraResult"), 0);
   return instruction.base + extra + (instruction.perStageDone ? heldAmount(state, "table", "circuitDoneRound") : 0);
 }
