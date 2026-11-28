@@ -2,7 +2,7 @@
 // The mordor family's verbs of Under the Ash Mountains on a table of that scenario: the trimmed deck, the elimination of the acting seat, the cards under Hideous Deeps, the encounter side quest picked, the shuffle events cannot make and the cap of the main quest.
 import { describe, expect, it } from "vitest";
 
-import { updateCard, type ScenarioState } from "../../core/state.ts";
+import { updateCard, withSeat, type ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { settle } from "../../engine/machine.ts";
 import { syncConstants } from "../../interpret/constants.ts";
@@ -68,7 +68,7 @@ describe("ShuffleUnderIntoDecks and the sweep of a Hideous Deeps that left play 
   it("gives the cards of an eliminated seat to its discard pile, not its deck (rr.player-elimination)", () => {
     const { deeps, state } = put({ seats: 2, deckOf: [...cards(6), ...cards(6, 1)] });
     const second = putUnderDial(state, { verb: "PutUnderDial", count: 2 }, { seat: 1, sourceId: deeps });
-    const out = { ...second, seats: second.seats.map((seat, index) => (index === 1 ? { ...seat, eliminated: true } : seat)) };
+    const out = withSeat(second, 1, { ...second.seats[1]!, eliminated: true });
     const back = shuffleUnderIntoDecks(out, { seat: 0, sourceId: deeps });
     expect([back.seats[0]?.deck.length, back.seats[1]?.deck.length, back.seats[1]?.discard.length]).toEqual([6, 4, 2]);
   });
