@@ -3,13 +3,17 @@
 // a mark on each seat while Wainrider Champion is considered engaged, and the racing test's log line. The engine decided each number; nothing here changes one.
 import { describe, expect, it } from "vitest";
 
+import { legalIntents } from "../../rules/engine/reduce.ts";
+import { settle } from "../../rules/engine/machine.ts";
 import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
+import { circuit, withProgress, table } from "../../../test/scenarios/challenge-of-the-wainriders/lines-kit.ts";
 import { screens } from "../../../test/scenarios/challenge-of-the-wainriders/screens.ts";
 import { captionOf } from "../chrome/top-bar-layout.ts";
 import { dialProps } from "../readouts/dials.ts";
 import { consideredChip } from "../readouts/haradrim/serpent.ts";
 import { wainridersDetail } from "../readouts/mordor/wainriders.ts";
 import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
+import { sheetFor } from "../choice/sheets.ts";
 import { ASKS } from "../words/asks/challenge-of-the-wainriders.ts";
 import { raceTestLine, raceTestTitle } from "../words/scenarios/mordor/race-test.ts";
 
@@ -128,6 +132,19 @@ describe("the racing test's log line (22075:B:2)", () => {
 
   it("names the stat in the group title", () => {
     expect([raceTestTitle("attack", true), raceTestTitle("defense", false)]).toEqual(["Racing Attack test passed", "Racing Defense test failed"]);
+  });
+});
+
+describe("the racing test's sheet (22075:B:2)", () => {
+  it("speaks to the chooser, leads with the need and shows the stat that is X on each row", () => {
+    const made = table({ deck: ["22068", "22069"] });
+    const asked = settle(withProgress(circuit(made), 6), made.ctx, []);
+    const sheet = sheetFor(asked, made.ctx, legalIntents(asked, made.ctx), { card: (id) => made.cards.get(asked.cards[id]?.code ?? "")?.name ?? id, line: () => null });
+    expect(sheet?.kind).toBe("pick");
+    const pick = sheet?.kind === "pick" ? sheet : null;
+    expect(pick?.note).toContain("Racing Defense test: 1 STRAIGHT needed (WILD counts). Exhaust 1 ready character you control; X is its Defense: the top X encounter cards are discarded.");
+    expect(pick?.options.length).toBeGreaterThan(1);
+    for (const option of pick?.options ?? []) expect(option.stats?.map((stat) => stat.word)).toEqual(["Defense"]);
   });
 });
 
