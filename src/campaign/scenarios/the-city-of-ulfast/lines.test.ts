@@ -127,7 +127,7 @@ describe("22045:A:1 the Response of Extra Vigil", () => {
 });
 
 describe("22048:A:2 the Response of Cat and Mouse", () => {
-  lineSpec("22048:A:2", "each player may discard a non-unique enemy engaged with him; City Guard, only considered engaged, is never chosen", (effects) => {
+  lineSpec("22048:A:2", "each player may discard a non-unique enemy engaged with him; City Guard, a unique enemy that is only considered engaged, is not among them", (effects) => {
     const made = table({ staging: [GUARD, CAT], threat: [45, 45], engaged: [SENTRY, { code: ELITE, seat: 1 }] }, effects);
     const { settled, intent } = offerOf(made, "22048", CAT, 0);
     expect(intent).toBeDefined();
@@ -179,7 +179,9 @@ describe("22053:B:3 stage 4B waits for City Guard's hit points and wins the game
     const guard = idOf(state, GUARD);
     const sweep = (damage: number): ScenarioState => advanceFreed(syncConstants({ ...updateCard(state, guard, { damage }), window: null }, made.ctx), made.ctx, [] as EngineStep[]);
     expect(sweep(19).stageCleared).not.toBe(true);
-    expect(sweep(20).stageCleared).toBe(true);
+    const won = sweep(20);
+    // The last stage defeated ends the game, won: the players have not lost.
+    expect([won.stageCleared, won.lost === true]).toEqual([true, false]);
   });
 });
 

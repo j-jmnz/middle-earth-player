@@ -31,3 +31,26 @@ export const ELIMINATES_SEATS = (reaches: (seat: number) => When): NonNullable<A
     { text: "Tap again: Player 2 reaches 50 and is eliminated. The game is lost if no player is left" },
   ],
 });
+
+/** "The active location's Threat" (Messenger from Mordor): 0 with no active location. */
+export const ACTIVE_THREAT: Amount = { stat: "threat", of: "activeLocation" };
+
+/** There is no active location, so a raise of its Threat is 0. */
+export const NO_ACTIVE_LOCATION: When = { kind: "not", condition: { kind: "canPick", pick: { type: "location", control: "any", active: true } } };
+
+const ALONE: When = { kind: "not", condition: { kind: "otherPlayer" } };
+
+/** Some living player's elimination level is reached by a raise of `raise` (a number, or an amount read now), whichever seat it is: one `raiseEliminates` for each seat 0 to 3, read for the condition and for `{eliminated}` (words/asks-held.ts). */
+export const ANY_SEAT_ELIMINATED = (raise: number | Amount): When => ({ kind: "any", conditions: [0, 1, 2, 3].map((seat) => ({ kind: "raiseEliminates" as const, seat, raise })) }) as When;
+
+/** The caution of a raise that can eliminate any player (the one asked, or every player): the solo words say "you", the others name `{eliminated}`. */
+export const ELIMINATES_ANY = (when: When): NonNullable<Ask["caution"]> => ({
+  when,
+  text: [{ when: ALONE, text: "Tap again: you are eliminated and the game is lost" }, { text: "Tap again: this eliminates {eliminated}. If no player is left, the game is lost" }],
+});
+
+/** The caution of a raise that can eliminate only the player who is asked: the solo words say "you", the two-handed words name `{owner}`. */
+export const ELIMINATES_OWNER = (when: When): NonNullable<Ask["caution"]> => ({
+  when,
+  text: [{ when: ALONE, text: "Tap again: you are eliminated and the game is lost" }, { text: "Tap again: {owner} is eliminated. If no player is left, the game is lost" }],
+});

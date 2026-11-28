@@ -6,12 +6,14 @@ import { describe, expect, it } from "vitest";
 import { UNATTRIBUTED } from "../../core/cause.ts";
 import { placeDamage } from "../../core/damage.ts";
 import { consideredEngagedSeats } from "../../core/engaged.ts";
+import { modifiedStat } from "../../core/keywords.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, updateCard } from "../../core/state.ts";
 import { dealOneShadow } from "../../interpret/interpret.ts";
 import { holds } from "../../interpret/conditions.ts";
-import { advanceFreed } from "../../quest/stage-reveal.ts";
 import { stagingAttackers } from "../south/watcher.ts";
+import { guardCostNow } from "./guard.ts";
+import { addClassModifier, ENEMIES_CLASS, STAGING_CLASS } from "../../core/holder-classes.ts";
 import { syncConstants } from "../../interpret/constants.ts";
 import { idOf, opened, run, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
 
@@ -43,7 +45,32 @@ describe("engagedByCost: City Guard is considered engaged with each player whose
     expect(engagedSeats(withResources(made, state, 1))).toEqual([0]);
     expect(engagedSeats(withResources(made, state, 2))).toEqual([0, 1]);
     const lowest = table({ threat: [0, 1] });
-    expect(engagedSeats(withResources(lowest, opened(lowest).state, 12))).toEqual([0, 1]);
+    const floored = withResources(lowest, opened(lowest).state, 12);
+    expect(engagedSeats(floored)).toEqual([0, 1]);
+    // 45 less 60 is -15: the cost read is 0.
+    expect(guardCostNow(floored, idOf(floored, GUARD))).toBe(0);
+  });
+
+  it("the cost the engine reads is the one the card shows (modifiedStat) with each card that changes it", () => {
+    const made = table({ threat: [0, 0], active: MARKET, attached: [{ code: VIGIL, to: GUARD, encounter: true }] });
+    const opens = opened(made).state;
+    for (const resources of [0, 1, 3, 12]) {
+      const state = withResources(made, opens, resources);
+      const id = idOf(state, GUARD);
+      expect(guardCostNow(state, id), `${resources} resources`).toBe(modifiedStat(state, state.cards[id]!, "engagementCost", made.ctx.cards));
+      expect(guardCostNow(state, id, made.ctx.cards), `${resources} resources`).toBe(guardCostNow(state, id));
+    }
+  });
+
+  it("the two paths agree on a modifier a class holds (every enemy, every staging enemy), and on a negative total", () => {
+    const made = table({ threat: [0, 0] });
+    const opens = opened(made).state;
+    const id = idOf(opens, GUARD);
+    const cards = made.ctx.cards;
+    for (const [holder, amount, want] of [[ENEMIES_CLASS, 7, 52], [STAGING_CLASS, -10, 35], [ENEMIES_CLASS, -99, 0]] as const) {
+      const state = addClassModifier(opens, holder, id, "engagementCost", amount, "whileSourceInPlay");
+      expect([guardCostNow(state, id), guardCostNow(state, id, cards), modifiedStat(state, state.cards[id]!, "engagementCost", cards)], `${holder} ${amount}`).toEqual([want, want, want]);
+    }
   });
 
   it("Crowded Market, the active location, puts 20 on the cost (22043:A:1)", () => {
@@ -130,7 +157,7 @@ describe("AttachShadowToAttacker: the shadow card attaches to City Guard and is 
   });
 });
 
-describe("stage B: City Guard cannot have more damage than the stage says, and stage 4B waits for its hit points (22050:B:1, 22053:B:3)", () => {
+describe("stage B: City Guard cannot have more damage than the stage says, (22050:B:1)", () => {
   const damaged = (made: ReturnType<typeof table>, state: ScenarioState, amount: number): number => placeDamage(state, idOf(state, GUARD), amount, made.ctx.cards, [], "framework", UNATTRIBUTED).cards[idOf(state, GUARD)]?.damage ?? 0;
 
   it("takes at most 5, 10, 15 and 20 damage on the four stages", () => {
@@ -146,19 +173,6 @@ describe("stage B: City Guard cannot have more damage than the stage says, and s
     const state = opened(made).state;
     const hurt = updateCard(state, idOf(state, GUARD), { damage: 3 });
     expect(damaged(made, hurt, 4)).toBe(5);
-  });
-
-  it("stage 4B with its quest points in progress advances once City Guard has taken its hit points, and not before", () => {
-    const made = table({ stage: "22053", progress: 20, threat: [0, 0] });
-    const state = opened(made).state;
-    const guard = idOf(state, GUARD);
-    const advance = (damage: number): boolean => {
-      // The window of the combat phase is closed: the table asks to advance between two steps of the round (advanceFreed).
-      const hurt = syncConstants({ ...updateCard(state, guard, { damage }), window: null }, made.ctx);
-      return advanceFreed(hurt, made.ctx, []).stageCleared === true;
-    };
-    expect(advance(19)).toBe(false);
-    expect(advance(20)).toBe(true);
   });
 });
 

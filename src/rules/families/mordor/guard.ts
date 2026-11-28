@@ -3,9 +3,11 @@
 // seat-rule flags (core/engaged.ts) and `threatLockedByGuard` where a threat reduction is applied (families/quest/threat.ts); both are false in a game with no card that holds the flag.
 import type { Condition, Instruction } from "../../../catalog/boundary.ts";
 
-import { printedOf } from "../../core/printed.ts";
+import { modifiedStat } from "../../core/modified-stat.ts";
+import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { flagged, heldAmount, livingSeats } from "../../core/state.ts";
+import { flagged, heldAmount, livingSeats, modifierActive } from "../../core/state.ts";
+import { ENEMIES_CLASS, STAGING_CLASS } from "../../core/holder-classes.ts";
 import type { Scope } from "../../interpret/conditions.ts";
 import { attachBlocked } from "../../interpret/restrictions.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -19,10 +21,18 @@ export function engagedByCost(state: ScenarioState, id: string, seat: number): b
   return cost != null && (state.seats[seat]?.threat ?? 0) >= cost;
 }
 
-/** The engagement cost City Guard has now (the printed cost the flag holds and every modifier on the stat, 0 at the least), or null for a card that holds no `engagedByCost`. The table reads it too. */
-export function guardCostNow(state: ScenarioState, id: string): number | null {
+/** The engagement cost City Guard has now, or null for a card that holds no `engagedByCost`. With the printed `cards` it is `modifiedStat` (what the card's badge and foot pill say). The shared engine has no cards map, so it reads the flag's printed amount and the `engagementCost` modifiers the card holds itself or through the classes every enemy (`enemies`) or every staging enemy (`staging`) belongs to, 0 at the least. A modifier held by a class named by a Trait is not read there (it needs the printed Traits); a test holds the two paths equal for the classes read. */
+export function guardCostNow(state: ScenarioState, id: string, cards?: ReadonlyMap<string, PrintedCard>): number | null {
   const printed = heldAmount(state, id, "engagedByCost");
-  return printed > 0 ? Math.max(0, printed + heldAmount(state, id, "engagementCost")) : null;
+  if (printed <= 0) return null;
+  const card = state.cards[id];
+  if (cards && card) return modifiedStat(state, card, "engagementCost", cards);
+  let total = printed;
+  for (const modifier of state.modifiers) {
+    if (modifier.stat !== "engagementCost" || !modifierActive(state, modifier)) continue;
+    if (modifier.instanceId === id || modifier.instanceId === ENEMIES_CLASS || (modifier.instanceId === STAGING_CLASS && card?.zone === "staging")) total += modifier.amount;
+  }
+  return Math.max(0, total);
 }
 
 /** Whether the staging enemy is considered engaged by cost with every living seat now (with only some it stays in the staging area and adds its Threat: rr.staging-area). */

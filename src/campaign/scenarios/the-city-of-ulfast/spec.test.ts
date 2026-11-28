@@ -20,8 +20,6 @@ const VIGIL = "22045";
 const SEEN = "22046";
 const PATROL = "22047";
 const CAT = "22048";
-const WARRIOR = ELITE;
-const RAIDER = SENTRY;
 
 const ROWS: readonly Row[] = [
   { line: "22037:A:2", name: "X is 1 more than the number of resources on the main quest", layout: { stage: S1, staging: [GUARD] }, act: [], expect: stat(GUARD, "threat", 1) },
@@ -36,14 +34,14 @@ const ROWS: readonly Row[] = [
 
   { line: "22040:A:1", name: "When Revealed: raise each player's threat by 3", layout: { seats: 2, stage: S1, staging: [AGENT] }, act: resolve(AGENT, "whenRevealed"), expect: [threat(31, 0), threat(31, 1)] },
   { line: "22040:A:2", name: "Shadow: the attacking enemy gets +1 Attack", layout: { stage: S1, engaged: ["f3"] }, act: attack("f3", { shadow: AGENT, undefended: true }), expect: [damageOn("dh1", 2), threat(28)] },
-  { line: "22040:A:2", name: "Shadow: if the attack destroys a character, each player raises his threat by 1", layout: { seats: 2, stage: S1, engaged: [WARRIOR], play: ["ally"] }, act: [attack(WARRIOR, { shadow: AGENT }), defend("ally")], expect: [threat(29, 0), threat(29, 1)] },
+  { line: "22040:A:2", name: "Shadow: if the attack destroys a character, each player raises his threat by 1", layout: { seats: 2, stage: S1, engaged: [ELITE], play: ["ally"] }, act: [attack(ELITE, { shadow: AGENT }), defend("ally")], expect: [threat(29, 0), threat(29, 1)] },
 
   { line: "22041:A:1", name: "While it is in the staging area each player raises his threat by 1 more in the refresh phase", layout: { seats: 2, stage: S1, side: "A", phase: "Refresh", staging: [LAWN] }, act: resolve(LAWN, "forced"), expect: [threat(29, 0), threat(29, 1)] },
   { line: "22041:A:2", name: "Travel: 1 resource on the main quest", layout: { stage: S1, side: "A", phase: "Travel", staging: [LAWN] }, act: resolve(LAWN, "travel"), expect: resourcesOn(S1, 1) },
 
   { line: "22042:A:2", name: "Travel: City Guard attacks the first player from the staging area", layout: { stage: S1, side: "A", phase: "Travel", staging: [ARCHWAY, GUARD] }, act: resolve(ARCHWAY, "travel"), expect: [window("defense"), zone(GUARD, "staging")] },
 
-  { line: "22043:A:2", name: "Travel: the discard pile is shuffled in and the first enemy discarded is added to the staging area", layout: { stage: S1, side: "A", phase: "Travel", staging: [MARKET], discard: [WARRIOR] }, act: resolve(MARKET, "travel"), expect: zone(WARRIOR, "staging") },
+  { line: "22043:A:2", name: "Travel: the discard pile is shuffled in and the first enemy discarded is added to the staging area", layout: { stage: S1, side: "A", phase: "Travel", staging: [MARKET], discard: [ELITE] }, act: resolve(MARKET, "travel"), expect: zone(ELITE, "staging") },
 
   { line: "22043:A:1", name: "While it is the active location City Guard gets +20 engagement cost", layout: { stage: S1, staging: [GUARD], active: MARKET }, act: [], expect: stat(GUARD, "engagementCost", 65) },
   { line: "22044:A:1", name: "X is 1 more than the number of resources on the main quest", layout: { stage: S1, staging: [STREETS] }, act: [], expect: stat(STREETS, "threat", 1) },
@@ -62,14 +60,14 @@ const ROWS: readonly Row[] = [
   { line: "22047:A:1", name: "When Revealed: or each player raises his threat by X read after the new resource", layout: { stage: S1, staging: [GUARD] }, act: [reveal(PATROL), answer("threat")], expect: [resourcesOn(S1, 1), threat(30)] },
   { line: "22047:A:2", name: "Shadow: the attacking enemy gets +1 Attack for each resource on the main quest", layout: { stage: S1, engaged: [ELITE] }, act: attack(ELITE, { shadow: PATROL, undefended: true }), expect: damageOn("dh1", 6) },
 
-  { line: "22048:A:1", name: "Each enemy in the staging area gets -10 engagement cost", layout: { stage: S1, staging: [CAT, RAIDER, GUARD] }, act: [], expect: [stat(RAIDER, "engagementCost", 15), stat(GUARD, "engagementCost", 35)] },
+  { line: "22048:A:1", name: "Each enemy in the staging area gets -10 engagement cost", layout: { stage: S1, staging: [CAT, SENTRY, GUARD] }, act: [], expect: [stat(SENTRY, "engagementCost", 15), stat(GUARD, "engagementCost", 35)] },
 
   { line: "22050:A:1", name: "Setup: each player adds a different location from the encounter deck to the staging area and the deck is shuffled", layout: { seats: 2, stage: S1, deck: ["f0", "22041", "22042", "22041", "f3"] }, act: resolve(S1, "setup"), expect: [zone("22041", "staging"), zone("22042", "staging")] },
   { line: "22050:B:1", name: "City Guard cannot have more than 5 damage and gets -5 engagement cost for each resource here", layout: { stage: S1, staging: [GUARD] }, act: endRound, expect: [stat(GUARD, "damageCeiling", 5), stat(GUARD, "engagementCost", 40)] },
   { line: "22050:B:2", name: "Forced: at the end of the round, place 1 resource here", layout: { stage: S1 }, act: endRound, expect: resourcesOn(S1, 1) },
 
   { line: "22051:A:1", name: "When Revealed: the player raises his threat by 5", layout: { stage: S2 }, act: [resolve(S2, "whenRevealed"), answer("threat")], expect: threat(33) },
-  { line: "22051:A:1", name: "When Revealed: or reveals an encounter card", layout: { stage: S2, deck: [WARRIOR] }, act: [resolve(S2, "whenRevealed"), answer("reveal")], expect: [zone(WARRIOR, "staging"), threat(28)] },
+  { line: "22051:A:1", name: "When Revealed: or reveals an encounter card", layout: { stage: S2, deck: [ELITE] }, act: [resolve(S2, "whenRevealed"), answer("reveal")], expect: [zone(ELITE, "staging"), threat(28)] },
   { line: "22051:B:1", name: "City Guard cannot have more than 10 damage and gets -5 engagement cost for each resource here", layout: { stage: S2, staging: [GUARD] }, act: endRound, expect: [stat(GUARD, "damageCeiling", 10), stat(GUARD, "engagementCost", 40)] },
   { line: "22051:B:2", name: "Forced: at the end of the round, place 1 resource here", layout: { stage: S2 }, act: endRound, expect: resourcesOn(S2, 1) },
 
@@ -78,7 +76,7 @@ const ROWS: readonly Row[] = [
   { line: "22052:B:1", name: "City Guard cannot have more than 15 damage and gets -5 engagement cost for each resource here", layout: { stage: S3, staging: [GUARD] }, act: endRound, expect: [stat(GUARD, "damageCeiling", 15), stat(GUARD, "engagementCost", 40)] },
   { line: "22052:B:2", name: "Forced: at the end of the round, place 1 resource here", layout: { stage: S3 }, act: endRound, expect: resourcesOn(S3, 1) },
 
-  { line: "22053:A:1", name: "When Revealed: the discard pile is shuffled in and enemies are discarded until X, the number of players, are found and added to the staging area", layout: { seats: 2, stage: S4, discard: [WARRIOR, RAIDER] }, act: resolve(S4, "whenRevealed"), expect: [zone(WARRIOR, "staging"), zone(RAIDER, "staging")] },
+  { line: "22053:A:1", name: "When Revealed: the discard pile is shuffled in and enemies are discarded until X, the number of players, are found and added to the staging area", layout: { seats: 2, stage: S4, discard: [ELITE, SENTRY] }, act: resolve(S4, "whenRevealed"), expect: [zone(ELITE, "staging"), zone(SENTRY, "staging")] },
   { line: "22053:B:1", name: "City Guard cannot have more than 20 damage and gets -5 engagement cost for each resource here", layout: { stage: S4, staging: [GUARD] }, act: endRound, expect: [stat(GUARD, "damageCeiling", 20), stat(GUARD, "engagementCost", 40)] },
   { line: "22053:B:2", name: "Forced: at the end of the round, place 1 resource here", layout: { stage: S4 }, act: endRound, expect: resourcesOn(S4, 1) },
 ];

@@ -10,7 +10,7 @@ import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import { addsNoThreatNote, consideredChipText, consideredEmptyWord, consideredPreview, consideredSpeech, GUARDED_CHIP, guardedSpeech, totalsWords } from "../../words/scenarios/haradrim/serpent-table.ts";
 
 /** The living seats a staging enemy is considered engaged with because they control an objective (The Black Serpent), their threat reaches its engagement cost (City Guard) or The Challengers stand at The Wainriders' stage (Wainrider Champion, which holds the all-seats flag only then); none for any other card. */
-export function claimerSeats(game: ScenarioState, cardId: string): number[] {
+export function consideredSeats(game: ScenarioState, cardId: string): number[] {
   const racing = game.scenarioId === "challenge-of-the-wainriders" && flagged(game, cardId, "engagedWithAll");
   if (!flagged(game, cardId, "engagedWithClaimers") && !flagged(game, cardId, "engagedByCost") && !racing) return [];
   return consideredEngagedSeats(game, cardId, livingSeats(game));
@@ -20,7 +20,7 @@ const whoWords = (game: ScenarioState, seats: readonly number[]): string => (gam
 
 /** The chip on a staging enemy considered engaged: its words and the reader's. */
 export function consideredChip(game: ScenarioState, cardId: string): { chip: string; speech: string } | null {
-  const seats = claimerSeats(game, cardId);
+  const seats = consideredSeats(game, cardId);
   return seats.length > 0 ? { chip: consideredChipText(seats, game.seatCount), speech: consideredSpeech(seats, game.seatCount) } : null;
 }
 
@@ -37,14 +37,14 @@ export function guardedChip(game: ScenarioState, ctx: ReduceContext, cardId: str
 
 /** The empty engagement area's word: with a staging enemy considered engaged with the seat it says so, else "No enemy engaged". */
 export function emptyEngagedWord(game: ScenarioState, seat: number, name: (id: string) => string): string {
-  const considered = game.staging.filter((id) => claimerSeats(game, id).includes(seat));
+  const considered = game.staging.filter((id) => consideredSeats(game, id).includes(seat));
   return considered.length > 0 ? consideredEmptyWord(considered.map(name), game.seatCount > 1 ? `Player ${seat + 1}` : "you") : "No enemy engaged";
 }
 
 /** The quest readout's note: each staging enemy that is considered engaged with the seat and adds no Threat. Empty with none. */
 export function addsNoThreatNotes(game: ScenarioState, seat: number, name: (id: string) => string): string {
-  const quiet = game.staging.filter((id) => claimerSeats(game, id).includes(seat) && flagged(game, id, "noThreatContribution"));
-  return quiet.map((id) => ` · ${addsNoThreatNote(name(id), game.seatCount > 1 ? `Player ${seat + 1}` : "you")}`).join("");
+  const quiet = game.staging.filter((id) => consideredSeats(game, id).includes(seat) && flagged(game, id, "noThreatContribution"));
+  return quiet.map((id) => ` · ${addsNoThreatNote(name(id))}`).join("");
 }
 
 const STATS = [["threat", "Threat"], ["attack", "Attack"], ["defense", "Defense"]] as const;
@@ -57,7 +57,7 @@ export function serpentDetail(game: ScenarioState, ctx: ReduceContext, cardId: s
   const card = game.cards[cardId];
   if (!card || !inPlay(card.zone) || !flagged(game, cardId, "neverEngaged")) return null;
   const totals = totalsWords(STATS.map(([key, label]) => ({ name: label, value: modifiedStat(game, card, key, ctx.cards) })), game.questStage != null);
-  const seats = claimerSeats(game, cardId);
+  const seats = consideredSeats(game, cardId);
   const engaged = seats.length > 0 ? consideredPreview(whoWords(game, seats), !flagged(game, cardId, "noThreatContribution")) : "";
   return engaged ? `${totals} ${engaged}` : totals;
 }
