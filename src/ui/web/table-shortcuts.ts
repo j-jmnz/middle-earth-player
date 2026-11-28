@@ -48,16 +48,17 @@ export type Shortcut = { keys: string; does: string; switchable: boolean };
 export const SHORTCUTS: readonly Shortcut[] = [
   { keys: "Space", does: "Presses the main button of the dock: confirm, pass or the next step. If the button asks for a second press, press Space again.", switchable: true },
   { keys: "1 to 9", does: "Presses one of the other buttons of the dock, in order from the left, such as Pass to stop or Cancel.", switchable: true },
-  { keys: "Left and Right arrows", does: "Raise the hand and move along its cards.", switchable: true },
+  { keys: "Left / Right", does: "Raises the hand and moves along its cards.", switchable: true },
   { keys: "Enter", does: "While the arrows hold the hand up: does what a click on the raised card does, such as play it or pick it.", switchable: true },
   { keys: "Up arrow", does: "Shows the raised card large.", switchable: true },
   { keys: "Down arrow", does: "Lowers the hand. Escape does it too.", switchable: true },
-  { keys: "Z", does: "Undo.", switchable: true },
-  { keys: "Ctrl+Z or Cmd+Z", does: "Undo.", switchable: false },
+  { keys: "Z", does: "Undoes the last move.", switchable: true },
+  { keys: "Ctrl+Z or Cmd+Z", does: "Undoes the last move.", switchable: false },
   { keys: "Escape", does: "Closes the top panel, menu or card.", switchable: false },
   { keys: "?", does: "Shows this list.", switchable: true },
 ];
 
 // What the list says under the keys.
 export const SHORTCUTS_NOTE = "A button that you move to with Tab keeps Enter and Space for itself. Space, the numbers and the arrows do nothing while a combat spotlight plays or a menu, panel or card is open. On the quest advance screen, Space is Continue.";
-export const SHORTCUTS_OFF_NOTE = "Keyboard shortcuts are off: only Escape and Ctrl+Z or Cmd+Z work. Turn them on in Settings, Playing.";
+export const SHORTCUTS_OFF_NOTE = "Keyboard shortcuts are off. Only Escape and Ctrl+Z or Cmd+Z work.";
+export const SHORTCUTS_ON_WHERE = "Turn them on in Settings, Playing.";

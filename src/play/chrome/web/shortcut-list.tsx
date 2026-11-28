@@ -1,17 +1,17 @@
 // The list of the table's keyboard shortcuts on the web and the desktop (src/ui/web/table-shortcuts.ts, SHORTCUTS): drawn in the sheet the ? key opens over the table
 // (shortcut-sheet.tsx) on paper, and on the Settings page Playing (src/screens/settings/page.canvaskit.tsx) on the night surface. With Keyboard shortcuts off, the single
-// character keys are drawn faint and a line says so (docs/design-system-table.md, Pointer and keys).
+// character keys are drawn faint and a line says so, and over the table where to turn them on (docs/design-system-table.md, Pointer and keys).
 import { View } from "react-native";
 import { useStore } from "zustand";
 
 import { keyPrefs } from "../../../ui/web/key-prefs.ts";
-import { SHORTCUTS, SHORTCUTS_NOTE, SHORTCUTS_OFF_NOTE } from "../../../ui/web/table-shortcuts.ts";
+import { SHORTCUTS, SHORTCUTS_NOTE, SHORTCUTS_OFF_NOTE, SHORTCUTS_ON_WHERE } from "../../../ui/web/table-shortcuts.ts";
 import { CONTROL_RADIUS } from "../../../ui/radius.ts";
 import { useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { Text } from "../../../ui/text.tsx";
 
-export function ShortcutList({ surface = "night", testID }: { surface?: "night" | "paper"; testID: string }) {
+export function ShortcutList({ surface = "night", where = "settings", testID }: { surface?: "night" | "paper"; where?: "table" | "settings"; testID: string }) {
   const t = useTableTokens();
   const s = useUiScale();
   const on = useStore(keyPrefs, (state) => state.prefs.shortcuts);
@@ -23,7 +23,7 @@ export function ShortcutList({ surface = "night", testID }: { surface?: "night" 
       {SHORTCUTS.map((row) => (
         <View key={row.keys} testID={`${testID}-row`} accessible accessibilityLabel={`${row.keys}: ${row.does}`} className="flex-row items-start" style={{ gap: 12 * s, opacity: on || !row.switchable ? 1 : 0.5 }}>
           <View style={{ width: 120 * s, alignItems: "flex-start" }}>
-            <View style={{ borderRadius: CONTROL_RADIUS, borderWidth: 1 * s, borderColor: paper ? t.inkLabel : t.hairline, paddingHorizontal: 8 * s, paddingVertical: 2 * s }}>
+            <View style={{ borderRadius: CONTROL_RADIUS, borderWidth: 1 * s, borderColor: paper ? t.inkLabel : t.muted, paddingHorizontal: 8 * s, paddingVertical: 2 * s }}>
               <Text className={`text-label font-semibold ${word}`}>{row.keys}</Text>
             </View>
           </View>
@@ -31,7 +31,7 @@ export function ShortcutList({ surface = "night", testID }: { surface?: "night" 
         </View>
       ))}
       <Text testID={`${testID}-note`} className={`text-label ${quiet}`}>
-        {on ? SHORTCUTS_NOTE : SHORTCUTS_OFF_NOTE}
+        {on ? SHORTCUTS_NOTE : where === "table" ? `${SHORTCUTS_OFF_NOTE} ${SHORTCUTS_ON_WHERE}` : SHORTCUTS_OFF_NOTE}
       </Text>
     </View>
   );

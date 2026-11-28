@@ -10,7 +10,7 @@ import { keyPrefs } from "../../ui/web/key-prefs";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store";
 import { tableKey } from "../../ui/web/table-shortcuts";
 import { playLayers } from "../../play/chrome/back-steps";
-import { pressDock } from "../../play/choice/dock/web/dock-slots";
+import { coverDocks, pressDock } from "../../play/choice/dock/web/dock-slots";
 import { relayed } from "../../play/canvas/table-keys";
 import { handState, registerHandGate, runHand } from "../../play/canvas/web/hand-keys";
 import type { BackLayers } from "../../play/chrome/back";
@@ -47,5 +47,11 @@ export function useTableBack(a: TableBackArgs): (event: { nativeEvent: KeyInput 
   // The hand's gate (play/canvas/web/hand-keys.ts) reads the table as it is when a key comes, through an effect event, so it registers once.
   const open = useEffectEvent(() => tableOpen(momentOf(a)));
   useEffect(() => registerHandGate(() => open()), []);
+  // The quest advance screen takes Space for its Continue while its stage asks nothing, so the table's dock under it wears no key labels (dock-slots.ts).
+  const covered = a.advance.shown != null && !a.advance.asks;
+  useEffect(() => {
+    coverDocks(covered);
+    return () => coverDocks(false);
+  }, [covered]);
   return (event) => onKey(a, event, phone);
 }

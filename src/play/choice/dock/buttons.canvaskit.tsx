@@ -117,7 +117,7 @@ export function DockButtons({
     onButton(button);
   };
   // Space and 1 to 9 run the same press (web/dock-keys.tsx).
-  useDockKeys(dock, press);
+  const keysHere = useDockKeys(dock, press);
   const extra = (handler: () => void) => () => {
     if (timer.current) clearTimeout(timer.current);
     setArmed(null);
@@ -175,7 +175,7 @@ export function DockButtons({
         ) : null}
       </View>
       {primary ? (
-        <KeyHint label={primaryReady(dock) ? "Space" : null}>
+        <KeyHint label={primaryReady(dock) ? "Space" : null} here={keysHere} word={primary.label}>
           <PrimaryButton
             label={primary.label}
             testID={primary.testID}
@@ -194,7 +194,7 @@ export function DockButtons({
       {dock.secondary.length > 0 || inline ? (
         <View className="flex-row flex-wrap items-center justify-center gap-2" style={{ marginTop: (dense ? 4 : 6) * s }}>
           {dock.secondary.map((button, index) => (
-            <KeyHint key={button.testID} label={buttonKey(index)} corner>
+            <KeyHint key={button.testID} label={buttonKey(index)} here={keysHere} corner dense={dense}>
               <SecondaryButton label={button.label} testID={button.testID} tone={button.reach ? "phase" : "accent"} tight={dense} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
             </KeyHint>
           ))}
