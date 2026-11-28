@@ -24,7 +24,7 @@ const THIS_ENEMY: PickSpec = { type: "enemy", control: "any", isSource: true };
 const DESTROYS_A_CHARACTER = { trigger: "characterDestroyedByAttack", subject: { type: "character", control: "any" }, condition: { kind: "matches", card: "other", pick: THIS_ENEMY } } as const satisfies Partial<Effect>;
 type Each = Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"];
 const EACH_PLAYER = (instructions: Each): Instruction => ({ verb: "ForEachPlayer", order: "firstFirst", instructions });
-const FLAG = (stat: "wainridersAdvance" | "challengersAdvance" | "circuitEnds"): Instruction => ({ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay", target: "self" });
+const FLAG = (stat: "wainridersAdvance" | "circuitEnds"): Instruction => ({ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay", target: "self" });
 type Damage = Extract<Instruction, { verb: "PlaceWainridersDamage" }>;
 const DAMAGE_STAGE = (amount: Damage["amount"]): Damage => ({ verb: "PlaceWainridersDamage", amount });
 // "Each player discards an ally he controls": each player picks one of his allies; with none nothing is discarded.
@@ -41,7 +41,7 @@ const STAGE_TEST = (code: string, test: Omit<Extract<Instruction, { verb: "Racin
   timing: "forced",
   trigger: "raceStageDefeated",
   subject: "self",
-  instructions: [{ verb: "RacingTest", ...test, base: 1, perStageDone: true }, ...failed.map((instruction) => ({ ...instruction, when: FAILED }) as Instruction), ...extra, { verb: "AdvanceChallengers" }],
+  instructions: [{ verb: "RacingTest", ...test, base: 1, perStageDone: true }, ...failed.map((instruction) => ({ ...instruction, when: FAILED }) as Instruction), ...extra, { verb: "FinishRaceStage" }],
 });
 
 export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
@@ -50,8 +50,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     { id: "22064:constant:1", cardCode: "22064", lines: ["22064:A:1"], timing: "constant", instructions: [FLAG("wainridersAdvance")] },
     { id: "22064:forced:1", cardCode: "22064", lines: ["22064:A:2"], timing: "forced", trigger: "endOfPhase", condition: { kind: "phase", is: "Quest" }, instructions: [DAMAGE_STAGE({ stagingEnemyThreat: true })] },
 
-    // 22065 The Challengers. A:1: it advances when the players defeat a race stage, after that stage's racing test (AdvanceChallengers, the last instruction of the stage's own Forced effect). A:2: two circuits win the game, The Wainriders' two lose it (the engine).
-    { id: "22065:constant:1", cardCode: "22065", lines: ["22065:A:1"], timing: "constant", instructions: [FLAG("challengersAdvance")] },
+    // 22065 The Challengers. A:1: Forced: it advances when the players defeat a race stage, once that stage's own Forced effect (its racing test) is done (`raceStageDone`). A:2: two circuits win the game, The Wainriders' two lose it (the engine).
+    { id: "22065:forced:1", cardCode: "22065", lines: ["22065:A:1"], timing: "forced", trigger: "raceStageDone", instructions: [{ verb: "AdvanceChallengers" }] },
     { id: "22065:constant:2", cardCode: "22065", lines: ["22065:A:2"], timing: "constant", instructions: [FLAG("circuitEnds")] },
 
     // 22066 Wainrider Champion (Immune to player card effects and Indestructible are keywords). A:1: X is 2 per player, its Threat and Defense. A:2: it cannot leave the staging area (copied). A:3: while The Challengers is at The Wainriders' stage it is considered engaged with each player: it

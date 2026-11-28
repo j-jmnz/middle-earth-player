@@ -1,5 +1,5 @@
 // The pieces The Vengeance of Mordor cycle adds (src/catalog/families/mordor.ts): a treachery of the encounter discard pile attached to an enemy, a lasting effect held by a class of cards, and the verbs and the condition of Danger in Dorwinion.
-import { pck, type ConditionTemplates, type Samples, type Templates } from "../family-kit.ts";
+import { amt, pck, type ConditionTemplates, type Samples, type Templates } from "../family-kit.ts";
 import { str } from "../kit.ts";
 
 const HOLDERS: Record<string, string> = {
@@ -30,17 +30,44 @@ export const MORDOR_TEMPLATES: Templates = {
   PutUnderDial: (i) => ({ text: `the top ${i.count} cards of the acting player's deck are placed facedown under his threat dial (they lie under this card, still his, in the order of his deck)`, read: ["count"] }),
   DiscardUnderDial: () => ({ text: "the top card under the acting player's threat dial goes to his discard pile (nothing with none under it); the cards under the dials go back into their owners' decks, shuffled, when this card is defeated", read: [] }),
   DiscardCopiesOfLooked: () => ({ text: "the acting player discards each card in his hand, and each card he controls in play, with the title of a card the last discard took from the top of his deck", read: [] }),
+  BuildCircuit: () => ({ text: "the circuit is built: the six quest stages take their places in it (stage 1 to 6, counterclockwise) and the table holds the circuit, which switches the rules of the race on (Setup only)", read: [] }),
+  PlaceCircuitObjectives: (i) => ({ text: `the set-aside objectives ${(i.codes as readonly string[]).map(str).join(" and ")} enter play in the staging area at the first stage of the circuit, each having gone through no stage yet (Setup only)`, read: ["codes"] }),
+  RacingTest: (i) => ({
+    text: `the first player makes a racing ${str(i.stat)} test: he exhausts one ready character he controls (he chooses; with none X is 0) and discards the top X cards of the encounter deck one at a time, X the ${str(i.stat)} of that character (an empty deck is refilled from the discard pile); to pass the discarded cards must show ${i.base} ${String(i.result).toUpperCase()} result${Number(i.base) === 1 ? "" : "s"} (a WILD counts as both, a card with no mark as neither)${i.perStageDone === true ? ", plus 1 more for each stage the players completed this round" : ""}, plus 1 more for each card in the staging area that holds racingExtraResult; the table then holds racePassed or raceFailed for the instructions after it`,
+    read: ["stat", "result", "base", "perStageDone"],
+  }),
+  PlaceWainridersDamage: (i, ctx) => ({ text: `${amt(i.amount, ctx)} damage is placed on the stage The Wainriders is at (it advances once the damage equals the stage's quest points)`, read: ["amount"] }),
+  RemoveWainridersDamage: (i, ctx) => ({ text: `${amt(i.amount, ctx)} damage is removed from the stage The Wainriders is at (never below 0)`, read: ["amount"] }),
+  UndefeatRaceStage: () => ({ text: "the current race stage is not defeated: all progress on it is discarded and it stays the current quest, The Challengers where it is", read: [] }),
+  AdvanceChallengers: () => ({ text: "the race stage the players defeated is done: The Challengers goes through it (the second circuit's stage 6 wins the game), moves to the next stage in the circuit and, when the racing test was passed, the excess progress is placed on that stage", read: [] }),
+  FinishRaceStage: () => ({ text: "the stage's Forced effect is done: the table hears that the race stage is done, which The Challengers answers", read: [] }),
   ModifyHeld: (i) => ({ text: `${HOLDERS[String(i.holders)] ?? str(i.holders)} gets ${Number(i.amount) > 0 ? "+" : ""}${i.amount} ${str(i.stat)}${i.until === "endOfPhase" ? " until the end of the phase" : ""}`, read: ["stat", "amount", "holders", "until"] }),
 };
 
+const CIRCUIT: Record<string, string> = {
+  ahead: "The Challengers is ahead of The Wainriders (it has gone through more stages of the circuit than they have)",
+  sameStage: "The Challengers is at the same stage of the circuit as The Wainriders",
+  racePassed: "the last racing test was passed",
+  raceFailed: "the last racing test was failed",
+};
+
 export const MORDOR_CONDITIONS: ConditionTemplates = {
+  circuit: (c) => ({ text: `${CIRCUIT[String(c.is)] ?? str(c.is)} (false in a game with no circuit)`, read: ["is"] }),
   controlsOutnumberStaging: () => ({ text: "the players control more locations than the staging area holds (the active location is not in the staging area)", read: [] }),
   raisedThreatThisRound: () => ({ text: "the acting player raised their threat this round, by any effect or cost (false unless the table holds the flag noteThreatRaised)", read: [] }),
 };
 
-export const MORDOR_CONDITION_SAMPLES: Samples = { raisedThreatThisRound: [{ kind: "raisedThreatThisRound" }], controlsOutnumberStaging: [{ kind: "controlsOutnumberStaging" }] };
+export const MORDOR_CONDITION_SAMPLES: Samples = { circuit: [{ kind: "circuit", is: "ahead" }, { kind: "circuit", is: "sameStage" }, { kind: "circuit", is: "racePassed" }, { kind: "circuit", is: "raceFailed" }], raisedThreatThisRound: [{ kind: "raisedThreatThisRound" }], controlsOutnumberStaging: [{ kind: "controlsOutnumberStaging" }] };
 
 export const MORDOR_SAMPLES: Samples = {
+  BuildCircuit: [{ verb: "BuildCircuit" }],
+  PlaceCircuitObjectives: [{ verb: "PlaceCircuitObjectives", codes: ["22064", "22065"] }],
+  RacingTest: [{ verb: "RacingTest", stat: "defense", result: "straight", base: 1, perStageDone: true }, { verb: "RacingTest", stat: "attack", result: "turn", base: 1 }],
+  PlaceWainridersDamage: [{ verb: "PlaceWainridersDamage", amount: 3 }],
+  RemoveWainridersDamage: [{ verb: "RemoveWainridersDamage", amount: { dealt: true } }],
+  UndefeatRaceStage: [{ verb: "UndefeatRaceStage" }],
+  AdvanceChallengers: [{ verb: "AdvanceChallengers" }],
+  FinishRaceStage: [{ verb: "FinishRaceStage" }],
   AddRandomSetAsideToStaging: [{ verb: "AddRandomSetAsideToStaging", trait: "Plot" }],
   ConvertAttachedAlly: [{ verb: "ConvertAttachedAlly" }],
   ReturnConvertedAlly: [{ verb: "ReturnConvertedAlly" }, { verb: "ReturnConvertedAlly", ifOwnerGone: true }],

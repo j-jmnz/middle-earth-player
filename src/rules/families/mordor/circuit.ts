@@ -129,7 +129,12 @@ function swapStage(state: ScenarioState, from: CardInstance, to: CardInstance): 
   return updateCards(swapped, [[from.id, { zone: "questDeck" }], [to.id, { zone: "questStage", face: "B" }]]);
 }
 
-/** AdvanceChallengers: the current race stage is done (the last verb of its Forced effect, after the racing test and what a failed test does). The Challengers goes through the stage: the second lap's end wins the game; otherwise it moves to the next stage and, when the test was passed, the excess progress goes there. A stage with less progress than quest points (22080:B:2 undefeated it) does nothing. */
+/** FinishRaceStage: the table hears that the stage's Forced effect is done, so The Challengers' own Forced effect advances it. */
+export function finishRaceStage(state: ScenarioState): ScenarioState {
+  return circuitOn(state) ? queueEvent(state, { trigger: "raceStageDone", seat: null }) : state;
+}
+
+/** AdvanceChallengers: the current race stage is done (The Challengers' Forced effect, after the stage's racing test and what a failed test does). The Challengers goes through the stage: the second lap's end wins the game; otherwise it moves to the next stage and, when the test was passed, the excess progress goes there. A stage with less progress than quest points (22080:B:2 undefeated it) does nothing. */
 export function advanceChallengers(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const stage = circuitOn(state) && state.questStage ? state.cards[state.questStage] : undefined;
   const challengers = objectiveOf(state, CHALLENGERS);

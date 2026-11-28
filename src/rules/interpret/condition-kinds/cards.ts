@@ -62,8 +62,8 @@ export const cardHandlers = {
     if (condition.inStaging != null && (card.zone === "staging") !== condition.inStaging) return false;
     // "While attached enemy is engaged with you": an enemy filter's `engaged` is read against the actor here too.
     if (condition.pick?.type === "enemy" && condition.pick.engaged && !engagedAs(state, id, condition.pick.engaged, scope.actor)) return false;
-    // `isSource` (the fortress family's pick hook, 143036:A:2) reads the scope's source; every other filter reads none.
-    const sourceId = condition.pick?.isSource ? scope.sourceId : null;
+    // `isSource` (the fortress family's pick hook, 143036:A:2) and `isHost` ("the enemy this Chariot is attached to", 22073:A:2) read the scope's source; every other filter reads none.
+    const sourceId = condition.pick?.isSource || condition.pick?.isHost ? scope.sourceId : null;
     return condition.pick == null || matchesPick(state, id, condition.pick, { seat: scope.actor, sourceId, counting: true }, ctx);
   },
   attachedToHero: (state, condition, _scope, ctx) =>

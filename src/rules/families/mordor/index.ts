@@ -10,7 +10,7 @@ import type { RulesFamily } from "../../interpret/family-manifest.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
 import { attachTreachery } from "./attach.ts";
-import { advanceChallengers, buildCircuit, circuitAmount, circuitCondition, circuitSweep, placeCircuitObjectives, placeWainridersDamage, removeWainridersDamage, undefeatRaceStage } from "./circuit.ts";
+import { advanceChallengers, buildCircuit, finishRaceStage, circuitAmount, circuitCondition, circuitSweep, placeCircuitObjectives, placeWainridersDamage, removeWainridersDamage, undefeatRaceStage } from "./circuit.ts";
 import { racingTest } from "./race.ts";
 import { convertAttachedAlly, returnConvertedAlly } from "./convert.ts";
 import { modifyHeld } from "./held.ts";
@@ -80,6 +80,8 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return undefeatRaceStage(state);
     case "AdvanceChallengers":
       return advanceChallengers(state, ctx, steps);
+    case "FinishRaceStage":
+      return finishRaceStage(state);
     default:
       return null;
   }
@@ -87,7 +89,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "mordor",
-  verbs: ["AttachTreachery", "ModifyHeld", "AddRandomSetAsideToStaging", "ConvertAttachedAlly", "ReturnConvertedAlly", "ResolveActiveTravel", "KeepDealtShadow", "ResolveHeldShadowEffects", "PlaceResourcePerDiscarded", "RevealFacedownUnder", "BarDamageToEngaged", "ShuffleStagesUnder", "PickLowestDefense", "RevealPowerOfMordor", "PutUnderDial", "DiscardUnderDial", "DiscardCopiesOfLooked", "AttachShadowToAttacker", "BuildCircuit", "PlaceCircuitObjectives", "RacingTest", "PlaceWainridersDamage", "RemoveWainridersDamage", "UndefeatRaceStage", "AdvanceChallengers"],
+  verbs: ["AttachTreachery", "ModifyHeld", "AddRandomSetAsideToStaging", "ConvertAttachedAlly", "ReturnConvertedAlly", "ResolveActiveTravel", "KeepDealtShadow", "ResolveHeldShadowEffects", "PlaceResourcePerDiscarded", "RevealFacedownUnder", "BarDamageToEngaged", "ShuffleStagesUnder", "PickLowestDefense", "RevealPowerOfMordor", "PutUnderDial", "DiscardUnderDial", "DiscardCopiesOfLooked", "AttachShadowToAttacker", "BuildCircuit", "PlaceCircuitObjectives", "RacingTest", "PlaceWainridersDamage", "RemoveWainridersDamage", "UndefeatRaceStage", "AdvanceChallengers", "FinishRaceStage"],
   run,
   condition: (state, condition, scope, ctx) => mordorCondition(state, condition, scope) ?? circuitCondition(state, condition, scope) ?? guardCondition(state, condition, scope) ?? controlsOutnumberStaging(state, condition, ctx),
   amount: (state, found, _scope, ctx) => discardedTypesAmount(state, found, ctx) ?? circuitAmount(state, found, ctx),

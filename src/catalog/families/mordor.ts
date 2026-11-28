@@ -68,14 +68,17 @@ const VERBS = [
   z.strictObject({ verb: z.literal("RemoveWainridersDamage"), amount: amountSchema, ...when }),
   // "this stage is not defeated and all progress here is discarded" (22080:B:2): the current race stage loses all its progress and stays the current quest, The Challengers where it is.
   z.strictObject({ verb: z.literal("UndefeatRaceStage"), ...when }),
-  // "advance this card to the next quest stage in the circuit" (22065:A:1): the race stage the players defeated is done (a lap with stage 6, the win at the second); The Challengers moves to the next stage and, when the racing test was passed, the excess progress goes on it. Run last by the stage's own Forced effect, so the racing test and
-  // its failure effect come first (vom.racing-x-tests-example).
+  // "advance this card to the next quest stage in the circuit" (22065:A:1): the race stage the players defeated is done (a lap with stage 6, the win at the second); The Challengers moves to the next stage and, when the racing test was passed, the excess progress goes on it. Heard after `raceStageDone`.
   z.strictObject({ verb: z.literal("AdvanceChallengers"), ...when }),
+  // The last instruction of a race stage's Forced effect, after its racing test and what a failed test does: the table hears `raceStageDone`, which The Challengers' Forced effect answers. The order is fixed by it: The Challengers cannot advance before the stage's test is made (vom.racing-x-tests-example).
+  z.strictObject({ verb: z.literal("FinishRaceStage"), ...when }),
 ] as const;
 
 const TRIGGERS = [
   // About a race stage that is the current quest and has as much progress as quest points, in the quest phase (22075:B:2 to 22080:B:2: "Forced: When this stage is defeated"); queued by the settle sweep of families/mordor/circuit.ts.
   "raceStageDefeated",
+  // About no card: a race stage's Forced effect is done (FinishRaceStage); The Challengers advances (22065:A:1).
+  "raceStageDone",
 ] as const;
 
 const FLAGS = [
@@ -122,9 +125,8 @@ const FLAGS = [
   "racingExtraResult",
   // On a quest stage with Race (22075:B:1): the Race keyword's bar on player card effects that place progress on it (src/rules/families/mordor/circuit.ts).
   "race",
-  // On The Wainriders and The Challengers: the lines the engine runs (22064:A:1, 22065:A:1, 22065:A:2); the record holds the flag so the line has an owner.
+  // On The Wainriders and The Challengers: the lines the engine runs (22064:A:1, 22065:A:2); the record holds the flag so the line has an owner.
   "wainridersAdvance",
-  "challengersAdvance",
   "circuitEnds",
 ] as const;
 

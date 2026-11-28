@@ -15,6 +15,7 @@ const CAPTURED: Readonly<Record<string, string>> = {
 export function familyAmount(expr: Obj): Made | null {
   if (typeof expr.captured === "string") return { text: CAPTURED[expr.captured] ?? str(expr.captured), read: ["captured"] };
   if (expr.excessOf === "subject") return { text: "the damage on the card the event is about beyond its printed hit points", read: ["excessOf"] };
+  if (expr.stagingEnemyThreat === true) return { text: "the total Threat of the enemies in the staging area (no location, and no enemy that adds no Threat there)", read: ["stagingEnemyThreat"] };
   if (expr.excess === true) return { text: "the damage the attack in progress sent on past its defender", read: ["excess"] };
   if (expr.grappled === true) return { text: "the number of enemies grappled with locations in the staging area", read: ["grappled"] };
   if (expr.islandLeft === true) return { text: "the total Threat of the locations to the left of the active location, in its row on the Island Map", read: ["islandLeft"] };
