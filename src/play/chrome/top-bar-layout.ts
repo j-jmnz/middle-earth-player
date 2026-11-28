@@ -164,13 +164,19 @@ const CAPTION_CHAR = 0.5 * LABEL_SIZE + 0.4;
 export const CAPTION_WORDS = DIAL_SIZE + 2 * CAPTION_OVER - 2 * CAPTION_PAD;
 const fitsCaption = (words: string): boolean => Math.ceil(words.length * CAPTION_CHAR) <= CAPTION_WORDS;
 
+/** A seat's count mark ("P1 7", "P2 0/1") with a " · " between the seat and its count, so "P1 1" never reads as "P11". Any other label stays as it is. */
+export function spacedSeatMark(label: string): string {
+  return label.replace(/^(P\d+) (\d[\d/]*)$/, "$1 \u00b7 $2");
+}
+
 /**
  * The words a dial's caption shows: its `short` name when it has one, else its label when that fits, else the label up to the " · " that splits a name from its detail ("Gate · HP" is "Gate"). A label with no such split that is still too long
  * shows whole and shrinks to fit (table-chrome.tsx); give the dial a `short`.
  */
 export function captionOf(label: string, short?: string): string {
   if (short != null && short !== "") return short;
-  if (fitsCaption(label)) return label;
+  const spaced = spacedSeatMark(label);
+  if (fitsCaption(spaced)) return spaced;
   const head = label.split(" \u00b7 ")[0] ?? label;
   return head === "" ? label : head;
 }

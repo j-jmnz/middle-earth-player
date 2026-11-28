@@ -1,4 +1,4 @@
-// Rules: rr.travel, rr.active-location, rr.explored, rr.search, rr.cancel, rr.engaged, rr.drawing-cards, rr.first-player, rr.action (data/rules/entries.json). The
+// Rules: rr.travel, rr.active-location, rr.explored, rr.search, rr.cancel, faq.cancel-encounter-card, rr.engaged, rr.drawing-cards, rr.first-player, rr.action (data/rules/entries.json). The
 // Oath's locations on a table of plain-number heroes (test/scenarios/the-oath/scene.ts): Travel costs, Responses, the Quest Action of Spider Den and The Eaves of Mirkwood.
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -59,9 +59,12 @@ describe("The Eaves of Mirkwood bars only the cancels (41010:A:1, rr.cancel)", (
   // "blade" hears the Shadow window with a Response that only raises Defense (Round Shield, 19118:response:1) and one that cancels the effect.
   const shield: Effect = { id: "blade:response:1", cardCode: "blade", lines: ["blade:A:1"], timing: "response", trigger: "shadowPending", cost: { kind: "exhaustSelf" }, instructions: [{ verb: "ModifyStat", stat: "defense", amount: 2, until: "endOfAttack", target: "host" }] };
   const cancels: Effect = { id: "blade:response:2", cardCode: "blade", lines: ["blade:A:2"], timing: "response", trigger: "shadowPending", instructions: [{ verb: "CancelEffect" }] };
-  const offeredIn = (layout: OathLayout, trigger: "shadowPending" | "whenRevealedPending") => {
+  // The Responses to a card just revealed (encounterRevealed): one that cancels it like Frodo Baggins' (141001:response:1) and The Master Ring's (21009:response:1), and one that does not, like Merry's (10001:response:1).
+  const cancelsCard: Effect = { ...cancels, id: "blade:response:4", trigger: "encounterRevealed" };
+  const watchesCard: Effect = { ...shield, id: "blade:response:5", trigger: "encounterRevealed" };
+  const offeredIn = (layout: OathLayout, trigger: "shadowPending" | "whenRevealedPending" | "encounterRevealed") => {
     const made = make({ ...layout, attachments: ["blade"] });
-    const ctx = { ...made.ctx, effects: [...made.ctx.effects, shield, cancels, { ...cancels, id: "blade:response:3", trigger: "whenRevealedPending" as const }] };
+    const ctx = { ...made.ctx, effects: [...made.ctx.effects, shield, cancels, { ...cancels, id: "blade:response:3", trigger: "whenRevealedPending" as const }, cancelsCard, watchesCard] };
     const opened = offerResponses(made.state, { trigger, seat: 0 }, ctx, []);
     const top = opened.stack[opened.stack.length - 1];
     return top?.data.kind === "responses" ? top.data.offers.map((offer) => offer.effectId).sort() : [];
@@ -75,6 +78,11 @@ describe("The Eaves of Mirkwood bars only the cancels (41010:A:1, rr.cancel)", (
   it("opens no When Revealed window for a cancel alone, and keeps it for the rest", () => {
     expect(offeredIn({}, "whenRevealedPending")).toEqual(["blade:response:3"]);
     expect(offeredIn({ active: "41010" }, "whenRevealedPending")).toEqual([]);
+  });
+
+  it("offers no cancel of the whole revealed card (141001:response:1, 21009:response:1) while it is active, and still offers a Response that does not cancel it (faq.cancel-encounter-card)", () => {
+    expect(offeredIn({}, "encounterRevealed")).toEqual(["blade:response:4", "blade:response:5"]);
+    expect(offeredIn({ active: "41010" }, "encounterRevealed")).toEqual(["blade:response:5"]);
   });
 
   it("does not offer the paid cancel of an encounter card's own effect (141077:A:2), and does when The Eaves of Mirkwood is not active", () => {

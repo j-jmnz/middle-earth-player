@@ -10,6 +10,7 @@ Vengeance of Mordor part 6 (Challenge of the Wainriders, `CotW`), standalone onl
 
 - Race stages cannot be defeated outside the quest phase, progress cannot be placed on them by player card effects, and a defeated stage stays in play with its progress removed at the end of the phase (`vom.race-keyword`).
 - Each stage's Forced effect makes a racing X test (`vom.racing-x-tests`). Wainrider Champion has Threat and Defense X, 2 per player, and is Indestructible.
+- The racing result in the lower right-hand corner of a card is `racingMark` in the ledger (`data/printed/vengeance-of-mordor.json`, read from each scan; `none` when the corner prints none) and `keywords.racingMark` (`straight`, `turn`, `wild`) on the card. STRAIGHT: Chariot Driver, Veteran Wainrider, Narrow Pass, Crowded Track, Wainrider Chariot. TURN: Aggressive Racer, Ravine Ledge. WILD: The Champion's Cunning. The objectives, Wainrider Champion and the Rolling Plains and Riders of Rhûn cards (A Shadow in the East prints) print none.
 
 ## Readings
 

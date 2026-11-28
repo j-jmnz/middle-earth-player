@@ -21,7 +21,7 @@ import type { SeatThreat } from "../store/selectors.ts";
 import { threatDelta, threatDeltaWords, threatLevel, threatMeter, threatSound, type ThreatLevel } from "../readouts/threat-level.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { withAlphaHex, type TableToken, type TableTokens } from "../../ui/tokens.ts";
-import { badgeFoot, CAPTION_LINE, CAPTION_OVER, CAPTION_PAD, captionOf, DIAL_PAD, DIAL_SIZE, HEADING_BADGE_OVER, HEADING_LABEL_W } from "./top-bar-layout.ts";
+import { badgeFoot, CAPTION_LINE, CAPTION_OVER, CAPTION_PAD, captionOf, DIAL_PAD, DIAL_SIZE, HEADING_BADGE_OVER, HEADING_LABEL_W, spacedSeatMark } from "./top-bar-layout.ts";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
@@ -348,7 +348,7 @@ function ThreatDial({
       <View className="items-start gap-0.5">
         <View className="flex-row items-center gap-1">
           {/* A seat's label (P1) and Life or Burden stand beside their dials; the lone threat dial is a number and is named "Threat" to a screen reader. */}
-          {(label === "Threat" && icon === "threat") || captioned === true ? null : <Text className={`text-label ${role === "acting" ? "text-accent" : role === "viewing" ? "text-bone" : "text-muted"}`}>{label}</Text>}
+          {(label === "Threat" && icon === "threat") || captioned === true ? null : <Text className={`text-label ${role === "acting" ? "text-accent" : role === "viewing" ? "text-bone" : "text-muted"}`}>{spacedSeatMark(label)}</Text>}
           {ring ? (
             <View testID={`${id}-ring`}>
               <GameIcon name={ringMark} size={12 * s} tint={ringMark === "oneRing" ? "accent" : "bone"} />

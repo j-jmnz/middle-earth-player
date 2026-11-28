@@ -853,6 +853,116 @@
     },
     {
       "match": {
+        "code": "21043"
+      },
+      "set": {
+        "questPoints": 6
+      },
+      "reason": "Hall of Beorn gives the encounter side quest Shadow of Fear no quest points. The scan prints a quest points box of 6 and Victory 10, so progress can be placed on it and it can be defeated.",
+      "source": "scan 21043.A (data/printed/vengeance-of-mordor.json)"
+    },
+    {
+      "match": {
+        "code": "21052"
+      },
+      "set": {
+        "questPoints": 5
+      },
+      "reason": "Hall of Beorn gives the encounter side quest Unwelcome Travelers no quest points. The scan prints a quest points box of 5 and Victory 10, so progress can be placed on it and it can be defeated.",
+      "source": "scan 21052.A (data/printed/vengeance-of-mordor.json)"
+    },
+    {
+      "match": {
+        "code": "22048"
+      },
+      "set": {
+        "questPoints": 10
+      },
+      "reason": "Hall of Beorn gives the encounter side quest Cat and Mouse no quest points. The scan prints a quest points box of 10 and Victory 10, so progress can be placed on it and it can be defeated.",
+      "source": "scan 22048.A (data/printed/vengeance-of-mordor.json)"
+    },
+    {
+      "match": {
+        "code": "22092"
+      },
+      "set": {
+        "questPoints": 3
+      },
+      "reason": "Hall of Beorn gives the encounter side quest The Tunnels of Torech Gorgor no quest points. The scan prints a quest points box of 3 and Victory 10, so progress can be placed on it and it can be defeated.",
+      "source": "scan 22092.A (data/printed/vengeance-of-mordor.json)"
+    },
+    {
+      "match": {
+        "code": "22093"
+      },
+      "set": {
+        "questPoints": 4
+      },
+      "reason": "Hall of Beorn gives the encounter side quest A Haunt for Beasts no quest points. The scan prints a quest points box of 4 and Victory 10, so progress can be placed on it and it can be defeated.",
+      "source": "scan 22093.A (data/printed/vengeance-of-mordor.json)"
+    },
+    {
+      "match": {
+        "code": "22094"
+      },
+      "set": {
+        "questPoints": 6
+      },
+      "reason": "Hall of Beorn gives the encounter side quest Overwhelming Darkness no quest points. The scan prints a quest points box of 6 and Victory 10, so progress can be placed on it and it can be defeated.",
+      "source": "scan 22094.A (data/printed/vengeance-of-mordor.json)"
+    },
+    {
+      "match": {
+        "code": "22158"
+      },
+      "set": {
+        "questPoints": 4
+      },
+      "reason": "Hall of Beorn gives the encounter side quest The Dungeons of Dol Rhugar no quest points. The scan prints a quest points box of 4 and Victory 10, so progress can be placed on it and it can be defeated.",
+      "source": "scan 22158.A (data/printed/vengeance-of-mordor.json)"
+    },
+    {
+      "match": {
+        "code": "22161"
+      },
+      "set": {
+        "questPoints": 6
+      },
+      "reason": "Hall of Beorn gives the stage Castle Garrison no quest points. The scan of side B (the revealed stage) prints a quest points box of 6 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated.",
+      "source": "scan 22161.B (data/printed/vengeance-of-mordor.json)"
+    },
+    {
+      "match": {
+        "code": "22162"
+      },
+      "set": {
+        "questPoints": 10
+      },
+      "reason": "Hall of Beorn gives the stage Lethal Counterattack no quest points. The scan of side B (the revealed stage) prints a quest points box of 10 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated.",
+      "source": "scan 22162.B (data/printed/vengeance-of-mordor.json)"
+    },
+    {
+      "match": {
+        "code": "22163"
+      },
+      "set": {
+        "questPoints": 12
+      },
+      "reason": "Hall of Beorn gives the stage No Quarter no quest points. The scan of side B (the revealed stage) prints a quest points box of 12 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated.",
+      "source": "scan 22163.B (data/printed/vengeance-of-mordor.json)"
+    },
+    {
+      "match": {
+        "code": "22164"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "Hall of Beorn gives the stage Stronghold of Mordor no quest points. The scan of side B (the revealed stage) prints a quest points box of 8 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated.",
+      "source": "scan 22164.B (data/printed/vengeance-of-mordor.json)"
+    },
+    {
+      "match": {
         "code": "21065"
       },
       "set": {

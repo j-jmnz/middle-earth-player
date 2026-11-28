@@ -9,6 +9,7 @@ Vengeance of Mordor part 3 (A Shadow in the East), standalone only, on Easy and 
 ## Data
 
 - Thane Ulchor has Indestructible and is immune to player card effects; Hall of Horrors and Thane Ulchor read X from the quest stages in the victory display.
+- Stage 1 (The Forgotten Temple, 21080) prints no quest points on 1A and a dash in the shield of 1B, so `questPoints` stays null: progress cannot be placed on it and its Forced line (2 resource tokens) advances it.
 - Each stage 2B stops progress while there are 4 quest stages in the victory display; Tribute to Mordor cannot be the active quest while Thane Ulchor has hit points.
 
 ## Readings
@@ -55,9 +56,9 @@ Each piece a record creates, with the line that creates it (`docs/agents/agent-b
 - **Temple dial** (`21080:B:2`): the resources on stage 1B against the 2 that advance the quest; a goal dial.
 - **Cap dial** (`21085:B:2`): the progress stage 2B took this round against the cap X, from the Forced effect (`stageProgressCap`); "near" at the cap.
 - **Seat marks**: one for each seat, the first that applies of Narrow Opening, Lost in the Dark and Covered in Darkness; the note and the spoken words hold every piece that applies.
-- **Seat mark, cards under the threat dial** (`21065:A:1`, `21065:A:2`): a count for each seat, "P1 7" (solo "Dark 7"); the cards are never shown. They lie facedown under the side quest (zone `under`, owner the seat).
-- **Seat mark, Narrow Opening** (`21062:A:1`): "P1 0/1" the cards a seat played this round against the 1 allowed, while the location is active.
-- **Seat mark, Covered in Darkness** (`21070:A:2`): "P1 0/1" (solo "Lower 0/1") the threat the seat's card effects took off this round against the 1 allowed.
+- **Seat mark, cards under the threat dial** (`21065:A:1`, `21065:A:2`): a count for each seat, "P1 · 7" (solo "Dark 7"); the cards are never shown. They lie facedown under the side quest (zone `under`, owner the seat).
+- **Seat mark, Narrow Opening** (`21062:A:1`): "P1 · 0/1" the cards a seat played this round against the 1 allowed, while the location is active.
+- **Seat mark, Covered in Darkness** (`21070:A:2`): "P1 · 0/1" (solo "Lower 0/1") the threat the seat's card effects took off this round against the 1 allowed.
 - **Quest stages in the victory display** (`21054:A:2`, `21056:A:1`): no widget; the victory pile shows the cards and Ulchor's note and Hall of Horrors' pick say the number now.
 - **Owner on a pick that spans seats**: the Easterling ties (`21022:A:3`, `21023:A:3`, `21024:A:2`, `21060:A:2`) and Place of Evil's Choose (`21057:A:1`) are the first player's for the group and not `owned`; the picks of one player's own (`21056:A:1`, `21068:A:1`, `21081:B:1`, `21085:B:2`) are `owned`.
 - **Setup records** `141085:A:1` (The One Ring) and `21080:A:1` (the stage 2 cards facedown under stage 1, shown by the quest stack as any facedown stage, and the Power of Mordor deck above) make no other tracker, zone or held card.

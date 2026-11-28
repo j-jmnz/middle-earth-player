@@ -47,7 +47,7 @@ const travelToGate: Rule = (state, ctx, memory) => {
   if (state.window?.kind !== "travel") return null;
   const gate = legalTargets(state, { type: "Travel" }, ctx).find((id) => state.cards[id]?.code === "22014");
   if (gate) return { type: "Travel", locationId: gate };
-  // On stage 2B the players still take locations into their control to outnumber the staging area (22026:B:2), but never City Forum: its travel adds the resources on it as threat and ends the game.
+  // On stage 2B the players still take locations into their control to outnumber the staging area (22026:B:2), but never City Forum: its travel raises each player's threat.
   return state.cards[state.questStage ?? ""]?.code === "22026" ? travelFewestQuestPoints((current, id) => current.cards[id]?.code !== "21046")(state, ctx, memory) : null;
 };
 const rules = (policy: RuinPolicy): Policy => [chooseFirstOrLast(policy.choose), travelToGate, commitAllBut(1), archeryLeastDamaged(), undefendedLeastDamaged(), engageUpTo(), attackAllTogether()];

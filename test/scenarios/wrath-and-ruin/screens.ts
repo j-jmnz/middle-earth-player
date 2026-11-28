@@ -18,7 +18,7 @@ export const screens: ScreenMoment[] = [
   },
   {
     name: "control-marks",
-    note: "22025:B:3: stage 1B, two-handed. The Control dial and each seat's mark \"P1 1\" and \"P2 0\", the locations the seat controls (the count stays in the caption). The first player controls Contested Square.",
+    note: "22025:B:3: stage 1B, two-handed. The Control dial and each seat's mark \"P1 · 1\" and \"P2 · 0\", the locations the seat controls (the count stays in the caption). The first player controls Contested Square.",
     layout: { stage: "22025", side: "B", phase: "Quest", seats: 2, active: FORTIFICATION, staging: [ULCHOR, GATE, HOUSE, TOWER], controlled: [SQUARE] },
   },
   {

@@ -8,6 +8,8 @@ const RETURN = "choose a location you control to return to the staging area. Its
 const MINE_HIGHEST: PickSpec = { type: "location", control: "you", controlled: true, highestThreat: true };
 const TIED = { tied: { count: MINE_HIGHEST } };
 const ULCHOR: PickSpec = { type: "enemy", control: "any", names: ["Thane Ulchor"], staging: true };
+// The enemy making the attack in progress: Under Siege's shadow effect is read after the attack, with the card still dealt to it.
+const ATTACKER: PickSpec = { type: "enemy", control: "any", attackingEnemy: true };
 const CHAMPION: PickSpec = { type: "enemy", control: "any", names: ["Champion of Rhûn"] };
 // Rhûn Backstabber's threat row can eliminate the player (raising by 2 reaches the elimination level): it arms the two-tap warning, which says the game is lost when no other player is left.
 const ELIMINATED_BY_TWO: Condition = { kind: "raiseEliminates", raise: 2 };
@@ -54,8 +56,8 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "21047:travel:1 @1 PickEncounter": { note: "Seedy Tavern: to travel here, choose 1 of the top 5 encounter cards to put facedown under it. The other 4 are shuffled back.", verb: "Hide" },
 
   // 22011:A:2 (Thane Ulchor, Forced after the active location is explored): the first player chooses: discard from the top of the encounter deck until a location is discarded and add it to the staging area, or Ulchor attacks him.
-  "22011:forced:1 @0 Choose": { note: "{card}: the active location was explored. {owner} chooses for all the players: reveal a location from the deck, or {card} attacks {owner} from the staging area." },
-  "22011:forced:1 @0 location": { label: "Discard from the top of the encounter deck until a location is discarded, and add it to the staging area" },
+  "22011:forced:1 @0 Choose": { note: "{card}: the active location was explored. {owner} chooses for all: add the next location from the deck to the staging area, or {card} attacks {owner}." },
+  "22011:forced:1 @0 location": { label: "Add the next location to the staging area" },
   "22011:forced:1 @0 attack": { label: "Thane Ulchor attacks {owner} now ({ulchorAttack} Attack)", named: { ulchor: { pick: ULCHOR, otherwise: "Thane Ulchor" } } },
 
   // 22012:A:1 (Champion of Rhûn, Forced after it engages you): return a location you control to the staging area, or it makes an immediate attack against you.
@@ -68,7 +70,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "22013:forced:1 @0 Pick": { owned: true, note: "Easterling Skirmisher destroyed a character. {tied} of your locations tie for the highest Threat: return one to the staging area. Its progress is removed.", bind: TIED, verb: "Return" },
 
   // 22014:A:4 (Gate of Dorwinion, Travel): Thane Ulchor attacks each player in turn order.
-  "22014:travel:1 @0.0 Pick": { note: "{card}: choose Thane Ulchor. He attacks {owner} now ({ulchorAttack} Attack).", named: { ulchor: { pick: ULCHOR, otherwise: "Thane Ulchor" } }, verb: "Attack" },
+  "22014:travel:1 @0.0 Pick": { note: "{card}: Thane Ulchor attacks {owner} now ({ulchorAttack} Attack).", named: { ulchor: { pick: ULCHOR, otherwise: "Thane Ulchor" } }, verb: "Attack" },
 
   // 22019:A:3 (Fury, When Revealed): attach to the lowest engagement cost Easterling enemy without Fury; the first player chooses among those tied.
   "22019:whenRevealed:1 @0 Pick": {
@@ -89,7 +91,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
     owned: true,
     why: "it was revealed.",
     title: "{card}: assign {left}",
-    note: "Assign {x} damage among characters you control: 1 more than the {locations} locations you control.",
+    note: "Assign {x} damage among characters you control: 1 more than the number of locations you control ({locations}).",
     bind: { x: X_MINE, locations: { count: { type: "location", control: "you", controlled: true } } },
     verb: "Damage",
   },
@@ -97,16 +99,16 @@ export const ASKS: Readonly<Record<string, Ask>> = {
     owned: true,
     why: "it is a shadow card.",
     title: "{card}: assign {left}",
-    note: "Assign {x} damage among characters you control: 1 more than the {locations} locations you control.",
+    note: "Assign {x} damage among characters you control: 1 more than the number of locations you control ({locations}).",
     bind: { x: X_MINE, locations: { count: { type: "location", control: "you", controlled: true } } },
     verb: "Damage",
   },
 
   // 22022:A:2 (Under Siege, Shadow): if the attack destroys a character, its controller returns the highest Threat location he controls.
-  "22022:shadow:1 @1.0 Pick": { owned: true, note: "Under Siege: {host} destroyed a character. {tied} of your locations tie for the highest Threat: return one to the staging area. Its progress is removed.", bind: TIED, verb: "Return" },
+  "22022:shadow:1 @1.0 Pick": { owned: true, note: "Under Siege: {attacker} destroyed a character. {tied} of your locations tie for the highest Threat: return one to the staging area. Its progress is removed.", bind: TIED, named: { attacker: { pick: ATTACKER, otherwise: "The attacking enemy" } }, verb: "Return" },
 
   // 22023:A:2 (Ulchor's Revenge, When Revealed): Thane Ulchor attacks each player that controls a location, in turn order.
-  "22023:whenRevealed:1 @0.0 Pick": { note: "{card}: choose Thane Ulchor. He attacks {owner}, who controls a location ({ulchorAttack} Attack).", named: { ulchor: { pick: ULCHOR, otherwise: "Thane Ulchor" } }, verb: "Attack" },
+  "22023:whenRevealed:1 @0.0 Pick": { note: "{card}: Thane Ulchor attacks {owner}, who controls a location ({ulchorAttack} Attack).", named: { ulchor: { pick: ULCHOR, otherwise: "Thane Ulchor" } }, verb: "Attack" },
 
   // 22025:A:1 (Inside the Walls, Setup): each player adds a different location to the staging area; the encounter deck is shuffled after.
   "22025:setup:1 @0.0 SearchMove": { owned: true, note: "Setup: choose a location from the encounter deck to add to the staging area. It is not revealed. Each player adds a different one.", verb: "Add" },

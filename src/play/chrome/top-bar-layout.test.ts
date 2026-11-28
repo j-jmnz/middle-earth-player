@@ -15,6 +15,7 @@ import {
   CAPTION_OVER,
   CAPTION_WORDS,
   captionOf,
+  spacedSeatMark,
   dialZones,
   keepWidest,
   EDGE_FADE,
@@ -346,6 +347,14 @@ describe("the scenario dials' names (dialZones)", () => {
   it("keeps the captions on the narrowest phone, where the rings alone may scroll", () => {
     const small = dialZones(667 - 2 * 8, four(0), four(DIAL_LABEL_GAP + 30), 1, (667 - 2 * 8) / 2);
     expect(small.captioned).toBe(true);
+  });
+});
+
+describe("spacedSeatMark", () => {
+  it("puts a separator between a seat and its count, and leaves any other label alone", () => {
+    expect(["P1 1", "P2 0/1", "P1 7"].map(spacedSeatMark)).toEqual(["P1 \u00b7 1", "P2 \u00b7 0/1", "P1 \u00b7 7"]);
+    expect(["P1", "Dark 7", "P1 \u00b7 Riddle area", "Time"].map(spacedSeatMark)).toEqual(["P1", "Dark 7", "P1 \u00b7 Riddle area", "Time"]);
+    expect(captionOf("P1 1")).toBe("P1 \u00b7 1");
   });
 });
 

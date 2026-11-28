@@ -65,6 +65,13 @@ export function optionalEngageNote(game: ScenarioState, ctx: ReduceContext, name
   return parts.join(" ");
 }
 
+// Who chooses among enemies tied by the rules: the attacked seat for an attack (the engine gives it that seat, `enemyStep`), the first player for an engagement.
+export function chooseEnemyNote(game: Pick<ScenarioState, "seatCount" | "firstPlayer">, window: { reason: "engagement" | "attack"; seat: number }): string {
+  if (game.seatCount <= 1) return "Choose among the enemies tied by the rules.";
+  const seat = window.reason === "attack" ? window.seat : game.firstPlayer;
+  return `Player ${seat + 1} chooses among enemies tied by the rules.`;
+}
+
 // What a look window shows: a shadow card dealt to an enemy, the top of a player's deck, or the top of the encounter deck.
 export function lookNote(game: ScenarioState, cardIds: readonly string[], seat: number, side?: "A"): string {
   if (side === "A") return "The facedown side of a Lost Island. Nothing on it happens and it stays facedown.";

@@ -339,7 +339,8 @@ export function Badges({
   const strip = 15 * s;
   const label = questPoints != null ? (stripText(slot, questPoints, owner, stageLoses ?? false) ?? "") : "";
   // Rows that fit between the title band (or the top edge of a short card) and the resource token and the foot pills (badgeLayout).
-  const { top: first, rows: room } = badgeLayout(h, s, pill, stop, covered, titleRows);
+  const pills = effects.stats.length + effects.flags.length;
+  const { top: first, rows: room } = badgeLayout(h, s, pill, { stop, covered, titleRows, pills });
   // The part of the card the pills may use: right of the token and left of the next card in the row on a covered card, else the whole card.
   const shift = covered?.left ?? 0;
   const avail = covered ? covered.width - shift : w;

@@ -3,6 +3,7 @@
 // The numbers Wrath and Ruin keeps in view: the locations the players control against the locations in the staging area (which gate stage 1B, the Gate of Dorwinion's travel and X), stage 2B's progress against the 12 the Gate needs, a mark on each seat of the locations it controls (two-handed) and
 // the preview of Gate of Dorwinion and of the two locations that return. A controlled location lies in its player's play row and its preview and banner come from Assault on Osgiliath's hooks (readouts/against-the-shadow/osgiliath.ts, which this scenario shares).
 // The engine decided every number (the controlled locations, the staging area, `progress`); nothing here changes one. Empty in any other scenario. Pure, so a test reads it.
+import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { livingSeats } from "../../../rules/core/state.ts";
@@ -11,7 +12,7 @@ import { stagedLocationCount } from "../../../rules/families/mordor/outnumber.ts
 import { controllerOf, controlledLocations } from "../../../rules/families/pelargir/location-control.ts";
 import type { TableDial } from "../dials.ts";
 import type { HandMark } from "../isengard.ts";
-import { controlLimitWords, controlMarkLabel, controlMarkWords, controlWords, gateCardWords, gateLimitWords, gateWords, HOUSE_HELD, SQUARE_HELD } from "./wrath-words.ts";
+import { controlLimitWords, controlMarkLabel, controlMarkWords, controlWords, gateCardWords, gateLimitWords, gateWords, houseHeld, squareHeld } from "./wrath-words.ts";
 
 const SCENARIO = "wrath-and-ruin";
 const STAGE_1 = "22025";
@@ -32,7 +33,7 @@ export function wrathDials(game: ScenarioState, ctx: ReduceContext, nameOf: (cod
   const held = controlledLocations(game);
   const staged = stagedLocationCount(game, ctx);
   const dials: TableDial[] = [
-    { id: "control", testID: "wrath-control", label: "Control", name: `Locations the players control, against more than the ${staged} in the staging area:`, value: held.length, limit: staged + 1, goal: true, limitWords: controlLimitWords(staged), cardId: stage.id, note: controlWords(held.map((id) => nameIn(ctx, game, id)), staged) },
+    { id: "control", testID: "wrath-control", label: "Control", name: "Locations the players control", value: held.length, limit: staged + 1, goal: true, limitWords: controlLimitWords(staged), cardId: stage.id, note: controlWords(held.map((id) => nameIn(ctx, game, id)), staged, stage.code) },
   ];
   if (stage.code === STAGE_2 && stage.face === "B") dials.push({ id: "gate", testID: "wrath-gate", label: "Gate", name: `Progress on ${nameOf(STAGE_2)}:`, value: stage.progress, limit: GATE_AT, goal: true, limitWords: gateLimitWords(), cardId: stage.id, note: gateWords(stage.progress) });
   return dials;
@@ -56,11 +57,12 @@ export function wrathDetail(game: ScenarioState, ctx: ReduceContext, cardId: str
   if (card.code === GATE && (card.zone === "staging" || card.zone === "activeLocation")) {
     const stage = game.questStage ? game.cards[game.questStage] : undefined;
     const held = controlledLocations(game).length;
-    return gateCardWords(held + 1, stage?.code === STAGE_2 ? stage.progress : 0, held, stagedLocationCount(game, ctx));
+    return gateCardWords(modifiedStat(game, card, "threat", ctx.cards), stage?.code === STAGE_2 ? stage.progress : 0, held, stagedLocationCount(game, ctx));
   }
   if (card.zone === "play" && controllerOf(game, cardId) != null) {
-    if (card.code === SQUARE) return SQUARE_HELD;
-    if (card.code === HOUSE) return HOUSE_HELD;
+    const seat = controllerOf(game, cardId) ?? 0;
+    if (card.code === SQUARE) return squareHeld(game.seatCount, seat);
+    if (card.code === HOUSE) return houseHeld(game.seatCount, seat);
   }
   return null;
 }
