@@ -1,0 +1,299 @@
+Scenario piles that place cards with no record (staging: 22041 The King's Lawn; staging: 22042 Guarded Archway; staging: 22043 Crowded Market; staging: 22044 Streets of Ulfast; staging: 21049 Side Street; staging: 21050 Catacombs; quest: 22050 Searching for Ulchor; quest: 22051 Trying to Blend In; quest: 22052 Drawing Attention; quest: 22053 Ulchor's Trap; staging: 22037 City Guard)
+
+## 22037 City Guard
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22037:A:1: Immune to player card effects. Indestructible.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22037:A:2 (front): X is 1 more than the number of resources on the main quest.
+  22037:constant:1: Constant
+    - this card: stat threat resources of the current quest stage + 1, while this card is in play
+
+22037:A:3 (front): City Guard cannot leave the staging area but is considered to be engaged with each player whose threat is equal to or higher than its engagement cost.
+  22037:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+    - this card: stat engagedByCost printed engagement cost of this card, while this card is in play
+  22037:constant:3: Constant
+    only if [json condition {"kind":"consideredEngagedByCost"}]
+    - this card: stat noThreatContribution 1, while this card is in play
+
+## 22038 Ulfast Sentry
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22038:A:1 (front): X is 1 more than the number of resources on the main quest.
+  22038:constant:1: Constant
+    - this card: stat threat resources of the current quest stage + 1, while this card is in play
+
+22038:A:2 (front): Forced: After Ulfast Sentry engages you, either place 1 resource on the main quest or Ulfast Sentry makes an attack.
+  22038:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "resource":
+        - place 1 resource tokens on the current quest stage
+      * option "attack":
+        - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+
+## 22039 The King's Elite
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22039:A:1 (front): Cannot have player card attachments.
+  22039:constant:1: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+22039:A:2 (front): Forced: When The King's Elite attacks, place 1 resource on the main quest.
+  22039:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - place 1 resource tokens on the current quest stage
+
+22039:A:3 (shadow): Shadow: Attacking enemy makes an additional attack against you after this one.
+  22039:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+
+## 22040 Ulchor's Agent
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22040:A:1 (front): When Revealed: Raise each player's threat by 3.
+  22040:whenRevealed:1: When revealed
+    - raise threat by 3 (each player)
+
+22040:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, raise each player's threat by 1.
+  22040:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): raise threat by 1 (each player)
+
+## 22041 The King's Lawn
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22041:A:1 (front): While The King's Lawn is in the staging area, each player must raise his threat by 1 additional point during the refresh phase.
+  22041:forced:1: Forced at the end of the phase
+    only if all of: (it is the Refresh phase) and (this card is in the staging area)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - raise threat by 1 (each player)
+
+22041:A:2 (front): Travel: Place 1 resource on the main quest.
+  22041:travel:1: Travel
+    - place 1 resource tokens on the current quest stage
+
+## 22042 Guarded Archway
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22042:A:1 (front): While Guarded Archway is in the staging area, each player engaged with City Guard cannot reduce his threat.
+  22042:constant:1: Constant
+    only if this card is in the staging area
+    - the table: stat engagedThreatLock 1, while this card is in play
+
+22042:A:2 (front): Travel: City Guard makes an attack against the first player.
+  22042:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no enemy matches the choose step (read by the angmar family)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, named "City Guard"
+    - then, if there is a enemy (any player controls) or in the staging area, named "City Guard" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked enemy attacks the first player now, from the staging area, dealt a shadow card
+
+## 22043 Crowded Market
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22043:A:1 (front): While Crowded Market is the active location, City Guard gets +20 engagement cost.
+  22043:constant:1: Constant
+    only if this card is the active location
+    - each enemy (any player controls) or in the staging area, named "City Guard": stat engagementCost 20, while this card is in play
+
+22043:A:2 (front): Travel: Shuffle the encounter discard pile into the encounter deck and discard cards from the top until an enemy is discarded. Add that enemy to the staging area.
+  22043:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck
+    - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty; that card becomes the picked card
+    - then, if the picked card is a enemy (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+
+## 22044 Streets of Ulfast
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22044:A:1 (front): X is 1 more than the number of resources on the main quest.
+  22044:constant:1: Constant
+    - this card: stat threat resources of the current quest stage + 1, while this card is in play
+
+22044:A:2 (front): Travel: Raise each player's threat by X.
+  22044:travel:1: Travel
+    - raise threat by resources of the current quest stage + 1 (each player)
+
+22044:A:3 (shadow): Shadow: Return attacking enemy to the staging area after this attack.
+  22044:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 22045 Extra Vigil
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22045:A:1 (front): When Revealed: Attach to City Guard. (Counts as a Condition attachment with the text: 'City Guard gets -10 engagement cost. Response: After you attack and damage City Guard, raise your threat by 1 to discard Extra Vigil.')
+  22045:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, named "City Guard"
+    - then, if there is a enemy (any player controls) or in the staging area, named "City Guard" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+  22045:constant:1: Constant
+    only if its host is a enemy (any player controls)
+    - this card counts as a Condition attachment while it is attached
+  22045:constant:2: Constant
+    - its host: stat engagementCost -10, while this card is in play
+  22045:response:1: Response on the event enemyDamagedByAttack (heard about the host; cost: raise your threat by 1; answered by the player the event happened to)
+    - discard this card
+
+22045:A:2 (shadow): Shadow: If attacking enemy is City Guard, attach Extra Vigil to it.
+  22045:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - [json AttachShadowToAttacker {"verb":"AttachShadowToAttacker","title":"City Guard"}]
+
+## 22046 We've Been Seen
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22046:A:1 (front): When Revealed: Each player must choose: either City Guard makes an attack against you, or raise your threat by X, where X is 1 more than the number of allies you control.
+  22046:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "attack" (only if there is a enemy (any player controls) or in the staging area, named "City Guard" to choose):
+          - choose enemy (any player controls) or in the staging area, named "City Guard"
+          - then, if there is a enemy (any player controls) or in the staging area, named "City Guard" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked enemy attacks the acting player now, from the staging area, dealt a shadow card
+        * option "threat":
+          - raise threat by the number of ally (you control) + 1 (the acting player)
+
+22046:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, excess damage must be assigned among characters you control.
+  22046:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - the attacking enemy: stat excessToDamage (for each point of damage its attack deals beyond the hit points the character had left, the defending player assigns 1 damage to another character he controls once the attack ends) 1, until the end of the attack
+
+## 22047 Patrolling the Streets
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22047:A:1 (front): When Revealed: Place 1 resource on the main quest. Then, either progress cannot be placed on the current quest this phase, or raise each player's threat by X, where X is 1 more than the number of resources on the main quest.
+  22047:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - place 1 resource tokens on the current quest stage
+    - the first player chooses one of:
+      * option "noProgress" (only if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did)):
+        - the table: stat noMainQuestProgress (no progress can be placed on the main quest card while it lasts; a side quest that is the current quest still takes progress) 1, until the end of the phase
+      * option "threat" (only if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did)):
+        - raise threat by resources of the current quest stage + 1 (each player)
+
+22047:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack for each resource on the main quest.
+  22047:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack resources of the current quest stage, until the end of the attack
+
+## 22048 Cat and Mouse
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22048:A:1 (front): Each enemy in the staging area gets -10 engagement cost.
+  22048:constant:1: Constant
+    - each enemy (any player controls) in the staging area only: stat engagementCost -10, while this card is in play
+
+22048:A:2 (front): Response: After Cat and Mouse is defeated, each player may discard a non-unique enemy engaged with him.
+  22048:response:1: Response after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
+    - for each player, first player first:
+      - for each non-unique enemy (you control) (up to 1 chosen):
+        - discard the picked card
+
+## 22050 Searching for Ulchor
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22050:A:1 (front): Setup: Add City Guard to the staging area. Each player adds a different location to the staging area. Shuffle the encounter deck.
+  22050:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player finds one location in the encounter deck and adds it to the staging area (it is not revealed); its title must differ from every card an earlier search of this effect found
+    - shuffle the encounter deck
+
+22050:B:1 (back): City Guard cannot have more than 5 damage, and it gets -5 engagement cost for each resource here.
+  22050:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area, named "City Guard": stat damageCeiling 5, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "City Guard": stat engagementCost minus resources of this card x 5, while this card is in play
+
+22050:B:2 (back): Forced: At the end of the round, place 1 resource here.
+  22050:forced:2: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - place 1 resource tokens on this card
+
+## 22051 Trying to Blend In
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22051:A:1 (front): When Revealed: Each player must choose: either raise your threat by 5, or reveal an encounter card.
+  22051:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "threat":
+          - raise threat by 5 (the acting player)
+        * option "reveal":
+          - the acting player reveals an encounter card
+
+22051:B:1 (back): City Guard cannot have more than 10 damage, and it gets -5 engagement cost for each resource here.
+  22051:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area, named "City Guard": stat damageCeiling 10, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "City Guard": stat engagementCost minus resources of this card x 5, while this card is in play
+
+22051:B:2 (back): Forced: At the end of the round, place 1 resource here.
+  22051:forced:2: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - place 1 resource tokens on this card
+
+## 22052 Drawing Attention
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22052:A:1 (front): When Revealed: Each player must choose: either raise your threat by 5, or City Guard makes an immediate attack against you.
+  22052:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "threat":
+          - raise threat by 5 (the acting player)
+        * option "attack" (only if there is a enemy (any player controls) or in the staging area, named "City Guard" to choose):
+          - choose enemy (any player controls) or in the staging area, named "City Guard"
+          - then, if there is a enemy (any player controls) or in the staging area, named "City Guard" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked enemy attacks the acting player now, from the staging area, dealt a shadow card
+
+22052:B:1 (back): City Guard cannot have more than 15 damage, and it gets -5 engagement cost for each resource here.
+  22052:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area, named "City Guard": stat damageCeiling 15, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "City Guard": stat engagementCost minus resources of this card x 5, while this card is in play
+
+22052:B:2 (back): Forced: At the end of the round, place 1 resource here.
+  22052:forced:2: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - place 1 resource tokens on this card
+
+## 22053 Ulchor's Trap
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22053:A:1 (front): When Revealed: Shuffle the encounter discard pile into the encounter deck and discard cards from the top until X enemies are discarded. X is the number of players. Add each enemy discarded this way to the staging area.
+  22053:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck
+    - repeat the number of players times:
+      - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty; that card becomes the picked card
+      - then, if the picked card is a enemy (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+
+22053:B:1 (back): City Guard cannot have more than 20 damage, and it gets -5 engagement cost for each resource here.
+  22053:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area, named "City Guard": stat damageCeiling 20, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "City Guard": stat engagementCost minus resources of this card x 5, while this card is in play
+
+22053:B:2 (back): Forced: At the end of the round, place 1 resource here.
+  22053:forced:2: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - place 1 resource tokens on this card
+
+22053:B:3 (back): This stage cannot be defeated while City Guard has hit points remaining. When this stage is defeated, the players win the game.
+  22053:constant:2: Constant
+    only if damage of "City Guard" is less than hit points of "City Guard"
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+(rendered pieces: 191 by template, 2 as JSON)
