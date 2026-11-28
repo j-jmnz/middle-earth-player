@@ -15,6 +15,7 @@ import { CYCLE_DEFS } from "./cycle-defs.ts";
 import { loadCards } from "./load-cards.ts";
 import { loadAnyScenario, loadCampaign, loadScenarioDefinitions } from "./load-scenarios.ts";
 import { DATA_DIR } from "./paths.ts";
+import { keyOf, loadLedger } from "./printed/ledger.ts";
 
 const byCode = new Map(loadCards().map((card) => [card.code, card]));
 const cycle = loadCampaign("vengeance-of-mordor");
@@ -129,6 +130,28 @@ describe("The Vengeance of Mordor cycle", () => {
     const quests = loadAnyScenario("the-fortress-of-nurn").cards.filter((card) => card.pile === "staging" && byCode.get(card.code)?.name === "Storm the Castle");
     expect(quests.map((card) => card.code).sort()).toEqual(["22161", "22162", "22163", "22164"]);
     for (const code of ["22161", "22162", "22163", "22164"]) expect(byCode.get(code)?.back?.text, code).toContain("When this stage is defeated");
+  });
+
+  // The racing result in the lower right-hand corner (vom.racing-x-tests) is in no source: it is read from each card's scan into the ledger (`racingMark`, "none" included) and carried into the card's keywords.
+  // The marks below are what the scans print: the 8 cards of the Challenge of the Wainriders set that are dealt to the encounter deck print one, and The Wainriders, The Challengers, Wainrider Champion and the Rolling Plains and Riders of Rhûn cards (printed in A Shadow in the East) print none.
+  it("records the racing mark printed on each card of Challenge of the Wainriders' encounter sets (vom.racing-x-tests)", () => {
+    const marks: Record<string, string> = {
+      "22064": "none", "22065": "none", "22066": "none", "22067": "turn", "22068": "straight", "22069": "straight", "22070": "straight", "22071": "straight", "22072": "turn", "22073": "straight", "220730": "wild",
+      "21017": "none", "21018": "none", "21019": "none", "21025": "none", "21026": "none", "21027": "none", "21028": "none", "21029": "none",
+    };
+    const ledger = loadLedger();
+    const dealt = [...new Set(loadAnyScenario("challenge-of-the-wainriders").cards.filter((card) => card.pile !== "quest").map((card) => card.code))].sort();
+    expect(dealt).toEqual(Object.keys(marks).sort());
+    const perMark = { straight: 0, turn: 0, wild: 0, none: 0 } as Record<string, number>;
+    for (const code of dealt) {
+      const card = byCode.get(code);
+      const recorded = ledger.byKey.get(keyOf(code, "A"))?.racingMark;
+      expect(recorded, code).toBe(marks[code]);
+      expect(card?.keywords?.racingMark, code).toBe(marks[code] === "none" ? undefined : marks[code]);
+      perMark[marks[code] ?? "none"] += card?.quantity ?? 0;
+    }
+    // Printed copies per mark: 13 STRAIGHT (Chariot Driver 3, Veteran Wainrider 3, Narrow Pass 3, Crowded Track 2, Wainrider Chariot 2), 6 TURN (Aggressive Racer 4, Ravine Ledge 2), 3 WILD (The Champion's Cunning), 20 none (the objectives, Wainrider Champion and the A Shadow in the East sets).
+    expect(perMark).toEqual({ straight: 13, turn: 6, wild: 3, none: 20 });
   });
 
   it("names the keywords and rules the cycle owns in the insert and the rulesheets", () => {
