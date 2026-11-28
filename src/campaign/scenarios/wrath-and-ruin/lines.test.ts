@@ -128,6 +128,15 @@ describe("22014 Gate of Dorwinion travel", () => {
     expect(refused({ stage: S2, progress: 12, controlled: ["place"] }, effects)).toBe(true);
     expect(refused({ stage: S2, progress: 12, controlled: ["place", "place"] }, effects)).toBe(false);
   });
+  lineSpec("22026:B:2", "a bar the Travel effect brings about ends the opportunity: Ulchor's attack destroys a character, Contested Square returns, and the players do not travel", (effects) => {
+    const { made, state } = travelTo({ stage: S2, progress: 12, staging: [GATE, ULCHOR], controlled: ["22015", "place"], heroes: [{ code: "dh1", seat: 0, damage: 99 }] }, effects);
+    const asked = send({ state, steps: [] }, { type: "Travel", locationId: idOf(state, GATE) }, made.ctx);
+    expect(asked.state.window?.kind).toBe("defense");
+    const after = send(asked, { type: "Undefended", heroId: asked.state.seats[0]?.heroes[0] ?? "" }, made.ctx);
+    expect(controlledLocations(after.state)).toHaveLength(1);
+    expect(after.state.activeLocation).not.toBe(idOf(state, GATE));
+    expect(after.state.failure).toBeFalsy();
+  });
   lineSpec("22014:A:4", "Travel: Ulchor attacks each player in turn order, the first player first", (effects) => {
     const { made, state } = travelTo({ seats: 2, stage: S2, progress: 12, staging: [GATE, ULCHOR], controlled: ["place", "place"] }, effects);
     const first = send({ state, steps: [] }, { type: "Travel", locationId: idOf(state, GATE) }, made.ctx);

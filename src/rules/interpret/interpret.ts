@@ -20,7 +20,7 @@ import { effectMadeActive, travelNow, travelTaken } from "../quest/travel.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { flagged, heldAmount, updateCard } from "../core/state.ts";
 import { raiseFor, refillEncounterDeck, runExtraVerb } from "./verbs.ts";
-import { readyNamedCard, seatBarred } from "./restrictions.ts";
+import { readyNamedCard, seatBarred, travelBlocked } from "./restrictions.ts";
 import { withFrame } from "../windows/windows.ts";
 import { moveCard, shadowCards, turnedUp } from "../core/zones.ts";
 import { refillDeck } from "../core/decks.ts";
@@ -136,7 +136,8 @@ function runTwinned(state: ScenarioState, instruction: Instruction, focus: Focus
       // A player the cost of the travel eliminated (a threat raise to 50 earlier in the effect) travels nowhere: this instruction changes nothing, later instructions of the effect still run and the game goes on (rr.player-elimination).
       if (traveled) return traveled;
       // The Travel effect itself made another location the active location (Dark-wood Grove reveals Giant Web, 51146:A:2, 51131:A:1), or took the location out of the staging area: the travel does not take place and the opportunity is over (docs/scenarios/standalone-scenarios/the-woodland-realm.md, The Woodland Realm, reading 20).
-      if (instruction.to === "self" && (effectMadeActive(state) || state.cards[locationId]?.zone !== "staging")) return state.mode === "travel" ? travelTaken(state) : state;
+      // A bar that the Travel effect itself brought about (Gate of Dorwinion: Thane Ulchor's attack destroys a character, Contested Square returns to the staging area, and the players no longer control more locations than it holds, 22026:B:2) ends the opportunity the same way.
+      if (instruction.to === "self" && (effectMadeActive(state) || state.cards[locationId]?.zone !== "staging" || travelBlocked(state, ctx, locationId))) return state.mode === "travel" ? travelTaken(state) : state;
       return state.seats[focus.seat]?.eliminated ? state : { ...state, failure: "Travel was refused" };
     }
     case "Engage": {
