@@ -1,8 +1,8 @@
 import type { Ask } from "../asks.ts";
+import { vengeanceOfMordorAsks } from "../mordor-asks.ts";
 
 // The choice words of Challenge of the Wainriders (vengeance-of-mordor part 6), one entry for each Pick and Choose of its records: `<record id> @<instruction path> <verb | option id>` (src/play/words/asks.ts; docs/design-system-table.md, Choice tray).
 // `pnpm test scenario challenge-of-the-wainriders --words` fails on a Pick or Choose with neither an entry nor words of its own, and `WORDS_DUMP=challenge-of-the-wainriders` prints each sentence.
-// Not worded here: the cards of the shared Vengeance of Mordor encounter sets (21017 Easterling Captain, 21019 Easterling Horse, 21029 Heart of Fangorn's cap), which the shared asks file of the set words.
 // A racing test is asked of the first player alone ("exhaust a ready character"): its sentence names the stat that is X, the result counted and the results needed now (`{need}`, read from the table), so the sheet is never a bare "Choose".
 const CHAMPION_PICK: Ask = { note: "{card}: choose Wainrider Champion. It attacks each engaged player. With no attack, damage equal to its Threat goes on The Wainriders' stage.", verb: "Choose" };
 
@@ -14,6 +14,7 @@ const racing = (stat: keyof typeof STAT, result: "STRAIGHT" | "TURN", why: strin
 });
 
 export const ASKS: Readonly<Record<string, Ask>> = {
+  ...vengeanceOfMordorAsks("21017", "21019", "21029"),
   // 22068:A:1 (When Revealed): the first player chooses: 3 damage on The Wainriders' stage, or Chariot Driver attacks the first player.
   "22068:whenRevealed:1 @0 Choose": { owned: true, why: "it was revealed.", note: "Either place 3 damage on The Wainriders' stage, or {card} attacks you now." },
   "22068:whenRevealed:1 @0 damage": { label: "Place 3 damage on The Wainriders' stage" },
