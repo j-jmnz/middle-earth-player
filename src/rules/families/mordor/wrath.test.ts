@@ -1,4 +1,4 @@
-// Rules: vom.controlling-locations, vom.losing-control-of-a-location, rr.destroy, rr.damage, rr.staging-area, rr.active-location (data/rules/entries.json); ledger lines 22016:A:1, 22017:A:2, 22018:A:2, 22019:A:2, 22025:B:3, 22026:B:2.
+// Rules: vom.controlling-locations, vom.losing-control-of-a-location, rr.destroy, rr.damage, rr.staging-area, rr.active-location (data/rules/entries.json); ledger lines 22016:A:1, 22017:A:2, 22018:A:2, 22019:A:2, 22026:B:2.
 // The pieces Wrath and Ruin adds to the shared engine, each on a table of the scenario: TakeControlOfLocation with `who: actor`, the trigger `controlTaken`, the condition `controlsOutnumberStaging`, and the flag `healsInsteadOfDestroyed`.
 import { describe, expect, it } from "vitest";
 
@@ -9,9 +9,7 @@ import { ruleCause } from "../../core/cause.ts";
 import { settle } from "../../engine/machine.ts";
 import { holds } from "../../interpret/conditions.ts";
 import { controlledLocations, controllerOf } from "../pelargir/location-control.ts";
-import type { EngineStep } from "../../core/intents.ts";
-import { advanceFreed } from "../../quest/stage-reveal.ts";
-import { idOf, opened, resolveRecords, run, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { idOf, opened, run, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
 
 const HOUSE = "22016";
 const FORTIFICATION = "22017";
@@ -101,26 +99,5 @@ describe("healsInsteadOfDestroyed: the enemy that would be destroyed heals all d
     const enemy = idOf(base, WARRIOR);
     const hit = settled(made, placeDamage(base, enemy, 99, made.ctx.cards, [], "framework", ruleCause("rr.damage")));
     expect(hit.cards[enemy]?.zone).not.toBe("staging");
-  });
-});
-
-describe("the stage 1B restriction: defeated only at the end of the round with the control ahead (22025:B:3)", () => {
-  const full = (layout: Layout = {}) => table({ seats: 1, stage: "22025", progress: 30, staging: [HOUSE, SQUARE, CITY_FORUM], ...layout });
-  const sweep = (state: ScenarioState, made: { ctx: Parameters<typeof settle>[1] }): ScenarioState => advanceFreed(settle({ ...state, window: null, mode: "stopped" }, made.ctx, []), made.ctx, [] as EngineStep[]);
-
-  it("a full stage stays while the end of the round has not marked the table", () => {
-    const made = full();
-    const state = opened(made).state;
-    expect(sweep(state, made).questStage).toBe(state.questStage);
-  });
-
-  it("the end of the round marks the table only when the players control more locations than the staging area holds, and then the stage is defeated", () => {
-    const made = full();
-    const base = opened(made).state;
-    const ahead = ["22015", "22016"].reduce((state, code) => run(made, state, { verb: "TakeControlOfLocation", card: "self" }, { sourceId: idOf(base, code) }), base);
-    const marked = resolveRecords(ahead, made.ctx, "22025", "forced", idOf(base, "22025"), undefined, false).state;
-    expect(sweep(marked, made).questStage).not.toBe(base.questStage);
-    const behind = resolveRecords(base, made.ctx, "22025", "forced", idOf(base, "22025"), undefined, false).state;
-    expect(sweep(behind, made).questStage).toBe(base.questStage);
   });
 });

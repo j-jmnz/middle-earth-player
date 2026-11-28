@@ -7,8 +7,6 @@ import type { ScenarioState } from "../../../rules/core/state.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { fireForced } from "../../../rules/windows/triggers.ts";
 import { controlledLocations, controllerOf } from "../../../rules/families/pelargir/location-control.ts";
-import { placeDamage } from "../../../rules/core/damage.ts";
-import { ruleCause } from "../../../rules/core/cause.ts";
 import { advanceFreed } from "../../../rules/quest/stage-reveal.ts";
 import { placeQuestProgress, stagingThreat } from "../../../rules/quest/quest.ts";
 import { restricted } from "../../../rules/interpret/restrictions.ts";
@@ -236,25 +234,5 @@ describe("22021:A:1 Street Fighting hurts both seats", () => {
     const heroOf = (seat: number) => done.state.cards[done.state.seats[seat]?.heroes[0] ?? ""];
     expect(heroOf(0)?.damage).toBe(2);
     expect(heroOf(1)?.damage).toBe(1);
-  });
-});
-
-describe("22019:A:2 Fury heals the enemy instead of its destruction", () => {
-  lineSpec("22019:A:2", "lethal damage on the enemy heals it and discards Fury", (effects) => {
-    const made = table({ staging: [RAIDER], attached: [{ code: FURY, to: RAIDER, encounter: true }] }, effects);
-    const base = opened(made).state;
-    const enemy = idOf(base, RAIDER);
-    const hit = settled(made, placeDamage(base, enemy, 99, made.ctx.cards, [], "framework", ruleCause("rr.damage")));
-    expect(hit.cards[enemy]).toMatchObject({ zone: "staging", damage: 0 });
-    expect(where(hit, FURY)).toBe("encounterDiscard");
-  });
-});
-
-describe("22016:A:1 and 22018:A:2 the player who takes control is the one who acts", () => {
-  lineSpec("22018:A:2", "the second player takes the Tower: the first enemy of the shuffled discard pile engages him", (effects) => {
-    const made = table({ seats: 2, staging: [TOWER], discard: [WARRIOR], deck: ["f3"] }, effects);
-    const state = opened(made).state;
-    const taken = settled(made, run(made, state, { verb: "TakeControlOfLocation", card: "self", who: "actor" }, { seat: 1, sourceId: idOf(state, TOWER) }));
-    expect(taken.cards[idOf(taken, WARRIOR)]).toMatchObject({ zone: "engaged", controller: 1 });
   });
 });

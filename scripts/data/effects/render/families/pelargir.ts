@@ -85,8 +85,8 @@ export const PELARGIR_TEMPLATES: Templates = {
     read: [],
   }),
   TakeControlOfLocation: (i) => ({
-    text: `the first player takes control of ${cardRef(str(i.card ?? "subject"))}, a location in the discard pile, the victory display, the staging area or the active slot: it comes into his play area faceup and ready with no progress, its text working there, and the table notes that he controls it; a location already in a play area, or a card that is no location, stays as it is`,
-    read: ["card"],
+    text: `${i.who === "actor" ? "the acting player (the one who resolves the effect)" : "the first player"} takes control of ${cardRef(str(i.card ?? "subject"))}, a location in the discard pile, the victory display, the staging area or the active slot: it comes into his play area faceup and ready with no progress, its text working there, and the table notes that he controls it; a location already in a play area, or a card that is no location, stays as it is${i.controlledTravel === true ? "; in this game every location a player controls is a place the players may travel to, and traveling to it loses that control first (the rule is the card's, not the game's: every controlled location in the game, not only this one)" : ""}`,
+    read: ["card", "who", "controlledTravel"],
   }),
   LoseControlOfLocation: (i) => ({
     text: `the player who controls ${cardRef(str(i.card ?? "picked"))}, a location in his play area, loses control of it: it goes to the staging area with all its progress removed and nobody controls it, and the table announces the loss of control for that player; a location no player controls stays as it is`,
@@ -170,7 +170,7 @@ export const PELARGIR_SAMPLES: Samples = {
   DiscardVillagerTokens: [{ verb: "DiscardVillagerTokens", from: "activeLocation", amount: 1 }, { verb: "DiscardVillagerTokens", from: { code: "06068" }, amount: { players: true } }],
   MoveVillagerTokens: [{ verb: "MoveVillagerTokens", from: { code: "06068" }, to: "picked", amount: 2 }, { verb: "MoveVillagerTokens", from: "subject", to: { code: "06068" }, all: true }],
   PickFewestHitPointsLeft: [{ verb: "PickFewestHitPointsLeft" }],
-  TakeControlOfLocation: [{ verb: "TakeControlOfLocation" }, { verb: "TakeControlOfLocation", card: "previous" }],
+  TakeControlOfLocation: [{ verb: "TakeControlOfLocation" }, { verb: "TakeControlOfLocation", card: "previous" }, { verb: "TakeControlOfLocation", who: "actor" }, { verb: "TakeControlOfLocation", controlledTravel: true }],
   LoseControlOfLocation: [{ verb: "LoseControlOfLocation", card: "self" }, { verb: "LoseControlOfLocation" }],
   ActForDestroyedController: [{ verb: "ActForDestroyedController" }],
   AnnounceAddedToStaging: [{ verb: "AnnounceAddedToStaging" }, { verb: "AnnounceAddedToStaging", card: "previous" }],

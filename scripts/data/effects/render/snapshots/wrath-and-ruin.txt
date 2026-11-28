@@ -97,12 +97,12 @@ Scenario piles that place cards with no record (staging: 22015 Contested Square;
 
 22016:A:1 (front): Encounter Action: Put the topmost enemy in the encounter discard pile into play engaged with you to take control of Ransacked House.
   22016:action:1: Action (any player may use it)
-    only if all of: (this card is in the staging area) and (there is a enemy in the encounter discard pile [also {"topmost":true}] to choose)
+    only if all of: (this card is in the staging area) and (there is a enemy in the encounter discard pile, that is the topmost of its type in the pile (the last put there) to choose)
     who acts: any player may trigger it; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the topmost enemy in the encounter discard pile (the last put there) is picked (nothing with none)
     - the picked card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
-    - the first player takes control of this card, a location in the discard pile, the victory display, the staging area or the active slot: it comes into his play area faceup and ready with no progress, its text working there, and the table notes that he controls it; a location already in a play area, or a card that is no location, stays as it is [also {"who":"actor"}]
+    - the acting player (the one who resolves the effect) takes control of this card, a location in the discard pile, the victory display, the staging area or the active slot: it comes into his play area faceup and ready with no progress, its text working there, and the table notes that he controls it; a location already in a play area, or a card that is no location, stays as it is
 
 22016:A:2 (front): While you control Ransacked House, it gains: 'Forced: After the player who controls Ransacked House loses control of a location, return Ransacked House to the staging area.'
   22016:forced:1: Forced after a player loses control of a location (it left his play area for any reason; the event happened to that player, about that location) (heard about location (any player controls) other than this card)
@@ -295,4 +295,4 @@ Scenario piles that place cards with no record (staging: 22015 Contested Square;
     who acts: the acting player is the first player (a phase has no player of its own)
     - the players win the game
 
-(rendered pieces: 198 by template, 2 as JSON)
+(rendered pieces: 200 by template, 0 as JSON)

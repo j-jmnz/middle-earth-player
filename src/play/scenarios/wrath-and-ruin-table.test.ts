@@ -34,9 +34,13 @@ describe("the Control dial (22025:B:3, 22026:B:2), the Gate counted with the loc
     expect(dialProps(control!).elimination).toBe(false);
   });
 
-  it("its note names the controlled locations, what is still needed and X for the Gate's Threat and Under Siege", () => {
+  it("its note names the controlled locations, what is still needed, what it decides on this stage and X for the Gate's Threat", () => {
     const [control] = dialsOf({ stage: STAGE_1, staging: [ULCHOR, GATE, TOWER, HOUSE], controlled: [SQUARE] });
-    expect(control?.note).toBe("The players control 1 location: Contested Square. 3 locations lie in the staging area (the active location is not counted). They need 3 more to control more than the staging area holds. Both stages are defeated, and the players can travel to Gate of Dorwinion on stage 2B, only then. X is 2, 1 more than the locations controlled: it is Gate of Dorwinion's Threat and Under Siege's X.");
+    expect(control?.note).toBe("The players control 1 location: Contested Square. 3 locations lie in the staging area (the active location is not counted). They need 3 more to control more than the staging area holds. Only then can this stage be defeated at the end of the round. X is 2, 1 more than the locations controlled: it is Gate of Dorwinion's Threat now.");
+    const second = dialsOf({ stage: STAGE_2, staging: [ULCHOR, GATE] })[0];
+    expect(second?.note).toContain("Only then can the players travel to Gate of Dorwinion.");
+    expect(second?.note).not.toContain("Under Siege");
+    expect(control?.name).toBe("Locations the players control");
     const none = dialsOf({ stage: STAGE_1, staging: [ULCHOR, GATE] })[0];
     expect(none?.note).toContain("The players control no location.");
     const more = dialsOf({ stage: STAGE_1, staging: [GATE], controlled: [SQUARE, HOUSE] })[0];
@@ -54,9 +58,10 @@ describe("the Gate dial (22014:A:3, 22026:B:2)", () => {
   it("shows stage 2B's progress against the 12 that open the Gate, after the Control dial, as a goal", () => {
     const dials = dialsOf({ stage: STAGE_2, staging: [ULCHOR, GATE], progress: 7 });
     expect(dials.map((dial) => dial.id)).toEqual(["control", "gate"]);
-    expect(dials[1]).toMatchObject({ testID: "wrath-gate", label: "Gate", value: 7, limit: 12, goal: true, limitWords: "12 progress let the players travel to Gate of Dorwinion" });
+    expect(dials[1]).toMatchObject({ testID: "wrath-gate", label: "Gate", value: 7, limit: 12, goal: true, limitWords: "12 progress, and more locations controlled than in the staging area, let the players travel to Gate of Dorwinion" });
     expect(dials[1]?.warn).toBeUndefined();
     expect(dials[1]?.note).toContain("7 of the 12 progress");
+    expect(dials[1]?.note).toContain("12 progress does not win: the players win at the end of a round in which they control Gate of Dorwinion.");
   });
 
   it("is absent on stage 1, and every dial is absent in another scenario", () => {
@@ -72,7 +77,7 @@ describe("the seat marks", () => {
     const state = taking(made, taking(made, made.state, SQUARE, 0), HOUSE, 1);
     const marks = seatMarks(state, made.ctx);
     expect(marks.map((mark) => mark.label)).toEqual(["P1 1", "P2 1"]);
-    expect(marks[1]?.note).toBe("Player 2 control 1 location: Ransacked House. Street Fighting, Ulchor's Revenge and Easterling shadow effects count them: X is 2.");
+    expect(marks[1]?.note).toBe("Player 2 controls 1 location: Ransacked House. Street Fighting's X is 2, 1 more than that count. Ulchor's Revenge gives its attacker +1 Attack and Thane Ulchor attacks for it.");
     expect(marks.every((mark) => mark.warn === undefined)).toBe(true);
   });
 
@@ -85,7 +90,7 @@ describe("the seat marks", () => {
 describe("card previews and the control banner", () => {
   it("22014:A:2, 22014:A:3: Gate of Dorwinion's preview gives its Threat and what stops a travel", () => {
     const made = built({ stage: STAGE_2, staging: [GATE, TOWER], controlled: [SQUARE], progress: 5 });
-    expect(wrathDetail(made.state, made.ctx, idOf(made.state, GATE))).toBe("Threat 2, 1 more than the 1 location the players control. The players cannot travel here until stage 2B holds 12 progress (5 now) and they control more locations than the staging area holds (1 against 2).");
+    expect(wrathDetail(made.state, made.ctx, idOf(made.state, GATE))).toBe("Threat 2, 1 more than the 1 location the players control. The players cannot travel here until stage 2B holds 12 progress (5 now) and they control more locations than the staging area holds (1 against 2). 12 progress does not win: the players win at the end of a round in which they control Gate of Dorwinion.");
   });
 
   it("22015:A:3, 22016:A:2: a controlled Contested Square or Ransacked House says when it returns, and only while controlled", () => {
@@ -94,6 +99,10 @@ describe("card previews and the control banner", () => {
     expect(wrathDetail(made.state, made.ctx, idOf(made.state, HOUSE))).toBeNull();
     const held = taking(made, made.state, HOUSE, 0);
     expect(wrathDetail(held, made.ctx, idOf(held, HOUSE))).toBe("While you control it, it returns to the staging area after you lose control of another location.");
+    const two = built({ seats: 2, stage: STAGE_1, staging: [GATE, SQUARE, HOUSE] });
+    const second = taking(two, taking(two, two.state, SQUARE, 1), HOUSE, 1);
+    expect(wrathDetail(second, two.ctx, idOf(second, SQUARE))).toBe("While Player 2 controls it, it returns to the staging area after a character Player 2 controls is destroyed.");
+    expect(wrathDetail(second, two.ctx, idOf(second, HOUSE))).toBe("While Player 2 controls it, it returns to the staging area after Player 2 loses control of another location.");
   });
 
   it("a controlled location is spoken as controlled by its player and the banner names control taken", () => {

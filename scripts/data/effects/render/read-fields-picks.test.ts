@@ -88,6 +88,7 @@ describe("effects render read fields, picks", () => {
     hasGuard: true,
     isGuard: true,
     onEncounter: true,
+    topmost: true,
     linkedToSource: true,
     holdsObjective: true,
     active: true,

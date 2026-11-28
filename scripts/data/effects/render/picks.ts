@@ -138,6 +138,7 @@ export const renderPick: PickRenderer = (value, ctx) => {
   note(["minDamage"], typeof pick.minDamage === "number" ? `with at least ${pick.minDamage} damage on it` : null);
   note(["aboveThreat"], pick.aboveThreat === true ? "with an engagement cost higher than the chooser's threat" : null);
   note(["on"], onWords(pick.on));
+  note(["topmost"], pick.topmost === true ? "that is the topmost of its type in the pile (the last put there)" : null);
   note(["other"], pick.other === true ? "other than this card" : null);
   note(["takesSource"], pick.takesSource === true ? "that this card can be attached to (one that cannot have attachments is left out)" : null);
   note(["different"], pick.different === true ? (pick.from === "ravenDeck" ? "of a different title from the cards this effect already picked" : "other than the cards this effect already picked") : null);
