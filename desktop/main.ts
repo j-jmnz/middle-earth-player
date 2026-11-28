@@ -47,8 +47,11 @@ function createWindow(): BrowserWindow {
       autoplayPolicy: "no-user-gesture-required",
     },
   });
-  if (maximized) created.maximize();
-  created.once("ready-to-show", () => created.show());
+  // Maximized when the window is first shown, so a Linux window manager that ignores a maximize before the window is mapped still applies it (desktop/bounds.ts says when).
+  created.once("ready-to-show", () => {
+    if (maximized) created.maximize();
+    created.show();
+  });
   created.on("close", () => {
     const bounds = created.getNormalBounds();
     saveWindowState(userData, { ...bounds, maximized: created.isMaximized() });

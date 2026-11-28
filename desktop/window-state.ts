@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { restoreWindowState, type Rect, type WindowState } from "./bounds.ts";
+import { restoreWindowState, WINDOW_STATE_VERSION, type Rect, type WindowState } from "./bounds.ts";
 
 const FILE = "window-state.json";
 
@@ -20,7 +20,7 @@ export function loadWindowState(userData: string, workAreas: readonly Rect[]): W
 /** Writes the state; a profile folder that cannot be written costs the player only the remembered place. */
 export function saveWindowState(userData: string, state: WindowState): void {
   try {
-    writeFileSync(path.join(userData, FILE), JSON.stringify(state));
+    writeFileSync(path.join(userData, FILE), JSON.stringify({ ...state, version: WINDOW_STATE_VERSION }));
   } catch {
     // Not worth stopping the app for.
   }
