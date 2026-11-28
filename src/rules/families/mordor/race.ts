@@ -27,7 +27,7 @@ function noted(state: ScenarioState, passed: boolean): ScenarioState {
 }
 
 /** The results the test needs: `base`, one more for each stage completed this round (`perStageDone`) and one more for each card in the staging area that holds `racingExtraResult` (22072:A:1). */
-function required(state: ScenarioState, instruction: Verb<"RacingTest">): number {
+export function required(state: ScenarioState, instruction: Verb<"RacingTest">): number {
   const extra = state.staging.reduce((total, id) => total + heldAmount(state, id, "racingExtraResult"), 0);
   return instruction.base + extra + (instruction.perStageDone ? heldAmount(state, "table", "circuitDoneRound") : 0);
 }
@@ -46,5 +46,7 @@ export function racingTest(state: ScenarioState, instruction: Verb<"RacingTest">
     const mark = printedOf(ctx.cards, next.cards[id]?.code ?? "").keywords.racingMark;
     return mark === "wild" || mark === instruction.result;
   }).length;
-  return noted(next, wanted >= required(next, instruction));
+  const needed = required(next, instruction);
+  steps.push({ kind: "raceTest", characterId: chosen ?? null, stat: instruction.stat, result: instruction.result, x, discardedIds: ids, marked: wanted, needed, success: wanted >= needed });
+  return noted(next, wanted >= needed);
 }

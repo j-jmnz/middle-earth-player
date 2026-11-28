@@ -8,6 +8,7 @@ import type { ScenarioState } from "../../rules/core/state.ts";
 
 import type { LogMark } from "./log.ts";
 import { plural } from "../words/list.ts";
+import { raceTestLine } from "../readouts/mordor/wainriders-words.ts";
 import { reshuffleWords } from "./pile-ids.ts";
 import { detachLine, grappleLine } from "../words/scenarios/grapple.ts";
 import { attachedWords } from "../words/scenarios/haradrim/capture.ts";
@@ -337,6 +338,10 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
           line(`${held ? `${names.card(held)} discarded, ` : ""}${names.card(dealt)} ${names.passes?.(dealt) ? "has PASS" : "has no PASS"}`, null, held ? [held, dealt] : [dealt]);
         });
         if (step.dealtIds.length === 0) line("No card discarded");
+        return;
+      case "raceTest":
+        open(1, step.success ? "Racing test passed" : "Racing test failed", step.success ? "good" : "bad");
+        line(raceTestLine(step, names.card), step.stat, step.characterId ? [step.characterId] : undefined);
         return;
       case "hideTest":
         open(1, step.success ? "Hide test passed" : "Hide test failed", step.success ? "good" : "bad");

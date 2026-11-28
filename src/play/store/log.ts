@@ -15,6 +15,7 @@ import { attachedWords } from "../words/scenarios/haradrim/capture.ts";
 import { discardedRandomWords } from "../words/scenarios/haradrim/random-discard.ts";
 import { detachLine, grappleLine } from "../words/scenarios/grapple.ts";
 import { trackLogLine } from "../words/scenarios/haradrim/track.ts";
+import { raceTestLine } from "../readouts/mordor/wainriders-words.ts";
 import { stageStepLine } from "../words/stage-steps.ts";
 import { discoverLogLine, setAsideLine } from "../words/scenarios/wilderland.ts";
 import { poisonLine, unconsciousLine } from "../words/scenarios/the-hobbit/poison.ts";
@@ -52,6 +53,8 @@ function markOf(step: EngineStep, stat: LogMark = null): LogMark {
     case "hideTest":
     case "fortitudeTest":
       return "willpower";
+    case "raceTest":
+      return step.stat;
     // The quest's mark is the stat the stage counted (Attack under Battle, Defense under Siege); none for a step kept without it.
     case "quest":
       return stat;
@@ -142,6 +145,8 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
       return `${step.success ? "Burgle attempt succeeded" : "Burgle attempt failed"}: ${plural(step.dealtIds.length, "encounter card")} discarded, ${plural(step.discardedIds.length, "card")} discarded from the hand`;
     case "fortitudeTest":
       return `Fortitude test ${step.success ? "passed" : "failed"}: willpower ${step.willpower} against ${plural(step.eyes, "Sauron's Eye icon")}`;
+    case "raceTest":
+      return raceTestLine(step, names.card);
     case "hideTest":
       return `Hide test ${step.success ? "passed" : "failed"}: willpower ${step.willpower} against threat ${step.threat}`;
     case "quest":
