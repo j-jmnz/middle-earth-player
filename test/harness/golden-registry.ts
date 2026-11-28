@@ -116,6 +116,7 @@ import * as dorwinion from "../scenarios/danger-in-dorwinion/game.ts";
 import * as templedoom from "../scenarios/the-temple-of-doom/game.ts";
 import * as ruin from "../scenarios/wrath-and-ruin/game.ts";
 import * as ulfast from "../scenarios/the-city-of-ulfast/game.ts";
+// import * as wainriders from "../scenarios/challenge-of-the-wainriders/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
 
@@ -258,4 +259,5 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("the-mines-of-moria", "The Mines of Moria", mines.MINES_GOLDENS, mines.minesWorld, mines.playGolden),
   entry("escape-from-khazad-dum", "Escape from Khazad-dûm", khazad.KHAZAD_GOLDENS, khazad.khazadWorld, khazad.playGolden),
   entry("the-hunt-for-the-dreadnaught", "The Hunt for the Dreadnaught", dreadnaught.DREADNAUGHT_GOLDENS, dreadnaught.dreadnaughtWorld, dreadnaught.playGolden),
+  // entry("challenge-of-the-wainriders", "Challenge of the Wainriders", wainriders.WAINRIDERS_GOLDENS, wainriders.wainridersWorld, wainriders.playGolden),
 ];
