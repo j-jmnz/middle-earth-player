@@ -209,7 +209,7 @@ export function circuitSweep(state: ScenarioState, ctx: ReduceContext): Scenario
   return next;
 }
 
-/** The Race keyword's bar (22075:B:1; vom.race-keyword): progress a player card's effect would place on a circuit stage is not placed. The cause names the effect's printed line, which starts with its card's code. */
+/** The Race keyword's bar (22075:B:1; vom.race-keyword): progress a player card's effect would place on a circuit stage is not placed. The cause is the effect that is running (putOnStage reads it with `currentCause`); its printed line starts with its card's code. The quest resolution runs no effect, so its progress is placed. */
 export function playerCardBarred(state: ScenarioState, stageId: string, cause: Cause, cards: ReadonlyMap<string, PrintedCard>): boolean {
   if (!circuitOn(state) || !("line" in cause) || heldAmount(state, stageId, "circuitStage") === 0 || !flagged(state, stageId, "race")) return false;
   const printed = cards.get(cause.line.split(":")[0] ?? "");

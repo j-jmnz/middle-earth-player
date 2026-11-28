@@ -36,8 +36,7 @@ The statuses are those of the Readings bullet of `docs/scenarios/vengeance-of-mo
 
 - The circuit is the engine's while the table holds `circuit` (`BuildCircuit`, src/rules/families/mordor/circuit.ts): The Challengers' stage is the current quest, the other five stages lie in the quest deck with their progress and damage, and each objective counts the stages it has gone through (a lap is 6, two laps end the game). A race stage never advances by the quest (`Restrict advance` on its Race line); a full one is defeated in the quest phase by the settle sweep, its Forced effect makes the racing test, and `FinishRaceStage` then lets The Challengers' Forced effect advance (the order is fixed, not the first player's choice).
 - The quest points of the stages not in play are the printed ones plus 4 per player (the figure of the Race line); The Wainriders advance in the same sweep, and the second circuit of either side ends the game at once.
-- Player cards cannot place progress on a race stage: the cause of the progress names the printed line, and a line of a player card is barred (`stageCapRoom`). The progress of a stage defeated this round is removed once the quest phase is over.
-
+- Player cards cannot place progress on a race stage: `putOnStage` reads the effect that is running (`currentCause`), and the effect of a player card is barred (`stageCapRoom`), whatever verb places the progress (Legolas's QuestProgress, PlaceProgressOnQuestCard). The progress of the quest resolution (`rr.step-3-4`) is no card effect and goes on. The progress of a stage defeated this round is removed once the quest phase is over.
 
 ## Table
 

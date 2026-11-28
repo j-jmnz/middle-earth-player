@@ -15,14 +15,14 @@ import { holds } from "../../interpret/conditions.ts";
 import { syncConstants } from "../../interpret/constants.ts";
 import { putOnStage } from "../../quest/quest.ts";
 import type { PlayerIntent } from "../../engine/reduce.ts";
-import { answer, idOf, legalIntents, opened, run, send, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { answer, idOf, legalIntents, opened, resolveRecords, run, send, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
 
 const STAGES = ["22075", "22076", "22077", "22078", "22079", "22080"] as const;
 const CHAMPION = "22066";
 const STRAIGHT = "22068";
 const TURN = "22067";
 const NO_MARK = "21017";
-const table = (layout: Layout = {}) => tableFromLayout("challenge-of-the-wainriders", { seats: 1, stage: "22075", phase: "Quest", setAside: ["22064", "22065"], ...layout });
+const table = (layout: Layout = {}, extra: readonly string[] = []) => tableFromLayout("challenge-of-the-wainriders", { seats: 1, stage: "22075", phase: "Quest", setAside: ["22064", "22065"], ...layout }, { extra });
 type Made = ReturnType<typeof table>;
 
 /** The circuit as the Setup builds it, with The Challengers at `challengers` steps and The Wainriders at `wainriders` (the quest stage is the one The Challengers is at). */
@@ -274,6 +274,17 @@ describe("the Race keyword (vom.race-keyword, 22075:B:1)", () => {
     expect(onStage(cause("dh1"))).toBe(0);
     expect(onStage(cause("21017"))).toBe(2);
     expect(onStage(ruleCause("rr.step-3-4"))).toBe(2);
+  });
+
+  it("Legolas's response (01005:response:1, QuestProgress) places no progress on a race stage, the progress of the quest resolution still goes on", () => {
+    const made = table({ heroes: [{ code: "01005", seat: 0 }] }, ["01005"]);
+    const state = circuit(made);
+    const stage = idOf(state, "22075");
+    const played = resolveRecords(state, made.ctx, "01005", "response", idOf(state, "01005"));
+    expect(played.state.cards[stage]?.progress).toBe(0);
+    expect(played.steps.some((step) => step.kind === "progress" && step.targetId === stage)).toBe(false);
+    const questing = putOnStage(state, stage, 3, 4, made.ctx.cards, [], () => false, ruleCause("rr.step-3-4"), { counted: true });
+    expect(questing.cards[stage]?.progress).toBe(3);
   });
 
   it("the stage takes progress beyond its quest points without advancing, the excess waiting for the test", () => {
