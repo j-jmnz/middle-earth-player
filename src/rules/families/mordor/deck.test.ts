@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 
 import { updateCard, withSeat, type ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
-import { settle } from "../../engine/machine.ts";
 import { syncConstants } from "../../interpret/constants.ts";
 import { questRoom, sideQuestRoom } from "../caves/progress.ts";
 import { placeOnCurrentSideQuest } from "../wilderland/night-quest.ts";
+import { current, settled } from "../../../../test/scenarios/under-the-ash-mountains/lines-kit.ts";
 import { idOf, run, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { eliminateIfDeckEmpty, hideousDeepsSweep, shuffleUnderIntoDecks, trimDeck } from "./deck.ts";
 import { putUnderDial } from "./dial.ts";
@@ -16,7 +16,6 @@ const DEEPS = "22101";
 const TUNNELS = "22092";
 const PATROL = "22099";
 const table = (layout: Layout = {}) => tableFromLayout("under-the-ash-mountains", { seats: 1, phase: "Quest", ...layout });
-const settled = (made: ReturnType<typeof table>, state: ScenarioState): ScenarioState => settle({ ...syncConstants(state, made.ctx), window: null, mode: "stopped" }, made.ctx, []);
 const cards = (count: number, seat = 0) => Array.from({ length: count }, () => ({ code: "ally", seat }));
 const holding = (state: ScenarioState, stat: "noEventShuffle" | "questProgressCapMain" | "questProgressCap", amount = 1): ScenarioState => ({ ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: "table", stat, amount, until: "endOfGame" }] });
 
@@ -107,10 +106,9 @@ describe("questProgressCapMain (22099:A:2) and noProgressPlaced on a side quest 
   it("progress that a side quest cannot take is lost", () => {
     const made = table({ staging: [TUNNELS] });
     const quest = idOf(made.state, TUNNELS);
-    const current = (state: ScenarioState): ScenarioState => ({ ...state, modifiers: [...state.modifiers, { instanceId: quest, sourceId: quest, stat: "currentQuest", amount: 1, until: "endOfGame" }] });
-    const lost = placeOnCurrentSideQuest(current(made.state), 2, made.ctx.cards, []);
+    const lost = placeOnCurrentSideQuest(current(made.state, TUNNELS), 2, made.ctx.cards, []);
     expect([lost.remaining, lost.state.cards[quest]?.progress]).toEqual([0, 0]);
-    const three = placeOnCurrentSideQuest(current(syncConstants(updateCard(made.state, quest, { resources: 3 }), made.ctx)), 2, made.ctx.cards, []);
+    const three = placeOnCurrentSideQuest(current(syncConstants(updateCard(made.state, quest, { resources: 3 }), made.ctx), TUNNELS), 2, made.ctx.cards, []);
     expect(three.state.cards[quest]?.progress).toBe(2);
   });
 });

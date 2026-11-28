@@ -14,7 +14,7 @@ const mountains = loadAnyScenario("under-the-ash-mountains");
 // travel to the location with the fewest quest points, engage the enemies of the staging area and attack together; every Choose window takes the first option. The big-number heroes clear both stages in a few rounds, before the
 // decks (22106:B:2) run out. The weak heroes cannot quest, so the decks run out first (the threat of 50 is never reached: the clock is shorter).
 export const MOUNTAINS_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", play: false, act: false };
-// "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
+// "strong": big-number heroes that win; "weak": heroes too small to quest, so the decks run out first (22106:B:2) and threat 50 is not reached; "brittle": strong questers that die to an attack.
 export type MountainsDecks = "strong" | "weak" | "brittle";
 
 export const mountainsLoadout = fillerLoadout;

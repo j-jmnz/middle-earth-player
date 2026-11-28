@@ -1,5 +1,5 @@
 // Rules: rr.quest-advancement (data/rules/entries.json); ledger lines 51103:B:2, 51104:B:3, 51105:B:2 (The Woodland Realm) and 21076:B:2 (The River Running). The top-bar dial of a stage that limits the progress placed on the quest each round ("no more than 5 progress can be placed here each round"): the ring fills toward the cap and says "near" at it, as a plain limit. Shared by
-// readouts/standalone-scenarios/woodland.ts and readouts/mordor/river.ts. The engine decided every number (`questProgressCap`, `questProgressPlaced`); nothing here changes one. Pure.
+// readouts/standalone-scenarios/woodland.ts, readouts/mordor/river.ts and readouts/mordor/ash-mountains.ts (22099:A:2, a cap for the main quest). The engine decided every number (`questProgressCap`, `questProgressPlaced`); nothing here changes one. Pure.
 import { heldLeast } from "../../rules/core/state.ts";
 import type { CardInstance, ScenarioState } from "../../rules/core/state.ts";
 

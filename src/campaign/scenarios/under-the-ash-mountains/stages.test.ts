@@ -45,9 +45,9 @@ describe("Passage into Mordor (22106:A:1): the Setup", () => {
     expect(state.staging.some((id) => state.cards[id]?.code === PATROL)).toBe(false);
     const record = EFFECTS.find((effect) => effect.id === "22106:setup:1");
     expect(JSON.stringify(record?.instructions)).not.toContain(PATROL);
-    // The data places one Patrol in the staging pile; the second lies in the encounter deck.
+    // The data places exactly one Patrol in the staging pile (the golden opening checks the dealt game: 1 in the staging area, the second in the encounter deck).
     const placed = JSON.stringify(tableFromLayout(ID, { seats: 1, stage: S1 }).definition.setup);
-    expect(placed.split(`"${PATROL}"`).length - 1).toBeGreaterThanOrEqual(1);
+    expect(placed.split(`"${PATROL}"`).length - 1).toBe(1);
   });
 });
 
@@ -115,12 +115,12 @@ describe("noEventShuffle (22106:B:1, 22107:B:1): events that shuffle a discard p
   const WILL = "01049";
   const COUNCIL = "08010";
   const LORE = "10190";
+  const DUNHERE = "01009";
   // A table with the event in the hand and four cards in the discard pile; `free` drops the stage's flag record (the card in any other game).
   const scene = (code: string, stage: string, all: typeof EFFECTS, free: boolean) => {
     const effects = free ? all.filter((effect) => !effect.lines.includes(`${stage}:B:1`)) : all;
-    const made = tableFromLayout(ID, { seats: 1, stage, phase: "Planning", heroResources: 4, hand: [code], deckOf: deckOfCosts(1, 1, 1, 1) }, { extra: [code], effects });
-    // The stand-in hero is a Spirit hero here: Will of the West is a Spirit event.
-    (made.ctx.cards as Map<string, NonNullable<ReturnType<typeof made.cards.get>>>).set("dh1", { ...made.ctx.cards.get("dh1")!, sphere: "spirit" });
+    // Dúnhere pays for the events: Will of the West is a Spirit event.
+    const made = tableFromLayout(ID, { seats: 1, stage, phase: "Planning", heroes: [{ code: DUNHERE, seat: 0, resources: 4 }], hand: [code], deckOf: deckOfCosts(1, 1, 1, 1) }, { extra: [code, DUNHERE], effects });
     const synced = syncConstants(toDiscard("c1", "c1", "c1", "c1")(made.state), made.ctx);
     const state = { ...synced, activeSeat: 0 };
     return { made, state, cardId: idOf(state, code) };
@@ -131,7 +131,7 @@ describe("noEventShuffle (22106:B:1, 22107:B:1): events that shuffle a discard p
   };
   const play = (code: string, stage: string, effects: typeof EFFECTS, free = false) => {
     const { made, state, cardId } = scene(code, stage, effects, free);
-    let run = send({ state, steps: [] }, { type: "PlayCard", cardId, payments: [{ heroId: made.hero, amount: code === LORE ? 3 : 1 }] }, made.ctx);
+    let run = send({ state, steps: [] }, { type: "PlayCard", cardId, payments: [{ heroId: idOf(state, DUNHERE), amount: code === LORE ? 3 : 1 }] }, made.ctx);
     const seen: string[] = [];
     for (let guard = 0; guard < 6 && run.state.window?.kind === "choose"; guard += 1) {
       seen.push(...run.state.window.options);

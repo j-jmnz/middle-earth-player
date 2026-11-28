@@ -339,7 +339,7 @@ describe("Ransacked Supplies (22103:A:1 until the end of the phase, 22103:A:2)",
     expect([fromDeck(discardCodes(done, 0)), fromDeck(discardCodes(done, 1))]).toEqual([["c2"], ["c3"]]);
     expect(stagingThreat(done, made.ctx.cards)).toBe(before + 5);
   });
-  lineSpec("22103:A:1", "22103:A:1 the rise lasts until the end of the phase: it is gone when the phase ends", (effects) => {
+  lineSpec("22103:A:1", "the rise lasts until the end of the phase: it is gone when the phase ends", (effects) => {
     const made = table({ staging: [SUPPLIES, "f3"], deckOf: deckOfCosts(3, 1) }, effects);
     const before = stagingThreat(settled(made, made.state), made.ctx.cards);
     const done = settled(made, supplies(made));
@@ -373,6 +373,11 @@ describe("Burning Reek (22104:A:2, 22104:A:3) and Writhing Shadows (22105:A:1, 2
     const done = fight(effects, "f3", { deckOf: deckOfCosts(1, 1, 1) }, REEK, { pick: () => "discard" });
     expect(fromDeck(discardCodes(done.run.state)).length).toBe(2);
     expect(where(done.run.state, "f3")).toBe("engaged");
+  });
+  lineSpec("22104:A:3", "with no card in the deck the discard is not offered: the enemy returns with no choice", (effects) => {
+    const done = fight(effects, "f3", { deckOf: [] }, REEK, { pick: () => "discard" });
+    expect(done.run.state.window?.kind).not.toBe("choose");
+    expect(where(done.run.state, "f3")).toBe("staging");
   });
   lineSpec("22104:A:3", "or the attacking enemy returns to the staging area after the attack", (effects) => {
     const done = fight(effects, "f3", { deckOf: deckOfCosts(1, 1, 1) }, REEK, { pick: () => "staging" });

@@ -207,7 +207,7 @@ Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Pat
   22104:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     - the acting player chooses one of:
-      * option "discard":
+      * option "discard" (only if there is a card (you control) in the deck to choose):
         - the top 2 card(s) of the acting player's deck go to their discard pile
       * option "staging":
         - when the attack in progress ends:
@@ -277,4 +277,4 @@ Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Pat
   22107:questResolution:1: Quest resolution
     - the players win the game
 
-(rendered pieces: 163 by template, 0 as JSON)
+(rendered pieces: 165 by template, 0 as JSON)
