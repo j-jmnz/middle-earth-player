@@ -482,7 +482,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         key: `chooseEnemy:${window.options.join(",")}`,
         step: STEP_WORDS[game.mode],
         title: window.reason === "engagement" ? "Which enemy engages" : "Which enemy attacks",
-        note: "The first player chooses among enemies tied by the rules.",
+        note: game.seatCount > 1 ? `Player ${game.firstPlayer + 1} chooses among enemies tied by the rules.` : "Choose among the enemies tied by the rules.",
         verb: "Choose",
         options: window.options.map((id) => ({ ...option(game, names, id), intent: { type: "ChooseEnemy", enemyId: id } })),
         primary: null,

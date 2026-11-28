@@ -49,6 +49,12 @@ describe("hiddenBadges", () => {
     expect(badgeRoom(53, 1, PILL)).toBe(1);
   });
 
+  it("a card with one pill stands it under the title band when one row fits there, so a stage's \"+4\" never covers the name", () => {
+    expect(badgeLayout(62, 1, PILL, null, null, 1, 1)).toEqual({ top: BADGE_TOP, rows: 1 });
+    expect(badgeLayout(62, 1, PILL, null, null, 1, 2)).toEqual({ top: BADGE_TOP_SHORT, rows: 2 });
+    expect(badgeRoom(30, 1, PILL, null, null, 1, 1)).toBe(badgeRoom(30, 1, PILL));
+  });
+
   it("a card with no room for a row above the resource token draws no pill, and none hides behind a \"more\" pill", () => {
     expect(badgeRoom(34, 1, PILL)).toBe(0);
     expect(badgeShown(2, 0)).toEqual({ shown: 0, hidden: 0 });
