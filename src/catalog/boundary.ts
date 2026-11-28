@@ -96,6 +96,8 @@ export const printedKeywordsSchema = z.strictObject({
   sailingSuccess: z.number().int().positive().optional(),
   // Also a printed mark: the Sauron's Eye icons an encounter card prints in the bottom left corner of its text box, which a Fortitude test counts when the card is discarded for it (mec113.fortitude-tests, src/rules/families/mount-doom/). Absent when the card prints none.
   eyeIcons: z.number().int().positive().optional(),
+  // Also a printed mark: the racing result an encounter card prints in its lower right-hand corner (vom.racing-x-tests). WILD counts as both a STRAIGHT and a TURN result. Absent when the card prints none.
+  racingMark: z.enum(["straight", "turn", "wild"]).optional(),
   // Not a keyword either: the location prints X for its quest points (`quest` stays null), and a constant record sets them (Hills of Wilderland, Underground Lake): the engine lets it take progress and be explored.
   questPointsX: z.boolean().optional(),
   // Also a printed mark: the enemy prints X for its Attack and its hit points (the Nameless things): their numbers stay null, a record sets them, and the engine reads the hit points as 0 until it does.
