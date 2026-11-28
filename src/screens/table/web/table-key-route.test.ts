@@ -40,4 +40,13 @@ describe("routeKey", () => {
     expect(routeKey(one, moment({ advance: { shown: true, asks: true } }))).toEqual({ kind: "dock", slot: 0 });
     expect(routeKey(space, moment({ advance: { shown: true, asks: true } }, { previewOpen: true }))).toBeNull();
   });
+
+  it("runs the hand's keys where the table's dock keys run, and nowhere else", () => {
+    const next = { kind: "hand", act: "next" } as const;
+    expect(routeKey(next, moment())).toEqual({ kind: "hand", act: "next" });
+    expect(routeKey(next, moment({}, { overlayOpen: true }))).toEqual({ kind: "hand", act: "next" });
+    expect(routeKey(next, moment({ relayed: false }))).toBeNull();
+    expect(routeKey(next, moment({}, { previewOpen: true }))).toBeNull();
+    expect(routeKey(next, moment({ advance: { shown: true, asks: true } }))).toBeNull();
+  });
 });

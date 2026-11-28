@@ -36,6 +36,30 @@ describe("tableKey", () => {
   });
 });
 
+describe("the hand's keys", () => {
+  it("raises the hand and moves along it on Left and Right, held or not", () => {
+    expect(tableKey(key("ArrowLeft"), true)).toEqual({ kind: "hand", act: "prev" });
+    expect(tableKey(key("ArrowRight", { repeat: true }), true)).toEqual({ kind: "hand", act: "next" });
+  });
+
+  it("plays, shows and lowers only while a key holds the hand open", () => {
+    expect(tableKey(key("Enter"), true, true)).toEqual({ kind: "hand", act: "play" });
+    expect(tableKey(key("ArrowUp"), true, true)).toEqual({ kind: "hand", act: "look" });
+    expect(tableKey(key("ArrowDown"), true, true)).toEqual({ kind: "hand", act: "close" });
+    expect(tableKey(key("Escape"), true, true)).toEqual({ kind: "hand", act: "close" });
+    expect(tableKey(key("Enter"), true, false)).toBeNull();
+    expect(tableKey(key("ArrowUp"), true, false)).toBeNull();
+    expect(tableKey(key("Escape"), true, false)).toEqual({ kind: "escape" });
+  });
+
+  it("plays nothing on a held Enter, a chord, or with the shortcuts off", () => {
+    expect(tableKey(key("Enter", { repeat: true }), true, true)).toBeNull();
+    expect(tableKey(key("ArrowLeft", { shiftKey: true }), true)).toBeNull();
+    expect(tableKey(key("ArrowLeft"), false)).toBeNull();
+    expect(tableKey(key("Escape"), false, true)).toEqual({ kind: "escape" });
+  });
+});
+
 describe("the list", () => {
   it("names a key for the first nine answers only", () => {
     expect(buttonKey(0)).toBe("1");
@@ -43,8 +67,8 @@ describe("the list", () => {
     expect(buttonKey(9)).toBeNull();
   });
 
-  it("marks as single the keys the setting turns off, and they are the ones tableKey drops", () => {
-    expect(SHORTCUTS.filter((row) => row.single).map((row) => row.keys)).toEqual(["Space", "1 to 9", "Z", "?"]);
+  it("marks every key but Escape and Ctrl+Z as one the setting turns off", () => {
+    expect(SHORTCUTS.filter((row) => !row.switchable).map((row) => row.keys)).toEqual(["Ctrl+Z or Cmd+Z", "Escape"]);
   });
 });
 

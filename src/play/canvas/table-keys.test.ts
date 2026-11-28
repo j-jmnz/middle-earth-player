@@ -79,6 +79,32 @@ describe("takes", () => {
   });
 });
 
+describe("the hand's keys", () => {
+  const drawn = { ready: true, keyed: false };
+  const raised = { ready: true, keyed: true };
+  const control = { tagName: "DIV", matches: () => true };
+
+  it("takes the arrows only while a drawn hand takes keys, so a list table keeps them", () => {
+    expect(takes(press("ArrowRight"), root, true, false, drawn)).toBe(true);
+    expect(takes(press("ArrowRight"), root, true, false, { ready: false, keyed: false })).toBe(false);
+    expect(takes(press("ArrowRight"), root, false, false, drawn)).toBe(false);
+  });
+
+  it("takes Enter, Up, Down and Escape only while a key holds the hand open, and Escape then never goes to the root's Back", () => {
+    for (const key of ["Enter", "ArrowUp", "ArrowDown", "Escape"]) {
+      expect(takes(press(key), root, true, false, raised)).toBe(true);
+      expect(takes(press(key), root, true, false, drawn)).toBe(false);
+    }
+    expect(relays(press("Escape"), root, true, raised)).toBe(false);
+    expect(relays(press("Escape"), root, true, drawn)).toBe(true);
+  });
+
+  it("leaves Enter to a control the keyboard moved to", () => {
+    expect(takes(press("Enter", { target: control }), root, true, true, raised)).toBe(false);
+    expect(takes(press("Enter", { target: control }), root, true, false, raised)).toBe(true);
+  });
+});
+
 describe("movesFocus", () => {
   it("is Tab only", () => {
     expect(movesFocus("Tab")).toBe(true);

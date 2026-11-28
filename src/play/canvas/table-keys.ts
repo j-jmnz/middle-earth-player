@@ -5,9 +5,10 @@
 // twice (a key pressed inside the root reaches it by itself). Typing in a field is left alone, and so is a table hidden under a pushed screen (Settings, Rules, a card's
 // details), which the web stack keeps mounted: a key there is the other screen's.
 //
-// Space, 1 to 9 and ? (src/ui/web/table-shortcuts.ts) are taken before any control sees them, by a listener in the capture phase, and sent to the root marked as relayed:
+// Space, 1 to 9, ? and the hand's keys (src/ui/web/table-shortcuts.ts; the arrows only while the drawn hand takes keys, Enter, Up, Down and Escape only while a key holds
+// it open) are taken before any control sees them, by a listener in the capture phase, and sent to the root marked as relayed:
 // a click leaves the focus on the button it pressed, and without this the next Space would press that button again (the page's own Space would scroll it, too). A
-// control the keyboard moved to keeps Space, as Enter, for itself. Which input moved the focus last is tracked here (a press of the pointer, or Tab),
+// control the keyboard moved to keeps Space and Enter for itself. Which input moved the focus last is tracked here (a press of the pointer, or Tab),
 // since Chrome counts any key press as keyboard focus (`:focus-visible`), the Space itself included. While the shortcut list is open (shortcut-sheet.tsx) Escape, ? and
 // Space close it, Tab and Enter work its controls, and no other key reaches the table.
 import { tableKey, type TableKey } from "../../ui/web/table-shortcuts.ts";
@@ -15,6 +16,7 @@ import type { KeyInput } from "../../ui/key-shortcuts.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
 import { shown } from "../../ui/web/shown.ts";
+import { handState } from "./web/hand-keys.ts";
 
 // The table screen's root: the View that takes `onKeyDown` (screens/kit/chrome-frame.tsx), whose testID the web renders as `data-testid`.
 const ROOT = '[data-testid="table"]';
@@ -35,9 +37,13 @@ const shortcutsOn = (): boolean => keyPrefs.getState().prefs.shortcuts;
 // A key of the dock or the list, which the capture listener takes; Escape and Undo are the root's own.
 const taken = (key: TableKey | null): boolean => key != null && key.kind !== "escape" && key.kind !== "undo";
 
+// The drawn hand as the keys see it (web/hand-keys.ts, handState): whether one takes keys, and whether a key holds it open.
+export type HandNow = { ready: boolean; keyed: boolean };
+const NO_HAND: HandNow = { ready: false, keyed: false };
+
 /** Whether Escape or Undo is sent to the root: not already handled, not typing, and pressed outside the root. */
-export function relays(event: Pressed, root: Root | null, shortcuts = true): boolean {
-  const key = tableKey(event, shortcuts);
+export function relays(event: Pressed, root: Root | null, shortcuts = true, hand: HandNow = NO_HAND): boolean {
+  const key = tableKey(event, shortcuts, hand.keyed);
   if (root === null || event.defaultPrevented === true || key == null || taken(key) || typingIn(event.target)) return false;
   return !inRoot(event.target, root);
 }
@@ -57,11 +63,16 @@ export function movesFocus(key: string): boolean {
   return key === "Tab";
 }
 
-/** Whether Space, a number or ? is taken from where it was pressed and sent to the root: not typing, and not Space on a control the keyboard moved to. */
-export function takes(event: Pressed, root: Root | null, shortcuts = true, keyboardMoved = false): boolean {
-  const key = tableKey(event, shortcuts);
-  if (root === null || event.defaultPrevented === true || !taken(key) || typingIn(event.target)) return false;
-  return !(key?.kind === "primary" && keyboardControl(event.target, keyboardMoved));
+/**
+ * Whether Space, a number, ? or a hand key is taken from where it was pressed and sent to the root: not typing, a hand key only while a drawn hand takes keys, and
+ * not Space or Enter on a control the keyboard moved to.
+ */
+export function takes(event: Pressed, root: Root | null, shortcuts = true, keyboardMoved = false, hand: HandNow = NO_HAND): boolean {
+  const key = tableKey(event, shortcuts, hand.keyed);
+  if (root === null || key == null || event.defaultPrevented === true || !taken(key) || typingIn(event.target)) return false;
+  if (key.kind === "hand" && !hand.ready) return false;
+  const pressKey = key.kind === "primary" || (key.kind === "hand" && key.act === "play");
+  return !(pressKey && keyboardControl(event.target, keyboardMoved));
 }
 
 // The events this file sent to the root, so the root runs Space, a number or ? only from here and never a second time from a control's own key.
@@ -104,7 +115,7 @@ export function relayKeys(): () => void {
   const listener = (event: KeyboardEvent) => {
     if (shortcutSheet.getState().open) return;
     const root = shownRoot();
-    if (root && relays(event, root, shortcutsOn())) send(root, event);
+    if (root && relays(event, root, shortcutsOn(), handState())) send(root, event);
   };
   const capture = (event: KeyboardEvent) => {
     // The copy this listener sent passes it on the way to the root.
@@ -118,7 +129,7 @@ export function relayKeys(): () => void {
     }
     if (movesFocus(event.key)) keyboardMoved = true;
     const root = shownRoot();
-    if (!root || !takes(event, root, shortcutsOn(), keyboardMoved)) return;
+    if (!root || !takes(event, root, shortcutsOn(), keyboardMoved, handState())) return;
     event.preventDefault();
     event.stopPropagation();
     send(root, event);

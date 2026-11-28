@@ -5,7 +5,9 @@
 //   - a pointer resting over the hand raises and spreads it as the scrub does and lifts the card under it, with no haptic (hand-hover.ts); the hand stays risen only
 //     while the pointer is inside it as drawn, and after a press it does not rise again until the pointer has left the hand (its strip and its cards);
 //   - the wheel over the open hand steps the lifted card (hand-hover.ts);
-//   - a right click opens the preview the hold opens (a pile opens its list, as the hold does); the browser's own menu is off for it.
+//   - a right click opens the preview the hold opens (a pile opens its list, as the hold does); the browser's own menu is off for it;
+//   - the keys (web/hand-keys.ts): Left and Right raise the hand as the hover does and lift the next card along, Enter does what a click on the lifted card does, Up
+//     shows it large, and Down or Escape lowers the hand.
 // They read the page's own pointer events, not a gesture: a gesture composed beside the phone's race would make its drag, scrub, hold and tap run together, and a
 // hover that stayed active would cancel a drag. The table's canvas is the event's target only where nothing covers it, so the command column and a sheet shut the
 // mouse out as they do a touch; the spotlight's canvas takes no pointer, so while a spotlight plays each handler checks `live` and does nothing. A press on the risen hand is a press on the card it is drawn on, not on the resting hand under it: the
@@ -19,6 +21,7 @@ import { GRAB_STEP, grabPoint, hoverCard, stepCard, wheelAdvance } from "./hand-
 import { SCRUB_SLOP } from "./hand-scrub.ts";
 import { useTableGestures as usePhoneGestures, type Scrub } from "./hand-gestures.native";
 import { hitSlot } from "../layout/hits.ts";
+import { registerHand, type HandAct } from "./web/hand-keys.ts";
 import { timing } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 
@@ -52,6 +55,8 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
   // After a press on the hand the hover waits for the pointer to leave it (a card the press picked is drawn whole above the strip, so leaving the strip is not enough);
   // it lives here, not in the page events below, because a press changes the table and the events are bound again.
   const held = useSharedValue(false);
+  // The hand is open because of a key: Enter, Up, Down and Escape act on it only then (web/hand-keys.ts).
+  const keyed = useSharedValue(false);
   const pressed = useRef<Press | null>(null);
   const { width: canvasWidth, height: canvasHeight } = canvas;
 
@@ -75,6 +80,7 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
   const close = useCallback(() => {
     if (!open.get()) return;
     open.set(false);
+    keyed.set(false);
     rest.set(0);
     index.set(-1);
     cancelAnimation(lifted);
@@ -84,7 +90,42 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
     left.set(-1);
     rise.set(k === 0 ? 0 : withTiming(0, fallTiming));
     apart.set(k === 0 ? 0 : withTiming(0, fallTiming));
-  }, [open, rest, index, lifted, drop, left, rise, apart, k, fallTiming]);
+  }, [open, keyed, rest, index, lifted, drop, left, rise, apart, k, fallTiming]);
+
+  // The hand rises and spreads as the scrub raises it, at once under reduced motion.
+  const raise = useCallback(() => {
+    if (open.get()) return;
+    open.set(true);
+    cancelAnimation(rise);
+    cancelAnimation(apart);
+    rise.set(k === 0 ? 1 : withTiming(1, riseTiming));
+    apart.set(k === 0 ? 1 : withTiming(1, apartTiming));
+  }, [open, rise, apart, k, riseTiming, apartTiming]);
+
+  // A key's act on the hand: an arrow raises it on its first card (Right) or its last (Left) and then moves the lift along; the others need a hand a key raised.
+  const onKey = useCallback(
+    (act: HandAct) => {
+      const count = spread.ids.length;
+      if (live.get() || count === 0) return;
+      if (act === "prev" || act === "next") {
+        const by = act === "next" ? 1 : -1;
+        const from = open.get() ? index.get() : -1;
+        raise();
+        keyed.set(true);
+        const next = from < 0 ? (by > 0 ? 0 : count - 1) : stepCard(from, count, by);
+        if (next !== index.get()) lifting(next);
+        return;
+      }
+      if (!keyed.get()) return;
+      const id = spread.ids[index.get()];
+      close();
+      if (id === undefined || act === "close") return;
+      if (act === "play") onTap(id);
+      else onPreview(id);
+    },
+    [spread, live, open, index, keyed, raise, lifting, close, onTap, onPreview],
+  );
+  useEffect(() => registerHand({ keyed: () => keyed.get() && open.get(), run: onKey }), [keyed, open, onKey]);
 
   // The page's own events. Removed when the table goes, and bound again when it shows (an Activity).
   useEffect(() => {
@@ -108,13 +149,7 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
         close();
         return;
       }
-      if (!open.get()) {
-        open.set(true);
-        cancelAnimation(rise);
-        cancelAnimation(apart);
-        rise.set(k === 0 ? 1 : withTiming(1, riseTiming));
-        apart.set(k === 0 ? 1 : withTiming(1, apartTiming));
-      }
+      raise();
       if (next !== index.get()) lifting(next);
     };
     // The drag: the phone's gesture is handed a press on the card's resting place (`grabPoint`), a first move past the slop that is still on the card (its pan picks the card
@@ -213,7 +248,7 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
       window.removeEventListener("contextmenu", context, true);
       close();
     };
-  }, [layout, spread, canvasWidth, canvasHeight, k, live, onTap, onPreview, open, held, pressed, rest, rise, apart, index, riseTiming, apartTiming, lifting, close]);
+  }, [layout, spread, canvasWidth, canvasHeight, live, onTap, onPreview, open, held, pressed, rest, index, raise, lifting, close]);
 }
 
 export function useTableGestures(args: Args) {

@@ -12,7 +12,7 @@ import { SettingSwitch } from "../../ui/setting-switch";
 import { useUiScale } from "../../ui/ui-scale";
 import { CategoryPage as PhoneCategoryPage } from "./page.tsx";
 
-export const SHORTCUTS_LINE = "Space presses the main button of the table's dock and 1 to 9 its other buttons; Z is Undo and ? shows the list. Off leaves Escape and Ctrl+Z or Cmd+Z.";
+export const SHORTCUTS_LINE = "Space presses the main button of the table's dock and 1 to 9 its other buttons; the arrows and Enter play from the hand; Z is Undo and ? shows the list. Off leaves Escape and Ctrl+Z or Cmd+Z.";
 export const KEY_LABELS_LINE = "Shows each dock button's key on the button.";
 
 // A change from a row: the store's own update, read when the row is pressed, not during the render.

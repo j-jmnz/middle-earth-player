@@ -2,12 +2,13 @@
 // reads every branch. Escape and Undo are the phone's handler's own. Space, 1 to 9 and ? run only as play/canvas/table-keys.ts relays them, so a control's own Space is
 // never run twice, and nothing runs while the shortcut list is open. A dock key runs only where a click could press the button: the quest advance screen's (Space is its
 // Progress when its stage asks nothing, and the numbers do nothing then) while it is up and no card preview, reading panel or menu stands over it; otherwise the
-// table's while no spotlight, scrub, menu, popover, preview or reading panel is over it (a question open over the table keeps its dock and its Cancel).
+// table's while no spotlight, scrub, menu, popover, preview or reading panel is over it (a question open over the table keeps its dock and its Cancel). The hand's
+// keys (play/canvas/web/hand-keys.ts) run on the same terms as the table's dock.
 import { undoAllowed, type BackLayers } from "../../../play/chrome/back.ts";
 import type { DockSlot } from "../../../play/choice/dock/web/dock-slots.ts";
-import type { TableKey } from "../../../ui/web/table-shortcuts.ts";
+import type { HandAct, TableKey } from "../../../ui/web/table-shortcuts.ts";
 
-export type KeyRoute = { kind: "phone" } | { kind: "help" } | { kind: "progress" } | { kind: "dock"; slot: DockSlot };
+export type KeyRoute = { kind: "phone" } | { kind: "help" } | { kind: "progress" } | { kind: "dock"; slot: DockSlot } | { kind: "hand"; act: HandAct };
 
 export type KeyMoment = {
   // The relay sent this key (table-keys.ts, relayed).
@@ -23,6 +24,9 @@ export function routeKey(key: TableKey | null, now: KeyMoment): KeyRoute | null 
   if (key.kind === "escape" || key.kind === "undo") return { kind: "phone" };
   if (!now.relayed) return null;
   if (key.kind === "help") return { kind: "help" };
+  // The hand is the table's: under the quest advance screen or a layer over the table no key reaches it, as no pointer does.
+  const open = !now.advance.shown && undoAllowed({ ...now.layers, overlayOpen: false });
+  if (key.kind === "hand") return open ? { kind: "hand", act: key.act } : null;
   const slot: DockSlot = key.kind === "primary" ? "primary" : key.index;
   if (now.advance.shown) {
     const l = now.layers;
@@ -30,5 +34,5 @@ export function routeKey(key: TableKey | null, now: KeyMoment): KeyRoute | null 
     if (now.advance.asks) return { kind: "dock", slot };
     return slot === "primary" ? { kind: "progress" } : null;
   }
-  return undoAllowed({ ...now.layers, overlayOpen: false }) ? { kind: "dock", slot } : null;
+  return open ? { kind: "dock", slot } : null;
 }

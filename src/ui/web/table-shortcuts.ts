@@ -1,15 +1,29 @@
 // The table's keyboard shortcuts on the web and the desktop (docs/design-system-table.md, Pointer and keys). The phone's map (src/ui/key-shortcuts.ts) has Escape and
-// Undo; a computer adds Space for the dock's primary, 1 to 9 for its other answers in order, and ? for the list of shortcuts. A single character key can be turned off
-// (Keyboard shortcuts, key-prefs.ts; WCAG 2.1.4, Character Key Shortcuts): off leaves Escape and Ctrl+Z or Cmd+Z, which are not single characters.
+// Undo; a computer adds Space for the dock's primary, 1 to 9 for its other answers in order, ? for the list of shortcuts, and the arrows for the hand: Left and Right
+// raise it and move along its cards, and while a key holds it open Enter does what a click on the raised card does, Up shows it large, and Down or Escape lowers the
+// hand. Keyboard shortcuts off (key-prefs.ts) turns every one of them off but Escape and Ctrl+Z or Cmd+Z: WCAG 2.1.4 (Character Key Shortcuts) asks it of the single
+// character keys, and the arrows go with them so the setting means one thing.
 import { keyAction, type KeyInput } from "../key-shortcuts.ts";
 
-export type TableKey = { kind: "escape" } | { kind: "undo" } | { kind: "primary" } | { kind: "button"; index: number } | { kind: "help" };
+// What a key does to the drawn hand (play/canvas/web/hand-keys.ts runs it).
+export type HandAct = "prev" | "next" | "play" | "look" | "close";
+export type TableKey = { kind: "escape" } | { kind: "undo" } | { kind: "primary" } | { kind: "button"; index: number } | { kind: "help" } | { kind: "hand"; act: HandAct };
+
+// While a key holds the hand open: the keys that act on its raised card or lower it.
+const HAND_OPEN: Readonly<Record<string, HandAct>> = { Enter: "play", ArrowUp: "look", ArrowDown: "close", Escape: "close" };
 
 // The dock has at most this many keyed answers besides the primary: the keys 1 to 9.
 export const BUTTON_KEYS = 9;
 
-/** What a key does at the table: null when it is not a shortcut, is held (a repeat), or is a single character with the shortcuts off. */
-export function tableKey(event: KeyInput, shortcuts: boolean): TableKey | null {
+/** What a key does at the table: null when it is not a shortcut, is held (a repeat; an arrow may be held to run along the hand), or the shortcuts are off. */
+export function tableKey(event: KeyInput, shortcuts: boolean, handKeyed = false): TableKey | null {
+  const plain = event.ctrlKey !== true && event.metaKey !== true && event.altKey !== true && event.shiftKey !== true;
+  if (shortcuts && plain) {
+    if (event.key === "ArrowLeft") return { kind: "hand", act: "prev" };
+    if (event.key === "ArrowRight") return { kind: "hand", act: "next" };
+    const act = handKeyed && (event.repeat !== true || event.key.startsWith("Arrow")) ? HAND_OPEN[event.key] : undefined;
+    if (act) return { kind: "hand", act };
+  }
   const phone = keyAction(event);
   if (phone === "escape") return { kind: "escape" };
   const chord = event.ctrlKey === true || event.metaKey === true;
@@ -28,18 +42,22 @@ export function buttonKey(index: number): string | null {
   return index >= 0 && index < BUTTON_KEYS ? String(index + 1) : null;
 }
 
-export type Shortcut = { keys: string; does: string; single: boolean };
+export type Shortcut = { keys: string; does: string; switchable: boolean };
 
-// The list the table's ? sheet and Settings show, in this order. `single` marks a key the Keyboard shortcuts setting turns off.
+// The list the table's ? sheet and Settings show, in this order. `switchable` marks a key the Keyboard shortcuts setting turns off.
 export const SHORTCUTS: readonly Shortcut[] = [
-  { keys: "Space", does: "Presses the main button of the dock: confirm, pass or the next step. If the button asks for a second press, press Space again.", single: true },
-  { keys: "1 to 9", does: "Presses one of the other buttons of the dock, in order from the left, such as Pass to stop or Cancel.", single: true },
-  { keys: "Z", does: "Undo.", single: true },
-  { keys: "Ctrl+Z or Cmd+Z", does: "Undo.", single: false },
-  { keys: "Escape", does: "Closes the top panel, menu or card.", single: false },
-  { keys: "?", does: "Shows this list.", single: true },
+  { keys: "Space", does: "Presses the main button of the dock: confirm, pass or the next step. If the button asks for a second press, press Space again.", switchable: true },
+  { keys: "1 to 9", does: "Presses one of the other buttons of the dock, in order from the left, such as Pass to stop or Cancel.", switchable: true },
+  { keys: "Left and Right arrows", does: "Raise the hand and move along its cards.", switchable: true },
+  { keys: "Enter", does: "While the arrows hold the hand up: does what a click on the raised card does, such as play it or pick it.", switchable: true },
+  { keys: "Up arrow", does: "Shows the raised card large.", switchable: true },
+  { keys: "Down arrow", does: "Lowers the hand. Escape does it too.", switchable: true },
+  { keys: "Z", does: "Undo.", switchable: true },
+  { keys: "Ctrl+Z or Cmd+Z", does: "Undo.", switchable: false },
+  { keys: "Escape", does: "Closes the top panel, menu or card.", switchable: false },
+  { keys: "?", does: "Shows this list.", switchable: true },
 ];
 
 // What the list says under the keys.
-export const SHORTCUTS_NOTE = "A button that you move to with Tab keeps Enter and Space for itself. Space and the numbers do nothing while a combat spotlight plays or a menu, panel or card is open. On the quest advance screen, Space is Continue.";
+export const SHORTCUTS_NOTE = "A button that you move to with Tab keeps Enter and Space for itself. Space, the numbers and the arrows do nothing while a combat spotlight plays or a menu, panel or card is open. On the quest advance screen, Space is Continue.";
 export const SHORTCUTS_OFF_NOTE = "Keyboard shortcuts are off: only Escape and Ctrl+Z or Cmd+Z work. Turn them on in Settings, Playing.";
