@@ -43,13 +43,16 @@ export const DEFAULT_POLICY: WainridersPolicy = { choose: "first" };
 //   engageUpTo(most, options)  the optional engagement step: engage the enemy of the lowest `rank` (`allow` permits) while engaged with fewer than `most`
 //   triggerActions(effectIds, oncePerRound)  an Action or Response of the records named, each time (or once a round) the engine offers it and the seat can pay
 //   passCommitWhile(when)  the quest commit: pass without committing while `when` holds
-// A racing test asks the first player which ready character to exhaust: the one with the most of the stat that test counts (the RacingTest instruction's own: a stage's, or Ravine Ledge's Travel test). It answers only that choice (any other Choose window gets none).
+// A Choose window of cards: the card with the most of a stat. A racing test asks the first player which ready character to exhaust, so the stat is the one that test counts (the RacingTest instruction's own, Ravine Ledge's Travel test included); any other window of cards
+// (Crowded Track's search for an enemy) takes the most of the stat the current stage tests (stages 1 and 4 Defense, 2 and 6 Attack, 3 and 5 Willpower), Attack with no stage.
+const STAT_OF_STAGE: Record<string, "attack" | "defense" | "willpower"> = { "22075": "defense", "22076": "attack", "22077": "willpower", "22078": "defense", "22079": "willpower", "22080": "attack" };
 const bestRacer = (state: ScenarioState, options: readonly string[], ctx: ReduceContext): string | undefined => {
+  if (!options.every((id) => state.cards[id])) return undefined;
   const data = topFrame(state)?.data;
   const wait = data?.kind === "effect" ? data.wait : undefined;
-  const test = wait?.kind === "target" ? wait.item.instruction : undefined;
-  if (test?.verb !== "RacingTest" || !options.every((id) => state.cards[id])) return undefined;
-  const value = (id: string) => ctx.cards.get(state.cards[id]?.code ?? "")?.[test.stat] ?? 0;
+  const test = wait?.kind === "target" && wait.item.instruction.verb === "RacingTest" ? wait.item.instruction : undefined;
+  const stat = test?.stat ?? STAT_OF_STAGE[state.cards[state.questStage ?? ""]?.code ?? ""] ?? "attack";
+  const value = (id: string) => ctx.cards.get(state.cards[id]?.code ?? "")?.[stat] ?? 0;
   return [...options].sort((left, right) => value(right) - value(left))[0];
 };
 const rules = (policy: WainridersPolicy, ctx: ReduceContext): Policy => [

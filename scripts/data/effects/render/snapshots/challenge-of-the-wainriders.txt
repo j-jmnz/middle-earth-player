@@ -45,6 +45,7 @@ Scenario piles that place cards with no record (staging: 22070 Narrow Pass; stag
     only if The Challengers is at the same stage of the circuit as The Wainriders (false in a game with no circuit)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
+    - this card: stat engagedWhileRacing 1, while this card is in play
     - this card: stat noThreatContribution 1, while this card is in play
     - this card: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
 
@@ -301,4 +302,4 @@ Scenario piles that place cards with no record (staging: 22070 Narrow Pass; stag
     - then, if the last racing test was failed (false in a game with no circuit) (checked when this step runs, after the steps above; not tied to whether they did anything): the current race stage is not defeated: all progress on it is discarded and it stays the current quest, The Challengers where it is
     - then, if the last racing test was passed (false in a game with no circuit) (checked when this step runs, after the steps above; not tied to whether they did anything): the stage's Forced effect is done: the table hears that the race stage is done, which The Challengers answers
 
-(rendered pieces: 195 by template, 0 as JSON)
+(rendered pieces: 196 by template, 0 as JSON)

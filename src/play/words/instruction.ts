@@ -125,6 +125,9 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       const kind = instruction.kind === "any" ? "" : `${instruction.kind} `;
       return amount === "all" ? `remove all ${kind}tokens from the current quest` : `remove ${amount} ${kind}token${amount === 1 ? "" : "s"} from the current quest`;
     }
+    // Challenge of the Wainriders (22068:A:1; the asks file words the choice again for the sheet): damage on The Wainriders' stage.
+    case "PlaceWainridersDamage":
+      return `place ${amountWords(instruction.amount)} damage on The Wainriders' stage`;
     // The Stone of Erech's Tarlang's Neck (the asks file words the choice again for the sheet).
     case "EndPhase":
       return "end the phase now";
