@@ -144,7 +144,7 @@ export function advanceChallengers(state: ScenarioState, ctx: ReduceContext, ste
   const done = stepsOf(state, CHALLENGERS) + 1;
   let next = hold(hold(hold(without(state, stage.id, ["raceDefeating"]), challengers.id, "circuitSteps", 1), "table", "circuitDoneRound", 1, "endOfRound"), stage.id, "raceDefeated", 1, "endOfRound");
   // "The Challengers completes two circuits before The Wainriders": the game is won as the second circuit's stage 6 is defeated.
-  if (done >= LAPS * LAP) return { ...next, stageCleared: true };
+  if (done >= LAPS * LAP) return flagged(next, challengers.id, "circuitEnds") ? { ...next, stageCleared: true } : next;
   const target = stageAt(next, done);
   if (!target) return next;
   next = swapStage(next, stage, target);
@@ -163,16 +163,19 @@ export function circuitSweep(state: ScenarioState, ctx: ReduceContext): Scenario
   if (!circuitOn(state) || state.stack.length > 0 || state.lost || state.stageCleared || state.failure) return state;
   let next = state;
   const wainriders = objectiveOf(next, WAINRIDERS);
-  for (let hop = 0; wainriders && hop < LAPS * LAP; hop += 1) {
+  // "If The Wainriders completes two circuits before The Challengers, the players lose" is The Challengers' line (22065:A:2): the loss waits for its flag.
+  const challengers = objectiveOf(next, CHALLENGERS);
+  const ends = challengers != null && flagged(next, challengers.id, "circuitEnds");
+  for (let hop = 0; wainriders && flagged(next, wainriders.id, "wainridersAdvance") && hop < LAPS * LAP; hop += 1) {
     const steps = stepsOf(next, WAINRIDERS);
     const stage = stageAt(next, steps);
     const ahead = stageAt(next, steps + 1);
     if (!stage || !ahead || stage.damage < pointsOf(next, stage, ctx)) break;
     next = hold(updateCards(next, [[stage.id, { damage: 0 }], [ahead.id, { damage: ahead.damage + stage.damage - pointsOf(next, stage, ctx) }]]), wainriders.id, "circuitSteps", 1);
-    if (steps + 1 >= LAPS * LAP) return { ...next, lost: true, lossReason: "The Wainriders completed the circuit twice" };
+    if (steps + 1 >= LAPS * LAP && ends) return { ...next, lost: true, lossReason: "The Wainriders completed the circuit twice" };
   }
   const current = next.questStage ? next.cards[next.questStage] : undefined;
-  if (current && next.phase === "Quest" && heldAmount(next, current.id, "circuitStage") > 0 && !flagged(next, current.id, "raceDefeating") && current.progress >= pointsOf(next, current, ctx)) {
+  if (current && next.phase === "Quest" && heldAmount(next, current.id, "circuitStage") > 0 && flagged(next, current.id, "race") && !flagged(next, current.id, "raceDefeating") && current.progress >= pointsOf(next, current, ctx)) {
     next = queueEvent(hold(next, current.id, "raceDefeating", 1), { trigger: "raceStageDefeated", seat: null, cardId: current.id, subject: current.id });
   }
   if (next.phase !== "Quest") {
@@ -184,7 +187,7 @@ export function circuitSweep(state: ScenarioState, ctx: ReduceContext): Scenario
 
 /** The Race keyword's bar (22075:B:1; vom.race-keyword): progress a player card's effect would place on a circuit stage is not placed. The cause names the effect's printed line, which starts with its card's code. */
 export function playerCardBarred(state: ScenarioState, stageId: string, cause: Cause, cards: ReadonlyMap<string, PrintedCard>): boolean {
-  if (!circuitOn(state) || !("line" in cause) || heldAmount(state, stageId, "circuitStage") === 0) return false;
+  if (!circuitOn(state) || !("line" in cause) || heldAmount(state, stageId, "circuitStage") === 0 || !flagged(state, stageId, "race")) return false;
   const printed = cards.get(cause.line.split(":")[0] ?? "");
   return printed != null && isPlayerType(printed);
 }
