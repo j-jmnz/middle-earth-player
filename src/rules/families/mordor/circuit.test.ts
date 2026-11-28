@@ -99,6 +99,15 @@ describe("a race stage defeated: the racing test, then The Challengers advances,
     expect(flagged(decided(enough, settle(withProgress(done(circuit(enough, 1), 1), 4), enough.ctx, [])), "table", "racePassed")).toBe(true);
   });
 
+  it("excess progress that fills the next stage defeats it too, in the same quest phase, with one more result needed", () => {
+    // Stage 1 has 4 quest points and 9 progress: 5 go on stage 2 (4 points), which is defeated at once; its test needs 2 results with one stage done.
+    const made = table({ deck: [STRAIGHT, STRAIGHT, "22069", "22069", "22069"] });
+    // The two tests are asked one after the other; the second discards the next two cards, both STRAIGHT, which pass 2.
+    const after = decided(made, settle(withProgress(circuit(made), 9), made.ctx, []));
+    expect([stageOf(after), steps(after, "22065"), heldAmount(after, "table", "circuitDoneRound"), after.cards[after.questStage ?? ""]?.progress]).toEqual(["22077", 2, 2, 1]);
+    expect(discarded(after)).toHaveLength(4);
+  });
+
   it("with no ready character the test is failed with X at 0 and no card is discarded", () => {
     const made = table({ deck: [STRAIGHT, STRAIGHT], exhaustedCards: ["dh1", "dh2", "dh3"] });
     const after = decided(made, settle(withProgress(circuit(made), 4), made.ctx, []));
