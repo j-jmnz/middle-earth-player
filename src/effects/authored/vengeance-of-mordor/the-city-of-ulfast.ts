@@ -56,10 +56,10 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
         { verb: "ModifyStat", stat: "engagedByCost", amount: { stat: "engagementCost", of: "self", printed: true }, until: "whileSourceInPlay", target: "self" },
       ],
     },
-    { id: "22037:constant:3", cardCode: "22037", lines: ["22037:A:3"], timing: "constant", condition: { kind: "consideredEngagedByCost" }, instructions: [{ verb: "ModifyStat", stat: "noThreatContribution", amount: 1, until: "whileSourceInPlay", target: "self" }] },
+    { id: "22037:constant:3", cardCode: "22037", lines: ["22037:A:3"], timing: "constant", condition: { kind: "engagedByCostWithEach" }, instructions: [{ verb: "ModifyStat", stat: "noThreatContribution", amount: 1, until: "whileSourceInPlay", target: "self" }] },
 
-    // 22038 Ulfast Sentry. A:1: Threat X (copied). A:2: after it engages you, you choose: 1 resource on the main quest, or it makes an immediate attack against you (the engaged player chooses, the reading in the scenario file).
-    copyLine("22037:A:2", "22038:A:1"),
+    // 22038 Ulfast Sentry. A:1: Attack X (its printed Threat is 2). A:2: after it engages you, you choose: 1 resource on the main quest, or it makes an immediate attack against you (the engaged player chooses, the reading in the scenario file).
+    { id: "22038:constant:1", cardCode: "22038", lines: ["22038:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "attack", amount: X, until: "whileSourceInPlay", target: "self" }] },
     {
       id: "22038:forced:1",
       cardCode: "22038",
@@ -102,8 +102,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
 
     // 22045 Extra Vigil. A:1: it attaches to City Guard (with City Guard not in play it is discarded) as a Condition attachment that gives the host -10 engagement cost; after a player's attack damages the host, that player may raise his threat by 1 to discard it.
     // A:2 (Shadow): when the attacker is City Guard the shadow card attaches to it and is not discarded after the attack; for another attacker nothing happens.
-    { id: "22045:whenRevealed:1", cardCode: "22045", lines: ["22045:A:1"], timing: "whenRevealed", instructions: [CITY_GUARD_PICKED, { verb: "AttachSelfToPicked", when: GUARD_ABLE }] },
-    { id: "22045:constant:1", cardCode: "22045", lines: ["22045:A:1"], timing: "constant", condition: { kind: "matches", card: "host", pick: { type: "enemy", control: "any" } }, instructions: [{ verb: "CountsAs", cardType: "attachment", trait: "Condition" }] },
+    { id: "22045:whenRevealed:1", cardCode: "22045", lines: ["22045:A:1"], timing: "whenRevealed", instructions: [CITY_GUARD_PICKED, { verb: "AttachSelfToPicked", unlimited: true, when: GUARD_ABLE }] },
+    { id: "22045:constant:1", cardCode: "22045", lines: ["22045:A:1"], timing: "constant", condition: { kind: "matches", card: "host", pick: { type: "enemy", control: "any", staging: true } }, instructions: [{ verb: "CountsAs", cardType: "attachment", trait: "Condition" }] },
     { id: "22045:constant:2", cardCode: "22045", lines: ["22045:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "engagementCost", amount: -10, until: "whileSourceInPlay", target: "host" }] },
     {
       id: "22045:response:1",
@@ -174,6 +174,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       lines: ["22048:A:2"],
       timing: "response",
       trigger: "questDefeated",
+      subject: "self",
+      condition: { kind: "canPick", pick: { type: "enemy", control: "any", nonUnique: true } },
       instructions: [EACH_PLAYER([{ verb: "Each", pick: { type: "enemy", control: "you", nonUnique: true }, upTo: 1, instructions: [{ verb: "Discard", target: { kind: "picked" } }] }])],
     },
 

@@ -12,5 +12,5 @@ export const familyOnlyHandlers = {
   // The armies family's hook answers these.
   stagesComplete: no, stageIsCurrent: no, stageNoProgress: no,
   // The haradrim family's hook answers these.
-  stageInPlayWholeRound: no, locationExploredThisRound: no, raisedThreatThisRound: no, controlsOutnumberStaging: no, consideredEngagedByCost: no, temperature: no, threatAboveWillpower: no, everySeatHasAlly: no, orcsStage: no,
+  stageInPlayWholeRound: no, locationExploredThisRound: no, raisedThreatThisRound: no, controlsOutnumberStaging: no, engagedByCostWithEach: no, temperature: no, threatAboveWillpower: no, everySeatHasAlly: no, orcsStage: no,
 } satisfies Partial<ConditionHandlers>;

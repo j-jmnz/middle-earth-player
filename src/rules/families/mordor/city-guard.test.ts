@@ -1,5 +1,5 @@
 // Rules: rr.engaged, rr.cannot, rr.attachment-cards, rr.shadow-effects, rr.damage, rr.modifiers (data/rules/entries.json); ledger lines 22037:A:3, 22042:A:1, 22043:A:1, 22045:A:2, 22050:B:1, 22053:B:3.
-// The pieces The City of Ulfast adds to the shared engine, each on a table of the scenario: the flag `engagedByCost` (City Guard is considered engaged with each player whose threat is at or above its engagement cost), the condition `consideredEngagedByCost`, the table flag
+// The pieces The City of Ulfast adds to the shared engine, each on a table of the scenario: the flag `engagedByCost` (City Guard is considered engaged with each player whose threat is at or above its engagement cost), the condition `engagedByCostWithEach`, the table flag
 // `engagedThreatLock`, the verb `AttachShadowToAttacker`, and the stage B damage ceiling that holds City Guard.
 import { describe, expect, it } from "vitest";
 
@@ -73,14 +73,17 @@ describe("engagedByCost: City Guard is considered engaged with each player whose
   });
 });
 
-describe("consideredEngagedByCost: true while City Guard is engaged with some player, so it adds no Threat then (22037:A:3)", () => {
-  const guardCondition = (made: ReturnType<typeof table>, state: ScenarioState): boolean => holds(state, { kind: "consideredEngagedByCost" }, { actor: 0, sourceId: idOf(state, GUARD), returned: 0 }, made.ctx);
-  it("holds only with a player at or above the engagement cost", () => {
+describe("engagedByCostWithEach: true only while City Guard is engaged with each player, so it adds no Threat then; with some players only it stays in the staging area and adds it (22037:A:3)", () => {
+  const guardCondition = (made: ReturnType<typeof table>, state: ScenarioState): boolean => holds(state, { kind: "engagedByCostWithEach" }, { actor: 0, sourceId: idOf(state, GUARD), returned: 0 }, made.ctx);
+  it("holds only with every player at or above the engagement cost", () => {
     const made = table({ threat: [44, 44] });
     const state = opened(made).state;
     expect(guardCondition(made, state)).toBe(false);
     expect(flagged(state, idOf(state, GUARD), "noThreatContribution")).toBe(false);
-    const engaged = syncConstants(updateSeat(state, 1, 46), made.ctx);
+    const some = syncConstants(updateSeat(state, 1, 46), made.ctx);
+    expect(guardCondition(made, some)).toBe(false);
+    expect(flagged(some, idOf(some, GUARD), "noThreatContribution")).toBe(false);
+    const engaged = syncConstants(updateSeat(some, 0, 46), made.ctx);
     expect(guardCondition(made, engaged)).toBe(true);
     expect(flagged(engaged, idOf(engaged, GUARD), "noThreatContribution")).toBe(true);
   });

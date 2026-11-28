@@ -20,14 +20,15 @@ export function engagedByCost(state: ScenarioState, id: string, seat: number): b
   return (state.seats[seat]?.threat ?? 0) >= Math.max(0, printed + heldAmount(state, id, "engagementCost"));
 }
 
-/** Whether the staging enemy that is considered engaged by cost is engaged with at least one living seat now. */
-export function engagedByCostAny(state: ScenarioState, id: string): boolean {
-  return livingSeats(state).some((seat) => engagedByCost(state, id, seat));
+/** Whether the staging enemy is considered engaged by cost with every living seat now (with only some it stays in the staging area and adds its Threat: rr.staging-area). */
+export function engagedByCostEach(state: ScenarioState, id: string): boolean {
+  const seats = livingSeats(state);
+  return seats.length > 0 && seats.every((seat) => engagedByCost(state, id, seat));
 }
 
-/** The condition `consideredEngagedByCost`: the source is considered engaged by cost with some player (22037:A:3: an engaged enemy adds no Threat to the staging area). Null for any other condition. */
+/** The condition `engagedByCostWithEach`: the source is considered engaged by cost with each player (22037:A:3: only then it adds no Threat to the staging area, as Dagnir: ruling 2 of fire-in-the-night). Null for any other condition. */
 export function guardCondition(state: ScenarioState, condition: Condition, scope: Scope): boolean | null {
-  return condition.kind === "consideredEngagedByCost" ? scope.sourceId != null && engagedByCostAny(state, scope.sourceId) : null;
+  return condition.kind === "engagedByCostWithEach" ? scope.sourceId != null && engagedByCostEach(state, scope.sourceId) : null;
 }
 
 /** The table flag `engagedThreatLock` (22042:A:1): a seat engaged with an enemy that is considered engaged by cost cannot reduce its threat, whatever the effect as Hold the Door bars it (19070:A:1). */
