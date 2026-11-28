@@ -37,6 +37,7 @@ import { amonDinDetail } from "../readouts/against-the-shadow/amon-din.ts";
 import { druadanDetail } from "./against-the-shadow/druadan-preview.ts";
 import { osgiliathControlSpeech, osgiliathDetail } from "../readouts/against-the-shadow/osgiliath.ts";
 import { ulfastDetail } from "../readouts/mordor/ulfast.ts";
+import { wainridersDetail } from "../readouts/mordor/wainriders.ts";
 import { wrathDetail } from "../readouts/mordor/wrath.ts";
 import { bloodDetail } from "../readouts/against-the-shadow/blood.ts";
 import { valeDetail } from "../readouts/against-the-shadow/vale.ts";
@@ -129,7 +130,7 @@ function ownDetail(game: ScenarioState, ctx: ReduceContext, cardId: string, name
   if (ithilien) return ithilien;
   // Assault on Osgiliath: a location a player controls, a unique location's undefended Forced line, Ruined Tower, Pinned Down and Southron Commander (keyed on the scenario).
   // Wrath and Ruin shares the control words and adds Gate of Dorwinion's Threat and travel bar and the Forced line of the two locations that return (keyed on the scenario).
-  const control = [osgiliathDetail(game, ctx, cardId), wrathDetail(game, ctx, cardId), ulfastDetail(game, ctx, cardId)].filter((line) => line != null);
+  const control = [osgiliathDetail(game, ctx, cardId), wrathDetail(game, ctx, cardId), ulfastDetail(game, ctx, cardId), wainridersDetail(game, cardId)].filter((line) => line != null);
   if (control.length > 0) return control.join(" ");
   // The Blood of Gondor: a Travel cost of hidden cards, The Cross-roads, the two allies, Black Númenorean (keyed on the scenario).
   const blood = bloodDetail(game, ctx, cardId);

@@ -1,5 +1,5 @@
-// Rules: rr.the-word-choose, rr.first-player, rr.shadow-effects, rr.threat-elimination-level (data/rules/entries.json); ledger lines 21040:A:1, 21042:A:3, 21044:A:1, 21047:A:3.
-// The choice words of the Vengeance of Mordor encounter cards that more than one scenario deals (Messenger from Mordor, Overwhelmed, Rhûn Backstabber, Seedy Tavern). A game reads only its own scenario's asks file, so each scenario spreads the entries of the cards it deals into its own (`...vengeanceOfMordorAsks("21040", "21042")`): the asks test refuses an entry of a card the scenario does not deal.
+// Rules: rr.the-word-choose, rr.first-player, rr.shadow-effects, rr.threat-elimination-level (data/rules/entries.json); ledger lines 21017:A:2, 21029:A:1, 21040:A:1, 21042:A:3, 21044:A:1, 21047:A:3.
+// The choice words of the Vengeance of Mordor encounter cards that more than one scenario deals (Easterling Captain, Easterling Horse, An Arduous Journey, Messenger from Mordor, Overwhelmed, Rhûn Backstabber, Seedy Tavern). A game reads only its own scenario's asks file, so each scenario spreads the entries of the cards it deals into its own (`...vengeanceOfMordorAsks("21040", "21042")`): the asks test refuses an entry of a card the scenario does not deal.
 import type { Condition } from "../../catalog/boundary.ts";
 
 import type { Ask } from "./asks.ts";
@@ -9,6 +9,13 @@ import { ACTIVE_THREAT, ANY_SEAT_ELIMINATED, ELIMINATES_ANY, ELIMINATES_OWNER, N
 const ELIMINATED_BY_TWO: Condition = { kind: "raiseEliminates", raise: 2 };
 
 const ALL: Readonly<Record<string, Ask>> = {
+  // 21017:A:2 (Forced when it would take damage): discard an Easterling attachment from it, then cancel the damage.
+  "21017:forced:2 @0 Pick": { note: "Easterling Captain would take damage: choose an Easterling attachment on him to discard. The damage is canceled.", verb: "Discard" },
+  // 21019 (When Revealed): Easterling Horse attaches to the Easterling enemy with the lowest engagement cost and no Horse; the first player breaks a tie.
+  "21019:whenRevealed:1 @0 Pick": { note: "Easterling Horse: choose the Easterling enemy with the lowest engagement cost and no Horse. The Horse attaches to it and it returns to the staging area.", verb: "Attach" },
+  // 21029:A:1 (each player cannot ready more than 6 characters in the refresh phase): the player keeps the exhausted characters beyond 6 exhausted.
+  "21029:forced:1 @0.0 CapRefresh": { owned: true, why: "only 6 of your characters ready this refresh phase.", note: "{ready} exhausted characters would ready. Choose {left} of them to stay exhausted.", verb: "Keep exhausted" },
+
   // 21040:A:1 (When Revealed): the first player chooses for all: each player raises threat by the active location's Threat, or Messenger from Mordor attacks the first player.
   "21040:whenRevealed:1 @0 Choose": { note: "{card}: {owner} chooses for all the players. Either each player raises their threat by the active location's Threat, or it attacks the first player now." },
   "21040:whenRevealed:1 @0 threat": {

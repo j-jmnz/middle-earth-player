@@ -9,9 +9,10 @@ import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 
 import { addsNoThreatNote, consideredChipText, consideredEmptyWord, consideredPreview, consideredSpeech, GUARDED_CHIP, guardedSpeech, totalsWords } from "../../words/scenarios/haradrim/serpent-table.ts";
 
-/** The living seats a staging enemy is considered engaged with because they control an objective (The Black Serpent) or their threat reaches its engagement cost (City Guard); none for any other card. */
+/** The living seats a staging enemy is considered engaged with because they control an objective (The Black Serpent), their threat reaches its engagement cost (City Guard) or The Challengers stand at The Wainriders' stage (Wainrider Champion, which holds the all-seats flag only then); none for any other card. */
 export function consideredSeats(game: ScenarioState, cardId: string): number[] {
-  if (!flagged(game, cardId, "engagedWithClaimers") && !flagged(game, cardId, "engagedByCost")) return [];
+  const racing = flagged(game, cardId, "engagedWhileRacing");
+  if (!flagged(game, cardId, "engagedWithClaimers") && !flagged(game, cardId, "engagedByCost") && !racing) return [];
   return consideredEngagedSeats(game, cardId, livingSeats(game));
 }
 

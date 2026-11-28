@@ -89,6 +89,8 @@ export function stepText(step: EngineStep, state: ScenarioState, ctx: ReduceCont
       return `${step.side} attack by ${seat(step.seat)} ${step.side === "enemy" ? "from" : "on"} ${name(step.enemyId)}${step.attackerIds ? ` with ${names(state, ctx, step.attackerIds)}` : ""}`;
     case "strike":
       return `${step.side} strike: ${step.attack} attack against ${step.defense} defense of ${name(step.targetId)}${step.undefended ? " (undefended)" : ""} [${causeText(step.cause)}]`;
+    case "raceTest":
+      return `Racing test ${step.stat} ${step.result}: x ${step.x}, ${step.marked} of ${step.needed} needed, ${step.success ? "passed" : "failed"}`;
     case "hideTest":
       return `Hide test for ${name(step.cardId)}: ${step.willpower} willpower against ${step.threat} threat, ${step.success ? "passed" : "failed"}`;
     case "fortitudeTest":

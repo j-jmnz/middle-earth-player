@@ -14,5 +14,5 @@ export function momentSounds(steps: readonly EngineStep[]): SoundSlot[] {
 
 /** Whether an intent's steps hold a result its banner reports (the quest, a test, an elimination): the banner plays the notice as it shows. */
 export function reportsResult(steps: readonly EngineStep[]): boolean {
-  return steps.some((step) => step.kind === "quest" || step.kind === "fortitudeTest" || step.kind === "escapeTest" || step.kind === "locateTest" || step.kind === "hideTest" || step.kind === "eliminate");
+  return steps.some((step) => step.kind === "quest" || step.kind === "fortitudeTest" || step.kind === "escapeTest" || step.kind === "locateTest" || step.kind === "hideTest" || step.kind === "raceTest" || step.kind === "eliminate");
 }

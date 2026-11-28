@@ -30,6 +30,8 @@ export type EngineStep =
   // A burgle attempt (hob.burgle): `dealtIds` the encounter cards step 1 discarded, the last one the card with the burgle effect; `revealedId` the card step 2 revealed (null with an empty deck); `discardedIds` the hand cards step 3 discarded; the attempt succeeded when `success`.
   | { kind: "burgle"; seat: number; dealtIds: readonly string[]; revealedId: string | null; discardedIds: readonly string[]; success: boolean }
   | { kind: "fortitudeTest"; seat: number; discardedIds: readonly string[]; willpower: number; eyes: number; success: boolean }
+  // A racing X test (vom.racing-x-tests): `characterId` the character exhausted (null with none, X 0), `x` his stat, `discardedIds` the encounter cards discarded, `marked` those that show the wanted result (a WILD counts), `needed` the results the test required.
+  | { kind: "raceTest"; seat: number; characterId: string | null; stat: "willpower" | "attack" | "defense"; result: "straight" | "turn"; x: number; discardedIds: readonly string[]; marked: number; needed: number; success: boolean }
   | { kind: "hideTest"; cardId: string; discardedIds: readonly string[]; willpower: number; threat: number; success: boolean }
   // `stormcaller`: the Stormcaller's quest stage advanced (dcce.stormcallers-area-stages), not the players' quest.
   // `random`: a stage chosen at random by a record that announces it (`announce`, The Crossings of Poros): the stages it was chosen among (the ones the quest deck still held) and the card line that named the draw.

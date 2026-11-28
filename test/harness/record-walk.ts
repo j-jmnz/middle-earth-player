@@ -23,6 +23,7 @@ const ENGINE_ASKING = [
   "LookAtStages", "MakeEngagementChecks", "MayDiscardShadow", "MoveProgress", "MoveToHero", "NameCard", "NameEncounterType", "NameInvestigation", "OrderForced", "PayResources",
   "PickFewestHitPoints", "PickFewestHitPointsLeft", "PickHighestEngagement", "PickHighestThreat", "PickLowestDefense", "PickLowestEngagement", "PickMostHitPoints", "PlaceHandUnderLocation",
   "PlaceProgressInStaging", "PlayFrom", "PlayRevealedFree", "PrepareFleet", "PutCapturedIntoPlay", "PutIntoPlay", "PutIntoPlayFromHand", "PutSetAsideInPlay",
+  "RacingTest",
   "RaiseThreatToAttach", "ReleaseStagedHero", "RemoveProgressAmong", "RemoveWillpowerFromQuest", "ResolveBurn", "ResolveDiscover", "ResolveGrapple",
   "RevealChosenFromDiscard", "RiddleStep", "SearchAflame", "SearchNemesis", "SearchQuestDeck", "SearchShips", "ShuffleHighestCostIntoDeck", "ShuffleIntoPlayerDeck",
   "ShuffleOutOfPlayIntoEncounterDeck", "SplitProgress", "StageLooked", "SwapHero", "TakeCardFromCollection", "TakeObjectiveAlly", "TakeObjectiveHero", "TradeDamageForResources",

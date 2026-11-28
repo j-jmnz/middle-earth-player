@@ -120,6 +120,7 @@ import dorwinionFixtures from "./fixtures/danger-in-dorwinion.json";
 import templedoomFixtures from "./fixtures/the-temple-of-doom.json";
 import ruinFixtures from "./fixtures/wrath-and-ruin.json";
 import ulfastFixtures from "./fixtures/the-city-of-ulfast.json";
+import wainridersFixtures from "./fixtures/challenge-of-the-wainriders.json";
 
 import type { PlayerIntent } from "../rules/core/intents.ts";
 import { ENGINE_VERSION } from "../rules/engine/version.ts";
@@ -258,6 +259,7 @@ const FILES: Readonly<Record<FixtureScenarioId, unknown>> = {
   "the-temple-of-doom": templedoomFixtures,
   "wrath-and-ruin": ruinFixtures,
   "the-city-of-ulfast": ulfastFixtures,
+  "challenge-of-the-wainriders": wainridersFixtures,
 };
 
 const STORED: Readonly<Partial<Record<FixtureName, StoredFixture>>> = Object.fromEntries(

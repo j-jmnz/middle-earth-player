@@ -176,6 +176,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "the-temple-of-doom": UNDERGROUND,
   "wrath-and-ruin": { calm: "shadow", combat: "siege" },
   "the-city-of-ulfast": { calm: "morgul", combat: "uruk" },
+  "challenge-of-the-wainriders": { calm: "rohan", combat: "chase" },
 };
 
 /** The loop a table plays: its scenario's combat loop during the Combat phase, its calm loop otherwise, and the menu's for a scenario with no pair. */

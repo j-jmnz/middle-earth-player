@@ -85,6 +85,7 @@ Scenario piles that place cards with no record (quest: 01123 The Necromancer's T
 (the scenario deals it into the staging pile; the piles place it, no record does)
 
 01108:A:1 (front): Guarded. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   01108:whenRevealed:1: When revealed
     - the Guarded keyword: this objective in the staging area is guarded by the next encounter card of the deck that is not an objective, revealed and attached to it
 
@@ -110,6 +111,7 @@ Scenario piles that place cards with no record (quest: 01123 The Necromancer's T
 (the scenario deals it into the staging pile; the piles place it, no record does)
 
 01109:A:1 (front): Guarded. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   01109:whenRevealed:1: When revealed
     - the Guarded keyword: this objective in the staging area is guarded by the next encounter card of the deck that is not an objective, revealed and attached to it
 
@@ -135,6 +137,7 @@ Scenario piles that place cards with no record (quest: 01123 The Necromancer's T
 (the scenario deals it into the staging pile; the piles place it, no record does)
 
 01110:A:1 (front): Guarded. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   01110:whenRevealed:1: When revealed
     - the Guarded keyword: this objective in the staging area is guarded by the next encounter card of the deck that is not an objective, revealed and attached to it
 

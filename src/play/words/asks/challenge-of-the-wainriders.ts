@@ -1,0 +1,51 @@
+import type { Ask } from "../asks.ts";
+import { vengeanceOfMordorAsks } from "../mordor-asks.ts";
+import { raceStatName } from "../scenarios/mordor/race-test.ts";
+
+// The choice words of Challenge of the Wainriders (vengeance-of-mordor part 6), one entry for each Pick and Choose of its records: `<record id> @<instruction path> <verb | option id>` (src/play/words/asks.ts; docs/design-system-table.md, Choice tray).
+// `pnpm test scenario challenge-of-the-wainriders --words` fails on a Pick or Choose with neither an entry nor words of its own, and `WORDS_DUMP=challenge-of-the-wainriders` prints each sentence.
+// A racing test is asked of the first player alone: its sentence leads with the results needed now (`{need}`, read from the table), then says what to exhaust and what X is, and each row shows the stat that is X.
+const CHAMPION_PICK: Ask = { note: "{card}: choose Wainrider Champion. It attacks each engaged player. With no attack, damage equal to its Threat goes on The Wainriders' stage.", verb: "Choose" };
+
+const racing = (stat: Parameters<typeof raceStatName>[0], result: "STRAIGHT" | "TURN", why: string): Ask => ({
+  why,
+  note: `Racing ${raceStatName(stat)} test: {need} ${result} needed (WILD counts). Exhaust 1 ready character you control; X is its ${raceStatName(stat)}: the top X encounter cards are discarded.`,
+  verb: "Exhaust",
+  rowStats: [stat],
+});
+
+export const ASKS: Readonly<Record<string, Ask>> = {
+  ...vengeanceOfMordorAsks("21017", "21019", "21029"),
+  // 22068:A:1 (When Revealed): the first player chooses: 3 damage on The Wainriders' stage, or Chariot Driver attacks the first player.
+  "22068:whenRevealed:1 @0 Choose": { owned: true, why: "it was revealed.", note: "Either place 3 damage on The Wainriders' stage, or {card} attacks you now." },
+  "22068:whenRevealed:1 @0 damage": { label: "Place 3 damage on The Wainriders' stage" },
+  "22068:whenRevealed:1 @0 attack": { label: "{card} attacks you now ({attack} Attack)", bind: { attack: { stat: "attack", of: "self" } } },
+
+  // 22071:A:2 (Forced after Crowded Track becomes the active location): each player searches the encounter deck and discard pile for an enemy and adds it to the staging area.
+  "22071:forced:1 @0.0 SearchMove": { owned: true, why: "it became the active location.", note: "Search the encounter deck and discard pile: choose an enemy to add to the staging area. The encounter deck is shuffled afterward.", verb: "Add", rowStats: ["threat", "engagementCost"] },
+
+  // 22072:A:2 (Travel): the first player makes a racing Attack test that needs 1 TURN result.
+  "22072:travel:1 @0 RacingTest": racing("attack", "TURN", "travel cost."),
+
+  // 22073:A:3 (When Revealed): attach to a non-unique Easterling enemy without a Wainrider Chariot; the first player chooses.
+  "22073:whenRevealed:1 @0 Pick": { owned: true, note: "Choose 1 non-unique Easterling enemy with no Wainrider Chariot to attach {card} to. It gets +1 Attack. Its attack damage beyond a character's hit points goes on The Wainriders' stage.", verb: "Attach", rowStats: ["threat", "engagementCost"] },
+
+  // 220730:A:1 (When Revealed): Wainrider Champion attacks each engaged player; with no attack made, damage equal to its Threat goes on The Wainriders' stage.
+  // Both Picks are the same object in the record, so one sentence words both: the first attacks each engaged player, the second places its Threat as damage when no attack was made.
+  "220730:whenRevealed:1 @0.0 Pick": CHAMPION_PICK,
+  "220730:whenRevealed:1 @1 Pick": CHAMPION_PICK,
+
+  // 22075:A:1 (Setup): the first player adds Wainrider Champion; each other player adds a different location to the staging area.
+  "22075:setup:1 @2.0 SearchMove": { owned: true, note: "Choose a location from the encounter deck, different from the other players' locations, to add to the staging area at Setup.", verb: "Add", rowStats: ["threat", "questPoints"] },
+
+  // The racing tests of the six race stages (their B:2 lines): the stat that is X, the result counted.
+  "22075:forced:1 @0 RacingTest": racing("defense", "STRAIGHT", "its stage was defeated."),
+  "22076:forced:1 @0 RacingTest": racing("attack", "STRAIGHT", "its stage was defeated."),
+  "22077:forced:1 @0 RacingTest": racing("willpower", "TURN", "its stage was defeated."),
+  "22078:forced:1 @0 RacingTest": racing("defense", "STRAIGHT", "its stage was defeated."),
+  "22079:forced:1 @0 RacingTest": racing("willpower", "STRAIGHT", "its stage was defeated."),
+  "22080:forced:1 @0 RacingTest": racing("attack", "TURN", "its stage was defeated."),
+
+  // 22077:B:2 (a failed test): each player discards an ally he controls.
+  "22077:forced:1 @1.0 Pick": { owned: true, why: "the racing test failed.", note: "Choose 1 ally you control to discard.", verb: "Discard" },
+};

@@ -69,6 +69,9 @@ export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierSt
   "noDamageToEngaged",
   "raisedThreat",
   "keptShadow",
+  // Challenge of the Wainriders (families/mordor/race.ts): the table's note of the last racing test's outcome, read by the failure effect and FinishRaceStage of the same record.
+  "racePassed",
+  "raceFailed",
   // The players a per-player Time X counted when its counters were put on the stage (families/angmar/time.ts); the dial reads it while the stage is in play.
   "timePlayers",
   // A location in the staging area that cannot leave it and was explored in place (core/destroy.ts): it ends with the card, so the sweep does not explore it again.

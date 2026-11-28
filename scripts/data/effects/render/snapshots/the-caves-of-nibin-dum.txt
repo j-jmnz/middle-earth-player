@@ -123,6 +123,7 @@ Scenario piles that place cards with no record (quest: 41004 The Dark of Nibin-D
 (the scenario deals it into the attachedChosen pile; the piles place it, no record does)
 
 41029:A:1 (front): Attach to a hero. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   41029:constant:1: Constant
     - this attachment may be attached to a hero
 

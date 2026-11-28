@@ -248,7 +248,7 @@ Scenario piles that place cards with no record (quest: 51001 Radagast's Request;
     only if the event's other card is a enemy (any player controls) that is this card itself
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - for the player this enemy is engaged with:
-      - discard the damage on the card the event is about beyond its printed hit points cards from hand
+      - discard the damage the card the event is about took beyond its remaining hit points when it was dealt (its hit points as the table shows them, a boost counts) cards from hand
 
 ## 51016 Oak-wood Grove
 (the scenario deals it into the encounter pile; the piles place it, no record does)

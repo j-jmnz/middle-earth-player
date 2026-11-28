@@ -16,6 +16,7 @@ import { frameScope, hostOf, resolveAmount } from "../../rules/interpret/amounts
 import { holds } from "../../rules/interpret/conditions.ts";
 import { pickCandidates } from "../../rules/interpret/pick.ts";
 import type { ReduceContext } from "../../rules/interpret/interpret.ts";
+import { required as requiredResults } from "../../rules/families/mordor/race.ts";
 import { stagedInOrder } from "../../rules/families/haradrim/staged.ts";
 import { effectById, effectsOf } from "../../rules/windows/listen.ts";
 
@@ -72,7 +73,7 @@ export type Ask = {
 };
 
 /** A stat a row of a Pick can show (`rowStats`). */
-export type RowStat = "threat" | "engagementCost" | "questPoints";
+export type RowStat = "threat" | "engagementCost" | "questPoints" | "willpower" | "attack" | "defense";
 
 export type AsksTable = Readonly<Record<string, Ask>>;
 
@@ -118,7 +119,7 @@ export function templatesOf(entry: Ask): string[] {
 
 /** The placeholders of an entry that no value answers: none of `card`, `owner`, `picked`, `host`, `subject`, `ringBearer`, `n` (only where `withN`: a Pick has what its next instruction deals, a Choose has nothing), `pursuitLimit` and its `bind` and `named` names. */
 export function unknownPlaceholders(entry: Ask, withN = true): string[] {
-  const known = new Set(["card", "owner", "x", "picked", "whose", "pickedCost", "discarded", "threat", "eliminated", "host", "subject", "ringBearer", "hero", "pair", "left", "ready", "forced", "dealt", "pursuitLimit", ...(entry.countdown != null ? ["countdown"] : []), ...(withN ? ["n"] : []), ...Object.keys(entry.bind ?? {}), ...(entry.xRows?.less ? [entry.xRows.less.name] : []), ...Object.keys(entry.named ?? {}), ...Object.keys(entry.named ?? {}).flatMap((name) => [`${name}Cost`, `${name}Attack`, `${name}Defense`, `${name}Tied`])]);
+  const known = new Set(["card", "owner", "x", "picked", "whose", "pickedCost", "discarded", "threat", "eliminated", "host", "subject", "ringBearer", "hero", "pair", "left", "ready", "forced", "dealt", "need", "pursuitLimit", ...(entry.countdown != null ? ["countdown"] : []), ...(withN ? ["n"] : []), ...Object.keys(entry.bind ?? {}), ...(entry.xRows?.less ? [entry.xRows.less.name] : []), ...Object.keys(entry.named ?? {}), ...Object.keys(entry.named ?? {}).flatMap((name) => [`${name}Cost`, `${name}Attack`, `${name}Defense`, `${name}Tied`])]);
   return [...new Set(templatesOf(entry).flatMap(placeholdersOf))].filter((name) => !known.has(name));
 }
 
@@ -185,6 +186,9 @@ export function askValues(a: AskFacts, entry: Ask): { values: Values; scope: Ret
     const ready = a.options?.length ?? 0;
     values.ready = ready;
     values.left = Math.max(1, ready - a.instruction.amount);
+  } else if (a.instruction.verb === "RacingTest") {
+    // The results a racing test needs now (22072:A:1, vom.racing-x-tests): 1, 1 more for each stage completed this round and 1 more for each Ravine Ledge in the staging area.
+    values.need = requiredResults(a.game, a.instruction);
   } else {
     // Only a record that holds a GroupDiscardResources has Prowl steps: another record's Pick of the same heroes has no count (group-steps.ts).
     const id = a.cause && "effect" in a.cause ? a.cause.effect : a.effectId;

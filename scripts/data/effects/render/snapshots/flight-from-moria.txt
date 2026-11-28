@@ -67,6 +67,7 @@ Scenario piles that place cards with no record (quest: 03069 A Presence in the D
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 03029:A:1 (front): Guarded. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   03029:whenRevealed:1: When revealed
     - the Guarded keyword: this objective in the staging area is guarded by the next encounter card of the deck that is not an objective, revealed and attached to it
 

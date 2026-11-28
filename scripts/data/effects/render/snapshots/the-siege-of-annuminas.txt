@@ -142,6 +142,7 @@ Scenario piles that place cards with no record (quest: 50803 Rebuild the Defense
 (the scenario deals it into the setAside pile; the piles place it, no record does)
 
 50814:A:1 (front): X is 1 more than the number of resources on Battering Ram. Immune to player card effects.
+  (the keyword Immune to player card effects. at the end of the line is owned by the card's keywords)
   50814:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat threat resources of this card + 1, while this card is in play

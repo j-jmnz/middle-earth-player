@@ -1,0 +1,305 @@
+Scenario piles that place cards with no record (staging: 22070 Narrow Pass; staging: 22071 Crowded Track; staging: 22072 Ravine Ledge; staging: 21025 Rolling Plains; staging: 21026 Rocky Outcrop; quest: 22075 Wainrider Camp; quest: 22076 First Sprint; quest: 22077 The Turnaround; quest: 22078 The Farthest Edge; quest: 22079 Last Climb; quest: 22080 Home Stretch; staging: 22066 Wainrider Champion; setAside: 22064 The Wainriders; setAside: 22065 The Challengers)
+
+## 22064 The Wainriders
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+22064:A:1 (front): If The Wainriders' stage has damage equal to or greater than its quest points, The Wainriders advances to the next stage in the circuit. Place any excess damage on that stage.
+  22064:constant:1: Constant
+    - this card: stat wainridersAdvance (the engine advances The Wainriders while the damage on its stage equals the stage's quest points, the excess going on the next stage) 1, while this card is in play
+
+22064:A:2 (front): Forced: At the end of the quest phase, place X damage on The Wainriders' stage, where X is the total Threat of each enemy in the staging area.
+  22064:forced:1: Forced at the end of the phase
+    only if it is the Quest phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - the total Threat of each enemy in the staging area as the table shows it (no location; an enemy in the staging area counts even when it adds no Threat there, the Champion considered engaged included) damage is placed on the stage The Wainriders is at (it advances once the damage equals the stage's quest points; the damage is removed from the stage they leave, and a stage not in play counts its printed quest points plus 4 per player)
+
+## 22065 The Challengers
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+22065:A:1 (front): Forced: When the players defeat a quest stage with the race keyword, advance this card to the next quest stage in the circuit.
+  22065:forced:1: Forced on the event raceStageDone
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the race stage the players defeated is done: The Challengers goes through it (the second circuit's stage 6 wins the game), moves to the next stage in the circuit and, when the racing test was passed, the excess progress is placed on that stage
+
+22065:A:2 (front): If The Challengers completes two circuits before The Wainriders, the players win the game. If The Wainriders completes two circuits before The Challengers, the players lose the game.
+  22065:constant:2: Constant
+    - this card: stat circuitEnds (the engine ends the game at two circuits: The Challengers' wins it, The Wainriders' loses it) 1, while this card is in play
+
+## 22066 Wainrider Champion
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22066:A:1 (front): X is 2 per player. Indestructible.
+  (the keyword Indestructible. at the end of the line is owned by the card's keywords)
+  22066:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat threat the number of players x 2, while this card is in play
+    - this card: stat defense the number of players x 2, while this card is in play
+
+22066:A:2 (front): Immune to player card effects. Cannot leave the staging area.
+  (the keyword part is owned by the card's keywords; the records cover: Cannot leave the staging area.)
+  22066:constant:2: Constant
+    - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+
+22066:A:3 (front): While The Challengers is at the same stage as The Wainriders, Wainrider Champion is considered to be engaged with each player.
+  22066:constant:3: Constant
+    only if The Challengers is at the same stage of the circuit as The Wainriders (false in a game with no circuit)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
+    - this card: stat engagedWhileRacing (while The Challengers stand at The Wainriders' stage, the card is considered engaged with each player: the table marks it and it adds no Threat) 1, while this card is in play
+    - this card: stat noThreatContribution 1, while this card is in play
+    - this card: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
+
+## 22067 Aggressive Racer
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22067:A:1: Archery 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22067:A:2 (front): While The Challengers is ahead of The Wainriders, Aggressive Racer gains surge.
+  22067:constant:1: Constant
+    only if The Challengers is ahead of The Wainriders (it has gone through more stages of the circuit than they have) (false in a game with no circuit)
+    - this card: stat gainsSurge (it has the Surge keyword as it is revealed) 1, while this card is in play
+
+22067:A:3 (front): Forced: After Aggressive Racer attacks and destroys a character, place 2 damage on The Wainriders' stage.
+  22067:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - 2 damage is placed on the stage The Wainriders is at (it advances once the damage equals the stage's quest points; the damage is removed from the stage they leave, and a stage not in play counts its printed quest points plus 4 per player)
+
+## 22068 Chariot Driver
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22068:A:1 (front): When Revealed: Either place 3 damage on The Wainriders' stage, or Chariot Driver makes an attack against the first player.
+  22068:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "damage":
+        - 3 damage is placed on the stage The Wainriders is at (it advances once the damage equals the stage's quest points; the damage is removed from the stage they leave, and a stage not in play counts its printed quest points plus 4 per player)
+      * option "attack":
+        - this card attacks the first player now, from the staging area, dealt a shadow card
+
+22068:A:2 (shadow): Shadow: If this attack destroys a character, return attacking enemy to the staging area.
+  22068:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 22069 Veteran Wainrider
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22069:A:1 (front): While The Challengers is ahead of The Wainriders, Veteran Wainrider gets +2 Threat and cannot leave the staging area.
+  22069:constant:1: Constant
+    only if The Challengers is ahead of The Wainriders (it has gone through more stages of the circuit than they have) (false in a game with no circuit)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat threat 2, while this card is in play
+    - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+
+22069:A:2 (shadow): Shadow: Attacking enemy gets +2 Attack if The Challengers is ahead of The Wainriders.
+  22069:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if The Challengers is ahead of The Wainriders (it has gone through more stages of the circuit than they have) (false in a game with no circuit): the attacking enemy: stat attack 2, until the end of the attack
+
+## 22070 Narrow Pass
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22070:A:1 (front): While Narrow Pass is the active location, it gains: 'Response: When damage would be placed on Wainrider Champion, remove an equal amount of damage from The Wainriders' stage instead.'
+  22070:response:1: Response on the event damageDealt (heard about enemy (any player controls) or in the staging area, named "Wainrider Champion")
+    only if this card is the active location
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the damage just dealt damage is removed from the stage The Wainriders is at (never below 0)
+    - cancel all of the damage just dealt
+
+## 22071 Crowded Track
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22071:A:1 (front): Crowded Track gets +1 Threat for each character controlled by the first player.
+  22071:constant:2: Constant
+    - this card: stat threat the number of character (any player controls) controlled by the first player, while this card is in play
+
+22071:A:2 (front): Forced: After Crowded Track becomes the active location, each player searches the encounter deck and discard pile for an enemy and adds it to the staging area. Shuffle the encounter deck.
+  22071:forced:1: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player finds one enemy in the encounter deck or its discard pile and adds it to the staging area (it is not revealed)
+    - shuffle the encounter deck
+
+## 22072 Ravine Ledge
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22072:A:1 (front): While Ravine Ledge is in the staging area, each racing test requires 1 additional matching result.
+  22072:constant:1: Constant
+    only if this card is in the staging area
+    - this card: stat racingExtraResult (while this card is in the staging area each racing test requires 1 more matching result) 1, while this card is in play
+
+22072:A:2 (front): Travel: The first player makes a racing Attack test. To pass requires 1 TURN result. If the players pass the test, each player draws 1 card. If the players fail the test, each player discards 1 random card from his hand.
+  22072:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player makes a racing attack test: he exhausts one ready character he controls (he chooses; with none X is 0) and discards the top X cards of the encounter deck one at a time, X the attack of that character (an empty deck is refilled from the discard pile); to pass the discarded cards must show 1 TURN result (a WILD counts as both, a card with no mark as neither), plus 1 more for each card in the staging area that holds racingExtraResult; the table then holds racePassed or raceFailed for the instructions after it
+    - for each player, first player first:
+      - if the last racing test was passed (false in a game with no circuit): the acting player draws 1 card(s)
+    - then, if the last racing test was failed (false in a game with no circuit) (checked when this step runs, after the steps above; not tied to whether they did anything): each player discards 1 random card(s) from hand
+
+## 22073 Wainrider Chariot
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22073:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22073:A:2 (front): While attached, counts as a Weapon attachment with the text: 'Attached enemy gets +1 Attack. Excess damage dealt by attached enemy must be placed on The Wainriders' stage.'
+  22073:constant:1: Constant
+    - this card counts as a Weapon attachment while it is attached
+  22073:constant:2: Constant
+    - its host: stat attack 1, while this card is in play
+  22073:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
+    only if the event's other card is a enemy (any player controls) that this card is attached to
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the damage the card the event is about took beyond its remaining hit points when it was dealt (its hit points as the table shows them, a boost counts) damage is placed on the stage The Wainriders is at (it advances once the damage equals the stage's quest points; the damage is removed from the stage they leave, and a stage not in play counts its printed quest points plus 4 per player)
+
+22073:A:3 (front): When Revealed: Attach to a non-unique Easterling enemy without a Wainrider Chariot attached.
+  22073:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a non-unique Easterling enemy (any player controls) or in the staging area, chosen by the first player, with no attachment named "Wainrider Chariot" to choose: choose non-unique Easterling enemy (any player controls) or in the staging area, chosen by the first player, with no attachment named "Wainrider Chariot"
+    - then, if there is a non-unique Easterling enemy (any player controls) or in the staging area, chosen by the first player, with no attachment named "Wainrider Chariot" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+
+## 220730 The Champion's Cunning
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+220730:A:1 (front): When Revealed: Wainrider Champion makes an attack against each engaged player. If no attacks were made, place damage on The Wainriders' stage equal to the Wainrider Champion's Threat.
+  220730:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - choose enemy (any player controls) or in the staging area, named "Wainrider Champion"
+      - then, if all of: (there is a enemy (any player controls) or in the staging area, named "Wainrider Champion" to choose) and (The Challengers is at the same stage of the circuit as The Wainriders (false in a game with no circuit)) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked enemy attacks the acting player now, from the staging area, dealt a shadow card
+    - choose enemy (any player controls) or in the staging area, named "Wainrider Champion"
+    - then, if not (The Challengers is at the same stage of the circuit as The Wainriders (false in a game with no circuit)) (checked when this step runs, after the steps above; not tied to whether they did anything): threat of the picked card damage is placed on the stage The Wainriders is at (it advances once the damage equals the stage's quest points; the damage is removed from the stage they leave, and a stage not in play counts its printed quest points plus 4 per player)
+
+220730:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, place 2 damage on The Wainriders' stage.
+  220730:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): 2 damage is placed on the stage The Wainriders is at (it advances once the damage equals the stage's quest points; the damage is removed from the stage they leave, and a stage not in play counts its printed quest points plus 4 per player)
+
+## 22075 Wainrider Camp
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22075:A:1 (front): Setup: Build the circuit (see insert). Place The Wainriders and The Challengers objective cards at this stage. The first player adds Wainrider Champion to the staging area. Each other player adds 1 different location to the staging area. Shuffle the encounter deck.
+  22075:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the circuit is built: the six quest stages take their places in it (stage 1 to 6, counterclockwise) and the table holds the circuit, which switches the rules of the race on (Setup only)
+    - the set-aside objectives 22064 and 22065 enter play in the staging area at the first stage of the circuit, each having gone through no stage yet (Setup only)
+    - for each player, first player first:
+      - if not (the actor holds the first player token): the acting player finds one location in the encounter deck and adds it to the staging area (it is not revealed); its title must differ from every card an earlier search of this effect found
+    - shuffle the encounter deck
+
+22075:B:1 (back): Race. This stage gets +4 quest points per player.
+  22075:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat questPoints the number of players x 4, while this card is in play
+    - this card: stat race (the Race keyword: player card effects place no progress on this stage, it is defeated in the quest phase only, stays in play, and all progress on it is removed at the end of the phase for each stage defeated this phase, not the current one; the Restrict beside it stops only the quest's own advance, not the engine's quest-phase defeat; The Challengers moves instead) 1, while this card is in play
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+22075:B:2 (back): Forced: When this stage is defeated, make a racing Defense test. To pass requires 1 STRAIGHT result, plus an additional STRAIGHT result for each stage you have completed this round. If the players pass the test, excess progress is placed on the next stage. If the players fail the test, each player discards 1 random card from his hand.
+  22075:forced:1: Forced on the event raceStageDefeated (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player makes a racing defense test: he exhausts one ready character he controls (he chooses; with none X is 0) and discards the top X cards of the encounter deck one at a time, X the defense of that character (an empty deck is refilled from the discard pile); to pass the discarded cards must show 1 STRAIGHT result (a WILD counts as both, a card with no mark as neither), plus 1 more for each stage the players completed this round, plus 1 more for each card in the staging area that holds racingExtraResult; the table then holds racePassed or raceFailed for the instructions after it
+    - then, if the last racing test was failed (false in a game with no circuit) (checked when this step runs, after the steps above; not tied to whether they did anything): each player discards 1 random card(s) from hand
+    - the stage's Forced effect is done: the table hears that the race stage is done, which The Challengers answers
+
+## 22076 First Sprint
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22076:B:1 (back): Race. This stage gets +4 quest points per player.
+  22076:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat questPoints the number of players x 4, while this card is in play
+    - this card: stat race (the Race keyword: player card effects place no progress on this stage, it is defeated in the quest phase only, stays in play, and all progress on it is removed at the end of the phase for each stage defeated this phase, not the current one; the Restrict beside it stops only the quest's own advance, not the engine's quest-phase defeat; The Challengers moves instead) 1, while this card is in play
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+22076:B:2 (back): Forced: When this stage is defeated, make a racing Attack test. To pass requires 1 STRAIGHT result, plus an additional STRAIGHT result for each stage you have completed this round. If the players pass the test, excess progress is placed on the next stage. If the players fail the test, deal 1 damage to each character.
+  22076:forced:1: Forced on the event raceStageDefeated (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player makes a racing attack test: he exhausts one ready character he controls (he chooses; with none X is 0) and discards the top X cards of the encounter deck one at a time, X the attack of that character (an empty deck is refilled from the discard pile); to pass the discarded cards must show 1 STRAIGHT result (a WILD counts as both, a card with no mark as neither), plus 1 more for each stage the players completed this round, plus 1 more for each card in the staging area that holds racingExtraResult; the table then holds racePassed or raceFailed for the instructions after it
+    - then, if the last racing test was failed (false in a game with no circuit) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to each character (any player controls)
+    - the stage's Forced effect is done: the table hears that the race stage is done, which The Challengers answers
+
+## 22077 The Turnaround
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22077:B:1 (back): Race. This stage gets +4 quest points per player.
+  22077:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat questPoints the number of players x 4, while this card is in play
+    - this card: stat race (the Race keyword: player card effects place no progress on this stage, it is defeated in the quest phase only, stays in play, and all progress on it is removed at the end of the phase for each stage defeated this phase, not the current one; the Restrict beside it stops only the quest's own advance, not the engine's quest-phase defeat; The Challengers moves instead) 1, while this card is in play
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+22077:B:2 (back): Forced: When this stage is defeated, make a racing Willpower test. To pass requires 1 TURN result, plus an additional TURN result for each stage you have completed this round. If the players pass the test, excess progress is placed on the next stage. If the players fail the test, each player discards an ally he controls.
+  22077:forced:1: Forced on the event raceStageDefeated (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player makes a racing willpower test: he exhausts one ready character he controls (he chooses; with none X is 0) and discards the top X cards of the encounter deck one at a time, X the willpower of that character (an empty deck is refilled from the discard pile); to pass the discarded cards must show 1 TURN result (a WILD counts as both, a card with no mark as neither), plus 1 more for each stage the players completed this round, plus 1 more for each card in the staging area that holds racingExtraResult; the table then holds racePassed or raceFailed for the instructions after it
+    - for each player, first player first:
+      - if all of: (the last racing test was failed (false in a game with no circuit)) and (there is a ally (you control) to choose): choose ally (you control)
+      - then, if all of: (the last racing test was failed (false in a game with no circuit)) and (there is a ally (you control) to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+    - the stage's Forced effect is done: the table hears that the race stage is done, which The Challengers answers
+
+## 22078 The Farthest Edge
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22078:B:1 (back): Race. This stage gets +4 quest points per player.
+  22078:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat questPoints the number of players x 4, while this card is in play
+    - this card: stat race (the Race keyword: player card effects place no progress on this stage, it is defeated in the quest phase only, stays in play, and all progress on it is removed at the end of the phase for each stage defeated this phase, not the current one; the Restrict beside it stops only the quest's own advance, not the engine's quest-phase defeat; The Challengers moves instead) 1, while this card is in play
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+22078:B:2 (back): Forced: When this stage is defeated, make a racing Defense test. To pass requires 1 STRAIGHT result, plus an additional STRAIGHT result for each stage you have completed this round. If the players pass the test, excess progress is placed on the next stage. If the players fail the test, reveal the top card of the encounter deck (top 2 cards instead if there are 3 or more players).
+  22078:forced:1: Forced on the event raceStageDefeated (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player makes a racing defense test: he exhausts one ready character he controls (he chooses; with none X is 0) and discards the top X cards of the encounter deck one at a time, X the defense of that character (an empty deck is refilled from the discard pile); to pass the discarded cards must show 1 STRAIGHT result (a WILD counts as both, a card with no mark as neither), plus 1 more for each stage the players completed this round, plus 1 more for each card in the staging area that holds racingExtraResult; the table then holds racePassed or raceFailed for the instructions after it
+    - then, if the last racing test was failed (false in a game with no circuit) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player reveals an encounter card
+    - then, if all of: (the last racing test was failed (false in a game with no circuit)) and (2 is less than the number of players) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player reveals an encounter card
+    - the stage's Forced effect is done: the table hears that the race stage is done, which The Challengers answers
+
+## 22079 Last Climb
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22079:B:1 (back): Race. This stage gets +4 quest points per player.
+  22079:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat questPoints the number of players x 4, while this card is in play
+    - this card: stat race (the Race keyword: player card effects place no progress on this stage, it is defeated in the quest phase only, stays in play, and all progress on it is removed at the end of the phase for each stage defeated this phase, not the current one; the Restrict beside it stops only the quest's own advance, not the engine's quest-phase defeat; The Challengers moves instead) 1, while this card is in play
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+22079:B:2 (back): Forced: When this stage is defeated, make a racing Willpower test. To pass requires 1 STRAIGHT result, plus an additional STRAIGHT result for each stage you have completed this round. If the players pass the test, excess progress is placed on the next stage. If the players fail the test, place 2 damage per player on The Wainriders' stage.
+  22079:forced:1: Forced on the event raceStageDefeated (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player makes a racing willpower test: he exhausts one ready character he controls (he chooses; with none X is 0) and discards the top X cards of the encounter deck one at a time, X the willpower of that character (an empty deck is refilled from the discard pile); to pass the discarded cards must show 1 STRAIGHT result (a WILD counts as both, a card with no mark as neither), plus 1 more for each stage the players completed this round, plus 1 more for each card in the staging area that holds racingExtraResult; the table then holds racePassed or raceFailed for the instructions after it
+    - then, if the last racing test was failed (false in a game with no circuit) (checked when this step runs, after the steps above; not tied to whether they did anything): the number of players x 2 damage is placed on the stage The Wainriders is at (it advances once the damage equals the stage's quest points; the damage is removed from the stage they leave, and a stage not in play counts its printed quest points plus 4 per player)
+    - the stage's Forced effect is done: the table hears that the race stage is done, which The Challengers answers
+
+## 22080 Home Stretch
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22080:B:1 (back): Race. This stage gets +4 quest points per player.
+  22080:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat questPoints the number of players x 4, while this card is in play
+    - this card: stat race (the Race keyword: player card effects place no progress on this stage, it is defeated in the quest phase only, stays in play, and all progress on it is removed at the end of the phase for each stage defeated this phase, not the current one; the Restrict beside it stops only the quest's own advance, not the engine's quest-phase defeat; The Challengers moves instead) 1, while this card is in play
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+22080:B:2 (back): Forced: When this stage is defeated, make a racing Attack test. To pass requires 1 TURN result, plus an additional TURN result for each stage you have completed this round. If the players pass the test, excess progress is placed on the next stage. If the players fail the test, this stage is not defeated and all progress here is discarded.
+  22080:forced:1: Forced on the event raceStageDefeated (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player makes a racing attack test: he exhausts one ready character he controls (he chooses; with none X is 0) and discards the top X cards of the encounter deck one at a time, X the attack of that character (an empty deck is refilled from the discard pile); to pass the discarded cards must show 1 TURN result (a WILD counts as both, a card with no mark as neither), plus 1 more for each stage the players completed this round, plus 1 more for each card in the staging area that holds racingExtraResult; the table then holds racePassed or raceFailed for the instructions after it
+    - then, if the last racing test was failed (false in a game with no circuit) (checked when this step runs, after the steps above; not tied to whether they did anything): the current race stage is not defeated: all progress on it is discarded and it stays the current quest, The Challengers where it is
+    - then, if the last racing test was passed (false in a game with no circuit) (checked when this step runs, after the steps above; not tied to whether they did anything): the stage's Forced effect is done: the table hears that the race stage is done, which The Challengers answers
+
+(rendered pieces: 196 by template, 0 as JSON)
