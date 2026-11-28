@@ -3,6 +3,7 @@
 // The stand-in heroes have 2 Willpower, 2 Attack, 2 Defense and 6 hit points; a table opens on the quest phase on stage 1 (22106).
 import { describe, expect, it } from "vitest";
 
+import { destroyCard } from "../../../rules/core/destroy.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import { UNATTRIBUTED } from "../../../rules/core/cause.ts";
 import { placeDamage } from "../../../rules/core/damage.ts";
@@ -10,9 +11,10 @@ import { flagged, updateCard } from "../../../rules/core/state.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { moveCard } from "../../../rules/core/zones.ts";
 import { settle } from "../../../rules/engine/machine.ts";
+import { placeOnMainQuest, placeQuestProgress, stagingThreat } from "../../../rules/quest/quest.ts";
 import { defeatSideQuest } from "../../../rules/families/sidequests/quest.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
-import { fightEnemy, idOf, legalIntents, resolveRecords, send, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { fightEnemy, idOf, legalIntents, statOf, resolveRecords, send, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 
 const ID = "under-the-ash-mountains";
@@ -202,5 +204,115 @@ describe("Mordor Cave Troll (22096:A:2), the Werewolf (22097:A:1, 22097:A:2) and
   it("22097:A:2 Shadow: no card is discarded when the attack destroys none", () => {
     const done = fight(EFFECTS, "f0", { deckOf: ten }, WEREWOLF);
     expect(fromDeck(discardCodes(done.run.state)).length).toBe(0);
+  });
+});
+
+describe("Spawn of Shelob (22098:A:2, 22098:A:3)", () => {
+  const engage = (made: Made, state: ScenarioState) => send({ state: syncConstants(state, made.ctx), steps: [] }, { type: "Engage", enemyId: idOf(state, SPAWN) }, made.ctx);
+  const pick = (made: Made, state: ScenarioState, optionId: string): ScenarioState => {
+    const engaged = engage(made, state);
+    expect(engaged.state.window?.kind).toBe("choose");
+    return settle(send(engaged, { type: "Choose", optionId }, made.ctx).state, made.ctx, []);
+  };
+  const layout: Layout = { phase: "Encounter", staging: [SPAWN], threat: [45, 45], deckOf: deckOfCosts(1, 2) };
+  lineSpec("22098:A:2", "Forced: after it engages you, either the top card of your deck is discarded", (effects) => {
+    const made = table(layout, effects);
+    const done = pick(made, made.state, "discard");
+    expect(fromDeck(discardCodes(done))).toEqual(["c1"]);
+    expect(statOf(done, made.ctx.cards, SPAWN, "attack")).toBe(2);
+  });
+  lineSpec("22098:A:2", "or it gets +2 Attack until the end of the round", (effects) => {
+    const made = table(layout, effects);
+    const done = pick(made, made.state, "attack");
+    expect(statOf(done, made.ctx.cards, SPAWN, "attack")).toBe(4);
+    expect(discardCodes(done)).toEqual([]);
+  });
+  lineSpec("22098:A:2", "with no card in the deck the discard is not offered: it gets the Attack with no choice", (effects) => {
+    const made = table({ ...layout, deckOf: [] }, effects);
+    const done = settle(engage(made, made.state).state, made.ctx, []);
+    expect(done.window?.kind).not.toBe("choose");
+    expect(statOf(done, made.ctx.cards, SPAWN, "attack")).toBe(4);
+  });
+  lineSpec("22098:A:2", "the player it engages chooses, not the first player", (effects) => {
+    const made = table({ ...layout, seats: 2, firstPlayer: 1, deckOf: [{ code: "c1", seat: 0 }, { code: "c2", seat: 1 }] }, effects);
+    const done = pick(made, made.state, "discard");
+    expect([fromDeck(discardCodes(done, 0)), fromDeck(discardCodes(done, 1))]).toEqual([["c1"], []]);
+  });
+  lineSpec("22098:A:3", "Shadow: a character you control is exhausted", (effects) => {
+    const done = fight(effects, "f0", {}, SPAWN);
+    expect(Object.values(done.run.state.cards).some((card) => card.zone === "heroes" && card.exhausted)).toBe(true);
+  });
+});
+
+describe("Torech Gorgor Patrol (22099:A:1, 22099:A:2, 22099:A:3) and Fiery Chasm (22100:A:1, 22100:A:2)", () => {
+  const room = (made: Made, state: ScenarioState, amount: number, side = false): ScenarioState => (side ? placeQuestProgress : placeOnMainQuest)(state, amount, made.ctx.cards, [], () => false);
+  const progressOf = (state: ScenarioState, code: string): number => state.cards[idOf(state, code)]?.progress ?? 0;
+  lineSpec("22099:A:1", "its Threat is X, 1 more than the quest cards in play: 2 with the main quest, 3 with a side quest too", (effects) => {
+    const alone = table({ staging: [PATROL] }, effects);
+    expect(statOf(settled(alone, alone.state), alone.ctx.cards, PATROL, "threat")).toBe(2);
+    const two = table({ staging: [PATROL, TUNNELS] }, effects);
+    expect(statOf(settled(two, two.state), two.ctx.cards, PATROL, "threat")).toBe(3);
+    expect(stagingThreat(settled(two, two.state), two.ctx.cards)).toBe(3);
+  });
+  lineSpec("22099:A:3", "Forced: after it engages a player it makes an attack", (effects) => {
+    const made = table({ phase: "Encounter", staging: [PATROL], threat: [45, 45] }, effects);
+    const engaged = send({ state: syncConstants(made.state, made.ctx), steps: [] }, { type: "Engage", enemyId: idOf(made.state, PATROL) }, made.ctx);
+    expect(engaged.state.cards[idOf(engaged.state, PATROL)]?.zone).toBe("engaged");
+    // The attack the Forced effect makes, outside the combat phase, is immediate.
+    expect(engaged.state.pendingAttack).toMatchObject({ enemyId: idOf(engaged.state, PATROL), immediate: true });
+  });
+  lineSpec("22099:A:2", "while it is in the staging area no more than 5 progress is placed on the main quest each round, in two steps too", (effects) => {
+    const made = table({ staging: [PATROL] }, effects);
+    const state = settled(made, made.state);
+    expect(progressOf(room(made, state, 8, true), S1)).toBe(5);
+    expect(progressOf(room(made, room(made, state, 3, true), 3, true), S1)).toBe(5);
+  });
+  it("22099:A:2 it holds no cap once it is engaged: 8 progress go on the main quest", () => {
+    const made = table({ engaged: [{ code: PATROL, seat: 0 }] });
+    expect(progressOf(room(made, settled(made, made.state), 8, true), S1)).toBe(8);
+  });
+  lineSpec("22099:A:2", "a current side quest takes progress with no cap, and its progress is not counted toward the 5", (effects) => {
+    const made = table({ staging: [PATROL, DARKNESS] }, effects);
+    const state = current(settled(made, made.state), DARKNESS);
+    const defeatedSide = settled(made, room(made, state, 6, true));
+    expect(defeatedSide.cards[idOf(defeatedSide, DARKNESS)]?.zone).not.toBe("staging");
+    expect(progressOf(defeatedSide, S1)).toBe(0);
+    const half = room(made, state, 3, true);
+    expect(progressOf(half, DARKNESS)).toBe(3);
+    // The side quest's 3 did not count: the main quest still takes 5 by an effect that places it there.
+    expect(progressOf(room(made, half, 8), S1)).toBe(5);
+  });
+  lineSpec("22099:A:2", "progress an effect places on the main quest while a side quest is current is capped and counted", (effects) => {
+    const made = table({ staging: [PATROL, DARKNESS] }, effects);
+    const state = current(settled(made, made.state), DARKNESS);
+    expect(progressOf(room(made, state, 8), S1)).toBe(5);
+    expect(progressOf(room(made, room(made, state, 4), 4), S1)).toBe(5);
+  });
+  it("22099:A:2 with no Patrol in the staging area the main quest takes all of it, side quest current or not", () => {
+    const made = table({ staging: [DARKNESS] });
+    const state = current(settled(made, made.state), DARKNESS);
+    expect(progressOf(room(made, state, 8), S1)).toBe(8);
+    expect(progressOf(room(made, settled(made, made.state), 8, true), S1)).toBe(8);
+  });
+  lineSpec("22100:A:1", "its Threat is X, 1 more than the quest cards in play", (effects) => {
+    const made = table({ staging: [CHASM, DARKNESS] }, effects);
+    expect(statOf(settled(made, made.state), made.ctx.cards, CHASM, "threat")).toBe(3);
+  });
+  lineSpec("22100:A:2", "Forced: when it is explored the first player discards the top X cards of his deck, whoever the event names", (effects) => {
+    const deckOf = [...deckOfCosts(1, 1, 1, 1), ...deckOfCosts(2, 2, 2, 2).map((card) => ({ ...(card as { code: string }), seat: 1 }))];
+    const made = table({ seats: 2, firstPlayer: 1, staging: [CHASM], deckOf }, effects);
+    const done = resolveRecords(made.state, made.ctx, CHASM, "forced", idOf(made.state, CHASM), undefined, true, 0).state;
+    // X is 2 with the main quest alone; only the first player (seat 1) discards.
+    expect([fromDeck(discardCodes(done, 0)).length, fromDeck(discardCodes(done, 1)).length]).toEqual([0, 2]);
+  });
+  lineSpec("22100:A:2", "X counts a side quest in play: 3 cards", (effects) => {
+    const made = table({ staging: [CHASM, TUNNELS], deckOf: deckOfCosts(1, 1, 1, 1, 1) }, effects);
+    const done = resolveRecords(made.state, made.ctx, CHASM, "forced", idOf(made.state, CHASM)).state;
+    expect(fromDeck(discardCodes(done)).length).toBe(3);
+  });
+  lineSpec("22100:A:2", "the location explored in the staging area is heard", (effects) => {
+    const made = table({ staging: [CHASM], deckOf: deckOfCosts(1, 1, 1) }, effects);
+    const explored = settle({ ...destroyCard(made.state, idOf(made.state, CHASM), made.ctx.cards, [], true), window: null, mode: "stopped" }, made.ctx, []);
+    expect(fromDeck(discardCodes(explored)).length).toBe(2);
   });
 });
