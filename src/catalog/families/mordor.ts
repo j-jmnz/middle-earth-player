@@ -72,6 +72,14 @@ const VERBS = [
   z.strictObject({ verb: z.literal("AdvanceChallengers"), ...when }),
   // The last instruction of a race stage's Forced effect, after its racing test and what a failed test does: the table hears `raceStageDone`, which The Challengers' Forced effect answers. The order is fixed by it: The Challengers cannot advance before the stage's test is made (vom.racing-x-tests-example).
   z.strictObject({ verb: z.literal("FinishRaceStage"), ...when }),
+  // "Each player with more than 40 cards in his deck discards cards from the top of his deck until he has 40 cards left" (22106:A:1): the actor discards from the top of his deck down to `count` cards; a deck of `count` or fewer is left as it is. A Setup verb.
+  verbFlags(z.strictObject({ verb: z.literal("TrimDeck"), count: z.number().int().positive(), ...when }), { setupRuns: "inForEachPlayer" }),
+  // "Search the encounter deck and discard pile for an encounter side quest and reveal it" (22107:A:1): the first player chooses one encounter side quest from the encounter deck and discard pile; it becomes the picked card, which RevealCard reveals. With none there, no card is picked.
+  verbFlags(z.strictObject({ verb: z.literal("PickSideQuestInEncounter"), ...when }), { runsInFrame: true }),
+  // "shuffle each facedown card under it into its owner's deck" (22101:A:2): each card facedown under the source goes back into its owner's deck, and each owner's deck is shuffled. A source that has left play (Hideous Deeps explored) still gives them back.
+  z.strictObject({ verb: z.literal("ShuffleUnderIntoDecks"), ...when }),
+  // "If a player has no cards left in his deck, he is eliminated from the game" (22106:B:2, 22107:B:2): the actor is eliminated when his own deck holds no card (rr.running-out-of-cards, rr.player-elimination).
+  z.strictObject({ verb: z.literal("EliminateIfDeckEmpty"), ...when }),
 ] as const;
 
 const TRIGGERS = [
@@ -128,6 +136,10 @@ const FLAGS = [
   // On The Wainriders and The Challengers: the lines the engine runs (22064:A:1, 22065:A:2); the record holds the flag so the line has an owner.
   "wainridersAdvance",
   "circuitEnds",
+  // On the table (22106:B:1, 22107:B:1): no event card's effect shuffles cards from a player's discard pile into a deck (families/mordor/deck.ts, called from families/deck/moves.ts shuffleDiscardIn).
+  "noEventShuffle",
+  // On the table, held with `questProgressCap` (22099:A:2): the cap bounds the progress on the main quest card only; a current side quest takes its progress with no cap and none of it is counted (families/caves/progress.ts, wilderland/night-quest.ts).
+  "questProgressCapMain",
 ] as const;
 
 export const manifest = { name: "mordor", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

@@ -1,0 +1,277 @@
+Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Patrol; quest: 22106 Passage into Mordor; quest: 22107 An Evil Place)
+
+## 22092 The Tunnels of Torech Gorgor
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22092:A:1 (front): During the travel phase, the players must travel to a location, if able.
+  22092:constant:1: Constant
+    - the table: stat mustTravel (in the travel phase the players cannot decline to travel while a location in the staging area could be traveled to and an active location slot is free) 1, while this card is in play
+
+22092:A:2 (front): Forced: When the active location is explored, place 1 resource here.
+  22092:forced:1: Forced on the event activeExplored (heard about location (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - place 1 resource tokens on this card
+
+22092:A:3 (front): Progress cannot be placed on this quest unless there are at least 3 resources here.
+  22092:constant:2: Constant
+    only if not (the card with code 22092 in play holds at least 3 resource token(s))
+    - this card: stat noProgressPlaced 1, while this card is in play
+
+## 22093 A Haunt for Beasts
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22093:A:1 (front): Each enemy cannot take more than 4 damage each round.
+  22093:constant:1: Constant
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat damageCap (it takes no more than this much damage each round; damage past it is not placed) 4, while this card is in play
+
+22093:A:2 (front): While there is at least one enemy in the staging area, this stage cannot be chosen as the current quest.
+  22093:constant:2: Constant
+    only if there is a enemy (any player controls) in the staging area only to choose
+    - this card: stat cannotBeCurrentQuest (in the quest phase it cannot be the current quest: only a side quest the first player chooses is, else there is none) 1, while this card is in play
+
+## 22094 Overwhelming Darkness
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22094:A:1 (front): Forced: After a player plays a card, he discards the top card of his deck.
+  22094:forced:1: Forced after this card is played (heard about card (any player controls) or in the staging area or the active location; event happened to the controller; used from hand)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the top 1 card(s) of the acting player's deck go to their discard pile
+
+22094:A:2 (front): Response: When this stage is defeated, each player shuffles the top 3 cards of his discard pile into his deck.
+  22094:response:1: Response after a side quest is defeated (its progress reached its quest points) (heard about this card)
+    - for each player, first player first:
+      - for each card (you control) in the discard pile, among the top 3 cards of each player's own discard pile:
+        - the picked card goes into its owner's deck, which is shuffled
+
+## 22095 Nameless Beast
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22095:A:1 (front): Forced: When Nameless Beast attacks you, discard the top card of your deck. Nameless Beast gets +X Attack for this attack, where X is that card's cost.
+  22095:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the top 1 card(s) of the acting player's deck go to their discard pile
+    - this card: stat attack the combined printed cost of the cards this effect has discarded from decks (a card with no printed cost counts 0), until the end of the attack
+
+22095:A:2 (shadow): Shadow: Attacking enemy gets +X Attack, where X is the cost of the top card in your discard pile.
+  22095:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose card (you control) in the discard pile, among the top 1 cards of each player's own discard pile
+    - then, if there is a card (you control) in the discard pile, among the top 1 cards of each player's own discard pile to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack cost of the picked card, until the end of the attack
+
+## 22096 Mordor Cave Troll
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22096:A:1 (front): Cannot have attachments.
+  22096:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+22096:A:2 (front): Forced: After Mordor Cave Troll attacks and destroys a character, discard the top card of your deck for each point of excess damage dealt by this attack.
+  22096:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls); event happened to the controller)
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the top the damage the card the event is about took beyond its remaining hit points when it was dealt (its hit points as the table shows them, a boost counts) card(s) of the acting player's deck go to their discard pile
+
+## 22097 Ash Mountain Werewolf
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22097:A:1 (front): Forced: After Ash Mountain Werewolf attacks you, discard the top card of your deck (top 2 cards instead if this attack destroyed a character).
+  22097:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - the top X + 1, at most 2 card(s) of the acting player's deck go to their discard pile
+
+22097:A:2 (shadow): Shadow: If this attack destroys a character, discard the top 2 cards of your deck.
+  22097:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): the top 2 card(s) of the acting player's deck go to their discard pile
+
+## 22098 Spawn of Shelob
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22098:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22098:A:2 (front): Forced: After Spawn of Shelob engages you, either discard the top card of your deck, or Spawn of Shelob gets +2 Attack until the end of the round.
+  22098:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "discard" (only if there is a card (you control) in the deck to choose):
+        - the top 1 card(s) of the acting player's deck go to their discard pile
+      * option "attack":
+        - this card: stat attack 2, until the end of the round
+
+22098:A:3 (shadow): Shadow: Exhaust a character you control.
+  22098:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (you control)
+    - then, if there is a ready character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+
+## 22099 Torech Gorgor Patrol
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22099:A:1 (front): X is 1 more than the number of quest cards in play.
+  22099:constant:1: Constant
+    - this card: stat threat the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) + 1, while this card is in play
+
+22099:A:2 (front): While Torech Gorgor Patrol is in the staging area, no more than 5 progress can be placed on the main quest each round.
+  22099:constant:2: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat questProgressCap (no more than this much progress can be placed on the current quest in all each round; progress that goes to the active location first does not count) 5, while this card is in play
+    - the table: stat questProgressCapMain (the progress cap of the table bounds the main quest card only; a current side quest takes its progress with no cap and none of it is counted) 1, while this card is in play
+
+22099:A:3 (front): Forced: After Torech Gorgor Patrol engages a player, it makes an attack.
+  22099:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+
+## 22100 Fiery Chasm
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22100:A:1 (front): X is 1 more than the number of quest cards in play.
+  22100:constant:1: Constant
+    - this card: stat threat the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) + 1, while this card is in play
+
+22100:A:2 (front): Forced: When Fiery Chasm is explored, discard the top X cards of your deck.
+  22100:forced:1: Forced on the event locationExplored (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the top the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) + 1 card(s) of the acting player's deck go to their discard pile
+
+## 22101 Hideous Deeps
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22101:A:1 (front): When Revealed: Each player places the top 3 cards of his deck facedown under Hideous Deeps.
+  22101:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the top 3 cards of the acting player's deck are placed facedown under his threat dial (they lie under this card, still his, in the order of his deck)
+
+22101:A:2 (front): Forced: When Hideous Deeps is explored as the active location, shuffle each facedown card under it into its owner's deck.
+  22101:forced:1: Forced on the event activeExplored (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already)
+
+## 22102 Orc Passage
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22102:A:1 (front): While Orc Passage is in the staging area, encounter card effects cannot be canceled.
+  22102:constant:1: Constant
+    only if this card is in the staging area
+    - the table: stat encounterUncancelable (no Response cancels an encounter card's When Revealed or Shadow effect, and no paid cancel is offered against one) 1, while this card is in play
+
+22102:A:2 (front): Forced: When Orc Passage is explored, search the encounter deck and discard pile for a copy of Torech Gorgor Patrol and add it to the staging area.
+  22102:forced:1: Forced on the event locationExplored (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - search the encounter deck, discard pile and victory display for the card with code 22099 and add it to the staging area (not revealed; nothing when none is found)
+    - shuffle the encounter deck
+
+## 22103 Ransacked Supplies
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22103:A:1 (front): When Revealed: Each player discards the top card of his deck. Until the end of the phase, add the total cost of each card discarded this way to the Threat in the staging area.
+  22103:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the top 1 card(s) of the acting player's deck go to their discard pile
+    - the total Threat in the staging area is the combined printed cost of the cards this effect has discarded from decks (a card with no printed cost counts 0) higher until the end of the phase
+
+22103:A:2 (shadow): Shadow: Discard an attachment you control. If this attack destroys a character, discard another attachment you control.
+  22103:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (you control)
+    - then, if there is a attachment (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): choose attachment (you control)
+      - then, if all of: (X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)) and (there is a attachment (you control) to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+
+## 22104 Burning Reek
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22104:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22104:A:2 (front): When Revealed: Each player discards 1 card from the top of his deck for each character he controls.
+  22104:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the top the number of character (you control) card(s) of the acting player's deck go to their discard pile
+
+22104:A:3 (shadow): Shadow: Either discard the top 2 cards of your deck, or return attacking enemy to the staging area after this attack.
+  22104:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "discard":
+        - the top 2 card(s) of the acting player's deck go to their discard pile
+      * option "staging":
+        - when the attack in progress ends:
+          - return the attacking enemy to the staging area
+
+## 22105 Writhing Shadows
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22105:A:1 (front): When Revealed: Each player assigns X damage among characters he controls, where X is 1 more than the number of quest cards in play. Exhaust each character damaged by this effect.
+  22105:whenRevealed:1: When revealed
+    - each player assigns the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) + 1 damage among the character (you control), one at a time; each character that took damage from this is exhausted
+
+22105:A:2 (shadow): Shadow: Attacking enemy makes an additional attack against you after this one.
+  22105:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+
+## 22106 Passage into Mordor
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22106:A:1 (front): Setup: Each player with more than 40 cards in his deck discards cards from the top of his deck until he has 40 cards left. The first player adds a copy of Torech Gorgor Patrol to the staging area. Each other player adds 1 different location to the staging area. Shuffle the encounter deck and discard cards from the top until a side quest is discarded. Reveal that side quest. Shuffle the encounter discard pile into the encounter deck.
+  22106:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player discards cards from the top of his deck until 40 cards are left (a deck of 40 or fewer is left as it is)
+    - for each player, first player first:
+      - if not (the actor holds the first player token): the acting player finds one location in the encounter deck or its discard pile and adds it to the staging area (it is not revealed); its title must differ from every card an earlier search of this effect found
+    - shuffle the encounter deck
+    - cards are discarded from the top of the encounter deck until a side quest is discarded, or the deck is empty; that card becomes the picked card
+    - the picked card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
+    - shuffle the encounter discard pile into the encounter deck
+
+22106:B:1 (back): Event cards cannot shuffle cards from a player's discard pile into his deck.
+  22106:constant:1: Constant
+    - the table: stat noEventShuffle (no event card's effect shuffles cards from a player's discard pile into a deck; a quest or encounter effect still does) 1, while this card is in play
+
+22106:B:2 (back): Forced: At the end of the round, each player discards X cards from the top of his deck, where X is 1 more than the number of quest cards in play. If a player has no cards left in his deck, he is eliminated from the game.
+  22106:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the top the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) + 1 card(s) of the acting player's deck go to their discard pile
+      - the acting player is eliminated from the game when his deck holds no card
+
+## 22107 An Evil Place
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22107:A:1 (front): When Revealed: Search the encounter deck and discard pile for an encounter side quest and reveal it. Shuffle the encounter discard pile into the encounter deck and discard cards from the top until X enemies are discarded, where X is the number of players. Add each enemy discarded this way to the staging area.
+  22107:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player chooses one encounter side quest from the encounter deck and discard pile (one of each title is offered); it becomes the picked card, which RevealCard reveals (no card is picked when none lies there)
+    - the picked card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
+    - shuffle the encounter discard pile into the encounter deck
+    - discard from the top of the encounter deck until 1 enemy for each player is discarded; add those enemies to the staging area
+
+22107:B:1 (back): Event cards cannot shuffle cards from a player's discard pile into his deck.
+  22107:constant:1: Constant
+    - the table: stat noEventShuffle (no event card's effect shuffles cards from a player's discard pile into a deck; a quest or encounter effect still does) 1, while this card is in play
+
+22107:B:2 (back): Forced: At the end of the round, each player discards X cards from the top of his deck, where X is 1 more than the number of quest cards in play. If a player has no cards left in his deck, he is eliminated from the game.
+  22107:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the top the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) + 1 card(s) of the acting player's deck go to their discard pile
+      - the acting player is eliminated from the game when his deck holds no card
+
+22107:B:3 (back): If the players defeat this stage, they win the game.
+  22107:questResolution:1: Quest resolution
+    - the players win the game
+
+(rendered pieces: 160 by template, 0 as JSON)

@@ -15,6 +15,7 @@ import { isPlayerType, printedOf } from "../../core/printed.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { announceAllyLeft } from "../../core/ally-left.ts";
 import { discardLockedFor } from "../angmar/lock.ts";
+import { eventShuffleBarred } from "../mordor/event-shuffle.ts";
 import { announceTopDiscard } from "./pressure.ts";
 import { markShort } from "../../interpret/effect-verbs.ts";
 import { shuffleIds } from "../../core/seed.ts";
@@ -128,7 +129,7 @@ export function swapPicked(state: ScenarioState): ScenarioState {
 
 // ShuffleDiscardIntoDeck: the player's discard pile goes into their deck, which is shuffled.
 export function shuffleDiscardIn(state: ScenarioState, instruction: Verb<"ShuffleDiscardIntoDeck">, focus: Focus, ctx: ReduceContext): ScenarioState {
-  if (discardLockedFor(state, focus.sourceId, ctx)) return state;
+  if (discardLockedFor(state, focus.sourceId, ctx) || eventShuffleBarred(state, focus.sourceId, ctx)) return state;
   const seat = instruction.who === "picked" ? seatOf(lastPicked(state)) : focus.seat;
   if (seat == null || !state.seats[seat]) return state;
   let next = state;

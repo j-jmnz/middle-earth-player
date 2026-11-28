@@ -176,7 +176,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
     { verb: "SearchMove", to: "stormcallerArea" },
     { verb: "SearchMove", types: ["enemy", "location"], maxCost: 1, maxCostMulti: 2, top: 5, to: "engaged", byChallenge: true },
   ],
-  AssignDamage: [{ verb: "AssignDamage", amount: 2, pick: HERO, who: "eachSeat", left: 1, of: 2 }, { verb: "AssignDamage", amount: 3, pick: HERO, who: "eachSeat", single: true }],
+  AssignDamage: [{ verb: "AssignDamage", amount: 2, pick: HERO, who: "eachSeat", left: 1, of: 2 }, { verb: "AssignDamage", amount: 3, pick: HERO, who: "eachSeat", single: true }, { verb: "AssignDamage", amount: 2, pick: HERO, who: "eachSeat", exhaust: true }],
   ExhaustEach: [{ verb: "ExhaustEach", pick: HERO }],
   RemoveFromQuest: [{ verb: "RemoveFromQuest" }],
   AttachToQuest: [{ verb: "AttachToQuest" }, { verb: "AttachToQuest", main: true }],

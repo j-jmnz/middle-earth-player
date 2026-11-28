@@ -4,7 +4,7 @@ import { ruleCause } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
-import { noteQuestPlaced, questRoom } from "../caves/progress.ts";
+import { capMainOnly, noteQuestPlaced as noteQuest, questRoom } from "../caves/progress.ts";
 import { NAMED_PILES, pileDealt } from "../../core/piles.ts";
 import { isQuestCardType, isSideQuestType, printedOf } from "../../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
@@ -70,18 +70,22 @@ export function placeOnCurrentSideQuest(from: ScenarioState, wanted: number, car
   if (amount <= 0) return { state, remaining: 0 };
   const quest = id ? state.cards[id] : undefined;
   if (!id || !quest) return { state, remaining: amount };
-  const room = Math.min(amount, questRoom(state));
+  // "Progress cannot be placed on this quest" (22092:A:3): progress a side quest cannot take is lost, not queued.
+  if (flagged(state, id, "noProgressPlaced")) return { state, remaining: 0 };
+  const room = Math.min(amount, questRoom(state, true));
+  // A cap held for the main quest alone (Torech Gorgor Patrol) counts none of the progress a side quest takes.
+  const note = (next: ScenarioState, placed: number): ScenarioState => (capMainOnly(next) ? next : noteQuest(next, placed));
   if (room <= 0) return { state, remaining: 0 };
   if (flagged(state, id, "progressRemovesDamage")) {
     const removed = Math.min(room, quest.damage);
     if (removed > 0) steps.push({ kind: "damage", targetId: id, amount: -removed, cause: ruleCause("mec108.side-quests-in-play") });
-    return { state: noteQuestPlaced(removed > 0 ? updateCard(state, id, { damage: quest.damage - removed }) : state, removed), remaining: 0 };
+    return { state: note(removed > 0 ? updateCard(state, id, { damage: quest.damage - removed }) : state, removed), remaining: 0 };
   }
   const points = sideQuestPoints(state, quest, cards);
   const placed = points == null ? room : Math.min(room, Math.max(0, points - quest.progress));
   if (placed <= 0) return { state, remaining: 0 };
   steps.push({ kind: "progress", targetId: id, amount: placed, cause: ruleCause("emce.side-quests-in-play") });
-  return { state: noteProgressPlaced(noteQuestPlaced(updateCard(state, id, { progress: quest.progress + placed }), placed), id, placed), remaining: 0 };
+  return { state: noteProgressPlaced(note(updateCard(state, id, { progress: quest.progress + placed }), placed), id, placed), remaining: 0 };
 }
 
 /** Whether the card is a quest card or a side quest: damage it deals is no "non-quest effect" (Dagnir's cap, 19074:A:2). */

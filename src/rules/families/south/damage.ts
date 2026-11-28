@@ -12,6 +12,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { placeDamage } from "../../core/keywords.ts";
 import { damageBarred } from "../defense/damage.ts";
+import { exhaustCard } from "../../interpret/player-verbs.ts";
 import { discardFromHand, moveCard } from "../../core/zones.ts";
 import { pickCandidates } from "../../interpret/pick.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -38,10 +39,15 @@ export function assignDamage(state: ScenarioState, instruction: Assign, focus: F
   const chosen = focus.chosen && options.includes(focus.chosen) ? focus.chosen : options.length === 1 ? options[0] : undefined;
   if (!chosen) return effectData(state) ? askTarget(state, { instruction, seat: focus.seat, chosen: null, cause }, options) : state;
   // `single`: the one card chosen takes all that is left (04072:A:3 "assigns 3 damage to 1 character").
-  if (instruction.single === true) return placeDamage(state, chosen, instruction.left, ctx.cards, steps, "framework", cause);
-  const dealt = placeDamage(state, chosen, 1, ctx.cards, steps, "framework", cause);
+  if (instruction.single === true) return exhaustDamaged(placeDamage(state, chosen, instruction.left, ctx.cards, steps, "framework", cause), chosen, instruction, state);
+  const dealt = exhaustDamaged(placeDamage(state, chosen, 1, ctx.cards, steps, "framework", cause), chosen, instruction, state);
   if (instruction.left <= 1) return dealt;
   return queueFront(dealt, [{ instruction: { ...instruction, left: instruction.left - 1 }, seat: focus.seat, chosen: null, cause }]);
+}
+
+// `exhaust`: "Exhaust each character damaged by this effect" (22105:A:1): a character that took damage from the assignment is exhausted.
+function exhaustDamaged(after: ScenarioState, id: string, instruction: Assign, before: ScenarioState): ScenarioState {
+  return instruction.exhaust === true && (after.cards[id]?.damage ?? 0) > (before.cards[id]?.damage ?? 0) ? exhaustCard(after, id) : after;
 }
 
 // DiscardEach: each card that matches goes to its owner's discard pile, as DiscardPicked sends one; with `different` in its filter the cards the effect has picked stay ("choose 1 card from your hand and discard the rest", 51129:A:1). The effect counts the cards it discarded (the `noneDiscarded` condition).

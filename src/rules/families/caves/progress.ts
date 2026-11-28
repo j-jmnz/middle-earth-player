@@ -22,9 +22,15 @@ function cap(state: ScenarioState): number | null {
   return caps.length > 0 ? Math.min(...caps) : null;
 }
 
-// How much more progress the quest card can take now; Number.MAX_SAFE_INTEGER when nothing limits it.
-export function questRoom(state: ScenarioState): number {
+// Whether a cap bounds the main quest card only (`questProgressCapMain`, Torech Gorgor Patrol 22099:A:2): a current side quest takes its progress with no cap and none of it is counted.
+export function capMainOnly(state: ScenarioState): boolean {
+  return flagged(state, "table", "questProgressCapMain");
+}
+
+// How much more progress the quest card can take now; Number.MAX_SAFE_INTEGER when nothing limits it. `side`: the room of a current side quest, which a cap held for the main quest alone leaves free.
+export function questRoom(state: ScenarioState, side = false): number {
   if (flagged(state, "table", "noQuestProgress")) return 0;
+  if (side && capMainOnly(state)) return Number.MAX_SAFE_INTEGER;
   const tally = questCapTally(state);
   return tally ? Math.max(0, tally.limit - tally.placed) : Number.MAX_SAFE_INTEGER;
 }
