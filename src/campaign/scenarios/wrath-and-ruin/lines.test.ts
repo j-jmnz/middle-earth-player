@@ -10,7 +10,8 @@ import { controlledLocations, controllerOf } from "../../../rules/families/pelar
 import { placeDamage } from "../../../rules/core/damage.ts";
 import { ruleCause } from "../../../rules/core/cause.ts";
 import { advanceFreed } from "../../../rules/quest/stage-reveal.ts";
-import { stagingThreat } from "../../../rules/quest/quest.ts";
+import { placeQuestProgress, stagingThreat } from "../../../rules/quest/quest.ts";
+import { restricted } from "../../../rules/interpret/restrictions.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import { finish, idOf, legalIntents, opened, resolveRecords, run, send, tableFromLayout, where, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
@@ -179,6 +180,17 @@ describe("22025:B:3 and 22026:B:2 the stage gates", () => {
     expect(sweep(made, marked).questStage).not.toBe(base.questStage);
     const behind = resolveRecords(base, made.ctx, S1, "forced", idOf(base, S1), undefined, false).state;
     expect(sweep(made, behind).questStage).toBe(base.questStage);
+  });
+  lineSpec("22026:B:4", "12 or 20 progress does not defeat stage 2B: it keeps the progress and the game is not won", (effects) => {
+    for (const progress of [12, 20]) {
+      const made = table({ stage: S2, progress: 0, staging: [GATE], controlled: ["place", "place"] }, effects);
+      const state = opened(made).state;
+      const canAdvance = (current: ScenarioState) => !restricted(current, made.ctx, "advance").length;
+      const after = placeQuestProgress(state, progress, made.ctx.cards, [], canAdvance);
+      expect(after.stageCleared, String(progress)).toBeFalsy();
+      expect(after.questStage).toBe(state.questStage);
+      expect(after.cards[after.questStage ?? ""]?.progress).toBe(progress);
+    }
   });
   lineSpec("22026:B:4", "at the end of the round the players win only when they control the Gate", (effects) => {
     const won = (layout: Layout) => {

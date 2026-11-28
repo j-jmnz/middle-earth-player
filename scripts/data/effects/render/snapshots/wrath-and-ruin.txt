@@ -287,9 +287,12 @@ Scenario piles that place cards with no record (staging: 22015 Contested Square;
     - the first player takes control of the card the event is about, a location in the discard pile, the victory display, the staging area or the active slot: it comes into his play area faceup and ready with no progress, its text working there, and the table notes that he controls it; a location already in a play area, or a card that is no location, stays as it is
 
 22026:B:4 (back): At the end of the round, if the players control Gate of Dorwinion, they win the game.
+  22026:constant:3: Constant
+    note: this is the quest's last stage, so when the players defeat it no stage follows and the engine ends the game as a win by its own rule
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
   22026:forced:2: Forced at the end of the round
     only if the number of location (any player controls) named "Gate of Dorwinion", that lies in a player's play area (a location the first player took control of, not one in the staging area or active) is at least 1
     who acts: the acting player is the first player (a phase has no player of its own)
     - the players win the game
 
-(rendered pieces: 196 by template, 2 as JSON)
+(rendered pieces: 198 by template, 2 as JSON)

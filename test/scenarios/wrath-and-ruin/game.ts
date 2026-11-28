@@ -1,10 +1,10 @@
 import type { Difficulty } from "../../../src/catalog/scenario-data.ts";
-import type { PlayerIntent, ReduceContext, ScenarioState } from "../../../src/rules/engine/reduce.ts";
+import { legalTargets, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../../src/rules/engine/reduce.ts";
 
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
 import { fillerLoadout, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
-import { archeryLeastDamaged, attackAllTogether, chooseFirstOrLast, commitAllBut, engageUpTo, policyIntent, undefendedLeastDamaged, type Policy } from "../../harness/policy-kit.ts";
+import { archeryLeastDamaged, attackAllTogether, chooseFirstOrLast, commitAllBut, engageUpTo, policyIntent, travelFewestQuestPoints, undefendedLeastDamaged, type Policy, type Rule } from "../../harness/policy-kit.ts";
 
 const cycle = loadCampaign("vengeance-of-mordor");
 const ruin = loadAnyScenario("wrath-and-ruin");
@@ -42,7 +42,15 @@ export const DEFAULT_POLICY: RuinPolicy = { choose: "first" };
 //   engageUpTo(most, options)  the optional engagement step: engage the enemy of the lowest `rank` (`allow` permits) while engaged with fewer than `most`
 //   triggerActions(effectIds, oncePerRound)  an Action or Response of the records named, each time (or once a round) the engine offers it and the seat can pay
 //   passCommitWhile(when)  the quest commit: pass without committing while `when` holds
-const rules = (policy: RuinPolicy): Policy => [chooseFirstOrLast(policy.choose), commitAllBut(1), archeryLeastDamaged(), undefendedLeastDamaged(), engageUpTo(), attackAllTogether()];
+// Stage 1 travels as the auto-player does. On stage 2B the players travel only to Gate of Dorwinion, once stage 2B holds 12 progress and the control condition lets the players (22014:A:3, 22026:B:2); the win is controlling it at the end of the round (22026:B:4).
+const travelToGate: Rule = (state, ctx, memory) => {
+  if (state.window?.kind !== "travel") return null;
+  const gate = legalTargets(state, { type: "Travel" }, ctx).find((id) => state.cards[id]?.code === "22014");
+  if (gate) return { type: "Travel", locationId: gate };
+  // On stage 2B the players still take locations into their control to outnumber the staging area (22026:B:2), but never City Forum: its travel adds the resources on it as threat and ends the game.
+  return state.cards[state.questStage ?? ""]?.code === "22026" ? travelFewestQuestPoints((current, id) => current.cards[id]?.code !== "21046")(state, ctx, memory) : null;
+};
+const rules = (policy: RuinPolicy): Policy => [chooseFirstOrLast(policy.choose), travelToGate, commitAllBut(1), archeryLeastDamaged(), undefendedLeastDamaged(), engageUpTo(), attackAllTogether()];
 
 // Every intent is one the reducer listed.
 export function ruinIntent(state: ScenarioState, ctx: ReduceContext, memory: Set<string>, policy: RuinPolicy = DEFAULT_POLICY): PlayerIntent {
@@ -56,8 +64,8 @@ export type RuinGolden = { name: string; seatCount: 1 | 2; seed: number; difficu
 
 export const RUIN_GOLDENS: readonly RuinGolden[] = [
   { name: "true solo, won, Normal", seatCount: 1, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won" },
-  { name: "two-handed, won, Normal", seatCount: 2, seed: 5, difficulty: "Normal", decks: "strong", outcome: "won" },
-  { name: "two-handed, won, Easy", seatCount: 2, seed: 5, difficulty: "Easy", decks: "strong", outcome: "won" },
+  { name: "two-handed, won, Normal", seatCount: 2, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "two-handed, won, Easy", seatCount: 2, seed: 4, difficulty: "Easy", decks: "strong", outcome: "won" },
   { name: "true solo, lost, threat reaches 50", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
   { name: "true solo, lost, every hero destroyed", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
 ];

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { RUIN_GOLDENS, playGolden, ruinWorld, type RuinDecks, type RuinGolden } from "../../../../test/scenarios/wrath-and-ruin/game.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
+import { controllerOf } from "../../../rules/families/pelargir/location-control.ts";
 import { loadAnyScenario, loadCampaign } from "../../../../scripts/data/load-scenarios.ts";
 import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 
@@ -19,7 +20,7 @@ const cardsOf = (state: ScenarioState, code: string) => Object.values(state.card
 // A permanent golden: whole standalone games of Wrath and Ruin played by the auto-player (test/scenarios/wrath-and-ruin/game.ts) on fixed seeds, through a win and through each way to lose.
 // A cycle has no Campaign Mode, so a win settles at once with a score and nothing earned. The games pin the path from data/ through stage 1A's Setup (Thane Ulchor and Gate of Dorwinion in the staging area,
 // Makeshift Fortification the active location, a location of each player's choice), the explored locations taken into the players' control, stage 1B's advance once they control more locations than the
-// staging area holds, stage 2B's 12 progress, and the win when the final stage 2B is completed (the end-of-round win on controlling Gate of Dorwinion is covered by lines.test.ts). The wins are true solo and two-handed, on Normal and Easy; the losses are
+// staging area holds, stage 2B's 12 progress (which does not defeat it), the travel to Gate of Dorwinion, its exploring (the first player takes control) and the win at the end of the round (22026:B:4). The wins are true solo and two-handed, on Normal and Easy; the losses are
 // the players' threat at 50 and every hero destroyed. Update the snapshot only when the change is meant.
 describe("Wrath and Ruin golden", () => {
   goldenSuite<RuinGolden, RuinDecks>({
@@ -40,11 +41,13 @@ describe("Wrath and Ruin golden", () => {
         expect(state.activeLocation && state.cards[state.activeLocation]?.code, golden.name).toBe(FORTIFICATION);
       },
     },
-    wins: "ends when stage 2B, the final stage, holds its 12 quest points (the players control no Gate of Dorwinion yet), settles at once with a score and earns nothing",
+    wins: "ends at the end of a round in which a player controls Gate of Dorwinion, with stage 2B still the quest stage and holding 12 or more progress, settles at once with a score and earns nothing",
     won(state, golden) {
       expect(state.stageCleared, golden.name).toBe(true);
       expect(state.cards[state.questStage ?? ""]?.code, golden.name).toBe(STAGE_2);
       expect(state.cards[state.questStage ?? ""]?.progress, golden.name).toBeGreaterThanOrEqual(12);
+      const gates = cardsOf(state, GATE);
+      expect(gates.some((gate) => controllerOf(state, gate.id) != null), golden.name).toBe(true);
     },
     lost(state, golden) {
       const seats = state.seats.slice(0, golden.seatCount);

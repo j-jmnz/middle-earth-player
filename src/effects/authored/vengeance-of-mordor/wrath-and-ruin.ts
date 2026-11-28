@@ -201,6 +201,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     { id: "22026:constant:1", cardCode: "22026", lines: ["22026:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "noProgressInStagingByPlayer", amount: 1, until: "whileSourceInPlay", target: "table" }] },
     { id: "22026:constant:2", cardCode: "22026", lines: ["22026:B:2"], timing: "constant", condition: GATE_CLOSED, instructions: [{ verb: "Restrict", what: "travel", location: GATE }] },
     copyLine("22025:B:2", "22026:B:3"),
+    // The final stage holds its 12 progress and is never completed by it: 22014:A:3 needs 12 or more progress on 2B and 22026:B:4 gives the win (reading in the scenario file).
+    { id: "22026:constant:3", cardCode: "22026", lines: ["22026:B:4"], timing: "constant", instructions: [{ verb: "Restrict", what: "advance" }] },
     { id: "22026:forced:2", cardCode: "22026", lines: ["22026:B:4"], timing: "forced", trigger: "endOfRound", condition: { kind: "count", pick: { ...ANY_CONTROLLED, names: ["Gate of Dorwinion"] }, min: 1 }, instructions: [{ verb: "WinGame" }] },
   ],
   { pool: THE_BLACK_GATE_OPENS },
