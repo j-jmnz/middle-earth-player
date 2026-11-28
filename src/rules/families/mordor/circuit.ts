@@ -45,10 +45,10 @@ function stepsOf(state: ScenarioState, code: string): number {
 
 const stageAt = (state: ScenarioState, steps: number): CardInstance | undefined => Object.values(state.cards).find((card) => heldAmount(state, card.id, "circuitStage") === (steps % LAP) + 1);
 
-/** The quest points of a circuit stage: the table's value for the current quest, the printed ones with the Race bonus for the others. */
+/** The quest points of a circuit stage: the table's value for the current quest once its constants are read, else the printed ones with the Race bonus (the stages in the quest deck hold no constant, and a stage The Challengers just moved to holds it only after the next sync). */
 function pointsOf(state: ScenarioState, stage: CardInstance, ctx: ReduceContext): number {
-  if (state.questStage === stage.id) return modifiedStat(state, stage, "questPoints", ctx.cards);
-  return (printedOf(ctx.cards, stage.code).questPoints ?? 0) + RACE_POINTS_PER_PLAYER * livingSeats(state).length;
+  const held = state.questStage === stage.id ? modifiedStat(state, stage, "questPoints", ctx.cards) : 0;
+  return held > 0 ? held : (printedOf(ctx.cards, stage.code).questPoints ?? 0) + RACE_POINTS_PER_PLAYER * livingSeats(state).length;
 }
 
 /** The condition `circuit`: The Challengers is ahead of The Wainriders (it has gone through more stages), at the same stage, or the last racing test was passed or failed. Null for any other condition. */
@@ -155,7 +155,7 @@ export function advanceChallengers(state: ScenarioState, ctx: ReduceContext, ste
 /** The settle sweep of the circuit: The Wainriders advance while the damage on their stage is at least its quest points (the excess goes on the next stage, and the second circuit loses the game); a race stage that is the current quest and full, in the quest phase, queues
  * `raceStageDefeated` once; the progress of a stage defeated this round is removed once the quest phase is over. Nothing changes while an effect resolves. */
 export function circuitSweep(state: ScenarioState, ctx: ReduceContext): ScenarioState {
-  if (!circuitOn(state) || state.stack.length > 0 || state.lost || state.stageCleared || state.failure || state.window) return state;
+  if (!circuitOn(state) || state.stack.length > 0 || state.lost || state.stageCleared || state.failure) return state;
   let next = state;
   const wainriders = objectiveOf(next, WAINRIDERS);
   for (let hop = 0; wainriders && hop < LAPS * LAP; hop += 1) {
