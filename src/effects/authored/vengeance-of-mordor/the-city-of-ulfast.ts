@@ -1,11 +1,12 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
 import { AUTHORED_EFFECTS as ATTACK_ON_DOL_GULDUR } from "../standalone-scenarios/attack-on-dol-guldur.ts";
+import { AUTHORED_EFFECTS as WIZARDS_QUEST } from "../standalone-scenarios/the-wizards-quest.ts";
 import { copyLine, withCopies } from "../reprint.ts";
 
 // Records for The City of Ulfast (Vengeance of Mordor part 5, no campaign card): City Guard and the stages Searching for Ulchor, Trying to Blend In, Drawing Attention and Ulchor's Trap, the Ulfast and Servants of Sauron cards and the side quest Cat and Mouse. Every line is read from the scan
 // ledger (data/printed/vengeance-of-mordor.json); the readings are in docs/scenarios/vengeance-of-mordor/the-city-of-ulfast.md (Readings). The resources lie on the main quest, the stage now (`stat: resources, of: questStage`); a stage B puts 1 on itself at the end of the round and takes 5
-// engagement cost off City Guard for each. City Guard is considered engaged with each player whose threat is at or above its engagement cost (`engagedByCost`, mordor guard.ts): it attacks each of them in the combat phase and adds no Threat while it is engaged with any player.
+// engagement cost off City Guard for each. City Guard is considered engaged with each player whose threat is at or above its engagement cost (`engagedByCost`, mordor guard.ts): it attacks each of them in the combat phase and adds no Threat only while it is engaged with each player.
 // Rules: rr.engaged, rr.resources, rr.cannot, rr.forced, rr.the-word-choose, rr.first-player, rr.attachment-cards, rr.shadow-effects, rr.travel, rr.reveal, rr.the-letter-x, rr.then, faq.enemy-attacks-outside-combat (data/rules/entries.json)
 const CITY_GUARD: PickSpec = { type: "enemy", control: "any", staging: true, names: ["City Guard"] };
 const CITY_GUARD_PICKED: Instruction = { verb: "Pick", pick: CITY_GUARD };
@@ -76,13 +77,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
 
     // 22040 Ulchor's Agent. A:1: each player raises his threat by 3. A:2 (Shadow): +1 Attack; if the attack destroys a character each player raises his threat by 1 (once).
     { id: "22040:whenRevealed:1", cardCode: "22040", lines: ["22040:A:1"], timing: "whenRevealed", instructions: [{ verb: "RaiseThreat", amount: 3, who: "eachSeat" }] },
-    {
-      id: "22040:shadow:1",
-      cardCode: "22040",
-      lines: ["22040:A:2"],
-      timing: "shadow",
-      instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfAttack", target: "attacker" }, { verb: "AfterAttack", instructions: [{ verb: "RaiseThreat", amount: 1, who: "eachSeat", when: { kind: "x", min: 1 } }] }],
-    },
+    copyLine("51030:A:2", "22040:A:2"),
 
     // 22041 The King's Lawn. A:1: while it is in the staging area each player raises his threat by 1 additional point during the refresh phase (the records of 51349:A:1). A:2 Travel: 1 resource on the main quest.
     { id: "22041:forced:1", cardCode: "22041", lines: ["22041:A:1"], timing: "forced", trigger: "endOfPhase", condition: { kind: "all", conditions: [{ kind: "phase", is: "Refresh" }, IN_STAGING] }, instructions: [{ verb: "RaiseThreat", amount: 1, who: "eachSeat" }] },
@@ -217,7 +212,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       instructions: [{ verb: "Restrict", what: "advance" }],
     },
   ],
-  { pool: ATTACK_ON_DOL_GULDUR },
+  { pool: [...ATTACK_ON_DOL_GULDUR, ...WIZARDS_QUEST] },
 );
 
 export const AUTHORED_REPLACES: readonly string[] = [];

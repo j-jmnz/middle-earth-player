@@ -200,15 +200,15 @@ export function BlankMarkView({ rect, word, lifted, fonts, t, s }: { rect: Rect;
   );
 }
 
-/** The owner of a hero in the staging area ("P2"): a small night chip at the card's bottom right edge, clear of the foot pills in the middle (docs/design-system-table.md, Cards). */
-export function SeatChipView({ rect, text, fonts, t, s }: { rect: Rect; text: string; fonts: Fonts; t: TableTokens; s: number }) {
+/** The owner of a hero in the staging area ("P2"): a small night chip at the card's bottom right edge, clear of the foot pills in the middle (docs/design-system-table.md, Cards). `lifted`: the foot row holds the engagement cost, so the chip stands a row above it. */
+export function SeatChipView({ rect, text, lifted, fonts, t, s }: { rect: Rect; text: string; lifted: boolean; fonts: Fonts; t: TableTokens; s: number }) {
   const words = fonts.badge.getTextWidth(text);
   const height = BADGE_H * s;
   const width = Math.min(rect.w - 4 * s, words + 8 * s);
   // A word wider than the chip is shrunk to fit it, never cut off at the card's edge.
   const k = Math.min(1, (width - 6 * s) / Math.max(words, 1));
   const x = rect.x + rect.w - width - 2 * s;
-  const y = rect.y + rect.h - height - 2 * s;
+  const y = rect.y + rect.h - height - 2 * s - (lifted ? TOKEN * s + 2 * s : 0);
   return (
     <Group>
       <RoundedRect x={x} y={y} width={width} height={height} r={height / 2} color={t.night} />

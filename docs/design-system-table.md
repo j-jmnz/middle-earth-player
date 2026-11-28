@@ -158,13 +158,13 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 
 ### The City of Ulfast's table pieces
 
-`docs/scenarios/vengeance-of-mordor/the-city-of-ulfast.md` (Table); code `readouts/mordor/ulfast.ts`, `ulfast-words.ts`, `words/asks/the-city-of-ulfast.ts`; test `scenarios/the-city-of-ulfast-table.test.ts`, moments `test/scenarios/the-city-of-ulfast/screens.ts`. Two dials and one seat mark; none warns (two seats and both dials fill the 667 by 375 top bar).
+`docs/scenarios/vengeance-of-mordor/the-city-of-ulfast.md` (Table); code `readouts/mordor/ulfast.ts`, `ulfast-words.ts`, `words/asks/the-city-of-ulfast.ts`; test `scenarios/the-city-of-ulfast-table.test.ts`, moments `test/scenarios/the-city-of-ulfast/screens.ts`. Up to two dials and one seat mark for each seat; none warns. Two seats with both dials scroll the top bar at 667 by 375 (the dials row, as The Temple of Doom's and Wrath and Ruin's do), so the dial that says how the game is won stands first and the cut one is the cost.
 
-- **Cost dial**, first: City Guard's engagement cost now (the printed cost with every modifier, 0 at the least), no ring limit; the note says the resources on the stage in play, X (1 more), whom it is considered engaged with and Guarded Archway's threat lock.
-- **Damage dial**, stage B only: City Guard's damage against the cap of 5, 10, 15 or 20; a goal dial.
-- **Seat marks**: one for each seat, "P1 · In" engaged or "P2 · +7" the threat still to gain, solo "Guard In"; the count stays in a two-handed caption.
-- **City Guard's card** wears the Black Serpent's "Engaged P1" chip; its preview gives the cost now and the players it is engaged with.
-- **Choices**: each City Guard attack row names the enemy, the player and the Attack now; the threat rows that can eliminate a player arm a caution; each reveal's choice is owned.
+- **Guard dmg dial**, stage B only and first: City Guard's damage against the cap of 5, 10, 15 or 20; a goal dial.
+- **Cost dial**: City Guard's engagement cost now (the printed cost with every modifier, 0 at the least), no ring limit; the note says where the number comes from, whom it is considered engaged with and, then, Guarded Archway's threat lock, then the resources on the stage in play and X (1 more than the resources on the main quest).
+- **Seat marks**: one for each seat, "P1 · In" engaged or "P2 · Out" not yet (the threat still to gain is in the note, since "Out 7" does not fit a caption), solo "Guard In" or "Guard Out"; the count stays in a two-handed caption.
+- **City Guard's card** wears the Black Serpent's chip ("Engaged P1", "Engaged · All" for both seats, the reader says the seats) a row above the engagement-cost pill, with no "Cannot be engaged" badge; its engagement-cost badge shows whole. The quest readout says "City Guard: engaged, adds no threat". Its preview gives the cost now with each card that changes it ("45 printed, -15 Searching for Ulchor, +20 Crowded Market"), X, the players it is engaged with and Guarded Archway's lock.
+- **Choices**: each City Guard attack row names the enemy, the player and the Attack now; the threat rows that can eliminate a player arm a caution; each reveal's choice is owned; Messenger from Mordor's and Overwhelmed's choices say X (the active location's Threat) and the Attack now.
 
 ### The Black Serpent's table pieces
 

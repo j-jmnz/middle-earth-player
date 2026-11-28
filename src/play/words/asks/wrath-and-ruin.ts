@@ -1,5 +1,6 @@
 import type { Amount, Condition, PickSpec } from "../../../catalog/boundary.ts";
 import type { Ask } from "../asks.ts";
+import { ELIMINATES_OWNER } from "../asks-conditions.ts";
 
 // The choice words of Wrath and Ruin (vengeance-of-mordor part 4), one entry for each Pick and Choose of its records: `<record id> @<instruction path> <verb | option id>` (src/play/words/asks.ts; docs/design-system-table.md, Choice tray).
 // `pnpm test scenario wrath-and-ruin --words` fails on a Pick or Choose with neither an entry nor words of its own, and `WORDS_DUMP=wrath-and-ruin` prints each sentence.
@@ -13,7 +14,6 @@ const ATTACKER: PickSpec = { type: "enemy", control: "any", attackingEnemy: true
 const CHAMPION: PickSpec = { type: "enemy", control: "any", names: ["Champion of Rhûn"] };
 // Rhûn Backstabber's threat row can eliminate the player (raising by 2 reaches the elimination level): it arms the two-tap warning, which says the game is lost when no other player is left.
 const ELIMINATED_BY_TWO: Condition = { kind: "raiseEliminates", raise: 2 };
-const ALONE: Condition = { kind: "not", condition: { kind: "otherPlayer" } };
 // The locations a player controls: X is 1 more than their number.
 const X_MINE: Amount = { count: { type: "location", control: "you", controlled: true }, plus: 1 };
 // The Easterling enemies without Fury that tie for the lowest engagement cost, the cards the first player chooses among.
@@ -48,7 +48,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "21044:forced:1 @0 Choose": { owned: true, why: "it engaged you.", note: "Raise your threat by 2, or discard an ally you control with printed cost 2 or higher." },
   "21044:forced:1 @0 threat": {
     label: "Raise your threat by 2",
-    caution: { when: ELIMINATED_BY_TWO, text: [{ when: ALONE, text: "Tap again: you are eliminated and the game is lost" }, { text: "Tap again: {owner} is eliminated. If no player is left, the game is lost" }] },
+    caution: ELIMINATES_OWNER(ELIMINATED_BY_TWO),
   },
   "21044:forced:1 @0 discard": { label: "Discard an ally of cost 2 or more" },
   "21044:forced:1 @0.discard.0 Pick": { owned: true, why: "discard an ally.", note: "Choose one you control with printed cost 2 or higher.", verb: "Discard" },

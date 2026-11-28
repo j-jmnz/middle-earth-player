@@ -3,7 +3,8 @@
 // seat-rule flags (core/engaged.ts) and `threatLockedByGuard` where a threat reduction is applied (families/quest/threat.ts); both are false in a game with no card that holds the flag.
 import type { Condition, Instruction } from "../../../catalog/boundary.ts";
 
-import { printedOf } from "../../core/printed.ts";
+import { modifiedStat } from "../../core/modified-stat.ts";
+import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, livingSeats } from "../../core/state.ts";
 import type { Scope } from "../../interpret/conditions.ts";
@@ -19,10 +20,12 @@ export function engagedByCost(state: ScenarioState, id: string, seat: number): b
   return cost != null && (state.seats[seat]?.threat ?? 0) >= cost;
 }
 
-/** The engagement cost City Guard has now (the printed cost the flag holds and every modifier on the stat, 0 at the least), or null for a card that holds no `engagedByCost`. The table reads it too. */
-export function guardCostNow(state: ScenarioState, id: string): number | null {
+/** The engagement cost City Guard has now, or null for a card that holds no `engagedByCost`. With the printed `cards` it is `modifiedStat` (what the card's badge and foot pill say); the shared engine reads the flag's printed amount and the modifiers the card holds on the stat, 0 at the least, which is the same sum (a test holds them together). */
+export function guardCostNow(state: ScenarioState, id: string, cards?: ReadonlyMap<string, PrintedCard>): number | null {
   const printed = heldAmount(state, id, "engagedByCost");
-  return printed > 0 ? Math.max(0, printed + heldAmount(state, id, "engagementCost")) : null;
+  if (printed <= 0) return null;
+  const card = state.cards[id];
+  return cards && card ? modifiedStat(state, card, "engagementCost", cards) : Math.max(0, printed + heldAmount(state, id, "engagementCost"));
 }
 
 /** Whether the staging enemy is considered engaged by cost with every living seat now (with only some it stays in the staging area and adds its Threat: rr.staging-area). */

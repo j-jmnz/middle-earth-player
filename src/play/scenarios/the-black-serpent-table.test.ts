@@ -152,7 +152,7 @@ describe("What the table says of the considered-engaged Serpent, a guarded objec
     const serpent = idOf(game, SERPENT);
     expect(consideredChip(game, serpent)).toEqual({ chip: "Engaged", speech: "Considered engaged with you" });
     expect(emptyEngagedWord(game, 0, (id) => game.cards[id]?.code ?? id)).toBe("17094 is engaged with you");
-    expect(addsNoThreatNotes(game, 0, (id) => game.cards[id]?.code ?? id)).toBe(" · 17094 adds no threat: it is engaged with you");
+    expect(addsNoThreatNotes(game, 0, (id) => game.cards[id]?.code ?? id)).toBe(" · 17094: engaged, adds no threat");
     expect(serpentDetail(game, t.ctx, serpent)).toContain("Considered engaged with you");
     // Nobody holds an objective: no chip, the plain word, no note.
     const none = stage2().game;

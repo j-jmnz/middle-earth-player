@@ -6,6 +6,7 @@ import { EFFECTS } from "../../../effects/index.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { updateCard } from "../../../rules/core/state.ts";
 import { consideredEngagedSeats } from "../../../rules/core/engaged.ts";
+import { guardCostNow } from "../../../rules/families/mordor/guard.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { queueEvent } from "../../../rules/windows/queue.ts";
@@ -42,6 +43,9 @@ describe("22037:A:3 City Guard is considered engaged with each player whose thre
     expect(bar({ active: MARKET }, [65, 64])).toEqual([0]);
     expect(bar({ attached: [{ code: VIGIL, to: GUARD, encounter: true }, { code: VIGIL, to: GUARD, encounter: true }], staging: [GUARD, CAT, "22041"], active: undefined }, [15, 14])).toEqual([0]);
     expect(bar({ attached: new Array(6).fill({ code: VIGIL, to: GUARD, encounter: true }) }, [0, 0])).toEqual([0, 1]);
+    // Six Extra Vigils take 60 off the 45: the cost the table reads is 0, not -15.
+    const lowest = opened(table({ threat: [0, 0], attached: new Array(6).fill({ code: VIGIL, to: GUARD, encounter: true }) }, effects)).state;
+    expect(guardCostNow(lowest, idOf(lowest, GUARD))).toBe(0);
   });
 
   lineSpec("22037:A:3", "a real combat phase: it attacks only the player it is engaged with, once, and stays in the staging area", (effects) => {
@@ -127,7 +131,7 @@ describe("22045:A:1 the Response of Extra Vigil", () => {
 });
 
 describe("22048:A:2 the Response of Cat and Mouse", () => {
-  lineSpec("22048:A:2", "each player may discard a non-unique enemy engaged with him; City Guard, only considered engaged, is never chosen", (effects) => {
+  lineSpec("22048:A:2", "each player may discard a non-unique enemy engaged with him; City Guard, a unique enemy that is only considered engaged, is not among them", (effects) => {
     const made = table({ staging: [GUARD, CAT], threat: [45, 45], engaged: [SENTRY, { code: ELITE, seat: 1 }] }, effects);
     const { settled, intent } = offerOf(made, "22048", CAT, 0);
     expect(intent).toBeDefined();
@@ -179,7 +183,9 @@ describe("22053:B:3 stage 4B waits for City Guard's hit points and wins the game
     const guard = idOf(state, GUARD);
     const sweep = (damage: number): ScenarioState => advanceFreed(syncConstants({ ...updateCard(state, guard, { damage }), window: null }, made.ctx), made.ctx, [] as EngineStep[]);
     expect(sweep(19).stageCleared).not.toBe(true);
-    expect(sweep(20).stageCleared).toBe(true);
+    const won = sweep(20);
+    // The last stage defeated ends the game, won: the players have not lost.
+    expect([won.stageCleared, won.lost === true]).toEqual([true, false]);
   });
 });
 

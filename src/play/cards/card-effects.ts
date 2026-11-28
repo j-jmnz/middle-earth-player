@@ -195,8 +195,8 @@ function effectsOnCard(game: ScenarioState, ctx: ReduceContext, cardId: string):
     const lasting = behind.length > 0 && behind.every((modifier) => TEMPORARY.has(modifier.until));
     stats.push({ stat, icon: STAT_ICON[stat], word: STAT_WORD[stat], value, delta: value - base, lasting, floored: value === 0 && overshoots(behind, base) });
   }
-  // A card engaged with each player is engaged, so "Cannot be engaged" would contradict it: its words say it (engagedWithAllWords).
-  const engagedWithAll = flagged(game, cardId, "engagedWithAll");
+  // A card engaged with each player is engaged, so "Cannot be engaged" would contradict it: its words say it (engagedWithAllWords). So does City Guard, considered engaged by its cost: its chip and preview say it.
+  const engagedWithAll = flagged(game, cardId, "engagedWithAll") || flagged(game, cardId, "engagedByCost");
   const flags = FLAGS.filter((entry) => flagged(game, cardId, entry.flag) && !(engagedWithAll && entry.flag === "cannotBeEngaged")).map((entry) => ({ ...entry, word: flagWord(entry.word, placedLimit(game, cardId, Number.POSITIVE_INFINITY)) }));
   return { stats, flags };
 }
