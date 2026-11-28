@@ -2,11 +2,23 @@
 // A line no record names, and a record that names no line of the card, are shown as such; a line owned by the card's keywords or by the scenario's piles says so. The text is a reading aid, not a gate.
 import type { Effect } from "../../../../src/catalog/boundary.ts";
 import type { Card } from "../../../../src/catalog/card-facts.ts";
-import { stripKeywords } from "../../normalize/keywords.ts";
+import { parseKeywordTokens, stripKeywords } from "../../normalize/keywords.ts";
 import type { Segment } from "../generate.ts";
 import { newCtx, type Obj, type Tally } from "./kit.ts";
 import { checkLines } from "./checks.ts";
 import { renderRecord } from "./record.ts";
+
+// The keyword sentences that end a line after its ability ("X is 2 per player. Indestructible."), joined; null when the line ends in none or is all keywords.
+function trailingKeywords(line: string): string | null {
+  const sentences = stripKeywords(line).split(/(?<=\.)\s+/);
+  const isKeyword = (sentence: string): boolean => {
+    const parsed = parseKeywordTokens([sentence]);
+    return parsed.unknown.length === 0 && Object.keys(parsed.keywords).length > 0;
+  };
+  let at = sentences.length;
+  while (at > 1 && isKeyword(sentences[at - 1] ?? "")) at -= 1;
+  return at < sentences.length ? sentences.slice(at).join(" ") : null;
+}
 
 export type CardRender = { text: string; tally: Tally };
 
@@ -33,6 +45,8 @@ export function renderCard(card: Card, segments: readonly Segment[], effects: re
       out.push("  (keyword line: the card's keywords own it, read by the engine from the card; no record)");
       continue;
     }
+    const trailing = trailingKeywords(segment.line);
+    if (trailing) out.push(`  (the keyword ${trailing} at the end of the line is owned by the card's keywords)`);
     if (stripKeywords(segment.line) !== segment.line) out.push(`  (the keyword part is owned by the card's keywords; the records cover: ${stripKeywords(segment.line)})`);
     const owners = own.filter((effect) => effect.lines.includes(row.lineId));
     if (owners.length === 0) out.push(inert.has(row.lineId) ? "  (inert: the engine applies it by rule, no record)" : "  NO RECORD NAMES THIS LINE");

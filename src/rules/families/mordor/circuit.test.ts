@@ -6,9 +6,11 @@ import { describe, expect, it } from "vitest";
 import { effectCause, ruleCause } from "../../core/cause.ts";
 import { placeDamage } from "../../core/damage.ts";
 import { consideredEngagedSeats } from "../../core/engaged.ts";
+import { modifiedStat } from "../../core/keywords.ts";
 import type { Modifier, ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, updateCard } from "../../core/state.ts";
 import { settle } from "../../engine/machine.ts";
+import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import { holds } from "../../interpret/conditions.ts";
 import { syncConstants } from "../../interpret/constants.ts";
 import { putOnStage } from "../../quest/quest.ts";
@@ -108,6 +110,16 @@ describe("a race stage defeated: the racing test, then The Challengers advances,
     expect(discarded(after)).toHaveLength(4);
   });
 
+  it("the stage being defeated is not counted: stage 3 after stage 2 in a round needs 2 TURN, 1 is not enough (vom.racing-x-tests-example)", () => {
+    // Stage 2 (STRAIGHT, 1 result) passes with 4 progress to spare, which fills stage 3 (4 points): it is defeated at once with 1 stage done, so it needs 2 TURN.
+    const short = table({ deck: [STRAIGHT, NO_MARK, TURN, NO_MARK, "22069", "22069"] });
+    const failed = decided(short, decided(short, settle(withProgress(circuit(short, 1), 8), short.ctx, [])));
+    expect([steps(failed, "22065"), heldAmount(failed, "table", "circuitDoneRound"), flagged(failed, "table", "raceFailed")]).toEqual([3, 2, true]);
+    const enough = table({ deck: [STRAIGHT, NO_MARK, TURN, TURN, "22069", "22069"] });
+    const passed = decided(enough, decided(enough, settle(withProgress(circuit(enough, 1), 8), enough.ctx, [])));
+    expect([steps(passed, "22065"), flagged(passed, "table", "racePassed")]).toEqual([3, true]);
+  });
+
   it("with no ready character the test is failed with X at 0 and no card is discarded", () => {
     const made = table({ deck: [STRAIGHT, STRAIGHT], exhaustedCards: ["dh1", "dh2", "dh3"] });
     const after = decided(made, settle(withProgress(circuit(made), 4), made.ctx, []));
@@ -202,12 +214,15 @@ describe("The Wainriders: the damage on their stage (22064:A:1, 22064:A:2, 22065
     expect(damageOn(run(made, state, { verb: "RemoveWainridersDamage", amount: 9 }), "22075")).toBe(0);
   });
 
-  it("X is the total Threat of the enemies in the staging area: Wainrider Champion (engaged at the same stage), a location and a card that adds none are left out (22064:A:2)", () => {
+  it("X is the total Threat of each enemy in the staging area: the Champion (engaged at the same stage, adding no Threat) counts, a location does not (22064:A:2)", () => {
     const made = table({ seats: 2, staging: ["21018", "22069", "21025", CHAMPION] });
     const state = circuit(made);
     const printed = (code: string): number => made.ctx.cards.get(code)?.threat ?? 0;
-    const placed = run(made, state, { verb: "PlaceWainridersDamage", amount: { stagingEnemyThreat: true } });
-    expect(damageOn(placed, "22075")).toBe(printed("21018") + printed("22069"));
+    const x = resolveAmount(state, { stagingEnemyThreat: true }, frameScope(state, 0, idOf(state, "22064")), made.ctx);
+    const champion = state.cards[idOf(state, CHAMPION)];
+    expect(flagged(state, idOf(state, CHAMPION), "noThreatContribution")).toBe(true);
+    expect(champion && modifiedStat(state, champion, "threat", made.ctx.cards)).toBe(4);
+    expect(x).toBe(printed("21018") + printed("22069") + 4);
   });
 });
 

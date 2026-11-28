@@ -193,6 +193,7 @@ Scenario piles that place cards with no record (quest: 50601 Ruins of the First 
 (the scenario deals it into the setAside pile; the piles place it, no record does)
 
 50609:A:1 (front): Loot. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   50609:constant:2: Constant
     - (constant, the Loot keyword) this objective enters play only through the Discover keyword: one revealed from the encounter deck is discarded and another card is revealed
 

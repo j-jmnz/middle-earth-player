@@ -67,13 +67,13 @@ export function circuitCondition(state: ScenarioState, condition: Condition, _sc
   }
 }
 
-/** The amount `stagingEnemyThreat`: the total Threat of the enemies in the staging area (an enemy that adds no Threat there is left out). Null for another amount. */
+/** The amount `stagingEnemyThreat`: the total Threat of each enemy in the staging area, as the table shows it (an enemy that adds no Threat there, a Champion considered engaged, still counts). Null for another amount. */
 export function circuitAmount(state: ScenarioState, found: Exclude<Parameters<typeof resolveAmount>[1], number>, ctx: ReduceContext): number | null {
   if (!found.stagingEnemyThreat) return null;
   let total = 0;
   for (const id of state.staging) {
     const card = state.cards[id];
-    if (card && printedOf(ctx.cards, card.code).type === "enemy" && !flagged(state, id, "noThreatContribution")) total += modifiedStat(state, card, "threat", ctx.cards);
+    if (card && printedOf(ctx.cards, card.code).type === "enemy") total += modifiedStat(state, card, "threat", ctx.cards);
   }
   return total;
 }

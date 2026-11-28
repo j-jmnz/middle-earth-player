@@ -30,18 +30,20 @@ const DAMAGE_STAGE = (amount: Damage["amount"]): Damage => ({ verb: "PlaceWainri
 // "Each player discards an ally he controls": each player picks one of his allies; with none nothing is discarded.
 const OWN_ALLY: PickSpec = { type: "ally", control: "you" };
 // A Wainrider Chariot goes on a non-unique Easterling enemy in play (staged or engaged) with no Chariot on it; the first player chooses among them.
+// A player with no ally to discard discards nothing: the pick and the discard both wait for an ally.
+const FAILED_WITH_ALLY: Condition = { kind: "all", conditions: [FAILED, { kind: "canPick", pick: OWN_ALLY }] };
 const CHARIOT_HOST: PickSpec = { type: "enemy", control: "any", staging: true, trait: "Easterling", nonUnique: true, hasAttachment: { names: ["Wainrider Chariot"], none: true }, who: "firstPlayer" };
 const CAN_HOST: Condition = { kind: "canPick", pick: CHARIOT_HOST };
 
 // A race stage. B:1: Race, 4 more quest points for each player; the stage is never advanced by the quest (the circuit moves The Challengers) and takes progress without a limit. B:2: the Forced effect: the racing test, its failure effect, then The Challengers moves on.
-const STAGE_TEST = (code: string, test: Omit<Extract<Instruction, { verb: "RacingTest" }>, "verb" | "base" | "perStageDone">, failed: readonly Instruction[], extra: readonly Instruction[] = []): Effect => ({
+const STAGE_TEST = (code: string, test: Omit<Extract<Instruction, { verb: "RacingTest" }>, "verb" | "base" | "perStageDone">, failed: readonly Instruction[], extra: readonly Instruction[] = [], finishWhen?: Condition): Effect => ({
   id: `${code}:forced:1`,
   cardCode: code,
   lines: [`${code}:B:2`],
   timing: "forced",
   trigger: "raceStageDefeated",
   subject: "self",
-  instructions: [{ verb: "RacingTest", ...test, base: 1, perStageDone: true }, ...failed.map((instruction) => ({ ...instruction, when: FAILED }) as Instruction), ...extra, { verb: "FinishRaceStage" }],
+  instructions: [{ verb: "RacingTest", ...test, base: 1, perStageDone: true }, ...failed.map((instruction) => ({ ...instruction, when: FAILED }) as Instruction), ...extra, finishWhen ? { verb: "FinishRaceStage", when: finishWhen } : { verb: "FinishRaceStage" }],
 });
 
 export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
@@ -182,13 +184,13 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     // Stage 2: Attack, STRAIGHT; failed, 1 damage to each character.
     STAGE_TEST("22076", { stat: "attack", result: "straight" }, [{ verb: "DamageEach", amount: 1, pick: { type: "character", control: "any" } }]),
     // Stage 3: Willpower, TURN; failed, each player discards an ally he controls.
-    STAGE_TEST("22077", { stat: "willpower", result: "turn" }, [], [EACH_PLAYER([{ verb: "Pick", pick: OWN_ALLY, when: FAILED }, { verb: "DiscardPicked", when: FAILED }])]),
+    STAGE_TEST("22077", { stat: "willpower", result: "turn" }, [], [EACH_PLAYER([{ verb: "Pick", pick: OWN_ALLY, when: FAILED_WITH_ALLY }, { verb: "DiscardPicked", when: FAILED_WITH_ALLY }])]),
     // Stage 4: Defense, STRAIGHT; failed, the top card of the encounter deck is revealed (the top 2 with 3 or more players).
     STAGE_TEST("22078", { stat: "defense", result: "straight" }, [{ verb: "RevealEncounter" }], [{ verb: "RevealEncounter", when: { kind: "all", conditions: [FAILED, { kind: "less", left: 2, right: { players: true } }] } }]),
     // Stage 5: Willpower, STRAIGHT; failed, 2 damage per player on The Wainriders' stage.
     STAGE_TEST("22079", { stat: "willpower", result: "straight" }, [DAMAGE_STAGE({ players: true, times: 2 })]),
     // Stage 6: Attack, TURN; failed, the stage is not defeated and all progress here is discarded (the stage stays the current quest, The Challengers where it is).
-    STAGE_TEST("22080", { stat: "attack", result: "turn" }, [{ verb: "UndefeatRaceStage" }]),
+    STAGE_TEST("22080", { stat: "attack", result: "turn" }, [{ verb: "UndefeatRaceStage" }], [], PASSED),
   ],
   { pool: [...THE_BATTLE_OF_THE_PELENNOR_FIELDS, ...THE_WIZARDS_QUEST, ...WRATH] },
 );

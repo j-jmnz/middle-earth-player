@@ -385,6 +385,7 @@ Scenario piles that place cards with no record (quest: 10094 Secrets of Rhudaur;
 ## 10185 Daechanar's Brand
 
 10185:A:1 (front): Attach to a hero. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   10185:constant:1: Constant
     - this attachment may be attached to a hero
 
@@ -404,6 +405,7 @@ Scenario piles that place cards with no record (quest: 10094 Secrets of Rhudaur;
 ## 10186 Heirloom of Iârchon
 
 10186:A:1 (front): Attach to a hero. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   10186:constant:1: Constant
     - this attachment may be attached to a hero
 
@@ -418,6 +420,7 @@ Scenario piles that place cards with no record (quest: 10094 Secrets of Rhudaur;
 ## 10187 Orders from Angmar
 
 10187:A:1 (front): Attach to a hero. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   10187:constant:1: Constant
     - this attachment may be attached to a hero
 

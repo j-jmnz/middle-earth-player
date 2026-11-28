@@ -321,6 +321,7 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
 ## 10177 Chieftain's Brooch
 
 10177:A:1 (front): Attach to a hero. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   10177:constant:1: Constant
     - this attachment may be attached to a hero
 
@@ -346,6 +347,7 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
 ## 10180 Mail of Eärnur
 
 10180:A:1 (front): Attach to a hero. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   10180:constant:1: Constant
     - this attachment may be attached to a hero
 
@@ -361,6 +363,7 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
 ## 10181 Silverthorn
 
 10181:A:1 (front): Attach to a hero. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   10181:constant:1: Constant
     - this attachment may be attached to a hero
 

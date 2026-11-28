@@ -333,7 +333,7 @@ Scenario piles that place cards with no record (quest: 50901 Assault on the Gold
   50915:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
     only if the event's other card is a enemy (any player controls) that is this card itself
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - remove the damage on the card the event is about beyond its printed hit points progress from the main quest (all of it when it holds less)
+    - remove the damage the card the event is about took beyond its remaining hit points when it was dealt (its hit points as the table shows them, a boost counts) progress from the main quest (all of it when it holds less)
 
 50915:A:2 (shadow): Shadow: Either remove 2 progress from the main quest, or return attacking enemy to the staging area.
   50915:shadow:1: Shadow

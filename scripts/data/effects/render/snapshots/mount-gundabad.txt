@@ -531,6 +531,7 @@ Scenario piles that place cards with no record (quest: 19134 The Side Door; ques
 ## 19144 Wormsbane
 
 19144:A:1 (front): Attach to a hero. Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
   19144:constant:1: Constant
     - this attachment may be attached to a hero
 
