@@ -4,15 +4,15 @@ import type { PlayerIntent, ReduceContext, ScenarioState } from "../../../src/ru
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
 import { fillerLoadout, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
-import { chooseFirstOrLast, policyIntent, type Policy } from "../../harness/policy-kit.ts";
+import { archeryLeastDamaged, attackAllTogether, chooseOption, commitAllBut, engageUpTo, policyIntent, travelFewestQuestPoints, undefendedLeastDamaged, type Policy } from "../../harness/policy-kit.ts";
 
 const cycle = loadCampaign("vengeance-of-mordor");
 const wainriders = loadAnyScenario("challenge-of-the-wainriders");
 
 // Test helper. A whole standalone game of Challenge of the Wainriders played by the auto-player, true solo or two-handed. The heroes are big numbers (or too small to quest, or too brittle to survive an attack) and the decks free
-// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. TODO: say how the players travel, engage and answer the choices this scenario asks.
+// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. The players quest with all but one character, travel to the location with the fewest quest points, engage the enemies of the staging area and attack together. A racing test asks which ready character to exhaust: the one with the most of the stat the stage tests, so the character kept home is the one the test needs (stages 1 and 4 Defense, 2 and 6 Attack, 3 and 5 Willpower). Every other Choose window takes the first option.
 export const WAINRIDERS_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", play: false, act: false };
-// "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
+// "strong": big-number heroes that win or lose the race; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
 export type WainridersDecks = "strong" | "weak" | "brittle";
 
 export const wainridersLoadout = fillerLoadout;
@@ -42,12 +42,27 @@ export const DEFAULT_POLICY: WainridersPolicy = { choose: "first" };
 //   engageUpTo(most, options)  the optional engagement step: engage the enemy of the lowest `rank` (`allow` permits) while engaged with fewer than `most`
 //   triggerActions(effectIds, oncePerRound)  an Action or Response of the records named, each time (or once a round) the engine offers it and the seat can pay
 //   passCommitWhile(when)  the quest commit: pass without committing while `when` holds
-// TODO: the scenario's own answers (where the players travel, who defends, which locations they explore) go in the list, before the auto-player's.
-const rules = (policy: WainridersPolicy): Policy => [chooseFirstOrLast(policy.choose)];
+// A racing test asks the first player which ready character to exhaust: the one with the most of the stat the stage tests (stages 1 and 4 Defense, 2 and 6 Attack, 3 and 5 Willpower; Ravine Ledge's Travel test is Attack).
+const STAT_OF_STAGE: Record<string, "attack" | "defense" | "willpower"> = { "22075": "defense", "22076": "attack", "22077": "willpower", "22078": "defense", "22079": "willpower", "22080": "attack" };
+const bestRacer = (state: ScenarioState, options: readonly string[], ctx: ReduceContext): string | undefined => {
+  if (!options.every((id) => state.cards[id])) return undefined;
+  const stat = STAT_OF_STAGE[state.cards[state.questStage ?? ""]?.code ?? ""] ?? "attack";
+  const value = (id: string) => ctx.cards.get(state.cards[id]?.code ?? "")?.[stat] ?? 0;
+  return [...options].sort((left, right) => value(right) - value(left))[0];
+};
+const rules = (policy: WainridersPolicy, ctx: ReduceContext): Policy => [
+  chooseOption((state, options) => bestRacer(state, options, ctx), policy.choose),
+  travelFewestQuestPoints(),
+  commitAllBut(1),
+  archeryLeastDamaged(),
+  undefendedLeastDamaged(),
+  engageUpTo(),
+  attackAllTogether(),
+];
 
 // Every intent is one the reducer listed.
 export function wainridersIntent(state: ScenarioState, ctx: ReduceContext, memory: Set<string>, policy: WainridersPolicy = DEFAULT_POLICY): PlayerIntent {
-  return policyIntent(rules(policy), WAINRIDERS_POLICY, state, ctx, memory);
+  return policyIntent(rules(policy, ctx), WAINRIDERS_POLICY, state, ctx, memory);
 }
 
 export type WainridersGame = PlayedGame;
@@ -55,14 +70,20 @@ export type WainridersGame = PlayedGame;
 // The goldens (src/campaign/scenarios/challenge-of-the-wainriders/golden.test.ts). A standalone game has no earlier parts, Upgraded sides or Mode card.
 export type WainridersGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: WainridersDecks; outcome: "won" | "lost"; policy?: Partial<WainridersPolicy>; lossReason?: string };
 
-// TODO: the games to pin (at most 3000 intents in all, .claude/rules/code-standards.md, Test cost), a few wins (true solo and two-handed, Normal and Nightmare) and a few losses (each way the scenario can be lost), each on a fixed seed.
-export const WAINRIDERS_GOLDENS: readonly WainridersGolden[] = [];
+export const WAINRIDERS_GOLDENS: readonly WainridersGolden[] = [
+  { name: "true solo, won, Normal", seatCount: 1, seed: 2, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "two-handed, won, Normal", seatCount: 2, seed: 2, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "two-handed, won, Easy", seatCount: 2, seed: 2, difficulty: "Easy", decks: "strong", outcome: "won" },
+  { name: "true solo, lost, The Wainriders complete two circuits", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "The Wainriders completed the circuit twice" },
+  { name: "true solo, lost, threat reaches 50", seatCount: 1, seed: 3, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+  { name: "true solo, lost, every hero destroyed", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
+];
 
 const game = standaloneGame<WainridersDecks, WainridersPolicy>({
   campaign: cycle,
   scenario: wainriders,
   stats: HERO_STATS,
-  // TODO: the cards a game loads besides the scenario's piles and its Nightmare deck.
+  // The scenario's own cards: it has no Nightmare deck.
   codes: [...wainriders.cards.map((card) => card.code)],
   intent: wainridersIntent,
   policy: DEFAULT_POLICY,
