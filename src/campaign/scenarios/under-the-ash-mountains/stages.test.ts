@@ -59,7 +59,10 @@ describe("The stages (22106:B:1, 22106:B:2, 22107:A:1, 22107:B:1, 22107:B:2, 221
   const seat1 = (cards: { code: string; seat: number }[]) => cards.map((card) => ({ ...card, seat: 1 }));
   const clock = (stage: string, effects: typeof EFFECTS): void => {
     const made = table({ stage, seats: 2, staging: [TUNNELS], deckOf: [...deckOfCosts(1, 1, 1, 1, 1, 1), ...seat1(deckOfCosts(1, 1, 1, 1, 1, 1))] }, effects);
-    const done = resolveRecords(made.state, made.ctx, stage, "forced", idOf(made.state, stage)).state;
+    const run = resolveRecords(made.state, made.ctx, stage, "forced", idOf(made.state, stage));
+    const done = run.state;
+    // The log names each discard: the seat and the cards that left its deck, caused by the stage.
+    expect(run.steps.filter((step) => step.kind === "deckDiscard").map((step) => (step.kind === "deckDiscard" ? [step.seat, step.count] : []))).toEqual([[0, 3], [1, 3]]);
     // The main quest and a side quest: X is 3 for both players; nobody is eliminated with cards left.
     expect([fromDeck(discardCodes(done, 0)).length, fromDeck(discardCodes(done, 1)).length]).toEqual([3, 3]);
     expect([done.seats[0]?.eliminated, done.seats[1]?.eliminated].map(Boolean)).toEqual([false, false]);

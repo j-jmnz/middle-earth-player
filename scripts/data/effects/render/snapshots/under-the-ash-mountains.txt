@@ -248,7 +248,7 @@ Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Pat
   22106:forced:1: Forced at the end of the round
     who acts: the acting player is the first player (a phase has no player of its own)
     - for each player, first player first:
-      - the top the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) + 1 card(s) of the acting player's deck go to their discard pile
+      - the top the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) + 1 card(s) of the acting player's deck go to their discard pile (the log says how many)
       - the acting player is eliminated from the game when his deck holds no card
 
 ## 22107 An Evil Place
@@ -270,7 +270,7 @@ Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Pat
   22107:forced:1: Forced at the end of the round
     who acts: the acting player is the first player (a phase has no player of its own)
     - for each player, first player first:
-      - the top the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) + 1 card(s) of the acting player's deck go to their discard pile
+      - the top the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) + 1 card(s) of the acting player's deck go to their discard pile (the log says how many)
       - the acting player is eliminated from the game when his deck holds no card
 
 22107:B:3 (back): If the players defeat this stage, they win the game.

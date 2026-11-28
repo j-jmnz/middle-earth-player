@@ -63,6 +63,8 @@ const VERBS = [
     shuffle: z.boolean().optional(),
     count: pickSchema.optional(),
     costAtLeast: amountSchema.optional(),
+    // The log names how many cards left the deck (a `deckDiscard` step).
+    announce: z.literal(true).optional(),
     ...when,
   }), { runsInFrame: true }),
   // The effect's X grows by this amount, read now ("the total cost of the allies exhausted to pay for this effect").

@@ -36,7 +36,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "RemoveDiscardFromGame":
       return removeDiscardFromGame(state, focus);
     case "DiscardFromDeck":
-      return discardFromDeck(state, instruction, focus, ctx);
+      return discardFromDeck(state, instruction, focus, ctx, steps);
     case "AddToX":
       return addToX(state, instruction, focus, ctx);
     case "ActAs":

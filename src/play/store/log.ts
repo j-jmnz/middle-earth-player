@@ -12,6 +12,7 @@ import { barredWords } from "../words/scenarios/against-the-shadow/osgiliath.ts"
 import { reshuffleWords } from "./pile-ids.ts";
 import { escapeCountedWords, escapeResultTitle } from "../words/scenarios/escape.ts";
 import { attachedWords } from "../words/scenarios/haradrim/capture.ts";
+import { deckDiscardWords } from "../readouts/mordor/ash-mountains-words.ts";
 import { discardedRandomWords } from "../words/scenarios/haradrim/random-discard.ts";
 import { detachLine, grappleLine } from "../words/scenarios/grapple.ts";
 import { trackLogLine } from "../words/scenarios/haradrim/track.ts";
@@ -187,6 +188,8 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
       return unconsciousLine(names.card(step.targetId), step.ready === true);
     case "discardedRandom":
       return discardedRandomWords(names.card(step.cardId), player(step.seat));
+    case "deckDiscard":
+      return deckDiscardWords(step.count, player(step.seat));
     case "resetEncounterDeck":
       return `The encounter discard pile (${step.count}) is shuffled into the encounter deck`;
     case "reshuffleDeck":

@@ -4,6 +4,9 @@ const plural = (n: number, one: string, many: string): string => `${n} ${n === 1
 /** The who of a deck: "your" solo, "Player 2's" two-handed. */
 export const deckWho = (seats: number, seat: number): string => (seats > 1 ? `Player ${seat + 1}'s` : "your");
 
+/** The log line of the end-of-round discard: how many cards left a deck. `who` names the player; it is null in a game of one player, as the other banner lines leave it out. */
+export const deckDiscardWords = (count: number, who: string | null): string => `${who ?? "You"} ${who ? "discards" : "discard"} ${plural(count, "card", "cards")} from the top of ${who ? "their" : "your"} deck`;
+
 /** The seat mark of the deck clock: the cards left in the deck ("P1 31", solo "Deck 31"). */
 export const deckMarkLabel = (seat: number | null, left: number): string => `${seat == null ? "Deck" : `P${seat + 1}`} ${left}`;
 

@@ -27,7 +27,7 @@ const END_OF_ROUND_DISCARD = (code: string): Effect => ({
   lines: [`${code}:B:2`],
   timing: "forced",
   trigger: "endOfRound",
-  instructions: [EACH_PLAYER([{ verb: "DiscardFromDeck", amount: X }, { verb: "EliminateIfDeckEmpty" }])],
+  instructions: [EACH_PLAYER([{ verb: "DiscardFromDeck", amount: X, announce: true }, { verb: "EliminateIfDeckEmpty" }])],
 });
 const NO_EVENT_SHUFFLE = (code: string): Effect => ({ id: `${code}:constant:1`, cardCode: code, lines: [`${code}:B:1`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "noEventShuffle", amount: 1, until: "whileSourceInPlay", target: "table" }] });
 

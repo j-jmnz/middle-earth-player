@@ -84,7 +84,9 @@ export type EngineStep =
   // A character was made unconscious (hob.unconscious-characters), or, with `ready`, readied from it.
   | { kind: "unconscious"; targetId: string; ready?: true; cause: Cause }
   // A card discarded at random from a hand whose effect says so (`announce` on DiscardRandomFromHand: Biting Insects, 17024:A:1), so the banner names it. Only that effect pushes it: no other step log changes.
-  | { kind: "discardedRandom"; seat: number; cardId: string; cause: Cause };
+  | { kind: "discardedRandom"; seat: number; cardId: string; cause: Cause }
+  // The top cards of a player's deck were discarded by a record that names it (`announce` on DiscardFromDeck: the end-of-round discard of Under the Ash Mountains, 22106:B:2): how many cards left the deck (never 0). Only that record pushes it: no other step log changes.
+  | { kind: "deckDiscard"; seat: number; count: number; cause: Cause };
 
 export type Payment = { heroId: string; amount: number };
 
