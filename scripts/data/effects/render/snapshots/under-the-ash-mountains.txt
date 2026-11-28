@@ -211,7 +211,7 @@ Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Pat
         - the top 2 card(s) of the acting player's deck go to their discard pile
       * option "staging":
         - when the attack in progress ends:
-          - return the attacking enemy to the staging area
+          - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
 
 ## 22105 Writhing Shadows
 (the scenario deals it into the encounter pile; the piles place it, no record does)
