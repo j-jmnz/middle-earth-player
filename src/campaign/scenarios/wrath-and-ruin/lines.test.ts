@@ -136,6 +136,9 @@ describe("22014 Gate of Dorwinion travel", () => {
     expect(controlledLocations(after.state)).toHaveLength(1);
     expect(after.state.activeLocation).not.toBe(idOf(state, GATE));
     expect(after.state.failure).toBeFalsy();
+    // The Travel phase is over: the mode moved on and no Travel window opens again.
+    expect(after.state.mode).not.toBe("travel");
+    expect(after.state.window?.kind).not.toBe("travel");
   });
   lineSpec("22014:A:4", "Travel: Ulchor attacks each player in turn order, the first player first", (effects) => {
     const { made, state } = travelTo({ seats: 2, stage: S2, progress: 12, staging: [GATE, ULCHOR], controlled: ["place", "place"] }, effects);

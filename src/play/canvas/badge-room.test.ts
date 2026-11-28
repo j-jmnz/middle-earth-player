@@ -50,9 +50,9 @@ describe("hiddenBadges", () => {
   });
 
   it("a card with one pill stands it under the title band when one row fits there, so a stage's \"+4\" never covers the name", () => {
-    expect(badgeLayout(62, 1, PILL, null, null, 1, 1)).toEqual({ top: BADGE_TOP, rows: 1 });
-    expect(badgeLayout(62, 1, PILL, null, null, 1, 2)).toEqual({ top: BADGE_TOP_SHORT, rows: 2 });
-    expect(badgeRoom(30, 1, PILL, null, null, 1, 1)).toBe(badgeRoom(30, 1, PILL));
+    expect(badgeLayout(62, 1, PILL, { titleRows: 1, pills: 1 })).toEqual({ top: BADGE_TOP, rows: 1 });
+    expect(badgeLayout(62, 1, PILL, { titleRows: 1, pills: 2 })).toEqual({ top: BADGE_TOP_SHORT, rows: 2 });
+    expect(badgeRoom(30, 1, PILL, { titleRows: 1, pills: 1 })).toBe(badgeRoom(30, 1, PILL));
   });
 
   it("a card with no room for a row above the resource token draws no pill, and none hides behind a \"more\" pill", () => {
@@ -84,7 +84,7 @@ function boxes(h: number, s: number, effects: number, held: (typeof HELD)[number
   const marks = held.marks(h);
   if (marks.under) marks.under.strip = lift;
   const stop = footStop(h, s, marks);
-  const { top, rows } = badgeLayout(h, s, pill, stop);
+  const { top, rows } = badgeLayout(h, s, pill, { stop });
   const { shown, hidden } = badgeShown(effects, rows);
   const out: Box[] = [];
   for (let i = 0; i < shown + (hidden > 0 ? 1 : 0); i++) out.push({ name: `row ${i}`, x: 2 * s, y: top + i * (pill + 2 * s), w: 32 * s, h: pill });
@@ -118,13 +118,13 @@ describe("the effect rows, the resource token and the foot pills never overlap",
 
   it("the 62 pt card keeps two effect rows at Medium with no pill at its foot, and one beside a held pill", () => {
     const none = HELD[0]!;
-    expect(badgeShown(2, badgeRoom(62, 1, PILL, footStop(62, 1, none.marks(62))))).toEqual({ shown: 2, hidden: 0 });
+    expect(badgeShown(2, badgeRoom(62, 1, PILL, { stop: footStop(62, 1, none.marks(62)) }))).toEqual({ shown: 2, hidden: 0 });
     for (const held of HELD.slice(1)) {
-      const rows = badgeRoom(62, 1, PILL, footStop(62, 1, held.marks(62)));
+      const rows = badgeRoom(62, 1, PILL, { stop: footStop(62, 1, held.marks(62)) });
       expect(rows, held.name).toBeGreaterThanOrEqual(1);
     }
     // Mugash under a committed hero with one effect pill: the pill and the lifted held pill both stand.
-    expect(badgeShown(1, badgeRoom(62, 1, PILL, footStop(62, 1, HELD[2]!.marks(62)))).shown).toBe(1);
+    expect(badgeShown(1, badgeRoom(62, 1, PILL, { stop: footStop(62, 1, HELD[2]!.marks(62)) })).shown).toBe(1);
   });
 
   it("an exhausted hero's 44 pt rect, a stacked area's 44 pt band and the smallest card keep their one pill off the token, or draw none", () => {
@@ -150,8 +150,8 @@ describe("an upright card in a stacked area's covered band", () => {
       const covered = coveredBand(true, false, 2, s, 46 * s);
       expect(covered, `s ${s}`).toEqual({ left: (TOKEN + 1) * s, width: 46 * s });
       // Without the rule the column starts at the top edge and covers the name.
-      expect(badgeLayout(band, s, PILL * s, null, null).top).toBe(BADGE_TOP_SHORT * s);
-      expect(badgeLayout(band, s, PILL * s, null, covered)).toEqual({ top: BADGE_TOP * s, rows: 1 });
+      expect(badgeLayout(band, s, PILL * s).top).toBe(BADGE_TOP_SHORT * s);
+      expect(badgeLayout(band, s, PILL * s, { covered })).toEqual({ top: BADGE_TOP * s, rows: 1 });
       // A hero with no token needs no shift.
       expect(coveredBand(true, false, 0, s, 46 * s)).toEqual({ left: 0, width: 46 * s });
     }
@@ -159,20 +159,20 @@ describe("an upright card in a stacked area's covered band", () => {
 
   it("the pill clears the token, and gives way to a committed hero's Willpower pill", () => {
     const covered = coveredBand(true, false, 1, 1, 46 * 1)!;
-    const { top, rows } = badgeLayout(44, 1, PILL, null, covered);
+    const { top, rows } = badgeLayout(44, 1, PILL, { covered });
     expect(overlap({ name: "row", x: 2 + covered.left, y: top, w: 32, h: PILL }, { name: "token", x: 0, y: 44 - (TOKEN + 1), w: TOKEN + 1, h: TOKEN + 1 })).toBe(false);
     expect(rows).toBe(1);
     const committed = footStop(44, 1, { under: null, lifted: false, plain: false, committed: true, combat: false });
     expect(committed).toBe(44 - 18);
-    expect(badgeRoom(44, 1, PILL, committed, covered)).toBe(0);
+    expect(badgeRoom(44, 1, PILL, { stop: committed, covered })).toBe(0);
   });
 
   it("changes no other card: an exhausted card, a card outside a covered band and the committed foot stop on a tall card", () => {
     expect(coveredBand(false, false, 3, 1, 46 * 1)).toBeNull();
     expect(coveredBand(true, true, 3, 1, 46 * 1)).toBeNull();
     for (const h of HEIGHTS) {
-      const free = badgeRoom(h, 1, PILL, null);
-      expect(badgeRoom(h, 1, PILL, footStop(h, 1, { under: null, lifted: false, plain: false, committed: true, combat: false }))).toBe(free);
+      const free = badgeRoom(h, 1, PILL);
+      expect(badgeRoom(h, 1, PILL, { stop: footStop(h, 1, { under: null, lifted: false, plain: false, committed: true, combat: false }) })).toBe(free);
     }
   });
 
@@ -180,9 +180,9 @@ describe("an upright card in a stacked area's covered band", () => {
     const covered = coveredBand(true, false, 1, 1, 46)!;
     const combat = footStop(44, 1, { under: null, lifted: false, plain: false, committed: false, combat: true });
     expect(combat).toBe(44 - 18);
-    expect(badgeRoom(44, 1, PILL, combat, covered)).toBe(0);
+    expect(badgeRoom(44, 1, PILL, { stop: combat, covered })).toBe(0);
     // The row would stand 17..32 pt, over the combat pill at 26..41 pt.
-    const { top } = badgeLayout(44, 1, PILL, null, covered);
+    const { top } = badgeLayout(44, 1, PILL, { covered });
     expect(overlap({ name: "row", x: 2 + covered.left, y: top, w: 32, h: PILL }, { name: "combat", x: 21, y: 44 - 18, w: 26, h: PILL })).toBe(true);
   });
 
@@ -216,8 +216,8 @@ describe("footPillSpan", () => {
 
 describe("badgeLayout with a name of several lines", () => {
   it("starts the pill column one line lower for each line the name takes after the first", () => {
-    const one = badgeLayout(120, 1, 13, null, null, 1).top;
-    expect(badgeLayout(120, 1, 13, null, null, 2).top).toBe(one + NAME_LINE);
-    expect(badgeLayout(120, 1, 13, null, null, 3).top).toBe(one + 2 * NAME_LINE);
+    const one = badgeLayout(120, 1, 13, { titleRows: 1 }).top;
+    expect(badgeLayout(120, 1, 13, { titleRows: 2 }).top).toBe(one + NAME_LINE);
+    expect(badgeLayout(120, 1, 13, { titleRows: 3 }).top).toBe(one + 2 * NAME_LINE);
   });
 });

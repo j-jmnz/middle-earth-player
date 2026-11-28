@@ -232,7 +232,7 @@ export function badgeReach(effects: CardEffects, fonts: Fonts, s: number, height
   // A covered card's row ends at the next card in its row (`CoveredBand.width`); words and pills wider than that room give way to the round count, as `Badges` draws.
   const avail = covered ? covered.width - shift : width;
   const count = (n: number) => fonts.badge.getTextWidth(String(n)) + 10 * s;
-  const room = badgeRoom(height, s, BADGE_H * s, stop, covered, titleRows, widths.length);
+  const room = badgeRoom(height, s, BADGE_H * s, { stop, covered, titleRows, pills: widths.length });
   // A card with no room for a row draws no pill at all (badgeLayout).
   if (widths.length === 0 || room < 1) return 0;
   const words = left > 0 ? fonts.badge.getTextWidth(moreText(left)) + 12 * s : 0;

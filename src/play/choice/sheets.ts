@@ -53,7 +53,7 @@ import { eyesStat, fortitudeCommitCheck, fortitudeCommitNote, fortitudeCountNote
 import { escapeCommitNote, escapeCountNote, escapePassCaution, escapeStat } from "./escape-notes.ts";
 import { sailingSheet, shipRow } from "./sea-sheets.ts";
 import { asksCollection, collectionLabel, collectionOrder } from "./collection-sheets.ts";
-import { answeredCard, hideCommitNote, hideNumbers, lookNote, optionalEngageNote, responseNote } from "./sheet-notes.ts";
+import { answeredCard, chooseEnemyNote, hideCommitNote, hideNumbers, lookNote, optionalEngageNote, responseNote } from "./sheet-notes.ts";
 import { orcsLabel } from "./orcs-label.ts";
 import { gainedSentence } from "./gained-line.ts";
 import { captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel, stagedAllyLabel, statOf, statsOf, step, tiedLabel } from "./sheet-parts.ts";
@@ -482,7 +482,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         key: `chooseEnemy:${window.options.join(",")}`,
         step: STEP_WORDS[game.mode],
         title: window.reason === "engagement" ? "Which enemy engages" : "Which enemy attacks",
-        note: game.seatCount > 1 ? `Player ${game.firstPlayer + 1} chooses among enemies tied by the rules.` : "Choose among the enemies tied by the rules.",
+        note: chooseEnemyNote(game, window),
         verb: "Choose",
         options: window.options.map((id) => ({ ...option(game, names, id), intent: { type: "ChooseEnemy", enemyId: id } })),
         primary: null,

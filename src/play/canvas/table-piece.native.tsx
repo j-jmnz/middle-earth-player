@@ -84,7 +84,7 @@ function drawOverlay(p: PieceProps) {
   const stop = footStopOf(slot, info, p.optionMark, s);
   // An upright card in a stacked area's covered band stands its effect column under the title and right of its resource token, so its name shows; `coveredStep` is the width the next card in its row leaves.
   const covered = coveredBand(slot.coveredFrom != null, slot.exhausted, slot.resources, s, slot.coveredStep ?? rect.w);
-  const footCountEnd = covered && info && info.effects.stats.length + info.effects.flags.length > 0 && badgeRoom(rect.h, s, BADGE_H * s, stop, covered, p.titleRows, info.effects.stats.length + info.effects.flags.length) === 0 ? footEnd(info, rect, covered.width, slot.resources, fonts, s) : null;
+  const footCountEnd = covered && info && info.effects.stats.length + info.effects.flags.length > 0 && badgeRoom(rect.h, s, BADGE_H * s, { stop, covered, titleRows: p.titleRows, pills: info.effects.stats.length + info.effects.flags.length }) === 0 ? footEnd(info, rect, covered.width, slot.resources, fonts, s) : null;
   return (
     <Group>
       <Group opacity={veiled ? 0.55 : 1}>

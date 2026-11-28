@@ -51,12 +51,16 @@ export function footStop(height: number, s: number, marks: FootMarks): number | 
   return tops.length === 0 ? null : Math.min(...tops);
 }
 
+/** What narrows the effect column: the pill `stop` at the foot, the stacked area's `covered` band, the lines of the name, and how many `pills` the card has. */
+export type BadgeOptions = { stop?: number | null; covered?: CoveredBand | null; titleRows?: number; pills?: number };
+
 /**
  * Where the effect column starts and how many rows it holds. The rows stop 1 pt above the resource token (always reserved) and above the pill `stop` says stands at the foot (`footStop`); a pill that would run past either is left out, down to none, since the preview lists every effect.
  * The column starts under the title band (`BADGE_TOP`) when the rect holds two rows there and the token, else at `BADGE_TOP_SHORT`, so a short card keeps its rows. `pill` is a pill's height in points.
  * An upright card in a stacked play area's covered band (`covered`) always starts under the title band, so its name stays readable: the column stands right of the resource token (`CoveredBand.left`), so the token no longer limits the rows, and the pills that do not fit give way as they do on any card.
  */
-export function badgeLayout(height: number, s: number, pill: number, stop: number | null = null, covered: CoveredBand | null = null, titleRows = 1, pills = 2): { top: number; rows: number } {
+export function badgeLayout(height: number, s: number, pill: number, options: BadgeOptions = {}): { top: number; rows: number } {
+  const { stop = null, covered = null, titleRows = 1, pills = 2 } = options;
   const tokenFloor = covered ? height - 1 * s : height - (TOKEN + 2) * s;
   const floor = stop == null ? tokenFloor : Math.min(tokenFloor, stop - 1 * s);
   const rowsFrom = (limit: number, top: number) => Math.max(0, Math.floor((limit - top + 2 * s) / (pill + 2 * s)));
@@ -69,8 +73,8 @@ export function badgeLayout(height: number, s: number, pill: number, stop: numbe
 }
 
 /** The rows of pills that fit (0 when not even one does). */
-export function badgeRoom(height: number, s: number, pill: number, stop: number | null = null, covered: CoveredBand | null = null, titleRows = 1, pills = 2): number {
-  return badgeLayout(height, s, pill, stop, covered, titleRows, pills).rows;
+export function badgeRoom(height: number, s: number, pill: number, options: BadgeOptions = {}): number {
+  return badgeLayout(height, s, pill, options).rows;
 }
 
 /** What `total` effect pills draw in `rows` rows: none when no row fits, else `badgeSplit`. */
@@ -80,7 +84,7 @@ export function badgeShown(total: number, rows: number): { shown: number; hidden
 
 /** The effect pills left out of a card that has `total` of them in `height`: 0 when they all fit, up to all of them when the room leaves one row for the "more" pill alone. */
 export function hiddenBadges(total: number, height: number, s: number, pill: number, stop: number | null = null, covered: CoveredBand | null = null, titleRows = 1): number {
-  return badgeShown(total, badgeRoom(height, s, pill, stop, covered, titleRows, total)).hidden;
+  return badgeShown(total, badgeRoom(height, s, pill, { stop, covered, titleRows, pills: total })).hidden;
 }
 
 /**
