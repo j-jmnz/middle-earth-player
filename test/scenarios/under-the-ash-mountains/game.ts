@@ -4,13 +4,15 @@ import type { PlayerIntent, ReduceContext, ScenarioState } from "../../../src/ru
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
 import { fillerLoadout, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
-import { chooseFirstOrLast, policyIntent, type Policy } from "../../harness/policy-kit.ts";
+import { archeryLeastDamaged, attackAllTogether, chooseFirstOrLast, commitAllBut, engageUpTo, policyIntent, travelFewestQuestPoints, undefendedLeastDamaged, type Policy } from "../../harness/policy-kit.ts";
 
 const cycle = loadCampaign("vengeance-of-mordor");
 const mountains = loadAnyScenario("under-the-ash-mountains");
 
 // Test helper. A whole standalone game of Under the Ash Mountains played by the auto-player, true solo or two-handed. The heroes are big numbers (or too small to quest, or too brittle to survive an attack) and the decks free
-// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. TODO: say how the players travel, engage and answer the choices this scenario asks.
+// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. The players quest with all but one character,
+// travel to the location with the fewest quest points, engage the enemies of the staging area and attack together; every Choose window takes the first option. The big-number heroes clear both stages in a few rounds, before the
+// decks (22106:B:2) run out. The weak heroes cannot quest, so the decks run out first (the threat of 50 is never reached: the clock is shorter).
 export const MOUNTAINS_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", play: false, act: false };
 // "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
 export type MountainsDecks = "strong" | "weak" | "brittle";
@@ -42,8 +44,7 @@ export const DEFAULT_POLICY: MountainsPolicy = { choose: "first" };
 //   engageUpTo(most, options)  the optional engagement step: engage the enemy of the lowest `rank` (`allow` permits) while engaged with fewer than `most`
 //   triggerActions(effectIds, oncePerRound)  an Action or Response of the records named, each time (or once a round) the engine offers it and the seat can pay
 //   passCommitWhile(when)  the quest commit: pass without committing while `when` holds
-// TODO: the scenario's own answers (where the players travel, who defends, which locations they explore) go in the list, before the auto-player's.
-const rules = (policy: MountainsPolicy): Policy => [chooseFirstOrLast(policy.choose)];
+const rules = (policy: MountainsPolicy): Policy => [chooseFirstOrLast(policy.choose), travelFewestQuestPoints(), commitAllBut(1), archeryLeastDamaged(), undefendedLeastDamaged(), engageUpTo(), attackAllTogether()];
 
 // Every intent is one the reducer listed.
 export function mountainsIntent(state: ScenarioState, ctx: ReduceContext, memory: Set<string>, policy: MountainsPolicy = DEFAULT_POLICY): PlayerIntent {
@@ -55,14 +56,19 @@ export type MountainsGame = PlayedGame;
 // The goldens (src/campaign/scenarios/under-the-ash-mountains/golden.test.ts). A standalone game has no earlier parts, Upgraded sides or Mode card.
 export type MountainsGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: MountainsDecks; outcome: "won" | "lost"; policy?: Partial<MountainsPolicy>; lossReason?: string };
 
-// TODO: the games to pin (at most 3000 intents in all, .claude/rules/code-standards.md, Test cost), a few wins (true solo and two-handed, Normal and Nightmare) and a few losses (each way the scenario can be lost), each on a fixed seed.
-export const MOUNTAINS_GOLDENS: readonly MountainsGolden[] = [];
+export const MOUNTAINS_GOLDENS: readonly MountainsGolden[] = [
+  { name: "true solo, won, Normal", seatCount: 1, seed: 2, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "two-handed, won, Normal", seatCount: 2, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "two-handed, won, Easy", seatCount: 2, seed: 1, difficulty: "Easy", decks: "strong", outcome: "won" },
+  { name: "true solo, lost, the deck runs out", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+  { name: "true solo, lost, every hero destroyed", seatCount: 1, seed: 2, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
+];
 
 const game = standaloneGame<MountainsDecks, MountainsPolicy>({
   campaign: cycle,
   scenario: mountains,
   stats: HERO_STATS,
-  // TODO: the cards a game loads besides the scenario's piles and its Nightmare deck.
+  // The scenario's own cards: it has no Nightmare deck.
   codes: [...mountains.cards.map((card) => card.code)],
   intent: mountainsIntent,
   policy: DEFAULT_POLICY,
