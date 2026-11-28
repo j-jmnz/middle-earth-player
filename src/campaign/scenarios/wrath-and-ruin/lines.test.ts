@@ -92,8 +92,8 @@ describe("22020:A:1 Caught Off Guard asks each player in turn", () => {
   });
 });
 
-describe("22022:A:1 Under Siege fixes X when it is revealed", () => {
-  lineSpec("22022:A:1", "control gained afterwards in the phase does not raise the Threat it added", (effects) => {
+describe("22022:A:1 Under Siege fixes X when it is revealed and adds it until the end of the phase", () => {
+  lineSpec("22022:A:1", "22022:A:1 control gained again later, before the end of the phase, does not raise the Threat it added", (effects) => {
     const made = table({ staging: ["22016", "22015"], controlled: ["place"] }, effects);
     const state = opened(made).state;
     const revealed = settled(made, resolveRecords(state, made.ctx, SIEGE, "whenRevealed", undefined).state);
