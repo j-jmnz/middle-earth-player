@@ -1,7 +1,7 @@
 // Where a table key goes on the web and the desktop (table-key-route.ts): every branch, so no key runs twice or reaches a dock a click could not.
 import { describe, expect, it } from "vitest";
 
-import { routeKey, type KeyMoment } from "./table-key-route.ts";
+import { routeKey, tableOpen, type KeyMoment } from "./table-key-route.ts";
 import type { BackLayers } from "../../../play/chrome/back.ts";
 
 const closed: BackLayers = { spotlightOpen: false, scrubOpen: false, peekOpen: false, menuOpen: false, moreOpen: false, linesOpen: false, previewOpen: false, readingOpen: false, overlayOpen: false, panelOpen: false };
@@ -48,5 +48,12 @@ describe("routeKey", () => {
     expect(routeKey(next, moment({ relayed: false }))).toBeNull();
     expect(routeKey(next, moment({}, { previewOpen: true }))).toBeNull();
     expect(routeKey(next, moment({ advance: { shown: true, asks: true } }))).toBeNull();
+  });
+
+  it("opens the table to its hand's keys only where the route would run them", () => {
+    expect(tableOpen(moment())).toBe(true);
+    expect(tableOpen(moment({}, { overlayOpen: true }))).toBe(true);
+    expect(tableOpen(moment({}, { readingOpen: true }))).toBe(false);
+    expect(tableOpen(moment({ advance: { shown: true, asks: false } }))).toBe(false);
   });
 });

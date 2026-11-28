@@ -58,6 +58,13 @@ export function keyboardControl(target: unknown, keyboardMoved: boolean): boolea
   return typeof matches === "function" && matches.call(target, CONTROL);
 }
 
+/** Whether the key's target is a slider, which the arrows move. */
+export function isSlider(target: unknown): boolean {
+  if (typeof target !== "object" || target === null) return false;
+  const { matches } = target as Target;
+  return typeof matches === "function" && matches.call(target, '[role="slider"], [role="adjustable"]');
+}
+
 /** Whether a key moves the focus between the table's controls: Tab, with or without Shift (no table control moves it on an arrow). */
 export function movesFocus(key: string): boolean {
   return key === "Tab";
@@ -71,6 +78,8 @@ export function takes(event: Pressed, root: Root | null, shortcuts = true, keybo
   const key = tableKey(event, shortcuts, hand.keyed);
   if (root === null || key == null || event.defaultPrevented === true || !taken(key) || typingIn(event.target)) return false;
   if (key.kind === "hand" && !hand.ready) return false;
+  // A slider (a volume row) moves on the arrows itself.
+  if (key.kind === "hand" && (key.act === "prev" || key.act === "next") && isSlider(event.target)) return false;
   const pressKey = key.kind === "primary" || (key.kind === "hand" && key.act === "play");
   return !(pressKey && keyboardControl(event.target, keyboardMoved));
 }

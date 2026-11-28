@@ -99,6 +99,11 @@ describe("the hand's keys", () => {
     expect(relays(press("Escape"), root, true, drawn)).toBe(true);
   });
 
+  it("leaves Left and Right to a slider, as a volume row moves on them", () => {
+    const slider = { tagName: "DIV", matches: (selector: string) => selector.includes("slider") };
+    expect(takes(press("ArrowRight", { target: slider }), root, true, false, drawn)).toBe(false);
+  });
+
   it("leaves Enter to a control the keyboard moved to", () => {
     expect(takes(press("Enter", { target: control }), root, true, true, raised)).toBe(false);
     expect(takes(press("Enter", { target: control }), root, true, false, raised)).toBe(true);
