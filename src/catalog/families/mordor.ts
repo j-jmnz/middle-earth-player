@@ -1,5 +1,5 @@
 // The vocabulary The Vengeance of Mordor cycle (A Shadow in the East, The River Running and the scenarios after it) adds to effect records: verbs, triggers and stat flags. effect-schema-verbs.ts, effect-schema.ts and
-// effect-schema-stats.ts compose them. src/rules/families/mordor runs the verbs below and answers the one hook the shared engine calls (a holder class of a lasting effect, damage barred to a seat's engaged enemies and a threat raise noted, the enemies that engage by a constant line).
+// effect-schema-stats.ts compose them. src/rules/families/mordor runs the verbs below and answers the one hook the shared engine calls (a holder class of a lasting effect, an enemy considered engaged by its engagement cost and the threat lock it brings, damage barred to a seat's engaged enemies and a threat raise noted, the enemies that engage by a constant line).
 import { z } from "zod";
 
 import type { CatalogFamily } from "../family-manifest.ts";
@@ -52,6 +52,8 @@ const VERBS = [
   z.strictObject({ verb: z.literal("DiscardUnderDial"), ...when }),
   // "he must discard those copies as well" (21084:B:1): after a DiscardFromDeck, the actor discards each card in his hand and each card he controls in play that has the title of a card that discard took from his deck.
   z.strictObject({ verb: z.literal("DiscardCopiesOfLooked"), ...when }),
+  // "If attacking enemy is City Guard, attach Extra Vigil to it" (22045:A:2): the shadow card the source is attaches to the attacking enemy when its title is `title`, faceup, and leaves the shadow cards so the attack does not discard it; for any other attacker nothing happens.
+  z.strictObject({ verb: z.literal("AttachShadowToAttacker"), title: z.string().min(1), ...when }),
 ] as const;
 
 const TRIGGERS = [] as const;
@@ -78,6 +80,10 @@ const FLAGS = [
   "healsInsteadOfDestroyed",
   // On the table until the end of the phase, set by a Forced effect at the end of the round (22025:B:3): the stage that restricts its advance to the end of the round lets go while it holds.
   "roundEnding",
+  // On an enemy in the staging area (22037:A:3): it is considered engaged with each player whose threat is equal to or higher than its engagement cost, read live; its amount is the printed engagement cost, the engagement cost modifiers the card holds are added (src/rules/families/mordor/guard.ts, called from core/engaged.ts).
+  "engagedByCost",
+  // On the table (22042:A:1): a player engaged with an enemy that holds `engagedByCost` cannot reduce his threat by any effect (guard.ts, called from families/quest/threat.ts).
+  "engagedThreatLock",
 ] as const;
 
 export const manifest = { name: "mordor", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

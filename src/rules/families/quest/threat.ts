@@ -19,6 +19,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, heldLeast, inPlay, livingSeats } from "../../core/state.ts";
 import { heard, queueHeard } from "./events.ts";
 import { DIRE_REDUCTION_CAP, isBoon } from "../black-gate/dire.ts";
+import { threatLockedByGuard } from "../mordor/guard.ts";
 
 const QUEST_FAILURE: Cause = ruleCause("rr.step-3-4");
 
@@ -36,7 +37,7 @@ export function lowerThreatByEffect(state: ScenarioState, seat: number, amount: 
   // (A Perilous Voyage, 40047).
   const barred = player ? heldAmount(state, `seat:${seat}`, "noThreatReduction") : 0;
   const fromContract = sourceId != null && state.cards[sourceId] != null && printedOf(ctx.cards, state.cards[sourceId]?.code ?? "").type === "contract";
-  const reduced = barred === 1 || (barred > 1 && !fromContract) || heldAmount(state, `seat:${seat}`, "threatReductionBarred") > 0 ? 0 : amount;
+  const reduced = barred === 1 || (barred > 1 && !fromContract) || heldAmount(state, `seat:${seat}`, "threatReductionBarred") > 0 || threatLockedByGuard(state, seat) ? 0 : amount;
   // "Cannot reduce his threat below his initial threat level" (145064:B:2, `threatFloor`): the reduction stops at the starting threat level; a threat already below it is not reduced further.
   const above = heldAmount(state, `seat:${seat}`, "threatFloor") > 0 ? Math.max(0, Math.min(reduced, (state.seats[seat]?.threat ?? 0) - startingThreat(state, seat, ctx))) : reduced;
   const once = player && heldAmount(state, `seat:${seat}`, "threatReductionToOne") > 0 ? Math.min(above, 1) : above;

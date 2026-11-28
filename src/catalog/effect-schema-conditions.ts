@@ -442,6 +442,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("raisedThreatThisRound") }),
   // The players control more locations than the staging area holds, the active location not counted ("more locations under the players' control than in the staging area", 22025:B:3, 22026:B:2). Read by the mordor family.
   z.strictObject({ kind: z.literal("controlsOutnumberStaging") }),
+  // The source, an enemy in the staging area that holds `engagedByCost`, is considered engaged with at least one player now ("City Guard ... is considered to be engaged with each player whose threat is equal to or higher than its engagement cost", 22037:A:3). Read by the mordor family.
+  z.strictObject({ kind: z.literal("consideredEngagedByCost") }),
   // The players' main quest stage and the Orcs' stage have the same number (`sameStage`), or not (`differentStage`): "While the players are not at the same stage as the Orcs" (17040:A:1; hrd.orcs-area-different-stage); `at`: the Orcs' stage has this number ("if Uruk Chieftain is at stage 2D", 17049:B:2). False in a game with no Orcs' area. Read by the haradrim family.
   z.strictObject({ kind: z.literal("orcsStage"), is: z.enum(["sameStage", "differentStage"]).optional(), at: z.number().int().positive().optional() }),
   // The active location prints a Wizardry line ("If no Wizardry effect is triggered this way", 143062:A:1, read with `not`; false with no active location). Read by the wizardry family.
