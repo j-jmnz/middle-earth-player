@@ -162,7 +162,7 @@ export const CAPTION_OVER = 8;
 const CAPTION_CHAR = 0.5 * LABEL_SIZE + 0.4;
 /** The widest a caption's words can be: the disc, the dial's padding either side and the gap, less 2 pt, less the caption's own padding. */
 export const CAPTION_WORDS = DIAL_SIZE + 2 * CAPTION_OVER - 2 * CAPTION_PAD;
-const fitsCaption = (words: string): boolean => Math.ceil(words.length * CAPTION_CHAR) <= CAPTION_WORDS;
+export const fitsCaption = (words: string): boolean => Math.ceil(words.length * CAPTION_CHAR) <= CAPTION_WORDS;
 
 /** A seat's count mark ("P1 7", "P2 0/1") with a " · " between the seat and its count, so "P1 1" never reads as "P11". Any other label stays as it is. */
 export function spacedSeatMark(label: string): string {

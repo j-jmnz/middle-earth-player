@@ -43,7 +43,7 @@ function search(pick: Omit<PickSpec, "type" | "control" | "from">): Instruction[
 }
 
 const gondorAlly: PickSpec = { type: "card", control: "you", from: "deck", top: 5, cardType: "ally", trait: "Gondor" };
-// While a stage holds `noEventShuffle` (Under the Ash Mountains, 22106:B:1) an event cannot shuffle a discard pile into a deck: an ability whose whole effect that is, or an option of one, is not offered (effect-authoring.md, An optional ability whose whole effect is barred).
+// While a stage holds `noEventShuffle` (Under the Ash Mountains, 22106:B:1) an event cannot shuffle a discard pile into a deck: an ability whose whole effect that is, or an option of one, is not offered (the bullet on an optional ability whose whole effect is barred, docs/agents/effect-authoring.md).
 const NO_EVENT_SHUFFLE_FREE: Condition = { kind: "flag", stat: "noEventShuffle", holder: "table", is: false };
 const lowThreat: Condition = { kind: "threat", max: 39, valour: true };
 

@@ -20,6 +20,7 @@ import { oathDetail } from "./oath-preview.ts";
 import { blankMark, delayedLines, effectLines, noReadyLine } from "./card-effects.ts";
 import type { PreviewCard } from "./card-preview.tsx";
 import { stageDetail } from "../readouts/fortress.ts";
+import { deckClockNote } from "../readouts/mordor/ash-mountains.ts";
 import { removalLimit } from "../readouts/against-the-shadow/cair-andros.ts";
 import { enemyProgress } from "../readouts/against-the-shadow/druadan.ts";
 import { amonDinStageLines, amonDinWin, damageUnit, villagerUnit } from "../readouts/against-the-shadow/amon-din.ts";
@@ -154,7 +155,9 @@ export function previewCards(
     // does not glow.
     const effects = [...effectLines(game, ctx, id, cardName), ...delayedLines(game, id, cardName)];
     const refusal = id === cardId ? chosen(id) : null;
-    const note = id === cardId ? (whyNotPlayable(game, ctx, id, cardName) ?? refusal) : null;
+    // The quest card of Under the Ash Mountains says the deck clock under "End of the round" (the Discard dial opens it).
+    const clock = id === cardId ? deckClockNote(game, ctx, id) : null;
+    const note = id === cardId ? (whyNotPlayable(game, ctx, id, cardName) ?? refusal ?? clock) : null;
     // A look at the facedown side of a Lost Island shows the real side (dcce.uncharted); the card on the table keeps lying on its Lost Island side.
     // A Reanimated Dead is a facedown card: the preview says what it is and whose card it is on paper, never its face, and offers no Details (which would open the card behind it).
     const dead = deadPreview(game, ctx, id, cardName);
@@ -177,7 +180,7 @@ export function previewCards(
       const up: PreviewCard = { code: card.code, ...described, text: sides[card.face === "B" ? "B" : "A"], ...(tokens.length > 0 ? { tokens } : {}), effects, role: role ?? `Side ${card.face === "B" ? "B" : "A"}`, ...(note ? { note } : {}) };
       return [up, { code: card.code, ...back, text: sides[other], effects: [], role: `Side ${other}` }];
     }
-    return [{ code: card.code, ...described, ...(keywords.length > 0 ? { keywords } : {}), ...(tokens.length > 0 ? { tokens } : {}), ...(detail ? { detail } : {}), ...questTitle(game, ctx, id, described.name, line), ...turned, ...steps, effects, ...(lostIsland ? { lostIsland } : {}), ...(role ? { role } : {}), ...(note ? { note } : {}), ...(refusal && note === refusal ? { noteTitle: "Cannot be chosen now" } : {}) }];
+    return [{ code: card.code, ...described, ...(keywords.length > 0 ? { keywords } : {}), ...(tokens.length > 0 ? { tokens } : {}), ...(detail ? { detail } : {}), ...questTitle(game, ctx, id, described.name, line), ...turned, ...steps, effects, ...(lostIsland ? { lostIsland } : {}), ...(role ? { role } : {}), ...(note ? { note } : {}), ...(refusal && note === refusal ? { noteTitle: "Cannot be chosen now" } : {}), ...(clock && note === clock ? { noteTitle: "End of the round" } : {}) }];
   });
   // The pressed card's place among the cards: each id before it gave none, one, or two (a contract's two sides).
   const pressed = Math.max(0, ids.indexOf(cardId));

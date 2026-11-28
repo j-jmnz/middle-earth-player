@@ -72,6 +72,7 @@ export function ThreatRing({
   compact = false,
   captioned = false,
   short,
+  captionDanger,
   accessibilityName,
   spokenWord,
   role = null,
@@ -102,6 +103,8 @@ export function ThreatRing({
   captioned?: boolean;
   // The caption's name when the label is too long for it (`captionOf`, play/chrome/top-bar-layout.ts).
   short?: string;
+  // The caption wears the danger tone (the deck clock of Under the Ash Mountains when the end of the round empties a deck).
+  captionDanger?: boolean;
   // What a screen reader says for a short label ("P1" reads "Player 1 threat").
   accessibilityName?: string;
   // A seat's threat dial speaks its number first, as it is drawn ("Threat 20, P1, acting"; peek.ts, dialSpeech): the word before the number.
@@ -148,7 +151,7 @@ export function ThreatRing({
 }) {
   const s = useUiScale();
   const id = testID ?? `threat-${threat.seat}`;
-  if (compact) return <ThreatDial threat={threat} label={label} id={id} icon={icon} name={accessibilityName ?? label} spokenWord={spokenWord} role={role} hint={hint} elimination={elimination} ticks={ticks} ring={ring} ringMark={ringMark} limit={limit} eliminates={eliminates} filled={filled} limitWords={limitWords} goal={goal} warn={warn} note={note} notch={notch} word={word} current={current} voiced={voiced} captioned={captioned} short={short} onPress={onPress} />;
+  if (compact) return <ThreatDial threat={threat} label={label} id={id} icon={icon} name={accessibilityName ?? label} spokenWord={spokenWord} role={role} hint={hint} elimination={elimination} ticks={ticks} ring={ring} ringMark={ringMark} limit={limit} eliminates={eliminates} filled={filled} limitWords={limitWords} goal={goal} warn={warn} note={note} notch={notch} word={word} current={current} voiced={voiced} captioned={captioned} short={short} captionDanger={captionDanger} onPress={onPress} />;
   return (
     <View testID={id} accessible accessibilityLabel={`${label} ${threat.threat}`} className="items-center">
       <View className="h-12 w-12 items-center justify-center rounded-control">
@@ -190,6 +193,7 @@ function ThreatDial({
   voiced,
   captioned,
   short,
+  captionDanger,
   onPress,
 }: {
   threat: SeatThreat;
@@ -218,6 +222,8 @@ function ThreatDial({
   voiced?: boolean;
   captioned?: boolean;
   short?: string;
+  // The caption wears the danger tone (the deck clock of Under the Ash Mountains when the end of the round empties a deck).
+  captionDanger?: boolean;
   onPress?: () => void;
 }) {
   const speed = useMotionScale();
@@ -362,7 +368,7 @@ function ThreatDial({
       {captioned === true && !delta ? (
         <View testID={`${id}-caption`} pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: (DIAL_PAD - CAPTION_OVER) * s, width: (DIAL + 2 * CAPTION_OVER) * s, alignItems: "center" }}>
           <View style={{ maxWidth: "100%", borderRadius: 999, paddingHorizontal: CAPTION_PAD * s, backgroundColor: withAlphaHex(t.night, 0.88) }}>
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className={`text-micro ${role === "acting" ? "text-accent" : "text-bone"}`} style={{ lineHeight: CAPTION_LINE * s }}>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className={`text-micro ${captionDanger === true ? "text-danger" : role === "acting" ? "text-accent" : "text-bone"}`} style={{ lineHeight: CAPTION_LINE * s }}>
               {captionOf(label, short)}
             </Text>
           </View>

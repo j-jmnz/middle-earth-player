@@ -181,11 +181,11 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 
 `docs/scenarios/vengeance-of-mordor/under-the-ash-mountains.md` (Table); code `readouts/mordor/ash-mountains.ts`, `ash-mountains-words.ts`, `words/asks/under-the-ash-mountains.ts`; test `scenarios/under-the-ash-mountains-table.test.ts`, moments `test/scenarios/under-the-ash-mountains/screens.ts`. Up to four dials and one seat mark. The deck clock comes first, so when two seats and four dials scroll the 667 by 375 top bar the clock stays whole and the later dials scroll under the edge fade.
 
-- **Discard dial**: X, the cards the end of the round takes from every deck (1 more than the quest cards in play); no ring. It warns critical, and names the player, when the next end of the round empties a deck. Its note lists each deck. Shown on stage 1B and 2B.
-- **Seat marks**: the cards left in each deck ("P1 · 31", solo "Deck 31"), critical when that deck is at or under X; the note says the cards of that seat under Hideous Deeps.
+- **Discard dial**: X, the cards the end of the round takes from every deck (1 more than the quest cards in play); no ring. It warns critical, and names the player, when the next end of the round empties a deck ("The game is lost" when no seat is left), and near when a deck holds no more than 2X cards. Its note lists each deck, and the preview of the quest card says it under "End of the round". Shown on stage 1B and 2B.
+- **Seat marks**: the cards left in each deck with the noun ("P1 · Deck 31", solo "Deck 31"; the caption under a scrolling bar says "Deck 31", which fits the 46 pt dial). When that deck is at or under X the caption reads "! Deck 3" in the danger tone and the note speaks the warning; the threat disc is not painted for it. The note says the cards of that seat under Hideous Deeps.
 - **Tunnels dial**: the resources on The Tunnels of Torech Gorgor against the 3 that let progress in; a goal dial. Its tap shows the card.
 - **Cap dial**: the progress placed on the main quest this round against the 5 Torech Gorgor Patrol allows while it is staged; "near" at the cap. A current side quest is not counted.
-- **Deeps dial**: the cards facedown under Hideous Deeps, whoever owns them; the note says whose.
+- **Deeps dial**: the cards facedown under every Hideous Deeps in play, whoever owns them; the note says whose.
 - **Choices**: every shadow and engaged choice is owned by the player asked; a deck discard that can empty the deck arms a "Tap again" caution.
 
 ### The Black Serpent's table pieces

@@ -2,12 +2,18 @@
 // What the table says of Under the Ash Mountains' pieces: the Discard dial and the seat marks of the deck clock, the Tunnels dial, the Patrol's Cap dial, the Deeps count, and the owner named on each choice.
 import { describe, expect, it } from "vitest";
 
+import { legalIntents } from "../../rules/engine/reduce.ts";
+import { syncConstants } from "../../rules/interpret/constants.ts";
+import { sheetFor } from "../choice/sheets.ts";
+import type { SheetNames } from "../choice/sheet-types.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { spawn } from "../../rules/core/zones.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
-import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
+import { idOf, send, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 import { screens } from "../../../test/scenarios/under-the-ash-mountains/screens.ts";
-import { captionOf } from "../chrome/top-bar-layout.ts";
+import { captionOf, fitsCaption } from "../chrome/top-bar-layout.ts";
+import { previewCards } from "../cards/table-preview.ts";
+import { deckClockNote } from "../readouts/mordor/ash-mountains.ts";
 import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { ASKS } from "../words/asks/under-the-ash-mountains.ts";
 
@@ -33,20 +39,54 @@ describe("the Discard dial and the deck marks (22106:B:2, 22107:B:2)", () => {
     const made = built({ seats: 2, deckOf: deck(5) });
     const trimmed = { ...made.state, seats: [made.state.seats[0], { ...made.state.seats[1], deck: made.state.seats[1].deck.slice(0, 2) }] } as unknown as ScenarioState;
     const [discard] = scenarioDials(trimmed, made.ctx, (code) => code);
-    expect(discard?.warn).toEqual({ level: "critical", words: "The end of this round empties Player 2's deck and eliminates that player." });
+    expect(discard?.warn).toEqual({ level: "critical", words: "The end of this round empties Player 2's deck and eliminates that player" });
     const marks = seatMarks(trimmed, made.ctx);
-    expect(marks.map((mark) => mark.label)).toEqual(["P1 5", "P2 2"]);
+    expect(marks.map((mark) => mark.label)).toEqual(["P1 \u00b7 Deck 5", "P2 \u00b7 Deck 2"]);
     expect(marks[0]?.warn).toBeUndefined();
-    expect(marks[1]?.warn?.level).toBe("critical");
-    expect(marks[1]?.note).toContain("Player 2 is eliminated");
+    expect(marks[0]?.captionDanger).toBeUndefined();
+    expect(marks[1]).toMatchObject({ quiet: true, captionDanger: true, short: "! Deck 2", warn: { level: "critical" } });
+    // The danger is said once, in the warning; the note has no copy of it.
+    expect(marks[1]?.note).not.toContain("empties");
+    expect(marks[1]?.note).not.toContain("Player 2 is eliminated");
   });
 
-  it("says you and Deck solo, and the label passes the caption check at 667 by 375", () => {
+  it("warns near when a deck lasts 2 rounds at most, and says the game is lost when no seat is left", () => {
+    const made = built({ seats: 1, deckOf: deck(4) });
+    const near = scenarioDials(made.state, made.ctx, (code) => code)[0];
+    expect(near?.warn).toEqual({ level: "near", words: "Your deck lasts 2 more rounds at most" });
+    const solo = dialsOf({ seats: 1, deckOf: deck(2) })[0]?.warn;
+    expect(solo).toEqual({ level: "critical", words: "The end of this round empties your deck and eliminates you. The game is lost" });
+    // Two seats, one already out: the only living seat emptying loses the game.
+    const two = built({ seats: 2, deckOf: deck(2) });
+    const out = { ...two.state, seats: [two.state.seats[0], { ...two.state.seats[1], eliminated: true }] } as unknown as ScenarioState;
+    expect(scenarioDials(out, two.ctx, (code) => code)[0]?.warn?.words).toBe("The end of this round empties Player 1's deck and eliminates that player. The game is lost");
+    expect(solo?.words.endsWith(".")).toBe(false);
+  });
+
+  it("says you and Deck solo, and every caption fits the 46 pt dial at 667 by 375", () => {
     const solo = built({ seats: 1, deckOf: deck(40) });
     const marks = seatMarks(solo.state, solo.ctx);
     expect(marks.map((mark) => mark.label)).toEqual(["Deck 40"]);
-    expect(dialsOf({ seats: 1, deckOf: deck(1) })[0]?.warn?.words).toBe("The end of this round empties your deck and eliminates you. The game is lost.");
-    for (const label of ["P1 40", "P2 40", "Deck 40"]) expect(captionOf(label), label).toBe(label.replace(/^(P\d) /, "$1 · "));
+    expect(marks[0]?.note).toContain("At the end of each round 2 are discarded");
+    expect(scenarioDials(solo.state, solo.ctx, (code) => code)[0]?.note).toContain("you discard 2 cards from the top of your deck");
+    expect(scenarioDials(solo.state, solo.ctx, (code) => code)[0]?.note).toContain("With no card left in your deck you are eliminated.");
+    // The caption names the noun and the count, and the critical one starts with a "!": each passes the caption check.
+    for (const mark of [...marks, ...seatMarks(built({ seats: 2, deckOf: deck(40) }).state, built({ seats: 2, deckOf: deck(40) }).ctx), ...seatMarks(built({ seats: 1, deckOf: deck(1) }).state, built({ seats: 1, deckOf: deck(1) }).ctx)]) {
+      expect(fitsCaption(captionOf(mark.label, mark.short)), mark.label).toBe(true);
+      expect(captionOf(mark.label, mark.short), mark.label).toMatch(/Deck \d+$/);
+    }
+  });
+
+  it("the preview of the quest card says the clock under End of the round, with the warning", () => {
+    const made = built({ seats: 1, deckOf: deck(1) });
+    const stage = made.state.questStage ?? "";
+    expect(deckClockNote(made.state, made.ctx, stage)).toContain("The end of this round empties your deck and eliminates you. The game is lost.");
+    expect(deckClockNote(made.state, made.ctx, "other")).toBeNull();
+    const shown = previewCards(made.state, made.ctx, stage, () => ({ name: "Stage", source: null }), (id) => id, []);
+    expect(shown.cards[shown.start]).toMatchObject({ noteTitle: "End of the round" });
+    expect(shown.cards[shown.start]?.note).toContain("you discard");
+    const other = tableFromLayout("the-city-of-ulfast", { phase: "Quest", stage: "22050", staging: [] });
+    expect(deckClockNote(other.state, other.ctx, other.state.questStage ?? "")).toBeNull();
   });
 
   it("is absent on a stage with no discard and in any other scenario", () => {
@@ -61,7 +101,7 @@ describe("the Tunnels dial (22092:A:3)", () => {
   it("counts the resources against the 3 that let progress in, as a goal", () => {
     const tunnels = dialsOf({ seats: 1, deckOf: deck(9), staging: [{ code: "22092", resources: 2 }] }).find((dial) => dial.id === "tunnels");
     expect(tunnels).toMatchObject({ testID: "ash-tunnels", label: "Tunnels", value: 2, limit: 3, goal: true, limitWords: "3 resources let progress be placed here" });
-    expect(tunnels?.note).toContain("No progress can be placed on it until it holds 3.");
+    expect(tunnels?.note).toContain("No progress can be placed on it until it holds 3 resources (not progress).");
     const open = dialsOf({ seats: 1, deckOf: deck(9), staging: [{ code: "22092", resources: 3 }] }).find((dial) => dial.id === "tunnels");
     expect(open?.note).toContain("Progress can be placed now.");
   });
@@ -93,9 +133,32 @@ describe("the Deeps dial (22101:A:1)", () => {
     }
     const deeps = scenarioDials(state, made.ctx, (code) => code).find((dial) => dial.id === "deeps");
     expect(deeps).toMatchObject({ testID: "ash-deeps", label: "Deeps", value: 3, cardId: host });
-    expect(deeps?.note).toContain("2 of Player 1's deck. 1 of Player 2's deck.");
+    expect(deeps?.note).toContain("2 are from Player 1's deck. 1 is from Player 2's deck.");
     expect(seatMarks(state, made.ctx)[0]?.note).toContain("2 cards of Player 1's deck lie facedown under Hideous Deeps");
     expect(dialsOf({ seats: 1, deckOf: deck(9) }).map((dial) => dial.id)).not.toContain("deeps");
+  });
+});
+
+describe("the caution on a deck discard (22098:A:2)", () => {
+  // Spawn of Shelob engages the first player: the sheet of its choice, as the Tap again caution on the discard row says it.
+  const sheetJson = (deckCount: number, layout: Layout = {}): string => {
+    const made = tableFromLayout(ID, { phase: "Encounter", stage: "22106", side: "B", staging: ["22098"], threat: [45, 45], deckOf: deck(deckCount), ...layout });
+    const engaged = send({ state: syncConstants(made.state, made.ctx), steps: [] }, { type: "Engage", enemyId: idOf(made.state, "22098") }, made.ctx).state;
+    const names: SheetNames = { card: (id) => made.cards.get(engaged.cards[id]?.code ?? "")?.name ?? id, line: () => null };
+    return JSON.stringify(sheetFor(engaged, made.ctx, legalIntents(engaged, made.ctx), names));
+  };
+  it("says the deck would be empty when the discard empties it, and the game is lost solo", () => {
+    expect(sheetJson(1)).toContain("Tap again: your deck would be empty and you would be eliminated at the end of the round. The game is lost");
+  });
+  it("arms too when the deck after the discard holds X or fewer cards, and not above", () => {
+    // X is 2 (the main quest alone): a deck of 3 holds 2 after the discard.
+    expect(sheetJson(3)).toContain("Tap again: the end of this round would empty your deck and eliminate you. The game is lost");
+    expect(sheetJson(4)).not.toContain("Tap again");
+  });
+  it("does not say the game is lost two-handed", () => {
+    const text = sheetJson(3, { seats: 2 });
+    expect(text).toContain("Tap again: the end of this round would empty your deck and eliminate you");
+    expect(text).not.toContain("The game is lost");
   });
 });
 
