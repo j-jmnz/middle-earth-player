@@ -166,6 +166,17 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 - **City Guard's card** wears the Black Serpent's "Engaged P1" chip; its preview gives the cost now and the players it is engaged with.
 - **Choices**: each City Guard attack row names the enemy, the player and the Attack now; the threat rows that can eliminate a player arm a caution; each reveal's choice is owned.
 
+### Challenge of the Wainriders' table pieces
+
+`docs/scenarios/vengeance-of-mordor/challenge-of-the-wainriders.md` (Table); code `readouts/mordor/wainriders.ts`, `wainriders-words.ts`, `words/asks/challenge-of-the-wainriders.ts`; test `scenarios/challenge-of-the-wainriders-table.test.ts`, moments `test/scenarios/challenge-of-the-wainriders/screens.ts`. Three dials and one seat mark; the Lead dial is first, so when two seats and three dials scroll the 667 by 375 top bar it stays whole.
+
+- **Lead dial**: the disc says "+n", "Level" or "-n", the stages The Challengers are ahead of The Wainriders; the ring fills with The Challengers' stages done against 12; a goal dial. The note gives each objective's stage of 6 and lap of 2.
+- **Damage dial**: the damage on The Wainriders' stage against its quest points; it warms, and warns critical on their last stage.
+- **Need dial**: the results the current race stage's racing test needs now, with its stat, result and the last test's outcome in the note.
+- **Seat marks**: "P1 · Champion" (solo "Champion") while Wainrider Champion is considered engaged; the card wears the "Engaged" chip.
+- **The racing test log group**: "Racing test passed" or "Racing test failed", one line with the character, X, the marks counted against the results needed.
+- **Choices**: the racing test's sheet says the stat, the result, the results needed and that X cards are discarded; Chariot Driver's choice names the damage and its attack.
+
 ### The Black Serpent's table pieces
 
 `docs/scenarios/haradrim/the-black-serpent.md` (Table); code `readouts/haradrim/serpent.ts`, `words/scenarios/haradrim/serpent-table.ts`; test `scenarios/the-black-serpent-table.test.ts`. No new widget. The Serpent stays in the staging area and is considered engaged with each player who holds a Harad objective (`engagedWithClaimers`): a bone chip at its foot says "Engaged" (two-handed "Engaged P1"), the empty engagement area says "The Black Serpent is engaged with you" in place of "No enemy engaged", the quest readout adds "The Black Serpent adds no threat: it is engaged with you" while it adds none, and its preview says whom it is engaged with. It is never offered for optional engagement while it cannot leave the staging area (`neverEngaged`). Its preview gives the totals the stage number makes ("X is the stage number of the main quest: Threat 2, Attack 4, Defense 3 now."). The Guarded chip and the carried line are general (Keyword chips, marks, combat and guards). A claim is a `claim` step: the banner and the log say "Banner of the Serpent is claimed: attached to Aragorn, Player 1".

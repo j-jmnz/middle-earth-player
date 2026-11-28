@@ -18,7 +18,7 @@ export const screens: ScreenMoment[] = [
   {
     name: "circuit-last",
     note: "22065:A:2: two-handed, The Challengers at stage 6 of the second lap and The Wainriders at stage 6 too (11 stages done). The \"Damage\" dial warns that going through their last stage loses the game; Ravine Ledge in the staging area makes the racing test need 2 results.",
-    layout: { stage: "22075", side: "B", phase: "Quest", seats: 2, circuit: { challengers: 11, wainriders: 11, damage: 14 }, staging: [CHAMPION, "22072"] },
+    layout: { stage: "22075", side: "B", phase: "Quest", seats: 2, circuit: { challengers: 11, wainriders: 11, damage: 6 }, staging: [CHAMPION, "22072"] },
   },
   {
     name: "circuit-behind",
