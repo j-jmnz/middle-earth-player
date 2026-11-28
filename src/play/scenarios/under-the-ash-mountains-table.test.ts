@@ -13,7 +13,7 @@ import { idOf, send, tableFromLayout, type Layout } from "../../../test/harness/
 import { screens } from "../../../test/scenarios/under-the-ash-mountains/screens.ts";
 import { captionOf, fitsCaption } from "../chrome/top-bar-layout.ts";
 import { previewCards } from "../cards/table-preview.ts";
-import { deepsMark } from "../cards/deeps-mark.ts";
+import { deepsMark } from "../readouts/mordor/deeps-mark.ts";
 import { deckClockNote } from "../readouts/mordor/ash-mountains.ts";
 import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { ASKS } from "../words/asks/under-the-ash-mountains.ts";

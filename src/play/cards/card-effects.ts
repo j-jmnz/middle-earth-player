@@ -50,7 +50,7 @@ import { stagePoints } from "../readouts/objective.ts";
 import { stageDefeatLoses } from "../readouts/fortress.ts";
 import { determinedMark, type DeterminedMark } from "./determined-mark.ts";
 import { poisonMark } from "./poison-mark.ts";
-import { deepsMark } from "./deeps-mark.ts";
+import { deepsMark } from "../readouts/mordor/deeps-mark.ts";
 import { deadSpeech } from "./realm-preview.ts";
 import { sideQuestMark, stagedSideQuest, type SideQuestMark } from "./side-quest-mark.ts";
 

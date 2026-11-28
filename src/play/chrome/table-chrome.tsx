@@ -101,10 +101,8 @@ export function ThreatRing({
   compact?: boolean;
   // A compact dial moves its name from beside the ring to a caption over the ring's foot while the bar's dials would scroll with the names beside them (the scenario dials: `captioned` in table/top-bar.tsx; `dialZones`).
   captioned?: boolean;
-  // The caption's name when the label is too long for it (`captionOf`, play/chrome/top-bar-layout.ts).
-  short?: string;
-  // The caption wears the danger tone (the deck clock of Under the Ash Mountains when the end of the round empties a deck).
-  captionDanger?: boolean;
+  // The caption's name when the label is too long for it (`captionOf`, play/chrome/top-bar-layout.ts); `captionDanger` paints it in the danger tone.
+  short?: string; captionDanger?: boolean;
   // What a screen reader says for a short label ("P1" reads "Player 1 threat").
   accessibilityName?: string;
   // A seat's threat dial speaks its number first, as it is drawn ("Threat 20, P1, acting"; peek.ts, dialSpeech): the word before the number.
@@ -221,9 +219,7 @@ function ThreatDial({
   // A seat's threat dial: a change plays the threat's sound (threatSound). The other dials are silent.
   voiced?: boolean;
   captioned?: boolean;
-  short?: string;
-  // The caption wears the danger tone (the deck clock of Under the Ash Mountains when the end of the round empties a deck).
-  captionDanger?: boolean;
+  short?: string; captionDanger?: boolean;
   onPress?: () => void;
 }) {
   const speed = useMotionScale();

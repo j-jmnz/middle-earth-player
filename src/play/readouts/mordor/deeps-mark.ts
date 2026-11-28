@@ -1,7 +1,7 @@
 // Rules: rr.in-play-and-out-of-play (data/rules/entries.json); ledger lines 22101:A:1, 22101:A:2. The count of the facedown cards a Hideous Deeps holds, as the small pill the card wears on the table ("3 under"). The engine decided the cards (`cardsUnder`); nothing here changes one.
-import type { UnderMark } from "./card-effects.ts";
-import { cardsUnder } from "../../rules/core/zones.ts";
-import type { ScenarioState } from "../../rules/core/state.ts";
+import type { UnderMark } from "../../cards/card-effects.ts";
+import { cardsUnder } from "../../../rules/core/zones.ts";
+import type { ScenarioState } from "../../../rules/core/state.ts";
 
 const HIDEOUS_DEEPS = "22101";
 
