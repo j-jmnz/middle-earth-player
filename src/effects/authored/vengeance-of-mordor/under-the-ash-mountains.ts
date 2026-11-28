@@ -154,7 +154,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies([
         who: "actor",
         options: [
           { id: "discard", instructions: [{ verb: "DiscardFromDeck", amount: 2 }] },
-          { id: "staging", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "ReturnToStaging", target: { kind: "attacker" } }] }] },
+          { id: "staging", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "ReturnToStaging", target: { kind: "self" } }] }] },
         ],
       },
     ],

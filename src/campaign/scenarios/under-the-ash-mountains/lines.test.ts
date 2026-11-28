@@ -7,7 +7,7 @@ import { destroyCard } from "../../../rules/core/destroy.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import { UNATTRIBUTED } from "../../../rules/core/cause.ts";
 import { placeDamage } from "../../../rules/core/damage.ts";
-import { flagged, updateCard } from "../../../rules/core/state.ts";
+import { expireModifiers, flagged, updateCard } from "../../../rules/core/state.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { moveCard } from "../../../rules/core/zones.ts";
 import { settle } from "../../../rules/engine/machine.ts";
@@ -314,5 +314,121 @@ describe("Torech Gorgor Patrol (22099:A:1, 22099:A:2, 22099:A:3) and Fiery Chasm
     const made = table({ staging: [CHASM], deckOf: deckOfCosts(1, 1, 1) }, effects);
     const explored = settle({ ...destroyCard(made.state, idOf(made.state, CHASM), made.ctx.cards, [], true), window: null, mode: "stopped" }, made.ctx, []);
     expect(fromDeck(discardCodes(explored)).length).toBe(2);
+  });
+});
+
+describe("Hideous Deeps (22101:A:1, 22101:A:2)", () => {
+  const six = (seat: number) => Array.from({ length: 6 }, () => ({ code: "ally", seat }));
+  const underOf = (state: ScenarioState, seat: number): number => Object.values(state.cards).filter((card) => card.zone === "under" && card.owner === seat).length;
+  const revealed = (made: Made) => resolveRecords(made.state, made.ctx, DEEPS, "whenRevealed", idOf(made.state, DEEPS)).state;
+  const explore = (made: Made, state: ScenarioState): ScenarioState => settle({ ...destroyCard(state, idOf(state, DEEPS), made.ctx.cards, [], true), window: null, mode: "stopped" }, made.ctx, []);
+  lineSpec("22101:A:1", "When Revealed: each player places the top 3 cards of his deck facedown under it", (effects) => {
+    const made = table({ seats: 2, staging: [DEEPS], deckOf: [...six(0), ...six(1)] }, effects);
+    const done = revealed(made);
+    expect([underOf(done, 0), underOf(done, 1)]).toEqual([3, 3]);
+    expect([done.seats[0]?.deck.length, done.seats[1]?.deck.length]).toEqual([3, 3]);
+    expect(Object.values(done.cards).filter((card) => card.zone === "under").every((card) => card.face === "down" || card.faceUp === false || card.face !== "A")).toBe(true);
+  });
+  lineSpec("22101:A:2", "Forced: when it is explored as the active location each card under it is shuffled into its owner's deck", (effects) => {
+    const made = table({ seats: 2, active: DEEPS, deckOf: [...six(0), ...six(1)] }, effects);
+    const done = explore(made, revealed(made));
+    expect([underOf(done, 0), underOf(done, 1)]).toEqual([0, 0]);
+    expect([done.seats[0]?.deck.length, done.seats[1]?.deck.length, done.seats[0]?.discard.length]).toEqual([6, 6, 0]);
+  });
+  // The settle sweep of the family, not a record: the Forced effect hears only the active location.
+  it("22101:A:2 explored in the staging area it does not shuffle them: they go to their owners' discard piles", () => {
+    const made = table({ seats: 2, staging: [DEEPS], deckOf: [...six(0), ...six(1)] });
+    const done = explore(made, revealed(made));
+    expect([underOf(done, 0), underOf(done, 1)]).toEqual([0, 0]);
+    expect([done.seats[0]?.deck.length, done.seats[1]?.deck.length, done.seats[0]?.discard.length, done.seats[1]?.discard.length]).toEqual([3, 3, 3, 3]);
+  });
+});
+
+describe("Orc Passage (22102:A:1, 22102:A:2)", () => {
+  lineSpec("22102:A:1", "while it is in the staging area encounter card effects cannot be canceled, and not while it is the active location", (effects) => {
+    const staged = table({ staging: [PASSAGE] }, effects);
+    expect(flagged(settled(staged, staged.state), "table", "encounterUncancelable")).toBe(true);
+    const active = table({ active: PASSAGE }, effects);
+    expect(flagged(settled(active, active.state), "table", "encounterUncancelable")).toBe(false);
+  });
+  const explored = (made: Made): ScenarioState => resolveRecords(made.state, made.ctx, PASSAGE, "forced", idOf(made.state, PASSAGE)).state;
+  lineSpec("22102:A:2", "Forced: when it is explored a Patrol in the encounter deck is added to the staging area", (effects) => {
+    const made = table({ staging: [PASSAGE], deck: ["f0", PATROL, "f3"] }, effects);
+    const done = explored(made);
+    expect(where(done, PATROL)).toBe("staging");
+    expect(done.encounterDeck.length).toBe(2);
+  });
+  lineSpec("22102:A:2", "a Patrol in the encounter discard pile is found too", (effects) => {
+    const made = table({ staging: [PASSAGE], discard: [PATROL] }, effects);
+    expect(where(explored(made), PATROL)).toBe("staging");
+  });
+  it("22102:A:2 a Patrol in the victory display is not searched", () => {
+    const made = table({ staging: [PASSAGE], victory: [PATROL] });
+    expect(where(explored(made), PATROL)).toBe("victory");
+  });
+});
+
+describe("Ransacked Supplies (22103:A:1, 22103:A:2)", () => {
+  const supplies = (made: Made) => resolveRecords(made.state, made.ctx, SUPPLIES, "whenRevealed", idOf(made.state, SUPPLIES)).state;
+
+  lineSpec("22103:A:1", "When Revealed: each player discards the top card of his deck and the Threat in the staging area rises by their total cost", (effects) => {
+    const made = table({ seats: 2, staging: [SUPPLIES, "f3"], deckOf: [{ code: "c2", seat: 0 }, { code: "c3", seat: 1 }, { code: "c0", seat: 0 }] }, effects);
+    const before = stagingThreat(settled(made, made.state), made.ctx.cards);
+    const done = settled(made, supplies(made));
+    expect([fromDeck(discardCodes(done, 0)), fromDeck(discardCodes(done, 1))]).toEqual([["c2"], ["c3"]]);
+    expect(stagingThreat(done, made.ctx.cards)).toBe(before + 5);
+  });
+  lineSpec("22103:A:1", "the rise lasts until the end of the phase: it is gone when the phase ends", (effects) => {
+    const made = table({ staging: [SUPPLIES, "f3"], deckOf: deckOfCosts(3, 1) }, effects);
+    const before = stagingThreat(settled(made, made.state), made.ctx.cards);
+    const done = settled(made, supplies(made));
+    expect(stagingThreat(done, made.ctx.cards)).toBe(before + 3);
+    expect(stagingThreat(settled(made, expireModifiers(done, ["endOfPhase"])), made.ctx.cards)).toBe(before);
+  });
+  const held = (...codes: readonly string[]): Layout => ({ deckOf: deckOfCosts(1, 1), attached: codes.map((to) => ({ code: "attachment", to })) });
+  const attachmentsLeft = (state: ScenarioState): number => Object.values(state.cards).filter((card) => card.code === "attachment" && card.zone !== "discard").length;
+  lineSpec("22103:A:2", "Shadow: an attachment you control is discarded", (effects) => {
+    const done = fight(effects, "f0", held("dh1", "dh1"), SUPPLIES);
+    expect(attachmentsLeft(done.run.state)).toBe(1);
+  });
+  lineSpec("22103:A:2", "if the attack destroys a character, another attachment is discarded too", (effects) => {
+    const done = fight(effects, TROLL, { ...held("dh1", "dh1", "dh1"), play: ["ally"] }, SUPPLIES, { undefended: false, defender: (made) => idOf(made.state, "ally") });
+    expect(where(done.run.state, "ally")).not.toBe("play");
+    expect(attachmentsLeft(done.run.state)).toBe(1);
+  });
+});
+
+describe("Burning Reek (22104:A:2, 22104:A:3) and Writhing Shadows (22105:A:1, 22105:A:2)", () => {
+  const charactersOf = (state: ScenarioState, seat: number): number => Object.values(state.cards).filter((card) => (card.zone === "heroes" || card.zone === "play") && card.controller === seat && (card.code.startsWith("dh") || card.code === "ally")).length;
+  lineSpec("22104:A:2", "When Revealed: each player discards 1 card from the top of his deck for each character he controls", (effects) => {
+    const deckOf = [...Array.from({ length: 8 }, () => ({ code: "c1", seat: 0 })), ...Array.from({ length: 8 }, () => ({ code: "c1", seat: 1 }))];
+    const made = table({ seats: 2, staging: [REEK], play: ["ally"], deckOf }, effects);
+    const done = resolveRecords(made.state, made.ctx, REEK, "whenRevealed", idOf(made.state, REEK)).state;
+    const counts = [charactersOf(made.state, 0), charactersOf(made.state, 1)];
+    expect(counts[0]).toBeGreaterThan(counts[1] ?? 0);
+    expect([fromDeck(discardCodes(done, 0)).length, fromDeck(discardCodes(done, 1)).length]).toEqual(counts);
+  });
+  lineSpec("22104:A:3", "Shadow: either the top 2 cards of your deck are discarded", (effects) => {
+    const done = fight(effects, "f3", { deckOf: deckOfCosts(1, 1, 1) }, REEK, { pick: () => "discard" });
+    expect(fromDeck(discardCodes(done.run.state)).length).toBe(2);
+    expect(where(done.run.state, "f3")).toBe("engaged");
+  });
+  lineSpec("22104:A:3", "or the attacking enemy returns to the staging area after the attack", (effects) => {
+    const done = fight(effects, "f3", { deckOf: deckOfCosts(1, 1, 1) }, REEK, { pick: () => "staging" });
+    expect(fromDeck(discardCodes(done.run.state)).length).toBe(0);
+    expect(where(done.run.state, "f3")).toBe("staging");
+  });
+  lineSpec("22105:A:1", "When Revealed: each player assigns X damage among his characters and each damaged character is exhausted", (effects) => {
+    const made = table({ seats: 2, staging: [SHADOWS] }, effects);
+    const done = resolveRecords(made.state, made.ctx, SHADOWS, "whenRevealed", idOf(made.state, SHADOWS)).state;
+    // X is 2 with the main quest alone: 2 damage for each seat, on characters that end exhausted.
+    const damaged = Object.values(done.cards).filter((card) => card.zone === "heroes" && card.damage > 0);
+    expect(damaged.reduce((sum, card) => sum + card.damage, 0)).toBe(4);
+    expect(damaged.every((card) => card.exhausted)).toBe(true);
+    expect(new Set(damaged.map((card) => card.controller))).toEqual(new Set([0, 1]));
+  });
+  lineSpec("22105:A:2", "Shadow: the attacking enemy makes an additional attack against you after this one", (effects) => {
+    const done = fight(effects, "f0", {}, SHADOWS);
+    expect(done.run.steps.filter((step) => step.kind === "attack").length).toBe(2);
   });
 });
