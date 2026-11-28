@@ -50,6 +50,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies([
     timing: "response",
     trigger: "questDefeated",
     subject: "self",
+    // Offered only when some player's discard pile holds a card (the quest card is no player card: the engine does not read its idle options).
+    condition: { kind: "canPick", pick: { type: "card", control: "any", from: "discard" } },
     instructions: [EACH_PLAYER([{ verb: "Each", pick: { type: "card", control: "you", from: "discard", top: 3 }, instructions: [{ verb: "MoveCard", to: "deckShuffle" }] }])],
   },
 
@@ -101,7 +103,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies([
   },
   { id: "22098:shadow:1", cardCode: "22098", lines: ["22098:A:3"], timing: "shadow", instructions: [{ verb: "Pick", pick: READY_CHARACTER }, { verb: "Exhaust", target: { kind: "picked" }, when: { kind: "canPick", pick: READY_CHARACTER } }] },
 
-  // 22099 Torech Gorgor Patrol. Its Threat is X, 1 more than the quest cards in play. While it is in the staging area no more than 5 progress is placed on the main quest each round (a current side quest takes progress with no cap). Forced: after it engages a player, it makes an attack.
+  // 22099 Torech Gorgor Patrol. Its Threat is X, 1 more than the quest cards in play. While it is in the staging area no more than 5 progress is placed on the main quest each round (a current side quest takes progress with no cap; progress an effect places on the main quest card while a side quest is current is capped and counted). Forced: after it engages a player, it makes an attack.
   { id: "22099:constant:1", cardCode: PATROL, lines: ["22099:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X, until: "whileSourceInPlay", target: "self" }] },
   {
     id: "22099:constant:2",
@@ -115,15 +117,15 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies([
 
   // 22100 Fiery Chasm. Its Threat is X as the Patrol's. Forced: when it is explored, discard the top X cards of your deck (the first player's: the line names no player).
   copyLine("22099:A:1", "22100:A:1"),
-  { id: "22100:forced:1", cardCode: "22100", lines: ["22100:A:2"], timing: "forced", trigger: "locationExplored", subject: "self", instructions: [{ verb: "DiscardFromDeck", amount: X }] },
+  { id: "22100:forced:1", cardCode: "22100", lines: ["22100:A:2"], timing: "forced", trigger: "locationExplored", subject: "self", instructions: [{ verb: "ActAs", who: "firstPlayer" }, { verb: "DiscardFromDeck", amount: X }] },
 
   // 22101 Hideous Deeps. When Revealed: each player places the top 3 cards of his deck facedown under it. Forced: when it is explored as the active location the cards go into their owners' decks, shuffled; a Deeps that leaves play any other way gives them to their owners' discard piles (the settle sweep, families/mordor/deck.ts).
-  { id: "22101:whenRevealed:1", cardCode: "22101", lines: ["22101:A:1"], timing: "whenRevealed", instructions: [EACH_PLAYER([{ verb: "PutUnderDial", count: 3 }])] },
+  { id: "22101:whenRevealed:1", cardCode: "22101", lines: ["22101:A:1"], timing: "whenRevealed", instructions: [EACH_PLAYER([{ verb: "PutUnderDial", count: 3, underCard: true }])] },
   { id: "22101:forced:1", cardCode: "22101", lines: ["22101:A:2"], timing: "forced", trigger: "activeExplored", subject: "self", instructions: [{ verb: "ShuffleUnderIntoDecks" }] },
 
   // 22102 Orc Passage. While it is in the staging area encounter card effects cannot be canceled. Forced: when it is explored, search the encounter deck and discard pile for a Torech Gorgor Patrol and add it to the staging area.
   { id: "22102:constant:1", cardCode: "22102", lines: ["22102:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "encounterUncancelable", amount: 1, until: "whileSourceInPlay", target: "table" }] },
-  { id: "22102:forced:1", cardCode: "22102", lines: ["22102:A:2"], timing: "forced", trigger: "locationExplored", subject: "self", instructions: [{ verb: "SearchToStaging", code: PATROL }, { verb: "ShuffleEncounterDeck" }] },
+  { id: "22102:forced:1", cardCode: "22102", lines: ["22102:A:2"], timing: "forced", trigger: "locationExplored", subject: "self", instructions: [{ verb: "SearchToStaging", code: PATROL, noVictory: true }, { verb: "ShuffleEncounterDeck" }] },
 
   // 22103 Ransacked Supplies. When Revealed: each player discards the top card of his deck; until the end of the phase the Threat in the staging area rises by the total cost of the cards. Shadow: discard an attachment you control; if the attack destroys a character, another.
   { id: "22103:whenRevealed:1", cardCode: "22103", lines: ["22103:A:1"], timing: "whenRevealed", instructions: [EACH_PLAYER([{ verb: "DiscardFromDeck", amount: 1 }]), { verb: "RaiseStagingThreat", amount: { discarded: "cost" }, until: "endOfPhase" }] },

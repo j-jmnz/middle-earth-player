@@ -23,7 +23,7 @@ import { cannotLeaveStaging } from "../core/staging-bar.ts";
 import { placeQuestingProgress, type QuestDamageCause } from "../families/defense/damage.ts";
 import { travelsOverActive } from "../families/grapple/travel.ts";
 import { exploreIfFull, freeSlot, makeActiveIn, placeOnActive } from "../families/south/locations.ts";
-import { noteQuestPlaced, questRoom } from "../families/caves/progress.ts";
+import { capMainOnly, noteQuestPlaced, questRoom } from "../families/caves/progress.ts";
 import { noteStageCapPlaced, stageCapRoom } from "../families/mordor/stage-cap.ts";
 import { mainQuestBlocked } from "../families/haradrim/track.ts";
 import { noteQuestPhase, overflowWaits } from "../families/wizardry/progress.ts";
@@ -242,7 +242,9 @@ export function placeOnMainQuest(state: ScenarioState, amount: number, cards: Ca
   const stageId = state.questStage;
   const stage = stageId ? state.cards[stageId] : undefined;
   if (!stageId || !stage || state.stageCleared || currentSideQuest(state) == null) return placeQuestProgress(state, amount, cards, steps, canAdvance);
-  return putOnStage(state, stageId, amount, questPointsOf(state, stage, cards), cards, steps, canAdvance, ruleCause("mec108.side-quests-in-play"), { counted: false, reduced: false });
+  // Torech Gorgor Patrol (22099:A:2) caps the main quest card whatever the current quest is: this progress is held to the room left and counted (`questProgressCapMain`).
+  const capped = capMainOnly(state);
+  return putOnStage(state, stageId, capped ? Math.min(amount, questRoom(state)) : amount, questPointsOf(state, stage, cards), cards, steps, canAdvance, ruleCause("mec108.side-quests-in-play"), { counted: capped, reduced: false });
 }
 
 export type PutOnStageOptions = { readonly counted: boolean; readonly reduced?: boolean };

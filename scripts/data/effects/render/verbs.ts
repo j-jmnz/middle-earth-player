@@ -422,7 +422,7 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
   DiscardPicked: () => ({ text: "discard the picked card", read: [] }),
   Engage: (i) => ({ text: `engage ${cardRef(i.target ?? "picked")}`, read: ["target"] }),
   PlaceDamageOn: (i) => ({ text: `place ${str(i.amount)} damage token(s) on the card in play with code ${str(i.code)} (placed, not dealt: nothing cancels or reduces them)`, read: ["code", "amount"] }),
-  SearchToStaging: (i) => ({ text: `search the encounter ${i.deckOnly === true ? "deck only" : "deck, discard pile and victory display"} for the card with code ${str(i.code)} and add it to the staging area (not revealed; nothing when none is found)`, read: ["code", "deckOnly"] }),
+  SearchToStaging: (i) => ({ text: `search the encounter ${i.deckOnly === true ? "deck only" : i.noVictory === true ? "deck and discard pile" : "deck, discard pile and victory display"} for the card with code ${str(i.code)} and add it to the staging area (not revealed; nothing when none is found)`, read: ["code", "deckOnly", "noVictory"] }),
   EngageSeatWith: (i, ctx) => ({ text: `this enemy engages ${i.controls === true ? "the player who controls" : "a player engaged with"} a ${pick(i.pick, ctx)} (the first player chooses among several; nothing when it is already engaged with that player${i.controls === true ? "; an enemy engaged with another player leaves that player" : ""})`, read: ["pick", "controls"] }),
   GrantSurgeToSubject: () => ({ text: "the card just revealed gains surge", read: [] }),
   PlaceDamage: (i, ctx) => ({ text: `place ${amount(i.amount, ctx)} damage token(s) on ${cardRef(i.card ?? "self")} (placed, not dealt: nothing cancels or reduces them)`, read: ["amount", "card"] }),
@@ -447,7 +447,7 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     read: ["until", "phase", "uncancelable", "subject", "instructions"],
     children: Array.isArray(i.instructions) ? (i.instructions as readonly Obj[]) : [],
   }),
-  AfterAttack: () => ({ text: "when the attack in progress ends:", read: ["instructions"], children: [] }),
+  AfterAttack: (i) => ({ text: `when the attack in progress ends${/"x":true/.test(JSON.stringify(i.instructions ?? null)) ? " (X there is the number of characters the attack destroyed)" : ""}:`, read: ["instructions"], children: [] }),
   Repeat: (i, ctx) => ({ text: `repeat ${amount(i.times, ctx)} times:`, read: ["times", "instructions"], children: Array.isArray(i.instructions) ? (i.instructions as readonly Obj[]) : [] }),
   ForEachPlayer: (i) => ({ text: i.seats === "guardian" ? `for the player guarding Gollum (and, while a card says an effect that targets him targets each other player, for each of them after him, ${str(i.order) === "lastFirst" ? "last player first" : "first player first"}):` : i.seats === "otherThanGuardian" ? `for each player not guarding Gollum, ${str(i.order) === "lastFirst" ? "last player first" : "first player first"}:` : i.seats === "engaged" ? "for the player this enemy is engaged with:" : `for each player${typeof i.limit === "number" ? ` (at most ${i.limit} players)` : ""}, ${str(i.order) === "lastFirst" ? "last player first" : "first player first"}:`, read: ["order", "seats", "limit", "instructions"], children: Array.isArray(i.instructions) ? (i.instructions as readonly Obj[]) : [] }),
 };

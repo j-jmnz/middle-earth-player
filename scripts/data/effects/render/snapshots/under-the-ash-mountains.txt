@@ -39,6 +39,7 @@ Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Pat
 
 22094:A:2 (front): Response: When this stage is defeated, each player shuffles the top 3 cards of his discard pile into his deck.
   22094:response:1: Response after a side quest is defeated (its progress reached its quest points) (heard about this card)
+    only if there is a card (any player controls) in the discard pile to choose
     - for each player, first player first:
       - for each card (you control) in the discard pile, among the top 3 cards of each player's own discard pile:
         - the picked card goes into its owner's deck, which is shuffled
@@ -79,7 +80,7 @@ Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Pat
 22097:A:1 (front): Forced: After Ash Mountain Werewolf attacks you, discard the top card of your deck (top 2 cards instead if this attack destroyed a character).
   22097:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
     who acts: the acting player is the defending player (the player the attack is against)
-    - when the attack in progress ends:
+    - when the attack in progress ends (X there is the number of characters the attack destroyed):
       - the top X + 1, at most 2 card(s) of the acting player's deck go to their discard pile
 
 22097:A:2 (shadow): Shadow: If this attack destroys a character, discard the top 2 cards of your deck.
@@ -139,6 +140,8 @@ Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Pat
 22100:A:2 (front): Forced: When Fiery Chasm is explored, discard the top X cards of your deck.
   22100:forced:1: Forced on the event locationExplored (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
     - the top the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) + 1 card(s) of the acting player's deck go to their discard pile
 
 ## 22101 Hideous Deeps
@@ -147,7 +150,7 @@ Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Pat
 22101:A:1 (front): When Revealed: Each player places the top 3 cards of his deck facedown under Hideous Deeps.
   22101:whenRevealed:1: When revealed
     - for each player, first player first:
-      - the top 3 cards of the acting player's deck are placed facedown under his threat dial (they lie under this card, still his, in the order of his deck)
+      - the top 3 cards of the acting player's deck are placed facedown under this card (still his, in the order of his deck)
 
 22101:A:2 (front): Forced: When Hideous Deeps is explored as the active location, shuffle each facedown card under it into its owner's deck.
   22101:forced:1: Forced on the event activeExplored (heard about this card)
@@ -166,7 +169,7 @@ Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Pat
   22102:forced:1: Forced on the event locationExplored (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - search the encounter deck, discard pile and victory display for the card with code 22099 and add it to the staging area (not revealed; nothing when none is found)
+    - search the encounter deck and discard pile for the card with code 22099 and add it to the staging area (not revealed; nothing when none is found)
     - shuffle the encounter deck
 
 ## 22103 Ransacked Supplies
@@ -274,4 +277,4 @@ Scenario piles that place cards with no record (staging: 22099 Torech Gorgor Pat
   22107:questResolution:1: Quest resolution
     - the players win the game
 
-(rendered pieces: 160 by template, 0 as JSON)
+(rendered pieces: 163 by template, 0 as JSON)
