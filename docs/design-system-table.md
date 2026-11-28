@@ -156,6 +156,16 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 - **Gate of Dorwinion's preview** gives its Threat now and what bars a travel to it.
 - **Choices**: the Easterling ties and Fury say how many enemies tie; each return says how many of the player's locations tie for the highest Threat and is owned; each Ulchor and Champion attack names the attacker, the player and the Attack; Street Fighting's damage says X.
 
+### The City of Ulfast's table pieces
+
+`docs/scenarios/vengeance-of-mordor/the-city-of-ulfast.md` (Table); code `readouts/mordor/ulfast.ts`, `ulfast-words.ts`, `words/asks/the-city-of-ulfast.ts`; test `scenarios/the-city-of-ulfast-table.test.ts`, moments `test/scenarios/the-city-of-ulfast/screens.ts`. Two dials and one seat mark; none warns (two seats and both dials fill the 667 by 375 top bar).
+
+- **Cost dial**, first: City Guard's engagement cost now (the printed cost with every modifier, 0 at the least), no ring limit; the note says the resources on the stage in play, X (1 more), whom it is considered engaged with and Guarded Archway's threat lock.
+- **Damage dial**, stage B only: City Guard's damage against the cap of 5, 10, 15 or 20; a goal dial.
+- **Seat marks**: one for each seat, "P1 · In" engaged or "P2 · +7" the threat still to gain, solo "Guard In"; the count stays in a two-handed caption.
+- **City Guard's card** wears the Black Serpent's "Engaged P1" chip; its preview gives the cost now and the players it is engaged with.
+- **Choices**: each City Guard attack row names the enemy, the player and the Attack now; the threat rows that can eliminate a player arm a caution; each reveal's choice is owned.
+
 ### The Black Serpent's table pieces
 
 `docs/scenarios/haradrim/the-black-serpent.md` (Table); code `readouts/haradrim/serpent.ts`, `words/scenarios/haradrim/serpent-table.ts`; test `scenarios/the-black-serpent-table.test.ts`. No new widget. The Serpent stays in the staging area and is considered engaged with each player who holds a Harad objective (`engagedWithClaimers`): a bone chip at its foot says "Engaged" (two-handed "Engaged P1"), the empty engagement area says "The Black Serpent is engaged with you" in place of "No enemy engaged", the quest readout adds "The Black Serpent adds no threat: it is engaged with you" while it adds none, and its preview says whom it is engaged with. It is never offered for optional engagement while it cannot leave the staging area (`neverEngaged`). Its preview gives the totals the stage number makes ("X is the stage number of the main quest: Threat 2, Attack 4, Defense 3 now."). The Guarded chip and the carried line are general (Keyword chips, marks, combat and guards). A claim is a `claim` step: the banner and the log say "Banner of the Serpent is claimed: attached to Aragorn, Player 1".

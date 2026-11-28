@@ -15,9 +15,14 @@ import type { Focus } from "../index.ts";
 /** `engagedByCost`: the staging enemy is considered engaged with the seat while the seat's threat is equal to or higher than its engagement cost (22037:A:3). The flag's amount is the printed engagement cost; the modifiers the card holds on the stat are added and the total is 0 at the least (rr.modifiers). */
 export function engagedByCost(state: ScenarioState, id: string, seat: number): boolean {
   if (state.modifiers.length === 0 || state.cards[id]?.zone !== "staging" || state.seats[seat]?.eliminated === true) return false;
+  const cost = guardCostNow(state, id);
+  return cost != null && (state.seats[seat]?.threat ?? 0) >= cost;
+}
+
+/** The engagement cost City Guard has now (the printed cost the flag holds and every modifier on the stat, 0 at the least), or null for a card that holds no `engagedByCost`. The table reads it too. */
+export function guardCostNow(state: ScenarioState, id: string): number | null {
   const printed = heldAmount(state, id, "engagedByCost");
-  if (printed <= 0) return false;
-  return (state.seats[seat]?.threat ?? 0) >= Math.max(0, printed + heldAmount(state, id, "engagementCost"));
+  return printed > 0 ? Math.max(0, printed + heldAmount(state, id, "engagementCost")) : null;
 }
 
 /** Whether the staging enemy is considered engaged by cost with every living seat now (with only some it stays in the staging area and adds its Threat: rr.staging-area). */
