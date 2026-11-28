@@ -112,8 +112,8 @@ describe("the racing test's log line (22075:B:2)", () => {
 });
 
 describe("the asks and the moments", () => {
-  it("words only this scenario's own cards", () => {
-    expect(Object.keys(ASKS).every((key) => /^(2206|2207|2208|220730)/.test(key))).toBe(true);
+  it("words only this scenario's own cards and the shared ones it deals", () => {
+    expect(Object.keys(ASKS).every((key) => /^(2206|2207|2208|220730|21017|21019|21029)/.test(key))).toBe(true);
   });
 
   it("builds each shot moment with the dials it names", () => {
