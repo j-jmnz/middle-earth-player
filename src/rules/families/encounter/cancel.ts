@@ -1,4 +1,4 @@
-// Rules: rr.cancel, rr.effects (data/rules/entries.json); ledger line 41010:A:1.
+// Rules: rr.cancel, rr.effects, faq.cancel-encounter-card (data/rules/entries.json); ledger line 41010:A:1.
 //
 // "While The Eaves of Mirkwood is the active location, encounter card effects cannot be canceled." The table holds the flag
 // `encounterUncancelable` while it is: no cancel Response is offered against a When Revealed or Shadow effect (A Test of Will, Hasty Stroke) or the whole revealed card (The Master Ring), while a Response that does not cancel is, and the
