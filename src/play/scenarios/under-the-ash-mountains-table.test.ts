@@ -13,6 +13,7 @@ import { idOf, send, tableFromLayout, type Layout } from "../../../test/harness/
 import { screens } from "../../../test/scenarios/under-the-ash-mountains/screens.ts";
 import { captionOf, fitsCaption } from "../chrome/top-bar-layout.ts";
 import { previewCards } from "../cards/table-preview.ts";
+import { deepsMark } from "../cards/deeps-mark.ts";
 import { deckClockNote } from "../readouts/mordor/ash-mountains.ts";
 import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { ASKS } from "../words/asks/under-the-ash-mountains.ts";
@@ -136,6 +137,10 @@ describe("the Deeps dial (22101:A:1)", () => {
     expect(deeps?.note).toContain("2 are from Player 1's deck. 1 is from Player 2's deck.");
     expect(seatMarks(state, made.ctx)[0]?.note).toContain("2 cards of Player 1's deck lie facedown under Hideous Deeps");
     expect(dialsOf({ seats: 1, deckOf: deck(9) }).map((dial) => dial.id)).not.toContain("deeps");
+    // The card itself wears the count, and a Deeps with nothing under it wears none.
+    expect(deepsMark(state, host)).toMatchObject({ text: "3 under", count: 3 });
+    expect(deepsMark(made.state, host)).toBeNull();
+    expect(deepsMark(state, idOf(state, "filler"))).toBeNull();
   });
 });
 

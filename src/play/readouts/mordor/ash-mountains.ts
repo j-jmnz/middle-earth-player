@@ -17,12 +17,9 @@ const SCENARIO = "under-the-ash-mountains";
 const STAGE_ONE = "22106";
 const STAGE_TWO = "22107";
 const TUNNELS = "22092";
-const PATROL = "22099";
 const DEEPS = "22101";
 /** The resources that let progress be placed on The Tunnels of Torech Gorgor. */
 const TUNNELS_AT = 3;
-
-const inStaging = (zone: string): boolean => zone === "staging" || zone === "engaged";
 
 /** The end-of-round discard is on while the quest stage is 22106 or 22107 (its side B line). */
 function discardOn(game: ScenarioState): boolean {
@@ -85,9 +82,9 @@ export function ashMountainsDials(game: ScenarioState, ctx: ReduceContext, nameO
   }
   const tunnels = cardsOf(game, TUNNELS)[0];
   if (tunnels) dials.push({ id: "tunnels", testID: "ash-tunnels", label: "Tunnels", name: `Resources on ${nameOf(TUNNELS)}:`, value: tunnels.resources, limit: TUNNELS_AT, goal: true, limitWords: tunnelsLimitWords(), cardId: tunnels.id, note: tunnelsWords(tunnels.resources) });
-  const patrol = cardsOf(game, PATROL).some((card) => inStaging(card.zone));
   const main = game.questStage ? game.cards[game.questStage] : undefined;
-  if (patrol && main && capMainOnly(game)) {
+  // The flag is held only while Torech Gorgor Patrol is in the staging area (22099:A:2).
+  if (main && capMainOnly(game)) {
     const cap = roundCapDial(game, main, nameOf(main.code), "ash-cap", (placed, limit) => patrolCapWords(placed, limit));
     if (cap) dials.push({ ...cap, name: patrolCapName(cap.limit ?? 0), limitWords: patrolLimitWords(cap.limit ?? 0) });
   }
