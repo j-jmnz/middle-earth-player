@@ -2,6 +2,7 @@
 // e2e seed (EXPO_PUBLIC_E2E_SEED=1, so the fixture route writes saves) and EXPO_PUBLIC_DESKTOP=1 into desktop/build/web-e2e, bundles the shell, and opens the app on a fresh
 // profile. Each check prints ok, FAIL with its message, or skipped; the run fails if any failed:
 //   - the page is cross-origin isolated (expo-sqlite's synchronous calls need SharedArrayBuffer), and the preload exposes only the accessibility flag;
+//   - only the hub in front draws its fog: the dock keeps every hub laid out, and their fog layers together outgrew Chromium's GPU tile memory in a large window (issue #325);
 //   - /e2e/duo seeds a save and /table/save-e2e-duo draws the table on a canvas (a pixel read of a screenshot, not the reader table);
 //   - a card picture loads from the bundle, and a booklet page renders (skipped when the export carries no pictures or no booklets: the release job packs them);
 //   - a Blob download (the Settings backup) is offered through a save dialog with its name;
@@ -103,6 +104,21 @@ async function isolation(session: Session): Promise<string> {
   const node = await page.evaluate(() => [typeof require, typeof module, String((globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node)].join());
   assert(node === "undefined,undefined,undefined", `Node is visible to the page (${node})`);
   return `${APP_ORIGIN}, preload: ${api.length} members`;
+}
+
+/** The hubs' fog: the shown hub draws its drifting layers (src/screens/art/backdrop.tsx), and no hub the dock keeps behind it (`inert`) draws any. */
+async function hubFog(session: Session): Promise<string> {
+  const { page } = session;
+  await goto(page, "/cards", "cards-tab");
+  await page.waitForTimeout(1500);
+  const fog = await page.evaluate(() => {
+    const drifting = [...document.querySelectorAll<HTMLElement>("*")].filter((element) => getComputedStyle(element).animationName.startsWith("fog-drift"));
+    const hidden = drifting.filter((element) => element.closest("[inert]") !== null).length;
+    return { shown: drifting.length - hidden, hidden };
+  });
+  assert(fog.shown > 0, "the shown hub draws no fog");
+  assert(fog.hidden === 0, `${fog.hidden} fog layers drawn in hubs behind the shown one`);
+  return `${fog.shown} fog layers, none behind`;
 }
 
 /** What the page shows, for a failure message: its path, its canvases, whether the machine gives a WebGL 2 context (the canvas table needs one), whether CanvasKit loaded, the desktop screen-reader flag alone (the Table as a list setting also gives the list), what CanvasKit logged and the start of its text. */
@@ -247,6 +263,7 @@ async function main(log: Log): Promise<void> {
     session = await launch(log, { packed, userData });
     const first = session;
     await check(results, log, "isolation and preload", () => isolation(first));
+    await check(results, log, "only the shown hub draws fog", () => hubFog(first));
     if (expectVersion !== null) {
       if (packed === null) skip(results, log, "reports the tag's version", "the checkout's shell carries no stamped version");
       else if (packedVersion(packed) === null) skip(results, log, "reports the tag's version", "an AppImage's app.asar is inside it; the release tag carries its version");

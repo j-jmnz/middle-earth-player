@@ -1,3 +1,4 @@
+import { useIsFocused } from "expo-router";
 import { useSyncExternalStore } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 
@@ -14,6 +15,11 @@ import { browserBake, tileStore } from "./web/baked-tiles";
 // box, which moves inside a box that holds the layer's mask, blend and opacity still. A transform runs on the compositor, so the drift
 // repaints nothing; animating the tiles' background-position instead repainted every masked, blended fog layer on the main thread in
 // every frame, under the table too.
+//
+// Only the screen in front draws its scene. The dock keeps every hub mounted and laid out (routes/(tabs)/_layout.tsx), so each hidden hub's fog,
+// light and grit stayed composited under the shown one: a few dozen layers the size of the window. In a large desktop window that is more than
+// Chromium's GPU tile memory, and it left parts of the screen undrawn or stale after a resize or a maximize (issue #325). A screen out of focus
+// draws none of it, so the page holds one scene's layers; the tiles stay baked, so a screen coming back draws its scene at once.
 type WebStyle = Record<string, string | number>;
 
 const svgs = new Map<FogTexture, string>();
@@ -163,6 +169,7 @@ function washStyle(wash: Wash): WebStyle {
 }
 
 export function Backdrop({ scene }: { scene: SceneName }) {
+  const focused = useIsFocused();
   const { width } = useWindowDimensions();
   const s = scenesByTheme[useTheme()][scene];
   const { ground, vignette, grit } = s;
@@ -172,6 +179,7 @@ export function Backdrop({ scene }: { scene: SceneName }) {
     ground.kind === "solid"
       ? { backgroundColor: ground.color }
       : { backgroundImage: `radial-gradient(${pct(ground.rx)} ${pct(ground.ry)} at ${pct(ground.cx)} ${pct(ground.cy)}, ${ground.stops.map(([at, color]) => `${color} ${pct(at)}`).join(", ")})` };
+  if (!focused) return null;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
       <View style={[StyleSheet.absoluteFill, groundStyle as object]} />
@@ -193,7 +201,9 @@ export function Backdrop({ scene }: { scene: SceneName }) {
 
 /** Fog layers in a box of their own, over a picture (HeroArt), as the native canvas draws them. */
 export function FogVeil({ layers, width, height }: { layers: readonly FogLayer[]; width: number; height: number }) {
+  const focused = useIsFocused();
   const running = useDriftRunning();
+  if (!focused) return null;
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width, height }}>
       {layers.map((layer, index) => (
@@ -205,6 +215,8 @@ export function FogVeil({ layers, width, height }: { layers: readonly FogLayer[]
 
 /** The morning light in a box of its own, over a picture (HeroArt, Light). */
 export function LightVeil({ light, width, height }: { light: SceneLight; width: number; height: number }) {
+  const focused = useIsFocused();
+  if (!focused) return null;
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width, height, overflow: "hidden" }}>
       <Light light={light} width={width} />
