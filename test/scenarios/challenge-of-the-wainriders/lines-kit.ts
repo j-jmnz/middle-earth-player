@@ -18,9 +18,9 @@ export const NO_MARK = "21017";
 export const table = (layout: Layout = {}, effects: readonly Effect[] = EFFECTS) => tableFromLayout("challenge-of-the-wainriders", { seats: 1, stage: "22075", phase: "Quest", setAside: ["22064", "22065"], ...layout }, { effects });
 export type Made = ReturnType<typeof table>;
 
-/** The circuit as the Setup builds it, The Challengers at `challengers` steps and The Wainriders at `wainriders` (the quest stage is the one The Challengers is at). */
-export function circuit(made: Made, challengers = 0, wainriders = 0): ScenarioState {
-  const built = run(made, run(made, opened(made).state, { verb: "BuildCircuit" }), { verb: "PlaceCircuitObjectives", codes: ["22064", "22065"] });
+/** The circuit as the Setup builds it, The Challengers at `challengers` steps and The Wainriders at `wainriders` (the quest stage is the one The Challengers is at). `base` is the state to build on (the table's own by default). */
+export function circuit(made: Made, challengers = 0, wainriders = 0, base?: ScenarioState): ScenarioState {
+  const built = run(made, run(made, opened(made, base).state, { verb: "BuildCircuit" }), { verb: "PlaceCircuitObjectives", codes: ["22064", "22065"] });
   const held = (code: string, amount: number): Modifier => ({ instanceId: idOf(built, code), sourceId: idOf(built, code), stat: "circuitSteps", amount, until: "endOfGame" });
   const modifiers = [...built.modifiers, ...(challengers > 0 ? [held("22065", challengers)] : []), ...(wainriders > 0 ? [held("22064", wainriders)] : [])];
   const at = idOf(built, STAGES[challengers % 6] ?? "22075");
