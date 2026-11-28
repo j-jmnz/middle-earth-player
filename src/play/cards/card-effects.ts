@@ -41,7 +41,8 @@ import { effectById } from "../../rules/windows/listen.ts";
 import { engagementCostOf, questPointsOf, questStatOf } from "../../rules/quest/quest.ts";
 import { committedInStaging } from "../../rules/families/pelargir/committed.ts";
 import type { ReduceContext } from "../../rules/engine/reduce.ts";
-import { flagged, inPlay, modifierActive, type ScenarioState } from "../../rules/core/state.ts";
+import { consideredEngagedSeats } from "../../rules/core/engaged.ts";
+import { flagged, inPlay, livingSeats, modifierActive, type ScenarioState } from "../../rules/core/state.ts";
 
 import { engagesAt } from "../store/foresight.ts";
 import type { IconName } from "../../ui/icon-map.ts";
@@ -195,8 +196,8 @@ function effectsOnCard(game: ScenarioState, ctx: ReduceContext, cardId: string):
     const lasting = behind.length > 0 && behind.every((modifier) => TEMPORARY.has(modifier.until));
     stats.push({ stat, icon: STAT_ICON[stat], word: STAT_WORD[stat], value, delta: value - base, lasting, floored: value === 0 && overshoots(behind, base) });
   }
-  // A card engaged with each player is engaged, so "Cannot be engaged" would contradict it: its words say it (engagedWithAllWords). So does City Guard, considered engaged by its cost: its chip and preview say it.
-  const engagedWithAll = flagged(game, cardId, "engagedWithAll") || flagged(game, cardId, "engagedByCost");
+  // A card engaged with each player is engaged, so "Cannot be engaged" would contradict it: its words say it (engagedWithAllWords). So does City Guard while its cost makes it considered engaged with a player: its chip and preview say it; with nobody engaged the badge shows.
+  const engagedWithAll = flagged(game, cardId, "engagedWithAll") || (flagged(game, cardId, "engagedByCost") && consideredEngagedSeats(game, cardId, livingSeats(game)).length > 0);
   const flags = FLAGS.filter((entry) => flagged(game, cardId, entry.flag) && !(engagedWithAll && entry.flag === "cannotBeEngaged")).map((entry) => ({ ...entry, word: flagWord(entry.word, placedLimit(game, cardId, Number.POSITIVE_INFINITY)) }));
   return { stats, flags };
 }

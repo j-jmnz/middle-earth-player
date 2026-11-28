@@ -1,6 +1,7 @@
 import type { Amount, Condition, PickSpec } from "../../../catalog/boundary.ts";
 import type { Ask } from "../asks.ts";
-import { ACTIVE_THREAT, ANY_SEAT_ELIMINATED, ELIMINATES_ANY, ELIMINATES_OWNER, NO_ACTIVE_LOCATION } from "../asks-conditions.ts";
+import { vengeanceOfMordorAsks } from "../mordor-asks.ts";
+import { ANY_SEAT_ELIMINATED, ELIMINATES_ANY, ELIMINATES_OWNER } from "../asks-conditions.ts";
 
 // The choice words of The City of Ulfast (vengeance-of-mordor part 5), one entry for each Pick and Choose of its records: `<record id> @<instruction path> <verb | option id>` (src/play/words/asks.ts; docs/design-system-table.md, Choice tray).
 // `pnpm test scenario the-city-of-ulfast --words` fails on a Pick or Choose with neither an entry nor words of its own, and `WORDS_DUMP=the-city-of-ulfast` prints each sentence.
@@ -17,27 +18,11 @@ const ANY_ELIMINATED_BY_X = ANY_SEAT_ELIMINATED(QUEST_X);
 const ATTACK_PICK: Ask = { owned: true, why: "attack.", named: GUARD, note: "{guard} attacks {owner} from the staging area now ({guardAttack} Attack). Choose it.", verb: "Attack" };
 
 export const ASKS: Readonly<Record<string, Ask>> = {
+  ...vengeanceOfMordorAsks("21040", "21042"),
   // 22038:A:2 (Forced after Ulfast Sentry engages you): place 1 resource on the main quest, or Ulfast Sentry makes an attack against you.
   "22038:forced:1 @0 Choose": { owned: true, why: "it engaged you.", note: "Place 1 resource on the main quest, or it attacks you now." },
   "22038:forced:1 @0 resource": { label: "Place 1 resource on the main quest" },
   "22038:forced:1 @0 attack": { label: "{card} attacks {owner} now ({attack} Attack)", bind: { attack: { stat: "attack", of: "self" } } },
-
-  // 21040:A:1 (When Revealed, Servants of Sauron): the first player chooses for all: each player raises threat by the active location's Threat, or Messenger from Mordor attacks the first player.
-  "21040:whenRevealed:1 @0 Choose": { note: "{card}: {owner} chooses for all the players. Either each player raises their threat by the active location's Threat, or it attacks the first player now." },
-  "21040:whenRevealed:1 @0 threat": {
-    label: [
-      { when: NO_ACTIVE_LOCATION, text: "Each player raises threat by 0 (no active location)" },
-      { text: "Each player raises threat by {raise}" },
-    ],
-    bind: { raise: ACTIVE_THREAT },
-    caution: ELIMINATES_ANY(ANY_SEAT_ELIMINATED(ACTIVE_THREAT)),
-  },
-  "21040:whenRevealed:1 @0 attack": { label: "{card} attacks {owner} now ({attack} Attack)", bind: { attack: { stat: "attack", of: "self" } } },
-
-  // 21042:A:3 (Shadow, Under Guard): the defending player raises their threat by 2, or the attacking enemy cannot take damage this round.
-  "21042:shadow:1 @0 Choose": { owned: true, why: "shadow effect.", note: "Raise your threat by 2, or the attacking enemy takes no damage this round." },
-  "21042:shadow:1 @0 threat": { label: "Raise your threat by 2", caution: ELIMINATES_OWNER({ kind: "raiseEliminates", raise: 2 }) },
-  "21042:shadow:1 @0 damage": { label: "{host} takes no damage this round" },
 
   // 22042:A:2 (Travel): City Guard attacks the first player.
   "22042:travel:1 @0 Pick": { ...ATTACK_PICK, why: "travel cost." },

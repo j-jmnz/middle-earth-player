@@ -13,6 +13,7 @@ import { dealOneShadow } from "../../interpret/interpret.ts";
 import { holds } from "../../interpret/conditions.ts";
 import { stagingAttackers } from "../south/watcher.ts";
 import { guardCostNow } from "./guard.ts";
+import { addClassModifier, ENEMIES_CLASS, STAGING_CLASS } from "../../core/holder-classes.ts";
 import { syncConstants } from "../../interpret/constants.ts";
 import { idOf, opened, run, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
 
@@ -58,6 +59,17 @@ describe("engagedByCost: City Guard is considered engaged with each player whose
       const id = idOf(state, GUARD);
       expect(guardCostNow(state, id), `${resources} resources`).toBe(modifiedStat(state, state.cards[id]!, "engagementCost", made.ctx.cards));
       expect(guardCostNow(state, id, made.ctx.cards), `${resources} resources`).toBe(guardCostNow(state, id));
+    }
+  });
+
+  it("the two paths agree on a modifier a class holds (every enemy, every staging enemy), and on a negative total", () => {
+    const made = table({ threat: [0, 0] });
+    const opens = opened(made).state;
+    const id = idOf(opens, GUARD);
+    const cards = made.ctx.cards;
+    for (const [holder, amount, want] of [[ENEMIES_CLASS, 7, 52], [STAGING_CLASS, -10, 35], [ENEMIES_CLASS, -99, 0]] as const) {
+      const state = addClassModifier(opens, holder, id, "engagementCost", amount, "whileSourceInPlay");
+      expect([guardCostNow(state, id), guardCostNow(state, id, cards), modifiedStat(state, state.cards[id]!, "engagementCost", cards)], `${holder} ${amount}`).toEqual([want, want, want]);
     }
   });
 
@@ -145,7 +157,7 @@ describe("AttachShadowToAttacker: the shadow card attaches to City Guard and is 
   });
 });
 
-describe("stage B: City Guard cannot have more damage than the stage says, and stage 4B waits for its hit points (22050:B:1, 22053:B:3)", () => {
+describe("stage B: City Guard cannot have more damage than the stage says, (22050:B:1)", () => {
   const damaged = (made: ReturnType<typeof table>, state: ScenarioState, amount: number): number => placeDamage(state, idOf(state, GUARD), amount, made.ctx.cards, [], "framework", UNATTRIBUTED).cards[idOf(state, GUARD)]?.damage ?? 0;
 
   it("takes at most 5, 10, 15 and 20 damage on the four stages", () => {

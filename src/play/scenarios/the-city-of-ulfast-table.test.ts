@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
+import { cardEffects } from "../cards/card-effects.ts";
 import { dialProps } from "../readouts/dials.ts";
 import { consideredChip } from "../readouts/haradrim/serpent.ts";
 import { ulfastDetail } from "../readouts/mordor/ulfast.ts";
@@ -124,6 +125,17 @@ describe("the words agree with the seats and name every card that changes the co
     expect(seatMarks(made.state, made.ctx).map((mark) => mark.label)).toEqual(["P1 · In", "P2 · Out"]);
     const solo = built({ stage: "22051", seats: 1, timeCounters: 2, threat: [10, 0], staging: [GUARD] });
     expect(seatMarks(solo.state, solo.ctx).map((mark) => mark.label)).toEqual(["Guard Out"]);
+  });
+});
+
+describe("City Guard's Cannot be engaged badge (22037:A:3)", () => {
+  const flagsOf = (threat: [number, number]) => {
+    const made = built({ stage: "22051", seats: 2, timeCounters: 2, threat, staging: [GUARD] });
+    return cardEffects(made.state, made.ctx, idOf(made.state, GUARD)).flags.map((flag) => flag.flag);
+  };
+  it("is hidden while City Guard is considered engaged with a player, and shows when nobody is engaged", () => {
+    expect(flagsOf([36, 28])).not.toContain("cannotBeEngaged");
+    expect(flagsOf([10, 10])).toContain("cannotBeEngaged");
   });
 });
 

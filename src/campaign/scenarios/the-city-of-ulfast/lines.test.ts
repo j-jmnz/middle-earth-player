@@ -6,7 +6,6 @@ import { EFFECTS } from "../../../effects/index.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { updateCard } from "../../../rules/core/state.ts";
 import { consideredEngagedSeats } from "../../../rules/core/engaged.ts";
-import { guardCostNow } from "../../../rules/families/mordor/guard.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { queueEvent } from "../../../rules/windows/queue.ts";
@@ -43,9 +42,6 @@ describe("22037:A:3 City Guard is considered engaged with each player whose thre
     expect(bar({ active: MARKET }, [65, 64])).toEqual([0]);
     expect(bar({ attached: [{ code: VIGIL, to: GUARD, encounter: true }, { code: VIGIL, to: GUARD, encounter: true }], staging: [GUARD, CAT, "22041"], active: undefined }, [15, 14])).toEqual([0]);
     expect(bar({ attached: new Array(6).fill({ code: VIGIL, to: GUARD, encounter: true }) }, [0, 0])).toEqual([0, 1]);
-    // Six Extra Vigils take 60 off the 45: the cost the table reads is 0, not -15.
-    const lowest = opened(table({ threat: [0, 0], attached: new Array(6).fill({ code: VIGIL, to: GUARD, encounter: true }) }, effects)).state;
-    expect(guardCostNow(lowest, idOf(lowest, GUARD))).toBe(0);
   });
 
   lineSpec("22037:A:3", "a real combat phase: it attacks only the player it is engaged with, once, and stays in the staging area", (effects) => {
