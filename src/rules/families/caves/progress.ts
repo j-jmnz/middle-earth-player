@@ -27,12 +27,16 @@ export function capMainOnly(state: ScenarioState): boolean {
   return flagged(state, "table", "questProgressCapMain");
 }
 
-// How much more progress the quest card can take now; Number.MAX_SAFE_INTEGER when nothing limits it. `side`: the room of a current side quest, which a cap held for the main quest alone leaves free.
-export function questRoom(state: ScenarioState, side = false): number {
+// How much more progress the main quest card can take now; Number.MAX_SAFE_INTEGER when nothing limits it.
+export function questRoom(state: ScenarioState): number {
   if (flagged(state, "table", "noQuestProgress")) return 0;
-  if (side && capMainOnly(state)) return Number.MAX_SAFE_INTEGER;
   const tally = questCapTally(state);
   return tally ? Math.max(0, tally.limit - tally.placed) : Number.MAX_SAFE_INTEGER;
+}
+
+// How much more progress a current side quest can take now: the room of the main quest card, except that a cap held for the main quest alone leaves a side quest free.
+export function sideQuestRoom(state: ScenarioState): number {
+  return capMainOnly(state) && !flagged(state, "table", "noQuestProgress") ? Number.MAX_SAFE_INTEGER : questRoom(state);
 }
 
 // The progress placed on the quest card this round against the cap in force, for the table's readout (Shelob's Lair stage 2B); null when nothing caps it.

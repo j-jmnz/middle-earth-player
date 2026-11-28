@@ -6,7 +6,7 @@ import { updateCard, type ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { settle } from "../../engine/machine.ts";
 import { syncConstants } from "../../interpret/constants.ts";
-import { questRoom } from "../caves/progress.ts";
+import { questRoom, sideQuestRoom } from "../caves/progress.ts";
 import { placeOnCurrentSideQuest } from "../wilderland/night-quest.ts";
 import { idOf, run, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { eliminateIfDeckEmpty, hideousDeepsSweep, shuffleUnderIntoDecks, trimDeck } from "./deck.ts";
@@ -65,6 +65,14 @@ describe("ShuffleUnderIntoDecks and the sweep of a Hideous Deeps that left play 
     expect(settled(made, gone).seats[0]?.discard.length).toBe(3);
   });
 
+  it("gives the cards of an eliminated seat to its discard pile, not its deck (rr.player-elimination)", () => {
+    const { deeps, state } = put({ seats: 2, deckOf: [...cards(6), ...cards(6, 1)] });
+    const second = putUnderDial(state, { verb: "PutUnderDial", count: 2 }, { seat: 1, sourceId: deeps });
+    const out = { ...second, seats: second.seats.map((seat, index) => (index === 1 ? { ...seat, eliminated: true } : seat)) };
+    const back = shuffleUnderIntoDecks(out, { seat: 0, sourceId: deeps });
+    expect([back.seats[0]?.deck.length, back.seats[1]?.deck.length, back.seats[1]?.discard.length]).toEqual([6, 4, 2]);
+  });
+
   it("leaves the cards where they are while the Deeps is in play", () => {
     const { state } = put();
     expect(hideousDeepsSweep(state)).toBe(state);
@@ -90,10 +98,10 @@ describe("questProgressCapMain (22099:A:2) and noProgressPlaced on a side quest 
   it("a current side quest takes progress with no cap while the cap is for the main quest, and the main quest keeps it", () => {
     const made = table({ staging: [PATROL, TUNNELS] });
     expect(questRoom(made.state)).toBe(5);
-    expect(questRoom(made.state, true)).toBe(Number.MAX_SAFE_INTEGER);
+    expect(sideQuestRoom(made.state)).toBe(Number.MAX_SAFE_INTEGER);
     // The Patrol out of play: a cap held alone bounds a side quest as the main quest.
     const alone = holding(table().state, "questProgressCap", 5);
-    expect([questRoom(alone), questRoom(alone, true)]).toEqual([5, 5]);
+    expect([questRoom(alone), sideQuestRoom(alone)]).toEqual([5, 5]);
   });
 
   it("progress that a side quest cannot take is lost", () => {

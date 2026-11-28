@@ -46,7 +46,7 @@ const VERBS = [
   // "Attach to the Easterling enemy with the lowest Defense without a copy of Fanaticism" (21060:A:2): of the cards the pick matches, the one with the lowest Defense as the table shows it becomes the picked card; the first player chooses among those tied (rr.first-player).
   // Nothing is picked when none matches.
   z.strictObject({ verb: z.literal("PickLowestDefense"), pick: pickSchema, ...when }),
-  // "Each player places the top 10 cards of his deck facedown under his threat dial (without looking at them)" (21065:A:1): the top `count` cards of the actor's deck lie facedown under the source, still his, in the order of his deck.
+  // "Each player places the top 10 cards of his deck facedown under his threat dial (without looking at them)" (21065:A:1): the top `count` cards of the actor's deck lie facedown under the source, still his, in the order of his deck. `underCard` changes the render words only (Hideous Deeps 22101:A:1 says "under this card"); the engine holds the cards the same way.
   z.strictObject({ verb: z.literal("PutUnderDial"), count: z.number().int().positive(), underCard: z.literal(true).optional(), ...when }),
   // "he discards the top card from under his threat dial" (21065:A:2): the top card the source holds under the actor's threat dial goes to his discard pile; with none under it nothing happens. The cards go back into their owners' decks, shuffled, when the source is defeated (the settle sweep, src/rules/families/mordor/dial.ts).
   z.strictObject({ verb: z.literal("DiscardUnderDial"), ...when }),

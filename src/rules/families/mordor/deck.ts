@@ -7,12 +7,12 @@ import { eliminateSeat } from "../../core/eliminate.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { inPlay, updateCard } from "../../core/state.ts";
-import { cardsUnder, moveCard } from "../../core/zones.ts";
+import { inPlay } from "../../core/state.ts";
+import { moveCard } from "../../core/zones.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { askTarget } from "../../windows/choices.ts";
 import { exploredPendingHolds } from "../wizards-quest/khazad.ts";
-import { shuffleSeatDeck } from "../deck/moves.ts";
+import { heldUnder, releaseHeld } from "./dial.ts";
 import { markPicked } from "../play/refs.ts";
 import type { Focus } from "../index.ts";
 
@@ -44,25 +44,9 @@ export function pickSideQuestInEncounter(state: ScenarioState, instruction: Verb
   return markPicked(state, chosen);
 }
 
-/** The cards facedown under the host that a player owns, as the dial holds them (`owner`, `stackedAt`). */
-function heldUnder(state: ScenarioState, host: string): string[] {
-  return cardsUnder(state, host).filter((id) => state.cards[id]?.owner != null && state.cards[id]?.stackedAt != null);
-}
-
-/** Each card under the host goes to its owner's deck (shuffled) or discard pile. */
-function releaseUnder(state: ScenarioState, host: string, to: "deck" | "discard"): ScenarioState {
-  const held = heldUnder(state, host);
-  const moved = held.reduce((next, id) => {
-    const seat = next.cards[id]?.owner;
-    return seat == null ? next : updateCard(moveCard(next, id, { zone: to, seat }), id, { owner: undefined, stackedAt: undefined });
-  }, state);
-  if (to === "discard") return moved;
-  return [...new Set(held.map((id) => state.cards[id]?.owner))].reduce<ScenarioState>((next, seat) => (seat == null ? next : shuffleSeatDeck(next, seat)), moved);
-}
-
 /** ShuffleUnderIntoDecks: each card facedown under the source goes into its owner's deck, and each of those decks is shuffled. The source may lie in the discard pile already (Hideous Deeps explored as the active location). */
 export function shuffleUnderIntoDecks(state: ScenarioState, focus: Focus): ScenarioState {
-  return focus.sourceId == null ? state : releaseUnder(state, focus.sourceId, "deck");
+  return focus.sourceId == null ? state : releaseHeld(state, heldUnder(state, focus.sourceId), "deck");
 }
 
 /**
@@ -73,5 +57,5 @@ export function hideousDeepsSweep(state: ScenarioState): ScenarioState {
   const lost = state.encounterDiscard.filter((id) => state.cards[id]?.code === HIDEOUS_DEEPS && !inPlay(state.cards[id].zone));
   if (lost.length === 0) return state;
   if (exploredPendingHolds(state, { kind: "exploredPending", code: HIDEOUS_DEEPS, effect: DEEPS_FORCED })) return state;
-  return lost.reduce((next, id) => (heldUnder(next, id).length > 0 ? releaseUnder(next, id, "discard") : next), state);
+  return lost.reduce((next, id) => (heldUnder(next, id).length > 0 ? releaseHeld(next, heldUnder(next, id), "discard") : next), state);
 }

@@ -4,7 +4,7 @@ import { ruleCause } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
-import { capMainOnly, noteQuestPlaced as noteQuest, questRoom } from "../caves/progress.ts";
+import { capMainOnly, noteQuestPlaced, sideQuestRoom } from "../caves/progress.ts";
 import { NAMED_PILES, pileDealt } from "../../core/piles.ts";
 import { isQuestCardType, isSideQuestType, printedOf } from "../../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
@@ -57,7 +57,7 @@ export function currentSideQuest(state: ScenarioState): string | null {
 /**
  * Progress that is left after the active locations is placed on the current side quest instead of the main quest card (emce.side-quests-in-play, mec108.side-quests-in-play): it takes what it needs to be full and the rest is discarded, never placed on any other quest card. Returns the
  * state and the progress still to place (all of it when no side quest is the current quest). A full side quest is defeated by the sweep (defeatFullSideQuests), once the effect that placed the progress is done. "No more than 3 progress tokens can be placed on the current quest each
- * round" (09023:A:1) bounds what a side quest takes as it does the main quest (`questRoom`, families/caves/progress.ts), and what it takes (not the room left) counts toward the round's tally. A side quest that holds `progressRemovesDamage` (Protect the Innocent, 10158:A:2) takes the progress as
+ * round" (09023:A:1) bounds what a side quest takes as it does the main quest (`sideQuestRoom`, families/caves/progress.ts), and what it takes (not the room left) counts toward the round's tally. A side quest that holds `progressRemovesDamage` (Protect the Innocent, 10158:A:2) takes the progress as
  * damage removed from it instead: no more than it holds, the rest is lost, and only the damage removed counts toward the tally.
  */
 export function placeOnCurrentSideQuest(from: ScenarioState, wanted: number, cards: ReduceContext["cards"], steps: EngineStep[]): { state: ScenarioState; remaining: number } {
@@ -72,9 +72,9 @@ export function placeOnCurrentSideQuest(from: ScenarioState, wanted: number, car
   if (!id || !quest) return { state, remaining: amount };
   // "Progress cannot be placed on this quest" (22092:A:3): progress a side quest cannot take is lost, not queued.
   if (flagged(state, id, "noProgressPlaced")) return { state, remaining: 0 };
-  const room = Math.min(amount, questRoom(state, true));
+  const room = Math.min(amount, sideQuestRoom(state));
   // A cap held for the main quest alone (Torech Gorgor Patrol) counts none of the progress a side quest takes.
-  const note = (next: ScenarioState, placed: number): ScenarioState => (capMainOnly(next) ? next : noteQuest(next, placed));
+  const note = (next: ScenarioState, placed: number): ScenarioState => (capMainOnly(next) ? next : noteQuestPlaced(next, placed));
   if (room <= 0) return { state, remaining: 0 };
   if (flagged(state, id, "progressRemovesDamage")) {
     const removed = Math.min(room, quest.damage);
