@@ -12,7 +12,7 @@ import { barredWords } from "../words/scenarios/against-the-shadow/osgiliath.ts"
 import { reshuffleWords } from "./pile-ids.ts";
 import { escapeCountedWords, escapeResultTitle } from "../words/scenarios/escape.ts";
 import { attachedWords } from "../words/scenarios/haradrim/capture.ts";
-import { deckDiscardWords } from "../readouts/mordor/ash-mountains-words.ts";
+import { deckDiscardWords } from "../words/scenarios/mordor/deck-discard.ts";
 import { discardedRandomWords } from "../words/scenarios/haradrim/random-discard.ts";
 import { detachLine, grappleLine } from "../words/scenarios/grapple.ts";
 import { trackLogLine } from "../words/scenarios/haradrim/track.ts";

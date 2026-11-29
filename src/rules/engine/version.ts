@@ -213,9 +213,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 65, scenarios: "all", note: "The One Ring is attached to a hero, and its Master card searched, right after the starting heroes are placed, before the opening hand is drawn and the mulligan is offered; a mulligan keeps the Master card it fetched, and shuffles back only the six drawn; with two Rings the first player chooses which copy is put into play and the other copy is removed from the game." },
   { version: 66, scenarios: "all", note: "An attachment you control, or another player controls, is a player card: an encounter attachment (a Condition on an enemy engaged with you, or on a hero) has no controller, so Shadow and When Revealed lines such as discard an attachment you control no longer choose it; and the One Ring passing to a new first player leaves such an attachment on the Ring-bearer without a controller." },
   { version: 67, scenarios: ["the-hunt-for-gollum", "the-oath", "road-to-rivendell", "beneath-the-sands", "the-wastes-of-eriador"], note: "While encounter card effects cannot be canceled (The Eaves of Mirkwood, Crebain, On Track, Nightfall), a Response that cancels a revealed encounter card, like Frodo Baggins's (141001), The Master Ring's (21009), Quick Ears's (10123) or The Door is Closed!'s (10092), is no longer offered." },
+  { version: 68, scenarios: ["the-temple-of-doom", "under-the-ash-mountains"], note: "The cards of an eliminated player under his threat dial (Lost in the Dark) go to his discard pile when the side quest is defeated, as the rest of his cards do, instead of staying under it." },
 ];
 
-export const ENGINE_VERSION = 67;
+export const ENGINE_VERSION = 68;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

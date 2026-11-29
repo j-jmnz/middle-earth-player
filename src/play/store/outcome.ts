@@ -13,7 +13,7 @@ import { reshuffleWords } from "./pile-ids.ts";
 import { detachLine, grappleLine } from "../words/scenarios/grapple.ts";
 import { attachedWords } from "../words/scenarios/haradrim/capture.ts";
 import { randomStageDetail } from "../words/scenarios/haradrim/poros-table.ts";
-import { deckDiscardWords } from "../readouts/mordor/ash-mountains-words.ts";
+import { deckDiscardWords } from "../words/scenarios/mordor/deck-discard.ts";
 import { discardedRandomWords } from "../words/scenarios/haradrim/random-discard.ts";
 import { boardingWords } from "../words/scenarios/sea.ts";
 import type { FateNames } from "../words/scenarios/fate-beats.ts";

@@ -2,10 +2,10 @@
 //
 // The numbers Under the Ash Mountains keeps in view: the deck clock (the Discard dial says X, the cards the end of the round takes from every deck, and warns whose deck it empties; each seat's mark counts its deck), the resources on The Tunnels of Torech Gorgor against the 3 that let progress in,
 // the progress placed on the main quest against the 5 Torech Gorgor Patrol allows, and the cards lying under Hideous Deeps. The engine decided each number (`seats[].deck`, `questCardsInPlay`, `resources`, `questProgressCap`, `cardsUnder`); nothing here changes one. Empty in any other scenario. Pure, so a test reads it.
-import { cardsUnder } from "../../../rules/core/zones.ts";
 import { livingSeats } from "../../../rules/core/state.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { questCardsInPlay } from "../../../rules/families/angmar/quest.ts";
+import { heldUnder } from "../../../rules/families/mordor/dial.ts";
 import { capMainOnly } from "../../../rules/families/caves/progress.ts";
 import type { ReduceContext } from "../../../rules/interpret/interpret.ts";
 import { cardsOf, type TableDial } from "../dials.ts";
@@ -39,12 +39,12 @@ function underDeeps(game: ScenarioState): { deeps: string; held: ReadonlyMap<num
   if (!first) return null;
   const held = new Map<number, number>();
   for (const deeps of copies) {
-    for (const id of cardsUnder(game, deeps.id)) {
-      const card = game.cards[id];
-      if (card?.owner != null && card.stackedAt != null) held.set(card.owner, (held.get(card.owner) ?? 0) + 1);
+    for (const id of heldUnder(game, deeps.id)) {
+      const owner = game.cards[id]?.owner;
+      if (owner != null) held.set(owner, (held.get(owner) ?? 0) + 1);
     }
   }
-  const holding = copies.find((deeps) => cardsUnder(game, deeps.id).some((id) => game.cards[id]?.owner != null)) ?? first;
+  const holding = copies.find((deeps) => heldUnder(game, deeps.id).length > 0) ?? first;
   return { deeps: holding.id, held, total: [...held.values()].reduce((sum, count) => sum + count, 0) };
 }
 
@@ -96,7 +96,7 @@ export function ashMountainsDials(game: ScenarioState, ctx: ReduceContext, nameO
   return dials;
 }
 
-/** Each living seat's mark while the end-of-round discard is on: the cards left in its deck with the noun ("P1 · Deck 31"), a critical caption with a "!" when the next end of the round empties it. The warning is spoken in the mark's note and never paints the threat disc (`quiet`). None otherwise and in any other scenario. */
+/** Each living seat's mark while the end-of-round discard is on: the cards left in its deck with the noun ("P1 · Deck 31"), a critical caption with a "!" when the next end of the round empties it. The warning is spoken in the mark's note (no `warn`, so the threat disc keeps its own look). None otherwise and in any other scenario. */
 export function ashMountainsHands(game: ScenarioState, ctx: ReduceContext): readonly HandMark[] {
   if (game.scenarioId !== SCENARIO || !discardOn(game)) return [];
   const clock = deckClock(game, ctx);
@@ -105,6 +105,7 @@ export function ashMountainsHands(game: ScenarioState, ctx: ReduceContext): read
     const left = deckOf(game, seat);
     const empties = clock.critical.includes(seat);
     const warn = clockWarn(game, { ...clock, critical: empties ? [seat] : [], near: !empties && clock.near.includes(seat) ? [seat] : [] });
-    return { seat, label: deckMarkLabel(game.seatCount > 1 ? seat : null, left), short: deckMarkCaption(left, empties), quiet: true as const, ...(empties ? { captionDanger: true as const } : {}), ...(warn ? { warn } : {}), note: deckMarkWords(game.seatCount, seat, left, clock.x, deeps?.held.get(seat) ?? 0) };
+    const words = deckMarkWords(game.seatCount, seat, left, clock.x, deeps?.held.get(seat) ?? 0);
+    return { seat, label: deckMarkLabel(game.seatCount > 1 ? seat : null, left), short: deckMarkCaption(left, empties), ...(empties ? { captionDanger: true as const } : {}), note: warn ? `${warn.words}. ${words}` : words };
   });
 }

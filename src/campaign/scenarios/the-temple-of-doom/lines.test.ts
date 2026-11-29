@@ -184,6 +184,21 @@ describe("Lost in the Dark (21065:A:1, 21065:A:2): the cards under the threat di
     expect(underOf(defeated)).toBe(0);
     expect(defeated.seats[0]?.deck.length).toBe(12);
   });
+  lineSpec("21065:A:1", "an eliminated seat's cards under its dial go to its discard pile when the stage is defeated, the other seat's back into its deck", (effects) => {
+    const both = [...deckOf, ...deckOf.map((card) => ({ ...card, seat: 1 }))];
+    const made = table({ seats: 2, deckOf: both, staging: [LOST] }, effects);
+    const quest = idOf(made.state, LOST);
+    const held = resolveRecords(made.state, made.ctx, LOST, "whenRevealed", quest).state;
+    const out = { ...held, seats: held.seats.map((seat, index) => (index === 1 ? { ...seat, eliminated: true } : seat)) } as unknown as ScenarioState;
+    const heldIds = Object.entries(out.cards).filter(([, card]) => card.zone === "under" && card.owner === 1).map(([id]) => id);
+    expect(heldIds).toHaveLength(10);
+    const defeated = settled(made, moveCard(out, quest, { zone: "victory" }));
+    expect(Object.values(defeated.cards).filter((card) => card.zone === "under")).toHaveLength(0);
+    expect(heldIds.every((id) => defeated.seats[1]?.discard.includes(id))).toBe(true);
+    expect(defeated.seats[1]?.deck.length).toBe(0);
+    expect(defeated.seats[0]?.discard.length).toBe(0);
+    expect(defeated.seats[0]?.deck.length).toBe(12);
+  });
   lineSpec("21065:A:2", "Forced: after a player raises his threat he discards the top card from under his dial", (effects) => {
     const made = table({ deckOf, staging: [LOST] }, effects);
     const quest = idOf(made.state, LOST);
