@@ -133,6 +133,8 @@ export type PrintedCard = {
   encounterSet: string | null;
   // The stats a card dealt on its Upgraded side, side B, has in place of the printed ones (dcce.scalable-upgradable). Null for a card without.
   upgraded: UpgradedStats | null;
+  // The side B of a double-sided card, where it prints a title of its own (the four Storm the Castle stages, 22161 to 22164); absent otherwise. The table names a flipped card by it (shown-name.ts).
+  back?: { name: string | null };
 };
 
 const EMPTY_KEYWORDS: Keywords = {
@@ -449,6 +451,7 @@ export function printedFromCard(card: PrintedSource): PrintedCard {
     typeName: card.typeName ?? "",
     encounterSet: card.encounterSet,
     upgraded: card.upgraded ?? upgradedOfBack(card.back),
+    ...(card.back?.name != null ? { back: { name: card.back.name } } : {}),
     keywords: {
       surge: keywords.surge === true,
       hide: keywords.hide ?? null,

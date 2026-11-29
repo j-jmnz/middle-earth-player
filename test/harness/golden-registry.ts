@@ -118,6 +118,7 @@ import * as ruin from "../scenarios/wrath-and-ruin/game.ts";
 import * as ulfast from "../scenarios/the-city-of-ulfast/game.ts";
 import * as wainriders from "../scenarios/challenge-of-the-wainriders/game.ts";
 import * as mountains from "../scenarios/under-the-ash-mountains/game.ts";
+import * as nurn from "../scenarios/the-fortress-of-nurn/game.ts";
 import * as sorrow from "../scenarios/the-land-of-sorrow/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
@@ -250,6 +251,7 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("challenge-of-the-wainriders", "Challenge of the Wainriders", wainriders.WAINRIDERS_GOLDENS, wainriders.wainridersWorld, wainriders.playGolden),
   entry("under-the-ash-mountains", "Under the Ash Mountains", mountains.MOUNTAINS_GOLDENS, mountains.mountainsWorld, mountains.playGolden),
   entry("the-land-of-sorrow", "The Land of Sorrow", sorrow.SORROW_GOLDENS, sorrow.sorrowWorld, sorrow.playGolden),
+  entry("the-fortress-of-nurn", "The Fortress of Nurn", nurn.NURN_GOLDENS, nurn.nurnWorld, nurn.playGolden),
   entry("the-massing-at-osgiliath", "The Massing at Osgiliath", osgiliath.OSGILIATH_GOLDENS, osgiliath.osgiliathWorld, osgiliath.playGolden),
   entry("the-battle-of-lake-town", "The Battle of Lake-town", town.TOWN_GOLDENS, town.townWorld, town.playGolden),
   entry("the-stone-of-erech", "The Stone of Erech", erech.ERECH_GOLDENS, erech.erechWorld, erech.playGolden),

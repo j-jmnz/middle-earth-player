@@ -42,7 +42,7 @@ const VERBS = [
   z.strictObject({ verb: z.literal("ShuffleStagesUnder"), codes: z.array(z.string().min(1)).min(2) }),
   // "Reveal the top card of the Power of Mordor deck. If you cannot, the players lose the game" (21053:A:1; vom.power-of-mordor-deck-the-temple-of-doom): the first player reveals the top card of the pile `powerOfMordor` as an encounter card (rr.reveal); it goes to the staging area, or to the encounter discard pile, never
   // back to its deck. `onEmpty: loseGame`: with no card to reveal the players lose the game. `removeDamage`: that many damage tokens come off the card with the code first, then the card is revealed (21053:A:1 "remove 4 of them and reveal").
-  verbFlags(z.strictObject({ verb: z.literal("RevealPowerOfMordor"), onEmpty: z.literal("loseGame"), removeDamage: z.strictObject({ code: z.string(), amount: z.number().int().positive() }).optional(), ...when }), { runsInFrame: true }),
+  verbFlags(z.strictObject({ verb: z.literal("RevealPowerOfMordor"), onEmpty: z.enum(["loseGame", "nothing"]), removeDamage: z.strictObject({ code: z.string(), amount: z.number().int().positive() }).optional(), ...when }), { runsInFrame: true }),
   // "Attach to the Easterling enemy with the lowest Defense without a copy of Fanaticism" (21060:A:2): of the cards the pick matches, the one with the lowest Defense as the table shows it becomes the picked card; the first player chooses among those tied (rr.first-player).
   // Nothing is picked when none matches.
   z.strictObject({ verb: z.literal("PickLowestDefense"), pick: pickSchema, ...when }),
@@ -77,7 +77,7 @@ const VERBS = [
   // "Search the encounter deck and discard pile for an encounter side quest and reveal it" (22107:A:1): the first player chooses one encounter side quest from the encounter deck and discard pile; it becomes the picked card, which RevealCard reveals. With none there, no card is picked.
   verbFlags(z.strictObject({ verb: z.literal("PickSideQuestInEncounter"), ...when }), { runsInFrame: true }),
   // "shuffle each facedown card under it into its owner's deck" (22101:A:2): each card facedown under the source goes back into its owner's deck, and each owner's deck is shuffled. A source that has left play (Hideous Deeps explored) still gives them back.
-  z.strictObject({ verb: z.literal("ShuffleUnderIntoDecks"), ...when }),
+  z.strictObject({ verb: z.literal("ShuffleUnderIntoDecks"), draw: z.number().int().positive().optional(), ...when }),
   // "If a player has no cards left in his deck, he is eliminated from the game" (22106:B:2, 22107:B:2): the actor is eliminated when his own deck holds no card (rr.running-out-of-cards, rr.player-elimination).
   z.strictObject({ verb: z.literal("EliminateIfDeckEmpty"), ...when }),
   // "Attach a random Captive objective-ally to each Camp location as a guarded objective" (22135:A:1): for each Camp in the staging area, in code order, the first player draws one set-aside card with one of the codes by the game seed, without looking (docs/scenarios/vengeance-of-mordor/the-land-of-sorrow.md, Readings). It lies faceup in the staging area, controlled by nobody, and the Camp is attached to it as its guard (rr.guarded). A Setup verb.
@@ -88,6 +88,24 @@ const VERBS = [
   z.strictObject({ verb: z.literal("ReleaseWarden"), to: z.enum(["staging", "engaged"]), ...when }),
   // "The first player gains control of the objective ally it was guarding" (22121:A:2, 22122:A:2, 22123:A:2): the objective-ally the source Camp guards joins the first player's play area, faceup and ready; the Camp guards nothing after. Nothing happens when it guards none.
   z.strictObject({ verb: z.literal("FreeCampCaptive"), ...when }),
+  // "Player decks cannot exceed 50 cards" (22159:A:1): the actor's deck and hand together are brought down to `max` cards when over it, by discarding cards from the top of the deck (the Setup does not refuse the game, as TrimDeck trims in Under the Ash Mountains). The quest Setup runs after the opening hand.
+  verbFlags(z.strictObject({ verb: z.literal("LimitDeckSize"), max: z.number().int().positive(), ...when }), { setupRuns: "inForEachPlayer" }),
+  // "all 4 copies of the Storm the Castle side quest" (vom.storm-the-castle, 22159:A:1): the copies in the staging area that hold one of the codes exchange their codes by the game seed, so the order of the staging area never tells which B side a copy has. A Setup verb.
+  verbFlags(z.strictObject({ verb: z.literal("ShuffleStagedCodes"), codes: z.array(z.string().min(1)).min(2), ...when }), { setupRuns: "top" }),
+  // "Place the top card of The Power of Mordor deck faceup under each side quest in play" (22159:A:1): for each encounter side quest in the staging area, in staging order, the top card of the Power of Mordor deck lies faceup under it, owned by nobody and out of play. Nothing for a side quest when the deck is empty. A Setup verb.
+  verbFlags(z.strictObject({ verb: z.literal("PlacePowerCardUnderSideQuests"), ...when }), { setupRuns: "top" }),
+  // "Each player places 8 cards from top of his deck under the quest deck and each side quest in play" (22159:A:1): the actor's top `count` cards go facedown, still his, first under the quest stage card (the quest deck), then under each side quest in the staging area, in staging order (a deck with fewer cards puts all it has). A Setup verb.
+  verbFlags(z.strictObject({ verb: z.literal("PlaceDeckCardsUnder"), count: z.number().int().positive(), ...when }), { setupRuns: "inForEachPlayer" }),
+  // "Place 1 card from your hand facedown under a Castle side quest" (22149:A:1, 22153:A:2): the card the running effect picked before its last pick (a card of the actor's hand) goes facedown under the last picked card, still the actor's. Nothing happens when either pick found no card.
+  z.strictObject({ verb: z.literal("PlaceUnderPicked"), ...when }),
+  // "Reveal the faceup encounter card underneath this quest" (22161:A:2): each card under the source that no player owns is revealed by the actor as an encounter card that is not from the encounter deck. The cards players placed under it stay.
+  verbFlags(z.strictObject({ verb: z.literal("RevealFaceupUnder"), ...when }), { runsInFrame: true }),
+  // "Each player randomly discards 4 of his cards from under this quest" (22163:B:1): the actor discards `count` of his own facedown cards under the source, picked by the game seed (all of them when fewer), to his discard pile. The discarded cards are the effect's looked cards, which DiscardCopiesOfLooked reads.
+  z.strictObject({ verb: z.literal("DiscardRandomUnder"), count: z.number().int().positive(), ...when }),
+  // "Each player looks at his facedown cards under that quest and adds 1 to his hand" (22158:A:3): the actor chooses one of his own facedown cards under the last picked card and adds it to his hand. Nothing happens with none under it.
+  verbFlags(z.strictObject({ verb: z.literal("TakeFromUnderPicked"), ...when }), { runsInFrame: true }),
+  // "Deal 1 damage to each exhausted character. Discard an attachment from each character damaged by this effect" (22157:A:1): `amount` damage to each exhausted character in play, then the first player discards one attachment of his choice from each character that took damage and is still in play. `left` is engine use: the damaged characters still to lose an attachment.
+  verbFlags(z.strictObject({ verb: z.literal("DamageExhaustedDiscardAttachment"), amount: amountSchema, left: z.array(z.string()).optional(), ...when }), { runsInFrame: true }),
 ] as const;
 
 const TRIGGERS = [
@@ -152,6 +170,8 @@ const FLAGS = [
   "engagedWhileRacing",
   // On a Captive objective-ally that a Camp guards, held from the Camp (AttachRandomCaptives, engine use): the Camp's Forced effect when it is explored frees the Captive that holds it from that Camp, though the Camp is in the victory display by then (src/rules/families/mordor/camps.ts).
   "campCaptive",
+  // On the table (22159:B:2): the first player's choice of the current quest at the beginning of the quest phase leaves out the main quest (src/rules/families/wilderland/night.ts).
+  "mainNotChoosable",
 ] as const;
 
 export const manifest = { name: "mordor", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

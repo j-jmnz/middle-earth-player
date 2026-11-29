@@ -34,6 +34,7 @@ export function printedFromRow(row: CatalogRow): PrintedCard {
     engagementCost: row.engagementCost,
     keywords: row.keywords,
     upgraded: row.upgraded,
+    back: row.backName != null ? { name: row.backName, text: null, questPoints: null, stage: null } : undefined,
     campaignKind: kindOf(row.campaignKind),
     burdenSet: row.burdenSet,
     backType: backOf(row.backType),

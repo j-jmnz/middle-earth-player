@@ -38,12 +38,12 @@ import { committedNote, stormcallerTravel } from "./stormcaller-sheets.ts";
 import { cavesXChoice } from "../words/scenarios/caves.ts";
 import { archerySheet, defenseSheet, extraDefender, playerAttackSheet } from "./combat-sheets.ts";
 import { cancelRequest, triggerRequest } from "./pay.ts";
+import { frameTitle } from "./frame-title.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import { STEP_WORDS } from "../phases/rail.ts";
 import { travelRefusals } from "./travel-refusals.ts";
 import { immuneRefusals } from "./immune-refusals.ts";
 import { armiesOptionLabel } from "../words/scenarios/the-hobbit/armies.ts";
-import { ARMIES_STAGE_FRAME } from "../../rules/families/armies/stages.ts";
 import { DEFENDERS_FRAME } from "../../rules/families/defense/defenders.ts";
 import { viewOf } from "../../rules/families/breaking/areas.ts";
 import { questSeat } from "../store/selectors.ts";
@@ -270,7 +270,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         // The claim of a freed guarded treasure is the settle sweep's, not the Setup that guarded it.
         step: isFreedTreasureClaim(game, ctx, source, data?.picked?.at(-1) ?? null) ? "Claim" : effect ? TIMING_WORDS[effect.timing] : step(game),
         // Stand Together's further defenders (families/defense/defenders.ts): the sheet names the attack it is about.
-        title: data?.effectId === ARMIES_STAGE_FRAME ? "Current quest stage" : source ? names.card(source) : defending && game.pendingAttack ? `${names.card(game.pendingAttack.enemyId)} attacks` : "Choose",
+        title: frameTitle(data?.effectId) ?? (source ? names.card(source) : defending && game.pendingAttack ? `${names.card(game.pendingAttack.enemyId)} attacks` : "Choose"),
         ...(defending && game.pendingAttack ? { stats: statOf(game, ctx, game.pendingAttack.enemyId, "attack") } : {}),
         primary: null,
         alternative: null,

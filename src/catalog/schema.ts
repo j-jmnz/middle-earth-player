@@ -71,6 +71,8 @@ export const cards = sqliteTable("cards", {
   imagesrc: text("imagesrc"),
   // Side B's picture to download, for a card the table shows on its B side (a quest stage, a campaign card): a scan URL, or null when no source has one.
   backImagesrc: text("back_imagesrc"),
+  // The title side B prints when it differs from side A's (the four Storm the Castle stages); null where the source gives none.
+  backName: text("back_name"),
   deckLegal: integer("deck_legal", { mode: "boolean" }).notNull(),
   campaignId: text("campaign_id").references(() => campaigns.id),
 });

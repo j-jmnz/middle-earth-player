@@ -32,6 +32,13 @@ describe("log lines", () => {
     expect(logLines([{ kind: "destroy", targetId: "sam" }], typed).map((line) => line.text)).toEqual(["sam is destroyed"]);
   });
 
+  it("22159:A:1 a card placed facedown under a side quest says how many and never which, and a card put there from a hand keeps its words", () => {
+    const lines = (step: Parameters<typeof logLines>[0][number]) => logLines([step], names).map((line) => line.text);
+    expect(lines({ kind: "placeUnder", seat: 1, hostId: "storm", count: 1 })).toEqual(["Player 2 places 1 card facedown under storm"]);
+    expect(lines({ kind: "placeUnder", seat: 0, hostId: "storm", count: 8 })).toEqual(["Player 1 places 8 cards facedown under storm"]);
+    expect(lines({ kind: "placeUnder", seat: 0, hostId: "loc" })).toEqual(["Player 1 puts a card from their hand facedown underneath loc"]);
+  });
+
   it("every numeric step of a whole game names a rule title or a card and its printed line", () => {
     let state: ScenarioState = expectOk(reduce(startScenario(starterStart("stealth-and-steadfastness", 2), ctx), { type: "Keep" }, ctx)).state;
     let round: ReturnType<typeof nextRoundSteps> = [];

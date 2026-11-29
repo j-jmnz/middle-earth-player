@@ -88,11 +88,11 @@ describe("the words of the current-quest question where the main quest cannot be
     const note = nightChooseNote(MANY, game, t.ctx, names);
     expect(note).toBe("Make 1 of the 2 side quests in the staging area the current quest until the end of the phase, or have no current quest this phase? Secrets of Rhudaur cannot be the current quest. Progress goes on the active location first, then on the side quest chosen; with no current quest, progress beyond the active location's quest points is discarded.");
     const main = nightMainNow(game, t.ctx, MANY);
-    expect(main).toEqual({ name: "Secrets of Rhudaur", barred: true });
+    expect(main).toEqual({ name: "Secrets of Rhudaur", barred: true, offered: true, progress: 0 });
     expect(nightBranchWords(MANY, MAIN_QUEST, names, null, { main: main! })).toBe("Have no current quest this phase");
     const open = tableFromLayout("the-treachery-of-rhudaur", { stage: "10095", phase: "Quest", staging: ["10109"] });
     const free = nightMainNow({ ...open.state, window: game.window }, open.ctx, MANY);
-    expect(free).toEqual({ name: "Thaurdir's Pursuit", barred: false });
+    expect(free).toEqual({ name: "Thaurdir's Pursuit", barred: false, offered: true, progress: 0 });
     expect(nightBranchWords(MANY, MAIN_QUEST, names, null, { main: free! })).toBe("Keep Thaurdir's Pursuit as the current quest");
   });
 });

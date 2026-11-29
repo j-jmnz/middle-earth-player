@@ -19,11 +19,13 @@ import { modifyHeld } from "./held.ts";
 import { discardedTypesAmount, discardCopiesOfLooked } from "./cards.ts";
 import { attachShadowToAttacker, guardCondition } from "./guard.ts";
 import { discardUnderDial, putUnderDial } from "./dial.ts";
-import { eliminateIfDeckEmpty, pickSideQuestInEncounter, shuffleUnderIntoDecks, trimDeck } from "./deck.ts";
+import { eliminateIfDeckEmpty, pickSideQuestInEncounter, shuffleUnderIntoDecks, shuffleUnderThenDraw, trimDeck } from "./deck.ts";
 import { defenderBarredByEngagement, mordorSweep } from "./engage.ts";
 import { controlsOutnumberStaging } from "./outnumber.ts";
 import { pickLowestDefense } from "./pick.ts";
 import { revealPowerOfMordor } from "./power.ts";
+import { castleTravelUnpayable, damageExhaustedDiscardAttachment, limitDeckSize, shuffleStagedCodes } from "./castle.ts";
+import { discardRandomUnder, placeDeckCardsUnder, placePowerCardUnderSideQuests, placeUnderPicked, revealFaceupUnder, takeFromUnderPicked } from "./under-quest.ts";
 import { shuffleStages } from "../quest/order.ts";
 import { barDamageToEngaged, mordorCondition } from "./rounds.ts";
 import { addRandomSetAsideToStaging } from "./set-aside.ts";
@@ -90,7 +92,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "PickSideQuestInEncounter":
       return pickSideQuestInEncounter(state, instruction, focus, ctx, steps);
     case "ShuffleUnderIntoDecks":
-      return shuffleUnderIntoDecks(state, focus);
+      return instruction.draw == null ? shuffleUnderIntoDecks(state, focus) : shuffleUnderThenDraw(state, instruction.draw, focus, ctx, steps);
     case "EliminateIfDeckEmpty":
       return eliminateIfDeckEmpty(state, focus, steps);
     case "AttachRandomCaptives":
@@ -101,6 +103,24 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return releaseWarden(state, instruction, focus, ctx, steps);
     case "FreeCampCaptive":
       return freeCampCaptive(state, focus, steps);
+    case "LimitDeckSize":
+      return limitDeckSize(state, instruction, focus);
+    case "ShuffleStagedCodes":
+      return shuffleStagedCodes(state, instruction);
+    case "PlacePowerCardUnderSideQuests":
+      return placePowerCardUnderSideQuests(state, ctx);
+    case "PlaceDeckCardsUnder":
+      return placeDeckCardsUnder(state, instruction, focus, ctx, steps);
+    case "PlaceUnderPicked":
+      return placeUnderPicked(state, steps);
+    case "RevealFaceupUnder":
+      return revealFaceupUnder(state, focus, ctx, steps);
+    case "DiscardRandomUnder":
+      return discardRandomUnder(state, instruction, focus, steps);
+    case "TakeFromUnderPicked":
+      return takeFromUnderPicked(state, instruction, focus, steps);
+    case "DamageExhaustedDiscardAttachment":
+      return damageExhaustedDiscardAttachment(state, instruction, focus, ctx, steps);
     default:
       return null;
   }
@@ -108,10 +128,11 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "mordor",
-  verbs: ["AttachTreachery", "ModifyHeld", "AddRandomSetAsideToStaging", "ConvertAttachedAlly", "ReturnConvertedAlly", "ResolveActiveTravel", "KeepDealtShadow", "ResolveHeldShadowEffects", "PlaceResourcePerDiscarded", "RevealFacedownUnder", "BarDamageToEngaged", "ShuffleStagesUnder", "PickLowestDefense", "RevealPowerOfMordor", "PutUnderDial", "DiscardUnderDial", "DiscardCopiesOfLooked", "AttachShadowToAttacker", "BuildCircuit", "PlaceCircuitObjectives", "RacingTest", "PlaceWainridersDamage", "RemoveWainridersDamage", "UndefeatRaceStage", "AdvanceChallengers", "FinishRaceStage", "TrimDeck", "PickSideQuestInEncounter", "ShuffleUnderIntoDecks", "EliminateIfDeckEmpty", "AttachRandomCaptives", "PlaceWardensUnderCamps", "ReleaseWarden", "FreeCampCaptive"],
+  verbs: ["AttachTreachery", "ModifyHeld", "AddRandomSetAsideToStaging", "ConvertAttachedAlly", "ReturnConvertedAlly", "ResolveActiveTravel", "KeepDealtShadow", "ResolveHeldShadowEffects", "PlaceResourcePerDiscarded", "RevealFacedownUnder", "BarDamageToEngaged", "ShuffleStagesUnder", "PickLowestDefense", "RevealPowerOfMordor", "PutUnderDial", "DiscardUnderDial", "DiscardCopiesOfLooked", "AttachShadowToAttacker", "BuildCircuit", "PlaceCircuitObjectives", "RacingTest", "PlaceWainridersDamage", "RemoveWainridersDamage", "UndefeatRaceStage", "AdvanceChallengers", "FinishRaceStage", "TrimDeck", "PickSideQuestInEncounter", "ShuffleUnderIntoDecks", "EliminateIfDeckEmpty", "AttachRandomCaptives", "PlaceWardensUnderCamps", "ReleaseWarden", "FreeCampCaptive", "LimitDeckSize", "ShuffleStagedCodes", "PlacePowerCardUnderSideQuests", "PlaceDeckCardsUnder", "PlaceUnderPicked", "RevealFaceupUnder", "DiscardRandomUnder", "TakeFromUnderPicked", "DamageExhaustedDiscardAttachment"],
   run,
   condition: (state, condition, scope, ctx) => mordorCondition(state, condition, scope) ?? circuitCondition(state, condition, scope) ?? guardCondition(state, condition, scope) ?? controlsOutnumberStaging(state, condition, ctx),
   amount: (state, found, scope, ctx) => discardedTypesAmount(state, found, ctx) ?? circuitAmount(state, found, ctx) ?? archeryTotalAmount(state, found, scope, ctx),
   settle: { sweep: (state, ctx, steps) => circuitSweep(mordorSweep(state, ctx, steps), ctx) },
   combat: { defense: defenderBarredByEngagement },
+  travel: { unpayable: castleTravelUnpayable },
 };

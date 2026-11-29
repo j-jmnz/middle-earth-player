@@ -12,7 +12,7 @@ import { startReveal } from "../../windows/frames.ts";
 import { changeDamageOn } from "../moria/index.ts";
 import { markPicked } from "../play/refs.ts";
 
-/** RevealPowerOfMordor: the first player reveals the top card of the Power of Mordor deck (the card becomes the picked card of the running effect). With no card to reveal, `onEmpty: loseGame` loses the game. */
+/** RevealPowerOfMordor: the first player reveals the top card of the Power of Mordor deck (the card becomes the picked card of the running effect). With no card to reveal, `onEmpty: loseGame` loses the game and `nothing` reveals nothing (22160:A:1). */
 export function revealPowerOfMordor(state: ScenarioState, instruction: Extract<Instruction, { verb: "RevealPowerOfMordor" }>, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (state.lost) return state;
   const removed = instruction.removeDamage;
