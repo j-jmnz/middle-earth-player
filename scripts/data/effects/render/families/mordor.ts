@@ -8,6 +8,14 @@ const HOLDERS: Record<string, string> = {
 };
 
 export const MORDOR_TEMPLATES: Templates = {
+  LimitDeckSize: (i) => ({ text: `the acting player's deck and hand together are brought down to ${i.max} cards when they hold more, by discarding cards from the top of the deck (a smaller deck is left as it is)`, read: ["max"] }),
+  PlacePowerCardUnderSideQuests: () => ({ text: "for each encounter side quest in the staging area, in order, the top card of the Power of Mordor deck is placed faceup under it, out of play and owned by nobody (nothing for a side quest when the deck is empty)", read: [] }),
+  PlaceDeckCardsUnder: (i) => ({ text: `the top ${i.count} cards of the acting player's deck are placed facedown, still his, under the quest stage card (the quest deck) and then under each side quest in the staging area, ${i.count} under each (a deck that runs out places all it has)`, read: ["count"] }),
+  PlaceUnderPicked: () => ({ text: "the card this effect picked before its last pick (a card in a hand) is placed facedown under the last picked card, still its player's (nothing when either pick found no card)", read: [] }),
+  RevealFaceupUnder: () => ({ text: "each card under this card that no player owns is revealed by the acting player as an encounter card that is not from the encounter deck (the cards players placed under it stay)", read: [] }),
+  DiscardRandomUnder: (i) => ({ text: `the acting player discards ${i.count} of his own facedown cards from under this card, picked by the game seed (all of them when fewer); they are the cards this effect looked at`, read: ["count"] }),
+  TakeFromUnderPicked: () => ({ text: "the acting player looks at his own facedown cards under the last picked card and adds the one he chooses to his hand (nothing with none under it)", read: [] }),
+  DamageExhaustedDiscardAttachment: (i, ctx) => ({ text: `${amt(i.amount, ctx)} damage is dealt to each exhausted character in play; then the first player discards one attachment of his choice from each character that took damage and is still in play, a character at a time (nothing from one with none)`, read: ["amount", "left"] }),
   AttachTreachery: (i) => ({
     text: `${i.from === "picked" ? "the card this effect picked last, if it lies in the encounter discard pile and is a treachery," : i.from !== "discardTop" ? str(i.from) : `the topmost${i.trait ? ` ${str(i.trait)}` : ""} treachery in the encounter discard pile (the last card put there; nothing when none lies there)`} is attached to the ${str(i.to)} enemy as an attachment, its When Revealed effects and Surge not resolved (nothing when the enemy is not in play or cannot have it)`,
     read: ["from", "trait", "to"],
@@ -24,7 +32,7 @@ export const MORDOR_TEMPLATES: Templates = {
   PlaceResourcePerDiscarded: (i) => ({ text: `1 resource is placed on this card for each ${str(i.cardType)} card among those this effect discarded from the top of the players' decks, all the decks counted together`, read: ["cardType"] }),
   RevealFacedownUnder: () => ({ text: "each card facedown under this card is revealed by the acting player as an encounter card that is not from the encounter deck (its When Revealed resolves, a location or enemy is added to the staging area)", read: [] }),
   BarDamageToEngaged: (i) => ({ text: `until the end of the round, enemies engaged with the ${i.who === "firstPlayer" ? "first player" : str(i.who)} cannot take damage, read as the table stands (an enemy that engages that player later in the round is held too)`, read: ["who"] }),
-  RevealPowerOfMordor: (i) => ({ text: `${i.removeDamage ? `up to ${(i.removeDamage as { amount: number }).amount} damage token(s) come off the card in play with printed code ${(i.removeDamage as { code: string }).code}, then ` : ""}the first player reveals the top card of the Power of Mordor deck as an encounter card (an objective stays in the staging area, an enemy or a location is added to it; whatever leaves play goes to the encounter discard pile, never back to the deck)${i.onEmpty === "loseGame" ? "; with no card to reveal the players lose the game" : ""}`, read: ["onEmpty", "removeDamage"] }),
+  RevealPowerOfMordor: (i) => ({ text: `${i.removeDamage ? `up to ${(i.removeDamage as { amount: number }).amount} damage token(s) come off the card in play with printed code ${(i.removeDamage as { code: string }).code}, then ` : ""}the first player reveals the top card of the Power of Mordor deck as an encounter card (an objective stays in the staging area, an enemy or a location is added to it; whatever leaves play goes to the encounter discard pile, never back to the deck)${i.onEmpty === "loseGame" ? "; with no card to reveal the players lose the game" : "; with no card to reveal nothing happens"}`, read: ["onEmpty", "removeDamage"] }),
   ShuffleStagesUnder: (i) => ({ text: `the quest cards ${(i.codes as readonly string[]).map(str).join(", ")} are shuffled together on top of the quest deck; the quest then advances in the order of its quest deck, each stage that prints Victory is added to the victory display when it is defeated, and defeating the last one wins the game`, read: ["codes"] }),
   PickLowestDefense: (i, ctx) => ({ text: `the card of the pick with the lowest Defense as the table shows it becomes the picked card (the first player chooses among those tied; nothing is picked when none matches): ${pck(i.pick, ctx)}`, read: ["pick"] }),
   TrimDeck: (i) => ({ text: `the acting player discards cards from the top of his deck until ${i.count} cards are left (a deck of ${i.count} or fewer is left as it is)`, read: ["count"] }),
@@ -64,6 +72,14 @@ export const MORDOR_CONDITIONS: ConditionTemplates = {
 export const MORDOR_CONDITION_SAMPLES: Samples = { circuit: [{ kind: "circuit", is: "ahead" }, { kind: "circuit", is: "sameStage" }, { kind: "circuit", is: "racePassed" }, { kind: "circuit", is: "raceFailed" }], raisedThreatThisRound: [{ kind: "raisedThreatThisRound" }], controlsOutnumberStaging: [{ kind: "controlsOutnumberStaging" }] };
 
 export const MORDOR_SAMPLES: Samples = {
+  LimitDeckSize: [{ verb: "LimitDeckSize", max: 50 }],
+  PlacePowerCardUnderSideQuests: [{ verb: "PlacePowerCardUnderSideQuests" }],
+  PlaceDeckCardsUnder: [{ verb: "PlaceDeckCardsUnder", count: 8 }],
+  PlaceUnderPicked: [{ verb: "PlaceUnderPicked" }],
+  RevealFaceupUnder: [{ verb: "RevealFaceupUnder" }],
+  DiscardRandomUnder: [{ verb: "DiscardRandomUnder", count: 4 }],
+  TakeFromUnderPicked: [{ verb: "TakeFromUnderPicked" }],
+  DamageExhaustedDiscardAttachment: [{ verb: "DamageExhaustedDiscardAttachment", amount: 1 }],
   BuildCircuit: [{ verb: "BuildCircuit" }],
   PlaceCircuitObjectives: [{ verb: "PlaceCircuitObjectives", codes: ["22064", "22065"] }],
   RacingTest: [{ verb: "RacingTest", stat: "defense", result: "straight", base: 1, perStageDone: true }, { verb: "RacingTest", stat: "attack", result: "turn", base: 1 }],
@@ -80,7 +96,7 @@ export const MORDOR_SAMPLES: Samples = {
   ResolveHeldShadowEffects: [{ verb: "ResolveHeldShadowEffects" }],
   PlaceResourcePerDiscarded: [{ verb: "PlaceResourcePerDiscarded", cardType: "event" }],
   RevealFacedownUnder: [{ verb: "RevealFacedownUnder" }],
-  RevealPowerOfMordor: [{ verb: "RevealPowerOfMordor", onEmpty: "loseGame" }],
+  RevealPowerOfMordor: [{ verb: "RevealPowerOfMordor", onEmpty: "loseGame" }, { verb: "RevealPowerOfMordor", onEmpty: "nothing" }],
   ShuffleStagesUnder: [{ verb: "ShuffleStagesUnder", codes: ["21081", "21083", "21084", "21085"] }],
   PickLowestDefense: [{ verb: "PickLowestDefense", pick: { type: "enemy", control: "any", staging: true, trait: "Easterling" } }],
   PutUnderDial: [{ verb: "PutUnderDial", count: 10 }, { verb: "PutUnderDial", count: 3, underCard: true }],

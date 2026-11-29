@@ -18,6 +18,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import { lastPicked } from "../../interpret/player-verbs.ts";
 import { defeatSideQuest } from "../sidequests/quest.ts";
 import { hasSideQuests, isSideQuest, sideQuestPoints, stagedSideQuests } from "./night-quest.ts";
+import { mordorMainChoosable } from "../mordor/castle.ts";
 import { attackNowFromStaging } from "../south/watcher.ts";
 import type { Focus } from "../index.ts";
 
@@ -47,7 +48,7 @@ export function askCurrentQuest(state: ScenarioState, ctx: ReduceContext, steps:
   const choose: Instruction = {
     verb: "Choose",
     who: "firstPlayer",
-    options: [{ id: MAIN_QUEST, instructions: [] }, ...staged.map((id) => ({ id, instructions: [{ verb: "MakeCurrentQuest" as const, card: id }] }))],
+    options: [...(mordorMainChoosable(marked) ? [{ id: MAIN_QUEST, instructions: [] }] : []), ...staged.map((id) => ({ id, instructions: [{ verb: "MakeCurrentQuest" as const, card: id }] }))],
   };
   return pushEffectFrame(marked, { frame: "forced", sourceId: first, actor: marked.firstPlayer, peril: false, effectId: "sideQuests:current", instructions: [choose], cancel: null, blockCancel: null, cause: ruleCause("emce.side-quests-in-play") }, steps);
 }
