@@ -2,9 +2,6 @@
 // No sentence here says anything of a Storm the Castle card's B side: the side stays hidden until the card is flipped.
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
-/** The titles of the four Storm the Castle side quests on their B side, shown once the card is flipped (the scans print them; side A has the one title for all four). */
-export const STORM_B_NAMES: Readonly<Record<string, string>> = { "22161": "Castle Garrison", "22162": "Lethal Counterattack", "22163": "No Quarter", "22164": "Stronghold of Mordor" };
-
 /** The who of a seat: "you" solo, "Player 2" two-handed. */
 export const seatWho = (seats: number, seat: number): string => (seats > 1 ? `Player ${seat + 1}` : "you");
 

@@ -926,9 +926,12 @@
         "code": "22161"
       },
       "set": {
-        "questPoints": 6
+        "questPoints": 6,
+        "back": {
+          "name": "Castle Garrison"
+        }
       },
-      "reason": "Hall of Beorn gives the stage Castle Garrison no quest points. The scan of side B (the revealed stage) prints a quest points box of 6 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated.",
+      "reason": "Hall of Beorn gives the stage Castle Garrison no quest points. The scan of side B (the revealed stage) prints a quest points box of 6 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated. The scan also prints the title Castle Garrison on side B (side A prints Storm the Castle on all four).",
       "source": "scan 22161.B (data/printed/vengeance-of-mordor.json)"
     },
     {
@@ -936,9 +939,12 @@
         "code": "22162"
       },
       "set": {
-        "questPoints": 10
+        "questPoints": 10,
+        "back": {
+          "name": "Lethal Counterattack"
+        }
       },
-      "reason": "Hall of Beorn gives the stage Lethal Counterattack no quest points. The scan of side B (the revealed stage) prints a quest points box of 10 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated.",
+      "reason": "Hall of Beorn gives the stage Lethal Counterattack no quest points. The scan of side B (the revealed stage) prints a quest points box of 10 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated. The scan also prints the title Lethal Counterattack on side B (side A prints Storm the Castle on all four).",
       "source": "scan 22162.B (data/printed/vengeance-of-mordor.json)"
     },
     {
@@ -946,9 +952,12 @@
         "code": "22163"
       },
       "set": {
-        "questPoints": 12
+        "questPoints": 12,
+        "back": {
+          "name": "No Quarter"
+        }
       },
-      "reason": "Hall of Beorn gives the stage No Quarter no quest points. The scan of side B (the revealed stage) prints a quest points box of 12 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated.",
+      "reason": "Hall of Beorn gives the stage No Quarter no quest points. The scan of side B (the revealed stage) prints a quest points box of 12 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated. The scan also prints the title No Quarter on side B (side A prints Storm the Castle on all four).",
       "source": "scan 22163.B (data/printed/vengeance-of-mordor.json)"
     },
     {
@@ -956,9 +965,12 @@
         "code": "22164"
       },
       "set": {
-        "questPoints": 8
+        "questPoints": 8,
+        "back": {
+          "name": "Stronghold of Mordor"
+        }
       },
-      "reason": "Hall of Beorn gives the stage Stronghold of Mordor no quest points. The scan of side B (the revealed stage) prints a quest points box of 8 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated.",
+      "reason": "Hall of Beorn gives the stage Stronghold of Mordor no quest points. The scan of side B (the revealed stage) prints a quest points box of 8 and Victory 10 (side A prints none; the build sets the value on the card and its back, and side A flips at once), so progress can be placed on the revealed stage and it can be defeated. The scan also prints the title Stronghold of Mordor on side B (side A prints Storm the Castle on all four).",
       "source": "scan 22164.B (data/printed/vengeance-of-mordor.json)"
     },
     {

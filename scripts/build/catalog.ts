@@ -198,6 +198,7 @@ function cardRow(card: Card, knownPacks: ReadonlySet<string>, scans: { fronts: R
     errata: card.errata,
     imagesrc: pictureOf(card, scans.fronts),
     back_imagesrc: backPictureOf(card, scans.backs),
+    back_name: card.back?.name ?? null,
     deck_legal: bit(card.deckLegal),
     campaign_id: campaignOfPacks(packCodes),
   });
