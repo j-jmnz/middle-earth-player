@@ -9,10 +9,15 @@ import { holds } from "../../rules/interpret/conditions.ts";
 import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 import { screens } from "../../../test/scenarios/the-fortress-of-nurn/screens.ts";
 import { slotNumbers } from "../cards/card-effects.ts";
+import { previewCards } from "../cards/table-preview.ts";
+import { shownName } from "../cards/shown-name.ts";
 import { captionOf, fitsCaption } from "../chrome/top-bar-layout.ts";
 import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { secondPilesOf } from "../store/pile-ids.ts";
 import { ASKS } from "../words/asks/the-fortress-of-nurn.ts";
+import { nightBranchWords, nightChooseNote, nightIsCurrentChoice } from "../words/scenarios/night.ts";
+import { wilderlandBranchNow } from "../words/scenarios/wilderland.ts";
+import type { Instruction } from "../../catalog/boundary.ts";
 
 const ID = "the-fortress-of-nurn";
 const built = (layout: Layout) => tableFromLayout(ID, { phase: "Quest", stage: "22159", side: "B", ...layout });
@@ -63,7 +68,10 @@ describe("Thane Ulchor's dials", () => {
     const none = dialsOf({ stage: "22160", progress: 0, staging: ["22148"] })[0];
     expect(none?.limit).toBeUndefined();
     expect(none?.warn?.words).toContain("no progress");
-    expect(none?.note).toContain("with no progress he takes no damage");
+    expect(none?.note).toContain("takes no more damage than the 0 progress on this stage (0: none)");
+    // The tap shows the stage first (the cap is its progress), then Thane Ulchor.
+    expect(none).toMatchObject({ cardId: expect.any(String), extra: [expect.any(String)] });
+    expect(none?.cardId).not.toBe(none?.extra?.[0]);
   });
 });
 
@@ -99,6 +107,21 @@ describe("the cards under the Castle side quests", () => {
     expect(seatMarks(solo.state, solo.ctx)).toMatchObject([{ seat: 0, label: "Under 2" }]);
     expect(seatMarks(solo.state, solo.ctx)[0]?.note).toContain("You have 2 cards of your deck");
     expect(seatMarks(built({ staging: ["22161"] }).state, built({ staging: ["22161"] }).ctx)).toEqual([]);
+  });
+
+  it("22149:A:1 captions a seat's mark with its seat when the whole label fits, and with the bare count only when it does not", () => {
+    const many = Array.from({ length: 32 }, () => ({ code: "filler", to: "22161", owner: 0 }));
+    const marks = [UNDER, many].map((under) => seatMarks(built({ seats: 2, staging: ["22161", "22162"], under }).state, built({ seats: 2, staging: ["22161", "22162"], under }).ctx)[0]);
+    for (const mark of marks) {
+      expect(mark?.short == null, mark?.label).toBe(fitsCaption(mark?.label ?? ""));
+      expect(fitsCaption(captionOf(mark?.label ?? "", mark?.short)), mark?.label).toBe(true);
+    }
+    expect(captionOf(marks[1]?.label ?? "", marks[1]?.short)).toBe(fitsCaption(marks[1]?.label ?? "") ? "P1 \u00b7 Under 32" : "Under 32");
+    // Solo the label has no seat and fits whole: no short form; two-handed "P1 · Under 2" does not fit the disc's caption, so the bare count stands in.
+    const solo = built({ staging: ["22161"], under: UNDER.slice(0, 2) });
+    expect(seatMarks(solo.state, solo.ctx)[0]).toMatchObject({ label: "Under 2" });
+    expect(seatMarks(solo.state, solo.ctx)[0]?.short).toBeUndefined();
+    expect(marks[0]).toMatchObject({ label: "P1 \u00b7 Under 2", short: "Under 2" });
   });
 
   it("22159:A:1 counts the cards under the quest deck in the note, not in the label", () => {
@@ -183,5 +206,86 @@ describe("the shot moments", () => {
   it("each names a printed line and builds a table with its dials", () => {
     expect(screens.map((moment) => moment.name)).toEqual(expect.arrayContaining(["castles-and-ulchor", "under-the-castle-quests", "final-confrontation"]));
     for (const moment of screens) expect(moment.note, moment.name).toMatch(/\d{5}:[AB]:\d/);
+  });
+});
+
+// The first player's choice of the current quest at stage 1B: the main quest is not offered, and the four Storm the Castle cards share one title and show no B side.
+describe("the current-quest choice at stage 1B", () => {
+  const STORMS = ["22161", "22162", "22163", "22164"];
+  const choice = (made: ReturnType<typeof built>): Extract<Instruction, { verb: "Choose" }> => ({ verb: "Choose", who: "firstPlayer", options: STORMS.map((code) => ({ id: idOf(made.state, code), instructions: [{ verb: "MakeCurrentQuest" as const, card: idOf(made.state, code) }] })) });
+  const names = (made: ReturnType<typeof built>) => ({ card: (id: string) => made.cards.get(made.state.cards[id]?.code ?? "")?.name ?? id, code: (code: string) => made.cards.get(code)?.name ?? code });
+  const sheet = (layout: Layout = {}) => {
+    const made = built({ progress: 3, staging: ["22148", ...STORMS], ...layout });
+    const game = { ...made.state, window: { kind: "choose" as const, seat: 0, options: [], cardIds: [] } as never };
+    const choose = choice(made);
+    const now = { ...wilderlandBranchNow(game, made.ctx, choose, 0, null) };
+    return { made, game, choose, now, rows: choose.options.map((option) => nightBranchWords(choose, option.id, names(made), null, now) ?? ""), note: nightChooseNote(choose, game, made.ctx, names(made)) ?? "" };
+  };
+
+  it("22159:B:2 names no quest points of a hidden B side and tells the four cards apart by their place in the staging area", () => {
+    const { rows, made, choose } = sheet();
+    expect(nightIsCurrentChoice(choose)).toBe(true);
+    expect(rows).toEqual(["Make 1st Storm the Castle current (0 progress)", "Make 2nd Storm the Castle current (0 progress)", "Make 3rd Storm the Castle current (0 progress)", "Make 4th Storm the Castle current (0 progress)"]);
+    // The place is the table's order: the staging area's, the same ids the cards lie in.
+    const order = made.state.staging.filter((id) => STORMS.includes(made.state.cards[id]?.code ?? ""));
+    expect(choose.options.map((option) => option.id)).toEqual(expect.arrayContaining(order));
+    for (const row of rows) expect(row).not.toMatch(/\b(of|\/) ?(6|10|12|8)\b|[A-Z]\d+/);
+  });
+
+  it("22159:B:2 says the main quest is not offered and why, never a raw id and never a choice of no current quest", () => {
+    const { note } = sheet();
+    expect(note).toContain("Choose 1 of the 4 side quests in the staging area to be the current quest");
+    expect(note).toContain("Assault on Dol Rhugar has 3 progress: it cannot be the current quest");
+    expect(note).not.toContain("no current quest");
+    expect(note).not.toMatch(HIDDEN);
+  });
+
+  it("22159:B:2 gives a flipped Castle its own quest points and title", () => {
+    const made = built({ progress: 3, staging: ["22148", ...STORMS] });
+    const flipped = updateCard(made.state, idOf(made.state, "22162"), { face: "B" });
+    const game = { ...flipped, window: { kind: "choose" as const, seat: 0, options: [], cardIds: [] } as never };
+    const choose = choice(made);
+    expect(wilderlandBranchNow(game, made.ctx, choose, 0, null).quests?.[idOf(game, "22162")]).toBe("0 of 10 progress");
+    expect(wilderlandBranchNow(game, made.ctx, choose, 0, null).named?.[idOf(game, "22162")]).toBeUndefined();
+    expect(shownName("22162.B", made.cards.get("22162"))).toBe("Lethal Counterattack");
+    expect(shownName("22162", made.cards.get("22162"))).toBe("Storm the Castle");
+  });
+});
+
+describe("the preview of a Storm the Castle", () => {
+  const preview = (layout: Layout, code = "22161") => {
+    const made = built({ seats: 2, staging: ["22161", "22162"], under: UNDER, ...layout });
+    const id = idOf(made.state, code);
+    const cards = previewCards(made.state, made.ctx, id, (key) => ({ name: shownName(key, made.cards.get(key.replace(/\.B$/, ""))), source: null }), (cardId) => made.cards.get(made.state.cards[cardId]?.code ?? "")?.name ?? cardId).cards;
+    return { made, id, card: cards[0] };
+  };
+
+  it("22161:A:1 offers no Details while its B side is hidden and shows neither its quest points nor its code in a line", () => {
+    const { card } = preview({});
+    expect(card?.sealed).toBe(true);
+    const words = [card?.title, card?.detail, card?.text, ...(card?.effects ?? []), ...(card?.tokens ?? []), card?.name].join(" ");
+    expect(words).not.toMatch(HIDDEN);
+    expect(words).not.toMatch(/\b(6|10|12|8) (quest points|progress)|\/ ?(6|10|12|8)\b/);
+  });
+
+  it("22161:A:1 says each seat's cards under it and where they go, and names the faceup Power of Mordor card", () => {
+    const { card } = preview({});
+    expect(card?.detail).toContain("Player 1: 2 cards facedown under it. When it is defeated they are shuffled into Player 1's deck.");
+    expect(card?.detail).toContain("Faceup under it:");
+    expect(card?.detail).not.toContain("back to hand");
+    const solo = preview({ seats: 1, under: UNDER.slice(0, 2) });
+    expect(solo.card?.detail).toContain("2 cards facedown under it. When it is defeated they are shuffled into your deck.");
+  });
+
+  it("22161:A:1 offers Details again once the card is flipped", () => {
+    const made = built({ staging: ["22161"] });
+    const flipped = updateCard(made.state, idOf(made.state, "22161"), { face: "B" });
+    const card = previewCards(flipped, made.ctx, idOf(flipped, "22161"), () => ({ name: "x", source: null }), () => "x").cards[0];
+    expect(card?.sealed).toBeUndefined();
+  });
+
+  it("22161:A:1 counts the Power of Mordor card in the count form of the pill", () => {
+    const made = built({ seats: 2, staging: ["22161", "22162"], under: UNDER });
+    expect(slotNumbers(made.state, made.ctx, idOf(made.state, "22161")).under).toMatchObject({ count: 2, countText: "2+1" });
   });
 });

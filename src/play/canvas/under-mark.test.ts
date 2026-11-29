@@ -137,6 +137,20 @@ describe("the counted pill and a two-line name", () => {
   });
 });
 
+describe("the counted pill and a name of three lines", () => {
+  it("belowName: a third line of the name lowers the line the lifted pill must clear, and a name of two lines or fewer is as before", () => {
+    const height = 2 * TOKEN + 2 + FOOT_ROW + (NAME_BOTTOM + 14 + NAME_BOTTOM) / 2;
+    const foot = underMarkTop(height, 1, false, false);
+    // The lifted row stands one pill and 2 pt above the foot row: it clears a two-line name here but not a three-line one.
+    expect(underMarkTop(height, 1, true, false, true, 2)).toBeLessThan(foot);
+    expect(underMarkTop(height, 1, true, false, true, 3)).toBe(foot);
+    expect(underMarkTop(height, 1, true, false, true, 1)).toBe(underMarkTop(height, 1, true, false, true));
+    expect(underMarkTop(height, 1, true, false, true, 2)).toBe(underMarkTop(height, 1, true, false, true));
+    // The box reads the same count.
+    expect(underMarkBox({ x: 0, y: 0, w: 60, h: height }, 40, 6, 1, { counted: true, belowName: true, nameRows: 3 }).y).toBe(foot);
+  });
+});
+
 describe("underMarkText", () => {
   const mark = { text: "Under: Borlach", short: "Borlach" };
   const say = (card: number, withMark = mark) => underMarkText(withMark, width(withMark.text), width(withMark.short ?? ""), card, 1);

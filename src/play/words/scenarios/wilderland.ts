@@ -21,7 +21,7 @@ import { fateAsk, fateBranchRows, fateBranchWords, fateChooseNote } from "./fate
 import { boonHeroAsk } from "./angmar/angmar-table.ts";
 import { dragonSicknessAsk, gundabadAsk, gundabadBranchWords, gundabadChooseNote } from "./gundabad.ts";
 import { armiesBranchRows, armiesBranchWords, armiesChooseNote } from "./the-hobbit/armies.ts";
-import { nightAsk, nightBranchWords, nightChooseNote, nightMainNow, nightQuestsNow } from "./night.ts";
+import { nightAsk, nightBranchWords, nightChooseNote, nightMainNow, nightQuestNames, nightQuestsNow } from "./night.ts";
 import { rhovanionAsk, rhovanionBranchWords, rhovanionChooseNote } from "./rhovanion.ts";
 import { askedSeat, seatSays } from "../seat.ts";
 import { assignDamageWords } from "./south.ts";
@@ -234,7 +234,7 @@ function distributeBranch(option: Extract<Instruction, { verb: "Choose" }>["opti
 }
 
 /** The numbers a Choose states for its branches now: how many cards each count finds for the seat choosing, and the amounts read from the table. */
-export function wilderlandBranchNow(game: ScenarioState, ctx: ReduceContext, choose: Extract<Instruction, { verb: "Choose" }>, seat: number, sourceId: string | null): Pick<BranchNow, "counted" | "quests" | "rows"> {
+export function wilderlandBranchNow(game: ScenarioState, ctx: ReduceContext, choose: Extract<Instruction, { verb: "Choose" }>, seat: number, sourceId: string | null): Pick<BranchNow, "counted" | "quests" | "named" | "rows"> {
   const counted: Record<string, number> = {};
   for (const option of choose.options) {
     const step = countedBranch(option, choose);
@@ -247,9 +247,10 @@ export function wilderlandBranchNow(game: ScenarioState, ctx: ReduceContext, cho
     if (spread) counted[option.id] = resolveAmount(game, spread.amount, frameScope(game, seat, sourceId), ctx);
   }
   const quests = nightQuestsNow(game, ctx, choose);
+  const named = nightQuestNames(game, ctx, choose);
   const main = nightMainNow(game, ctx, choose);
   const rows = { ...framsburgBranchNow(game, ctx, choose, seat), ...fateBranchRows(game, ctx, choose, sourceId), ...armiesBranchRows(game, ctx, choose) };
-  return { ...(Object.keys(counted).length > 0 ? { counted } : {}), ...(quests ? { quests } : {}), ...(main ? { main } : {}), ...(Object.keys(rows).length > 0 ? { rows } : {}) };
+  return { ...(Object.keys(counted).length > 0 ? { counted } : {}), ...(quests ? { quests } : {}), ...(named ? { named } : {}), ...(main ? { main } : {}), ...(Object.keys(rows).length > 0 ? { rows } : {}) };
 }
 
 /** A branch that counts cards, with the number now: "Raise your threat by 3 (1 for each ally you control)", "Deal 1 damage to each ally you control (3)". Null for any other branch. */

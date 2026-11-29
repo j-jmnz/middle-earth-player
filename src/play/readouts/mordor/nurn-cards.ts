@@ -7,7 +7,7 @@ import { cardsUnder } from "../../../rules/core/zones.ts";
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import { heldUnder } from "../../../rules/families/mordor/dial.ts";
 import type { UnderMark } from "../../cards/card-effects.ts";
-import { pillSpeech, pillText, seatWho } from "./nurn-words.ts";
+import { castleHeldWords, castlePowerWords, pillCount, pillSpeech, pillText, seatWho, stormOrdinal } from "./nurn-words.ts";
 
 export const NURN = "the-fortress-of-nurn";
 /** The four Storm the Castle side quests: the same A side, a different side quest on the B side. */
@@ -28,10 +28,35 @@ export function perSeat(game: ScenarioState, held: readonly string[]): string[] 
 export function nurnMark(game: ScenarioState, ctx: ReduceContext, cardId: string): UnderMark | null {
   const card = game.cards[cardId];
   if (game.scenarioId !== NURN || !card) return null;
-  const held = heldUnder(game, cardId);
   if (!STORMS.has(card.code)) return null;
+  const held = heldUnder(game, cardId);
   const power = cardsUnder(game, cardId).find((id) => game.cards[id]?.owner == null);
   const name = power ? printedOf(ctx.cards, game.cards[power]?.code ?? "").name : null;
   if (held.length === 0 && !power) return null;
-  return { text: pillText(held.length, power != null), loses: false, speech: pillSpeech(held.length, perSeat(game, held), name), count: held.length, belowName: true };
+  return { text: pillText(held.length, power != null), loses: false, speech: pillSpeech(held.length, perSeat(game, held), name), count: held.length, countText: pillCount(held.length, power != null), belowName: true };
+}
+
+/** The place of a Storm the Castle among the four in the staging area, in the order the table draws them (the staging area's order), or null for another card. */
+function stormPlace(game: ScenarioState, cardId: string): number | null {
+  if (game.scenarioId !== NURN) return null;
+  const at = game.staging.filter((id) => STORMS.has(game.cards[id]?.code ?? "")).indexOf(cardId);
+  return at < 0 ? null : at;
+}
+
+/** A Storm the Castle that lies on its A side, named by its place in the staging area ("2nd Storm the Castle"): the four share a title, and the order of the staging area never tells their B sides apart. Null for any other card, and for one flipped. */
+export function stormName(game: ScenarioState, cardId: string, name: string): string | null {
+  const card = game.cards[cardId];
+  const place = stormPlace(game, cardId);
+  return card && place != null && stormHidden(game, card) ? stormOrdinal(place, name) : null;
+}
+
+/** The lines the preview of a Storm the Castle adds to its text: each seat's facedown cards under it, and the faceup Power of Mordor card by name. Null for any other card and while nothing lies under it. */
+export function nurnDetail(game: ScenarioState, ctx: ReduceContext, cardId: string): string | null {
+  const card = game.cards[cardId];
+  if (game.scenarioId !== NURN || !card || !STORMS.has(card.code)) return null;
+  const held = heldUnder(game, cardId);
+  const lines = Array.from({ length: game.seatCount }, (_, seat) => ({ seat, count: held.filter((id) => game.cards[id]?.owner === seat).length })).filter((row) => row.count > 0).map((row) => castleHeldWords(game.seatCount, row.seat, row.count));
+  const power = cardsUnder(game, cardId).find((id) => game.cards[id]?.owner == null);
+  if (power) lines.push(castlePowerWords(printedOf(ctx.cards, game.cards[power]?.code ?? "").name));
+  return lines.length > 0 ? lines.join(" ") : null;
 }

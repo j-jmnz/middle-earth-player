@@ -72,6 +72,8 @@ export type PreviewCard = {
   lostIsland?: boolean;
   // The card is a facedown Reanimated Dead: the preview says what it is on paper and Details (which would open the card behind it) is not offered.
   faceless?: boolean;
+  // The card lies on a side whose back is still hidden (a Storm the Castle before its flip): Details, which opens the whole card with its B side, is not offered.
+  sealed?: boolean;
   // The keyword chips under the name (preview-keywords.ts): keywords now, then timing words (`timing`); `lost` is a printed keyword an effect took away.
   keywords?: readonly PreviewKeyword[];
 };
@@ -254,7 +256,7 @@ export function CardPreview({
       </Animated.View>
     </GestureDetector>
   );
-  const buttons = onDetails && shown.lostIsland !== true && shown.faceless !== true ? (
+  const buttons = onDetails && shown.lostIsland !== true && shown.faceless !== true && shown.sealed !== true ? (
     <SecondaryButton
       label="Details"
       testID="card-preview-details"

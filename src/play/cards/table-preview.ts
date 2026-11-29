@@ -1,5 +1,6 @@
 // What a long press on a table card shows (card-preview.tsx): the card, the cards attached to it and its face-up shadow cards,
 // each with the effects on it now, opened on the card that was pressed. Pure: the screen hands over how a code is pictured.
+import { stormHidden } from "../readouts/mordor/nurn-cards.ts";
 import { umbarDetail, underAlleywayRole } from "../readouts/haradrim/umbar.ts";
 import { capturedRole } from "../readouts/haradrim/captured.ts";
 import { guardedRole } from "../readouts/haradrim/staged.ts";
@@ -180,7 +181,7 @@ export function previewCards(
       const up: PreviewCard = { code: card.code, ...described, text: sides[card.face === "B" ? "B" : "A"], ...(tokens.length > 0 ? { tokens } : {}), effects, role: role ?? `Side ${card.face === "B" ? "B" : "A"}`, ...(note ? { note } : {}) };
       return [up, { code: card.code, ...back, text: sides[other], effects: [], role: `Side ${other}` }];
     }
-    return [{ code: card.code, ...described, ...(keywords.length > 0 ? { keywords } : {}), ...(tokens.length > 0 ? { tokens } : {}), ...(detail ? { detail } : {}), ...questTitle(game, ctx, id, described.name, line), ...turned, ...steps, effects, ...(lostIsland ? { lostIsland } : {}), ...(role ? { role } : {}), ...(note ? { note } : {}), ...(refusal && note === refusal ? { noteTitle: "Cannot be chosen now" } : {}), ...(clock && note === clock ? { noteTitle: "End of the round" } : {}) }];
+    return [{ code: card.code, ...described, ...(keywords.length > 0 ? { keywords } : {}), ...(tokens.length > 0 ? { tokens } : {}), ...(detail ? { detail } : {}), ...questTitle(game, ctx, id, described.name, line), ...turned, ...steps, effects, ...(lostIsland ? { lostIsland } : {}), ...(stormHidden(game, card) ? { sealed: true } : {}), ...(role ? { role } : {}), ...(note ? { note } : {}), ...(refusal && note === refusal ? { noteTitle: "Cannot be chosen now" } : {}), ...(clock && note === clock ? { noteTitle: "End of the round" } : {}) }];
   });
   // The pressed card's place among the cards: each id before it gave none, one, or two (a contract's two sides).
   const pressed = Math.max(0, ids.indexOf(cardId));

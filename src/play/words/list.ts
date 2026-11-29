@@ -14,7 +14,7 @@ export const plural = (count: number, one: string, many = `${one}s`): string => 
 /** "Event · Tactics", or null when the printing is not known. */
 export function kindWords(printed: Pick<PrintedCard, "type" | "sphere"> | undefined): string | null {
   if (!printed) return null;
-  const type = printed.type === "player-side-quest" ? "Side quest" : capital(printed.type);
+  const type = printed.type === "player-side-quest" ? "Side quest" : capital(printed.type.replace(/-/g, " "));
   return printed.sphere ? `${type} · ${capital(printed.sphere)}` : type;
 }
 

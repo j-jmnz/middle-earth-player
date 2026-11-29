@@ -181,7 +181,7 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "setAsideForPool":
       return setAsideLine(names.card(step.sourceId), names.card(step.cardId));
     case "placeUnder":
-      return `${player(step.seat)} puts a card from their hand facedown underneath ${names.card(step.hostId)}`;
+      return step.count != null ? `${player(step.seat)} places ${step.count} ${step.count === 1 ? "card" : "cards"} facedown under ${names.card(step.hostId)}` : `${player(step.seat)} puts a card from their hand facedown underneath ${names.card(step.hostId)}`;
     case "poison":
       return poisonLine(names.card(step.targetId), step.count, step.of);
     case "unconscious":

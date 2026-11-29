@@ -11,6 +11,7 @@ import { sideQuestPoints } from "../../../rules/families/wilderland/night-quest.
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import type { GameEvent } from "../../../rules/windows/frame-types.ts";
 import type { ReduceContext } from "../../../rules/interpret/interpret.ts";
+import { stormHidden, stormName } from "../../readouts/mordor/nurn-cards.ts";
 import { undefendedDamage } from "../../store/foresight.ts";
 
 import type { BranchNow } from "./aflame.ts";
@@ -26,8 +27,9 @@ const HILL = "Hrogar's Hill";
 // Which of the scenario's choices a Choose is, from the instructions of its options; null for another Choose.
 function kindOf(choose: Choose): Kind | null {
   const [first, second] = choose.options;
+  // The first player's choice of the current quest: the main quest (absent while the table holds `mainNotChoosable`) and side quests to make current.
+  if (first && choose.options.every((option) => option.id === MAIN_QUEST || option.instructions[0]?.verb === "MakeCurrentQuest") && choose.options.some((option) => option.id !== MAIN_QUEST)) return "current";
   if (!first || !second) return null;
-  if (first.id === MAIN_QUEST && choose.options.every((option) => option.id === MAIN_QUEST || option.instructions[0]?.verb === "MakeCurrentQuest")) return "current";
   const damages = (option: Choose["options"][number], amount: number): boolean => option.instructions.some((step) => step.verb === "DamageCard" && step.target === "questStage" && step.amount === amount);
   if (choose.options.length === 2 && first.id === "hill" && second.id === "attack" && damages(first, 3) && second.instructions[0]?.verb === "ImmediateAttackBy") return "thrall";
   if (choose.options.length === 2 && first.id === "hero" && second.id === "hill" && damages(second, 3) && first.instructions.some((step) => step.verb === "DamageCard" && step.amount === 2)) return "orc";
@@ -59,18 +61,34 @@ export function nightQuestsNow(game: ScenarioState, ctx: ReduceContext, choose: 
     const step = option.instructions[0];
     const quest = step?.verb === "MakeCurrentQuest" ? game.cards[step.card] : undefined;
     if (!quest) continue;
-    const points = sideQuestPoints(game, quest, ctx.cards);
+    // A Storm the Castle lying on its A side shows no quest points: they are printed on the B side, which stays hidden until the flip.
+    const points = stormHidden(game, quest) ? null : sideQuestPoints(game, quest, ctx.cards);
     const attacks = ctx.effects.some((effect) => effect.cardCode === quest.code && effect.trigger === "becameCurrentQuest" && effect.instructions.some((entry) => entry.verb === "AttackFromStaging"));
     found[option.id] = `${points == null ? `${quest.progress} progress` : `${quest.progress} of ${points} progress`}${attacks ? "; Dagnir then attacks the first player" : ""}`;
   }
   return Object.keys(found).length > 0 ? found : null;
 }
 
+/** Whether a Choose is the first player's choice of the current quest at the beginning of the quest phase (emce.side-quests-in-play). */
+export const nightIsCurrentChoice = (choose: Choose): boolean => kindOf(choose) === "current";
+
+/** The names the first player's choice of the current quest gives the side quests that share a title with no B side to tell them apart ("1st Storm the Castle"): by option id; null with none. */
+export function nightQuestNames(game: ScenarioState, ctx: ReduceContext, choose: Choose): Record<string, string> | null {
+  const found: Record<string, string> = {};
+  for (const option of choose.options) {
+    const step = option.instructions[0];
+    const quest = step?.verb === "MakeCurrentQuest" ? game.cards[step.card] : undefined;
+    const named = quest ? stormName(game, quest.id, printedOf(ctx.cards, quest.code).name) : null;
+    if (named) found[option.id] = named;
+  }
+  return Object.keys(found).length > 0 ? found : null;
+}
+
 /** The main quest card the first player's question is about, and whether it cannot be the current quest in the quest phase (Secrets of Rhudaur, 10094:B:3): declining the side quests then leaves no current quest. Null for another Choose. */
-export function nightMainNow(game: ScenarioState, ctx: ReduceContext, choose: Choose): { name: string; barred: boolean } | null {
+export function nightMainNow(game: ScenarioState, ctx: ReduceContext, choose: Choose): { name: string; barred: boolean; offered: boolean; progress: number } | null {
   if (kindOf(choose) !== "current") return null;
   const stage = game.questStage ? game.cards[game.questStage] : undefined;
-  return stage ? { name: printedOf(ctx.cards, stage.code).name, barred: flagged(game, stage.id, "cannotBeCurrentQuest") } : null;
+  return stage ? { name: printedOf(ctx.cards, stage.code).name, barred: flagged(game, stage.id, "cannotBeCurrentQuest"), offered: choose.options.some((option) => option.id === MAIN_QUEST), progress: stage.progress } : null;
 }
 
 /** The sentence over a Choose of Fire in the Night: the first player's choice of the current quest (emce.side-quests-in-play), The Dragon's Thrall (19075:A:1), Orc of the Flame (19076:A:1) and Fortify the Defense (19067:A:2). Null for any other Choose. */
@@ -84,6 +102,8 @@ export function nightChooseNote(choose: Choose, game: ScenarioState, ctx: Reduce
     const quests = choose.options.filter((option) => option.id !== MAIN_QUEST).length;
     const main = nightMainNow(game, ctx, choose);
     const side = quests === 1 ? "the side quest in the staging area" : `1 of the ${quests} side quests in the staging area`;
+    // The main quest is not on the list (the table holds `mainNotChoosable`): a side quest must be chosen, and the note says why the main quest is not offered.
+    if (main && !main.offered) return say(`choose ${side} to be the current quest until the end of the phase. ${main.name} has ${main.progress} progress: it cannot be the current quest. Progress goes on the active location first, then on the side quest chosen. Progress beyond its quest points is discarded.`);
     if (main?.barred) return say(`make ${side} the current quest until the end of the phase, or have no current quest this phase? ${main.name} cannot be the current quest. Progress goes on the active location first, then on the side quest chosen; with no current quest, progress beyond the active location's quest points is discarded.`);
     const name = main?.name ?? HILL;
     return say(`make ${side} the current quest until the end of the phase, or keep ${name}? Progress goes on the active location first, then on the current quest instead of ${name}. Progress beyond its quest points is discarded.`);
@@ -104,7 +124,7 @@ export function nightBranchWords(choose: Choose, optionId: string, names: Choice
   if (kind === "current") {
     if (optionId === MAIN_QUEST) return now?.main?.barred ? "Have no current quest this phase" : `Keep ${now?.main?.name ?? HILL} as the current quest`;
     const held = now?.quests?.[optionId];
-    return `Make ${names.card(optionId)} current${held ? ` (${held})` : ""}`;
+    return `Make ${now?.named?.[optionId] ?? names.card(optionId)} current${held ? ` (${held})` : ""}`;
   }
   // `source` is the card's name, as the branch words are handed it.
   if (kind === "thrall") return optionId === "hill" ? `Deal ${hillDamage(choose, "hill")} damage to ${HILL}` : `${source ?? "The Dragon's Thrall"} makes an immediate attack against you`;

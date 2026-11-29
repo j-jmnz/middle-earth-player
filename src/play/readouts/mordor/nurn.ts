@@ -9,6 +9,7 @@ import { heldUnder } from "../../../rules/families/mordor/dial.ts";
 import { frameScope, resolveAmount } from "../../../rules/interpret/amounts.ts";
 import type { ReduceContext } from "../../../rules/interpret/interpret.ts";
 import type { Amount } from "../../../catalog/boundary.ts";
+import { fitsCaption } from "../../chrome/top-bar-layout.ts";
 import { cardsOf, type TableDial } from "../dials.ts";
 import type { HandMark } from "../isengard.ts";
 import { roundCapDial } from "../round-cap.ts";
@@ -43,7 +44,7 @@ export function nurnDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code
   if (stage?.code === STAGE_TWO && stage.face === "B" && ulchor) {
     const hitPoints = modifiedStat(game, ulchor, "hitPoints", ctx.cards);
     const full = ulchor.damage >= stage.progress;
-    dials.push({ id: "damage", testID: "nurn-damage", label: "Damage", name: `Damage on ${nameOf(ULCHOR)}, no more than the progress on the stage:`, value: ulchor.damage, ...(stage.progress > 0 ? { limit: stage.progress, limitWords: damageLimitWords(stage.progress) } : {}), ...(full ? { warn: { level: "near" as const, words: damageFullWords(stage.progress) } } : {}), cardId: ulchor.id, note: damageWords(ulchor.damage, stage.progress, hitPoints) });
+    dials.push({ id: "damage", testID: "nurn-damage", label: "Damage", name: `Damage on ${nameOf(ULCHOR)}, no more than the progress on the stage:`, value: ulchor.damage, ...(stage.progress > 0 ? { limit: stage.progress, limitWords: damageLimitWords(stage.progress) } : {}), ...(full ? { warn: { level: "near" as const, words: damageFullWords(stage.progress) } } : {}), cardId: stage.id, extra: [ulchor.id], note: damageWords(ulchor.damage, stage.progress, hitPoints) });
   }
   if (ulchor) {
     const x = modifiedStat(game, ulchor, "threat", ctx.cards);
@@ -51,7 +52,7 @@ export function nurnDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code
   }
   const dungeons = cardsOf(game, DUNGEONS)[0];
   const cap = dungeons && stage ? roundCapDial(game, stage, nameOf(DUNGEONS), "nurn-dungeons", dungeonsWords) : null;
-  if (cap && dungeons) dials.push({ ...cap, label: "Dungeons", short: "Dungeon", cardId: dungeons.id });
+  if (cap && dungeons) dials.push({ ...cap, label: "Dungeons", short: `Cap ${cap.limit ?? ""}`, cardId: dungeons.id });
   return dials;
 }
 
@@ -68,7 +69,9 @@ export function nurnHands(game: ScenarioState): readonly HandMark[] {
     const castle = heldBy(game, seat, STORMS, true);
     const deck = heldBy(game, seat, STAGES, false);
     if (castle + deck === 0) continue;
-    marks.push({ seat, label: underMarkLabel(game.seatCount > 1 ? seat : null, castle), short: underMarkCaption(castle), note: underMarkWords(game.seatCount, seat, castle, deck) });
+    const label = underMarkLabel(game.seatCount > 1 ? seat : null, castle);
+    // The caption says the seat when the whole label fits under the disc; the bare "Under 32" stands in only when it does not.
+    marks.push({ seat, label, ...(fitsCaption(label) ? {} : { short: underMarkCaption(castle) }), note: underMarkWords(game.seatCount, seat, castle, deck) });
   }
   return marks;
 }

@@ -2,6 +2,9 @@
 // No sentence here says anything of a Storm the Castle card's B side: the side stays hidden until the card is flipped.
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
+/** The titles of the four Storm the Castle side quests on their B side, shown once the card is flipped (the scans print them; side A has the one title for all four). */
+export const STORM_B_NAMES: Readonly<Record<string, string>> = { "22161": "Castle Garrison", "22162": "Lethal Counterattack", "22163": "No Quarter", "22164": "Stronghold of Mordor" };
+
 /** The who of a seat: "you" solo, "Player 2" two-handed. */
 export const seatWho = (seats: number, seat: number): string => (seats > 1 ? `Player ${seat + 1}` : "you");
 
@@ -24,9 +27,9 @@ export const ulchorXWords = (x: number, castles: number): string => `Thane Ulcho
 
 export const damageLimitWords = (progress: number): string => `Thane Ulchor takes no more damage than the ${plural(progress, "progress token", "progress tokens")} on the stage`;
 
-/** What a tap on the damage dial of stage 2B says: his damage against the progress on the stage. */
+/** What a tap on the damage dial of stage 2B says: the stage first (the cap is its progress), then Thane Ulchor's damage against it. */
 export const damageWords = (damage: number, progress: number, hitPoints: number): string =>
-  `${plural(damage, "damage token", "damage tokens")} on Thane Ulchor, ${hitPoints} hit points. The damage on him cannot exceed the ${plural(progress, "progress token", "progress tokens")} on The Final Confrontation${progress === 0 ? ", so with no progress he takes no damage" : ""}. The players win when he is defeated.`;
+  `Thane Ulchor takes no more damage than the ${progress} progress on this stage (0: none). ${plural(damage, "damage token", "damage tokens")} on him now, ${hitPoints} hit points. The players win when he is defeated.`;
 
 export const damageFullWords = (progress: number): string => (progress === 0 ? "Thane Ulchor takes no damage: there is no progress on the stage." : "Thane Ulchor takes no more damage until the stage holds more progress.");
 
@@ -50,6 +53,21 @@ export const underMarkWords = (seats: number, seat: number, castle: number, deck
 
 /** The pill a Castle side quest wears: the facedown cards under it, and "+1" while the faceup Power of Mordor card lies there too. */
 export const pillText = (held: number, power: boolean): string => `${held} under${power ? " +1" : ""}`;
+
+/** The count form of that pill, for a card too narrow for its words: the facedown cards and "+1" while the faceup Power of Mordor card lies there too. */
+export const pillCount = (held: number, power: boolean): string => `${held}${power ? "+1" : ""}`;
+
+/** The ordinal name of a Storm the Castle on its A side: the four share one title and one face, so they are told apart by their place in the staging area ("1st Storm the Castle"). */
+export const stormOrdinal = (place: number, name: string): string => `${["1st", "2nd", "3rd", "4th"][place] ?? `${place + 1}th`} ${name}`;
+
+/** What the preview of a Castle side quest says of the cards under it: each seat's facedown cards and where they go when it is defeated, solo without the player. */
+export const castleHeldWords = (seats: number, seat: number, held: number): string => {
+  const cards = plural(held, "card", "cards");
+  return seats > 1 ? `Player ${seat + 1}: ${cards} facedown under it. When it is defeated they are shuffled into Player ${seat + 1}'s deck.` : `${cards} facedown under it. When it is defeated they are shuffled into your deck.`;
+};
+
+/** The faceup Power of Mordor card under a Castle side quest, by name. */
+export const castlePowerWords = (name: string): string => `Faceup under it: ${name}.`;
 
 /** What a reader hears of that pill: the counts of each seat, never a title of a facedown card; the faceup Power of Mordor card is named. */
 export const pillSpeech = (held: number, perSeat: readonly string[], power: string | null): string => {

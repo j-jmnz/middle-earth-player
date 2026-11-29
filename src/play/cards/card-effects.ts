@@ -405,7 +405,7 @@ function stagingPlace(game: ScenarioState, cardId: string): PlaceMark | null {
 }
 
 /** The pill on The Havens Burn: "2/5" (cards under it against the number that loses), threat red when the next card placed under it loses the game; `speech` is "2 under, lose at 5". `clearName`: on a card turned sideways the pill stands at its far end, clear of the name (a character with poison). `belowName`: a counted pill on a card with nothing else at its foot stays below the last line of the name (a location with cards under it). `short`: the words drawn when `text` does not fit the card (a Camp's Warden name alone); the speech stays whole. */
-export type UnderMark = { text: string; loses: boolean; speech: string; count?: number; clearName?: true; belowName?: true; short?: string };
+export type UnderMark = { text: string; loses: boolean; speech: string; count?: number; countText?: string; clearName?: true; belowName?: true; short?: string };
 
 function underMark(tally: { count: number; limit: number } | null): UnderMark | null {
   return tally ? burnMark(tally) : null;

@@ -14,7 +14,7 @@ import type { BackImages, Fonts, TokenImages } from "./pieces.native.tsx";
 import type { CardSlot } from "../layout/layout.ts";
 import { shownBounds } from "../layout/hits.ts";
 import { footStop } from "./badge-room.ts";
-import { nameRows } from "./placeholder-name.ts";
+import { nameRows, placeholderName } from "./placeholder-name.ts";
 import { underRect } from "./under-mark.ts";
 import { AT_REST, still, type Motion } from "../motion/motion.ts";
 import type { OptionMark } from "../choice/sheet-types.ts";
@@ -58,6 +58,8 @@ export type PieceProps = BodyProps & {
   turnedFrom: { picture: string; image: BodyProps["image"]; name: string } | null;
   /** How many lines the placeholder name takes (1, or 2 when it does not fit one on a card with effect pills): the effect column starts under them (badge-room.ts, badgeLayout). */
   titleRows: number;
+  /** The lines the placeholder name really takes on a card whose pill stands below its name (`belowName`), which the pill keeps clear of (under-mark.ts, underMarkTop); 0 on any other card. */
+  underNameRows: number;
   /** The banner's line names this card. */
   beat: boolean;
   /** The night veil: a peek at the other seat's hand veils its cards, and the Stormcaller's area veils its cards while the players are at another stage (docs/design-system-table.md, Cards). */
@@ -123,10 +125,10 @@ const isDimmed = (slot: CardSlot, ctx: PieceContext) =>
 export const wearsFootNumber = (info: { questPoints: number | null; willpower: number | null; combat?: unknown }, resources: number) => info.questPoints != null || info.willpower != null || info.combat != null || resources > 0;
 
 /** Where the highest pill at the card's foot stands from the top of its rect on screen, which the effect pills stop above (footStop in badge-room.ts), or null with none. */
-export function footStopOf(slot: CardSlot, info: SlotNumbers | null, optionMark: OptionMark | undefined, s: number): number | null {
+export function footStopOf(slot: CardSlot, info: SlotNumbers | null, optionMark: OptionMark | undefined, s: number, nameRows?: number): number | null {
   if (!info) return null;
   const rect = shownBounds(slot);
-  const under = info.under ? { height: underRect(rect, slot.zone === "hand", s).h, counted: info.under.count != null, strip: wearsFootNumber(info, slot.resources), belowName: info.under.belowName === true } : null;
+  const under = info.under ? { height: underRect(rect, slot.zone === "hand", s).h, counted: info.under.count != null, strip: wearsFootNumber(info, slot.resources), belowName: info.under.belowName === true, nameRows } : null;
   const plain = info.engagement != null || info.fire != null || info.side?.loses != null || info.loss != null;
   return footStop(rect.h, s, { under, lifted: slot.kind === "card" && optionMark != null, plain, committed: info.willpower != null, combat: info.combat != null });
 }
@@ -185,6 +187,7 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
     ...(nameLines != null ? { nameLines } : {}),
     nameFoot,
     titleRows: slot.exhausted ? 1 : rows,
+    underNameRows: info?.under?.belowName === true && body.image == null && !slot.faceDown && !slot.exhausted ? placeholderName({ ...box, lines: undefined }).lines.length : 0,
     motion: ctx.motions.get(slot.id) ?? AT_REST,
     clock: ctx.clock,
     turnedFrom: turnedFace(ctx.motions.get(slot.id), ctx),
@@ -319,6 +322,7 @@ const SAME: { readonly [K in keyof PieceProps]-?: (a: PieceProps[K], b: PiecePro
   nameLines: same,
   nameFoot: same,
   titleRows: same,
+  underNameRows: same,
   sphere: same,
   lifted: same,
   tappable: same,

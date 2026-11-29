@@ -58,7 +58,7 @@ import { orcsLabel } from "./orcs-label.ts";
 import { gainedSentence } from "./gained-line.ts";
 import { captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel, stagedAllyLabel, statOf, statsOf, step, tiedLabel } from "./sheet-parts.ts";
 import { sackStat } from "./sack-rows.ts";
-import { nightActionNote } from "../words/scenarios/night.ts";
+import { nightActionNote, nightIsCurrentChoice } from "../words/scenarios/night.ts";
 import { framsburgActionCaution, framsburgActionNote } from "../words/scenarios/framsburg.ts";
 import { fatePassCaution } from "../words/scenarios/fate.ts";
 import { gundabadOptionLabel, gundabadPassCaution } from "../words/scenarios/gundabad.ts";
@@ -270,7 +270,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         // The claim of a freed guarded treasure is the settle sweep's, not the Setup that guarded it.
         step: isFreedTreasureClaim(game, ctx, source, data?.picked?.at(-1) ?? null) ? "Claim" : effect ? TIMING_WORDS[effect.timing] : step(game),
         // Stand Together's further defenders (families/defense/defenders.ts): the sheet names the attack it is about.
-        title: data?.effectId === ARMIES_STAGE_FRAME ? "Current quest stage" : source ? names.card(source) : defending && game.pendingAttack ? `${names.card(game.pendingAttack.enemyId)} attacks` : "Choose",
+        title: data?.effectId === ARMIES_STAGE_FRAME ? "Current quest stage" : wait?.kind === "branch" && wait.item.instruction.verb === "Choose" && nightIsCurrentChoice(wait.item.instruction) ? "Choose the current quest" : source ? names.card(source) : defending && game.pendingAttack ? `${names.card(game.pendingAttack.enemyId)} attacks` : "Choose",
         ...(defending && game.pendingAttack ? { stats: statOf(game, ctx, game.pendingAttack.enemyId, "attack") } : {}),
         primary: null,
         alternative: null,
