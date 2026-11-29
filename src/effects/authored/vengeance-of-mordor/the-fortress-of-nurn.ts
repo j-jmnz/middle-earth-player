@@ -30,6 +30,8 @@ const EXHAUST_A_CHARACTER: Simple[] = [{ verb: "Pick", pick: READY_CHARACTER }, 
 
 // "Storm the Castle" (22161 to 22164): the same A side on each, a different side quest on the B side.
 const STORM = (code: string, back: Effect): readonly Effect[] => [
+  // A:1: a card under a card is out of play, so no record of it holds; this record owns the line.
+  { id: `${code}:constant:1`, cardCode: code, lines: [`${code}:A:1`], timing: "constant", instructions: [] },
   { id: `${code}:forced:1`, cardCode: code, lines: [`${code}:A:2`], timing: "forced", trigger: "becameCurrentQuest", subject: "self", instructions: [{ verb: "RevealFaceupUnder" }, { verb: "FlipCard" }, { verb: "ResolveWhenRevealed", card: "self" }] },
   back,
   { id: `${code}:forced:2`, cardCode: code, lines: [`${code}:B:2`], timing: "forced", trigger: "questDefeated", subject: "self", instructions: [{ verb: "ShuffleUnderIntoDecks" }, EACH_PLAYER([{ verb: "Draw", amount: 1 }])] },

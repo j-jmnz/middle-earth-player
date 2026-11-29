@@ -246,7 +246,8 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
 (the scenario deals it into the staging pile; the piles place it, no record does)
 
 22161:A:1 (front): The faceup encounter card underneath this quest is not in play.
-  NO RECORD NAMES THIS LINE
+  22161:constant:1: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
 
 22161:A:2 (front): Forced: When this quest becomes the current quest, reveal the faceup encounter card under it. Then, flip this card over and make it the current quest until the end of the phase.
   22161:forced:1: Forced on the event becameCurrentQuest (heard about this card)
@@ -272,7 +273,8 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
 (the scenario deals it into the staging pile; the piles place it, no record does)
 
 22162:A:1 (front): The faceup encounter card underneath this quest is not in play.
-  NO RECORD NAMES THIS LINE
+  22162:constant:1: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
 
 22162:A:2 (front): Forced: When this quest becomes the current quest, reveal the faceup encounter card under it. Then, flip this card over and make it the current quest until the end of the phase.
   22162:forced:1: Forced on the event becameCurrentQuest (heard about this card)
@@ -298,7 +300,8 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
 (the scenario deals it into the staging pile; the piles place it, no record does)
 
 22163:A:1 (front): The faceup encounter card underneath this quest is not in play.
-  NO RECORD NAMES THIS LINE
+  22163:constant:1: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
 
 22163:A:2 (front): Forced: When this quest becomes the current quest, reveal the faceup encounter card under it. Then, flip this card over and make it the current quest until the end of the phase.
   22163:forced:1: Forced on the event becameCurrentQuest (heard about this card)
@@ -326,7 +329,8 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
 (the scenario deals it into the staging pile; the piles place it, no record does)
 
 22164:A:1 (front): The faceup encounter card underneath this quest is not in play.
-  NO RECORD NAMES THIS LINE
+  22164:constant:1: Constant
+    (no instructions: the record only names the printed line, and the engine runs no step for it)
 
 22164:A:2 (front): Forced: When this quest becomes the current quest, reveal the faceup encounter card under it. Then, flip this card over and make it the current quest until the end of the phase.
   22164:forced:1: Forced on the event becameCurrentQuest (heard about this card)
@@ -348,4 +352,4 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
     - for each player, first player first:
       - the acting player draws 1 card(s)
 
-(rendered pieces: 194 by template, 0 as JSON)
+(rendered pieces: 198 by template, 0 as JSON)
