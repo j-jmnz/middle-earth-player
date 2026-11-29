@@ -188,6 +188,7 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
     - shuffle the powerOfMordor deck
     - for each player, first player first:
       - one set-aside copy of the card with code 21058 is put into play engaged with the acting player (nothing with no copy set aside)
+    - the cards in the staging area with the codes 22161, 22162, 22163, 22164 exchange their identities by the game seed, so their order never tells which is which (Setup only)
     - for each encounter side quest in the staging area, in order, the top card of the Power of Mordor deck is placed faceup under it, out of play and owned by nobody (nothing for a side quest when the deck is empty)
     - for each player, first player first:
       - the top 8 cards of the acting player's deck are placed facedown, still his, under the quest stage card (the quest deck) and then under each side quest in the staging area, 8 under each (a deck that runs out places all it has)
@@ -341,4 +342,4 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already); then each player whose card went back into his deck draws 1 card(s), in turn order, and a player with none of his under this card draws nothing
 
-(rendered pieces: 192 by template, 0 as JSON)
+(rendered pieces: 193 by template, 0 as JSON)

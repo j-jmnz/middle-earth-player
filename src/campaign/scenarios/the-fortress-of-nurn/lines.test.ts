@@ -2,12 +2,13 @@
 // The printed lines of The Fortress of Nurn, each tested from the line on a table of the scenario (docs/scenarios/vengeance-of-mordor/the-fortress-of-nurn.md, Readings): the Setup's cards under the quest deck and the side quests, the flip of
 // Storm the Castle, the cap on Thane Ulchor's damage and the encounter cards. `lineSpec` runs each check again without the line's records and fails a check that still passes (test/harness/line-spec.ts); the card-spec rows are in spec.test.ts.
 // The stand-in heroes have 2 Willpower, 2 Attack, 2 Defense and 6 hit points; the Castle side quests are the Storm the Castle cards, whose B faces stay hidden until a flip.
-import { expect } from "vitest";
+import { expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
+import { EFFECTS } from "../../../effects/index.ts";
 import { ruleCause } from "../../../rules/core/cause.ts";
 import { placeDamage } from "../../../rules/core/keywords.ts";
-import { flagged, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
+import { expireModifiers, flagged, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { cardsUnder, moveCard } from "../../../rules/core/zones.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { legalIntents, legalTargets } from "../../../rules/engine/reduce.ts";
@@ -249,6 +250,14 @@ lineSpec("22156:A:1", "until the end of the phase 2 Threat and 2 more for each C
   const done = resolveRecords(two.state, two.ctx, "22156", "whenRevealed");
   expect(stagingThreat(done.state, two.cards) - stagingThreat(none.state, base.cards)).toBe(4);
   expect(stagingThreat(none.state, base.cards) - stagingThreat(base.state, base.cards)).toBe(2);
+});
+// "Until the end of the phase": the added Threat is a lasting effect that the end of the phase takes away.
+it("22156:A:1 the added Threat ends at the end of the phase and stays until then", () => {
+  const made = tableOf(EFFECTS)({ staging: ["22153"], victory: ["22161"] });
+  const added = resolveRecords(made.state, made.ctx, "22156", "whenRevealed").state;
+  const before = stagingThreat(made.state, made.cards);
+  expect(stagingThreat(added, made.cards) - before).toBe(4);
+  expect(stagingThreat(expireModifiers(added, ["endOfPhase"]), made.cards)).toBe(before);
 });
 lineSpec("22156:A:2", "the Shadow has the defending player exhaust a character he controls", (effects) => {
   const fought = fightEnemy(tableOf(effects), "22156", "f0", { staging: [] }, { undefended: true });
