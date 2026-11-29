@@ -18,25 +18,10 @@ const X_MINE: Amount = { count: { type: "location", control: "you", controlled: 
 // The Easterling enemies without Fury that tie for the lowest engagement cost, the cards the first player chooses among.
 const FURY_CANDIDATE: PickSpec = { type: "enemy", control: "any", staging: true, trait: "Easterling", hasAttachment: { names: ["Fury"], none: true }, lowestEngagementCost: true };
 const EASTERLING = { type: "enemy", control: "any", staging: true, trait: "Easterling" } as const;
-const LOWEST_ATTACK = (title: string): PickSpec => ({ ...EASTERLING, hasAttachment: { names: [title], none: true }, lowestAttack: true });
 const HIGHEST_ATTACK: PickSpec = { ...EASTERLING, highestAttack: true };
-const HIGHEST_COST = (title: string): PickSpec => ({ ...EASTERLING, hasAttachment: { names: [title], none: true }, highestEngagementCost: true });
 
 export const ASKS: Readonly<Record<string, Ask>> = {
-  ...vengeanceOfMordorAsks("21044", "21047"),
-  // 21022:A:3, 21023:A:3 (Sword of Rhûn, Recurve Bow, When Revealed): attach to the Easterling enemy with the lowest Attack / highest engagement cost that has no copy of it; the first player chooses among those tied.
-  "21022:whenRevealed:1 @0 Pick": {
-    note: "{card}: {tied} Easterling enemies are tied for the lowest Attack ({lowAttack}) and have no Sword of Rhûn. Choose the one it attaches to.",
-    bind: { tied: { count: LOWEST_ATTACK("Sword of Rhûn") } },
-    named: { low: { pick: LOWEST_ATTACK("Sword of Rhûn"), otherwise: "the same" } },
-    verb: "Attach",
-  },
-  "21023:whenRevealed:1 @0 Pick": {
-    note: "{card}: {tied} Easterling enemies are tied for the highest engagement cost ({highCost}) and have no Recurve Bow. Choose the one it attaches to.",
-    bind: { tied: { count: HIGHEST_COST("Recurve Bow") } },
-    named: { high: { pick: HIGHEST_COST("Recurve Bow"), otherwise: "the same" } },
-    verb: "Attach",
-  },
+  ...vengeanceOfMordorAsks("21022", "21023", "21044", "21047"),
   // 21024:A:2 (Forced after it becomes the current quest): the highest Attack Easterling enemy in the staging area attacks the first player.
   "21024:forced:2 @0 Pick": {
     note: "{card}: {tied} Easterling enemies in the staging area are tied for the highest Attack ({topAttack}). Choose the one that attacks {owner} now.",

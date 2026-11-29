@@ -1,6 +1,7 @@
 import type { Amount, PickSpec } from "../../../catalog/boundary.ts";
 import type { Ask } from "../asks.ts";
 import type { When } from "../asks-conditions.ts";
+import { vengeanceOfMordorAsks } from "../mordor-asks.ts";
 
 // The choice words of The Temple of Doom (vengeance-of-mordor part 3), one entry for each Pick and Choose of its records: `<record id> @<instruction path> <verb | option id>` (src/play/words/asks.ts; docs/design-system-table.md, Choice tray).
 // `pnpm test scenario the-temple-of-doom --words` fails on a Pick or Choose with neither an entry nor words of its own, and `WORDS_DUMP=the-temple-of-doom` prints each sentence.
@@ -16,27 +17,12 @@ const LOSES_AT_END: When = { kind: "all", conditions: [REVEALS_AT_END, DECK_EMPT
 const ULCHOR: PickSpec = { type: "enemy", control: "any", names: ["Thane Ulchor"], staging: true };
 // "The Easterling enemy without a copy of the attachment that is tied for the lowest Attack / highest engagement cost / highest Attack", the cards the first player chooses among.
 const EASTERLING = { type: "enemy", control: "any", staging: true, trait: "Easterling" } as const;
-const LOWEST_ATTACK = (title: string): PickSpec => ({ ...EASTERLING, hasAttachment: { names: [title], none: true }, lowestAttack: true });
-const HIGHEST_COST = (title: string): PickSpec => ({ ...EASTERLING, hasAttachment: { names: [title], none: true }, highestEngagementCost: true });
 const HIGHEST_ATTACK: PickSpec = { ...EASTERLING, highestAttack: true };
 // "The Easterling enemy with no Fanaticism", the cards PickLowestDefense takes the lowest Defense among.
 const FANATICISM_CANDIDATE: PickSpec = { ...EASTERLING, hasAttachment: { names: ["Fanaticism"], none: true } };
 
 export const ASKS: Readonly<Record<string, Ask>> = {
-  // 21022:A:3 (When Revealed): attach to the Easterling enemy with the lowest Attack that has no Sword of Rhûn.
-  "21022:whenRevealed:1 @0 Pick": {
-    note: "{card}: {tied} Easterling enemies are tied for the lowest Attack ({lowAttack}) and have no Sword of Rhûn. Choose the one it attaches to.",
-    bind: { tied: { count: LOWEST_ATTACK("Sword of Rhûn") } },
-    named: { low: { pick: LOWEST_ATTACK("Sword of Rhûn"), otherwise: "the same" } },
-    verb: "Attach",
-  },
-  // 21023:A:3 (When Revealed): attach to the Easterling enemy with the highest engagement cost that has no Recurve Bow.
-  "21023:whenRevealed:1 @0 Pick": {
-    note: "{card}: {tied} Easterling enemies are tied for the highest engagement cost ({highCost}) and have no Recurve Bow. Choose the one it attaches to.",
-    bind: { tied: { count: HIGHEST_COST("Recurve Bow") } },
-    named: { high: { pick: HIGHEST_COST("Recurve Bow"), otherwise: "the same" } },
-    verb: "Attach",
-  },
+  ...vengeanceOfMordorAsks("21022", "21023"),
   // 21024:A:2 (Forced after it becomes the current quest): the highest Attack Easterling enemy in the staging area attacks the first player.
   "21024:forced:2 @0 Pick": {
     note: "{card}: {tied} Easterling enemies in the staging area are tied for the highest Attack ({topAttack}). Choose the one that attacks {owner} now.",
