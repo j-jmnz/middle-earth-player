@@ -1,6 +1,6 @@
 // Rules: rr.the-word-choose, rr.first-player, rr.shadow-effects, rr.threat-elimination-level (data/rules/entries.json); ledger lines 21017:A:2, 21029:A:1, 21040:A:1, 21042:A:3, 21044:A:1, 21047:A:3.
-// The choice words of the Vengeance of Mordor encounter cards that more than one scenario deals (Easterling Captain, Easterling Horse, An Arduous Journey, Messenger from Mordor, Overwhelmed, Rhûn Backstabber, Seedy Tavern). A game reads only its own scenario's asks file, so each scenario spreads the entries of the cards it deals into its own (`...vengeanceOfMordorAsks("21040", "21042")`): the asks test refuses an entry of a card the scenario does not deal.
-import type { Condition } from "../../catalog/boundary.ts";
+// The choice words of the Vengeance of Mordor encounter cards that more than one scenario deals (Easterling Captain, Easterling Horse, Fanaticism, Ulchor's Rage, the hand discard of the Power of Mordor, An Arduous Journey, Messenger from Mordor, Overwhelmed, Rhûn Backstabber, Seedy Tavern). A game reads only its own scenario's asks file, so each scenario spreads the entries of the cards it deals into its own (`...vengeanceOfMordorAsks("21040", "21042")`): the asks test refuses an entry of a card the scenario does not deal.
+import type { Condition, PickSpec } from "../../catalog/boundary.ts";
 
 import type { Ask } from "./asks.ts";
 import { ACTIVE_THREAT, ANY_SEAT_ELIMINATED, ELIMINATES_ANY, ELIMINATES_OWNER, NO_ACTIVE_LOCATION } from "./asks-conditions.ts";
@@ -8,11 +8,38 @@ import { ACTIVE_THREAT, ANY_SEAT_ELIMINATED, ELIMINATES_ANY, ELIMINATES_OWNER, N
 // The player who raises their own threat by 2 (the Overwhelmed shadow, the Rhûn Backstabber) reaches the elimination level.
 const ELIMINATED_BY_TWO: Condition = { kind: "raiseEliminates", raise: 2 };
 
+// "The Easterling enemy with no Fanaticism", the cards PickLowestDefense takes the lowest Defense among.
+const FANATICISM_CANDIDATE: PickSpec = { type: "enemy", control: "any", staging: true, trait: "Easterling", hasAttachment: { names: ["Fanaticism"], none: true } };
+
+// The first player's Thane Ulchor and his current Attack for Ulchor's Rage.
+const ULCHOR: PickSpec = { type: "enemy", control: "any", names: ["Thane Ulchor"], staging: true };
+
 const ALL: Readonly<Record<string, Ask>> = {
   // 21017:A:2 (Forced when it would take damage): discard an Easterling attachment from it, then cancel the damage.
   "21017:forced:2 @0 Pick": { note: "Easterling Captain would take damage: choose an Easterling attachment on him to discard. The damage is canceled.", verb: "Discard" },
   // 21019 (When Revealed): Easterling Horse attaches to the Easterling enemy with the lowest engagement cost and no Horse; the first player breaks a tie.
   "21019:whenRevealed:1 @0 Pick": { note: "Easterling Horse: choose the Easterling enemy with the lowest engagement cost and no Horse. The Horse attaches to it and it returns to the staging area.", verb: "Attach" },
+  // 21059:A:1 (When Revealed): Thane Ulchor makes an immediate attack against the first player.
+  "21059:whenRevealed:1 @0 Pick": { note: "{card}: choose Thane Ulchor. He attacks {owner} now ({ulchorAttack} Attack).", named: { ulchor: { pick: ULCHOR, otherwise: "Thane Ulchor" } }, verb: "Attack" },
+
+  // 21068:A:1 (When Revealed): each player with more than 5 cards in hand discards down to 5.
+  "21068:whenRevealed:1 @0.0 DiscardFromHand": {
+    owned: true,
+    why: "it was revealed.",
+    note: [
+      { when: { kind: "less", left: { hand: true }, right: 7 }, text: "Discard 1 card from your hand until you hold 5." },
+      { text: "Discard {n} cards from your hand, one at a time, until you hold 5." },
+    ],
+    bind: { n: { hand: true, plus: -5 } },
+    verb: "Discard",
+  },
+
+  // 21060:A:2 (When Revealed): attach to the Easterling enemy with the lowest Defense that has no Fanaticism; the first player chooses among those tied.
+  "21060:whenRevealed:1 @0 PickLowestDefense": {
+    note: "{card}: {lowTied} Easterling enemies are tied for the lowest Defense ({lowDefense}) and have no Fanaticism. Choose the one it attaches to.",
+    named: { low: { pick: FANATICISM_CANDIDATE, otherwise: "the same" } },
+    verb: "Attach",
+  },
   // 21029:A:1 (each player cannot ready more than 6 characters in the refresh phase): the player keeps the exhausted characters beyond 6 exhausted.
   "21029:forced:1 @0.0 CapRefresh": { owned: true, why: "only 6 of your characters ready this refresh phase.", note: "{ready} exhausted characters would ready. Choose {left} of them to stay exhausted.", verb: "Keep exhausted" },
 
