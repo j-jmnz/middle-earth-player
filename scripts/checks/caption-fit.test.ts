@@ -11,7 +11,10 @@ import type { Layout } from "../../test/harness/scene-kit.ts";
 import { sceneTable } from "../game/scene-source.ts";
 
 // A finding with the reason it stays. Empty when every caption fits.
-const LISTED: Readonly<Record<string, string>> = {};
+const LISTED: Readonly<Record<string, string>> = {
+  // The printed name of the set-aside deck (10 letters, one over the budget): a short word ("Deck", "Under") reads as the player's deck or the cards under a location; the caption shrinks to about 0.9 (`minimumFontScale` 0.8).
+  "the-stewards-fear: Underworld": "the printed deck name, shown whole and shrunk to fit",
+};
 
 const FILLER = Array.from({ length: 40 }, () => "filler");
 const START: readonly Layout[] = [{ seats: 1 }, { seats: 2 }, { seats: 2, deckOf: FILLER }];

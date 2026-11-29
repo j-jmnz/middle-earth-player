@@ -105,7 +105,7 @@ export function stewardsFearDials(game: ScenarioState, ctx: ReduceContext, nameO
   if (!live(game)) return [];
   const dials: TableDial[] = [];
   const count = underworldCount(game);
-  if (!shuffledIn(game)) dials.push({ id: "underworld-deck", testID: "underworld-deck", label: "Underworld", short: "Deck", name: deckDialName, value: count, note: deckDialWords(count), lists: deckDialLists(count), said: deckDialWords(count), foot: deckDialFoot });
+  if (!shuffledIn(game)) dials.push({ id: "underworld-deck", testID: "underworld-deck", label: "Underworld", name: deckDialName, value: count, note: deckDialWords(count), lists: deckDialLists(count), said: deckDialWords(count), foot: deckDialFoot });
   const stage = stageCard(game);
   const limit = stage ? advanceTokens(ctx, stage.code) : 0;
   if (stage && limit > 0) {

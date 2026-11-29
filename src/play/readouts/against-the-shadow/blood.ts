@@ -51,7 +51,7 @@ export function bloodHands(game: ScenarioState): readonly HandMark[] {
   return livingSeats(game).map((seat) => {
     const count = hiddenIds(game, seat).length;
     const warn = limit && count >= FIVE_LIMIT ? { level: "near" as const, words: hiddenWarn(game.seatCount, seat, count) } : undefined;
-    return { seat, label: hiddenLabel(game.seatCount > 1 ? seat : null, count), short: `Hidden ${count}`, note: hiddenNote(game.seatCount, seat, count, limit), ...(warn ? { warn } : {}) };
+    return { seat, label: hiddenLabel(game.seatCount > 1 ? seat : null, count), short: game.seatCount > 1 ? `P${seat + 1} · ${count}` : `Hidden ${count}`, note: hiddenNote(game.seatCount, seat, count, limit), ...(warn ? { warn } : {}) };
   });
 }
 
