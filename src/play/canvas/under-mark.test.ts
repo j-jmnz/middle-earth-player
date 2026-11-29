@@ -139,15 +139,16 @@ describe("the counted pill and a two-line name", () => {
 
 describe("underMarkText", () => {
   const mark = { text: "Under: Borlach", short: "Borlach" };
+  const say = (card: number, withMark = mark) => underMarkText(withMark, width(withMark.text), width(withMark.short ?? ""), card, 1);
   it("says the short form when the full words are wider than the card, and the full words otherwise", () => {
-    expect(underMarkText(mark, width(mark.text), 46, 1)).toBe("Borlach");
-    expect(underMarkText(mark, width(mark.text), 120, 1)).toBe("Under: Borlach");
+    expect(say(100)).toBe("Under: Borlach");
+    expect(say(60)).toBe("Borlach");
   });
-  it("keeps the full words of a counted pill and of a pill with no short form", () => {
-    expect(underMarkText({ ...mark, count: 2 }, width(mark.text), 46, 1)).toBe("Under: Borlach");
-    expect(underMarkText({ text: "1 held" }, width("1 held"), 20, 1)).toBe("1 held");
+  it("says nothing when even the short form would pass the card's edge", () => {
+    expect(say(46)).toBeNull();
   });
-  it("the box never passes the card, whichever words it holds", () => {
-    expect(underMarkBox(card(46), width("Borlach"), 0, 1, { belowName: true }).width).toBeLessThanOrEqual(46 - 4);
+  it("keeps the words of a counted pill and of a pill with no short form", () => {
+    expect(say(46, { ...mark, count: 2 } as typeof mark)).toBe("Under: Borlach");
+    expect(underMarkText({ text: "1 held" }, width("1 held"), 0, 20, 1)).toBe("1 held");
   });
 });

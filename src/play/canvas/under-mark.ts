@@ -56,7 +56,12 @@ export function underRect(rect: Rect, hand: boolean, s: number): Rect {
   return hand ? { ...rect, h: Math.min(rect.h, handShown(rect.h, s)) } : rect;
 }
 
-/** The words a pill says on a card `cardWidth` wide: its short form (`short`, a name alone) when a pill with no count would not fit inside the card with its full words (`wordWidth` wide in the badge font), else the full words. */
-export function underMarkText(mark: { text: string; short?: string; count?: number }, wordWidth: number, cardWidth: number, s: number): string {
-  return mark.count == null && mark.short != null && wordWidth + 10 * s > cardWidth - 4 * s ? mark.short : mark.text;
+/**
+ * The words a pill with no count says on a card `cardWidth` wide, or null when none fit inside it. A mark with a short form (`short`, a name alone) says the full words (`wordWidth` wide in the badge font) when they fit, else the short form (`shortWidth` wide), else nothing: a pill wider than its card
+ * would run past its outline, and the speech and the preview still say it. A mark with no short form, and a counted one, keep their words whatever the card.
+ */
+export function underMarkText(mark: { text: string; short?: string; count?: number }, wordWidth: number, shortWidth: number, cardWidth: number, s: number): string | null {
+  if (mark.count != null || mark.short == null) return mark.text;
+  const room = cardWidth - 4 * s;
+  return wordWidth + 10 * s <= room ? mark.text : shortWidth + 10 * s <= room ? mark.short : null;
 }

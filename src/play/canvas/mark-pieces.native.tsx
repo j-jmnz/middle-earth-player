@@ -107,8 +107,9 @@ export function UnderMarkView({ rect, mark, sideways, strip, fonts, t, s }: { re
   // Captured cards (a `count`) stand a row above the foot, clear of the engagement cost, the combat number and the quest strip; where "3 captured" does not fit, a facedown-card glyph and the bare count stand in.
   const counted = mark.count != null;
   const count = String(mark.count ?? "");
-  // A pill with no count whose words are wider than the card says the short form (a name alone) so the text stays inside its outline.
-  const words = underMarkText(mark, fonts.badge.getTextWidth(mark.text), rect.w, s);
+  // A pill with no count whose words are wider than the card says the short form (a name alone), or nothing, so the text stays inside its outline.
+  const words = underMarkText(mark, fonts.badge.getTextWidth(mark.text), fonts.badge.getTextWidth(mark.short ?? ""), rect.w, s);
+  if (words == null) return null;
   const box = underMarkBox(rect, fonts.badge.getTextWidth(words), fonts.badge.getTextWidth(count), s, { counted, atEnd: sideways && mark.clearName === true, strip, belowName: mark.belowName === true });
   const text = box.kind === "words" ? words : count;
   const textWidth = fonts.badge.getTextWidth(text);
