@@ -13,7 +13,6 @@ const SUBJECT_IS_THE_CARD: Readonly<Record<string, string>> = {
 };
 
 const KNOWN_WRONG: Readonly<Record<string, string>> = {
-  "21034:forced:1": "A known fault: Submit or Die names the destroyed character; its record needs a reason.",
 };
 
 function namesNoReason(effect: Effect): boolean {
