@@ -54,7 +54,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     timing: "forced",
     trigger: "characterDestroyedByAttack",
     subject: { type: "character", control: "any" },
-    instructions: [{ verb: "PlaceDamage", amount: 1, card: "self" }, { verb: "LoseGame", when: { kind: "not", condition: { kind: "less", left: { stat: "damage", of: "self" }, right: { players: true, plus: 4 } } } }],
+    instructions: [{ verb: "PlaceDamage", amount: 1, card: "self" }, { verb: "LoseGame", reason: "Submit or Die: the players lost as many characters to enemy attacks as the number of players plus 4", when: { kind: "not", condition: { kind: "less", left: { stat: "damage", of: "self" }, right: { players: true, plus: 4 } } } }],
   },
 
   // 21035 Sauron Worship (Plot). Enters play with 1 damage token; each player's threat elimination level is reduced by 1 for each damage token here (a player at the new level is eliminated at once); Forced: at the end of the round it gets 1 more.

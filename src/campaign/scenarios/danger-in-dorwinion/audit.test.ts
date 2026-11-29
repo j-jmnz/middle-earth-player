@@ -8,7 +8,7 @@ import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { drive, legalIntents, fightEnemy, legalTargets, opened, fight, finish, idOf, idsOf, opening, resolveRecords, revealFromTop, send, tableFromLayout, zoneOf, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { EFFECTS } from "../../../effects/index.ts";
-import { rowProblems, attachedTo, cardSpecs, announce, answer, attack, defend, count, damageOn, deckCount, endPhase, endRound, flag, handCount, lost, notLost, window, quest, resourcesOn, reveal, resolve, stagingThreat, threat, travel, zone, stat, type Row } from "../../../../test/harness/card-spec.ts";
+import { rowProblems, attachedTo, cardSpecs, announce, answer, attack, defend, count, damageOn, deckCount, endPhase, endRound, flag, handCount, lost, lostBecause, notLost, window, quest, resourcesOn, reveal, resolve, stagingThreat, threat, travel, zone, stat, type Row } from "../../../../test/harness/card-spec.ts";
 
 const SID = "danger-in-dorwinion";
 const STAGES = ["21077", "21078", "21079"] as const;
@@ -86,6 +86,7 @@ const rows: Row[] = [
   { line: "21034:A:1", name: "each non-unique enemy gets +1 Attack, and a unique enemy does not", layout: { staging: ["21034", "f0", "21030"] }, act: [], expect: [stat("f0", "attack", 2), stat("21030", "attack", 6)] },
   { line: "21034:A:2", name: "an attack that destroys a defending ally places 1 damage token", layout: { staging: ["21034"], play: [{ code: "ally", damage: 1 }], deck: ["f0"] }, act: [attack("f0"), defend("ally")], expect: [zone("ally", "discard"), damageOn("21034", 1)] },
   { line: "21034:A:2", name: "the 5th token loses the game for one player (X is players plus 4)", layout: { staging: [{ code: "21034", damage: 4 }], play: [{ code: "ally", damage: 1 }], deck: ["f0"] }, act: [attack("f0"), defend("ally")], expect: [damageOn("21034", 5), lost] },
+  { line: "21034:A:2", name: "the loss names Submit or Die as the cause, not the destroyed character", layout: { staging: [{ code: "21034", damage: 4 }], play: [{ code: "ally", damage: 1 }], deck: ["f0"] }, act: [attack("f0"), defend("ally")], expect: lostBecause("Submit or Die: the players lost as many characters to enemy attacks as the number of players plus 4") },
   { line: "21034:A:2", name: "with two players the 5th token does not lose the game (6 needed)", layout: { seats: 2, staging: [{ code: "21034", damage: 4 }], play: [{ code: "ally", damage: 1 }], deck: ["f0"] }, act: [attack("f0"), defend("ally")], expect: [damageOn("21034", 5), notLost] },
   { line: "21035:A:1", name: "enters play with 1 damage token", layout: { ...G, stage: "21078", side: "A", setAside: ["21035"], deck: ["f0"] }, act: resolve("21078", "whenRevealed"), expect: [damageOn("21035", 1)] },
   { line: "21035:A:3", name: "at the end of the round 1 damage token is placed", layout: { staging: [{ code: "21035", damage: 1 }], deck: ["f0", "f0", "f0"] }, act: endRound, expect: [damageOn("21035", 2)] },

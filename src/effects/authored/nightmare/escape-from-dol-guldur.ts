@@ -26,7 +26,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   {"id":"900304:whenRevealed:1","cardCode":"900304","lines":["900304:A:1"],"timing":"whenRevealed","instructions":[{"verb":"GainSurge","when":{"kind":"count","pick":UNCLAIMED_OBJECTIVE,"min":1}}]},
   {"id":"900304:shadow:1","cardCode":"900304","lines":["900304:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":{"count":UNCLAIMED_OBJECTIVE,"times":3},"until":"endOfAttack","target":"attacker"}]},
   // 900305 Torture Chamber
-  {"id":"900305:constant:1","cardCode":"900305","lines":["900305:A:1"],"timing":"constant","condition":{"kind":"matches","card":"self","pick":{"type":"location","control":"any","minResources":4}},"instructions":[{"verb":"LoseGame"}]},
+  {"id":"900305:constant:1","cardCode":"900305","lines":["900305:A:1"],"timing":"constant","condition":{"kind":"matches","card":"self","pick":{"type":"location","control":"any","minResources":4}},"instructions":[{"verb":"LoseGame","reason":"Torture Chamber has 4 or more resource tokens: all prisoners were killed"}]},
   {"id":"900305:forced:1","cardCode":"900305","lines":["900305:A:2"],"timing":"forced","trigger":"endOfRound","instructions":[ADD_TOKENS]},
   // 900306 Dungeon Labyrinth
   {"id":"900306:constant:1","cardCode":"900306","lines":["900306:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"threat","amount":{"stat":"resources","of":"self"},"until":"whileSourceInPlay","target":"self"},{"verb":"ModifyStat","stat":"questPoints","amount":{"stat":"resources","of":"self"},"until":"whileSourceInPlay","target":"self"}]},

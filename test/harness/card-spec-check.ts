@@ -158,6 +158,10 @@ export function failures(done: Done, wanted: readonly Expect[]): string[] {
         case "lost":
           if (!state.lost) problems.push("the game is not lost");
           break;
+        case "lostBecause":
+          if (!state.lost) problems.push("the game is not lost");
+          else if (state.lossReason !== item.reason) problems.push(`the loss reason is "${state.lossReason}", not "${item.reason}"`);
+          break;
         case "notLost":
           if (state.lost) problems.push("the game is lost");
           break;

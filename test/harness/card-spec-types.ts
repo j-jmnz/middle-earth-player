@@ -54,6 +54,7 @@ export type Expect =
   | { expect: "threat"; value: number; seat: number }
   | { expect: "revealedBy"; code: string; seat: number }
   | { expect: "lost" }
+  | { expect: "lostBecause"; reason: string }
   | { expect: "notLost" }
   | { expect: "won" }
   | { expect: "notWon" }
