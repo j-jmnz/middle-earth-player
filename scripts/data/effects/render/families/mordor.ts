@@ -91,7 +91,7 @@ export const MORDOR_SAMPLES: Samples = {
   TrimDeck: [{ verb: "TrimDeck", count: 40 }],
   AttachRandomCaptives: [{ verb: "AttachRandomCaptives", codes: ["22124", "22125", "22126"] }],
   PlaceWardensUnderCamps: [{ verb: "PlaceWardensUnderCamps", codes: ["22118", "22119", "22120"] }],
-  ReleaseWarden: [{ verb: "ReleaseWarden", to: "staging" }, { verb: "ReleaseWarden", to: "engaged" }],
+  ReleaseWarden: [{ verb: "ReleaseWarden", to: "engaged" }],
   FreeCampCaptive: [{ verb: "FreeCampCaptive" }],
   PickSideQuestInEncounter: [{ verb: "PickSideQuestInEncounter" }],
   ShuffleUnderIntoDecks: [{ verb: "ShuffleUnderIntoDecks" }],
