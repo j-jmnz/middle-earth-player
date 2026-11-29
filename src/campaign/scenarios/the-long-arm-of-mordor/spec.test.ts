@@ -35,6 +35,9 @@ const OBJECTIVE_CODES = [KAHLIEL, FIRYAL, YAZAN, JUBAYR];
 type Hero = { code: string; seat: number; resources?: number };
 const objective = (layout: Layout, ...heroes: readonly Hero[]): Layout => ({ ...layout, heroes, modified: heroes.map((hero) => ({ code: hero.code, from: hero.code, stats: [["heroType", 1]] as const })) });
 
+// The enemy f0 is immune to player card effects, as an enemy that guards a hero is (16073:B:1).
+const immuneF0 = (layout: Layout): Layout => ({ ...layout, modified: [...(layout.modified ?? []), { code: "f0", from: "f0", stats: [["immuneToPlayerCards", 1]] as const }] });
+
 const ROWS: readonly Row[] = [
   // 16031:A:1 "Response: At the beginning of the planning phase, add 1 resource to a hero's pool." Any hero, the other player's too.
   { line: "16031:A:1", name: "Response: at the beginning of the planning phase 1 resource goes to the pool of a hero of any player", layout: objective({ seats: 2, phase: "Planning" }, { code: KAHLIEL, seat: 0 }), act: [resolve(KAHLIEL, "response"), answer("dh3")], expect: resourcesOn("dh3", 1) },
@@ -44,6 +47,9 @@ const ROWS: readonly Row[] = [
 
   // 16033:A:2 "Response: After Yazan is declared as an attacker, deal 1 damage to a non-unique enemy in play."
   { line: "16033:A:2", name: "Response: after he is declared as an attacker 1 damage is dealt to a non-unique enemy in play", layout: objective({ staging: ["f0"] }, { code: YAZAN, seat: 0 }), act: resolve(YAZAN, "response"), expect: damageOn("f0", 1) },
+
+  // hrd.objective-heroes: Yazan is a hero and so a player card, so his damage cannot choose an enemy immune to player card effects: the immune f0 takes none and the other enemy takes it.
+  { line: "16033:A:2", name: "Response: an enemy immune to player card effects is not chosen, the other enemy takes the damage", layout: immuneF0(objective({ staging: ["f0", "f3"] }, { code: YAZAN, seat: 0 })), act: resolve(YAZAN, "response"), expect: [damageOn("f3", 1), damageOn("f0", 0)] },
 
   // 16035:A:1 "X is the stage number on the main quest." Stage 3: the Threat, Attack and Defense it prints as X are 3.
   { line: "16035:A:1", name: "X, its Threat, Attack and Defense, is the stage number of the main quest", layout: { stage: STAGE_3, staging: ["16035"] }, act: [], expect: [stat("16035", "threat", 3), stat("16035", "attack", 3), stat("16035", "defense", 3)] },

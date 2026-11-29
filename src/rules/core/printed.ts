@@ -370,7 +370,7 @@ export function fromEncounterDeck(printed: PrintedCard): boolean {
 }
 
 // A card the scenario owns (rr.ownership-and-control: "The scenario is considered to be the owner of the encounter deck and each encounter card"): an encounter card of an encounter set. An objective ally with no encounter set (Mendor, Gwaihir)
-// is a campaign card a player adds to their deck, so a player owns it.
+// is a campaign card a player adds to their deck, so a player owns it (who owns the card, for where it is discarded; whose effects it has is `isPlayerCard`).
 export function scenarioOwned(printed: PrintedCard): boolean {
   return fromEncounterDeck(printed) && printed.encounterSet != null && printed.encounterSet !== "";
 }
@@ -396,10 +396,12 @@ export function isPlayerType(printed: PrintedCard): boolean {
   return isCharacterType(printed) || printed.type === "attachment" || printed.type === "event" || printed.type === "player-side-quest" || printed.type === "contract" || printed.type === "treasure";
 }
 
-// A player card: a card of a player's deck, so its effects are player card effects. A card with an encounter back is an encounter card (dcce.encounter-cards), and so is an objective ally of an encounter set
-// (Farin, Edrahil): the scenario owns it even while a player controls it (rr.ownership-and-control, `scenarioOwned`).
+// A player card: a card of a player's deck, so its effects are player card effects. An objective hero a player controls "functions the same as a regular hero" (hrd.objective-heroes, Yazan 16033), so it is one, though its back is an encounter back.
+// A card with an encounter back is an encounter card (dcce.encounter-cards), and so is every objective ally, with an encounter set or not (Farin, Faramir, Mendor, Gwaihir): the scenario owns it even while a player controls it
+// (rr.ownership-and-control, rr.objective-cards), and no rule span makes it a hero.
 export function isPlayerCard(printed: PrintedCard): boolean {
-  return isPlayerType(printed) && printed.backType !== "encounter" && !scenarioOwned(printed);
+  if (printed.type === "objective") return printed.typeName === "Objective Hero" && isPlayerType(printed);
+  return isPlayerType(printed) && printed.backType !== "encounter";
 }
 
 const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", "enemy", "location", "treachery", "quest", "objective", "treasure", "campaign", "nightmare", "player-side-quest", "contract", "encounter-side-quest"];

@@ -1,25 +1,28 @@
-// Rules: rr.ownership-and-control, rr.immune, rr.objective-cards, dcce.encounter-cards, mec109.immune-to-player-card-effects (data/rules/entries.json). Which cards' effects are player card effects.
+// Rules: hrd.objective-heroes, rr.objective-cards, rr.ownership-and-control, rr.immune, dcce.encounter-cards, mec109.immune-to-player-card-effects (data/rules/entries.json). Whose effects are player card effects, read from the printed cards of data/cards.
 import { describe, expect, it } from "vitest";
 
-import { definePrinted, isPlayerCard } from "./printed.ts";
+import { loadPrinted } from "../../../test/harness/catalog.ts";
+import { isPlayerCard } from "./printed.ts";
 
-describe("isPlayerCard", () => {
-  const ally = (extra: Parameters<typeof definePrinted>[0]) => definePrinted({ health: 3, willpower: 1, attack: 1, defense: 1, ...extra });
-  it("a hero, an ally, an attachment and an event of a player deck are player cards", () => {
-    expect(isPlayerCard(definePrinted({ code: "h", name: "h", type: "hero", sphere: "tactics" }))).toBe(true);
-    expect(isPlayerCard(definePrinted({ code: "a", name: "a", type: "ally", sphere: "tactics" }))).toBe(true);
-    expect(isPlayerCard(definePrinted({ code: "t", name: "t", type: "attachment", sphere: "tactics" }))).toBe(true);
-    expect(isPlayerCard(definePrinted({ code: "e", name: "e", type: "event", sphere: "tactics" }))).toBe(true);
+const HERO = "01001";
+const ALLY = "01029";
+const ATTACHMENT = "01026";
+const EVENT = "01051";
+const OBJECTIVE_HEROES = { Yazan: "16033", Kahliel: "16031", Firyal: "16032", Jubayr: "16034" };
+// Objective allies: Farin, Captain Sahír and Na'asiyah, Faramir and Gríma belong to an encounter set; Mendor and Gwaihir print none.
+const OBJECTIVE_ALLIES = { Farin: "22126", Faramir: "06132", "Captain Sahír": "11077", "Na'asiyah": "11079", Gríma: "07016", Mendor: "01135", Gwaihir: "146041" };
+
+describe("isPlayerCard, read from the printed cards", () => {
+  it("a hero, an ally, an attachment and an event of a player deck are player cards", async () => {
+    const cards = await loadPrinted([HERO, ALLY, ATTACHMENT, EVENT]);
+    for (const code of [HERO, ALLY, ATTACHMENT, EVENT]) expect(isPlayerCard(cards.get(code)!), code).toBe(true);
   });
-  it("an objective ally of an encounter set is an encounter card, controlled by a player or not (Farin 22126, Faramir 06132)", () => {
-    expect(isPlayerCard(ally({ code: "22126", name: "Farin", type: "objective", encounterSet: "The Land of Sorrow" }))).toBe(false);
-    expect(isPlayerCard(ally({ code: "06132", name: "Faramir", type: "objective", encounterSet: "The Blood of Gondor" }))).toBe(false);
+  it("an objective hero functions the same as a regular hero, so its effects are player card effects (hrd.objective-heroes)", async () => {
+    const cards = await loadPrinted(Object.values(OBJECTIVE_HEROES));
+    for (const [name, code] of Object.entries(OBJECTIVE_HEROES)) expect(isPlayerCard(cards.get(code)!), name).toBe(true);
   });
-  it("an objective ally with no encounter set is a campaign card a player owns, so its effects are player card effects (Mendor 01135, Yazan 16033)", () => {
-    expect(isPlayerCard(ally({ code: "01135", name: "Mendor", type: "objective", encounterSet: "" }))).toBe(true);
-    expect(isPlayerCard(ally({ code: "16033", name: "Yazan", type: "objective", encounterSet: null }))).toBe(true);
-  });
-  it("a card with an encounter back is an encounter card (dcce.encounter-cards)", () => {
-    expect(isPlayerCard(definePrinted({ code: "s", name: "s", type: "event", sphere: "neutral", backType: "encounter" }))).toBe(false);
+  it("an objective ally is an encounter card, with an encounter set or none: no rule span makes it a hero", async () => {
+    const cards = await loadPrinted(Object.values(OBJECTIVE_ALLIES));
+    for (const [name, code] of Object.entries(OBJECTIVE_ALLIES)) expect(isPlayerCard(cards.get(code)!), name).toBe(false);
   });
 });

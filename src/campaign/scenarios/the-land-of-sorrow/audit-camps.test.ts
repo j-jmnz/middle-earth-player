@@ -1,6 +1,5 @@
 // Rules: rr.guarded, rr.objective-cards, rr.quest-advancement, rr.travel, rr.staging, rr.forced, rr.response, rr.immune, rr.in-play-and-out-of-play, rr.engaged, rr.defending-player (data/rules/entries.json); ledger lines of data/printed/vengeance-of-mordor.json
-// 22118:A:2 22118:A:3 22119:A:2 22119:A:3 22120:A:2 22120:A:3 22121:A:1 22121:A:2 22122:A:1 22122:A:2 22123:A:1 22123:A:2 22124:A:2 22125:A:2 22126:A:2 22127:A:2 22127:A:3 22128:A:1 22128:A:2 22129:A:1 22129:A:2
-// 22130:A:1 22130:A:2 22130:A:3 22131:A:2 22131:A:3 22132:A:1 22132:A:2 22133:A:1 22133:A:2 22135:A:1 22135:B:1 22135:B:2 22135:B:3 22136:A:1 22136:B:1 22136:B:2 22136:B:3.
+// 22121:A:1 22121:A:2 22122:A:1 22122:A:2 22123:A:1 22123:A:2 22135:A:1 22135:B:1 22135:B:2 22135:B:3 22136:B:1 22136:B:3.
 // An audit of The Land of Sorrow (card-audit): each test is built from the printed words, the rule spans and the rulings of docs/scenarios/vengeance-of-mordor/the-land-of-sorrow.md. A line's test runs again without the line's records and must fail there (`lineSpec`).
 // The Setup and the Camp moments run on the real deal (`buildStart`), a combat line through a real attack (`fightEnemy`).
 import { describe, expect } from "vitest";

@@ -176,4 +176,3 @@ export function destroyCard(
   if (printed.leavesPlayLoses || flagged(state, id, "lossOnLeavingPlay")) next = markLoss(next, `${printed.name} left play`);
   return eliminateEmpties(next, steps);
 }
-

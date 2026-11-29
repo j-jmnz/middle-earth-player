@@ -5,7 +5,7 @@
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
 import { effectsOf } from "../../windows/listen.ts";
-import { isPlayerType, printedOf } from "../../core/printed.ts";
+import { isPlayerCard, printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged } from "../../core/state.ts";
 import { resourcesBarredByPlayerCard } from "../ring-maker/player-bars.ts";
@@ -50,8 +50,8 @@ export function mayGainResources(state: ScenarioState, heroId: string, sourceId:
   if (flagged(state, "table", "noCardResources")) return false;
   const printed = printedOf(ctx.cards, source.code);
   // "Player card effects cannot be used to gain resources" (08095:B:3).
-  if (resourcesBarredByPlayerCard(state) && isPlayerType(printed)) return false;
-  if (flagged(state, heroId, "noPlayerCardResources") && isPlayerType(printed)) return false;
+  if (resourcesBarredByPlayerCard(state) && isPlayerCard(printed)) return false;
+  if (flagged(state, heroId, "noPlayerCardResources") && isPlayerCard(printed)) return false;
   // A card effect (the source is a card) of any kind: "cannot gain resources from card effects" (148013:A:1).
   if (flagged(state, heroId, "noCardResources")) return false;
   if (flagged(state, heroId, "noNonTreasureResources") && printed.type !== "treasure") return false;
