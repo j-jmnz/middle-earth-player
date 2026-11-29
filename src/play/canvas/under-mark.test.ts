@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { TOKEN } from "./token-spots.ts";
 import { BADGE_TOP, NAME_LINE } from "./badge-room.ts";
-import { FOOT_ROW, NAME_BOTTOM, STRIP, underMarkBox, underMarkTop, underRect } from "./under-mark.ts";
+import { FOOT_ROW, NAME_BOTTOM, STRIP, underMarkBox, underMarkText, underMarkTop, underRect } from "./under-mark.ts";
 
 const card = (w: number) => ({ x: 100, y: 50, w, h: w * 1.4 });
 // The badge font's width: about 5.5 pt a character at Medium.
@@ -134,5 +134,20 @@ describe("the counted pill and a two-line name", () => {
     }
     // The phone's 62 pt card holds no lift under a two-line name.
     expect(underMarkTop(62, 1, true, false, true)).toBe(underMarkTop(62, 1, false, false));
+  });
+});
+
+describe("underMarkText", () => {
+  const mark = { text: "Under: Borlach", short: "Borlach" };
+  it("says the short form when the full words are wider than the card, and the full words otherwise", () => {
+    expect(underMarkText(mark, width(mark.text), 46, 1)).toBe("Borlach");
+    expect(underMarkText(mark, width(mark.text), 120, 1)).toBe("Under: Borlach");
+  });
+  it("keeps the full words of a counted pill and of a pill with no short form", () => {
+    expect(underMarkText({ ...mark, count: 2 }, width(mark.text), 46, 1)).toBe("Under: Borlach");
+    expect(underMarkText({ text: "1 held" }, width("1 held"), 20, 1)).toBe("1 held");
+  });
+  it("the box never passes the card, whichever words it holds", () => {
+    expect(underMarkBox(card(46), width("Borlach"), 0, 1, { belowName: true }).width).toBeLessThanOrEqual(46 - 4);
   });
 });

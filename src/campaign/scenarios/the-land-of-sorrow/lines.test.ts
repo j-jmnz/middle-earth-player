@@ -76,8 +76,8 @@ const triggerFor = (made: { ctx: ReduceContext }, run: Run, code: string) => leg
 describe("22125:A:2 Arador limit once per round: a second attack in the same round finds him exhausted", () => lineSpec("22125:A:2", "Response: Arador is readied after he is declared as a defender, once in a round (a second enemy's attack in the same round finds him exhausted)", (effects) => {
   const made = table({ phase: "Encounter", engaged: ["f3", "f3"], play: [ARADOR_CODE], deck: ["f0", "f0", "f0", "f0"] }, effects);
   let run = toDefense(made, send(begin(syncConstants(made.state, made.ctx)), { type: "DeclineEngage" }, made.ctx));
+  expect(run.state.cards[idOf(run.state, ARADOR_CODE)]?.exhausted).toBeFalsy();
   run = declare(made, run, ARADOR_CODE);
-  expect(made.state.cards[idOf(made.state, ARADOR_CODE)]?.exhausted).toBeFalsy();
   const first = triggerFor(made, run, ARADOR_CODE);
   expect(first).toBeDefined();
   run = send(run, first as PlayerIntent, made.ctx);

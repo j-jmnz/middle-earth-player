@@ -5,10 +5,14 @@ import { describe, expect, it } from "vitest";
 import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 import { screens } from "../../../test/scenarios/the-land-of-sorrow/screens.ts";
 import { captionOf, fitsCaption } from "../chrome/top-bar-layout.ts";
-import { campMark } from "../readouts/mordor/camp.ts";
+import { campMark, captiveMark } from "../readouts/mordor/camp.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 import { logLines, type LogNames } from "../store/log.ts";
 import { ASKS } from "../words/asks/the-land-of-sorrow.ts";
+import { asksOption, type AskFacts } from "../words/asks.ts";
+import { EFFECTS } from "../../effects/index.ts";
+import type { ScenarioState } from "../../rules/core/state.ts";
+import type { Instruction } from "../../catalog/boundary.ts";
 
 const ID = "the-land-of-sorrow";
 const momentOf = (name: string): Layout => screens.find((one) => one.name === name)!.layout;
@@ -24,7 +28,8 @@ describe("the Captives dial (22135:B:3)", () => {
     expect(captives).toMatchObject({ testID: "sorrow-captives", label: "Captives", value: 0, limit: 3, goal: true });
     expect(captives?.note).toContain("Edrahil: guarded by The Barracks.");
     expect(captives?.note).toContain("Farin: guarded by The Storehouse.");
-    expect(captives?.note).toContain("Stage 1B cannot be defeated unless they control all 3.");
+    expect(captives?.note).toContain("If a Captive leaves play, the players lose the game.");
+    expect(captives?.note).not.toMatch(/control (Captive|all 3)/);
   });
   it("counts a freed Captive and says you solo", () => {
     const { dials } = dialsOf(momentOf("captives-freed"));
@@ -46,13 +51,28 @@ describe("the Raise dial (22135:B:2)", () => {
     expect(raise).toMatchObject({ testID: "sorrow-raise", label: "Raise", value: 3 });
     expect(raise?.warn).toBeUndefined();
     expect(raise?.note).toContain("each player raises their threat by 3");
+    expect(raise?.name).toBe("Threat each player gains at the end of the round:");
   });
   it("warns critical, naming the player, when the raise reaches 50", () => {
     const raise = dialsOf(momentOf("captives-freed")).dials.find((dial) => dial.id === "raise");
     expect(raise?.value).toBe(1);
     expect(raise?.warn).toEqual({ level: "critical", words: "The end of this round takes your threat to 50 and eliminates you. The game is lost" });
+    expect(raise?.note).not.toContain("eliminates");
+    expect(raise?.name).toBe("Threat you gain at the end of the round:");
+    expect(raise?.note).toContain("you raise your threat by 1");
     const two = dialsOf({ ...momentOf("camps-and-captives"), threat: [47, 30] }).dials.find((dial) => dial.id === "raise");
     expect(two?.warn?.words).toBe("The end of this round takes Player 1 to 50 and eliminates that player");
+  });
+});
+
+describe("the order of the dials on stage 1B", () => {
+  it("puts Raise first while it warns, Captives first otherwise", () => {
+    expect(dialsOf(momentOf("captives-freed")).dials.map((dial) => dial.id)).toEqual(["raise", "captives"]);
+    expect(dialsOf(momentOf("camps-and-captives")).dials.map((dial) => dial.id)).toEqual(["captives", "raise"]);
+  });
+  it("warns critical when the raise takes a living seat to the elimination level", () => {
+    const raise = dialsOf({ ...momentOf("camps-and-captives"), threat: [47, 30] }).dials.find((dial) => dial.id === "raise");
+    expect(raise?.warn?.level).toBe("critical");
   });
 });
 
@@ -62,7 +82,8 @@ describe("the Wardens dial (22136:B:1, 22136:B:3)", () => {
     expect(wardens).toMatchObject({ testID: "sorrow-wardens", label: "Wardens", value: 2, warn: { level: "near" } });
     expect(wardens?.note).toContain("Ulwarth: engaged with Player 1.");
     expect(wardens?.note).toContain("Lorgan: in the staging area.");
-    expect(wardens?.note).toMatch(/needs \d+ quest points: 10 for each of the 2 players/);
+    expect(wardens?.note).toMatch(/needs \d+ quest points: its printed number and 10 more for each of the 2 players/);
+    expect(wardens?.note?.startsWith("Lorgan: in the staging area.")).toBe(true);
   });
   it("says the stage can be defeated with no Warden in play", () => {
     const wardens = dialsOf({ stage: "22136", side: "B", phase: "Quest", seats: 1 }).dials.find((dial) => dial.id === "wardens");
@@ -81,6 +102,18 @@ describe("the captions at 667 by 375", () => {
 });
 
 describe("the Camp pill (22121:A:1, 22121:A:2)", () => {
+  it("gives the Warden's name alone as the short form, and says Guards once the Warden is out", () => {
+    const { made } = dialsOf(momentOf("camps-and-captives"));
+    expect(campMark(made.state, made.ctx, idOf(made.state, "22121"))).toMatchObject({ text: "Under: Ulwarth", short: "Ulwarth" });
+    const out = tableFromLayout(ID, { stage: "22135", side: "B", phase: "Travel", staging: ["22124"], attached: [{ code: "22121", to: "22124", guard: true }] });
+    expect(campMark(out.state, out.ctx, idOf(out.state, "22121"))).toMatchObject({ text: "Guards: Edrahil", short: "Edrahil", speech: expect.stringContaining("This Camp guards Edrahil.") });
+  });
+  it("marks a controlled Captive threat red: the players lose if it leaves play", () => {
+    const { made } = dialsOf(momentOf("captives-freed"));
+    expect(captiveMark(made.state, idOf(made.state, "22124"))).toMatchObject({ text: "Lose if gone", loses: true, speech: "If this Captive leaves play, the players lose the game." });
+    const guarded = dialsOf(momentOf("camps-and-captives")).made;
+    expect(captiveMark(guarded.state, idOf(guarded.state, "22124"))).toBeNull();
+  });
   it("names the Warden under a Camp and the Captive it guards", () => {
     const { made } = dialsOf(momentOf("camps-and-captives"));
     expect(campMark(made.state, made.ctx, idOf(made.state, "22121"))).toMatchObject({ text: "Under: Ulwarth", speech: expect.stringContaining("This Camp guards Edrahil.") });
@@ -102,5 +135,27 @@ describe("the asks and the moments", () => {
   it("builds each shot moment with the piece it names", () => {
     const wanted: Record<string, string> = { "camps-and-captives": "captives", "captives-freed": "raise", "wardens-in-play": "wardens" };
     for (const moment of screens) expect(dialsOf(moment.layout).dials.map((dial) => dial.id), moment.name).toContain(wanted[moment.name]);
+  });
+});
+
+describe("Cruelty of Mordor's damage row (22132:A:1)", () => {
+  const choose = (): Instruction => {
+    const each = EFFECTS.find((effect) => effect.id === "22132:whenRevealed:1")!.instructions[1]!;
+    return (each as { instructions: Instruction[] }).instructions[0]!;
+  };
+  const asking = (layout: Layout): AskFacts => {
+    const made = tableFromLayout(ID, { stage: "22135", phase: "Quest", staging: ["22132"], ...layout });
+    const game = { ...made.state, window: { kind: "choose", seat: 0, options: [] } } as unknown as ScenarioState;
+    return { game, ctx: made.ctx, names: { card: (key) => made.cards.get(game.cards[key]?.code ?? key)?.name ?? key, code: (code) => code }, instruction: choose(), source: idOf(made.state, "22132") };
+  };
+  it("says how many damaged characters take the damage", () => {
+    expect(asksOption(asking({ play: [{ code: "ally", damage: 1 }, { code: "ally", damage: 1 }, "ally"] }), "damage")?.label).toBe("Deal 1 damage to each of your 2 damaged characters");
+    expect(asksOption(asking({ play: [{ code: "ally", damage: 1 }] }), "damage")?.label).toBe("Deal 1 damage to your 1 damaged character");
+  });
+  it("arms the Captive caution when a damaged Captive has 1 hit point left, and the character caution for another", () => {
+    expect(asksOption(asking({ play: [{ code: "22125", damage: 4 }] }), "damage")?.caution).toBe("Tap again: the damage destroys a Captive, and the players lose the game");
+    // The ally has 2 hit points: 1 damage leaves 1, so 1 more destroys it (no Captive).
+    expect(asksOption(asking({ play: [{ code: "ally", damage: 1 }] }), "damage")?.caution).toBe("Tap again: the damage destroys a character you control");
+    expect(asksOption(asking({ play: [{ code: "22126", damage: 1 }] }), "damage")?.caution).toBeUndefined();
   });
 });

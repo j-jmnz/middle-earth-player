@@ -55,3 +55,8 @@ export function underMarkTop(height: number, s: number, counted: boolean, strip:
 export function underRect(rect: Rect, hand: boolean, s: number): Rect {
   return hand ? { ...rect, h: Math.min(rect.h, handShown(rect.h, s)) } : rect;
 }
+
+/** The words a pill says on a card `cardWidth` wide: its short form (`short`, a name alone) when a pill with no count would not fit inside the card with its full words (`wordWidth` wide in the badge font), else the full words. */
+export function underMarkText(mark: { text: string; short?: string; count?: number }, wordWidth: number, cardWidth: number, s: number): string {
+  return mark.count == null && mark.short != null && wordWidth + 10 * s > cardWidth - 4 * s ? mark.short : mark.text;
+}

@@ -25,7 +25,7 @@ const ONLY_ENGAGED = (code: string): Effect => ({
   instructions: [{ verb: "ModifyStat", stat: "attackOnlyByEngaged", amount: 1, until: "whileSourceInPlay", target: "self" }, { verb: "ModifyStat", stat: "defendOnlyByEngaged", amount: 1, until: "whileSourceInPlay", target: "self" }],
 });
 
-// 22121 to 22123, the Camps: after one becomes the active location the enemy under it enters play; when it is explored the first player gains control of the Captive it guarded. The Captive is gained while the Camp is still active, before the leftover progress goes to the quest.
+// 22121 to 22123, the Camps: after one becomes the active location the enemy under it enters play; when it is explored the first player gains control of the Captive it guarded. The explored Camp is already in the victory display when this Forced effect resolves, so the Captive is found through its `campCaptive` modifier (set at Setup), not through the guard attachment; it is gained before the leftover progress goes to the quest.
 const FREES_CAPTIVE = (code: string): Effect => ({ id: `${code}:forced:2`, cardCode: code, lines: [`${code}:A:2`], timing: "forced", trigger: "activeExplored", subject: "self", instructions: [{ verb: "FreeCampCaptive" }] });
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [

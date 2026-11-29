@@ -28,7 +28,7 @@ import { valeShieldMark } from "../readouts/against-the-shadow/vale.ts";
 import { stagedSeatChip } from "../readouts/haradrim/staged.ts";
 import { consideredChip, guardedChip } from "../readouts/haradrim/serpent.ts";
 import { stackMark } from "../readouts/against-the-shadow/stewards-fear.ts";
-import { campMark } from "../readouts/mordor/camp.ts";
+import { campMark, captiveMark } from "../readouts/mordor/camp.ts";
 import { tavernMark } from "../readouts/mordor/tavern.ts";
 import { capturedPill } from "../words/scenarios/angmar/gram-table.ts";
 import { capturedOwners } from "../readouts/gram.ts";
@@ -404,7 +404,7 @@ function stagingPlace(game: ScenarioState, cardId: string): PlaceMark | null {
 }
 
 /** The pill on The Havens Burn: "2/5" (cards under it against the number that loses), threat red when the next card placed under it loses the game; `speech` is "2 under, lose at 5". `clearName`: on a card turned sideways the pill stands at its far end, clear of the name (a character with poison). `belowName`: a counted pill on a card with nothing else at its foot stays below the last line of the name (a location with cards under it). */
-export type UnderMark = { text: string; loses: boolean; speech: string; count?: number; clearName?: true; belowName?: true };
+export type UnderMark = { text: string; loses: boolean; speech: string; count?: number; clearName?: true; belowName?: true; short?: string };
 
 function underMark(tally: { count: number; limit: number } | null): UnderMark | null {
   return tally ? burnMark(tally) : null;
@@ -419,7 +419,7 @@ function handHeldMark(game: ScenarioState, cardId: string): UnderMark | null {
 // The Captives of The Uruk-hai lying under To Isengard! or held by Grishnákh are counted the same way (families/captives): "2 held", and the reader hears each hero's name.
 function heldMark(game: ScenarioState, ctx: ReduceContext, cardId: string): UnderMark | null {
   // The facedown underworld cards under a location of The Steward's Fear: "2 underworld", never which cards (06018:A:1); the encounter cards facedown under Seedy Tavern of Danger in Dorwinion: "2 facedown" (21047:A:3); the Warden and the Captive of a Camp of The Land of Sorrow (22121:A:1).
-  const stack = stackMark(game, cardId) ?? tavernMark(game, cardId) ?? campMark(game, ctx, cardId);
+  const stack = stackMark(game, cardId) ?? tavernMark(game, cardId) ?? campMark(game, ctx, cardId) ?? captiveMark(game, cardId);
   if (stack) return stack;
   // The enemy faceup under Narrow Alleyway in Escape from Umbar: "1 held", the enemy named to the reader (readouts/haradrim/umbar.ts).
   const alleyway = alleywayMark(game, ctx, cardId);
