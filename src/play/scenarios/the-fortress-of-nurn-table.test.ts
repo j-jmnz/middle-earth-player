@@ -83,7 +83,7 @@ describe("the Dungeons' cap", () => {
   });
 });
 
-const UNDER = [{ code: "filler", to: "22161", owner: 0 }, { code: "filler", to: "22161", owner: 0 }, { code: "filler", to: "22162", owner: 1 }, { code: "21066", to: "22161", up: true }];
+const UNDER: NonNullable<Layout["under"]> = [{ code: "filler", to: "22161", owner: 0 }, { code: "filler", to: "22161", owner: 0 }, { code: "filler", to: "22162", owner: 1 }, { code: "21066", to: "22161", up: true }];
 
 describe("the cards under the Castle side quests", () => {
   it("22149:A:1 marks each seat with its facedown cards under the Castle side quests, a count and never which, and the caption fits", () => {
