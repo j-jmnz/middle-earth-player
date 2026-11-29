@@ -87,6 +87,8 @@ export const threat = (value: number, seat = 0): Expect => ({ expect: "threat", 
 /** The card was revealed from the encounter deck by this seat (a reveal step names the seat that revealed it). */
 export const revealedBy = (code: string, seat: number): Expect => ({ expect: "revealedBy", code, seat });
 export const lost: Expect = { expect: "lost" };
+/** The game is not lost. */
+export const notLost: Expect = { expect: "notLost" };
 export const won: Expect = { expect: "won" };
 /** The last stage was not defeated: the game is not won. */
 export const notWon: Expect = { expect: "notWon" };

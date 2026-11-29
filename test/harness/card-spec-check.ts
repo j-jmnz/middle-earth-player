@@ -158,6 +158,9 @@ export function failures(done: Done, wanted: readonly Expect[]): string[] {
         case "lost":
           if (!state.lost) problems.push("the game is not lost");
           break;
+        case "notLost":
+          if (state.lost) problems.push("the game is lost");
+          break;
         case "won":
           if (!state.stageCleared || state.lost) problems.push("the game is not won");
           break;

@@ -33,20 +33,10 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 22118:A:3 Ulwarth: no ally can be declared as an attacker or a defender against him (as Uglúk, 143023:A:2).
   { id: "22118:constant:3", cardCode: "22118", lines: ["22118:A:3"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "alliesCannotAttack", amount: 1, until: "whileSourceInPlay", target: "self" }, { verb: "Restrict", what: "defend", allies: true }] },
 
-  // 22119 Lorgan: Forced after he attacks, each player raises threat by 1, by 2 instead when the attack destroyed a character. The second point is raised as the character is destroyed, the first when the attack resolves (3 points of threat in all cannot arise: the
-  // destruction comes once per attack).
+  // 22119 Lorgan: one Forced after he attacks, each player raises threat by 2 when this attack destroyed a character, by 1 otherwise (Thaurdir, 09074:B:1, reads the attack the same way).
   ONLY_ENGAGED("22119"),
-  { id: "22119:forced:1", cardCode: "22119", lines: ["22119:A:3"], timing: "forced", trigger: "attackResolved", subject: "self", instructions: [{ verb: "RaiseThreat", amount: 1, who: "eachSeat" }] },
-  {
-    id: "22119:forced:2",
-    cardCode: "22119",
-    lines: ["22119:A:3"],
-    timing: "forced",
-    trigger: "characterDestroyedByAttack",
-    subject: { type: "character", control: "any" },
-    condition: { kind: "matches", card: "other", pick: { ...WARDEN_TRAIT, isSource: true } },
-    instructions: [{ verb: "RaiseThreat", amount: 1, who: "eachSeat" }],
-  },
+  { id: "22119:forced:1", cardCode: "22119", lines: ["22119:A:3"], timing: "forced", trigger: "attackResolved", subject: "self", condition: { kind: "attackDestroyed" }, instructions: [{ verb: "RaiseThreat", amount: 2, who: "eachSeat" }] },
+  { id: "22119:forced:2", cardCode: "22119", lines: ["22119:A:3"], timing: "forced", trigger: "attackResolved", subject: "self", condition: { kind: "not", condition: { kind: "attackDestroyed" } }, instructions: [{ verb: "RaiseThreat", amount: 1, who: "eachSeat" }] },
 
   // 22120 Borlach: after his attack destroys a character, the excess damage is assigned among the characters the defending player controls, one point at a time.
   ONLY_ENGAGED("22120"),
@@ -88,7 +78,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "22126:response:1", cardCode: "22126", lines: ["22126:A:2"], timing: "response", trigger: "declaredAttacker", subject: "self", instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any" } }, { verb: "DamageCard", amount: 1, target: "picked" }] },
 
   // 22127 Easterling Guard (Archery 2 is a keyword): When Revealed, the first player assigns X damage among the characters in play, X the archery total of the cards in play; the Guard is not in play yet, so its own Archery is not counted. Shadow: the defender cannot ready this round.
-  { id: "22127:whenRevealed:1", cardCode: "22127", lines: ["22127:A:2"], timing: "whenRevealed", instructions: [{ verb: "AssignDamage", amount: { archeryTotal: "exceptSource" }, pick: { type: "character", control: "any" } }] },
+  { id: "22127:whenRevealed:1", cardCode: "22127", lines: ["22127:A:2"], timing: "whenRevealed", instructions: [{ verb: "AssignDamage", amount: { archeryTotal: "exceptSource" }, pick: { type: "character", control: "any", who: "firstPlayer" } }] },
   { id: "22127:shadow:1", cardCode: "22127", lines: ["22127:A:3"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "cannotReady", amount: 1, until: "endOfRound", target: "defender" }] },
 
   // 22128 Nurn Slaver: gains surge while the Camps in the staging area are fewer than the players. Shadow: +1 Attack for each Camp in the victory display.
@@ -113,7 +103,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       { verb: "Pick", pick: { type: "enemy", control: "any", staging: true, trait: "Easterling", who: "firstPlayer", lowestEngagementCost: true } },
-      { verb: "AttachSelfToPicked", when: { kind: "canPick", pick: { type: "enemy", control: "any", staging: true, trait: "Easterling", who: "firstPlayer", lowestEngagementCost: true } } },
+      { verb: "AttachSelfToPicked", unlimited: true, when: { kind: "canPick", pick: { type: "enemy", control: "any", staging: true, trait: "Easterling", who: "firstPlayer", lowestEngagementCost: true } } },
     ],
   },
 

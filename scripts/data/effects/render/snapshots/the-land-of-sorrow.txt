@@ -32,11 +32,12 @@ Scenario piles that place cards with no record (quest: 22135 Slaves of the Dark 
 
 22119:A:3 (front): Forced: After Lorgan attacks, raise each player's threat by 1 (2 instead if this attack destroyed a character).
   22119:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    only if [json condition {"kind":"attackDestroyed"}]
     who acts: the acting player is the defending player (the player the attack is against)
-    - raise threat by 1 (each player)
-  22119:forced:2: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
-    only if the event's other card is a Warden enemy (any player controls) that is this card itself
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 2 (each player)
+  22119:forced:2: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    only if not ([json condition {"kind":"attackDestroyed"}])
+    who acts: the acting player is the defending player (the player the attack is against)
     - raise threat by 1 (each player)
 
 ## 22120 Borlach
@@ -64,13 +65,13 @@ Scenario piles that place cards with no record (quest: 22135 Slaves of the Dark 
   22121:forced:1: Forced after this location becomes the active location (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - [json ReleaseWarden {"verb":"ReleaseWarden","to":"staging"}]
+    - the enemy lying under this Camp enters play in the staging area and becomes the picked card (nothing is revealed: no When Revealed effect, no Surge); nothing happens when none lies under it
     - the picked card: stat cannotTakeDamage 1, until the end of the round
 
 22121:A:2 (front): Forced: When The Barracks is explored, the first player gains control of the objective ally it was guarding.
   22121:forced:2: Forced on the event activeExplored (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - [json FreeCampCaptive {"verb":"FreeCampCaptive"}]
+    - the first player gains control of the Captive this Camp guarded: it enters his play area faceup and ready, its guard link ends, and the move announces no leaving of play, so the Captive's own "if it leaves play" effect does not answer; nothing happens when this Camp guarded none
 
 ## 22122 Slave Quarters
 (the scenario deals it into the staging pile; the piles place it, no record does)
@@ -79,13 +80,13 @@ Scenario piles that place cards with no record (quest: 22135 Slaves of the Dark 
   22122:forced:1: Forced after this location becomes the active location (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - [json ReleaseWarden {"verb":"ReleaseWarden","to":"engaged"}]
+    - the enemy lying under this Camp enters play engaged with the first player and becomes the picked card (nothing is revealed: no When Revealed effect, no Surge); nothing happens when none lies under it
     - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
 
 22122:A:2 (front): Forced: When Slave Quarters is explored, the first player gains control of the objective ally it was guarding.
   22122:forced:2: Forced on the event activeExplored (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - [json FreeCampCaptive {"verb":"FreeCampCaptive"}]
+    - the first player gains control of the Captive this Camp guarded: it enters his play area faceup and ready, its guard link ends, and the move announces no leaving of play, so the Captive's own "if it leaves play" effect does not answer; nothing happens when this Camp guarded none
 
 ## 22123 The Storehouse
 (the scenario deals it into the staging pile; the piles place it, no record does)
@@ -94,14 +95,14 @@ Scenario piles that place cards with no record (quest: 22135 Slaves of the Dark 
   22123:forced:1: Forced after this location becomes the active location (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - [json ReleaseWarden {"verb":"ReleaseWarden","to":"staging"}]
+    - the enemy lying under this Camp enters play in the staging area and becomes the picked card (nothing is revealed: no When Revealed effect, no Surge); nothing happens when none lies under it
     - the picked card: stat attack 3, until the end of the round
     - the picked card: stat engagementCost -30, until the end of the round
 
 22123:A:2 (front): Forced: When The Storehouse is explored, the first player gains control of the objective ally it was guarding.
   22123:forced:2: Forced on the event activeExplored (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - [json FreeCampCaptive {"verb":"FreeCampCaptive"}]
+    - the first player gains control of the Captive this Camp guarded: it enters his play area faceup and ready, its guard link ends, and the move announces no leaving of play, so the Captive's own "if it leaves play" effect does not answer; nothing happens when this Camp guarded none
 
 ## 22124 Edrahil
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -160,7 +161,7 @@ Scenario piles that place cards with no record (quest: 22135 Slaves of the Dark 
 
 22127:A:2 (front): When Revealed: Assign X damage among characters in play. X is the current archery total.
   22127:whenRevealed:1: When revealed
-    - the acting player assigns [json amount {"archeryTotal":"exceptSource"}] damage among the character (any player controls), one at a time
+    - the acting player assigns [json amount {"archeryTotal":"exceptSource"}] damage among the character (any player controls) chosen by the first player, one at a time
 
 22127:A:3 (shadow): Shadow: Defending character cannot ready this round.
   22127:shadow:1: Shadow
@@ -230,7 +231,7 @@ Scenario piles that place cards with no record (quest: 22135 Slaves of the Dark 
   22131:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose Easterling enemy (any player controls) or in the staging area, with the lowest current engagement cost of those (ties: the chooser decides), chosen by the first player
-    - then, if there is a Easterling enemy (any player controls) or in the staging area, with the lowest current engagement cost of those (ties: the chooser decides), chosen by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+    - then, if there is a Easterling enemy (any player controls) or in the staging area, with the lowest current engagement cost of those (ties: the chooser decides), chosen by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (any number of copies may be attached to one card)
 
 ## 22132 Cruelty of Mordor
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -276,8 +277,8 @@ Scenario piles that place cards with no record (quest: 22135 Slaves of the Dark 
 22135:A:1 (front): Setup: Add each Camp location to the staging area. Attach a random Captive objective-ally to each Camp location as a guarded objective. Place one random Warden enemy faceup (but not in play) under each Camp location. Shuffle the encounter deck and discard cards from the top until X locations are discarded, where X is 1 less than the number of players. Add each discarded this way to the staging area.
   22135:setup:1: Setup
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - [json AttachRandomCaptives {"verb":"AttachRandomCaptives","codes":["22124","22125","22126"]}]
-    - [json PlaceWardensUnderCamps {"verb":"PlaceWardensUnderCamps","codes":["22118","22119","22120"]}]
+    - each Camp in the staging area, in code order, takes one random set-aside card of 22124, 22125, 22126 (drawn by the game seed, one draw each): it enters the staging area faceup, controlled by no player, as an objective guarded by that Camp (the Camp is attached to it) (Setup only)
+    - each Camp in the staging area, in code order, takes one random set-aside card of 22118, 22119, 22120 (drawn by the game seed, one draw each) faceup under it, out of play (Setup only)
     - shuffle the encounter deck
     - discard cards from the top of the encounter deck until 1 location(s) for each player in the game less 1 are discarded, or the deck is empty, and add each location discarded to the staging area
 
@@ -324,4 +325,4 @@ Scenario piles that place cards with no record (quest: 22135 Slaves of the Dark 
     only if there is Warden enemy in play (in the staging area or engaged)
     - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
 
-(rendered pieces: 167 by template, 9 as JSON)
+(rendered pieces: 173 by template, 3 as JSON)

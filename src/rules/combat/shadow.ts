@@ -334,7 +334,9 @@ export function finishAttack(state: ScenarioState, ctx: ReduceContext, steps: En
   const cleared = attack.immediate && done.phase !== "Combat" ? discardShadowOf(done, attack.enemyId) : done;
   // "After an attack in which ~ defends resolves", "After a non-unique enemy attacks you": the attack is over.
   const defender = attack.defenderId && !attack.undefended ? { other: attack.defenderId } : {};
-  const announced = queueEvent(announceHurt(announceDestroyed(cleared, attack, ctx), attack), { trigger: "attackResolved", seat: attack.seat, cardId: attack.enemyId, ...defender, ...(blank ? { shadowBlank: true as const } : {}) });
+  // Only a game with a record that asks whether the attack destroyed a character carries it on the event.
+  const readsAttackDestroyed = gameReads(done, ctx, '"kind":"attackDestroyed"') && destroyedByAttack(state, attack, ctx).length > 0;
+  const announced = queueEvent(announceHurt(announceDestroyed(cleared, attack, ctx), attack), { trigger: "attackResolved", seat: attack.seat, cardId: attack.enemyId, ...defender, ...(blank ? { shadowBlank: true as const } : {}), ...(readsAttackDestroyed ? { attackDestroyed: true as const } : {}) });
   // An immediate attack leaves resolvedAttacks alone (it does not use up the enemy's attack). A game with a card that asks whether an enemy attacked this phase notes it for the phase it was made in (attackedThisPhase); every other game's state stays as it was.
   const noted = attack.immediate && gameReads(done, ctx, '"kind":"attackedThisPhase"') ? { immediateAttacks: noteImmediate(done, attack.enemyId) } : {};
   const ended: ScenarioState = { ...announced, pendingAttack: null, window: null, resolvedAttacks, ...noted };
