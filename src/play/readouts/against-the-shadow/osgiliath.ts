@@ -48,7 +48,7 @@ export function osgiliathDials(game: ScenarioState, ctx: ReduceContext): readonl
   if (!live(game) || game.questStage == null || game.cards[game.questStage]?.code !== STAGE) return [];
   const { controlled, left } = osgiliathNow(game, ctx);
   const total = controlled.length + left.length;
-  return [{ id: "osgiliath", testID: "osgiliath-controlled", label: "Controlled", name: dialName(controlled.length, left.length), value: controlled.length, limit: Math.max(total, 1), word: `${controlled.length}/${total}`, goal: true, cardId: game.questStage }];
+  return [{ id: "osgiliath", testID: "osgiliath-controlled", label: "Controlled", short: "Control", name: dialName(controlled.length, left.length), value: controlled.length, limit: Math.max(total, 1), word: `${controlled.length}/${total}`, goal: true, cardId: game.questStage }];
 }
 
 /** Stage 1B's own win line, with the locations that stop it now. Null for any other stage or scenario. */
