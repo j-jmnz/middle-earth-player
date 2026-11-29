@@ -28,6 +28,7 @@ import { valeShieldMark } from "../readouts/against-the-shadow/vale.ts";
 import { stagedSeatChip } from "../readouts/haradrim/staged.ts";
 import { consideredChip, guardedChip } from "../readouts/haradrim/serpent.ts";
 import { stackMark } from "../readouts/against-the-shadow/stewards-fear.ts";
+import { campMark } from "../readouts/mordor/camp.ts";
 import { tavernMark } from "../readouts/mordor/tavern.ts";
 import { capturedPill } from "../words/scenarios/angmar/gram-table.ts";
 import { capturedOwners } from "../readouts/gram.ts";
@@ -417,8 +418,8 @@ function handHeldMark(game: ScenarioState, cardId: string): UnderMark | null {
 // The Ship enemy Belfalas Islet holds out of play while it is the active location (12129:A:2) is the same night pill as the cards under The Havens Burn: "1 held", and the reader hears the enemy's name.
 // The Captives of The Uruk-hai lying under To Isengard! or held by Grishnákh are counted the same way (families/captives): "2 held", and the reader hears each hero's name.
 function heldMark(game: ScenarioState, ctx: ReduceContext, cardId: string): UnderMark | null {
-  // The facedown underworld cards under a location of The Steward's Fear: "2 underworld", never which cards (06018:A:1); the encounter cards facedown under Seedy Tavern of Danger in Dorwinion: "2 facedown" (21047:A:3).
-  const stack = stackMark(game, cardId) ?? tavernMark(game, cardId);
+  // The facedown underworld cards under a location of The Steward's Fear: "2 underworld", never which cards (06018:A:1); the encounter cards facedown under Seedy Tavern of Danger in Dorwinion: "2 facedown" (21047:A:3); the Warden and the Captive of a Camp of The Land of Sorrow (22121:A:1).
+  const stack = stackMark(game, cardId) ?? tavernMark(game, cardId) ?? campMark(game, ctx, cardId);
   if (stack) return stack;
   // The enemy faceup under Narrow Alleyway in Escape from Umbar: "1 held", the enemy named to the reader (readouts/haradrim/umbar.ts).
   const alleyway = alleywayMark(game, ctx, cardId);

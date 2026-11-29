@@ -1,0 +1,327 @@
+Scenario piles that place cards with no record (quest: 22135 Slaves of the Dark Lord; quest: 22136 Lead the Revolt; staging: 22121 The Barracks; staging: 22122 Slave Quarters; staging: 22123 The Storehouse; setAside: 22118 Ulwarth; setAside: 22119 Lorgan; setAside: 22120 Borlach; setAside: 22124 Edrahil; setAside: 22125 Arador; setAside: 22126 Farin)
+
+## 22118 Ulwarth
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+22118:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22118:A:2 (front): Only the engaged player can declare attackers or defenders against Ulwarth.
+  22118:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat attackOnlyByEngaged 1, while this card is in play
+    - this card: stat defendOnlyByEngaged (only the characters of the player the enemy is engaged with can be declared as defenders against it) 1, while this card is in play
+
+22118:A:3 (front): Allies cannot be declared as attackers or defenders against Ulwarth.
+  22118:constant:3: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat alliesCannotAttack (allies cannot be declared as attackers against it) 1, while this card is in play
+    - allies cannot be declared as defenders against this card's attacks (only this card's, not another enemy's)
+
+## 22119 Lorgan
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+22119:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22119:A:2 (front): Only the engaged player can declare attackers or defenders against Lorgan.
+  22119:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat attackOnlyByEngaged 1, while this card is in play
+    - this card: stat defendOnlyByEngaged (only the characters of the player the enemy is engaged with can be declared as defenders against it) 1, while this card is in play
+
+22119:A:3 (front): Forced: After Lorgan attacks, raise each player's threat by 1 (2 instead if this attack destroyed a character).
+  22119:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - raise threat by 1 (each player)
+  22119:forced:2: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
+    only if the event's other card is a Warden enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 1 (each player)
+
+## 22120 Borlach
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+22120:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22120:A:2 (front): Only the engaged player can declare attackers or defenders against Borlach.
+  22120:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat attackOnlyByEngaged 1, while this card is in play
+    - this card: stat defendOnlyByEngaged (only the characters of the player the enemy is engaged with can be declared as defenders against it) 1, while this card is in play
+
+22120:A:3 (front): Forced: After Borlach attacks and destroys a character, any excess damage must be assigned among characters you control.
+  22120:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls); event happened to the controller)
+    only if the event's other card is a Warden enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player assigns the damage the card the event is about took beyond its remaining hit points when it was dealt (its hit points as the table shows them, a boost counts) damage among the character (you control), one at a time
+
+## 22121 The Barracks
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22121:A:1 (front): Forced: After The Barracks becomes the active location, add the enemy under it to the staging area. That enemy cannot take damage this round.
+  22121:forced:1: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json ReleaseWarden {"verb":"ReleaseWarden","to":"staging"}]
+    - the picked card: stat cannotTakeDamage 1, until the end of the round
+
+22121:A:2 (front): Forced: When The Barracks is explored, the first player gains control of the objective ally it was guarding.
+  22121:forced:2: Forced on the event activeExplored (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json FreeCampCaptive {"verb":"FreeCampCaptive"}]
+
+## 22122 Slave Quarters
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22122:A:1 (front): Forced: After Slave Quarters becomes the active location, the enemy under it engages the first player and makes an immediate attack.
+  22122:forced:1: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json ReleaseWarden {"verb":"ReleaseWarden","to":"engaged"}]
+    - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
+
+22122:A:2 (front): Forced: When Slave Quarters is explored, the first player gains control of the objective ally it was guarding.
+  22122:forced:2: Forced on the event activeExplored (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json FreeCampCaptive {"verb":"FreeCampCaptive"}]
+
+## 22123 The Storehouse
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+22123:A:1 (front): Forced: After The Storehouse becomes the active location, add the enemy under it to the staging area. That enemy gets +3 Attack and -30 engagement cost until the end of the round.
+  22123:forced:1: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json ReleaseWarden {"verb":"ReleaseWarden","to":"staging"}]
+    - the picked card: stat attack 3, until the end of the round
+    - the picked card: stat engagementCost -30, until the end of the round
+
+22123:A:2 (front): Forced: When The Storehouse is explored, the first player gains control of the objective ally it was guarding.
+  22123:forced:2: Forced on the event activeExplored (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json FreeCampCaptive {"verb":"FreeCampCaptive"}]
+
+## 22124 Edrahil
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+22124:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22124:A:2 (front): Response: After Edrahil quests successfully, choose a player to draw 1 card.
+  22124:response:1: Response on the event questedSuccessfully (heard about this card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose player (any player controls)
+    - the picked player draws 1 card(s)
+
+22124:A:3 (front): If Edrahil leaves play, the players lose the game.
+  22124:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
+
+## 22125 Arador
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+22125:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22125:A:2 (front): Response: After Arador is declared as a defender, ready him. (Limit once per round.)
+  22125:response:1: Response after a character is declared as a defender (heard about this card; limit once per round)
+    - ready this card
+
+22125:A:3 (front): If Arador leaves play, the players lose the game.
+  22125:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
+
+## 22126 Farin
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+22126:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22126:A:2 (front): Response: After Farin is declared as an attacker against an enemy, deal 1 damage to an enemy engaged with a player.
+  22126:response:1: Response after a character is declared as an attacker (heard about this card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls)
+    - deal 1 damage to the picked card
+
+22126:A:3 (front): If Farin leaves play, the players lose the game.
+  22126:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
+
+## 22127 Easterling Guard
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22127:A:1: Archery 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22127:A:2 (front): When Revealed: Assign X damage among characters in play. X is the current archery total.
+  22127:whenRevealed:1: When revealed
+    - the acting player assigns [json amount {"archeryTotal":"exceptSource"}] damage among the character (any player controls), one at a time
+
+22127:A:3 (shadow): Shadow: Defending character cannot ready this round.
+  22127:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the defender: stat cannotReady 1, until the end of the round
+
+## 22128 Nurn Slaver
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22128:A:1 (front): While the number of Camp locations in the staging area is less than the number of players, Nurn Slaver gains surge.
+  22128:constant:1: Constant
+    only if the number of Camp location (any player controls) in the staging area only is less than the number of players
+    - this card: stat gainsSurge (it has the Surge keyword as it is revealed) 1, while this card is in play
+
+22128:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack for each Camp location in the victory display.
+  22128:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack the number of Camp location (any player controls) in the victory display, until the end of the attack
+
+## 22129 Working Fields
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22129:A:1 (front): While Working Fields is in the staging area, characters cannot be healed.
+  22129:constant:1: Constant
+    only if this card is in the staging area
+    - each character (any player controls): stat cannotBeHealed 1, while this card is in play
+
+22129:A:2 (front): Travel: Each player deals 1 damage to a character he controls.
+  22129:travel:1: Travel
+    - for each player, first player first:
+      - choose character (you control)
+      - deal 1 damage to the picked card
+
+## 22130 Watch Tower
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22130:A:1 (front): While Watch Tower is in the staging area, it gains archery X.
+  22130:constant:1: Constant (record also names 22130:A:2)
+    only if this card is in the staging area
+    - this card: stat archery the number of Captive ally (any player controls) + 1, while this card is in play
+
+22130:A:2 (front): X is 1 more than the number of Captive objective allies the players control.
+  22130:constant:1: Constant (record also names 22130:A:1)
+    only if this card is in the staging area
+    - this card: stat archery the number of Captive ally (any player controls) + 1, while this card is in play
+
+22130:A:3 (front): Travel: Reveal the top card of the encounter deck.
+  22130:travel:1: Travel
+    - the first player reveals an encounter card
+
+## 22131 Overseer's Whip
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22131:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+22131:A:2 (front): While attached to an enemy, counts as a Weapon attachment with the text: 'Forced: When attached enemy attacks, deal 1 damage to an exhausted character you control.'
+  22131:constant:1: Constant
+    - this card counts as a Weapon attachment while it is attached
+  22131:forced:1: Forced on the event enemyAttacks (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose exhausted character (you control)
+    - deal 1 damage to the picked card
+
+22131:A:3 (front): When Revealed: Attach to the Easterling enemy with the lowest engagement cost.
+  22131:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose Easterling enemy (any player controls) or in the staging area, with the lowest current engagement cost of those (ties: the chooser decides), chosen by the first player
+    - then, if there is a Easterling enemy (any player controls) or in the staging area, with the lowest current engagement cost of those (ties: the chooser decides), chosen by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+
+## 22132 Cruelty of Mordor
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22132:A:1 (front): When Revealed: Each player deals 1 damage to a character he controls. Then, each player must choose: either deal 1 damage to each damaged character you control, or raise your threat by 1 for each damaged character you control.
+  22132:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - choose character (you control)
+      - deal 1 damage to the picked card
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "damage":
+          - for each damaged character (you control):
+            - deal 1 damage to the picked card
+        * option "threat":
+          - raise threat by the number of damaged character (you control) (the acting player)
+
+22132:A:2 (shadow): Shadow: Attacking enemy gets +2 Defense until the end of the phase.
+  22132:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat defense 2, until the end of the phase
+
+## 22133 Broken Captives
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+22133:A:1 (front): When Revealed: Exhaust each damaged character. If no characters are exhausted by this effect, Broken Captives gains surge and doomed 1.
+  22133:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the number of ready damaged character (any player controls) is at most 0: this card gains surge (one more encounter card is revealed when it has been resolved)
+    - then, if the number of ready damaged character (any player controls) is at most 0 (checked when this step runs, after the steps above; not tied to whether they did anything): each player raises their threat by 1 from the doomed keyword this card gains (doomedRaised is announced for each)
+    - for each ready damaged character (any player controls):
+      - exhaust the picked card
+
+22133:A:2 (shadow): Shadow: If attacking enemy is a Warden, it makes an additional attack against you after this one.
+  22133:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the attacking enemy is a Warden enemy (any player controls): the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+
+## 22135 Slaves of the Dark Lord
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22135:A:1 (front): Setup: Add each Camp location to the staging area. Attach a random Captive objective-ally to each Camp location as a guarded objective. Place one random Warden enemy faceup (but not in play) under each Camp location. Shuffle the encounter deck and discard cards from the top until X locations are discarded, where X is 1 less than the number of players. Add each discarded this way to the staging area.
+  22135:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json AttachRandomCaptives {"verb":"AttachRandomCaptives","codes":["22124","22125","22126"]}]
+    - [json PlaceWardensUnderCamps {"verb":"PlaceWardensUnderCamps","codes":["22118","22119","22120"]}]
+    - shuffle the encounter deck
+    - discard cards from the top of the encounter deck until 1 location(s) for each player in the game less 1 are discarded, or the deck is empty, and add each location discarded to the staging area
+
+22135:B:1 (back): Each Camp location is immune to player card effects, and players cannot travel there while a Warden enemy is in play.
+  22135:constant:1: Constant
+    - each Camp location (any player controls): stat immuneToPlayerCards 1, while this card is in play
+  22135:constant:2: Constant
+    only if there is Warden enemy in play (in the staging area or engaged)
+    - the players cannot travel to locations with the trait Camp while this holds
+
+22135:B:2 (back): Forced: At the end of the round, raise each player's threat by 1 for each Camp location in the staging area.
+  22135:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - raise threat by the number of Camp location (any player controls) in the staging area only (each player)
+
+22135:B:3 (back): This stage cannot be defeated unless the players control all 3 Captive objective-allies.
+  22135:constant:3: Constant
+    only if the number of Captive ally (any player controls) is at most 2
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+## 22136 Lead the Revolt
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+22136:A:1 (front): When Revealed: The first player returns each Warden enemy in the victory display to the staging area. Each other player discards cards from the top of the encounter deck until he discards an enemy and adds that enemy to the staging area.
+  22136:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - one out-of-play card with code 22118 joins the staging area (it is not revealed)
+    - one out-of-play card with code 22119 joins the staging area (it is not revealed)
+    - one out-of-play card with code 22120 joins the staging area (it is not revealed)
+    - discard from the top of the encounter deck until 1 enemy for each player less 1 is discarded; add those enemies to the staging area
+
+22136:B:1 (back): This stage gets +10 quest points per player.
+  22136:constant:1: Constant
+    - this card: stat questPoints the number of players x 10, while this card is in play
+
+22136:B:2 (back): Forced: After a player commits characters to the quest, if he is not engaged with a Warden enemy he must reveal an encounter card.
+  22136:forced:1: Forced when the staging step begins, before the first card is revealed
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - if all of: (there is a character (you control) committed to the quest to choose) and (the number of Warden enemy (any player controls) engaged with you is at most 0): the acting player reveals an encounter card
+
+22136:B:3 (back): This stage cannot be defeated while a Warden enemy is in play. When this stage is defeated, the players win the game.
+  22136:constant:2: Constant
+    only if there is Warden enemy in play (in the staging area or engaged)
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+(rendered pieces: 167 by template, 9 as JSON)
