@@ -63,6 +63,9 @@ const ROWS: readonly Row[] = [
   { line: "22132:A:2", name: "Shadow: the attacking enemy gets +2 Defense until the end of the phase", layout: { stage: S1, engaged: ["f3"] }, act: attack("f3", { shadow: CRUELTY, undefended: true }), expect: stat("f3", "defense", 3) },
   { line: "22133:A:1", name: "When Revealed: each damaged character is exhausted", layout: { stage: S1, play: [{ code: "ally", damage: 1 }] }, act: reveal(BROKEN), expect: exhausted("ally") },
   { line: "22133:A:2", name: "Shadow: a Warden attacker makes an additional attack", layout: { stage: S1, engaged: [ULWARTH] }, act: attack(ULWARTH, { shadow: BROKEN, undefended: true }), expect: damageOn("dh1", 8) },
+  { line: "22123:A:2", name: "Forced: the Captive is gained before the leftover progress goes to the quest, so the third Captive advances a full stage 1B at once", layout: { stage: S1, progress: 13, play: [EDRAHIL, ARADOR], ...CAMP(STOREHOUSE, FARIN, BORLACH), staging: [FARIN], active: { code: STOREHOUSE, progress: 3 } }, act: quest("success"), expect: [zone(FARIN, "play"), zone("22136", "questStage")] },
+  { line: "22120:A:3", name: "Forced: after Borlach destroys a character, the excess damage is assigned among the characters the defending player controls", layout: { stage: S1, engaged: [BORLACH], play: ["ally"] }, act: [attack(BORLACH), defend("ally"), answer("dh1"), answer("dh1"), answer("dh1")], expect: damageOn("dh1", 3) },
+  { line: "22128:A:1", name: "Nurn Slaver gains surge when revealed with no Camp in the staging area, and the next card is revealed after it is placed", layout: { stage: S1, deck: ["f0", "f3"] }, act: reveal(SLAVER), expect: [zone(SLAVER, "staging"), zone("f0", "staging")] },
 ];
 
 if (ROWS.length > 0) cardSpecs("the-land-of-sorrow", ROWS);

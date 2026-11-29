@@ -58,7 +58,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     trigger: "characterDestroyedByAttack",
     subject: { type: "character", control: "any" },
     eventSeat: "you",
-    condition: { kind: "all", conditions: [{ kind: "matches", card: "other", pick: { ...WARDEN_TRAIT, isSource: true } }, { kind: "excess", min: 1 }] },
+    condition: { kind: "matches", card: "other", pick: { ...WARDEN_TRAIT, isSource: true } },
     instructions: [{ verb: "AssignDamage", amount: { excessOf: "subject" }, pick: MY_CHARACTER }],
   },
 
