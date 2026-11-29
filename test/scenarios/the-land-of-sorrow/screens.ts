@@ -8,7 +8,7 @@ const CAMP = (camp: string, captive: string, warden: string) => ({ staging: [cap
 export const screens: ScreenMoment[] = [
   {
     name: "camps-and-captives",
-    note: "22135:B:2, 22135:B:3, 22121:A:1: two-handed on stage 1B with the three Camps staged, each with its Captive attached and its Warden faceup under it. The \"Captives\" dial counts 0 of 3 (a goal dial) and its note says which Camp guards whom; the \"Raise\" dial says 3 (1 for each Camp); each Camp wears the pill \"Warden: ... / Guards: ...\".",
+    note: "22135:B:2, 22135:B:3, 22121:A:1: two-handed on stage 1B with the three Camps staged, each with its Captive attached and its Warden faceup under it. The \"Captives\" dial counts 0 of 3 (a goal dial) and its note says which Camp guards whom; the \"Raise\" dial says 3 (1 for each Camp); each Camp wears the pill \"Under: <Warden>\".",
     layout: { stage: "22135", side: "B", phase: "Quest", seats: 2, threat: [30, 30], staging: ["22124", "22125", "22126"], attached: [{ code: "22121", to: "22124", guard: true }, { code: "22122", to: "22125", guard: true }, { code: "22123", to: "22126", guard: true }], under: [{ code: "22118", to: "22121", up: true }, { code: "22119", to: "22122", up: true }, { code: "22120", to: "22123", up: true }], modified: [{ code: "22124", from: "22121", stats: [["campCaptive", 1]] }, { code: "22125", from: "22122", stats: [["campCaptive", 1]] }, { code: "22126", from: "22123", stats: [["campCaptive", 1]] }] },
   },
   {

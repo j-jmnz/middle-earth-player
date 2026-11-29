@@ -190,12 +190,12 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 
 ### The Land of Sorrow's table pieces
 
-`docs/scenarios/vengeance-of-mordor/the-land-of-sorrow.md` (Table); code `readouts/mordor/sorrow.ts`, `sorrow-words.ts`, `camp.ts`, `words/asks/the-land-of-sorrow.ts`; test `scenarios/the-land-of-sorrow-table.test.ts`, moments `test/scenarios/the-land-of-sorrow/screens.ts`. Stage 1B shows two dials (Captives first, then Raise), stage 2B one (Wardens), so two seats and two dials fit the 667 by 375 top bar without a scroll. No seat mark.
+`docs/scenarios/vengeance-of-mordor/the-land-of-sorrow.md` (Table); code `readouts/mordor/sorrow.ts`, `sorrow-words.ts`, `camp.ts`, `words/asks/the-land-of-sorrow.ts`; test `scenarios/the-land-of-sorrow-table.test.ts`, moments `test/scenarios/the-land-of-sorrow/screens.ts`. Stage 1B shows two dials (Captives first, then Raise), stage 2B one (Wardens). Two seats and two dials scroll the 667 by 375 top bar: Captives stays whole and Raise scrolls under the edge fade; one dial fits. No seat mark.
 
 - **Captives dial**: the Captives a player controls against the 3 that let stage 1B be defeated; a goal dial. Its note says who controls each Captive or which Camp guards it; its tap shows the quest card.
 - **Raise dial**: the threat each player gains at the end of the round, 1 for each Camp in the staging area. It warns critical, and names the player, when that raise takes a living seat to 50 ("The game is lost" when no seat is left).
 - **Wardens dial**: the Warden enemies in play, each with where it stands; "near" while one is in play. Its note gives the quest points of stage 2B (10 more for each player).
-- **Camp pill**: on a Camp in the staging area or active, "Warden: Ulwarth / Guards: Edrahil", both faceup so both are named; it goes when the Warden is released and the Captive freed. The log says "Ulwarth is released from under The Barracks." and "Edrahil is free: Player 1 takes control of him."
+- **Camp pill**: on a Camp in the staging area or active, "Under: Ulwarth", the faceup Warden that lies under it; the Captive lies beside the Camp as a card, so only the speech names it. It goes when the Warden is released. The log says "Ulwarth is released from under The Barracks." and "Edrahil is free: Player 1 takes control of him."
 - **Choices**: a damage row that destroys Edrahil or Farin arms "Tap again: the damage destroys <card>, a Captive, and the players lose the game"; Cruelty of Mordor's threat row arms the elimination caution.
 
 ### The Black Serpent's table pieces

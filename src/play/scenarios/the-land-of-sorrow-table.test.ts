@@ -83,7 +83,7 @@ describe("the captions at 667 by 375", () => {
 describe("the Camp pill (22121:A:1, 22121:A:2)", () => {
   it("names the Warden under a Camp and the Captive it guards", () => {
     const { made } = dialsOf(momentOf("camps-and-captives"));
-    expect(campMark(made.state, made.ctx, idOf(made.state, "22121"))).toMatchObject({ text: "Warden: Ulwarth / Guards: Edrahil" });
+    expect(campMark(made.state, made.ctx, idOf(made.state, "22121"))).toMatchObject({ text: "Under: Ulwarth", speech: expect.stringContaining("This Camp guards Edrahil.") });
   });
 });
 
