@@ -115,6 +115,7 @@ import { ulfastFixtures } from "./vengeance-of-mordor/the-city-of-ulfast.ts";
 import { wainridersFixtures } from "./vengeance-of-mordor/challenge-of-the-wainriders.ts";
 import { mountainsFixtures } from "./vengeance-of-mordor/under-the-ash-mountains.ts";
 import { sorrowFixtures } from "./vengeance-of-mordor/the-land-of-sorrow.ts";
+import { nurnFixtures } from "./vengeance-of-mordor/the-fortress-of-nurn.ts";
 
 // The scenarios scenario 1's block writes by hand (`won` is the one fixture not committed that the registry names, `knife-lost` starts from its log).
 export const SCENARIO_ONE = ["a-shadow-of-the-past", "a-knife-in-the-dark"] as const;
@@ -241,4 +242,5 @@ export const WRITERS: Record<Chained, (written: Written) => Promise<object> | ob
   "challenge-of-the-wainriders": () => wainridersFixtures(),
   "under-the-ash-mountains": () => mountainsFixtures(),
   "the-land-of-sorrow": () => sorrowFixtures(),
+  "the-fortress-of-nurn": () => nurnFixtures(),
 };
