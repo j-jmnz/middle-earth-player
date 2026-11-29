@@ -97,6 +97,8 @@ export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierSt
   "cannotLeaveHand",
   // An ally guarded in the staging area (an effect of the guard, until the ally rejoins play): every reader (sweep, pick, moves, zones) reads it while the ally is in the staging area, before it leaves.
   "guardedAlly",
+  // A Captive a Camp guards (AttachRandomCaptives): the Camp's explored Forced effect frees it from that Camp, read while the Captive is in the staging area (families/mordor/camps.ts).
+  "campCaptive",
   // Effects held by the table or a seat.
   "moreStagingThreat",
   "noQuestThreat",

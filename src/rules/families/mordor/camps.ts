@@ -35,7 +35,10 @@ function dealToCamps(state: ScenarioState, codes: readonly string[], ctx: Reduce
 
 /** AttachRandomCaptives: each Camp guards a random Captive objective-ally, which lies faceup in the staging area, controlled by nobody, with the Camp attached to it as its guard (rr.guarded). */
 export function attachRandomCaptives(state: ScenarioState, instruction: Verb<"AttachRandomCaptives">, ctx: ReduceContext): ScenarioState {
-  return dealToCamps(state, instruction.codes, ctx, (next, drawn, campId) => guardWith(updateCard(moveCard(next, drawn, { zone: "staging" }), drawn, { face: "up", controller: null }), campId, drawn));
+  return dealToCamps(state, instruction.codes, ctx, (next, drawn, campId) => {
+    const staged = guardWith(updateCard(moveCard(next, drawn, { zone: "staging" }), drawn, { face: "up", controller: null }), campId, drawn);
+    return { ...staged, modifiers: [...staged.modifiers, { instanceId: drawn, sourceId: campId, stat: "campCaptive", amount: 1, until: "endOfGame" }] };
+  });
 }
 
 /** PlaceWardensUnderCamps: each Camp holds a random Warden faceup under it, out of play (rr.in-play-and-out-of-play). */
@@ -51,10 +54,11 @@ export function releaseWarden(state: ScenarioState, instruction: Verb<"ReleaseWa
   return pushPicked(moveEncounter(state, warden, instruction.to, seat, ctx, steps), warden);
 }
 
-/** FreeCampCaptive: the objective-ally the source Camp guards joins the first player's play area, faceup and ready, and the Camp no longer guards it. Nothing happens when the Camp guards none. */
-export function freeCampCaptive(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {
-  const camp = focus.sourceId ? state.cards[focus.sourceId] : undefined;
-  const captive = camp?.guard === true && camp.host != null ? state.cards[camp.host] : undefined;
-  if (!camp || !captive || captive.zone !== "staging" || printedOf(ctx.cards, captive.code).type !== "objective") return state;
-  return updateCard(moveCard(unhost(state, camp.id), captive.id, { zone: "play", seat: state.firstPlayer }), captive.id, { face: "up", exhausted: false });
+/** FreeCampCaptive: the objective-ally the source Camp guarded (the Captive that holds `campCaptive` from it: the Camp is explored and in the victory display when its Forced effect resolves) joins the first player's play area, faceup and ready. Nothing happens when it guarded none. */
+export function freeCampCaptive(state: ScenarioState, focus: Focus): ScenarioState {
+  const held = state.modifiers.find((modifier) => modifier.stat === "campCaptive" && modifier.sourceId === focus.sourceId);
+  const captive = held ? state.cards[held.instanceId] : undefined;
+  if (!held || !captive || captive.zone !== "staging") return state;
+  const freed = { ...state, modifiers: state.modifiers.filter((modifier) => modifier !== held) };
+  return updateCard(moveCard(captive.host ? unhost(freed, captive.id) : freed, captive.id, { zone: "play", seat: state.firstPlayer }), captive.id, { face: "up", exhausted: false });
 }

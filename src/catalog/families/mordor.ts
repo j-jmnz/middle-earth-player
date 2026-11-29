@@ -150,6 +150,8 @@ const FLAGS = [
   "questProgressCapMain",
   // On Wainrider Champion while The Challengers stand at The Wainriders' stage (22066:A:3): beside `engagedWithAll`, it says the enemy is considered engaged because of the race, which the table reads for the chip (src/play/readouts/haradrim/serpent.ts consideredSeats).
   "engagedWhileRacing",
+  // On a Captive objective-ally that a Camp guards, held from the Camp (AttachRandomCaptives, engine use): the Camp's Forced effect when it is explored frees the Captive that holds it from that Camp, though the Camp is in the victory display by then (src/rules/families/mordor/camps.ts).
+  "campCaptive",
 ] as const;
 
 export const manifest = { name: "mordor", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;
