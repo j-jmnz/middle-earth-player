@@ -9,8 +9,9 @@ import { type CardInstance, type ScenarioState } from "../../../rules/core/state
 import { modifiedStat } from "../../../rules/core/modified-stat.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import { codesIn, fight, idsOf, finish, idOf, fightEnemy, opened, resolveRecords, send, statOf, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { travelCostUnpayable } from "../../../rules/interpret/restrictions.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { ULWARTH, LORGAN, BARRACKS, QUARTERS, STOREHOUSE, EDRAHIL, ARADOR, FARIN, GUARD, SLAVER, FIELDS, TOWER, WHIP, CRUELTY, BROKEN, STAGE1, STAGE2, RAIDER, WARRIOR, Made, tableOf, zoneOfId, questPhase, cardOf, atDefense, passAttack, revealedCard, answers } from "./audit-kit.ts";
+import { ULWARTH, LORGAN, BARRACKS, QUARTERS, STOREHOUSE, EDRAHIL, ARADOR, FARIN, GUARD, SLAVER, FIELDS, TOWER, WHIP, CRUELTY, BROKEN, STAGE1, STAGE2, RAIDER, WARRIOR, Made, tableOf, zoneOfId, questPhase, cardOf, atDefense, passAttack, revealedCard, answers } from "../../../../test/scenarios/the-land-of-sorrow/audit-kit.ts";
 
 describe("22127:A:2 22127:A:3 Easterling Guard", () => {
   const totalDamage = (state: ScenarioState): number => Object.values(state.cards).filter((card) => ["heroes", "play"].includes(card.zone)).reduce((sum, card) => sum + card.damage, 0);
@@ -138,11 +139,13 @@ describe("22130:A:1 22130:A:2 22130:A:3 Watch Tower", () => {
       expect(travelled.state.encounterDeck).toHaveLength(1);
     }
   });
-  // FAULT: with an empty encounter deck the discard pile is shuffled into a new deck (rr.staging) and Watch Tower's Travel cost reveals its top card; the engine refuses the travel ("cannot pay that location's Travel cost").
-  it.fails("22130:A:3 Travel with an empty encounter deck shuffles the discard pile in and reveals its top card", () => {
+  // An empty encounter deck outside the quest phase: the discard pile is shuffled back only in the quest phase (rr.running-out-of-cards), so the Travel cost cannot be paid and the players cannot travel there (rr.travel; the same reading as City Wall, 50820:A:3).
+  it("22130:A:3 Travel with an empty encounter deck cannot be paid and the discard pile is not shuffled in", () => {
     const empty = tableOf(EFFECTS)({ phase: "Travel", staging: [TOWER], deck: [], discard: ["f3"] });
-    const refilled = finish(send(opened(empty), { type: "Travel", locationId: idOf(empty.state, TOWER) }, empty.ctx), empty.ctx);
-    expect(codesIn(refilled.state, "staging")).toEqual(["f3"]);
+    expect(travelCostUnpayable(empty.state, empty.ctx, idOf(empty.state, TOWER))).toBe(true);
+    expect(() => send(opened(empty), { type: "Travel", locationId: idOf(empty.state, TOWER) }, empty.ctx)).toThrow("cannot pay that location's Travel cost");
+    const full = tableOf(EFFECTS)({ phase: "Travel", staging: [TOWER], deck: ["f3"] });
+    expect(travelCostUnpayable(full.state, full.ctx, idOf(full.state, TOWER))).toBe(false);
   });
 });
 
