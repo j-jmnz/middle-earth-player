@@ -38,13 +38,12 @@ import { committedNote, stormcallerTravel } from "./stormcaller-sheets.ts";
 import { cavesXChoice } from "../words/scenarios/caves.ts";
 import { archerySheet, defenseSheet, extraDefender, playerAttackSheet } from "./combat-sheets.ts";
 import { cancelRequest, triggerRequest } from "./pay.ts";
+import { frameTitle } from "./frame-title.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import { STEP_WORDS } from "../phases/rail.ts";
 import { travelRefusals } from "./travel-refusals.ts";
 import { immuneRefusals } from "./immune-refusals.ts";
 import { armiesOptionLabel } from "../words/scenarios/the-hobbit/armies.ts";
-import { ARMIES_STAGE_FRAME } from "../../rules/families/armies/stages.ts";
-import { CURRENT_QUEST_FRAME } from "../../rules/families/wilderland/night.ts";
 import { DEFENDERS_FRAME } from "../../rules/families/defense/defenders.ts";
 import { viewOf } from "../../rules/families/breaking/areas.ts";
 import { questSeat } from "../store/selectors.ts";
@@ -265,15 +264,13 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
       const who = game.seatCount > 1 ? ` Player ${window.seat + 1} chooses.` : "";
       const wait = data?.wait;
       const defending = data?.effectId === DEFENDERS_FRAME;
-      // The first player's choice of the current quest (askCurrentQuest) and the armies' stage choice carry the frame's own title.
-      const frameTitle = data?.effectId === ARMIES_STAGE_FRAME ? "Current quest stage" : data?.effectId === CURRENT_QUEST_FRAME ? "Choose the current quest" : null;
       const base = {
         kind: "pick" as const,
         key: `choose:${frame?.id ?? ""}:${window.options.join(",")}`,
         // The claim of a freed guarded treasure is the settle sweep's, not the Setup that guarded it.
         step: isFreedTreasureClaim(game, ctx, source, data?.picked?.at(-1) ?? null) ? "Claim" : effect ? TIMING_WORDS[effect.timing] : step(game),
         // Stand Together's further defenders (families/defense/defenders.ts): the sheet names the attack it is about.
-        title: frameTitle ?? (source ? names.card(source) : defending && game.pendingAttack ? `${names.card(game.pendingAttack.enemyId)} attacks` : "Choose"),
+        title: frameTitle(data?.effectId) ?? (source ? names.card(source) : defending && game.pendingAttack ? `${names.card(game.pendingAttack.enemyId)} attacks` : "Choose"),
         ...(defending && game.pendingAttack ? { stats: statOf(game, ctx, game.pendingAttack.enemyId, "attack") } : {}),
         primary: null,
         alternative: null,
