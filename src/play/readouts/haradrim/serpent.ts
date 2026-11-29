@@ -11,7 +11,7 @@ import { addsNoThreatNote, consideredChipText, consideredEmptyWord, consideredPr
 
 /** The living seats a staging enemy is considered engaged with because they control an objective (The Black Serpent), their threat reaches its engagement cost (City Guard) or The Challengers stand at The Wainriders' stage (Wainrider Champion, which holds the all-seats flag only then); none for any other card. */
 export function consideredSeats(game: ScenarioState, cardId: string): number[] {
-  const racing = game.scenarioId === "challenge-of-the-wainriders" && flagged(game, cardId, "engagedWithAll");
+  const racing = flagged(game, cardId, "engagedWhileRacing");
   if (!flagged(game, cardId, "engagedWithClaimers") && !flagged(game, cardId, "engagedByCost") && !racing) return [];
   return consideredEngagedSeats(game, cardId, livingSeats(game));
 }

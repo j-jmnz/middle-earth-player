@@ -16,7 +16,7 @@ import { deckDiscardWords } from "../readouts/mordor/ash-mountains-words.ts";
 import { discardedRandomWords } from "../words/scenarios/haradrim/random-discard.ts";
 import { detachLine, grappleLine } from "../words/scenarios/grapple.ts";
 import { trackLogLine } from "../words/scenarios/haradrim/track.ts";
-import { raceTestLine } from "../readouts/mordor/wainriders-words.ts";
+import { raceTestLine } from "../words/scenarios/mordor/race-test.ts";
 import { stageStepLine } from "../words/stage-steps.ts";
 import { discoverLogLine, setAsideLine } from "../words/scenarios/wilderland.ts";
 import { poisonLine, unconsciousLine } from "../words/scenarios/the-hobbit/poison.ts";
@@ -147,7 +147,7 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "fortitudeTest":
       return `Fortitude test ${step.success ? "passed" : "failed"}: willpower ${step.willpower} against ${plural(step.eyes, "Sauron's Eye icon")}`;
     case "raceTest":
-      return raceTestLine(step, names.card);
+      return raceTestLine(step, names.card, player(step.seat));
     case "hideTest":
       return `Hide test ${step.success ? "passed" : "failed"}: willpower ${step.willpower} against threat ${step.threat}`;
     case "quest":

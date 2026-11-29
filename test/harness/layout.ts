@@ -17,7 +17,7 @@ import { markCapture } from "../../src/rules/families/captured/entry.ts";
 import { markEnemyDamage } from "../../src/rules/families/encounter/patrol.ts";
 import { takeHidden } from "../../src/rules/families/pelargir/hidden.ts";
 import { takeControlOfLocation } from "../../src/rules/families/pelargir/location-control.ts";
-import { withCircuit } from "../../src/rules/families/mordor/circuit.ts";
+import { CHALLENGERS, WAINRIDERS, withCircuit } from "../../src/rules/families/mordor/circuit.ts";
 import { withTemperature } from "../../src/rules/families/haradrim/heat.ts";
 import { withOrcsArea } from "../../src/rules/families/haradrim/orcs-area.ts";
 import { markSeatedRows } from "../../src/rules/families/encounter/seated.ts";
@@ -292,7 +292,7 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
   for (const held of layout.captive ? [layout.captive].flat() : []) state = holdCaptive(state, idOf(state, held.hero), idOf(state, held.under));
   if (layout.pursuit != null) state = { ...state, pursuit: layout.pursuit };
   if (layout.circuit) {
-    for (const code of ["22064", "22065"]) state = spawn(state, code, { zone: "staging" }, "up").state;
+    for (const code of [WAINRIDERS, CHALLENGERS]) state = spawn(state, code, { zone: "staging" }, "up").state;
     state = withCircuit(state, layout.circuit.challengers, layout.circuit.wainriders, layout.circuit.damage);
   }
   for (const code of layout.exhaustedCards ?? []) for (const id of idsOf(state, code)) state = updateCard(state, id, { exhausted: true });

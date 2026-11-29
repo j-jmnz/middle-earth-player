@@ -8,24 +8,23 @@ import type { EngineStep } from "../../core/intents.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import { isPlayerType, printedOf, type PrintedCard } from "../../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
-import { flagged, heldAmount, inPlay, livingSeats, updateCard, updateCards } from "../../core/state.ts";
+import { flagged, heldAmount, inPlay, updateCard, updateCards } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { Scope } from "../../interpret/conditions.ts";
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { Cause } from "../../core/cause.ts";
+import { effectsOf } from "../../windows/listen.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { Focus } from "../index.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 type Stat = Parameters<typeof heldAmount>[2];
 
-const CHALLENGERS = "22065";
-const WAINRIDERS = "22064";
+export const CHALLENGERS = "22065";
+export const WAINRIDERS = "22064";
 const LAP = 6;
 const LAPS = 2;
-// "This stage gets +4 quest points per player" (22075:B:1 to 22080:B:1): read from the table only for the current stage; the stages in the quest deck hold no constant, so their points are the printed ones and this.
-const RACE_POINTS_PER_PLAYER = 4;
 
 const hold = (state: ScenarioState, id: string, stat: Stat, amount: number, until: "endOfGame" | "endOfRound" | "endOfPhase" = "endOfGame"): ScenarioState => ({ ...state, modifiers: [...state.modifiers, { instanceId: id, sourceId: id, stat, amount, until }] });
 const without = (state: ScenarioState, id: string, stats: readonly Stat[]): ScenarioState => ({ ...state, modifiers: state.modifiers.filter((modifier) => !(modifier.instanceId === id && stats.includes(modifier.stat))) });
@@ -45,10 +44,19 @@ function stepsOf(state: ScenarioState, code: string): number {
 
 const stageAt = (state: ScenarioState, steps: number): CardInstance | undefined => Object.values(state.cards).find((card) => heldAmount(state, card.id, "circuitStage") === (steps % LAP) + 1);
 
+/** The quest points the Race line of a stage adds ("+4 quest points per player", 22075:B:1 to 22080:B:1), read from the stage's own record (its questPoints instruction), so the record is the one source. */
+function racePoints(state: ScenarioState, stage: CardInstance, ctx: ReduceContext): number {
+  let total = 0;
+  for (const effect of effectsOf(ctx, stage.code)) {
+    for (const instruction of effect.instructions) if (instruction.verb === "ModifyStat" && instruction.stat === "questPoints") total += resolveAmount(state, instruction.amount, frameScope(state, state.firstPlayer, stage.id), ctx);
+  }
+  return total;
+}
+
 /** The quest points of a circuit stage: the table's value for the current quest once its constants are read, else the printed ones with the Race bonus (the stages in the quest deck hold no constant, and a stage The Challengers just moved to holds it only after the next sync). */
 function pointsOf(state: ScenarioState, stage: CardInstance, ctx: ReduceContext): number {
   const held = state.questStage === stage.id ? modifiedStat(state, stage, "questPoints", ctx.cards) : 0;
-  return held > 0 ? held : (printedOf(ctx.cards, stage.code).questPoints ?? 0) + RACE_POINTS_PER_PLAYER * livingSeats(state).length;
+  return held > 0 ? held : (printedOf(ctx.cards, stage.code).questPoints ?? 0) + racePoints(state, stage, ctx);
 }
 
 /** The condition `circuit`: The Challengers is ahead of The Wainriders (it has gone through more stages), at the same stage, or the last racing test was passed or failed. Null for any other condition. */
@@ -209,7 +217,7 @@ export function circuitSweep(state: ScenarioState, ctx: ReduceContext): Scenario
   return next;
 }
 
-/** The Race keyword's bar (22075:B:1; vom.race-keyword): progress a player card's effect would place on a circuit stage is not placed. The cause names the effect's printed line, which starts with its card's code. */
+/** The Race keyword's bar (22075:B:1; vom.race-keyword): progress a player card's effect would place on a circuit stage is not placed. The cause is the effect that is running (putOnStage reads it with `currentCause`); its printed line starts with its card's code. The quest resolution runs no effect, so its progress is placed. */
 export function playerCardBarred(state: ScenarioState, stageId: string, cause: Cause, cards: ReadonlyMap<string, PrintedCard>): boolean {
   if (!circuitOn(state) || !("line" in cause) || heldAmount(state, stageId, "circuitStage") === 0 || !flagged(state, stageId, "race")) return false;
   const printed = cards.get(cause.line.split(":")[0] ?? "");

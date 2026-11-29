@@ -73,7 +73,7 @@ export type Ask = {
 };
 
 /** A stat a row of a Pick can show (`rowStats`). */
-export type RowStat = "threat" | "engagementCost" | "questPoints";
+export type RowStat = "threat" | "engagementCost" | "questPoints" | "willpower" | "attack" | "defense";
 
 export type AsksTable = Readonly<Record<string, Ask>>;
 

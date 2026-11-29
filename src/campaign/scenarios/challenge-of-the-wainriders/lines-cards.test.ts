@@ -22,7 +22,6 @@ const combat = (made: Made, damage: number): ScenarioState => {
 // A shadow card dealt to Rider of Rhûn's attack on the first hero, the circuit built with The Challengers at `steps`, the hero holding `damage` already.
 const shadowAttack = (shadow: string, effects: Parameters<typeof table>[1], steps: number, damage: number) =>
   fightEnemy((layout) => table(layout, effects), shadow, "21018", {}, { tweak: (state, made) => { const built = circuit(made, steps, 0, state); return updateCard(built, idOf(built, "dh1"), { damage }); } });
-const ahead = (state: ScenarioState): ScenarioState => ({ ...state, modifiers: [...state.modifiers, { instanceId: idOf(state, "22065"), sourceId: idOf(state, "22065"), stat: "circuitSteps", amount: 1, until: "endOfGame" }] });
 
 describe("22067 Aggressive Racer and 22068 Chariot Driver", () => {
   lineSpec("22067:A:2", "it gains surge while The Challengers is ahead of The Wainriders", (effects) => {
@@ -164,7 +163,7 @@ describe("22073 Wainrider Chariot and 220730 The Champion's Cunning", () => {
 
   lineSpec("220730:A:1", "with no attack made, damage equal to the Champion's Threat goes on The Wainriders' stage", (effects) => {
     const made = table({ staging: [CHAMPION], seats: 2 }, effects);
-    const revealed = resolveRecords(ahead(circuit(made)), made.ctx, "220730", "whenRevealed");
+    const revealed = resolveRecords(circuit(made, 1), made.ctx, "220730", "whenRevealed");
     expect([damageOn(revealed.state, "22075"), revealed.steps.some((step) => step.kind === "attack")]).toEqual([4, false]);
   });
 

@@ -68,6 +68,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       condition: SAME_STAGE,
       instructions: [
         { verb: "ModifyStat", stat: "engagedWithAll", amount: 1, until: "whileSourceInPlay", target: "self" },
+        { verb: "ModifyStat", stat: "engagedWhileRacing", amount: 1, until: "whileSourceInPlay", target: "self" },
         { verb: "ModifyStat", stat: "noThreatContribution", amount: 1, until: "whileSourceInPlay", target: "self" },
         { verb: "ModifyStat", stat: "attackableByAny", amount: 1, until: "whileSourceInPlay", target: "self" },
       ],
@@ -142,8 +143,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       instructions: [
         EACH_PLAYER([CHAMPION_PICKED, { verb: "AttackFromStaging", when: { kind: "all", conditions: [CHAMPION_ABLE, SAME_STAGE] } }]),
         CHAMPION_PICKED,
-        DAMAGE_STAGE({ stat: "threat", of: "picked" }),
-      ].map((instruction, index) => (index === 2 ? ({ ...instruction, when: { kind: "not", condition: SAME_STAGE } } as Instruction) : instruction)),
+        { ...DAMAGE_STAGE({ stat: "threat", of: "picked" }), when: { kind: "not", condition: SAME_STAGE } },
+      ],
     },
     {
       id: "220730:shadow:1",

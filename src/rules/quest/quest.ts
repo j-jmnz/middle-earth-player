@@ -2,7 +2,7 @@
 // rr.in-play-and-out-of-play, ltp.quest-resolution, ltp.successful-quest, ltp.unsuccessful-quest,
 // ltp.explored-active-location, ltp.quest-advancement, ltp.optional-engagement, ltp.engagement-checks-intro,
 // ltp.engagement-checks-repeat (data/rules/entries.json).
-import { ruleCause, type Cause } from "../core/cause.ts";
+import { currentCause, ruleCause, type Cause } from "../core/cause.ts";
 import { checkCost } from "../families/costs/stats.ts";
 import { engagementBarred, noteEngaged, optionalThreatBarred } from "../families/quest/engage.ts";
 import { currentQuestHas, willpowerIgnored } from "../families/quest/conditions.ts";
@@ -271,7 +271,7 @@ export function putOnStage(from: ScenarioState, stageId: string, wanted: number,
   const capped = printedCap ?? (points != null && flagged(state, stageId, "stageCapped") ? points : null);
   const room = advancing || capped != null ? Math.min(amount, Math.max(0, (capped ?? points ?? 0) - stage.progress)) : amount;
   // "No more than X progress can be placed on this stage this round" (21085:B:2).
-  const placed = Math.min(room, stageCapRoom(state, stageId, cause, cards));
+  const placed = Math.min(room, stageCapRoom(state, stageId, currentCause(steps, cause), cards));
   let next = state;
   if (placed > 0) {
     next = updateCard(next, stageId, { progress: stage.progress + placed });

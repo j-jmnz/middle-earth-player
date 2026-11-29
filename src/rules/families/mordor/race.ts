@@ -47,6 +47,6 @@ export function racingTest(state: ScenarioState, instruction: Verb<"RacingTest">
     return mark === "wild" || mark === instruction.result;
   }).length;
   const needed = required(next, instruction);
-  steps.push({ kind: "raceTest", characterId: chosen ?? null, stat: instruction.stat, result: instruction.result, x, discardedIds: ids, marked: wanted, needed, success: wanted >= needed });
+  steps.push({ kind: "raceTest", seat, characterId: chosen ?? null, stat: instruction.stat, result: instruction.result, x, discardedIds: ids, marked: wanted, needed, success: wanted >= needed });
   return noted(next, wanted >= needed);
 }

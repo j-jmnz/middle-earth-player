@@ -140,6 +140,8 @@ const FLAGS = [
   "noEventShuffle",
   // On the table, held with `questProgressCap` (22099:A:2): the cap bounds the progress on the main quest card only; a current side quest takes its progress with no cap and none of it is counted (families/caves/progress.ts, wilderland/night-quest.ts).
   "questProgressCapMain",
+  // On Wainrider Champion while The Challengers stand at The Wainriders' stage (22066:A:3): beside `engagedWithAll`, it says the enemy is considered engaged because of the race, which the table reads for the chip (src/play/readouts/haradrim/serpent.ts consideredSeats).
+  "engagedWhileRacing",
 ] as const;
 
 export const manifest = { name: "mordor", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;
