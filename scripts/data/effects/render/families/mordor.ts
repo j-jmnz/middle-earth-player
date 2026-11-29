@@ -9,6 +9,7 @@ const HOLDERS: Record<string, string> = {
 
 export const MORDOR_TEMPLATES: Templates = {
   LimitDeckSize: (i) => ({ text: `the acting player's deck and hand together are brought down to ${i.max} cards when they hold more, by discarding cards from the top of the deck (a smaller deck is left as it is)`, read: ["max"] }),
+  ShuffleStagedCodes: (i) => ({ text: `the cards in the staging area with the codes ${(i.codes as readonly string[]).map(str).join(", ")} exchange their identities by the game seed, so their order never tells which is which (Setup only)`, read: ["codes"] }),
   PlacePowerCardUnderSideQuests: () => ({ text: "for each encounter side quest in the staging area, in order, the top card of the Power of Mordor deck is placed faceup under it, out of play and owned by nobody (nothing for a side quest when the deck is empty)", read: [] }),
   PlaceDeckCardsUnder: (i) => ({ text: `the top ${i.count} cards of the acting player's deck are placed facedown, still his, under the quest stage card (the quest deck) and then under each side quest in the staging area, ${i.count} under each (a deck that runs out places all it has)`, read: ["count"] }),
   PlaceUnderPicked: () => ({ text: "the card this effect picked before its last pick (a card in a hand) is placed facedown under the last picked card, still its player's (nothing when either pick found no card)", read: [] }),
@@ -77,6 +78,7 @@ export const MORDOR_CONDITION_SAMPLES: Samples = { circuit: [{ kind: "circuit", 
 
 export const MORDOR_SAMPLES: Samples = {
   LimitDeckSize: [{ verb: "LimitDeckSize", max: 50 }],
+  ShuffleStagedCodes: [{ verb: "ShuffleStagedCodes", codes: ["22161", "22162", "22163", "22164"] }],
   PlacePowerCardUnderSideQuests: [{ verb: "PlacePowerCardUnderSideQuests" }],
   PlaceDeckCardsUnder: [{ verb: "PlaceDeckCardsUnder", count: 8 }],
   PlaceUnderPicked: [{ verb: "PlaceUnderPicked" }],

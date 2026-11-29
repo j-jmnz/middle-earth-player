@@ -110,7 +110,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     cardCode: STAGE_1,
     lines: [`${STAGE_1}:A:1`],
     timing: "setup",
-    instructions: [EACH_PLAYER([{ verb: "LimitDeckSize", max: 50 }]), { verb: "ShufflePile", pile: "powerOfMordor" }, EACH_PLAYER([{ verb: "EngageSetAside", code: "21058" }]), { verb: "PlacePowerCardUnderSideQuests" }, EACH_PLAYER([{ verb: "PlaceDeckCardsUnder", count: 8 }])],
+    instructions: [EACH_PLAYER([{ verb: "LimitDeckSize", max: 50 }]), { verb: "ShufflePile", pile: "powerOfMordor" }, EACH_PLAYER([{ verb: "EngageSetAside", code: "21058" }]), { verb: "ShuffleStagedCodes", codes: ["22161", "22162", "22163", "22164"] }, { verb: "PlacePowerCardUnderSideQuests" }, EACH_PLAYER([{ verb: "PlaceDeckCardsUnder", count: 8 }])],
   },
   // B:1 Thane Ulchor cannot leave the staging area. B:2 with 3 progress on the stage it cannot be the current quest (the main quest is not offered). B:3 it cannot be defeated unless it is the end of the round and 3 Castle side quests are in the victory display.
   { id: `${STAGE_1}:constant:1`, cardCode: STAGE_1, lines: [`${STAGE_1}:B:1`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotLeaveStaging", amount: 1, until: "whileSourceInPlay", holders: ULCHOR_ENEMY }] },

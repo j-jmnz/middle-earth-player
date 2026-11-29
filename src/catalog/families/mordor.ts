@@ -90,6 +90,8 @@ const VERBS = [
   z.strictObject({ verb: z.literal("FreeCampCaptive"), ...when }),
   // "Player decks cannot exceed 50 cards" (22159:A:1): the actor's deck and hand together are brought down to `max` cards when over it, by discarding cards from the top of the deck (the Setup does not refuse the game, as TrimDeck trims in Under the Ash Mountains). The quest Setup runs after the opening hand.
   verbFlags(z.strictObject({ verb: z.literal("LimitDeckSize"), max: z.number().int().positive(), ...when }), { setupRuns: "inForEachPlayer" }),
+  // "all 4 copies of the Storm the Castle side quest" (vom.storm-the-castle, 22159:A:1): the copies in the staging area that hold one of the codes exchange their codes by the game seed, so the order of the staging area never tells which B side a copy has. A Setup verb.
+  verbFlags(z.strictObject({ verb: z.literal("ShuffleStagedCodes"), codes: z.array(z.string().min(1)).min(2), ...when }), { setupRuns: "top" }),
   // "Place the top card of The Power of Mordor deck faceup under each side quest in play" (22159:A:1): for each encounter side quest in the staging area, in staging order, the top card of the Power of Mordor deck lies faceup under it, owned by nobody and out of play. Nothing for a side quest when the deck is empty. A Setup verb.
   verbFlags(z.strictObject({ verb: z.literal("PlacePowerCardUnderSideQuests"), ...when }), { setupRuns: "top" }),
   // "Each player places 8 cards from top of his deck under the quest deck and each side quest in play" (22159:A:1): the actor's top `count` cards go facedown, still his, first under the quest stage card (the quest deck), then under each side quest in the staging area, in staging order (a deck with fewer cards puts all it has). A Setup verb.

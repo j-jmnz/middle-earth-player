@@ -5,6 +5,7 @@ import type { Instruction } from "../../../catalog/boundary.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { destroyCard, placeDamage } from "../../core/keywords.ts";
+import { shuffleIds } from "../../core/seed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, inPlay, livingSeats } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
@@ -25,6 +26,22 @@ export function limitDeckSize(state: ScenarioState, instruction: Verb<"LimitDeck
   const over = seat.deck.length + seat.hand.length - instruction.max;
   if (over <= 0) return state;
   return seat.deck.slice(0, over).reduce((next, id) => moveCard(next, id, { zone: "discard", seat: focus.seat }), state);
+}
+
+/**
+ * ShuffleStagedCodes: the cards of the staging area that hold one of the codes keep their places and exchange their codes by a seeded shuffle, so the order of the staging area and of the cards' ids never tells which card is which
+ * (the four Storm the Castle copies share an A side and differ on the B side; vom.storm-the-castle says they are random).
+ */
+export function shuffleStagedCodes(state: ScenarioState, instruction: Verb<"ShuffleStagedCodes">): ScenarioState {
+  const ids = state.staging.filter((id) => instruction.codes.includes(state.cards[id]?.code ?? ""));
+  const shuffled = shuffleIds(ids.map((id) => state.cards[id]?.code ?? ""), state.seed, state.seedCursor);
+  const cards = { ...state.cards };
+  ids.forEach((id, at) => {
+    const card = state.cards[id];
+    const code = shuffled.ids[at];
+    if (card && code != null) cards[id] = { ...card, code };
+  });
+  return { ...state, cards, seedCursor: shuffled.cursor };
 }
 
 /**
@@ -57,14 +74,11 @@ export function mordorMainChoosable(state: ScenarioState): boolean {
 }
 
 /**
- * "If the players cannot pay the Travel cost, then they cannot travel to that location" (rr.travel): the Travel line of Fortress Walls (22153:A:2) puts a card from each hand under a Castle side quest
- * and that of Guard Tower (22154:A:2) exhausts a ready character of each player, so a player with no card in hand, no Castle side quest in play or no ready character leaves the players unable to travel there.
+ * "If the players cannot pay the Travel cost, then they cannot travel to that location" (rr.travel): the Travel line of Fortress Walls (22153:A:2) puts a card from each hand under a Castle side quest,
+ * so a player with no card in hand, or no Castle side quest in play, leaves the players unable to travel there (the exhausting of Guard Tower, 22154:A:2, is the uncharted family's).
  */
 export function castleTravelUnpayable(state: ScenarioState, instruction: Instruction, ctx: ReduceContext, locationId: string): boolean {
   const seats = livingSeats(state);
-  if (instruction.verb === "EachExhaustsOne") {
-    return state.cards[locationId]?.code === "22154" && seats.some((seat) => pickCandidates(state, { type: "character", control: "you", state: "ready" }, seat, [], locationId, ctx).length === 0);
-  }
   if (instruction.verb !== "ForEachPlayer" || !instruction.instructions.some((inner) => inner.verb === "PlaceUnderPicked")) return false;
   const castle = { type: "card", control: "any", cardType: "encounter-side-quest", trait: "Castle", staging: true } as const;
   return seats.some((seat) => (state.seats[seat]?.hand.length ?? 0) === 0 || pickCandidates(state, castle, seat, [], locationId, ctx).length === 0);

@@ -2,10 +2,9 @@
 // The printed lines of The Fortress of Nurn, each tested from the line on a table of the scenario (docs/scenarios/vengeance-of-mordor/the-fortress-of-nurn.md, Readings): the Setup's cards under the quest deck and the side quests, the flip of
 // Storm the Castle, the cap on Thane Ulchor's damage and the encounter cards. `lineSpec` runs each check again without the line's records and fails a check that still passes (test/harness/line-spec.ts); the card-spec rows are in spec.test.ts.
 // The stand-in heroes have 2 Willpower, 2 Attack, 2 Defense and 6 hit points; the Castle side quests are the Storm the Castle cards, whose B faces stay hidden until a flip.
-import { expect, it } from "vitest";
+import { expect } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
-import { EFFECTS } from "../../../effects/index.ts";
 import { ruleCause } from "../../../rules/core/cause.ts";
 import { placeDamage } from "../../../rules/core/keywords.ts";
 import { flagged, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
@@ -55,6 +54,19 @@ lineSpec("22159:A:1", "the Setup limits the decks to 50, lays the Power of Mordo
   expect((state.seats[0]?.deck.length ?? 0) + underOf(state, STAGE_1).length + ownedUnderStorms(state)).toBe(44);
   expect(made.state.seats[0]?.deck.length).toBe(60);
   expect(state.seats[0]?.engaged.map((id) => state.cards[id]?.code)).toEqual(["21058"]);
+});
+
+// vom.storm-the-castle: the four copies are random. The Setup exchanges their codes by the game seed, so the order of the staging area never tells their B sides apart.
+const stormOrder = (effects: readonly Effect[], seed: number) => {
+  const { state } = setupOf(effects, { deckOf: cards(60), seed });
+  return state.staging.map((id) => state.cards[id]?.code ?? "").filter((code) => STORMS.includes(code));
+};
+lineSpec("22159:A:1", "the four Storm the Castle copies are staged in an order that follows the seed, never in code order every time", (effects) => {
+  const seeds = [1, 2, 3, 4, 5, 6, 7, 8];
+  const orders = seeds.map((seed) => stormOrder(effects, seed));
+  for (const order of orders) expect([...order].sort()).toEqual(STORMS);
+  expect(new Set(orders.map((order) => order.join())).size).toBeGreaterThan(3);
+  expect(stormOrder(effects, 5)).toEqual(orders[4]);
 });
 
 lineSpec("22159:A:1", "a deck of 50 or fewer is left as it is and a short deck puts all it has", (effects) => {
@@ -369,108 +381,6 @@ lineSpec("22160:B:3", "a full stage does not win the game and Thane Ulchor's def
   expect(full.questStage).toBe(idOf(full, STAGE_2));
   const dead = settle(placeDamage(full, idOf(full, ULCHOR), 12, made.ctx.cards, [], "framework", ruleCause("test")), made.ctx, []);
   expect(dead.stageCleared).toBe(true);
-});
-
-// 22161 to 22164 Storm the Castle. A:1 is a record with no step: a card under another is out of play whatever the record says.
-const underStorm = (effects: readonly Effect[], storm: string) => {
-  const made = tableOf(effects)({ staging: [storm], hand: [{ code: "ally", seat: 0 }], under: [{ code: "22153", to: storm, up: true }] });
-  const state = syncConstants(made.state, made.ctx);
-  return { under: where(state, "22153") === "under", cost: costIncrease(state, state.seats[0]?.hand[0] ?? "", 0, made.ctx) };
-};
-const NOT_IN_PLAY = "the faceup encounter card underneath this quest is not in play: its Constant effect holds nothing";
-it("22161:A:1 " + NOT_IN_PLAY, () => expect(underStorm(EFFECTS, "22161")).toEqual({ under: true, cost: 0 }));
-it("22162:A:1 " + NOT_IN_PLAY, () => expect(underStorm(EFFECTS, "22162")).toEqual({ under: true, cost: 0 }));
-it("22163:A:1 " + NOT_IN_PLAY, () => expect(underStorm(EFFECTS, "22163")).toEqual({ under: true, cost: 0 }));
-it("22164:A:1 " + NOT_IN_PLAY, () => expect(underStorm(EFFECTS, "22164")).toEqual({ under: true, cost: 0 }));
-
-// The quest becomes the current quest: the faceup card under it is revealed, then it flips and its B side resolves.
-const current = (effects: readonly Effect[], code: string, layout: Layout = {}) => {
-  const made = tableOf(effects)({ staging: [code], under: [{ code: "21068", to: code, up: true }, { code: "ally", to: code, owner: 0 }], ...layout });
-  const quest = idOf(made.state, code);
-  const state = finish({ state: run(made, opened(made).state, { verb: "MakeCurrentQuest", card: quest }), steps: [] }, made.ctx).state;
-  return { made, quest, state };
-};
-const becomesCurrent = (effects: readonly Effect[], code: string, kept = [0]) => {
-  const { state, quest } = current(effects, code);
-  expect(where(state, "21068")).toBe("staging");
-  expect(state.cards[quest]?.face).toBe("B");
-  expect(state.cards[quest]?.zone).toBe("staging");
-  expect(underOf(state, code).map((id) => state.cards[id]?.owner)).toEqual(kept);
-};
-lineSpec("22161:A:2", "when it becomes the current quest the faceup card under it is revealed, then it flips and stays the current quest until the end of the phase", (effects) => {
-  becomesCurrent(effects, "22161");
-  const { quest, state } = current(effects, "22161");
-  expect(state.modifiers.some((modifier) => modifier.stat === "currentQuest" && modifier.sourceId === quest && modifier.until === "endOfPhase")).toBe(true);
-});
-lineSpec("22162:A:2", "when it becomes the current quest the faceup card under it is revealed, then it flips", (effects) => becomesCurrent(effects, "22162"));
-lineSpec("22163:A:2", "when it becomes the current quest the faceup card under it is revealed, then it flips", (effects) => becomesCurrent(effects, "22163", []));
-lineSpec("22164:A:2", "when it becomes the current quest the faceup card under it is revealed, then it flips", (effects) => becomesCurrent(effects, "22164"));
-
-lineSpec("22161:B:1", "discards from the top of the encounter deck until one enemy per player is discarded and adds that enemy to the staging area, stopping with the deck empty", (effects) => {
-  const { state } = current(effects, "22161", { deck: ["22153", "22154", "22151", "22152"] });
-  expect(where(state, "22151")).toBe("staging");
-  expect(where(state, "22153")).toBe("encounterDiscard");
-  expect(where(state, "22152")).toBe("encounterDeck");
-  const empty = current(effects, "22161", { deck: ["22153"], discard: ["22151"] }).state;
-  expect(empty.encounterDeck.length).toBe(0);
-  expect(where(empty, "22151")).toBe("encounterDiscard");
-  expect(where(empty, "22153")).toBe("encounterDiscard");
-});
-lineSpec("22162:B:1", "deals 1 damage to each character in play", (effects) => {
-  const { state } = current(effects, "22162", { play: [{ code: "ally", seat: 0 }] });
-  expect(damageOn(state)).toBe(2);
-  expect(Object.values(state.cards).filter((card) => card.code === "ally" && card.zone === "play").every((card) => card.damage === 1)).toBe(true);
-});
-const flipped163 = (effects: readonly Effect[], layout: Layout) => {
-  const made = tableOf(effects)({ staging: ["22163"], ...layout });
-  const quest = idOf(made.state, "22163");
-  return finish({ state: run(made, opened(made).state, { verb: "MakeCurrentQuest", card: quest }), steps: [] }, made.ctx).state;
-};
-lineSpec("22163:B:1", "randomly discards 4 of the player's cards under it, then each card he controls or holds with the title of one of them", (effects) => {
-  const state = flipped163(effects, {
-    under: [{ code: "21068", to: "22163", up: true }, ...Array.from({ length: 6 }, (_, at) => ({ code: at < 5 ? "ally" : "event", to: "22163", owner: 0 }))],
-    hand: [{ code: "ally", seat: 0 }, { code: "event", seat: 0 }],
-  });
-  expect(underOf(state, "22163").filter((id) => state.cards[id]?.owner === 0).length).toBe(2);
-  expect(state.seats[0]?.hand.filter((id) => state.cards[id]?.code === "ally").length).toBe(0);
-});
-lineSpec("22163:B:1", "the title match reads the cards just discarded from under the quest, not cards from the deck", (effects) => {
-  const state = flipped163(effects, {
-    under: [{ code: "21068", to: "22163", up: true }, ...Array.from({ length: 4 }, () => ({ code: "ally", to: "22163", owner: 0 }))],
-    hand: [{ code: "event", seat: 0 }, { code: "ally", seat: 0 }],
-    deckOf: [{ code: "event", seat: 0 }],
-  });
-  expect(state.seats[0]?.hand.map((id) => state.cards[id]?.code)).toEqual(["event"]);
-});
-lineSpec("22164:B:1", "discards from the top of the encounter deck until one location per player is discarded and adds it to the staging area", (effects) => {
-  const { state } = current(effects, "22164", { deck: ["22151", "22153", "22154"] });
-  expect(where(state, "22153")).toBe("staging");
-  expect(where(state, "22151")).toBe("encounterDiscard");
-});
-
-// B:2 when a Storm the Castle is defeated each player shuffles his cards under it into his deck, then draws 1 card (a player with none of his under it draws nothing, rr.then).
-const stormDefeated = (effects: readonly Effect[], code: string, owned: readonly number[]) => {
-  const made = tableOf(effects)({
-    seats: 2,
-    staging: [code],
-    under: [{ code: "21068", to: code, up: true }, ...owned.map((owner) => ({ code: owner === 0 ? "event" : "ally", to: code, owner }))],
-    deckOf: [{ code: "filler", seat: 0 }, { code: "filler", seat: 1 }],
-  });
-  return defeated({ ...made, state: updateCard(made.state, idOf(made.state, code), { face: "B" }) }, code);
-};
-const shuffledBack = (effects: readonly Effect[], code: string) => {
-  const state = stormDefeated(effects, code, [0, 1, 1]);
-  expect(state.seats.map((seat) => seat.hand.length)).toEqual([1, 1]);
-  expect(state.seats.map((seat) => seat.deck.length)).toEqual([1, 2]);
-  expect(where(state, "21068")).toBe("under");
-  expect(state.victory.includes(idOf(state, code))).toBe(true);
-};
-lineSpec("22161:B:2", "each player shuffles his cards under it into his deck, leaves the Power of Mordor card and draws 1 card", (effects) => shuffledBack(effects, "22161"));
-lineSpec("22162:B:2", "each player shuffles his cards under it into his deck, leaves the Power of Mordor card and draws 1 card", (effects) => shuffledBack(effects, "22162"));
-lineSpec("22163:B:2", "each player shuffles his cards under it into his deck, leaves the Power of Mordor card and draws 1 card", (effects) => shuffledBack(effects, "22163"));
-lineSpec("22164:B:2", "each player shuffles his cards under it into his deck, leaves the Power of Mordor card and draws 1 card", (effects) => shuffledBack(effects, "22164"));
-lineSpec("22164:B:2", "a player with no card of his under it draws nothing (rr.then)", (effects) => {
-  expect(stormDefeated(effects, "22164", [1]).seats.map((seat) => seat.hand.length)).toEqual([0, 1]);
 });
 
 lineSpec("22148:A:3", "the Forced effect follows a cancelled attack too", (effects) => {

@@ -47,31 +47,40 @@ export function placePowerCardUnderSideQuests(state: ScenarioState, ctx: ReduceC
 }
 
 /** PlaceDeckCardsUnder: the actor's top `count` cards go facedown under the quest stage card (the quest deck), then under each side quest of the staging area, in staging order; a deck that runs out puts all it had. */
-export function placeDeckCardsUnder(state: ScenarioState, instruction: Verb<"PlaceDeckCardsUnder">, focus: Focus, ctx: ReduceContext): ScenarioState {
+export function placeDeckCardsUnder(state: ScenarioState, instruction: Verb<"PlaceDeckCardsUnder">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const seat = state.seats[focus.seat];
   if (!seat || seat.eliminated) return state;
   const hosts = [...(state.questStage ? [state.questStage] : []), ...stagedSideQuests(state, ctx)];
   let next = state;
   for (const host of hosts) {
-    for (const id of (next.seats[focus.seat]?.deck ?? []).slice(0, instruction.count)) next = placeUnder(next, id, host, focus.seat);
+    const placed = (next.seats[focus.seat]?.deck ?? []).slice(0, instruction.count);
+    for (const id of placed) next = placeUnder(next, id, host, focus.seat);
+    if (placed.length > 0) steps.push({ kind: "placeUnder", seat: focus.seat, hostId: host, count: placed.length });
   }
   return next;
 }
 
 /** PlaceUnderPicked: the card picked before the last one (a card of a hand) goes facedown under the last picked card, still its player's. With either pick empty nothing moves. */
-export function placeUnderPicked(state: ScenarioState): ScenarioState {
+export function placeUnderPicked(state: ScenarioState, steps: EngineStep[]): ScenarioState {
   const cards = pickedList(state).filter((entry) => entry !== "" && seatOf(entry) == null);
   const host = cards[cards.length - 1];
   const id = cards[cards.length - 2];
   const seat = id == null ? -1 : state.seats.findIndex((one) => one.hand.includes(id));
   if (host == null || id == null || seat < 0 || state.cards[host]?.zone === "hand") return state;
+  steps.push({ kind: "placeUnder", seat, hostId: host, count: 1 });
   return placeUnder(state, id, host, seat);
 }
 
 /** RevealFaceupUnder: each card under the source that no player owns is revealed by the actor as an encounter card that is not from the encounter deck. The frames stack, so the last one started resolves first. */
 export function revealFaceupUnder(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const ids = (focus.sourceId ? cardsUnder(state, focus.sourceId) : []).filter((id) => state.cards[id]?.owner == null);
-  return [...ids].reverse().reduce((next, id) => startReveal(next, focus.seat, ctx, steps, id), state);
+  // The reveal names the effect that asked for it as its cause, not the staging rule a reveal from the deck takes.
+  const cause = currentCause(steps, UNATTRIBUTED);
+  return [...ids].reverse().reduce((next, id) => {
+    const started = startReveal(next, focus.seat, ctx, steps, id);
+    const data = started.stack.at(-1)?.data;
+    return data?.kind === "reveal" ? patchTop(started, { data: { ...data, cause } }) : started;
+  }, state);
 }
 
 /** DiscardRandomUnder: the actor discards `count` of his own facedown cards under the source, chosen by the game seed (all of them when fewer). They are the effect's looked cards, replacing those of an earlier player. */
