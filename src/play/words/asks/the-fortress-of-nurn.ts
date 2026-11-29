@@ -49,7 +49,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "22154:travel:1 @0 EachExhaustsOne": { owned: true, why: "to travel here.", note: "Choose a ready character you control to exhaust.", verb: "Exhaust" },
 
   // 22155:A:2 (Plaza of Nurn, Travel): each player assigns X damage among the characters they control, X 1 more than the Castle side quests in the victory display.
-  "22155:travel:1 @0 AssignDamage": { owned: true, note: "Plaza of Nurn: assign {x} damage (1 more than the Castle side quests in the victory display) among the characters you control ({left} left).", bind: { x: X }, verb: "Assign", title: "Assign {left}: {card}", caution: { when: LAST_HERO_DESTROYED, text: LAST_HERO_LOST } },
+  "22155:travel:1 @0 AssignDamage": { owned: true, note: "Plaza of Nurn: assign {x} damage (Castle side quests in the victory display plus 1) to characters you control ({left} left).", bind: { x: X }, verb: "Assign", title: "Assign {left}: {card}", caution: { when: LAST_HERO_DESTROYED, text: LAST_HERO_LOST } },
 
   // 22156:A:2 (Determined Defense, Shadow): you exhaust a character you control.
   "22156:shadow:1 @0 Pick": { owned: true, why: "shadow effect.", note: "Choose a ready character you control to exhaust.", verb: "Exhaust" },
