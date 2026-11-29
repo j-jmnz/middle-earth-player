@@ -1,6 +1,8 @@
 // The page's own stylesheet (page-styles.ts): the focus ring and the dock "i" hit area at a UI scale.
 import { describe, expect, it } from "vitest";
 
+import { readFileSync } from "node:fs";
+
 import { pageCss } from "./page-styles.ts";
 
 describe("pageCss", () => {
@@ -22,5 +24,15 @@ describe("pageCss", () => {
   it("pads the dock's 26 pt pill to 44 pt, 9 pt above and below at Medium and the phone's own slop at a larger scale", () => {
     expect(pageCss(1)).toContain("top: -9px; bottom: -9px; left: -6px; right: -12px;");
     expect(pageCss(1.3)).toContain(`top: -11.7px; bottom: -11.7px; left: -7.8px; right: -15.6px;`);
+  });
+
+  it("paints no hub that is behind the one in front", () => {
+    expect(pageCss(1)).toContain('[style*="z-index: -1"] > [inert] { visibility: hidden; }');
+  });
+
+  it("names a hidden hub by what the tab navigator writes on it", () => {
+    // The rule's selector follows this line of the navigator: when it changes, the selector changes with it.
+    const view = readFileSync(new URL("../../../node_modules/expo-router/build/react-navigation/bottom-tabs/views/BottomTabView.js", import.meta.url), "utf8");
+    expect(view).toContain("zIndex: isFocused ? 0 : -1");
   });
 });
