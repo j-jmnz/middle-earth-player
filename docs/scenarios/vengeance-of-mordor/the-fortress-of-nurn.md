@@ -46,6 +46,23 @@ The statuses are those of the Readings bullet of `docs/scenarios/vengeance-of-mo
 - Stage 1B, no current quest (`22159:B:2`) (recommended, added to the Stage 1B reading above). With 3 progress or more the main quest is left out of the first player's choice of the current quest, and the stage takes no progress (the main quest is blocked). Not taken: the main quest stays offered and wastes the round's progress. Why recommended: no source covers it.
 - Stage 1B, the order of the four Storm the Castle cards (span-settled). The cards are staged in a random order so the B faces are unknown (`vom.storm-the-castle`); the table shows the A face until a card flips.
 
+## Table
+
+Each piece a record creates, with the line that creates it (`docs/agents/agent-brief.md`, Scenario procedure, The Table step). The engine decides each number; the table only says it. The pieces are drawn in `docs/design-system-table.md` (The Fortress of Nurn's table pieces). No piece names a Storm the Castle card's B side before the card is flipped (`vom.storm-the-castle`).
+
+- **Power of Mordor deck** (`22159:A:1`): the cards form a second pile beside the quest deck (`powerOfMordorDeck`, label "Mordor", its count on the pile), as in The Temple of Doom. The faceup card under each Castle side quest is named in that quest's pill.
+- **Dial order**: stage 1: Castles, Ulchor, Dungeons; stage 2B: Damage, Ulchor, Dungeons.
+- **Castles dial** (`22159:B:3`, `22148:A:2`): the Castle side quests in the victory display against the 3 stage 1B waits for, a goal dial; "near" with the stage full (`22159:B:2`), the note says it waits for 3 Castles and the end of the round.
+- **Ulchor dial** (`22148:A:2`): his Threat X, 1 more than the Castle side quests in the victory display, read live (the printed Threat is X).
+- **Damage dial** (`22160:B:2`): on stage 2B the damage on Thane Ulchor against the progress on the stage that caps it; "near" at the cap, and with no progress the dial has no limit and says he takes no damage.
+- **Dungeons dial** (`22158:A:2`): the progress placed this round against the 4 allowed, "near" at the cap (`readouts/round-cap.ts`); a tap shows the side quest.
+- **Seat marks** (`22149:A:1`, `22153:A:2`, `22159:A:1`): each seat's facedown cards under the Castle side quests, "P1 · Under 8" (solo "Under 8"), a count and never which; the note adds the cards under the quest deck.
+- **Pills** (`22159:A:1`, `22161:A:1`): each Castle side quest wears "N under", and "+1" in its words while the faceup Power of Mordor card lies there. The speech gives each seat's count and names the faceup card only. The cards under the quest deck have no pill (the stage card is too small for one that would not cover its name): the Castles dial's note says their total and each seat's count.
+- **Hidden B faces** (`22161:A:1`): the card's quest points are printed on its B side, so the table shows none on a Storm the Castle that lies on its A side (`stormHidden`, `readouts/mordor/nurn-cards.ts`); no dial, note, pill, ask or log line names a B title. The cards a player put facedown are known to that player only: the Dungeons' pick lists the asked player's own cards.
+- **Owner on a pick that spans seats**: the Castle quest pick of the Dungeons (`22158:A:3`) and Easterling Mercenary's Choose (`22150:A:1`) are the first player's for the group; the hand and quest picks of `22149:A:1`, `22149:A:2` and `22153:A:2`, the Guard Tower, Plaza of Nurn, Guard Dogs, Olog-hai and shadow picks are owned. Guard Dogs and Plaza arm a "Tap again" caution on the last hero the damage destroys.
+- **Setup records** `141085:A:1` (no One Ring in this scenario) and `22159:A:1` (the trackers above) make no other tracker, zone or held card.
+- Test: `src/play/scenarios/the-fortress-of-nurn-table.test.ts`; asks in `src/play/words/asks/the-fortress-of-nurn.ts` (the shared Ulchor's Rage, Fanaticism and hand-discard words are in `src/play/words/mordor-asks.ts`); shot moments `test/scenarios/the-fortress-of-nurn/screens.ts`.
+
 ## Mechanics
 
 - Reuse: the Power of Mordor deck and pile (`RevealPowerOfMordor`, which needs `onEmpty: "nothing"`), `ShufflePile`, `EngageSetAside`, `TrimDeck`-style Setup verbs, `ShuffleUnderIntoDecks` (exists), the stage cap and the held-under helpers of the `mordor` family.

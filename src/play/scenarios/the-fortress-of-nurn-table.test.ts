@@ -116,8 +116,11 @@ describe("the cards under the Castle side quests", () => {
     expect(pill?.speech).toContain("The faceup Power of Mordor card");
     expect(pill?.speech).not.toContain("filler");
     expect(slotNumbers(made.state, made.ctx, idOf(made.state, "22162")).under?.text).toBe("1 under");
-    const deck = built({ under: [{ code: "filler", to: "22159", owner: 0 }, { code: "filler", to: "22159", owner: 0 }] });
-    expect(slotNumbers(deck.state, deck.ctx, idOf(deck.state, "22159")).under).toMatchObject({ text: "2 under", count: 2 });
+    // The cards under the quest deck have no pill (the stage card is too small): the Castles dial says them.
+    const deck = built({ seats: 2, under: [{ code: "filler", to: "22159", owner: 0 }, { code: "filler", to: "22159", owner: 1 }, { code: "filler", to: "22159", owner: 1 }] });
+    expect(slotNumbers(deck.state, deck.ctx, idOf(deck.state, "22159")).under).toBeNull();
+    const castles = scenarioDials(deck.state, deck.ctx, (code) => code).find((dial) => dial.id === "castles");
+    expect(castles?.note).toContain("3 cards lie facedown under the quest deck (Player 1 1, Player 2 2)");
   });
 
   it("21066 is a second pile beside the quest deck while the game deals the Power of Mordor deck", () => {

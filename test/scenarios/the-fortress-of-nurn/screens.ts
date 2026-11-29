@@ -13,7 +13,7 @@ export const screens: ScreenMoment[] = [
   },
   {
     name: "under-the-castle-quests",
-    note: "22149:A:1, 22159:A:1, 22161:A:1: two-handed, the cards under the quests. Each Castle side quest wears a pill with its facedown cards and \"+1\" for the faceup Power of Mordor card; the quest card wears the cards under the quest deck; each seat mark counts its own cards, never which.",
+    note: "22149:A:1, 22159:A:1, 22161:A:1: two-handed, the cards under the quests. Each Castle side quest wears a pill with its facedown cards and \"+1\" for the faceup Power of Mordor card; the Castles dial note counts the cards under the quest deck; each seat mark counts its own cards, never which.",
     layout: {
       stage: "22159", side: "A", phase: "Quest", seats: 2, staging: ["22148", "22161", "22162", "22163", "22164"], piles: { powerOfMordorDeck: POWER },
       under: [...FILL("22159", 0, 8), ...FILL("22159", 1, 8), ...FILL("22161", 0, 8), ...FILL("22161", 1, 8), ...FILL("22162", 0, 8), ...FILL("22162", 1, 7), ...FILL("22163", 0, 8), ...FILL("22163", 1, 8), ...FILL("22164", 0, 8), ...FILL("22164", 1, 8), { code: "21066", to: "22161", up: true }, { code: "21067", to: "22162", up: true }],

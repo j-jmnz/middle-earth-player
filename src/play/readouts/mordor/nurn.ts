@@ -12,12 +12,13 @@ import type { Amount } from "../../../catalog/boundary.ts";
 import { cardsOf, type TableDial } from "../dials.ts";
 import type { HandMark } from "../isengard.ts";
 import { roundCapDial } from "../round-cap.ts";
-import { NURN, STAGES, STORMS } from "./nurn-cards.ts";
-import { castlesFullWords, castlesLimitWords, castlesWords, damageFullWords, damageLimitWords, damageWords, dungeonsWords, ulchorXWords, underMarkCaption, underMarkLabel, underMarkWords } from "./nurn-words.ts";
+import { NURN, perSeat, STORMS } from "./nurn-cards.ts";
+import { castlesFullWords, castlesLimitWords, castlesWords, deckLine, damageFullWords, damageLimitWords, damageWords, dungeonsWords, ulchorXWords, underMarkCaption, underMarkLabel, underMarkWords } from "./nurn-words.ts";
 
 const ULCHOR = "22148";
 const STAGE_ONE = "22159";
 const STAGE_TWO = "22160";
+const STAGES: ReadonlySet<string> = new Set([STAGE_ONE, STAGE_TWO]);
 const DUNGEONS = "22158";
 /** The Castle side quests in the victory display that let stage 1B be defeated. */
 const CASTLES_AT = 3;
@@ -36,7 +37,8 @@ export function nurnDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code
   const castles = resolveAmount(game, CASTLES, frameScope(game, 0, stage?.id ?? null), ctx);
   if (stage?.code === STAGE_ONE) {
     const full = stage.progress >= modifiedStat(game, stage, "questPoints", ctx.cards);
-    dials.push({ id: "castles", testID: "nurn-castles", label: "Castles", name: "Castle side quests in the victory display:", value: castles, limit: CASTLES_AT, goal: true, limitWords: castlesLimitWords(), ...(full && stage.face === "B" ? { warn: { level: "near" as const, words: castlesFullWords(castles) } } : {}), cardId: stage.id, note: castlesWords(castles, stage.progress, modifiedStat(game, stage, "questPoints", ctx.cards), stage.face === "B" ? "B" : "A") });
+    const under = Object.values(game.cards).filter((card) => STAGES.has(card.code)).flatMap((card) => heldUnder(game, card.id));
+    dials.push({ id: "castles", testID: "nurn-castles", label: "Castles", name: "Castle side quests in the victory display:", value: castles, limit: CASTLES_AT, goal: true, limitWords: castlesLimitWords(), ...(full && stage.face === "B" ? { warn: { level: "near" as const, words: castlesFullWords(castles) } } : {}), cardId: stage.id, note: castlesWords(castles, stage.progress, modifiedStat(game, stage, "questPoints", ctx.cards), stage.face === "B" ? "B" : "A", deckLine(under.length, perSeat(game, under))) });
   }
   if (stage?.code === STAGE_TWO && stage.face === "B" && ulchor) {
     const hitPoints = modifiedStat(game, ulchor, "hitPoints", ctx.cards);

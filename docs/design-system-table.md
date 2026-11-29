@@ -188,6 +188,17 @@ Code: `src/screens/table/top-bar.tsx`, `src/play/chrome/top-bar-layout.ts`.
 - **Deeps dial**: the cards facedown under every Hideous Deeps in play, whoever owns them; the note says whose.
 - **Choices**: every shadow and engaged choice is owned by the player asked; a deck discard that can empty the deck arms a "Tap again" caution.
 
+### The Fortress of Nurn's table pieces
+
+`docs/scenarios/vengeance-of-mordor/the-fortress-of-nurn.md` (Table); code `readouts/mordor/nurn.ts`, `nurn-words.ts`, `nurn-cards.ts`, `words/asks/the-fortress-of-nurn.ts`; test `scenarios/the-fortress-of-nurn-table.test.ts`, moments `test/scenarios/the-fortress-of-nurn/screens.ts`. Up to three dials, one seat mark for each seat and a pill on each Castle side quest. Nothing names a Storm the Castle card's B side before its flip.
+
+- **Castles dial** (stage 1): the Castle side quests in the victory display against the 3 stage 1B waits for; a goal dial that warns "near" with the stage full. On stage 2B the first dial is the **Damage dial**: the damage on Thane Ulchor against the progress on the stage, "near" at the cap, no limit with no progress.
+- **Ulchor dial**: his Threat X, no limit. **Dungeons dial**: the progress placed this round against the 4 the side quest allows (the round-cap dial), "near" at the cap. The Dungeons dial is last, so on a scrolling 667 by 375 bar the stage dial and X stay whole.
+- **Seat marks**: "P1 · Under 8" (solo "Under 8"; the caption "Under 8" fits the 46 pt dial): the seat's facedown cards under the Castle side quests, never which. The note adds the cards under the quest deck.
+- **Pills**: "N under" on each Castle side quest, "+1" while the faceup Power of Mordor card lies under it, below the name (`belowName`), as a Camp's pill is. The cards under the quest deck have no pill (the stage card is too small); the Castles dial's note says them.
+- **Hidden side**: a Storm the Castle on its A side shows no quest strip (its number is printed on the B side); the strip appears once the card flips.
+- **Choices**: the hand card and the Castle quest of each placement are the player's own; the Dungeons' quest pick is the first player's and each player then takes one of their own facedown cards; Guard Dogs and Plaza of Nurn arm a "Tap again" caution on a last hero.
+
 ### The Black Serpent's table pieces
 
 `docs/scenarios/haradrim/the-black-serpent.md` (Table); code `readouts/haradrim/serpent.ts`, `words/scenarios/haradrim/serpent-table.ts`; test `scenarios/the-black-serpent-table.test.ts`. No new widget. The Serpent stays in the staging area and is considered engaged with each player who holds a Harad objective (`engagedWithClaimers`): a bone chip says "Engaged" (two-handed "Engaged P1", or "Engaged · All" when both seats are engaged; the reader names the seats), standing a row above the engagement-cost pill when the card wears one, the empty engagement area says "The Black Serpent is engaged with you" in place of "No enemy engaged", the quest readout adds "The Black Serpent: engaged, adds no threat" while it adds none, and its preview says whom it is engaged with. It is never offered for optional engagement while it cannot leave the staging area (`neverEngaged`). Its preview gives the totals the stage number makes ("X is the stage number of the main quest: Threat 2, Attack 4, Defense 3 now."). The Guarded chip and the carried line are general (Keyword chips, marks, combat and guards). A claim is a `claim` step: the banner and the log say "Banner of the Serpent is claimed: attached to Aragorn, Player 1".

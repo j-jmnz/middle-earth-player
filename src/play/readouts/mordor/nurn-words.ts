@@ -8,8 +8,8 @@ export const seatWho = (seats: number, seat: number): string => (seats > 1 ? `Pl
 export const castlesLimitWords = (): string => "3 Castle side quests in the victory display let stage 1B be defeated at the end of the round";
 
 /** What a tap on the Castles dial says: the Castle side quests in the victory display against the 3 stage 1B needs, and where the stage stands. */
-export const castlesWords = (castles: number, progress: number, points: number, side: "A" | "B"): string => {
-  const have = `${plural(castles, "Castle side quest", "Castle side quests")} in the victory display.`;
+export const castlesWords = (castles: number, progress: number, points: number, side: "A" | "B", deck: string): string => {
+  const have = `${plural(castles, "Castle side quest", "Castle side quests")} in the victory display. ${deck}`;
   if (side === "A") return `${have} Stage 1B cannot be defeated unless it is the end of the round and 3 Castle side quests are in the victory display.`;
   const full = progress >= points;
   const state = full ? "The stage is full and waits for 3 Castle side quests and the end of the round." : `The stage holds ${progress} of ${points} progress; with 3 progress the main quest cannot be chosen as the current quest.`;
@@ -33,6 +33,9 @@ export const damageFullWords = (progress: number): string => (progress === 0 ? "
 /** What a tap on the Dungeons dial says: the progress placed this round against the 4 allowed. */
 export const dungeonsWords = (placed: number, cap: number): string => `${placed} of the ${cap} progress that can be placed on the current quest this round, the main quest or a side quest. The Dungeons of Dol Rhugar holds the cap while it is in play.`;
 
+/** The cards under the quest deck, said in the Castles dial's note: the total and each seat's count. */
+export const deckLine = (held: number, perSeat: readonly string[]): string => `${plural(held, "card", "cards")} ${held === 1 ? "lies" : "lie"} facedown under the quest deck${perSeat.length > 1 ? ` (${perSeat.join(", ")})` : ""}.`;
+
 /** The seat mark: the facedown cards of the seat under the Castle side quests ("P1 · Under 3", solo "Under 3"). */
 export const underMarkLabel = (seat: number | null, held: number): string => `${seat == null ? "" : `P${seat + 1} · `}Under ${held}`;
 
@@ -53,6 +56,3 @@ export const pillSpeech = (held: number, perSeat: readonly string[], power: stri
   const down = held === 0 ? "No cards facedown under it" : `${plural(held, "card", "cards")} facedown under it${perSeat.length > 1 ? ` (${perSeat.join(", ")})` : ""}`;
   return `${down}.${power ? ` The faceup Power of Mordor card ${power} lies under it, out of play; it is revealed when this quest becomes the current quest.` : ""}`;
 };
-
-/** The pill of the quest stage: the facedown cards under the quest deck for each seat. */
-export const deckPillSpeech = (held: number, perSeat: readonly string[]): string => `${plural(held, "card", "cards")} facedown under the quest deck${perSeat.length > 1 ? ` (${perSeat.join(", ")})` : ""}.`;
