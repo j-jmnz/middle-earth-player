@@ -53,6 +53,8 @@ Scenario piles that place cards with no record (quest: 21077 A City in Turmoil; 
     - the table: stat moreStagingThreat resources of this card, while this card is in play
 
 21033:A:2 (front): Forced: When the active location is explored, discard the top X cards of each player's deck, where X is that location's Threat. Then, place 1 resource here for each event discarded this way.
+  21033:constant:2: Constant
+    - the table: stat notesExploredThreat 1, while this card is in play
   21033:forced:1: Forced on the event activeExplored
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
@@ -439,4 +441,4 @@ Scenario piles that place cards with no record (quest: 21077 A City in Turmoil; 
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 246 by template, 1 as JSON)
+(rendered pieces: 248 by template, 1 as JSON)
