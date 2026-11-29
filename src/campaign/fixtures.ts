@@ -122,6 +122,7 @@ import ruinFixtures from "./fixtures/wrath-and-ruin.json";
 import ulfastFixtures from "./fixtures/the-city-of-ulfast.json";
 import wainridersFixtures from "./fixtures/challenge-of-the-wainriders.json";
 import mountainsFixtures from "./fixtures/under-the-ash-mountains.json";
+import sorrowFixtures from "./fixtures/the-land-of-sorrow.json";
 
 import type { PlayerIntent } from "../rules/core/intents.ts";
 import { ENGINE_VERSION } from "../rules/engine/version.ts";
@@ -262,6 +263,7 @@ const FILES: Readonly<Record<FixtureScenarioId, unknown>> = {
   "the-city-of-ulfast": ulfastFixtures,
   "challenge-of-the-wainriders": wainridersFixtures,
   "under-the-ash-mountains": mountainsFixtures,
+  "the-land-of-sorrow": sorrowFixtures,
 };
 
 const STORED: Readonly<Partial<Record<FixtureName, StoredFixture>>> = Object.fromEntries(
