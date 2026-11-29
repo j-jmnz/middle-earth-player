@@ -179,6 +179,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "challenge-of-the-wainriders": { calm: "rohan", combat: "chase" },
   "under-the-ash-mountains": UNDERGROUND,
   "the-land-of-sorrow": { calm: "morgul", combat: "uruk" },
+  "the-fortress-of-nurn": { calm: "morgul", combat: "siege" },
 };
 
 /** The loop a table plays: its scenario's combat loop during the Combat phase, its calm loop otherwise, and the menu's for a scenario with no pair. */
