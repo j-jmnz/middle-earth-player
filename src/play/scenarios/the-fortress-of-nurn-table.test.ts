@@ -5,6 +5,11 @@ import { describe, expect, it } from "vitest";
 import { updateCard } from "../../rules/core/state.ts";
 import { moveCard } from "../../rules/core/zones.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
+import { settle } from "../../rules/engine/machine.ts";
+import { legalIntents } from "../../rules/engine/legal.ts";
+import { askCurrentQuest } from "../../rules/families/wilderland/night.ts";
+import { syncConstants } from "../../rules/interpret/constants.ts";
+import { sheetFor } from "../choice/sheets.ts";
 import { holds } from "../../rules/interpret/conditions.ts";
 import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 import { screens } from "../../../test/scenarios/the-fortress-of-nurn/screens.ts";
@@ -249,6 +254,33 @@ describe("the current-quest choice at stage 1B", () => {
     expect(wilderlandBranchNow(game, made.ctx, choose, 0, null).named?.[idOf(game, "22162")]).toBeUndefined();
     expect(shownName("22162.B", made.cards.get("22162"))).toBe("Lethal Counterattack");
     expect(shownName("22162", made.cards.get("22162"))).toBe("Storm the Castle");
+  });
+});
+
+// The choice the engine builds (askCurrentQuest) at stage 1B with 3 progress, read through the live sheet: the title, the note and the rows together.
+describe("the current-quest sheet at stage 1B", () => {
+  const open = (effectId?: string) => {
+    const made = built({ progress: 3, staging: ["22148", "22161", "22162", "22163", "22164"] });
+    const state = syncConstants({ ...made.state, sideQuests: true, window: null }, made.ctx);
+    const asked = settle({ ...(askCurrentQuest(state, made.ctx, []) ?? state), window: null }, made.ctx, []);
+    // A frame under another effect id leaves the Choose as it is.
+    const game = effectId ? { ...asked, stack: asked.stack.map((frame) => (frame.data.kind === "effect" ? { ...frame, data: { ...frame.data, effectId } } : frame)) } : asked;
+    const names = { card: (id: string) => made.cards.get(made.state.cards[id]?.code ?? "")?.name ?? id, line: () => null };
+    return sheetFor(game, made.ctx, legalIntents(game, made.ctx), names);
+  };
+
+  it("22159:B:2 titles the sheet for its frame and gives the note and the four rows of the cards by their place", () => {
+    const sheet = open();
+    if (sheet?.kind !== "pick") throw new Error("no pick sheet");
+    expect(sheet.title).toBe("Choose the current quest");
+    expect(sheet.note).toContain("Assault on Dol Rhugar has 3 progress: it cannot be the current quest");
+    expect(sheet.options.map((option) => option.label)).toEqual(["Make 1st Storm the Castle current (0 progress)", "Make 2nd Storm the Castle current (0 progress)", "Make 3rd Storm the Castle current (0 progress)", "Make 4th Storm the Castle current (0 progress)"]);
+    for (const row of sheet.options) expect(row.label).not.toMatch(HIDDEN);
+  });
+
+  it("22159:B:2 keys the title on the frame, not on the shape of the Choose", () => {
+    const sheet = open("other:frame");
+    expect(sheet?.kind === "pick" ? sheet.title : null).not.toBe("Choose the current quest");
   });
 });
 

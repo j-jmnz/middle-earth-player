@@ -37,6 +37,9 @@ export function revealSideQuest(state: ScenarioState, focus: Focus, ctx: ReduceC
  * The beginning of the quest phase (emce.side-quests-in-play): with side quests in the staging area the first player may choose one to be the current quest until the end of the phase, in a frame of its own that asks them. Asked once a round, before the
  * characters are committed. Null when nothing is to be asked (the machine goes on), the marked state when there is no side quest to choose.
  */
+/** The effect frame of the first player's choice of the current quest (askCurrentQuest). */
+export const CURRENT_QUEST_FRAME = "sideQuests:current";
+
 export function askCurrentQuest(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   if (state.sideAsked === state.round || !hasSideQuests(state)) return null;
   const marked: ScenarioState = { ...state, sideAsked: state.round };
@@ -50,7 +53,7 @@ export function askCurrentQuest(state: ScenarioState, ctx: ReduceContext, steps:
     who: "firstPlayer",
     options: [...(mordorMainChoosable(marked) ? [{ id: MAIN_QUEST, instructions: [] }] : []), ...staged.map((id) => ({ id, instructions: [{ verb: "MakeCurrentQuest" as const, card: id }] }))],
   };
-  return pushEffectFrame(marked, { frame: "forced", sourceId: first, actor: marked.firstPlayer, peril: false, effectId: "sideQuests:current", instructions: [choose], cancel: null, blockCancel: null, cause: ruleCause("emce.side-quests-in-play") }, steps);
+  return pushEffectFrame(marked, { frame: "forced", sourceId: first, actor: marked.firstPlayer, peril: false, effectId: CURRENT_QUEST_FRAME, instructions: [choose], cancel: null, blockCancel: null, cause: ruleCause("emce.side-quests-in-play") }, steps);
 }
 
 /** The option of the first player's question that leaves the main quest as the quest. */

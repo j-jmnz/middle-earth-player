@@ -34,10 +34,7 @@ const holdsNothing = (storm: string) => {
   expect(capWith(EFFECTS, storm, true)).toEqual({ under: true, cap: 0 });
   expect(capWith(EFFECTS, storm, false)).toEqual({ under: false, cap: 4 });
 };
-it("22161:A:1 " + NOT_IN_PLAY, () => holdsNothing("22161"));
-it("22162:A:1 " + NOT_IN_PLAY, () => holdsNothing("22162"));
-it("22163:A:1 " + NOT_IN_PLAY, () => holdsNothing("22163"));
-it("22164:A:1 " + NOT_IN_PLAY, () => holdsNothing("22164"));
+it.each(["22161", "22162", "22163", "22164"])("%s:A:1 " + NOT_IN_PLAY, (storm) => holdsNothing(storm));
 
 // The quest becomes the current quest: the faceup card under it is revealed, then it flips and its B side resolves.
 const current = (effects: readonly Effect[], code: string, layout: Layout = {}) => {

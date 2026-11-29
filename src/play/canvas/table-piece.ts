@@ -187,7 +187,7 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
     ...(nameLines != null ? { nameLines } : {}),
     nameFoot,
     titleRows: slot.exhausted ? 1 : rows,
-    underNameRows: info?.under?.belowName === true && body.image == null && !slot.faceDown && !slot.exhausted ? placeholderName({ ...box, lines: undefined }).lines.length : 0,
+    underNameRows: info?.under?.belowName === true && body.image == null && !slot.faceDown && !slot.exhausted ? (nameLines ?? placeholderName({ ...box, lines: undefined }).lines.length) : 0,
     motion: ctx.motions.get(slot.id) ?? AT_REST,
     clock: ctx.clock,
     turnedFrom: turnedFace(ctx.motions.get(slot.id), ctx),

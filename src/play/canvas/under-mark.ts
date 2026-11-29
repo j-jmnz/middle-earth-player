@@ -46,7 +46,7 @@ const EXTRA_LINE = 14;
 /**
  * How far below the card's top edge the pill's top stands on a rect `height` tall (`underMarkBox` and `footStop` in badge-room.ts read it): the foot row, or one row up when the pill counts something or the card wears a number at its foot.
  * `belowName`: the card has nothing at its foot but its pill (a location in the staging area with cards under it): a counted pill stays in the foot row when the lifted row would cover the last line of the name, as on the phone's 62 pt card.
- * `nameRows`: the lines the name takes (`titleRows`); a name of two lines or fewer keeps `NAME_BOTTOM`, each line beyond two lowers it by one line.
+ * `nameRows`: the lines the name takes (`titleRows`; `underNameRows` in table-piece.ts for a card with no picture); a name of two lines or fewer keeps `NAME_BOTTOM`, each line beyond two lowers it by one line.
  */
 export function underMarkTop(height: number, s: number, counted: boolean, strip: boolean, belowName = false, nameRows = 2): number {
   const foot = height - TOKEN * s - FOOT_ROW * s;
