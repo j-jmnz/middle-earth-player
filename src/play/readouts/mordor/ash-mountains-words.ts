@@ -6,9 +6,6 @@ export const deckWho = (seats: number, seat: number): string => (seats > 1 ? `Pl
 
 const capital = (words: string): string => `${words[0]?.toUpperCase() ?? ""}${words.slice(1)}`;
 
-/** The log line of the end-of-round discard: how many cards left a deck. `who` names the player; it is null in a game of one player, as the other banner lines leave it out. */
-export const deckDiscardWords = (count: number, who: string | null): string => `${who ?? "You"} ${who ? "discards" : "discard"} ${plural(count, "card", "cards")} from the top of ${who ? "their" : "your"} deck`;
-
 /** The seat mark of the deck clock, with its noun: "P1 · Deck 31", solo "Deck 31" (the label a wide bar shows beside the dial). */
 export const deckMarkLabel = (seat: number | null, left: number): string => `${seat == null ? "" : `P${seat + 1} · `}Deck ${left}`;
 

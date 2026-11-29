@@ -9,6 +9,9 @@ import type { SheetNames } from "../choice/sheet-types.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { spawn } from "../../rules/core/zones.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
+import { logLines, type LogNames } from "../store/log.ts";
+import { momentOf } from "../store/outcome.ts";
+import { UNATTRIBUTED } from "../../rules/core/cause.ts";
 import { idOf, send, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 import { screens } from "../../../test/scenarios/under-the-ash-mountains/screens.ts";
 import { captionOf, fitsCaption } from "../chrome/top-bar-layout.ts";
@@ -45,10 +48,11 @@ describe("the Discard dial and the deck marks (22106:B:2, 22107:B:2)", () => {
     expect(marks.map((mark) => mark.label)).toEqual(["P1 \u00b7 Deck 5", "P2 \u00b7 Deck 2"]);
     expect(marks[0]?.warn).toBeUndefined();
     expect(marks[0]?.captionDanger).toBeUndefined();
-    expect(marks[1]).toMatchObject({ quiet: true, captionDanger: true, short: "! Deck 2", warn: { level: "critical" } });
-    // The danger is said once, in the warning; the note has no copy of it.
-    expect(marks[1]?.note).not.toContain("empties");
-    expect(marks[1]?.note).not.toContain("Player 2 is eliminated");
+    expect(marks[1]).toMatchObject({ captionDanger: true, short: "! Deck 2" });
+    // The threat disc keeps its own look (no warn); the warning is spoken once, at the head of the note.
+    expect(marks[1]?.warn).toBeUndefined();
+    expect(marks[1]?.note?.startsWith("The end of this round empties Player 2's deck and eliminates that player. ")).toBe(true);
+    expect(marks[1]?.note?.match(/empties/g)).toHaveLength(1);
   });
 
   it("warns near when a deck lasts 2 rounds at most, and says the game is lost when no seat is left", () => {
@@ -184,5 +188,23 @@ describe("the asks and the moments", () => {
       const made = tableFromLayout(ID, moment.layout);
       expect(scenarioDials(made.state, made.ctx, (code) => made.cards.get(code)?.name ?? code).map((dial) => dial.id), moment.name).toContain(wanted[moment.name]);
     }
+  });
+});
+
+describe("the words of the end-of-round deck discard (22106:B:2)", () => {
+  const step = (seat: number, count: number) => ({ kind: "deckDiscard" as const, seat, count, cause: UNATTRIBUTED });
+  const logNames: LogNames = { card: (id) => id, code: (code) => code, effectCard: () => null, rule: (id) => id, line: () => null };
+  const textOf = (steps: ReturnType<typeof step>[]): string[] => logLines(steps, logNames).map((line) => line.text);
+  it("tells the log and the banner by player two-handed", () => {
+    const made = built({ seats: 2, deckOf: deck(5) });
+    expect(textOf([step(0, 2), step(1, 1)])).toEqual(["Player 1 discards 2 cards from the top of their deck", "Player 2 discards 1 card from the top of their deck"]);
+    const moment = momentOf(made.state, made.state, [step(1, 2)], { card: (id) => id });
+    expect(moment?.lines.map((line) => line.text)).toContain("Player 2 discards 2 cards from the top of their deck");
+  });
+  it("says you and your deck solo", () => {
+    const made = built({ seats: 1, deckOf: deck(5) });
+    expect(textOf([step(0, 2)])).toEqual(["Player 1 discards 2 cards from the top of their deck"]);
+    const moment = momentOf(made.state, made.state, [step(0, 2)], { card: (id) => id });
+    expect(moment?.lines.map((line) => line.text)).toContain("You discard 2 cards from the top of your deck");
   });
 });

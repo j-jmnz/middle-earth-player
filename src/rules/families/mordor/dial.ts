@@ -61,7 +61,7 @@ export function discardUnderDial(state: ScenarioState, focus: Focus): ScenarioSt
  */
 export function returnUnderDialSweep(state: ScenarioState): ScenarioState {
   // Only Lost in the Dark holds cards under the dials: a game with no such card in its victory display pays one scan of that display.
-  const held = state.victory.filter((id) => state.cards[id]?.code === LOST_IN_THE_DARK && cardsUnder(state, id).some((under) => state.cards[under]?.owner != null && state.cards[under]?.stackedAt != null));
+  const held = state.victory.filter((id) => state.cards[id]?.code === LOST_IN_THE_DARK && heldUnder(state, id).length > 0);
   if (held.length === 0) return state;
   return held.reduce((next, quest) => releaseHeld(next, next.seats.flatMap((_, seat) => underDial(next, quest, seat)), "deck"), state);
 }
