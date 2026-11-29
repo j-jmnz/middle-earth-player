@@ -396,6 +396,12 @@ export function isPlayerType(printed: PrintedCard): boolean {
   return isCharacterType(printed) || printed.type === "attachment" || printed.type === "event" || printed.type === "player-side-quest" || printed.type === "contract" || printed.type === "treasure";
 }
 
+// A player card: a card of a player's deck, so its effects are player card effects. A card with an encounter back is an encounter card (dcce.encounter-cards), and so is an objective ally of an encounter set
+// (Farin, Edrahil): the scenario owns it even while a player controls it (rr.ownership-and-control, `scenarioOwned`).
+export function isPlayerCard(printed: PrintedCard): boolean {
+  return isPlayerType(printed) && printed.backType !== "encounter" && !scenarioOwned(printed);
+}
+
 const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", "enemy", "location", "treachery", "quest", "objective", "treasure", "campaign", "nightmare", "player-side-quest", "contract", "encounter-side-quest"];
 const SPHERES: readonly Sphere[] = ["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"];
 

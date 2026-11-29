@@ -9,7 +9,7 @@ import { settle } from "../../../rules/engine/machine.ts";
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import { codesIn, fight, finish, idOf, legalTargets, opening, opened, send, statOf, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { ULWARTH, LORGAN, BORLACH, BARRACKS, QUARTERS, STOREHOUSE, STAGE1, STAGE2, PLAINS, WARDENS, CAMPS, CAPTIVES, tableOf, dealt, idsIn, hostCode, wardenUnder, zoneOfId, travelledToCamp, codeOf, questPhase, cardOf, exploredCamp, stageCode, twoCaptivesFreed } from "./audit-kit.ts";
+import { ULWARTH, LORGAN, BORLACH, BARRACKS, QUARTERS, STOREHOUSE, STAGE1, STAGE2, PLAINS, WARDENS, CAMPS, CAPTIVES, tableOf, dealt, idsIn, hostCode, wardenUnder, zoneOfId, travelledToCamp, codeOf, questPhase, cardOf, exploredCamp, stageCode, twoCaptivesFreed } from "../../../../test/scenarios/the-land-of-sorrow/audit-kit.ts";
 
 describe("22135:A:1 Setup of Captives, Wardens and Camps", () => {
   lineSpec("22135:A:1", "each Camp is in the staging area with one Captive it guards and one Warden faceup under it; every Captive and every Warden is used once", (effects) => {

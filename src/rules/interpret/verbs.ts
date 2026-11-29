@@ -15,7 +15,7 @@ import { eliminateEmpties } from "../core/eliminate.ts";
 import { lastPicked, otherSeat, seatsFor } from "./player-verbs.ts";
 import { queueEvent } from "../windows/queue.ts";
 import { queueFront } from "../families/play/refs.ts";
-import { isPlayerType, printedOf } from "../core/printed.ts";
+import { printedOf, isPlayerCard } from "../core/printed.ts";
 import { engageEnemy, engageWith, stagingEnemies } from "../quest/quest.ts";
 import { placeEffectProgress } from "../families/quest/effect-progress.ts";
 import { immuneBuffer } from "./immune-targets.ts";
@@ -377,7 +377,7 @@ function damageAllies(
   steps: EngineStep[],
 ): ScenarioState {
   const source = focus.sourceId ? state.cards[focus.sourceId] : undefined;
-  const kind = source && isPlayerType(printedOf(ctx.cards, source.code)) ? "player" : "framework";
+  const kind = source && isPlayerCard(printedOf(ctx.cards, source.code)) ? "player" : "framework";
   const targets = livingSeats(state)
     .flatMap((seat) => characters(state, seat, ctx.cards))
     .filter((id) => {

@@ -152,11 +152,13 @@ export function destroyCard(
   const held = explored && isLocationCard(printed) && instance.zone === "staging" && flagged(state, id, "cannotLeaveStaging");
   if (held && (!flagged(state, id, "exploresWhileHeld") || flagged(state, id, "exploredHeld"))) return state;
   const stays = held;
+  // "X is its Threat" of a Forced effect that hears the exploring reads the Threat as it stood in play (City Forum: +1 for each resource), gone once the card left play; noted only in a game with a card that reads it (`notesExploredThreat`, Bribes 21033:A:2).
+  const threatInPlay = explored && isLocationCard(printed) && flagged(state, "table", "notesExploredThreat") ? { subjectThreat: modifiedStat(state, instance, "threat", cards) } : {};
   let next = announceHostLeaving(state, id, cards, explored);
   // The active location explored: every card hears it, with the number of attachments it had (10006:A:1, 19026:A:2).
-  if (explored && isLocationCard(printed) && (state.activeLocation === id || state.secondActiveLocation === id)) next = queueEvent(next, { trigger: "activeExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length });
+  if (explored && isLocationCard(printed) && (state.activeLocation === id || state.secondActiveLocation === id)) next = queueEvent(next, { trigger: "activeExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length, ...threatInPlay });
   // A location explored in the staging area (not the active location, which announced itself above) is heard by "after a location is explored" (Northern Tracker, The Evening Star).
-  if (explored && isLocationCard(printed) && instance.zone === "staging") next = queueEvent(next, { trigger: "locationExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length });
+  if (explored && isLocationCard(printed) && instance.zone === "staging") next = queueEvent(next, { trigger: "locationExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length, ...threatInPlay });
   // A location in the staging area that is explored detaches the enemies grappled with it (dcce.grapple).
   if (explored && isLocationCard(printed) && instance.zone === "staging") next = releaseGrappled(next, id);
   next = noteExplored(next, id, explored, cards);
@@ -174,3 +176,4 @@ export function destroyCard(
   if (printed.leavesPlayLoses || flagged(state, id, "lossOnLeavingPlay")) next = markLoss(next, `${printed.name} left play`);
   return eliminateEmpties(next, steps);
 }
+

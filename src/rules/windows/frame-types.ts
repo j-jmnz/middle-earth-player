@@ -121,6 +121,8 @@ export type EffectData = {
   activeAtStart?: string;
   // The card the source was attached to when its own cost took it out of play ("Discard Cram to ready attached hero", 131011:A:2): "attached hero" still names it.
   host?: string;
+  // The Threat the explored location had in play (GameEvent.subjectThreat): the card has left play when the effect reads "its Threat".
+  subjectThreat?: number;
   // The damage the answered event dealt, and the card whose destruction waits while this effect resolves.
   dealt?: number;
   // The damage an attack sent on past its defender (excessToShip): the X of "excess damage" an effect left for the attack's end reads.
@@ -218,12 +220,12 @@ export type BurgleData = {
 // `cardId` limits the event to one card: only that card's effects hear it.
 // `subject` is the card the event is about; every card in play hears it. `participants` are the characters in an attack.
 // `other` is a second card the event names: the enemy a character defends against or attacks.
-// `amount` is the damage a `damaged` event dealt. `attachments` are the cards that left play with the card a
+// `amount` is the damage a `damaged` event dealt. `subjectThreat` is the Threat an explored location had in play, noted before it left ("X is its Threat" reads it after). `attachments` are the cards that left play with the card a
 // `leftPlayWithAttachments` event is about (families/play/zones.ts).
 // `occurrence`: events one game occurrence created share it (each character of one commit), and are announced together in
 // a single response window (rr.triggering-condition). `fromDeck`: a "revealed" card the encounter deck itself revealed. `byPlay`: an "attached" event of an attachment a player played onto its host (not a move, a put into play or a Setup attach). `fromStaging`: an
 // "engaged" enemy that came from the staging area, kept only in a game with ships (Boarding, families/sea/boarding.ts). `exhaustedToDefend`: a "declaredDefender" character the declaration exhausted (not one that stayed ready or was exhausted already).
-export type GameEvent = { trigger: Trigger; seat: number | null; phase?: string; cardId?: string; subject?: string; other?: string; participants?: readonly string[]; explored?: boolean; byPlayerCard?: true; amount?: number; attachments?: readonly string[]; occurrence?: string; fromDeck?: boolean; fromDiscard?: true; byPlay?: true; fromStaging?: boolean; exhaustedToDefend?: true; shadowBlank?: true; attackDestroyed?: true; uncancelable?: true; at?: number };
+export type GameEvent = { trigger: Trigger; seat: number | null; phase?: string; cardId?: string; subject?: string; other?: string; participants?: readonly string[]; explored?: boolean; byPlayerCard?: true; amount?: number; subjectThreat?: number; attachments?: readonly string[]; occurrence?: string; fromDeck?: boolean; fromDiscard?: true; byPlay?: true; fromStaging?: boolean; exhaustedToDefend?: true; shadowBlank?: true; attackDestroyed?: true; uncancelable?: true; at?: number };
 
 // A Response a player may use after an event. It is offered once and may be passed. `event` is the one it answers, when a
 // window answers several events of one occurrence.

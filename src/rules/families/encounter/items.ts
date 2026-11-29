@@ -19,7 +19,7 @@ import { effectsOf } from "../../windows/listen.ts";
 import { heroPays } from "../../player/payments.ts";
 import { eventActionReason } from "../../player/potential.ts";
 import { entersExhausted } from "../../player/planning.ts";
-import { isPlayerType, printedOf } from "../../core/printed.ts";
+import { printedOf, isPlayerCard } from "../../core/printed.ts";
 import { lastPicked, putOnDeck } from "../../interpret/player-verbs.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { Frame, QueueItem, ScenarioState } from "../../core/state.ts";
@@ -70,7 +70,7 @@ function encounterPool(state: ScenarioState, instruction: PickEncounter): string
 // The encounter cards a PickEncounter offers. A player card's effect cannot choose a card in play that is immune to it.
 export function encounterCandidates(state: ScenarioState, instruction: PickEncounter, seat: number, sourceId: string | null, ctx: ReduceContext): string[] {
   const source = sourceId ? state.cards[sourceId] : undefined;
-  const playerEffect = source == null || isPlayerType(printedOf(ctx.cards, source.code));
+  const playerEffect = source == null || isPlayerCard(printedOf(ctx.cards, source.code));
   const max = instruction.maxThreat == null ? null : resolveAmount(state, instruction.maxThreat, frameScope(state, seat, sourceId), ctx);
   const found = encounterPool(state, instruction).filter((id) => {
     const card = state.cards[id];

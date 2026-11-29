@@ -13,7 +13,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { lowerThreat, raiseThreat } from "../../core/keywords.ts";
 import { eliminateEmpties } from "../../core/eliminate.ts";
 import { effectsOf } from "../../windows/listen.ts";
-import { isPlayerType, printedOf } from "../../core/printed.ts";
+import { isPlayerCard, printedOf } from "../../core/printed.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, heldLeast, inPlay, livingSeats } from "../../core/state.ts";
@@ -25,7 +25,7 @@ const QUEST_FAILURE: Cause = ruleCause("rr.step-3-4");
 
 export function playerSource(state: ScenarioState, sourceId: string | null, ctx: ReduceContext): boolean {
   const source = sourceId ? state.cards[sourceId] : undefined;
-  return source != null && isPlayerType(printedOf(ctx.cards, source.code));
+  return source != null && isPlayerCard(printedOf(ctx.cards, source.code));
 }
 
 // An effect lowers the seat's threat: by at most 1 while the seat holds threatReductionToOne (22054:A:1) and a player card is the source. The Hard/Expert
@@ -90,7 +90,7 @@ export function raiseQuestThreat(state: ScenarioState, seat: number, amount: num
 // An encounter or quest card's effect raised these seats' threat (02100:A:1). A player card's raise is not announced.
 export function encounterRaised(state: ScenarioState, seats: readonly number[], sourceId: string | null, ctx: ReduceContext): ScenarioState {
   const source = sourceId ? state.cards[sourceId] : undefined;
-  if (!source || isPlayerType(printedOf(ctx.cards, source.code))) return state;
+  if (!source || isPlayerCard(printedOf(ctx.cards, source.code))) return state;
   let next = state;
   for (const seat of seats) next = queueHeard(next, ctx, { trigger: "threatRaisedByEncounter", seat });
   return next;

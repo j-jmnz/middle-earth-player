@@ -1,7 +1,7 @@
 // Rules: rr.lasting-effects, rr.attachment-cards (data/rules/entries.json).
 import type { ModifierStat, ModifierUntil } from "../../catalog/boundary.ts";
 
-import { cardTypeOf, isCharacterType, isPlayerType, printedOf, type PrintedCard } from "./printed.ts";
+import { cardTypeOf, isCharacterType, printedOf, type PrintedCard, isPlayerCard } from "./printed.ts";
 import type { CardInstance, Modifier, ScenarioState } from "./state.ts";
 import { flagged, inPlay, modifierActive } from "./state.ts";
 import { isMordorHolder, mordorHeldBy } from "../families/mordor/held.ts";
@@ -119,5 +119,5 @@ export function flaggedByClass(state: ScenarioState, instance: CardInstance, pri
 /** A modifier a player card gives: its source is a player card (an attachment's bonus, a hero's ability, an event). */
 export function fromPlayerCard(state: ScenarioState, modifier: Modifier, cards: ReadonlyMap<string, PrintedCard>): boolean {
   const source = state.cards[modifier.sourceId];
-  return source != null && isPlayerType(printedOf(cards, source.code));
+  return source != null && isPlayerCard(printedOf(cards, source.code));
 }

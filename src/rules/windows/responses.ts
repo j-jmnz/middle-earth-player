@@ -228,6 +228,7 @@ export function applyResponse(state: ScenarioState, intent: TriggerIntent, ctx: 
       ...(event.trigger === "damageDealt" && event.cardId ? { dealt: event.amount ?? 0, hold: event.cardId } : {}),
       // Any other event's amount is the effect's X (the attachments an explored location had, 19026:A:2).
       ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}),
+      ...(event.subjectThreat != null ? { subjectThreat: event.subjectThreat } : {}),
       // "For each point of damage he just suffered": the damage a damaged event reports.
       ...((event.trigger === "damaged" || event.trigger === "damagedByAttack") && event.amount != null ? { dealt: event.amount } : {}),
       ...(costOfKind(effect, "playEvent") ? { finish: "discardSource" as const, announceResolved: true as const } : {}),

@@ -1,7 +1,7 @@
 // Rules: rr.attachment-cards, rr.surge, rr.doomed-x, rr.immune, mec109.immune-to-player-card-effects, hob.immune-to-player-card-effects, rr.ranged, rr.sentinel, mec109.peril, mec109.indestructible, hob.indestructible, mec109.toughness (data/rules/entries.json). What a card's keywords and flags say about it: Toughness, blank text, Immune, Indestructible, Unique and the keywords a card prints or gains.
 import { textBlank } from "../families/attachments/hold.ts";
 import { keywordsKept } from "../families/angmar/blank.ts";
-import { isPlayerType, printedOf, type PrintedCard } from "./printed.ts";
+import { isPlayerCard, isPlayerType, printedOf, type PrintedCard } from "./printed.ts";
 import type { ScenarioState } from "./state.ts";
 import { flagged, heldAmount } from "./state.ts";
 import { inPlay } from "./zones.ts";
@@ -47,7 +47,7 @@ export function isPlayerCardEffect(state: ScenarioState, cards: ReadonlyMap<stri
   const source = sourceId ? state.cards[sourceId] : undefined;
   if (!source) return true;
   const printed = printedOf(cards, source.code);
-  return isPlayerType(printed) && printed.backType !== "encounter";
+  return isPlayerCard(printed);
 }
 
 // An enemy with the Indestructible keyword, unless a card took its keywords away (`losesKeywords`, The Great Bridge, 142050:A:2), or only its Indestructible (`losesIndestructible`, 50931:B:1).

@@ -3,15 +3,14 @@
 // 22130:A:1 22130:A:2 22130:A:3 22131:A:2 22131:A:3 22132:A:1 22132:A:2 22133:A:1 22133:A:2 22135:A:1 22135:B:1 22135:B:2 22135:B:3 22136:A:1 22136:B:1 22136:B:2 22136:B:3.
 // An audit of The Land of Sorrow (card-audit): each test is built from the printed words, the rule spans and the rulings of docs/scenarios/vengeance-of-mordor/the-land-of-sorrow.md. A line's test runs again without the line's records and must fail there (`lineSpec`).
 // The Setup and the Camp moments run on the real deal (`buildStart`), a combat line through a real attack (`fightEnemy`).
-import { describe, expect, it } from "vitest";
+import { describe, expect } from "vitest";
 import type { Effect } from "../../../catalog/boundary.ts";
 import { type ScenarioState } from "../../../rules/core/state.ts";
 import type { PlayerIntent } from "../../../rules/engine/reduce.ts";
-import { EFFECTS } from "../../../effects/index.ts";
 import { finish, idOf, legalTargets, opened, send, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { pick } from "../../../../test/harness/pick.ts";
-import { ULWARTH, LORGAN, BORLACH, EDRAHIL, ARADOR, FARIN, STAGE1, LEGOLAS, ARAGORN, tableOf, questPhase, cardOf, atDefense, hurtHero, fought, inHand, DECKS, triggerFor, passAttack } from "./audit-kit.ts";
+import { ULWARTH, LORGAN, BORLACH, EDRAHIL, ARADOR, FARIN, STAGE1, LEGOLAS, ARAGORN, tableOf, questPhase, cardOf, atDefense, hurtHero, fought, inHand, DECKS, triggerFor, passAttack } from "../../../../test/scenarios/the-land-of-sorrow/audit-kit.ts";
 
 describe("22118:A:2 22119:A:2 22120:A:2 only the engaged player can declare attackers or defenders against a Warden", () => {
   for (const [line, warden] of [["22118:A:2", ULWARTH], ["22119:A:2", LORGAN], ["22120:A:2", BORLACH]] as const) {
@@ -191,10 +190,9 @@ describe("22126:A:2 Farin", () => {
     expect(damageOf(other, "f3")).toBe(1);
     expect(damageOf(other, LORGAN)).toBe(0);
   });
-  // FAULT: Farin is an encounter card, so his Response is no player card effect and deals 1 damage to a Warden (which is immune only to player card effects); the engine offers the Warden as a choice and then deals no damage.
-  it.fails("22126:A:2 the 1 damage can be dealt to a Warden engaged with a player", () => {
+  lineSpec("22126:A:2", "the 1 damage can be dealt to a Warden engaged with a player: Farin is an encounter card, so his effect is no player card effect", (effects) => {
     const layout: Layout = { seats: 2, engaged: [{ code: "f0", seat: 0 }, { code: "f3", seat: 1 }, { code: LORGAN, seat: 1 }] };
-    const warden = farinHits(EFFECTS, layout, LORGAN);
+    const warden = farinHits(effects, layout, LORGAN);
     expect(damageOf(warden, LORGAN)).toBe(1);
     expect(damageOf(warden, "f3")).toBe(0);
   });

@@ -6,7 +6,7 @@ import type { Condition, Instruction } from "../../../catalog/boundary.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { modifiedStat } from "../../core/keywords.ts";
-import { isPlayerType, printedOf, type PrintedCard } from "../../core/printed.ts";
+import { printedOf, type PrintedCard, isPlayerCard } from "../../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, inPlay, updateCard, updateCards } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
@@ -221,6 +221,6 @@ export function circuitSweep(state: ScenarioState, ctx: ReduceContext): Scenario
 export function playerCardBarred(state: ScenarioState, stageId: string, cause: Cause, cards: ReadonlyMap<string, PrintedCard>): boolean {
   if (!circuitOn(state) || !("line" in cause) || heldAmount(state, stageId, "circuitStage") === 0 || !flagged(state, stageId, "race")) return false;
   const printed = cards.get(cause.line.split(":")[0] ?? "");
-  return printed != null && isPlayerType(printed);
+  return printed != null && isPlayerCard(printed);
 }
 

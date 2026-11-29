@@ -11,7 +11,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { playerCardEffectCanChoose, raiseThreat } from "../../core/keywords.ts";
 import { lowerThreatByEffect } from "../quest/threat.ts";
-import { isPlayerType, printedOf } from "../../core/printed.ts";
+import { printedOf, isPlayerCard } from "../../core/printed.ts";
 import { placeEffectProgress } from "../quest/effect-progress.ts";
 import { immuneBuffer } from "../../interpret/immune-targets.ts";
 import { restricted } from "../../interpret/restrictions.ts";
@@ -165,7 +165,7 @@ function shielded(state: ScenarioState, id: string, sourceId: string | null, ctx
   // A card's own effect always reaches the card (an immune objective ally that removes itself from the game when it leaves play, 50909:A:4).
   if (id === sourceId) return false;
   if (!card || !inPlay(card.zone) || playerCardEffectCanChoose(printedOf(ctx.cards, card.code), state, id)) return false;
-  return source == null || isPlayerType(printedOf(ctx.cards, source.code));
+  return source == null || isPlayerCard(printedOf(ctx.cards, source.code));
 }
 
 // A lasting effect held by the table (every seat), set by the source card.

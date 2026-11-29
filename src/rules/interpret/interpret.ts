@@ -4,7 +4,7 @@ import type { Effect, Instruction } from "../../catalog/boundary.ts";
 import { currentCause, effectCause, inCause, ruleCause, UNATTRIBUTED, type Cause } from "../core/cause.ts";
 import type { EngineStep } from "../core/intents.ts";
 import { placeDamage, playerCardEffectCanChoose, sourcePrinted } from "../core/keywords.ts";
-import { isPlayerType, printedOf, type PrintedCard } from "../core/printed.ts";
+import { printedOf, type PrintedCard, isPlayerCard } from "../core/printed.ts";
 import { modifyStat } from "../combat/attack-verbs.ts";
 import { frameScope, refCard } from "./amounts.ts";
 import { namedTargetImmune } from "./immune-targets.ts";
@@ -282,7 +282,7 @@ function dealInstructionDamage(
 ): ScenarioState {
   const source = focus.sourceId ? state.cards[focus.sourceId] : undefined;
   const printed = source ? printedOf(ctx.cards, source.code) : undefined;
-  const playerEffect = printed != null && isPlayerType(printed);
+  const playerEffect = printed != null && isPlayerCard(printed);
   let next = state;
   for (const id of damageTargets(state, ctx, focus.sourceId, playerEffect)) {
     next = playerEffect ? placePlayerDamage(next, focus.seat, id, 1, ctx, steps, focus.sourceId) : placeDamage(next, id, 1, ctx.cards, steps, "framework", currentCause(steps, UNATTRIBUTED));

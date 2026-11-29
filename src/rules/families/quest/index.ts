@@ -14,7 +14,7 @@ import { addModifier, placeDamage, playerCardEffectCanChoose } from "../../core/
 import { pickCandidates } from "../../interpret/pick.ts";
 import { exhaustCard, lastPicked, placePlayerDamage, readyCard, seatOf } from "../../interpret/player-verbs.ts";
 import { flaggedByClass } from "../../core/holder-classes.ts";
-import { isCharacterType, isPlayerType, printedOf } from "../../core/printed.ts";
+import { isCharacterType, printedOf, isPlayerCard } from "../../core/printed.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { Modifier, QueueItem, ScenarioState } from "../../core/state.ts";
 import { inPlay, livingSeats, updateCard } from "../../core/state.ts";
@@ -147,7 +147,7 @@ function commitToQuest(state: ScenarioState, instruction: Verb<"CommitToQuest">,
 // Damage on each matching card, or on each enemy engaged with the picked player. Read once, then placed on each in turn.
 function damageEach(state: ScenarioState, instruction: Verb<"DamageEach">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const source = focus.sourceId ? state.cards[focus.sourceId] : undefined;
-  const player = source != null && isPlayerType(printedOf(ctx.cards, source.code));
+  const player = source != null && isPlayerCard(printedOf(ctx.cards, source.code));
   const seat = instruction.engagedWith === "picked" ? seatOf(lastPicked(state)) : null;
   const targets =
     instruction.engagedWith === "picked"

@@ -1,14 +1,14 @@
 // Helpers of the Land of Sorrow audit tests (audit-*.test.ts): the card codes, the tables, the deal, the camp, quest, attack and reveal drivers.
 import { expect } from "vitest";
-import type { Effect } from "../../../catalog/boundary.ts";
-import { updateCard, type CardInstance, type Modifier, type ScenarioState } from "../../../rules/core/state.ts";
-import { moveCard } from "../../../rules/core/zones.ts";
-import { startScenario } from "../../../rules/engine/reduce.ts";
-import type { PlayerIntent, ReduceContext } from "../../../rules/engine/reduce.ts";
-import { fillerRecord, finish, idOf, fightEnemy, legalIntents, legalTargets, opening, opened, revealFromTop, PASSING, send, start, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
-import { buildStart } from "../../start.ts";
-import { loadAnyScenario, loadCampaigns } from "../../../../scripts/data/load-scenarios.ts";
-import { pick } from "../../../../test/harness/pick.ts";
+import type { Effect } from "../../../src/catalog/boundary.ts";
+import { updateCard, type CardInstance, type Modifier, type ScenarioState } from "../../../src/rules/core/state.ts";
+import { moveCard } from "../../../src/rules/core/zones.ts";
+import { startScenario } from "../../../src/rules/engine/reduce.ts";
+import type { PlayerIntent, ReduceContext } from "../../../src/rules/engine/reduce.ts";
+import { fillerRecord, finish, idOf, fightEnemy, legalIntents, legalTargets, opening, opened, revealFromTop, PASSING, send, start, tableFromLayout, type Layout, type Run } from "../../harness/scene-kit.ts";
+import { buildStart } from "../../../src/campaign/start.ts";
+import { loadAnyScenario, loadCampaigns } from "../../../scripts/data/load-scenarios.ts";
+import { pick } from "../../harness/pick.ts";
 
 export const SID = "the-land-of-sorrow";
 export const ULWARTH = "22118";
