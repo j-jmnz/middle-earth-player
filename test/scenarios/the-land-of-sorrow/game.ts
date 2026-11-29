@@ -77,6 +77,8 @@ export const SORROW_GOLDENS: readonly SorrowGolden[] = [
   { name: "two-handed, won, Normal", seatCount: 2, seed: 5, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "two-handed, won, Easy", seatCount: 2, seed: 5, difficulty: "Easy", decks: "strong", outcome: "won" },
   { name: "two-handed, lost, a Captive leaves play", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "lost", policy: { spare: false }, lossReason: "Edrahil left play" },
+  { name: "two-handed, lost, Arador leaves play", seatCount: 2, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", policy: { spare: false }, lossReason: "Arador left play" },
+  { name: "two-handed, lost, Farin leaves play", seatCount: 2, seed: 6, difficulty: "Easy", decks: "strong", outcome: "lost", policy: { spare: false }, lossReason: "Farin left play" },
   { name: "true solo, lost, threat reaches 50", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
   { name: "true solo, lost, every hero destroyed", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
 ];
