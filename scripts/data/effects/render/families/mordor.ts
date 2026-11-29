@@ -41,7 +41,7 @@ export const MORDOR_TEMPLATES: Templates = {
   EliminateIfDeckEmpty: () => ({ text: "the acting player is eliminated from the game when his deck holds no card", read: [] }),
   PutUnderDial: (i) => ({ text: `the top ${i.count} cards of the acting player's deck are placed facedown ${i.underCard === true ? "under this card (still his" : "under his threat dial (they lie under this card, still his"}, in the order of his deck)`, read: ["count", "underCard"] }),
   DiscardUnderDial: () => ({ text: "the top card under the acting player's threat dial goes to his discard pile (nothing with none under it); the cards under the dials go back into their owners' decks, shuffled, when this card is defeated", read: [] }),
-  DiscardCopiesOfLooked: () => ({ text: "the acting player discards each card in his hand, and each card he controls in play, with the title of a card the last discard took from the top of his deck", read: [] }),
+  DiscardCopiesOfLooked: () => ({ text: "the acting player discards each card in his hand, and each card he controls in play, with the title of a card the last discard took (from the top of his deck, or from under a card)", read: [] }),
   BuildCircuit: () => ({ text: "the circuit is built: the six quest stages take their places in it (stage 1 to 6, counterclockwise) and the table holds the circuit, which switches the rules of the race on (Setup only)", read: [] }),
   PlaceCircuitObjectives: (i) => ({ text: `the set-aside objectives ${(i.codes as readonly string[]).map(str).join(" and ")} enter play in the staging area at the first stage of the circuit, each having gone through no stage yet (Setup only)`, read: ["codes"] }),
   RacingTest: (i) => ({

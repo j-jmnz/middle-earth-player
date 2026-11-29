@@ -64,7 +64,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "22150:shadow:1", cardCode: "22150", lines: ["22150:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: { count: CASTLE_VICTORY }, until: "endOfAttack", target: "attacker" }] },
 
   // 22151 Mordor Olog-hai (Cannot have attachments and the Shadow are read in the-temple-of-doom.ts style by the templates). Forced: after it attacks and destroys a character you control, you exhaust a character you control.
-  { id: "22151:forced:1", cardCode: "22151", lines: ["22151:A:2"], timing: "forced", trigger: "characterDestroyedByAttack", subject: { type: "character", control: "any" }, condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", isSource: true } }, instructions: EXHAUST_A_CHARACTER },
+  { id: "22151:forced:1", cardCode: "22151", lines: ["22151:A:2"], timing: "forced", trigger: "characterDestroyedByAttack", subject: { type: "character", control: "any" }, condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", isSource: true, engaged: "you" } }, instructions: EXHAUST_A_CHARACTER },
 
   // 22152 Guard Dogs (Surge is a keyword). Forced: after it engages you, 1 damage to a character you control. Shadow: it is put into play engaged with you.
   { id: "22152:forced:1", cardCode: "22152", lines: ["22152:A:2"], timing: "forced", trigger: "engaged", subject: "self", instructions: [{ verb: "Pick", pick: MY_CHARACTER }, { verb: "DamageCard", amount: 1, target: "picked" }] },
@@ -101,7 +101,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 22158 The Dungeons of Dol Rhugar (encounter side quest, Surge is a keyword). No more than 4 progress on the current quest each round. When it is defeated the first player chooses a Castle side quest and each player adds 1 of his facedown cards under it to his hand .
   { id: "22158:constant:1", cardCode: "22158", lines: ["22158:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "questProgressCap", amount: 4, until: "whileSourceInPlay", target: "table" }] },
-  { id: "22158:response:1", cardCode: "22158", lines: ["22158:A:3"], timing: "response", trigger: "questDefeated", subject: "self", instructions: [{ verb: "Pick", pick: { ...CASTLE_IN_PLAY, who: "firstPlayer" } }, EACH_PLAYER([{ verb: "TakeFromUnderPicked" }])] },
+  { id: "22158:response:1", cardCode: "22158", lines: ["22158:A:3"], timing: "response", trigger: "questDefeated", subject: "self", condition: { kind: "canPick", pick: CASTLE_IN_PLAY }, instructions: [{ verb: "Pick", pick: { ...CASTLE_IN_PLAY, who: "firstPlayer" } }, EACH_PLAYER([{ verb: "TakeFromUnderPicked" }])] },
 
   // 22159 Assault on Dol Rhugar (stage 1). A: Setup in printed order: the decks are limited to 50 cards; the Power of Mordor deck is shuffled; each player puts 1 Ulchor's Guard into play engaged with him (Thane Ulchor and the four Storm the Castle cards are staged by the piles); the top Power of Mordor card lies faceup
   // under each side quest; each player places 8 cards from the top of his deck under the quest deck and under each side quest (docs/scenarios/vengeance-of-mordor/the-fortress-of-nurn.md, Readings).

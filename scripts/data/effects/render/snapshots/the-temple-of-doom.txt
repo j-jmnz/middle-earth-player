@@ -348,7 +348,7 @@ Scenario piles that place cards with no record (quest: 21080 The Forgotten Templ
     who acts: the acting player is the first player (a phase has no player of its own)
     - for each player, first player first:
       - the top the number of card (any player controls) in the victory display, of card type quest + 1 card(s) of the acting player's deck go to their discard pile
-      - the acting player discards each card in his hand, and each card he controls in play, with the title of a card the last discard took from the top of his deck
+      - the acting player discards each card in his hand, and each card he controls in play, with the title of a card the last discard took (from the top of his deck, or from under a card)
 
 21084:B:2 (back): While there are 4 quest stages in the victory display, progress cannot be placed here.
   21084:constant:1: Constant

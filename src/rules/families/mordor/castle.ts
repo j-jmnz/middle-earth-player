@@ -6,7 +6,7 @@ import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { destroyCard, placeDamage } from "../../core/keywords.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { flagged, inPlay } from "../../core/state.ts";
+import { flagged, inPlay, livingSeats } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -54,4 +54,18 @@ export function damageExhaustedDiscardAttachment(state: ScenarioState, instructi
 /** Whether the first player's choice of the current quest offers the main quest: it does not while the table holds `mainNotChoosable` (22159:B:2). */
 export function mordorMainChoosable(state: ScenarioState): boolean {
   return !flagged(state, "table", "mainNotChoosable");
+}
+
+/**
+ * "If the players cannot pay the Travel cost, then they cannot travel to that location" (rr.travel): the Travel line of Fortress Walls (22153:A:2) puts a card from each hand under a Castle side quest
+ * and that of Guard Tower (22154:A:2) exhausts a ready character of each player, so a player with no card in hand, no Castle side quest in play or no ready character leaves the players unable to travel there.
+ */
+export function castleTravelUnpayable(state: ScenarioState, instruction: Instruction, ctx: ReduceContext, locationId: string): boolean {
+  const seats = livingSeats(state);
+  if (instruction.verb === "EachExhaustsOne") {
+    return state.cards[locationId]?.code === "22154" && seats.some((seat) => pickCandidates(state, { type: "character", control: "you", state: "ready" }, seat, [], locationId, ctx).length === 0);
+  }
+  if (instruction.verb !== "ForEachPlayer" || !instruction.instructions.some((inner) => inner.verb === "PlaceUnderPicked")) return false;
+  const castle = { type: "card", control: "any", cardType: "encounter-side-quest", trait: "Castle", staging: true } as const;
+  return seats.some((seat) => (state.seats[seat]?.hand.length ?? 0) === 0 || pickCandidates(state, castle, seat, [], locationId, ctx).length === 0);
 }

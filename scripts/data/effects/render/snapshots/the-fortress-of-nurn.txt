@@ -62,7 +62,7 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
 
 22151:A:2 (front): Forced: After Mordor Olog-hai attacks and destroys a character you control, exhaust a character you control.
   22151:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
-    only if the event's other card is a enemy (any player controls) that is this card itself
+    only if the event's other card is a enemy (any player controls) engaged with you, that is this card itself
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose ready character (you control)
@@ -171,6 +171,7 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
 
 22158:A:3 (front): Response: When this stage is defeated, the first player chooses a Castle side quest. Each player looks at his facedown cards under that quest and adds 1 to his hand.
   22158:response:1: Response after a side quest is defeated (its progress reached its quest points) (heard about this card)
+    only if there is a Castle card (any player controls) or in the staging area or the active location, or in the staging area, of card type encounter-side-quest to choose
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose Castle card (any player controls) or in the staging area or the active location, or in the staging area, of card type encounter-side-quest, chosen by the first player
     - for each player, first player first:
@@ -227,7 +228,7 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
   22160:constant:1: Constant
     - the table: stat encounterUncancelable (no Response cancels an encounter card's When Revealed or Shadow effect, and no paid cancel is offered against one) 1, while this card is in play
 
-22160:B:2 (back): The number of damage tokens on Than Ulchor cannot exceed the number of progress tokens here.
+22160:B:2 (back): The number of damage tokens on Thane Ulchor cannot exceed the number of progress tokens here.
   22160:constant:2: Constant
     only if 0 is less than progress of this card
     - each enemy (any player controls) or in the staging area, named "Thane Ulchor": stat damageCeiling progress of this card, while this card is in play
@@ -315,7 +316,7 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
   22163:whenRevealed:1: When revealed
     - for each player, first player first:
       - the acting player discards 4 of his own facedown cards from under this card, picked by the game seed (all of them when fewer); they are the cards this effect looked at
-      - the acting player discards each card in his hand, and each card he controls in play, with the title of a card the last discard took from the top of his deck
+      - the acting player discards each card in his hand, and each card he controls in play, with the title of a card the last discard took (from the top of his deck, or from under a card)
 
 22163:B:2 (back): When this stage is defeated, shuffle each player card underneath it into its owner's deck. Then, each player draws 1 card.
   22163:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
@@ -352,4 +353,4 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
     - for each player, first player first:
       - the acting player draws 1 card(s)
 
-(rendered pieces: 198 by template, 0 as JSON)
+(rendered pieces: 200 by template, 0 as JSON)

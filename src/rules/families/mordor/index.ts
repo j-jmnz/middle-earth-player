@@ -24,7 +24,7 @@ import { defenderBarredByEngagement, mordorSweep } from "./engage.ts";
 import { controlsOutnumberStaging } from "./outnumber.ts";
 import { pickLowestDefense } from "./pick.ts";
 import { revealPowerOfMordor } from "./power.ts";
-import { damageExhaustedDiscardAttachment, limitDeckSize } from "./castle.ts";
+import { castleTravelUnpayable, damageExhaustedDiscardAttachment, limitDeckSize } from "./castle.ts";
 import { discardRandomUnder, placeDeckCardsUnder, placePowerCardUnderSideQuests, placeUnderPicked, revealFaceupUnder, takeFromUnderPicked } from "./under-quest.ts";
 import { shuffleStages } from "../quest/order.ts";
 import { barDamageToEngaged, mordorCondition } from "./rounds.ts";
@@ -132,4 +132,5 @@ export const manifest: RulesFamily = {
   amount: (state, found, scope, ctx) => discardedTypesAmount(state, found, ctx) ?? circuitAmount(state, found, ctx) ?? archeryTotalAmount(state, found, scope, ctx),
   settle: { sweep: (state, ctx, steps) => circuitSweep(mordorSweep(state, ctx, steps), ctx) },
   combat: { defense: defenderBarredByEngagement },
+  travel: { unpayable: castleTravelUnpayable },
 };
