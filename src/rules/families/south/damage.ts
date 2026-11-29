@@ -18,6 +18,7 @@ import { pickCandidates } from "../../interpret/pick.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { inPlay, livingSeats } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
+import { firstPlayerFor } from "../breaking/areas.ts";
 import { effectData } from "../encounter/moves.ts";
 import { queueFront } from "../play/refs.ts";
 import { patchTop } from "../../windows/windows.ts";
@@ -29,8 +30,10 @@ export function assignDamage(state: ScenarioState, instruction: Assign, focus: F
   if (instruction.left == null) {
     const total = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
     if (total <= 0) return state;
-    const seats = instruction.who === "eachSeat" ? livingSeats(state) : [focus.seat];
-    return queueFront(state, seats.map((seat) => ({ instruction: { ...instruction, who: undefined, left: total, of: total }, seat, chosen: null, cause })));
+    // `pick.who: firstPlayer`: the first player assigns it, whoever the effect runs for ("the first player assigns X damage", 22127:A:2, hrd.archery).
+    const first = instruction.pick.who === "firstPlayer";
+    const seats = instruction.who === "eachSeat" ? livingSeats(state) : [first ? firstPlayerFor(state, focus.seat) : focus.seat];
+    return queueFront(state, seats.map((seat) => ({ instruction: { ...instruction, who: undefined, ...(first ? { pick: { ...instruction.pick, who: undefined } } : {}), left: total, of: total }, seat, chosen: null, cause })));
   }
   if (instruction.left <= 0) return state;
   // A character that takes no damage from this card (Bilbo Baggins in the riddle area, rr.cannot) is not one to choose.

@@ -1,5 +1,5 @@
 // Rules: rr.the-word-choose, rr.first-player, rr.shadow-effects, rr.threat-elimination-level (data/rules/entries.json); ledger lines 21017:A:2, 21029:A:1, 21040:A:1, 21042:A:3, 21044:A:1, 21047:A:3.
-// The choice words of the Vengeance of Mordor encounter cards that more than one scenario deals (Easterling Captain, Easterling Horse, Fanaticism, Ulchor's Rage, the hand discard of the Power of Mordor, An Arduous Journey, Messenger from Mordor, Overwhelmed, Rhûn Backstabber, Seedy Tavern). A game reads only its own scenario's asks file, so each scenario spreads the entries of the cards it deals into its own (`...vengeanceOfMordorAsks("21040", "21042")`): the asks test refuses an entry of a card the scenario does not deal.
+// The choice words of the Vengeance of Mordor encounter cards that more than one scenario deals (Easterling Captain, Easterling Horse, Fanaticism, Ulchor's Rage, the hand discard of the Power of Mordor, An Arduous Journey, Messenger from Mordor, Overwhelmed, Rhûn Backstabber, Seedy Tavern, Sword of Rhûn, Recurve Bow). A game reads only its own scenario's asks file, so each scenario spreads the entries of the cards it deals into its own (`...vengeanceOfMordorAsks("21040", "21042")`): the asks test refuses an entry of a card the scenario does not deal.
 import type { Condition, PickSpec } from "../../catalog/boundary.ts";
 
 import type { Ask } from "./asks.ts";
@@ -13,6 +13,10 @@ const FANATICISM_CANDIDATE: PickSpec = { type: "enemy", control: "any", staging:
 
 // The first player's Thane Ulchor and his current Attack for Ulchor's Rage.
 const ULCHOR: PickSpec = { type: "enemy", control: "any", names: ["Thane Ulchor"], staging: true };
+// "The Easterling enemy in the staging area with no copy of the attachment that has the lowest Attack / highest engagement cost", the cards the first player chooses among.
+const EASTERLING = { type: "enemy", control: "any", staging: true, trait: "Easterling" } as const;
+const LOWEST_ATTACK = (title: string): PickSpec => ({ ...EASTERLING, hasAttachment: { names: [title], none: true }, lowestAttack: true });
+const HIGHEST_COST = (title: string): PickSpec => ({ ...EASTERLING, hasAttachment: { names: [title], none: true }, highestEngagementCost: true });
 
 const ALL: Readonly<Record<string, Ask>> = {
   // 21017:A:2 (Forced when it would take damage): discard an Easterling attachment from it, then cancel the damage.
@@ -38,6 +42,20 @@ const ALL: Readonly<Record<string, Ask>> = {
   "21060:whenRevealed:1 @0 PickLowestDefense": {
     note: "{card}: {lowTied} Easterling enemies are tied for the lowest Defense ({lowDefense}) and have no Fanaticism. Choose the one it attaches to.",
     named: { low: { pick: FANATICISM_CANDIDATE, otherwise: "the same" } },
+    verb: "Attach",
+  },
+  // 21022:A:3 (When Revealed): attach to the Easterling enemy with the lowest Attack that has no Sword of Rhûn.
+  "21022:whenRevealed:1 @0 Pick": {
+    note: "{card}: {tied} Easterling enemies are tied for the lowest Attack ({lowAttack}) and have no Sword of Rhûn. Choose the one it attaches to.",
+    bind: { tied: { count: LOWEST_ATTACK("Sword of Rhûn") } },
+    named: { low: { pick: LOWEST_ATTACK("Sword of Rhûn"), otherwise: "the same" } },
+    verb: "Attach",
+  },
+  // 21023:A:3 (When Revealed): attach to the Easterling enemy with the highest engagement cost that has no Recurve Bow.
+  "21023:whenRevealed:1 @0 Pick": {
+    note: "{card}: {tied} Easterling enemies are tied for the highest engagement cost ({highCost}) and have no Recurve Bow. Choose the one it attaches to.",
+    bind: { tied: { count: HIGHEST_COST("Recurve Bow") } },
+    named: { high: { pick: HIGHEST_COST("Recurve Bow"), otherwise: "the same" } },
     verb: "Attach",
   },
   // 21029:A:1 (each player cannot ready more than 6 characters in the refresh phase): the player keeps the exhausted characters beyond 6 exhausted.

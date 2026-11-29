@@ -43,5 +43,6 @@ export const eventHandlers = {
   },
   discardedCost: (state, condition, _scope, ctx) => discardedCost(state, ctx) <= condition.max,
   revealing: (state, _condition, scope) => state.stack.some((frame) => frame.frame === "whenRevealed" && frame.cardId === scope.sourceId),
+  attackDestroyed: (_state, _condition, scope) => scope.attackDestroyed === true,
   shadowBlank: (state, _condition, scope, ctx) => scope.shadowBlank === true || shadowBlankOf(state, scope.sourceId, ctx),
 } satisfies Partial<ConditionHandlers>;

@@ -36,6 +36,8 @@ export type Scope = {
   excess?: number;
   // The attack an `attackResolved` event answers dealt its enemy a shadow card with no effect, which was discarded when it resolved (18022:A:1).
   shadowBlank?: boolean;
+  // The attack an `attackResolved` event answers destroyed a character.
+  attackDestroyed?: boolean;
 };
 
 // The card a `matches` condition reads.

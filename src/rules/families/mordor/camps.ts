@@ -51,14 +51,16 @@ export function releaseWarden(state: ScenarioState, instruction: Verb<"ReleaseWa
   const warden = (focus.sourceId ? cardsUnder(state, focus.sourceId) : []).find((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "enemy");
   if (!warden) return state;
   const seat = instruction.to === "engaged" ? state.firstPlayer : focus.seat;
+  if (focus.sourceId) steps.push({ kind: "captive", event: "released", cardId: warden, hostId: focus.sourceId, seat: null });
   return pushPicked(moveEncounter(state, warden, instruction.to, seat, ctx, steps), warden);
 }
 
 /** FreeCampCaptive: the objective-ally the source Camp guarded (the Captive that holds `campCaptive` from it: the Camp is explored and in the victory display when its Forced effect resolves) joins the first player's play area, faceup and ready. Nothing happens when it guarded none. */
-export function freeCampCaptive(state: ScenarioState, focus: Focus): ScenarioState {
+export function freeCampCaptive(state: ScenarioState, focus: Focus, steps: EngineStep[]): ScenarioState {
   const held = state.modifiers.find((modifier) => modifier.stat === "campCaptive" && modifier.sourceId === focus.sourceId);
   const captive = held ? state.cards[held.instanceId] : undefined;
   if (!held || !captive || captive.zone !== "staging") return state;
   const freed = { ...state, modifiers: state.modifiers.filter((modifier) => modifier !== held) };
+  steps.push({ kind: "captive", event: "free", cardId: captive.id, hostId: held.sourceId, seat: state.firstPlayer });
   return updateCard(moveCard(captive.host ? unhost(freed, captive.id) : freed, captive.id, { zone: "play", seat: state.firstPlayer }), captive.id, { face: "up", exhausted: false });
 }
