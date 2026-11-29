@@ -17,6 +17,8 @@ const slowFiles = [
   "src/play/choice/*-sheets.test.ts",
   // Spawns the scenario scaffold's CLI and tsrs for each case: about 35 s alone.
   "scripts/tools/scenario-new.test.ts",
+  // Builds every playable scenario's start tables and each screen moment (one table each, no game played): one file, about 17 s alone, with no game to split into shards.
+  "scripts/checks/caption-fit.test.ts",
 ];
 
 function inlineSql(): Plugin {

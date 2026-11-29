@@ -67,7 +67,7 @@ export function umbarHands(game: ScenarioState): readonly HandMark[] {
   return seats.map((seat) => {
     const count = game.seats[seat]?.hand.length ?? 0;
     const warn = handWarning(count, limit);
-    return { seat, label: handLabel(seats.length > 1 ? seat : null, count, limit), note: handLimitWords(ownerWords(game.seatCount, seat), count, limit), ...(warn ? { warn } : {}) };
+    return { seat, label: handLabel(seats.length > 1 ? seat : null, count, limit), short: seats.length > 1 ? `P${seat + 1} · ${count}/${limit}` : `Hand ${count}/${limit}`, note: handLimitWords(ownerWords(game.seatCount, seat), count, limit), ...(warn ? { warn } : {}) };
   });
 }
 
