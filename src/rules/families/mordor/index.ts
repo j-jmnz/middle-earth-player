@@ -9,7 +9,9 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { RulesFamily } from "../../interpret/family-manifest.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
+import { archeryTotalAmount } from "./archery.ts";
 import { attachTreachery } from "./attach.ts";
+import { attachRandomCaptives, freeCampCaptive, placeWardensUnderCamps, releaseWarden } from "./camps.ts";
 import { advanceChallengers, buildCircuit, finishRaceStage, circuitAmount, circuitCondition, circuitSweep, placeCircuitObjectives, placeWainridersDamage, removeWainridersDamage, undefeatRaceStage } from "./circuit.ts";
 import { racingTest } from "./race.ts";
 import { convertAttachedAlly, returnConvertedAlly } from "./convert.ts";
@@ -91,6 +93,14 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return shuffleUnderIntoDecks(state, focus);
     case "EliminateIfDeckEmpty":
       return eliminateIfDeckEmpty(state, focus, steps);
+    case "AttachRandomCaptives":
+      return attachRandomCaptives(state, instruction, ctx);
+    case "PlaceWardensUnderCamps":
+      return placeWardensUnderCamps(state, instruction, ctx);
+    case "ReleaseWarden":
+      return releaseWarden(state, instruction, focus, ctx, steps);
+    case "FreeCampCaptive":
+      return freeCampCaptive(state, focus, ctx);
     default:
       return null;
   }
@@ -98,10 +108,10 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "mordor",
-  verbs: ["AttachTreachery", "ModifyHeld", "AddRandomSetAsideToStaging", "ConvertAttachedAlly", "ReturnConvertedAlly", "ResolveActiveTravel", "KeepDealtShadow", "ResolveHeldShadowEffects", "PlaceResourcePerDiscarded", "RevealFacedownUnder", "BarDamageToEngaged", "ShuffleStagesUnder", "PickLowestDefense", "RevealPowerOfMordor", "PutUnderDial", "DiscardUnderDial", "DiscardCopiesOfLooked", "AttachShadowToAttacker", "BuildCircuit", "PlaceCircuitObjectives", "RacingTest", "PlaceWainridersDamage", "RemoveWainridersDamage", "UndefeatRaceStage", "AdvanceChallengers", "FinishRaceStage", "TrimDeck", "PickSideQuestInEncounter", "ShuffleUnderIntoDecks", "EliminateIfDeckEmpty"],
+  verbs: ["AttachTreachery", "ModifyHeld", "AddRandomSetAsideToStaging", "ConvertAttachedAlly", "ReturnConvertedAlly", "ResolveActiveTravel", "KeepDealtShadow", "ResolveHeldShadowEffects", "PlaceResourcePerDiscarded", "RevealFacedownUnder", "BarDamageToEngaged", "ShuffleStagesUnder", "PickLowestDefense", "RevealPowerOfMordor", "PutUnderDial", "DiscardUnderDial", "DiscardCopiesOfLooked", "AttachShadowToAttacker", "BuildCircuit", "PlaceCircuitObjectives", "RacingTest", "PlaceWainridersDamage", "RemoveWainridersDamage", "UndefeatRaceStage", "AdvanceChallengers", "FinishRaceStage", "TrimDeck", "PickSideQuestInEncounter", "ShuffleUnderIntoDecks", "EliminateIfDeckEmpty", "AttachRandomCaptives", "PlaceWardensUnderCamps", "ReleaseWarden", "FreeCampCaptive"],
   run,
   condition: (state, condition, scope, ctx) => mordorCondition(state, condition, scope) ?? circuitCondition(state, condition, scope) ?? guardCondition(state, condition, scope) ?? controlsOutnumberStaging(state, condition, ctx),
-  amount: (state, found, _scope, ctx) => discardedTypesAmount(state, found, ctx) ?? circuitAmount(state, found, ctx),
+  amount: (state, found, scope, ctx) => discardedTypesAmount(state, found, ctx) ?? circuitAmount(state, found, ctx) ?? archeryTotalAmount(state, found, scope, ctx),
   settle: { sweep: (state, ctx, steps) => circuitSweep(mordorSweep(state, ctx, steps), ctx) },
   combat: { defense: defenderBarredByEngagement },
 };
