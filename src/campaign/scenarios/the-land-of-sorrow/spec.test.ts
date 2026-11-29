@@ -1,7 +1,7 @@
 // Rules: rr.guarded, rr.objective-cards, rr.immune, rr.engaged, rr.forced, rr.travel, rr.surge, rr.damage, rr.victory (data/rules/entries.json).
 import { describe, it } from "vitest";
 
-import { announce, answer, attack, attachedTo, notLost, notWon, offers, cardSpecs, classFlag, damageOn, defend, exhausted, flag, handCount, quest, resolve, respond, reveal, stat, threat, travel, window, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, attachedTo, notLost, notWon, offers, cardSpecs, classFlag, damageOn, defend, lost, exhausted, flag, handCount, quest, resolve, respond, reveal, stat, threat, travel, window, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for The Land of Sorrow (vengeance-of-mordor part 8): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests).
@@ -48,7 +48,7 @@ const ROWS: readonly Row[] = [
 
   { line: "22121:A:2", name: "Forced: when The Barracks is explored, the first player gains control of the Captive", layout: { stage: S1, ...CAMP(BARRACKS, EDRAHIL, ULWARTH), staging: [EDRAHIL], active: BARRACKS }, act: announce("activeExplored", BARRACKS), expect: zone(EDRAHIL, "play") },
   { line: "22124:A:2", name: "Response: after Edrahil quests successfully, a player draws 1 card", layout: { stage: S1, play: [EDRAHIL], deckOf: ["ally", "ally"], committed: [EDRAHIL] }, act: [quest("success"), respond(EDRAHIL)], expect: handCount(1) },
-  { line: "22127:A:2", name: "When Revealed: with Watch Tower in the staging area (Archery 1) the first player assigns 1 damage; the Guard's own Archery 2 is not counted", layout: { stage: S1, staging: [WATCH], play: ["ally"] }, act: [reveal(GUARD), answer("ally")], expect: damageOn("ally", 1) },
+  { line: "22127:A:2", name: "When Revealed: with Watch Tower in the staging area (Archery 1) the first player assigns 1 damage; the Guard's own Archery 2 is not counted", layout: { stage: S1, staging: [WATCH], play: ["ally"] }, act: [reveal(GUARD), answer("ally")], expect: [damageOn("ally", 1), damageOn("dh1", 0)] },
   { line: "22127:A:3", name: "Shadow: the defending character cannot ready this round", layout: { stage: S1, engaged: ["f3"], play: ["ally"] }, act: [attack("f3", { shadow: GUARD }), defend("ally")], expect: flag("ally", "cannotReady") },
   { line: "22128:A:1", name: "Nurn Slaver gains surge while the Camps in the staging area are fewer than the players", layout: { stage: S1, staging: [SLAVER] }, act: [], expect: flag(SLAVER, "gainsSurge") },
   { line: "22128:A:2", name: "Shadow: +1 Attack for each Camp in the victory display", layout: { stage: S1, engaged: ["f3"], victory: [BARRACKS, QUARTERS] }, act: attack("f3", { shadow: SLAVER, undefended: true }), expect: damageOn("dh1", 3) },
@@ -71,6 +71,8 @@ const ROWS: readonly Row[] = [
   { line: "22122:A:2", name: "Forced: when Slave Quarters is explored, the first player gains control of Arador, ready, and the game is not lost", layout: { stage: S1, ...CAMP(QUARTERS, ARADOR, LORGAN), staging: [ARADOR], active: QUARTERS }, act: announce("activeExplored", QUARTERS), expect: [zone(ARADOR, "play"), exhausted(ARADOR, false), notLost] },
   { line: "22135:B:3", name: "The stage is not defeated with two Captives controlled and the third still guarded by its Camp", layout: { stage: S1, progress: 40, phase: "Quest", play: [EDRAHIL, ARADOR], ...CAMP(STOREHOUSE, FARIN, BORLACH) }, act: quest("success"), expect: [zone(S1, "questStage"), notWon] },
   { line: "22130:A:2", name: "A Captive still guarded by a Camp, which no player controls, is not counted", layout: { stage: S1, play: [EDRAHIL], ...CAMP(QUARTERS, ARADOR, LORGAN), staging: [WATCH, QUARTERS, ARADOR] }, act: [], expect: stat(WATCH, "archery", 2) },
+  { line: "22125:A:3", name: "If Arador leaves play the players lose the game: a damage that destroys him", layout: { stage: S1, play: [{ code: ARADOR, damage: 4 }] }, act: [reveal(CRUELTY), answer(ARADOR)], expect: lost },
+  { line: "22126:A:3", name: "If Farin leaves play the players lose the game: a damage that destroys him", layout: { stage: S1, play: [{ code: FARIN, damage: 3 }] }, act: [reveal(CRUELTY), answer(FARIN)], expect: lost },
   { line: "22136:A:1", name: "When Revealed: each Warden in the victory display returns to the staging area, and each other player discards until an enemy and adds it to the staging area", layout: { stage: S2, seats: 2, victory: [ULWARTH], deck: ["place", "f3"] }, act: resolve(S2, "whenRevealed"), expect: [zone(ULWARTH, "staging"), zone("f3", "staging"), zone("place", "encounterDiscard")] },
   { line: "22136:B:1", name: "The stage gets +10 quest points per player", layout: { stage: S2, seats: 2 }, act: [], expect: stat(S2, "questPoints", 30) },
   { line: "22136:B:2", name: "Forced: after a player commits characters, a player not engaged with a Warden reveals an encounter card", layout: { stage: S2, phase: "Quest", play: ["ally"], committed: ["ally"], deck: ["f0", "f3"] }, act: announce("stagingStepBegins"), expect: zone("f0", "staging") },

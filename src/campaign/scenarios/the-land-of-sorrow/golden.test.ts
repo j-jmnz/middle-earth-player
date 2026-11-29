@@ -20,7 +20,7 @@ const cardsOf = (state: ScenarioState, codes: readonly string[]) => Object.value
 // A permanent golden: whole standalone games of The Land of Sorrow played by the auto-player (test/scenarios/the-land-of-sorrow/game.ts) on fixed seeds, through a win and through each way to lose.
 // A cycle has no Campaign Mode, so a win settles at once with a score and nothing earned. The games pin the path from data/ through stage 1A's Setup (the Camps in the staging area, a random Captive guarded by each and a random
 // Warden under it), the Camps explored one by one (each Warden released, beaten and each Captive freed), stage 1B's advance on the third Captive, and stage 2B: the players win by defeating it with no Warden in play. The wins are
-// true solo and two-handed, on Normal and Easy (Easy deals fewer encounter cards); the losses are a Captive leaving play (the players take the first option at each choice, so a Cruelty of Mordor damages a Captive), the
+// true solo and two-handed on Normal, and true solo on Easy (Easy deals fewer encounter cards); the losses are Edrahil leaving play (the players take the first option at each choice, so a Cruelty of Mordor damages a Captive; Arador and Farin are pinned by spec rows), the
 // players' threat reaching 50 and every hero destroyed. Update the snapshot only when the change is meant.
 describe("The Land of Sorrow golden", () => {
   goldenSuite<SorrowGolden, SorrowDecks>({
