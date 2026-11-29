@@ -77,7 +77,7 @@ const VERBS = [
   // "Search the encounter deck and discard pile for an encounter side quest and reveal it" (22107:A:1): the first player chooses one encounter side quest from the encounter deck and discard pile; it becomes the picked card, which RevealCard reveals. With none there, no card is picked.
   verbFlags(z.strictObject({ verb: z.literal("PickSideQuestInEncounter"), ...when }), { runsInFrame: true }),
   // "shuffle each facedown card under it into its owner's deck" (22101:A:2): each card facedown under the source goes back into its owner's deck, and each owner's deck is shuffled. A source that has left play (Hideous Deeps explored) still gives them back.
-  z.strictObject({ verb: z.literal("ShuffleUnderIntoDecks"), ...when }),
+  z.strictObject({ verb: z.literal("ShuffleUnderIntoDecks"), draw: z.number().int().positive().optional(), ...when }),
   // "If a player has no cards left in his deck, he is eliminated from the game" (22106:B:2, 22107:B:2): the actor is eliminated when his own deck holds no card (rr.running-out-of-cards, rr.player-elimination).
   z.strictObject({ verb: z.literal("EliminateIfDeckEmpty"), ...when }),
   // "Attach a random Captive objective-ally to each Camp location as a guarded objective" (22135:A:1): for each Camp in the staging area, in code order, the first player draws one set-aside card with one of the codes by the game seed, without looking (docs/scenarios/vengeance-of-mordor/the-land-of-sorrow.md, Readings). It lies faceup in the staging area, controlled by nobody, and the Camp is attached to it as its guard (rr.guarded). A Setup verb.

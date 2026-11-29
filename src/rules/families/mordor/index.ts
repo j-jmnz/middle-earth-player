@@ -19,7 +19,7 @@ import { modifyHeld } from "./held.ts";
 import { discardedTypesAmount, discardCopiesOfLooked } from "./cards.ts";
 import { attachShadowToAttacker, guardCondition } from "./guard.ts";
 import { discardUnderDial, putUnderDial } from "./dial.ts";
-import { eliminateIfDeckEmpty, pickSideQuestInEncounter, shuffleUnderIntoDecks, trimDeck } from "./deck.ts";
+import { eliminateIfDeckEmpty, pickSideQuestInEncounter, shuffleUnderIntoDecks, shuffleUnderThenDraw, trimDeck } from "./deck.ts";
 import { defenderBarredByEngagement, mordorSweep } from "./engage.ts";
 import { controlsOutnumberStaging } from "./outnumber.ts";
 import { pickLowestDefense } from "./pick.ts";
@@ -92,7 +92,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "PickSideQuestInEncounter":
       return pickSideQuestInEncounter(state, instruction, focus, ctx, steps);
     case "ShuffleUnderIntoDecks":
-      return shuffleUnderIntoDecks(state, focus);
+      return instruction.draw == null ? shuffleUnderIntoDecks(state, focus) : shuffleUnderThenDraw(state, instruction.draw, focus, ctx, steps);
     case "EliminateIfDeckEmpty":
       return eliminateIfDeckEmpty(state, focus, steps);
     case "AttachRandomCaptives":

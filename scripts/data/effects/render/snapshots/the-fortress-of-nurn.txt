@@ -265,10 +265,7 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
 22161:B:2 (back): When this stage is defeated, shuffle each player card underneath it into its owner's deck. Then, each player draws 1 card.
   22161:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already)
-    - for each player, first player first:
-      - the acting player draws 1 card(s)
+    - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already); then each player whose card went back into his deck draws 1 card(s), in turn order, and a player with none of his under this card draws nothing
 
 ## 22162 Storm the Castle
 (the scenario deals it into the staging pile; the piles place it, no record does)
@@ -292,10 +289,7 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
 22162:B:2 (back): When this stage is defeated, shuffle each player card underneath it into its owner's deck. Then, each player draws 1 card.
   22162:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already)
-    - for each player, first player first:
-      - the acting player draws 1 card(s)
+    - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already); then each player whose card went back into his deck draws 1 card(s), in turn order, and a player with none of his under this card draws nothing
 
 ## 22163 Storm the Castle
 (the scenario deals it into the staging pile; the piles place it, no record does)
@@ -321,10 +315,7 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
 22163:B:2 (back): When this stage is defeated, shuffle each player card underneath it into its owner's deck. Then, each player draws 1 card.
   22163:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already)
-    - for each player, first player first:
-      - the acting player draws 1 card(s)
+    - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already); then each player whose card went back into his deck draws 1 card(s), in turn order, and a player with none of his under this card draws nothing
 
 ## 22164 Storm the Castle
 (the scenario deals it into the staging pile; the piles place it, no record does)
@@ -348,9 +339,6 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
 22164:B:2 (back): When this stage is defeated, shuffle each player card underneath it into its owner's deck. Then, each player draws 1 card.
   22164:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    (steps run in order; a step depends on an earlier one only through its own condition)
-    - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already)
-    - for each player, first player first:
-      - the acting player draws 1 card(s)
+    - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already); then each player whose card went back into his deck draws 1 card(s), in turn order, and a player with none of his under this card draws nothing
 
-(rendered pieces: 200 by template, 0 as JSON)
+(rendered pieces: 192 by template, 0 as JSON)

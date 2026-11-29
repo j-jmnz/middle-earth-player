@@ -7,9 +7,9 @@ import { eliminateSeat } from "../../core/eliminate.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { inPlay } from "../../core/state.ts";
+import { inPlay, livingSeats } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
-import type { ReduceContext } from "../../interpret/interpret.ts";
+import { drawMany, type ReduceContext } from "../../interpret/interpret.ts";
 import { askTarget } from "../../windows/choices.ts";
 import { exploredPendingHolds } from "../wizards-quest/khazad.ts";
 import { heldUnder, releaseHeld } from "./dial.ts";
@@ -47,6 +47,13 @@ export function pickSideQuestInEncounter(state: ScenarioState, instruction: Verb
 /** ShuffleUnderIntoDecks: each card facedown under the source goes into its owner's deck, and each of those decks is shuffled. The source may lie in the discard pile already (Hideous Deeps explored as the active location). */
 export function shuffleUnderIntoDecks(state: ScenarioState, focus: Focus): ScenarioState {
   return focus.sourceId == null ? state : releaseHeld(state, heldUnder(state, focus.sourceId), "deck");
+}
+
+/** ShuffleUnderIntoDecks with `draw`: each player whose cards went back into his deck then draws that many cards, in turn order; a player with none of his under the source draws nothing (rr.then). */
+export function shuffleUnderThenDraw(state: ScenarioState, amount: number, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  if (focus.sourceId == null) return state;
+  const returned = livingSeats(state).filter((seat) => heldUnder(state, focus.sourceId ?? "").some((id) => state.cards[id]?.owner === seat));
+  return returned.reduce((next, seat) => drawMany(next, seat, amount, steps, currentCause(steps, UNATTRIBUTED), ctx), shuffleUnderIntoDecks(state, focus));
 }
 
 /**

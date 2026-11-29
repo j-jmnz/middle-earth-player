@@ -34,7 +34,7 @@ const STORM = (code: string, back: Effect): readonly Effect[] => [
   { id: `${code}:constant:1`, cardCode: code, lines: [`${code}:A:1`], timing: "constant", instructions: [] },
   { id: `${code}:forced:1`, cardCode: code, lines: [`${code}:A:2`], timing: "forced", trigger: "becameCurrentQuest", subject: "self", instructions: [{ verb: "RevealFaceupUnder" }, { verb: "FlipCard" }, { verb: "ResolveWhenRevealed", card: "self" }] },
   back,
-  { id: `${code}:forced:2`, cardCode: code, lines: [`${code}:B:2`], timing: "forced", trigger: "questDefeated", subject: "self", instructions: [{ verb: "ShuffleUnderIntoDecks" }, EACH_PLAYER([{ verb: "Draw", amount: 1 }])] },
+  { id: `${code}:forced:2`, cardCode: code, lines: [`${code}:B:2`], timing: "forced", trigger: "questDefeated", subject: "self", instructions: [{ verb: "ShuffleUnderIntoDecks", draw: 1 }] },
 ];
 const BACK = (code: string, instructions: Instruction[]): Effect => ({ id: `${code}:whenRevealed:1`, cardCode: code, lines: [`${code}:B:1`], timing: "whenRevealed", instructions });
 
