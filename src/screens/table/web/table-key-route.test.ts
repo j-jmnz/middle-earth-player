@@ -1,0 +1,67 @@
+// Where a table key goes on the web and the desktop (table-key-route.ts): every branch, so no key runs twice or reaches a dock a click could not.
+import { describe, expect, it } from "vitest";
+
+import { routeKey, tableOpen, type KeyMoment } from "./table-key-route.ts";
+import type { BackLayers } from "../../../play/chrome/back.ts";
+
+const closed: BackLayers = { spotlightOpen: false, scrubOpen: false, peekOpen: false, menuOpen: false, moreOpen: false, linesOpen: false, previewOpen: false, readingOpen: false, overlayOpen: false, panelOpen: false };
+const moment = (change: Partial<KeyMoment> = {}, layers: Partial<BackLayers> = {}): KeyMoment => ({ relayed: true, sheetOpen: false, advance: { shown: false, asks: false }, ...change, layers: { ...closed, ...layers } });
+const space = { kind: "primary" } as const;
+const one = { kind: "button", index: 0 } as const;
+
+describe("routeKey", () => {
+  it("hands Escape and Undo to the phone's handler, relayed or not", () => {
+    expect(routeKey({ kind: "escape" }, moment({ relayed: false }))).toEqual({ kind: "phone" });
+    expect(routeKey({ kind: "undo" }, moment())).toEqual({ kind: "phone" });
+  });
+
+  it("runs Space, a number and ? only as the relay sends them, so a control's own key never runs twice", () => {
+    expect(routeKey(space, moment({ relayed: false }))).toBeNull();
+    expect(routeKey({ kind: "help" }, moment({ relayed: false }))).toBeNull();
+    expect(routeKey(space, moment())).toEqual({ kind: "dock", slot: "primary" });
+    expect(routeKey(one, moment())).toEqual({ kind: "dock", slot: 0 });
+    expect(routeKey({ kind: "help" }, moment())).toEqual({ kind: "help" });
+  });
+
+  it("runs nothing while the shortcut list is open, Undo included", () => {
+    for (const key of [space, one, { kind: "undo" } as const, { kind: "escape" } as const]) expect(routeKey(key, moment({ sheetOpen: true }))).toBeNull();
+  });
+
+  it("keeps the dock's keys from a layer over the table, but not from a question's own overlay or the tray", () => {
+    for (const layer of ["spotlightOpen", "scrubOpen", "menuOpen", "moreOpen", "linesOpen", "previewOpen", "readingOpen"] as const) expect(routeKey(space, moment({}, { [layer]: true }))).toBeNull();
+    expect(routeKey(one, moment({}, { overlayOpen: true }))).toEqual({ kind: "dock", slot: 0 });
+    expect(routeKey(space, moment({}, { panelOpen: true }))).toEqual({ kind: "dock", slot: "primary" });
+  });
+
+  it("makes Space the quest advance screen's Progress, its dock's keys while the stage asks, and nothing under a preview over it", () => {
+    const advance = { shown: true, asks: false };
+    expect(routeKey(space, moment({ advance }))).toEqual({ kind: "progress" });
+    expect(routeKey(one, moment({ advance }))).toBeNull();
+    expect(routeKey(one, moment({ advance: { shown: true, asks: true } }))).toEqual({ kind: "dock", slot: 0 });
+    expect(routeKey(space, moment({ advance: { shown: true, asks: true } }, { previewOpen: true }))).toBeNull();
+  });
+
+  it("runs the hand's keys where the table's dock keys run, and nowhere else", () => {
+    const next = { kind: "hand", act: "next" } as const;
+    expect(routeKey(next, moment())).toEqual({ kind: "hand", act: "next" });
+    expect(routeKey(next, moment({}, { overlayOpen: true }))).toEqual({ kind: "hand", act: "next" });
+    expect(routeKey(next, moment({ relayed: false }))).toBeNull();
+    expect(routeKey(next, moment({}, { previewOpen: true }))).toBeNull();
+    expect(routeKey(next, moment({ advance: { shown: true, asks: true } }))).toBeNull();
+  });
+
+  it("opens the table to its hand's keys only where the route would run them", () => {
+    expect(tableOpen(moment())).toBe(true);
+    expect(tableOpen(moment({}, { overlayOpen: true }))).toBe(true);
+    expect(tableOpen(moment({}, { readingOpen: true }))).toBe(false);
+    expect(tableOpen(moment({ advance: { shown: true, asks: false } }))).toBe(false);
+  });
+
+  it("confirms the sheet the hand's Enter opened only while it is open over the table", () => {
+    const confirm = { kind: "confirm" } as const;
+    expect(routeKey(confirm, moment({}, { overlayOpen: true }))).toEqual({ kind: "confirm" });
+    expect(routeKey(confirm, moment())).toBeNull();
+    expect(routeKey(confirm, moment({ relayed: false }, { overlayOpen: true }))).toBeNull();
+    expect(routeKey(confirm, moment({}, { overlayOpen: true, previewOpen: true }))).toBeNull();
+  });
+});

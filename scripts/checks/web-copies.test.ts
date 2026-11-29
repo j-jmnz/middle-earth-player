@@ -34,6 +34,17 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     ],
   },
   {
+    // Space and 1 to 9 for the dock's buttons, each wearing its key (the header of buttons.canvaskit.tsx).
+    phone: "src/play/choice/dock/buttons.tsx",
+    web: "src/play/choice/dock/buttons.canvaskit.tsx",
+    edits: [
+      ["import { announce } from \"../../../ui/announce.ts\";\n", "import { announce } from \"../../../ui/announce.ts\";\nimport { buttonKey } from \"../../../ui/web/table-shortcuts.ts\";\nimport { KeyHint, useDockKeys } from \"./web/dock-keys.tsx\";\n"],
+      ["    setArmed(null);\n    onButton(button);\n  };\n", "    setArmed(null);\n    onButton(button);\n  };\n  // Space and 1 to 9 run the same press (web/dock-keys.tsx).\n  const keysHere = useDockKeys(dock, press);\n"],
+      ["        <PrimaryButton\n          label={primary.label}\n          testID={primary.testID}\n          dock\n          tone={primary.reach ? \"phase\" : \"accent\"}\n          compact={dense}\n          disabled={!primaryReady(dock)}\n          accessibilityHint={primaryHint}\n          onFocusChange={setPrimaryFocus}\n          onPress={() => press(primary)}\n        />\n", "        <KeyHint label={primaryReady(dock) ? \"Space\" : null} here={keysHere} word={primary.label}>\n          <PrimaryButton\n            label={primary.label}\n            testID={primary.testID}\n            dock\n            tone={primary.reach ? \"phase\" : \"accent\"}\n            compact={dense}\n            disabled={!primaryReady(dock)}\n            accessibilityHint={primaryHint}\n            onFocusChange={setPrimaryFocus}\n            onPress={() => press(primary)}\n          />\n        </KeyHint>\n"],
+      ["          {dock.secondary.map((button) => (\n            <SecondaryButton key={button.testID} label={button.label} testID={button.testID} tone={button.reach ? \"phase\" : \"accent\"} tight={dense} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />\n          ))}", "          {dock.secondary.map((button, index) => (\n            <KeyHint key={button.testID} label={buttonKey(index)} here={keysHere} corner dense={dense}>\n              <SecondaryButton label={button.label} testID={button.testID} tone={button.reach ? \"phase\" : \"accent\"} tight={dense} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />\n            </KeyHint>\n          ))}"],
+    ],
+  },
+  {
     // The keys, the focus, the slider's values and the pointer a page needs (the header of volume-slider.canvaskit.tsx).
     phone: "src/ui/sound/volume-slider.tsx",
     web: "src/ui/sound/volume-slider.canvaskit.tsx",

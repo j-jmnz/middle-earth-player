@@ -47,7 +47,7 @@ function tileScale(texture: FogTexture): number {
 
 /** A texture's tile as a CSS image, or null until its picture is made (a moment after the first screen that shows it). */
 function useTile(texture: FogTexture): string | null {
-  return useSyncExternalStore(baked?.subscribe ?? never, baked ? () => baked.read(tileSvg(texture), Math.round(texture.tile[0] * tileScale(texture)), Math.round(texture.tile[1] * tileScale(texture))) : none, none);
+  return useSyncExternalStore(baked?.subscribe ?? never, baked ? () => baked.read(tileSvg(texture), Math.round(texture.tile[0] * tileScale(texture)), Math.round(texture.tile[1] * tileScale(texture)), texture === gritTexture ? undefined : texture.rgb) : none, none);
 }
 
 const pct = (value: number) => `${Math.round(value * 100)}%`;

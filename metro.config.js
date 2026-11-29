@@ -2,6 +2,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { getDefaultConfig } = require("expo/metro-config");
 const { withNativeWind } = require("nativewind/metro");
+const { FINGERPRINT_ENV, fingerprintAppManifest } = require("./scripts/metro/vary-app-manifest.cjs");
+
+// The fingerprint of the app config the web build inlines, which the transform cache reads for the files that inline it
+// (scripts/metro/vary-app-manifest.cjs). Set before Metro starts its workers, so the workers and the cache read the same value.
+process.env[FINGERPRINT_ENV] = fingerprintAppManifest(__dirname);
 
 const config = getDefaultConfig(__dirname);
 config.resolver.sourceExts.push("sql");

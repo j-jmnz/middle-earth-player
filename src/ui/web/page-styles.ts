@@ -8,6 +8,10 @@
 //   - The fold headers (`section-<id>`, kit/fold-section.tsx): their Pressable is a plain box around a rounded face, so the ring follows the face's 12 pt radius, and it
 //     stands above the section's body, which would otherwise paint over the ring's lower edge.
 //   - The booklet's Close button sits on the window's bottom edge (routes/booklet/[id].tsx, which has no web variant): its bar keeps the ring's room below it.
+//   - A hub that is not in front is not painted. The tabs keep every hub mounted and laid out behind the one in front (routes/(tabs)/_layout.tsx: no React Activity
+//     there), and the navigator only puts it under (`z-index: -1` on its box, `inert` on its screen). A browser still paints it: four hidden hubs, each with a
+//     backdrop of fog layers wider than the window, were about 50 layers of over a megapixel that the page held for nothing, and a desktop Chromium left elements of
+//     the hub in front unpainted, though they still took clicks (user report, 2026-11-29). `visibility: hidden` keeps the hub's layout and its state and paints nothing.
 // One stylesheet, written once and rewritten when the UI scale changes.
 import { RING_OFFSET, RING_WIDTH, ringRoom } from "../focus-ring-style.ts";
 import { tableSettings, type UiScaleOption } from "../table-settings.ts";
@@ -17,6 +21,9 @@ const STYLE_ID = "page-styles";
 
 // What takes a keyboard's focus: a control, a link and anything with a tab stop (a scroller that holds the keys). The table's own root takes keys, not a ring.
 const FOCUSED = ':is([role="button"], [role="tab"], [role="link"], a, button, [tabindex]:not([tabindex="-1"])):not([data-testid="table"]):focus-visible';
+
+// A hub's screen behind the one in front: the tab navigator writes `z-index: -1` inline on the hidden hub's box and `inert` on the screen inside it.
+export const HIDDEN_HUB = '[style*="z-index: -1"] > [inert]';
 
 // The dock's "i" pill is 26 pt at Medium (table-dock.tsx, PILL).
 const PILL = 26;
@@ -30,6 +37,7 @@ export function pageCss(scale: number): string {
     `${FOCUSED} { outline: ${px(RING_WIDTH * scale)} solid rgb(var(--accentHigh)); outline-offset: ${px(RING_OFFSET * scale)}; }`,
     `[role="button"][data-testid^="section-"]:focus-visible { position: relative; z-index: 1; border-radius: ${px(12 * scale)}; }`,
     `:has(> [data-testid="booklet-close"]) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + ${px(ringRoom(scale))}); }`,
+    `${HIDDEN_HUB} { visibility: hidden; }`,
     `[data-testid="dock-more"] { position: relative; }`,
     `[data-testid="dock-more"]::after { content: ""; position: absolute; top: -${tall}; bottom: -${tall}; left: -${px(6 * scale)}; right: -${px(12 * scale)}; }`,
   ].join("\n");
