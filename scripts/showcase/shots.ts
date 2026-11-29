@@ -1,5 +1,6 @@
 // The README showcase's shots: one per flow in .maestro/showcase/, the devices it is taken on, and the
-// caption and alt text the README gives it. Every shot is a still (no GIFs, user decision, 2026-11-12). The iPad takes every shot in landscape; the iPhone takes the table in landscape and the rest in
+// caption and alt text the README gives it. Every shot is a still (no GIFs, user decision, 2026-11-12). The README's one animation, the combat round in
+// .github/readme/combat.webp, is not a shot: it is recorded from the web build (user decision, 2026-11-29). The iPad takes every shot in landscape; the iPhone takes the table in landscape and the rest in
 // portrait (user decision, 2026-11-11). capture.ts runs the flows, build.ts turns what they write into the images, and the README links them.
 
 export type Device = "iphone" | "ipad";

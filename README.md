@@ -55,6 +55,14 @@
   </tr>
 </table>
 
+### Combat, step by step
+
+Pick a defender, play a response, choose your attackers. Before you send a move, the panel shows its result: the damage, and who it destroys. The app deals the shadow cards and works out every number.
+
+<p align="center">
+  <img src=".github/readme/combat.webp" width="830" alt="A round of combat in Encounter at Amon Dîn with two players: Arwen Undómiel defends against a Marauding Orc, Hasty Stroke cancels the shadow card's effect, Beregond defends against the second Orc, then Thurindir and Glorfindel attack the Orcs">
+</p>
+
 <table>
   <tr>
     <td width="50%"><img src=".github/readme/campaign-path.webp" width="100%" alt="The Return of the King's campaign path, The Passing of the Grey Company at the start of the road"></td>
