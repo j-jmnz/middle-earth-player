@@ -250,6 +250,8 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("the-city-of-ulfast", "The City of Ulfast", ulfast.ULFAST_GOLDENS, ulfast.ulfastWorld, ulfast.playGolden),
   entry("challenge-of-the-wainriders", "Challenge of the Wainriders", wainriders.WAINRIDERS_GOLDENS, wainriders.wainridersWorld, wainriders.playGolden),
   entry("under-the-ash-mountains", "Under the Ash Mountains", mountains.MOUNTAINS_GOLDENS, mountains.mountainsWorld, mountains.playGolden),
+  // entry("the-land-of-sorrow", "The Land of Sorrow", sorrow.SORROW_GOLDENS, sorrow.sorrowWorld, sorrow.playGolden),
+  entry("the-fortress-of-nurn", "The Fortress of Nurn", nurn.NURN_GOLDENS, nurn.nurnWorld, nurn.playGolden),
   entry("the-massing-at-osgiliath", "The Massing at Osgiliath", osgiliath.OSGILIATH_GOLDENS, osgiliath.osgiliathWorld, osgiliath.playGolden),
   entry("the-battle-of-lake-town", "The Battle of Lake-town", town.TOWN_GOLDENS, town.townWorld, town.playGolden),
   entry("the-stone-of-erech", "The Stone of Erech", erech.ERECH_GOLDENS, erech.erechWorld, erech.playGolden),
@@ -264,6 +266,4 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("the-mines-of-moria", "The Mines of Moria", mines.MINES_GOLDENS, mines.minesWorld, mines.playGolden),
   entry("escape-from-khazad-dum", "Escape from Khazad-dûm", khazad.KHAZAD_GOLDENS, khazad.khazadWorld, khazad.playGolden),
   entry("the-hunt-for-the-dreadnaught", "The Hunt for the Dreadnaught", dreadnaught.DREADNAUGHT_GOLDENS, dreadnaught.dreadnaughtWorld, dreadnaught.playGolden),
-  // entry("the-land-of-sorrow", "The Land of Sorrow", sorrow.SORROW_GOLDENS, sorrow.sorrowWorld, sorrow.playGolden),
-  entry("the-fortress-of-nurn", "The Fortress of Nurn", nurn.NURN_GOLDENS, nurn.nurnWorld, nurn.playGolden),
 ];
