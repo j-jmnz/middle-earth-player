@@ -1,6 +1,6 @@
 // Rules: rr.guarded, rr.objective-cards, rr.in-play-and-out-of-play, rr.setup, rr.travel (data/rules/entries.json).
 // What a spec row cannot show: the Setup the quest card runs, and a Warden under a Camp, which is out of play (data/scenarios/the-land-of-sorrow.json deals the Camps to the staging area and the Captives and Wardens set aside).
-import { expect } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { begin, send, type Run } from "../../../../test/harness/scene.ts";
 import type { PlayerIntent, ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";
@@ -9,10 +9,10 @@ import { EFFECTS } from "../../../effects/index.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { cardsUnder } from "../../../rules/core/zones.ts";
-import { finish, idOf, revealFromTop, legalIntents, resolveRecords, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { finish, idOf, revealFromTop, statOf, legalIntents, resolveRecords, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { lineDefault, lineSpec } from "../../../../test/harness/line-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
-import { attack, defend, quest } from "../../../../test/harness/card-spec.ts";
+import { announce, attack, defend, endPhase, endRound, quest } from "../../../../test/harness/card-spec.ts";
 
 const ID = "the-land-of-sorrow";
 const CAMPS = ["22121", "22122", "22123"];
@@ -73,7 +73,7 @@ const toDefense = (made: { state: ScenarioState; ctx: ReduceContext }, from: Run
 const declare = (made: { ctx: ReduceContext }, run: Run, code: string): Run => send(run, { type: "DeclareDefender", defenderId: idOf(run.state, code) }, made.ctx);
 const triggerFor = (made: { ctx: ReduceContext }, run: Run, code: string) => legalIntents(run.state, made.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === idOf(run.state, code));
 
-lineSpec("22125:A:2", "Response: Arador is readied after he is declared as a defender, once in a round (a second enemy's attack in the same round finds him exhausted)", (effects) => {
+describe("22125:A:2 Arador limit once per round: a second attack in the same round finds him exhausted", () => lineSpec("22125:A:2", "Response: Arador is readied after he is declared as a defender, once in a round (a second enemy's attack in the same round finds him exhausted)", (effects) => {
   const made = table({ phase: "Encounter", engaged: ["f3", "f3"], play: [ARADOR_CODE], deck: ["f0", "f0", "f0", "f0"] }, effects);
   let run = toDefense(made, send(begin(syncConstants(made.state, made.ctx)), { type: "DeclineEngage" }, made.ctx));
   run = declare(made, run, ARADOR_CODE);
@@ -87,7 +87,7 @@ lineSpec("22125:A:2", "Response: Arador is readied after he is declared as a def
   run = declare(made, run, ARADOR_CODE);
   expect(run.state.cards[idOf(run.state, ARADOR_CODE)]?.exhausted).toBe(true);
   expect(triggerFor(made, run, ARADOR_CODE)).toBeUndefined();
-});
+}));
 
 lineSpec("22126:A:2", "Response: after Farin is declared as an attacker against an enemy, 1 damage to an enemy engaged with a player", (effects) => {
   const made = table({ phase: "PlayerAttacks", engaged: ["f3"], play: [FARIN_CODE] }, effects);
@@ -127,4 +127,27 @@ lineSpec("22119:A:3", "Forced: Lorgan's one raise is 2 when the attack destroyed
   };
   expect(threatAfter({})).toBe(31);
   expect(threatAfter({ play: ["ally"] })).toBe(32);
+});
+
+describe("22123:A:1 the bonus and the cost cut of The Storehouse's Warden end at the end of the round", () => {
+  it("Borlach has +3 Attack and -30 engagement cost this round, and his printed values again in the next round", () => {
+    const layout = { stage: "22135", staging: ["22123", "22126"], attached: [{ code: "22123", to: "22126", guard: true as const }], under: [{ code: "22120", to: "22123", up: true as const }], modified: [{ code: "22126", from: "22123", stats: [["campCaptive", 1]] as const }] };
+    const done = playedLayout(ID, layout, [announce("becameActive", "22123")]);
+    const stat = (state: ScenarioState, which: "attack" | "engagementCost") => statOf(state, done.table.ctx.cards, "22120", which);
+    expect(stat(done.run.state, "attack")).toBe(9);
+    expect(stat(done.run.state, "engagementCost")).toBe(3);
+    const later = playedLayout(ID, layout, [announce("becameActive", "22123"), endRound]);
+    expect(stat(later.run.state, "attack")).toBe(6);
+    expect(stat(later.run.state, "engagementCost")).toBe(33);
+  });
+});
+
+describe("22132:A:2 the +2 Defense lasts until the end of the phase and ends with it", () => {
+  it("the attacker has +2 Defense after the attack and its printed Defense again when the combat phase has ended", () => {
+    const layout = { stage: "22135", engaged: ["f3"] };
+    const during = playedLayout(ID, layout, [attack("f3", { shadow: "22132", undefended: true })]);
+    expect(statOf(during.run.state, during.table.ctx.cards, "f3", "defense")).toBe(3);
+    const after = playedLayout(ID, layout, [attack("f3", { shadow: "22132", undefended: true }), endPhase]);
+    expect(statOf(after.run.state, after.table.ctx.cards, "f3", "defense")).toBe(1);
+  });
 });
