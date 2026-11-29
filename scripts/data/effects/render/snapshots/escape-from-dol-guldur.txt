@@ -347,7 +347,7 @@ Scenario piles that place cards with no record (quest: 01123 The Necromancer's T
 900305:A:1 (front): If Torture Chamber has 4 or more resource tokens on it, all "prisoners" were killed, and the players have lost the game.
   900305:constant:1: Constant
     only if this card is a location (any player controls) with at least 4 resources on it
-    - the players lose the game
+    - the players lose the game (Torture Chamber has 4 or more resource tokens: all prisoners were killed)
 
 900305:A:2 (front): Forced: At the end of each round, place 1 resource token on each Dol Guldur location in play.
   900305:forced:1: Forced at the end of the round

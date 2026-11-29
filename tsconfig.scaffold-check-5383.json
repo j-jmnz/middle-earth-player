@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","compilerOptions":{"types":["node"]},"include":["test/scenarios/zz-scaffold-check-5383/game.ts","expo-env.d.ts","nativewind-env.d.ts"]}

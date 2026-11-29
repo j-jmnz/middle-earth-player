@@ -1,4 +1,4 @@
-// Rules: rr.ownership-and-control, rr.objective-cards, hrd.objective-heroes, rr.immune, rr.ready, rr.draw (data/rules/entries.json). One check for each kind of effect that asks whether its source is a player card (`isPlayerCard`): an objective ally of a scenario is no player card, a hero is.
+// Rules: rr.ownership-and-control, rr.objective-cards, hrd.objective-heroes, rr.immune, rr.ready, rr.drawing-cards (data/rules/entries.json). One check for each kind of effect that asks whether its source is a player card (`isPlayerCard`): an objective ally of a scenario is no player card, a hero is.
 import { describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";

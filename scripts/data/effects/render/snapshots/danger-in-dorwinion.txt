@@ -74,7 +74,7 @@ Scenario piles that place cards with no record (quest: 21077 A City in Turmoil; 
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - place 1 damage token(s) on this card (placed, not dealt: nothing cancels or reduces them)
-    - then, if not (damage of this card is less than the number of players + 4) (checked when this step runs, after the steps above; not tied to whether they did anything): the players lose the game
+    - then, if not (damage of this card is less than the number of players + 4) (checked when this step runs, after the steps above; not tied to whether they did anything): the players lose the game (Submit or Die: the players lost as many characters to enemy attacks as the number of players plus 4)
 
 ## 21035 Sauron Worship
 (the scenario deals it into the setAside pile; the piles place it, no record does)
