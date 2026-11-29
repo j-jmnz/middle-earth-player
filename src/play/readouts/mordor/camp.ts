@@ -1,4 +1,4 @@
-// Rules: rr.guarded, rr.in-play-and-out-of-play (data/rules/entries.json); ledger lines 22135:A:1, 22121:A:1, 22121:A:2 (docs/scenarios/vengeance-of-mordor/the-land-of-sorrow.md, Readings).
+// Rules: rr.guarded, rr.in-play-and-out-of-play (data/rules/entries.json); ledger lines 22135:A:1, 22121:A:1, 22121:A:2 (docs/scenarios/vengeance-of-mordor/the-land-of-sorrow.md, Table).
 // The pill on a Camp of The Land of Sorrow: the Warden that lies faceup under it (out of play until the Camp becomes the active location) and the Captive it guards. Both lie faceup, so the pill names them; the engine decided them (`cardsUnder`, the Camp attached to the
 // Captive as its guard); nothing here changes one. Empty on any other card and in any other scenario. Pure.
 import { printedOf } from "../../../rules/core/printed.ts";

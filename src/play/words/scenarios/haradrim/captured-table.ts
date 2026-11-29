@@ -30,8 +30,9 @@ export const capturedDialWords = (ally: string, host: string): string => `${ally
 const takes = (seat: number, seats: number, what: string): string => (seats > 1 ? `Player ${seat + 1} takes control of ${what}` : `You take control of ${what}`);
 
 /** The banner and log line of a `captive` step: a character attached to an encounter card, a captive rescued to its owner (null: the owner left the game and it went to the discard pile), or Abaan freed to the first player. `seats` is 2 for the log. */
-export function capturedStepWords(step: { event: "captured" | "rescued" | "free"; seat: number | null }, character: string, host: string, seats: number): string {
+export function capturedStepWords(step: { event: "captured" | "rescued" | "free" | "released"; seat: number | null }, character: string, host: string, seats: number): string {
   if (step.event === "captured") return `${character} is captured by ${host}.`;
+  if (step.event === "released") return `${character} is released from under ${host}.`;
   if (step.event === "free") return `${character} is free: ${takes(step.seat ?? 0, seats, "him")}.`;
   return step.seat == null ? `${character} is rescued: its owner has left the game, so it goes to the discard pile.` : `${character} is rescued: ${takes(step.seat, seats, "it")}, exhausted.`;
 }

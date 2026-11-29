@@ -100,7 +100,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "ReleaseWarden":
       return releaseWarden(state, instruction, focus, ctx, steps);
     case "FreeCampCaptive":
-      return freeCampCaptive(state, focus);
+      return freeCampCaptive(state, focus, steps);
     default:
       return null;
   }
