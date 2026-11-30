@@ -9,9 +9,11 @@ import {
   draftHeroLimit,
   draftCopyCount,
   draftIsDirty,
+  draftMoveRefused,
   editSavedDeck,
   getDeckDraft,
   markDraftSaved,
+  moveDraftCard,
   removeDraftHero,
   restoreDraft,
   setDeckName,
@@ -228,5 +230,65 @@ describe("the side deck", () => {
     expect(draftIsDirty(getDeckDraft())).toBe(false);
     expect(changeDraftCount("01073", "Gandalf", 3, -1, undefined, "side")).toMatchObject({ ok: true, text: "Removed a copy of Gandalf in the side deck · 1 of 3" });
     expect(draftIsDirty(getDeckDraft())).toBe(true);
+  });
+});
+
+describe("moving a copy between the deck and its side deck", () => {
+  const sideOf = () => getDeckDraft().side;
+  const deckOf = () => getDeckDraft().cards;
+
+  it("moves one copy to the side deck and back, and the last copy leaves its pile", () => {
+    startNewDeck({ cards: [{ code: gandalf.code, count: 2 }] });
+    expect(moveDraftCard(gandalf, "deck")).toMatchObject({ ok: true, text: "Moved Gandalf to the side deck · 1 left in the deck" });
+    expect(deckOf()).toEqual([{ code: gandalf.code, count: 1 }]);
+    expect(sideOf()).toEqual([{ code: gandalf.code, count: 1 }]);
+    expect(moveDraftCard(gandalf, "deck")).toMatchObject({ ok: true, text: "Moved Gandalf to the side deck · none left in the deck" });
+    expect(deckOf()).toEqual([]);
+    expect(sideOf()).toEqual([{ code: gandalf.code, count: 2 }]);
+    expect(moveDraftCard(gandalf, "side")).toMatchObject({ ok: true, text: "Moved Gandalf to the deck · 1 left in the side deck" });
+    expect(deckOf()).toEqual([{ code: gandalf.code, count: 1 }]);
+    expect(sideOf()).toEqual([{ code: gandalf.code, count: 1 }]);
+  });
+
+  it("refuses a card the pile does not hold", () => {
+    expect(moveDraftCard(gandalf, "deck")).toEqual({ ok: false, text: "Gandalf: Not in this deck." });
+    expect(moveDraftCard(gandalf, "side")).toEqual({ ok: false, text: "Gandalf: Not in the side deck." });
+  });
+
+  it("refuses a move that would pass the copy limit and changes nothing", () => {
+    startNewDeck({ cards: [{ code: gandalf.code, count: 1 }], side: [{ code: gandalf.code, count: 3 }] });
+    expect(draftMoveRefused(getDeckDraft(), gandalf, "deck")).toBe(true);
+    const result = moveDraftCard(gandalf, "deck");
+    expect(result.ok).toBe(false);
+    expect(deckOf()).toEqual([{ code: gandalf.code, count: 1 }]);
+    expect(sideOf()).toEqual([{ code: gandalf.code, count: 3 }]);
+    announceDraftChange(result);
+    expect(getToast()?.tone).toBe("danger");
+  });
+
+  it("counts the other printings of the title in the target pile", () => {
+    const other = { code: "99001", name: "Gandalf", typeCode: "ally", deckLimit: 3 };
+    const lookup = (code: string) => (code === other.code ? { name: other.name, deckLimit: other.deckLimit } : undefined);
+    startNewDeck({ cards: [{ code: gandalf.code, count: 1 }], side: [{ code: other.code, count: 3 }] });
+    expect(draftMoveRefused(getDeckDraft(), gandalf, "deck", lookup)).toBe(true);
+    expect(moveDraftCard(gandalf, "deck", lookup).ok).toBe(false);
+    expect(sideOf()).toEqual([{ code: other.code, count: 3 }]);
+  });
+
+  it("keeps a contract out of the side deck", () => {
+    const bond = { code: "22147", name: "Bond of Friendship", typeCode: "contract", deckLimit: 1 };
+    startNewDeck({ cards: [{ code: bond.code, count: 1 }] });
+    expect(draftMoveRefused(getDeckDraft(), bond, "deck")).toBe(true);
+    expect(moveDraftCard(bond, "deck")).toEqual({ ok: false, text: "Bond of Friendship: A contract is not a side deck card." });
+    expect(deckOf()).toEqual([{ code: bond.code, count: 1 }]);
+  });
+
+  it("puts both piles back with one Undo", () => {
+    startNewDeck({ cards: [{ code: gandalf.code, count: 2 }], side: [{ code: "x", count: 1 }] });
+    const result = moveDraftCard(gandalf, "deck");
+    if (!result.ok) throw new Error(result.text);
+    restoreDraft(result.before);
+    expect(deckOf()).toEqual([{ code: gandalf.code, count: 2 }]);
+    expect(sideOf()).toEqual([{ code: "x", count: 1 }]);
   });
 });
