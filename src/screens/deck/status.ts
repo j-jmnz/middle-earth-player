@@ -29,8 +29,17 @@ export type DeckContent = {
 
 export const DECK_MINIMUM = 50;
 
-export function deckCardCount(cards: DeckContent["cards"]): number {
+// What a deck line needs of a card to count it: its type.
+type CountFaces = ReadonlyMap<string, Pick<DeckSaveCard, "typeCode">>;
+
+/** Every copy in the list, whatever its type: a heading's count (Contracts · 1) and the side deck. */
+export function cardCopies(cards: DeckContent["cards"]): number {
   return cards.reduce((sum, card) => sum + card.count, 0);
+}
+
+/** The deck's cards against its minimum (rr.deckbuilding): a contract is no deck card, so it is not counted (deck-save.ts). */
+export function deckCardCount(cards: DeckContent["cards"], faces: CountFaces): number {
+  return cards.reduce((sum, card) => sum + (faces.get(card.code)?.typeCode === "contract" ? 0 : card.count), 0);
 }
 
 /**
@@ -77,7 +86,7 @@ export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, Deck
   // "At least 50 cards." (100 with A Perilous Voyage): a contract is no deck card, so it is not counted.
   const short = /^At least (\d+) cards\.$/.exec(refusal.rule);
   if (short) {
-    const missing = Number(short[1]) - deckCardCount(deck.cards.filter((card) => faces.get(card.code)?.typeCode !== "contract"));
+    const missing = Number(short[1]) - deckCardCount(deck.cards, faces);
     return { ready: false, text: `Needs ${missing} more ${missing === 1 ? "card" : "cards"}` };
   }
   if (refusal.rule === "At least one hero.") return { ready: false, text: "Needs a hero" };
@@ -89,15 +98,15 @@ function plural(count: number, one: string, many: string): string {
 }
 
 /** "3 heroes · 47 of 50 cards". */
-export function deckCountLine(deck: Pick<DeckContent, "heroes" | "cards">): string {
-  const total = deckCardCount(deck.cards);
+export function deckCountLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: CountFaces): string {
+  const total = deckCardCount(deck.cards, faces);
   const cards = total < DECK_MINIMUM ? `${total} of ${DECK_MINIMUM} cards` : plural(total, "card", "cards");
   return `${plural(deck.heroes.length, "hero", "heroes")} · ${cards}`;
 }
 
 /** "48 of 50 cards" while the deck is short of its minimum, else null: a cover or row shows the count only then. */
-export function deckShortLine(deck: Pick<DeckContent, "cards">): string | null {
-  const total = deckCardCount(deck.cards);
+export function deckShortLine(deck: Pick<DeckContent, "cards">, faces: CountFaces): string | null {
+  const total = deckCardCount(deck.cards, faces);
   return total < DECK_MINIMUM ? `${total} of ${DECK_MINIMUM} cards` : null;
 }
 
@@ -108,7 +117,7 @@ export function shortToShow(short: string | null | undefined, status: { ready: b
 
 /** "2 heroes and 4 cards": what a deck holds, for a sentence. */
 export function deckContentsPhrase(deck: Pick<DeckContent, "heroes" | "cards">): string {
-  return `${plural(deck.heroes.length, "hero", "heroes")} and ${plural(deckCardCount(deck.cards), "card", "cards")}`;
+  return `${plural(deck.heroes.length, "hero", "heroes")} and ${plural(cardCopies(deck.cards), "card", "cards")}`;
 }
 
 /** The heroes' printed threat added up: the starting threat before any campaign penalty (rr.initial-threat-level). */
@@ -164,7 +173,7 @@ export function deckSections<TCard extends { code: string; count: number; name: 
   for (const type of [...groups.keys()].sort((left, right) => rank(left) - rank(right) || left.localeCompare(right))) {
     const group = (groups.get(type) ?? []).sort((left, right) => left.name.localeCompare(right.name) || left.code.localeCompare(right.code));
     const title = TYPE_TITLE[type] ?? "Other cards";
-    rows.push({ kind: "type", key: `type-${type}`, type, title, count: deckCardCount(group) });
+    rows.push({ kind: "type", key: `type-${type}`, type, title, count: cardCopies(group) });
     if (group.length === 0) rows.push({ kind: "empty", key: `empty-${type}`, type, title });
     for (const card of group) rows.push({ kind: "card", key: card.code, card });
   }

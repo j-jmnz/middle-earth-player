@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { DeckSaveCard } from "../../catalog/deck-save";
-import { copyDeckName, costCurve, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
+import { copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
 
 function fact(name: string, typeCode: string, deckLimit: number | null = 3): DeckSaveCard {
   return { name, typeCode, sphereCode: "lore", deckLimit, deckLegal: true, traits: null };
@@ -67,14 +67,24 @@ describe("a contract's loot deck", () => {
 
 describe("deck lines", () => {
   it("counts heroes and cards against fifty", () => {
-    expect(deckCountLine({ heroes: ["h1"], cards: [{ code: "a0", count: 3 }] })).toBe("1 hero · 3 of 50 cards");
-    expect(deckCountLine({ heroes: ["h1", "h2"], cards: allies })).toBe("2 heroes · 51 cards");
+    expect(deckCountLine({ heroes: ["h1"], cards: [{ code: "a0", count: 3 }] }, facts)).toBe("1 hero · 3 of 50 cards");
+    expect(deckCountLine({ heroes: ["h1", "h2"], cards: allies }, facts)).toBe("2 heroes · 51 cards");
     expect(deckContentsPhrase({ heroes: ["h1"], cards: [{ code: "a0", count: 1 }] })).toBe("1 hero and 1 card");
   });
 
   it("shows the card count on a cover or row only while the deck is short", () => {
-    expect(deckShortLine({ cards: [{ code: "a0", count: 48 }] })).toBe("48 of 50 cards");
-    expect(deckShortLine({ cards: allies })).toBeNull();
+    expect(deckShortLine({ cards: [{ code: "a0", count: 48 }] }, facts)).toBe("48 of 50 cards");
+    expect(deckShortLine({ cards: allies }, facts)).toBeNull();
+  });
+
+  // Bond of Friendship (22147) is a contract: it is no deck card, so 49 cards and the contract are 49 of 50, not 50 (#349).
+  it("does not count a contract toward the deck's fifty", () => {
+    const faces = new Map(facts);
+    faces.set("22147", { ...fact("Bond of Friendship", "contract", 1), sphereCode: "neutral" });
+    const cards = [...allies.slice(0, 16), { code: "a16", count: 1 }, { code: "22147", count: 1 }];
+    expect(deckCardCount(cards, faces)).toBe(49);
+    expect(deckShortLine({ cards }, faces)).toBe("49 of 50 cards");
+    expect(deckCountLine({ heroes: ["h1"], cards }, faces)).toBe("1 hero · 49 of 50 cards");
   });
 
   it("shows the count on a cover or row unless the words already say how many cards the deck needs", () => {

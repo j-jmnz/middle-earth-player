@@ -5,7 +5,7 @@ import { Pressable, ScrollView, View } from "react-native";
 
 import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, Segmented, SecondaryButton, ToggleChip, sphereWord } from "../kit/chrome";
 import { draftAddRefused, draftCopyCount, setDraftTarget, targetPicks, useDeckDraft, type DraftPile, type TitleLookup } from "../deck/draft";
-import { deckCardCount, deckCountLine, deckLootRule, DECK_MINIMUM } from "../deck/status";
+import { cardCopies, deckCardCount, deckCountLine, deckLootRule, DECK_MINIMUM } from "../deck/status";
 import { lootCodes } from "../../catalog/loot";
 import { useDatabases } from "../data/databases";
 import { enqueueImageDownloads } from "../images/queue";
@@ -427,8 +427,9 @@ export function CardPool({
   const { catalog } = useDatabases();
   // With The Burglar's Turn in the deck, the side deck's bar counts the loot deck against its size (src/catalog/loot.ts).
   const loot = useMemo(() => deckLootRule(deckCards), [deckCards]);
-  const lootFound = loot ? lootCodes(loot, sideCards, poolOf(catalog).byCode).length : 0;
-  const sideCount = deckCardCount(sideCards);
+  const { byCode } = poolOf(catalog);
+  const lootFound = loot ? lootCodes(loot, sideCards, byCode).length : 0;
+  const sideCount = cardCopies(sideCards);
   return (
     <Screen scene="calm">
       <View className="min-h-0 flex-1">
@@ -442,12 +443,12 @@ export function CardPool({
                 <View className="flex-row items-center justify-between">
                   <Text className="text-label text-muted">{side ? "Side deck" : "Deck"}</Text>
                   <Text testID="pool-deck-count" className="text-label text-bone" numberOfLines={1}>
-                    {side ? sideDeckLine(sideCount, loot ? { found: lootFound, size: loot.size } : null) : deckCountLine({ heroes, cards: deckCards })}
+                    {side ? sideDeckLine(sideCount, loot ? { found: lootFound, size: loot.size } : null) : deckCountLine({ heroes, cards: deckCards }, byCode)}
                   </Text>
                 </View>
                 {side && !loot ? null : (
                   <View className="mt-1.5">
-                    <ProgressBar value={side ? lootFound : deckCardCount(deckCards)} max={side && loot ? loot.size : DECK_MINIMUM} />
+                    <ProgressBar value={side ? lootFound : deckCardCount(deckCards, byCode)} max={side && loot ? loot.size : DECK_MINIMUM} />
                   </View>
                 )}
               </View>

@@ -236,7 +236,7 @@ export default function DeckEditor() {
       onName={setDeckName}
       ready={readiness.ready}
       threat={threat}
-      countLine={deckCountLine(draft)}
+      countLine={deckCountLine(draft, faces)}
       notApplied={notApplied}
       droppedNote={draft.droppedNote ?? null}
       starterNote={isStarterDeck(draft.id) ? STARTER_NOTE : null}

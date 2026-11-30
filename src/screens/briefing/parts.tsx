@@ -23,10 +23,9 @@ import { useListPreview } from "../pool/list-preview";
 import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, ListRow, NavBar, PrimaryButton, Screen, Section, Segmented, TwoPane, useTitleShadow } from "../kit/chrome";
 import { BRIEFING_SCENE_RANGE } from "./layout";
 import { deckListSpheres, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
-import { deckReadiness, type DeckReadiness } from "../deck/status";
+import { deckReadiness, type DeckFace, type DeckReadiness } from "../deck/status";
 import { deckFaces, listDecks, notAppliedIn, type SavedDeck } from "../deck/store";
 import { useDatabases } from "../data/databases";
-import type { HeroFace } from "../art/hero-tile";
 import { usePalette } from "../kit/palette-hook";
 import { starterSeedReason, starterSeedStatus, subscribeStarterSeed, type StarterSeed } from "../deck/starter-decks";
 import { capWidth } from "../../ui/size-class";
@@ -61,7 +60,7 @@ export type BriefingDecks = {
   // Fellowship-sphere heroes with the Ring-bearer trait, for the slot. Every saga box prints its own Frodo Baggins, so
   // each is named with the pack it came in.
   candidates: { code: string; name: string; packName: string | null }[];
-  faces: ReadonlyMap<string, HeroFace>;
+  faces: ReadonlyMap<string, DeckFace>;
   // Whether each deck is ready to play (rr.deckbuilding): a deck saves before it is, and is not offered until it is.
   readiness: ReadonlyMap<string, DeckReadiness>;
   // The one filter over every seat's list, and the decks it keeps.

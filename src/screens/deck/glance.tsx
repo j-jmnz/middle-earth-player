@@ -126,7 +126,7 @@ export function DeckAnalytics({
 }) {
   const palette = usePalette();
   const s = useUiScale();
-  const cardCount = deckCardCount(cards);
+  const cardCount = deckCardCount(cards, faces);
   const curve = costCurve(cards, faces);
   const curveTop = Math.max(1, ...curve.counts);
   const split = sphereSplit(cards, faces);

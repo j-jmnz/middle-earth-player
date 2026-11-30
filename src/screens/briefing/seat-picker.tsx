@@ -80,7 +80,7 @@ export function SeatPicker({
   const heroNames = (codes: readonly string[]) => codes.map(nameOf).join(", ");
   const slot = index === 0 && needsRingBearer;
   const choosing = !pickedDeck || changing;
-  const short = pickedDeck ? deckShortLine(pickedDeck) : null;
+  const short = pickedDeck ? deckShortLine(pickedDeck, faces) : null;
   // One word or a short "Seat 2": the folded header keeps the whole title and shrinks the deck name instead (FoldHeader's `lead`).
   const title = seatCount === 1 ? (saga ? "Fellowship" : "Heroes") : `Seat ${index + 1}`;
   // The seat folds to its header line; the body is hidden, not unmounted, so the list's `changing` state and scroll stay. The fold is
@@ -148,8 +148,8 @@ export function SeatPicker({
                   testID: `deck-pick-${index}-${deck.id}`,
                   name: deck.name,
                   heroes: deck.heroes.map(faceOf),
-                  detail: deckCountLine(deck),
-                  short: deckShortLine(deck),
+                  detail: deckCountLine(deck, faces),
+                  short: deckShortLine(deck, faces),
                   status: fell.length > 0 ? { ready: false, text: `${heroNames(fell)} fell and cannot be picked` } : ready,
                   note: notAppliedLine(deck, inactive),
                   onPress: () => choose(deck.id),
@@ -201,7 +201,7 @@ export function SeatPicker({
             {/* The name gets the row's width less Change (a long one never breaks inside a word). The hero tiles show the heroes, so the count
                 shows only when the deck is short; a screen reader hears the full count with the name. */}
             <View className="flex-row items-center justify-between gap-3">
-              <Text accessibilityLabel={`${pickedDeck.name}, ${deckCountLine(pickedDeck)}`} className="min-w-0 flex-1 font-display text-title text-bone">
+              <Text accessibilityLabel={`${pickedDeck.name}, ${deckCountLine(pickedDeck, faces)}`} className="min-w-0 flex-1 font-display text-title text-bone">
                 {pickedDeck.name}
               </Text>
               <TextButton label="Change" testID={`deck-change-${index}`} tone="accent" accessibilityLabel={`Change the deck of ${title.toLowerCase()}, now ${pickedDeck.name}`} onPress={() => setChanging(true)} />
