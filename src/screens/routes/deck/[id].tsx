@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ActionBar, Chip, FloatingBarShade, NavBar, PaperSheet, PrimaryButton, Screen, SecondaryButton, TextButton, TwoPane } from "../../kit/chrome";
 import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
 import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
-import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, refusedCodes, refusedKey, sideRows, TYPE_NOUN, type EditorCard, type EditorRow, type Jump } from "../../deck/grid";
+import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, moveRefusedCodes, refusedCodes, refusedKey, sideRows, TYPE_NOUN, type EditorCard, type EditorRow, type Jump } from "../../deck/grid";
 import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft, type DraftCard, type DraftPile, type TitleLookup } from "../../deck/draft";
 import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat, type DeckFace } from "../../deck/status";
 import { deckFaces, isStarterDeck, listDecks, notAppliedIn, readDeck, writeDeck } from "../../deck/store";
@@ -121,6 +121,11 @@ export default function DeckEditor() {
   // Which cards' + is refused, once per change of the heroes or the cards: the grid's cells are not asked one by one on each render.
   const refused = useMemo(
     () => refusedCodes({ heroes: draft.heroes, cards: draft.cards, side: draft.side }, [...editorCards, ...sideCards], lookup),
+    [draft.heroes, draft.cards, draft.side, editorCards, sideCards, lookup],
+  );
+  // Which cards' move mark is refused (the other pile holds the title's copy limit), worked out with `refused`.
+  const moveRefused = useMemo(
+    () => moveRefusedCodes({ heroes: draft.heroes, cards: draft.cards, side: draft.side }, [...editorCards, ...sideCards], lookup),
     [draft.heroes, draft.cards, draft.side, editorCards, sideCards, lookup],
   );
   // The loot deck the deck's contract takes from the side deck (The Burglar's Turn), read once per change of the cards.
@@ -276,6 +281,7 @@ export default function DeckEditor() {
             card={card}
             width={cellWidth}
             full={refused.has(refusedKey(card))}
+            moveFull={moveRefused.has(refusedKey(card))}
             lookup={lookup}
             onPreview={preview.open}
             loss={inactive.has(card.code) ? notAppliedWords(card.code, card.typeCode) : null}
@@ -297,7 +303,7 @@ export default function DeckEditor() {
       getItemType={(item) => item.kind}
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingBottom: 24 * s }}
-      extraData={{ cards: draft.cards, heroes: draft.heroes, side: draft.side, refused, cellWidth, unowned }}
+      extraData={{ cards: draft.cards, heroes: draft.heroes, side: draft.side, refused, moveRefused, cellWidth, unowned }}
       onViewableItemsChanged={onViewableItemsChanged}
       viewabilityConfig={viewabilityConfig}
       keyboardShouldPersistTaps="handled"
