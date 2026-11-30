@@ -5,9 +5,8 @@ import { memo } from "react";
 import { Pressable, View } from "react-native";
 
 import { TextButton, ToggleChip } from "../kit/chrome";
-import { Chevron } from "../kit/chrome-marks";
 import { CountStepper } from "../kit/count-stepper";
-import { announceDraftChange, changeDraftCount, draftAddRefused, draftMoveRefused, moveDraftCard, targetPicks, type DraftPicks, type DraftPile, type TitleLookup } from "./draft";
+import { announceDraftChange, changeDraftCount, draftAddRefused, draftMoveRefused, moveDraftCard, targetPicks, type DraftAdd, type DraftPicks, type DraftPile, type TitleLookup } from "./draft";
 import type { DeckSectionRow } from "./status";
 import { NOT_OWNED } from "../collection/view";
 import { CardThumb, useCardPreview } from "../images/picture";
@@ -85,6 +84,11 @@ export function sideRows(cards: readonly EditorCard[], cols: number, note: strin
   return [...head, ...gridRows(sorted.map((card) => ({ kind: "card" as const, key: `side-${card.code}`, card })), cols)];
 }
 
+// What the draft's functions take of an editor card.
+function draftAddOf(card: EditorCard): DraftAdd {
+  return { code: card.code, name: card.name, typeCode: card.typeCode ?? "", deckLimit: card.deckLimit };
+}
+
 /**
  * The cards among `deckCards` whose + would be refused: the title (any printing) is at its copy limit in the card's pile. Worked out
  * once per change of the deck, keyed `pile:code`.
@@ -93,7 +97,7 @@ export function refusedCodes(picks: DraftPicks, deckCards: readonly EditorCard[]
   const out = new Set<string>();
   for (const card of deckCards) {
     const held = targetPicks(picks, card.pile);
-    if (draftAddRefused(held, { code: card.code, name: card.name, typeCode: card.typeCode ?? "", deckLimit: card.deckLimit }, lookup, card.pile)) out.add(refusedKey(card));
+    if (draftAddRefused(held, draftAddOf(card), lookup, card.pile)) out.add(refusedKey(card));
   }
   return out;
 }
@@ -111,7 +115,7 @@ export function moveRefusedCodes(picks: DraftPicks, deckCards: readonly EditorCa
   const out = new Set<string>();
   for (const card of deckCards) {
     if (!hasMoveMark(card)) continue;
-    if (draftMoveRefused(picks, { code: card.code, name: card.name, typeCode: card.typeCode ?? "", deckLimit: card.deckLimit }, card.pile, lookup)) out.add(refusedKey(card));
+    if (draftMoveRefused(picks, draftAddOf(card), card.pile, lookup)) out.add(refusedKey(card));
   }
   return out;
 }
@@ -122,6 +126,20 @@ export function hasMoveMark(card: Pick<EditorCard, "pile" | "typeCode">): boolea
 }
 
 const MARK_SIZE = 32;
+
+// An arrow (shaft and head) onto a tray line, drawn as views: down toward the side deck below the deck, up toward the deck. It is no
+// chevron, which the app uses to unfold a row.
+function MoveArrow({ up, color, size }: { up: boolean; color: string; size: number }) {
+  const w = 2;
+  const head = size * 0.5;
+  return (
+    <View importantForAccessibility="no" style={{ width: size, height: size, alignItems: "center", transform: [{ rotate: up ? "180deg" : "0deg" }] }}>
+      <View style={{ position: "absolute", top: 0, width: w, height: size * 0.72, backgroundColor: color }} />
+      <View style={{ position: "absolute", top: size * 0.72 - head * 0.8, width: head, height: head, borderRightWidth: w, borderBottomWidth: w, borderColor: color, transform: [{ rotate: "45deg" }] }} />
+      <View style={{ position: "absolute", bottom: 0, width: size * 0.9, height: w, borderRadius: 1, backgroundColor: color }} />
+    </View>
+  );
+}
 
 // A round mark on a card's top-right corner that moves one copy to the other pile: a chevron down toward the side deck (shown below
 // the deck) on a deck card, up toward the deck on a side deck card. Faint while the move would be refused; a tap then says why.
@@ -138,10 +156,10 @@ function MoveMark({ card, full, lookup }: { card: EditorCard; full: boolean; loo
       testID={side ? `deck-move-side-${card.code}` : `deck-move-${card.code}`}
       collapsable={false}
       accessibilityRole="button"
-      accessibilityLabel={`Move a copy of ${card.name} to ${to}`}
+      accessibilityLabel={`Move ${card.count === 1 ? "the last copy" : "a copy"} of ${card.name} to ${to}`}
       accessibilityState={{ disabled: full }}
       hitSlop={{ top: slop, bottom: slop, left: slop, right: slop }}
-      onPress={() => announceDraftChange(moveDraftCard({ code: card.code, name: card.name, typeCode: card.typeCode ?? "", deckLimit: card.deckLimit }, card.pile, lookup))}
+      onPress={() => announceDraftChange(moveDraftCard(draftAddOf(card), card.pile, lookup))}
       style={{ position: "absolute", top: 4 * s, right: 4 * s, width: size, height: size }}
     >
       {({ pressed }) => (
@@ -157,7 +175,7 @@ function MoveMark({ card, full, lookup }: { card: EditorCard; full: boolean; loo
             boxShadow: dropShadowOf(t, 4, 10, 0.85),
           }}
         >
-          <Chevron direction={side ? "up" : "down"} size={9} color={palette.accent} />
+          <MoveArrow up={side} color={palette.accent} size={14 * s} />
         </View>
       )}
     </Pressable>
@@ -235,7 +253,7 @@ export const DeckCardCell = memo(function DeckCardCell({ card, width, full, look
           <View style={{ width, height, borderRadius: cardCorner(width, height), overflow: "hidden", opacity: pressed ? 0.8 : 1, backgroundColor: palette.raised, boxShadow: dropShadowOf(t, 8, 18, 0.85) }}>
             <CardThumb code={card.code} imagesrc={card.imagesrc} width={width} height={height} />
             {loss || unowned ? (
-              <View className="absolute left-1 rounded-control px-1 py-0.5" style={{ top: 4 * s, right: marked ? (MARK_SIZE + 8) * s : 4, backgroundColor: withAlphaHex(palette.night, 0.82) }}>
+              <View className="absolute left-1 right-1 rounded-control px-1 py-0.5" style={{ top: (marked ? MARK_SIZE + 8 : 4) * s, backgroundColor: withAlphaHex(palette.night, 0.82) }}>
                 <Text className={`text-center text-micro ${unowned ? "text-moon" : "text-muted"}`} numberOfLines={1}>
                   {unowned ? NOT_OWNED : loss}
                 </Text>

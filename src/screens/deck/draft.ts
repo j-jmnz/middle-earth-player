@@ -235,6 +235,16 @@ export function removeDraftHero(code: string, name: string = code): DraftChange 
   return { ok: true, text: `Removed ${name}`, before };
 }
 
+// A pile with one more copy of `code`, or one fewer (the last copy leaves it).
+function withOneMore(pile: readonly DraftCard[], code: string): DraftCard[] {
+  const found = pile.find((card) => card.code === code);
+  return found ? pile.map((card) => (card.code === code ? { code, count: found.count + 1 } : card)) : [...pile, { code, count: 1 }];
+}
+
+function withOneFewer(pile: readonly DraftCard[], code: string): DraftCard[] {
+  return pile.flatMap((card) => (card.code !== code ? [card] : card.count <= 1 ? [] : [{ code, count: card.count - 1 }]));
+}
+
 /**
  * One copy more or one fewer, in the deck or its side deck (`pile`). A copy past the title's copy limit (rr.deckbuilding) is refused
  * and not added; the side deck's copies are counted on their own.
@@ -242,24 +252,19 @@ export function removeDraftHero(code: string, name: string = code): DraftChange 
 export function changeDraftCount(code: string, name: string, deckLimit: number | null, delta: -1 | 1, lookup?: TitleLookup, pile: DraftPile = "deck"): DraftChange {
   const held = pile === "side" ? draft.side : draft.cards;
   const current = held.find((card) => card.code === code);
-  const count = current?.count ?? 0;
   const before = picks(draft);
   const title = titleCopies({ cards: held }, { code, name, deckLimit }, lookup);
   const where = pile === "side" ? " in the side deck" : "";
   if (delta < 0) {
     if (!current) return refused(name, pile === "side" ? "Not in the side deck." : "Not in this deck.");
-    const next = count <= 1 ? held.filter((card) => card.code !== code) : held.map((card) => (
-      card.code === code ? { code, count: count - 1 } : card
-    ));
+    const next = withOneFewer(held, code);
     update(pile === "side" ? { ...draft, side: next } : { ...draft, cards: next });
     const left = title.count - 1;
     return { ok: true, text: left === 0 ? `Removed ${name}${pile === "side" ? " from the side deck" : ""}` : `Removed a copy of ${name}${where} · ${copiesLine(left, title.deckLimit)}`, before };
   }
   const rule = copyCapRule(title.count + 1, title.deckLimit);
   if (rule) return refused(name, rule);
-  const next = current
-    ? held.map((card) => (card.code === code ? { code, count: count + 1 } : card))
-    : [...held, { code, count: 1 }];
+  const next = withOneMore(held, code);
   update(pile === "side" ? { ...draft, side: next } : { ...draft, cards: next });
   return { ok: true, text: `Added ${name}${pile === "side" ? " to the side deck" : ""} · ${copiesLine(title.count + 1, title.deckLimit)}`, before };
 }
@@ -284,37 +289,35 @@ export function addDraftCard(card: DraftAdd, lookup?: TitleLookup): DraftChange 
   return changeDraftCount(card.code, card.name, card.deckLimit, 1, lookup);
 }
 
-/**
- * Whether moving one copy of this card out of `from` would be refused: the other pile cannot hold it (a hero or a contract is not a
- * side deck card) or already holds the title's copy limit (counted by title across printings).
- */
-export function draftMoveRefused(current: Pick<DraftPicks, "cards" | "side">, card: DraftAdd, from: DraftPile, lookup?: TitleLookup): boolean {
-  if (from === "deck" && sideRefusal(card.typeCode)) return true;
+// Why one copy cannot move out of `from`, or null: a hero or a contract is not a side deck card, and the other pile may hold the
+// title's copy limit (counted by title across printings) already.
+function moveRefusal(current: Pick<DraftPicks, "cards" | "side">, card: DraftAdd, from: DraftPile, lookup?: TitleLookup): string | null {
+  const barred = from === "deck" ? sideRefusal(card.typeCode) : null;
+  if (barred) return barred;
   const title = titleCopies({ cards: from === "deck" ? current.side : current.cards }, card, lookup);
-  return copyCapRule(title.count + 1, title.deckLimit) !== null;
+  return copyCapRule(title.count + 1, title.deckLimit);
+}
+
+/** Whether moving one copy of this card out of `from` would be refused (moveDraftCard says why). */
+export function draftMoveRefused(current: Pick<DraftPicks, "cards" | "side">, card: DraftAdd, from: DraftPile, lookup?: TitleLookup): boolean {
+  return moveRefusal(current, card, from, lookup) !== null;
 }
 
 /**
  * Moves one copy of a card from the pile `from` to the other one in a single change, so Undo puts both piles back. The last copy
- * leaves its pile. Refused, with nothing moved, when the card is not in `from`, is a hero or a contract headed for the side deck,
- * or the other pile already holds the title's copy limit.
+ * leaves its pile. Refused, with nothing moved, when the card is not in `from` or moveRefusal says no.
  */
 export function moveDraftCard(card: DraftAdd, from: DraftPile, lookup?: TitleLookup): DraftChange {
   const source = from === "side" ? draft.side : draft.cards;
   const target = from === "side" ? draft.cards : draft.side;
-  const held = source.find((entry) => entry.code === card.code);
-  if (!held) return refused(card.name, from === "side" ? "Not in the side deck." : "Not in this deck.");
-  const barred = from === "deck" ? sideRefusal(card.typeCode) : null;
-  if (barred) return refused(card.name, barred);
-  const title = titleCopies({ cards: target }, card, lookup);
-  const rule = copyCapRule(title.count + 1, title.deckLimit);
+  if (!source.some((entry) => entry.code === card.code)) return refused(card.name, from === "side" ? "Not in the side deck." : "Not in this deck.");
+  const rule = moveRefusal(draft, card, from, lookup);
   if (rule) return refused(card.name, rule);
   const before = picks(draft);
-  const nextSource = held.count <= 1 ? source.filter((entry) => entry.code !== card.code) : source.map((entry) => (entry.code === card.code ? { code: card.code, count: held.count - 1 } : entry));
-  const inTarget = target.find((entry) => entry.code === card.code);
-  const nextTarget = inTarget ? target.map((entry) => (entry.code === card.code ? { code: card.code, count: inTarget.count + 1 } : entry)) : [...target, { code: card.code, count: 1 }];
+  const nextSource = withOneFewer(source, card.code);
+  const nextTarget = withOneMore(target, card.code);
   update(from === "deck" ? { ...draft, cards: nextSource, side: nextTarget } : { ...draft, cards: nextTarget, side: nextSource });
-  const left = held.count - 1;
+  const left = titleCopies({ cards: source }, card, lookup).count - 1;
   const where = from === "deck" ? "the deck" : "the side deck";
   const to = from === "deck" ? "the side deck" : "the deck";
   return { ok: true, text: `Moved ${card.name} to ${to} · ${left === 0 ? "none" : left} left in ${where}`, before };

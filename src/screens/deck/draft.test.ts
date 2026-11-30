@@ -275,6 +275,13 @@ describe("moving a copy between the deck and its side deck", () => {
     expect(sideOf()).toEqual([{ code: other.code, count: 3 }]);
   });
 
+  it("counts the whole title in the toast's left count", () => {
+    const other = { code: "99001", name: "Gandalf", typeCode: "ally", deckLimit: 3 };
+    const lookup = (code: string) => (code === other.code ? { name: other.name, deckLimit: other.deckLimit } : undefined);
+    startNewDeck({ cards: [{ code: gandalf.code, count: 1 }, { code: other.code, count: 1 }] });
+    expect(moveDraftCard(gandalf, "deck", lookup)).toMatchObject({ ok: true, text: "Moved Gandalf to the side deck · 1 left in the deck" });
+  });
+
   it("keeps a contract out of the side deck", () => {
     const bond = { code: "22147", name: "Bond of Friendship", typeCode: "contract", deckLimit: 1 };
     startNewDeck({ cards: [{ code: bond.code, count: 1 }] });
