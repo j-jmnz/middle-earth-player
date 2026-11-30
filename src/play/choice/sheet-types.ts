@@ -105,7 +105,7 @@ export type MultiSheet = {
 export type DistributePurpose =
   | { kind: "archery" }
   | { kind: "play"; cardId: string; hostId: string | null }
-  | { kind: "trigger"; cardId: string; effectId: string };
+  | { kind: "trigger"; cardId: string; effectId: string; cancels?: true };
 
 export type DistributeSheet = {
   kind: "distribute";
@@ -126,7 +126,8 @@ export type DistributeSheet = {
 };
 
 // `caution`: the armed line of the Use button when using it can lose the game (the campaign card of The Ghost of Framsburg raising every player's threat to 50): the first tap arms it, the second uses it.
-export type TriggerOption = SheetOption & { effectId: string; cardId: string; timing: string; text: string | null; pay: PayRequest | null; caution?: string };
+// `cancels`: the row cancels the effect it is about by paying (a cancel offer, cancel-sheet.ts): its buttons say Pay, not Use.
+export type TriggerOption = SheetOption & { effectId: string; cardId: string; timing: string; text: string | null; pay: PayRequest | null; caution?: string; cancels?: true };
 
 export type HideNumbers = { x: number; threat: number; willpower: number; committed: readonly string[] };
 

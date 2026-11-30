@@ -13,7 +13,6 @@ import { engagementCostOf, questPointsOf } from "../../rules/quest/quest.ts";
 import { legalTargets, type LegalIntent, type ReduceContext, type ScenarioState } from "../../rules/engine/reduce.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 import { asksPlayers } from "../../rules/setup/resolution.ts";
-
 import { askWords } from "../words/ask.ts";
 import { seatChoiceNote } from "../words/scenarios/against-the-shadow/blood-choice.ts";
 import { askAt, asksChoose, asksChooseX, asksOption, isXChoice, type AskedWords } from "../words/asks.ts";
@@ -38,6 +37,8 @@ import { committedNote, stormcallerTravel } from "./stormcaller-sheets.ts";
 import { cavesXChoice } from "../words/scenarios/caves.ts";
 import { archerySheet, defenseSheet, extraDefender, playerAttackSheet } from "./combat-sheets.ts";
 import { cancelRequest, triggerRequest } from "./pay.ts";
+import { cancelSheet } from "./cancel-sheet.ts";
+import { keepChooseNote } from "../words/keep-or-discard.ts";
 import { frameTitle } from "./frame-title.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import { STEP_WORDS } from "../phases/rail.ts";
@@ -294,7 +295,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         const asker = askerId ? effectById(ctx, askerId) : undefined;
         const chosen = asksChoose(written);
         const trials = trialsChoice(choose, game);
-        const ask = chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? "Choose one.";
+        const ask = chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? keepChooseNote(choose, source ? names.card(source) : null) ?? "Choose one.";
         return {
           ...base,
           note: [`${ask}${/^Player \d+[:,] /.test(ask) ? "" : who}`, chosen?.bare ? null : lineOf(asker ?? effect, names)].filter((part) => part != null).join(" "),
@@ -367,7 +368,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         }),
       };
     }
-    case "cancelOffer":
+    case "cancelOffer": return cancelSheet(game, ctx, triggerOptions(game, ctx, legal, names), names);
     case "response": {
       const options = triggerOptions(game, ctx, legal, names);
       const data = frame?.data;
@@ -375,7 +376,6 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
       // The end of the round has no card it is about: the one card whose Response is offered names the sheet (The Oath's tokens).
       const sole = endOfRound && options.length > 0 && options.every((item) => item.cardId === options[0]?.cardId) ? (options[0]?.cardId ?? null) : null;
       const about = sole ?? (data?.kind === "responses" ? answeredCard(data.event, data.offers, options) : (frame?.cardId ?? null));
-      const cancel = window.kind === "cancelOffer";
       // A Response whose passing leaves the game unwinnable arms the Pass (words/scenarios/gundabad.ts).
       const passCaution = data?.kind === "responses" ? (gundabadPassCaution(game, ctx, data.event, options.map((item) => item.cardId)) ?? fatePassCaution(game, ctx, data.event, options.map((item) => item.cardId))) : null;
       return {
@@ -383,10 +383,10 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         key: `${window.kind}:${frame?.id ?? ""}:${options.length}`,
         // The end of the round has no framework step of its own to name: the Response window says when it is.
         step: endOfRound ? "End of round" : step(game),
-        title: about ? names.card(about) : cancel ? "Cancel" : "Response",
+        title: about ? names.card(about) : "Response",
         sourceId: about,
-        timing: cancel ? "Cancel" : "Response",
-        note: cancel ? "The first player may pay to cancel this effect before it resolves." : responseNote(game, names, data?.kind === "responses" ? data.offers : [], options, ctx, data?.kind === "responses" ? data.event : null),
+        timing: "Response",
+        note: responseNote(game, names, data?.kind === "responses" ? data.offers : [], options, ctx, data?.kind === "responses" ? data.event : null),
         hide: null,
         options,
         pass: "Pass",

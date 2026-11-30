@@ -35,6 +35,7 @@ import { activePickWords, attachEnemyWords } from "./active.ts";
 import { claimedEffectWords } from "./objective.ts";
 import { objectiveTokensWords } from "./scenarios/assault.ts";
 import { seatChoiceRow } from "./scenarios/against-the-shadow/blood-choice.ts";
+import { keepBranchWords } from "./keep-or-discard.ts";
 
 export type ChoiceNames = {
   // A card instance by id.
@@ -80,6 +81,9 @@ export function branchWords(choose: ChooseInstruction, optionId: string, game: S
   if (!option) return capital(optionId);
   const refresh = readyPaymentWords(choose, option, game, names, sourceId);
   if (refresh) return refresh;
+  // A Forced effect that discards its own card unless the player pays (131010:A:2): each row says what it does to the card.
+  const keep = sourceId ? keepBranchWords(choose, optionId, names.card(sourceId), (instructions) => capital(instructions.map((instruction) => instructionWords(instruction, game, names, sourceId)).filter((text): text is string => text != null).join(", then "))) : null;
+  if (keep) return keep;
   const family = unchartedBranchWords(choose, optionId, now) ?? aflameBranchWords(choose, optionId, names, sourceId, now) ?? stormcallerBranchWords(choose, optionId, game, names, sourceId) ?? (ctx ? smaugBranchWords(choose, optionId, game, ctx, names, sourceId) : null) ?? wilderlandBranchWords(choose, optionId, names, now, sourceId ? names.card(sourceId) : null, game, ctx) ?? burgleBranchWords(choose, optionId, game, names, ctx);
   if (family) return family;
   if (option.instructions.length === 0) return "Do nothing";

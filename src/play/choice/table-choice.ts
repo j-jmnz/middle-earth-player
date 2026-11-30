@@ -325,7 +325,8 @@ export function dockFor(
     }
     case "distribute": {
       const purpose = sheet.purpose;
-      const label = purpose.kind === "archery" ? "Assign" : purpose.kind === "play" ? "Play" : "Use";
+      const paid = purpose.kind === "trigger" && purpose.cancels === true;
+      const label = purpose.kind === "archery" ? "Assign" : purpose.kind === "play" ? "Play" : paid ? "Pay" : "Use";
       const action: DockAction = { kind: "intent", intent: distributeIntent(sheet, choice.shares) };
       primary = sheet.caution ? { label, action, arm: true, armed: sheet.caution, testID: "sheet-primary" } : { label, action, arm: false, testID: "sheet-primary" };
       if (!sharesReady(choice.shares, sheet.total, sheet.exact)) why = sheet.options.length === 0 ? "Nothing can pay this." : `Assign all ${sheet.total} first.`;
@@ -336,9 +337,11 @@ export function dockFor(
       const item = sheet.options.find((option) => option.id === choice.ids[0]) ?? null;
       if (item) {
         const intent: PlayerIntent = { type: "Trigger", cardId: item.cardId, effectId: item.effectId };
-        const action: DockAction = item.pay ? { kind: "open", sheet: paySheet(table.game, table.names, item.pay, { kind: "trigger", cardId: item.cardId, effectId: item.effectId }) } : { kind: "intent", intent };
-        // An ability that can lose the game asks twice, with the loss named (item.caution).
-        primary = item.caution ? { label: "Use", action, arm: true, armed: item.caution, testID: "sheet-primary" } : { label: "Use", action, arm: false, testID: "sheet-primary" };
+        const purpose = { kind: "trigger" as const, cardId: item.cardId, effectId: item.effectId, ...(item.cancels ? { cancels: true as const } : {}) };
+        const action: DockAction = item.pay ? { kind: "open", sheet: paySheet(table.game, table.names, item.pay, purpose) } : { kind: "intent", intent };
+        // An ability that can lose the game asks twice, with the loss named (item.caution). A paid cancel says what the tap does.
+        const use = item.cancels ? "Pay to cancel" : "Use";
+        primary = item.caution ? { label: use, action, arm: true, armed: item.caution, testID: "sheet-primary" } : { label: use, action, arm: false, testID: "sheet-primary" };
         if (sheet.pass) secondary.push(PASS(sheet.pass, "sheet-pass", sheet.passCaution ?? `Tap again: ${sheet.pass.toLowerCase()} without it`));
         // A free Response may be set to Always: the table then uses it whenever it is offered (a standing answer).
         if (!item.pay && !item.caution && options.free?.has(item.effectId)) secondary.push({ label: "Always use", action: { kind: "alwaysUse", effectId: item.effectId, intent }, arm: true, armed: "Tap again: use it now and every time", testID: "sheet-always" });
