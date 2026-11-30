@@ -440,7 +440,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
         <QuestAdvanceView
           key={advance.shown.seq}
           card={{ code: advancedCard.code, ...describe(advancedCard.code, pictureKey({ code: advancedCard.code, face: advanceFace(game, advancedCard) })) }}
-          words={advanceWords(game, ctx, advance.shown.stageId, nameOf(advancedCard.code), ledgerLine, advance.shown.also, nameOf)}
+          words={advanceWords(game, ctx, advance.shown.stageId, nameOf(advancedCard.code), ledgerLine, advance.shown.also, nameOf, advance.shown.back)}
           button={advanceButton(game, ctx, advance.shown, ledgerLine, resumed)}
           asks={advance.asks}
           choice={choice}

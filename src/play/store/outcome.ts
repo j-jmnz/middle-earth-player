@@ -31,6 +31,7 @@ import { STAT_WORD } from "../cards/card-effects.ts";
 import { progressAttack, willpowerAttack } from "../readouts/against-the-shadow/druadan.ts";
 import { controlChanges, changeWords } from "../readouts/against-the-shadow/osgiliath.ts";
 import { stateBeats } from "./state-beats.ts";
+import { backBeat } from "../readouts/quest-reset.ts";
 import { deadVillagers, heldBeat, onVillagers, villagerLines } from "../readouts/against-the-shadow/amon-din.ts";
 import { underHost } from "../readouts/against-the-shadow/stewards-fear.ts";
 import { hiddenChanges, hiddenLines } from "../readouts/against-the-shadow/blood-steps.ts";
@@ -175,11 +176,12 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
           if (text) line(text, null, [step.cardId]);
           return;
         }
-        // A stage 4A a Great Barrow trapped a player at is a trap, not the quest's last stage (148007:A:2).
+        // A stage 4A a Great Barrow trapped a player at is a trap, not the quest's last stage (148007:A:2); a reset of the quest deck to an earlier stage is a return, told since the table does not say why the stage is back (02013:B:1, readouts/quest-reset.ts).
         const trapped = trapLine(after, step.cardId, names.card);
-        if (trapped) {
-          open(1, TRAPPED_TITLE, "bad");
-          line(trapped, null, [step.cardId]);
+        const turn = trapped ? { title: TRAPPED_TITLE, text: trapped } : backBeat(before, after, steps, index, stageNamed(step.cardId));
+        if (turn) {
+          open(1, turn.title, "bad");
+          line(turn.text, null, [step.cardId]);
           return;
         }
         if (!current) open(1, "The quest advances", "good");

@@ -24,12 +24,14 @@ import { questSeat } from "../store/selectors.ts";
 import { STAGE_LOSS } from "../words/scenarios/stormcaller.ts";
 import { stageAdvanceWords } from "./hobbit/roast-mutton.ts";
 import type { TableMoment } from "../store/store.ts";
+import { backEyebrow, BACK_DETAIL, wentBack } from "./quest-reset.ts";
 
 /**
  * The accepted intent (`seq`, its moment) that advanced the quest, and the stage it reached. The table's opening is seq 0. `also`: the other stages the same
  * intent reached, when stages are separate and it advanced more than one seat (stage 2B gives each seat its stage 3A).
  */
-export type QuestAdvance = { seq: number; stageId: string; also?: readonly string[] };
+// `back`: the intent took the quest back to an earlier stage (a reset of the quest deck, readouts/quest-reset.ts).
+export type QuestAdvance = { seq: number; stageId: string; also?: readonly string[]; back?: true };
 
 // The seq of the table's opening: below every moment's (store.ts counts them from 1).
 const OPENING_SEQ = 0;
@@ -93,7 +95,8 @@ export function advancedTo(moment: TableMoment | null, game: Pick<QuestView, "qu
   const reached = caller ? caller.cardId : stages.at(-1);
   if (reached == null) return null;
   const also = stages.filter((id) => id !== reached);
-  return also.length > 0 ? { seq: moment.seq, stageId: reached, also } : { seq: moment.seq, stageId: reached };
+  const back = wentBack(moment.before, moment.steps, moment.steps.findLastIndex((step) => step.kind === "advance" && step.cardId === reached)) ? { back: true as const } : {};
+  return also.length > 0 ? { seq: moment.seq, stageId: reached, also, ...back } : { seq: moment.seq, stageId: reached, ...back };
 }
 
 // The windows in which an effect asks its question. The action windows and the Responses to the reveal are the table's.
@@ -109,7 +112,7 @@ export function stageAsks(game: ScenarioState, stageId: string): boolean {
  * name ("A Fork in the Road"), and under it how the stage is won (its quest points, or the printed line that wins it), or the rule
  * that holds it back, in the rule's own words. Once stages are separate it is read as the seat that holds the stage sees it, and in two-handed play the
  * overline names the seat ("Player 2 · Stage 3 of 4"). `also` (the other stages the same intent reached, with `nameOf` for their cards) is told in
- * a line each: "Player 1 advanced to Searching the Woods".
+ * a line each: "Player 1 advanced to Searching the Woods". `back`: the quest went back to this stage (QuestAdvance), so the overline reads "Back to stage 2 of 3" and the detail says the deck went back.
  */
 export function advanceWords(
   game: ScenarioState,
@@ -119,6 +122,7 @@ export function advanceWords(
   line: (id: string) => string | null,
   also?: readonly string[],
   nameOf?: (code: string) => string,
+  back?: boolean,
 ): { eyebrow: string | null; title: string; detail: string | null; also: readonly string[] } {
   const area = game.sea?.stormcaller;
   // The Stormcaller's stage (dcce.stormcallers-area-stages): told by its place among the Stormcaller's stages, and, at the last, what filling it does.
@@ -141,13 +145,16 @@ export function advanceWords(
   const stageWords = place ? `Stage ${place.at} of ${place.of}` : null;
   // A stage 4A a Great Barrow trapped a player at (Fog on the Barrow-downs) is no step toward the last stage: the overline says trapped and the detail says who stays at stage 3B and when he comes back.
   const trap = trapAdvance(game, ctx, stageId);
-  const eyebrow = trap ? trap.eyebrow : who && stageWords ? `${who} · ${stageWords}` : (who ?? stageWords);
+  // A stage the quest went back to (a reset of the quest deck) says so over its name and first under it.
+  const placeWords = back && stageWords ? backEyebrow(stageWords) : stageWords;
+  const eyebrow = trap ? trap.eyebrow : who && placeWords ? `${who} · ${placeWords}` : (who ?? placeWords);
   const others = (also ?? []).flatMap((id) => {
     const code = game.cards[id]?.code;
     const other = stageSeat(game, id);
     return code == null ? [] : [`${other != null && game.seatCount > 1 ? `Player ${other + 1}` : "Another seat"} advanced to ${(nameOf ?? ((value: string) => value))(code)}`];
   });
-  return { eyebrow, title: name, detail: trap ? [trap.detail, detail].filter((text) => text != null).join(" ") : detail, also: others };
+  const told = back ? [BACK_DETAIL, detail].filter((text) => text != null).join(". ") : detail;
+  return { eyebrow, title: name, detail: trap ? [trap.detail, told].filter((text) => text != null).join(" ") : told, also: others };
 }
 
 /**
