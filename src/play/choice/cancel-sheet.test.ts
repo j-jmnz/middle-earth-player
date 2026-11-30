@@ -35,19 +35,19 @@ describe("the cancel offer of Gildor Inglorion (141077:A:2)", () => {
     const legal = legalIntents(state, ctx);
     const sheet = sheetFor(state, ctx, legal, names);
     if (sheet?.kind !== "trigger") throw new Error(`expected a trigger sheet, got ${sheet?.kind}`);
-    expect(sheet).toMatchObject({ step: "End of round", title: "Gildor Inglorion", timing: "Cancel", pass: "Let it resolve" });
-    expect(sheet.note).toBe("Spend 1 Fellowship resource to cancel this Forced effect. If you pass, it resolves.");
-    expect(sheet.options.map((item) => item.label)).toEqual(["Cancel it: spend 1 Fellowship resource"]);
+    expect(sheet).toMatchObject({ step: "End of round", title: "Gildor Inglorion", timing: "Forced", pass: "Let it resolve" });
+    expect(sheet.note).toBe("Spend 1 Fellowship resource to prevent this Forced effect. If you pass, it resolves.");
+    expect(sheet.options.map((item) => item.label)).toEqual(["Prevent it: spend 1 Fellowship resource"]);
     expect(sheet.preselect).toBe(sheet.options[0]?.id);
 
     const table = { game: state, ctx, legal, names };
     const dock = dockFor(sheet, choiceFor(sheet, null), table, { overlay: false, passLegal: false, surface: "table" });
-    expect(dock.primary?.label).toBe("Pay to cancel");
+    expect(dock.primary?.label).toBe("Pay to prevent");
     expect(dock.secondary.map((button) => button.label)).toEqual(["Let it resolve"]);
     // The pay step says what the payment buys, and its button pays.
     const pay = dock.primary?.action.kind === "open" ? dock.primary.action.sheet : null;
     if (pay?.kind !== "distribute") throw new Error("expected the pay sheet");
-    expect(pay.title).toBe("Pay 1 to cancel Gildor Inglorion");
+    expect(pay.title).toBe("Pay 1 to prevent Gildor Inglorion's effect");
     const paying = dockFor(pay, { key: pay.key, ids: [], shares: [{ id: idOf(state, FRODO), amount: 1 }] }, table, { overlay: true, passLegal: false, surface: "table" });
     expect(paying.primary?.label).toBe("Pay");
   });
@@ -72,7 +72,7 @@ describe("Gandalf's keep-or-discard choice (131010:A:2)", () => {
   it("says that the cost keeps Gandalf in play, and the other row discards him", () => {
     expect(keepBranchWords(choose, "cancel", "Gandalf", cost)).toBe("Raise your threat by 2 to keep Gandalf in play");
     expect(keepBranchWords(choose, "discard", "Gandalf", cost)).toBe("Discard Gandalf");
-    expect(keepChooseNote(choose, "Gandalf")).toBe("Gandalf is discarded now. You may pay to cancel this effect and keep Gandalf in play.");
+    expect(keepChooseNote(choose, "Gandalf")).toBe("Gandalf is discarded now. You may pay to keep Gandalf in play.");
   });
 
   it("leaves any other Choose to its own words", () => {

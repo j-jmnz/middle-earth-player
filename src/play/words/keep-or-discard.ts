@@ -31,5 +31,5 @@ export function keepBranchWords(choose: ChooseInstruction, optionId: string, car
 export function keepChooseNote(choose: ChooseInstruction, card: string | null): string | null {
   if (!keepOption(choose)) return null;
   const name = card ?? "This card";
-  return `${name} is discarded now. You may pay to cancel this effect and keep ${name} in play.`;
+  return `${name} is discarded now. You may pay to keep ${name} in play.`;
 }

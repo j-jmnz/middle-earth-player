@@ -2,7 +2,8 @@
 //
 // The sheet of a paid cancel: an encounter card's own effect the first player may cancel by spending resources ("The first player may spend 1 Fellowship
 // resource to cancel this effect", Gildor Inglorion; the Baggins Shadow effects of We Must Away, Ere Break of Day). The cancel is the one filled button and says
-// what it costs; Pass says that the effect resolves, so the choice cannot read as "use the Forced effect".
+// what it costs; Pass says that the effect resolves, so the choice cannot read as "use the Forced effect". The words say "prevent", not "cancel": the pay step's
+// Cancel button only closes the step, and the two must not read alike (user request, 2026-11-30).
 import type { Effect } from "../../catalog/boundary.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { effectById } from "../../rules/windows/listen.ts";
@@ -30,16 +31,17 @@ export function cancelSheet(game: ScenarioState, ctx: ReduceContext, options: re
   const effect = data?.kind === "effect" ? effectById(ctx, data.effectId) : undefined;
   const cost = data?.kind === "effect" && data.cancel ? cancelCost(data.cancel.amount, data.cancel.sphere) : "resources";
   const timing = effect ? TIMING_WORDS[effect.timing] : "";
-  const rows = options.map((item): TriggerOption => ({ ...item, label: `Cancel it: spend ${cost}`, timing: "Cancel", cancels: true }));
+  const header = effect ? TIMING_WORDS[effect.timing] : "Forced";
+  const rows = options.map((item): TriggerOption => ({ ...item, label: `Prevent it: spend ${cost}`, timing: header, cancels: true }));
   const about = frame?.cardId ?? null;
   return {
     kind: "trigger",
     key: `cancelOffer:${frame?.id ?? ""}:${rows.length}`,
     step: stepOf(game, effect),
-    title: about ? names.card(about) : "Cancel",
+    title: about ? names.card(about) : header,
     sourceId: about,
-    timing: "Cancel",
-    note: `Spend ${cost} to cancel this ${timing} effect. If you pass, it resolves.`,
+    timing: header,
+    note: `Spend ${cost} to prevent this ${timing} effect. If you pass, it resolves.`,
     hide: null,
     options: rows,
     pass: "Let it resolve",

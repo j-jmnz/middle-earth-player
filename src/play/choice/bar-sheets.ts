@@ -256,7 +256,7 @@ export function paySheet(game: ScenarioState, names: SheetNames, request: PayReq
     key: `pay:${request.cardId}:${purpose.kind}`,
     step: STEP_WORDS[game.mode],
     // A paid cancel says what the payment buys (cancel-sheet.ts).
-    title: purpose.kind === "trigger" && purpose.cancels ? `Pay ${request.total} to cancel ${source}` : request.exact ? `Pay ${request.total} for ${source}` : `Pay for ${source}`,
+    title: purpose.kind === "trigger" && purpose.cancels ? `Pay ${request.total} to prevent ${source}'s effect` : request.exact ? `Pay ${request.total} for ${source}` : `Pay for ${source}`,
     note: `${request.exact ? "" : "X is what you pay. "}Tap a hero to take one resource from its pool.${distinctWords(request.distinct)}`,
     total: request.total,
     exact: request.exact,
