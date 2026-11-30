@@ -178,10 +178,10 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
         }
         // A stage 4A a Great Barrow trapped a player at is a trap, not the quest's last stage (148007:A:2); a reset of the quest deck to an earlier stage is a return, told since the table does not say why the stage is back (02013:B:1, readouts/quest-reset.ts).
         const trapped = trapLine(after, step.cardId, names.card);
-        const turn = trapped ? { title: TRAPPED_TITLE, text: trapped } : backBeat(before, after, steps, index, stageNamed(step.cardId));
+        const turn = trapped ? { rank: 1, title: TRAPPED_TITLE, text: trapped } : backBeat(before, after, steps, index, stageNamed);
         if (turn) {
-          open(1, turn.title, "bad");
-          line(turn.text, null, [step.cardId]);
+          // A return leads the lean line too, ahead of the cards a quest explored or destroyed.
+          open(turn.rank, turn.title, "bad").lines.push({ text: turn.text, mark: null, cards: [step.cardId], lead: turn.rank < 1 });
           return;
         }
         if (!current) open(1, "The quest advances", "good");

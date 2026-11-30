@@ -2,6 +2,7 @@
 // its printed line), so a player can check a number against its source. It is text, not a control.
 import { listAnd, plural } from "../words/list.ts";
 import { countedOf } from "./counted.ts";
+import { isBackStep } from "../readouts/quest-reset.ts";
 import { villagersOf } from "./villager-steps.ts";
 import { controlOf } from "../readouts/against-the-shadow/osgiliath-steps.ts";
 import { hiddenLines, hiddenOf } from "../readouts/against-the-shadow/blood-steps.ts";
@@ -155,6 +156,8 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
     case "strike":
       return step.undefended ? `Attack ${step.attack}, undefended, on ${names.card(step.targetId)}` : `Attack ${step.attack} against defense ${step.defense} on ${names.card(step.targetId)}`;
     case "advance":
+      // A return to an earlier stage the table marked when the intent was accepted (readouts/quest-reset.ts, stampBack).
+      if (isBackStep(step)) return `The quest goes back to ${names.card(step.cardId)}`;
       return step.stormcaller === true ? `The Stormcaller advances to ${names.card(step.cardId)}` : `The quest advances to ${names.card(step.cardId)}${step.random ? `, chosen at random from ${listAnd(step.random.from.map((id) => names.card(id)))}` : ""}`;
     case "stageLeaves":
     case "controlPasses":

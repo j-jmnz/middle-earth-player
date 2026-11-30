@@ -24,14 +24,14 @@ import { questSeat } from "../store/selectors.ts";
 import { STAGE_LOSS } from "../words/scenarios/stormcaller.ts";
 import { stageAdvanceWords } from "./hobbit/roast-mutton.ts";
 import type { TableMoment } from "../store/store.ts";
-import { backEyebrow, BACK_DETAIL, wentBack } from "./quest-reset.ts";
+import { backDetail, backEyebrow, backFrom } from "./quest-reset.ts";
 
 /**
  * The accepted intent (`seq`, its moment) that advanced the quest, and the stage it reached. The table's opening is seq 0. `also`: the other stages the same
- * intent reached, when stages are separate and it advanced more than one seat (stage 2B gives each seat its stage 3A).
+ * intent reached, when stages are separate and it advanced more than one seat (stage 2B gives each seat its stage 3A). `back`: the intent took the quest back
+ * to an earlier stage from the stage `from` (a reset of the quest deck, readouts/quest-reset.ts).
  */
-// `back`: the intent took the quest back to an earlier stage (a reset of the quest deck, readouts/quest-reset.ts).
-export type QuestAdvance = { seq: number; stageId: string; also?: readonly string[]; back?: true };
+export type QuestAdvance = { seq: number; stageId: string; also?: readonly string[]; back?: { from: string } };
 
 // The seq of the table's opening: below every moment's (store.ts counts them from 1).
 const OPENING_SEQ = 0;
@@ -95,8 +95,10 @@ export function advancedTo(moment: TableMoment | null, game: Pick<QuestView, "qu
   const reached = caller ? caller.cardId : stages.at(-1);
   if (reached == null) return null;
   const also = stages.filter((id) => id !== reached);
-  const back = wentBack(moment.before, moment.steps, moment.steps.findLastIndex((step) => step.kind === "advance" && step.cardId === reached)) ? { back: true as const } : {};
-  return also.length > 0 ? { seq: moment.seq, stageId: reached, also, ...back } : { seq: moment.seq, stageId: reached, ...back };
+  // The quest went back to the stage it reached (a reset of the quest deck, readouts/quest-reset.ts).
+  const reachedAt = moment.steps.findLastIndex((step) => step.kind === "advance" && step.cardId === reached);
+  const from = backFrom(moment.before, moment.after, moment.steps, reachedAt);
+  return { seq: moment.seq, stageId: reached, ...(also.length > 0 ? { also } : {}), ...(from != null ? { back: { from } } : {}) };
 }
 
 // The windows in which an effect asks its question. The action windows and the Responses to the reveal are the table's.
@@ -112,7 +114,7 @@ export function stageAsks(game: ScenarioState, stageId: string): boolean {
  * name ("A Fork in the Road"), and under it how the stage is won (its quest points, or the printed line that wins it), or the rule
  * that holds it back, in the rule's own words. Once stages are separate it is read as the seat that holds the stage sees it, and in two-handed play the
  * overline names the seat ("Player 2 · Stage 3 of 4"). `also` (the other stages the same intent reached, with `nameOf` for their cards) is told in
- * a line each: "Player 1 advanced to Searching the Woods". `back`: the quest went back to this stage (QuestAdvance), so the overline reads "Back to stage 2 of 3" and the detail says the deck went back.
+ * a line each: "Player 1 advanced to Searching the Woods". `back`: the quest went back to this stage (QuestAdvance), so the overline reads "Back to stage 2 of 3" and the detail leads with the printed sentence that sent it back.
  */
 export function advanceWords(
   game: ScenarioState,
@@ -122,7 +124,7 @@ export function advanceWords(
   line: (id: string) => string | null,
   also?: readonly string[],
   nameOf?: (code: string) => string,
-  back?: boolean,
+  back?: { from: string },
 ): { eyebrow: string | null; title: string; detail: string | null; also: readonly string[] } {
   const area = game.sea?.stormcaller;
   // The Stormcaller's stage (dcce.stormcallers-area-stages): told by its place among the Stormcaller's stages, and, at the last, what filling it does.
@@ -153,7 +155,7 @@ export function advanceWords(
     const other = stageSeat(game, id);
     return code == null ? [] : [`${other != null && game.seatCount > 1 ? `Player ${other + 1}` : "Another seat"} advanced to ${(nameOf ?? ((value: string) => value))(code)}`];
   });
-  const told = back ? [BACK_DETAIL, detail].filter((text) => text != null).join(". ") : detail;
+  const told = back ? [backDetail(game, ctx, back.from, line), detail].filter((text) => text != null).join(". ") : detail;
   return { eyebrow, title: name, detail: trap ? [trap.detail, told].filter((text) => text != null).join(" ") : told, also: others };
 }
 

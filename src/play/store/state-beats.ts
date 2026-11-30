@@ -16,7 +16,7 @@ export type StateGroup = { rank: number; title: string; tone: "good" | "bad" | "
 
 const plain = (texts: readonly string[]): PlainLine[] => texts.map((text) => ({ text, mark: null }));
 
-/** The groups the two states tell: the Underworld's takes (rank 9), the Orcs' advance (rank 1, firm: it says the stage and the loss it can bring, so the cut never hides it) a return to stage 3B (rank 1) and a claimed objective back in the encounter deck (rank 1, firm: it says why the quest deck may reset). */
+/** The groups the two states tell: the Underworld's takes (rank 9), the Orcs' advance (rank 1, firm: it says the stage and the loss it can bring, so the cut never hides it), a return to stage 3B (rank 1) and a claimed objective back in the encounter deck (rank 1, firm: it says why the quest deck may reset). */
 export function stateBeats(before: ScenarioState, after: ScenarioState, nameOf: (cardId: string) => string): StateGroup[] {
   const groups: StateGroup[] = [];
   const takes = stackTakes(before, after, nameOf);
