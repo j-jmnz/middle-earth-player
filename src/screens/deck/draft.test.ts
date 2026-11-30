@@ -259,7 +259,7 @@ describe("moving a copy between the deck and its side deck", () => {
     startNewDeck({ cards: [{ code: gandalf.code, count: 1 }], side: [{ code: gandalf.code, count: 3 }] });
     expect(draftMoveRefused(getDeckDraft(), gandalf, "deck")).toBe(true);
     const result = moveDraftCard(gandalf, "deck");
-    expect(result.ok).toBe(false);
+    expect(result).toEqual({ ok: false, text: "Gandalf: At most three copies in the side deck." });
     expect(deckOf()).toEqual([{ code: gandalf.code, count: 1 }]);
     expect(sideOf()).toEqual([{ code: gandalf.code, count: 3 }]);
     announceDraftChange(result);

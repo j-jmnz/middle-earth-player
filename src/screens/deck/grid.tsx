@@ -6,7 +6,8 @@ import { Pressable, View } from "react-native";
 
 import { TextButton, ToggleChip } from "../kit/chrome";
 import { CountStepper } from "../kit/count-stepper";
-import { announceDraftChange, changeDraftCount, draftAddRefused, draftMoveRefused, moveDraftCard, targetPicks, type DraftAdd, type DraftPicks, type DraftPile, type TitleLookup } from "./draft";
+import { MARK_HEIGHT, MoveMark } from "./move-mark";
+import { announceDraftChange, changeDraftCount, draftAddRefused, draftMoveRefused, targetPicks, type DraftAdd, type DraftPicks, type DraftPile, type TitleLookup } from "./draft";
 import type { DeckSectionRow } from "./status";
 import { NOT_OWNED } from "../collection/view";
 import { CardThumb, useCardPreview } from "../images/picture";
@@ -17,7 +18,7 @@ import { longPressA11y } from "../../ui/long-press-action";
 import { dropShadowOf } from "../../ui/surfaces";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { withAlphaHex } from "../../ui/tokens";
-import { touchSlop, useUiScale } from "../../ui/ui-scale";
+import { useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { Text } from "../../ui/text";
 
@@ -125,63 +126,6 @@ export function hasMoveMark(card: Pick<EditorCard, "pile" | "typeCode">): boolea
   return card.pile === "side" || (card.typeCode !== "hero" && card.typeCode !== "contract");
 }
 
-const MARK_SIZE = 32;
-
-// An arrow (shaft and head) onto a tray line, drawn as views: down toward the side deck below the deck, up toward the deck. It is no
-// chevron, which the app uses to unfold a row.
-function MoveArrow({ up, color, size }: { up: boolean; color: string; size: number }) {
-  const w = 2;
-  const head = size * 0.5;
-  return (
-    <View importantForAccessibility="no" style={{ width: size, height: size, alignItems: "center", transform: [{ rotate: up ? "180deg" : "0deg" }] }}>
-      <View style={{ position: "absolute", top: 0, width: w, height: size * 0.72, backgroundColor: color }} />
-      <View style={{ position: "absolute", top: size * 0.72 - head * 0.8, width: head, height: head, borderRightWidth: w, borderBottomWidth: w, borderColor: color, transform: [{ rotate: "45deg" }] }} />
-      <View style={{ position: "absolute", bottom: 0, width: size * 0.9, height: w, borderRadius: 1, backgroundColor: color }} />
-    </View>
-  );
-}
-
-// A round mark on a card's top-right corner that moves one copy to the other pile: a chevron down toward the side deck (shown below
-// the deck) on a deck card, up toward the deck on a side deck card. Faint while the move would be refused; a tap then says why.
-function MoveMark({ card, full, lookup }: { card: EditorCard; full: boolean; lookup: TitleLookup }) {
-  const palette = usePalette();
-  const t = useTableTokens();
-  const s = useUiScale();
-  const side = card.pile === "side";
-  const size = MARK_SIZE * s;
-  const slop = touchSlop(s, size);
-  const to = side ? "the deck" : "the side deck";
-  return (
-    <Pressable
-      testID={side ? `deck-move-side-${card.code}` : `deck-move-${card.code}`}
-      collapsable={false}
-      accessibilityRole="button"
-      accessibilityLabel={`Move ${card.count === 1 ? "the last copy" : "a copy"} of ${card.name} to ${to}`}
-      accessibilityState={{ disabled: full }}
-      hitSlop={{ top: slop, bottom: slop, left: slop, right: slop }}
-      onPress={() => announceDraftChange(moveDraftCard(draftAddOf(card), card.pile, lookup))}
-      style={{ position: "absolute", top: 4 * s, right: 4 * s, width: size, height: size }}
-    >
-      {({ pressed }) => (
-        <View
-          style={{
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: pressed ? t.pressed : palette.raised,
-            opacity: full ? 0.4 : 1,
-            boxShadow: dropShadowOf(t, 4, 10, 0.85),
-          }}
-        >
-          <MoveArrow up={side} color={palette.accent} size={14 * s} />
-        </View>
-      )}
-    </Pressable>
-  );
-}
-
 type DeckCardCellProps = {
   card: EditorCard;
   width: number;
@@ -253,7 +197,7 @@ export const DeckCardCell = memo(function DeckCardCell({ card, width, full, look
           <View style={{ width, height, borderRadius: cardCorner(width, height), overflow: "hidden", opacity: pressed ? 0.8 : 1, backgroundColor: palette.raised, boxShadow: dropShadowOf(t, 8, 18, 0.85) }}>
             <CardThumb code={card.code} imagesrc={card.imagesrc} width={width} height={height} />
             {loss || unowned ? (
-              <View className="absolute left-1 right-1 rounded-control px-1 py-0.5" style={{ top: (marked ? MARK_SIZE + 8 : 4) * s, backgroundColor: withAlphaHex(palette.night, 0.82) }}>
+              <View className="absolute left-1 right-1 rounded-control px-1 py-0.5" style={{ top: (marked ? MARK_HEIGHT + 8 : 4) * s, backgroundColor: withAlphaHex(palette.night, 0.82) }}>
                 <Text className={`text-center text-micro ${unowned ? "text-moon" : "text-muted"}`} numberOfLines={1}>
                   {unowned ? NOT_OWNED : loss}
                 </Text>
@@ -262,7 +206,7 @@ export const DeckCardCell = memo(function DeckCardCell({ card, width, full, look
           </View>
         )}
       </Pressable>
-      {marked ? <MoveMark card={card} full={moveFull} lookup={lookup} /> : null}
+      {marked ? <MoveMark add={draftAddOf(card)} pile={card.pile} count={card.count} full={moveFull} lookup={lookup} /> : null}
       <View className="absolute left-0 right-0 items-center" style={{ top: height - 22 * s }}>
         <CountStepper
           code={card.code}

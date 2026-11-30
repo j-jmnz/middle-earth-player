@@ -118,16 +118,13 @@ export default function DeckEditor() {
   const editorCards = useMemo(() => editorCardsOf(draft.cards, faces, "deck"), [draft.cards, faces]);
   const sideCards = useMemo(() => editorCardsOf(draft.side, faces, "side"), [draft.side, faces]);
   const sections = deckSections<EditorCard>(editorCards);
-  // Which cards' + is refused, once per change of the heroes or the cards: the grid's cells are not asked one by one on each render.
-  const refused = useMemo(
-    () => refusedCodes({ heroes: draft.heroes, cards: draft.cards, side: draft.side }, [...editorCards, ...sideCards], lookup),
-    [draft.heroes, draft.cards, draft.side, editorCards, sideCards, lookup],
-  );
-  // Which cards' move mark is refused (the other pile holds the title's copy limit), worked out with `refused`.
-  const moveRefused = useMemo(
-    () => moveRefusedCodes({ heroes: draft.heroes, cards: draft.cards, side: draft.side }, [...editorCards, ...sideCards], lookup),
-    [draft.heroes, draft.cards, draft.side, editorCards, sideCards, lookup],
-  );
+  // Which cards' + and move mark are refused, once per change of the heroes or the cards (the move mark when the other pile holds the
+  // title's copy limit): the grid's cells are not asked one by one on each render.
+  const { refused, moveRefused } = useMemo(() => {
+    const held = { heroes: draft.heroes, cards: draft.cards, side: draft.side };
+    const all = [...editorCards, ...sideCards];
+    return { refused: refusedCodes(held, all, lookup), moveRefused: moveRefusedCodes(held, all, lookup) };
+  }, [draft.heroes, draft.cards, draft.side, editorCards, sideCards, lookup]);
   // The loot deck the deck's contract takes from the side deck (The Burglar's Turn), read once per change of the cards.
   const loot = useMemo(() => deckLootRule(draft.cards), [draft.cards]);
   // Three, or the contract's limit: the heroes heading counts against it, and the empty hero slots fill up to it.
