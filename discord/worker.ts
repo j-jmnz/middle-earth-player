@@ -1,11 +1,12 @@
 // The Discord issue bot: a Cloudflare Worker that Discord calls at its Interactions Endpoint URL. A moderator runs
-// /issue in a thread, or Apps > Create GitHub issue on a message; the bot answers with a form filled from the report,
+// /issue in a thread, or Apps > Create GitHub issue on a message; the bot answers with a form filled from the report (a
+// bug report or an improvement idea),
 // and on submit it creates the issue in GITHUB_REPO and links it in the channel. GitHub's webhook calls /github, and the
 // bot posts each issue update beside the report (docs/discord-issues.md). The commands are answered in one server only
 // (GUILD_ID) and for a member who may manage messages there, whatever the server's command settings say.
 import { discord, DiscordError, editReply, type Context, type Env } from "./env.ts";
 import { handleGitHub } from "./github.ts";
-import { createIssue, failureReason, issueBody, issueForm, readForm } from "./issue.ts";
+import { createIssue, failureReason, IDEA, issueBody, issueForm, readForm } from "./issue.ts";
 import { loadReport, nameOf, postAt, sourceFromId, sourceToId, type SourceRef } from "./source.ts";
 import { verifyDiscordRequest } from "./verify.ts";
 
@@ -110,7 +111,8 @@ async function fileIssue(env: Env, interaction: Interaction, source: SourceRef, 
     const filedBy = interaction.member ? nameOf(interaction.member.user) : "a moderator";
     const issue = await createIssue(env, values, issueBody(values, report, filedBy, source));
     const number = `**[#${issue.number}](<${issue.url}>)**`;
-    const thanks = report ? `Thanks for the report, **${report.author}**!` : "Thanks for the report!";
+    const what = values.kind === IDEA ? "idea" : "report";
+    const thanks = report ? `Thanks for the ${what}, **${report.author}**!` : `Thanks for the ${what}!`;
     const posted = await postLink(env, source, `${thanks} It's now tracked as ${number} on GitHub. I'll post updates here.`, `#${issue.number} ${values.title}`);
     await editReply(env, interaction.token, doneMessage(number, posted));
   } catch (error) {

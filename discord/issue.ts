@@ -1,5 +1,5 @@
-// The form a moderator checks before the issue is made, and the issue itself. The three kinds are the issue templates'
-// labels (.github/ISSUE_TEMPLATE): bug, rules and accessibility.
+// The form a moderator checks before the issue is made, and the issue itself. The kinds are the issue templates' labels
+// (.github/ISSUE_TEMPLATE): bug, rules and accessibility for a problem, enhancement for an improvement idea.
 import { github, GitHubError, type Env } from "./env.ts";
 import { sourceMarker, TEXT_MAX, type Report, type SourceRef } from "./source.ts";
 
@@ -7,9 +7,13 @@ export const KINDS = [
   { value: "bug", label: "App bug", description: "A crash, a layout glitch, or anything that isn't about the rules" },
   { value: "rules", label: "Rules or card bug", description: "A card, keyword or rule doesn't work the way it's printed" },
   { value: "accessibility", label: "Accessibility barrier", description: "Something a player can't see, read, hear, reach or use" },
+  { value: "enhancement", label: "Improvement idea", description: "Something new, or a way to make the app better" },
 ] as const;
 
 export type Kind = (typeof KINDS)[number]["value"];
+
+/** The label of an improvement idea; every other kind is a problem report. */
+export const IDEA: Kind = "enhancement";
 
 // Discord component types (https://discord.com/developers/docs/components/reference).
 const STRING_SELECT = 3;
@@ -20,12 +24,12 @@ const LABEL = 18;
 export function issueForm(customId: string, report: Report) {
   return {
     custom_id: customId,
-    title: "Report a bug on GitHub",
+    title: "Create a GitHub issue",
     components: [
       { type: LABEL, label: "Issue title", component: { type: TEXT_INPUT, custom_id: "title", style: 1, min_length: 3, max_length: 256, required: true, value: report.title } },
       {
         type: LABEL,
-        label: "What kind of problem is it?",
+        label: "Is it a problem or an idea?",
         component: {
           type: STRING_SELECT,
           custom_id: "kind",
@@ -77,7 +81,8 @@ export function issueBody(values: FormValues, report: Report | null, filedBy: st
   const attachments = files.length
     ? ["", "### Attachments", "", ...files.map((file) => `- [${file.name}](${file.url})`), "", "_Discord attachment links expire after about a day. Drag a screenshot into a comment here to keep it._"]
     : [];
-  const from = report ? `Reported by **${report.author}** on [Discord](${report.link})` : "Reported on Discord";
+  const verb = values.kind === IDEA ? "Suggested" : "Reported";
+  const from = report ? `${verb} by **${report.author}** on [Discord](${report.link})` : `${verb} on Discord`;
   return [values.body, ...attachments, "", "---", `${from} · filed by **${filedBy}**`, sourceMarker(source)].join("\n");
 }
 
@@ -94,6 +99,6 @@ export function failureReason(error: unknown): string {
   if (error.status === 401) return "the GitHub token has expired or is wrong.";
   if (error.status === 403) return "the GitHub token isn't allowed to create issues in this repository.";
   if (error.status === 404) return "I couldn't find the repository, or the GitHub token can't see it.";
-  if (error.status === 422) return "GitHub didn't accept the title or a label. Check that the bug, rules and accessibility labels exist.";
+  if (error.status === 422) return "GitHub didn't accept the title or a label. Check that the bug, rules, accessibility and enhancement labels exist.";
   return `GitHub answered with an error (${error.status}). The Worker log has the details.`;
 }

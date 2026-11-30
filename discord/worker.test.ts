@@ -145,6 +145,24 @@ describe("Discord issue bot", () => {
     expect(told.body).toMatchObject({ content: expect.stringContaining("Done! I created **[#42](<https://github.com/owner/repo/issues/42>)** and posted it in a thread on the report.") });
   });
 
+  it("files an improvement idea with the enhancement label and thanks the player for the idea", async () => {
+    const calls = stubFetch({
+      "GET /channels/200": { id: "200", guild_id: "1" },
+      "GET /channels/200/messages/300": report,
+      "POST github/repos/owner/repo/issues": { number: 43, html_url: "https://github.com/owner/repo/issues/43" },
+      "POST /channels/200/messages/300/threads": { id: "300" },
+      "POST /channels/300/messages": {},
+      "PATCH /webhooks/100/t/messages/@original": {},
+    });
+    const idea = [{ custom_id: "title", value: "Show the threat total" }, { custom_id: "kind", values: ["enhancement"] }, { custom_id: "body", value: "Add it." }];
+    await run({ type: 5, token: "t", guild_id: "1", member: moderator, data: { custom_id: "issue:m:200:300", components: idea } });
+    const issue = calls.find((call) => call.url.includes("api.github.com"))!.body as { labels: string[]; body: string };
+    expect(issue.labels).toEqual(["enhancement"]);
+    expect(issue.body).toContain("Suggested by **Frodo** on [Discord]");
+    const link = calls.find((call) => call.method === "POST" && call.url.endsWith("/channels/300/messages"))!;
+    expect(link.body).toMatchObject({ content: expect.stringMatching(/^Thanks for the idea, \*\*Frodo\*\*!/) });
+  });
+
   it("tells the moderator when GitHub refuses the issue", async () => {
     const calls = stubFetch({ "GET /channels/200": { id: "200", guild_id: "1" }, "GET /channels/200/messages/300": report, "PATCH /webhooks/100/t/messages/@original": {} });
     const components = [{ custom_id: "title", value: "A bug" }, { custom_id: "kind", values: ["bug"] }, { custom_id: "body", value: "Text" }];

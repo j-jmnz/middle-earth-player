@@ -2,7 +2,7 @@
   {
     "name": "issue",
     "type": 1,
-    "description": "Turn this thread's bug report into a GitHub issue",
+    "description": "Turn this thread's bug report or idea into a GitHub issue",
     "options": [
       {
         "name": "replies",

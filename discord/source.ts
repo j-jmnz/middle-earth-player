@@ -80,7 +80,7 @@ async function messageReport(env: Env, guildId: string, channelId: string, messa
   if (!message) return null;
   const text = plainText(message);
   return {
-    title: titleFrom(text, `Bug report from ${nameOf(message.author)}`),
+    title: titleFrom(text, `Report from ${nameOf(message.author)}`),
     text: clip(text, TEXT_MAX),
     author: nameOf(message.author),
     link: linkTo(guildId, channelId, messageId),

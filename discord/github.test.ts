@@ -149,6 +149,18 @@ describe("issue updates", () => {
     expect(retired.map((call) => [call.url, call.body])).toEqual([["https://api.github.com/repos/owner/repo/issues/42", { body: "Text\n<!-- discord released issue:m:200:300 -->" }]]);
   });
 
+  it("tells an idea's report that a release has the change", async () => {
+    const calls = stubFetch({
+      "GET api.github.com/repos/owner/repo/issues/42": { ...fromMessage, labels: [{ name: "enhancement" }] },
+      "GET discord.com/channels/300": { id: "300", type: 11, parent_id: "200" },
+      "POST discord.com/channels/300/messages": {},
+      "PATCH api.github.com/repos/owner/repo/issues/42": {},
+    });
+    const release = { tag_name: "v0.4.0", html_url: "x", body: "- Show the threat total (closes #42)", prerelease: false, draft: false };
+    await run(await delivery("release", { action: "published", release }));
+    expect(calls.find((call) => call.method === "POST")!.body.content).toMatch(/^🚀 The change for \*\*\[#42\]/);
+  });
+
   it("posts nothing more once the release is posted", async () => {
     const calls = stubFetch({});
     const released = { ...fromMessage, body: "Text\n<!-- discord released issue:m:200:300 -->" };
@@ -162,6 +174,12 @@ describe("issue updates", () => {
     stubFetch({ "GET discord.com/channels/300": { id: "300", type: 11, parent_id: "200" }, "POST discord.com/channels/300/messages": new Response("Missing Permissions", { status: 403 }) });
     const response = await run(await delivery("issues", { action: "reopened", issue: fromMessage }));
     expect(response.status).toBe(500);
+  });
+
+  it("words the updates of an improvement idea as a change, not a fix", async () => {
+    const idea = { ...fromMessage, labels: [{ name: "enhancement" }] };
+    expect(issueMessage("issues", { action: "closed", issue: { ...idea, state_reason: "completed" } })).toContain("is done! It will be in the next app update");
+    expect(issueMessage("issues", { action: "closed", issue: { ...idea, state_reason: "duplicate" } })).toContain("was already suggested");
   });
 
   it("words each closing reason and reads the release notes' issue list", () => {

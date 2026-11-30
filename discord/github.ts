@@ -1,7 +1,7 @@
 // Issue updates from GitHub to Discord. The repository's webhook posts to /github; each delivery is signed with
 // GITHUB_WEBHOOK_SECRET (HMAC-SHA256 of the raw body). An issue the bot made carries its Discord source in its body
 // (sourceMarker), so the update goes beside the report: closed, reopened, a new comment, and the release that ships
-// the fix, after which the bot stops following the issue (docs/discord-issues.md, Issue updates). Anyone can write a
+// the fix or the idea, after which the bot stops following the issue (docs/discord-issues.md, Issue updates). Anyone can write a
 // marker in an issue of their own, so the bot follows one only in an issue that its own account wrote
 // (GITHUB_ISSUE_AUTHOR): a stranger's issue never makes it post.
 import { github, type Env } from "./env.ts";
@@ -16,6 +16,7 @@ interface Issue {
   body?: string | null;
   user?: { login: string } | null;
   state_reason?: string | null;
+  labels?: { name: string }[];
   pull_request?: unknown;
 }
 
@@ -71,15 +72,23 @@ function named(issue: Issue): string {
   return `**[#${issue.number}](<${issue.html_url}>)**`;
 }
 
+// Whether the issue is an improvement idea (the enhancement label: discord/issue.ts, KINDS) rather than a problem report.
+// The label is read when the event comes, so a maintainer who relabels the issue changes the wording too.
+function isIdea(issue: Issue): boolean {
+  return (issue.labels ?? []).some((label) => label.name === "enhancement");
+}
+
 /** The message an issue event posts, or null for an event the bot does not report. */
 export function issueMessage(event: string, delivery: Delivery): string | null {
   const { action, issue, comment } = delivery;
   if (!issue || issue.pull_request) return null;
   if (event === "issues" && action === "closed") {
     if (issue.state_reason === "not_planned") return `${named(issue)} has been closed without a change for now. The issue on GitHub explains why.`;
-    if (issue.state_reason === "duplicate") return `${named(issue)} was already reported in another issue, so it's closed as a duplicate. Follow the link on GitHub for updates.`;
+    const idea = isIdea(issue);
+    if (issue.state_reason === "duplicate") return `${named(issue)} was already ${idea ? "suggested" : "reported"} in another issue, so it's closed as a duplicate. Follow the link on GitHub for updates.`;
     // The release workflow closes the issues a release settles (docs/releasing.md, Issue comments); the release post says so.
     if (delivery.sender?.login === RELEASE_BOT) return null;
+    if (idea) return `🎉 Good news: ${named(issue)} is done! It will be in the next app update, and I'll let you know here when it's out.`;
     return `🎉 Good news: ${named(issue)} is fixed! The fix will be in the next app update, and I'll let you know here when it's out.`;
   }
   if (event === "issues" && action === "reopened") return `${named(issue)} has been reopened. We're taking another look.`;
@@ -104,7 +113,8 @@ async function postRelease(env: Env, release: NonNullable<Delivery["release"]>):
     const issue = await github<Issue>(env, "GET", `/repos/${env.GITHUB_REPO}/issues/${number}`);
     const source = followedSource(env, issue);
     if (!issue?.body || !source) continue;
-    const message = `🚀 The fix for ${named(issue)} is out in **${release.tag_name}**! Update the app to get it. [Release notes](<${release.html_url}>)`;
+    const change = isIdea(issue) ? "The change for" : "The fix for";
+    const message = `🚀 ${change} ${named(issue)} is out in **${release.tag_name}**! Update the app to get it. [Release notes](<${release.html_url}>)`;
     await postAt(env, source, message, threadName(issue));
     await github(env, "PATCH", `/repos/${env.GITHUB_REPO}/issues/${number}`, { body: retiredBody(issue.body) });
   }

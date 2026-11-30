@@ -1,22 +1,22 @@
 # Discord issue bot
 
-The Discord issue bot makes a GitHub issue in this repository from a bug report on the project's Discord server. It is not part of the app: it is a Cloudflare Worker in `discord/`, and `.oxlintrc.json` forbids it any import from `src/`.
+The Discord issue bot makes a GitHub issue in this repository from a bug report or an improvement idea on the project's Discord server. It is not part of the app: it is a Cloudflare Worker in `discord/`, and `.oxlintrc.json` forbids it any import from `src/`.
 
 ## What it does
 
 - **On a thread or a forum post.** Type `/issue` in the thread. The bot reads the first message of the thread (for a thread made from a channel message, that message). Set `replies` to `True` to put the thread's replies in the issue as well, as quotes (at most 50).
 - **On one message.** Right-click the message (long-press on a phone) and select **Apps → Create GitHub issue**.
 
-Both commands open the same form: a title, the type and the report text. The type is the issue template's label: `bug` (App bug), `rules` (Rules or card bug) or `accessibility` (Accessibility barrier). You can change each field. When you submit, the bot:
+Both commands open the same form: a title, the type and the report text. The type is the issue template's label: `bug` (App bug), `rules` (Rules or card bug), `accessibility` (Accessibility barrier) or `enhancement` (Improvement idea). You can change each field. When you submit, the bot:
 
 1. Creates the issue in `GITHUB_REPO` (`discord/wrangler.toml`) with the label.
-2. Adds the report's attachments as links, the reporter's Discord name, a link to the Discord message or thread, and your name.
-3. Starts a thread on the report message, named for the issue (`#42 Gandalf costs 5`), and thanks the reporter there with the issue link. For `/issue`, it posts in the thread that you ran it in.
+2. Adds the report's attachments as links, the reporter's Discord name ("Reported by", or "Suggested by" for an idea), a link to the Discord message or thread, and your name.
+3. Starts a thread on the report message, named for the issue (`#42 Gandalf costs 5`), and thanks the reporter there (for the report, or for the idea) with the issue link. For `/issue`, it posts in the thread that you ran it in.
 4. Tells you, in a message only you see, that it created the issue or why it could not.
 
 ## Issue updates
 
-After that, the bot posts each change of the issue in the same thread. If the thread is archived, the post opens it again. When the bot cannot start a thread (the report message is already inside a thread or a forum post, or the bot has no Create Public Threads permission), it replies to the report message.
+After that, the bot posts each change of the issue in the same thread. For an issue with the `enhancement` label, the messages say "done" and "change" where they say "fixed" and "fix" for a problem. The bot reads the label when the event comes, so if you change the label on GitHub, the messages change too. If the thread is archived, the post opens it again. When the bot cannot start a thread (the report message is already inside a thread or a forum post, or the bot has no Create Public Threads permission), it replies to the report message.
 
 | GitHub event | Message in Discord |
 | --- | --- |
@@ -176,7 +176,7 @@ The commands are for members with the **Manage Messages** permission (`default_m
 
 1. Find the report in Discord.
 2. In its thread or forum post, type `/issue`. For one message, right-click it and select **Apps → Create GitHub issue**.
-3. Check the title, select the type and edit the text. Remove anything that is not part of the bug.
+3. Check the title, select the type (a problem, or **Improvement idea**) and edit the text. Remove anything that is not part of the report.
 4. Select **Submit**. The bot replies with the issue link.
 
 ## Find a problem
@@ -189,7 +189,7 @@ The commands are for members with the **Manage Messages** permission (`default_m
 - **"That report isn't in a channel of this server that I can see".** The bot cannot see the report's channel. Give its role access to the channel.
 - **"I couldn't read that message".** The bot cannot see the channel, or **Message Content Intent** is off.
 - **"The GitHub token has expired or is wrong", or "isn't allowed to create issues".** The GitHub token expired or has no Issues write permission for this repository.
-- **"GitHub didn't accept the title or a label".** The title is not valid, or a label is missing: the repository must have the labels `bug`, `rules` and `accessibility`.
+- **"GitHub didn't accept the title or a label".** The title is not valid, or a label is missing: the repository must have the labels `bug`, `rules`, `accessibility` and `enhancement`.
 - **"Something went wrong on my side" or another GitHub error.** Run `npx wrangler tail` and try again: the log has the full error.
 - **No issue update in Discord.** On GitHub, open **Settings → Webhooks**, select the webhook and read **Recent Deliveries**. `401` means that `GITHUB_WEBHOOK_SECRET` and the webhook's secret are different. `500` shows the error: for example, the bot cannot post in that channel. `Nothing to post.` means that the bot did not make that issue (its author is not the `GITHUB_ISSUE_AUTHOR` account), the marker line was deleted, or the event is not one in Issue updates. You can send a failed delivery again with **Redeliver**.
 - **No release announcement.** The `RELEASES_CHANNEL_ID` secret is not set or names another channel, the bot cannot post or embed links in that channel, or the release is a prerelease. The release delivery in **Recent Deliveries** says "Announced the release…" when the bot posted it, and shows the error when it failed. If you send a failed release delivery again, the reports that already got their release post get it a second time.
