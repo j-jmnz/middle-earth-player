@@ -339,7 +339,7 @@ export function dockFor(
         const intent: PlayerIntent = { type: "Trigger", cardId: item.cardId, effectId: item.effectId };
         const purpose = { kind: "trigger" as const, cardId: item.cardId, effectId: item.effectId, ...(item.cancels ? { cancels: true as const } : {}) };
         const action: DockAction = item.pay ? { kind: "open", sheet: paySheet(table.game, table.names, item.pay, purpose) } : { kind: "intent", intent };
-        // An ability that can lose the game asks twice, with the loss named (item.caution). A paid cancel says what the tap does ("prevent", cancel-sheet.ts).
+        // An ability that can lose the game asks twice, with the loss named (item.caution). A paid cancel says what the tap does ("prevent", pay.ts).
         const use = item.cancels ? "Pay to prevent" : "Use";
         primary = item.caution ? { label: use, action, arm: true, armed: item.caution, testID: "sheet-primary" } : { label: use, action, arm: false, testID: "sheet-primary" };
         if (sheet.pass) secondary.push(PASS(sheet.pass, "sheet-pass", sheet.passCaution ?? `Tap again: ${sheet.pass.toLowerCase()} without it`));

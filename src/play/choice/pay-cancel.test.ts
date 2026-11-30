@@ -11,7 +11,7 @@ import { legalIntents, type ScenarioState } from "../../rules/engine/reduce.ts";
 import { FRODO, SAM } from "../../../test/harness/scene.ts";
 import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { keepBranchWords, keepChooseNote } from "../words/keep-or-discard.ts";
-import { cancelCost } from "./cancel-sheet.ts";
+import { cancelCost } from "./pay.ts";
 import type { SheetNames } from "./sheet-types.ts";
 import { sheetFor } from "./sheets.ts";
 import { choiceFor, dockFor } from "./table-choice.ts";

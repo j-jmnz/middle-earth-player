@@ -2,7 +2,7 @@
 //
 // A Forced effect that discards its own card unless its controller pays to cancel it ("Forced: At the end of the refresh phase, discard Gandalf from play. You may
 // raise your threat by 2 to cancel this effect."): a Choose of two options, one that only discards the card and one that pays. Each row says what it does to the
-// card, so the cost does not read as an effect of its own. The paid cancel of an encounter card's own effect is a cancel offer instead (play/choice/cancel-sheet.ts).
+// card, so the cost does not read as an effect of its own. The paid cancel of an encounter card's own effect is a cancel offer instead (play/choice/pay.ts).
 import type { Instruction } from "../../catalog/boundary.ts";
 
 type ChooseInstruction = Extract<Instruction, { verb: "Choose" }>;
