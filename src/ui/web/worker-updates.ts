@@ -36,9 +36,9 @@ export type ContainerLike = {
   removeEventListener(type: "controllerchange", listener: () => void): void;
 };
 
-/** What the page gives the module: the worker container (absent in a browser without service workers), the reload, and a call for the page coming back to the front. */
+/** What the page gives the module: `navigator.serviceWorker` (absent in a browser without service workers), the reload, and a call for the page coming back to the front. */
 export type WorkerHost = {
-  container: ContainerLike | undefined;
+  workers: ContainerLike | undefined;
   reload(): void;
   onVisible(listener: () => void): () => void;
 };
@@ -90,9 +90,9 @@ function quietly(work: Promise<unknown>): void {
  * A browser without service workers does nothing.
  */
 export function startWorkerUpdates(host: WorkerHost, warn: (message: string) => void): () => void {
-  const { container } = host;
-  if (!container) return () => undefined;
-  const hadController = container.controller != null;
+  const { workers } = host;
+  if (!workers) return () => undefined;
+  const hadController = workers.controller != null;
   let stopped = false;
   let reloading = false;
   let reloadWhenFree = false;
@@ -110,8 +110,8 @@ export function startWorkerUpdates(host: WorkerHost, warn: (message: string) => 
     if (workerUpdates.getState().gameOnScreen) reloadWhenFree = true;
     else reload();
   };
-  container.addEventListener("controllerchange", onControllerChange);
-  cleanups.push(() => container.removeEventListener("controllerchange", onControllerChange));
+  workers.addEventListener("controllerchange", onControllerChange);
+  cleanups.push(() => workers.removeEventListener("controllerchange", onControllerChange));
 
   const unsubscribe = workerUpdates.subscribe((state, previous) => {
     if (reloadWhenFree && previous.gameOnScreen && !state.gameOnScreen) reload();
@@ -121,7 +121,7 @@ export function startWorkerUpdates(host: WorkerHost, warn: (message: string) => 
   // A worker that has installed while another controls the page is an update: it waits.
   const track = (worker: WorkerLike): void => {
     const check = (): void => {
-      if (stopped || worker.state !== "installed" || container.controller == null) return;
+      if (stopped || worker.state !== "installed" || workers.controller == null) return;
       waitingWorker = worker;
       workerUpdates.setState({ waiting: true });
     };
@@ -131,7 +131,7 @@ export function startWorkerUpdates(host: WorkerHost, warn: (message: string) => 
   };
 
   const timer = setTimeout(() => {
-    container.register(`/${WORKER_FILE}`, { scope: "/", updateViaCache: "none" }).then(
+    workers.register(`/${WORKER_FILE}`, { scope: "/", updateViaCache: "none" }).then(
       (registration) => {
         if (stopped) return;
         if (registration.waiting) track(registration.waiting);
@@ -157,10 +157,10 @@ export function startWorkerUpdates(host: WorkerHost, warn: (message: string) => 
   };
 }
 
-/** The browser's own host: the page's service worker container, its reload, and the page returning to the front. */
+/** The browser's own host: `navigator.serviceWorker`, its reload, and the page returning to the front. */
 export function browserHost(): WorkerHost {
   return {
-    container: typeof navigator !== "undefined" && "serviceWorker" in navigator ? (navigator.serviceWorker as unknown as ContainerLike) : undefined,
+    workers: typeof navigator !== "undefined" && "serviceWorker" in navigator ? (navigator.serviceWorker as unknown as ContainerLike) : undefined,
     reload: () => window.location.reload(),
     onVisible: (listener) => {
       const heard = (): void => {

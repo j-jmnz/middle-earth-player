@@ -63,14 +63,14 @@ class FakeContainer extends Emitter implements ContainerLike {
   }
 }
 
-let container: FakeContainer;
+let workers: FakeContainer;
 let reloads: number;
 let visible: (() => void) | null;
 let stop: () => void;
 
 function start(): void {
   const host: WorkerHost = {
-    container,
+    workers,
     reload: () => {
       reloads += 1;
     },
@@ -91,7 +91,7 @@ async function registered(): Promise<void> {
 beforeEach(() => {
   vi.useFakeTimers();
   resetWorkerUpdates();
-  container = new FakeContainer();
+  workers = new FakeContainer();
   reloads = 0;
   visible = null;
 });
@@ -104,36 +104,36 @@ afterEach(() => {
 describe("registering the worker", () => {
   it("registers after the first paint's delay, at the root, with the script always asked for", async () => {
     start();
-    expect(container.registered).toEqual([]);
+    expect(workers.registered).toEqual([]);
     await registered();
-    expect(container.registered).toEqual([{ url: "/sw.js", options: { scope: "/", updateViaCache: "none" } }]);
+    expect(workers.registered).toEqual([{ url: "/sw.js", options: { scope: "/", updateViaCache: "none" } }]);
   });
 
   it("does nothing in a browser without service workers", () => {
-    const host: WorkerHost = { container: undefined, reload: () => undefined, onVisible: () => () => undefined };
+    const host: WorkerHost = { workers: undefined, reload: () => undefined, onVisible: () => () => undefined };
     expect(() => startWorkerUpdates(host, () => undefined)()).not.toThrow();
   });
 
   it("cancels the registration, the listeners and the timers when stopped", async () => {
     start();
     await registered();
-    expect(container.count("controllerchange")).toBe(1);
-    expect(container.registration.count("updatefound")).toBe(1);
+    expect(workers.count("controllerchange")).toBe(1);
+    expect(workers.registration.count("updatefound")).toBe(1);
     stop();
-    expect(container.count("controllerchange")).toBe(0);
-    expect(container.registration.count("updatefound")).toBe(0);
+    expect(workers.count("controllerchange")).toBe(0);
+    expect(workers.registration.count("updatefound")).toBe(0);
     expect(visible).toBeNull();
-    container.registration.updates = 0;
+    workers.registration.updates = 0;
     await vi.advanceTimersByTimeAsync(UPDATE_EVERY_MS * 2);
-    expect(container.registration.updates).toBe(0);
+    expect(workers.registration.updates).toBe(0);
   });
 
   it("says when the registration fails and goes on", async () => {
     const warn = vi.fn();
-    container.register = async () => {
+    workers.register = async () => {
       throw new Error("no https");
     };
-    stop = startWorkerUpdates({ container, reload: () => undefined, onVisible: () => () => undefined }, warn);
+    stop = startWorkerUpdates({ workers, reload: () => undefined, onVisible: () => () => undefined }, warn);
     await registered();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("no https"));
   });
@@ -141,20 +141,20 @@ describe("registering the worker", () => {
 
 describe("a newer worker", () => {
   it("is offered once it has installed behind a controlling worker, and not before", async () => {
-    container.controller = {};
+    workers.controller = {};
     start();
     await registered();
     const worker = new FakeWorker();
-    container.registration.installing = worker;
-    container.registration.emit("updatefound");
+    workers.registration.installing = worker;
+    workers.registration.emit("updatefound");
     expect(workerUpdates.getState().waiting).toBe(false);
     worker.become("installed");
     expect(workerUpdates.getState().waiting).toBe(true);
   });
 
   it("is offered when it was already waiting at registration", async () => {
-    container.controller = {};
-    container.registration.waiting = Object.assign(new FakeWorker(), { state: "installed" });
+    workers.controller = {};
+    workers.registration.waiting = Object.assign(new FakeWorker(), { state: "installed" });
     start();
     await registered();
     expect(workerUpdates.getState().waiting).toBe(true);
@@ -164,19 +164,19 @@ describe("a newer worker", () => {
     start();
     await registered();
     const worker = new FakeWorker();
-    container.registration.installing = worker;
-    container.registration.emit("updatefound");
+    workers.registration.installing = worker;
+    workers.registration.emit("updatefound");
     worker.become("installed");
     expect(workerUpdates.getState().waiting).toBe(false);
   });
 
   it("is told to take over by Reload and nothing else does", async () => {
-    container.controller = {};
+    workers.controller = {};
     start();
     await registered();
     const worker = new FakeWorker();
-    container.registration.installing = worker;
-    container.registration.emit("updatefound");
+    workers.registration.installing = worker;
+    workers.registration.emit("updatefound");
     worker.become("installed");
     expect(worker.messages).toEqual([]);
     applyWorkerUpdate();
@@ -187,9 +187,9 @@ describe("a newer worker", () => {
     start();
     await registered();
     visible?.();
-    expect(container.registration.updates).toBe(1);
+    expect(workers.registration.updates).toBe(1);
     await vi.advanceTimersByTimeAsync(UPDATE_EVERY_MS);
-    expect(container.registration.updates).toBe(2);
+    expect(workers.registration.updates).toBe(2);
   });
 
   it("can be closed for this run", () => {
@@ -200,18 +200,18 @@ describe("a newer worker", () => {
 
 describe("a changed controller", () => {
   it("reloads a page that had a controller at once", async () => {
-    container.controller = {};
+    workers.controller = {};
     start();
     await registered();
-    container.emit("controllerchange");
-    container.emit("controllerchange");
+    workers.emit("controllerchange");
+    workers.emit("controllerchange");
     expect(reloads).toBe(1);
   });
 
   it("does not reload for the first worker claiming a page that had none", async () => {
     start();
     await registered();
-    container.emit("controllerchange");
+    workers.emit("controllerchange");
     expect(reloads).toBe(0);
   });
 
@@ -219,16 +219,16 @@ describe("a changed controller", () => {
     start();
     await registered();
     applyWorkerUpdate();
-    container.emit("controllerchange");
+    workers.emit("controllerchange");
     expect(reloads).toBe(1);
   });
 
   it("waits for the game on screen to go, then reloads", async () => {
-    container.controller = {};
+    workers.controller = {};
     start();
     await registered();
     setGameOnScreen(true);
-    container.emit("controllerchange");
+    workers.emit("controllerchange");
     expect(reloads).toBe(0);
     setGameOnScreen(true);
     expect(reloads).toBe(0);
@@ -237,7 +237,7 @@ describe("a changed controller", () => {
   });
 
   it("does not reload when the game goes with no change pending", async () => {
-    container.controller = {};
+    workers.controller = {};
     start();
     await registered();
     setGameOnScreen(true);

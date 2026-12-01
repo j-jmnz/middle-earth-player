@@ -137,7 +137,8 @@ Scripts are grouped as `pnpm <group> <command> [args]`, and running `pnpm <group
 | `pnpm assets capture --build` | Takes the README's screenshots on the iOS simulators. It needs macOS, Xcode and Maestro. |
 | `pnpm assets showcase [--publish]` | Turns the captures into the README's images and a contact sheet. `--publish` replaces the `showcase` branch with them. |
 | `pnpm assets banner` | Draws the README's banner in both themes (`.github/readme/banner-*.webp`) from the tablet stills, the icon and the app's fonts. |
-| `pnpm webapp build` | Writes the web export with Cloudflare's headers, page list and ignore file to `webapp/build/web` (The web app on Cloudflare). `--skip-assets`, `--optional`, `--skip-export`. |
+| `pnpm webapp build` | Writes the web export with Cloudflare's headers, page list, ignore file and service worker to `webapp/build/web` (The web app on Cloudflare). `--skip-assets`, `--optional`, `--skip-export`, `--e2e` (the seeded export, in `webapp/build/web-e2e`). |
+| `pnpm webapp smoke` | Checks a built export in Chromium: isolation, the service worker, offline play, one page at a time, an update (The web app on Cloudflare). `--dir`, `--url`. |
 | `pnpm desktop dev` | Opens the Electron shell on the Metro web server (`localhost:8081`, allowed in this mode only). |
 | `pnpm desktop build` | Writes the web export (`EXPO_PUBLIC_DESKTOP=1`) and the shell's bundle to `desktop/build`, after `pnpm assets`. `--skip-assets` leaves the packs, `--optional` lets one fail. |
 | `pnpm desktop pack` | Runs electron-builder for this OS into `desktop/out`; `APP_VERSION` sets the version, `--skip-build` packs the last build and `--dir` makes the unpacked app only. |
