@@ -33,6 +33,7 @@ import { boardUnlit, fightOf, highlightKeys, highlightOf, playedCard } from "../
 import { listedOnPaper, pickResult } from "./pick-route.ts";
 import { listsResponses, tapAction, tapRoute, trayOpen } from "./tray-logic.ts";
 import { sheetFor } from "./sheets.ts";
+import { handCopies, offeredFor } from "../canvas/hand-copies.ts";
 import { effectById } from "../../rules/windows/listen.ts";
 import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState, TableStore } from "../store/store.ts";
 import type { LayoutOptions } from "../layout/layout.ts";
@@ -126,6 +127,8 @@ export function useTableChoice({
   const reader = useScreenReader() || readerMode;
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [held, setHeld] = useState<Choice | null>(null);
+  // The hand copy the player tapped for the offered copy it stands for, in the moment `key` (hand-copies.ts).
+  const [tappedCopy, setTappedCopy] = useState<{ key: string; offered: string; copy: string } | null>(null);
   const [folded, setFolded] = useState<string | null>(null);
   // The sheet the player asked to see listed on paper.
   const [listed, setListed] = useState<string | null>(null);
@@ -178,7 +181,8 @@ export function useTableChoice({
   // The canvas's props keep their identity while their contents are the same, so a change elsewhere in the game (a threat)
   // does not draw the table again (docs/architecture.md, State). Card ids carry no commas.
   // The board glows, dims and marks the sheet's own cards whenever any of them is drawn on the table, the tray open or not (boardUnlit).
-  const { glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey } = highlightKeys({ game, seat: acting, sheet, choice, panel: boardUnlit(panel, sheet, onTable) });
+  const shown = tappedCopy?.key === sheet.key ? tappedCopy : null;
+  const { glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey } = highlightKeys({ game, seat: acting, sheet, choice, panel: boardUnlit(panel, sheet, onTable), shown });
   const highlight = useMemo((): TableHighlight => highlightOf({ glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey }), [glow, pickedKey, share, dim, markKey, mutedKey, keepKey]);
   const fightNow = fightPreview(game, sheet, choice);
   const fightKey = fightNow ? `${fightNow.enemyId}:${fightNow.kind}:${fightNow.ids.join(",")}` : "";
@@ -334,13 +338,16 @@ export function useTableChoice({
   const onTap = useCallback(
     (cardId: string) => {
       touchReader(cardId);
+      // A hand copy the engine did not offer picks the offered copy of the same card, and wears the mark (hand-copies.ts).
+      const target = offeredFor(handCopies(game, tappable(sheet)), cardId);
       // A card of the open sheet glows on the table while the tray lists it (a Response listed beside Pass, or any choice in the open
       // tray), and a tap on it picks it through the same pick as its tray row, so the tray's selection and the board stay in step; a tap
       // on any other card folds the tray.
-      const answers = (responses || panelOpen) && tappable(sheet).has(cardId);
+      const answers = (responses || panelOpen) && tappable(sheet).has(target);
       // A facedown card of The Steward's Fear's underworld stack opens the location it lies under; no other facedown card opens anything.
       const host = stackHost(game, cardId);
-      const action = tapAction({ panelOpen, reader, cardId, peeking, faceDown: hidesFace(game.cards[cardId]) && !isDead(game.cards[cardId]) && !isLooked(game, cardId) && host == null, answers }, pick);
+      const action = tapAction({ panelOpen, reader, cardId: target, peeking, faceDown: hidesFace(game.cards[cardId]) && !isDead(game.cards[cardId]) && !isLooked(game, cardId) && host == null, answers }, pick);
+      if (action === "picked") setTappedCopy(target === cardId ? null : { key: sheet.key, offered: target, copy: cardId });
       if (action === "fold") setFolded(sheet.key);
       else if (action === "pile") onPile(cardId.slice(5));
       else if (action === "preview") onPreview(host ?? cardId);
@@ -350,6 +357,7 @@ export function useTableChoice({
   const onTile = useCallback(
     (id: string) => {
       touchReader(id);
+      setTappedCopy(null);
       void pick(id);
     },
     [pick, touchReader],

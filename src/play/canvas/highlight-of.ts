@@ -6,22 +6,27 @@ import type { ScenarioState } from "../store/store.ts";
 import type { LayoutOptions } from "../layout/layout.ts";
 import type { OptionMark, Sheet } from "../choice/sheet-types.ts";
 import type { TableHighlight } from "./table-canvas-types.ts";
+import { handCopies } from "./hand-copies.ts";
 
 export type HighlightKeys = { glow: string; picked: string; share: TableHighlight["share"]; dim: boolean; marks: string; muted: string; keep: string };
 
-export function highlightKeys({ game, seat, sheet, choice, panel }: { game: ScenarioState; seat: number; sheet: Sheet; choice: Choice; panel: boolean }): HighlightKeys {
+// `shown`: the hand copy the player tapped for the offered copy it stands for (hand-copies.ts), which wears the picked mark.
+export function highlightKeys({ game, seat, sheet, choice, panel, shown }: { game: ScenarioState; seat: number; sheet: Sheet; choice: Choice; panel: boolean; shown?: { offered: string; copy: string } | null }): HighlightKeys {
   // A card the seat may play from its discard pile is not drawn on the table: the pile glows, and its list plays it. While the
   // table peeks at the other seat's pile nothing glows (the canvas draws NO_HIGHLIGHT, peek.ts).
   const pile = discardPlays(game, seat, sheet).length > 0 ? ["pile:discard"] : [];
-  const glow = panel ? "" : [...tappable(sheet), ...pile].join(",");
+  // Every hand copy of an offered card glows with it: the engine offers one copy of a card in a hand (hand-copies.ts).
+  const offered = tappable(sheet);
+  const copies = [...handCopies(game, offered).keys()];
+  const glow = panel ? "" : [...offered, ...copies, ...pile].join(",");
   // In planning, the hand cards that cannot be played now are dimmed, so the player sees which can (a tap says why not).
   const muted = !panel && sheet.kind === "window" && game.mode === "planning" ? (game.seats[seat]?.hand ?? []).filter((id) => !sheet.plays.includes(id)).join(",") : "";
   const marks = (panel ? [] : optionMarksOf(sheet)).map(([id, mark]) => `${id}=${mark.icon}:${mark.value}:${mark.danger ? 1 : 0}`).join(",");
-  const pickedNow = [...marked(sheet, choice)];
+  const pickedNow = [...marked(sheet, choice)].map(([id, amount]): [string, number] => [shown != null && id === shown.offered ? shown.copy : id, amount]);
   return {
     glow,
     // Not cleared by the open tray: a fold that took these would leave the moment unable to get back to the table.
-    keep: [...tappable(sheet), ...pickedNow.map(([id]) => id)].join(","),
+    keep: [...offered, ...copies, ...pickedNow.map(([id]) => id)].join(","),
     picked: pickedNow.map(([id, amount]) => `${id}=${amount}`).join(","),
     share: sheet.kind === "distribute" ? (sheet.purpose.kind === "archery" ? "damage" : "pay") : null,
     // A pick (a defender, a location, a payment) dims what it does not ask about; the action window does not.
