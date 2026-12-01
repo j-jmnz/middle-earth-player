@@ -1,0 +1,142 @@
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { BACKGROUND_FILL_LIMIT, keepWhole, respondTo } from "./fetch-handler.ts";
+import { config, FakeCaches, network, ORIGIN } from "./test-kit.ts";
+import { stored } from "./answer.ts";
+
+const SHELL = "mep-shell-v1";
+const FILES = "mep-files";
+const PICTURE = "assets/assets/scans/00001.aaa.jpg";
+const LOOP = "assets/assets/music/menu.bbb.m4a";
+
+let caches: FakeCaches;
+let net: ReturnType<typeof network>;
+let work: Promise<unknown>[];
+
+async function shellHas(path: string, body: string, type = "text/html"): Promise<void> {
+  await (await caches.open(SHELL)).put(`${ORIGIN}/${path}`, stored(new Blob([body]), type, "h"));
+}
+
+// A Request cannot be made in navigate mode, so a navigation is a request whose mode is set on the object.
+function ask(path: string, init: RequestInit & { navigate?: boolean } = {}): Promise<Response> | null {
+  const request = new Request(`${ORIGIN}${path}`, init);
+  if (init.navigate) Object.defineProperty(request, "mode", { value: "navigate" });
+  return respondTo(request, config(), { caches, fetch: net.fetch, origin: ORIGIN }, (promise) => work.push(promise));
+}
+const settled = () => Promise.all(work);
+
+beforeEach(() => {
+  caches = new FakeCaches();
+  net = network({ [`/${PICTURE}`]: "PICTURE-BYTES", [`/${LOOP}`]: "0123456789" });
+  work = [];
+});
+
+describe("the worker's answers", () => {
+  it("answers a shell file from the shell cache with the site's isolation headers", async () => {
+    await shellHas("_expo/static/js/web/entry-1.js", "console.log(1)", "text/javascript");
+    const response = await ask("/_expo/static/js/web/entry-1.js");
+    expect(await response?.text()).toBe("console.log(1)");
+    expect(response?.headers.get("content-type")).toBe("text/javascript");
+    expect(response?.headers.get("cross-origin-opener-policy")).toBe("same-origin");
+    expect(response?.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(response?.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+    expect(response?.headers.get("content-security-policy")).toBe("default-src 'none'");
+    expect(net.requests).toEqual([]);
+  });
+
+  it("answers a navigation with its page, a route with a parameter with its page, and the rest with the not-found page and a 404", async () => {
+    await shellHas("index.html", "home");
+    await shellHas("settings/index.html", "settings");
+    await shellHas("table/%5BsaveId%5D.html", "table");
+    await shellHas("%2Bnot-found.html", "lost");
+    for (const [path, body, status] of [["/", "home", 200], ["/settings", "settings", 200], ["/settings/", "settings", 200], ["/table/abc", "table", 200], ["/nowhere", "lost", 404]] as const) {
+      const response = await ask(path, { navigate: true });
+      expect(response?.status, path).toBe(status);
+      expect(await response?.text(), path).toBe(body);
+      expect(response?.headers.get("cross-origin-embedder-policy"), path).toBe("require-corp");
+    }
+    expect(net.requests).toEqual([]);
+  });
+
+  it("leaves another origin, another method and an unknown path to the network", () => {
+    expect(respondTo(new Request("https://ringsdb.com/api/public/decklist/1"), config(), { caches, fetch: net.fetch, origin: ORIGIN }, () => undefined)).toBeNull();
+    expect(ask("/_expo/static/js/web/entry-1.js", { method: "POST" })).toBeNull();
+    expect(ask("/api/unknown")).toBeNull();
+    expect(ask("/assets/assets/scans/unlisted.jpg")).toBeNull();
+  });
+
+  it("falls back to the network for a shell file the cache lacks", async () => {
+    net.files.set("/_expo/static/js/web/entry-1.js", "from network");
+    expect(await (await ask("/_expo/static/js/web/entry-1.js"))?.text()).toBe("from network");
+    expect(net.requests).toHaveLength(1);
+  });
+});
+
+describe("the large files", () => {
+  it("fetches a file on a miss, answers it and keeps the whole file", async () => {
+    const response = await ask(`/${PICTURE}`);
+    expect(await response?.text()).toBe("PICTURE-BYTES");
+    await settled();
+    expect(await (await (await caches.open(FILES)).match(`${ORIGIN}/${PICTURE}`))?.text()).toBe("PICTURE-BYTES");
+  });
+
+  it("answers a kept file from the cache with the isolation headers and no request", async () => {
+    await ask(`/${PICTURE}`);
+    await settled();
+    net.requests.length = 0;
+    net.offline = true;
+    const response = await ask(`/${PICTURE}`);
+    expect(await response?.text()).toBe("PICTURE-BYTES");
+    expect(response?.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(response?.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+    expect(net.requests).toEqual([]);
+  });
+
+  it("keeps nothing for a file the network does not have", async () => {
+    net.files.delete(`/${PICTURE}`);
+    expect((await ask(`/${PICTURE}`))?.status).toBe(404);
+    await settled();
+    expect((await (await caches.open(FILES)).keys()).length).toBe(0);
+  });
+
+  it("answers a range from the kept whole file with a 206", async () => {
+    await (await caches.open(FILES)).put(`${ORIGIN}/${LOOP}`, stored(new Blob(["0123456789"]), "audio/mp4"));
+    net.offline = true;
+    const part = await ask(`/${LOOP}`, { headers: { range: "bytes=2-5" } });
+    expect(part?.status).toBe(206);
+    expect(part?.headers.get("content-range")).toBe("bytes 2-5/10");
+    expect(part?.headers.get("accept-ranges")).toBe("bytes");
+    expect(await part?.text()).toBe("2345");
+    const open = await ask(`/${LOOP}`, { headers: { range: "bytes=0-" } });
+    expect(open?.headers.get("content-range")).toBe("bytes 0-9/10");
+    const past = await ask(`/${LOOP}`, { headers: { range: "bytes=10-" } });
+    expect(past?.status).toBe(416);
+    expect(past?.headers.get("content-range")).toBe("bytes */10");
+  });
+
+  it("answers a range for a file it does not hold from the network, then keeps the whole file in the background", async () => {
+    const part = await ask(`/${LOOP}`, { headers: { range: "bytes=0-3" } });
+    expect(part?.status).toBe(206);
+    expect(await part?.text()).toBe("0123");
+    await settled();
+    expect(await (await (await caches.open(FILES)).match(`${ORIGIN}/${LOOP}`))?.text()).toBe("0123456789");
+    // Two ranges at once ask for one background fetch.
+    net.requests.length = 0;
+    const again = await ask(`/${LOOP}`, { headers: { range: "bytes=4-5" } });
+    expect(await again?.text()).toBe("45");
+    expect(net.requests).toEqual([]);
+  });
+
+  it("does not fetch a file over the background limit whole", async () => {
+    net.files.set(`/${LOOP}`, "x".repeat(32));
+    const response = new Response("x".repeat(32), { headers: { "content-length": "32" } });
+    await keepWhole(response, LOOP, config(), { caches, fetch: net.fetch, origin: ORIGIN }, 16);
+    expect((await (await caches.open(FILES)).keys()).length).toBe(0);
+    expect(BACKGROUND_FILL_LIMIT).toBe(16 * 1024 * 1024);
+  });
+
+  it("answers a miss with a network error when offline, as the page would have it without a worker", async () => {
+    net.offline = true;
+    await expect(ask(`/${PICTURE}`)).rejects.toThrow();
+  });
+});

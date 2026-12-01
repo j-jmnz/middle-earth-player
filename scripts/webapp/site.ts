@@ -2,6 +2,7 @@
 // pages the Worker reads (webapp/worker.ts) and the `.assetsignore` of what is not uploaded. Pure, so site.test.ts runs it.
 import { contentSecurityPolicy } from "../../desktop/serve.ts";
 import { palette } from "../../src/screens/kit/palette.js";
+import { WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 
 /**
  * The web app's CSP: the desktop's directives (one definition, desktop/serve.ts) with the web app's `connect-src`, which names the app's own origin and the RingsDB deck
@@ -14,22 +15,57 @@ export const ASSET_FILE_LIMIT = 25 * 1024 * 1024;
 /** Cloudflare's limit of static assets for one Worker version on the paid plan. */
 export const ASSET_COUNT_LIMIT = 100_000;
 
+/** The headers every response carries, from the network and, with the same values, from the service worker's caches (webapp/sw/answer.ts). Names are lower case, as `Headers` reads them. */
+export const SITE_HEADERS: readonly (readonly [name: string, value: string])[] = [
+  ["cross-origin-opener-policy", "same-origin"],
+  ["cross-origin-embedder-policy", "require-corp"],
+  ["cross-origin-resource-policy", "same-origin"],
+  ["content-security-policy", WEBAPP_CSP],
+  ["x-content-type-options", "nosniff"],
+  ["x-robots-tag", "noindex"],
+];
+
+/** Cloudflare's limit of rules in a `_headers` file. */
+export const HEADER_RULE_LIMIT = 100;
+
+const titleCase = (name: string) => name.replace(/(^|-)([a-z])/g, (_, dash: string, letter: string) => `${dash}${letter.toUpperCase()}`);
+
+/**
+ * The URL patterns of the export's pages, which the browser must ask the server about on every load: each page's path with and without its trailing slash, a parameter as `*`
+ * (`table/[saveId].html` is `/table/*`), and the home page as `/`. The not-found page is never asked for by its own path.
+ */
+export function pagePatterns(files: readonly string[]): string[] {
+  const patterns = new Set<string>();
+  for (const file of files) {
+    if (!file.endsWith(".html") || file === "+not-found.html") continue;
+    const route = file.replace(/\.html$/, "").split("/").map((segment) => (/^\[[^\]]+\]$/.test(segment) ? "*" : segment));
+    if (route[route.length - 1] === "index") route.pop();
+    const path = `/${route.join("/")}`;
+    patterns.add(path);
+    if (path !== "/" && !path.endsWith("*")) patterns.add(`${path}/`);
+  }
+  // A splat matches the empty run too, so `/settings/*` already holds `/settings/`: a path two blocks match would get the header twice.
+  const splats = [...patterns].filter((pattern) => pattern.endsWith("*")).map((pattern) => pattern.slice(0, -1));
+  return [...patterns].filter((pattern) => pattern.endsWith("*") || !splats.some((splat) => pattern.startsWith(splat))).sort();
+}
+
 /**
  * The `_headers` file. Safari has no COEP `credentialless`, so the page is isolated with `require-corp` (expo-sqlite's synchronous calls need SharedArrayBuffer), which
- * every file of the app's own origin passes. The CSP is the desktop's with the web app's `connect-src` (WEBAPP_CSP). The hashed files never change under their name, so a browser keeps them for good.
+ * every file of the app's own origin passes. The CSP is the desktop's with the web app's `connect-src` (WEBAPP_CSP). The hashed files never change under their name, so a browser keeps
+ * them for good; the service worker (it decides what the app runs) and the pages (they name the hashed files) are asked about on every load, never kept without asking.
+ * `pages` is the export's HTML files.
  */
-export function headersFile(): string {
-  const all = [
-    "Cross-Origin-Opener-Policy: same-origin",
-    "Cross-Origin-Embedder-Policy: require-corp",
-    "Cross-Origin-Resource-Policy: same-origin",
-    `Content-Security-Policy: ${WEBAPP_CSP}`,
-    "X-Content-Type-Options: nosniff",
-    "X-Robots-Tag: noindex",
-  ];
-  const immutable = ["Cache-Control: public, max-age=31536000, immutable"];
+export function headersFile(pages: readonly string[] = []): string {
   const block = (pattern: string, lines: readonly string[]) => [pattern, ...lines.map((line) => `  ${line}`)].join("\n");
-  return `${[block("/*", all), block("/_expo/static/*", immutable), block("/assets/*", immutable)].join("\n\n")}\n`;
+  const blocks = [
+    block("/*", SITE_HEADERS.map(([name, value]) => `${titleCase(name)}: ${value}`)),
+    block(`/${WORKER_FILE}`, ["Cache-Control: no-cache"]),
+    ...pagePatterns(pages).map((pattern) => block(pattern, ["Cache-Control: no-cache"])),
+    block("/_expo/static/*", ["Cache-Control: public, max-age=31536000, immutable"]),
+    block("/assets/*", ["Cache-Control: public, max-age=31536000, immutable"]),
+  ];
+  if (blocks.length > HEADER_RULE_LIMIT) throw new Error(`${blocks.length} header rules, over Cloudflare's ${HEADER_RULE_LIMIT}`);
+  return `${blocks.join("\n\n")}\n`;
 }
 
 /** The export's pages that have a parameter (`table/[saveId].html`), from its files' paths relative to the export, sorted. */

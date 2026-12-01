@@ -1,0 +1,100 @@
+// The update ribbon of the web app (docs/design-system.md, Update ribbon; ribbon.tsx is the phone's and the desktop's, unchanged: metro.config.js serves this file in its place on the web
+// platform only). It is that ribbon with a newer service worker for its offer (worker-offer.ts): the same strip, room and motion, "A new version is ready" over "Your saves stay.", and
+// Reload in place of Get it, which makes the waiting worker take over; the page reloads when it has (src/ui/web/worker-updates.ts). The web app asks GitHub for no release. The ✕ closes
+// the ribbon for this run. Held to the phone's file by scripts/checks/web-copies.test.ts: change the two together.
+import { usePathname } from "expo-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useStore } from "zustand";
+
+import { announce } from "../../ui/announce";
+import { CrossMark, GlassIconButton, TextButton } from "../../ui/buttons";
+import { GameIcon } from "../../ui/game-icon";
+import { RibbonRoom } from "../../ui/update/ribbon-room";
+import { floatingSurface } from "../../ui/surfaces";
+import { Text } from "../../ui/text";
+import { useUiScale } from "../../ui/ui-scale";
+import { ribbonShows, updateStore } from "../../ui/update/offer";
+import { applyWorkerUpdate, closeWorkerOffer, WORKER_ACTION, WORKER_ACTION_HINT, WORKER_DETAIL, WORKER_TITLE } from "../../ui/web/worker-updates";
+import { useTableTokens } from "../../ui/use-table-tokens";
+import { topInsetOf } from "../nav/top-inset";
+import { isTableRoute, ribbonFits } from "./ribbon-place";
+import { useWorkerOffer } from "./worker-offer";
+
+// The version a screen reader last heard announced, for the whole app run: the ribbon mounts again whenever the player leaves the table or turns the
+// phone back, and it is said once per version, not on each return.
+let announced: string | null = null;
+
+function announceOnce(version: string): void {
+  if (announced === version) return;
+  announced = version;
+  announce(WORKER_TITLE);
+}
+
+function UpdateRibbon({ version, top, left, right, onLayout }: { version: string; top: number; left: number; right: number; onLayout: (event: LayoutChangeEvent) => void }) {
+  const t = useTableTokens();
+  const s = useUiScale();
+  // A screen reader hears the offer when the ribbon first appears; the ribbon is then the first thing it reaches on every screen.
+  useEffect(() => {
+    announceOnce(version);
+  }, [version]);
+  return (
+    <View testID="update-ribbon" onLayout={onLayout} style={{ zIndex: 1, paddingTop: top, paddingLeft: left + 12 * s, paddingRight: right + 12 * s }}>
+      <View
+        style={{
+          alignSelf: "center",
+          width: "100%",
+          maxWidth: 640 * s,
+          minHeight: 60 * s,
+          borderRadius: 20 * s,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 10 * s,
+          paddingLeft: 14 * s,
+          paddingRight: 6 * s,
+          paddingVertical: 8 * s,
+          ...floatingSurface(t),
+        }}
+      >
+        <GameIcon name="oneRing" size={22 * s} tint="accent" />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text testID="update-ribbon-title" className="font-display text-body text-bone">
+            {WORKER_TITLE}
+          </Text>
+          <Text className="text-label text-muted">{WORKER_DETAIL}</Text>
+        </View>
+        <TextButton label={WORKER_ACTION} tone="accent" testID="update-ribbon-reload" accessibilityHint={WORKER_ACTION_HINT} onPress={applyWorkerUpdate} />
+        <GlassIconButton label="Close for now" testID="update-ribbon-close" mark={(color) => <CrossMark color={color} />} onPress={closeWorkerOffer} />
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The root stack's frame: the ribbon, when it shows, above the stack, taking the top safe-area inset, and the stack under it told its top inset is 0.
+ * The tree keeps its shape either way (the ribbon's slot is empty, the providers always there), so the stack never remounts when the ribbon comes or goes.
+ * The ribbon's measured height goes to RibbonRoom, for a piece that sizes itself from the window.
+ */
+export function UpdateFrame({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const s = useUiScale();
+  const path = usePathname();
+  const { width, height } = useWindowDimensions();
+  const offer = useWorkerOffer(isTableRoute(path));
+  const dismissed = useStore(updateStore, (state) => state.stored.dismissed);
+  const [ribbonHeight, setRibbonHeight] = useState(0);
+  const shown = offer != null && ribbonShows(offer, dismissed) && ribbonFits(path, width, height) ? offer : null;
+  const below = shown ? { ...insets, top: 0 } : insets;
+  const room = shown ? ribbonHeight : 0;
+  return (
+    <View style={{ flex: 1 }}>
+      {shown ? <UpdateRibbon version={shown} top={topInsetOf(insets.top, s)} left={insets.left} right={insets.right} onLayout={(event) => setRibbonHeight(event.nativeEvent.layout.height)} /> : null}
+      <SafeAreaInsetsContext.Provider value={below}>
+        <RibbonRoom.Provider value={room}>
+          <View style={{ flex: 1 }}>{children}</View>
+        </RibbonRoom.Provider>
+      </SafeAreaInsetsContext.Provider>
+    </View>
+  );
+}

@@ -18,10 +18,7 @@ import { backfillRunTable } from "../run-store";
 import { meta } from "../user-schema";
 import { createFlusher } from "./flusher";
 import { registerFlush } from "./saved";
-import { holdOnlyPage, readNewest, snapshotWriter } from "./snapshot-store";
-
-/** What the open fails with in a second tab or window; the database error screen shows it. */
-export const OPEN_ELSEWHERE = "The app is open in another tab or window. Close this one, or close the other and reload.";
+import { holdOnlyPage, OTHER_TAB, readNewest, snapshotWriter } from "./snapshot-store";
 
 // How long after a write its copy starts. One action writes several times (the move, the checkpoint, a run), and each copy serializes the whole database in the
 // worker the page waits on for its next call: so the writes of one action share one copy, begun once the action's own work is done.
@@ -60,7 +57,7 @@ async function openFromBytes(bytes: Uint8Array): Promise<SQLiteDatabase> {
 }
 
 export async function openInMemory(): Promise<AppDatabases> {
-  if (!(await holdOnlyPage())) throw new Error(OPEN_ELSEWHERE);
+  if (!(await holdOnlyPage())) throw new Error(OTHER_TAB);
   const stored = await readNewest();
   const userSqlite = stored ? await openFromBytes(stored.data) : await openEmpty();
   const flusher = createFlusher({

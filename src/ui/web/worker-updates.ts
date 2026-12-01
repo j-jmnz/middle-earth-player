@@ -1,0 +1,180 @@
+// The web app's page and its service worker (docs/architecture.md, Web app; docs/design-system.md, Update ribbon). The page registers the worker after its first paint and asks
+// it for a newer build now and then. A newer worker installs in the background and waits (it never takes over by itself): the page then offers it through the update
+// ribbon, Reload tells the waiting worker to take over, and the page reloads when its controller changes, so it never runs old code on files of a new build. A page whose
+// controller changes without its own Reload (another window took the update) reloads at once, or, with a game on screen, at the first moment none is. Pure but for the store
+// and the browser it is handed (`WorkerHost`), so a test reads every rule. Only the web app's build calls it (src/screens/update/ribbon.canvaskit.tsx).
+import { createStore } from "zustand/vanilla";
+
+import { SKIP_WAITING_MESSAGE, WORKER_FILE } from "./offline-cache";
+
+/** How long after the page starts the worker is registered: its install fetches the whole shell, which must not compete with the first screen. */
+export const REGISTER_DELAY_MS = 3000;
+/** How often an open page asks for a newer worker; the browser also asks on each navigation, and the page asks again when it comes back to the front. */
+export const UPDATE_EVERY_MS = 60 * 60 * 1000;
+
+/** The part of a ServiceWorker the page uses. */
+export type WorkerLike = {
+  state: string;
+  postMessage(message: unknown): void;
+  addEventListener(type: "statechange", listener: () => void): void;
+  removeEventListener(type: "statechange", listener: () => void): void;
+};
+
+export type RegistrationLike = {
+  installing: WorkerLike | null;
+  waiting: WorkerLike | null;
+  update(): Promise<unknown>;
+  addEventListener(type: "updatefound", listener: () => void): void;
+  removeEventListener(type: "updatefound", listener: () => void): void;
+};
+
+/** The part of `navigator.serviceWorker` the page uses. */
+export type ContainerLike = {
+  controller: unknown;
+  register(url: string, options: { scope: string; updateViaCache: "none" }): Promise<RegistrationLike>;
+  addEventListener(type: "controllerchange", listener: () => void): void;
+  removeEventListener(type: "controllerchange", listener: () => void): void;
+};
+
+/** What the page gives the module: the worker container (absent in a browser without service workers), the reload, and a call for the page coming back to the front. */
+export type WorkerHost = {
+  container: ContainerLike | undefined;
+  reload(): void;
+  onVisible(listener: () => void): () => void;
+};
+
+export type WorkerUpdateState = {
+  /** A newer worker has installed and waits. */
+  waiting: boolean;
+  /** The player closed the ribbon for this run. */
+  closed: boolean;
+  /** A game is on screen: the page does not reload under it. */
+  gameOnScreen: boolean;
+};
+
+export const workerUpdates = createStore<WorkerUpdateState>()(() => ({ waiting: false, closed: false, gameOnScreen: false }));
+
+/** The offer the ribbon shows while a newer worker waits (src/ui/update/offer.ts compares offers by text; this is not a version). */
+export const WORKER_OFFER = "web-update";
+export const WORKER_TITLE = "A new version is ready";
+export const WORKER_DETAIL = "Your saves stay.";
+export const WORKER_ACTION = "Reload";
+export const WORKER_ACTION_HINT = "Loads the new version of the app";
+
+export function setGameOnScreen(on: boolean): void {
+  if (workerUpdates.getState().gameOnScreen !== on) workerUpdates.setState({ gameOnScreen: on });
+}
+
+/** Closes the ribbon until the page is opened again; the update itself still applies when the app is closed and opened. */
+export function closeWorkerOffer(): void {
+  workerUpdates.setState({ closed: true });
+}
+
+// The running session: the waiting worker to tell, and whether the player pressed Reload.
+let waitingWorker: WorkerLike | null = null;
+let requested = false;
+
+/** Reload: tells the waiting worker to take over. The page reloads when its controller changes. */
+export function applyWorkerUpdate(): void {
+  requested = true;
+  waitingWorker?.postMessage({ type: SKIP_WAITING_MESSAGE });
+}
+
+// A request that fails (offline) is no event: the next one asks again.
+function quietly(work: Promise<unknown>): void {
+  work.then(undefined, () => undefined);
+}
+
+/**
+ * Registers the worker after REGISTER_DELAY_MS and watches it; returns the stop, which cancels every timer and listener (a page under React Activity runs this again on show).
+ * A browser without service workers does nothing.
+ */
+export function startWorkerUpdates(host: WorkerHost, warn: (message: string) => void): () => void {
+  const { container } = host;
+  if (!container) return () => undefined;
+  const hadController = container.controller != null;
+  let stopped = false;
+  let reloading = false;
+  let reloadWhenFree = false;
+  const cleanups: (() => void)[] = [];
+
+  const reload = (): void => {
+    if (reloading) return;
+    reloading = true;
+    host.reload();
+  };
+
+  const onControllerChange = (): void => {
+    // The first worker claiming a page that had none is not an update; a Reload the player pressed is, whatever the page had.
+    if (!hadController && !requested) return;
+    if (workerUpdates.getState().gameOnScreen) reloadWhenFree = true;
+    else reload();
+  };
+  container.addEventListener("controllerchange", onControllerChange);
+  cleanups.push(() => container.removeEventListener("controllerchange", onControllerChange));
+
+  const unsubscribe = workerUpdates.subscribe((state, previous) => {
+    if (reloadWhenFree && previous.gameOnScreen && !state.gameOnScreen) reload();
+  });
+  cleanups.push(unsubscribe);
+
+  // A worker that has installed while another controls the page is an update: it waits.
+  const track = (worker: WorkerLike): void => {
+    const check = (): void => {
+      if (stopped || worker.state !== "installed" || container.controller == null) return;
+      waitingWorker = worker;
+      workerUpdates.setState({ waiting: true });
+    };
+    worker.addEventListener("statechange", check);
+    cleanups.push(() => worker.removeEventListener("statechange", check));
+    check();
+  };
+
+  const timer = setTimeout(() => {
+    container.register(`/${WORKER_FILE}`, { scope: "/", updateViaCache: "none" }).then(
+      (registration) => {
+        if (stopped) return;
+        if (registration.waiting) track(registration.waiting);
+        if (registration.installing) track(registration.installing);
+        const found = (): void => {
+          if (registration.installing) track(registration.installing);
+        };
+        registration.addEventListener("updatefound", found);
+        cleanups.push(() => registration.removeEventListener("updatefound", found));
+        const ask = (): void => quietly(registration.update());
+        cleanups.push(host.onVisible(ask));
+        const every = setInterval(ask, UPDATE_EVERY_MS);
+        cleanups.push(() => clearInterval(every));
+      },
+      (error: unknown) => warn(`The service worker did not register (${error instanceof Error ? error.message : "unknown error"}); the app needs the network`),
+    );
+  }, REGISTER_DELAY_MS);
+  cleanups.push(() => clearTimeout(timer));
+
+  return () => {
+    stopped = true;
+    for (const cleanup of cleanups.splice(0)) cleanup();
+  };
+}
+
+/** The browser's own host: the page's service worker container, its reload, and the page returning to the front. */
+export function browserHost(): WorkerHost {
+  return {
+    container: typeof navigator !== "undefined" && "serviceWorker" in navigator ? (navigator.serviceWorker as unknown as ContainerLike) : undefined,
+    reload: () => window.location.reload(),
+    onVisible: (listener) => {
+      const heard = (): void => {
+        if (document.visibilityState === "visible") listener();
+      };
+      document.addEventListener("visibilitychange", heard);
+      return () => document.removeEventListener("visibilitychange", heard);
+    },
+  };
+}
+
+/** Back to a clean session, for a test. */
+export function resetWorkerUpdates(): void {
+  waitingWorker = null;
+  requested = false;
+  workerUpdates.setState({ waiting: false, closed: false, gameOnScreen: false });
+}

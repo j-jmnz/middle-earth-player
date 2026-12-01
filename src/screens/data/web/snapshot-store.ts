@@ -87,6 +87,9 @@ export function snapshotWriter(): SnapshotWriter {
 
 const LOCK = "middle-earth-player.user-db";
 
+/** What the open fails with in a second tab or window: the root layout hands the message to the database error screen, which shows the other-tab screen for it (other-tab.tsx). */
+export const OTHER_TAB = "The app is open in another tab";
+
 // One try for the lock: true when this page now holds it.
 function tryLock(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -100,8 +103,8 @@ function tryLock(): Promise<boolean> {
 
 /**
  * Whether this page is the only one of the origin with the saves open, and from now on it is: it holds a lock until it closes. Two pages would each keep their own
- * copy in memory and write over the other's file. The lock is asked for a few times, since a page that reloads opens while the page before it still lets go of
- * its own. A browser with no Web Locks is let through.
+ * copy in memory and write over the other's file (and WebKit gives one writer to a file in storage). The lock is asked for a few times, since a page that reloads opens while the page
+ * before it still lets go of its own. A browser with no Web Locks is let through.
  */
 export async function holdOnlyPage(): Promise<boolean> {
   if (typeof navigator === "undefined" || !navigator.locks) return true;
@@ -110,4 +113,18 @@ export async function holdOnlyPage(): Promise<boolean> {
     if (attempt < READ_TRIES) await wait(READ_WAIT_MS);
   }
   return false;
+}
+
+/**
+ * Calls `onFree` once the page that holds the lock is gone, for a page that could not get it. The request waits in the browser's queue for the lock and holds it from then on, so
+ * `onFree` must reload the page (which opens the app, and asks for the lock again once this page's own hold is released at the unload). Returns the cancel.
+ */
+export function whenPageFree(onFree: () => void): () => void {
+  if (typeof navigator === "undefined" || !navigator.locks) return () => undefined;
+  const abort = new AbortController();
+  navigator.locks.request(LOCK, { signal: abort.signal }, () => {
+    onFree();
+    return new Promise<void>(() => undefined);
+  }).catch(() => undefined);
+  return () => abort.abort();
 }

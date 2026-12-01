@@ -70,6 +70,20 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     edits: [],
   },
   {
+    // The web app's ribbon: a waiting service worker for its offer, Reload for Get it (the header of ribbon.canvaskit.tsx).
+    phone: "src/screens/update/ribbon.tsx",
+    web: "src/screens/update/ribbon.canvaskit.tsx",
+    edits: [
+      ["import { OFFER_LINK_HINT, offerDetail, offerLinkLabel, offerTitle, ribbonShows, updateStore } from \"../../ui/update/offer\";\n", "import { ribbonShows, updateStore } from \"../../ui/update/offer\";\nimport { applyWorkerUpdate, closeWorkerOffer, WORKER_ACTION, WORKER_ACTION_HINT, WORKER_DETAIL, WORKER_TITLE } from \"../../ui/web/worker-updates\";\n"],
+      ["import { openReleasePage } from \"../settings/links\";\nimport { dismissUpdate } from \"./check\";\nimport { APP_VERSION, useUpdateOffer } from \"./offer\";\nimport { ribbonFits } from \"./ribbon-place\";\n", "import { isTableRoute, ribbonFits } from \"./ribbon-place\";\nimport { useWorkerOffer } from \"./worker-offer\";\n"],
+      ["  announce(offerTitle(version));\n", "  announce(WORKER_TITLE);\n"],
+      ["            {offerTitle(version)}\n          </Text>\n          <Text className=\"text-label text-muted\">{offerDetail(APP_VERSION)}</Text>\n", "            {WORKER_TITLE}\n          </Text>\n          <Text className=\"text-label text-muted\">{WORKER_DETAIL}</Text>\n"],
+      ["<TextButton label=\"Get it\" tone=\"accent\" testID=\"update-ribbon-get\" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />", "<TextButton label={WORKER_ACTION} tone=\"accent\" testID=\"update-ribbon-reload\" accessibilityHint={WORKER_ACTION_HINT} onPress={applyWorkerUpdate} />"],
+      ["<GlassIconButton label=\"Close until the next version\" testID=\"update-ribbon-close\" mark={(color) => <CrossMark color={color} />} onPress={() => dismissUpdate(version)} />", "<GlassIconButton label=\"Close for now\" testID=\"update-ribbon-close\" mark={(color) => <CrossMark color={color} />} onPress={closeWorkerOffer} />"],
+      ["  const offer = useUpdateOffer();\n", "  const offer = useWorkerOffer(isTableRoute(path));\n"],
+    ],
+  },
+  {
     // The hooks the held layer shares with the phone's spotlight layer (the header of held-layer.tsx: change the two together).
     phone: "src/play/spotlight/layer.native.tsx",
     web: "src/play/spotlight/held-layer.tsx",

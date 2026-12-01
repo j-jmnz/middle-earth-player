@@ -1,13 +1,17 @@
 // The database failure screen on the web and the desktop (database-error.tsx is the phone's, unchanged; metro.config.js serves this file in its place on the web platform only).
-// A saves database that does not open there (the sync worker timing out under load, a file the browser would not hand over) says what failed in a player's words and offers
+// A second tab or window of the web app opens the other-tab screen instead (web/other-tab.tsx). A saves database that does not open there (the sync worker timing out under load, a file the browser would not hand over) says what failed in a player's words and offers
 // Retry, which reloads the page and so opens the databases again; the reason the browser gave stays below as a muted line for a bug report. The boundary is the phone's text.
 import { Component, type ReactNode } from "react";
 import { View } from "react-native";
 
 import { BodyText, Screen, ScreenTitle } from "../kit/chrome";
 import { PrimaryButton } from "../../ui/buttons";
+import { OtherTab } from "./web/other-tab";
+import { OTHER_TAB } from "./web/snapshot-store";
 
 export function DatabaseError({ message }: { message: string }) {
+  // A second tab or window of the web app is no fault of the saves: it gets its own screen.
+  if (message === OTHER_TAB) return <OtherTab />;
   return (
     <Screen>
       <View className="pt-6">

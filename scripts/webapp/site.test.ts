@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { CSP } from "../../desktop/serve.ts";
 import { palette } from "../../src/screens/kit/palette.js";
-import { ASSET_FILE_LIMIT, assetsIgnore, dynamicPages, headersFile, ICON_FILES, manifest, oversize, WEBAPP_CSP, withHomeScreenTags, withViewportFit } from "./site.ts";
+import { ASSET_FILE_LIMIT, assetsIgnore, dynamicPages, headersFile, HEADER_RULE_LIMIT, ICON_FILES, manifest, oversize, pagePatterns, SITE_HEADERS, WEBAPP_CSP, withHomeScreenTags, withViewportFit } from "./site.ts";
+import { headersFor, parseHeadersFile } from "./headers-file.ts";
 
 describe("what the web app adds to the export for Cloudflare", () => {
   it("isolates every page with require-corp, which Safari supports", () => {
@@ -75,5 +76,57 @@ describe("what the web app adds to the export for Cloudflare", () => {
     expect(withViewportFit(covered)).toBe(covered);
     expect(withViewportFit("<html><head></head></html>")).toContain("viewport-fit=cover");
     expect(withViewportFit("no head")).toBe("no head");
+  });
+
+  it("gives the service worker the headers the network gives", () => {
+    const text = headersFile();
+    for (const [name, value] of SITE_HEADERS) expect(text.toLowerCase()).toContain(`  ${name}: ${value}\n`.toLowerCase());
+  });
+});
+
+describe("the headers of the worker and the pages", () => {
+  const FILES = ["index.html", "cards.html", "settings/index.html", "settings/[category].html", "table/[saveId].html", "(tabs)/index.html", "+not-found.html", "canvaskit.wasm"];
+
+  it("names the URL of each page, with and without its slash, and a parameter as a splat", () => {
+    expect(pagePatterns(FILES)).toEqual(["/", "/(tabs)", "/(tabs)/", "/cards", "/cards/", "/settings", "/settings/*", "/table/*"]);
+  });
+
+  it("asks the browser about the worker and the pages on every load, and lets the hashed files stay", () => {
+    const blocks = parseHeadersFile(headersFile(FILES));
+    const cache = (path: string) => headersFor(blocks, path).get("cache-control");
+    for (const path of ["/sw.js", "/", "/cards", "/settings/", "/settings/appearance", "/table/abc"]) expect(cache(path), path).toBe("no-cache");
+    for (const path of ["/_expo/static/js/web/entry-1.js", "/assets/assets/scans/00001.a.jpg"]) expect(cache(path), path).toContain("immutable");
+    expect(cache("/canvaskit.wasm")).toBeNull();
+  });
+
+  it("gives every path the isolation headers", () => {
+    const blocks = parseHeadersFile(headersFile(FILES));
+    for (const path of ["/", "/sw.js", "/table/abc", "/assets/assets/scans/1.jpg"]) {
+      const headers = headersFor(blocks, path);
+      expect(headers.get("cross-origin-embedder-policy"), path).toBe("require-corp");
+      expect(headers.get("cross-origin-opener-policy"), path).toBe("same-origin");
+    }
+  });
+
+  it("stays under Cloudflare's rule limit for the real export's page count", () => {
+    const pages = Array.from({ length: 40 }, (_, at) => `page${at}.html`);
+    expect(() => headersFile(pages)).not.toThrow();
+    expect(() => headersFile(Array.from({ length: HEADER_RULE_LIMIT }, (_, at) => `page${at}.html`))).toThrow("over Cloudflare's");
+  });
+});
+
+describe("a _headers file's blocks", () => {
+  const blocks = parseHeadersFile("/*\n  A: 1\n\n/x/*\n  A: 2\n  B: 3\n# note\n/y\n  C: 4\n");
+
+  it("gives a path the headers of every block that matches, joined", () => {
+    expect(headersFor(blocks, "/x/deep/er").get("a")).toBe("1, 2");
+    expect(headersFor(blocks, "/x/deep/er").get("b")).toBe("3");
+    expect(headersFor(blocks, "/other").get("a")).toBe("1");
+  });
+
+  it("matches the whole path", () => {
+    expect(headersFor(blocks, "/y").get("c")).toBe("4");
+    expect(headersFor(blocks, "/y/z").get("c")).toBeNull();
+    expect(headersFor(blocks, "/ay").get("c")).toBeNull();
   });
 });
