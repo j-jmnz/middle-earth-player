@@ -5,7 +5,6 @@
 // script running. A buffer's play is not waited for. A piece of music is decoded at MUSIC_RATE, not the context's rate, and dropped when its last player goes,
 // since decoded audio is large (a quarter of a megabyte a second at that rate).
 // No browser here: `BufferHost` is the page (browserBuffers), so a test runs the rest.
-import { describeTo, span } from "./meter-span.ts";
 
 /** A decoded sound. */
 export type Decoded = { readonly duration: number };
@@ -61,13 +60,11 @@ export function bufferAudio(host: BufferHost): { create(uri: string, kind: Kind)
     }
     return entry;
   };
-  // The pieces of music that wait for the context to sound, and every piece's state for the test meter.
+  // The pieces of music that wait for the context to sound.
   const waiting = new Set<() => void>();
-  const pieces = new Set<() => string>();
   host.onRunning(() => {
     for (const begin of [...waiting]) begin();
   });
-  describeTo("music", () => [host.running() ? "sounding" : "silent", ...[...pieces].map((say) => say())].join(" | "));
 
   return {
     create(uri, kind) {
@@ -85,7 +82,6 @@ export function bufferAudio(host: BufferHost): { create(uri: string, kind: Kind)
 
       const start = (): void => {
         if (!sound || removed || !host.running()) return;
-        const started = performance.now();
         playing?.stop();
         if (offset >= sound.duration) offset = 0;
         startedAt = host.now() - offset;
@@ -96,7 +92,6 @@ export function bufferAudio(host: BufferHost): { create(uri: string, kind: Kind)
           offset = sound?.duration ?? 0;
         });
         playing = mine;
-        span("audio", performance.now() - started);
       };
       const stop = (): void => {
         if (!playing) return;
@@ -108,11 +103,7 @@ export function bufferAudio(host: BufferHost): { create(uri: string, kind: Kind)
       const begin = (): void => {
         if (wanted && !playing) start();
       };
-      const say = (): string => `${sound ? Math.round(sound.duration) : "?"}s t${player.currentTime.toFixed(1)}${playing ? "*" : ""}`;
-      if (kind === "music") {
-        waiting.add(begin);
-        pieces.add(say);
-      }
+      if (kind === "music") waiting.add(begin);
 
       void entry.sound.then((ready) => {
         sound = ready;
@@ -174,7 +165,6 @@ export function bufferAudio(host: BufferHost): { create(uri: string, kind: Kind)
           stop();
           removed = true;
           waiting.delete(begin);
-          pieces.delete(say);
           entry.users -= 1;
           // A piece no player holds is dropped, so its memory goes back; a sound effect is a few kilobytes and stays.
           if (kind === "music" && entry.users === 0 && sounds.get(uri) === entry) sounds.delete(uri);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CSP } from "../../desktop/serve.ts";
 import { palette } from "../../src/screens/kit/palette.js";
-import { ASSET_FILE_LIMIT, assetsIgnore, dynamicPages, headersFile, earlyScript, ICON_FILES, manifest, oversize, WEBAPP_CSP, withEarlyMeter, withHomeScreenTags, withViewportFit } from "./site.ts";
+import { ASSET_FILE_LIMIT, assetsIgnore, dynamicPages, headersFile, ICON_FILES, manifest, oversize, WEBAPP_CSP, withHomeScreenTags, withViewportFit } from "./site.ts";
 
 describe("what the web app adds to the export for Cloudflare", () => {
   it("isolates every page with require-corp, which Safari supports", () => {
@@ -75,18 +75,5 @@ describe("what the web app adds to the export for Cloudflare", () => {
     expect(withViewportFit(covered)).toBe(covered);
     expect(withViewportFit("<html><head></head></html>")).toContain("viewport-fit=cover");
     expect(withViewportFit("no head")).toBe("no head");
-  });
-
-  it("puts the early script first in a page's head, once", () => {
-    const page = withEarlyMeter("<html><head><title>x</title></head><body></body></html>");
-    expect(page).toBe('<html><head><script src="/meter-early.js"></script><title>x</title></head><body></body></html>');
-    expect(withEarlyMeter(page)).toBe(page);
-    expect(withEarlyMeter("no head")).toBe("no head");
-  });
-
-  it("names the build in the early script, and the script parses", () => {
-    const script = earlyScript('abc1234 2026-11-26T01:30"; alert(1); "');
-    expect(script).toContain('build: "abc1234 2026-11-26T01:30 alert1 "');
-    expect(() => new Function(script)).not.toThrow();
   });
 });
