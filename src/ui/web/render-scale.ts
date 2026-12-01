@@ -321,10 +321,11 @@ function watchGraphics(): void {
 const SEND_EVERY_S = 10;
 
 // Sends the seconds logged since the last sending to the site's `/_meter`, which keeps them only where the site was deployed with a store for them (the test
-// site; webapp/meter.ts). A site with none refuses the post, and the meter stops sending.
+// site; webapp/meter.ts). A site with none refuses the post, and the meter stops sending. The permanent site's build (`pnpm webapp build --production`, which
+// inlines EXPO_PUBLIC_WEBAPP_PRODUCTION=1) never sends: it has no store, and a player's page posts nothing to it.
 function sender(): (log: readonly Second[], fault: string) => void {
   const session = Math.random().toString(36).slice(2, 8);
-  let sending = true;
+  let sending = process.env.EXPO_PUBLIC_WEBAPP_PRODUCTION !== "1";
   let part = 0;
   return (log, fault) => {
     if (!sending || log.length === 0) return;

@@ -89,20 +89,29 @@ export function answerFor(root: string, pathname: string): { file: string; statu
 //   worker-src            expo-sqlite's database worker and pdf.js's worker (a module of the bundle), and a blob: shim expo-sqlite starts them through
 //   object-src, base-uri, form-action, frame-ancestors    closed: no plugin, no <base>, no form post, no framing
 export const HYDRATE_SCRIPT_HASH = "sha256-67fhrP0+BkBqmgGGXTtgiVO/9EQs3QruYNU/7fnRkI8=";
-export const CSP = [
-  "default-src 'none'",
-  `script-src 'self' '${HYDRATE_SCRIPT_HASH}' 'wasm-unsafe-eval'`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  `connect-src 'self' https://ringsdb.com ${LATEST_RELEASE_URL}`,
-  "worker-src 'self' blob:",
-  "media-src 'self'",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'none'",
-  "frame-ancestors 'none'",
-].join("; ");
+/**
+ * The policy as the desktop and the web app share it: every directive above, with the `connect-src` sources and any directive more that the caller names (the web app adds
+ * `manifest-src`). One definition, so the two policies differ only where a caller says so (scripts/webapp/site.ts).
+ */
+export function contentSecurityPolicy(options: { connectSrc: string; extra?: readonly string[] }): string {
+  return [
+    "default-src 'none'",
+    `script-src 'self' '${HYDRATE_SCRIPT_HASH}' 'wasm-unsafe-eval'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    `connect-src ${options.connectSrc}`,
+    "worker-src 'self' blob:",
+    "media-src 'self'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+    ...(options.extra ?? []),
+  ].join("; ");
+}
+
+export const CSP = contentSecurityPolicy({ connectSrc: `'self' https://ringsdb.com ${LATEST_RELEASE_URL}` });
 
 /**
  * The headers every response carries. COOP `same-origin` with COEP `credentialless` makes the page cross-origin isolated, which expo-sqlite's synchronous calls need

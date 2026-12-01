@@ -88,7 +88,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     stage: { steps: [{ script: "desktop/stage.ts" }], about: "the release job's installers from desktop/out, with a .sha256 each and the 2 GiB check (--tag, --out, --suffix, --github-output)" },
   },
   webapp: {
-    build: { steps: [{ script: "webapp/build.ts" }], about: "assets and the web export with Cloudflare's headers, page list and ignore file, in webapp/build/web (--skip-assets, --optional, --skip-export)" },
+    build: { steps: [{ script: "webapp/build.ts" }], about: "assets and the web export with Cloudflare's headers, manifest, page list and ignore file, in webapp/build/web (--skip-assets, --optional, --skip-export, --production for the permanent site)" },
   },
   browser: {
     shot: { steps: [catalog, canvaskit, { script: "browser/shot.ts" }], about: "opens routes of the web build in Chromium, writes PNGs to .agent/shots and prints each page's errors ([route...] --fixture <name> | --scene <id> '<layout>' | --moment <id>[/<name>] --tap <testID> --dark --landscape --ids --text --base <url>)" },

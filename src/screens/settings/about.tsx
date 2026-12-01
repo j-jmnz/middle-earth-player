@@ -12,7 +12,7 @@ import { SettingRow } from "../../play/chrome/setting-row";
 import { CREDITS } from "../../play/chrome/settings-words";
 import { restoreDefaults, tableSettings, type TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
-import { CHECK_NOW_HINT, CHECK_NOW_LABEL, checksFor, manualLine, offerLinkLabel, offerOf, OFFER_LINK_HINT, offerTitle, releasedLine, updateStore } from "../../ui/update/offer";
+import { CHECK_NOW_HINT, CHECK_NOW_LABEL, checksFor, manualLine, offerLinkLabel, offerOf, OFFER_LINK_HINT, offerTitle, releasedLine, releaseChecksOffered, updateStore } from "../../ui/update/offer";
 import { checkNow } from "../update/check";
 import { APP_VERSION, useUpdateOffer } from "../update/offer";
 import { openPrivacyPolicy, openReleasePage, openSupport } from "./links";
@@ -54,7 +54,7 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
           </View>
         </View>
       ) : null}
-      <SettingRow id="checkUpdates" settings={settings} onChange={onChange} always={[]} testPrefix="app-settings" />
+      {releaseChecksOffered() ? <SettingRow id="checkUpdates" settings={settings} onChange={onChange} always={[]} testPrefix="app-settings" /> : null}
       {checksFor(APP_VERSION) ? (
         <View className="-mx-3 items-start">
           <TextButton label={CHECK_NOW_LABEL} tone="accent" testID="app-settings-check-now" accessibilityHint={CHECK_NOW_HINT} disabled={manual === "checking"} onPress={checkNow} />
