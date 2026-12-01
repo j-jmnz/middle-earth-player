@@ -28,7 +28,8 @@ import { beldisUsed, cappedTally } from "./wilderland.ts";
 // word under the name that tells a kind apart (an encounter card of the pool), `copies` the copies of such a card the pool holds.
 // `held`: a burden among the Hazard cards that this Resolution has already earned for the pool, so choosing it adds nothing.
 // `says`: the sentence above Confirm for this tile, where the choice words it itself (The Two Towers' options and heroes).
-export type ResolutionTile = { optionId: string; code: string | null; name: string; hero: string | null; label: string; wide?: true; tag?: string; copies?: number; held?: true; says?: string; loses?: true };
+// `heroCode` is the hero a card goes on (the card preview shows it after the card).
+export type ResolutionTile = { optionId: string; code: string | null; name: string; hero: string | null; heroCode?: string; label: string; wide?: true; tag?: string; copies?: number; held?: true; says?: string; loses?: true };
 
 // The decline of an optional choice: the reducer's `skip` option, with its words ("No boon").
 export type ResolutionDecline = { optionId: string; label: string };
@@ -231,7 +232,7 @@ export function resolutionView(state: ScenarioState, world: World, logged: reado
     const heroName = heroCode ? nameOf(world, heroCode) : null;
     // A card for a player (a boon ally, or Recurring Nightmare) joins that player's pool or deck, not the hero that names them: "Turayn for Player 1", the card alone in a solo game.
     if (instruction.verb === "BoonAllyOrLogLine" || (instruction.verb === "ChooseCards" && instruction.to === "player")) return [{ optionId: intent.optionId, code, name, hero: heroName, label: state.seatCount > 1 && hero?.controller != null ? `${name} for Player ${hero.controller + 1}` : name }];
-    return [{ optionId: intent.optionId, code, name, hero: heroName, label: heroName ? `${name} on ${heroName}` : name }];
+    return [{ optionId: intent.optionId, code, name, hero: heroName, ...(heroCode && heroName ? { heroCode } : {}), label: heroName ? `${name} on ${heroName}` : name }];
   });
   // The King's Quest (12170:B:3) says "the first player chooses either Threat to Wilderland or Dagnir's Spawn". Fellowship's 142060:B:2 says the same of its burdens; its words stay as they were.
   // Gundabad Hunter or Gundabad Stalker (12189:B:5): the first player chooses the one burden for the group (the record's `only`).

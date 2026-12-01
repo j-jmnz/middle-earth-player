@@ -5,7 +5,7 @@
 // (game-report.tsx).
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useStore } from "zustand";
 
 import { gameReport } from "../../../campaign/report";
@@ -13,16 +13,17 @@ import { consequenceSentence, gameIsOn, replayedSentence, resolutionView, settle
 import { finish } from "../../../campaign/session";
 import { scoreParts, scoreTotal } from "../../../campaign/score";
 import { ActionBar, BodyText, Label, StatTile, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, Section, TextButton, TwoPane } from "../../kit/chrome";
-import { selectedRingOf, tileSurface } from "../../../ui/surfaces";
-import { useTableTokens } from "../../../ui/use-table-tokens";
 import { campaignEnd } from "../../campaign/campaign-end";
 import { campaignOf, scenarioName, scenarioOf } from "../../data/campaign-data";
 import { writeSave } from "../../data/campaign-store";
 import { recordCampaignRun } from "../../data/run-writers";
 import { useDatabases } from "../../data/databases";
 import { goBack } from "../../nav/go-back";
-import { CardThumb } from "../../images/picture";
 import { GameReportView } from "../../campaign/game-report";
+import { CardLines } from "../../campaign/card-lines";
+import { linkedSentence, settledCodes, tileSides } from "../../campaign/resolution-cards";
+import { ResolutionChoiceTile } from "../../campaign/resolution-tile";
+import { useListPreview } from "../../pool/list-preview";
 import { routeCode } from "../../nav/route-code";
 import { ResultUndo } from "../../table/result-undo";
 import { useBottomInset } from "../../nav/use-bottom-inset";
@@ -31,44 +32,6 @@ import { sessionStore, useTableSession, type SessionStore, type TableSession } f
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
-
-function Tile({ tile, selected, imagesrc, onPress }: { tile: ResolutionTile; selected: boolean; imagesrc: string | null; onPress: () => void }) {
-  const t = useTableTokens();
-  const s = useUiScale();
-  const label = tile.label;
-  // A tile with no card (the campaign log line) is a row of its own across the group, in body type: a sentence does not fit a card's cell.
-  const wide = tile.wide === true;
-  return (
-    <Pressable
-      testID={`resolution-choice-${tile.optionId}`}
-      collapsable={false}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      aria-checked={selected}
-      accessibilityLabel={`${label}${tile.tag ? `, ${tile.tag}` : ""}`}
-      onPress={onPress}
-      // Two tiles a row: a boon offered on each hero makes a longer list than one row holds. An odd last tile keeps the
-      // two-column width.
-      style={wide ? { width: "100%" } : { flexBasis: "46%", flexGrow: 1, maxWidth: "50%" }}
-    >
-      {({ pressed }) => (
-        <View
-          className={wide ? "min-h-14 justify-center rounded-item px-4 py-3" : "min-h-14 items-center rounded-item p-3"}
-          style={{ ...tileSurface(pressed, t), ...(selected ? { boxShadow: selectedRingOf(t) } : {}) }}
-        >
-          {tile.code ? <CardThumb code={tile.code} imagesrc={imagesrc} width={72 * s} height={100 * s} /> : null}
-          {wide ? (
-            <Text className={`text-body ${selected ? "font-semibold text-accentHigh" : "text-bone"}`}>{label}</Text>
-          ) : (
-            <Text className={`mt-2.5 text-center font-display text-heading ${selected ? "text-accentHigh" : "text-bone"}`}>{label}</Text>
-          )}
-          {tile.tag ? <Text className="mt-0.5 text-center text-label text-muted">{tile.tag}</Text> : null}
-          {selected ? <Text className={wide ? "mt-0.5 text-label font-semibold text-accentHigh" : "mt-0.5 text-center text-label font-semibold text-accentHigh"}>Selected</Text> : null}
-        </View>
-      )}
-    </Pressable>
-  );
-}
 
 function Resolution({ session, opened, saveId }: { session: Extract<TableSession, { ok: true }>; opened: SessionStore; saveId: string }) {
   const router = useRouter();
@@ -80,6 +43,8 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   const game = useStore(opened.store, (state) => state.game);
   const refusal = useStore(opened.store, (state) => state.refusal);
   const [chosen, setChosen] = useState<string | null>(null);
+  // The card preview a tile's View card button or long press opens, and a card name in the settled sentence (issue #358).
+  const preview = useListPreview();
   const view = useMemo(() => resolutionView(game, session.world, opened.save().log.beldisUses, session.destroyedHeroes), [game, session, opened]);
   // The scenario's details under Victory or Defeat: when it ended, the stage reached, the heroes, the score's parts.
   const report = useMemo(() => (view.kind === "playing" ? null : gameReport(game, session.world.cards, session.destroyedHeroes)), [view.kind, game, session]);
@@ -168,6 +133,11 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   const declined = view.kind === "choosing" && view.decline != null && chosen === view.decline.optionId;
   const answer = picked?.optionId ?? (declined && view.kind === "choosing" ? (view.decline?.optionId ?? null) : null);
 
+  const nameOf = (code: string) => session.world.cards.get(code)?.name ?? code;
+  const opensOf = (tile: ResolutionTile) => {
+    const sides = tileSides(tile);
+    return sides ? () => preview.openSides(sides) : null;
+  };
   // The numbers the player watches: the score, the rounds and the final threat, in red. Lower is better.
   const parts = scoreParts(game, session.world.cards);
   const titleBlock = (
@@ -220,7 +190,14 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
         ))}
         <View className="mt-4 flex-row flex-wrap gap-3">
           {view.tiles.map((tile) => (
-            <Tile key={tile.optionId} tile={tile} selected={tile.optionId === chosen} imagesrc={tile.code ? (session.facts.get(tile.code)?.imagesrc ?? null) : null} onPress={() => setChosen(tile.optionId)} />
+            <ResolutionChoiceTile
+              key={tile.optionId}
+              tile={tile}
+              selected={tile.optionId === chosen}
+              imagesrc={tile.code ? (session.facts.get(tile.code)?.imagesrc ?? null) : null}
+              onPress={() => setChosen(tile.optionId)}
+              onPreview={opensOf(tile)}
+            />
           ))}
         </View>
       </View>
@@ -299,9 +276,13 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
             </>
           ) : (
             <>
-              <Label tone="muted" className="mb-3 text-center" testID="resolution-consequence">
-                {done ? replayedSentence(view) : settledSentence(view, session.world, nextName, completes)}
-              </Label>
+              <CardLines
+                lines={[done ? [{ text: replayedSentence(view) }] : linkedSentence(settledSentence(view, session.world, nextName, completes), settledCodes(view), nameOf)]}
+                empty=""
+                onCard={preview.openCode}
+                testID="resolution-consequence"
+                className="mb-3 text-center text-label text-muted"
+              />
               <PrimaryButton
                 label={end ? "Finish the campaign" : "Confirm"}
                 testID="resolution-confirm"
@@ -318,6 +299,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
           {undo}
         </View>
       ) : null}
+      {preview.overlay}
     </Screen>
   );
 }
