@@ -1,6 +1,6 @@
 // The rules of the update offer (src/ui/update/offer.ts): which versions are later, what is read from GitHub's answer, when a check is
 // due, which builds check, and when the ribbon shows.
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   CHECK_INTERVAL_MS,
@@ -14,7 +14,6 @@ import {
   parseStoredUpdate,
   parseVersion,
   releasedLine,
-  releaseChecksOffered,
   releasePageUrl,
   ribbonShows,
 } from "./offer.ts";
@@ -78,21 +77,6 @@ describe("when a check runs", () => {
     expect(checksFor("0.4.2")).toBe(true);
     expect(checksFor("0.0.0")).toBe(false);
     expect(checksFor("unknown")).toBe(false);
-  });
-
-  describe("in the web app's build", () => {
-    afterEach(() => {
-      vi.unstubAllEnvs();
-    });
-
-    it("never checks, and offers no installer, whatever the version", () => {
-      expect(releaseChecksOffered()).toBe(true);
-      vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
-      expect(releaseChecksOffered()).toBe(false);
-      expect(checksFor("0.4.2")).toBe(false);
-      const stored = { checkedAt: 1, latest: { version: "0.5.0", publishedAt: null }, dismissed: null };
-      expect(offerOf(stored, "0.4.2", true)).toBeNull();
-    });
   });
 });
 

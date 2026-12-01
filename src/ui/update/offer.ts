@@ -66,18 +66,8 @@ export function checkDue(checkedAt: number | null, now: number): boolean {
   return checkedAt == null || now - checkedAt >= CHECK_INTERVAL_MS || now < checkedAt;
 }
 
-/**
- * Whether this build offers the release check at all: every build but the web app's (EXPO_PUBLIC_WEBAPP=1, inlined at build time). The web app is a site that
- * updates itself, so it never asks GitHub, shows no installer and draws neither the switch nor Check now. A later update ribbon for a new web app version reads
- * the same store (`updateStore`) and does not depend on this check.
- */
-export function releaseChecksOffered(): boolean {
-  return process.env.EXPO_PUBLIC_WEBAPP !== "1";
-}
-
-/** Whether this build checks at all: a release build, whose version is plain semver above 0.0.0. A development build (app.json's 0.0.0) never asks, nor does the web app. */
+/** Whether this build checks at all: a release build, whose version is plain semver above 0.0.0. A development build (app.json's 0.0.0) never asks. */
 export function checksFor(current: string): boolean {
-  if (!releaseChecksOffered()) return false;
   const version = parseVersion(current);
   return version != null && isNewer(version, [0, 0, 0]);
 }

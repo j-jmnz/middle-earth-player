@@ -36,8 +36,7 @@ export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibilit
 
 // What a platform draws: the phone has haptics and leaves Table as a list out of a web build that has no canvas; the sound effects and the
 // music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is the web's and the desktop's (settings-platform.ts).
-// `updates` is false where the build asks GitHub for no release (the web app): the Check for new versions row is not drawn. Left out, it is true.
-export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; computer: boolean; sounds: boolean; music: boolean; updates?: boolean };
+export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; computer: boolean; sounds: boolean; music: boolean };
 
 // The name of each setting and what the search reads besides its detail: the words a player may type for it.
 export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
@@ -167,7 +166,6 @@ export function homeOf(id: SettingId): CategoryId {
 export function shown(id: SettingId, platform: SettingsPlatform): boolean {
   if (id === "haptics") return platform.haptics;
   if (id === "tableList") return platform.tableList;
-  if (id === "checkUpdates") return platform.updates !== false;
   if (id === "sounds" || id === "soundVolume") return platform.sounds;
   if (id === "music" || id === "musicVolume") return platform.music;
   // Only a phone can stop another app's audio, and only an app that plays something has a reason to.

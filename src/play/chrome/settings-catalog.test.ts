@@ -59,15 +59,6 @@ describe("the categories", () => {
   });
 });
 
-describe("the release check's switch", () => {
-  it("is drawn unless the platform says its build asks for no release", () => {
-    expect(rowsFor(CATEGORIES.find((each) => each.id === "about")?.rows ?? [], PHONE)).toContain("checkUpdates");
-    expect(rowsFor(["checkUpdates"], COMPUTER)).toEqual(["checkUpdates"]);
-    expect(rowsFor(["checkUpdates", "debugTools"], { ...COMPUTER, updates: false })).toEqual(["debugTools"]);
-    expect(searchSettings("new versions", { ...COMPUTER, updates: false })).toEqual([]);
-  });
-});
-
 describe("the table's panel", () => {
   it("keeps the settings a player changes during a game", () => {
     expect(PANEL_ROWS).toEqual(["speed", "spotlight", "haptics", "sounds", "soundVolume", "music", "musicVolume", "timingTips", "always"]);
