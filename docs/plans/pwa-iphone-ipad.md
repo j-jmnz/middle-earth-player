@@ -77,10 +77,10 @@ Over: the test site answered the open risks and the user decided to go on (2026-
 
 ## Phase 2: offline and updates
 
-- A service worker precaches the shell (the routes' HTML, the bundle, CanvasKit, the `expo-sqlite` and pdf.js workers, `catalog.db`, fonts, icons, sound effects) by content hash, and answers pictures, music and booklets cache-first from a second cache. Cached responses keep the COOP and COEP headers, so an offline launch is still isolated.
-- A picture queue in the page, time-boxed like the phone's download queue, fills the picture cache. It asks `navigator.storage.persist()`, compares a download's size with `navigator.storage.estimate()` before it starts, and goes on from where it stopped when the app is opened again, since iOS stops a web app in the background. A release that changes a picture gives it a new path: the queue fetches the changed ones and drops the old.
-- Updates: a new service worker waits until no game is on screen, then the app shows the update ribbon (`src/ui/update`) with Reload in place of the release link. A reload lands on the same checks an app update does (`docs/architecture.md`, Open games across an update). An old tab never runs a new `user.db` migration under old code: the page reloads when the worker changes.
-- One page at a time: a second tab or window of the same origin shows "The app is open in another tab" in place of opening the database (Web Locks), because WebKit gives one writer to an OPFS file.
+Built: the service worker, the updates and the one-page rule (`docs/architecture.md`, Web app; `pnpm webapp smoke`, `docs/development.md`, The web app on Cloudflare). Not built: the picture queue and Pictures without a search, below.
+
+- A picture queue in the page, time-boxed like the phone's download queue, fills the picture cache (`FILES_CACHE`, `src/ui/web/offline-cache.ts`). It asks `navigator.storage.persist()`, compares a download's size with `navigator.storage.estimate()` before it starts, and goes on from where it stopped when the app is opened again, since iOS stops a web app in the background. A release that changes a picture gives it a new path: the queue fetches the changed ones, and the worker drops the old when it activates.
+- A card with no picture on the device is drawn as its text, and a briefing says how many cards will be (user decision, 2026-11-23).
 
 ### Pictures without a search
 

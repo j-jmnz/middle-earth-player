@@ -1,7 +1,8 @@
-// The update ribbon of the web app (docs/design-system.md, Update ribbon; ribbon.tsx is the phone's and the desktop's, unchanged: metro.config.js serves this file in its place on the web
-// platform only). It is that ribbon with a newer service worker for its offer (worker-offer.ts): the same strip, room and motion, "A new version is ready" over "Your saves stay.", and
-// Reload in place of Get it, which makes the waiting worker take over; the page reloads when it has (src/ui/web/worker-updates.ts). The web app asks GitHub for no release. The ✕ closes
-// the ribbon for this run. Held to the phone's file by scripts/checks/web-copies.test.ts: change the two together.
+// The update ribbon on the web and the desktop (docs/design-system.md, Update ribbon; ribbon.tsx is the phone's, unchanged: metro.config.js serves this file in its place on the web platform
+// only). It is that ribbon, and in the web app's build it also offers a newer service worker (worker-offer.ts, null in every other build): the same strip, room and motion, "A new version is
+// ready" over "Your saves stay.", and Reload in place of Get it, which makes the waiting worker take over; the page reloads when it has (src/ui/web/worker-updates.ts). The web app asks GitHub
+// for no release, so only the worker's offer shows there; the desktop and the browser dev build show the release offer as the phone does. Held to the phone's file by
+// scripts/checks/web-copies.test.ts: change the two together.
 import { usePathname } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
@@ -15,10 +16,13 @@ import { RibbonRoom } from "../../ui/update/ribbon-room";
 import { floatingSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
-import { ribbonShows, updateStore } from "../../ui/update/offer";
-import { applyWorkerUpdate, closeWorkerOffer, WORKER_ACTION, WORKER_ACTION_HINT, WORKER_DETAIL, WORKER_TITLE } from "../../ui/web/worker-updates";
+import { OFFER_LINK_HINT, offerDetail, offerLinkLabel, offerTitle, ribbonShows, updateStore } from "../../ui/update/offer";
+import { applyWorkerUpdate, closeWorkerOffer, WORKER_ACTION, WORKER_ACTION_HINT, WORKER_DETAIL, WORKER_OFFER, WORKER_TITLE } from "../../ui/web/worker-updates";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { topInsetOf } from "../nav/top-inset";
+import { openReleasePage } from "../settings/links";
+import { dismissUpdate } from "./check";
+import { APP_VERSION, useUpdateOffer } from "./offer";
 import { isTableRoute, ribbonFits } from "./ribbon-place";
 import { useWorkerOffer } from "./worker-offer";
 
@@ -29,7 +33,7 @@ let announced: string | null = null;
 function announceOnce(version: string): void {
   if (announced === version) return;
   announced = version;
-  announce(WORKER_TITLE);
+  announce(version === WORKER_OFFER ? WORKER_TITLE : offerTitle(version));
 }
 
 function UpdateRibbon({ version, top, left, right, onLayout }: { version: string; top: number; left: number; right: number; onLayout: (event: LayoutChangeEvent) => void }) {
@@ -60,12 +64,21 @@ function UpdateRibbon({ version, top, left, right, onLayout }: { version: string
         <GameIcon name="oneRing" size={22 * s} tint="accent" />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text testID="update-ribbon-title" className="font-display text-body text-bone">
-            {WORKER_TITLE}
+            {version === WORKER_OFFER ? WORKER_TITLE : offerTitle(version)}
           </Text>
-          <Text className="text-label text-muted">{WORKER_DETAIL}</Text>
+          <Text className="text-label text-muted">{version === WORKER_OFFER ? WORKER_DETAIL : offerDetail(APP_VERSION)}</Text>
         </View>
-        <TextButton label={WORKER_ACTION} tone="accent" testID="update-ribbon-reload" accessibilityHint={WORKER_ACTION_HINT} onPress={applyWorkerUpdate} />
-        <GlassIconButton label="Close for now" testID="update-ribbon-close" mark={(color) => <CrossMark color={color} />} onPress={closeWorkerOffer} />
+        {version === WORKER_OFFER ? (
+          <TextButton label={WORKER_ACTION} tone="accent" testID="update-ribbon-reload" accessibilityHint={WORKER_ACTION_HINT} onPress={applyWorkerUpdate} />
+        ) : (
+          <TextButton label="Get it" tone="accent" testID="update-ribbon-get" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />
+        )}
+        <GlassIconButton
+          label={version === WORKER_OFFER ? "Close for now" : "Close until the next version"}
+          testID="update-ribbon-close"
+          mark={(color) => <CrossMark color={color} />}
+          onPress={() => (version === WORKER_OFFER ? closeWorkerOffer() : dismissUpdate(version))}
+        />
       </View>
     </View>
   );
@@ -81,7 +94,9 @@ export function UpdateFrame({ children }: { children: ReactNode }) {
   const s = useUiScale();
   const path = usePathname();
   const { width, height } = useWindowDimensions();
-  const offer = useWorkerOffer(isTableRoute(path));
+  const released = useUpdateOffer();
+  // The web app's waiting service worker comes first; in every other build it is null and the release offer stands.
+  const offer = useWorkerOffer(isTableRoute(path)) ?? released;
   const dismissed = useStore(updateStore, (state) => state.stored.dismissed);
   const [ribbonHeight, setRibbonHeight] = useState(0);
   const shown = offer != null && ribbonShows(offer, dismissed) && ribbonFits(path, width, height) ? offer : null;

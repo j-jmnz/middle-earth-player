@@ -88,7 +88,7 @@ describe("the headers of the worker and the pages", () => {
   const FILES = ["index.html", "cards.html", "settings/index.html", "settings/[category].html", "table/[saveId].html", "(tabs)/index.html", "+not-found.html", "canvaskit.wasm"];
 
   it("names the URL of each page, with and without its slash, and a parameter as a splat", () => {
-    expect(pagePatterns(FILES)).toEqual(["/", "/(tabs)", "/(tabs)/", "/cards", "/cards/", "/settings", "/settings/*", "/table/*"]);
+    expect(pagePatterns(FILES)).toEqual(["/", "/cards", "/cards/", "/settings", "/settings/*", "/table/*"]);
   });
 
   it("asks the browser about the worker and the pages on every load, and lets the hashed files stay", () => {

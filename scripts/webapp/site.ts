@@ -32,12 +32,14 @@ const titleCase = (name: string) => name.replace(/(^|-)([a-z])/g, (_, dash: stri
 
 /**
  * The URL patterns of the export's pages, which the browser must ask the server about on every load: each page's path with and without its trailing slash, a parameter as `*`
- * (`table/[saveId].html` is `/table/*`), and the home page as `/`. The not-found page is never asked for by its own path.
+ * (`table/[saveId].html` is `/table/*`), and the home page as `/`. The not-found page is never asked for by its own path, and a page in a group folder (`(tabs)`) is left out: the router's links name the page above it.
  */
 export function pagePatterns(files: readonly string[]): string[] {
   const patterns = new Set<string>();
   for (const file of files) {
     if (!file.endsWith(".html") || file === "+not-found.html") continue;
+    // A group folder (`(tabs)/cards.html`) is a copy of a page under its own path, which no link names.
+    if (file.split("/").some((segment) => /^\(.*\)$/.test(segment))) continue;
     const route = file.replace(/\.html$/, "").split("/").map((segment) => (/^\[[^\]]+\]$/.test(segment) ? "*" : segment));
     if (route[route.length - 1] === "index") route.pop();
     const path = `/${route.join("/")}`;

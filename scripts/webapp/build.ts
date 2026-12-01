@@ -3,7 +3,7 @@
 // (docs/plans/pwa-iphone-ipad.md, Phase 1: the web app build).
 // `--skip-assets` leaves the packs as they are, `--optional` lets a pack fail, `--skip-export` stages the export that is there. `--e2e` builds the seeded export `pnpm webapp smoke`
 // plays (EXPO_PUBLIC_E2E_SEED=1, so the fixture route writes saves) into webapp/build/web-e2e. The service worker (webapp/sw, worker-file.ts) is written last, from the files the export has then.
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import sharp from "sharp";
@@ -12,8 +12,9 @@ import { exportDesktopWeb, packAssets } from "../desktop/shell.ts";
 import { bytes, runScript, type Log } from "../log.ts";
 import { ROUTES_PATH } from "../../webapp/routes.ts";
 import { WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
+import { filesIn } from "./export-files.ts";
 import { writeServiceWorker } from "./worker-file.ts";
-import { ASSET_COUNT_LIMIT, assetsIgnore, dynamicPages, GROUND, headersFile, ICON_FILES, MANIFEST_FILE, manifestFile, oversize, TOUCH_ICON, withHomeScreenTags, withViewportFit, type SiteFile } from "./site.ts";
+import { ASSET_COUNT_LIMIT, assetsIgnore, dynamicPages, GROUND, headersFile, ICON_FILES, MANIFEST_FILE, manifestFile, oversize, TOUCH_ICON, withHomeScreenTags, withViewportFit } from "./site.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const WEB_DIR = path.join(ROOT, "webapp", "build", "web");
@@ -23,16 +24,6 @@ export const WEB_E2E_DIR = path.join(ROOT, "webapp", "build", "web-e2e");
 const ROUTES_FILE = ROUTES_PATH.slice(1);
 const ICON_SOURCE = path.join(ROOT, "assets", "images", "icon.png");
 const WRITTEN = new Set(["_headers", ".assetsignore", ROUTES_FILE, WORKER_FILE, TOUCH_ICON, MANIFEST_FILE, ...ICON_FILES.map((icon) => icon.file)]);
-
-function filesIn(dir: string, root: string, out: SiteFile[] = []): SiteFile[] {
-  for (const name of readdirSync(dir).sort()) {
-    const file = path.join(dir, name);
-    const stat = statSync(file);
-    if (stat.isDirectory()) filesIn(file, root, out);
-    else out.push({ path: path.relative(root, file).split(path.sep).join("/"), size: stat.size });
-  }
-  return out;
-}
 
 // The Home Screen icon (180 px) and the manifest's icons, from the app's icon. Its art sits well inside the middle 80% circle, so the same picture serves the
 // maskable icons, flattened on the ground colour in case a source ever has an alpha channel.
@@ -54,7 +45,7 @@ async function main(log: Log): Promise<void> {
     exportDesktopWeb(log, { out: dir, env: { EXPO_PUBLIC_WEBAPP: "1", ...(e2e ? { EXPO_PUBLIC_E2E_SEED: "1" } : {}) } });
   }
   if (!existsSync(path.join(dir, "index.html"))) throw new Error(`${shown} has no export; run pnpm webapp build without --skip-export`);
-  const files = filesIn(dir, dir).filter((file) => !WRITTEN.has(file.path));
+  const files = filesIn(dir).filter((file) => !WRITTEN.has(file.path));
   await writeIcons(dir);
   for (const file of files) {
     if (!file.path.endsWith(".html")) continue;
@@ -71,7 +62,7 @@ async function main(log: Log): Promise<void> {
   const large = oversize(files);
   for (const file of large) log.warn(`${file.path} is ${bytes(file.size)}, over Cloudflare's 25 MiB for a static asset: it is not uploaded`);
   // The worker holds the export as it is now: the written files (the manifest, the icons, the page list) are in it, so it is written last.
-  const { config, size } = await writeServiceWorker(dir, filesIn(dir, dir).filter((file) => file.path !== WORKER_FILE), large, pages);
+  const { config, size } = await writeServiceWorker(dir, filesIn(dir).filter((file) => file.path !== WORKER_FILE), large, pages);
   const shellSize = config.shell.reduce((sum, file) => sum + file.size, 0);
   // The page list, the manifest, the icons and the worker are assets too; `_headers` and `.assetsignore` are not.
   const count = files.length - large.length + 4 + ICON_FILES.length;
