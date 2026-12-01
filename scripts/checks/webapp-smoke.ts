@@ -72,9 +72,9 @@ async function workerConfig(base: string): Promise<SwConfig> {
   return configIn(await (await fetch(`${base}/${WORKER_FILE}`)).text());
 }
 
-async function open(page: Page, base: string, route: string, ready: string): Promise<void> {
+async function open(page: Page, base: string, route: string, ready: string, timeout = TIMEOUT): Promise<void> {
   await page.goto(`${base}${route}`);
-  await page.waitForSelector(`[data-testid="${ready}"]`, { timeout: TIMEOUT });
+  await page.waitForSelector(`[data-testid="${ready}"]`, { timeout });
 }
 
 const text = async (page: Page, id: string): Promise<string> => (await page.locator(`[data-testid="${id}"]`).first().innerText().catch(() => "")).replace(/\s+/g, " ").trim();
@@ -167,6 +167,16 @@ async function largeFile(run: Run): Promise<string> {
   assert(answered.coep === "require-corp", "a file from the cache lost its COEP");
   await context.setOffline(false);
   return `${url.split("/").pop()} (${size} bytes) kept whole, answers a range with a 206`;
+}
+
+// The seed route writes a save and opens its path only in a seeded export; any other says it works only in the e2e build.
+async function isSeeded(run: Run): Promise<boolean> {
+  try {
+    await open(run.page, run.base, `/e2e/${FIXTURE}`, "campaign-path", 15_000);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function savedGame(run: Run): Promise<string> {
@@ -288,8 +298,8 @@ async function main(log: Log): Promise<void> {
     await check(results, log, "the service worker installs, controls and keeps the shell", () => worker(run));
     await check(results, log, "offline: reload, pages and routes", () => offlineReload(run));
     await check(results, log, "offline: a large file is kept whole and answers a range", () => largeFile(run));
-    // The seed route writes a save only in a seeded export (pnpm webapp build --e2e); a plain one says so and the game checks are skipped.
-    run.seeded = (await run.page.goto(`${base}/e2e/${FIXTURE}`).then(() => run.page.waitForSelector('[data-testid="campaign-path"]', { timeout: 15_000 }), () => null)) !== null;
+    // A plain export (not `pnpm webapp build --e2e`) has no seed route: the game check is skipped.
+    run.seeded = await isSeeded(run);
     if (run.seeded) await check(results, log, "offline: a saved game opens and one move survives a reload", () => savedGame(run));
     else skip(results, log, "offline: a saved game opens and one move survives a reload", "the export is not seeded (pnpm webapp build --e2e)");
     await check(results, log, "a second page shows the other-tab screen", () => otherTab(run));
