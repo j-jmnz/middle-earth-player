@@ -107,17 +107,44 @@ export function closedBy(notes: string): number[] {
 
 // A published release: each issue it closes that the bot made hears which version has the fix. That is the report's
 // last post: the issue's marker is retired, so the bot follows it no further (retiredBody).
-async function postRelease(env: Env, release: NonNullable<Delivery["release"]>): Promise<void> {
-  if (release.draft || release.prerelease) return;
-  for (const number of closedBy(release.body ?? "")) {
-    const issue = await github<Issue>(env, "GET", `/repos/${env.GITHUB_REPO}/issues/${number}`);
-    const source = followedSource(env, issue);
-    if (!issue?.body || !source) continue;
-    const change = isIdea(issue) ? "The change for" : "The fix for";
-    const message = `🚀 ${change} ${named(issue)} is out in **${release.tag_name}**! Update the app to get it. [Release notes](<${release.html_url}>)`;
-    await postAt(env, source, message, threadName(issue));
-    await github(env, "PATCH", `/repos/${env.GITHUB_REPO}/issues/${number}`, { body: retiredBody(issue.body) });
+async function postReleaseTo(env: Env, release: Release, number: number): Promise<void> {
+  const issue = await github<Issue>(env, "GET", `/repos/${env.GITHUB_REPO}/issues/${number}`);
+  const source = followedSource(env, issue);
+  if (!issue?.body || !source) return;
+  const change = isIdea(issue) ? "The change for" : "The fix for";
+  const message = `🚀 ${change} ${named(issue)} is out in **${release.tag_name}**! Update the app to get it. [Release notes](<${release.html_url}>)`;
+  await postAt(env, source, message, threadName(issue));
+  await github(env, "PATCH", `/repos/${env.GITHUB_REPO}/issues/${number}`, { body: retiredBody(issue.body) });
+}
+
+function reasonOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+// Every issue a release closes is posted on its own, side by side: one that fails (a refused post, a refused edit of
+// the issue) neither stops the others nor hides why. Returns one line for each failure.
+async function postRelease(env: Env, release: Release): Promise<string[]> {
+  if (release.draft || release.prerelease) return [];
+  const numbers = closedBy(release.body ?? "");
+  const results = await Promise.allSettled(numbers.map((number) => postReleaseTo(env, release, number)));
+  return results.flatMap((result, i) => (result.status === "rejected" ? [`#${numbers[i]}: ${reasonOf(result.reason)}`] : []));
+}
+
+// A published release: the announcement, then the reports. A failure in the announcement does not keep the reports
+// from their posts. Any failure answers 500 with each reason, which GitHub's Recent Deliveries shows, and goes to the
+// Worker log.
+async function handleRelease(env: Env, release: Release): Promise<Response> {
+  const failures: string[] = [];
+  let announced = false;
+  try {
+    announced = await announceRelease(env, release);
+  } catch (error) {
+    failures.push(`announcement: ${reasonOf(error)}`);
   }
+  failures.push(...(await postRelease(env, release)));
+  for (const failure of failures) console.error(`Release ${release.tag_name}: ${failure}`);
+  if (failures.length > 0) return new Response(failures.join("\n"), { status: 500 });
+  return new Response(announced ? "Announced the release and posted it to its reports." : "Posted the release to its reports.");
 }
 
 /** Handles one webhook delivery. A failure answers 500, so GitHub's Recent Deliveries shows it and can send it again. */
@@ -129,18 +156,13 @@ export async function handleGitHub(request: Request, env: Env): Promise<Response
   const event = request.headers.get("x-github-event") ?? "";
   const delivery = JSON.parse(body) as Delivery;
   try {
-    if (event === "release" && delivery.action === "published" && delivery.release) {
-      // The announcement first: it is what most players read. A failure in either still answers 500.
-      const announced = await announceRelease(env, delivery.release);
-      await postRelease(env, delivery.release);
-      return new Response(announced ? "Announced the release and posted it to its reports." : "Posted the release to its reports.");
-    }
+    if (event === "release" && delivery.action === "published" && delivery.release) return await handleRelease(env, delivery.release);
     const message = issueMessage(event, delivery);
     const source = followedSource(env, delivery.issue);
     if (!message || !source) return new Response("Nothing to post.");
     await postAt(env, source, message, threadName(delivery.issue!));
     return new Response("Posted.");
   } catch (error) {
-    return new Response(error instanceof Error ? error.message : String(error), { status: 500 });
+    return new Response(reasonOf(error), { status: 500 });
   }
 }

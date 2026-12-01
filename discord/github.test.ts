@@ -149,6 +149,34 @@ describe("issue updates", () => {
     expect(retired.map((call) => [call.url, call.body])).toEqual([["https://api.github.com/repos/owner/repo/issues/42", { body: "Text\n<!-- discord released issue:m:200:300 -->" }]]);
   });
 
+  it("posts the release to every report when one report's post or edit fails, then answers 500 with each reason", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const calls = stubFetch({
+      "POST discord.com/channels/900/messages": new Response("Missing Permissions", { status: 403 }),
+      "GET api.github.com/repos/owner/repo/issues/42": fromMessage,
+      "GET api.github.com/repos/owner/repo/issues/7": { ...fromThread, number: 7 },
+      "GET api.github.com/repos/owner/repo/issues/8": { ...fromMessage, number: 8, body: "Text\n<!-- discord issue:m:600:700 -->" },
+      "GET discord.com/channels/300": { id: "300", type: 11, parent_id: "200" },
+      "GET discord.com/channels/700": { id: "700", type: 11, parent_id: "600" },
+      "POST discord.com/channels/300/messages": {},
+      "POST discord.com/channels/500/messages": {},
+      "POST discord.com/channels/700/messages": {},
+      "PATCH api.github.com/repos/owner/repo/issues/42": new Response("Resource not accessible", { status: 403 }),
+      "PATCH api.github.com/repos/owner/repo/issues/7": {},
+      "PATCH api.github.com/repos/owner/repo/issues/8": {},
+    });
+    const release = { tag_name: "v0.4.0", html_url: "x", body: "- A (closes #42, #7, #8)", prerelease: false, draft: false };
+    const response = await run(await delivery("release", { action: "published", release }), { ...env, RELEASES_CHANNEL_ID: "900" });
+    const posted = calls.filter((call) => call.method === "POST").map((call) => call.url.replace("https://discord.com/api/v10", ""));
+    expect(posted.sort()).toEqual(["/channels/300/messages", "/channels/500/messages", "/channels/700/messages", "/channels/900/messages"]);
+    expect(calls.filter((call) => call.method === "PATCH").map((call) => call.url)).toHaveLength(3);
+    expect(response.status).toBe(500);
+    const reasons = await response.text();
+    expect(reasons).toMatch(/^announcement: Discord POST \/channels\/900\/messages answered 403/m);
+    expect(reasons).toMatch(/^#42: GitHub answered 403: Resource not accessible$/m);
+    expect(reasons).not.toMatch(/#7|#8/);
+  });
+
   it("tells an idea's report that a release has the change", async () => {
     const calls = stubFetch({
       "GET api.github.com/repos/owner/repo/issues/42": { ...fromMessage, labels: [{ name: "enhancement" }] },
