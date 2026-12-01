@@ -1,7 +1,8 @@
 // The cards the Resolution screen opens in the card preview (issue #358; docs/design-system.md, Resolution and standalone outcome): a
 // choice tile's card, with the hero a boon goes on after it in the preview's strip, and the card names in the settled sentence, each
-// a segment that opens its card (log-facts.ts), as the path's pool and the campaign log draw them.
-import type { ResolutionTile, ResolutionView } from "../../campaign/resolution-view";
+// a segment that opens its card (log-facts.ts), as the path's pool and the campaign log draw them. The codes the sentence names are
+// settledCodes (resolution-view.ts), beside the sentence.
+import type { ResolutionTile } from "../../campaign/resolution-view";
 import type { CardSide } from "../pool/list-preview";
 import type { Line } from "./log-facts";
 
@@ -9,22 +10,6 @@ import type { Line } from "./log-facts";
 export function tileSides(tile: ResolutionTile): readonly CardSide[] | null {
   if (!tile.code) return null;
   return tile.heroCode ? [{ code: tile.code, side: "A" }, { code: tile.heroCode, side: "A" }] : [{ code: tile.code, side: "A" }];
-}
-
-/** Every card the settled sentence names (settledSentence, resolution-view.ts), each code once. */
-export function settledCodes(view: Extract<ResolutionView, { kind: "settled" }>): readonly string[] {
-  const codes = [
-    ...view.earned.flatMap((card) => (card.hero ? [card.code, card.hero] : [card.code])),
-    ...(view.used ?? []),
-    ...view.fallen,
-    ...view.captives,
-    ...(view.prisoner ? [view.prisoner] : []),
-    ...(view.treasures ?? []),
-    ...(view.poolAdded ?? []),
-    ...(view.poolRemoved ?? []),
-    ...(view.carried ?? []).map((card) => card.code),
-  ];
-  return [...new Set(codes)];
 }
 
 const LETTER = /\p{L}/u;

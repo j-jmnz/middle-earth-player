@@ -5,7 +5,7 @@ import { expectOk } from "../../../rules/core/test-fixture.ts";
 import { reduce, startScenario, type ReduceContext, type ScenarioState } from "../../../rules/engine/reduce.ts";
 import { campaign, knife, knifeIntent, knifeStart, knifeWorld } from "../../../../test/scenarios/a-knife-in-the-dark/game.ts";
 
-import { choiceSentence, consequenceSentence, declineSentence, promptSentence, resolutionView, settledSentence } from "../../resolution-view.ts";
+import { choiceSentence, consequenceSentence, declineSentence, promptSentence, resolutionView, settledCodes, settledSentence } from "../../resolution-view.ts";
 import type { World } from "../../world.ts";
 
 // Rules: rr.first-player, ltp.campaign-pool (data/rules/entries.json). The resolution screen's view of 141044:B:1: starting
@@ -50,6 +50,8 @@ describe("141044's Resolution on the resolution screen", () => {
       expect(BOONS).toContain(tile.code);
       expect(tile.optionId).toContain(">");
       expect(heroes).toContain(tile.hero);
+      // The hero's code too: the card preview shows the hero after the boon (issue #358).
+      expect(tile.heroCode).toBe(state.cards[tile.optionId.split(">")[1] ?? ""]?.code);
     }
     expect(new Set(first.tiles.map((tile) => tile.code))).toEqual(new Set(BOONS));
     expect(declineSentence(first)).toBe("Player 2 takes no boon. Nothing is recorded for this choice.");
@@ -78,6 +80,8 @@ describe("141044's Resolution on the resolution screen", () => {
     if (settled.kind !== "settled") return;
     expect(settled.earned).toHaveLength(1);
     expect(settledSentence(settled, world, "Flight to the Ford")).toBe(`Confirming records ${tile.name} on ${tile.hero} in the campaign and unlocks Flight to the Ford.`);
+    // The sentence's card names the screen links: the boon and its hero.
+    expect(settledCodes(settled)).toEqual([tile.code, tile.heroCode]);
   }, 120_000);
 
   it("two-handed: a boon the first player took is shown, on its hero, while the other seat chooses", () => {

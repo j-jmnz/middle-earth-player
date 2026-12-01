@@ -9,7 +9,7 @@ import { View } from "react-native";
 import { useStore } from "zustand";
 
 import { gameReport } from "../../../campaign/report";
-import { consequenceSentence, gameIsOn, replayedSentence, resolutionView, settledSentence, type ResolutionTile } from "../../../campaign/resolution-view";
+import { consequenceSentence, gameIsOn, replayedSentence, resolutionView, settledCodes, settledSentence, type ResolutionTile } from "../../../campaign/resolution-view";
 import { finish } from "../../../campaign/session";
 import { scoreParts, scoreTotal } from "../../../campaign/score";
 import { ActionBar, BodyText, Label, StatTile, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, Section, TextButton, TwoPane } from "../../kit/chrome";
@@ -21,7 +21,7 @@ import { useDatabases } from "../../data/databases";
 import { goBack } from "../../nav/go-back";
 import { GameReportView } from "../../campaign/game-report";
 import { CardLines } from "../../campaign/card-lines";
-import { linkedSentence, settledCodes, tileSides } from "../../campaign/resolution-cards";
+import { linkedSentence, tileSides } from "../../campaign/resolution-cards";
 import { ResolutionChoiceTile } from "../../campaign/resolution-tile";
 import { useListPreview } from "../../pool/list-preview";
 import { routeCode } from "../../nav/route-code";
@@ -134,6 +134,9 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   const answer = picked?.optionId ?? (declined && view.kind === "choosing" ? (view.decline?.optionId ?? null) : null);
 
   const nameOf = (code: string) => session.world.cards.get(code)?.name ?? code;
+  // The sentence over the settled Confirm, its card names links to the preview; a replay grants nothing, so it names none.
+  const settledLine = (settled: Extract<typeof view, { kind: "settled" }>) =>
+    done ? [{ text: replayedSentence(settled) }] : linkedSentence(settledSentence(settled, session.world, nextName, completes), settledCodes(settled), nameOf);
   const opensOf = (tile: ResolutionTile) => {
     const sides = tileSides(tile);
     return sides ? () => preview.openSides(sides) : null;
@@ -277,7 +280,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
           ) : (
             <>
               <CardLines
-                lines={[done ? [{ text: replayedSentence(view) }] : linkedSentence(settledSentence(view, session.world, nextName, completes), settledCodes(view), nameOf)]}
+                lines={[settledLine(view)]}
                 empty=""
                 onCard={preview.openCode}
                 testID="resolution-consequence"
