@@ -17,3 +17,15 @@ export const FILES_CACHE = "mep-files";
 export function shellCacheName(version: string): string {
   return `${SHELL_CACHE_PREFIX}${version}`;
 }
+
+/** The export's list of the large files and their sizes, at the origin's root (`pnpm webapp build` writes it, scripts/webapp/offline-list.ts): what the picture queue sizes a download from. */
+export const OFFLINE_LIST_FILE = "offline-files.json";
+
+/** The kinds of large file the list groups: the card pictures, the music loops, and the booklets with what only a booklet reads. */
+export type OfflineKind = "pictures" | "music" | "booklets";
+
+/** One folder's files: the file's path is the folder plus the name, and `files` maps the name to its size in bytes. */
+export type OfflineFolder = { folder: string; files: Record<string, number> };
+
+/** The list `offline-files.json` holds. */
+export type OfflineList = { version: 1; kinds: Record<OfflineKind, OfflineFolder[]> };

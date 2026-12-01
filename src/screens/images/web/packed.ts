@@ -1,0 +1,13 @@
+// The scan map as the build packed it, handed over by `scan-map.canvaskit.ts`, which shows the screens only the pictures that are here (here.ts). The controller reads the whole map from this
+// holder: a web file cannot import the phone's `scan-map.ts` itself, since Metro serves the variant in its place.
+export type PackedAsset = { moduleId: number | { uri: string }; width: number; height: number };
+
+let packed: Readonly<Record<string, PackedAsset>> = {};
+
+export function setPacked(map: Readonly<Record<string, PackedAsset>>): void {
+  packed = map;
+}
+
+export function getPacked(): Readonly<Record<string, PackedAsset>> {
+  return packed;
+}

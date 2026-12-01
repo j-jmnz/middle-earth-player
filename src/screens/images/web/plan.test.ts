@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+
+import { bytesOf, keysOfCode, keysOfCodes, missingOf, offlineBriefingLine, progressOf, removableKeys, roomFor, ROOM_MARGIN, scenarioCodes, sizeWords, statusWords } from "./plan";
+
+const MAP = new Set(["a", "a.B", "a.scene", "b", "c"]);
+const has = (key: string) => MAP.has(key);
+
+describe("what a scenario, a campaign and a deck fetch", () => {
+  it("names a card's side B and scene only where the map has them", () => {
+    expect(keysOfCode("a", has)).toEqual(["a", "a.B", "a.scene"]);
+    expect(keysOfCode("b", has)).toEqual(["b"]);
+    expect(keysOfCode("zz", has)).toEqual([]);
+  });
+
+  it("lists each key once in the order the codes come", () => {
+    expect(keysOfCodes(["b", "a", "b"], has)).toEqual(["b", "a", "a.B", "a.scene"]);
+  });
+
+  it("reads a scenario's stages, campaign card, encounter cards with their backs and Nightmare cards", () => {
+    const codes = scenarioCodes({ stages: ["s1", "s2"], campaignCard: "cc", cards: [{ code: "e1", back: "e1b" }, { code: "e2" }], nightmare: { cards: [{ code: "n1" }], questCards: ["q1"] } });
+    expect(codes).toEqual(["s1", "s2", "cc", "e1", "e1b", "e2", "n1", "q1"]);
+  });
+});
+
+describe("what is on the device and what is left", () => {
+  const held = new Set(["a", "b"]);
+
+  it("lists the keys not held and their bytes", () => {
+    const keys = ["a", "c", "a.B"];
+    expect(missingOf(keys, held)).toEqual(["c", "a.B"]);
+    expect(bytesOf(missingOf(keys, held), (key) => (key === "c" ? 100 : null), 7)).toBe(107);
+  });
+
+  it("counts progress as the whole percent held", () => {
+    expect(progressOf(["a", "b", "c"], held)).toEqual({ total: 3, held: 2, percent: 66 });
+    expect(progressOf([], held).percent).toBe(100);
+  });
+
+  it("words the status: ready, no room, running, stopped, nothing", () => {
+    const some = progressOf(["a", "c"], held);
+    expect(statusWords(progressOf(["a", "b"], held), false, false)).toBe("Ready offline");
+    expect(statusWords(some, true, true)).toBe("No room for the pictures");
+    expect(statusWords(some, true, false)).toBe("Pictures 50%");
+    expect(statusWords(some, false, false)).toBe("Pictures 50%, stopped");
+    expect(statusWords(progressOf(["c"], held), false, false)).toBe("");
+  });
+
+  it("says how many cards will be drawn as text, and nothing when all are here", () => {
+    expect(offlineBriefingLine(["a", "c", "zz"], has, held)).toBe("You are offline. 1 card will be drawn as text.");
+    expect(offlineBriefingLine(["c", "a.B"], (key) => key !== "zz", new Set())).toBe("You are offline. 2 cards will be drawn as text.");
+    expect(offlineBriefingLine(["a", "b"], has, held)).toBe("");
+  });
+});
+
+describe("room and Remove", () => {
+  it("fits a download only when it and the margin are under the free room", () => {
+    expect(roomFor(10, { usage: 0, quota: 10 + ROOM_MARGIN })).toEqual({ fits: true });
+    expect(roomFor(10, { usage: 1, quota: 10 + ROOM_MARGIN })).toEqual({ fits: false, needed: 10, free: 10 + ROOM_MARGIN - 1 });
+    expect(roomFor(10, { usage: 5, quota: 1 })).toEqual({ fits: false, needed: 10, free: 0 });
+  });
+
+  it("trusts a browser that gives no estimate", () => {
+    expect(roomFor(1e12, null)).toEqual({ fits: true });
+    expect(roomFor(1e12, {})).toEqual({ fits: true });
+  });
+
+  it("deletes only the pictures no other kept group uses", () => {
+    expect(removableKeys(["a", "b", "c"], [["b"], ["c", "d"]])).toEqual(["a"]);
+    expect(removableKeys(["a"], [])).toEqual(["a"]);
+  });
+});
+
+describe("sizeWords", () => {
+  it("reads megabytes and gigabytes", () => {
+    expect(sizeWords(10)).toBe("Under 1 MB");
+    expect(sizeWords(30 * 1024 * 1024)).toBe("30 MB");
+    expect(sizeWords(1.1 * 1024 * 1024 * 1024)).toBe("1.1 GB");
+  });
+});

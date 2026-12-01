@@ -2,7 +2,7 @@
 // pages the Worker reads (webapp/worker.ts) and the `.assetsignore` of what is not uploaded. Pure, so site.test.ts runs it.
 import { contentSecurityPolicy } from "../../desktop/serve.ts";
 import { palette } from "../../src/screens/kit/palette.js";
-import { WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
+import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 
 /**
  * The web app's CSP: the desktop's directives (one definition, desktop/serve.ts) with the web app's `connect-src`, which names the app's own origin and the RingsDB deck
@@ -62,6 +62,7 @@ export function headersFile(pages: readonly string[] = []): string {
   const blocks = [
     block("/*", SITE_HEADERS.map(([name, value]) => `${titleCase(name)}: ${value}`)),
     block(`/${WORKER_FILE}`, ["Cache-Control: no-cache"]),
+    block(`/${OFFLINE_LIST_FILE}`, ["Cache-Control: no-cache"]),
     ...pagePatterns(pages).map((pattern) => block(pattern, ["Cache-Control: no-cache"])),
     block("/_expo/static/*", ["Cache-Control: public, max-age=31536000, immutable"]),
     block("/assets/*", ["Cache-Control: public, max-age=31536000, immutable"]),

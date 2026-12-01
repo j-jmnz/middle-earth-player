@@ -1,6 +1,6 @@
 // The update ribbon on the web and the desktop (docs/design-system.md, Update ribbon; ribbon.tsx is the phone's, unchanged: metro.config.js serves this file in its place on the web platform
 // only). It is that ribbon, and in the web app's build it also offers a newer service worker (worker-offer.ts, null in every other build): the same strip, room and motion, "A new version is
-// ready" over "Your saves stay.", and Reload in place of Get it, which makes the waiting worker take over; the page reloads when it has (src/ui/web/worker-updates.ts). The web app asks GitHub
+// ready" over "Your saves stay.", and Reload in place of Get it, which makes the waiting worker take over; the page reloads when it has (src/ui/web/worker-updates.ts). The web app's frame also holds the first-launch question about pictures. The web app asks GitHub
 // for no release, so only the worker's offer shows there; the desktop and the browser dev build show the release offer as the phone does. Held to the phone's file by
 // scripts/checks/web-copies.test.ts: change the two together.
 import { usePathname } from "expo-router";
@@ -19,6 +19,8 @@ import { useUiScale } from "../../ui/ui-scale";
 import { OFFER_LINK_HINT, offerDetail, offerLinkLabel, offerTitle, ribbonShows, updateStore } from "../../ui/update/offer";
 import { applyWorkerUpdate, closeWorkerOffer, WORKER_ACTION, WORKER_ACTION_HINT, WORKER_DETAIL, WORKER_OFFER, WORKER_TITLE } from "../../ui/web/worker-updates";
 import { useTableTokens } from "../../ui/use-table-tokens";
+import { webAppBuild } from "../nav/webapp";
+import { PicturesAsk } from "../images/web/ask-sheet";
 import { topInsetOf } from "../nav/top-inset";
 import { openReleasePage } from "../settings/links";
 import { dismissUpdate } from "./check";
@@ -104,6 +106,8 @@ export function UpdateFrame({ children }: { children: ReactNode }) {
   const room = shown ? ribbonHeight : 0;
   return (
     <View style={{ flex: 1 }}>
+      {/* The web app's one question about pictures, once, at its first launch (images/web/ask-sheet.tsx); nothing in any other build. */}
+      {webAppBuild() ? <PicturesAsk /> : null}
       {shown ? <UpdateRibbon version={shown} top={topInsetOf(insets.top, s)} left={insets.left} right={insets.right} onLayout={(event) => setRibbonHeight(event.nativeEvent.layout.height)} /> : null}
       <SafeAreaInsetsContext.Provider value={below}>
         <RibbonRoom.Provider value={room}>

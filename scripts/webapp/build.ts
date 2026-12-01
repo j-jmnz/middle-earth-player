@@ -11,8 +11,9 @@ import sharp from "sharp";
 import { exportDesktopWeb, packAssets } from "../desktop/shell.ts";
 import { bytes, runScript, type Log } from "../log.ts";
 import { ROUTES_PATH } from "../../webapp/routes.ts";
-import { WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
+import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 import { filesIn } from "./export-files.ts";
+import { offlineList } from "./offline-list.ts";
 import { writeServiceWorker } from "./worker-file.ts";
 import { ASSET_COUNT_LIMIT, assetsIgnore, dynamicPages, GROUND, headersFile, ICON_FILES, MANIFEST_FILE, manifestFile, oversize, TOUCH_ICON, withHomeScreenTags, withViewportFit } from "./site.ts";
 
@@ -23,7 +24,7 @@ export const WEB_E2E_DIR = path.join(ROOT, "webapp", "build", "web-e2e");
 // What this script writes into the export; webapp/worker.ts reads the list at ROUTES_PATH.
 const ROUTES_FILE = ROUTES_PATH.slice(1);
 const ICON_SOURCE = path.join(ROOT, "assets", "images", "icon.png");
-const WRITTEN = new Set(["_headers", ".assetsignore", ROUTES_FILE, WORKER_FILE, TOUCH_ICON, MANIFEST_FILE, ...ICON_FILES.map((icon) => icon.file)]);
+const WRITTEN = new Set(["_headers", ".assetsignore", ROUTES_FILE, WORKER_FILE, OFFLINE_LIST_FILE, TOUCH_ICON, MANIFEST_FILE, ...ICON_FILES.map((icon) => icon.file)]);
 
 // The Home Screen icon (180 px) and the manifest's icons, from the app's icon. Its art sits well inside the middle 80% circle, so the same picture serves the
 // maskable icons, flattened on the ground colour in case a source ever has an alpha channel.
@@ -60,12 +61,15 @@ async function main(log: Log): Promise<void> {
   writeFileSync(path.join(dir, ROUTES_FILE), `${JSON.stringify(pages)}\n`);
   writeFileSync(path.join(dir, ".assetsignore"), assetsIgnore(files));
   const large = oversize(files);
+  // The sizes of the large files the page downloads (the picture queue); the oversize ones are not served, so they are not listed. A shell file: the worker keeps it at install.
+  const leftOut = new Set(large.map((file) => file.path));
+  writeFileSync(path.join(dir, OFFLINE_LIST_FILE), `${JSON.stringify(offlineList(files.filter((file) => !leftOut.has(file.path))))}\n`);
   for (const file of large) log.warn(`${file.path} is ${bytes(file.size)}, over Cloudflare's 25 MiB for a static asset: it is not uploaded`);
   // The worker holds the export as it is now: the written files (the manifest, the icons, the page list) are in it, so it is written last.
   const { config, size } = await writeServiceWorker(dir, filesIn(dir).filter((file) => file.path !== WORKER_FILE), large, pages);
   const shellSize = config.shell.reduce((sum, file) => sum + file.size, 0);
-  // The page list, the manifest, the icons and the worker are assets too; `_headers` and `.assetsignore` are not.
-  const count = files.length - large.length + 4 + ICON_FILES.length;
+  // The page list, the manifest, the icons, the sizes list and the worker are assets too; `_headers` and `.assetsignore` are not.
+  const count = files.length - large.length + 5 + ICON_FILES.length;
   if (count > ASSET_COUNT_LIMIT) throw new Error(`${count} files, over Cloudflare's ${ASSET_COUNT_LIMIT} static assets for a Worker`);
   log.notice(
     `webapp: ${count} files, ${bytes(files.reduce((sum, file) => sum + file.size, 0))}, ${pages.length} dynamic pages, ${large.length} left out, in ${shown}; ` +
