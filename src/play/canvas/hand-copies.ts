@@ -2,6 +2,8 @@
 // pick offers only the first. The table draws every copy, so each copy stands for the offered one: it glows, a tap on it picks
 // the offered copy, and the picked mark shows on the copy the player tapped.
 import type { ScenarioState } from "../store/store.ts";
+import { tappable } from "../choice/table-choice.ts";
+import type { Sheet } from "../choice/sheet-types.ts";
 
 /** Each hand copy the moment does not offer, mapped to the offered card of the same hand with its code. */
 export function handCopies(game: ScenarioState, offered: ReadonlySet<string>): ReadonlyMap<string, string> {
@@ -25,4 +27,9 @@ export function handCopies(game: ScenarioState, offered: ReadonlySet<string>): R
 /** The card a tap picks: the offered copy a hand copy stands for, else the card tapped. */
 export function offeredFor(copies: ReadonlyMap<string, string>, cardId: string): string {
   return copies.get(cardId) ?? cardId;
+}
+
+/** The card a tap on the table answers the open sheet with: the offered copy for a hand copy that stands for it, else the card tapped. */
+export function tapTarget(game: ScenarioState, sheet: Sheet, cardId: string): string {
+  return offeredFor(handCopies(game, tappable(sheet)), cardId);
 }

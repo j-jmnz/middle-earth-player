@@ -8,7 +8,7 @@ import { card, put, table } from "../../rules/families/costs/fixture.ts";
 import { legalIntents, reduce } from "../../rules/engine/reduce.ts";
 
 import { highlightKeys } from "./highlight-of.ts";
-import { handCopies, offeredFor } from "./hand-copies.ts";
+import { handCopies, offeredFor, tapTarget } from "./hand-copies.ts";
 import { sheetFor } from "../choice/sheets.ts";
 import { tap, tappable, type TapContext } from "../choice/table-choice.ts";
 
@@ -43,7 +43,7 @@ describe("hand copies of an offered card", () => {
     const keys = highlightKeys({ game, seat: 0, sheet, choice: { key: sheet.key, ids: [], shares: [] }, panel: false });
     expect(keys.glow.split(",")).toEqual(expect.arrayContaining([first, second]));
     const context: TapContext = { game, ctx, legal, names };
-    const result = tap(sheet, null, offeredFor(handCopies(game, tappable(sheet)), second), context);
+    const result = tap(sheet, null, tapTarget(game, sheet, second), context);
     expect(result.kind === "choice" ? result.choice.ids : []).toEqual([first]);
     const picked = highlightKeys({ game, seat: 0, sheet, choice: { key: sheet.key, ids: [first], shares: [] }, panel: false, shown: { offered: first, copy: second } });
     expect(picked.picked).toBe(`${second}=1`);

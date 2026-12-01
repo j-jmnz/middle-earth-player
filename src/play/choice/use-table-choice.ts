@@ -33,7 +33,7 @@ import { boardUnlit, fightOf, highlightKeys, highlightOf, playedCard } from "../
 import { listedOnPaper, pickResult } from "./pick-route.ts";
 import { listsResponses, tapAction, tapRoute, trayOpen } from "./tray-logic.ts";
 import { sheetFor } from "./sheets.ts";
-import { handCopies, offeredFor } from "../canvas/hand-copies.ts";
+import { tapTarget } from "../canvas/hand-copies.ts";
 import { effectById } from "../../rules/windows/listen.ts";
 import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState, TableStore } from "../store/store.ts";
 import type { LayoutOptions } from "../layout/layout.ts";
@@ -339,7 +339,7 @@ export function useTableChoice({
     (cardId: string) => {
       touchReader(cardId);
       // A hand copy the engine did not offer picks the offered copy of the same card, and wears the mark (hand-copies.ts).
-      const target = offeredFor(handCopies(game, tappable(sheet)), cardId);
+      const target = tapTarget(game, sheet, cardId);
       // A card of the open sheet glows on the table while the tray lists it (a Response listed beside Pass, or any choice in the open
       // tray), and a tap on it picks it through the same pick as its tray row, so the tray's selection and the board stay in step; a tap
       // on any other card folds the tray.
