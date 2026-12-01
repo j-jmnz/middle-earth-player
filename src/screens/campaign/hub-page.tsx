@@ -44,7 +44,6 @@ function useHubHead({ testID, title, actions, hero, heroAction, heroTestID, scen
   const { width, height } = useSizeClass();
   const columns = useSplitColumns(SIDE_RANGE);
   const { size } = columns;
-  const [pageWidth, setPageWidth] = useState(0);
   const split = size === "expanded" && hero && others ? columns.side : null;
   const twoColumns = split != null;
   // The hero words sit low over the scene: the scene's art fills the top of the page and they start where it begins to fade. A short
@@ -90,19 +89,9 @@ function useHubHead({ testID, title, actions, hero, heroAction, heroTestID, scen
     </>
   );
 
-  // The scene of the hero: wider than a phone and centred on it; on a tablet in landscape with two columns, behind the hero's column.
-  // In two columns the scene stops at the hero column's right edge, so it never runs under the right column. The scroll's content
-  // is centred in the page, so that edge is the page's middle less half the content's width, plus the hero column's width.
-  const art = hero ? (
-    size === "expanded" && twoColumns ? (
-      <>
-        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: 0 }} onLayout={(event) => setPageWidth(event.nativeEvent.layout.width)} />
-        {pageWidth > 0 ? <HeroArt scenarioId={sceneId} width={900 * s} height={760 * s} left={-90 * s} right={pageWidth / 2 - columns.width / 2 + split.main} /> : null}
-      </>
-    ) : (
-      <HeroArt scenarioId={sceneId} width={Math.max(520 * s, width + 120 * s)} height={(size === "compact" ? 540 : 820) * s} />
-    )
-  ) : null;
+  // The scene of the hero: wider than the window and centred on it, so in two columns it runs under the other runs as well
+  // (user report, 2026-12-01: the right column sat on bare black).
+  const art = hero ? <HeroArt scenarioId={sceneId} width={Math.max(520 * s, width + 120 * s)} height={(size === "compact" ? 540 : twoColumns ? 760 : 820) * s} /> : null;
   return { head, art, wide: size === "expanded" };
 }
 

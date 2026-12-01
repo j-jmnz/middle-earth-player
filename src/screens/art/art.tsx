@@ -300,22 +300,16 @@ function NativeScene({ scenarioId, width, height, band, shade, ramps }: { scenar
 /**
  * A scenario's scene as the art layer of a page (the Campaigns hub): drawn large and dimmed behind the hero words, faded out at its
  * top and its foot to the ground with its middle left clear, and veiled under the title by the theme's air (`heroVeil`: Dark's fog,
- * Light's morning light), so the words and panels under it sit in it. It does not scroll and takes no touches. `left` places it (centred on the page by default); `right`, when given, is where it stops (in its
- * parent's points), fading to the ground over its last 64 pt, so it stays behind its own column.
+ * Light's morning light), so the words and panels under it sit in it. It does not scroll and takes no touches. It is centred on the page.
  */
-export function HeroArt({ scenarioId, width, height, left, right }: { scenarioId: string | null | undefined; width: number; height: number; left?: number; right?: number }) {
+export function HeroArt({ scenarioId, width, height }: { scenarioId: string | null | undefined; width: number; height: number }) {
   const { ground, blend } = useArtGround();
-  const palette = usePalette();
   const theme = useTheme();
-  const s = useUiScale();
-  const shown = right == null ? width : Math.max(0, Math.min(width, right - (left ?? 0)));
   // The picture is a band at the box's top, as tall as it stays sharp (sceneBand; user report, 2026-10-30: grainy and zoomed in); the
   // fog and the light still fill the box.
   const band = useSceneBand(scenarioId, width, height);
   const fill = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 } as const;
-  const box: ViewStyle = { position: "absolute", top: 0, width: shown, height, overflow: "hidden", ...(left == null ? { alignSelf: "center" } : { left }) };
-  const edge = (color: string) =>
-    shown < width ? <View style={{ position: "absolute", top: 0, bottom: 0, right: 0, width: 64 * s, backgroundImage: `linear-gradient(90deg, ${withAlphaHex(color, 0)}, ${color})` }} /> : null;
+  const box: ViewStyle = { position: "absolute", top: 0, alignSelf: "center", width, height, overflow: "hidden" };
   return (
     <>
       {/* The picture in three bands (user request, 2026-10-29): the top falls to the ground under the top inset and the head, the
@@ -326,25 +320,21 @@ export function HeroArt({ scenarioId, width, height, left, right }: { scenarioId
           <View style={{ ...fill, backgroundImage: `linear-gradient(180deg, ${ground} 0%, ${withAlphaHex(ground, 0.85)} 9%, ${withAlphaHex(ground, 0)} 28%)` }} />
           <View style={{ ...fill, backgroundImage: `linear-gradient(180deg, ${withAlphaHex(ground, 0)} 57%, ${withAlphaHex(ground, 0.55)} 76%, ${ground} 100%)` }} />
         </View>
-        {edge(ground)}
       </View>
       {/* The theme's air over the picture, a layer of its own so Light's multiply stays on the picture and its light can brighten. */}
       {/* Both screen their veil onto the page, so the fog and the light brighten on a phone's canvas as on the web, and black hides them. */}
       <View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={{ ...box, mixBlendMode: "screen" }}>
         {theme === "dark" ? (
           <>
-            {/* Dark: a bank of fog under the title, falling to black at the foot and the edge so it ends in the page's own fog. */}
+            {/* Dark: a bank of fog under the title, falling to black at the foot so it ends in the page's own fog. */}
             <FogVeil layers={heroVeil.dark} width={width} height={height} />
             <View style={{ position: "absolute", left: 0, top: 0, width, height, backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0) 84%, #000000 100%)` }} />
-            {edge("#000000")}
           </>
         ) : (
           <>
             {/* Light: the morning glow and its beams over the picture, and a warm glow behind the title. */}
             <LightVeil light={heroVeil.light} width={width} height={height} />
             <View style={{ position: "absolute", left: 0, top: 0, width, height, backgroundImage: `linear-gradient(180deg, rgba(${rgbOf(heroVeil.light.rgb)},0) 42%, rgba(${rgbOf(heroVeil.light.rgb)},0.45) 62%, rgba(${rgbOf(heroVeil.light.rgb)},0) 90%)` }} />
-            {/* On a screened layer only dark hides light: the beams fade out at a two-column edge into Light's darkest ink. */}
-            {edge(palette.bone)}
           </>
         )}
       </View>
