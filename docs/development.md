@@ -154,14 +154,14 @@ Scripts log to stderr. Pass `--verbose` or `--quiet`, or set `LOG_LEVEL` to `deb
 
 ## The web app on Cloudflare
 
-Not released: this is the test site of `docs/plans/pwa-iphone-ipad.md` (Phase 0: device spike).
+Not released: the test site of `docs/plans/pwa-iphone-ipad.md` is built, and the permanent site follows that plan.
 
 ```bash
 pnpm webapp build
 cd webapp && npx wrangler deploy
 ```
 
-`pnpm webapp build` packs the assets and writes the desktop's web export to `webapp/build/web`, then adds what Cloudflare needs (`scripts/webapp/site.ts`): the `_headers` file (COOP `same-origin`, COEP `require-corp`, the desktop's CSP), the list of pages with a parameter that the Worker reads, the Home Screen tags and icon in each page, and an `.assetsignore` of the files over Cloudflare's 25 MiB for a static asset, which it warns about. `--skip-assets` leaves the packs, `--optional` lets one fail and `--skip-export` stages the export that is there. Its summary line counts the files and their size.
+`pnpm webapp build` packs the assets and writes the desktop's web export to `webapp/build/web`, then adds what Cloudflare needs (`scripts/webapp/site.ts`): the `_headers` file (COOP `same-origin`, COEP `require-corp`, the desktop's CSP with the web app's `connect-src` and `manifest-src`), the list of pages with a parameter that the Worker reads, in each page the Home Screen tags, the manifest link, the theme colour and `viewport-fit=cover`, the `manifest.webmanifest` (`display: standalone`, the dark ground as theme and background colour) with the 180 px Home Screen icon and the 192 and 512 px icons, plain and maskable (made with `sharp` from `assets/images/icon.png`), and an `.assetsignore` of the files over Cloudflare's 25 MiB for a static asset, which it warns about. The web app build never asks GitHub for a release (`docs/architecture.md`, Update check). `--skip-assets` leaves the packs, `--optional` lets one fail and `--skip-export` stages the export that is there. `--production` makes the permanent site's export: no `meter-early.js`, and a bundle built with `EXPO_PUBLIC_WEBAPP_PRODUCTION=1`, which cannot post to `/_meter`. Its summary line counts the files and their size.
 
 `webapp/wrangler.toml` deploys the export as the Worker's static assets. Cloudflare answers a file's path itself; `webapp/worker.ts` runs only for the rest and answers a route with a parameter (`/table/<id>`) with its page, and any other path with the not-found page and a 404. `npx wrangler dev` in `webapp/` serves the same site on localhost.
 

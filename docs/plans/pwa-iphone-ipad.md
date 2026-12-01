@@ -1,10 +1,10 @@
 # Plan: a web app for iPhone and iPad on Cloudflare
 
-A player opens one URL in Safari, adds the app to the Home Screen and plays offline, with no SideStore, AltStore or TestFlight. Only the test site of Phase 0 is built (`docs/development.md`, The web app on Cloudflare). Phase 0 decides whether the rest goes ahead.
+A player opens one URL in Safari, adds the app to the Home Screen and plays offline, with no SideStore, AltStore or TestFlight. The test site is built (`docs/development.md`, The web app on Cloudflare). The user decided on 2026-12-01 to go on, and offline play is part of the first public release.
 
 ## Assessment
 
-The app already runs in a browser: the desktop app is the web export in Electron (`docs/architecture.md`, Desktop), with the table on CanvasKit, `user.db` in OPFS through `expo-sqlite`, the booklets through pdf.js and the sounds through the web audio player. A Home Screen web app is that export, served by Cloudflare, plus a manifest, a service worker and the iOS fixes below. The work is feasible, and its size depends on what Phase 0 finds on a real iPhone and iPad. No cloud session can check Safari: the checks need the user's devices.
+The app already runs in a browser: the desktop app is the web export in Electron (`docs/architecture.md`, Desktop), with the table on CanvasKit, `user.db` in OPFS through `expo-sqlite`, the booklets through pdf.js and the sounds through the web audio player. A Home Screen web app is that export, served by Cloudflare, plus a manifest, a service worker and the iOS fixes below. The work is feasible, and its size depends on what the device checks find on a real iPhone and iPad. No cloud session can check Safari: the checks need the user's devices.
 
 ### What blocks today's export on Safari
 
@@ -13,7 +13,7 @@ The app already runs in a browser: the desktop app is the web export in Electron
 
 ### Risks only a device can answer
 
-- **The database on iOS.** Found on an iPad: with `user.db` in OPFS, writes ended as "Sync operation timeout" and the page stopped for seconds. The web app's build now keeps the databases in memory and copies `user.db` to storage after each write (`docs/architecture.md`, Persistence). Checked in Chromium only; whether it ends the faults on Safari's engine is the next device check.
+- **The database on iOS.** Found on an iPad: with `user.db` in OPFS, writes ended as "Sync operation timeout" and the page stopped for seconds. The web app's build now keeps the databases in memory and copies `user.db` to storage after each write (`docs/architecture.md`, Persistence). Checked in Chromium only; whether it ends the faults on Safari's engine is a device check.
 - **Memory.** iOS ends a web page that uses too much memory, at a limit far under a desktop's. The table holds CanvasKit, the catalog, the decoded card pictures and one WebGL canvas. An older iPhone may reload the page in a long game. The save survives (it is written on every intent), but the reload is a fault to the player.
 - **Storage.** The full export is about a gigabyte, most of it pictures. WebKit gives an origin up to 60% of the disk since iOS 17, and a Home Screen web app keeps its storage, but data in a Safari tab is deleted after seven days without a visit. Removing the icon deletes the saves, and there is no system backup of them; Back up saves (`docs/brief.md`, Persistence and shipping) is the player's only copy.
 - **A Safari tab and the Home Screen app do not share storage.** A game started in the tab does not appear in the installed app.
@@ -48,7 +48,7 @@ The asset mirror bucket (`docs/development.md`, Asset mirror) stays private and 
 2. The web app export carries them as hashed files under `/assets/`, and `wrangler deploy` uploads them as static assets. Wrangler sends only the files whose content changed, so a release that changes no picture uploads none.
 3. The browser reads each picture from the app's own origin, which `require-corp` and the CSP's `img-src 'self'` allow, and the service worker keeps it (Phase 2).
 
-If Phase 0 shows that a deploy of the whole export is too slow or too large, the packed pictures move to the site's R2 bucket by sha256 and the Worker serves them on the same origin. The browser's side does not change.
+If a deploy of the whole export is too slow or too large, the packed pictures move to the site's R2 bucket by sha256 and the Worker serves them on the same origin. The browser's side does not change.
 
 ## Decisions for the user
 
@@ -60,23 +60,20 @@ If Phase 0 shows that a deploy of the whole export is too slow or too large, the
 
 ## Phase 0: device spike
 
-No product code. A test site answers the open risks. The site is the desktop's export with `require-corp`; in Chromium it is isolated, opens `user.db` and shows no error.
+Over: the test site answered the open risks and the user decided to go on (2026-12-01). The device checks stay open for each build, since no cloud session can run Safari. On an iPhone and an iPad (the oldest the user has, on iOS 17 or later), in Safari and from the Home Screen:
 
-1. Build and deploy the test site to a `workers.dev` name (`docs/development.md`, The web app on Cloudflare).
-2. On an iPhone and an iPad (the oldest the user has, on iOS 17 or later), in Safari and from the Home Screen: `crossOriginIsolated` is true, `user.db` opens, a save survives a relaunch and a week, and Back up saves and Restore work.
-3. Play a full scenario from a save fixture. Record the time of one accepted intent, any page reload, and the table's frame rate with pictures on High and Low.
-4. Open a booklet, start the music, import a RingsDB deck.
-5. Read the build's summary line and warnings: the export's files and the files over the asset limit.
-
-Exit: a short report with each answer. The user decides to go on, to change the storage design (for example an asynchronous database path), or to stop.
+1. `crossOriginIsolated` is true, `user.db` opens, a save survives a relaunch and a week, and Back up saves and Restore work.
+2. A full scenario from a save fixture plays: record the time of one accepted intent, any page reload, and the table's frame rate with pictures on High and Low.
+3. A booklet opens, the music starts and a RingsDB deck imports.
+4. The build's summary line and warnings are read: the export's files and the files over the asset limit.
 
 ## Phase 1: the web app build
 
 - A build flag beside `EXPO_PUBLIC_DESKTOP` (`EXPO_PUBLIC_WEBAPP=1`) and `pnpm webapp build`: the packs, the export, the manifest, the service worker and the `_headers` file. The desktop export and the phone bundles do not change (`pnpm test phone-bundle`, `scripts/checks/phone-files.test.ts`).
-- Headers: COOP `same-origin`, COEP `require-corp`, and the CSP of `desktop/serve.ts` with the web app's `connect-src`. `desktop/serve.ts` and `scripts/browser/web-export.ts` keep `credentialless` for Electron, or move to `require-corp` too if Phase 0 shows no cost, so one policy is tested.
+- Headers: COOP `same-origin`, COEP `require-corp`, and the CSP of `desktop/serve.ts` with the web app's `connect-src`. `desktop/serve.ts` and `scripts/browser/web-export.ts` keep `credentialless` for Electron, or move to `require-corp` too if it costs nothing, so one policy is tested.
 - Manifest and iOS tags: name, icons (a 180 px `apple-touch-icon`, maskable icons), `display: standalone`, theme and background colours, `viewport-fit=cover` with the safe-area insets the screens already read, a black status bar.
 - Pictures: `src/screens/images/remote.ts` gets a web app rule that reads the origin's packed pictures, so each picture loads when its card is first shown.
-- Settings on the web app: the desktop's categories, without the update check's link to an installer.
+- Settings on the web app: the desktop's categories, without the update check's link to an installer (built: the web app never asks GitHub, `docs/architecture.md`, Update check).
 
 ## Phase 2: offline and updates
 
@@ -103,16 +100,16 @@ No player has to find a Settings page to get pictures (user decision, 2026-11-23
 - A reminder to back up: the Saves page says when the last backup was made, since the web app has no system backup.
 - Haptic settings hidden, the Screen Wake Lock for Keep the screen awake, audio unlocked on the first tap and paused when the page is hidden.
 - Touch and layout pass on the phone and tablet sizes with `pnpm browser shot` (Chromium) and on the devices: pinch and double-tap zoom off on the table, no rubber-band scroll behind the canvas, the keyboard over the deck search, the Home indicator and the notch.
-- Memory: if Phase 0 showed reloads, lower the picture cache's size and the default picture quality on the web app, and release decoded pictures when the table is hidden.
+- Memory: if the device checks show reloads, lower the picture cache's size and the default picture quality on the web app, and release decoded pictures when the table is hidden.
 
 ## Phase 4: Cloudflare and release
 
 - `webapp/wrangler.toml` and `webapp/worker.ts` gain the R2 bucket for files over the asset limit, and the RingsDB route if it is needed.
 - `release.yml` gains a `webapp` job beside `web`: it builds the web app export, uploads the oversize files to R2 by sha256, runs `wrangler deploy`, and loads the deployed site once in Chromium (isolation, the drawn table, a save across a reload). Like the desktop leg, its failure does not hold back the APK and the IPA. Secrets: a Cloudflare API token scoped to this Worker and bucket, and the account id (`docs/releasing.md`).
 - A dry run deploys to a preview version, never to the public origin.
-- A WebKit run of the smoke in CI (Playwright's WebKit build) catches a header or API regression that Chromium accepts. It is not iOS, so the device checks of Phase 0 are repeated by the user before the first public release.
+- A WebKit run of the smoke in CI (Playwright's WebKit build) catches a header or API regression that Chromium accepts. It is not iOS, so the device checks are repeated by the user before the first public release.
 - Docs in the same changes: `docs/architecture.md` (a Web app section beside Desktop), `docs/brief.md` (Persistence and shipping), `docs/releasing.md`, `docs/agents/release-standards.md` (the origin as a permanent name), `PRIVACY.md` (the host sees each request's IP address; the RingsDB route if built), `README.md` (how to install).
 
 ## Order and size
 
-Phase 0 is days and needs the user's devices and a Cloudflare account. Phases 1 and 2 are the bulk of the code and can be checked in Chromium. Phase 3 needs the devices again. Phase 4 can start after Phase 1.
+The device checks need the user's devices and a Cloudflare account. Phases 1 and 2 are the bulk of the code and can be checked in Chromium. Phase 3 needs the devices again. Phase 4 can start after Phase 1.
