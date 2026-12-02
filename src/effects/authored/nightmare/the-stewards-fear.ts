@@ -43,15 +43,18 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     condition: NOT_STAGE_3,
     instructions: [{ verb: "ShuffleIntoUnderworld", card: "subject" }],
   },
-  {
-    id: "902201:forced:2",
-    cardCode: "902201",
-    lines: ["902201:A:4"],
-    timing: "forced",
-    trigger: "beginningOfPhase",
-    condition: { kind: "all", conditions: [{ kind: "phase", is: "Refresh" }, { kind: "canPick", pick: CLUE_IN_STAGING }] },
-    instructions: [{ verb: "ShuffleIntoUnderworld", pick: CLUE_IN_STAGING }],
-  },
+  // A:4 holds in stages 1 and 2 only: from stage 3 on the underworld deck is part of the encounter deck and the Clue stays where it is.
+  ...([1, 2] as const).map(
+    (stage): Effect => ({
+      id: `902201:forced:${stage + 1}`,
+      cardCode: "902201",
+      lines: ["902201:A:4"],
+      timing: "forced",
+      trigger: "beginningOfPhase",
+      condition: { kind: "all", conditions: [{ kind: "phase", is: "Refresh" }, { kind: "onStage", stage }, { kind: "canPick", pick: CLUE_IN_STAGING }] },
+      instructions: [{ verb: "ShuffleIntoUnderworld", pick: CLUE_IN_STAGING }],
+    }),
+  ),
 
   // 902202 Rise to Power (Plot objective). A:1: it adds its resource tokens to the Threat of the staging area. A:2: 2 resource tokens at the end of the round.
   { id: "902202:constant:1", cardCode: RISE_TO_POWER, lines: ["902202:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "threat", amount: { stat: "resources", of: "self" }, until: "whileSourceInPlay", target: "self" }] },

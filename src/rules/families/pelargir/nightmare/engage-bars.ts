@@ -1,8 +1,8 @@
-// Rules: rr.resources, rr.optional-engagement, rr.defending-player, ltp.attack (data/rules/entries.json); ledger lines 902303:A:2, 902304:A:2.
+// Rules: rr.resources, rr.optional-engagement, rr.defending-player, ltp.phase-6-combat (data/rules/entries.json); ledger lines 902303:A:2, 902304:A:2.
 // The Drúadan Forest Nightmare's two bars on a player: the heroes with no resources cannot be declared against Drúadan Warrior (`barsResourcelessHeroes`), and Drúadan Stalker costs resources to engage optionally (`optionalEngageResources`). Both flags are inert in any other game.
-import type { PrintedCard } from "../../core/printed.ts";
-import type { ScenarioState } from "../../core/state.ts";
-import { flagged, heldAmount, updateCard } from "../../core/state.ts";
+import type { PrintedCard } from "../../../core/printed.ts";
+import type { ScenarioState } from "../../../core/state.ts";
+import { flagged, heldAmount, updateCard } from "../../../core/state.ts";
 
 const REASON = "a hero with no resources cannot be declared against this enemy";
 

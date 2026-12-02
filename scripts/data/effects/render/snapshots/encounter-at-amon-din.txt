@@ -364,9 +364,8 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
 
 902404:A:3 (front): Travel: The first player searches the encounter deck for an enemy, reveals it, and puts it into play engaged with him. Shuffle the encounter deck.
   902404:travel:1: Travel
-    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no matching card is in the encounter deck or its discard pile (read by the angmar family)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the acting player searches the encounter deck (not its discard pile) for a enemy, reveals it and puts it into play engaged with them (a Travel cost: payable only when a card is found)
+    - the acting player searches the encounter deck (not its discard pile) for a enemy, reveals it and puts it into play engaged with them
     - shuffle the encounter deck
 
 ## 902405 Overrun Village
@@ -395,7 +394,7 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
   902406:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - place 3 damage token(s) on the card in play with code 06069 (placed, not dealt: nothing cancels or reduces them)
-    - the total Threat in the staging area is damage of "Dead Villagers" higher until the end of the round
+    - the table: stat moreStagingThreat damage of "Dead Villagers", until the end of the round
 
 902406:A:2 (shadow): Shadow: Attacking enemy gets +2 Attack. If this attack destroys an ally, place 1 damage token on Dead Villagers.
   902406:shadow:1: Shadow
@@ -431,7 +430,7 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
       - the acting player chooses one of:
         * option "discard" (only if 1 is less than resources of "Rescued Villagers"):
           - discard up to 2 villager token(s) from the card in play with code 06068 (fewer when it holds fewer; each goes back to the token bank and is announced, one by one); the effect's X is the number discarded
-        * option "search":
+        * option "search" (only if the encounter discard pile or deck holds a enemy):
           - the acting player searches the encounter deck and discard pile for a enemy, reveals it and adds it to the staging area
     - shuffle the encounter deck
 
@@ -457,4 +456,4 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
     who acts: the acting player is the first player (a phase has no player of its own)
     - discard up to 1 villager token(s) from the card in play with code 06068 (fewer when it holds fewer; each goes back to the token bank and is announced, one by one); the effect's X is the number discarded
 
-(rendered pieces: 242 by template, 2 as JSON)
+(rendered pieces: 243 by template, 2 as JSON)

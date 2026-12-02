@@ -2,8 +2,8 @@ import type { Condition, Effect, PickSpec } from "../../../catalog/boundary.ts";
 
 // The Drúadan Forest Nightmare (deck 9023, data/printed/nightmare.json). The setup card stops the resource phase's collection, tops each hero's pool up to 5 and puts Garden of Poisons into the staging area, and tops the pools up to 3 once stage 2B is revealed. Drû-buri-Drû (902302) takes the
 // place of the set-aside 06045 (the records of the base scenario read the card the game dealt, families/nightmare/guards.ts twinCode). Prowl X is written as the base cards write it (families/pelargir/group-discard.ts); the Warrior's bar on heroes with no resources, the Stalker's engagement cost, Prowl read as
-// an amount, TriggerProwl and the trigger `resourcesDiscarded` are the pelargir family's (families/pelargir/druadan.ts, prowl.ts). The readings are in docs/scenarios/against-the-shadow/the-druadan-forest.md (Nightmare).
-// Rules: ats.prowl, ats.prowl-example, ats.setup-the-druadan-forest, rr.resources, rr.cost, rr.optional-engagement, rr.travel, rr.victory, rr.cannot, rr.setup, rr.when-revealed (data/rules/entries.json).
+// an amount, TriggerProwl and the trigger `resourcesDiscarded` are the pelargir family's (families/pelargir/nightmare/engage-bars.ts, prowl.ts). The readings are in docs/scenarios/against-the-shadow/the-druadan-forest.md (Nightmare).
+// Rules: ats.prowl, ats.prowl-example, ats.setup-the-druadan-forest, rr.resources, rr.cost, rr.optional-engagement, rr.travel, rr.victory, rr.cannot, rr.setup, rr.reveal (data/rules/entries.json).
 const DRU_BURI_DRU = "902302";
 const WOSE: PickSpec = { type: "enemy", control: "any", trait: "Wose", staging: true };
 const ANY_HERO: PickSpec = { type: "hero", control: "any" };
@@ -14,6 +14,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 902301 The Drúadan Forest Nightmare (setup card). A:2: no hero collects resources in the resource phase. A:3 (Setup): each hero is topped up to 5 resources, Garden of Poisons is found in the encounter deck and added to the staging area, and the deck is shuffled.
   // A:4: after stage 2B is revealed each hero with fewer than 3 resources is topped up to 3.
   { id: "902301:constant:1", cardCode: "902301", lines: ["902301:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "noCollect", amount: 1, until: "whileSourceInPlay", target: "table" }] },
+  // Gaining includes adding (faq.moving-resources-is-not-adding): in the resource phase no card effect gives a hero resources either.
+  { id: "902301:constant:2", cardCode: "902301", lines: ["902301:A:2"], timing: "constant", condition: { kind: "phase", is: "Resource" }, instructions: [{ verb: "ModifyStat", stat: "noCardResources", amount: 1, until: "whileSourceInPlay", holders: ANY_HERO }] },
   {
     id: "902301:setup:1",
     cardCode: "902301",

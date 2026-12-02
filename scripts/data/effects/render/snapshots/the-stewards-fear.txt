@@ -349,7 +349,11 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
 
 902201:A:4 (front): Forced: At the beginning of the refresh phase, if there is a Clue card in the staging area, shuffle it back into the underworld deck.
   902201:forced:2: Forced when a phase begins
-    only if all of: (it is the Refresh phase) and (there is a Clue objective (any player controls) in the staging area only to choose)
+    only if all of: (it is the Refresh phase) and (the players are on stage 1) and (there is a Clue objective (any player controls) in the staging area only to choose)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - [json ShuffleIntoUnderworld {"verb":"ShuffleIntoUnderworld","pick":{"type":"objective","control":"any","trait":"Clue","stagingOnly":true}}]
+  902201:forced:3: Forced when a phase begins
+    only if all of: (it is the Refresh phase) and (the players are on stage 2) and (there is a Clue objective (any player controls) in the staging area only to choose)
     who acts: the acting player is the first player (a phase has no player of its own)
     - [json ShuffleIntoUnderworld {"verb":"ShuffleIntoUnderworld","pick":{"type":"objective","control":"any","trait":"Clue","stagingOnly":true}}]
 
@@ -515,4 +519,4 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
     - its host: stat defense 1, while this card is in play
     - its host: stat hitPoints 2, while this card is in play
 
-(rendered pieces: 289 by template, 10 as JSON)
+(rendered pieces: 296 by template, 11 as JSON)

@@ -1,9 +1,9 @@
 // Rules: ats.underworld, rr.attachment-cards (data/rules/entries.json); ledger lines 902203:A:1, 902205:A:1.
 // The Pick filters the Steward's Fear Nightmare adds (the family's `pick` hook, after the core's own filters): `stacked` (a card with a facedown card underneath it) and `assassinated` (the hero that carries Assassination, any hero when none is attached).
-import type { PickSpec } from "../../../catalog/boundary.ts";
+import type { PickSpec } from "../../../../catalog/boundary.ts";
 
-import type { ScenarioState } from "../../core/state.ts";
-import { noResourcesMatches } from "./no-resources.ts";
+import type { ScenarioState } from "../../../core/state.ts";
+import { noResourcesMatches } from "../no-resources.ts";
 
 /** The hero Assassination (902203) is attached to, or null when none is. */
 export function assassinatedHero(state: ScenarioState): string | null {

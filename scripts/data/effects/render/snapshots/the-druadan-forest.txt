@@ -249,6 +249,9 @@ Scenario piles that place cards with no record (quest: 06042 The Pursuit; quest:
 902301:A:2 (front): Heroes do not collect resources during the resource phase.
   902301:constant:1: Constant
     - the table: stat noCollect (no hero collects resources in the resource phase; an effect that adds resources still works) 1, while this card is in play
+  902301:constant:2: Constant
+    only if it is the Resource phase
+    - each hero (any player controls): stat noCardResources (the hero cannot gain resources from card effects; the resources it collects in the resource phase are not one) 1, while this card is in play
 
 902301:A:3 (front): Setup: Add resources to each hero's resource pool until each hero has 5 resources. Search the encounter deck for 1 copy of Garden of Poisons and add it to the staging area. Shuffle the encounter deck.
   902301:setup:1: Setup
@@ -413,4 +416,4 @@ Scenario piles that place cards with no record (quest: 06042 The Pursuit; quest:
     - its host: stat attack 2, while this card is in play
     - its host: stat archery 2, while this card is in play
 
-(rendered pieces: 216 by template, 4 as JSON)
+(rendered pieces: 220 by template, 4 as JSON)

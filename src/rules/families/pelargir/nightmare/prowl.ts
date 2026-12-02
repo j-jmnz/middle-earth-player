@@ -1,13 +1,13 @@
 // Rules: ats.prowl, ats.prowl-example (data/rules/entries.json); ledger lines 902304:A:3, 902308:A:1.
 // The Prowl keyword read from the enemies' own records (06047 to 06049, 06054, 902303: a Forced record that holds the group discard): its value as an amount (`prowl`), and its trigger on the enemies engaged with a player (TriggerProwl).
-import type { Amount, Instruction } from "../../../catalog/boundary.ts";
+import type { Amount, Instruction } from "../../../../catalog/boundary.ts";
 
-import type { ScenarioState } from "../../core/state.ts";
-import { refCard, resolveAmount, type AmountScope } from "../../interpret/amounts.ts";
-import type { ReduceContext } from "../../interpret/interpret.ts";
-import { pickCandidates } from "../../interpret/pick.ts";
-import { patchTop, topFrame } from "../../windows/windows.ts";
-import type { Focus } from "../index.ts";
+import type { ScenarioState } from "../../../core/state.ts";
+import { refCard, resolveAmount, type AmountScope } from "../../../interpret/amounts.ts";
+import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { pickCandidates } from "../../../interpret/pick.ts";
+import { patchTop, topFrame } from "../../../windows/windows.ts";
+import type { Focus } from "../../index.ts";
 
 type Discard = Extract<Instruction, { verb: "GroupDiscardResources" }>;
 

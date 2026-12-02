@@ -1,20 +1,20 @@
 // Rules: ats.underworld, rr.reveal, rr.in-play-and-out-of-play, faq.reveal-and-add (data/rules/entries.json); ledger lines 902201:A:3, 902201:A:4, 902204:A:2, 902206:A:2, 902208:A:2.
 // What the Steward's Fear Nightmare cards do with the underworld deck and the stacks under a location (docs/scenarios/against-the-shadow/the-stewards-fear.md, Nightmare): cards join the deck again, a card goes under the active location, a removed Plot is revealed, a stack is revealed at a
 // travel. They use the deck's own helpers (underworld.ts); no card of another game reads them.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction } from "../../../../catalog/boundary.ts";
 
-import { printedOf } from "../../core/printed.ts";
-import { shuffleIds } from "../../core/seed.ts";
-import type { EngineStep } from "../../core/intents.ts";
-import type { ScenarioState } from "../../core/state.ts";
-import { updateCard } from "../../core/state.ts";
-import { moveCard } from "../../core/zones.ts";
-import { frameScope, refCard } from "../../interpret/amounts.ts";
-import type { ReduceContext } from "../../interpret/interpret.ts";
-import { pickCandidates } from "../../interpret/pick.ts";
-import { startReveal } from "../../windows/frames.ts";
-import type { Focus } from "../index.ts";
-import { underworldDeck } from "./underworld.ts";
+import { printedOf } from "../../../core/printed.ts";
+import { shuffleIds } from "../../../core/seed.ts";
+import type { EngineStep } from "../../../core/intents.ts";
+import type { ScenarioState } from "../../../core/state.ts";
+import { updateCard } from "../../../core/state.ts";
+import { moveCard } from "../../../core/zones.ts";
+import { frameScope, refCard } from "../../../interpret/amounts.ts";
+import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { pickCandidates } from "../../../interpret/pick.ts";
+import { startReveal } from "../../../windows/frames.ts";
+import type { Focus } from "../../index.ts";
+import { underworldDeck } from "../underworld.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 

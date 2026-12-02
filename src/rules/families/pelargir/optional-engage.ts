@@ -3,7 +3,7 @@
 import { gameReads } from "../../core/game-reads.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { payToEngage } from "./druadan.ts";
+import { payToEngage } from "./nightmare/engage-bars.ts";
 
 /** The player optionally engages the enemy (the `Engage` intent of the optional engagement step): the enemy is marked `engagedOptionally` until the phase ends, before the engagement is announced, in a game with a record that reads the flag. */
 export function noteOptionalEngage(state: ScenarioState, enemyId: string, ctx: ReduceContext): ScenarioState {

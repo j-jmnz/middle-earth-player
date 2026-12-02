@@ -37,10 +37,10 @@ import { progressesToVictory } from "./stage-progress.ts";
 import { removeStage } from "./stage-remove.ts";
 import { resolveTopmostTreachery, shuffleStagingIntoEncounterDeck } from "./staging.ts";
 import { advanceWithoutVillagers, discardVillagerTokens, moveVillagerTokens, undefendedVillagers, villagersDamaged } from "./villagers.ts";
-import { attackerBarred, defenderBarred, engageUnpayable, topUpResources } from "./druadan.ts";
-import { assassinatedHero, pelargirPickMatches } from "./pick.ts";
-import { prowlAmount, triggerProwl } from "./prowl.ts";
-import { revealRemoved, revealStackUnder, shuffleIntoUnderworld, stackUnderActive } from "./underworld-nightmare.ts";
+import { attackerBarred, defenderBarred, engageUnpayable, topUpResources } from "./nightmare/engage-bars.ts";
+import { assassinatedHero, pelargirPickMatches } from "./nightmare/pick.ts";
+import { prowlAmount, triggerProwl } from "./nightmare/prowl.ts";
+import { revealRemoved, revealStackUnder, shuffleIntoUnderworld, stackUnderActive } from "./nightmare/underworld-nightmare.ts";
 import { buildUnderworldDeck, hideOneAside, releaseUnderworldStacks, revealSetAside, revealUnderworld, shuffleUnderworldIntoEncounterDeck, takeUnderworld } from "./underworld.ts";
 
 // The verbs src/catalog/families/pelargir.ts adds. Null when the verb is not one of them.

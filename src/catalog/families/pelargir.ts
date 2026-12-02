@@ -127,7 +127,7 @@ const VERBS = [
   // an attack; no record names it. src/rules/families/pelargir/vale/additional.ts.
   z.strictObject({ verb: z.literal("AttackPerBlankShadow"), left: z.number().int().positive().optional(), ...when }),
   // The Steward's Fear Nightmare (902201:A:3, A:4): "shuffle it into the underworld deck" / "shuffle it back into the underworld deck". The card the reference names (`card`, the enemy the answered event is about by default), or each card in play that matches `pick` (a Clue in the staging area),
-  // leaves where it lies and joins the underworld deck facedown; the deck is shuffled with the game's seed. Nothing happens with no such card. src/rules/families/pelargir/underworld-nightmare.ts.
+  // leaves where it lies and joins the underworld deck facedown; the deck is shuffled with the game's seed. Nothing happens with no such card. src/rules/families/pelargir/nightmare/underworld-nightmare.ts.
   z.strictObject({ verb: z.literal("ShuffleIntoUnderworld"), card: cardRefSchema.optional(), pick: pickSchema.optional(), ...when }).refine((verb) => (verb.card == null) !== (verb.pick == null), "ShuffleIntoUnderworld names a card or a pick, not both"),
   // "Place Murderous Turncoat facedown underneath the active location" (902204:A:2): the card the reference names (the source by default) leaves where it lies and goes facedown under the active location, as an Underworld card does: it is revealed and staged when that location leaves play.
   // Nothing happens with no active location.
@@ -138,7 +138,7 @@ const VERBS = [
   // "Reveal all facedown cards underneath Arched Tunnel, one at a time" (902208:A:2): each facedown card under the source is revealed by the actor in full as an encounter card (the first one first) and so added to the staging area. Nothing happens with none.
   z.strictObject({ verb: z.literal("RevealStackUnder"), ...when }),
   // "Each player must trigger the prowl keyword on each enemy engaged with him, as if that enemy had just been revealed from the encounter deck" (902308:A:1; ats.prowl): the actor resolves the Prowl of each enemy engaged with him, one after the other, as the enemy's own Prowl record does
-  // (the group discard of resources). An enemy with no Prowl adds nothing. Run inside a ForEachPlayer. src/rules/families/pelargir/prowl.ts.
+  // (the group discard of resources). An enemy with no Prowl adds nothing. Run inside a ForEachPlayer. src/rules/families/pelargir/nightmare/prowl.ts.
   z.strictObject({ verb: z.literal("TriggerProwl"), ...when }),
   // "Add resources to each hero's resource pool until each hero has 5 resources" (902301:A:3), "each hero with fewer than 3 resources gains resources until it has 3" (902301:A:4): every hero in play, any player's, with fewer than `amount` resources is given the missing ones. A hero that holds that many or more is left as it is.
   // It runs at the top level of a Setup (setupRuns); a hero that cannot gain resources from a card effect (`noCardResources`) gains none.
@@ -239,10 +239,10 @@ const FLAGS = [
   // On an enemy until the end of the attack: a shadow effect ended this attack ("Attacking enemy engages the next player and makes an immediate attack", 06148:A:2), so no damage is dealt and no shadow card that is left resolves (src/rules/combat/shadow.ts resolveAttack asks families/pelargir/vale/switch.ts).
   "attackSwitched",
   // On an enemy while it is in play (target `self`): no hero with no resources in its pool can be declared as an attacker or a defender against it ("Each hero with no resources in its resource pool cannot be declared as an attacker or defender against Drúadan Warrior", 902303:A:2).
-  // Read by the family's combat hooks (src/rules/families/pelargir/druadan.ts).
+  // Read by the family's combat hooks (src/rules/families/pelargir/nightmare/engage-bars.ts).
   "barsResourcelessHeroes",
   // On an enemy while it is in play (target `self`): the resources a player must spend as an additional cost to optionally engage it ("you must spend 2 resources", 902304:A:2). A player whose heroes hold fewer cannot engage it optionally; the cost is taken from his heroes' pools, the richest
-  // pool first (src/rules/families/pelargir/druadan.ts, the family's optional-engagement hook and optional-engage.ts).
+  // pool first (src/rules/families/pelargir/nightmare/engage-bars.ts, the family's optional-engagement hook and optional-engage.ts).
   "optionalEngageResources",
 ] as const;
 

@@ -62,7 +62,7 @@ export const amountExprSchema = z.strictObject({
   // The poison under the card the reference names ("equal to the number of poison it has", 132034:A:1; hob.venom-poison). Read by the poison family (src/rules/families/poison/amounts.ts).
   poison: cardRefSchema.optional(),
   resourcesAboveCopies: z.literal(true).optional(),
-  // The Prowl value of the enemy the reference names: the amount its Prowl record discards, 0 for an enemy with no Prowl ("X is that enemy's prowl value", 902304:A:3; ats.prowl). Read by the pelargir family (src/rules/families/pelargir/prowl.ts).
+  // The Prowl value of the enemy the reference names: the amount its Prowl record discards, 0 for an enemy with no Prowl ("X is that enemy's prowl value", 902304:A:3; ats.prowl). Read by the pelargir family (src/rules/families/pelargir/nightmare/prowl.ts).
   prowl: cardRefSchema.optional(),
   // The Victory points of the cards in the victory display added up, read live ("X is the number of victory points in the victory display", 03025:A:3; dwd.the-nameless-fear). Read by src/rules/families/misc/amounts.ts.
   victoryPoints: z.literal(true).optional(),
