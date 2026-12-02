@@ -2,16 +2,14 @@
 // the web app's build it is that stub. In the web app's build the queue fills the large-file cache (web/controller.ts): the pictures the screens and the table ask for, and what a briefing, a campaign
 // and a saved deck will show (docs/plans/pwa-iphone-ipad.md, Pictures without a search). The phone's own queue downloads into its documents folder; the web app bundles every picture and only
 // keeps them on the device, so a card with none kept is drawn as its text (scan-map.canvaskit.ts).
-import type { AppDatabases } from "../data/open-databases";
 import { webAppBuild } from "../nav/webapp";
 import type { ImageDownloadRequest, ImageQueueStatus } from "./policy";
-import { requestFromScreens, startPictures } from "./web/controller";
+import { requestFromScreens } from "./web/controller";
 
 const emptyQueueStatus: ImageQueueStatus = { pending: 0, active: 0, failures: {}, pauseEntries: 0 };
 
-export function startImageDownloads(user: AppDatabases["user"]): void {
-  if (webAppBuild()) startPictures(user);
-}
+// The root layout starts the phone's queue only off the web; the web app's starts with the table settings (settings/store.canvaskit.ts).
+export function startImageDownloads(_user: unknown): void {}
 
 export function enqueueImageDownloads(jobs: readonly ImageDownloadRequest[]): void {
   if (webAppBuild()) requestFromScreens(jobs.map((job) => ({ code: job.code, first: job.first })));

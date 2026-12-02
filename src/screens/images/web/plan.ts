@@ -82,12 +82,19 @@ export function progressOf(keys: readonly string[], held: ReadonlySet<string>): 
   return { total: keys.length, held: have, percent: keys.length === 0 ? 100 : Math.floor((have * 100) / keys.length) };
 }
 
-/** The line a campaign shows where the player is (the hub, the setup screen): empty while nothing of it is on the device and nothing is coming. */
-export function statusWords(progress: Progress, running: boolean, noRoom: boolean): string {
+/** Where a campaign's group stands: no kept group, a kept group still wanted, or one the player stopped. */
+export type Keep = "none" | "kept" | "stopped";
+
+/**
+ * The line a campaign shows where the player is (the hub, the setup screen): empty while nothing of it was asked for. The pictures a campaign shares with another one on the device are not
+ * a download of this one, so only a kept group, or a running download, shows a share.
+ */
+export function statusWords(progress: Progress, running: boolean, noRoom: boolean, keep: Keep): string {
   if (progress.total > 0 && progress.held === progress.total) return "Ready offline";
   if (noRoom) return "No room for the pictures";
   if (running) return `Pictures ${progress.percent}%`;
-  return progress.held > 0 ? `Pictures ${progress.percent}%, stopped` : "";
+  if (keep === "none" || progress.held === 0) return "";
+  return keep === "stopped" ? `Pictures ${progress.percent}%, stopped` : `Pictures ${progress.percent}%`;
 }
 
 /** The briefing's line when there is no network: how many of the scenario's cards have a picture that is not on the device, so that many are drawn as their text. Empty when all are here. */

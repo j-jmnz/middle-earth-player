@@ -15,7 +15,7 @@ export function SetupPictures({ campaignId, name }: { campaignId: string; name: 
     <View testID="setup-pictures" className="gap-1">
       <Section title="Pictures" className="mt-4" />
       <Label tone="muted" testID="setup-pictures-status">
-        {words || "Not on this device yet."}
+        {words || "Not downloaded yet."}
       </Label>
       {running ? <ProgressBar value={progress.held} max={progress.total} /> : null}
       {ready ? null : (

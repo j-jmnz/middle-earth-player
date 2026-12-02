@@ -53,6 +53,16 @@ describe("the picture queue runner", () => {
     expect(runner.load()).toBe(0);
   });
 
+  it("reports the load after each picture is counted out, so the last one leaves it at zero", async () => {
+    const loads: number[] = [];
+    const holder: { runner?: ReturnType<typeof createRunner> } = {};
+    const { runner } = kit({ settled: () => loads.push(holder.runner?.load() ?? -1) });
+    holder.runner = runner;
+    runner.add(jobs("a", "b"));
+    await settle();
+    expect(loads.at(-1)).toBe(0);
+  });
+
   it("does not fetch what the cache holds", async () => {
     const { runner, fetched, landed } = kit({}, ["a"]);
     runner.add(jobs("a"));

@@ -77,7 +77,7 @@ Over: the test site answered the open risks and the user decided to go on (2026-
 
 ## Phase 2: offline and updates
 
-Built: the service worker, the updates and the one-page rule (`docs/architecture.md`, Web app; `pnpm webapp smoke`, `docs/development.md`, The web app on Cloudflare). Not built: the picture queue and Pictures without a search, below.
+Built: the service worker, the updates, the one-page rule, the picture queue and Pictures without a search (`docs/architecture.md`, Web app; `docs/design-system.md`, Pictures on this device; `pnpm webapp smoke`, `docs/development.md`, The web app on Cloudflare). Not built: the campaign tile's own tap to start or stop a download (the hub tile is one tap target; the tap is on the campaign setup screen and in Settings), and a Pictures page of its own (Settings, Saves holds the Pictures part, since the phone's category list is not changed for the web app).
 
 - A picture queue in the page, time-boxed like the phone's download queue, fills the picture cache (`FILES_CACHE`, `src/ui/web/offline-cache.ts`). It asks `navigator.storage.persist()`, compares a download's size with `navigator.storage.estimate()` before it starts, and goes on from where it stopped when the app is opened again, since iOS stops a web app in the background. A release that changes a picture gives it a new path: the queue fetches the changed ones, and the worker drops the old when it activates.
 - A card with no picture on the device is drawn as its text, and a briefing says how many cards will be (user decision, 2026-11-23).

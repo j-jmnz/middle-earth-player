@@ -57,7 +57,8 @@ export function useCampaignStatus(campaignId: string): GroupStatus {
   const progress = progressFrom(keys.length, held);
   const entry = prefs.entries.find((each) => each.id === `campaign:${campaignId}`);
   const running = busy && held < keys.length && (prefs.mode === "everything" || entry?.on === true);
-  return { progress, running, words: statusWords(progress, running, noRoom), entry };
+  const keep = entry === undefined ? "none" : entry.on ? "kept" : "stopped";
+  return { progress, running, words: statusWords(progress, running, noRoom, keep), entry };
 }
 
 export type Everything = { progress: Progress; bytes: number; listed: boolean };

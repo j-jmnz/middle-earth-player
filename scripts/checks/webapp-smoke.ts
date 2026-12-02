@@ -7,6 +7,10 @@
 //   - with the network off, a reload opens the app, still isolated; a page, a route with a parameter and an unknown path get the deploy's answers; a large file once seen is kept and answers a range;
 //   - a saved game (the seeded /e2e/duo) opens on the table with the network off, one move is accepted and is there after another reload;
 //   - a second page of the same browser shows the other-tab screen and opens the app when the first closes;
+//   - the first launch asks how pictures come, once;
+//   - offline, a briefing whose pictures are not on the device draws those cards as text, says how many, and shows no error; online, the queue fills the cache for the scenario with no reload,
+//     and the same card shows its picture offline;
+//   - Remove on the Pictures page deletes pictures and no save;
 //   - a rebuilt worker with one changed shell file shows the update ribbon, and Reload moves the page to the new version.
 // Flags: scripts/webapp/smoke-args.ts. Needs Chromium (scripts/browser/chromium.ts); it is not part of `pnpm test`: the release job runs it on the deployed site.
 import { existsSync } from "node:fs";
@@ -205,6 +209,83 @@ async function savedGame(run: Run): Promise<string> {
   return "the seeded game opened offline, one move was accepted and was there after a reload";
 }
 
+const SCANS = "/assets/assets/scans/";
+const BRIEFING = `/briefing/${SAVE}/a-shadow-of-the-past`;
+const CAMPAIGN = "fellowship-of-the-ring";
+
+const scanCount = (page: Page): Promise<number> =>
+  page.evaluate(async ([name, folder]) => (await (await caches.open(name as string)).keys()).filter((request) => new URL(request.url).pathname.startsWith(folder as string)).length, [FILES_CACHE, SCANS]);
+
+const scanSources = (page: Page, scope: string): Promise<string[]> =>
+  page.evaluate(([id, folder]) => [...document.querySelectorAll(`[data-testid="${id}"] img`)].map((image) => (image as HTMLImageElement).src).filter((src) => new URL(src).pathname.startsWith(folder as string)), [scope, SCANS]);
+
+// The question about pictures shows once, and its answer is there after a reload.
+async function firstLaunch(run: Run): Promise<string> {
+  const { page, base } = run;
+  await page.waitForSelector('[data-testid="pictures-ask-play"]', { timeout: 20_000 });
+  assert((await text(page, "pictures-ask-sentence")).includes("Card pictures stay on this device"), "the question does not say what it asks");
+  assert((await page.locator('[data-testid="pictures-ask-everything"]').count()) === 1 && (await page.locator('[data-testid="pictures-ask-ask"]').count()) === 1, "the question lacks an answer");
+  await page.locator('[data-testid="pictures-ask-play"]').click();
+  await page.waitForSelector('[data-testid="pictures-ask-play"]', { state: "detached", timeout: 5000 });
+  // The answer is copied to storage a moment after it is written.
+  await page.waitForTimeout(2500);
+  await open(page, base, "/", "campaign-list");
+  await page.waitForTimeout(1500);
+  assert((await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "the question came back after a reload");
+  return "asked at the first launch, not again after a reload";
+}
+
+// Offline a card whose picture is not on the device is its text; back online the queue fills the cache for the briefing's scenario and the pictures appear with no reload.
+async function pictures(run: Run): Promise<string> {
+  const { page, context, base } = run;
+  await context.setOffline(false);
+  await open(page, base, `/e2e/${FIXTURE}`, "campaign-path");
+  await page.evaluate(async ([name, folder]) => {
+    const cache = await caches.open(name as string);
+    for (const request of await cache.keys()) if (new URL(request.url).pathname.startsWith(folder as string)) await cache.delete(request);
+  }, [FILES_CACHE, SCANS]);
+  await context.setOffline(true);
+  await open(page, base, BRIEFING, "briefing");
+  await page.waitForSelector('[data-testid="briefing-offline-line"]', { timeout: 20_000 });
+  const line = await text(page, "briefing-offline-line");
+  assert(/^You are offline\. \d+ cards? will be drawn as text\.$/.test(line), `the offline line says "${line}"`);
+  assert((await scanSources(page, "briefing-scenario-cards")).length === 0, "a picture is drawn offline that is not on the device");
+  assert((await text(page, "briefing-campaign-card")).length > 0, "the campaign card's row is empty");
+  await context.setOffline(false);
+  await page.waitForSelector('[data-testid="briefing-scenario-cards"] img', { timeout: 30_000 });
+  // The briefing's own thumbnails are two or three; the queue holds the rest of the scenario's cards.
+  await page.waitForFunction(async ([name, folder]) => (await (await caches.open(name as string)).keys()).filter((request) => new URL(request.url).pathname.startsWith(folder as string)).length >= 12, [FILES_CACHE, SCANS], { timeout: 60_000 });
+  const shown = (await scanSources(page, "briefing-scenario-cards"))[0];
+  assert(shown !== undefined, "no picture came into the briefing");
+  const kept = await scanCount(page);
+  await context.setOffline(true);
+  await page.reload();
+  await page.waitForSelector('[data-testid="briefing-scenario-cards"] img', { timeout: TIMEOUT });
+  assert((await scanSources(page, "briefing-scenario-cards")).includes(shown), "the card's picture is not drawn offline after the queue kept it");
+  await context.setOffline(false);
+  return `drawn as text offline (${line}); the queue kept ${kept} pictures with no reload, and the card shows its picture offline`;
+}
+
+// Remove deletes the campaign's pictures and nothing else: the save the briefing belongs to is still there.
+async function removePictures(run: Run): Promise<string> {
+  const { page, base } = run;
+  await open(page, base, "/settings/saves", "app-settings-pictures");
+  await page.waitForSelector(`[data-testid="pictures-row-${CAMPAIGN}"]`, { timeout: 10_000 });
+  const before = await scanCount(page);
+  assert(before > 0, "the Pictures page lists a campaign and the cache holds no picture");
+  await page.locator(`[data-testid="pictures-remove-${CAMPAIGN}"]`).click();
+  await page.locator(`[data-testid="pictures-confirm-${CAMPAIGN}"]`).click();
+  await page.waitForFunction(async ([name, folder, count]) => (await (await caches.open(name as string)).keys()).filter((request) => new URL(request.url).pathname.startsWith(folder as string)).length < (count as number), [FILES_CACHE, SCANS, before], { timeout: 20_000 });
+  // The deletes run one after another: the count is final when it stops falling.
+  let after = await scanCount(page);
+  for (let last = before; after < last; after = await scanCount(page)) {
+    last = after;
+    await page.waitForTimeout(700);
+  }
+  await open(page, base, `/path/${SAVE}`, "campaign-path");
+  return `Remove deleted ${before - after} pictures; the save is still there`;
+}
+
 async function otherTab(run: Run): Promise<string> {
   const { context, base } = run;
   const second = await context.newPage();
@@ -295,6 +376,7 @@ async function main(log: Log): Promise<void> {
     watch(run.page, run);
     await check(results, log, "headers", () => headers(run));
     if (!(await check(results, log, "isolation and the app opens", () => isolation(run)))) throw new Error("the app did not open; nothing else can run");
+    await check(results, log, "the first launch asks how pictures come, once", () => firstLaunch(run));
     await check(results, log, "the service worker installs, controls and keeps the shell", () => worker(run));
     await check(results, log, "offline: reload, pages and routes", () => offlineReload(run));
     await check(results, log, "offline: a large file is kept whole and answers a range", () => largeFile(run));
@@ -302,6 +384,13 @@ async function main(log: Log): Promise<void> {
     run.seeded = await isSeeded(run);
     if (run.seeded) await check(results, log, "offline: a saved game opens and one move survives a reload", () => savedGame(run));
     else skip(results, log, "offline: a saved game opens and one move survives a reload", "the export is not seeded (pnpm webapp build --e2e)");
+    if (run.seeded) {
+      await check(results, log, "pictures: text offline, then the queue fills the cache with no reload", () => pictures(run));
+      await check(results, log, "pictures: Remove deletes pictures and no save", () => removePictures(run));
+    } else {
+      skip(results, log, "pictures: text offline, then the queue fills the cache with no reload", "the export is not seeded (pnpm webapp build --e2e)");
+      skip(results, log, "pictures: Remove deletes pictures and no save", "the export is not seeded (pnpm webapp build --e2e)");
+    }
     await check(results, log, "a second page shows the other-tab screen", () => otherTab(run));
     if (local) await check(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", () => update(run));
     else skip(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", "a deployed site cannot be rebuilt from here");

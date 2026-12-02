@@ -4,9 +4,12 @@
 // (a new file name) makes it missing again. Every network request goes through `fetch`, which the service worker answers and keeps (runner.ts).
 import { Asset } from "expo-asset";
 
+// Loads the web variant of the scan map, which hands the whole map to ./packed.ts: a route chunk that first imports the map may load after the app has started.
+import "../scan-map";
 import { FILES_CACHE, OFFLINE_LIST_FILE } from "../../../ui/web/offline-cache";
 import { campaignIds } from "../../data/campaign-data";
-import type { AppDatabases } from "../../data/open-databases";
+import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
+
 import { campaignOfBriefing, campaignPictureCodes, nextScenario, scenarioPictureCodes } from "./codes";
 import { buildFiles, parseOfflineList, type Files } from "./files";
 import { heldKeys, isHeld, isOnline, markDropped, markFailed, markHeld, setOnline } from "./here";
@@ -16,7 +19,7 @@ import { bindPicturePrefs } from "./prefs-store";
 import { createRunner, type CacheStore, type Runner } from "./runner";
 import { picturesStore, withEntry, withoutEntry, withScenarios, type Entry, type Mode } from "./state";
 
-type UserDatabase = AppDatabases["user"];
+type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
 /** A picture's size where the list gives none (a card scan packed at 1200 px is about this many bytes). */
 const USUAL_PICTURE = 250 * 1024;
@@ -132,6 +135,7 @@ export function heldBytes(): number {
   return sizeOfKeys([...heldKeys()]);
 }
 
+// A screen may ask before the controller has started (its effect runs in the commit that opens the databases, ahead of the root's): the work waits for the settings and the cache, then runs.
 function afterReady(work: () => void): void {
   if (ready) work();
   else early.push(work);
@@ -154,8 +158,8 @@ const automatic = (): boolean => state().prefs.mode !== "ask";
 
 /** The pictures a screen is about to show or the table's hand and play area hold (queue.canvaskit.ts): fetched at once when the player has not asked for none. */
 export function requestFromScreens(jobs: readonly { code: string; first?: boolean | undefined }[]): void {
-  if (!started || !automatic()) return;
   afterReady(() => {
+    if (!automatic()) return;
     const front = jobs.filter((job) => job.first).map((job) => job.code);
     const back = jobs.filter((job) => !job.first).map((job) => job.code);
     void fetchKeys(front.filter(files.has), true);
@@ -165,8 +169,8 @@ export function requestFromScreens(jobs: readonly { code: string; first?: boolea
 
 /** A briefing opened: that scenario's pictures first, the next scenario of its box after. */
 export function requestScenario(scenarioId: string): void {
-  if (!started || !automatic()) return;
   afterReady(() => {
+    if (!automatic()) return;
     const next = nextScenario(scenarioId);
     const campaignId = campaignOfBriefing(scenarioId);
     if (campaignId) state().update({ entries: withScenarios(state().prefs.entries, campaignId, next ? [scenarioId, next] : [scenarioId]) });
@@ -177,8 +181,8 @@ export function requestScenario(scenarioId: string): void {
 
 /** A campaign chosen: its first scenarios. */
 export function requestCampaignStart(campaignId: string, scenarioIds: readonly string[]): void {
-  if (!started || !automatic()) return;
   afterReady(() => {
+    if (!automatic()) return;
     const first = scenarioIds.slice(0, 2);
     state().update({ entries: withScenarios(state().prefs.entries, campaignId, first) });
     void fetchKeys(keysOfCodes(campaignPictureCodes(campaignId, first), files.has), true);
@@ -187,8 +191,8 @@ export function requestCampaignStart(campaignId: string, scenarioIds: readonly s
 
 /** A deck saved: its heroes' and cards' pictures. */
 export function requestDeck(deckId: string, codes: readonly string[]): void {
-  if (!started || !automatic()) return;
   afterReady(() => {
+    if (!automatic()) return;
     const entry: Entry = { id: deckGroup(deckId), on: true, codes: [...new Set(codes)] };
     state().update({ entries: withEntry(state().prefs.entries, entry) });
     void fetchKeys(entryKeys(entry), false);
@@ -317,8 +321,8 @@ function storeOf(cache: Cache): CacheStore {
   return { has: async (url) => (await cache.match(url)) !== undefined, put: (url, response) => cache.put(url, response) };
 }
 
-/** Starts the controller once, when the databases are open. */
-export function startPictures(user: UserDatabase): void {
+/** Starts the controller once, when the databases are open (settings/store.canvaskit.ts, bindTableSettings: the root layout starts no downloads on the web). */
+export function startPictures<TRun>(user: Db<TRun>): void {
   if (started || typeof window === "undefined" || typeof document === "undefined") return;
   started = true;
   bindPicturePrefs(user, (message) => console.warn(message));
@@ -338,6 +342,7 @@ export function startPictures(user: UserDatabase): void {
       tell();
     },
     failed: () => tell(),
+    settled: tell,
     noRoom: () => {
       state().setRuntime({ noRoom: { needed: 0, free: 0 } });
       tell();

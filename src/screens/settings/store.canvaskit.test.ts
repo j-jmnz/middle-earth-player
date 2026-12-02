@@ -15,6 +15,10 @@ vi.mock("./store", async () => {
   };
 });
 
+// The web app's picture queue starts beside the table settings; it needs a browser and the bundled maps, so only its start is stood in for here.
+const picturesStarted = vi.hoisted(() => ({ count: 0 }));
+vi.mock("../images/web/controller", () => ({ startPictures: () => void (picturesStarted.count += 1) }));
+
 // The select chain store.canvaskit.ts reads the stored row through.
 const user = { select: () => ({ from: () => ({ where: () => ({ get: () => (stored.row === null ? undefined : { value: stored.row }) }) }) }) };
 
@@ -22,6 +26,7 @@ const { bindTableSettings } = await import("./store.canvaskit");
 
 beforeEach(() => {
   stored.written.length = 0;
+  picturesStarted.count = 0;
   vi.stubEnv("EXPO_PUBLIC_DESKTOP", "1");
 });
 
@@ -44,5 +49,15 @@ describe("bindTableSettings on the desktop", () => {
     vi.stubEnv("EXPO_PUBLIC_DESKTOP", "0");
     bindTableSettings(user as never, () => undefined)();
     expect(stored.written).toEqual([]);
+  });
+});
+
+describe("bindTableSettings and the web app's picture queue", () => {
+  it("starts the queue in the web app's build only", () => {
+    bindTableSettings(user as never, () => undefined)();
+    expect(picturesStarted.count).toBe(0);
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+    bindTableSettings(user as never, () => undefined)();
+    expect(picturesStarted.count).toBe(1);
   });
 });

@@ -22,6 +22,8 @@ export type RunnerDeps = {
   failed: (key: string) => void;
   /** A write found no room: the queue is emptied. */
   noRoom: () => void;
+  /** A picture is done and counted out of `load`: the controller reads `load` here, since `landed` runs while it still counts. */
+  settled?: () => void;
 };
 
 export type Runner = {
@@ -84,6 +86,7 @@ export function createRunner(deps: RunnerDeps): Runner {
     } finally {
       known.delete(job.key);
       inFlight -= 1;
+      deps.settled?.();
     }
   }
 

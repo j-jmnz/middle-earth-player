@@ -36,13 +36,16 @@ describe("what is on the device and what is left", () => {
     expect(progressOf([], held).percent).toBe(100);
   });
 
-  it("words the status: ready, no room, running, stopped, nothing", () => {
+  it("words the status: ready, no room, running, a share kept, stopped, nothing", () => {
     const some = progressOf(["a", "c"], held);
-    expect(statusWords(progressOf(["a", "b"], held), false, false)).toBe("Ready offline");
-    expect(statusWords(some, true, true)).toBe("No room for the pictures");
-    expect(statusWords(some, true, false)).toBe("Pictures 50%");
-    expect(statusWords(some, false, false)).toBe("Pictures 50%, stopped");
-    expect(statusWords(progressOf(["c"], held), false, false)).toBe("");
+    expect(statusWords(progressOf(["a", "b"], held), false, false, "none")).toBe("Ready offline");
+    expect(statusWords(some, true, true, "kept")).toBe("No room for the pictures");
+    expect(statusWords(some, true, false, "kept")).toBe("Pictures 50%");
+    expect(statusWords(some, false, false, "kept")).toBe("Pictures 50%");
+    expect(statusWords(some, false, false, "stopped")).toBe("Pictures 50%, stopped");
+    // Pictures held only because another campaign shares them are no download of this one.
+    expect(statusWords(some, false, false, "none")).toBe("");
+    expect(statusWords(progressOf(["c"], held), false, false, "kept")).toBe("");
   });
 
   it("says how many cards will be drawn as text, and nothing when all are here", () => {
