@@ -22,7 +22,7 @@
   <a href="https://github.com/j-jmnz/middle-earth-player/releases/latest/download/middle-earth-player-win-x64.exe">Windows .exe</a> ·
   <a href="https://github.com/j-jmnz/middle-earth-player/releases/latest/download/middle-earth-player-mac-universal.dmg">macOS .dmg</a> ·
   <a href="https://github.com/j-jmnz/middle-earth-player/releases/latest/download/middle-earth-player-linux-x64.AppImage">Linux .AppImage</a>
-  (experimental) · <a href="guide/install.md">Install guide</a>
+  (experimental) · <a href="https://ringsplayer.app">Play in a browser</a> · <a href="guide/install.md">Install guide</a>
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@
   <a href="https://github.com/j-jmnz/middle-earth-player/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/j-jmnz/middle-earth-player?style=for-the-badge&color=8957E5&labelColor=2D333B&label=release"></a>
 </p>
 
-<p align="center"><strong>Play The Lord of the Rings: The Card Game solo on Android, iPhone, iPad, Windows, macOS or Linux.<br>The app runs the rules, the encounter deck, the quests and the card effects.</strong></p>
+<p align="center"><strong>Play The Lord of the Rings: The Card Game solo on Android, iPhone, iPad, Windows, macOS or Linux, or in a browser.<br>The app runs the rules, the encounter deck, the quests and the card effects.</strong></p>
 
 > [!IMPORTANT]
 > This is a fan-made project. It is not an official app, and it is not associated with, endorsed by, sponsored by or approved by Fantasy Flight Games (FFG), Asmodee or Middle-earth Enterprises. All game content belongs to its owners.
@@ -110,7 +110,7 @@ The Hobbit and the cycles have no campaign, so you play their scenarios one at a
 <table>
   <tr>
     <td width="33%" valign="top"><strong>No accounts, no tracking</strong><br>No ads, no analytics, no crash reports.</td>
-    <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck and to check once a day for a new version (Settings turns that off).</td>
+    <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck and to check once a day for a new version (Settings turns that off). The web app asks its own site for its files and checks nothing else.</td>
     <td width="33%" valign="top"><strong>Your saves stay with you</strong><br>On your device, never on a server. On Android the app asks for two permissions, <code>INTERNET</code> and <code>VIBRATE</code>; on iOS and desktop, none.</td>
   </tr>
 </table>

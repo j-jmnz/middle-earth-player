@@ -1,4 +1,4 @@
-// The web app's Worker (docs/plans/pwa-iphone-ipad.md, Cloudflare fit). Cloudflare answers a request that names a file of the export from the static assets, with the
+// The web app's Worker (docs/architecture.md, Web app). Cloudflare answers a request that names a file of the export from the static assets, with the
 // headers of `_headers`, and never runs this code. It runs for the rest: a route with a parameter gets its page, and any other path the app's not-found page.
 // A Worker module exports its handlers and nothing else, so the path is in routes.ts. A file over the asset limit is no asset: its path comes here too, and big-files.ts answers it from R2.
 import { BIG_FILES_PATH, bigFileResponse, findBigFile, parseBigFileList, type BigBucket, type BigFileList } from "./big-files.ts";

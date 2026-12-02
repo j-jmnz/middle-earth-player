@@ -1,4 +1,4 @@
-// The web app's picture controller (docs/architecture.md, Web app; docs/plans/pwa-iphone-ipad.md, Pictures without a search): the one place that knows what the page keeps in the large-file cache,
+// The web app's picture controller (docs/architecture.md, Web app): the one place that knows what the page keeps in the large-file cache,
 // what the queue fetches next, and what a Remove may delete. `startPictures` runs once when the databases open (images/queue.canvaskit.ts). The groups of pictures are the kept entries of the settings
 // (state.ts): a campaign, a deck; "everything" is the mode. The cache itself is the progress, so a launch works out what each group still lacks and goes on, and a release that changes a picture
 // (a new file name) makes it missing again. Every network request goes through `fetch`, which the service worker answers and keeps (runner.ts).

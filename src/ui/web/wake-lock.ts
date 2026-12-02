@@ -1,4 +1,4 @@
-// Keep the screen awake in the web app (docs/architecture.md, Web app; docs/plans/pwa-iphone-ipad.md, Phase 3), by the Screen Wake Lock API: Safari has it, and a Home Screen app from iOS 18.4.
+// Keep the screen awake in the web app (docs/architecture.md, Web app), by the Screen Wake Lock API: Safari has it, and a Home Screen app from iOS 18.4.
 // A browser lets go of the lock whenever the page is hidden (another app, the lock button), so a hold takes it again when the page is shown. A browser without the API gets no Keep screen awake
 // setting (`wakeLockOffered`; play/chrome/setting-row.canvaskit.tsx). No browser here: `LockHost` is the page, so a test runs the rest. Web app only: expo-keep-awake keeps the phone, the desktop and the browser dev build.
 

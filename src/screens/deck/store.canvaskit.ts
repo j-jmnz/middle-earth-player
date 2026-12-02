@@ -1,6 +1,6 @@
 // The deck store on the web and the desktop (store.ts is the phone's, unchanged; metro.config.js serves this file in its place on the web platform only, and it imports the phone's by its
 // own name). Everything is the phone's. In the web app's build a saved deck queues its heroes' and cards' pictures, and a deleted deck's group goes
-// (docs/plans/pwa-iphone-ipad.md, Pictures without a search).
+// (docs/architecture.md, Web app).
 import { webAppBuild } from "../nav/webapp";
 import { forgetDeck, requestDeck } from "../images/web/controller";
 import { deleteDeck as phoneDeleteDeck, writeDeck as phoneWriteDeck, type DeckWrite } from "./store.ts";

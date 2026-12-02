@@ -1,4 +1,4 @@
-// The two screens that replace the web app in a browser it does not open in (docs/design-system.md, Browser screens; docs/plans/pwa-iphone-ipad.md, Phase 3): a browser inside another app
+// The two screens that replace the web app in a browser it does not open in (docs/design-system.md, Browser screens): a browser inside another app
 // ("Open in Safari", or "Open in Chrome" on Android, with the steps) and a browser that lacks what the app needs ("This browser cannot run the app"). Both are shown before the databases
 // open, so nothing is saved, and both are made of the plain screens' pieces (database-error.canvaskit.tsx, data/web/other-tab.tsx). Neither is an error: no red, no reason a player must read.
 import { useState, type ReactElement } from "react";

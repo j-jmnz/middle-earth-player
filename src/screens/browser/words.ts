@@ -1,4 +1,4 @@
-// What the web app says when the browser decides something for it: the install steps, and the two screens that replace the app (docs/plans/pwa-iphone-ipad.md, Phase 3).
+// What the web app says when the browser decides something for it: the install steps, and the two screens that replace the app (docs/architecture.md, Web app).
 // Plain words, as the rest of the app speaks. Pure, so a test reads them. No "tap" or "click": the web app words a tap as a click for a mouse (src/ui/web/click-words.ts), and these steps are read on
 // a phone and on a computer alike.
 import type { System } from "../../ui/web/browser-check";

@@ -1,115 +1,35 @@
 # Plan: a web app for iPhone and iPad on Cloudflare
 
-A player opens one URL in Safari, adds the app to the Home Screen and plays offline, with no SideStore, AltStore or TestFlight. The test site is built (`docs/development.md`, The web app on Cloudflare). The user decided on 2026-12-01 to go on, and offline play is part of the first public release.
+A player opens `https://ringsplayer.app` in a browser, adds it to the Home Screen on an iPhone or iPad, and plays offline, with no SideStore, AltStore or TestFlight. Offline play is part of the first public release (user decision, 2026-12-01). The build is finished and checked in Chromium. What is left is on the user's devices and in one unconfirmed slow state, below.
 
-## Assessment
+## Where it lives
 
-The app already runs in a browser: the desktop app is the web export in Electron (`docs/architecture.md`, Desktop), with the table on CanvasKit, `user.db` in OPFS through `expo-sqlite`, the booklets through pdf.js and the sounds through the web audio player. A Home Screen web app is that export, served by Cloudflare, plus a manifest, a service worker and the iOS fixes below. The work is feasible, and its size depends on what the device checks find on a real iPhone and iPad. No cloud session can check Safari: the checks need the user's devices.
+- The export, headers, manifest, service worker, offline play, the picture queue, browsers, install steps, files over the asset limit: `docs/architecture.md`, Web app
+- The screens (install steps, browser screens, Pictures on this device): `docs/design-system.md`, Install steps
+- Build, check and deploy commands: `docs/development.md`, The web app on Cloudflare
+- The jobs, the Cloudflare setup the owner does once, troubleshooting: `docs/releasing.md`, Web app
+- The permanent origin and who deploys: `docs/agents/release-standards.md`, Tags and releases
+- Saves, backup, the play-in-a-browser way: `docs/brief.md`, Persistence and shipping
+- What the host sees: `PRIVACY.md`. Steps for players: `guide/install.md`.
 
-### What blocks today's export on Safari
+Settled decisions: the site is public and serves every card picture and the music loops, and its pages carry `noindex` (2026-11-23). The origin `https://ringsplayer.app` never changes, since it holds the saves (2026-11-23). The asset mirror bucket stays private and is a build cache; the site has its own buckets. The app is cached at install, so it always opens offline, and a card with no picture on the device is drawn as its text (2026-11-23). Save sync between devices is not planned: Back up saves and Restore move a game. The SideStore IPA and TestFlight stay until the web app has proved stable.
 
-- **Cross-origin isolation.** `expo-sqlite`'s synchronous calls need `SharedArrayBuffer`, so every response carries COOP `same-origin` and COEP `credentialless`. Safari does not support `credentialless` (caniuse, through Safari 27), so the page is not isolated there and the database does not open. The fix is COEP `require-corp` with every file on the app's own origin. The RingsDB deck import and the update check are then the only cross-origin requests, and they pass only if those servers answer with CORS headers; if RingsDB does not, the import goes through a route of the app's Worker.
-- **No pictures in the plain web build.** Only the desktop export bundles the pictures (`src/screens/nav/desktop.ts`, `src/screens/images/remote.ts`); the browser build fetches them from their sources, which `require-corp` refuses. The web app needs its own build flag and serves the packed pictures from its origin.
+## Open: device checks before the first public release
 
-### Risks only a device can answer
+No cloud session can run Safari or iOS. WebKit in CI (Playwright's build) is not iOS. On an iPhone and an iPad (the oldest the user has, iOS 17 or later), in Safari and from the Home Screen, on the test site of a dry run:
 
-- **The database on iOS.** Found on an iPad: with `user.db` in OPFS, writes ended as "Sync operation timeout" and the page stopped for seconds. The web app's build now keeps the databases in memory and copies `user.db` to storage after each write (`docs/architecture.md`, Persistence). Checked in Chromium only; whether it ends the faults on Safari's engine is a device check.
-- **Memory.** iOS ends a web page that uses too much memory, at a limit far under a desktop's. The table holds CanvasKit, the catalog, the decoded card pictures and one WebGL canvas. An older iPhone may reload the page in a long game. The save survives (it is written on every intent), but the reload is a fault to the player.
-- **Storage.** The full export is about a gigabyte, most of it pictures. WebKit gives an origin up to 60% of the disk since iOS 17, and a Home Screen web app keeps its storage, but data in a Safari tab is deleted after seven days without a visit. Removing the icon deletes the saves, and there is no system backup of them; Back up saves (`docs/brief.md`, Persistence and shipping) is the player's only copy.
-- **A Safari tab and the Home Screen app do not share storage.** A game started in the tab does not appear in the installed app.
+1. `crossOriginIsolated` is true, `user.db` opens, a save survives a relaunch and a week, Back up saves and Restore work, and the copy of `user.db` to storage ends the "Sync operation timeout" faults seen on an iPad with OPFS.
+2. A full scenario from a save fixture plays: time one accepted intent, note any page reload, and the table's frame rate with pictures on High and Low. If memory reloads appear, lower the picture cache and the default quality on the web app and release decoded pictures when the table is hidden; none of that is built.
+3. A booklet opens (the Dream-chaser booklet comes from R2), the music starts after the first tap, and a RingsDB deck imports.
+4. The in-app screen on a real Discord, Facebook and Instagram link, and the cannot-run screen never shows on a Safari that runs the app.
+5. Pinch and double-tap zoom off on the table, no bounce behind the canvas, no text selection by a long press on the table, the notch and the Home indicator in standalone, and the keyboard over the deck search.
+6. The Screen Wake Lock in Safari and, from iOS 18.4, in the Home Screen app; audio paused when the app is hidden.
+7. The first launch's pictures question and Download everything now, with the storage the page reports.
 
-### What an iPhone web app cannot do
+## Open: a slow state on Safari's engine
 
-- **Haptics.** iOS has no vibration API for the web. The haptic settings are hidden, as on the desktop.
-- **Orientation lock.** iOS ignores the manifest's orientation. The app follows the device, as the native app does with `orientation: default`.
-- **Sound.** Audio starts only after a tap, follows the silent switch and stops in the background. Mixing with other apps' audio (`other-audio`) is not available.
-- **Keep awake.** The Screen Wake Lock API works in Safari, and in Home Screen apps from iOS 18.4.
-- **Install.** iOS shows no install prompt: the player uses Share, then Add to Home Screen. The app must show those steps.
+Pull request 296 suspected the screens' blends (`mix-blend-mode`) of a slow state on Safari's engine. It was never confirmed, and the test controls are gone. A device check that finds slow screens starts there.
 
-### Other browsers
+## Not built
 
-The site is one web build with standard headers, so it serves more than Apple devices. Chrome and Edge on a computer run it and offer Install once the manifest exists; Chrome on Android does the same, a second client beside the APK. Every browser on iOS uses Safari's engine and behaves as Safari does. Firefox on a computer has the headers and the storage but no install, so the app stays a tab. Only Chromium is checked here. Each browser keeps its own saves; Back up saves moves a game between them. A browser inside another app (Discord, Facebook, Instagram) often blocks the storage or the install, and a browser too old for isolation or OPFS cannot open the database.
-
-### Cloudflare fit
-
-| Need | Cloudflare product | Note |
-| --- | --- | --- |
-| The export (HTML, JavaScript, WebAssembly, `catalog.db`, fonts, sounds, pictures) | Workers static assets | 25 MiB a file and 100,000 files on the paid plan, which the account has. Requests for static assets are free and run no Worker code. A `_headers` file sets COOP, COEP and the CSP. |
-| A file over 25 MiB (the Dream-chaser booklet) | R2, read by the Worker on the same origin | The Worker answers `Range`, which pdf.js and Safari's media need. |
-| The RingsDB import, if RingsDB sends no CORS headers | A Worker route | A new request path: `PRIVACY.md` names it. |
-| The domain | Cloudflare Registrar and DNS | `ringsplayer.app`, a custom domain of the Worker. |
-| Deploy | `wrangler deploy` from `.github/workflows/release.yml` | Only the release workflow deploys the public site (`docs/agents/release-standards.md`, Tags and releases). |
-
-The asset mirror bucket (`docs/development.md`, Asset mirror) stays private and stays a build cache: it holds the pinned source files (full-size pictures, scans, PDFs), not what the app shows. The site gets its own bucket.
-
-### How a picture reaches the player
-
-1. The release job packs the pictures from the mirror, as it does for the phone and desktop builds (`.github/actions/pack-assets`): 1200 px copies in `assets/scans`.
-2. The web app export carries them as hashed files under `/assets/`, and `wrangler deploy` uploads them as static assets. Wrangler sends only the files whose content changed, so a release that changes no picture uploads none.
-3. The browser reads each picture from the app's own origin, which `require-corp` and the CSP's `img-src 'self'` allow, and the service worker keeps it (Phase 2).
-
-If a deploy of the whole export is too slow or too large, the packed pictures move to the site's R2 bucket by sha256 and the Worker serves them on the same origin. The browser's side does not change.
-
-## Decisions for the user
-
-1. **Public pictures and music.** Settled: the site is public and serves every card picture and the music loops (user decisions, 2026-11-23). A complaint to Cloudflare can take it down.
-2. **The domain.** Settled: the origin is `https://ringsplayer.app` (user decision, 2026-11-23), the `production` environment of `webapp/wrangler.toml`. It holds the saves, so it never changes after players use it, like the desktop's names (`desktop/identity.ts`). The name has no trademark in it, so a domain dispute is unlikely to take it.
-3. **What "offline" means on the web.** Settled (user decision, 2026-11-23): the app shell is cached at install, so the app always opens and plays with no network, and a card with no picture on the device is drawn as its text. Pictures come as the player plays, with no page to find (Phase 2: offline and updates, Pictures without a search).
-4. **Save sync between devices.** Possible later with a Worker and R2 or D1, but it sends saves off the device, which the app never does today. Recommendation: not in this plan; Back up saves and Restore cover a move between devices.
-5. **Keeping the SideStore IPA and TestFlight.** The web app does not replace them until it has proved stable. Recommendation: keep both.
-
-## Phase 0: device spike
-
-Over: the test site answered the open risks and the user decided to go on (2026-12-01). The device checks stay open for each build, since no cloud session can run Safari. On an iPhone and an iPad (the oldest the user has, on iOS 17 or later), in Safari and from the Home Screen:
-
-1. `crossOriginIsolated` is true, `user.db` opens, a save survives a relaunch and a week, and Back up saves and Restore work.
-2. A full scenario from a save fixture plays: record the time of one accepted intent, any page reload, and the table's frame rate with pictures on High and Low.
-3. A booklet opens, the music starts and a RingsDB deck imports.
-4. The build's summary line and warnings are read: the export's files and the files over the asset limit.
-
-## Phase 1: the web app build
-
-- A build flag beside `EXPO_PUBLIC_DESKTOP` (`EXPO_PUBLIC_WEBAPP=1`) and `pnpm webapp build`: the packs, the export, the manifest, the service worker and the `_headers` file. The desktop export and the phone bundles do not change (`pnpm test phone-bundle`, `scripts/checks/phone-files.test.ts`).
-- Headers: COOP `same-origin`, COEP `require-corp`, and the CSP of `desktop/serve.ts` with the web app's `connect-src`. `desktop/serve.ts` and `scripts/browser/web-export.ts` keep `credentialless` for Electron, or move to `require-corp` too if it costs nothing, so one policy is tested.
-- Manifest and iOS tags: name, icons (a 180 px `apple-touch-icon`, maskable icons), `display: standalone`, theme and background colours, `viewport-fit=cover` with the safe-area insets the screens already read, a black status bar.
-- Pictures: `src/screens/images/remote.ts` gets a web app rule that reads the origin's packed pictures, so each picture loads when its card is first shown.
-- Settings on the web app: the desktop's categories, without the update check's link to an installer (built: the web app never asks GitHub, `docs/architecture.md`, Update check).
-
-## Phase 2: offline and updates
-
-Built: the service worker, the updates, the one-page rule, the picture queue and Pictures without a search (`docs/architecture.md`, Web app; `docs/design-system.md`, Pictures on this device; `pnpm webapp smoke`, `docs/development.md`, The web app on Cloudflare). Not built: the campaign tile's own tap to start or stop a download (the hub tile is one tap target; the tap is on the campaign setup screen and in Settings), and a Pictures page of its own (Settings, Saves holds the Pictures part, since the phone's category list is not changed for the web app).
-
-- A picture queue in the page, time-boxed like the phone's download queue, fills the picture cache (`FILES_CACHE`, `src/ui/web/offline-cache.ts`). It asks `navigator.storage.persist()`, compares a download's size with `navigator.storage.estimate()` before it starts, and goes on from where it stopped when the app is opened again, since iOS stops a web app in the background. A release that changes a picture gives it a new path: the queue fetches the changed ones, and the worker drops the old when it activates.
-- A card with no picture on the device is drawn as its text, and a briefing says how many cards will be (user decision, 2026-11-23).
-
-### Pictures without a search
-
-No player has to find a Settings page to get pictures (user decision, 2026-11-23).
-
-- **Automatic.** Opening a scenario's briefing queues that scenario's pictures; choosing a campaign queues its next scenarios; saving a deck queues the deck's pictures. Nothing is tapped. The music loops and the booklets are cached when first used.
-- **One question at first launch.** "Download as I play" (the default, the automatic queue), "Download everything now" (every picture, the booklets and the music, with its size and a progress bar), or "Only download when I ask" (for mobile data: a browser on iOS cannot tell Wi-Fi from it). Settings changes the answer.
-- **Status where the player is.** The campaign hub marks each campaign "Ready offline" or shows its progress, and a tap starts or stops that campaign's download. With no network, a briefing whose pictures are not all on the device says how many cards will be drawn as text before the game starts.
-- **Settings only manages.** A Pictures page shows the storage used for each campaign, the decks and all, with Remove. Remove deletes the pictures no other kept group uses, and never a save or a deck.
-
-## Phase 3: iPhone, iPad and other browsers
-
-Built: the browser check and its two screens, the install steps, the backup line, the wake lock, the audio rules and the touch rules (`docs/architecture.md`, Web app, Browsers and On the device; `docs/design-system.md`, Install steps and Browser screens; `pnpm webapp smoke`). Only Chromium is checked here. What is left is on the devices (an iPhone and an iPad, in Safari and from the Home Screen):
-
-- The in-app screen on a real Discord, Facebook and Instagram link, and that the cannot-run screen never shows on a Safari that runs the app.
-- Pinch and double-tap zoom off on the table, no bounce behind the canvas, text not selectable by a long press on the table, the notch and the Home indicator in standalone, and the keyboard over the deck search (the layout viewport does not resize on iOS; the browser scrolls the field into view).
-- The Screen Wake Lock in Safari and, from iOS 18.4, in the Home Screen app; audio after the first tap and paused when the app is hidden.
-- Memory: if the device checks show reloads, lower the picture cache's size and the default picture quality on the web app, and release decoded pictures when the table is hidden. Phase 0 recorded no reload, so none of it is built.
-
-The install steps are a sheet only on iOS in a tab. A Chrome or Edge install is the Install button in Settings, Saves, and nothing more: the browser shows its own icon in the address bar, and a sheet over the first launch would sit above the pictures question.
-
-## Phase 4: Cloudflare and release
-
-- `webapp/wrangler.toml` and `webapp/worker.ts` gain the R2 bucket for files over the asset limit, and the RingsDB route if it is needed.
-- `release.yml` gains a `webapp` job beside `web`: it builds the web app export, uploads the oversize files to R2 by sha256, runs `wrangler deploy`, and loads the deployed site once in Chromium (isolation, the drawn table, a save across a reload). Like the desktop leg, its failure does not hold back the APK and the IPA. Secrets: a Cloudflare API token scoped to this Worker and bucket, and the account id (`docs/releasing.md`).
-- A dry run deploys to a preview version, never to the public origin.
-- A WebKit run of the smoke in CI (Playwright's WebKit build) catches a header or API regression that Chromium accepts. It is not iOS, so the device checks are repeated by the user before the first public release.
-- Docs in the same changes: `docs/architecture.md` (a Web app section beside Desktop), `docs/brief.md` (Persistence and shipping), `docs/releasing.md`, `docs/agents/release-standards.md` (the origin as a permanent name), `PRIVACY.md` (the host sees each request's IP address; the RingsDB route if built), `README.md` (how to install).
-
-## Order and size
-
-The device checks need the user's devices and a Cloudflare account. Phases 1 and 2 are the bulk of the code and can be checked in Chromium. Phase 3 needs the devices again. Phase 4 can start after Phase 1.
+The campaign tile's own tap to start or stop a download (the tap is on the campaign setup screen and in Settings), and a Pictures page of its own (Settings, Saves holds it).

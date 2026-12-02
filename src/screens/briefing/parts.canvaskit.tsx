@@ -1,5 +1,5 @@
 // The briefing's frame on the web and the desktop (parts.tsx is the phone's, unchanged; metro.config.js serves this file in its place on the web platform only, and it imports the phone's by
-// its own name). Everything is the phone's. In the web app's build the frame also queues pictures where the player is (docs/plans/pwa-iphone-ipad.md, Pictures without a search): a
+// its own name). Everything is the phone's. In the web app's build the frame also queues pictures where the player is (docs/architecture.md, Web app): a
 // briefing queues its scenario's, the campaign setup its first scenarios'. The setup shows its campaign's pictures and the tap that downloads them (images/web/setup-pictures.tsx), and a
 // briefing with no network says above Deal how many cards will be drawn as text before the game starts (docs/design-system.md, Briefing).
 import { useEffect, type ComponentProps } from "react";

@@ -1,4 +1,4 @@
-// The one question at the web app's first launch (docs/plans/pwa-iphone-ipad.md, Pictures without a search): how the card pictures come. A paper sheet on the stale sheet's frame
+// The one question at the web app's first launch (docs/architecture.md, Web app): how the card pictures come. A paper sheet on the stale sheet's frame
 // (docs/design-system.md, Table opens stale): Download as I play is the primary, the other two answers are text buttons, and the scrim answers with the default. It shows once the
 // settings are read, never on the table and never while the install steps are open, and Settings (settings/web/pictures-group.tsx) changes the answer.
 import { usePathname } from "expo-router";

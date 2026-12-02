@@ -2,7 +2,7 @@
 
 # Install
 
-The app isn't in any app store. Get it from the [Releases page](https://github.com/j-jmnz/middle-earth-player/releases). It's free and works offline once installed. Pick your device: [Android](#android), [iPhone and iPad](#iphone-and-ipad) or [Windows, macOS and Linux](#windows-macos-and-linux).
+The app isn't in any app store. Get it from the [Releases page](https://github.com/j-jmnz/middle-earth-player/releases). It's free and works offline once installed. Pick your device: [Android](#android), [iPhone and iPad](#iphone-and-ipad), [Windows, macOS and Linux](#windows-macos-and-linux), or [play in a browser](#web-app) with nothing to install.
 
 | Platform | You need | Download |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ The app isn't in any app store. Get it from the [Releases page](https://github.c
 | Windows (experimental) | 64-bit | `.exe` installer or portable `.zip` |
 | macOS (experimental) | Apple silicon or Intel | `.dmg` |
 | Linux (experimental) | 64-bit x86 | `.AppImage` or `.deb` |
+| Web app | A recent Safari, Chrome, Edge or Firefox | [ringsplayer.app](https://ringsplayer.app) |
 
 Use Wi-Fi, and have twice the download size free. The desktop downloads are large because every card picture and booklet is inside.
 
@@ -72,6 +73,21 @@ The desktop apps aren't signed by Microsoft or Apple, so the first launch shows 
 - **Linux:** run `chmod +x` on `middle-earth-player-linux-x64.AppImage`, then run it. Or install the `.deb`, for example `sudo apt install ./middle-earth-player-linux-x64.deb`.
 
 Saves stay on that computer ([PRIVACY.md](../PRIVACY.md) says where). To update, install the new release over the old one. To move or copy your campaigns, use Settings, Back up saves, then Restore from a backup on the other computer. The app never updates itself.
+
+</details>
+
+<a name="web-app"></a>
+<details>
+<summary><strong>Web app</strong> (any phone, tablet or computer)</summary>
+
+Open [ringsplayer.app](https://ringsplayer.app). Nothing is downloaded from the Releases page. The first time, the app asks how card pictures should come: as you play, all now (a large download, so use Wi-Fi), or only when you ask. After the first open it works with no network. Your campaigns stay in that browser on that device.
+
+- **iPhone and iPad:** open the address in Safari, tap Share, then Add to Home Screen, then Add. Play from the new icon. Safari deletes the data of a site used in a tab after a week away, and the installed app does not share the tab's games. So, in the tab, tap Settings, Saves, Back up saves, then open the installed app and use Restore from a backup. Removing the icon deletes the app's saves, so back up first.
+- **Chrome and Edge:** on a computer, tap the install icon in the address bar, or open Settings, Saves, then Install. On Android, use the browser menu and Install app.
+- **Firefox:** it stays a browser tab, with no install. Your games stay in Firefox on that device.
+- **Browsers inside other apps:** a link opened inside Discord, Facebook or Instagram shows a screen with Open in Safari or Open in Chrome. Use it. The app saves nothing in that window.
+
+Each browser keeps its own saves. To move a game to another browser or device, use Back up saves there and Restore from a backup in the other one. Back up saves is the only copy. The app updates itself: when a new version is ready, a ribbon offers Reload. The web app has no haptics, and sound starts after your first tap.
 
 </details>
 

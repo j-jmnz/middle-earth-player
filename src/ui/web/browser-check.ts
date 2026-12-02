@@ -1,4 +1,4 @@
-// Can this browser run the web app, and how does it install? (docs/plans/pwa-iphone-ipad.md, Phase 3; docs/architecture.md, Web app, Browsers) Pure: the user agent and the
+// Can this browser run the web app, and how does it install? (docs/architecture.md, Web app; docs/architecture.md, Web app, Browsers) Pure: the user agent and the
 // capabilities come in as `BrowserFacts`, so a test reaches every browser. `browserFacts` reads the real page. The check runs before the databases open and before anything is
 // saved (src/screens/data/open-databases.canvaskit.ts), and it errs toward opening the app: a browser it cannot place, and one that has what the app needs, always opens it.
 //

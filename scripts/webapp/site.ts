@@ -1,4 +1,4 @@
-// What `pnpm webapp build` adds to the web export so Cloudflare serves it (docs/plans/pwa-iphone-ipad.md, Cloudflare fit): the `_headers` file, the list of dynamic
+// What `pnpm webapp build` adds to the web export so Cloudflare serves it (docs/architecture.md, Web app): the `_headers` file, the list of dynamic
 // pages the Worker reads (webapp/worker.ts) and the `.assetsignore` of what is not uploaded. Pure, so site.test.ts runs it.
 import { contentSecurityPolicy } from "../../desktop/serve.ts";
 import { palette } from "../../src/screens/kit/palette.js";
@@ -133,7 +133,7 @@ export function manifestFile(): string {
 }
 
 // What makes iOS open the page from the Home Screen as an app of its own (no Safari bars, its own storage), and what links the manifest
-// (docs/plans/pwa-iphone-ipad.md, Phase 1: the web app build).
+// (docs/architecture.md, Web app).
 const HOME_SCREEN_TAGS = [
   '<meta name="apple-mobile-web-app-capable" content="yes"/>',
   '<meta name="mobile-web-app-capable" content="yes"/>',

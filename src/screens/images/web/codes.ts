@@ -1,4 +1,4 @@
-// The card codes a scenario, a campaign and the next scenarios show (docs/plans/pwa-iphone-ipad.md, Pictures without a search), read from the campaign data the app already bundles. Cached, since a
+// The card codes a scenario, a campaign and the next scenarios show (docs/architecture.md, Web app), read from the campaign data the app already bundles. Cached, since a
 // campaign's tile asks for them on every render.
 import { boxOf, campaignOf, scenarioOf } from "../../data/campaign-data";
 import { scenarioCodes } from "./plan";

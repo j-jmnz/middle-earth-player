@@ -1,4 +1,4 @@
-// The web app's service worker (docs/architecture.md, Web app; docs/plans/pwa-iphone-ipad.md, Phase 2). `pnpm webapp build` bundles this file into the export's root as `sw.js` with
+// The web app's service worker (docs/architecture.md, Web app). `pnpm webapp build` bundles this file into the export's root as `sw.js` with
 // the build's files as SW_CONFIG (scripts/webapp/worker-file.ts). The logic is in the modules beside it; this file only hands the browser's events to them.
 //
 // There is no skipWaiting on install: a new worker waits until the page asks (config.skipMessage, from the update ribbon's Reload), so a page never changes code under the player.

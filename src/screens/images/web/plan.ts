@@ -1,4 +1,4 @@
-// What the web app's picture queue fetches, keeps and may delete (docs/architecture.md, Web app; docs/plans/pwa-iphone-ipad.md, Pictures without a search). Pure: the controller
+// What the web app's picture queue fetches, keeps and may delete (docs/architecture.md, Web app). Pure: the controller
 // (controller.ts) hands in what the page knows, so every rule here is a function of its arguments and plan.test.ts runs it. A picture is named by its key in the scan map: a card's code,
 // `<code>.B` for its side B and `<code>.scene` for its scene.
 

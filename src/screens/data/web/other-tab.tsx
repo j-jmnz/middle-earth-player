@@ -1,4 +1,4 @@
-// The screen a second tab or window of the web app shows in place of opening the database (docs/architecture.md, Web app; docs/plans/pwa-iphone-ipad.md, Phase 2): WebKit gives one
+// The screen a second tab or window of the web app shows in place of opening the database (docs/architecture.md, Web app): WebKit gives one
 // writer to a file in storage, and two pages would each keep their own copy of the saves. It says what is wrong and what to do with the screen pieces of the other plain screens
 // (database-error.canvaskit.tsx), and opens the app by itself when the other page goes: it waits for the lock (snapshot-store.ts) and reloads.
 import { useEffect } from "react";
