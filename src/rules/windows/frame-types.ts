@@ -115,7 +115,7 @@ export type EffectData = {
   eventSeat?: number | null;
   // The X an event was played for (Stand and Fight), or the cost of the card an effect discarded (Flame of Anor).
   x?: number;
-  // A tallied part of the effect (AttackFromStaging `tallyDestroyed`) did not resolve in full: its X stays 0.
+  // A tallied part of the effect (AttackFromStaging `tallyDestroyed`) did not resolve in full (an attack was not made): its X stays 0 and what reads it does nothing (rr.then).
   tallyVoid?: true;
   // The characters that took part in the attack a Response answers.
   participants?: readonly string[];
