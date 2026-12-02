@@ -32,13 +32,16 @@ export const NAMES = {
 
 const KEPT = "riddle:";
 
-/** What the first player may name for an item: the fixed lists above; for a card title or a Trait (the Nightmare riddles, 905706:A:2, 905708:A:2) the titles and printed Traits of every card he owns in any zone but the removed ones (deck, hand, discard pile, in play, set aside; ruling hob.riddles, Step 1), since naming one of none of his cards can only fail. Sorted. */
+/** What the first player may name for an item: the fixed lists above; for a card title or a Trait (the Nightmare riddles, 905706:A:2, 905708:A:2) the titles and printed Traits of every card he owns: deck, hand, discard pile, heroes, allies and attachments in play, and any card of his that lies set aside (ruling, hob.riddles Step 1), since naming one of none of his cards can only fail. Sorted. */
 export function namesFor(state: ScenarioState, item: "type" | "sphere" | "cost" | "title" | "trait", ctx: ReduceContext): readonly string[] {
   if (item !== "title" && item !== "trait") return NAMES[item];
+  const seat = state.seats[state.firstPlayer];
+  const piles = [...(seat?.deck ?? []), ...(seat?.hand ?? []), ...(seat?.discard ?? []), ...(seat?.heroes ?? []), ...(seat?.play ?? [])];
+  // The attachments of those in play, and any card he owns that lies out of every pile (set aside), count too.
+  const ids = new Set([...piles, ...piles.flatMap((id) => state.cards[id]?.attachments ?? []), ...Object.values(state.cards).filter((card) => card.owner === state.firstPlayer && card.zone !== "removed").map((card) => card.id)]);
   const found = new Set<string>();
-  for (const card of Object.values(state.cards)) {
-    if (card.owner !== state.firstPlayer || card.zone === "removed") continue;
-    const printed = printedOf(ctx.cards, card.code);
+  for (const id of ids) {
+    const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
     if (item === "title") found.add(printed.name);
     else for (const trait of printed.traits) found.add(trait);
   }
