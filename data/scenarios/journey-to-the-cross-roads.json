@@ -138,5 +138,72 @@
     "dragnNormal": "Q0C.11",
     "dragnEasy": "E0C.11",
     "hobSlug": "Journey-to-the-Cross-roads"
+  },
+  "nightmare": {
+    "setupCard": "907101",
+    "removed": [
+      {
+        "code": "144029",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "144031",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "144032",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "144035",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "144036",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "907102",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "907103",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "907104",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907105",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "907106",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907107",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907108",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

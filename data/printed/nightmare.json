@@ -6564,6 +6564,625 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "907001",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1aSI6lcrQNIhBjIOjpyY8LkoqYgyjFUJd&export=download&confirm=t",
+    "sha256": "1cfe268710ea90ea808195619f4d4be509e3d1800c581875dace0838533e691d"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Forced: When a location in the staging area is explored, raise each player's threat by X, where X is that location's Mire value."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907001",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1IE2Xl1OVUveaLky4EWTqhpxet5I15nNl&export=download&confirm=t",
+    "sha256": "15b821a730407bceaad41a020fbb22edab3a1dc52b555290e8152ac693d9ec37"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Passage of the Marshes scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Groping Dead",
+    "3x Dead Things",
+    "3x Soft Mires",
+    "3x Haunted Mere",
+    "3x Bitter Reek",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Passage of the Marshes encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-passage-of-the-marshes.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-passage-of-the-marshes.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-passage-of-the-marshes.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-passage-of-the-marshes.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-passage-of-the-marshes.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-passage-of-the-marshes.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-passage-of-the-marshes.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-passage-of-the-marshes.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-passage-of-the-marshes.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907002",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1phziuoeQ7GDjdqJg3HsPizbrx0kHCiyC&export=download&confirm=t",
+    "sha256": "85059cb3fafbae18d96f3567ed3017c5325a8c2bd00aa6008e52f13d61e159dc"
+   },
+   "lines": [
+    "Mire 2.",
+    "Forced: When Festering Mire is discarded by the Mire keyword, each player discards his hand.",
+    "Travel: Each player discards 1 random card from his hand to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907003",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1-cgsPiJ-BlkrCZdD-2oI8ukUi0w0ERJ7&export=download&confirm=t",
+    "sha256": "56af24e4ed3cbc934ebbbd5fd7834d462d32c191fe84aa3ca2b6074bdb8f97b5"
+   },
+   "lines": [
+    "Mire 3.",
+    "Forced: When Candle-lit Pool is discarded by the Mire keyword, each player searches the encounter deck and discard pile for an Undead enemy and puts it into play engaged with him.",
+    "Travel: Spend 2 Fellowship resources to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907004",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1pXXcU73r58gi9gSMHBQqRFr53ILYWrkB&export=download&confirm=t",
+    "sha256": "ab1f8ddf57d35e96b7460b71391fe0fa3c75531962bda24283304cfe9c87acba"
+   },
+   "lines": [
+    "Mire 2.",
+    "Forced: When Great Reed Thicket is discarded by the Mire keyword, either flip Sméagol to Gollum, or Gollum makes an immediate attack.",
+    "Travel: Exhaust Sméagol to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907005",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1J-e_BfqEgS5CV3-geuPnkY_aV5nUoIIe&export=download&confirm=t",
+    "sha256": "0116fb8cd2801bf6d136b3e811b13ce8d609f067082d0cae7e27257c0b9b5e9a"
+   },
+   "lines": [
+    "The engaged player cannot reduce his threat.",
+    "Forced: When Pale Faces attacks, raise your threat by 4.",
+    "Shadow: Attacking enemy gets +X Attack, where X is the Mire X value of the active location."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907006",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1O36IYwcC00GRwB3tNdbZkQBiRoWHDFAK&export=download&confirm=t",
+    "sha256": "998ca3dcf2f5a595bdd8a4fa833df5bc47e8c25644409c318e762f2902b362a8"
+   },
+   "lines": [
+    "Cannot have attachments.",
+    "The engaged player cannot reduce his threat.",
+    "Forced: After Rotting Thing attacks and destroys a character, place 1 mire token on the active location for each excess point of damage."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907007",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1M1mtvdPpaketBOolyrmKmh3DczyIBUQo&export=download&confirm=t",
+    "sha256": "a8a7d22ed3972dea1b84c2fa9434385f236626333dcda1a9dca86b4baa05aa4b"
+   },
+   "lines": [
+    "When Revealed: Each player must choose: either raise your threat by 1 for each questing character you control, or deal 1 damage to each character you control.",
+    "Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, place 1 mire token on the active location."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907008",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1v13DOxTugmPEHcHXojpDjp8UYCUR4E9J&export=download&confirm=t",
+    "sha256": "fdc805425942317a6103d2134d707a1e60c99744de2427a811e07670ec652296"
+   },
+   "lines": [
+    "Peril. Surge.",
+    "When Revealed: Deal Gollum's Rage to Gollum as a facedown shadow card, if able.",
+    "Shadow: If attacking enemy is Gollum, it gets +1 Attack and makes an additional attack against you after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907101",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=16nmewj7Dv8Hnig2Cp8knWR-iVh0LrNbI&export=download&confirm=t",
+    "sha256": "a8fda99b12439f97f6307471e5c25fa2262dae189b46c74915e6f46e7fb72b9b"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Setup: Place 1 Southron Warrior per player facedown under The Cross-roads, then shuffle the facedown cards under The Cross-roads. Set any remaining Southron Warriors aside, out of play."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907101",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Upxx59ffN_YM2x9HyxiCh8ie4VXC3CdN&export=download&confirm=t",
+    "sha256": "f39c4cddf0018d0cbf8c2cdf5d5c11f61b4b6d924f2e50ced578526ea72eeed1"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Journey to the Cross-roads scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Captain of Harad",
+    "1x Henneth Annun",
+    "2x Southward Road",
+    "4x Hills of Ithilien",
+    "3x The Dark Lord's Summons",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Journey to the Cross-roads encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/journey-to-the-cross-roads.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/journey-to-the-cross-roads.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/journey-to-the-cross-roads.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/journey-to-the-cross-roads.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/journey-to-the-cross-roads.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/journey-to-the-cross-roads.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/journey-to-the-cross-roads.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/journey-to-the-cross-roads.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/journey-to-the-cross-roads.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907102",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1_q6XqKE-K5do-MUOV6hsvRI299Ykn8pB&export=download&confirm=t",
+    "sha256": "ffe227b6592b350733fa8707e007cbc1967ea002731e3ce4d97242dd28d8f845"
+   },
+   "lines": [
+    "Archery 2.",
+    "Forced: After Southron Warrior engages you, discard an ally you control.",
+    "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if the defending character is damaged)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907103",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1xP9MW3l4WhCRvPV-FrPZVhZdtzlPnIaE&export=download&confirm=t",
+    "sha256": "0e20900a65e6fd3c627ee4730e4b4a50a4701ec084e8f5c17e3882cf51010405"
+   },
+   "lines": [
+    "Cannot have attachments or be placed under The Black Gate.",
+    "Southron Rearguard gets -1 engagement cost for each progress token on stage 1B.",
+    "Shadow: Return attacking enemy to staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907104",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1wLsduJfxuvbU96UWw5eCE4HcJOBdZgLK&export=download&confirm=t",
+    "sha256": "dc3b2c5c866b5e8926c871ef43bf1a5e0fabd9273fc5477fb3738ed4f956b0d5"
+   },
+   "lines": [
+    "While Wooded Glade is the active location, treat each non-objective attachment's text box as if it were blank.",
+    "Shadow: Discard a non-objective attachment you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907105",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1M9mLGcG0oLcd9tEhbLmyAKEwB4oWL5im&export=download&confirm=t",
+    "sha256": "ac4262f192a59bf684f775db3e18060a95623dc4371b49d0522b7ba3681bc288"
+   },
+   "lines": [
+    "While Dense Fern-brake is the active location, enemies in the staging area are immune to player card effects.",
+    "Shadow: Exhaust a character you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907106",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1vr6_CusfD4LXSkCk31qvqQVDxBF0muKt&export=download&confirm=t",
+    "sha256": "10d61504d4a40d8527252d4840132b3f6daf0f6acfc3089b656d6634c1f465ff"
+   },
+   "lines": [
+    "Shadowy Thicket gets +2 Threat for each facedown card under The Black Gate.",
+    "Travel: The first player reveals the top facedown card under The Cross-roads and adds it to the staging area to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907107",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1fKC54AFTks1ie97Qwhv4Ew8pcAa9PGZE&export=download&confirm=t",
+    "sha256": "f922f639626734f228909488316b13fa78dc4c2205448543095c7b1df7d2d545"
+   },
+   "lines": [
+    "When Revealed: Until the end of the round, each Harad enemy in the staging area gets +2 Threat, -30 engagement cost, and cannot be optionally engaged.",
+    "Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, return attacking enemy to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907108",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1rS2xWMp9iN2ZL-nTiPjS06zcD6C1yaia&export=download&confirm=t",
+    "sha256": "a6523a73aeacbba45559666884149dc0ade8b6b551b95949dc41f8f331fab38f"
+   },
+   "lines": [
+    "Peril. Surge.",
+    "When Revealed: Either place this card facedown under The Black Gate, or put the top card under The Cross-roads into play engaged with you.",
+    "Shadow: Choose an enemy in the staging area. Engage that enemy and deal it a shadow card."
+   ],
+   "inert": [],
+   "misprints": [
+    {
+     "line": 2,
+     "printed": "When Revealed: Either place this card facedown under The Black Gate, or put top the card under The Cross-roads into play engaged with you."
+    }
+   ],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907201",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1mRtHkbporodgpp6o5HGOiZ7PW87DNquh&export=download&confirm=t",
+    "sha256": "9f8e4dbbbad94e043fce50c050d1317aef635fcb88b7fe68f45ac75f778ce0c4"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Do not discard unresolved shadow cards from Shelob at the end of the combat phase.",
+    "While Cleft of Cirith Ungol is in the staging area, players cannot travel to locations not named Cleft of Cirith Ungol."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907201",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=10xojtLJ8p_m8q_fXEoRblrGBfc6Hy1Qu&export=download&confirm=t",
+    "sha256": "8925926b79ca8c97204688dfd03552bed8f37d7f69e0ba0eb78028a958c5084b"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Shelob's Lair scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "4x Morgul Orc",
+    "2x The Under-way",
+    "3x Deep Dark Passage",
+    "2x Many Openings",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Shelob's Lair encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/shelobs-lair.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/shelobs-lair.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/shelobs-lair.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/shelobs-lair.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/shelobs-lair.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/shelobs-lair.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/shelobs-lair.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/shelobs-lair.json `nightmare` (scripts/data/normalize/nightmare.ts)"
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907202",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1x1zE2LufYpVCNQGAuNirgpNiO0OwqqOt&export=download&confirm=t",
+    "sha256": "eae7b51176c202a83d840f45166573206d007fbe6fcc353195e1069d4a94a950"
+   },
+   "lines": [
+    "Forced: When Foul-smelling Cave is explored, place 1 resource on Shelob, if able.",
+    "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if attacking enemy is Shelob)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907203",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1qVjcyvIE80RxfSuncu-umHiBKZgL7JdL&export=download&confirm=t",
+    "sha256": "3eeb932cd300849b976e73f87c5922634c43ff65d7c98d8384ff127b7723674c"
+   },
+   "lines": [
+    "While Torech Ungol is in the staging area, Shelob gets +1 Attack and +1 Defense.",
+    "Travel: Exhaust Sméagol to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907204",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1SJDrVkN4OLYlhkA7zXyn6NWsG_6sIJ5M&export=download&confirm=t",
+    "sha256": "5b8e0b6f1e8f3ba6af0f29ecb5545bbebff0372763c48aaaaaa1f280b20fe4a7"
+   },
+   "lines": [
+    "Immune to player card effects.",
+    "While Cobwebbed Tunnel is in the staging area, each Underground location in the staging area gets +1 Threat and +5 quest points.",
+    "Travel: The first player reveals an encounter card to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907205",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ThAoJgogh0coKxXyiqf-ryOnc3w5y330&export=download&confirm=t",
+    "sha256": "28f0bb4cc7a4b6b11e011579d52fa58267682df8e29c015f9390902e29192a3d"
+   },
+   "lines": [
+    "Peril.",
+    "When Revealed: Either discard a random card from your hand, or engage Orc of Minas Morgul and reveal an additional encounter card.",
+    "Shadow: Attacking enemy gets +2 Attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907206",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1lxIKZ7QCZhLe0z-kfClNPdaqRcNFGfxC&export=download&confirm=t",
+    "sha256": "66a42765de81802ab8c99c568e065615a4417df373d4e2c40f8663f02f50ed73"
+   },
+   "lines": [
+    "Forced: After Under-gate Sentry attacks and destroys a character you control, discard a random card from your hand.",
+    "Shadow: Either discard a random card from your hand, or exhaust a character you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907207",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1_pMEVfB9PcTxOzvTn7xEoz2b-iZ4uWsF&export=download&confirm=t",
+    "sha256": "cc367777ce004ec6d7a9341acf820a7c1a989148fe8fdfed234be944b834113e"
+   },
+   "lines": [
+    "When Revealed: Each player removes a character he controls from the quest and exhausts that character. Until the end of the round, characters cannot be readied by player card effects.",
+    "Shadow: Exhaust a character you control. Until the end of the round, that character cannot ready."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "907208",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1un4h2fPBMeLx6JGvpwQy331U6XG85rfX&export=download&confirm=t",
+    "sha256": "09b1a6d124306cd6c941183ae842d6cfc8b8137a5787343e9f4d15a67856c53c"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Deal Growing Stench to Shelob as a facedown shadow card.",
+    "Shadow: Defending character cannot ready. If the attacking enemy is Shelob and this attack destroys a character, place 1 resource on Shelob."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }
