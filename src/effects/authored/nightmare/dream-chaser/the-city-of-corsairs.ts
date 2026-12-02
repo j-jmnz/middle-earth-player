@@ -5,7 +5,7 @@ import type { Condition, Effect, PickSpec } from "../../../../catalog/boundary.t
 // enemies (`PlaceResourceTokens`) and read them (Corsair Loyalist's undefended attacks, Umbar Bridge's cancel). New to the box: the first progress of the round canceled on the quest (`questProgressCancel`), the starred Forced effects of a Sailing test (`sailingLooked`, `discardedInSailingTest`,
 // `committedAllyToSailing`, `shiftedOnCourse`), the attacks considered undefended (`attacksUndefended`) and the excess of Sahír's attacks becoming resources (`excessToResources`). The readings are in docs/scenarios/dream-chaser/the-city-of-corsairs.md (Nightmare).
 // Rules: dcce.from-sea-to-land, dcce.corsair-deck, dcce.sailing-tests, dcce.heading, dcce.boarding, dcce.ship-objectives, rr.forced, rr.first-player, rr.defending-player, rr.lasting-effects, rr.step-6-4-1, rr.step-6-4-2, rr.step-6-4-3, rr.shadow-effects, rr.reveal, rr.travel,
-// rr.engagement-cost, rr.damage, faq.additional-attacks, faq.enemy-attacks-outside-combat (data/rules/entries.json).
+// rr.engaged, rr.damage, faq.additional-attacks, faq.enemy-attacks-outside-combat (data/rules/entries.json).
 const IN_STAGING = { kind: "sourceIn", zone: "staging" } as const satisfies Condition;
 const STAGE = (name: string): Condition => ({ kind: "matches", card: "subject", pick: { type: "card", control: "any", names: [name] } });
 // The Raider enemies in play, staged or engaged; the Raiders engaged with the defending player; "an attacking enemy that is a Raider".

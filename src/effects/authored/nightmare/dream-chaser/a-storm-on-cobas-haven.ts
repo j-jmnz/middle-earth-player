@@ -140,7 +140,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 905309 Broken Rudder. A:1 When Revealed: it attaches to a Ship objective the first player chooses and counts as a Condition attachment; for each Sailing success symbol the first player shifts on-course the attached objective takes 1 damage (the symbol is canceled unless the damage is dealt);
   // Action: exhaust 3 characters you control to discard it. A:2 (starred Forced): after the Sailing test that discarded it ends it attaches to a Ship objective committed to the test.
   ...conditionOnShip("905309", "905309:A:1"),
-  { id: "905309:forced:1", cardCode: "905309", lines: ["905309:A:1"], timing: "forced", trigger: "sailingShifted", instructions: [{ verb: "DamageCard", amount: 1, target: "host" }] },
+  { id: "905309:triggered:1", cardCode: "905309", lines: ["905309:A:1"], timing: "triggered", trigger: "sailingShifted", instructions: [{ verb: "DamageCard", amount: 1, target: "host" }] },
   { id: "905309:forced:2", cardCode: "905309", lines: ["905309:A:2"], timing: "forced", trigger: "discardedInSailingTest", subject: "self", instructions: [{ verb: "AttachSelf", to: { kind: "ship", committed: true } }] },
 
   // 905310 Grappled!. A:1 When Revealed: it attaches to a Ship objective the first player chooses and counts as a Condition attachment: the attached objective cannot ready; Action: exhaust 3 characters you control to discard it. A:2 (Shadow): it attaches to a defending Ship.

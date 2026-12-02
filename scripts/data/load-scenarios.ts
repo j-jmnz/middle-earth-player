@@ -90,9 +90,9 @@ export function gameCodes(campaign: CampaignData | readonly CampaignData[], scen
   return campaignGameCodes({ xp: owners.some((one) => one.xp === true) }, scenario);
 }
 
-// The cards a scenario deals on Nightmare that it does not deal otherwise: its Nightmare deck's setup card and cards.
+// The cards a scenario deals on Nightmare that it does not deal otherwise: its Nightmare deck's setup card and cards, a double-sided card's other side too (905204 behind 905202).
 export function nightmareCodes(scenarios: readonly AnyScenarioData[]): Set<string> {
-  return new Set(scenarios.flatMap((scenario) => (scenario.nightmare ? [scenario.nightmare.setupCard, ...scenario.nightmare.cards.map((card) => card.code), ...(scenario.nightmare.questCards ?? [])] : [])));
+  return new Set(scenarios.flatMap((scenario) => (scenario.nightmare ? [scenario.nightmare.setupCard, ...scenario.nightmare.cards.flatMap((card) => (card.back != null ? [card.code, card.back] : [card.code])), ...(scenario.nightmare.questCards ?? [])] : [])));
 }
 
 // Every card of the starter decklists.
