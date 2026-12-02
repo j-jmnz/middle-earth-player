@@ -104,7 +104,7 @@ describe("903104:A:2 and 903106:A:2 Travel costs that cannot be paid", () => {
   });
 });
 
-describe("903107:A:2 read live", () => {
+describe("903107:A:2 read live: the +1 Attack lasts until the end of the phase", () => {
   lineSpec("903107:A:2", "an enemy that engages the defending player later in the phase gets +1 Attack too, and the effect holds until the end of the phase", (effects) => {
     const made = (layout: Layout) => at(layout, { effects });
     const fought = fightEnemy(made, ASSAULT, "f3", { engaged: [{ code: WARRIOR, seat: 0 }], staging: [AMBUSHER] }, { undefended: true });

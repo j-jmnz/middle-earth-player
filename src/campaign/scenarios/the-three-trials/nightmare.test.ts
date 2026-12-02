@@ -156,7 +156,7 @@ describe("903206:A:1 Haunted Pillars' duty to travel", () => {
   });
 });
 
-describe("903206:A:2 and 903206:A:3", () => {
+describe("903206:A:2 the return needs an active location, 903206:A:3 the +3 Defense lasts until the end of the phase", () => {
   lineSpec("903206:A:2", "the return is offered only with an active location: with none Haunted Pillars gains surge at once", (effects) => {
     const t = at({ deck: ["f0", "f0"] }, { effects });
     const steps: never[] = [];
@@ -174,7 +174,17 @@ describe("903206:A:2 and 903206:A:3", () => {
   });
 });
 
-describe("903207:A:2 Cursed Burden", () => {
+describe("903207:A:2 Cursed Burden (Limit 1 per hero)", () => {
+  it("903207:A:2 a second Cursed Burden is not attached to a hero that already carries one: Limit 1 per hero, so it is discarded", () => {
+    const layout: Layout = { claimed: [{ code: KEY_WOLF, by: "dh1" }], deck: ["f0", "f0", "f0"] };
+    const done = playedLayout(SCENARIO, layout, [reveal(BURDEN), reveal(BURDEN)]);
+    const state = done.run.state;
+    const attached = Object.values(state.cards).filter((card) => card.code === BURDEN && card.zone === "attached");
+    expect(attached).toHaveLength(1);
+    expect(attached[0]?.host).toBe(idOf(state, "dh1"));
+    expect(Object.values(state.cards).filter((card) => card.code === BURDEN && card.zone === "encounterDiscard")).toHaveLength(1);
+  });
+
   lineSpec("903207:A:2", "the first player chooses the hero, not the revealing player", (effects) => {
     const t = at({ seats: 2, firstPlayer: 1, claimed: [{ code: KEY_WOLF, by: "dh1" }, { code: KEY_BOAR, by: "dh2" }], deck: ["f0"] }, { effects });
     const revealed = revealFromTop({ ...t.state, window: null }, t.ctx, BURDEN, [], 0);
