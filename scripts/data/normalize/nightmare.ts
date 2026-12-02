@@ -1,6 +1,6 @@
 import type { Card } from "../../../src/catalog/card-facts.ts";
 import { NIGHTMARE_PILES, type NightmareData, type Placement } from "../../../src/catalog/scenario-data.ts";
-import { isNightmareCard, nightmareDeckOf, nightmareDeckOfCode, NIGHTMARE_CARD_PILES } from "../nightmare-defs.ts";
+import { isNightmareCard, nightmareDeckOf, nightmareDeckOfCode, isNightmareBackSide, NIGHTMARE_CARD_BACKS, NIGHTMARE_CARD_PILES } from "../nightmare-defs.ts";
 import { sameName, titleKey } from "./names.ts";
 
 // A built scenario's Nightmare deck (docs/scenarios/nightmare.md, Nightmare). The setup card's side B prints the recipe: "Begin with the
@@ -32,6 +32,13 @@ type Named = Pick<Card, "code" | "name"> & Partial<Pick<Card, "type" | "printing
 type Slots = NightmareData["cards"];
 
 // The scenario's one card a removal line names: the exact title, else the one near title (a printed typo, "Striken Dumb").
+// A double-sided card prints "Cursed Caverns / Twisting Hollow" (front / back, the Grotto deck): the front names the card, the back picks the copies
+// printed with that other side (`back`, the code of the other side).
+export function splitSides(printed: string): { front: string; back: string | null } {
+  const [front = printed, back] = printed.split(/\s+\/\s+/);
+  return { front: front.trim(), back: back?.trim() ?? null };
+}
+
 function resolveRemoval(printed: string, dealt: readonly string[], byCode: ReadonlyMap<string, Named>): string[] {
   // A stage the list takes out of the quest deck is printed "Orc Outpost (quest stage 2)" or "A Weary Passage (Stage 1B)" (the Nîn-in-Eilph), or by its side B title where the stage 2 cards share their side A title (Flight from Moria's
   // "Blocked by Shadow": Hall of Beorn's slug of the quest card, Search-for-an-Exit-Blocked-By-Shadow-KD, keeps the side B title).
@@ -50,14 +57,14 @@ function resolveRemoval(printed: string, dealt: readonly string[], byCode: Reado
 // per player, as the Fell Rider it replaces): the quest's Setup names the card by title. With no card of that title (Journey in the
 // Dark removes all 4 Mines of Moria, the one its Setup stages too) the Setup finds none and the slot stays empty. Returns the copies
 // it could not take.
-function takeFromPiles(code: string, copies: number, placed: readonly Placement[], slots: Slots, removed: NightmareData["removed"], byCode: ReadonlyMap<string, Named>, problem: (text: string) => void): number {
+function takeFromPiles(code: string, back: string | undefined, copies: number, placed: readonly Placement[], slots: Slots, removed: NightmareData["removed"], byCode: ReadonlyMap<string, Named>, problem: (text: string) => void): number {
   let left = copies;
   for (const pile of NIGHTMARE_PILES) {
-    const at = placed.find((p) => p.code === code && p.pile === pile);
+    const at = placed.find((p) => p.code === code && p.pile === pile && p.back === back);
     const take = Math.min(left, at?.normal ?? 0);
     if (!at || take === 0) continue;
     left -= take;
-    removed.push({ code, copies: take, pile });
+    removed.push({ code, copies: take, pile, ...(back != null ? { back } : {}) });
     if (pile === "encounter") continue;
     const title = titleKey(byCode.get(code)?.name ?? "");
     const twin = slots.find((card) => card.pile === "encounter" && titleKey(byCode.get(card.code)?.name ?? "") === title);
@@ -85,24 +92,35 @@ export function nightmareOf(scenarioId: string, placed: readonly Placement[], ca
   // Only the piles a removal can take from count: a burden is never in the encounter deck.
   const takeable = placed.filter((p) => (NIGHTMARE_PILES as readonly string[]).includes(p.pile));
   const dealt = [...new Set(takeable.map((p) => p.code))];
-  const copiesOf = (code: string) => takeable.filter((p) => p.code === code).reduce((sum, p) => sum + p.normal, 0);
+  const copiesOf = (code: string, back?: string) => takeable.filter((p) => p.code === code && (back === undefined || p.back === back)).reduce((sum, p) => sum + p.normal, 0);
   const removed: NightmareData["removed"] = [];
   const lines = removalLines(setupCard.back?.text ?? null);
   if (lines.length === 0) problem(`setup card ${setupCard.code} prints no removal list`);
   const slots: Slots = own
-    .filter((card) => card.type !== "nightmare" && card.type !== "quest" && card.quantity > 0)
-    .map((card) => ({ code: card.code, copies: card.quantity, pile: NIGHTMARE_CARD_PILES[card.code] ?? ("encounter" as const) }));
+    .filter((card) => card.type !== "nightmare" && card.type !== "quest" && card.quantity > 0 && !isNightmareBackSide(card.code))
+    .map((card) => {
+      const back = NIGHTMARE_CARD_BACKS[card.code];
+      return { code: card.code, copies: card.quantity, pile: NIGHTMARE_CARD_PILES[card.code] ?? ("encounter" as const), ...(back != null ? { back } : {}) };
+    });
   for (const line of lines) {
-    const named = resolveRemoval(line.name, dealt, byCode);
+    const sides = splitSides(line.name);
+    const named = resolveRemoval(sides.front, dealt, byCode);
     const code = named[0];
     if (named.length !== 1 || !code) {
       problem(`removal "${line.name}" names ${named.length} of the scenario's cards`);
       continue;
     }
-    if (removed.some((item) => item.code === code)) problem(`removes ${line.name} twice`);
-    if (line.copies > copiesOf(code)) problem(`removes ${line.copies} ${line.name}, the scenario deals ${copiesOf(code)}`);
-    const left = takeFromPiles(code, line.copies, takeable, slots, removed, byCode, problem);
-    if (left > 0 && line.copies <= copiesOf(code)) problem(`could not take ${left} of the ${line.copies} ${line.name} it removes`);
+    // The other side's code: the one the front's placements print under that title.
+    const backs = [...new Set(takeable.filter((p) => p.code === code && p.back != null).map((p) => p.back ?? ""))].filter((item) => sides.back != null && titleKey(byCode.get(item)?.name ?? "") === titleKey(sides.back));
+    if (sides.back != null && backs.length !== 1) {
+      problem(`removal "${line.name}" names ${backs.length} other sides of ${sides.front}`);
+      continue;
+    }
+    const back = backs[0];
+    if (removed.some((item) => item.code === code && item.back === back)) problem(`removes ${line.name} twice`);
+    if (line.copies > copiesOf(code, back)) problem(`removes ${line.copies} ${line.name}, the scenario deals ${copiesOf(code, back)}`);
+    const left = takeFromPiles(code, back, line.copies, takeable, slots, removed, byCode, problem);
+    if (left > 0 && line.copies <= copiesOf(code, back)) problem(`could not take ${left} of the ${line.copies} ${line.name} it removes`);
   }
   // A quest card of the deck (Conflict at the Carrock's Grimbeorn's Folly, stage 3) is recorded, not placed: which stage it stands in for is the scenario's rule.
   const questCards = own.filter((card) => card.type === "quest").map((card) => card.code).sort();

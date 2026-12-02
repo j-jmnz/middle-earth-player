@@ -185,5 +185,101 @@
     "dragnNormal": "Q06.7",
     "dragnEasy": "E06.7",
     "hobSlug": "The-Drowned-Ruins"
+  },
+  "nightmare": {
+    "setupCard": "905201",
+    "removed": [
+      {
+        "code": "11069",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "11070",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "12096",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "12097",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "12098",
+        "copies": 1,
+        "pile": "grottoDeck",
+        "back": "12101"
+      },
+      {
+        "code": "12099",
+        "copies": 1,
+        "pile": "grottoDeck",
+        "back": "12102"
+      },
+      {
+        "code": "12104",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "12106",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "12107",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "905202",
+        "copies": 2,
+        "pile": "grottoDeck",
+        "back": "905204"
+      },
+      {
+        "code": "905203",
+        "copies": 2,
+        "pile": "grottoDeck",
+        "back": "905205"
+      },
+      {
+        "code": "905206",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "905207",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905208",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905209",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905210",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "905211",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

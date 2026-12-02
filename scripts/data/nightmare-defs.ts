@@ -63,9 +63,9 @@ export const NIGHTMARE_DECKS: readonly NightmareDeckDef[] = [
   { set: "Flight of the Stormcaller Nightmare", prefix: "9049", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/01 - Flight of the Stormcaller", scenario: "flight-of-the-stormcaller" },
   { set: "The Thing in the Depths Nightmare", prefix: "9050", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/02 - The Things in the Depths", scenario: "the-thing-in-the-depths" },
   { set: "Temple of the Deceived Nightmare", prefix: "9051", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/03 - Temple of the Deceived", scenario: "temple-of-the-deceived" },
-  { set: "The Drowned Ruins Nightmare", prefix: "9052", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/04 - The Drowned Ruins" },
-  { set: "A Storm on Cobas Haven Nightmare", prefix: "9053", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/05 - A Storm on Cobas Haven" },
-  { set: "The City of Corsairs Nightmare", prefix: "9054", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/06 - The City of Corsairs" },
+  { set: "The Drowned Ruins Nightmare", prefix: "9052", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/04 - The Drowned Ruins", scenario: "the-drowned-ruins" },
+  { set: "A Storm on Cobas Haven Nightmare", prefix: "9053", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/05 - A Storm on Cobas Haven", scenario: "a-storm-on-cobas-haven" },
+  { set: "The City of Corsairs Nightmare", prefix: "9054", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/06 - The City of Corsairs", scenario: "the-city-of-corsairs" },
   { set: "We Must Away, Ere Break of Day Nightmare", prefix: "9055", folder: "07 - Nightmare The Hobbit Saga/01 - Nightmare Over Hill and Under Hill/01 - We Must Away, Ere Break of Day" },
   { set: "Over the Misty Mountains Grim Nightmare", prefix: "9056", folder: "07 - Nightmare The Hobbit Saga/01 - Nightmare Over Hill and Under Hill/02 - Over the Misty Mountains Grim" },
   { set: "Dungeons Deep and Caverns Dim Nightmare", prefix: "9057", folder: "07 - Nightmare The Hobbit Saga/01 - Nightmare Over Hill and Under Hill/03 - Dungeons Deep and Caverns Dim" },
@@ -151,4 +151,23 @@ export const NIGHTMARE_CARD_PILES: Readonly<Record<string, "encounterDeck2" | "u
   "905102": "islandMap",
   "905103": "islandMap",
   "905104": "islandMap",
+  // The Drowned Ruins: 905202 and 905203 are Grotto locations whose Underwater sides are 905204 and 905205 (NIGHTMARE_CARD_BACKS); they join the
+  // Grotto deck, which the setup card's removals thin ("1x Cursed Caverns / Twisting Hollow"; scans .cache/pictures/9052*.A.jpg).
+  "905202": "grottoDeck",
+  "905203": "grottoDeck",
+  // A Storm on Cobas Haven: the recipe shuffles every card into the standard deck and the quest's Setup prepares the Corsair deck from it (dcce.corsair-deck),
+  // so its one non-ship enemy, 905305, is dealt to the Corsair deck as the scenario's own are.
+  "905305": "corsairDeck",
+  // The City of Corsairs: the cards with the City of Corsairs icon join the set the Setup sets aside (`encounterDeck2`), the Coast of Umbar ones build
+  // the standard deck and, for the non-ship enemy 905403, the Corsair deck ("build the standard encounter deck and Corsair deck"; scans .cache/pictures/9054*.A.jpg).
+  "905407": "encounterDeck2",
+  "905408": "encounterDeck2",
+  "905409": "encounterDeck2",
+  "905410": "encounterDeck2",
+  "905403": "corsairDeck",
 };
+
+/** The Underwater side printed on the same card as a Grotto card of NIGHTMARE_CARD_PILES: the back is not dealt on its own. */
+export const NIGHTMARE_CARD_BACKS: Readonly<Record<string, string>> = { "905202": "905204", "905203": "905205" };
+const BACK_CODES: ReadonlySet<string> = new Set(Object.values(NIGHTMARE_CARD_BACKS));
+export const isNightmareBackSide = (code: string): boolean => BACK_CODES.has(code);
