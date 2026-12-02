@@ -24,6 +24,8 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "143052:forced:1 @0 Choose": { note: [{ when: LAST_CARD_ON_3B, text: `Wolf of Isengard was dealt a shadow card with a Wizardry effect. ${LAST_CARD}, or the Wolf makes an additional attack against you after this one.` }, { text: "Wolf of Isengard was dealt a shadow card with a Wizardry effect. You either discard 1 card from your hand, or the Wolf makes an additional attack against you after this one." }] },
   "143052:forced:1 @0 discard": { label: [{ when: LAST_CARD_ON_3B, text: LAST_CARD }, { text: "Discard 1 card of your choice from your hand" }] },
   "143052:forced:1 @0 attack": { label: "Wolf of Isengard makes an additional attack against you after this one, dealt a new shadow card" },
+  // 906906:A:3 (Traitor of Many Colors Shadow): the defending player discards a random card or the attacker makes an additional attack.
+  "906906:shadow:1 @0 attack": { label: "The attacking enemy makes an additional attack against you after this one, dealt a new shadow card" },
   // 143053:A:2: the first player looked at the top 3 cards; the one chosen is revealed, then the others are discarded.
   "143053:forced:1 @1 PickEncounter": { owned: true, note: "Orthanc: choose 1 of the 3 encounter cards you looked at to reveal. Once it is resolved, the other cards you looked at are discarded.", verb: "Reveal" },
   // 143056:A:2 and 143057:A:1, 143057:A:2, 143058:A:3: the Wizardry locations; each player chooses their own.
