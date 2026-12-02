@@ -100,7 +100,7 @@ const VERBS = [
   verbFlags(z.strictObject({ verb: z.literal("AnnounceAddedToStaging"), card: cardRefSchema.optional(), ...when }), { setupRuns: "top" }),
   // The Blood of Gondor (ats.hidden-cards): "take 1 hidden card" (06117:B:1, 06122:A:1, 06124:A:1): the acting player (`who: firstPlayer` for a Travel cost, "The first player must take 1 hidden card to travel here", 06123:A:3) sets the top `amount` cards of the encounter deck facedown in his play area, unseen and not revealed, as one
   // instruction (the 5-card limit of Captured! is checked once it is done). An empty deck is refilled from the discard pile first; with both empty no card is taken, and a Travel cost of it cannot be paid. src/rules/families/pelargir/hidden.ts.
-  z.strictObject({ verb: z.literal("TakeHiddenCard"), who: z.enum(["actor", "firstPlayer", "eachPlayer"]).optional(), amount: z.number().int().positive().optional(), ...when }),
+  z.strictObject({ verb: z.literal("TakeHiddenCard"), who: z.enum(["actor", "firstPlayer"]).optional(), amount: z.number().int().positive().optional(), ...when }),
   // "Turn each of his hidden cards faceup" (06117:B:2, 06118:A:1, 06121:A:1, 06129:A:1): each hidden card the player held when the turn began, one at a time (`eachPlayer`: every player in player order). An enemy engages him at once whatever its engagement cost, a treachery and a location are discarded, none is
   // revealed. `resolve` (Lying in Wait): the When Revealed effects of each card turned resolve too and a location is added to the staging area; `shadow` (Brutal Uruk): each enemy turned is dealt a shadow card.
   z.strictObject({ verb: z.literal("TurnHiddenCards"), who: z.enum(["actor", "firstPlayer", "eachPlayer"]), resolve: z.literal(true).optional(), shadow: z.literal(true).optional(), ...when }),
@@ -131,7 +131,6 @@ const VERBS = [
   z.strictObject({ verb: z.literal("TakeSourceAsHidden"), ...when }),
   // Each player turns each hidden card faceup, every list taken before any card is turned (as TurnHiddenCards `eachPlayer`); then each player takes as many hidden cards as he just turned ("Each player then takes hidden cards equal to the number of hidden cards he just turned faceup", 902608:A:1).
   z.strictObject({ verb: z.literal("TurnThenTakeHidden"), ...when }),
-  // `who: eachPlayer`: every player takes the cards in player order, the first player first ("Setup: Each player takes 1 hidden card", 902601:A:2; a quest or setup card's own instructions cannot loop over the players).
   // The actor takes as many hidden cards as the amount, read once as the effect starts ("take 1 hidden card for each questing hero he controls", 902607:A:2).
   z.strictObject({ verb: z.literal("TakeHiddenCountOf"), amount: positiveAmountSchema, ...when }),
   // The actor removes `amount` of the heroes he controls that are committed to the quest from the quest, choosing each one; as many as he has when he has fewer ("remove one hero he controls from the quest for each hidden card in his play area", 902607:A:2). The amount is read once, as the effect starts.

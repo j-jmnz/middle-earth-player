@@ -14,15 +14,17 @@ const FIRST_PLAYERS: PickSpec = { type: "location", control: "you", controlled: 
 const ANY_CONTROLLED: PickSpec = { type: "location", control: "any", controlled: true };
 const I_CONTROL_THIS: Condition = { kind: "count", pick: { ...MINE, isSource: true }, min: 1 };
 const READY_CHARACTER: PickSpec = { type: "character", control: "you", state: "ready" };
+// "choose 1 non-unique location": a location in the staging area, the active location or one in a player's play area; the first player chooses.
+const NON_UNIQUE_LOCATION: PickSpec = { type: "location", control: "any", nonUnique: true, who: "firstPlayer" };
 const FIRST_COUNT = { count: FIRST_PLAYERS } as const;
 const ANY_COUNT = { count: ANY_CONTROLLED } as const;
 const MINE_COUNT = { count: MINE } as const;
 const FOUND_ENEMY: Condition = { kind: "matches", card: "picked", pick: { type: "enemy", control: "any" }, inPlay: false };
 // "After X attacks and destroys a character": the character's destruction by the attack names the attacking enemy as the other card.
 const DESTROYS_A_CHARACTER = { trigger: "characterDestroyedByAttack", subject: { type: "character", control: "any" }, condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", isSource: true } } } as const satisfies Partial<Effect>;
-// "If this attack destroys a character, return a location you control to the staging area": read once the attack has dealt its damage; the player who controls the destroyed character acts, he chooses the location.
+// "If this attack destroys a character, return a location you control to the staging area": read once the attack has dealt its damage; "you" is the defending player, also when a Sentinel character of another player defended and was destroyed (rr.defending-player).
 const SHADOW_RETURN_ONE: Instruction[] = [
-  { verb: "AfterAttack", instructions: [{ verb: "ActForDestroyedController", when: { kind: "x", min: 1 } }, { verb: "Pick", pick: MINE, when: { kind: "x", min: 1 } }, { verb: "LoseControlOfLocation", card: "picked", when: { kind: "x", min: 1 } }] },
+  { verb: "AfterAttack", instructions: [{ verb: "Pick", pick: MINE, when: { kind: "x", min: 1 } }, { verb: "LoseControlOfLocation", card: "picked", when: { kind: "x", min: 1 } }] },
 ];
 // "After the 'when revealed' effect of a treachery is canceled, return ~ to the staging area": gained while a player controls the location.
 const RETURN_WHEN_CANCELED = (code: string, line: string): Effect => ({
@@ -47,8 +49,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       lines: ["902501:A:3"],
       timing: "response",
       trigger: "beginningOfPhase",
-      condition: { kind: "all", conditions: [{ kind: "phase", is: "Quest" }, { kind: "less", left: { players: true }, right: { count: { ...OSGILIATH, stagingOnly: true } } }] },
-      instructions: [{ verb: "Pick", pick: { type: "location", control: "any", nonUnique: true, who: "firstPlayer" } }, { verb: "ModifyStat", stat: "leftoverProgressHere", amount: 1, until: "endOfPhase", target: "picked" }],
+      condition: { kind: "all", conditions: [{ kind: "phase", is: "Quest" }, { kind: "less", left: { players: true }, right: { count: { ...OSGILIATH, stagingOnly: true } } }, { kind: "canPick", pick: NON_UNIQUE_LOCATION }] },
+      instructions: [{ verb: "Pick", pick: NON_UNIQUE_LOCATION }, { verb: "ModifyStat", stat: "leftoverProgressHere", amount: 1, until: "endOfPhase", target: "picked" }],
     },
 
     // 902502 Invading Orc. A:1: after its own attack destroys a character, that character's controller returns a location he controls (his choice) to the staging area, if able. A:2 (Shadow): the same once the attack has dealt its damage.

@@ -101,7 +101,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "AnnounceAddedToStaging":
       return announceAddedToStaging(state, instruction, focus);
     case "TakeHiddenCard":
-      return takeHiddenCard(state, instruction, focus, steps);
+      return takeHiddenCard(state, instruction, focus, ctx, steps);
     case "TurnHiddenCards":
       return turnHiddenCards(state, instruction, focus, ctx, steps);
     case "TurnHiddenCard":

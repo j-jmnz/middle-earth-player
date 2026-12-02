@@ -6,9 +6,11 @@ import type { AmountExpr, Instruction } from "../../../catalog/boundary.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { shuffleIds } from "../../core/seed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { livingSeats, updateCard } from "../../core/state.ts";
+import { updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { AmountScope } from "../../interpret/amounts.ts";
+import { markShort } from "../../interpret/effect-verbs.ts";
+import type { ReduceContext } from "../../interpret/interpret.ts";
 import { reshuffleDiscard, seatFor } from "../../interpret/verbs.ts";
 import type { Focus } from "../index.ts";
 
@@ -45,10 +47,13 @@ export function takeHidden(state: ScenarioState, seat: number, amount: number, s
 }
 
 /** TakeHiddenCard: the acting player (or the first player) takes the top cards of the encounter deck as hidden cards, unseen and not revealed (hidden.taken-not-revealed). */
-export function takeHiddenCard(state: ScenarioState, instruction: Verb<"TakeHiddenCard">, focus: Focus, steps: EngineStep[]): ScenarioState {
-  if (instruction.who === "eachPlayer") return livingSeats(state).reduce((next, seat) => takeHidden(next, seat, instruction.amount ?? 1, steps), state);
+export function takeHiddenCard(state: ScenarioState, instruction: Verb<"TakeHiddenCard">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const seat = seatFor(state, instruction.who, focus.seat);
-  return state.seats[seat]?.eliminated ? state : takeHidden(state, seat, instruction.amount ?? 1, steps);
+  if (state.seats[seat]?.eliminated) return state;
+  const amount = instruction.amount ?? 1;
+  const taken = takeHidden(state, seat, amount, steps);
+  // A take that found too few cards is not resolved in full: what follows "then" is not attempted (`thenResolves`, rr.then; 902608:A:2).
+  return hiddenIds(taken, seat).length - hiddenIds(state, seat).length < amount ? markShort(taken, ctx) : taken;
 }
 
 /** One hidden card of the seat chosen with the game's seed, or null with none; a single card is taken without touching the seed. */

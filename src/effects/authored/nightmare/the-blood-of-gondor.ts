@@ -19,7 +19,7 @@ const MY_HIDDEN = { hidden: "own" } as const;
 export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
   [
     // 902601 setup card. A:2: each player takes 1 hidden card, the first player first, once the piles are dealt. A:3: while the last stage is current and The Cross-roads or Black Númenorean is not in the victory display, the stage cannot advance, so the players cannot win.
-    { id: "902601:setup:1", cardCode: "902601", lines: ["902601:A:2"], timing: "setup", instructions: [{ verb: "TakeHiddenCard", who: "eachPlayer" }] },
+    { id: "902601:setup:1", cardCode: "902601", lines: ["902601:A:2"], timing: "setup", instructions: [EACH_PLAYER([TAKE])] },
     {
       id: "902601:constant:1",
       cardCode: "902601",
@@ -74,7 +74,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       cardCode: "902606",
       lines: ["902606:A:2"],
       timing: "shadow",
-      instructions: [{ verb: "Choose", who: "actor", options: [{ id: "take", instructions: [{ verb: "TakeHiddenCard", amount: 2 }] }, { id: "undefended", requires: { kind: "undefended", is: false }, instructions: [{ verb: "ConsiderUndefended" }] }] }],
+      instructions: [{ verb: "Choose", who: "actor", options: [{ id: "take", requires: { kind: "encounterHas", piles: "deckAndDiscard" }, instructions: [{ verb: "TakeHiddenCard", amount: 2 }] }, { id: "undefended", requires: { kind: "undefended", is: false }, instructions: [{ verb: "ConsiderUndefended" }] }] }],
     },
 
     // 902607 Surrounded by Shadow (Doomed 2 is the keyword). A:2: each player in turn takes 1 hidden card for each hero he controls that is committed to the quest, or removes 1 of his heroes from the quest for each hidden card he holds; the numbers are read as he chooses.
@@ -99,7 +99,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
 
     // 902608 Sudden Onslaught. A:1: each player turns each hidden card of his own faceup, then takes as many as he turned. A:2 (Shadow): the defending player takes 1 hidden card; then he turns 1 hidden card of his own faceup.
     { id: "902608:whenRevealed:1", cardCode: "902608", lines: ["902608:A:1"], timing: "whenRevealed", instructions: [{ verb: "TurnThenTakeHidden" }] },
-    { id: "902608:shadow:1", cardCode: "902608", lines: ["902608:A:2"], timing: "shadow", instructions: [TAKE, { verb: "TurnHiddenCard", own: true }] },
+    { id: "902608:shadow:1", cardCode: "902608", lines: ["902608:A:2"], timing: "shadow", instructions: [TAKE, { verb: "TurnHiddenCard", own: true, when: { kind: "thenResolves" } }] },
   ],
   {},
 );

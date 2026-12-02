@@ -69,14 +69,14 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       ],
     },
 
-    // 902706 Ephel Dúath. A:1: while it is in the staging area each Captain enemy in play gets +2 Attack. A:2 (Shadow): the defending player places 1 progress on To the Tower or treats the attack as undefended, as Morgul Sorcerer's shadow (an attack already undefended asks for neither).
+    // 902706 Ephel Dúath. A:1: while it is in the staging area each Captain enemy in play gets +2 Attack. A:2 (Shadow): the defending player places 1 progress on To the Tower or treats the attack as undefended, as Morgul Sorcerer's shadow (an attack already undefended cannot change by treating it so: the defending player must place the progress, rr.effects).
     { id: "902706:constant:1", cardCode: "902706", lines: ["902706:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "staging" }, instructions: [{ verb: "ModifyStat", stat: "attack", amount: 2, until: "whileSourceInPlay", holders: CAPTAIN }] },
     {
       id: "902706:shadow:1",
       cardCode: "902706",
       lines: ["902706:A:2"],
       timing: "shadow",
-      instructions: [{ verb: "Choose", who: "actor", options: [{ id: "place", requires: { kind: "all", conditions: [{ kind: "undefended", is: false }, { kind: "count", pick: { type: "objective", control: "any", names: [TOWER], staging: true }, min: 1 }] }, instructions: [PLACE(1)] }, { id: "undefended", requires: { kind: "undefended", is: false }, instructions: [{ verb: "ConsiderUndefended" }] }] }],
+      instructions: [{ verb: "Choose", who: "actor", options: [{ id: "place", requires: { kind: "count", pick: { type: "objective", control: "any", names: [TOWER], staging: true }, min: 1 }, instructions: [PLACE(1)] }, { id: "undefended", requires: { kind: "undefended", is: false }, instructions: [{ verb: "ConsiderUndefended" }] }] }],
     },
 
     // 902707 White-flowered Fields. A:1: at the end of the round each player, the first player first, either exhausts a hero he controls or places 1 progress on To the Tower; a player with no ready hero can only place it. A:2 (Shadow): the attacker returns to the staging area after the attack.
