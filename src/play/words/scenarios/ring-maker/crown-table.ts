@@ -1,4 +1,4 @@
-// Rules: rm.time-x, rm.raven-deck, rr.first-player, rr.cannot (data/rules/entries.json); ledger lines 08150:A:1, 08150:A:3, 08151:A:1, 08152:A:1, 08152:A:2, 08155:A:1, 08156:A:1, 08157:A:1, 08158:A:1, 08149:B:3.
+// Rules: rm.time-x, rm.raven-deck, rr.first-player, rr.cannot (data/rules/entries.json); ledger lines 903605:A:1, 903606:A:1, 08150:A:1, 08150:A:3, 08151:A:1, 08152:A:1, 08152:A:2, 08155:A:1, 08156:A:1, 08157:A:1, 08158:A:1, 08149:B:3.
 // What the table says of The Antlered Crown's pieces (src/play/readouts/ring-maker/crown.ts, src/play/cards/ring-maker/crown-preview.ts): the time counters on its locations against what the last one does, Chief Turch following the first player, and Raven Chief with his Camp.
 // The engine decided every number; these only say it. Each sentence stays at about 25 words (docs/design-system-table.md, Choice tray, Plain words).
 import { plural } from "../../list.ts";
@@ -10,10 +10,12 @@ const LAST: Readonly<Record<string, string>> = {
   "08156": "the top Raven card is revealed and added to the staging area.",
   "08157": "each player assigns damage among his characters, one for each card in his hand.",
   "08158": "each player raises his threat by the cards in his hand.",
+  "903605": "each player in turn, the first player first, reveals the top Raven card and adds it to the staging area.",
+  "903606": "each enemy engaged with a player returns to the staging area.",
 };
 
 /** The short name on a location's dial, over the number: five dials in a row are told apart by it, as The Three Trials' Guardians are by their animal. */
-const DIAL_LABEL: Readonly<Record<string, string>> = { "08152": "Camp", "08155": "War-camp", "08156": "Village", "08157": "Battlefield", "08158": "Country" };
+const DIAL_LABEL: Readonly<Record<string, string>> = { "08152": "Camp", "08155": "War-camp", "08156": "Village", "08157": "Battlefield", "08158": "Country", "903605": "Stronghold", "903606": "Highlands" };
 export const locationDialLabel = (code: string): string => DIAL_LABEL[code] ?? "Time";
 /** The name the caption shows for a label too long for it (Battlefield). */
 export const locationDialShort = (code: string): string | undefined => (code === "08157" ? "Battle" : undefined);

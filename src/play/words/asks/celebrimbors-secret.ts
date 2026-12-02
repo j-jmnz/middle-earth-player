@@ -56,4 +56,26 @@ export const ASKS: Readonly<Record<string, Ask>> = {
 
   // 08136:A:2 (shadow): the defender discards a non-objective attachment he controls.
   "08136:shadow:1 @0 Pick": { owned: true, note: "Choose a non-objective attachment you control to discard.", verb: "Discard" },
+
+  // 08136:A:1 (Spies from Mordor): each player exhausts X characters he controls, X the cards underneath The Orcs' Search.
+  "08136:whenRevealed:1 @1.0 Each": { owned: true, note: "Spies from Mordor: choose up to {x} ready characters you control to exhaust, one at a time. {x} is the number of cards underneath The Orcs' Search. Done stops.", bind: { x: { facedownUnder: "08125" } }, verb: "Exhaust" },
+
+  // 903501:A:3 (Celebrimbor's Secret Nightmare): Scour, the first player deals 1 damage to a location in play.
+  "903501:triggered:1 @0 Pick": { owned: true, note: "Celebrimbor's Secret Nightmare, Scour: choose a location in play to take 1 damage. At its quest points it goes underneath The Orcs' Search.", verb: "Damage" },
+
+  // 903503:A:1 and 903503:A:2 (Little Snuffler): the first player discards a card at random and assigns X damage among the locations in the staging area, X the printed cost of the card.
+  "903503:whenRevealed:1 @1 AssignDamage": { owned: true, note: "Little Snuffler: assign {left} damage among the locations in the staging area (the printed cost of the card discarded).", title: "{card}: assign {left}", verb: "Assign" },
+  "903503:triggered:1 @1 AssignDamage": { owned: true, note: "Little Snuffler's Scour: assign {left} damage among the locations in the staging area (the printed cost of the card discarded).", title: "{card}: assign {left}", verb: "Assign" },
+
+  // 903504:A:2 (Bones of Hollin): Travel, 2 damage on an Ost-in-Edhil location in play.
+  "903504:travel:1 @0 Pick": { note: "Bones of Hollin: choose an Ost-in-Edhil location in play to take 2 damage, the cost to travel here. Damage on Bones of Hollin raises each player's threat by 2.", verb: "Damage" },
+
+  // 903505:A:3 (Dusty Labyrinth): Travel, the first player places a card from his hand facedown underneath The Orcs' Search.
+  "903505:travel:1 @0 Pick": { owned: true, note: "Dusty Labyrinth: choose a card from your hand to place facedown underneath The Orcs' Search, the cost to travel here.", verb: "Place" },
+
+  // 903506:A:2 (Hateful Search): the defending player discards a non-objective attachment he controls.
+  "903506:shadow:1 @0 Pick": { owned: true, note: "Hateful Search's shadow: choose a non-objective attachment you control to discard.", verb: "Discard" },
+
+  // 903507:A:1 (Sauron's Agent): Bellach attacks each player in turn order, then the active location takes 1 damage for each character destroyed.
+  "903507:whenRevealed:1 @0 Pick": { note: "Sauron's Agent: choose Bellach to attack each player in turn order, from the first player. Then the active location takes 1 damage for each character destroyed.", verb: "Attack" },
 };

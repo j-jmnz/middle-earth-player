@@ -22,6 +22,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return attachToDeck(state, focus);
     case "RaiseStagingThreat": {
       if (instruction.live === "scoutEnemiesInPlay") return { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: focus.sourceId ?? "table", stat: "moreStagingThreat", amount: 0, until: instruction.until, liveScouts: true }] };
+      if (instruction.live === "firstPlayerHand") return { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: focus.sourceId ?? "table", stat: "moreStagingThreat", amount: 0, until: instruction.until, liveFirstHand: true }] };
       if (instruction.live === "damageOnDeadVillagers") return { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: focus.sourceId ?? "table", stat: "moreStagingThreat", amount: 0, until: instruction.until, liveDeadDamage: true }] };
       if (instruction.live === "alliesInDiscard") return { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: focus.sourceId ?? "table", stat: "moreStagingThreat", amount: 0, until: instruction.until, allyDiscardSeat: focus.seat }] };
       const amount = resolveAmount(state, instruction.amount ?? 0, frameScope(state, focus.seat, focus.sourceId), ctx);
