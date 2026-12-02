@@ -5911,6 +5911,555 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "902501",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1gaRNLNGb3YDqmhQRiQpQ6NSAf1vi-ATM&export=download&confirm=t",
+    "sha256": "ba78af33b467aee830d9f8da65f5df61ecd22b75f6ce5b594658b6b8ad629b30"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Setup: Add Palace Remains to the staging area.",
+    "If there are more Osgiliath locations in the staging area than players in the game, this card gains: 'Response: At the beginning of the quest phase, choose 1 non-unique location. If the players quest successfully this phase, remaining progress made beyond the active location's quest points is placed on the chosen location"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902501",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1AhzV7o6saFfgnxIa_uCb2JvhMIPeauWI&export=download&confirm=t",
+    "sha256": "38865a7d4ab66e83a62a2a77258f7891cf1a0e3f3ea0c7ffc090b147769e3235"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Assault on Osgiliath scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "4x Uruk Soldier",
+    "3x Southron Phalanx",
+    "2x West Quarter",
+    "2x East Quarter",
+    "1x Ruined Tower",
+    "1x Ruined Square",
+    "2x The Master's Malice",
+    "2x Street Fighting",
+    "3x Southron Mercenaries",
+    "1x Uruk Lieutenant",
+    "1x Orc Arbalasters",
+    "1x The Power of Mordor",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard the Assault on Osgiliath encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effects remain active throughout the game, which is now ready to begin."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902502",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1u72uNG_M8JrVjO14bWgYq7fzz77HDKcq&export=download&confirm=t",
+    "sha256": "01b85d7d755110da521331ec0e264feda2b9f60503c7316829cc0b0e06399361"
+   },
+   "lines": [
+    "Forced: After Invading Orc attacks and destroys a character, that character's controller returns a location he controls to the staging area.",
+    "Shadow: If this attack destroys a character, return a location you control to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902503",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=11upsToHYo018lj1qNXfeuBVprMN1XYIm&export=download&confirm=t",
+    "sha256": "889af4d30bfdab2074b76bc57ce3b0a4c026061ca6a989c9f50c162c395f4b8d"
+   },
+   "lines": [
+    "Archery X.",
+    "X is the number of locations controlled by the first player.",
+    "Forced: After Haradrim Warrior engages a player, it gets +X Attack and +X Defense until the end of the round.",
+    "Shadow: Deal 1 damage to defending character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902504",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1oc3IIyabGtmvdHm0l3bfImjE4dPJa2Jo&export=download&confirm=t",
+    "sha256": "215166cbc881620eacea8c797d6ef3df4a8a4e8d5a3daa04462d797b4032256c"
+   },
+   "lines": [
+    "Immune to player card effects. Palace Remains gets +1 Threat for each resource token on it.",
+    "The players cannot travel here unless there are at least 5 resource tokens on Palace Remains.",
+    "While Palace Remains is in the staging area, it gains 'Forced: After a player takes control of a location, place 1 resource token here.'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902505",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1vvLVQWTnh2wvBDMvjB7bRlhxAYkNeIfL&export=download&confirm=t",
+    "sha256": "5766d7c2a3f324876c37c8ffcd0bd64191da9724228c1673c77849b8256bd92b"
+   },
+   "lines": [
+    "Forced: When you take control of Crumbled Battlements, shuffle the encounter discard pile into the encounter deck and discard cards from the encounter deck until an enemy is discarded. Put the discarded enemy into play engaged with you."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902506",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=17xVJFHcNfPfB8TTKmtLR58zACpcujZ7A&export=download&confirm=t",
+    "sha256": "1a4481655b8052c86dfdf14f6498c4dd75080c79dbe010df87f563c0fa2138d8"
+   },
+   "lines": [
+    "Forced: When you take control of Eastern Quarter, discard each event card in your hand.",
+    "While a player controls Eastern Quarter it gains: 'Forced: After the 'when revealed' effect of a treachery is canceled, return Easter Quarter to the staging area.'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902507",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1BS_MnRxc6K-02fTmG61J5XSbXMi1YZfc&export=download&confirm=t",
+    "sha256": "7a58ee2fb1291a1b61d830e630ecf8a94f9743cd4a1da3dda8b87c19b47c846c"
+   },
+   "lines": [
+    "Forced: When you take control of Western Quarter, discard the highest cost attachment you control.",
+    "While a player controls Western Quarter it gains: 'Forced: After the 'when revealed' effect of a treachery is canceled, return Western Quarter to the staging area.'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902508",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=13y6Lx23c68DALc-UgWZIjWPN1etifl8v&export=download&confirm=t",
+    "sha256": "8c98a0b50adf82439e8e3d07038662a8c2bdd193b716739804016decf230d0c0"
+   },
+   "lines": [
+    "Doomed 1.",
+    "When Revealed: Attach to the current quest. (Counts as a Condition attachment with the text: 'Each enemy gets -X engagement cost. X is the number of locations controlled by players. Forced: At the beginning of the encounter phase, if there are fewer than X enemies in the staging area, reveal an encounter card.')"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902509",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1y9SkvEqUOy2eQJ8uM8-5kY-bOIC8ssCL&export=download&confirm=t",
+    "sha256": "8f4853078dc4e7f0109880496a1f8ad11acbf0e295c59b580b84cea5f2eb76b4"
+   },
+   "lines": [
+    "When Revealed: Add X to the total Threat in the staging area this phase. X is the number of locations the players control. If X is less than 4, Overrun Defenses gains doomed 2.",
+    "Shadow: Exhaust a character you control (2 characters instead of you control 4 or more locations)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902510",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1t3tgqR7zIIvXTBGTfSCx03weSYWhQtar&export=download&confirm=t",
+    "sha256": "079c219722b2ca53f31cce94195eb10f8e7b4c26d252266dae225a1abb822e30"
+   },
+   "lines": [
+    "When Revealed: If the total Threat of locations controlled by players is greater than the total Threat in the staging area, raise each player's threat by 2 and immediately end the quest phase without resolving the quest.",
+    "Shadow: Attacking enemy gets +1 Attack for each location you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902601",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1TzSLrMWj3Yb3dxzbVT3xQxGN4Tr21Slt&export=download&confirm=t",
+    "sha256": "09a589f2b4478522bb655f1a7bbb1a38e8cae0413a251456abfb228cb30dbeaf"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Setup: Each player takes 1 hidden card.",
+    "The players cannot win the game unless The Crossroads and Black Númenórean are in the victory display."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902601",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1m6atpIuzRCqGxkuQ99FkL0sp9gv6WmTO&export=download&confirm=t",
+    "sha256": "9d69d3dd65915fe2e9b6e4a1a0a26cea6c23444b0a14cbaf3cb4c2d68b6cfce2"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the The Blood of Gondor scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Black Númenorean",
+    "2x Evil Crow",
+    "2x Lying in Wait",
+    "4x The Dark Woods",
+    "1x Orc Rabble",
+    "1x Orc Arsonist",
+    "1x Scourge of Mordor",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Blood of Gondor encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effects remain active throughout the game, which is now ready to begin."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902602",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1prNnb5s_Uh0L2WmjIaiJxHQXZp7H8jzw&export=download&confirm=t",
+    "sha256": "eca63bdc9dd8df3670e0d615bd7437737769c1706d489cfa2439003ba364b0c8"
+   },
+   "lines": [
+    "X is the total number of hidden cards in the game.",
+    "Forced: When Black Númenórean engages you, turn all hidden cards in your play area faceup.",
+    "Forced: At the end of the round, each player must raise his threat by 1 for each hidden card in his play area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902603",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1oSMCRUq5DkRuqDCoPqBuYjW7EoKilPJK&export=download&confirm=t",
+    "sha256": "faa00a428120a2bc051d72f6e98546cdcf92aeb08f070464bb9a1dae87e4eb37"
+   },
+   "lines": [
+    "Forced: After Orc Trickster is turned faceup as a hidden card, it makes an immediate attack against the engaged player.",
+    "Forced: When Orc Trickster would be damaged, a random player takes it facedown as a hidden card in his play area instead."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902604",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1npTsoVnlfcinqp5GF_gGcy7vMQ8XCNQ5&export=download&confirm=t",
+    "sha256": "d64ea03c50bf21c77e8482e816c28d710b5971d3f52ed5f1ac5c28eaed5d7368"
+   },
+   "lines": [
+    "Archery 3.",
+    "Forced: After Uruk Marksman is turned faceup as a hidden card, deal 3 damage to a character controlled by the engaged player and return Uruk Marksman to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902605",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=11Q30swQAIlPmfaCMLbZingINL7XDZTUD&export=download&confirm=t",
+    "sha256": "c2a4f7ddf12b8d3e32445e1e4a1aada4ba3f13779977161544a51c76d203976b"
+   },
+   "lines": [
+    "Archery X.",
+    "X is the highest number of hidden cards in any player's play area.",
+    "Shadow: Turn 1 hidden card in your play area faceup. If it is a treachery card, attacking enemy makes an additional attack after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902606",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1IOJPFDgzkGNDlrlcYUQGFUmNIk7xkz31&export=download&confirm=t",
+    "sha256": "668296146045c70b7f69dcd73aa25532b924b471dc7bafc9e3bb56cdd3d52ff8"
+   },
+   "lines": [
+    "While Mountains of Shadow is the active location, it gains: 'Forced: After you turn 1 or more hidden cards faceup, take 1 hidden card.'",
+    "Shadow: Either take 2 hidden cards, or this attack is considered undefended."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902607",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1yovqr33e0Een-jpXeE8-AgpI4I-yRYy1&export=download&confirm=t",
+    "sha256": "bcdb0d2bc9350e702a771e6adf43a9f77da57530d46abc13bfe4d7c17cd3a65c"
+   },
+   "lines": [
+    "Doomed 2.",
+    "When Revealed: Each player must either take 1 hidden card for each questing hero he controls, or remove one hero he controls from the quest for each hidden card in his play area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902608",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1heBM7b4sCEIhtdpYdCon2P44KAH5N7XS&export=download&confirm=t",
+    "sha256": "eb1dec4de597ac09a115cd85bec270b61320a10d252b7eb8b3bd0b01ee08459e"
+   },
+   "lines": [
+    "When Revealed: Each player turns each hidden card in his play area faceup. Each player then takes hidden cards equal to the number of hidden cards he just turned faceup.",
+    "Shadow: Take 1 hidden card. Then, turn 1 hidden card in your play area faceup."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902701",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1CdsxI8IOnWJQ70pof1Q0piACLHFpUWWL&export=download&confirm=t",
+    "sha256": "af1da2dcddd5f25f4658bc437608a98abea7ed2d28d7a254f79ffa107d53b67e"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Setup: Place 1 progress on To the Tower."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902701",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1lJXZDaB1LkrQE39DiaSQnSU0-nVid-1R&export=download&confirm=t",
+    "sha256": "2d1d4b0f34bf0c5822423cfce05891198fac7f7d0b18142bcdfdd53371924d2c"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the The Morgul Vale scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Forest Bat",
+    "1x Watcher in the Wood",
+    "3x Orc Arbalesters",
+    "1x The Power of Mordor",
+    "2x Morgul Sorcerer",
+    "2x Morgul Tracker",
+    "3x Morgul Road",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Morgul Vale encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effects remain active throughout the game, which is now ready to begin."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902702",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Gq1qjFiRRsZHBcg97JWSMojPBUEe9mhu&export=download&confirm=t",
+    "sha256": "d7c59e5a0ecef817cf1607af61ff860725d440e9c127e8d60066d19b84a4d84e"
+   },
+   "lines": [
+    "Each Captain enemy gets +1 Defense.",
+    "Forced: At the end of the round, heal all damage from each Captain enemy in play.",
+    "Shadow: Heal all damage from each Captain enemy in play."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902703",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1c3HNxBM5wfk3x-qqzmic_Vqaz1w2w26m&export=download&confirm=t",
+    "sha256": "ceb0da58b9aca7a05c041f4a2f3acfa1f0601e005db11e0d249ceda97cf98d29"
+   },
+   "lines": [
+    "Forced: At the end of the round, if Orc Captor is in the staging area, place 1 progress token on To the Tower.",
+    "Shadow: Attacking enemy gets +3 Defense until the end of the combat phase."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902704",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Qo97I0OfJubdruLDvXPl2Xxs4-frB6lM&export=download&confirm=t",
+    "sha256": "ade333506d2142574598b73521049fb94c9f544b6ff701b11f99221ddb26a597"
+   },
+   "lines": [
+    "X is the number of progress tokens on To the Tower.",
+    "Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, place 1 progress on To the Tower."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902705",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1jcwRkEmZuKk9S-fxeCW_2w149swZHs6R&export=download&confirm=t",
+    "sha256": "d06145866d685a0cd857b0468d18207edee88da8283fdfe279c95b9d4684c743"
+   },
+   "lines": [
+    "Forced: When Banks of Morgulduin is explored, deal it facedown as a shadow card to a Captain enemy.",
+    "Shadow: If attacking enemy is a Captain, deal it 3 additional shadow cards for this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902706",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Z7_cZriLWqIYsLmVhpe1K99vw5BYWKb9&export=download&confirm=t",
+    "sha256": "11cf498eff29eeff6fe630d6fdaff50663048c19bdd16ef81094dbaeb78acdb7"
+   },
+   "lines": [
+    "While Ephel Dúath is in the staging area, each Captain enemy gets +2 Attack.",
+    "Shadow: Defending player must either place 1 progress token on To the Tower or treat this attack as undefended."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902707",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1HVEudZcY7W7WQQJw2fhesl2C2wFcKXj0&export=download&confirm=t",
+    "sha256": "b6f7fe66f097675f6af9bc74bfa83da2e14fc5eb02c414bcd529ac6571cab0d9"
+   },
+   "lines": [
+    "Forced: At the end of the round, each player must either exhaust a hero he controls or place 1 progress token on To the Tower.",
+    "Shadow: Return attacking enemy to the staging area after this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902708",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1i3aJYEcotzCJu7cvU6X2jAPdaa_zDCzG&export=download&confirm=t",
+    "sha256": "10dedd691eca2bf12386560e68bb6549d3418d57f3e1d353b97893d6ca09e2f7"
+   },
+   "lines": [
+    "When Revealed: Place 1 progress token on To the Tower. Until the end of the phase, The Towers Beckons adds X Threat to the total Threat in the staging area, where X is the number of progress tokens on To the Tower.",
+    "Shadow: Place 1 progress token on To the Tower."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
+  },
+  {
+   "code": "902709",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1BpTRX32XTFPpsNhGmFqoBQf2AMAyNIkT&export=download&confirm=t",
+    "sha256": "d56cb96197f2262f03647ef013db1761ae9ecafa4bea08f82433c673318583cc"
+   },
+   "lines": [
+    "When Revealed: Place 1 progress token on To the Tower. Each player must assign damage among characters he controls equal to the number of progress token on To the Tower.",
+    "Shadow: If this attack destroys a character, place 1 progress on To the Tower."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "",
+   "confirmedBy": null
   }
  ]
 }

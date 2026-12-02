@@ -148,5 +148,82 @@
     "dragnNormal": "Q03.8",
     "dragnEasy": "E03.8",
     "hobSlug": "The-Blood-of-Gondor"
+  },
+  "nightmare": {
+    "setupCard": "902601",
+    "removed": [
+      {
+        "code": "05062",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "05063",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "05064",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "06119",
+        "copies": 1,
+        "pile": "staging"
+      },
+      {
+        "code": "06122",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06128",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "06129",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "902602",
+        "copies": 1,
+        "pile": "staging"
+      },
+      {
+        "code": "902603",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "902604",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902605",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902606",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902607",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902608",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }
