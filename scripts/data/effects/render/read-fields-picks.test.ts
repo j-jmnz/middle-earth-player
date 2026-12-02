@@ -77,6 +77,7 @@ describe("effects render read fields, picks", () => {
     safe: true,
     reanimated: true,
     isSource: true,
+    notSource: true,
     allInPlay: true,
     copyOfDefender: true,
     minDamage: 3,
@@ -108,6 +109,7 @@ describe("effects render read fields, picks", () => {
     highestThreat: true,
     highestAttack: true,
     notHost: true,
+    minWillpower: 3,
   };
   const SAMPLES: readonly Obj[] = [
     BIG,

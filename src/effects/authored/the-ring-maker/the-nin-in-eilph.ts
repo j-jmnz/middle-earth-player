@@ -8,8 +8,9 @@ import { AUTHORED_EFFECTS as TROUBLE } from "./trouble-in-tharbad.ts";
 // Rules: rm.time-x, rm.parallel-stages, rr.cannot, rr.effects, rr.player-deck, rr.immune, rr.forced, rr.quest-cards-quest-deck, rr.reveal, rr.search, rr.setup, rr.first-player, rr.ownership-and-control, rr.staging, rr.engaged, rr.in-play-and-out-of-play, rr.in-player-order, rr.defending-player,
 // rr.shadow-effects, rr.play-and-put-into-play, rr.explored, rr.travel, rr.current-quest, rr.modifiers, rr.destroy, rr.cancel (data/rules/entries.json).
 const STAGE_1 = "08094";
-const STAGE_2: readonly string[] = ["08095", "08096", "08097"];
-const STAGE_3: readonly string[] = ["08098", "08099", "08100"];
+// The Nightmare deck's stages 2 and 3 (903408, 903409) take the places of 08096 and 08098 and join the random sets; a code not in the quest deck is left out when the stage is drawn.
+export const STAGE_2: readonly string[] = ["08095", "08096", "08097", "903408"];
+export const STAGE_3: readonly string[] = ["08098", "08099", "08100", "903409"];
 const STAGE_4 = "08101";
 const NALIR = "08102";
 const MARSH_DWELLER = "08103";
@@ -35,7 +36,7 @@ const MARSH_TO_STAGING: Instruction[] = [
 const MARSH_ATTACKS: Instruction[] = [{ verb: "Pick", pick: MARSH }, EACH_PLAYER([{ verb: "AttackFromStaging", orEngaged: true }])];
 
 // The three stages 2 print the same When Revealed, Time, last-counter and defeat lines; each has its own third line (B:3).
-const stageTwo = (code: string, bar: Instruction[]): Effect[] => [
+export const stageTwo = (code: string, bar: Instruction[]): Effect[] => [
   { id: `${code}:whenRevealed:1`, cardCode: code, lines: [`${code}:A:1`], timing: "whenRevealed", instructions: [{ verb: "RaiseThreat", amount: 1, who: "eachSeat" }] },
   { id: `${code}:constant:1`, cardCode: code, lines: [`${code}:B:1`], timing: "constant", instructions: [{ verb: "Time", amount: 3 }] },
   { id: `${code}:forced:1`, cardCode: code, lines: [`${code}:B:2`], timing: "forced", trigger: "lastTimeCounterRemoved", subject: "self", instructions: [{ verb: "AdvanceToRandomStage", codes: [...STAGE_2], different: true }] },
@@ -44,7 +45,7 @@ const stageTwo = (code: string, bar: Instruction[]): Effect[] => [
 ];
 
 // The three stages 3 print the same When Revealed, Time and last-counter lines (the defeat of a stage 3 goes on to stage 4: the quest's order skips the stages 3 that are alternatives).
-const stageThree = (code: string): Effect[] => [
+export const stageThree = (code: string): Effect[] => [
   { id: `${code}:whenRevealed:1`, cardCode: code, lines: [`${code}:A:1`], timing: "whenRevealed", instructions: [{ verb: "RaiseThreat", amount: 1, who: "eachSeat" }, ...MARSH_TO_STAGING] },
   { id: `${code}:constant:1`, cardCode: code, lines: [`${code}:B:1`], timing: "constant", instructions: [{ verb: "Time", amount: 3 }] },
   { id: `${code}:forced:1`, cardCode: code, lines: [`${code}:B:2`], timing: "forced", trigger: "lastTimeCounterRemoved", subject: "self", instructions: [{ verb: "AdvanceToRandomStage", codes: [...STAGE_3], different: true }] },

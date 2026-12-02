@@ -19,7 +19,7 @@
 
 ## Helm's Deep Nightmare
 
-Deck 9068 (`src/effects/authored/nightmare/helms-deep.ts`). The setup card prints no effect. The pictures were read against `data/cards/Nightmare.json` and match it. Readings:
+Deck 9068 (`src/effects/authored/nightmare/the-two-towers/helms-deep.ts`). The setup card prints no effect. The pictures were read against `data/cards/Nightmare.json` and match it. Readings:
 
 - Host of Isengard (906802:A:3): while it is in the staging area its Forced places 1 progress on the current quest at the end of the round, not on the active location (`AddStageProgress`); under the Defense keyword it is progress on stage 4B (`span-settled`, `faq.legolas-active-location`, `rr.gains`).
 - Bloodied Berserker (906803:A:1): the Forced resolves once for each shadow card with no Shadow effect printed that is dealt to it, not once for each attack (`literal`, the printed per-card trigger, ruling of the orchestrator, 2026-12-02: the attack's end carries the count as X and the record repeats X times); the additional attack option is an attack against the defending player ("against you"); a canceled shadow is not blank, a card discarded unflipped is not either; with no active location only the additional attack is offered; the additional attack is dealt a new shadow card (`researched`, https://ffg-forum-archive.entropicdreams.com/topic/46172-rules-wargs-canceled-shadow-effect, a canceled shadow still had an effect; `rr.step-6-4-2`, `faq.additional-attacks`). The record hears the end of the attack, as 01085 and 18022 do.

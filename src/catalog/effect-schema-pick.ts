@@ -158,6 +158,8 @@ export const pickSchema = z.strictObject({
   isHost: z.boolean().optional(),
   // Only the source card itself, among the cards that match: "After Soldier of Isengard attacks and destroys a character" is heard by the one copy that attacked (143036:A:2). Read by the fortress family.
   isSource: z.literal(true).optional(),
+  // Not the source card itself, among the cards that match: "each other Fornost location" (903923:A:1). Read by the nightmare family's pick hook.
+  notSource: z.literal(true).optional(),
   // A location that is an active location now (either slot), not one in the staging area (142021:B:2, 142027:A:1).
   active: z.boolean().optional(),
   // A hero with at least one resource in its pool; with at least this many (`minResources`).
@@ -373,6 +375,8 @@ export const pickSchema = z.strictObject({
   // The nightmare family's filters (read in src/rules/interpret/pick.ts): a character whose current Willpower is at most this, a value below 0
   // counting as 0 ("is discarded if its Willpower is 0", 900102:A:1).
   maxWillpower: z.number().int().min(0).optional(),
+  // A character whose current Willpower is at least this ("each character with 3 or more Willpower", 903406:A:1).
+  minWillpower: z.number().int().min(1).optional(),
   // A card a player controls with a copy (a card of the same title) in that player's discard pile ("Discard each card you control that has at
   // least 1 copy of itself in your discard pile", 900309:A:2). `"owner"`: a card with its title in its OWNER's discard pile, itself counting when it lies there ("if there is a card that has the same title in its owner's discard pile", 09066:A:2; "in its owner's
   // discard pile", 09061:A:2, 09065:A:3).

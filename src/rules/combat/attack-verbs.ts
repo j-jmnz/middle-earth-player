@@ -11,7 +11,7 @@ import { lastPicked, seatOf } from "../interpret/player-verbs.ts";
 import { topFrame } from "../windows/windows.ts";
 import { addModifier } from "../core/keywords.ts";
 import { headOf, isolatedAreas } from "../families/breaking/areas.ts";
-import { addClassModifier, ALLIES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, ENEMIES_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters, engagedEnemies } from "../core/holder-classes.ts";
+import { addClassModifier, ALLIES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, DAMAGED_STAGING_LOCATIONS_CLASS, ENEMIES_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters, engagedEnemies } from "../core/holder-classes.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { inPlay, livingSeats } from "../core/state.ts";
 import type { VerbFocus } from "../interpret/verbs.ts";
@@ -131,6 +131,10 @@ export function modifyStat(
     case "stagingLocations":
       targets = [STAGING_LOCATIONS_CLASS];
       break;
+    // Every location in the staging area that is damaged, now and when damaged later (903506:A:1): the holder is the class, read by heldBy.
+    case "damagedStagingLocations":
+      targets = [DAMAGED_STAGING_LOCATIONS_CLASS];
+      break;
     // Every location in play with the Trait, in the staging area or active, now and arriving later (900707:A:2): the holder is the class, read by heldBy.
     case "locationsInPlay":
       targets = instruction.trait != null ? [traitedLocations(instruction.trait)] : [];
@@ -185,7 +189,8 @@ export function modifyStat(
   }
   // A condition read each time the stat is read stays on the modifiers it made ("+3 Attack while attacking an enemy with a
   // higher engagement cost than your threat", 04004:A:1).
-  const kept = instruction.when;
+  // `holderEngaged` names the acting player's seat once the effect resolves.
+  const kept = instruction.when?.kind === "holderEngaged" && instruction.when.seat == null ? { ...instruction.when, seat: focus.seat } : instruction.when;
   // Isolated areas: an encounter card's lasting effect on each enemy reaches the enemies of its own staging area only (mec108.create-staging-area).
   if (isolatedAreas(state) && instruction.target === "enemies" && !kept && next.modifiers.length > state.modifiers.length) {
     const area = { kind: "inArea" as const, seat: headOf(state, focus.seat) };

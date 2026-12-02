@@ -106,7 +106,7 @@ Each piece is made by a line above and drawn only while that line makes it; none
 
 ## Nightmare
 
-The Nightmare deck's readings (`docs/scenarios/nightmare.md`, Nightmare). Each key is the scan-read ledger line of `data/printed/nightmare.json`. The records are in `src/effects/authored/nightmare/the-stewards-fear.ts`. Status and sources are the research task's (`.claude/rules/authority.md`, Open points); "agent recommendation" means no source settled the point.
+The Nightmare deck's readings (`docs/scenarios/nightmare.md`, Nightmare). Each key is the scan-read ledger line of `data/printed/nightmare.json`. The records are in `src/effects/authored/nightmare/against-the-shadow/the-stewards-fear.ts`. Status and sources are the research task's (`.claude/rules/authority.md`, Open points); "agent recommendation" means no source settled the point.
 
 - Sources: Rules read: ats.underworld, ats.setup-the-stewards-fear-underworld-deck, rr.removed-from-game, rr.reveal, faq.reveal-and-add, rr.treachery-cards, rr.attachment-cards, rr.first-player, rr.cannot, rr.then, FAQ 1.44 (lotr_faq_19.pdf, read in full text; it is not a `faq.*` span in data/rules).
 - Sources: No official ruling names any card of this deck (FAQ 1.9 read; rulespal page has card text only). Community source: one author's post (Vision of the Palantir), not a ruling.

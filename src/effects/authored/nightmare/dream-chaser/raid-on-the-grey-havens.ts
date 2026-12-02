@@ -19,15 +19,14 @@ const ANY_CHARACTER: PickSpec = { type: "character", control: "any" };
 
 export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
   [
-    // 904801 Raid on the Grey Havens Nightmare. A:2: Captain Sahír and Na'asiyah cannot have attachments while in play. A:3 (Setup, resolved in a frame that can ask once the piles are dealt and before the quest card's Setup, as "During setup" lines are): the Dream-chaser, which the scenario's piles stage, goes back into the encounter deck; each player in player order searches the deck for a different unique location and adds it to the
+    // 904801 Raid on the Grey Havens Nightmare. A:2: Captain Sahír and Na'asiyah cannot have attachments while in play. A:3 (Setup; a Nightmare Setup line with a ForEachPlayer step goes down as frames after the quest card's Setup, src/rules/families/nightmare/setup.ts): the Dream-chaser, which the scenario's piles stage, goes back into the encounter deck; each player in player order searches the deck for a different unique location and adds it to the
     // staging area, the first player's search taking the Dream-chaser (a lone player takes it: the game is as the standard one). The quest card's Setup shuffles the deck at its end.
     { id: "904801:constant:1", cardCode: "904801", lines: ["904801:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotHaveAttachments", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true, names: [...ELITE] } }] },
     {
-      id: "904801:forced:1",
+      id: "904801:setup:1",
       cardCode: "904801",
       lines: ["904801:A:3"],
-      timing: "forced",
-      trigger: "duringSetup",
+      timing: "setup",
       instructions: [
         { verb: "ReturnStagedToDeck", code: DREAM_CHASER_CODE },
         { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "SearchMove", type: "location", unique: true, to: "staging", different: true, deckOnly: true, require: DREAM_CHASER_CODE }] },

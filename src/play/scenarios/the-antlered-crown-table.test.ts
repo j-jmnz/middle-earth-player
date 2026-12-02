@@ -1,4 +1,4 @@
-// Rules: rm.time-x, rm.raven-deck, rr.first-player, rr.cannot (data/rules/entries.json); ledger lines 08147:B:1, 08147:B:2, 08148:B:2, 08149:B:1, 08149:B:2, 08149:B:3, 08150:A:1, 08150:A:3, 08151:A:1, 08152:A:1, 08152:A:2, 08155:A:1, 08158:A:1.
+// Rules: rm.time-x, rm.raven-deck, rr.first-player, rr.cannot (data/rules/entries.json); ledger lines 903605:A:1, 903606:A:1, 08147:B:1, 08147:B:2, 08148:B:2, 08149:B:1, 08149:B:2, 08149:B:3, 08150:A:1, 08150:A:3, 08151:A:1, 08152:A:1, 08152:A:2, 08155:A:1, 08158:A:1.
 // What the table says of The Antlered Crown's pieces: the Raven deck and its discard pile as the second piles, the time dial of stages 1B, 2B and 3B, the time dial of each location that prints Time X, Chief Turch under the first player's control, Raven Chief and his Camp, and Raven Chief's win on stage 3. The engine decided each; nothing here changes one.
 import { describe, expect, it } from "vitest";
 
@@ -32,6 +32,17 @@ describe("the Raven deck and its discard pile", () => {
 
   it("08147:A:1 the other named decks keep their own pair", () => {
     expect(secondPilesOf(tableFromLayout("shadow-and-flame", {}).state)).not.toContain("ravenDeck");
+  });
+});
+
+describe("the time dial of the Nightmare locations", () => {
+  it("903605:A:1 and 903606:A:1 give the Raven Stronghold and the Highlands of Dunland a dial that says what the last counter does", () => {
+    const stronghold = dials(built({ stage: "08147", staging: [{ code: "903605", resources: 1 }] }), "crown-time:");
+    expect(stronghold[0]).toMatchObject({ label: "Stronghold", value: 1 });
+    expect(stronghold[0]?.warn?.words).toContain("reveals the top Raven card and adds it to the staging area");
+    const highlands = dials(built({ stage: "08147", staging: [{ code: "903606", resources: 1 }] }), "crown-time:");
+    expect(highlands[0]).toMatchObject({ label: "Highlands", value: 1 });
+    expect(highlands[0]?.warn?.words).toContain("Each enemy engaged with a player returns to the staging area");
   });
 });
 

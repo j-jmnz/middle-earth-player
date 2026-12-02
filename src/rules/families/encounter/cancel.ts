@@ -4,7 +4,9 @@
 // `encounterUncancelable` while it is: no cancel Response is offered against a When Revealed or Shadow effect (A Test of Will, Hasty Stroke) or the whole revealed card (The Master Ring), while a Response that does not cancel is, and the
 // paid cancel an encounter card's own Forced effect offers (141077:A:2) is not offered either.
 import type { Effect } from "../../../catalog/boundary.ts";
+import { printedOf } from "../../core/printed.ts";
 import type { GameEvent, ScenarioState } from "../../core/state.ts";
+import type { ReduceContext } from "../../interpret/interpret.ts";
 import { flagged } from "../../core/state.ts";
 
 export function encounterUncancelable(state: ScenarioState): boolean {
@@ -21,8 +23,9 @@ export function cancelsReveal(state: ScenarioState, event: GameEvent, effect: Ef
 
 // Whether an offer in this window is barred: a Response that cancels the effect of an encounter card about to resolve (CancelEffect) is not
 // offered in the When Revealed or Shadow window. The window itself stays: a Response that only reacts (Round Shield's Defense) is still offered.
-export function cancelBarred(state: ScenarioState, event: GameEvent, effect: Effect): boolean {
+export function cancelBarred(state: ScenarioState, event: GameEvent, effect: Effect, ctx?: ReduceContext): boolean {
   const cancels = effect.instructions.some((instruction) => instruction.verb === "CancelEffect");
+  if (cancels && ctx != null && treacheryBarred(state, event, ctx)) return true;
   // The Beast of Taur-nu-Fuin's own shadow cards cannot be canceled (50916:A:1): the enemy of the attack in progress holds the flag.
   if (event.trigger === "shadowPending" && cancels && flagged(state, state.pendingAttack?.enemyId ?? "", "shadowsUncancelable")) return true;
   // While Chieftain of the Pit is in play no shadow effect can be canceled, whoever's enemy it is on (51348:A:2).
@@ -31,4 +34,11 @@ export function cancelBarred(state: ScenarioState, event: GameEvent, effect: Eff
   if (event.trigger === "whenRevealedPending" && cancels && flagged(state, event.subject ?? event.cardId ?? "", "revealUncancelable")) return true;
   // "Encounter card effects cannot be canceled" bars the cancel of the whole card too (faq.cancel-encounter-card, the Master Ring's Response to the reveal; Captured Tower, 22018:A:1).
   return (event.trigger === "whenRevealedPending" || event.trigger === "shadowPending" || event.trigger === "encounterRevealed") && encounterUncancelable(state) && cancels;
+}
+
+// "Treachery card effects cannot be canceled" (903409:B:3): while the table holds `treacheryUncancelable`, no Response cancels the When Revealed or the Shadow effect of a treachery card; the whole card's reveal can still be canceled (faq.cancel-encounter-card).
+function treacheryBarred(state: ScenarioState, event: GameEvent, ctx: ReduceContext): boolean {
+  if (!flagged(state, "table", "treacheryUncancelable")) return false;
+  const id = event.trigger === "whenRevealedPending" ? (event.subject ?? event.cardId) : event.trigger === "shadowPending" ? state.cards[state.pendingAttack?.enemyId ?? ""]?.shadowId : null;
+  return id != null && printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "treachery";
 }

@@ -1,4 +1,4 @@
-// Rules: rm.time-x (data/rules/entries.json); ledger lines 08152:A:2, 08155:A:1, 08156:A:1, 08157:A:1, 08158:A:1.
+// Rules: rm.time-x (data/rules/entries.json); ledger lines 903605:A:1, 903606:A:1, 08152:A:2, 08155:A:1, 08156:A:1, 08157:A:1, 08158:A:1.
 // The time dials of The Antlered Crown's locations: each location in play that prints Time X, its counters left against what the next refresh phase takes, warming when that phase takes the last. The quest stages' dials are the Fords readout's (`FORDS_STAGES`). The engine decided every
 // number (the counters on the card); nothing here changes one. Empty in any other scenario. Pure, so a test reads it.
 import { inPlay } from "../../../rules/core/state.ts";

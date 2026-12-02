@@ -48,7 +48,9 @@ function candidates(state: ScenarioState, item: QueueItem, sourceId: string | nu
       // area by an AfterAttack that is still to run. A card a Shadow effect adds to the staging area lies in the shadow zone (Thunderstruck, 11177:A:5), and a Scour card resolves from the discard pile
       // (rm.scour, 08131:A:2): their text names the area.
       const selfZone = sourceId ? state.cards[sourceId]?.zone : undefined;
-      if (target.kind === "self") return sourceId && selfZone != null && (inPlay(selfZone) || selfZone === "shadow" || (selfZone === "encounterDiscard" && scourEffects(state, sourceId, ctx).length > 0)) ? [sourceId] : [];
+      // A card in the victory display that hears a Forced effect from there (`fromVictory`, 903403:A:2: "While ~ is in the victory display, it gains: ...return ~ to the staging area") comes back from it.
+      const fromVictory = selfZone === "victory" && sourceId != null && ctx.effects.some((effect) => effect.fromVictory === true && effect.cardCode === state.cards[sourceId]?.code);
+      if (target.kind === "self") return sourceId && selfZone != null && (inPlay(selfZone) || selfZone === "shadow" || fromVictory || (selfZone === "encounterDiscard" && scourEffects(state, sourceId, ctx).length > 0)) ? [sourceId] : [];
       if (target.kind === "host") return [hostOf(state, sourceId)].filter((id): id is string => id != null);
       if (target.kind === "activeLocation") {
         // The acting seat's own active location once stages are separate.
@@ -206,6 +208,11 @@ function applyTargeted(
           next = moveEncounter(next, id, "engaged", (instruction.engagedSeat === "picked" ? lastPickedSeat(next) : null) ?? item.seat, ctx, steps);
           continue;
         }
+        // Into the encounter discard pile, faceup (903919:A:3).
+        if (instruction.to === "encounterDiscard") {
+          next = updateCard(moveCard(next, id, { zone: "encounterDiscard" }), id, { face: "up" });
+          continue;
+        }
         // Into the Stormcaller's area (dcce.stormcallers-area).
         if (instruction.to === "stormcallerArea") {
           next = updateCard(moveCard(next, id, { zone: "stormcallerArea" }), id, { face: "up" });
@@ -228,7 +235,7 @@ function applyTargeted(
       return (instruction.different || instruction.remember || instruction.require) && data?.kind === "effect" ? patchTop(next, { data: { ...data, picked: [...(data.picked ?? []), ...moved] } }) : next;
     }
     case "SearchReveal":
-      return first ? startReveal(state, seatFor(state, instruction.who, item.seat), ctx, steps, first, undefined, instruction.to === "engaged", state.cards[first]?.zone === "encounterDiscard") : state;
+      return first ? startReveal(state, seatFor(state, instruction.who, item.seat), ctx, steps, first, undefined, instruction.to === "engaged", state.cards[first]?.zone === "encounterDiscard" || state.cards[first]?.zone === "victory") : state;
     case "ShuffleIntoDeck":
       // Every copy goes into the deck, which is shuffled once.
       if (instruction.each === true) return ids.length > 0 ? shuffleEncounterDeck(ids.reduce((next, id) => (next.cards[id] ? updateCard(moveCard(next, id, { zone: "encounterDeck" }), id, { face: "down" }) : next), state)) : state;

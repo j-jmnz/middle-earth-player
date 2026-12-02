@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
 import { AUTHORED_EFFECTS as RIVENDELL } from "../../../effects/authored/dwarrowdelf/road-to-rivendell.ts";
-import { AUTHORED_EFFECTS as NIGHTMARE } from "../../../effects/authored/nightmare/road-to-rivendell.ts";
+import { AUTHORED_EFFECTS as NIGHTMARE } from "../../../effects/authored/nightmare/dwarrowdelf/road-to-rivendell.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { settle } from "../../engine/machine.ts";
 import { pushCardEffects } from "../../interpret/effect-frames.ts";
