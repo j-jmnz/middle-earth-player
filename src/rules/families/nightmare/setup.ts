@@ -7,6 +7,7 @@ import { pushCardEffects } from "../../interpret/effect-frames.ts";
 import { runEffect, type ReduceContext } from "../../interpret/interpret.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { fireForced } from "../../windows/triggers.ts";
+import { revealsPerPlayer } from "../quest/setup.ts";
 import { withFrame } from "../../windows/windows.ts";
 import { listenerInPlay } from "./guards.ts";
 
@@ -26,11 +27,13 @@ export function nightmareSetup(state: ScenarioState, ctx: ReduceContext, steps: 
   let next = state;
   for (const card of Object.values(state.cards)) {
     if (card.zone !== "nightmare") continue;
-    for (const effect of ctx.effects) {
-      if (effect.cardCode !== card.code || effect.timing !== "setup") continue;
+    const own = ctx.effects.filter((effect) => effect.cardCode === card.code && effect.timing === "setup");
+    for (const effect of own.filter((one) => !revealsPerPlayer(one))) {
       next = withFrame(next, "setup", card.id, false, (framed) => runEffect(framed, effect, card.id, next.firstPlayer, ctx, steps), steps);
       if (next.failure || next.lost) return next;
     }
+    // A Setup line that acts for each player or asks one (a search that finds cards of different codes) goes down as frames, as the quest card's Setup does (families/quest/setup.ts): it resolves after the quest card's Setup (docs/scenarios/angmar-awakened/deadmens-dike.md, Nightmare).
+    next = pushCardEffects(next, "setup", card.id, next.firstPlayer, false, own.filter(revealsPerPlayer), ctx, steps);
   }
   return next;
 }

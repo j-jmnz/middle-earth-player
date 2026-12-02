@@ -25,6 +25,7 @@ import { flagged, inPlay, livingSeats, updateCard, withSeat, withThreat } from "
 import { facedownShadow } from "../families/defense/shadow.ts";
 import { printedOf, scenarioOwned, type PrintedCard } from "../core/printed.ts";
 import { readyBarred, readyPatch } from "../core/holder-classes.ts";
+import { readyAfterDiscard } from "../families/nightmare/ready-discard.ts";
 import { titleBarred } from "../families/nightmare/guards.ts";
 import { patchTop, topFrame } from "../windows/windows.ts";
 import { attachTo, discardFromHand, moveCard } from "../core/zones.ts";
@@ -359,7 +360,10 @@ export function readyChangesNothing(state: ScenarioState, id: string, byPlayerCa
 export function readyCard(state: ScenarioState, id: string, byPlayerCard = false, cards?: ReadonlyMap<string, PrintedCard>): ScenarioState {
   const card = state.cards[id];
   if (!card || readyChangesNothing(state, id, byPlayerCard, cards)) return state;
-  return queueEvent(updateCard(state, id, readyPatch(state, id)), { trigger: "readied", seat: card.controller, cardId: id, ...(byPlayerCard ? { byPlayerCard: true } : {}) });
+  // A hero that readies only when its controller discards from his deck (Paralyzing Fear, 903925:A:2) pays now; with too few cards it stays exhausted.
+  const paid = readyAfterDiscard(state, id);
+  if (paid == null) return state;
+  return queueEvent(updateCard(paid, id, readyPatch(paid, id)), { trigger: "readied", seat: card.controller, cardId: id, ...(byPlayerCard ? { byPlayerCard: true } : {}) });
 }
 
 export function exhaustCard(state: ScenarioState, id: string): ScenarioState {

@@ -41,6 +41,9 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "the-dead-marshes": "shadows-of-mirkwood",
   "return-to-mirkwood": "shadows-of-mirkwood",
   "into-the-pit": "dwarrowdelf",
+  "intruders-in-chetwood": "angmar-awakened",
+  "the-weather-hills": "angmar-awakened",
+  "deadmens-dike": "angmar-awakened",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {

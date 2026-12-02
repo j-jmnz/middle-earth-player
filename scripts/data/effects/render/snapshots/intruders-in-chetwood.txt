@@ -363,4 +363,135 @@ Scenario piles that place cards with no record (staging: 09017 Orc War Party; qu
     - if not (2 is less than the number of players): this card: stat loseAtDamage 10, while this card is in play
     - then, if 2 is less than the number of players (checked when this step runs, after the steps above; not tied to whether they did anything): this card: stat loseAtDamage 20, while this card is in play
 
-(rendered pieces: 214 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 903702 Orc Abductor
+
+903702:A:1 (front): Forced: At the end of the round, if Orc Abductor is in the staging area, search the encounter deck, discard pile and victory display for Rescue Iârion, and reveal it. Shuffle the encounter deck.
+  903702:forced:1: Forced at the end of the round
+    only if this card is in the staging area
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player searches the encounter deck and discard pile and the victory display (a card found in either is not revealed from the encounter deck) for the card with code 09024, a a card, reveals it and adds it to the staging area
+    - shuffle the encounter deck
+
+903702:A:2 (shadow): Shadow: Deal 1 damage to defending character.
+  903702:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - deal 1 damage to the defender
+
+## 903703 Soldier of Angmar
+
+903703:A:1 (front): Forced: After Soldier of Angmar attacks and destroys an ally, search the encounter deck, discard pile and victory display for Orc Ambush and reveal it. Shuffle the encounter deck.
+  903703:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    only if the event's other card is a ally (any player controls) that is out of play now
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player searches the encounter deck and discard pile and the victory display (a card found in either is not revealed from the encounter deck) for the card with code 09046, a a card, reveals it and adds it to the staging area
+    - shuffle the encounter deck
+
+903703:A:2 (shadow): Shadow: Attacking enemy gets +2 Attack.
+  903703:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 2, until the end of the attack
+
+## 903704 Northern Chetwood
+
+903704:A:1 (front): Forced: After progress is placed on Northern Chetwood (and it is still in play), search the encounter deck, discard pile and victory display for Lost in the Wilderness, and reveal it.
+  903704:forced:1: Forced on the event progressPlaced (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the first player searches the encounter deck and discard pile and the victory display (a card found in either is not revealed from the encounter deck) for the card with code 09051, a a card, reveals it and adds it to the staging area
+
+903704:A:2 (shadow): Shadow: Discard 1 card at random from your hand for each point of damage dealt by this attack.
+  903704:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - the acting player discards the damage just dealt random card(s) from hand
+
+## 903705 Greenway Path
+
+903705:A:1 (front): Forced: At the end of the round, if Greenway Path is in the staging area, search the encounter deck, discard pile and victory display for Shadow the War Party, and reveal it.
+  903705:forced:1: Forced at the end of the round
+    only if this card is in the staging area
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - the first player searches the encounter deck and discard pile and the victory display (a card found in either is not revealed from the encounter deck) for the card with code 903709, a a card, reveals it and adds it to the staging area
+
+903705:A:2 (shadow): Shadow: Return attacking enemy to the staging area after this attack.
+  903705:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 903706 Outskirts of Archet
+
+903706:A:1 (front): Travel: Search the encounter deck, discard pile and victory display for Protect the Bree-landers, and reveal it.
+  903706:travel:1: Travel
+    - the first player searches the encounter deck and discard pile and the victory display (a card found in either is not revealed from the encounter deck) for the card with code 903710, a a card, reveals it and adds it to the staging area
+
+903706:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, raise your threat by 3.
+  903706:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): raise threat by 3 (the acting player)
+
+## 903707 A Great Host
+
+903707:A:1 (front): When Revealed: Each player returns each enemy engaged with him to the staging area. Either search the encounter deck, discard pile and victory display for Orc Rearguard and reveal it, or each player must deal 4 damage to a character he controls. Shuffle the encounter deck.
+  903707:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - return every enemy engaged with a player to the staging area
+    - the first player chooses one of:
+      * option "search" (only if the encounter deck or its discard pile holds a card with code 09023 (the victory display too)):
+        - the first player searches the encounter deck and discard pile and the victory display (a card found in either is not revealed from the encounter deck) for the card with code 09023, a a card, reveals it and adds it to the staging area
+      * option "damage" (only if there is a character (any player controls) to choose):
+        - each player assigns 4 damage to 1 of the character (you control), all of it
+    - shuffle the encounter deck
+
+## 903708 Kill Them!
+
+903708:A:1 (front): When Revealed: Search the encounter deck, discard pile and victory display for a copy of Orc War Party and add it to the staging area. Shuffle the encounter deck. Either remove all progress from the main quest, or each Orc War Party in the staging area makes an immediate attack against the player with the highest threat.
+  903708:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player finds one card with code 09017 in the encounter deck or its discard pile or the victory display and adds it to the staging area (it is not revealed)
+    - shuffle the encounter deck
+    - the first player chooses one of:
+      * option "remove" (only if the current quest card has progress on it):
+        - all progress on this stage (the main quest card) is discarded
+      * option "attack" (only if there is a enemy (any player controls) in the staging area only, named "Orc War Party" to choose):
+        - the player with the highest threat becomes the picked player (the first player chooses among a tie)
+        - the effect goes on with the picked player as the acting player
+        - for each enemy (any player controls) in the staging area only, named "Orc War Party":
+          - the picked enemy attacks the acting player now, from the staging area, dealt a shadow card
+
+## 903709 Shadow the War Party
+
+903709:A:1 (front): Each copy of Orc War Party cannot be engaged, cannot be dealt damage and gets +2 Threat.
+  903709:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area, named "Orc War Party": stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Orc War Party": stat cannotTakeDamage 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Orc War Party": stat threat 2, while this card is in play
+
+903709:A:2 (front): When Revealed: Return each engaged Orc War Party to the staging area.
+  903709:whenRevealed:1: When revealed
+    - for each enemy (any player controls) named "Orc War Party":
+      - return the picked card to the staging area
+
+## 903710 Protect the Bree-landers
+
+903710:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+903710:A:2 (front): Forced: At the end of the quest phase, if no progress was placed on Protect the Bree-landers, place 1 resource on it. Then, raise each player's threat by the number of resources on Protect the Bree-landers.
+  903710:forced:1: Forced at the end of the phase
+    only if it is the Quest phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if this card does not hold the flag progressPlacedHere (the engine puts it on a side quest when progress is placed on it, until the end of the round; once a round): place 1 resource tokens on this card
+    - raise threat by resources of this card (each player)
+
+(rendered pieces: 290 by template, 0 as JSON)

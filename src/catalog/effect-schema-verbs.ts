@@ -20,6 +20,8 @@ function codeVerb<const Verb extends string>(name: Verb) {
 // A card in the encounter deck or discard pile: by code, by trait, and by printed type ("each Nazgûl enemy", 141027:A:1).
 const searchSelector = {
   code: z.string().min(1).optional(),
+  // A card with this printed title, whatever its code: a Nightmare deck's copy of a card is another card of the same title ("a copy of Cursed Dead", 903919:A:3).
+  title: z.string().min(1).optional(),
   trait: z.string().min(1).optional(),
   // A card with any one of these traits ("an Orc, Troll, or Nazgûl enemy", 146073:A:1).
   traits: z.array(z.string().min(1)).min(2).optional(),
@@ -183,15 +185,18 @@ export const simpleVerbs = [
   // Finds a card in the encounter deck or discard pile and reveals it. `cost`: the search is a Travel cost the players must be able to pay, so it needs a card to find ("Travel: The first player searches ... for a Warg enemy", 10024:A:2; rr.travel); read by the angmar family. `to: "engaged"`: the enemy found is revealed and put into play engaged with the revealing player instead of staged ("reveal it, and put it into play engaged with you", 143065:A:2).
   // `deckOnly`: the encounter deck alone is searched, not its discard pile ("Search the encounter deck for 1 copy of Prison Cell", 10039:A:2).
   // A Shadow effect with it runs in a frame, as its reveal waits for the card's When Revealed ("Search the encounter deck for a treachery card ... and reveal it", 901807:A:2).
-  verbFlags(z.strictObject({ verb: z.literal("SearchReveal"), ...searchSelector, who: whoSchema, to: z.enum(["staging", "engaged"]).optional(), cost: z.literal(true).optional(), deckOnly: z.literal(true).optional(), ...when }), { runsInFrame: true }),
+  verbFlags(z.strictObject({ verb: z.literal("SearchReveal"), ...searchSelector, who: whoSchema, to: z.enum(["staging", "engaged"]).optional(), cost: z.literal(true).optional(), deckOnly: z.literal(true).optional(),
+    // The victory display is searched too ("search the encounter deck, discard pile and victory display for Rescue Iârion, and reveal it", 903702:A:1). A card found in it, as one found in the discard pile, was not revealed from the encounter deck (09016:A:3).
+    victory: z.literal(true).optional(), ...when }), { runsInFrame: true }),
   // Finds a card in the encounter deck or discard pile and puts it out without revealing it. With `each`, every card that
   // matches goes ("add each Nazgûl enemy found to the staging area", 141027:A:1) and nobody chooses.
   verbFlags(z.strictObject({
     verb: z.literal("SearchMove"),
     ...searchSelector,
     // `engaged`: into play engaged with the player who searches ("put it into play engaged with you", 41013:A:1, 41024:A:1).
+    // `encounterDiscard`: into the encounter discard pile, faceup ("searches the encounter deck for a copy of Cursed Dead and places it in the encounter discard pile", 903919:A:3).
     // `stormcallerArea`: into the Stormcaller's area ("add it to the Stormcaller's area", 12017:A:1; dcce.stormcallers-area).
-    to: z.enum(["staging", "engagedFirstPlayer", "engaged", "stormcallerArea"]),
+    to: z.enum(["staging", "engagedFirstPlayer", "engaged", "stormcallerArea", "encounterDiscard"]),
     each: z.boolean().optional(),
     // The encounter deck alone is searched, not its discard pile ("search the encounter deck for a Harad enemy", 144037:A:1; rr.search: the discard pile is searched only when the line says so).
     deckOnly: z.literal(true).optional(),

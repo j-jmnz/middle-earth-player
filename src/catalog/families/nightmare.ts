@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 import type { CatalogFamily } from "../family-manifest.ts";
-import { cardRefSchema, positiveAmountSchema } from "../effect-schema-amount.ts";
+import { cardRefSchema, pileNameSchema, positiveAmountSchema } from "../effect-schema-amount.ts";
 import { when } from "../effect-schema-conditions.ts";
 import { pickSchema } from "../effect-schema-pick.ts";
 import { verbFlags } from "../verb-flags.ts";
@@ -104,6 +104,11 @@ const VERBS = [
   z.strictObject({ verb: z.literal("DamageOncePerRound"), amount: z.number().int().positive(), target: cardRefSchema.optional(), ...when }),
   // "Each player must also discard allies he controls until the total printed cost of allies he controls is 6 or less" (901701:A:2): the actor chooses and discards one ally he controls at a time (a card with no printed cost counting 0) until the allies he controls cost `cost` or less in all.
   z.strictObject({ verb: z.literal("DiscardAlliesToCost"), cost: z.number().int().min(0), ...when }),
+  // Setup: every copy of the cards with these codes in the encounter deck or set aside goes facedown into the pile's deck, which is shuffled ("Shuffle each copy of Captive Villager and Rearguard Ambusher into the Orc deck", 903811:A:2; mec108.orc-deck). A game with no such deck leaves them where they are.
+  z.strictObject({ verb: z.literal("ShuffleEachIntoPile"), pile: pileNameSchema, codes: z.array(z.string().min(1)).min(1), ...when }),
+  // A constant marker (read by the response window, rules/families/nightmare/uncancelable.ts): while the source is in play and its record holds, no Response cancels the card (`card`: the whole revealed card, faq.cancel-encounter-card), its When Revealed effects (`whenRevealed`, faq.cancel-encounter-effect)
+  // or its Shadow effect (`shadow`), of an encounter card with this `trait` (any card with none) ("Weather cards cannot be canceled", 903815:A:2; "'when revealed' effects cannot be canceled", 903924:A:1). It does nothing when run.
+  z.strictObject({ verb: z.literal("Uncancelable"), trait: z.string().min(1).optional(), card: z.literal(true).optional(), whenRevealed: z.literal(true).optional(), shadow: z.literal(true).optional() }),
 ] as const;
 
 const TRIGGERS = [
@@ -145,6 +150,10 @@ const FLAGS = [
   "heroesDiscardLocked",
   // On a location: when it leaves its seat's active slot (separate stages) the card notes that seat (`CardInstance.leftArea`, core/zones.ts leaveActive), for MoveToLeftArea of an explored location ("add it to the staging area to the left", 906604:A:2).
   "remembersArea",
+  // On a hero, while its attachment is in play: each time the hero would ready, its controller discards this many cards from the top of his deck, or it does not ready ("Forced: When attached hero would ready, it does not ready unless attached hero's controller discards a card from the top of his deck", 903925:A:2). Refresh: the controller is asked (families/attachments/ready.ts, with `doesNotReady`); a card effect that readies it pays at once, and with too few cards in the deck the hero stays exhausted (families/nightmare/ready-discard.ts, read by readyCard).
+  "readyDiscards",
+  // On an enemy: each point of the combat damage its attack deals beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends ("For each excess point of combat damage dealt by Undead Horde ... you must discard 1 card from the top of your deck", 903920:A:2; families/defense/excess.ts).
+  "excessDiscards",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

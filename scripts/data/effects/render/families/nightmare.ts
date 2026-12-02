@@ -4,6 +4,8 @@ import { cardRef } from "../amounts.ts";
 import { str } from "../kit.ts";
 
 export const NIGHTMARE_TEMPLATES: Templates = {
+  ShuffleEachIntoPile: (i) => ({ text: `Setup: each copy of the cards with code ${Array.isArray(i.codes) ? i.codes.map(str).join(" and ") : "?"} in the encounter deck (or set aside) is moved facedown into the ${str(i.pile)} deck, which is shuffled (nothing in a game that did not deal the deck)`, read: ["pile", "codes"] }),
+  Uncancelable: (i) => ({ text: `(marker, does nothing when run) while this card is in play and its record holds, no Response cancels ${[i.card === true ? "the card" : null, i.whenRevealed === true ? "the When Revealed effects" : null, i.shadow === true ? "the Shadow effect" : null].filter((part) => part != null).join(", ")} of an encounter card${typeof i.trait === "string" ? ` with the trait ${i.trait}` : ""}`, read: ["trait", "card", "whenRevealed", "shadow"] }),
   AttackActor: () => ({ text: "this enemy attacks the acting player now, as an attack outside the combat phase: from the staging area though it is not engaged, or while it is engaged with them; it is dealt a shadow card of its own (nothing when it is engaged with another player or out of play)", read: [] }),
   EngageSetAside: (i) => ({ text: `one set-aside copy of the card with code ${str(i.code)} is put into play engaged with the acting player (nothing with no copy set aside)`, read: ["code"] }),
   NotCanceledBy: (i) => ({ text: `(marker, does nothing when run) a Response on a card with the trait ${str(i.trait)} cannot cancel this card's effects`, read: ["trait"] }),
@@ -27,6 +29,8 @@ export const NIGHTMARE_TEMPLATES: Templates = {
 };
 
 export const NIGHTMARE_SAMPLES: Samples = {
+  ShuffleEachIntoPile: [{ verb: "ShuffleEachIntoPile", pile: "angmarOrcs", codes: ["903812", "903813"] }],
+  Uncancelable: [{ verb: "Uncancelable", trait: "Weather", card: true, whenRevealed: true, shadow: true }, { verb: "Uncancelable", whenRevealed: true }],
   AttackActor: [{ verb: "AttackActor" }],
   EngageSetAside: [{ verb: "EngageSetAside", code: "12158" }],
   NotCanceledBy: [{ verb: "NotCanceledBy", trait: "Ring-bearer" }],

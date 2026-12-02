@@ -32,6 +32,7 @@ import { discardAlliesToCost } from "./allies.ts";
 import { attackOthersUndefended, strikeUndefended } from "./undefended-others.ts";
 import { damageOncePerRound } from "./damage-once.ts";
 import { listenerInPlay } from "./guards.ts";
+import { shuffleEachIntoPile } from "./orc-deck.ts";
 import { seatThreat } from "../play/hooks.ts";
 import { markPicked } from "../play/refs.ts";
 import { dealForAttack } from "../south/watcher.ts";
@@ -59,6 +60,10 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return state;
     case "SetAsideFromDeck":
       return setAsideFromDeck(state, instruction.code);
+    case "ShuffleEachIntoPile":
+      return shuffleEachIntoPile(state, instruction);
+    case "Uncancelable":
+      return state;
     case "EngageSetAside":
       return engageSetAside(state, instruction.code, focus, ctx, steps);
     case "PickLowestEngagement": {
@@ -310,4 +315,4 @@ function pickMost(
   return markPicked(state, chosen ?? "");
 }
 
-export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound"], run };
+export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "ShuffleEachIntoPile", "Uncancelable"], run, pick: (_state, id, spec, at) => !spec.notSource || id !== at.sourceId };

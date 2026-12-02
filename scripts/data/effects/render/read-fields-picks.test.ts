@@ -77,6 +77,7 @@ describe("effects render read fields, picks", () => {
     safe: true,
     reanimated: true,
     isSource: true,
+    notSource: true,
     allInPlay: true,
     copyOfDefender: true,
     minDamage: 3,

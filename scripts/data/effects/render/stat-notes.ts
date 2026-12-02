@@ -3,6 +3,8 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   commitDiscardsRandom: " (a player who commits characters to the quest first discards 1 card at random from his hand, once for each commit; a player with an empty hand cannot commit)",
   cannotGainResourcesByPlayerCard: " (a player card's effect gains no resources; the resource phase still collects)",
   cannotDrawByPlayerCard: " (a player card's effect draws no cards; the draw phase still draws)",
+  readyDiscards: " (each time the hero would ready its controller discards this many cards from the top of his deck, or it does not ready: the refresh phase asks him first, a card effect that readies it pays at once, and with too few cards it stays exhausted)",
+  excessDiscards: " (each point of its combat damage beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends)",
   // Quest, locations and progress.
   activeThreat: " (while the location is the active location its Threat counts in the staging area's total)",
   progressCap: " (no more than this much progress can be placed on this location each round)",
