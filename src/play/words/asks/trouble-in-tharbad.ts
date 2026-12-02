@@ -28,4 +28,39 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "08080:whenRevealed:1 @1 threat": { label: "Each Spy enemy in the staging area gets +2 Threat until the end of the phase" },
   "08082:whenRevealed:1 @0 time": { label: "Remove 1 time counter from the current quest" },
   "08082:whenRevealed:1 @0 enemies": { label: "Each enemy gets -20 engagement cost and +1 Attack until the end of the round" },
+
+  // 903302:A:2 (Forced after it engages a player): that player removes all time counters from the current quest or deals 5 damage to a hero he controls.
+  "903302:forced:1 @0 Choose": { owned: true, note: "Bellach's Hunter engaged you: remove all time counters from the current quest, or deal 5 damage to a hero you control." },
+  "903302:forced:1 @0 time": { label: "Remove all time counters from the current quest" },
+  "903302:forced:1 @0 damage": { label: "Deal 5 damage to a hero you control" },
+  "903302:forced:1 @0.damage.0 Pick": { owned: true, note: "Bellach's Hunter: choose the hero you control that takes all 5 damage.", verb: "Assign" },
+
+  // 903303:A:1 (When Revealed): the first player reduces each player's threat elimination level by 2 or has Orc Seeker engage him and make an immediate attack. The first player answers for the group.
+  "903303:whenRevealed:1 @1 Choose": {
+    note: [
+      { when: { kind: "otherPlayer" }, text: "{owner}, for the group: Orc Seeker. Choose: every player's threat elimination level drops by 2, or Orc Seeker engages you and attacks at once." },
+      { text: "Orc Seeker: every player's threat elimination level drops by 2, or Orc Seeker engages you and attacks at once." },
+    ],
+  },
+  "903303:whenRevealed:1 @1 reduce": { label: "Reduce each player's threat elimination level by 2 for the rest of the game; a player at the new level is out" },
+  "903303:whenRevealed:1 @1 attack": { label: "Orc Seeker engages you and makes an immediate attack against you" },
+
+  // 903304:A:2 (Shadow): the defending player raises his threat by 10 or the attacking enemy makes an additional attack against him after this one.
+  "903304:shadow:1 @0 Choose": { owned: true, note: "Blood Hound's shadow: raise your threat by 10, or the attacking enemy makes an additional attack against you after this one." },
+  "903304:shadow:1 @0 raise": { label: "Raise your threat by 10" },
+  "903304:shadow:1 @0 attack": { label: "The attacking enemy makes an additional attack against you after this one" },
+
+  // 903306:A:2 (Shadow): the defending player removes 1 time counter from the current quest or treats the attack as undefended.
+  "903306:shadow:1 @0 Choose": { owned: true, note: "Dark Pathway's shadow: remove 1 time counter from the current quest, or treat this attack as undefended." },
+  "903306:shadow:1 @0 time": { label: "Remove 1 time counter from the current quest" },
+  "903306:shadow:1 @0 undefended": { label: "Treat this attack as undefended: it deals its damage to a hero you control" },
+
+  // 903307:A:1 (When Revealed): each player in turn removes 1 time counter from the current quest or discards an ally he controls; then, if any player's threat is 20 or less, each player raises his threat by 3 (Doomed 3).
+  "903307:whenRevealed:1 @0.0 Choose": { owned: true, note: "Waylaid by Agents: remove 1 time counter from the current quest, or discard an ally you control. If every player chooses and any threat is 20 or less, each player raises threat by 3." },
+  "903307:whenRevealed:1 @0.0 time": { label: "Remove 1 time counter from the current quest" },
+  "903307:whenRevealed:1 @0.0 ally": { label: "Discard an ally you control" },
+  "903307:whenRevealed:1 @0.0.ally.0 Pick": { owned: true, note: "Waylaid by Agents: choose the ally you control to discard.", verb: "Discard" },
+
+  // 903308:A:2 (When Revealed): the first player attaches it to a non-unique location in the staging area that holds no copy of it.
+  "903308:whenRevealed:1 @0 Pick": { note: "Tharbad Patrol: choose a non-unique location in the staging area to attach it to. After the players travel there, each player discards 2 encounter cards and engages each enemy.", verb: "Attach" },
 };

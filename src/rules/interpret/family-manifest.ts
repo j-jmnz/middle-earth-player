@@ -76,7 +76,7 @@ export type AttachedHook = (state: ScenarioState, id: string, host: string, ctx:
  * A hook that replaces the damage also takes its step out of `steps`, the intent's log, and adds its own (Protect the Villagers, `pelargir`). */
 export type CombatHooks = {
   readonly defense?: (state: ScenarioState, defender: PrintedCard, cards: ReadonlyMap<string, PrintedCard>, defenderId: string) => string | null;
-  readonly attack?: (state: ScenarioState, enemyId: string, attacker: PrintedCard, target: PrintedCard, attackerId: string) => string | null;
+  readonly attack?: (state: ScenarioState, enemyId: string, attacker: PrintedCard, target: PrintedCard, attackerId: string, cards: ReadonlyMap<string, PrintedCard>) => string | null;
   readonly undefended?: (state: ScenarioState, candidates: () => readonly string[], cards: ReadonlyMap<string, PrintedCard>) => readonly string[];
   readonly damaged?: (before: ScenarioState, after: ScenarioState, ctx: ReduceContext, steps: EngineStep[]) => ScenarioState;
 };

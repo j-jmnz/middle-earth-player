@@ -26,7 +26,7 @@
 
 ## The Road to Isengard Nightmare
 
-Deck 9069 (`src/effects/authored/nightmare/the-road-to-isengard.ts`). The pictures were read against `data/cards/Nightmare.json` and match it. Readings:
+Deck 9069 (`src/effects/authored/nightmare/the-two-towers/the-road-to-isengard.ts`). The pictures were read against `data/cards/Nightmare.json` and match it. Readings:
 
 - Ent of Fangorn (906901:A:2): whenever it leaves play it is removed from the game instead of going to a discard pile; it is out of play and never returns; the record runs as it leaves play, so no discard pile holds it and no "discarded" event is heard (`recommended`, agent recommendation: `rr.removed-from-game`, `rr.replacement-effects`, `rr.when`; no source rules on it; https://rulespal.com/lotr-nightmare-the-treason-of-saruman/rulebook; the test of 906901:A:2 reads the result). Alternative: it goes to the discard pile and is removed after.
 - Orthanc Archer (906902:A:2): "you" is the player who revealed it; X is the printed cost of the discarded card (`rr.printed`; a card with no printed cost or an X cost counts 0); the damage is assigned among that player's characters as he chooses, split as he likes; an empty hand: nothing (`recommended`, agent recommendation: no source on the printed cost of a card with none; https://rulespal.com/lotr-nightmare-the-treason-of-saruman/rulebook). Alternative: the whole damage goes on one character.

@@ -282,9 +282,9 @@ export function familyAttackDamaged(before: ScenarioState, after: ScenarioState,
 }
 
 /** Why a family bars the attacker from being declared against the enemy, or null (the first family's reason). */
-export function familyAttackReason(state: ScenarioState, enemyId: string, attacker: PrintedCard, target: PrintedCard, attackerId: string, families: readonly RulesFamily[] = active()): string | null {
+export function familyAttackReason(state: ScenarioState, enemyId: string, attacker: PrintedCard, target: PrintedCard, attackerId: string, cards: ReadonlyMap<string, PrintedCard>, families: readonly RulesFamily[] = active()): string | null {
   for (const family of hooked(families).combat) {
-    const reason = family.combat?.attack?.(state, enemyId, attacker, target, attackerId);
+    const reason = family.combat?.attack?.(state, enemyId, attacker, target, attackerId, cards);
     if (reason) return reason;
   }
   return null;

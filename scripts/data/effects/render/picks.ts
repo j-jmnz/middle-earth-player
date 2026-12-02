@@ -125,6 +125,7 @@ export const renderPick: PickRenderer = (value, ctx) => {
   note(["keyword"], typeof pick.keyword === "string" ? (pick.keyword === "gainedAmbush" ? "that has the ambush keyword because a card gave it (the round's first enemy revealed, even one that prints Ambush)" : `with the ${pick.keyword} keyword, printed or gained`) : null);
   note(["safe"], pick.safe === true ? "with the safe keyword" : null);
   note(["isSource"], pick.isSource === true ? "that is this card itself" : null);
+  note(["notSource"], pick.notSource === true ? "other than this card itself" : null);
   note(["reanimated"], pick.reanimated === true ? "that is a Reanimated Dead" : null);
   note(["allInPlay"], pick.allInPlay === true ? "in play, attachments on any card (quest cards, enemies, characters) and the staging area and active location included, shadow cards not" + (pick.type === "enemy" && pick.trait === "Orc" ? "; an Orc enemy in the Orcs' area counts, at the same stage and at another" : "") : null);
   note(["guardsCaptive"], pick.guardsCaptive === true ? "that holds a captive (a character or objective attached to it: it is guarding an objective)" : pick.guardsCaptive === false ? "that holds no captive" : null);

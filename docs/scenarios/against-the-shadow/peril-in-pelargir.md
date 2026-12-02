@@ -117,7 +117,7 @@ The readings of Peril in Pelargir use the statuses defined in the Readings bulle
 
 ### Nightmare
 
-The Nightmare deck (901901 to 901909, `data/printed/nightmare.json`, records in `src/effects/authored/nightmare/peril-in-pelargir.ts`). Statuses as above; sources: Vision of the Palantir (https://visionofthepalantir.com/2022/03/07/nightmare-peril-in-pelargir/), Hall of Beorn (https://hallofbeorn.com/LotR/Details/Peril-in-Pelargir-Nightmare-PiPN, text only). No official ruling names a card.
+The Nightmare deck (901901 to 901909, `data/printed/nightmare.json`, records in `src/effects/authored/nightmare/against-the-shadow/peril-in-pelargir.ts`). Statuses as above; sources: Vision of the Palantir (https://visionofthepalantir.com/2022/03/07/nightmare-peril-in-pelargir/), Hall of Beorn (https://hallofbeorn.com/LotR/Details/Peril-in-Pelargir-Nightmare-PiPN, text only). No official ruling names a card.
 
 Sources read: https://visionofthepalantir.com/2022/03/07/nightmare-peril-in-pelargir/ , https://hallofbeorn.com/LotR/Details/Peril-in-Pelargir-Nightmare-PiPN.
 

@@ -22,4 +22,14 @@ export const ASKS: Readonly<Record<string, Ask>> = {
 
   // 08024:A:2 (When Revealed): Dunlending Ambush attaches to the active location; with two active locations the first player chooses (rr.first-player).
   "08024:whenRevealed:1 @0 AttachToActiveLocation": { note: "Dunlending Ambush: choose the active location it attaches to. Its Forced effect searches for a Dunland enemy when that location is explored.", verb: "Attach" },
+
+  // 903103:A:1 (Forced after the engaged player draws): he deals 1 damage to a hero he controls. 903103:A:2 (Shadow): the defending player deals 1 damage to a hero he controls, 2 if the attack is undefended.
+  "903103:forced:1 @0 Pick": { owned: true, why: "you drew cards.", note: "Choose the hero you control to take 1 damage.", verb: "Assign" },
+  "903103:shadow:1 @0 Pick": { owned: true, note: "Boar Clan Skirmisher's shadow: choose a hero you control to take 1 damage, or 2 damage if the attack is undefended.", verb: "Assign" },
+
+  // 903104:A:2 (Travel): the first player engages the enemy in the staging area with the highest Attack, which pays the travel cost. The first player answers for the group.
+  "903104:travel:1 @0 Pick": { note: "Plains of Dunland: choose the enemy in the staging area with the highest Attack. It engages you, and the players travel here.", verb: "Engage", rowStats: ["attack"] },
+
+  // 903105:A:1 (Forced after a player draws, while Munuv Dûv River is in the staging area): the player deals 1 shadow card to an enemy engaged with him, his choice.
+  "903105:forced:1 @0 Pick": { owned: true, why: "you drew cards.", note: "Choose an enemy engaged with you to be dealt a shadow card. It keeps the card until its next attack.", verb: "Deal", rowStats: ["attack"] },
 };

@@ -19,13 +19,15 @@ import type { Focus } from "../index.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
-/** LimitDeckSize: a deck (the cards in the deck and the hand) over `max` cards is brought down to it by discarding cards from the top of the deck, as TrimDeck trims a deck; a smaller one is left as it is. */
+/** LimitDeckSize: a deck (the cards in the deck and the hand) over `max` cards is brought down to it by discarding cards from the top of the deck (or removing them from the game with `outOfGame`), as TrimDeck trims a deck; a smaller one is left as it is. */
 export function limitDeckSize(state: ScenarioState, instruction: Verb<"LimitDeckSize">, focus: Focus): ScenarioState {
   const seat = state.seats[focus.seat];
   if (!seat || seat.eliminated) return state;
   const over = seat.deck.length + seat.hand.length - instruction.max;
   if (over <= 0) return state;
-  return seat.deck.slice(0, over).reduce((next, id) => moveCard(next, id, { zone: "discard", seat: focus.seat }), state);
+  // `outOfGame`: the cards leave the game (Deadmen's Dike Nightmare, 903919:A:2) and no discard pile reads them.
+  const gone = instruction.outOfGame === true;
+  return seat.deck.slice(0, over).reduce((next, id) => moveCard(next, id, gone ? { zone: "removed" } : { zone: "discard", seat: focus.seat }), state);
 }
 
 /**

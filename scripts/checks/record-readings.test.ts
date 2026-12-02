@@ -29,6 +29,7 @@ const ENEMY_ZONE: Readonly<Record<string, string>> = {
   "08076:forced:1": "The line (08076:A:2) says \"deal engaged enemies 1 additional shadow card\": a shadow card is dealt only to an enemy engaged with a player.",
   "906908:whenRevealed:1": "The line says \"no engaged enemies\": an enemy in the staging area is not engaged with a player, so only the engaged ones are counted (docs/scenarios/the-two-towers/the-road-to-isengard.md, The Road to Isengard Nightmare).",
   "902004:constant:2": "The line (902004:A:2) says \"each engaged Harad enemy\": the Harad enemies in the staging area are not given the Defense.",
+  "903709:whenRevealed:1": "The line (903709:A:2) says \"each engaged Orc War Party\": the ones in the staging area are already there.",
   "12185:whenRevealed:1": "The enemies counted are the cards this effect discarded from the encounter deck, not cards in play.",
 };
 

@@ -4,9 +4,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
-import { AUTHORED_EFFECTS as DUNGEONS } from "../../../effects/authored/nightmare/escape-from-dol-guldur.ts";
-import { AUTHORED_EFFECTS as ANDUIN } from "../../../effects/authored/nightmare/journey-along-the-anduin.ts";
-import { AUTHORED_EFFECTS as MIRKWOOD } from "../../../effects/authored/nightmare/passage-through-mirkwood.ts";
+import { AUTHORED_EFFECTS as DUNGEONS } from "../../../effects/authored/nightmare/mirkwood-paths/escape-from-dol-guldur.ts";
+import { AUTHORED_EFFECTS as ANDUIN } from "../../../effects/authored/nightmare/mirkwood-paths/journey-along-the-anduin.ts";
+import { AUTHORED_EFFECTS as MIRKWOOD } from "../../../effects/authored/nightmare/mirkwood-paths/passage-through-mirkwood.ts";
 
 import { constantWin, syncConstants } from "../../interpret/constants.ts";
 import { canAttack } from "../../combat/combat.ts";

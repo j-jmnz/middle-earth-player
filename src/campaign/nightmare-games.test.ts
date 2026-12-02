@@ -41,6 +41,9 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "the-dead-marshes": "shadows-of-mirkwood",
   "return-to-mirkwood": "shadows-of-mirkwood",
   "into-the-pit": "dwarrowdelf",
+  "intruders-in-chetwood": "angmar-awakened",
+  "the-weather-hills": "angmar-awakened",
+  "deadmens-dike": "angmar-awakened",
   "the-stewards-fear": "against-the-shadow",
   "the-druadan-forest": "against-the-shadow",
   "encounter-at-amon-din": "against-the-shadow",
@@ -56,6 +59,9 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "flight-of-the-stormcaller": "dream-chaser",
   "the-thing-in-the-depths": "dream-chaser",
   "temple-of-the-deceived": "dream-chaser",
+  "the-dunland-trap": "the-ring-maker",
+  "the-three-trials": "the-ring-maker",
+  "trouble-in-tharbad": "the-ring-maker",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {

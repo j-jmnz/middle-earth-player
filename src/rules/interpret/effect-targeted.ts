@@ -206,6 +206,11 @@ function applyTargeted(
           next = moveEncounter(next, id, "engaged", (instruction.engagedSeat === "picked" ? lastPickedSeat(next) : null) ?? item.seat, ctx, steps);
           continue;
         }
+        // Into the encounter discard pile, faceup (903919:A:3).
+        if (instruction.to === "encounterDiscard") {
+          next = updateCard(moveCard(next, id, { zone: "encounterDiscard" }), id, { face: "up" });
+          continue;
+        }
         // Into the Stormcaller's area (dcce.stormcallers-area).
         if (instruction.to === "stormcallerArea") {
           next = updateCard(moveCard(next, id, { zone: "stormcallerArea" }), id, { face: "up" });
@@ -228,7 +233,7 @@ function applyTargeted(
       return (instruction.different || instruction.remember || instruction.require) && data?.kind === "effect" ? patchTop(next, { data: { ...data, picked: [...(data.picked ?? []), ...moved] } }) : next;
     }
     case "SearchReveal":
-      return first ? startReveal(state, seatFor(state, instruction.who, item.seat), ctx, steps, first, undefined, instruction.to === "engaged", state.cards[first]?.zone === "encounterDiscard") : state;
+      return first ? startReveal(state, seatFor(state, instruction.who, item.seat), ctx, steps, first, undefined, instruction.to === "engaged", state.cards[first]?.zone === "encounterDiscard" || state.cards[first]?.zone === "victory") : state;
     case "ShuffleIntoDeck":
       // Every copy goes into the deck, which is shuffled once.
       if (instruction.each === true) return ids.length > 0 ? shuffleEncounterDeck(ids.reduce((next, id) => (next.cards[id] ? updateCard(moveCard(next, id, { zone: "encounterDeck" }), id, { face: "down" }) : next), state)) : state;
