@@ -7838,6 +7838,718 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "902201",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1b_wEXE-4sV6y11icUidr-q7ieQFWE5jY&export=download&confirm=t",
+    "sha256": "db499b246479f363ac7e2fb3c5ae6a62c4b2a9cf7d2c9b52aaea5e74083d7d2e"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Setup: Shuffle each copy of False Accusations into the underworld deck. When randomly determining which Plot is the 'hidden' plot card, include the 2 new Plot cards from this Nightmare Deck, as well as the 3 Plot cards from the original scenario.",
+    "Forced: After an enemy is destroyed, shuffle it into the underworld deck if you are not at stage 3.",
+    "Forced: At the beginning of the refresh phase, if there is a Clue card in the staging area, shuffle it back into the underworld deck."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902201",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1vyXwGbB3iVM6DBJj-_xhXSmKv4xmKak7&export=download&confirm=t",
+    "sha256": "189f4f93991b7e248ac353d7cfcc442ea2d33708202471352bf7cc2024a01de9"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Steward's Fear scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Pickpocket",
+    "3x Underworld Dissident",
+    "2x Storehouse",
+    "2x Market Square",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Steward's Fear encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-stewards-fear.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-stewards-fear.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-stewards-fear.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-stewards-fear.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-stewards-fear.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-stewards-fear.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-stewards-fear.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-stewards-fear.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902202",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1MUyRexyxR_WD1nCgmZiR_lsFzJicdV8V&export=download&confirm=t",
+    "sha256": "91c23552129a43c53dbc71f4afa6f9ebd3bda6de5ff211323d56fa1e8b45a7ac"
+   },
+   "lines": [
+    "Rise to Power contributes X Threat to the staging area during the quest phase, where X is the number of resources on it.",
+    "Forced: At the end of the round, place 2 resources on Rise to Power."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902203",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1eij1-0gZRe_SnuSggIPuEXFVhso2FAs9&export=download&confirm=t",
+    "sha256": "dac98310b7db0049bfabaee80712e86bb2b8c35a0e981ccd4dad0d46966028dd"
+   },
+   "lines": [
+    "When Revealed: Attach Assassination to the hero with the highest threat cost. (Counts as a Plot attachment with the text: 'Each enemy gets +1 Attack. Attached hero cannot be healed. Damage from undefended attacks and A Knife in the Back must be assigned to attached hero. If attached hero leaves play, the players lose the game.')"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902204",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1wlvCJy3Kq8JodNgVyO7toCv9K0XrrYnu&export=download&confirm=t",
+    "sha256": "0f5ff2fe6faac519f1f980644eecbd25807559c64e32e3c265f90257c4f37156"
+   },
+   "lines": [
+    "When Revealed: Murderous Turncoat makes an immediate attack against the first player.",
+    "Forced: At the end of the combat phase, place Murderous Turncoat facedown underneath the active location if you are not at stage 3."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902205",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1d-tUwBjGz-jUFfpZdpcxykJnJkUHPEmw&export=download&confirm=t",
+    "sha256": "0b3547258a8b729281119fa02adbcdf3e83f3581fe5067d9ebaab49cbfb15636"
+   },
+   "lines": [
+    "If the active location has at least 1 facedown card underneath it, Faithless Conspirator cannot take damage.",
+    "Shadow: Return attacking enemy to the staging area after this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902206",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=13NZK38oAeRBoflZ0TBcnKOGW8DOTjhCm&export=download&confirm=t",
+    "sha256": "88cfb35799042cb3f066c4de08d9b36a523f59031182ff33bbd26d0c189933dc"
+   },
+   "lines": [
+    "Underworld 1.",
+    "Forced: At the end of the round, place 1 resource token on Traitors' Den. Then, if it has 4 or more resource tokens on it, remove all tokens from it and reveal at random one of the Plot cards removed from the game during setup. Add that card to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902207",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1zQvDIKRDy2try-NloOkBGMYA7yysNJNU&export=download&confirm=t",
+    "sha256": "ebeb59f27856a26632e90be11d18ea56778f2a8c02171cc4d892b124aafe562b"
+   },
+   "lines": [
+    "While Rath Celerdain is in the staging area, it gains: 'Forced: At the beginning of the encounter phase, reveal the top card of the underworld deck. If it is an objective, discard it.'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902208",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1aG8PsFlClJ8RSLVmRSnfCr5fyVYvySwN&export=download&confirm=t",
+    "sha256": "69c2ed29d462cc52ed1337aca0ca6f8f7aaf6096f4d202bc56df33cc199db6a3"
+   },
+   "lines": [
+    "Underworld 1.",
+    "Travel: Reveal all facedown cards underneath Arched Tunnel, one at a time. Then, place the top card of the underworld deck facedown underneath Arched Tunnel, if able."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902209",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1eOEwOCKOr0IGij0jpBQ6udyVnZ1EbRtQ&export=download&confirm=t",
+    "sha256": "4811436a23e51a03497c32ffa04d018bf254ffc9e0412761769150fe2706d2c0"
+   },
+   "lines": [
+    "When Revealed: Each player must either raise his threat by 5 or exhaust each ready character he controls.",
+    "Shadow: After this attack, return attacking enemy to the staging area. Then, it makes engagement checks against each player."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902210",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=14S52sSeyh1qMVge6z_IdBFYb4CF-88M_&export=download&confirm=t",
+    "sha256": "6873d62f135dd842d545dd6feb3b98176b7c3fbc02a88294c46866e5f7965468"
+   },
+   "lines": [
+    "Surge. Doomed 1.",
+    "If The Cabal's Champion is unattached and in the staging area, attach it to a Villain enemy, if able. (Counts as a Title attachment with the text: 'Attached enemy gets +1 Threat, +1 Attack, +1 Defense, and +2 hit points.')"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902301",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1gx9vApQNXHyVuoRYqePvNKrXfTMNrMgC&export=download&confirm=t",
+    "sha256": "f09ab5982fa4a80e4050b7f88f5c7da8ed896bb785de6b6c66bca5336ce57479"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Heroes do not collect resources during the resource phase.",
+    "Setup: Add resources to each hero's resource pool until each hero has 5 resources. Search the encounter deck for 1 copy of Garden of Poisons and add it to the staging area. Shuffle the encounter deck.",
+    "Forced: After stage 2B is revealed, each hero with fewer than 3 resources gains resources until it has 3."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902301",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1iZtnxpCpmw9MBtIDGUjBE3Zir1u_slLd&export=download&confirm=t",
+    "sha256": "330ab77ec7e7d634265f73bb86822d07f4066f924d7b59e89667ff455f4c552a"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Drúadan Forest scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "2x Lost Companion",
+    "3x Secluded Glade",
+    "1x Overgrown Trail",
+    "1x Drû-buri-Drû",
+    "1x Drúadan Elite",
+    "1x Drúadan Hunter",
+    "1x Stars in Sky",
+    "1x Men in the Dark",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Drúadan Forest encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-druadan-forest.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902302",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1h8mjHZsZfob91X9ol-lRjqqEqDNHYXA0&export=download&confirm=t",
+    "sha256": "9179331def5bc8471790dd858e7a135cbe75646927601834de7df540adad1636"
+   },
+   "lines": [
+    "Drû-buri-Drû cannot take more than 1 damage each round.",
+    "While Drû-buri-Drû is in play, other Wose enemies get +1 Attack and +1 Defense.",
+    "Unless Drû-buri-Drû is in the victory display, the players cannot win the game."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902303",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1XTOCTas8N1NCT92NpF1Ykj5EXhcoBGRm&export=download&confirm=t",
+    "sha256": "277be984b9bd74d5ccad61965a312993f898e6f54849a0c119dae3d03d2ad4e1"
+   },
+   "lines": [
+    "Prowl 2.",
+    "Each hero with no resources in its resource pool cannot be declared as an attacker or defender against Drúadan Warrior."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902304",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1b3MDLwxcsPFRGZ8Ab9LcngddHglPcgDt&export=download&confirm=t",
+    "sha256": "b345e084c72261b7d3a6c501c7dc52ddbdc9f54c7ee85f2d49a12223757fe4a1"
+   },
+   "lines": [
+    "Archery 3.",
+    "As an additional cost to optionally engage Drúadan Stalker, you must spend 2 resources.",
+    "Shadow: Attacking enemy gets +X Attack. X is that enemy's prowl value."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902305",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1vF9_LLznYbOpDWOsUsb29tOslZYO7oED&export=download&confirm=t",
+    "sha256": "4751d21e7c3bc028f798c6ff3bb130dbfa0a8b4a490771c11b8561ae342abb39"
+   },
+   "lines": [
+    "Immune to player card effects.",
+    "While Devil's Mirk is in the staging area, characters cannot be healed.",
+    "While Devil's Mirk is the active location, each Wose enemy gets +2 Defense."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902306",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1UyzpnUMFNS1j0PMOFRyDI2EZPUG2Gr05&export=download&confirm=t",
+    "sha256": "0f464b4ddc860c59e7aaeae5ca141e2e29207bee23876ceb999736e07b65effe"
+   },
+   "lines": [
+    "Players cannot travel to Eilenach unless there is at least 1 resource in each hero's resource pool.",
+    "Shadow: If the defending character has no resources, deal it 1 damage."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902307",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1H7ffu0OKVCovhnBQUFdaicB8wj34wtAi&export=download&confirm=t",
+    "sha256": "3e89890be9b0de0d992f352065f0b0bbb733db39162ab54a3d5088b891c390e7"
+   },
+   "lines": [
+    "While Stonewain Valley is in the staging area, resources discarded or spent by the first player for any reason are placed on Stonewain Valley.",
+    "Stonewain Valley gets +1 Threat for each resource on it."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902308",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1oV5poZXlcBL7q_8cyiSaPYF61RzcXtjE&export=download&confirm=t",
+    "sha256": "483450a67b674f5446f64a7aa3086b9f08f3527f5e2260e0caef2bfcb4154a04"
+   },
+   "lines": [
+    "When Revealed: Each player must trigger the prowl keyword on each enemy engaged with him, as if that enemy had just been revealed from the encounter deck. Then, return each engaged Wose enemy to the staging area. If no enemies are returned to the staging area by this effect, Drums of the Wild Men gains surge."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902309",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1XLe_xuEyrAaZ8T1w-xQnSWTdde1VvWi-&export=download&confirm=t",
+    "sha256": "9c7561abb666d4ef93e9ecefdcfdaab68e5b4b1fe39a91e616be6675aa99fd35"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Attach to the enemy in play with the highest engagement cost. (Counts as a Weapon attachment with the text: 'Attached enemy gets +2 Attack and gains archery 2.')"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902401",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1a0Q-8Ol_3kGOZtad337240XWu1wZ673g&export=download&confirm=t",
+    "sha256": "4576b04f9aa268f459de5424b616a5cbd205c65f4f7c6a0955e59bc3b7bbd0ce"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Ghulat cannot take damage unless there are at least 15 progress tokens on Protect the Villagers.",
+    "Setup: Place 1 villager token on Rescued Villagers.",
+    "Forced: At the beginning of the quest phase, either discard 1 villager token from Rescued Villagers, or reveal an encounter card."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902401",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Rd0K3a-DjT-AAYSH1IC4tQuhlqKcUNUS&export=download&confirm=t",
+    "sha256": "0bdd857ba620b667e49c6ee8243cdcf57842cafec4804fe6fb6f5fb9f3d85a38"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Encounter at Amon Dîn scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "2x Burning Farmhouse",
+    "2x Gondorian Hamlet",
+    "1x Marauding Orc",
+    "1x Orc Rabble",
+    "3x Orc Ravager",
+    "2x Craven Eagle",
+    "2x Trapped Inside",
+    "2x Panicked!",
+    "2x Scourge of Mordor",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Encounter at Amon Dîn encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 13,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/encounter-at-amon-din.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902402",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1nbJKJAKpLLq6nE3OCZg0rJRYaDWI_Fjy&export=download&confirm=t",
+    "sha256": "4cdda9c7d0674b703264b55eccd2b1787445ad6ac6aaf73629ce6d15a6d8c64e"
+   },
+   "lines": [
+    "When Revealed: Either discard 1 villager token from Rescued Villagers, or Orc Raiders makes an immediate attack against the first player.",
+    "Shadow: Attacking enemy makes an additional attack after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902403",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1j5JDg1DKurer1TrzTjla7GVJemtWwO7p&export=download&confirm=t",
+    "sha256": "c2ad1798b1461cc2dc1571abf7833354b2d5cb019177b5ed40e29b8aee845c9e"
+   },
+   "lines": [
+    "When Revealed: Either discard 1 villager token from Rescued Villagers, or reveal an additional encounter card.",
+    "Shadow: Deal attacking enemy 1 shadow card for each villager token on the active location."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902404",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1MD4o2TrXFEiYIbkhU3Gtfw-wpGn7n0ng&export=download&confirm=t",
+    "sha256": "bac035263a6740d155e33999a71be959ce4e4477d0c721074df807cd40e6c370"
+   },
+   "lines": [
+    "Villagers 2.",
+    "Forced: When any amount of progress is placed on a location in the staging area, discard 1 villager token from that location.",
+    "Travel: The first player searches the encounter deck for an enemy, reveals it, and puts it into play engaged with him. Shuffle the encounter deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902405",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ar9wVhCu9yHIZJVHof3d6wVhCBMcl4ji&export=download&confirm=t",
+    "sha256": "d1bb63fc8c9b0eb2416994cf9097018a212b1e05c40c599accd3a8d11d291cd3"
+   },
+   "lines": [
+    "Villagers 2.",
+    "While Overrun Village is in the staging area, it gains: 'Forced: After an enemy engages a player, discard 1 villager token from Overrun Village.'",
+    "Travel: Place 1 damage token on Dead Villagers."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902406",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1_ack0df_14bLp_MtVoNtHCRwICd7e4V1&export=download&confirm=t",
+    "sha256": "65c6becdbe2eb5259381766c973edb06114df90deed456b33b8441a969c6a969"
+   },
+   "lines": [
+    "When Revealed: Place 3 damage tokens on Dead Villagers. Until the end of the round, add 1 to the total Threat in the staging area for each damage token on Dead Villagers.",
+    "Shadow: Attacking enemy gets +2 Attack. If this attack destroys an ally, place 1 damage token on Dead Villagers."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902407",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1pLGh_VecQPvRcT_Nyg87rLroF4qRkgL5&export=download&confirm=t",
+    "sha256": "69cb64e10d5e489720720928e51fb87f706a725a9c30c622c0612758d569489b"
+   },
+   "lines": [
+    "When Revealed: Discard 1 villager token from Rescued Villagers. Assign X damage among characters in play. X is the number of damage tokens on Dead Villagers.",
+    "Shadow: Either discard 1 villager token from Rescued Villagers, or this attack is considered undefended."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902408",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=10GMLtzOl_HhOC4VEIJg6uVQbLlI-nfPM&export=download&confirm=t",
+    "sha256": "b9b1944dbf987c93a196eabd4359331f6f228a709b4ee3940a20a8afba55343e"
+   },
+   "lines": [
+    "When Revealed: Each player must choose: either discard 2 villager tokens from Rescued Villagers, or search the encounter deck and discard pile for an enemy, reveal it, and add it to the staging area. Shuffle the encounter deck.",
+    "Shadow: Attacking enemy gets +1 Attack. Deal it another shadow card."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902409",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1-ma_b5LP5QZoHSvR6s0WN1eNm1d9nTPU&export=download&confirm=t",
+    "sha256": "da5d03272936d77b90faf3db1f616604bc6c14ab302524eae0a4789aa9e27d4f"
+   },
+   "lines": [
+    "Surge. Doomed 1.",
+    "When Revealed: Attach to Rescued Villagers. (Counts as a Condition attachment with the text: 'Forced: At the end of the round, discard 1 villager token from Rescued Villagers.')"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }

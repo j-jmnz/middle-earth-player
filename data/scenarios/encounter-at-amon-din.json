@@ -142,5 +142,97 @@
     "dragnNormal": "Q03.6",
     "dragnEasy": "E03.6",
     "hobSlug": "Encounter-at-Amon-Dîn"
+  },
+  "nightmare": {
+    "setupCard": "902401",
+    "removed": [
+      {
+        "code": "05062",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "05064",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06072",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "06073",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "06074",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06075",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06076",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06079",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06080",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "902402",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902403",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902404",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902405",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902406",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902407",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902408",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902409",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }
