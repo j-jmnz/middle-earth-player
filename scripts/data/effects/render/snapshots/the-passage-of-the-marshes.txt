@@ -397,4 +397,169 @@ Scenario piles that place cards with no record (quest: 144064 The Taming of Smé
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players lose the game (Sméagol was destroyed)
 
-(rendered pieces: 242 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 907001 The Passage of the Marshes Nightmare
+
+907001:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+907001:A:2 (front): Forced: When a location in the staging area is explored, raise each player's threat by X, where X is that location's Mire value.
+  907001:forced:1: Forced on the event exploredInStaging (heard about location (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by the Mire X of the card the event is about (0 for a card with no Mire keyword or none to name) (each player)
+
+907001:B:1 (back): Begin with the standard quest deck and encounter deck for The Passage of the Marshes scenario.
+  (inert: the engine applies it by rule, no record)
+
+907001:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+907001:B:3 (back): 3x Groping Dead
+  (inert: the engine applies it by rule, no record)
+
+907001:B:4 (back): 3x Dead Things
+  (inert: the engine applies it by rule, no record)
+
+907001:B:5 (back): 3x Soft Mires
+  (inert: the engine applies it by rule, no record)
+
+907001:B:6 (back): 3x Haunted Mere
+  (inert: the engine applies it by rule, no record)
+
+907001:B:7 (back): 3x Bitter Reek
+  (inert: the engine applies it by rule, no record)
+
+907001:B:8 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Passage of the Marshes encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+907001:B:9 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 907002 Festering Mire
+
+907002:A:1 (front): Mire 2.
+  907002:constant:1: Constant
+    - this card: stat mire 2, while this card is in play
+
+907002:A:2 (front): Forced: When Festering Mire is discarded by the Mire keyword, each player discards his hand.
+  907002:forced:1: Forced on the event discardedByMire (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - the acting player discards all the cards in their hand
+
+907002:A:3 (front): Travel: Each player discards 1 random card from his hand to travel here.
+  907002:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when some player's hand holds fewer cards than they must discard
+    - for each player, first player first:
+      - the acting player discards 1 random card(s) from hand
+
+## 907003 Candle-lit Pool
+
+907003:A:1 (front): Mire 3.
+  907003:constant:1: Constant
+    - this card: stat mire 3, while this card is in play
+
+907003:A:2 (front): Forced: When Candle-lit Pool is discarded by the Mire keyword, each player searches the encounter deck and discard pile for an Undead enemy and puts it into play engaged with him.
+  907003:forced:1: Forced on the event discardedByMire (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - the acting player finds one Undead enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+
+907003:A:3 (front): Travel: Spend 2 Fellowship resources to travel here.
+  907003:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the heroes hold fewer resources than the cost
+    - the players as a group spend 2 resource(s) from heroes with the fellowship icon, choosing a hero for each resource (any player's) (with fewer resources than that, nothing is spent)
+
+## 907004 Great Reed Thicket
+
+907004:A:1 (front): Mire 2.
+  907004:constant:1: Constant
+    - this card: stat mire 2, while this card is in play
+
+907004:A:2 (front): Forced: When Great Reed Thicket is discarded by the Mire keyword, either flip Sméagol to Gollum, or Gollum makes an immediate attack.
+  907004:forced:1: Forced on the event discardedByMire (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the first player chooses one of:
+      * option "flip" (only if the card with code 144076 is in play):
+        - flip Sméagol to Gollum: discard his damage; he enters play ready, engaged with the first player (nothing if Sméagol is not in play)
+      * option "attack" (only if the card with code 144075 is in play):
+        - Gollum, if he is in play, makes an immediate attack against the player he is engaged with
+
+907004:A:3 (front): Travel: Exhaust Sméagol to travel here.
+  907004:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no ready copy of the card it exhausts is in play
+    - exhaust the card with code 144076
+
+## 907005 Pale Faces
+
+907005:A:1 (front): The engaged player cannot reduce his threat.
+  907005:constant:1: Constant
+    only if this card is engaged with a player (that player is who "you" means in this record)
+    - engagedSeat: stat threatReductionBarred 1, while this card is in play
+
+907005:A:2 (front): Forced: When Pale Faces attacks, raise your threat by 4.
+  907005:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - raise threat by 4 (the acting player)
+
+907005:A:3 (shadow): Shadow: Attacking enemy gets +X Attack, where X is the Mire X value of the active location.
+  907005:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack the Mire X of the active location (0 for a card with no Mire keyword or none to name), until the end of the attack
+
+## 907006 Rotting Thing
+
+907006:A:1 (front): Cannot have attachments.
+  907006:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+907006:A:2 (front): The engaged player cannot reduce his threat.
+  907006:constant:2: Constant
+    only if this card is engaged with a player (that player is who "you" means in this record)
+    - engagedSeat: stat threatReductionBarred 1, while this card is in play
+
+907006:A:3 (front): Forced: After Rotting Thing attacks and destroys a character, place 1 mire token on the active location for each excess point of damage.
+  907006:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - place the damage the card the event is about took beyond its remaining hit points when it was dealt (its hit points as the table shows them, a boost counts) mire token(s) (resources) on the active location; a location whose mire tokens then reach its Mire X is discarded by the Mire keyword
+
+## 907007 Rot and Vapors
+
+907007:A:1 (front): When Revealed: Each player must choose: either raise your threat by 1 for each questing character you control, or deal 1 damage to each character you control.
+  907007:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "threat" (only if the number of character (you control) committed to the quest is at least 1):
+          - raise threat by the number of character (you control) committed to the quest (the acting player)
+        * option "damage" (only if the number of character (you control) is at least 1):
+          - deal 1 damage to each character (you control)
+
+907007:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, place 1 mire token on the active location.
+  907007:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): place 1 mire token(s) (resources) on the active location; a location whose mire tokens then reach its Mire X is discarded by the Mire keyword
+
+## 907008 Gollum's Rage
+
+907008:A:1: Peril. Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+907008:A:2 (front): When Revealed: Deal Gollum's Rage to Gollum as a facedown shadow card, if able.
+  907008:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, named "Gollum"
+    - this treachery, being revealed, is dealt facedown to the picked enemy in play as a shadow card, with no tokens, and is not discarded after its When Revealed effect; it resolves its Shadow effect when that enemy attacks (nothing with no enemy picked: the card is discarded as any revealed treachery is)
+
+907008:A:3 (shadow): Shadow: If attacking enemy is Gollum, it gets +1 Attack and makes an additional attack against you after this one.
+  907008:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the attacking enemy is a enemy (any player controls) named "Gollum": the attacking enemy: stat attack 1, until the end of the attack
+    - then, if the attacking enemy is a enemy (any player controls) named "Gollum" (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+
+(rendered pieces: 322 by template, 0 as JSON)

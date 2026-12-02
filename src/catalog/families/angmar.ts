@@ -212,6 +212,7 @@ const FLAGS = [
   "spongeTaken",
   // On the table, while a card in play says so (the stage 1B of The Battle of Carn Dûm): unresolved shadow cards are not discarded at the end of the combat phase, so those dealt to enemies that did not attack stay and add up; the cards of an attack that was made go as ever. Where an enemy
   // makes an attack from the staging area, the shadow cards it holds are not discarded before the new one is dealt, so they all resolve (10125:B:2; combat/shadow.ts discardShadows, families/south/watcher.ts dealForAttack).
+  // On an enemy (a holder of the record, "Do not discard unresolved shadow cards from Shelob at the end of the combat phase", 907201:A:2) the same holds for the shadow cards dealt to that enemy alone.
   "keepShadowCards",
   // On the table, amount N, while a card in play says so (Mountains of Angmar as the active location): a shadow card with no shadow effect of its own gains "Shadow: Raise defending player's threat by N" as it is flipped (10133:A:1; combat/shadow.ts resolveShadowCard).
   "blankShadowGains",

@@ -76,6 +76,7 @@ const STAT_NOTE: Readonly<Record<string, string>> = {
   progressSponge: " (while it is in the staging area it takes the first 2 progress each round that would be placed on a quest card; each copy takes 2)",
   returnsUndeadOnRunOut: " (whenever the encounter deck runs out in the quest phase the topmost Undead enemy in the encounter discard pile returns to the staging area before the reset)",
   keepShadowCards: " (unresolved shadow cards are not discarded at the end of the combat phase, so those dealt to enemies that did not attack stay and add up; an enemy that attacks from the staging area keeps the shadow cards it holds and is dealt one more)",
+  cannotBePlacedUnder: " (it cannot be placed facedown under The Black Gate; an effect that places it there leaves it where it is)",
   blankShadowGains: " (a shadow card with no shadow effect of its own gains \"Shadow: Raise defending player's threat by\" this amount when it is flipped)",
   leavesStagingWhenDefeated: " (it cannot leave the staging area, except that damage that destroys it discards it)",
   resolvesHeldShadows: " (the shadow cards it holds as its first attack of the combat phase begins are not discarded first: they resolve with that attack and the card dealt for it)",

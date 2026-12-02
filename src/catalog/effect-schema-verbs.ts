@@ -214,7 +214,8 @@ export const simpleVerbs = [
     different: z.boolean().optional(),
     ...when,
   }), { runsInFrame: true, setupRuns: "inForEachPlayer" }),
-  z.strictObject({ verb: z.literal("ReturnToStaging"), target: targetSchema, ...when }),
+  // As a Shadow effect at the top level (a shadow card that returns the attacking enemy at once, 907103:A:3) it runs in a frame, as the target is picked there.
+  verbFlags(z.strictObject({ verb: z.literal("ReturnToStaging"), target: targetSchema, ...when }), { runsInFrame: true }),
   // Engages the enemies in the staging area with `who` (the player guarding Gollum with `guardian`). `inPlay`: every enemy in play, the ones engaged with another player too, which move to `who` ("all enemies in play engage the player guarding Gollum", 02129:B:1; rr.in-play-and-out-of-play).
   z.strictObject({
     verb: z.literal("EngageAll"),

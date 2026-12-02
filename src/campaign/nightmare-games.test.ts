@@ -41,10 +41,14 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "the-dead-marshes": "shadows-of-mirkwood",
   "return-to-mirkwood": "shadows-of-mirkwood",
   "into-the-pit": "dwarrowdelf",
+  "the-passage-of-the-marshes": "the-two-towers",
+  "journey-to-the-cross-roads": "the-two-towers",
+  "shelobs-lair": "the-two-towers",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {
-  if (campaignId === "fellowship-of-the-ring") {
+  // The Fellowship campaigns hand the Ring to Frodo: the Two Towers games start with The One Ring (mec112.multiplayer-the-one-ring) on the same seat.
+  if (campaignId === "fellowship-of-the-ring" || campaignId === "the-two-towers") {
     const stealth = loadCampaign().starterDecks.find((entry) => entry.id === "stealth-and-steadfastness");
     const deck = stealth?.rows.filter((row) => row.type !== "hero").flatMap((row) => Array.from({ length: row.count }, () => row.code)) ?? [];
     return { heroes: [FRODO, "141002", "141003"], deck, protect: FRODO };
