@@ -104,6 +104,16 @@ const VERBS = [
   z.strictObject({ verb: z.literal("DamageOncePerRound"), amount: z.number().int().positive(), target: cardRefSchema.optional(), ...when }),
   // "Each player must also discard allies he controls until the total printed cost of allies he controls is 6 or less" (901701:A:2): the actor chooses and discards one ally he controls at a time (a card with no printed cost counting 0) until the allies he controls cost `cost` or less in all.
   z.strictObject({ verb: z.literal("DiscardAlliesToCost"), cost: z.number().int().min(0), ...when }),
+  // The enemy in play, in the staging area or engaged, with the highest current Defense becomes the picked card; the first player chooses among a tie (rr.first-player). Nothing is picked with no enemy in play ("the enemy in play with the highest Defense", 901901:A:2).
+  z.strictObject({ verb: z.literal("PickHighestDefense"), ...when }),
+  // All the progress tokens on the last picked card move to the source card ("Move all progress tokens from that enemy to Harbor Brute", 901903:A:1). Nothing moves with no progress there.
+  z.strictObject({ verb: z.literal("MoveProgressToSelf"), ...when }),
+  // The topmost enemy with the Trait in the encounter discard pile returns to play engaged with the actor, the player the event happened to, and is not revealed ("return the topmost Brigand enemy in the encounter discard pile to play, engaged with that player", 901904:A:1).
+  // Nothing happens with none there.
+  z.strictObject({ verb: z.literal("ReturnFromDiscardEngaged"), trait: z.string().min(1), ...when }),
+  // A shadow effect: the damage this attack deals beyond the remaining hit points of the character it damages is assigned to a Ranger objective in play, the staging area included, the first found when several are in play ("Excess damage ... must be assigned to a Ranger objective in
+  // play", 902006:A:2). An undefended attack has no excess. Read as the damage is dealt, in families/defense/excess.ts.
+  z.strictObject({ verb: z.literal("ExcessToRanger"), ...when }),
 ] as const;
 
 const TRIGGERS = [
@@ -139,6 +149,15 @@ const FLAGS = [
   "attackOnlyTitle",
   // On a card, until the end of the round: a card with the modifier's source's title dealt it damage this round (DamageOncePerRound, 900704:A:1).
   "damagedByTitle",
+  // On "table": archery damage assigned to a character goes on that character until it is destroyed or no damage is left: one character takes the assignment, the points over its hit points are assigned again ("you must continue assigning archery damage to that
+  // character until that character is destroyed or there is no more archery damage to assign", 902005:A:2). Read by combat.ts assignArchery and legal.ts distributeReason through families/nightmare/hon.ts.
+  "archeryFocus",
+  // On "table": the Battleground locations in play are recipients of archery damage beside the characters ("Damage from each round's archery total may be assigned to Battleground locations, as well as characters", 902102:A:2). Read by combat.ts archeryRecipients.
+  "archeryToBattleground",
+  // On an attacking enemy until the end of the attack: all the combat damage of the attack goes to the card in play that holds `takesChosenDamage`, whoever it was assigned to ("Damage dealt by Orc Saboteur's attacks must be assigned to a Battleground location in play, if able", 902103:A:1).
+  // On the card the defending player chose: it takes that damage. Read by defense/damage.ts damageGoesTo through families/nightmare/hon.ts.
+  "damageToChosen",
+  "takesChosenDamage",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

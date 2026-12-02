@@ -30,6 +30,7 @@ import { travelsOverActive } from "../families/grapple/travel.ts";
 import { exploring } from "../families/island/map.ts";
 import { islandMayTravel, islandReach } from "../families/island/travel.ts";
 import { freeSlot, mustTravel } from "../families/south/locations.ts";
+import { focusReason } from "../families/nightmare/hon.ts";
 import { viewOf } from "../families/breaking/areas.ts";
 import { commitLimitReason } from "../families/play/commit-limit.ts";
 import { commitBarredByEmptyHand } from "../families/ring-maker/player-bars.ts";
@@ -419,5 +420,6 @@ function distributeReason(
     sum += assignment.amount;
   }
   if (sum !== state.window.total) return "Those amounts must sum to the total";
-  return null;
+  // Ithilien Overlook (902005:A:2): the damage stays on one character until it is destroyed.
+  return focusReason(state, intent.assignments, ctx.cards);
 }

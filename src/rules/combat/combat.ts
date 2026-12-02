@@ -34,6 +34,7 @@ import { attackHere, dealForAttack, engagedWithAll, noteBelowThreat, stagingAtta
 import { engagedWithBySeatRule, hasSeatRuleEngagement } from "../core/engaged.ts";
 import { offeredTargets, stagingAttackable, withCardTargets } from "../families/attack/targets.ts";
 import { barredFromDreadnaught } from "../families/sea/dreadnaught.ts";
+import { archeryBattlegrounds, archeryFocused } from "../families/nightmare/hon.ts";
 
 import { hasTrait } from "../interpret/conditions.ts";
 
@@ -78,15 +79,17 @@ export function archeryRecipients(state: ScenarioState, cards: Cards, seat?: num
   }
   // An ally objective committed from the staging area is a character in play too (05052:A:1, families/pelargir/committed.ts).
   ids.push(...stagedCommitted(state, seat));
+  // The Battleground locations take archery damage too while a card says so (Southron Mounted Archer, 902102:A:2, families/nightmare/hon.ts).
+  const battlegrounds = archeryBattlegrounds(state, cards);
   // "Archery damage must be assigned to allies, if able" (143058:A:2).
   if (state.modifiers.length > 0 && flagged(state, "table", "archeryToAllies")) {
     const allies = ids.filter((id) => {
       const instance = state.cards[id];
       return instance != null && isAllyLike(printedOf(cards, instance.code));
     });
-    if (allies.length > 0) return allies;
+    if (allies.length > 0) return [...allies, ...battlegrounds];
   }
-  return ids;
+  return [...ids, ...battlegrounds];
 }
 
 export function characters(state: ScenarioState, seat: number, cards: Cards): string[] {
@@ -443,7 +446,8 @@ export function assignArchery(
     }
     const instance = next.cards[assignment.cardId];
     const room = instance ? modifiedStat(next, instance, "hitPoints", ctx.cards) - instance.damage : assignment.amount;
-    const amount = allies && room > 0 ? Math.min(assignment.amount, room) : assignment.amount;
+    // `archeryFocus` (Ithilien Overlook, 902005:A:2): the character takes the damage until it is destroyed, the points over are assigned again.
+    const amount = (allies || archeryFocused(state)) && room > 0 ? Math.min(assignment.amount, room) : assignment.amount;
     next = placeDamage(next, assignment.cardId, amount, ctx.cards, steps, "framework", ruleCause("mec109.archery"));
     dealt += amount;
     if (amount < assignment.amount) stopped = true;
@@ -457,6 +461,8 @@ export function assignArchery(
 function canTakeArchery(state: ScenarioState, cards: Cards, id: string, seat: number | undefined): boolean {
   const instance = state.cards[id];
   if (!instance || !archeryRecipients(state, cards, seat).includes(id)) return false;
+  // A Battleground location has no hit points: it takes archery damage while the flag holds (families/nightmare/hon.ts).
+  if (printedOf(cards, instance.code).type === "location") return true;
   return instance.damage < modifiedStat(state, instance, "hitPoints", cards);
 }
 
