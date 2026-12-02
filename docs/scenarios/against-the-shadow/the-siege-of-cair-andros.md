@@ -75,7 +75,7 @@ The statuses are those of the Readings bullet of `docs/scenarios/against-the-sha
 
 ### Nightmare
 
-The Nightmare deck (902101 to 902108, records in `src/effects/authored/nightmare/the-siege-of-cair-andros.ts`). Sources: Vision of the Palantir (https://visionofthepalantir.com/2022/04/03/nightmare-the-siege-of-cair-andros/), Hall of Beorn text only. No official ruling names a card.
+The Nightmare deck (902101 to 902108, records in `src/effects/authored/nightmare/against-the-shadow/the-siege-of-cair-andros.ts`). Sources: Vision of the Palantir (https://visionofthepalantir.com/2022/04/03/nightmare-the-siege-of-cair-andros/), Hall of Beorn text only. No official ruling names a card.
 
 Sources read: https://visionofthepalantir.com/2022/04/03/nightmare-the-siege-of-cair-andros/.
 

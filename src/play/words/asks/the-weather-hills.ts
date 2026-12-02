@@ -62,4 +62,17 @@ export const ASKS: Readonly<Record<string, Ask>> = {
 
   // Ruthless (10164:A:4), worded once for every scenario that can deal it.
   ...POOL_BOON_ASKS,
+
+  // 903816:A:1 (Nightmare, Forced): each player deals 1 damage to a character he controls.
+  "903816:forced:1 @0.0 Pick": { owned: true, note: "Ruined Watch-tower: an Orc enemy was revealed. Choose a character you control to take 1 damage.", verb: "Assign" },
+
+  // 903817:A:1 (Nightmare, When Revealed): the first player decides for the table.
+  "903817:whenRevealed:1 @0 token": { label: "Remove 1 resource token from the Mission objective" },
+  "903817:whenRevealed:1 @0 threat": { label: "Add 8 to the total Threat in the staging area this phase" },
+  "903817:whenRevealed:1 @0.token.0 Pick": { note: "Rain-washed Tracks: choose the Mission objective to remove 1 resource token from.", verb: "Remove" },
+
+  // 903817:A:2 (Nightmare, Shadow): the defending player chooses.
+  "903817:shadow:1 @0 token": { label: "Remove 1 resource token from the Mission objective" },
+  "903817:shadow:1 @0 attack": { label: "{host} gets +3 Attack for this attack" },
+  "903817:shadow:1 @0.token.0 Pick": { owned: true, note: "Rain-washed Tracks shadow: choose the Mission objective to remove 1 resource token from.", verb: "Remove" },
 };

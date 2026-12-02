@@ -18,4 +18,20 @@ export const ASKS: Readonly<Record<string, Ask>> = {
 
   // 08051:A:2 (Shadow): if the attack destroys a character, the defending player removes 1 time counter from an enemy, if able. Only an enemy that holds a counter is offered.
   "08051:shadow:1 @0.0 Pick": { owned: true, why: "its attack destroyed a character.", note: "Choose an enemy that holds a time counter. It loses 1 time counter.", verb: "Remove" },
+
+  // 903202:A:2, 903203:A:2, 903204:A:2 (Forced at the beginning of the encounter phase): the Spirit engages the player who controls the Key of its animal or is engaged with its Guardian; with two such players the first player chooses.
+  "903202:forced:1 @0 EngageSeatOfKeyOrGuardian": { note: "Wolf Spirit: choose the player who controls Key of the Wolf or is engaged with Wolf's Guardian. Wolf Spirit engages that player.", verb: "Engage" },
+  "903203:forced:1 @0 EngageSeatOfKeyOrGuardian": { note: "Boar Spirit: choose the player who controls Key of the Boar or is engaged with Boar's Guardian. Boar Spirit engages that player.", verb: "Engage" },
+  "903204:forced:1 @0 EngageSeatOfKeyOrGuardian": { note: "Raven Spirit: choose the player who controls Key of the Raven or is engaged with Raven's Guardian. Raven Spirit engages that player.", verb: "Engage" },
+
+  // 903205:A:2 (Travel): the first player chooses the enemy in play with a time counter that loses all its time counters to pay the travel cost; a Guardian heals 2 damage for each.
+  "903205:travel:1 @0 Pick": { note: "Sacred Forest: choose the enemy in play that loses all its time counters to pay the travel cost. A Guardian heals 2 damage for each counter.", verb: "Remove", rowStats: ["attack"] },
+
+  // 903206:A:2 (When Revealed): the first player returns the active location to the staging area or gives Haunted Pillars surge.
+  "903206:whenRevealed:1 @0 Choose": { note: "Haunted Pillars: return the active location to the staging area, or Haunted Pillars gains surge." },
+  "903206:whenRevealed:1 @0 return": { label: "Return the active location to the staging area" },
+  "903206:whenRevealed:1 @0 surge": { label: "Haunted Pillars gains surge: reveal 1 more encounter card" },
+
+  // 903207:A:2 (When Revealed): the first player attaches it to a hero, any player's, that has a Key objective attached.
+  "903207:whenRevealed:1 @0 Pick": { note: "Cursed Burden: choose a hero with a Key to attach it to. That hero cannot quest, and cannot fight enemies that share a Trait with its Keys.", verb: "Attach" },
 };

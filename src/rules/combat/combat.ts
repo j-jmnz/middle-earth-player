@@ -275,7 +275,7 @@ export function canAttack(
   // A character that cannot exhaust (Shadow of Fear, 03027:A:1) attacks only where it stays ready.
   if (flagged(state, attackerId, "cannotExhaust") && !flagged(state, attackerId, "noExhaustAttack")) return false;
   // A ship-objective attacks only ship-enemies (dcce.ship-objectives), and only Ship objectives can be declared as attackers against Raider Flagship (12124:A:3).
-  if (familyAttackReason(state, enemyId, printed, printedOf(cards, enemy.code), attackerId)) return false;
+  if (familyAttackReason(state, enemyId, printed, printedOf(cards, enemy.code), attackerId, cards)) return false;
   // "Only Eagle characters or characters with ranged can attack ... Mirkwood Flock" (02070:A:1), "cannot be attacked by characters with the ranged keyword" (900606:A:2).
   if (flightAttackBarred(state, enemyId, attackerId, cards)) return false;
   // "Ship enemies ... cannot be attacked" (11024:A:1), "characters you control cannot attack Ship enemies" (11063:A:1).

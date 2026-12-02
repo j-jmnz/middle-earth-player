@@ -50,7 +50,7 @@ export function placePowerCardUnderSideQuests(state: ScenarioState, ctx: ReduceC
 export function placeDeckCardsUnder(state: ScenarioState, instruction: Verb<"PlaceDeckCardsUnder">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const seat = state.seats[focus.seat];
   if (!seat || seat.eliminated) return state;
-  const hosts = [...(state.questStage ? [state.questStage] : []), ...stagedSideQuests(state, ctx)];
+  const hosts = instruction.underSelf === true ? (focus.sourceId ? [focus.sourceId] : []) : [...(state.questStage ? [state.questStage] : []), ...stagedSideQuests(state, ctx)];
   let next = state;
   for (const host of hosts) {
     const placed = (next.seats[focus.seat]?.deck ?? []).slice(0, instruction.count);

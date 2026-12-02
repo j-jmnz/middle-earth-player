@@ -9,6 +9,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, inPlay, modifierActive } from "../../core/state.ts";
+import { canPayReadyDiscard } from "../nightmare/ready-discard.ts";
 
 // The question each paying card asks: pay its price from the host's pool and ready the host, or leave it exhausted.
 export function readyPaymentChoice(amount: number): Instruction {
@@ -22,6 +23,11 @@ export function readyPaymentChoice(amount: number): Instruction {
   };
 }
 
+// The question of a card that readies only when its controller discards from his deck (Paralyzing Fear, 903925:A:2): the pay answer discards and readies (ReadyAfterDiscard), so the controller may say no; every other ready of the hero does nothing (readyCard).
+export function readyDiscardChoice(): Instruction {
+  return { verb: "Choose", who: "actor", options: [{ id: "pay", instructions: [{ verb: "ReadyAfterDiscard" }] }, { id: "skip", instructions: [] }] };
+}
+
 // Before the refresh phase readies the cards (machine.ts): the controller of each exhausted card that does not ready unless
 // resources are paid (`readyPayment`, the amount) and holds that many may pay them, once this phase (`readyAsked` marks that the
 // players were asked). A card that pays readies now; one that does not stays exhausted, as `doesNotReady` says. Null with nobody to ask.
@@ -30,15 +36,18 @@ export function askReadyPayments(state: ScenarioState, ctx: ReduceContext, steps
   const payers = Object.values(state.cards).flatMap((card) => {
     if (!inPlay(card.zone) || !card.exhausted || !flagged(state, card.id, "doesNotReady")) return [];
     const price = state.modifiers.find((modifier) => modifier.stat === "readyPayment" && modifier.instanceId === card.id && modifier.amount > 0 && modifierActive(state, modifier));
-    return price && card.resources >= price.amount ? [{ card, price }] : [];
+    if (price && card.resources >= price.amount) return [{ card, price, deck: false }];
+    const discard = state.modifiers.find((modifier) => modifier.stat === "readyDiscards" && modifier.instanceId === card.id && modifier.amount > 0 && modifierActive(state, modifier));
+    return discard && canPayReadyDiscard(state, card.id) ? [{ card, price: discard, deck: true }] : [];
   });
   if (payers.length === 0) return null;
   let next: ScenarioState = { ...state, window: null, modifiers: [...state.modifiers, { instanceId: "table", sourceId: "table", stat: "readyAsked", amount: 1, until: "endOfPhase" }] };
   // The oldest card's question is asked first, so its frame is pushed last.
-  for (const { card, price } of [...payers].reverse()) {
+  for (const { card, price, deck } of [...payers].reverse()) {
     const source = next.cards[price.sourceId];
-    const record = source ? effectsOf(ctx, source.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "readyPayment")) : undefined;
-    const choose = readyPaymentChoice(price.amount);
+    const stat = deck ? "readyDiscards" : "readyPayment";
+    const record = source ? effectsOf(ctx, source.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === stat)) : undefined;
+    const choose = deck ? readyDiscardChoice() : readyPaymentChoice(price.amount);
     next = pushEffectFrame(
       next,
       {

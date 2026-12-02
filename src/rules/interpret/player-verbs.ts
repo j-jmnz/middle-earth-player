@@ -25,6 +25,7 @@ import { flagged, inPlay, livingSeats, updateCard, withSeat, withThreat } from "
 import { facedownShadow } from "../families/defense/shadow.ts";
 import { printedOf, scenarioOwned, type PrintedCard } from "../core/printed.ts";
 import { readyBarred, readyPatch } from "../core/holder-classes.ts";
+import { readyAfterDiscard, readyDiscardPrice } from "../families/nightmare/ready-discard.ts";
 import { titleBarred } from "../families/nightmare/guards.ts";
 import { shadowCardsLocked } from "../families/nightmare/pick.ts";
 import { patchTop, topFrame } from "../windows/windows.ts";
@@ -358,10 +359,13 @@ export function readyChangesNothing(state: ScenarioState, id: string, byPlayerCa
 }
 
 // A card readies or exhausts, and the Responses that hear it are told ("After ~ readies", "After ~ exhausts").
-export function readyCard(state: ScenarioState, id: string, byPlayerCard = false, cards?: ReadonlyMap<string, PrintedCard>): ScenarioState {
+export function readyCard(state: ScenarioState, id: string, byPlayerCard = false, cards?: ReadonlyMap<string, PrintedCard>, paying = false): ScenarioState {
   const card = state.cards[id];
   if (!card || readyChangesNothing(state, id, byPlayerCard, cards)) return state;
-  return queueEvent(updateCard(state, id, readyPatch(state, id)), { trigger: "readied", seat: card.controller, cardId: id, ...(byPlayerCard ? { byPlayerCard: true } : {}) });
+  // A hero that readies only when its controller discards from his deck (Paralyzing Fear, 903925:A:2) readies when its controller has said yes (`paying`, the refresh phase's question); with too few cards, or in any other ready, it stays exhausted: the controller never discards unasked.
+  const paid = paying ? readyAfterDiscard(state, id) : readyDiscardPrice(state, id) > 0 ? null : state;
+  if (paid == null) return state;
+  return queueEvent(updateCard(paid, id, readyPatch(paid, id)), { trigger: "readied", seat: card.controller, cardId: id, ...(byPlayerCard ? { byPlayerCard: true } : {}) });
 }
 
 export function exhaustCard(state: ScenarioState, id: string): ScenarioState {

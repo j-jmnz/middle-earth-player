@@ -18,6 +18,8 @@ import { createOutOfPlayDecks, discardEliminatedDecks, revealOutOfPlay, shuffleH
 import { capRefresh } from "./refresh-cap.ts";
 import { revealChosenFromDiscard } from "./reveal-chosen.ts";
 import { inOwnSurgeChain } from "./surge-chain.ts";
+import { darkPathwaySurge, attackBar, defenseBar } from "./nightmare-bars.ts";
+import { engageEachDiscarded, engageSeatOfKeyOrGuardian, putTopmostEnemyFromDiscard, removeAllEnemyTime, removeAllEnemyTimeUnpayable } from "./nightmare-moves.ts";
 import { removeTimeFromQuest } from "./time.ts";
 import { announceAlliesOverLimit, announceTrialKey, engageSeats } from "./trial-sweeps.ts";
 import { addInPlayToVictory, addPickedToStaging, advanceToChosenStage, attachPickedToPrevious, pickSetAside, revealFromVictory, shufflePickedIntoBottom } from "./trials.ts";
@@ -72,6 +74,15 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return placeDestroyedUnder(state, instruction, focus);
     case "ExcessToActiveLocation":
       return state.pendingAttack ? { ...state, pendingAttack: { ...state.pendingAttack, excessToActive: currentCause(steps, UNATTRIBUTED) } } : state;
+    case "PutTopmostEnemyFromDiscard":
+      return putTopmostEnemyFromDiscard(state, instruction, focus, ctx, steps);
+    case "EngageEachDiscarded":
+      return engageEachDiscarded(state, focus, ctx, steps);
+    case "EngageSeatOfKeyOrGuardian":
+      return engageSeatOfKeyOrGuardian(state, instruction, focus, ctx, steps);
+    case "RemoveAllEnemyTime":
+      return removeAllEnemyTime(state, ctx);
+    case "FirstTreacheryWithoutSurgeSurges":
     case "EngageCaptiveHolder":
     case "EngageSeat":
     case "BuryDamagedLocations":
@@ -81,4 +92,4 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
   }
 }
 
-export const manifest: RulesFamily = { name: "ring-maker", verbs: ["NoteEncounterDiscards", "RemoveTimeFromQuest", "DrawSelfIntoHand", "EngageTopDiscarded", "CreateOutOfPlayDecks", "ShuffleIntoOutOfPlayDecks", "RevealOutOfPlay", "ShuffleHandCardIntoOutOfPlay", "ReturnAttachedEnemy", "RevealChosenFromDiscard", "CapRefresh", "EngageCaptiveHolder", "AdvanceToChosenStage", "PickSetAside", "AttachPickedToPrevious", "AddPickedToStaging", "ShufflePickedIntoBottom", "RevealFromVictory", "AddInPlayToVictory", "EngageSeat", "AttackNalir", "EliminateAtLevel", "TriggerScour", "BuryDamagedLocations", "PlaceRandomHandUnder", "PlaceDestroyedUnder", "ExcessToActiveLocation"], run, settle: { sweep: (state, ctx, steps) => buryDamaged(announceThreatZero(announceAlliesOverLimit(announceTrialKey(engageSeats(discardEliminatedDecks(engageCaptiveHolders(state, ctx, steps)), ctx, steps), ctx), ctx), ctx), ctx, steps) }, deckReset: { hold: inOwnSurgeChain } };
+export const manifest: RulesFamily = { name: "ring-maker", verbs: ["NoteEncounterDiscards", "RemoveTimeFromQuest", "DrawSelfIntoHand", "EngageTopDiscarded", "CreateOutOfPlayDecks", "ShuffleIntoOutOfPlayDecks", "RevealOutOfPlay", "ShuffleHandCardIntoOutOfPlay", "ReturnAttachedEnemy", "RevealChosenFromDiscard", "CapRefresh", "EngageCaptiveHolder", "AdvanceToChosenStage", "PickSetAside", "AttachPickedToPrevious", "AddPickedToStaging", "ShufflePickedIntoBottom", "RevealFromVictory", "AddInPlayToVictory", "EngageSeat", "AttackNalir", "EliminateAtLevel", "TriggerScour", "BuryDamagedLocations", "PlaceRandomHandUnder", "PlaceDestroyedUnder", "ExcessToActiveLocation", "PutTopmostEnemyFromDiscard", "EngageEachDiscarded", "EngageSeatOfKeyOrGuardian", "RemoveAllEnemyTime", "FirstTreacheryWithoutSurgeSurges"], run, settle: { sweep: (state, ctx, steps) => buryDamaged(announceThreatZero(announceAlliesOverLimit(announceTrialKey(engageSeats(discardEliminatedDecks(engageCaptiveHolders(state, ctx, steps)), ctx, steps), ctx), ctx), ctx), ctx, steps) }, deckReset: { hold: inOwnSurgeChain }, revealed: darkPathwaySurge, combat: { attack: attackBar, defense: defenseBar }, travel: { unpayable: (state, instruction, ctx) => removeAllEnemyTimeUnpayable(state, instruction, ctx) } };

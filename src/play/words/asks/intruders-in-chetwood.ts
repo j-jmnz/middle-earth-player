@@ -50,4 +50,15 @@ export const ASKS: Readonly<Record<string, Ask>> = {
 
   // 10156:A:2 (campaign Setup): each player in turn may trade damage on Protect the Innocent for resources.
   "10156:campaignSetup:1 @2 TradeDamageForResources": { owned: true, note: "Protect the Innocent holds {held} of 10 damage; placing 4 makes {made}. You may place 4 damage on it to add 1 resource to each hero you control. The players lose at 10.", bind: { held: { stat: "damage", ofNamed: "Protect the Innocent" }, made: { stat: "damage", ofNamed: "Protect the Innocent", plus: 4 } }, labels: { trade: "Place 4 damage on Protect the Innocent, add 1 resource to each of your heroes", keep: "Place no damage" } },
+
+  // 903707:A:1 (Nightmare, When Revealed): the first player decides for the table, then each player deals the damage to a character of his own.
+  "903707:whenRevealed:1 @1 search": { label: "Search the encounter deck, discard pile and victory display for Orc Rearguard and reveal it" },
+  "903707:whenRevealed:1 @1 damage": { label: "Each player deals 4 damage to a character he controls" },
+  "903707:whenRevealed:1 @1.damage.0 AssignDamage": { owned: true, note: "A Great Host: choose a character you control to take 4 damage.", verb: "Assign" },
+
+  // 903708:A:1 (Nightmare, When Revealed): the first player decides for the table.
+  "903708:whenRevealed:1 @0 SearchMove": { note: "Kill Them!: search the encounter deck, discard pile and victory display for an Orc War Party. Add it to the staging area.", verb: "Add" },
+  "903708:whenRevealed:1 @2 remove": { label: "Remove all progress from the main quest card" },
+  "903708:whenRevealed:1 @2 attack": { label: "Each Orc War Party in the staging area attacks the player with the highest threat" },
+  "903708:whenRevealed:1 @2.attack.0 PickHighestThreat": { note: "Kill Them!: the players tie for the highest threat. Choose the player each Orc War Party in the staging area attacks.", verb: "Choose" },
 };

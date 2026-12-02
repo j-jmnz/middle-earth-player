@@ -4,7 +4,7 @@
 import type { RulesFamily } from "../../interpret/family-manifest.ts";
 import type { CardRef, Effect, Instruction } from "../../../catalog/boundary.ts";
 
-import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
+import { frameScope, hostOf, refCard, resolveAmount } from "../../interpret/amounts.ts";
 import { markShort } from "../../interpret/effect-verbs.ts";
 import { askTarget } from "../../windows/choices.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -34,9 +34,10 @@ import { damageOncePerRound } from "./damage-once.ts";
 import { enemiesInPlay, excessToRanger, moveProgressToSelf, returnFromDiscardEngaged } from "./hon-verbs.ts";
 import { listenerInPlay } from "./guards.ts";
 import { attachCard, eventCondition, healEnemies, transferShadows } from "./angmar.ts";
+import { shuffleEachIntoPile } from "./orc-deck.ts";
 import { seatThreat } from "../play/hooks.ts";
 import { markPicked } from "../play/refs.ts";
-import { lastPicked } from "../../interpret/player-verbs.ts";
+import { lastPicked, readyCard } from "../../interpret/player-verbs.ts";
 import { putOnPileBottom } from "../wilderland/kings.ts";
 import { dealForAttack } from "../south/watcher.ts";
 import { currentQuestId } from "../wilderland/night-quest.ts";
@@ -63,6 +64,15 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return state;
     case "SetAsideFromDeck":
       return setAsideFromDeck(state, instruction.code);
+    case "ShuffleEachIntoPile":
+      return shuffleEachIntoPile(state, instruction);
+    case "Uncancelable":
+      return state;
+    case "ReadyAfterDiscard": {
+      // The "pay" answer of the refresh phase: the source's host readies after its controller discards (readyCard `paying`).
+      const host = hostOf(state, focus.sourceId);
+      return host ? readyCard(state, host, false, undefined, true) : state;
+    }
     case "EngageSetAside":
       return engageSetAside(state, instruction.code, focus, ctx, steps);
     case "PickLowestEngagement": {
@@ -352,4 +362,4 @@ function pickMost(
   return markPicked(state, chosen ?? "");
 }
 
-export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "PickHighestDefense", "MoveProgressToSelf", "ReturnFromDiscardEngaged", "ExcessToRanger", "DealRevealedAsShadow", "PutCopiesOnPileBottom", "AttachCard", "HealEnemies", "TransferShadows", "DiscardWhenDefeated"], run, condition: (state, condition, scope, ctx) => eventCondition(state, condition, scope, ctx) };
+export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "ShuffleEachIntoPile", "Uncancelable", "ReadyAfterDiscard", "PickHighestDefense", "MoveProgressToSelf", "ReturnFromDiscardEngaged", "ExcessToRanger", "DealRevealedAsShadow", "PutCopiesOnPileBottom", "AttachCard", "HealEnemies", "TransferShadows", "DiscardWhenDefeated"], run, pick: (_state, id, spec, at) => !spec.notSource || id !== at.sourceId, condition: (state, condition, scope, ctx) => eventCondition(state, condition, scope, ctx) };

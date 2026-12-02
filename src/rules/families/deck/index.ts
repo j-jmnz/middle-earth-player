@@ -40,7 +40,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "AddToX":
       return addToX(state, instruction, focus, ctx);
     case "ActAs":
-      return actAs(state, instruction);
+      return actAs(state, instruction, focus);
     case "PlayFrom":
       return playFrom(state, instruction, focus, ctx, steps);
     case "ReduceNextDoomed":

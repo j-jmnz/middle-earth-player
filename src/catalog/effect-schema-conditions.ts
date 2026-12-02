@@ -430,6 +430,9 @@ const atomSchema = z.discriminatedUnion("kind", [
   // The holder is in the staging area of the player `seat` or engaged with a player who shares it (mec108.create-staging-area): an encounter card's lasting effect on "each enemy" reaches the enemies of its own staging area only while the staging areas are separate. Engine use: the stat modifier
   // an encounter card's effect makes carries it; read while a stat is read (src/rules/core/modified-stat.ts).
   z.strictObject({ kind: z.literal("inArea"), seat: z.number().int().min(0) }),
+  // A stat modifier's: the holder is engaged with the player `seat` now, read each time the stat is read: an encounter card's lasting effect on "each Undead enemy engaged with you" reaches an enemy that engages the player later in the phase and leaves one that is no
+  // longer engaged with him (faq.lasting-effects). A record leaves `seat` out: the engine fills in the acting player's seat when the effect resolves; with none, any engaged holder holds.
+  z.strictObject({ kind: z.literal("holderEngaged"), seat: z.number().int().min(0).optional() }),
   // A stat modifier's: the holder is exhausted now, read each time the stat is read ("exhausted characters get -1 Willpower, -1 Attack, and -1 Defense", 132038:A:1; faq.lasting-effects).
   z.strictObject({ kind: z.literal("holderExhausted") }),
   // The sole attacker: exactly one character was declared as an attacker in the attack in progress ("declared as the only attacker", 143015:A:3; rr.step-6-8b). Read by the attack family.
@@ -483,8 +486,8 @@ export const conditionSchema = z.discriminatedUnion("kind", [
 
 export type Condition = z.infer<typeof conditionSchema>;
 
-export function isStatCondition(condition: Condition | undefined): condition is Extract<Condition, { kind: "versusHighEngagement" | "attacking" | "versusDefender" | "versusVictoryTrait" | "inArea" | "defendingAgainst" | "holderExhausted" }> {
-  return condition?.kind === "versusHighEngagement" || condition?.kind === "defendingAgainst" || condition?.kind === "attacking" || condition?.kind === "versusDefender" || condition?.kind === "versusVictoryTrait" || condition?.kind === "inArea" || condition?.kind === "holderExhausted";
+export function isStatCondition(condition: Condition | undefined): condition is Extract<Condition, { kind: "versusHighEngagement" | "attacking" | "versusDefender" | "versusVictoryTrait" | "inArea" | "defendingAgainst" | "holderExhausted" | "holderEngaged" }> {
+  return condition?.kind === "versusHighEngagement" || condition?.kind === "defendingAgainst" || condition?.kind === "attacking" || condition?.kind === "versusDefender" || condition?.kind === "versusVictoryTrait" || condition?.kind === "inArea" || condition?.kind === "holderExhausted" || condition?.kind === "holderEngaged";
 }
 
 export const when = { when: conditionSchema.optional() };
