@@ -324,7 +324,7 @@ export type ScenarioState = {
   questEnded?: readonly number[];
   // Progress a stage 3B turned into cards to discard from the encounter deck, until the progress step is over (families/breaking/progress.ts).
   progressOwed?: readonly { seat: number; amount: number }[];
-  stages: readonly { code: string; branch?: readonly string[]; look?: number; catchUp?: number; randomNext?: import("../../catalog/random-next.ts").RandomNext; attachedNext?: { code: string; then: string; otherwise: string }; deck?: true; ordered?: true }[];
+  stages: readonly { code: string; branch?: readonly string[]; look?: number; lookAny?: true; catchUp?: number; randomNext?: import("../../catalog/random-next.ts").RandomNext; attachedNext?: { code: string; then: string; otherwise: string }; deck?: true; ordered?: true }[];
   // The part number of the scenario's campaign card, in a campaign with XP (the amount `part`), and the campaign Setup instructions that resolve once the
   // quest card's Setup is done (ScenarioDefinition.afterSetup).
   part?: number;
@@ -346,8 +346,8 @@ export type ScenarioState = {
   // The codes of the stages the quest advanced to, in order. Kept only by a quest that branches (BranchStage), for a Resolution that
   // reads which branch was taken ("If stage 3B was Beorn's Path", 01129:B:1).
   stagesReached?: readonly string[];
-  // The defeated stage waits for the first player to choose the next one (LookAtStages): "due" until its record is pushed, "asking" while it runs.
-  stageChoice?: "due" | "asking";
+  // The defeated stage waits for the first player to choose the next one (LookAtStages): "due" until its record is pushed, "asking" while it runs, "ordering" once the stage is chosen and the first player orders the others for the bottom (LookAtStages `ordered`).
+  stageChoice?: "due" | "asking" | "ordering";
   // The final stage that holds the win (the flag `holdsWin`, 02106:B:2) was defeated and waits for its own Forced effect to win or reset the quest (`holdStage`, families/quest/branch.ts). Absent otherwise.
   stageHeld?: string;
   setup: readonly Instruction[];

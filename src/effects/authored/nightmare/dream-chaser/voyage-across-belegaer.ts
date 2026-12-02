@@ -15,8 +15,8 @@ const YOUR_SHIP: PickSpec = { type: "character", control: "you", trait: "Ship" }
 const READY_YOUR_SHIP: PickSpec = { type: "character", control: "you", trait: "Ship", state: "ready" };
 const READY_SHIP: PickSpec = { type: "character", control: "any", trait: "Ship", state: "ready", who: "firstPlayer" };
 const WARSHIP: PickSpec = { type: "enemy", control: "any", staging: true, names: ["Corsair Warship"] };
-// The Ship enemies: enemy cards of the Ship-enemy type. Sahír's Pursuer prints the Ship trait on an ENEMY card and is no ship (docs/scenarios/dream-chaser.md, Ships, sailing and the City of Corsairs).
-const SHIP_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, trait: "Ship", exceptNames: ["Sahír's Pursuer"] };
+// "Each Ship enemy" is every enemy with the Ship trait, Sahír's Pursuer included (ruling, docs/scenarios/dream-chaser/voyage-across-belegaer.md, Nightmare).
+const SHIP_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, trait: "Ship" };
 const QUEST_CARDS_WON: PickSpec = { type: "card", control: "any", from: "victory", questCardType: true };
 const CORSAIR_WARSHIP = "11058";
 
@@ -41,7 +41,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "904603:whenRevealed:1", cardCode: "904603", lines: ["904603:A:1"], timing: "whenRevealed", instructions: [{ verb: "SetHeadingWorst" }] },
   { id: "904603:constant:1", cardCode: "904603", lines: ["904603:B:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "sailingCancel", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   { id: "904603:forced:1", cardCode: "904603", lines: ["904603:B:3"], timing: "forced", trigger: "endOfPhase", condition: { kind: "all", conditions: [END_OF_QUEST, ON_COURSE] }, instructions: [{ verb: "AdvanceStage" }] },
-  { id: "904603:constant:2", cardCode: "904603", lines: ["904603:B:4"], timing: "constant", instructions: [{ verb: "LookAtStages", count: 3 }] },
+  { id: "904603:constant:2", cardCode: "904603", lines: ["904603:B:4"], timing: "constant", instructions: [{ verb: "LookAtStages", count: 3, ordered: true, anyHeading: true }] },
 
   // 904604 Brash Corsair. Each Ship objective the engaged player exhausts, by any cause, brings one immediate attack (the Corsair attacks only while engaged: with no engaged player there is none to exhaust).
   { id: "904604:forced:1", cardCode: "904604", lines: ["904604:A:1"], timing: "forced", trigger: "shipExhausted", subject: YOUR_SHIP, condition: { kind: "sourceIn", zone: "engaged" }, instructions: [{ verb: "ImmediateAttackBy", target: "self" }] },

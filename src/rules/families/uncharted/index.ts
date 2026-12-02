@@ -9,7 +9,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
 import { addCampaignResource, attachSetAsideTo, discardBottom, discardCostlier, discardEncounterTop, eachExhaustsOne, lookAtBottom, mayDiscardShadow, putSetAsideInPlay, removeWillpowerFromQuest, stageLooked, tradeDamageForThreat, travelUnpayable } from "./cards.ts";
 import { addFromGrottoDeck, flipDoubleSided, prepareGrottoDeck, resolveActiveForced } from "./grotto.ts";
-import { divertTravel, flipAsActive, limitAttackers, removeCommitted } from "./nightmare.ts";
+import { divertTravel, flipAsActive, limitAttackers, removeCommitted, turnSubjectBack } from "./nightmare.ts";
 import { addLostIslands, addSetAside, addStageProgress, flip, lookAtFacedown, prepareDeck, scramble } from "./deck.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -29,7 +29,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "AddSetAsideLostIsland":
       return addSetAside(state, instruction, focus, ctx);
     case "ScrambleUncharted":
-      return scramble(state, steps, ctx);
+      return scramble(instruction.turnSubject === true ? turnSubjectBack(state, focus, ctx) : state, steps, ctx);
     case "FlipUnchartedAsActive":
       return flipAsActive(state, focus, ctx, steps);
     case "LimitAttackersToPickedCost":

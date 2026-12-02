@@ -37,6 +37,14 @@ export function divertTravel(state: ScenarioState, ctx: ReduceContext, locationI
   return next;
 }
 
+/** ScrambleUncharted `turnSubject` (904701:A:3): the location the players would travel to returns to the staging area on its Lost Island side (a Shrine flipped there by Calphon's Folly lies on its real side), bare of progress, before the Lost Islands are shuffled. */
+export function turnSubjectBack(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {
+  const id = refCard(state, "subject", frameScope(state, focus.seat, focus.sourceId));
+  const card = id ? state.cards[id] : undefined;
+  if (!id || !card || card.face !== "A" || !state.staging.includes(id) || !printedOf(ctx.cards, card.code).keywords.uncharted) return state;
+  return updateCard(state, id, { face: "B", progress: 0 });
+}
+
 /** FlipUnchartedAsActive (904712:A:1): see the verb's schema entry. */
 export function flipAsActive(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const id = refCard(state, "picked", frameScope(state, focus.seat, focus.sourceId));

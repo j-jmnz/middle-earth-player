@@ -15,19 +15,22 @@ const ELITE = ["Captain Sahír", "Na'asiyah"] as const;
 const SAHIR = "11076";
 const NAASIYAH = "11078";
 const DREAM_CHASER_CODE = "11039";
+// A defended attack and an Aflame location in play: only the damage of a defended attack goes to the location (904811:A:2, "instead of the defending character").
+const DEFENDED_WITH_AFLAME: Condition = { kind: "all", conditions: [{ kind: "undefended", is: false }, { kind: "canPick", pick: AFLAME }] };
 const ANY_CHARACTER: PickSpec = { type: "character", control: "any" };
 
 // The records with their copies made. The shipped ledger the copies test reads holds no Nightmare line, so the records the app loads are plain clones; this list keeps the copy bookkeeping for the test of this box (src/rules/families/aflame/nightmare.test.ts), which reads the lines from data/printed.
 export const WITH_COPIES: readonly Effect[] = withCopies(
   [
-    // 904801 Raid on the Grey Havens Nightmare. A:2: Captain Sahír and Na'asiyah cannot have attachments while in play. A:3 (Setup; a Nightmare Setup line with a ForEachPlayer step goes down as frames after the quest card's Setup, src/rules/families/nightmare/setup.ts): the Dream-chaser, which the scenario's piles stage, goes back into the encounter deck; each player in player order searches the deck for a different unique location and adds it to the
-    // staging area, the first player's search taking the Dream-chaser (a lone player takes it: the game is as the standard one). The quest card's Setup shuffles the deck at its end.
+    // 904801 Raid on the Grey Havens Nightmare. A:2: Captain Sahír and Na'asiyah cannot have attachments while in play. A:3 (Setup; its searches replace the quest card's \"add Dream-chaser\" step, so they run before the quest card's Aflame discard: the record is a `duringSetup` Forced effect, whose frames go down on top of the quest card's Setup frames and resolve first, src/rules/families/nightmare/setup.ts): the Dream-chaser, which the scenario's piles stage, goes back into the encounter deck; each player in player order searches the deck for a different unique location and adds it to the
+    // staging area, the first player's search taking the Dream-chaser (a lone player takes it: the game is as the standard one). The deck is shuffled when the searches end, and the quest card's Setup then shuffles it again and discards for Aflame.
     { id: "904801:constant:1", cardCode: "904801", lines: ["904801:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotHaveAttachments", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true, names: [...ELITE] } }] },
     {
-      id: "904801:setup:1",
+      id: "904801:forced:1",
       cardCode: "904801",
       lines: ["904801:A:3"],
-      timing: "setup",
+      timing: "forced",
+      trigger: "duringSetup",
       instructions: [
         { verb: "ReturnStagedToDeck", code: DREAM_CHASER_CODE },
         { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "SearchMove", type: "location", unique: true, to: "staging", different: true, deckOnly: true, require: DREAM_CHASER_CODE }] },
@@ -98,7 +101,7 @@ export const WITH_COPIES: readonly Effect[] = withCopies(
       timing: "forced",
       trigger: "damaged",
       subject: "self",
-      instructions: [{ verb: "Repeat", times: { stat: "damage", of: "self" }, instructions: [{ verb: "Pick", pick: { ...ANY_CHARACTER, different: true, who: "firstPlayer" }, when: { kind: "canPick", pick: { ...ANY_CHARACTER, different: true } } }, { verb: "DamageCard", amount: 1, target: "picked", when: { kind: "canPick", pick: { ...ANY_CHARACTER, different: true } } }] }],
+      instructions: [{ verb: "Repeat", times: { stat: "damage", of: "self" }, instructions: [{ verb: "Pick", pick: { ...ANY_CHARACTER, different: true, who: "firstPlayer" } }, { verb: "DamageCard", amount: 1, target: "picked" }] }],
     },
 
     // 904810 Sudden Assault. A:1: each player in player order deals 2 damage to an Aflame location in play or reveals 1 encounter card; the damage is offered only with an Aflame location. A:2 (Shadow): the defending player deals 2 damage to an Aflame location in play, or the attacker makes an additional attack after this one.
@@ -141,9 +144,9 @@ export const WITH_COPIES: readonly Effect[] = withCopies(
       ],
     },
 
-    // 904811 Infiltration. A:1: 1 resource from each hero in play is spread evenly over the Raiders in play or set aside. A:2 (Shadow): the damage of this attack goes on an Aflame location in play the defending player picks (the character takes it as usual with none).
+    // 904811 Infiltration. A:1: 1 resource from each hero in play is spread evenly over the Raiders in play or set aside. A:2 (Shadow): the damage of a defended attack goes on an Aflame location in play the defending player picks (the character takes it as usual with none or when undefended).
     { id: "904811:whenRevealed:1", cardCode: "904811", lines: ["904811:A:1"], timing: "whenRevealed", instructions: [{ verb: "SpreadHeroResources" }] },
-    { id: "904811:shadow:1", cardCode: "904811", lines: ["904811:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: AFLAME, when: { kind: "canPick", pick: AFLAME } }, { verb: "SendAttackDamageToPicked", when: { kind: "canPick", pick: AFLAME } }] },
+    { id: "904811:shadow:1", cardCode: "904811", lines: ["904811:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: AFLAME, when: DEFENDED_WITH_AFLAME }, { verb: "SendAttackDamageToPicked", when: DEFENDED_WITH_AFLAME }] },
   ],
   { pool: BASE_EFFECTS },
 );

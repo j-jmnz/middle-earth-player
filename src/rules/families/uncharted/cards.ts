@@ -101,12 +101,13 @@ function deckSeat(state: ScenarioState, focus: Focus, who: "actor" | "firstPlaye
 /** LookAtBottom: the bottom `count` cards of a deck are shown to the actor; they are the cards the effect looked at, the bottom card the picked one. */
 export function lookAtBottom(state: ScenarioState, instruction: Verb<"LookAtBottom">, focus: Focus, ctx: ReduceContext): ScenarioState {
   const count = instruction.count == null ? 1 : resolveAmount(state, instruction.count, frameScope(state, focus.seat, focus.sourceId), ctx);
-  const owner = deckSeat(state, focus, instruction.deck === "picked" ? "picked" : "actor");
+  const owner = deckSeat(state, focus, instruction.deck === "picked" ? "picked" : instruction.deck === "firstPlayer" ? "firstPlayer" : "actor");
+  const looker = instruction.deck === "firstPlayer" ? state.firstPlayer : focus.seat;
   const ids = instruction.deck === "encounter" ? state.encounterDeck.slice(-count) : owner == null ? [] : (state.seats[owner]?.deck ?? []).slice(-count);
   const data = effectData(state);
   const noted = data ? patchTop(state, { data: { ...data, looked: ids, picked: [...(data.picked ?? []), ...ids.slice(-1)] } }) : state;
   if (ids.length === 0) return noted;
-  return { ...noted, window: { kind: "look", seat: focus.seat, cardIds: ids }, activeSeat: focus.seat, passed: [] };
+  return { ...noted, window: { kind: "look", seat: looker, cardIds: ids }, activeSeat: looker, passed: [] };
 }
 
 /** DiscardBottom: the bottom card of the deck goes to its owner's discard pile; the effect remembers it, for the card's printed cost. */

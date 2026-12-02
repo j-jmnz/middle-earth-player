@@ -101,6 +101,8 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 // LookAtStages (families/quest/order.ts): the first player looks at the top stages of the quest deck and chooses the one the quest advances to; the
 // others go to the bottom of the deck; with `bottom` (Mount Gundabad) the stage chosen goes to the bottom and the quest advances to the top of the deck. A deck of one stage goes without asking. Null outside the frame the defeated stage pushed.
 function lookAtStages(state: ScenarioState, instruction: Verb<"LookAtStages">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  // The stage is chosen and the others lie under it: the first player names the one placed on the bottom first (ALeP 3.038: an order the card does not name is the first player's).
+  if (state.stageChoice === "ordering") return orderBottom(state, instruction, focus, ctx, steps);
   if (state.stageChoice !== "asking") return state;
   const looked = lookedStages(state, instruction.count);
   const chosen = focus.chosen ?? (looked.length === 1 ? looked[0] : undefined);
@@ -108,7 +110,22 @@ function lookAtStages(state: ScenarioState, instruction: Verb<"LookAtStages">, f
     const cause = currentCause(steps, UNATTRIBUTED);
     return askTarget(state, { instruction, seat: focus.seat, chosen: null, cause }, looked);
   }
+  if (instruction.ordered === true && !instruction.bottom && looked.length > 2) {
+    const put = { ...state, questDeck: [chosen, ...state.questDeck.filter((id) => id !== chosen)], stageChoice: "ordering" as const };
+    return orderBottom(put, instruction, { ...focus, chosen: undefined }, ctx, steps);
+  }
   return advanceAndReveal(instruction.bottom ? bottomStage(state, chosen) : keepStage(state, looked, chosen), ctx, steps);
+}
+
+// The chosen stage is on top of the quest deck and the other looked-at stages follow it: the answer goes to the bottom first, the rest after it in their order.
+function orderBottom(state: ScenarioState, instruction: Verb<"LookAtStages">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const [top, ...rest] = lookedStages(state, instruction.count);
+  const first = focus.chosen;
+  if (!top || !first || !rest.includes(first)) {
+    const cause = currentCause(steps, UNATTRIBUTED);
+    return askTarget(state, { instruction, seat: focus.seat, chosen: null, cause }, rest);
+  }
+  return advanceAndReveal(keepStage(state, [top, first, ...rest.filter((id) => id !== first)], top), ctx, steps);
 }
 
 function withModifier(state: ScenarioState, modifier: Modifier): ScenarioState {

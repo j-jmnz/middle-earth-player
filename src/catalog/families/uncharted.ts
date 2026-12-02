@@ -20,7 +20,7 @@ const VERBS = [
   z.strictObject({ verb: z.literal("AddSetAsideLostIsland"), code: z.string().min(1), ...when }),
   // "Remove all progress from each Uncharted location in the staging area and shuffle them so that the players do not know which one is which" (11026:A:1, 11035:A:2): each
   // Lost Island in the staging area loses its progress and the seed shuffles their places in the staging area among themselves.
-  z.strictObject({ verb: z.literal("ScrambleUncharted"), ...when }),
+  z.strictObject({ verb: z.literal("ScrambleUncharted"), turnSubject: z.literal(true).optional(), ...when }),
   // "Flip it over" (11030:B:3 and the other Lost Island sides, dcce.uncharted): the card (the source by default) turns to its other side, loses all progress, and is announced
   // as flipped over, which the Forced effects "After ~ is flipped over while active" hear.
   z.strictObject({ verb: z.literal("FlipUncharted"), target: z.enum(["self", "picked", "subject"]).optional(), ...when }),
@@ -60,9 +60,9 @@ const VERBS = [
   z.strictObject({ verb: z.literal("KeepCampaignCard"), ...when }),
   // "Place 1 resource on the campaign card" (11181:A:4): the campaign card in play gains `amount` resource tokens.
   z.strictObject({ verb: z.literal("AddCampaignResource"), amount: positiveAmountSchema, ...when }),
-  // "Look at the bottom card of your deck" / "the bottom 5 cards" (110013:A:2, 110013:B:3): the deck of the actor, or of the last picked player (`picked`), shown in a look
+  // "Look at the bottom card of your deck" / "the bottom 5 cards" (110013:A:2, 110013:B:3): the deck of the actor, of the first player (`firstPlayer`, 904709:A:1: whoever attacks) or of the last picked player (`picked`), shown in a look
   // window. The cards shown are the ones the effect looked at, the bottom one the picked card, so a Pick with `looked` and SwapPicked can switch one with a card in hand.
-  z.strictObject({ verb: z.literal("LookAtBottom"), count: positiveAmountSchema.optional(), deck: z.enum(["own", "picked", "encounter"]).optional(), ...when }),
+  z.strictObject({ verb: z.literal("LookAtBottom"), count: positiveAmountSchema.optional(), deck: z.enum(["own", "picked", "encounter", "firstPlayer"]).optional(), ...when }),
   // "Discard the bottom card of your deck" (11033:A:2, 11034:A:1, 11071:A:2, 11070:A:2): the bottom card of the deck of `who` (the actor; the first player) goes to its owner's discard pile, announced as discarded from the deck, and the effect remembers it, so the condition `discardedCost` can read its printed cost.
   verbFlags(z.strictObject({ verb: z.literal("DiscardBottom"), who: z.enum(["actor", "firstPlayer"]).optional(), ...when }), { runsInFrame: true }),
   // "Then, he discards each card in his hand with a printed cost higher than that of the discarded card" (11034:A:1): from the hand of `who`, each card whose printed cost is higher

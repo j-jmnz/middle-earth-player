@@ -20,7 +20,7 @@ export const WITH_COPIES: readonly Effect[] = withCopies(
     // 904701 The Fate of Númenor Nightmare. A:2: no progress can be placed on a location in the staging area that is not Uncharted (a Lost Island is; a location flipped to its real side is not). A:3: when the players would travel to the Shrine with 3 or fewer double-sided
     // locations in the victory display, the travel does not happen: the Shrine stays in the staging area on its Lost Island side (it lies there until it becomes active), the Lost Islands lose their progress and their places are shuffled, and the players choose a location to travel to again.
     { id: "904701:constant:1", cardCode: "904701", lines: ["904701:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "noProgressPlaced", amount: 1, until: "whileSourceInPlay", holders: { type: "location", control: "any", stagingOnly: true, uncharted: false } }] },
-    { id: "904701:forced:1", cardCode: "904701", lines: ["904701:A:3"], timing: "forced", trigger: "wouldTravel", subject: SHRINE, condition: { kind: "count", pick: DOUBLE_SIDED_WON, max: 3 }, instructions: [{ verb: "ScrambleUncharted" }] },
+    { id: "904701:forced:1", cardCode: "904701", lines: ["904701:A:3"], timing: "forced", trigger: "wouldTravel", subject: SHRINE, condition: { kind: "count", pick: DOUBLE_SIDED_WON, max: 3 }, instructions: [{ verb: "ScrambleUncharted", turnSubject: true }] },
 
     // 904702 Shrine to Morgoth, 904703 Cursed Temple, 904704 Drowned Graves, 904705 Flooded Ruins, 904706 Lush Jungle: the lines of the standard cards.
     copyLines("11027", "904702", "A:1", "A:2", "B:2", "B:3", "B:4"),
@@ -44,7 +44,7 @@ export const WITH_COPIES: readonly Effect[] = withCopies(
     copyLines("11027", "904708", "B:2", "B:3", "B:4"),
 
     // 904709 Guardian of the Golden King. A:1: after attackers are declared against it, the first player looks at the bottom card of his deck and removes attackers until only as many are left as its printed cost (the removed stay exhausted); with an empty deck nothing is looked at or removed.
-    { id: "904709:forced:1", cardCode: "904709", lines: ["904709:A:1"], timing: "forced", trigger: "attackersDeclared", subject: "self", instructions: [{ verb: "LookAtBottom", count: 1, deck: "own" }, { verb: "LimitAttackersToPickedCost" }] },
+    { id: "904709:forced:1", cardCode: "904709", lines: ["904709:A:1"], timing: "forced", trigger: "attackersDeclared", subject: "self", instructions: [{ verb: "LookAtBottom", count: 1, deck: "firstPlayer" }, { verb: "LimitAttackersToPickedCost" }] },
 
     // 904710 Overgrown Steps. A:1: in the staging area it gives each Uncharted location there +1 Threat. A:2 (Travel): each player raises his threat by 2.
     { id: "904710:constant:1", cardCode: "904710", lines: ["904710:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "threat", amount: 1, until: "whileSourceInPlay", holders: STAGED_LOST_ISLAND }] },

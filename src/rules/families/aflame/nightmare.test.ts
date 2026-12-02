@@ -43,11 +43,18 @@ describe("Elite Marauder (904805:A:1)", () => {
 });
 
 describe("Infiltration (904811)", () => {
-  it("A:2 sends the damage of the attack to an Aflame location in play, all to one card, and none to the character", () => {
-    const { run, made } = raidFight(world, INFILTRATION, CODES.umbar, { staging: [CODES.piers] }, { undefended: true });
+  it("A:2 sends the damage of a defended attack to an Aflame location in play, all to one card, and none to the defending character", () => {
+    const { run, made } = raidFight(world, INFILTRATION, CODES.umbar, { staging: [CODES.piers] });
     const damage = [CODES.piers, CODES.dreamChaser].reduce((sum, code) => sum + (cardOf(run.state, code)?.damage ?? 0), 0);
     expect(damage).toBeGreaterThan(0);
     expect(run.state.cards[made.hero]?.damage).toBe(0);
+  });
+
+  it("A:2 leaves the damage of an undefended attack to the player's hero, as usual (ruling 4: only a defended attack's damage goes to the location)", () => {
+    const { run, made } = raidFight(world, INFILTRATION, CODES.umbar, { staging: [CODES.piers] }, { undefended: true });
+    const damage = [CODES.piers, CODES.dreamChaser].reduce((sum, code) => sum + (cardOf(run.state, code)?.damage ?? 0), 0);
+    expect(damage).toBe(0);
+    expect(run.state.cards[made.hero]?.damage).toBeGreaterThan(0);
   });
 
   it("A:1 takes 1 resource from each hero and spreads them as evenly as possible among the Raiders in play and set aside", () => {
