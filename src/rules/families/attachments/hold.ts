@@ -7,7 +7,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import { CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, heldBy } from "../../core/holder-classes.ts";
 import { isLocationCard, printedOf, type PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { heldAmount, inPlay, modifierActive, updateCard } from "../../core/state.ts";
+import { inPlay, modifierActive, updateCard } from "../../core/state.ts";
 import { orcsStagingRaise } from "../haradrim/orcs-values.ts";
 
 // The cards attached to a host that an enemy's destruction or a quest card's defeat is announced to: the player cards in play
@@ -71,46 +71,51 @@ export function textBlank(state: ScenarioState, id: string, cards: ReadonlyMap<s
 // The total Threat in the staging area less the table's lessStagingThreat modifiers ("reduce the total Threat in the staging
 // area by X"), not below 0.
 export function withStagingThreat(state: ScenarioState, total: number, cards: ReadonlyMap<string, PrintedCard>): number {
-  const less = heldAmount(state, "table", "lessStagingThreat");
-  // "Raise the total Threat in the staging area by X" (moreStagingThreat, families/dungeon.ts); one counting the allies in a discard pile is read live (faq.lasting-effects), as is the Orcs' area's total Threat (orcsInStagingThreat, 17046:A:1).
-  const more = heldAmount(state, "table", "moreStagingThreat") + liveAllyRaise(state, cards) + liveScoutRaise(state, cards) + liveDeadRaise(state) + liveFirstHandRaise(state) + orcsStagingRaise(state, cards);
+  // One pass over the modifiers (every game reads the staging Threat often): the table's less and more amounts and the counts of the live raises, each a modifier with a flag on it.
+  // "Raise the total Threat in the staging area by X" (moreStagingThreat, families/dungeon.ts); one counting the allies in a discard pile, the damage on Dead Villagers (06069, 902406:A:1), the Scout enemies (00013:A:1) or the cards in the first player's hand (903607:A:1)
+  // is read live (faq.lasting-effects), as is the Orcs' area's total Threat (orcsInStagingThreat, 17046:A:1).
+  let less = 0;
+  let more = 0;
+  let dead = 0;
+  let hand = 0;
+  let scouts = 0;
+  for (const modifier of state.modifiers) {
+    if (modifier.stat === "lessStagingThreat") {
+      if (modifier.instanceId === "table" && modifierActive(state, modifier)) less += modifier.amount;
+      continue;
+    }
+    if (modifier.stat !== "moreStagingThreat" || !modifierActive(state, modifier)) continue;
+    if (modifier.instanceId === "table") more += modifier.amount;
+    if (modifier.liveDeadDamage === true) dead += 1;
+    if (modifier.liveFirstHand === true) hand += 1;
+    if (modifier.liveScouts === true) scouts += 1;
+    if (modifier.allyDiscardSeat != null) more += alliesInDiscard(state, modifier.allyDiscardSeat, cards);
+  }
+  more += liveRaises(state, cards, dead, hand, scouts) + orcsStagingRaise(state, cards);
   return less === 0 && more === 0 ? total : Math.max(0, total + more - less);
 }
 
-// The live part of the table's moreStagingThreat that counts the damage tokens on Dead Villagers (06069, 902406:A:1): 1 for each token, for each such modifier while it holds.
-function liveDeadRaise(state: ScenarioState): number {
-  const raises = state.modifiers.filter((modifier) => modifier.stat === "moreStagingThreat" && modifier.liveDeadDamage === true && modifierActive(state, modifier)).length;
-  if (raises === 0) return 0;
-  const dead = Object.values(state.cards).find((instance) => instance.code === "06069" && inPlay(instance.zone));
-  return raises * (dead?.damage ?? 0);
-}
-
-// The live part of the table's moreStagingThreat that counts the cards in the first player's hand (903607:A:1), for each such modifier while it holds.
-function liveFirstHandRaise(state: ScenarioState): number {
-  const raises = state.modifiers.filter((modifier) => modifier.stat === "moreStagingThreat" && modifier.liveFirstHand === true && modifierActive(state, modifier)).length;
-  return raises === 0 ? 0 : raises * (state.seats[state.firstPlayer]?.hand.length ?? 0);
-}
-
-// The live part of the table's moreStagingThreat that counts Scout enemies (00013:A:1): 1 for each enemy with the Scout trait in the staging area or engaged with a player, for each such modifier while it holds.
-function liveScoutRaise(state: ScenarioState, cards: ReadonlyMap<string, PrintedCard>): number {
-  const raises = state.modifiers.filter((modifier) => modifier.stat === "moreStagingThreat" && modifier.liveScouts === true && modifierActive(state, modifier)).length;
-  if (raises === 0) return 0;
-  let scouts = 0;
-  for (const instance of Object.values(state.cards)) {
-    if ((instance.zone === "staging" || instance.zone === "engaged") && printedOf(cards, instance.code).type === "enemy" && printedOf(cards, instance.code).traits.includes("Scout")) scouts += 1;
-  }
-  return raises * scouts;
-}
-
-// The live part of the table's moreStagingThreat: 1 for each ally in the discard pile of the seat a RaiseStagingThreat `live` named, while it holds.
-function liveAllyRaise(state: ScenarioState, cards: ReadonlyMap<string, PrintedCard>): number {
+// What the live raises count: 1 for each damage token on Dead Villagers, each card in the first player's hand and each Scout enemy in the staging area or engaged, for each modifier that holds.
+function liveRaises(state: ScenarioState, cards: ReadonlyMap<string, PrintedCard>, dead: number, hand: number, scouts: number): number {
   let total = 0;
-  for (const modifier of state.modifiers) {
-    if (modifier.stat !== "moreStagingThreat" || modifier.allyDiscardSeat == null || !modifierActive(state, modifier)) continue;
-    for (const id of state.seats[modifier.allyDiscardSeat]?.discard ?? []) {
-      const instance = state.cards[id];
-      if (instance && printedOf(cards, instance.code).type === "ally") total += 1;
+  if (dead > 0) total += dead * (Object.values(state.cards).find((instance) => instance.code === "06069" && inPlay(instance.zone))?.damage ?? 0);
+  if (hand > 0) total += hand * (state.seats[state.firstPlayer]?.hand.length ?? 0);
+  if (scouts > 0) {
+    let found = 0;
+    for (const instance of Object.values(state.cards)) {
+      if ((instance.zone === "staging" || instance.zone === "engaged") && printedOf(cards, instance.code).type === "enemy" && printedOf(cards, instance.code).traits.includes("Scout")) found += 1;
     }
+    total += scouts * found;
+  }
+  return total;
+}
+
+// 1 for each ally in the discard pile of the seat a RaiseStagingThreat `live` named.
+function alliesInDiscard(state: ScenarioState, seat: number, cards: ReadonlyMap<string, PrintedCard>): number {
+  let total = 0;
+  for (const id of state.seats[seat]?.discard ?? []) {
+    const instance = state.cards[id];
+    if (instance && printedOf(cards, instance.code).type === "ally") total += 1;
   }
   return total;
 }
