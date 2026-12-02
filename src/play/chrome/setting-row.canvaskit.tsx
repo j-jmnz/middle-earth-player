@@ -8,13 +8,16 @@ import { View } from "react-native";
 import { SettingRow as PhoneSettingRow, SettingRows as PhoneSettingRows } from "./setting-row";
 import { TextButton } from "../../ui/buttons.tsx";
 import { releaseChecksOffered } from "../../ui/web/release-checks.ts";
+import { wakeLockOffered } from "../../ui/web/wake-lock.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
 
 export { ChoiceRow, SettingChoice } from "./setting-row";
 
-// The web app asks GitHub for no release, so it draws no Check for new versions row (src/ui/update/offer.canvaskit.ts).
+// The web app asks GitHub for no release, so it draws no Check for new versions row (src/ui/update/offer.canvaskit.ts), and no Keep screen awake row in a browser without the Screen Wake Lock.
 export function SettingRow(props: ComponentProps<typeof PhoneSettingRow>) {
   if (props.id === "checkUpdates" && !releaseChecksOffered()) return null;
+  // A browser with no Screen Wake Lock cannot keep the screen awake, so the web app draws no Keep screen awake row there.
+  if (props.id === "awake" && !wakeLockOffered()) return null;
   return <PhoneSettingRow {...props} />;
 }
 

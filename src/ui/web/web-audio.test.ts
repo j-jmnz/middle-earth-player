@@ -113,4 +113,24 @@ describe("web audio players", () => {
     dispatch("blur", win);
     expect(blurs).toBe(1);
   });
+
+  it("hears a hidden page as a blur and a shown page as a focus only where asked", () => {
+    const listeners: { type: string; handler: (event: { target: unknown }) => void }[] = [];
+    const doc = { visibilityState: "visible", addEventListener: (type: string, handler: (event: { target: unknown }) => void) => listeners.push({ type, handler }) };
+    const win = { addEventListener: () => undefined, removeEventListener: () => undefined, setTimeout: () => 0, document: doc };
+    const events: string[] = [];
+    const watching = browserPage(win as never, true);
+    watching.onWindow("blur", () => events.push("blur"));
+    watching.onWindow("focus", () => events.push("focus"));
+    const change = (state: string) => {
+      doc.visibilityState = state;
+      listeners.filter((each) => each.type === "visibilitychange").forEach((each) => each.handler({ target: doc }));
+    };
+    change("hidden");
+    change("visible");
+    expect(events).toEqual(["blur", "focus"]);
+    const before = listeners.length;
+    browserPage(win as never).onWindow("blur", () => events.push("never"));
+    expect(listeners.length).toBe(before);
+  });
 });

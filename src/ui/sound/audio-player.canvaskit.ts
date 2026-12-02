@@ -11,7 +11,7 @@ import { browserPage, webAudio, type Media, type Player } from "../web/web-audio
 
 export { setAudioModeAsync, type AudioPlayer };
 
-const page = typeof window === "undefined" ? null : browserPage(window);
+const page = typeof window === "undefined" ? null : browserPage(window, process.env.EXPO_PUBLIC_WEBAPP === "1");
 
 // `media` is private in expo-audio's types; it is the element the player plays.
 const wrap = webAudio(page, process.env.EXPO_PUBLIC_DESKTOP !== "1", (player) => (player as unknown as { media: Media }).media);

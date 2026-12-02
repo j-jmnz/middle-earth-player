@@ -26,4 +26,14 @@ describe("the settings search on the web", () => {
     expect(searchSettings("new versions", COMPUTER)).toEqual([]);
     expect(searchSettings("debug", COMPUTER).some((hit) => hit.kind === "setting" && hit.id === "debugTools")).toBe(true);
   });
+
+  it("finds Keep screen awake, and not in a web app whose browser has no Screen Wake Lock", () => {
+    expect(searchSettings("sleep lock", COMPUTER).some((hit) => hit.kind === "setting" && hit.id === "awake")).toBe(true);
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+    vi.stubGlobal("navigator", {});
+    expect(searchSettings("sleep lock", COMPUTER).some((hit) => hit.kind === "setting" && hit.id === "awake")).toBe(false);
+    vi.stubGlobal("navigator", { wakeLock: {} });
+    expect(searchSettings("sleep lock", COMPUTER).some((hit) => hit.kind === "setting" && hit.id === "awake")).toBe(true);
+    vi.unstubAllGlobals();
+  });
 });

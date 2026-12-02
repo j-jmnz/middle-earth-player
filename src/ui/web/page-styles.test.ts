@@ -35,4 +35,12 @@ describe("pageCss", () => {
     const view = readFileSync(new URL("../../../node_modules/expo-router/build/react-navigation/bottom-tabs/views/BottomTabView.js", import.meta.url), "utf8");
     expect(view).toContain("zIndex: isFocused ? 0 : -1");
   });
+
+  it("adds the web app's touch rules only for the web app", () => {
+    expect(pageCss(1)).not.toContain("overscroll-behavior");
+    const css = pageCss(1, true);
+    expect(css).toContain("html, body { overscroll-behavior: none; }");
+    expect(css).toContain("html { touch-action: manipulation; }");
+    expect(css).toContain('[data-testid="table"] { touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }');
+  });
 });

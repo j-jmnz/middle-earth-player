@@ -12,10 +12,13 @@
 //     there), and the navigator only puts it under (`z-index: -1` on its box, `inert` on its screen). A browser still paints it: four hidden hubs, each with a
 //     backdrop of fog layers wider than the window, were about 50 layers of over a megapixel that the page held for nothing, and a desktop Chromium left elements of
 //     the hub in front unpainted, though they still took clicks (user report, 2026-11-29). `visibility: hidden` keeps the hub's layout and its state and paints nothing.
+//   - The web app's touch rules (WEB_APP_CSS, web app build only): no double-tap zoom anywhere, no pinch zoom of the page and no long-press callout or text selection on the table, and no rubber-band
+//     scroll of the page behind the canvas. A screen keeps its own scroll and its own pinch (the card's picture zooms by pinch); only the page itself and the table are held still.
 // One stylesheet, written once and rewritten when the UI scale changes.
 import { RING_OFFSET, RING_WIDTH, ringRoom } from "../focus-ring-style.ts";
 import { tableSettings, type UiScaleOption } from "../table-settings.ts";
 import { touchSlop, uiFactor } from "../ui-scale.ts";
+import { startTouchGuards } from "./touch-guards.ts";
 
 const STYLE_ID = "page-styles";
 
@@ -30,8 +33,18 @@ const PILL = 26;
 
 const px = (value: number): string => `${Math.round(value * 100) / 100}px`;
 
-/** The stylesheet's text for a UI scale. */
-export function pageCss(scale: number): string {
+// What the web app adds. `manipulation` leaves pan and pinch to the app and takes away the double-tap zoom. On the table, `pan-x pan-y` also takes away the pinch zoom of the page (a gesture of
+// the table itself, set by its own handlers, is not touched: the effective touch-action is the one every ancestor allows). `overscroll-behavior: none` stops the page bouncing behind the canvas;
+// a scroller inside a screen still scrolls, and bounces where the system makes it.
+export const TABLE = '[data-testid="table"]';
+export const WEB_APP_CSS: readonly string[] = [
+  "html, body { overscroll-behavior: none; }",
+  "html { touch-action: manipulation; }",
+  `${TABLE} { touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }`,
+];
+
+/** The stylesheet's text for a UI scale; with `webApp`, the web app's touch rules too. */
+export function pageCss(scale: number, webApp = false): string {
   const tall = px(touchSlop(scale, PILL * scale));
   return [
     `${FOCUSED} { outline: ${px(RING_WIDTH * scale)} solid rgb(var(--accentHigh)); outline-offset: ${px(RING_OFFSET * scale)}; }`,
@@ -40,6 +53,7 @@ export function pageCss(scale: number): string {
     `${HIDDEN_HUB} { visibility: hidden; }`,
     `[data-testid="dock-more"] { position: relative; }`,
     `[data-testid="dock-more"]::after { content: ""; position: absolute; top: -${tall}; bottom: -${tall}; left: -${px(6 * scale)}; right: -${px(12 * scale)}; }`,
+    ...(webApp ? WEB_APP_CSS : []),
   ].join("\n");
 }
 
@@ -62,7 +76,9 @@ let started = false;
 export function startPageStyles(): void {
   if (started || typeof document === "undefined") return;
   started = true;
-  const write = (option: UiScaleOption) => writeStyle(pageCss(uiFactor(option)));
+  const webApp = process.env.EXPO_PUBLIC_WEBAPP === "1";
+  const write = (option: UiScaleOption) => writeStyle(pageCss(uiFactor(option), webApp));
+  if (webApp) startTouchGuards(document);
   write(tableSettings.getState().settings.uiScale);
   tableSettings.subscribe((state, previous) => {
     if (state.settings.uiScale !== previous.settings.uiScale) write(state.settings.uiScale);
