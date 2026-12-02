@@ -9,7 +9,7 @@ import { pickCandidates } from "../../interpret/pick.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 
-type Rule = { source: string; title: string; amount: number; instructions: readonly Instruction[]; payable: boolean };
+type Rule = { source: string; title: string; amount: number; instructions: readonly Instruction[]; payable: boolean; each?: boolean };
 
 // The rules in force: a TravelOrAddResources or TravelOrRaiseThreat constant whose location is in the staging area while the players are faced with the option to travel (no active location).
 function rules(state: ScenarioState, ctx: ReduceContext): Rule[] {
@@ -17,9 +17,9 @@ function rules(state: ScenarioState, ctx: ReduceContext): Rule[] {
   const found: Rule[] = [];
   for (const { source, instruction } of constantInstructions(state, ctx)) {
     if (source.zone !== "staging") continue;
-    // Pelennor Fields (00010:A:1): each player raises their threat, which can always be done.
+    // Pelennor Fields (00010:A:1): each player raises their threat, which can always be done; two copies are charged once. Sharp Precipice (905203:A:1, `each`): each copy in the staging area is a Forced effect of its own and resolves in turn (rr.forced).
     if (instruction.verb === "TravelOrRaiseThreat") {
-      found.push({ source: source.id, title: printedOf(ctx.cards, source.code).name, amount: instruction.amount, instructions: [{ verb: "RaiseThreat", amount: instruction.amount, who: "eachSeat" }], payable: true });
+      found.push({ source: source.id, title: printedOf(ctx.cards, source.code).name, amount: instruction.amount, instructions: [{ verb: "RaiseThreat", amount: instruction.amount, who: "eachSeat" }], payable: true, ...(instruction.each === true ? { each: true } : {}) });
       continue;
     }
     if (instruction.verb !== "TravelOrAddResources") continue;
@@ -37,7 +37,14 @@ function rules(state: ScenarioState, ctx: ReduceContext): Rule[] {
 /** What traveling to this location (or declining to travel, `locationId` null) costs: for each rule in force, the instructions that add the resources, unless the location has the rule's title. */
 export function travelTax(state: ScenarioState, ctx: ReduceContext, locationId: string | null): { source: string; instructions: readonly Instruction[] } | null {
   const title = locationId ? printedOf(ctx.cards, state.cards[locationId]?.code ?? "").name : null;
-  for (const rule of rules(state, ctx)) if (rule.title !== title && rule.payable) return rule;
+  const all = rules(state, ctx);
+  for (const rule of all) {
+    if (rule.title === title || !rule.payable) continue;
+    if (!rule.each) return rule;
+    // Every copy that is not the traveled-to title charges its own raise.
+    const charged = all.filter((other) => other.each && other.title !== title);
+    return { source: rule.source, instructions: charged.flatMap((other) => other.instructions) };
+  }
   return null;
 }
 

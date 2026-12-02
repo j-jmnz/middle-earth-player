@@ -5,12 +5,11 @@ import { describe, expect, it } from "vitest";
 import type { Effect } from "../../../catalog/boundary.ts";
 import { ruleCause } from "../../core/cause.ts";
 import { archeryRecipients } from "../../combat/combat.ts";
-import { flagged, heldAmount } from "../../core/state.ts";
+import { flagged, heldAmount, modifierActive } from "../../core/state.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import { runInstruction } from "../../interpret/interpret.ts";
 import { putOnStage } from "../../quest/quest.ts";
 import { fightEnemy, idOf, resolveRecords, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
-import { stageCapOf } from "../mordor/stage-cap.ts";
 import { flightDefenseBarred } from "../attack/flight.ts";
 import { definePrinted, printedOf } from "../../core/printed.ts";
 
@@ -30,10 +29,10 @@ const corsairs = (layout: Layout = {}) => tableFromLayout(CORSAIRS, layout, EXTR
 
 describe("the Cobas Haven setup card (905301:A:2, A:3, A:4)", () => {
   it("905301:A:4 while a player is engaged with Raider Flagship no more than 5 progress can be placed on the current quest each round", () => {
-    const engaged = cobas({ engaged: [FLAGSHIP] });
-    expect(stageCapOf(engaged.state, engaged.state.questStage!)).toEqual({ cap: 5, placed: 0 });
+    const heldCap = (made: ReturnType<typeof cobas>) => made.state.modifiers.filter((modifier) => modifier.stat === "currentQuestProgressCap" && modifierActive(made.state, modifier)).map((modifier) => modifier.amount);
+    expect(heldCap(cobas({ engaged: [FLAGSHIP] }))).toEqual([5]);
     // In the staging area it is not engaged, and the cap is gone.
-    expect(stageCapOf(cobas({ staging: [FLAGSHIP] }).state, cobas({ staging: [FLAGSHIP] }).state.questStage!)).toBeNull();
+    expect(heldCap(cobas({ staging: [FLAGSHIP] }))).toEqual([]);
   });
 
   it("905301:A:4 the progress the quest takes counts against the cap, the rest is not placed", () => {

@@ -111,7 +111,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 905409 Raise the Alarm!. A:1 When Revealed: cards are discarded from the top of the encounter deck until a Raider enemy is discarded, which is added to the staging area with 3 resources; no Raider in the deck, none is added. A:2 (Shadow): a Raider attacker gets 1 resource for each damage its attack dealt, once it ends.
   { id: "905409:whenRevealed:1", cardCode: "905409", lines: ["905409:A:1"], timing: "whenRevealed", instructions: [{ verb: "DiscardUntil", type: "enemy", trait: "Raider" }, { verb: "MoveEncounterCard", card: "picked", to: "staging" }, { verb: "PlaceResourceTokens", amount: 3, on: "picked" }] },
-  { id: "905409:shadow:1", cardCode: "905409", lines: ["905409:A:2"], timing: "shadow", instructions: [{ verb: "AfterAttack", when: RAIDER_ATTACKS, instructions: [{ verb: "PlaceResourceTokens", amount: { dealt: true }, on: "self" }] }] },
+  { id: "905409:shadow:1", cardCode: "905409", lines: ["905409:A:2"], timing: "shadow", instructions: [{ verb: "AfterAttack", when: RAIDER_ATTACKS, instructions: [{ verb: "PlaceResourceTokens", amount: { dealt: true }, on: "attacker" }] }] },
 
   // 905410 Slave Trade. A:1 When Revealed: each player deals 2 damage to an ally they control; for each ally destroyed by it the first player picks a Raider enemy in play and places on it resources equal to the ally's resource cost. A:2 (Shadow): the defending player discards an attachment they
   // control, and a Raider attacker gets resources equal to its printed cost.

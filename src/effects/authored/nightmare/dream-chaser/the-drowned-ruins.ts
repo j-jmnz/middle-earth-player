@@ -11,11 +11,16 @@ const UNDERWATER_ACTIVE = { kind: "matches", card: "activeLocation", pick: { typ
 const NOT_UNDERWATER_ACTIVE = { kind: "not", condition: UNDERWATER_ACTIVE } as const satisfies Condition;
 // "If X is the active location at the end of the quest phase": the Forced effect of an Underwater side.
 const END_OF_QUEST_ACTIVE = { kind: "all", conditions: [{ kind: "phase", is: "Quest" }, ACTIVE] } as const satisfies Condition;
+// "Then" resolves only when the search added an enemy (rr.then): the last card a search remembered is an enemy.
+const ENEMY_ADDED = { kind: "matches", card: "picked", pick: { type: "enemy", control: "any" } } as const satisfies Condition;
 const UNDERWATER_IN_VICTORY: PickSpec = { type: "card", control: "any", from: "victory", trait: "Underwater" };
 const ANY_HERO: PickSpec = { type: "hero", control: "any" };
 const GROTTO_ACTIVE: PickSpec = { type: "location", control: "any", active: true, trait: "Grotto" };
 // "Then, you may flip it to its Grotto side": the first player decides.
 const MAY_FLIP_BACK: Instruction = { verb: "Choose", who: "firstPlayer", options: [{ id: "flip", instructions: [{ verb: "FlipDoubleSided" }] }, { id: "stay", instructions: [] }] };
+
+// 905205:A:2: the flip is offered only when the search added an enemy (the "stay" option alone changes nothing, rr.effects).
+const MAY_FLIP_BACK_IF_ENEMY: Instruction = { verb: "Choose", who: "firstPlayer", options: [{ id: "flip", requires: ENEMY_ADDED, instructions: [{ verb: "FlipDoubleSided" }] }, { id: "stay", instructions: [] }] };
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 905201 The Drowned Ruins Nightmare (setup card). A:2: while an Underwater location is active no encounter card effect can be canceled. A:3: when stage 2A (Sahír's Betrayal) is revealed, before its When Revealed resolves (rr.forced, as the campaign card's Forced does), the table holds `attacksEachPlayer` for the phase: Captain Sahír makes an immediate attack against each player in turn order, not only the first player.
@@ -35,8 +40,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "905202:constant:2", cardCode: "905202", lines: ["905202:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "noCardResources", amount: 1, until: "whileSourceInPlay", holders: ANY_HERO }] },
   { id: "905202:response:1", cardCode: "905202", lines: ["905202:A:2"], timing: "response", trigger: "traveled", subject: "self", instructions: [{ verb: "FlipDoubleSided" }] },
 
-  // 905203 Sharp Precipice (Grotto side). A:1: while it is in the staging area, when the players are faced with the option to travel they must travel to a location named Sharp Precipice or raise each player's threat by 3 (two copies are charged once, as Pelennor Fields'). A:2: after the players travel to it it flips to its Underwater side.
-  { id: "905203:constant:1", cardCode: "905203", lines: ["905203:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "TravelOrRaiseThreat", amount: 3 }] },
+  // 905203 Sharp Precipice (Grotto side). A:1: while it is in the staging area, when the players are faced with the option to travel they must travel to a location named Sharp Precipice or raise each player's threat by 3 (each copy resolves in turn). A:2: after the players travel to it it flips to its Underwater side.
+  { id: "905203:constant:1", cardCode: "905203", lines: ["905203:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "TravelOrRaiseThreat", amount: 3, each: true }] },
   { id: "905203:forced:1", cardCode: "905203", lines: ["905203:A:2"], timing: "forced", trigger: "traveled", subject: "self", instructions: [{ verb: "FlipDoubleSided" }] },
 
   // 905204 Jagged Cavern (Underwater side of Overgrown Passage). A:1: while it is the active location the first treachery card revealed each round, whoever reveals it, gains Doomed 1 and Surge. A:2: at the end of the quest phase while it is active each player discards their hand; then the first player may flip it to its Grotto side.
@@ -69,7 +74,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     timing: "forced",
     trigger: "endOfPhase",
     condition: END_OF_QUEST_ACTIVE,
-    instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "SearchMove", type: "enemy", to: "staging" }] }, { verb: "ShuffleEncounterDeck" }, MAY_FLIP_BACK],
+    instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "SearchMove", type: "enemy", to: "staging", remember: true }] }, { verb: "ShuffleEncounterDeck" }, MAY_FLIP_BACK_IF_ENEMY],
   },
 
   // 905206 Submerged Dead. A:1 When Revealed: with an Underwater active location each other Submerged Dead in the encounter discard pile is added to the staging area (not revealed). A:2 (Shadow): with an Underwater active location it goes into play in the staging area and stays there.
@@ -128,7 +133,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["905210:A:1"],
     timing: "whenRevealed",
     instructions: [
-      { verb: "ModifyStat", stat: "willpower", amount: -1, until: "endOfPhase", target: "allies" },
+      { verb: "ModifyStat", stat: "willpower", amount: -1, until: "endOfQuestPhase", target: "allies" },
       { verb: "RemoveAllProgress", target: "activeLocation", when: { kind: "canPick", pick: GROTTO_ACTIVE } },
       { verb: "Pick", pick: GROTTO_ACTIVE, when: { kind: "canPick", pick: GROTTO_ACTIVE } },
       { verb: "FlipDoubleSided", target: "picked", when: { kind: "canPick", pick: GROTTO_ACTIVE } },

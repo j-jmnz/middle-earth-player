@@ -1,7 +1,7 @@
 import type { Condition, Effect, PickSpec } from "../../../../catalog/boundary.ts";
 
 // A Storm on Cobas Haven Nightmare (deck 9053, data/printed/nightmare.json). The setup card's three lines are table flags and a stage cap: the Dol Amroth objective of the Setup is picked at random (`setupSearchRandom`), Raider Flagship cannot guard (`cannotGuard`) and no more than 5 progress
-// go on the current quest each round while a player is engaged with it (`stageProgressCap`); side B is the recipe the build applies (its lines are inert). The two new objectives are Guarded towers with an Action of their own, Ramming Ship is the Dreadnaught's copy, and Broken Rudder
+// go on the current quest each round, a side quest chosen as the current quest included, while a player is engaged with it (`currentQuestProgressCap`); side B is the recipe the build applies (its lines are inert). The two new objectives are Guarded towers with an Action of their own, Ramming Ship is the Dreadnaught's copy, and Broken Rudder
 // and Grappled! attach to Ship objectives as Conditions as Taking on Water does. New to the box: the archery bound to Ship objectives (`archeryToShips`), the shift of a Sailing test's success symbol costing a Ship damage (the trigger `sailingShifted`) and the starred Forced effect that
 // attaches Broken Rudder after the test (`discardedInSailingTest`, `AttachSelf` to a ship `committed` to the test). The readings are in docs/scenarios/dream-chaser/a-storm-on-cobas-haven.md (Nightmare).
 // Rules: rr.guarded, rr.objective-cards, rr.action, rr.travel, rr.cost, rr.first-player, rr.defending-player, rr.engaged, rr.step-6-4-2, rr.shadow-effects, rr.attachment-cards, dcce.corsair-deck, dcce.boarding, dcce.archery, dcce.ship-objectives, dcce.sailing-tests,
@@ -44,7 +44,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // placed on the current quest each round (from any source).
   { id: "905301:setup:1", cardCode: "905301", lines: ["905301:A:2"], timing: "setup", instructions: [{ verb: "ModifyStat", stat: "setupSearchRandom", amount: 1, until: "endOfGame", target: "table" }] },
   { id: "905301:constant:2", cardCode: "905301", lines: ["905301:A:3"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotGuard", amount: 1, until: "whileSourceInPlay", holders: FLAGSHIP }] },
-  { id: "905301:constant:3", cardCode: "905301", lines: ["905301:A:4"], timing: "constant", condition: ENGAGED_FLAGSHIP, instructions: [{ verb: "ModifyStat", stat: "stageProgressCap", amount: 5, until: "whileSourceInPlay", target: "areaStage" }] },
+  { id: "905301:constant:3", cardCode: "905301", lines: ["905301:A:4"], timing: "constant", condition: ENGAGED_FLAGSHIP, instructions: [{ verb: "ModifyStat", stat: "currentQuestProgressCap", amount: 5, until: "whileSourceInPlay", target: "table" }] },
 
   // 905302 Aearlang. Guarded; free of encounters it is controlled by the players; Action: exhaust it to ready a hero (any player may trigger it).
   ...guardedTower("905302"),
@@ -109,7 +109,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     cardCode: "905306",
     lines: ["905306:A:2"],
     timing: "shadow",
-    instructions: [{ verb: "AfterAttack", instructions: [{ verb: "ReturnToStaging", target: { kind: "self" }, when: { kind: "matches", card: "self", pick: { type: "enemy", control: "any", staging: true, isGuard: true } } }] }],
+    instructions: [{ verb: "AfterAttack", when: { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", isGuard: true } }, instructions: [{ verb: "ReturnToStaging", target: { kind: "attacker" } }] }],
   },
 
   // 905307 Sea-wall. A:1: +2 Threat and +2 quest points for each objective guarded by an encounter card, read live. A:2 (Shadow): the attacking enemy gets +1 Attack for each such objective until the end of the attack.

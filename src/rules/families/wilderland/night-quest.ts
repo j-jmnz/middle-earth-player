@@ -11,6 +11,7 @@ import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { flagged, updateCard } from "../../core/state.ts";
 import { noteProgressPlaced, reduceQuestProgress } from "../angmar/progress.ts";
 import { absorbProgress } from "../angmar/sponge.ts";
+import { cancelQuestProgress, capCurrentQuestProgress } from "../sea/bridge.ts";
 
 /** The game deals encounter side quests, in a side quest deck of its own (emce.side-quests) or in its encounter deck (mec108.side-quests, `sideQuests`): the other games never read any of this. */
 export function hasSideQuests(state: Pick<ScenarioState, "piles" | "sideQuests">): boolean {
@@ -64,9 +65,14 @@ export function placeOnCurrentSideQuest(from: ScenarioState, wanted: number, car
   const id = currentSideQuest(from);
   // Progress that would be placed on a quest card first fills the sponges in the staging area (Forbidden Descent, 10101:A:1); with no side quest current it goes on to the main quest card.
   const absorbed = id ? absorbProgress(from, wanted, cards, steps) : { state: from, remaining: wanted };
-  const state = absorbed.state;
+  const absorbedState = absorbed.state;
   // Each Orc Grunts in play reduces the progress placed on the current side quest by 1 (10130:A:2); with none current the main quest card reduces it (quest.ts putOnStage).
-  const amount = id ? reduceQuestProgress(state, absorbed.remaining) : absorbed.remaining;
+  const reduced = id ? reduceQuestProgress(absorbedState, absorbed.remaining) : absorbed.remaining;
+  // Umbar Bridge's cancel (905405:A:1) and Cobas Haven's cap (905301:A:4) read the current quest, a side quest included.
+  const cancelled = id ? cancelQuestProgress(absorbedState, reduced) : { state: absorbedState, amount: reduced };
+  const capped = id ? capCurrentQuestProgress(cancelled.state, cancelled.amount) : cancelled;
+  const state = capped.state;
+  const amount = capped.amount;
   if (amount <= 0) return { state, remaining: 0 };
   const quest = id ? state.cards[id] : undefined;
   if (!id || !quest) return { state, remaining: amount };
