@@ -376,8 +376,8 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
   AddShadowToVictory: (i) => ({ text: `the shadow card with code ${str(i.code)} that the attacking enemy holds goes to the victory display`, read: ["code"] }),
   DiscardTopEliminating: (i) => ({ text: `each living player in turn order discards the top card of the encounter deck (not revealed; a deck that ran out is reset); a ${str(i.type)} eliminates the player who discarded it from the game before the next player discards`, read: ["type"] }),
   ShuffleEncounterDiscard: (i) => ({
-    text: `shuffle ${typeof i.name === "string" ? `every copy of ${i.name} in ` : typeof i.trait === "string" ? `the ${i.trait} cards of ` : typeof i.type === "string" ? `the ${i.type} cards of ` : ""}the encounter discard pile${i.alsoVictory === true ? " and the victory display (the cards that went back are counted as returned)" : ""} into the encounter deck`,
-    read: ["trait", "type", "name", "alsoVictory"],
+    text: `shuffle ${typeof i.name === "string" ? `every copy of ${i.name} in ` : typeof i.trait === "string" ? `the ${i.trait} cards of ` : typeof i.type === "string" ? `the ${i.type} cards of ` : ""}the encounter discard pile${i.alsoVictory === true ? " and the victory display (the cards that went back are counted as returned)" : ""} into the encounter deck${i.exceptSource === true ? " (not this card: it is still being resolved, so it stays out of the pile that is shuffled)" : ""}`,
+    read: ["trait", "type", "name", "alsoVictory", "exceptSource"],
   }),
   ActAs: (i) => ({ text: `the rest of the effect is carried out by ${i.who === "firstPlayer" ? "the first player" : i.who === "pickedPlayer" ? "the last player picked" : "the acting player"}`, read: ["who"] }),
   ArrangeEncounter: () => ({ text: "the acting player puts the cards this effect looked at or returned, still on top of the encounter deck, back in the order they choose", read: [] }),

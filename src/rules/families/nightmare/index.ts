@@ -34,6 +34,7 @@ import { damageOncePerRound } from "./damage-once.ts";
 import { enemiesInPlay, excessToRanger, moveProgressToSelf, returnFromDiscardEngaged } from "./hon-verbs.ts";
 import { listenerInPlay } from "./guards.ts";
 import { attachCard, eventCondition, healEnemies, transferShadows } from "./angmar.ts";
+import { runHobbit } from "./hobbit.ts";
 import { shuffleEachIntoPile } from "./orc-deck.ts";
 import { damageCostUnpayable } from "./travel.ts";
 import { discardUntilSafeGuard, safeTravelStep } from "./safe-steps.ts";
@@ -152,7 +153,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return next;
     }
     default:
-      return null;
+      return runHobbit(state, instruction, focus, ctx, steps);
   }
 }
 
@@ -369,4 +370,4 @@ function pickMost(
   return markPicked(state, chosen ?? "");
 }
 
-export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "ShuffleEachIntoPile", "Uncancelable", "ReadyAfterDiscard", "PickHighestDefense", "MoveProgressToSelf", "ReturnFromDiscardEngaged", "ExcessToRanger", "DealRevealedAsShadow", "PutCopiesOnPileBottom", "SafeTravelCost", "DiscardUntilSafeGuard", "AttachCard", "HealEnemies", "TransferShadows", "DiscardWhenDefeated"], run, pick: (_state, id, spec, at) => !spec.notSource || id !== at.sourceId, travel: { unpayable: damageCostUnpayable }, condition: (state, condition, scope, ctx) => eventCondition(state, condition, scope, ctx) };
+export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "ShuffleEachIntoPile", "Uncancelable", "ReadyAfterDiscard", "PickHighestDefense", "MoveProgressToSelf", "ReturnFromDiscardEngaged", "ExcessToRanger", "DealRevealedAsShadow", "PutCopiesOnPileBottom", "SafeTravelCost", "DiscardUntilSafeGuard", "AttachCard", "HealEnemies", "TransferShadows", "DiscardWhenDefeated", "StopQuestProgress", "ReturnSackToTop", "AddActiveLocation", "AttachToGollum"], run, pick: (_state, id, spec, at) => !spec.notSource || id !== at.sourceId, travel: { unpayable: damageCostUnpayable }, condition: (state, condition, scope, ctx) => eventCondition(state, condition, scope, ctx) };

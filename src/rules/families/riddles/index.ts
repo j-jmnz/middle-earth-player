@@ -38,7 +38,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "RemoveRiddleProgress":
       return removeRiddleProgress(state, ctx, steps);
     case "GollumAttacksBilbo":
-      return gollumAttacksBilbo(state, ctx, steps);
+      return gollumAttacksBilbo(state, instruction, ctx, steps);
     case "LeaveRiddleArea":
       return leaveRiddleArea(state);
     case "GollumEngagesFirstPlayer":

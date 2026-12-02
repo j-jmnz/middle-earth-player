@@ -18,12 +18,15 @@ export function riddlesWords(instruction: Instruction): string | null {
       return "answer the riddle on this card: name the items, then your deck is shuffled and its top cards are discarded";
     case "ResolveNormally":
       return "resolve this card as any other card";
+    // Where Isss It? (905707:A:1): the card prints no "Do not deal a shadow card", so one is dealt; at stage 3 Gollum attacks from where he is engaged.
+    case "GollumAttacksBilbo":
+      return instruction.shadow === true ? "Gollum attacks Bilbo Baggins and is dealt a shadow card. Only Bilbo can defend" : "Gollum attacks Bilbo Baggins. No shadow card is dealt. Only Bilbo can defend";
     default:
       return null;
   }
 }
 
-const ITEM_WORDS = { type: "a card type", sphere: "a sphere", cost: "a cost from 0 to 6" } as const;
+const ITEM_WORDS = { type: "a card type", sphere: "a sphere", cost: "a cost from 0 to 6", title: "the title of one of your cards", trait: "a Trait of one of your cards" } as const;
 
 /** The words of the wait of an answered riddle or of Not Fair! Not Fair! (the verbs RiddleStep and NameEncounterType), or null for any other instruction. `queue`: the instructions that follow the asked one. */
 export function riddleAsk(instruction: Instruction, queue: readonly Instruction[], game: ScenarioState, ctx: ReduceContext, names: ChoiceNames): AskedWords | null {

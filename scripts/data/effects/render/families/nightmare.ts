@@ -44,6 +44,10 @@ export const NIGHTMARE_TEMPLATES: Templates = {
   SelectLoggedPrisoner: () => ({ text: "the prisoner named in the Campaign Log is selected instead: when the log names a hero the players control, that hero is the prisoner and the one selected at random is back among its player's heroes as it was (nothing with no such hero, so the random one stays)", read: [] }),
   CaptureWithPrisoner: (i) => ({ text: `the card in play with code ${str(i.code)} is captured as well: placed facedown next to the prisoner, in play but controlled by nobody, and it does not leave play (nothing with no prisoner or no such card)`, read: ["code"] }),
   FreeCaptive: (i) => ({ text: `the captured card in play with code ${str(i.code)} is flipped faceup with ${str(i.damage)} damage placed on it and returns to the first player's play area`, read: ["code", "damage"] }),
+  StopQuestProgress: () => ({ text: "no more progress can be placed on the quest this phase (the progress the active location took stays); the discards that stage 2B owes stop at this card, so the cards after it in the encounter deck are not discarded", read: [] }),
+  ReturnSackToTop: () => ({ text: "the Sack card attached to the picked character goes on top of the Sack deck, not shuffled into it; the effect's X becomes 1 when a Sack was returned (0 with none attached)", read: [] }),
+  AddActiveLocation: () => ({ text: "the picked location of the staging area becomes an active location beside the one already there (2 active locations; not traveling: no cost, no Travel effect), and it hears that it became active; with both places taken it replaces the second", read: [] }),
+  AttachToGollum: () => ({ text: "this treachery attaches to Gollum, in the riddle area, engaged or in the staging area; with no Gollum in the game it is discarded as any revealed treachery is", read: [] }),
 };
 
 export const NIGHTMARE_SAMPLES: Samples = {
@@ -82,4 +86,8 @@ export const NIGHTMARE_SAMPLES: Samples = {
   SelectLoggedPrisoner: [{ verb: "SelectLoggedPrisoner" }],
   CaptureWithPrisoner: [{ verb: "CaptureWithPrisoner", code: "01135" }],
   FreeCaptive: [{ verb: "FreeCaptive", code: "01135", damage: 1 }],
+  StopQuestProgress: [{ verb: "StopQuestProgress" }],
+  ReturnSackToTop: [{ verb: "ReturnSackToTop" }],
+  AddActiveLocation: [{ verb: "AddActiveLocation" }],
+  AttachToGollum: [{ verb: "AttachToGollum" }],
 };

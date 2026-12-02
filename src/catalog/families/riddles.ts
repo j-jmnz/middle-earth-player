@@ -15,14 +15,14 @@ const VERBS = [
   verbFlags(z.strictObject({ verb: z.literal("PlaceInRiddleArea"), code: z.string().min(1), attachTo: z.string().min(1).optional(), ...when }), { setupRuns: "top" }),
   // The riddle printed on a card (hob.riddles): a marker on its constant record, which does nothing when it runs. `names` is what the first player names, in order (a card type, a sphere, a cost: hob.riddles-steps-2-and-3); `discard` is how many cards come off the top of his deck.
   // Each discarded card that matches every name is 1 progress on stage 2. Read by AnswerRiddle.
-  z.strictObject({ verb: z.literal("Riddle"), names: z.array(z.enum(["type", "sphere", "cost"])).min(1), discard: z.number().int().positive(), ...when }),
+  z.strictObject({ verb: z.literal("Riddle"), names: z.array(z.enum(["type", "sphere", "cost", "title", "trait"])).min(1), discard: z.number().int().positive(), ...when }),
   // The first player answers the riddle of the source card (`card: self`, default) or of the last picked card (`picked`: "answer that riddle", 131081:A:1): he names each item, his deck is shuffled and the top cards are discarded (Bilbo's Magic Ring may discard more), and each discarded card that
   // matches every named item puts 1 progress on stage 2. With no match the riddle failed (`riddleFailed`, heard by Gollum). The source card goes to the encounter discard pile once it is answered, the effect's X is the matches. Nothing happens while a stage says riddle effects are ignored (131031:B:3),
   // or when `picked` names no card.
   z.strictObject({ verb: z.literal("AnswerRiddle"), card: z.enum(["self", "picked"]).optional(), ...when }),
   // Engine use: one step of an answered riddle that AnswerRiddle queues after itself (families/riddles/answer.ts). `name`: the first player names the item (`item`); `discard`: his deck is shuffled and the top cards of the riddle come off it; `ring`: while Bilbo's Magic Ring is on Bilbo with a Baggins resource
   // to spend, the first player may spend one to discard 1 more card, and is asked again; `finish`: the matches are counted, progress goes on stage 2, the riddle is failed with none, the source card is discarded. `card` is the riddle card's id.
-  z.strictObject({ verb: z.literal("RiddleStep"), step: z.enum(["name", "discard", "ring", "finish"]), item: z.enum(["type", "sphere", "cost"]).optional(), card: z.string().min(1), ...when }),
+  z.strictObject({ verb: z.literal("RiddleStep"), step: z.enum(["name", "discard", "ring", "finish"]), item: z.enum(["type", "sphere", "cost", "title", "trait"]).optional(), card: z.string().min(1), ...when }),
   // "The first player must choose between resolving that card normally or answering the riddle" (hob.riddles): after the choice the card's other When Revealed effects resolve for the first player, as the reveal would have run them. The riddle's own record is left out.
   z.strictObject({ verb: z.literal("ResolveNormally"), ...when }),
   // "Discard cards from the encounter deck until another card with a riddle is discarded" (131081:A:1): the encounter deck's top cards go to the encounter discard pile one at a time until one that prints a riddle is discarded (not the source); that card is the picked card. When the deck runs out the
@@ -33,7 +33,7 @@ const VERBS = [
   // "For each of those cards that does not match the named type, remove 1 progress token from stage 2" (131084:A:1): counts the discarded cards that are not of the named type and asks takeProgressOff for that many, which stage 2B's `noProgressRemoved` refuses (rr.cannot; the reading is in docs/scenarios/the-hobbit/dungeons-deep-and-caverns-dim.md, Dungeons Deep and Caverns Dim): the card takes nothing off stage 2.
   z.strictObject({ verb: z.literal("RemoveRiddleProgress"), ...when }),
   // "Gollum attacks Bilbo Baggins. (Do not deal a shadow card for this attack.)" (131074:A:1): Gollum, in the riddle area, makes an attack against the first player outside the combat phase with Bilbo as the only defender; an attack nobody defends deals its damage to Bilbo.
-  z.strictObject({ verb: z.literal("GollumAttacksBilbo"), ...when }),
+  z.strictObject({ verb: z.literal("GollumAttacksBilbo"), shadow: z.literal(true).optional(), ...when }),
   // "The first player gains control of Bilbo Baggins" (131031:B:1): stage 2 is removed from the game with the riddle area (hob.riddle-area; the readings are in docs/scenarios/the-hobbit/dungeons-deep-and-caverns-dim.md, Dungeons Deep and Caverns Dim). Bilbo stays among the first player's heroes and is no longer limited: his limits are stage 2's constant (131030:B:3),
   // and his Magic Ring stays on him. Gollum leaves the area with GollumEngagesFirstPlayer.
   z.strictObject({ verb: z.literal("LeaveRiddleArea"), ...when }),

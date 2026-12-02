@@ -26,6 +26,7 @@ import { patchTop, topFrame } from "../../windows/windows.ts";
 import { attachTo } from "../../core/zones.ts";
 import { sharing } from "../breaking/areas.ts";
 import { noteSpent, spentThisRound, spheresOf } from "./pay.ts";
+import { chooseXCap } from "../nightmare/hobbit.ts";
 
 type Focus = { seat: number; sourceId: string | null; chosen?: string };
 
@@ -68,7 +69,8 @@ export function hostSpheres(state: ScenarioState, hostId: string, ctx: ReduceCon
 // ChooseX: the actor picks X among the numbers that can be chosen (a branch per number); one number is taken without asking.
 export function chooseX(state: ScenarioState, instruction: Extract<Instruction, { verb: "ChooseX" }>, focus: Focus, ctx: ReduceContext): ScenarioState {
   const scope = frameScope(state, focus.seat, focus.sourceId);
-  const max = Math.min(...instruction.max.map((amount) => resolveAmount(state, amount, scope, ctx)));
+  const capped = chooseXCap(state, focus);
+  const max = Math.min(...instruction.max.map((amount) => resolveAmount(state, amount, scope, ctx)), ...(capped != null ? [capped] : []));
   const min = instruction.min ?? 1;
   if (max < min) return state;
   if (max === min) return setX(state, min);
@@ -91,7 +93,7 @@ export function discardResources(state: ScenarioState, instruction: Extract<Inst
   const amount = Math.min(card.resources, named);
   const taken = amount > 0 ? updateCard(state, id, { resources: card.resources - amount }) : state;
   // A discard is heard by a card that names it (`resourcesDiscarded`, 902307:A:1), for the player who controls the pool.
-  const next = amount > 0 && card.controller != null && gameReads(taken, ctx, '"trigger":"resourcesDiscarded"') ? queueEvent(taken, { trigger: "resourcesDiscarded", seat: card.controller, amount }) : taken;
+  const next = amount > 0 && card.controller != null && gameReads(taken, ctx, '"trigger":"resourcesDiscarded"') ? queueEvent(taken, { trigger: "resourcesDiscarded", seat: card.controller, subject: id, amount }) : taken;
   // A discard that found fewer tokens than it names is not resolved in full, so the text after "then" is not attempted (the `thenResolves` condition, rr.then).
   return amount < named ? markShort(next, ctx) : next;
 }

@@ -6,7 +6,7 @@ import { goldenState } from "../../../../test/harness/golden-state.ts";
 import { dimLoadout } from "../../../../test/scenarios/dungeons-deep-and-caverns-dim/game.ts";
 
 // What is Dungeons Deep and Caverns Dim's own in the standalone game: the encounter cards dealt in their Normal counts, the Easy Mode sheet's count of the Goblins' Caves, and the Setup (Bilbo Baggins dealt to the first seat only and no
-// Ring-bearer; Lake in the Cavern staged; the riddle area made with Riddles in the Dark and Gollum, the Ring on Bilbo). The Nightmare deck is out of scope of this box's scenarios. The cycle checks (a part of its cycle, no campaign card,
+// Ring-bearer; Lake in the Cavern staged; the riddle area made with Riddles in the Dark and Gollum, the Ring on Bilbo). The Nightmare deck's records are in src/effects/authored/nightmare/the-hobbit/. The cycle checks (a part of its cycle, no campaign card,
 // playable, scored and recorded as a standalone run with nothing earned, the loss reasons) are the golden suite's (test/harness/golden-suite.ts, standalone: true).
 const dim = loadAnyScenario("dungeons-deep-and-caverns-dim");
 const codesIn = (name: string, zone: string): string[] => Object.values(goldenState(dim.id, name).cards).filter((card) => card.zone === zone).map((card) => card.code);

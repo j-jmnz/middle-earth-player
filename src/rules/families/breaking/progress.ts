@@ -6,7 +6,9 @@ import { effectsOf } from "../../windows/listen.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { putObjectiveLocation } from "../wilderland/mirkwood.ts";
+import { stopsQuestDiscards } from "../nightmare/hobbit.ts";
 import { startReveal } from "../../windows/frames.ts";
+import { fireForced } from "../../windows/triggers.ts";
 import { moveCard } from "../../core/zones.ts";
 
 // Progress that would be placed on a stage 3B is owed as cards discarded from the encounter deck instead ("any time players would place progress on this quest,
@@ -25,13 +27,21 @@ export function payOwed(state: ScenarioState, ctx: ReduceContext, steps: EngineS
   const { progressOwed: _owed, ...rest } = state;
   let next: ScenarioState = rest;
   const revealed: { seat: number; id: string }[] = [];
+  let stopped = false;
   for (const debt of owed) {
     const top = next.encounterDeck.filter((id) => !revealed.some((entry) => entry.id === id)).slice(0, debt.amount);
     for (const id of top) {
       const code = next.cards[id]?.code;
       if (code && effectsOf(ctx, code).some((effect) => effect.instructions.some((instruction) => instruction.verb === "RevealIfDiscarded"))) revealed.push({ seat: debt.seat, id });
       else next = updateCard(moveCard(next, id, { zone: "encounterDiscard" }), id, { face: "up", controller: null });
+      // Night Wanes Slow (905507:A:1): its record hears this discard (and only this one) and the discards owed end at it.
+      if (stopsQuestDiscards(ctx, next.cards[id]?.code ?? "")) {
+        next = fireForced(next, { trigger: "questDiscarded", seat: null, subject: id }, ctx, steps);
+        stopped = true;
+        break;
+      }
     }
+    if (stopped) break;
   }
   for (const entry of revealed) next = startReveal(next, entry.seat, ctx, steps, entry.id);
   // Searching for a Way Out (18028:A:2): the topmost Objective-Location in the discard pile enters play after the discards.

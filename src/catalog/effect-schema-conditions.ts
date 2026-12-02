@@ -440,6 +440,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("holderEngaged"), seat: z.number().int().min(0).optional() }),
   // A stat modifier's: the holder is exhausted now, read each time the stat is read ("exhausted characters get -1 Willpower, -1 Attack, and -1 Defense", 132038:A:1; faq.lasting-effects).
   z.strictObject({ kind: z.literal("holderExhausted") }),
+  // A stat modifier's: the card with this code is in play and its exhausted state is `is` now, read each time the stat is read ("+3 Attack instead of +1 while Bilbo's Magic Ring is exhausted", 905704:A:2; faq.lasting-effects).
+  z.strictObject({ kind: z.literal("codeExhausted"), code: z.string().min(1), is: z.boolean() }),
   // The sole attacker: exactly one character was declared as an attacker in the attack in progress ("declared as the only attacker", 143015:A:3; rr.step-6-8b). Read by the attack family.
   // The encounter deck placed at least 1 progress on the current quest stage itself as the result of questing, in the quest resolution just made (the Defense keyword, mec112.defense):
   // progress the active location took does not count (143074:B:2). False while no quest has resolved under Defense. Read by the fortress family.
@@ -491,8 +493,8 @@ export const conditionSchema = z.discriminatedUnion("kind", [
 
 export type Condition = z.infer<typeof conditionSchema>;
 
-export function isStatCondition(condition: Condition | undefined): condition is Extract<Condition, { kind: "versusHighEngagement" | "attacking" | "versusDefender" | "versusVictoryTrait" | "inArea" | "defendingAgainst" | "holderExhausted" | "holderEngaged" }> {
-  return condition?.kind === "versusHighEngagement" || condition?.kind === "defendingAgainst" || condition?.kind === "attacking" || condition?.kind === "versusDefender" || condition?.kind === "versusVictoryTrait" || condition?.kind === "inArea" || condition?.kind === "holderExhausted" || condition?.kind === "holderEngaged";
+export function isStatCondition(condition: Condition | undefined): condition is Extract<Condition, { kind: "versusHighEngagement" | "attacking" | "versusDefender" | "versusVictoryTrait" | "inArea" | "defendingAgainst" | "holderExhausted" | "holderEngaged" | "codeExhausted" }> {
+  return condition?.kind === "versusHighEngagement" || condition?.kind === "defendingAgainst" || condition?.kind === "attacking" || condition?.kind === "versusDefender" || condition?.kind === "versusVictoryTrait" || condition?.kind === "inArea" || condition?.kind === "holderExhausted" || condition?.kind === "holderEngaged" || condition?.kind === "codeExhausted";
 }
 
 export const when = { when: conditionSchema.optional() };

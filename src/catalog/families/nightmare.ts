@@ -144,9 +144,21 @@ const VERBS = [
   z.strictObject({ verb: z.literal("HealEnemies"), trait: z.string().min(1), ...when }),
   // A constant marker on a side quest ("When this quest is defeated, place it in the encounter discard pile", 904509:A:3): it goes to the encounter discard pile, with its attachments discarded and no progress, instead of the victory display. The marker does nothing when a record runs it.
   z.strictObject({ verb: z.literal("DiscardWhenDefeated") }),
+  // The Hobbit decks (rules/families/nightmare/hobbit.ts). The progress of the quest stops for the rest of the phase, and the discards stage 2B owes stop at the card with this record ("When this card is discarded from the top of the encounter deck as a result of a quest card effect,
+  // immediately stop making progress and end the quest phase", 905507:A:1): the card's Forced effect places `noQuestProgress` until the end of the phase (the progress the active location took stays), and the owed discards end at it (breaking/progress.ts payOwed).
+  z.strictObject({ verb: z.literal("StopQuestProgress"), ...when }),
+  // The Sack card attached to the picked character goes on top of the Sack deck, not shuffled into it ("return that Sack card to the top of the Sack deck", 905508:A:1); the effect's X becomes 1 when a Sack was returned, 0 with none attached.
+  z.strictObject({ verb: z.literal("ReturnSackToTop"), ...when }),
+  // The picked location of the staging area becomes an active location beside the one there, with no travel ("make it the active location. (If there was already an active location, there are now 2 active locations.)", 905607:A:1; faq.two-active-locations). It hears
+  // `becameActive` as MakeActive does. With both slots taken it replaces the second.
+  z.strictObject({ verb: z.literal("AddActiveLocation"), ...when }),
+  // The source (a revealed treachery) attaches to Gollum, in the riddle area, engaged or in the staging area ("Attach We Hates It! to Gollum", 905708:A:1); with no Gollum in the game it stays where it is and is discarded as a revealed treachery is.
+  z.strictObject({ verb: z.literal("AttachToGollum"), ...when }),
 ] as const;
 
 const TRIGGERS = [
+  // A card was discarded from the top of the encounter deck as a result of the progress a quest stage turns into discards (stage 2B of We Must Away, Ere Break of Day: "discard an equal number of cards", 905507:A:1). The event names the card as its subject; only that discard fires it, no other discard from the deck does (families/breaking/progress.ts payOwed).
+  "questDiscarded",
   // A quest card became the current stage ("When stage 3A is revealed", 906101:A:2). The event names the stage as its subject, so a record with
   // no `subject` hears it from any card in play (the Nightmare setup card, zone `nightmare`); a `matches` condition on `subject` says which stage.
   "stageRevealed",
@@ -240,6 +252,13 @@ const FLAGS = [
   "cannotFlipToDaybreak",
   // On "table": the cards in each player's discard pile cannot leave it, by any effect ("cards in each player's discard pile cannot leave that discard pile", 904204:A:2). Unlike the Dike's `discardLocked` (player card effects only) it bars every effect. Read with `heroesDiscardLocked` (rules/families/nightmare/pick.ts).
   "allDiscardsLocked",
+  // On "table": the most a ChooseX may name while the card whose effect asks it is the current quest stage, the smallest amount held ("When resolving the 'when revealed' effect of stage 3B, no more than X resources may be spent from Bilbo Baggins's resource pool", 905601:A:2).
+  // Read by chooseX (families/costs/verbs.ts) through families/nightmare/hobbit.ts.
+  "chooseXCap",
+  // On "table": no player may commit more than this many characters to the quest, the smallest amount held ("each player cannot commit more than 3 characters to the quest", 905602:A:1). Read by commitLimitReason (families/play/commit-limit.ts) and CommitToQuest through families/nightmare/hobbit.ts.
+  "commitCharacterLimit",
+  // On an enemy, held by a constant record of its own card (905502:A:2, "If A Murder of Crows would be destroyed, shuffle it back into the encounter deck instead"): it is never destroyed; it heals and shuffles into the encounter deck (core/destroy.ts, families/nightmare/shuffle-back.ts).
+  "shufflesInsteadOfDestroyed",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

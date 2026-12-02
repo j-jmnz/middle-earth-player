@@ -8,7 +8,7 @@ export const familyOnlyHandlers = {
   eventsPlayedThisRound: no, sideQuestDefeated: no, attackedThisPhase: no, optionTaken: no, namedFlag: no, discoverUnavailable: no, investigateIgnored: no, investigationTop: no, encounterPlacedOnStage: no, playerUnengaged: no, hasWizardry: no, questProgressNoted: no, committedThisRound: no, guardianCanChange: no, onDial: no, canAttachToDial: no, embassy: no, lastFortitudeFailed: no, lastEscapeFailed: no, lastEscapePassed: no, lastLocateFailed: no, lastLocatePassed: no, hasPass: no, playerWithoutReady: no, drew: no, thenResolves: no, engagedWithLastPlayer: no, firstTreachery: no, firstEnemy: no, underworldReleased: no, deckEmpty: no, lastFortitudePassed: no, captured: no, fortitudeFailed: no, hostControlledByActor: no, currentQuest: no, currentQuestProgress: no, questLeads: no, hitPointsLeft: no, timeOfDay: no, safeActive: no, allAtStage: no, setAsideHas: no, exploredPending: no, night: no, encounterDeckEmpty: no, encounterCanReveal: no, bagginsTravel: no, riddle: no,
   burgleSucceeded: no, burgleFailed: no, burgling: no, burgleCanDiscard: no, shadowBurgle: no, bagginsAtLeast: no, encounterTop: no,
   // The captured family answers versusVictoryTrait (families/captured/values.ts); holderExhausted is a stat condition, read where the stat is (core/modified-stat.ts).
-  versusVictoryTrait: no, holderExhausted: no, holderEngaged: no,
+  versusVictoryTrait: no, holderExhausted: no, holderEngaged: no, codeExhausted: no,
   // The armies family's hook answers these.
   stagesComplete: no, stageIsCurrent: no, stageNoProgress: no,
   // The haradrim family's hook answers these.
