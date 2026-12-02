@@ -6,14 +6,14 @@ import { SettingChoice } from "../../play/chrome/setting-row";
 import { TextButton } from "../kit/chrome";
 import { openAndroidApp } from "./android-app";
 import { useAndroidNeeded } from "./hooks";
-import { ANDROID_ROW_ACTION, ANDROID_ROW_DETAIL, ANDROID_ROW_TITLE } from "./words";
+import { ANDROID_HINT, ANDROID_ROW_ACTION, ANDROID_ROW_DETAIL, ANDROID_TITLE } from "./words";
 
 export function AndroidGroup() {
   if (!useAndroidNeeded()) return null;
   return (
-    <SettingChoice title={ANDROID_ROW_TITLE} detail={ANDROID_ROW_DETAIL} testID="app-settings-android">
+    <SettingChoice title={ANDROID_TITLE} detail={ANDROID_ROW_DETAIL} testID="app-settings-android">
       <View className="-mx-3 items-start">
-        <TextButton label={ANDROID_ROW_ACTION} tone="accent" testID="app-settings-android-get" accessibilityHint="Opens the download of the Android app" onPress={openAndroidApp} />
+        <TextButton label={ANDROID_ROW_ACTION} tone="accent" testID="app-settings-android-get" accessibilityHint={ANDROID_HINT} onPress={openAndroidApp} />
       </View>
     </SettingChoice>
   );

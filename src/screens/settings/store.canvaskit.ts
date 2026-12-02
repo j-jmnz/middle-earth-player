@@ -50,7 +50,7 @@ export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) 
   const unbindKeys = bindKeyPrefs(user, warn);
   // The web app's picture settings are read and its queue starts here: the root layout starts no downloads on the web (it does so for the phone's own queue only).
   if (webAppBuild()) startPictures(user);
-  // The web app's own settings (the install steps' answer, the time of the last backup: browser/prefs.ts).
+  // The web app's own settings (the install steps' answer, `installNotNow`, the Android notice's answer, `androidNotNow`, and the time of the last backup: browser/prefs.ts).
   const unbindWeb = webAppBuild() ? bindWebPrefs(user, warn) : null;
   const scale = readScale(user, warn);
   if (scale) tableSettings.getState().update({ uiScale: scale });

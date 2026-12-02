@@ -4,10 +4,10 @@ import { View } from "react-native";
 
 import { SettingChoice } from "../../play/chrome/setting-row";
 import { TextButton } from "../kit/chrome";
-import { useInstallPrompt, useStepsNeeded, useStepsSafari } from "./hooks";
+import { useAndroidNeeded, useInstallPrompt, useStepsNeeded, useStepsSafari } from "./hooks";
 import { installNow } from "./install-store";
 import { webPrefsStore } from "./prefs";
-import { INSTALL, INSTALL_ROW_PROMPT, installRowSteps, INSTALL_ROW_TITLE, SHOW_STEPS } from "./words";
+import { INSTALL, INSTALL_ROW_PROMPT, installRowSteps, INSTALL_ROW_TITLE, installRowTitle, SHOW_STEPS } from "./words";
 
 const showSteps = () => webPrefsStore.getState().update({ installNotNow: false });
 
@@ -15,6 +15,7 @@ export function InstallGroup() {
   const steps = useStepsNeeded();
   const safari = useStepsSafari();
   const prompt = useInstallPrompt();
+  const android = useAndroidNeeded();
   if (steps) {
     return (
       <SettingChoice title={INSTALL_ROW_TITLE} detail={installRowSteps(safari)} testID="app-settings-install">
@@ -26,7 +27,7 @@ export function InstallGroup() {
   }
   if (prompt === null) return null;
   return (
-    <SettingChoice title={INSTALL_ROW_TITLE} detail={INSTALL_ROW_PROMPT} testID="app-settings-install">
+    <SettingChoice title={installRowTitle(android)} detail={INSTALL_ROW_PROMPT} testID="app-settings-install">
       <View className="-mx-3 items-start">
         <TextButton label={INSTALL} tone="accent" testID="app-settings-install-now" accessibilityHint="Asks the browser to install the app" onPress={() => void installNow()} />
       </View>

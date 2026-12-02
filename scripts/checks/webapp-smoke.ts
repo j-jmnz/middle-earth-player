@@ -13,7 +13,7 @@
 //   - a rebuilt worker with one changed shell file shows the update ribbon, and Reload moves the page to the new version;
 //   - a browser inside another app (a Discord user agent) shows "Open in Chrome" and saves nothing; a page served without isolation shows "This browser cannot run the app" and no error;
 //     Safari on an iPhone in a tab shows the install steps before the pictures question, Not now reaches the app, stays gone after a reload, and Settings shows the steps again;
-//     Chrome on Android shows the Android app notice before the pictures question, Stay in the web app reaches the question, a reload brings neither back, and Settings shows the row;
+//     Chrome on Android shows the Android app notice before the pictures question, Download adds the downloading line and Close, Close reaches the question, a reload brings neither back, and Settings shows the row;
 //   - the Saves page says "No backup yet", and the time once a backup is made; the table holds the page still (no pinch, no callout) and the page does not bounce.
 // Flags: scripts/webapp/smoke-args.ts (`--browser webkit` runs the same checks on Playwright's WebKit, scripts/browser/webkit.ts; `--browser all` runs both side by side, smoke-all.ts). Needs the browsers (scripts/browser/chromium.ts); it is not part of `pnpm test`: the release job runs it on the export and on the deployed site.
 import { existsSync } from "node:fs";

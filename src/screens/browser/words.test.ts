@@ -1,7 +1,8 @@
 // The words of the browser screens and the backup line (words.ts).
 import { describe, expect, it } from "vitest";
 
-import { ANDROID_ROW_DETAIL, ANDROID_SENTENCE, ANDROID_WARNING, INSTALL_MOVE, backupLine, browserName, cannotRunSentence, CANNOT_RUN_SENTENCE, inAppSteps, inAppTitle, installRowSteps, INSTALL_STEPS, installWarning, NO_BACKUP, PRIVATE_WINDOW_SENTENCE, UPDATE_IOS_SENTENCE } from "./words";
+import * as words from "./words";
+import { androidDownloading, ANDROID_FILE, ANDROID_ROW_DETAIL, ANDROID_SENTENCE, ANDROID_NO_GAMES, INSTALL_CONTINUE, INSTALL_ROW_TITLE, installRowTitle, backupLine, browserName, cannotRunSentence, CANNOT_RUN_SENTENCE, inAppSteps, inAppTitle, installRowSteps, INSTALL_STEPS, installWarning, NO_BACKUP, PRIVATE_WINDOW_SENTENCE, UPDATE_IOS_SENTENCE } from "./words";
 
 describe("backupLine", () => {
   it("says no backup before the first, and the time after", () => {
@@ -35,6 +36,7 @@ describe("the install steps", () => {
 
   it("name Safari, or this browser in any other browser on iOS", () => {
     expect(installWarning(true)).toMatch(/^Safari deletes the games/);
+    expect(installWarning(true)).toMatch(/The app on your Home Screen does not have the games you play in this tab\.$/);
     expect(installWarning(false)).toMatch(/^This browser deletes the games/);
     expect(installRowSteps(true)).toContain("the Share button of Safari");
     expect(installRowSteps(false)).toContain("the Share button of this browser");
@@ -60,13 +62,43 @@ describe("the cannot-run sentence", () => {
 });
 
 describe("the Android notice", () => {
-  it("says the app plays faster, that games do not move by themselves, and how to move them", () => {
-    expect(ANDROID_SENTENCE).toMatch(/plays faster and feels better than the web app/);
-    expect(ANDROID_WARNING).toMatch(/do not move to it by themselves/);
-    expect(INSTALL_MOVE).toMatch(/Back up saves in Settings here, then Restore in the app/);
+  it("says the app plays faster, how it comes, that it does not have the games played here, and how to continue them", () => {
+    expect(ANDROID_SENTENCE).toBe("The Android app plays faster and feels better than the web app.");
+    expect(ANDROID_FILE).toBe("It comes as a file, not from the Play Store. Android asks you to allow the install.");
+    expect(ANDROID_NO_GAMES).toBe("The Android app does not have the games you play here.");
+    expect(INSTALL_CONTINUE).toBe("To continue them in the app, use Back up saves in Settings here, then Restore in the app.");
+  });
+
+  it("builds the Settings row from the sheet's sentences", () => {
+    expect(ANDROID_ROW_DETAIL).toBe(`${ANDROID_SENTENCE} ${ANDROID_FILE} ${ANDROID_NO_GAMES}`);
   });
 
   it("has no claim about what the page cannot know", () => {
-    for (const line of [ANDROID_SENTENCE, ANDROID_WARNING, ANDROID_ROW_DETAIL]) expect(line).not.toMatch(/installed|already|tap|click/i);
+    for (const line of [ANDROID_SENTENCE, ANDROID_NO_GAMES, ANDROID_ROW_DETAIL]) expect(line).not.toMatch(/installed|already|tap|click/i);
+  });
+
+  it("says the file is downloading, and names Chrome only when the browser is Chrome", () => {
+    expect(androidDownloading(true)).toBe("The file is downloading. Open it, then let Chrome install it.");
+    expect(androidDownloading(false)).toBe("The file is downloading. Open it, then allow the install.");
+    expect(androidDownloading(false)).not.toMatch(/Chrome/);
+  });
+
+  it("names the web app on the install row on Android, and keeps the words elsewhere", () => {
+    expect(installRowTitle(true)).toBe("Add the web app to the Home screen");
+    expect(installRowTitle(false)).toBe(INSTALL_ROW_TITLE);
+  });
+});
+
+describe("the words a player reads", () => {
+  it("never say move for a game (user instruction, 2026-12-02)", () => {
+    const lines: string[] = [];
+    for (const value of Object.values(words)) {
+      if (typeof value === "string") lines.push(value);
+      else if (Array.isArray(value)) lines.push(...value.filter((item): item is string => typeof item === "string"));
+    }
+    lines.push(words.installWarning(true), words.installWarning(false), words.installRowSteps(true), words.installRowSteps(false), words.androidDownloading(true), words.androidDownloading(false), words.installRowTitle(true), words.installRowTitle(false));
+    for (const system of ["ios", "android", "other"] as const) lines.push(words.inAppTitle(system), ...words.inAppSteps(system));
+    expect(lines.length).toBeGreaterThan(20);
+    for (const line of lines) expect(line, line).not.toMatch(/move/i);
   });
 });

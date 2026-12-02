@@ -2,12 +2,15 @@
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 
 import { backupFileName, hasSqliteHeader, REFUSALS } from "./backup-file";
-import { exportBackup, restoreBackup } from "./backup-db";
+import { exportBackup, restoreBackup, type RestoreResult } from "./backup-db";
 import { rememberRestored } from "./backup-note";
 import { downloadBytes } from "./backup-io";
 import { pickFile } from "../../../ui/web/pick-file";
 import { flushRuns } from "../../data/pending-runs";
 import { THIS_PLACE } from "./where";
+import { restoreKeepingWebRow } from "./web-row-keep";
+import { webPrefsStore } from "../../browser/prefs";
+import { webAppBuild } from "../../nav/webapp";
 
 export type Say = { text: string; failed: boolean };
 
@@ -25,6 +28,11 @@ export async function backUp(user: ExpoSQLiteDatabase, now: Date): Promise<Say> 
     console.warn(`The backup was not made: ${error instanceof Error ? error.message : "unknown error"}`);
     return { text: "The backup could not be made.", failed: true };
   }
+}
+
+// The web app keeps its own settings row through a restore whose file has none (web-row-keep.ts); the desktop keeps nothing of it.
+function restoreFile(user: ExpoSQLiteDatabase, bytes: Uint8Array): Promise<RestoreResult> {
+  return webAppBuild() ? restoreKeepingWebRow(user, bytes, webPrefsStore.getState().prefs) : restoreBackup(user, bytes);
 }
 
 export type Picked = { bytes: Uint8Array; name: string };
@@ -47,7 +55,7 @@ export async function pickBackup(): Promise<Picked | Say | null> {
  */
 export async function restore(user: ExpoSQLiteDatabase, { bytes, name }: Picked, reload: () => void): Promise<Say> {
   flushRuns();
-  const result = await restoreBackup(user, bytes);
+  const result = await restoreFile(user, bytes);
   if (!result.ok) return { text: REFUSALS[result.reason], failed: true };
   rememberRestored(name);
   reload();

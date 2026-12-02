@@ -1,7 +1,7 @@
 // user.db `settings`, key "web": what the web app remembers about its own install and backup (docs/architecture.md, Web app), one JSON row beside the table's ("table"), the keyboard's
 // ("keys") and the pictures' ("pictures"). `installNotNow` is the player's answer to the install steps (install-sheet.tsx) and `androidNotNow` the answer to the Android app notice (android-sheet.tsx); `backedUpAt` is the time Back up saves last made a file
 // (the Saves page says it, settings/web/backup-group.tsx). Read once when the databases open and written on each change. The row is a setting like the others, so a backup holds it and
-// a restore brings back the time its file was made, never the time of the restore. The phone, the desktop and the browser dev build never read or write it.
+// a restore brings back the time its file was made, never the time of the restore; a file with no such row leaves this one as it was (settings/web/web-row-keep.ts). The phone, the desktop and the browser dev build never read or write it.
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { createStore } from "zustand/vanilla";
 

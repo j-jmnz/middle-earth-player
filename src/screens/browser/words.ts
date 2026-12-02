@@ -14,13 +14,17 @@ export const INSTALL_STEPS: readonly string[] = [
 ];
 /** What the steps' sheet says about the tab: Safari, or "This browser" for any other browser on iOS (which deletes the games the same way). */
 export function installWarning(safari: boolean): string {
-  return `${safari ? "Safari" : "This browser"} deletes the games you play in this tab after a week away. They do not move to the app on your Home Screen.`;
+  return `${safari ? "Safari" : "This browser"} deletes the games you play in this tab after a week away. The app on your Home Screen does not have the games you play in this tab.`;
 }
-export const INSTALL_MOVE = "To move games, use Back up saves in Settings here, then Restore in the app.";
+export const INSTALL_CONTINUE = "To continue them in the app, use Back up saves in Settings here, then Restore in the app.";
 export const NOT_NOW = "Not now";
 
 // --- Settings, Saves: where the steps and the Install button are found again ---
 export const INSTALL_ROW_TITLE = "Install the app";
+/** On Android the row above is the Android app's, so this one names the web app. */
+export function installRowTitle(android: boolean): string {
+  return android ? "Add the web app to the Home screen" : INSTALL_ROW_TITLE;
+}
 export function installRowSteps(safari: boolean): string {
   return `Add the app to your Home Screen with the Share button of ${safari ? "Safari" : "this browser"}. Games you play in this tab are deleted after a week away.`;
 }
@@ -30,14 +34,20 @@ export const INSTALL = "Install";
 
 // --- The Android app notice (Android, any browser that runs the app) ---
 export const ANDROID_TITLE = "Get the Android app";
-export const ANDROID_SENTENCE = "On Android, the app from the download plays faster and feels better than the web app.";
-export const ANDROID_WARNING = "Games you play here do not move to it by themselves.";
+export const ANDROID_SENTENCE = "The Android app plays faster and feels better than the web app.";
+export const ANDROID_FILE = "It comes as a file, not from the Play Store. Android asks you to allow the install.";
+export const ANDROID_NO_GAMES = "The Android app does not have the games you play here.";
 export const ANDROID_GET = "Download the app";
 export const ANDROID_STAY = "Stay in the web app";
+export const ANDROID_CLOSE = "Close";
+export const ANDROID_HINT = "Opens the download of the Android app";
+/** What the sheet adds after a tap on Download: the file is on its way. The browser is named only when it is known to be Chrome. */
+export function androidDownloading(chrome: boolean): string {
+  return `The file is downloading. Open it, then ${chrome ? "let Chrome install it" : "allow the install"}.`;
+}
 
-// --- Settings, Saves: where the Android notice is found again ---
-export const ANDROID_ROW_TITLE = "Get the Android app";
-export const ANDROID_ROW_DETAIL = "The app from the download plays faster and feels better than the web app. Games you play here do not move to it by themselves.";
+// --- Settings, Saves: where the Android notice is found again (the row's title is the sheet's) ---
+export const ANDROID_ROW_DETAIL = `${ANDROID_SENTENCE} ${ANDROID_FILE} ${ANDROID_NO_GAMES}`;
 export const ANDROID_ROW_ACTION = "Download";
 
 // --- The backup line of the Saves page ---

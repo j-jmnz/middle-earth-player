@@ -11,6 +11,7 @@ import { PaperSheet, PrimaryButton, TextButton } from "../../kit/chrome";
 import { SheetModal } from "../../kit/sheet-modal";
 import { useAndroidPending, useStepsNeeded } from "../../browser/hooks";
 import { isTableRoute } from "../../update/ribbon-place";
+import { picturesAskShows } from "./ask-wait";
 import { setMode } from "./controller";
 import { useEverything } from "./hooks";
 import { picturesStore } from "./state";
@@ -18,13 +19,14 @@ import { ASK_SENTENCE, ASK_TITLE, MODE_LABEL, modeNote } from "./words";
 
 export function PicturesAsk() {
   const path = usePathname();
-  const open = useStore(picturesStore, (state) => state.loaded && !state.prefs.asked);
+  const loaded = useStore(picturesStore, (state) => state.loaded);
+  const asked = useStore(picturesStore, (state) => state.prefs.asked);
   const { bytes, listed } = useEverything();
   // A browser tab on iOS (browser/install-sheet.tsx) keeps its storage apart from the Home Screen app: the answer would be lost, so it is asked in the installed app, and the default applies here.
   const inTab = useStepsNeeded();
   // The Android app notice (browser/android-sheet.tsx) is answered first: a player who goes to the app is not asked to download pictures here.
   const androidFirst = useAndroidPending();
-  if (!open || inTab || androidFirst || isTableRoute(path)) return null;
+  if (!picturesAskShows({ loaded, asked, inTab, androidPending: androidFirst, onTable: isTableRoute(path) })) return null;
   const footer = (
     <View className="mt-5">
       <PrimaryButton testID="pictures-ask-play" label={MODE_LABEL.play} surface="paper" onPress={() => setMode("play")} />

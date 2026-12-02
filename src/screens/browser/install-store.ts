@@ -1,5 +1,6 @@
-// The web app's install state (docs/architecture.md, Web app): whether the browser needs the Home Screen steps (iOS, in a tab), whether it runs on Android, and the install prompt a Chromium browser hands the page.
-// Neither is stored: the first is a fact of this launch, the second an event the browser fires and takes back. The player's "Not now" is stored with the web app's settings (prefs.ts).
+// The web app's install state (docs/architecture.md, Web app): whether the browser needs the Home Screen steps (iOS, in a tab), whether it runs on Android (and is known to be Chrome), whether the player
+// has tapped Download on the Android notice in this launch, and the install prompt a Chromium browser hands the page. None is stored: the first two are facts of this launch, the third lives for the page
+// only (a reload shows the notice as before, unless answered), the fourth is an event the browser fires and takes back. The player's answers are stored with the web app's settings (prefs.ts).
 import { createStore } from "zustand/vanilla";
 
 /** The event Chromium's browsers fire when the app can be installed (not in lib.dom). */
@@ -12,10 +13,15 @@ export type InstallState = {
   safari: boolean;
   /** The browser runs the app on Android: the notice that recommends the app from the download (android-sheet.tsx). */
   android: boolean;
+  /** The Android browser is known to be Chrome (not Samsung Internet, Edge or another that says so too): the notice names it. */
+  chrome: boolean;
+  /** The player tapped Download on the Android notice in this launch: the sheet says the file is on its way and its quiet button reads Close. */
+  downloaded: boolean;
   /** The browser's own install prompt, kept from its `beforeinstallprompt`, or null (never fired, used, or the app is installed). */
   prompt: InstallPrompt | null;
   setSteps: (steps: boolean, safari: boolean) => void;
-  setAndroid: (android: boolean) => void;
+  setAndroid: (android: boolean, chrome: boolean) => void;
+  setDownloaded: () => void;
   setPrompt: (prompt: InstallPrompt | null) => void;
 };
 
@@ -23,9 +29,12 @@ export const installStore = createStore<InstallState>()((set) => ({
   steps: false,
   safari: true,
   android: false,
+  chrome: false,
+  downloaded: false,
   prompt: null,
   setSteps: (steps, safari) => set({ steps, safari }),
-  setAndroid: (android) => set({ android }),
+  setAndroid: (android, chrome) => set({ android, chrome }),
+  setDownloaded: () => set({ downloaded: true }),
   setPrompt: (prompt) => set({ prompt }),
 }));
 

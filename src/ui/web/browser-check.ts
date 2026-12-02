@@ -22,7 +22,7 @@ export type BrowserFacts = {
   storage: boolean;
 };
 
-export type Browser = "safari" | "chrome" | "edge" | "firefox" | "other";
+export type Browser = "safari" | "chrome" | "edge" | "firefox" | "samsung" | "other";
 export type System = "ios" | "android" | "other";
 
 export type Verdict =
@@ -61,6 +61,9 @@ function systemOf(facts: BrowserFacts): System {
 function browserOf(userAgent: string): Browser {
   if (/Edg(e|A|iOS)?\//.test(userAgent)) return "edge";
   if (/Firefox\/|FxiOS\//.test(userAgent)) return "firefox";
+  if (/SamsungBrowser\//.test(userAgent)) return "samsung";
+  // Browsers that carry Chrome's mark and their own: "chrome" means the one Google makes (the Android notice names it).
+  if (/UCBrowser\/|Vivaldi\/|YaBrowser\/|MiuiBrowser\/|DuckDuckGo\//.test(userAgent)) return "other";
   if (/Chrome\/|CriOS\/|Chromium\//.test(userAgent) && !/OPR\/|OPiOS\//.test(userAgent)) return "chrome";
   if (/Safari\//.test(userAgent) && /Version\//.test(userAgent)) return "safari";
   return "other";
@@ -104,7 +107,12 @@ export function needsHomeScreenSteps(verdict: Verdict): boolean {
   return verdict.kind === "run" && verdict.system === "ios" && !verdict.standalone;
 }
 
-/** Whether the app from the download is the better way here: any browser that runs the web app on Android, in a tab or installed to the Home screen. */
+/**
+ * Whether the app from the download is the better way here: any browser that runs the web app and says it is on Android, in a tab or installed to the Home screen.
+ * A tablet whose browser asks for the desktop site is not found: Chrome, Samsung Internet and Firefox then send a desktop Linux user agent (`X11; Linux x86_64`), Chrome's client hints report
+ * the platform "Linux" and no model, and `navigator.platform` is "Linux x86_64" on every Android and Linux Chrome, so nothing separates it from a Linux laptop with a touch screen
+ * (docs/architecture.md, Web app, Browsers).
+ */
 export function needsAndroidNotice(verdict: Verdict): boolean {
   return verdict.kind === "run" && verdict.system === "android";
 }
