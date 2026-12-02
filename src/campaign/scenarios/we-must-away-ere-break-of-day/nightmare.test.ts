@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { EFFECTS } from "../../../effects/index.ts";
-import { announce, answer, attack, cardSpecs, count, deckCount, flag, resolve, reveal, threat, zone, type Act, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, cardSpecs, count, damageOn, deckCount, flag, resolve, reveal, threat, zone, type Act, type Row } from "../../../../test/harness/card-spec.ts";
 import { play } from "../../../../test/harness/card-spec-play.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { idOf, opened, run, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
@@ -20,6 +20,7 @@ const KEY = "131043";
 const PURSE = "131042";
 const SACK = "131045";
 const WILLIAM = "131032";
+const BERT = "131033";
 const STAGE_1 = "131023";
 const STAGE_2 = "131024";
 const N = { nightmare: SETUP } as const;
@@ -32,6 +33,8 @@ const ROWS: readonly Row[] = [
   { line: "905503:A:1", name: "Forced: the top card of the discard pile goes to the bottom of the deck and each player's threat rises by its Threat (the refresh phase's own 1 comes first)", layout: { ...N, phase: "Refresh", staging: ["905503"], seats: 2, threat: [28, 30], discard: ["f0", WILLIAM], deck: ["f3"] }, act: announce("beginningOfPhase", undefined, { phase: "Refresh" }), expect: [zone(WILLIAM, "encounterDeck"), threat(32, 0), threat(34, 1)] },
   { line: "905503:A:1", name: "a card with no printed Threat raises it by 0", layout: { ...N, phase: "Refresh", staging: ["905503"], threat: [28, 28], discard: [WILLIAM, "treachery"] }, act: announce("beginningOfPhase", undefined, { phase: "Refresh" }), expect: [zone("treachery", "encounterDeck"), zone(WILLIAM, "encounterDiscard"), threat(29, 0)] },
   { line: "905504:A:1", name: "Forced: after progress is placed on it each player discards an ally he controls", layout: { ...N, seats: 2, staging: ["905504"], play: ["ally", { code: "ally", seat: 1 }] }, act: announce("progressPlacedOnSelf", "905504"), expect: [count("ally", "discard", 2)] },
+  { line: "905504:A:2", name: "Shadow: the attacking enemy gets +2 Attack (A Murder of Crows 4 to 6)", layout: { ...N, engaged: ["905502"] }, act: attack("905502", { shadow: "905504", undefended: true }), expect: [damageOn("dh1", 6)] },
+  { line: "905504:A:2", name: "+3 Attack instead when the attacking enemy is a Troll (Bert 5 to 8)", layout: { ...N, engaged: [BERT] }, act: attack(BERT, { shadow: "905504", undefended: true }), expect: [damageOn("dh1", 8)] },
   { line: "905505:A:1", name: "no progress can be placed on Comfortable Light", layout: { ...N, active: "905505" }, act: [], expect: [flag("905505", "noProgressPlaced")] },
   { line: "905505:A:2", name: "Travel: Sack 1 draws a Sack card", layout: { ...N, sagaHero: { resources: 1 }, staging: ["905505"], phase: "Travel", piles: { sackDeck: [SACK] } }, act: [{ act: "travel", code: "905505" }, answer("dh1")], expect: [count(SACK, "attached", 1)] },
   { line: "905505:A:3", name: "Forced: after it becomes the active location it is discarded", layout: { ...N, active: "905505" }, act: announce("becameActive", "905505"), expect: [zone("905505", "encounterDiscard")] },
