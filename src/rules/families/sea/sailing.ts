@@ -16,6 +16,7 @@ import { shuffleDiscardIn } from "../encounter/moves.ts";
 import { moveCard } from "../../core/zones.ts";
 import { committedTo, committedToSailing } from "../stormcaller/commit.ts";
 import { headingIs, shiftHeading } from "./heading.ts";
+import { noteDiscarded, noteSailors } from "./sailors.ts";
 import { tester } from "./sailing-legal.ts";
 import type { SailingTest } from "./types.ts";
 
@@ -78,7 +79,13 @@ export function committedWeight(state: ScenarioState, id: string): number {
 /** Step 4 done, or not needed: the looked-at cards are discarded and the test is over. */
 function finish(state: ScenarioState, looked: readonly string[]): ScenarioState {
   let next = state;
-  for (const id of looked) if (next.cards[id]?.zone === "encounterDeck") next = moveCard(next, id, { zone: "encounterDiscard" });
+  const discarded: string[] = [];
+  for (const id of looked) {
+    if (next.cards[id]?.zone !== "encounterDeck") continue;
+    next = moveCard(next, id, { zone: "encounterDiscard" });
+    discarded.push(id);
+  }
+  next = noteDiscarded(next, discarded);
   const { sailing: _done, ...sea } = next.sea ?? { heading: null, headingCard: null, routes: {} };
   return { ...next, sea, window: null, passed: [] };
 }
@@ -95,6 +102,7 @@ export function performSailing(state: ScenarioState, ids: readonly string[], ctx
     if (next.cards[id]?.zone === "heroes") next = committedToSailing(next, tester(next), id);
   }
   next = committedTo(next, tester(next), count);
+  next = noteSailors(next, ids, ctx);
   // 3. As many cards from the top of the encounter deck as characters, and the additional cards a card in play says to look at ("look at 2 additional cards",
   // 11050:A:1); a deck too short is first shuffled with its discard pile.
   count += Math.max(0, heldAmount(next, "table", "sailingLook"));

@@ -40,6 +40,8 @@ export type TravelHooks = {
   readonly unpayable?: (state: ScenarioState, instruction: Instruction, ctx: ReduceContext, locationId: string) => boolean;
   /** Whether the players may travel to this location although both active slots are taken or the one slot is: it becomes the second active location (Fisherman's Dock, 50223:A:2). Asked only when no slot is free. */
   readonly second?: (state: ScenarioState, locationId: string) => boolean;
+  /** A rule that interrupts the travel to this location ("When the players would travel to Shrine to Morgoth, ...", 904701:A:3): the state after the interrupt's effects, or null when none applies. The travel then does not happen; the players choose again. */
+  readonly divert?: (state: ScenarioState, ctx: ReduceContext, locationId: string, steps: EngineStep[]) => ScenarioState | null;
 };
 
 /** Whether a family bars playing a card, or putting it into play (`putting`), from the hand or by an effect: true bars it. Asked after the core's own bars. */

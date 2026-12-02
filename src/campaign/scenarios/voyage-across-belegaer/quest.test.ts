@@ -41,7 +41,8 @@ function answer(run: Run, made: Table, pick: (state: ScenarioState) => string = 
 
 const stageCode = (state: ScenarioState) => state.cards[state.questStage ?? ""]?.code;
 const deckCodes = (state: ScenarioState) => state.questDeck.map((id) => state.cards[id]?.code);
-const STAGE_TWOS = ["11017", "11018", "11019", "11020"];
+// The two Nightmare stage 2 cards (904602, 904603) are named too: a standard game deals neither, so they find nothing to shuffle.
+const STAGE_TWOS = ["11017", "11018", "11019", "11020", "904602", "904603"];
 
 describe("Departure from the Havens (11016:A:1, 11016:B:2, 11016:B:3)", () => {
   it("while on-course gives each Ship objective +2 Willpower, and nothing off-course (11016:B:2)", () => {

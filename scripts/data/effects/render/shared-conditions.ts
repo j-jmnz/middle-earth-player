@@ -7,6 +7,8 @@ const HEADING: Readonly<Record<string, string>> = {
   onCourse: "the Heading card shows Sun (on-course)",
   offCourse: "the Heading card shows Cloud, Rain or Storm (off-course)",
   worst: "the Heading card shows Storm (the worst setting)",
+  cloud: "the Heading card shows Cloud",
+  rain: "the Heading card shows Rain",
 };
 
 export const SHARED_CONDITIONS: Readonly<Record<string, (c: Obj) => Made>> = {

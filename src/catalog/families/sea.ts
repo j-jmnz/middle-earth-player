@@ -136,6 +136,10 @@ const VERBS = [
   verbFlags(z.strictObject({ verb: z.literal("AddEventsToHand"), upTo: z.number().int().positive(), taken: z.array(z.string()).optional(), ...when }), { collection: "event" }),
   // "Flip it to its Upgraded side" (40034:A:1): the last picked Ship objective, if it shows its Basic side and has an Upgraded side, flips to it, keeping its damage and tokens, and hears `flipped`.
   z.strictObject({ verb: z.literal("FlipShip"), ...when }),
+  // "Set your heading to the worst setting (Storm)" (904603:A:1, Nightmare): the Heading card turns to Storm at once (dcce.heading). A game with no Heading card is left as it is.
+  z.strictObject({ verb: z.literal("SetHeadingWorst"), ...when }),
+  // "Deal 1 damage to each character committed to that test" (904610:A:2, Nightmare): each character the last Sailing test committed that is still in play takes `amount` damage from the card, the Dream-chaser and the Ship objectives with the heroes and allies (dcce.sailing-tests).
+  z.strictObject({ verb: z.literal("DamageSailors"), amount: positiveAmountSchema, ...when }),
 ] as const;
 
 // About a Ship objective: it became exhausted by any means, defending, attacking, questing, Sailing or an effect ("When attached objective exhausts", 12132:A:1). Announced by a settle sweep (families/sea/water.ts) only in a game
@@ -144,6 +148,8 @@ const TRIGGERS = [
   "shipExhausted",
   // About the enemy whose Pillage discarded a card: an event card discarded from the deck of the player the enemy attacked ("After an event card is discarded from your deck by Corsair Plunderer's Pillage keyword", 40021:A:2). The card is the event's subject.
   "pillaged",
+  // About a card discarded from the encounter deck by a Sailing test: the cards looked at are discarded after the symbols are answered ("After Raging Squall is discarded from the encounter deck during a Sailing test", 904610:A:2, Nightmare). The card is the event's subject.
+  "discardedInSailing",
 ] as const;
 
 const FLAGS = [

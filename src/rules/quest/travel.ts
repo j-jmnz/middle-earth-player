@@ -6,7 +6,7 @@ import { pushEffectFrame } from "../interpret/effect-frames.ts";
 import { textBlank } from "../families/attachments/hold.ts";
 import { recordsOfFace } from "../families/dreamchaser/faces.ts";
 import { grantedTravel } from "../families/grapple/travel.ts";
-import { familyTravelCost } from "../interpret/family-hooks.ts";
+import { familyTravelCost, familyTravelDivert } from "../interpret/family-hooks.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { announceExplored } from "./stage-reveal.ts";
@@ -85,6 +85,9 @@ function travelsItself(instructions: readonly Instruction[]): boolean {
 export function travelIntent(state: ScenarioState, locationId: string, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const location = state.cards[locationId];
   if (!location) return state;
+  // A rule that interrupts the travel (904701:A:3) resolves instead of it; the travel opportunity stays open for another choice.
+  const diverted = familyTravelDivert(state, ctx, locationId, steps);
+  if (diverted) return diverted;
   // A location whose printed text box is blank has no Travel effect (rr.blank).
   // Only the Travel effect of the side the location shows works (12068:B:3, families/dreamchaser/faces.ts).
   const effects = textBlank(state, locationId, ctx.cards) ? [] : recordsOfFace(location, ctx.effects.filter((effect) => effect.cardCode === location.code)).filter((effect) => effect.timing === "travel");

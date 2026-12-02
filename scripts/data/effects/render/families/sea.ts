@@ -35,6 +35,8 @@ export const SEA_TEMPLATES: Templates = {
   ShuffleRandomSetAside: (i) => ({ text: `of the set-aside cards titled "${str(i.name)}" one, chosen with the game's seed, is used: a ship-objective goes into play under the acting player, faceup; any other goes into the encounter deck facedown (the deck is not shuffled here; nothing when none is set aside)`, read: ["name"] }),
   NameCard: () => ({ text: "the acting player chooses the title of any card of the game, wherever it is (every card the game holds is offered); it is the effect's named card for the step after", read: [] }),
   PlunderHand: () => ({ text: "a card of the acting player's hand, chosen by the game's seed, is discarded; this enemy gets as many resources as its printed cost (none for a card with no cost or an X cost)", read: [] }),
+  SetHeadingWorst: () => ({ text: "the Heading card turns to Storm (the worst setting), whatever it shows now (nothing in a game with no Heading card)", read: [] }),
+  DamageSailors: (i, ctx) => ({ text: `each character the last Sailing test committed that is still in play takes ${amt(i.amount, ctx)} damage from this card (the Dream-chaser and the Ship objectives too)`, read: ["amount"] }),
   TradeShipDamage: (i) => ({ text: `Campaign Setup: in player order, the controller of each ship chooses to trade or keep: a trade deals ${str(i.damage)} damage to the ship and adds ${str(i.resources)} resource(s) to a hero's pool of their choice`, read: ["damage", "resources", "ship", "hero"] }),
 };
 
@@ -62,4 +64,6 @@ export const SEA_SAMPLES: Samples = {
   NameCard: [{ verb: "NameCard" }],
   PlunderHand: [{ verb: "PlunderHand" }],
   TradeShipDamage: [{ verb: "TradeShipDamage", damage: 2, resources: 1 }],
+  SetHeadingWorst: [{ verb: "SetHeadingWorst" }],
+  DamageSailors: [{ verb: "DamageSailors", amount: 1 }],
 };
