@@ -152,6 +152,8 @@ export function removeTimeCounterFrom(state: ScenarioState, id: string, ctx: Red
   const card = state.cards[id];
   if (!card || card.resources <= 0 || (id === state.questStage && timeBarred(state))) return state;
   let next = updateCard(state, id, { resources: card.resources - 1 });
+  // "After any number of time counters are removed from this enemy" (903205:A:1): announced for each counter, only while a record hears it.
+  if (id !== state.questStage && listens(state, ctx, "enemyTimeCounterRemoved")) next = queueEvent(next, { trigger: "enemyTimeCounterRemoved", seat: null, cardId: id, subject: id });
   if (id === state.questStage && listens(state, ctx, "timeCounterRemoved")) next = queueEvent(next, { trigger: "timeCounterRemoved", seat: null });
   return card.resources === 1 ? queueEvent(next, { trigger: "lastTimeCounterRemoved", seat: null, cardId: id, subject: id }) : next;
 }

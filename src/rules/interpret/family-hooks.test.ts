@@ -184,8 +184,8 @@ describe("combat hooks", () => {
     const c = family("c", { combat: { defense: () => "other", attack: () => "other", undefended: () => ["y"] } });
     expect(familyDefenseReason(state, printed, cards, "h1", [a, family("none")])).toBeNull();
     expect(familyDefenseReason(state, printed, cards, "h1", [a, b, c])).toBe("no defense");
-    expect(familyAttackReason(state, "e", printed, printed, "h1", [a])).toBeNull();
-    expect(familyAttackReason(state, "e", printed, printed, "h1", [a, b, c])).toBe("no attack");
+    expect(familyAttackReason(state, "e", printed, printed, "h1", cards, [a])).toBeNull();
+    expect(familyAttackReason(state, "e", printed, printed, "h1", cards, [a, b, c])).toBe("no attack");
     expect(familyUndefendedTargets(state, () => ["h"], cards, [a])).toEqual([]);
     expect(familyUndefendedTargets(state, () => ["h"], cards, [a, b, c])).toEqual(["x"]);
   });

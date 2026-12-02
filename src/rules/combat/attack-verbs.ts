@@ -11,7 +11,7 @@ import { lastPicked, seatOf } from "../interpret/player-verbs.ts";
 import { topFrame } from "../windows/windows.ts";
 import { addModifier } from "../core/keywords.ts";
 import { headOf, isolatedAreas } from "../families/breaking/areas.ts";
-import { addClassModifier, ALLIES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, ENEMIES_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters } from "../core/holder-classes.ts";
+import { addClassModifier, ALLIES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, ENEMIES_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters, engagedEnemies } from "../core/holder-classes.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { inPlay, livingSeats } from "../core/state.ts";
 import type { VerbFocus } from "../interpret/verbs.ts";
@@ -107,6 +107,10 @@ export function modifyStat(
     case "ownCharacters":
       targets = [ownCharacters(focus.seat)];
       break;
+    // Every enemy engaged with the actor, now and engaging later in the phase (903107:A:2, faq.lasting-effects): the holder is the class, read by heldBy.
+    case "engagedEnemies":
+      targets = [engagedEnemies(focus.seat)];
+      break;
     // Every character that is damaged, now and when it is damaged later (143061:A:2): the holder is the class, read by heldBy.
     case "damagedCharacters":
       targets = [DAMAGED_CHARACTERS_CLASS];
@@ -141,6 +145,10 @@ export function modifyStat(
       targets = id && inPlay(state.cards[id]?.zone ?? "removed") ? [id] : [];
       break;
     }
+    // A number every living seat holds, one holder each ("reduce each player's threat elimination level by 2", 903303:A:1): the seat holders are read where the number is.
+    case "eachSeat":
+      targets = livingSeats(state).map((seat) => `seat:${seat}`);
+      break;
     // A number a seat holds (the cards it draws in the resource phase): the actor's, or the picked player's.
     case "actorSeat":
       targets = [`seat:${focus.seat}`];

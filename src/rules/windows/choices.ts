@@ -2,6 +2,7 @@ import type { LegalIntent, PlayerIntent } from "../core/intents.ts";
 import { firstPlayerFor } from "../families/breaking/areas.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { holds } from "../interpret/conditions.ts";
+import { markShort } from "../interpret/effect-verbs.ts";
 import { unpayableUnderLock } from "../families/costs/verbs.ts";
 import { guardianSeat } from "../families/guardian/seats.ts";
 import { DONE, limitReached, noteOption, untakenOptions } from "../families/deck/choose.ts";
@@ -23,7 +24,7 @@ function ask(state: ScenarioState, wait: NonNullable<EffectData["wait"]>, seat: 
   return { ...waiting, window: { kind: "choose", seat, options }, activeSeat: seat, passed: [] };
 }
 
-// Choose verb. One legal option runs without asking. No legal option runs nothing.
+// Choose verb. One legal option runs without asking. No legal option runs nothing and marks the effect short.
 export function openBranch(state: ScenarioState, item: QueueItem, returned: number, ctx: ReduceContext): ScenarioState {
   const instruction = item.instruction;
   if (instruction.verb !== "Choose") return state;
@@ -34,7 +35,8 @@ export function openBranch(state: ScenarioState, item: QueueItem, returned: numb
   // discard it").
   const scope = { actor: seat, sourceId: topFrame(state)?.cardId ?? null, returned, ...(data?.picked ? { picked: data.picked } : {}), ...(data?.subject ? { subject: data.subject } : {}), ...(data?.other ? { other: data.other } : {}), ...(data?.participants ? { participants: data.participants } : {}), ...(data?.x != null ? { x: data.x } : {}) };
   const legal = limitReached(state, instruction, seat, scope.sourceId, ctx) ? [] : untakenOptions(state, instruction, instruction.options.filter((option) => (!option.requires || holds(state, option.requires, scope, ctx)) && !unpayableUnderLock(state, option.instructions, seat, ctx)));
-  if (legal.length === 0) return state;
+  // A choice with no option left is not resolved in full, so what follows "then" is not attempted (the `thenResolves` condition, rr.then).
+  if (legal.length === 0) return markShort(state, ctx);
   // A Choose with `upTo` is always asked while an option is left: the actor may stop.
   if (instruction.upTo != null) return ask(state, { kind: "branch", item: { ...item, seat } }, seat, [...legal.map((option) => option.id), DONE]);
   const only = legal[0];

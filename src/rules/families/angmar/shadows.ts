@@ -35,9 +35,11 @@ export function dealShadowInPlay(state: ScenarioState, instruction: Verb<"DealSh
   return next;
 }
 
-/** Whether the Travel line deals a shadow card to each enemy in play and the encounter deck cannot supply one for every enemy: the cost is paid completely or not at all (rr.cost, rr.travel). */
+/** Whether the Travel line deals a shadow card to each enemy in play and the encounter deck cannot supply one for every enemy, or no enemy is in play to be dealt one (the cost could change nothing): the cost is paid completely or not at all (rr.cost, rr.travel). */
 export function dealShadowUnpayable(state: ScenarioState, instruction: Instruction, ctx: ReduceContext): boolean {
-  return instruction.verb === "DealShadowInPlay" && instruction.target == null && state.encounterDeck.length < enemiesInPlay(state, ctx, instruction.trait).length;
+  if (instruction.verb !== "DealShadowInPlay" || instruction.target != null) return false;
+  const enemies = enemiesInPlay(state, ctx, instruction.trait).length;
+  return enemies === 0 || state.encounterDeck.length < enemies;
 }
 
 /** The amount `shadowCardsInPlay`: every shadow card dealt to an enemy in play. Null for any other amount. */

@@ -29,6 +29,11 @@ export const RING_MAKER_TEMPLATES: Templates = {
   PlaceDestroyedUnder: (i) => ({ text: `the ${i.card ?? "other"} card, a character the attack destroyed that lies in its owner's discard pile, goes facedown underneath the card in play with code ${str(i.code)}, out of play and still its owner's`, read: ["code", "card"] }),
   ExcessToActiveLocation: () => ({ text: "the damage of the attack in progress beyond its defender's remaining hit points is placed on the active location (none placed when there is no active location)", read: [] }),
   ReturnAttachedEnemy: (i) => ({ text: `each enemy named ${str(i.name)} lying attached to a card goes back to the staging area as an enemy (one anywhere else stays)`, read: ["name"] }),
+  PutTopmostEnemyFromDiscard: (i) => ({ text: `the enemy that lies highest in the encounter discard pile (of any trait) is put into play engaged with the acting player (not revealed: no When Revealed, no engagement check)${i.dealShadow ? " and is dealt a shadow card, which it keeps until its next attack" : ""}; nothing happens with no enemy there`, read: ["dealShadow"] }),
+  EngageEachDiscarded: () => ({ text: "each enemy among the cards this effect discarded from the encounter deck that still lies in the discard pile is put into play engaged with the acting player, in the order discarded (not revealed)", read: [] }),
+  EngageSeatOfKeyOrGuardian: (i) => ({ text: `this enemy engages a player who controls the Key of the ${str(i.animal)} (a hero holds it) or is engaged with ${str(i.animal)}'s Guardian; with two such players the first player chooses; nothing happens with none, or when it is engaged with such a player already`, read: ["animal"] }),
+  RemoveAllEnemyTime: () => ({ text: "each time counter comes off each enemy in play (staging area or engaged), one at a time, so each removal and each last counter is heard; a cost that cannot be paid while no enemy in play holds a time counter", read: [] }),
+  FirstTreacheryWithoutSurgeSurges: () => ({ text: "(constant, does nothing when run) while this card's condition holds, the first treachery without printed surge that the encounter deck reveals in a quest phase gains surge", read: [] }),
 };
 
 export const RING_MAKER_SAMPLES: Samples = {
@@ -50,4 +55,9 @@ export const RING_MAKER_SAMPLES: Samples = {
   PlaceRandomHandUnder: [{ verb: "PlaceRandomHandUnder", code: "08125" }],
   PlaceDestroyedUnder: [{ verb: "PlaceDestroyedUnder", code: "08125", card: "picked" }],
   ExcessToActiveLocation: [{ verb: "ExcessToActiveLocation" }],
+  PutTopmostEnemyFromDiscard: [{ verb: "PutTopmostEnemyFromDiscard", dealShadow: true }],
+  EngageEachDiscarded: [{ verb: "EngageEachDiscarded" }],
+  EngageSeatOfKeyOrGuardian: [{ verb: "EngageSeatOfKeyOrGuardian", animal: "Wolf" }],
+  RemoveAllEnemyTime: [{ verb: "RemoveAllEnemyTime" }],
+  FirstTreacheryWithoutSurgeSurges: [{ verb: "FirstTreacheryWithoutSurgeSurges" }],
 };

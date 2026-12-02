@@ -11,11 +11,15 @@ const picksAnyHero = (instruction: Instruction, who?: "firstPlayer"): boolean =>
   ("instructions" in instruction && Array.isArray(instruction.instructions) && (instruction.instructions as readonly Instruction[]).some((inner) => picksAnyHero(inner, who))) ||
   ("options" in instruction && Array.isArray(instruction.options) && (instruction.options as readonly { instructions: readonly Instruction[] }[]).some((option) => option.instructions.some((inner) => picksAnyHero(inner, who))));
 
-/** Notes `seatedRows` when a dealt card's Setup record picks a hero of any player for the first player (also inside a Choose option) and attaches something to it, or its Travel record has each player pick a hero of any player. */
+// A When Revealed that has the first player pick a hero of any player to attach the card to (an `attachable` pick: Cursed Burden, 903207:A:2; docs/scenarios/the-ring-maker/the-three-trials.md, Nightmare).
+const attachesToAnyHero = (instruction: Instruction): boolean => instruction.verb === "Pick" && instruction.pick.type === "hero" && instruction.pick.control === "any" && instruction.pick.who === "firstPlayer" && instruction.pick.attachable != null;
+
+/** Notes `seatedRows` when a dealt card's Setup record picks a hero of any player for the first player (also inside a Choose option) and attaches something to it, or its Travel record has each player pick a hero of any player, or its When Revealed has the first player pick a hero of any player to attach it to. */
 export function markSeatedRows(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   if (state.seatCount < 2) return state;
   const dealt = new Set(Object.values(state.cards).map((card) => card.code));
   const seated = ctx.effects.some((effect) => effect.timing === "setup" && dealt.has(effect.cardCode) && effect.instructions.some((instruction) => picksAnyHero(instruction, "firstPlayer")));
   const travelling = ctx.effects.some((effect) => effect.timing === "travel" && dealt.has(effect.cardCode) && effect.instructions.some((instruction) => picksAnyHero(instruction)));
-  return seated || travelling ? { ...state, seatedRows: true } : state;
+  const attaching = ctx.effects.some((effect) => effect.timing === "whenRevealed" && dealt.has(effect.cardCode) && effect.instructions.some(attachesToAnyHero));
+  return seated || travelling || attaching ? { ...state, seatedRows: true } : state;
 }
