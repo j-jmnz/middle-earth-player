@@ -6,6 +6,7 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   readyDiscards: " (each time the hero would ready its controller discards this many cards from the top of his deck, or it does not ready: the refresh phase asks him: yes discards and readies it, and a card effect that would ready it does nothing, he is never made to discard unasked; with too few cards it stays exhausted)",
   excessDiscards: " (each point of its combat damage beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends)",
   // Quest, locations and progress.
+  progressRemovalToSelf: " (each instruction that removes progress from a quest stage places 1 progress on this card instead, whatever the amount)",
   activeThreat: " (while the location is the active location its Threat counts in the staging area's total)",
   progressCap: " (no more than this much progress can be placed on this location each round)",
   progressCapShared: " (all the locations holding it share one limit: no more than this much progress in all can be placed on them each round)",

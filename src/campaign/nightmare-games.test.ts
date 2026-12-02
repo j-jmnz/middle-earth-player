@@ -22,6 +22,7 @@ import { buildStart } from "./start.ts";
 import { loadWorld } from "./world.ts";
 
 const FRODO = "141001";
+const BILBO = "132001";
 const catalog = drizzle(new Database(temporaryCatalog(), { readonly: true }));
 
 // The scenarios' campaigns and the seat each game is played with: the Fellowship's stealth starter with Frodo as Ring-bearer, and a
@@ -62,6 +63,9 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "the-dunland-trap": "the-ring-maker",
   "the-three-trials": "the-ring-maker",
   "trouble-in-tharbad": "the-ring-maker",
+  "flies-and-spiders": "the-hobbit",
+  "the-lonely-mountain": "the-hobbit",
+  "the-battle-of-five-armies": "the-hobbit",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {
@@ -73,6 +77,8 @@ function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protec
   }
   const core = prebuilt.find((entry) => entry.id === "core-spirit");
   const deck = core?.cards.flatMap((card) => Array.from({ length: card.count }, () => card.code)) ?? [];
+  // The Hobbit games put Bilbo Baggins in front of the first seat's heroes (hob.bilbo-baggins-otd); the policy does not protect him (Ravenous Warg makes the most damaged character defend, 132059:A:1).
+  if (campaignId === "the-hobbit") return { heroes: [BILBO, ...(core?.heroes ?? [])], deck, protect: "" };
   return { heroes: core?.heroes ?? [], deck, protect: "" };
 }
 

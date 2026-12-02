@@ -1,5 +1,6 @@
 // The pieces Flies and Spiders adds (the poison family's verbs, its amount and pick filters, and the words of the stat flags): templates, flag words and the samples read-fields.test.ts checks.
 import { str, type Obj } from "../kit.ts";
+import type { ConditionTemplates } from "../family-kit.ts";
 import { cardRef } from "../amounts.ts";
 
 type Made = { text: string; read: readonly string[] };
@@ -34,6 +35,7 @@ export const POISON_STAT_NOTES: Readonly<Record<string, string>> = {
   venom: " (the keyword Venom: an enemy that damages a character in an attack gives it 1 poison, whatever the damage; none when the damage is canceled or destroys it)",
   cannotBePoisoned: " (the character gets no poison)",
   cannotTriggerForced: " (the card's Forced effects do not trigger; cannotTriggerEffects bars its Actions and Responses)",
+  noPoisonedFighters: " (a character with poison cannot be declared as an attacker or a defender against this enemy)",
 };
 
 export const POISON_SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
@@ -44,4 +46,12 @@ export const POISON_SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   AttackPickedPlayer: [{ verb: "AttackPickedPlayer" }],
   AdvanceOtherPlayers: [{ verb: "AdvanceOtherPlayers", code: "132070" }],
   JoinAtStage: [{ verb: "JoinAtStage", code: "132070" }],
+};
+
+export const POISON_CONDITIONS: ConditionTemplates = {
+  canPoisonAllHeroes: () => ({ text: "each hero the acting player controls can be given 1 poison now: none is unconscious and his deck holds at least a card for each", read: [] }),
+};
+
+export const POISON_CONDITION_SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
+  canPoisonAllHeroes: [{ kind: "canPoisonAllHeroes" }],
 };

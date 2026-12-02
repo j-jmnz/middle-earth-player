@@ -8,6 +8,7 @@ import type { RulesFamily } from "../../interpret/family-manifest.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
 import { mostDamagedReason, mustDefendMostDamaged } from "./defender.ts";
+import { exhaustRepeatUnpayable } from "./travel.ts";
 import { noteFirstRevealed, stageTopmostFromDiscard } from "./reveal.ts";
 import { putStagesIntoPlay, removeProgressFromStages, setCurrentStage, stageComplete, stageHasNoProgress, stageWithCode, stagesInPlay } from "./stages.ts";
 
@@ -58,5 +59,6 @@ export const manifest: RulesFamily = {
   condition: (state, found, _scope, ctx) => condition(state, found, ctx),
   amount: (state, found) => amount(state, found),
   revealed: noteFirstRevealed,
+  travel: { unpayable: (state, instruction, ctx, locationId) => exhaustRepeatUnpayable(state, instruction, ctx, locationId) },
   combat: { defense: (state, _defender, cards, defenderId) => mostDamagedReason(state, defenderId, cards) },
 };

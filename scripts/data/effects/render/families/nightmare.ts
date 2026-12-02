@@ -1,5 +1,5 @@
 // The nightmare, prisoner and dungeon families' pieces (src/catalog/families/nightmare.ts, prisoner.ts, dungeon.ts): immediate attacks, set-aside engagements, prisoners and Orc Guards: templates and samples.
-import { amt, type Samples, type Templates } from "../family-kit.ts";
+import { amt, type ConditionTemplates, type Samples, type Templates } from "../family-kit.ts";
 import { cardRef } from "../amounts.ts";
 import { str } from "../kit.ts";
 
@@ -65,4 +65,12 @@ export const NIGHTMARE_SAMPLES: Samples = {
   SelectLoggedPrisoner: [{ verb: "SelectLoggedPrisoner" }],
   CaptureWithPrisoner: [{ verb: "CaptureWithPrisoner", code: "01135" }],
   FreeCaptive: [{ verb: "FreeCaptive", code: "01135", damage: 1 }],
+};
+
+export const NIGHTMARE_CONDITIONS: ConditionTemplates = {
+  playedAllyThisPhase: () => ({ text: "the acting player played an ally from his hand in the Planning phase of this round (an ally put into play by an effect is not played)", read: [] }),
+};
+
+export const NIGHTMARE_CONDITION_SAMPLES: Readonly<Record<string, readonly Record<string, unknown>[]>> = {
+  playedAllyThisPhase: [{ kind: "playedAllyThisPhase" }],
 };

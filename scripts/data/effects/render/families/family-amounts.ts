@@ -22,6 +22,7 @@ export function familyAmount(expr: Obj): Made | null {
   if (expr.stormcallerStage === true) return { text: "the stage number of the Stormcaller's current quest stage (0 with no Stormcaller's area)", read: ["stormcallerStage"] };
   if (expr.stagedAlliesCost === true) return { text: "the total printed cost of the allies in the staging area (a card with no printed cost counts 0)", read: ["stagedAlliesCost"] };
   if (typeof expr.recorded === "string") return { text: `the count the earlier Resolution recorded in the Campaign Log's notes as "${expr.recorded}" (0 when none is recorded or the game has no log)`, read: ["recorded"] };
+  if (expr.poisonInPlay === true) return { text: "the number of poison in play: under every character of every player, in every staging area", read: ["poisonInPlay"] };
   if (typeof expr.poison === "string") return { text: `the number of poison on ${cardRef(expr.poison)}`, read: ["poison"] };
   if (typeof expr.hidden === "string") return { text: expr.hidden === "own" ? "the number of hidden cards in the acting player's play area" : expr.hidden === "max" ? "the most hidden cards in any one player's play area" : "the total number of hidden cards in every player's play area", read: ["hidden"] };
   if (typeof expr.mire === "string") return { text: `the Mire X of ${cardRef(expr.mire)} (0 for a card with no Mire keyword or none to name)`, read: ["mire"] };
@@ -56,6 +57,7 @@ export const FAMILY_AMOUNT_SAMPLES: readonly Obj[] = [
   { heldPrinted: { stat: "willpower" } },
   { heldPrinted: { stat: "cost", ownedByActor: true } },
   { poison: "picked" },
+  { poisonInPlay: true },
   { mire: "activeLocation" },
   { hidden: "own" },
   { hidden: "all" },
