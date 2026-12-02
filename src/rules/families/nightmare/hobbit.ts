@@ -72,6 +72,15 @@ export function chooseXCap(state: ScenarioState, focus: Focus): number | null {
   return cap > 0 ? cap : null;
 }
 
+/** The most characters a player may commit and the card that sets it (`commitCharacterLimit`, 905602:A:1), or null while the table holds no limit. */
+export function characterLimit(state: ScenarioState): { amount: number; source: string } | null {
+  if (state.modifiers.length === 0) return null;
+  const amount = heldLeast(state, "table", "commitCharacterLimit");
+  if (amount === 0) return null;
+  const held = state.modifiers.find((modifier) => modifier.instanceId === "table" && modifier.stat === "commitCharacterLimit" && modifier.amount === amount);
+  return { amount, source: held?.sourceId ?? "" };
+}
+
 /** Whether a player already commits the most characters the table lets him (`commitCharacterLimit`, 905602:A:1): the characters he has committed, and the ones an intent adds, would be more than the limit. */
 export function commitLimitFull(state: ScenarioState, seat: number, cardIds: readonly string[], cards: Cards): boolean {
   if (state.modifiers.length === 0) return false;

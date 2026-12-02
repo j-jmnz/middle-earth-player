@@ -13,8 +13,12 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 131028:B:2 (Down, Down to Goblin Town): Bilbo Baggins may spend X resources from his pool to reduce the encounter cards revealed by X, to a minimum of 1. The first player (Bilbo's controller) chooses X and pays.
   "131028:whenRevealed:2 @0 ChooseX": {
     owned: true,
-    bind: { pool: { stat: "resources", ofNamed: "Bilbo Baggins" } },
-    note: "Choose X, from 0 to {pool}, the resources in Bilbo Baggins' pool. Bilbo spends X of them.",
+    bind: { pool: { stat: "resources", ofNamed: "Bilbo Baggins" }, cap: { players: true } },
+    // On Nightmare the setup card's limit (905601:A:2) holds: no more than the number of players may be spent.
+    note: [
+      { when: { kind: "flag", stat: "chooseXCap", holder: "table" }, text: "Choose X, from 0 to {pool}, the resources in Bilbo Baggins' pool, and no more than {cap}, the number of players. Bilbo spends X of them." },
+      { text: "Choose X, from 0 to {pool}, the resources in Bilbo Baggins' pool. Bilbo spends X of them." },
+    ],
     xRows: { label: "Spend {x}: reveal {reveals}", less: { name: "reveals", of: { players: true, times: 3 }, min: 1, unit: "card" } },
   },
   "131028:whenRevealed:2 @1 Pick": { owned: true, note: "Down, Down to Goblin Town: Bilbo Baggins' pool pays the X resources.", verb: "Pay" },
@@ -33,4 +37,12 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "131073:whenRevealed:1 @1.0 Pick": { owned: true, note: "Guffawing of Giants: players are tied for the highest threat. As first player, choose the one the Stone-giant engages.", verb: "Engage" },
 
   ...MISTY_MOUNTAIN_GOBLINS_ASKS,
+  // 905604:whenRevealed:1 (Lightning Splinters, whenRevealed): When Revealed: Each player must choose and discard 3 cards from his hand. Each player assigns X damage among characters he controls, where X is the combined printed cost of the cards he discarded.
+  "905604:whenRevealed:1 @0.1 Pick": { owned: true, note: "{card}: choose a card in your hand to discard, 3 in all. Its printed cost adds to the damage you assign.", verb: "Discard" },
+  "905604:whenRevealed:1 @0.4 Pick": { owned: true, note: "{card}: choose a card in your hand to discard, 3 in all. Its printed cost adds to the damage you assign.", verb: "Discard" },
+  "905604:whenRevealed:1 @0.7 Pick": { owned: true, note: "{card}: choose a card in your hand to discard, 3 in all. Its printed cost adds to the damage you assign.", verb: "Discard" },
+  // 905607:whenRevealed:1 (Dark Passages, whenRevealed): When Revealed: Choose a location in the staging area with a title other than Dark Passages and make it the active location. (If there was already an active location, there are now 2 active locations.)
+  "905607:whenRevealed:1 @0 Pick": { owned: true, note: "{card}: choose a location in the staging area, not Dark Passages, to make an active location beside the current one. With 2 active already, it stays in the staging area.", verb: "Make active" },
+  // 905606:A:2 (Goblin Prowler): after it engages a player, that player chooses and discards a character he controls.
+  "905606:forced:1 @0 Pick": { owned: true, why: "it engaged you.", note: "Choose a character you control to discard.", verb: "Discard" },
 };

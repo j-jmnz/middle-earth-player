@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { idOf, opened, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import { modifiedStat } from "../../core/modified-stat.ts";
-import { updateCard } from "../../core/state.ts";
+import { updateCard, type ScenarioState } from "../../core/state.ts";
 
 const ID = "dungeons-deep-and-caverns-dim";
 const RING = "131079";
@@ -17,7 +17,7 @@ describe("codeExhausted: a stat modifier that reads the named card's state each 
     const ring = idOf(state, RING);
     const bonus = (is: boolean, amount: number) => ({ instanceId: enemy, sourceId: enemy, stat: "attack" as const, amount, until: "endOfAttack" as const, when: { kind: "codeExhausted" as const, code: RING, is } });
     const withBonus = { ...state, modifiers: [...state.modifiers, bonus(false, 1), bonus(true, 3)] };
-    const read = (current: typeof withBonus): number => modifiedStat(current, current.cards[enemy]!, "attack", made.ctx.cards);
+    const read = (current: ScenarioState): number => modifiedStat(current, current.cards[enemy]!, "attack", made.ctx.cards);
     const printed = read(state);
     expect(read(withBonus) - printed).toBe(1);
     const exhausted = updateCard(withBonus, ring, { exhausted: true });

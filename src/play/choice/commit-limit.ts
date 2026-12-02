@@ -2,6 +2,7 @@
 // The commit sheet under a table that lets a player commit no more allies than heroes (Out of the Depths): a tap that would break it is refused with the engine's words, the ally rows
 // are listed as refused while no hero picked has room, the note counts what is picked, and unpicking a hero names the allies it puts back. The reducer's own refusal stays the last word.
 import { commitCounts, commitLimitReason } from "../../rules/families/play/commit-limit.ts";
+import { characterLimit } from "../../rules/families/nightmare/hobbit.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import type { ReduceContext } from "../../rules/engine/reduce.ts";
 import type { Sheet, SheetNames, SheetOption, Unavailable } from "./sheet-types.ts";
@@ -58,12 +59,16 @@ const counted = (count: number, one: string, many: string): string => `${count} 
 export function commitLimitWords(game: ScenarioState, ctx: ReduceContext, sheet: Sheet, ids: readonly string[], names: SheetNames): { note: string; refused: readonly Unavailable[] } | null {
   const options = commitOptions(sheet);
   const counts = options.length > 0 ? commitCounts(game, game.activeSeat, ids, ctx.cards) : null;
-  if (!counts) return null;
+  // Narrow Ledge (905602:A:1): no more than this many characters, whatever they are.
+  const limit = options.length > 0 ? characterLimit(game) : null;
+  if (!counts && !limit) return null;
   const refused: Unavailable[] = [];
   for (const item of options) {
     if (ids.includes(item.id)) continue;
     const reason = commitLimitReason(game, game.activeSeat, [...ids, item.id], ctx.cards);
     if (reason != null) refused.push({ id: item.id, label: item.label, code: item.code, reason });
   }
-  return { note: `${names.card(counts.source)}: no more allies than heroes (${counted(counts.heroes, "hero", "heroes")}, ${counted(counts.allies, "ally", "allies")} picked).`, refused };
+  const allies = counts ? `${names.card(counts.source)}: no more allies than heroes (${counted(counts.heroes, "hero", "heroes")}, ${counted(counts.allies, "ally", "allies")} picked).` : "";
+  const characters = limit ? `${names.card(limit.source)}: no more than ${counted(limit.amount, "character", "characters")} for each player (${ids.length} picked).` : "";
+  return { note: [allies, characters].filter((part) => part !== "").join(" "), refused };
 }

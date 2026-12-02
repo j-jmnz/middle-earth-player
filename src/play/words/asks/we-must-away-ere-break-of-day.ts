@@ -42,4 +42,8 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "131048:triggered:1 @0 AttachSacked": SACK_TIE("highest printed Willpower"),
   "131049:triggered:1 @0 AttachSacked": SACK_TIE("most attachments"),
   "131050:triggered:1 @0 AttachSacked": SACK_TIE("most resources"),
+  // 905508:whenRevealed:1 (One By One, whenRevealed): When Revealed: Choose and destroy a character with a Sack card attached. Then, return that Sack card to the top of the Sack deck and Sack 1.
+  "905508:whenRevealed:1 @0 Pick": { owned: true, note: "{card}: choose a character with a Sack card attached. It is destroyed, and its Sack card goes on top of the Sack deck.", verb: "Destroy" },
+  // 905504:A:1 (Wicked Hilltops): after progress is placed on it, each player in turn chooses and discards an ally he controls that has no Sack card attached.
+  "905504:forced:1 @0.0 Pick": { owned: true, why: "progress was placed on it.", note: "Choose an ally you control, with no Sack card attached, to discard.", verb: "Discard" },
 };
