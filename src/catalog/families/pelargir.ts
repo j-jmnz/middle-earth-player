@@ -239,6 +239,7 @@ const FLAGS = [
 // The Blood of Gondor: every set-aside encounter card is a hidden card (the objective allies are in play from the Setup).
 const ASIDE_SECRETS = [
   { verb: "TakeHiddenCard", deck: true },
+  { verb: "TakeSourceAsHidden", deck: true },
   { verb: "BuildUnderworldDeck", codes: ["codes"] },
   { verb: "HideOneAside", codes: ["codes"] },
 ] as const;
