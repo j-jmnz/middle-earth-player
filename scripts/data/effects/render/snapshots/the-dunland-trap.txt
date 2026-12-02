@@ -254,12 +254,49 @@ Scenario piles that place cards with no record (quest: 08011 The Road to Tharbad
 
 === Nightmare deck (the cards the scenario's Nightmare deck adds) ===
 
+## 903101 The Dunland Trap Nightmare
+
+903101:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+903101:B:1 (back): Begin with the standard quest deck and encounter deck for The Dunland Trap scenario.
+  (inert: the engine applies it by rule, no record)
+
+903101:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+903101:B:3 (back): 4x Boar Clan Warrior
+  (inert: the engine applies it by rule, no record)
+
+903101:B:4 (back): 4x Hithaeglir Stream
+  (inert: the engine applies it by rule, no record)
+
+903101:B:5 (back): 3x Plains of Enedwaith
+  (inert: the engine applies it by rule, no record)
+
+903101:B:6 (back): 1x Dunlending Ambush
+  (inert: the engine applies it by rule, no record)
+
+903101:B:7 (back): 1x Frenzied Attack
+  (inert: the engine applies it by rule, no record)
+
+903101:B:8 (back): 1x Low on Provisions
+  (inert: the engine applies it by rule, no record)
+
+903101:B:9 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Dunland Trap encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+903101:B:10 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
 ## 903102 Boar Clan Ambusher
 
 903102:A:1 (front): Forced: After Boar Clan Ambusher attacks and destroys a character, discard a random card from your hand.
   903102:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
     only if the event's other card is a enemy (any player controls) that is this card itself
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the acting player
     - the acting player discards 1 random card(s) from hand
 
 903102:A:2 (shadow): Shadow: If this attack destroys a character, discard a random card from your hand.
@@ -341,7 +378,7 @@ Scenario piles that place cards with no record (quest: 08011 The Road to Tharbad
 903107:A:2 (shadow): Shadow: Each enemy engaged with you gets +1 Attack until the end of the phase.
   903107:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - each enemy (any player controls) engaged with you (only the cards that match now: one that arrives later does not get it): stat attack 1, until the end of the phase
+    - engagedEnemies: stat attack 1, until the end of the phase
 
 ## 903108 Stalked by Dunlendings
 

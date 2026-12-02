@@ -401,7 +401,7 @@ Scenario piles that place cards with no record (quest: 08066 Double Dealings; qu
         - each player: stat eliminationReduction 2, until the end of the game
       * option "attack":
         - engage this card
-        - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+        - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
     - each player whose threat is at or above his threat elimination level now (50, less what the effects before this one took off) is eliminated at once
 
 903303:A:2 (shadow): Shadow: Reduce each player's threat elimination level by 2 (5 instead if undefended).

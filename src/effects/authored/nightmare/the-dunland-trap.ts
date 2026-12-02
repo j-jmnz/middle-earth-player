@@ -21,7 +21,7 @@ const MY_ENGAGED_COUNT = { count: MY_ENGAGED_ENEMY } as const;
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 903102 Boar Clan Ambusher. A:1: after its attack destroys a character, that character's controller discards a random card from his hand. A:2 (Shadow): once the attack has dealt its damage, the defending player discards a random card from his hand if it destroyed a character.
-  { id: "903102:forced:1", cardCode: "903102", lines: ["903102:A:1"], timing: "forced", ...DESTROYS_A_CHARACTER, instructions: [{ verb: "DiscardRandomFromHand" }] },
+  { id: "903102:forced:1", cardCode: "903102", lines: ["903102:A:1"], timing: "forced", ...DESTROYS_A_CHARACTER, instructions: [{ verb: "ActAs", who: "sourceEngaged" }, { verb: "DiscardRandomFromHand" }] },
   { id: "903102:shadow:1", cardCode: "903102", lines: ["903102:A:2"], timing: "shadow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "DiscardRandomFromHand", when: { kind: "x", min: 1 } }] }] },
 
   // 903103 Boar Clan Skirmisher. A:1: after the engaged player draws, he deals 1 damage to a hero he controls (his choice). A:2 (Shadow): the defending player deals 1 damage to a hero he controls, 2 instead if the attack is undefended.

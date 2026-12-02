@@ -405,7 +405,14 @@ Scenario piles that place cards with no record (quest: 08035 The Trials Begin; q
     - the players cannot travel to locations with the trait Barrow while this holds
   903201:constant:4: Constant
     only if the quest stage 08038 is the current quest stage
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - each Barrow location (any player controls) or in the staging area: stat immuneToPlayerCards 1, while this card is in play
+    - each Barrow location (any player controls) that is the active location: stat immuneToPlayerCards 1, while this card is in play
+  903201:forced:1: Forced on the event stageRevealed
+    only if the quest stage 08038 is the current quest stage
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each Barrow location (any player controls) that is the active location:
+      - return the picked card to the staging area
 
 903201:B:1 (back): Begin with the standard quest deck and encounter deck for The Three Trials scenario.
   (inert: the engine applies it by rule, no record)
@@ -480,6 +487,9 @@ Scenario piles that place cards with no record (quest: 08035 The Trials Begin; q
 
 903205:A:2 (front): Travel: Remove each time counter from an enemy in play to travel here.
   903205:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no enemy matches the choose step (read by the angmar family)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, chosen by the first player, with the Time keyword and a time counter on it
     - each time counter comes off each enemy in play (staging area or engaged), one at a time, so each removal and each last counter is heard; a cost that cannot be paid while no enemy in play holds a time counter
 
 ## 903206 Haunted Pillars
@@ -511,8 +521,8 @@ Scenario piles that place cards with no record (quest: 08035 The Trials Begin; q
 903207:A:2 (front): When Revealed: Attach to a hero with a Key objective attached, if able. (Counts as a Condition attachment with the text: 'Limit 1 per hero. Attached hero cannot commit to the quest, and cannot attack or defend against enemies with a Trait shared by any of that hero's attached Key objectives.')
   903207:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose hero (any player controls) that the card with code 903207 can be attached to, with a Key card attached
-    - then, if there is a hero (any player controls) that the card with code 903207 can be attached to, with a Key card attached to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+    - choose hero (any player controls) that the card with code 903207 can be attached to, chosen by the first player, with a Key card attached
+    - then, if there is a hero (any player controls) that the card with code 903207 can be attached to, chosen by the first player, with a Key card attached to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
   903207:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Condition attachment while it is attached
@@ -540,4 +550,4 @@ Scenario piles that place cards with no record (quest: 08035 The Trials Begin; q
     who acts: the acting player is the defending player (the player the attack is against)
     - if the defender is a non-unique character (any player controls): the attacking enemy: stat attack 10, until the end of the attack
 
-(rendered pieces: 279 by template, 27 as JSON)
+(rendered pieces: 288 by template, 27 as JSON)
