@@ -2,7 +2,7 @@ import type { Condition, Effect, PickSpec } from "../../../catalog/boundary.ts";
 
 // Into Ithilien Nightmare (deck 9020, data/printed/nightmare.json). The setup card sets the two Mûmak Elite aside and adds one to the staging area when stage 2A and when stage 4A is revealed. The cards give the Harad enemies and the Forest locations more archery, more
 // Threat and more Defense, and let the quest's Battle and Siege keywords change what they do (Haradrim Marksman, Cormallen Fields, Savage Fray). The readings are in docs/scenarios/against-the-shadow/into-ithilien.md (Nightmare).
-// Rules: hon.battle, hon.siege, hon.archery, rr.current-quest, rr.gains, rr.set-aside, rr.setup, rr.staging, rr.travel, rr.shadow-effects, rr.damage, rr.lasting-effects, rr.surge (data/rules/entries.json).
+// Rules: hon.battle, hon.siege, hon.archery, rr.current-quest, rr.gains, rr.setup, rr.staging, rr.travel, rr.shadow-effects, rr.damage, rr.lasting-effects, rr.surge (data/rules/entries.json).
 const MUMAK = "902002";
 const BATTLE: Condition = { kind: "questKeyword", keyword: "battle", is: true };
 const SIEGE: Condition = { kind: "questKeyword", keyword: "siege", is: true };

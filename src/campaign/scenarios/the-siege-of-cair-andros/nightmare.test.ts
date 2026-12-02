@@ -1,4 +1,4 @@
-// Rules: ats.cair-andros-location-damage, hon.archery, rr.damage, rr.defending-player, rr.shadow-effects, rr.forced, rr.cost, rr.discard, rr.victory, rr.step-6-4-2, rr.step-6-4-3 (data/rules/entries.json).
+// Rules: ats.cair-andros-location-damage, hon.archery, rr.damage, rr.defending-player, rr.shadow-effects, rr.forced, rr.cost, rr.discard-pile-and-victory-display, rr.victory, rr.step-6-4-2, rr.step-6-4-3 (data/rules/entries.json).
 import { describe, it } from "vitest";
 
 import { announce, answer, attack, cardSpecs, count, damageOn, deckCount, defend, exhausted, flag, resolve, stat, zone, type Row } from "../../../../test/harness/card-spec.ts";

@@ -12,7 +12,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { placeDamage } from "../../core/keywords.ts";
 import { modifiedStat } from "../../core/modified-stat.ts";
-import { archeryFocused } from "../nightmare/hon.ts";
+import { archeryFocused } from "../nightmare/heirs.ts";
 import { damageBarred } from "../defense/damage.ts";
 import { exhaustCard } from "../../interpret/player-verbs.ts";
 import { discardFromHand, moveCard } from "../../core/zones.ts";

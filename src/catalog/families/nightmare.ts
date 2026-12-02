@@ -150,12 +150,12 @@ const FLAGS = [
   // On a card, until the end of the round: a card with the modifier's source's title dealt it damage this round (DamageOncePerRound, 900704:A:1).
   "damagedByTitle",
   // On "table": archery damage assigned to a character goes on that character until it is destroyed or no damage is left: one character takes the assignment, the points over its hit points are assigned again ("you must continue assigning archery damage to that
-  // character until that character is destroyed or there is no more archery damage to assign", 902005:A:2). Read by combat.ts assignArchery and legal.ts distributeReason through families/nightmare/hon.ts.
+  // character until that character is destroyed or there is no more archery damage to assign", 902005:A:2). Read by combat.ts assignArchery and legal.ts distributeReason through families/nightmare/heirs.ts.
   "archeryFocus",
   // On "table": the Battleground locations in play are recipients of archery damage beside the characters ("Damage from each round's archery total may be assigned to Battleground locations, as well as characters", 902102:A:2). Read by combat.ts archeryRecipients.
   "archeryToBattleground",
   // On an attacking enemy until the end of the attack: all the combat damage of the attack goes to the card in play that holds `takesChosenDamage`, whoever it was assigned to ("Damage dealt by Orc Saboteur's attacks must be assigned to a Battleground location in play, if able", 902103:A:1).
-  // On the card the defending player chose: it takes that damage. Read by defense/damage.ts damageGoesTo through families/nightmare/hon.ts.
+  // On the card the defending player chose: it takes that damage. Read by defense/damage.ts damageGoesTo through families/nightmare/heirs.ts.
   "damageToChosen",
   "takesChosenDamage",
 ] as const;

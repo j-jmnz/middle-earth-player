@@ -30,7 +30,7 @@ import { travelsOverActive } from "../families/grapple/travel.ts";
 import { exploring } from "../families/island/map.ts";
 import { islandMayTravel, islandReach } from "../families/island/travel.ts";
 import { freeSlot, mustTravel } from "../families/south/locations.ts";
-import { focusReason } from "../families/nightmare/hon.ts";
+import { focusReason } from "../families/nightmare/heirs.ts";
 import { viewOf } from "../families/breaking/areas.ts";
 import { commitLimitReason } from "../families/play/commit-limit.ts";
 import { commitBarredByEmptyHand } from "../families/ring-maker/player-bars.ts";

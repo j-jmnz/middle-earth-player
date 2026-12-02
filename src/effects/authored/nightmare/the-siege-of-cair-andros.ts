@@ -2,7 +2,7 @@ import type { Effect, PickSpec } from "../../../catalog/boundary.ts";
 
 // The Siege of Cair Andros Nightmare (deck 9021, data/printed/nightmare.json). The setup card makes the player cards in the victory display worth nothing. The cards send damage and archery to the Battleground locations (Southron Mounted Archer, Orc Saboteur, Ruin and Wroth)
 // and give three Battleground locations of their own that end with a price when they take enough damage (Besieged Courtyard, Walls of Cair Andros, Anduin Wharf). The readings are in docs/scenarios/against-the-shadow/the-siege-of-cair-andros.md (Nightmare).
-// Rules: ats.cair-andros-location-damage, hon.archery, hon.battle, hon.siege, rr.damage, rr.defending-player, rr.shadow-effects, rr.victory, rr.step-6-4-2, rr.step-6-4-3, rr.cost, rr.discard (data/rules/entries.json).
+// Rules: ats.cair-andros-location-damage, hon.archery, hon.battle, hon.siege, rr.damage, rr.defending-player, rr.shadow-effects, rr.victory, rr.step-6-4-2, rr.step-6-4-3, rr.cost, rr.discard-pile-and-victory-display (data/rules/entries.json).
 const BATTLEGROUND: PickSpec = { type: "location", control: "any", trait: "Battleground" };
 const OWN_CHARACTER: PickSpec = { type: "character", control: "you" };
 const OWN_READY: PickSpec = { type: "character", control: "you", state: "ready" };

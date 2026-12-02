@@ -1,4 +1,4 @@
-// Rules: hon.battle, hon.siege, hon.archery, rr.forced, rr.set-aside, rr.shadow-effects, rr.damage, rr.gains, rr.staging, rr.travel, rr.surge, rr.lasting-effects (data/rules/entries.json).
+// Rules: hon.battle, hon.siege, hon.archery, rr.forced, rr.setup, rr.shadow-effects, rr.damage, rr.gains, rr.staging, rr.travel, rr.surge, rr.lasting-effects (data/rules/entries.json).
 import { describe, it } from "vitest";
 
 import { answer, attack, cardSpecs, count, damageOn, deckCount, defend, flag, resolve, reveal, stat, type Row } from "../../../../test/harness/card-spec.ts";

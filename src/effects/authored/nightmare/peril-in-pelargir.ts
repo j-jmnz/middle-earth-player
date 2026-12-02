@@ -3,7 +3,7 @@ import type { Condition, Effect, PickSpec } from "../../../catalog/boundary.ts";
 // Peril in Pelargir Nightmare (deck 9019, data/printed/nightmare.json). The setup card moves Alcaron's Scroll on: at the end of the combat phase it leaves the staging area for the enemy with the highest Defense, and at the start of the refresh phase it puts progress on
 // the enemy that holds it; three progress tokens on one enemy lose the game. The cards make the Scroll heavier to keep (Cunning Informant, Pelargir Alley, Dockside Street) or pass it to enemies (Harbor Brute, The Thieves' Ploy, They're Getting Away!). The readings are in
 // docs/scenarios/against-the-shadow/peril-in-pelargir.md (Nightmare). Alcaron's Scroll and its flags are the scenario's own (src/effects/authored/against-the-shadow/peril-in-pelargir.ts, families/pelargir/scroll.ts).
-// Rules: rr.attachment-cards, rr.objective-cards, rr.forced, rr.engagement-check, rr.engaged, rr.optional-engagement, rr.travel, rr.then, rr.immediate-attack, rr.lasting-effects, rr.step-6-4-3 (data/rules/entries.json).
+// Rules: rr.attachment-cards, rr.objective-cards, rr.forced, rr.engagement-check, rr.engaged, rr.optional-engagement, rr.travel, rr.then, rr.attacks-outside-the-combat-phase, rr.lasting-effects, rr.step-6-4-3 (data/rules/entries.json).
 const SCROLL = "05019";
 const SCROLL_NAME = "Alcaron's Scroll";
 const SCROLL_ON_A_HERO: Condition = { kind: "attachedToHero", code: SCROLL, is: true };

@@ -1,4 +1,4 @@
-// Rules: hon.archery, hon.battle, hon.siege, rr.forced, rr.damage, rr.set-aside, rr.travel, rr.surge, rr.lasting-effects (data/rules/entries.json).
+// Rules: hon.archery, hon.battle, hon.siege, rr.forced, rr.damage, rr.setup, rr.travel, rr.surge, rr.lasting-effects (data/rules/entries.json).
 // The lines of the Into Ithilien Nightmare deck that a card-spec row cannot show (nightmare.test.ts holds the rest): 902001:A:3, 902002:A:2, 902002:A:3, 902005:A:2, 902007:A:2, 902008:A:1, 902009:A:2.
 // Each test builds its moment with the scene kit. The stand-in heroes have 2 Willpower, 2 Attack, 2 Defense and 6 hit points; an ally has 2 hit points.
 import { describe, expect, it } from "vitest";

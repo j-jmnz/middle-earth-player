@@ -34,7 +34,7 @@ import { attackHere, dealForAttack, engagedWithAll, noteBelowThreat, stagingAtta
 import { engagedWithBySeatRule, hasSeatRuleEngagement } from "../core/engaged.ts";
 import { offeredTargets, stagingAttackable, withCardTargets } from "../families/attack/targets.ts";
 import { barredFromDreadnaught } from "../families/sea/dreadnaught.ts";
-import { archeryBattlegrounds, archeryFocused } from "../families/nightmare/hon.ts";
+import { archeryBattlegrounds, archeryFocused } from "../families/nightmare/heirs.ts";
 
 import { hasTrait } from "../interpret/conditions.ts";
 
@@ -79,7 +79,7 @@ export function archeryRecipients(state: ScenarioState, cards: Cards, seat?: num
   }
   // An ally objective committed from the staging area is a character in play too (05052:A:1, families/pelargir/committed.ts).
   ids.push(...stagedCommitted(state, seat));
-  // The Battleground locations take archery damage too while a card says so (Southron Mounted Archer, 902102:A:2, families/nightmare/hon.ts).
+  // The Battleground locations take archery damage too while a card says so (Southron Mounted Archer, 902102:A:2, families/nightmare/heirs.ts).
   const battlegrounds = archeryBattlegrounds(state, cards);
   // "Archery damage must be assigned to allies, if able" (143058:A:2).
   if (state.modifiers.length > 0 && flagged(state, "table", "archeryToAllies")) {
@@ -461,7 +461,7 @@ export function assignArchery(
 function canTakeArchery(state: ScenarioState, cards: Cards, id: string, seat: number | undefined): boolean {
   const instance = state.cards[id];
   if (!instance || !archeryRecipients(state, cards, seat).includes(id)) return false;
-  // A Battleground location has no hit points: it takes archery damage while the flag holds (families/nightmare/hon.ts).
+  // A Battleground location has no hit points: it takes archery damage while the flag holds (families/nightmare/heirs.ts).
   if (printedOf(cards, instance.code).type === "location") return true;
   return instance.damage < modifiedStat(state, instance, "hitPoints", cards);
 }

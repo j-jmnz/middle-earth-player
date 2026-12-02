@@ -20,7 +20,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import { defendingAgainst } from "../angmar/combat.ts";
 import { mordorDamageBarred } from "../mordor/rounds.ts";
 import { scrollDamageTarget } from "../pelargir/scroll.ts";
-import { chosenDamageTarget } from "../nightmare/hon.ts";
+import { chosenDamageTarget } from "../nightmare/heirs.ts";
 import { bodyguardTarget } from "../pelargir/vale/bodyguard.ts";
 import { listened, queueHeard, trimFollowUps } from "./listen.ts";
 import { bilboDamageBarred } from "../riddles/gollum.ts";

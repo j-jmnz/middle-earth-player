@@ -1,4 +1,4 @@
-// Rules: rr.forced, rr.shadow-effects, rr.engagement-check, rr.optional-engagement, rr.attachment-cards, rr.objective-cards, rr.then, rr.immediate-attack, rr.lasting-effects, rr.travel (data/rules/entries.json).
+// Rules: rr.forced, rr.shadow-effects, rr.engagement-check, rr.optional-engagement, rr.attachment-cards, rr.objective-cards, rr.then, rr.attacks-outside-the-combat-phase, rr.lasting-effects, rr.travel (data/rules/entries.json).
 import { describe, it } from "vitest";
 
 import { announce, answer, attack, attachedTo, cardSpecs, damageOn, flag, progressOn, reveal, stat, window, zone, type Row } from "../../../../test/harness/card-spec.ts";

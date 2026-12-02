@@ -24,7 +24,7 @@ import { noteHurt } from "../angmar/damage.ts";
 import { noteWillpower } from "../angmar/last-known.ts";
 import { removeProgressFromEachQuest } from "../angmar/excess.ts";
 import { lakeTownId } from "../smaug/cards.ts";
-import { excessCardMatches } from "../nightmare/hon.ts";
+import { excessCardMatches } from "../nightmare/heirs.ts";
 import { damageGoesTo } from "./damage.ts";
 
 // The damage this attack has dealt so far, kept on the attack only while a shadow effect waits to read it after the attack ("Raise your threat by 1
