@@ -17,4 +17,6 @@ export const GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"144063:constant:1","cardCode":"144063","lines":["144063:A:2"],"timing":"constant","condition":{"kind":"sourceIn","zone":"play"},"instructions":[{"verb":"Restrict","what":"heroLimit"}]},
   {"id":"144063:forced:1","cardCode":"144063","lines":["144063:A:2"],"timing":"forced","trigger":"firstPlayerTokenPassed","instructions":[{"verb":"TransferHost","who":"firstPlayer"}]},
   {"id":"144063:triggered:1","cardCode":"144063","lines":["144063:A:3"],"timing":"triggered","trigger":"leftPlay","subject":"self","instructions":[{"verb":"LoseGame"}]},
+  {"id":"906802:constant:1","cardCode":"906802","lines":["906802:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
+  {"id":"906803:shadow:1","cardCode":"906803","lines":["906803:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfAttack","target":"attacker"}]},
 ];
