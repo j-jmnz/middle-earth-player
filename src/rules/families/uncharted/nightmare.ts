@@ -3,6 +3,7 @@
 import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
+import { gameReads } from "../../core/game-reads.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { characters } from "../../combat/combat.ts";
 import { refCard, frameScope } from "../../interpret/amounts.ts";
@@ -26,11 +27,14 @@ type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name 
 
 /** The travel hook `divert` (quest/travel.ts): a Forced effect that hears `wouldTravel` for the location resolves in place of the travel (904701:A:3). Null with no such record in the game, or when none holds its condition. */
 export function divertTravel(state: ScenarioState, ctx: ReduceContext, locationId: string, steps: EngineStep[]): ScenarioState | null {
-  if (!state.window || !ctx.effects.some((effect) => effect.trigger === "wouldTravel")) return null;
-  // The travel window waits under the Forced effects and comes back when they are done: the players choose a location again.
-  const waiting = pushFrame({ ...state, window: null }, { frame: "event", cardId: null, seat: state.activeSeat, peril: false, data: { kind: "resume", window: state.window, seat: state.activeSeat, passed: [] } }, steps);
-  const next = fireForced(waiting, { trigger: "wouldTravel", seat: null, cardId: locationId }, ctx, steps);
-  return next === waiting ? null : next;
+  if (!state.window || !gameReads(state, ctx, '"trigger":"wouldTravel"')) return null;
+  // The travel window waits under the Forced effects and comes back when they are done: the players choose a location again. The steps are kept only when a Forced effect fires.
+  const tried: EngineStep[] = [];
+  const waiting = pushFrame({ ...state, window: null }, { frame: "event", cardId: null, seat: state.activeSeat, peril: false, data: { kind: "resume", window: state.window, seat: state.activeSeat, passed: [] } }, tried);
+  const next = fireForced(waiting, { trigger: "wouldTravel", seat: null, cardId: locationId }, ctx, tried);
+  if (next === waiting) return null;
+  steps.push(...tried);
+  return next;
 }
 
 /** FlipUnchartedAsActive (904712:A:1): see the verb's schema entry. */

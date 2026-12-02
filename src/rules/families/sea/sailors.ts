@@ -4,6 +4,7 @@ import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
+import { gameReads } from "../../core/game-reads.ts";
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { placeDamage } from "../../core/keywords.ts";
@@ -15,9 +16,9 @@ import type { Focus } from "../index.ts";
 
 const hearsIt = (ctx: ReduceContext, code: string): boolean => effectsOf(ctx, code).some((effect) => effect.trigger === "discardedInSailing");
 
-/** The test opens: the characters it commits are kept, when some card of the game hears the trigger (the encounter cards of the box are in the deck, its discard pile or set aside, so the list of records answers). */
+/** The test opens: the characters it commits are kept, when a card in the game hears the trigger (every other game's state is as it was). */
 export function noteSailors(state: ScenarioState, ids: readonly string[], ctx: ReduceContext): ScenarioState {
-  if (!state.sea || !ctx.effects.some((effect) => effect.trigger === "discardedInSailing")) return state;
+  if (!state.sea || !gameReads(state, ctx, '"trigger":"discardedInSailing"')) return state;
   return { ...state, sea: { ...state.sea, sailed: { committed: ids, discarded: [] } } };
 }
 
