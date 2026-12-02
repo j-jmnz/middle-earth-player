@@ -196,5 +196,82 @@
     "dragnNormal": "Q05.2",
     "dragnEasy": "E05.2",
     "hobSlug": "The-Weather-Hills"
+  },
+  "nightmare": {
+    "setupCard": "903811",
+    "removed": [
+      {
+        "code": "09025",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "09029",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "09030",
+        "copies": 1,
+        "pile": "angmarOrcDeck"
+      },
+      {
+        "code": "09043",
+        "copies": 2,
+        "pile": "angmarOrcDeck"
+      },
+      {
+        "code": "09044",
+        "copies": 2,
+        "pile": "angmarOrcDeck"
+      },
+      {
+        "code": "09056",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "09058",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "903812",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903813",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903814",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "903815",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903816",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903817",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903818",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ]
   }
 }

@@ -159,5 +159,102 @@
     "dragnNormal": "Q05.1",
     "dragnEasy": "E05.1",
     "hobSlug": "Intruders-in-Chetwood"
+  },
+  "nightmare": {
+    "setupCard": "903701",
+    "removed": [
+      {
+        "code": "09018",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "09019",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "09020",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "09021",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "09022",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "09043",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "09044",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "09047",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "09048",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "903702",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903703",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903704",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903705",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903706",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903707",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903708",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903709",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "903710",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ]
   }
 }

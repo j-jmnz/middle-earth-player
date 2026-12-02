@@ -11243,6 +11243,694 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "903701",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1MLybvCDvJDx06lZMIB3Zdl_HhqkZ6oqj&export=download&confirm=t",
+    "sha256": "c881177a7f4b11f29563ff6e2730305e2dddc36ab1e8bc974e1c3b919c452c0e"
+   },
+   "lines": [
+    "You are playing Nightmare mode."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903701",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1MPgFXizs7PQ3jLjfF-mg4J6Yx2QcHXmt&export=download&confirm=t",
+    "sha256": "c320f768da8200a4a9274f5ad86eff5127f6559b39951a1fb6cea3edf47e7ecc"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Intruders in Chetwood scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Angmar Orc",
+    "3x Angmar Marauder",
+    "2x Chetwood Forest",
+    "1x Outlying Homestead",
+    "2x Borders of Bree-land",
+    "1x Rugged Country",
+    "1x Shrouded Hills",
+    "3x Surprising Speed",
+    "2x Sudden Assault",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Intruders in Chetwood encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 13,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/intruders-in-chetwood.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903702",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Ly1BFrmxAJw5YM_o3bathU16BSbjWYeK&export=download&confirm=t",
+    "sha256": "a7b2b7d079b8c53461b396e1cf413cd881a334176affbb2600c6a6076f6ec4c0"
+   },
+   "lines": [
+    "Forced: At the end of the round, if Orc Abductor is in the staging area, search the encounter deck, discard pile and victory display for Rescue Iârion, and reveal it. Shuffle the encounter deck.",
+    "Shadow: Deal 1 damage to defending character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903703",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1qlRQ5jAjATy83mZ3mpUsvbQJRdoRcP64&export=download&confirm=t",
+    "sha256": "6bfb0b12142a0db4de8ad236ca360034de3eacd4835ecc439c4887745cbd2564"
+   },
+   "lines": [
+    "Forced: After Soldier of Angmar attacks and destroys an ally, search the encounter deck, discard pile and victory display for Orc Ambush and reveal it. Shuffle the encounter deck.",
+    "Shadow: Attacking enemy gets +2 Attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903704",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1pxgwOcJsDzOnzYKzZIlMu4auXgFpLm-J&export=download&confirm=t",
+    "sha256": "a0db856b0e507731d33733811506ccba3953da9f3fdd41ddabae46c5abcd9edd"
+   },
+   "lines": [
+    "Forced: After progress is placed on Northern Chetwood (and it is still in play), search the encounter deck, discard pile and victory display for Lost in the Wilderness, and reveal it.",
+    "Shadow: Discard 1 card at random from your hand for each point of damage dealt by this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903705",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1vWS3sve8tkEmzJYVF_ZnPfc4ZoBch3cG&export=download&confirm=t",
+    "sha256": "076b01bf0b4209dd2884b93a273dbaa3b1dae833b4e2af441136722ef2546218"
+   },
+   "lines": [
+    "Forced: At the end of the round, if Greenway Path is in the staging area, search the encounter deck, discard pile and victory display for Shadow the War Party, and reveal it.",
+    "Shadow: Return attacking enemy to the staging area after this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903706",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1v_Twm-bBhPIYgzrB_yQ-XEQAeuH8P1up&export=download&confirm=t",
+    "sha256": "655e2e06dbe4f2c711bf976120e4d1f990f3fa1c1c2147e3f3c7b1c70041b1d8"
+   },
+   "lines": [
+    "Travel: Search the encounter deck, discard pile and victory display for Protect the Bree-landers, and reveal it.",
+    "Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, raise your threat by 3."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903707",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1dk8KG_GIgB2F8FatzKv4_x7NcSqLIsak&export=download&confirm=t",
+    "sha256": "2fcff4181b83d16b34e41c97623de1708e7d4403df91747bce8b933307702510"
+   },
+   "lines": [
+    "When Revealed: Each player returns each enemy engaged with him to the staging area. Either search the encounter deck, discard pile and victory display for Orc Rearguard and reveal it, or each player must deal 4 damage to a character he controls. Shuffle the encounter deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903708",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=16792k8OW_wXudvvLi56enoguohZlXXMO&export=download&confirm=t",
+    "sha256": "1667c9e4ef8be5a789e2883dea73e7bfb99ff3f5fecee8a28c9bc8fe8c41447b"
+   },
+   "lines": [
+    "When Revealed: Search the encounter deck, discard pile and victory display for a copy of Orc War Party and add it to the staging area. Shuffle the encounter deck. Either remove all progress from the main quest, or each Orc War Party in the staging area makes an immediate attack against the player with the highest threat."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903709",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Pbz7_LCUFlyxT-AMZiTPfyX1HMftNpDS&export=download&confirm=t",
+    "sha256": "ead16f37cb34b920d0e5d7a12198a3b0e8b4da8b83625595563bc79ee5848d6d"
+   },
+   "lines": [
+    "Each copy of Orc War Party cannot be engaged, cannot be dealt damage and gets +2 Threat.",
+    "When Revealed: Return each engaged Orc War Party to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903710",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=12fzE290hWx-iKOM-R_p4kw80ESaajdWh&export=download&confirm=t",
+    "sha256": "1efa19c0ecdfcc32193e2b3a1023b184eb0addd996e94b1fbe00c137cb07a011"
+   },
+   "lines": [
+    "Surge.",
+    "Forced: At the end of the quest phase, if no progress was placed on Protect the Bree-landers, place 1 resource on it. Then, raise each player's threat by the number of resources on Protect the Bree-landers."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903811",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1_M_uFCXapLykAa-6GhoTv02J-XkO5DJ3&export=download&confirm=t",
+    "sha256": "a35b525b6e2745c9be8ae51a6db36c387f2439c816a557f9b861086baa29e01f"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Setup: Shuffle each copy of Captive Villager and Rearguard Ambusher into the Orc deck.",
+    "The players cannot win the game while a Captive Villager is guarded by an encounter card. If a Captive Villager leaves play, the players lose the game."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903811",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1_Hd1LPdtvgQrJMnpjaVzGXs4D_iJaSbO&export=download&confirm=t",
+    "sha256": "fd3d589b2d0d0927e472d7252d869e7da0fdb6db1dbb364143487bc8439e2b88"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Weather Hills scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Cornered Orc",
+    "2x Sheltered Valley",
+    "1x Concealed Orc-camp",
+    "2x Angmar Marauder",
+    "2x Angmar Orc",
+    "3x Ruins of Arnor",
+    "2x Tragic Discovery",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Weather Hills encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-weather-hills.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-weather-hills.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-weather-hills.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-weather-hills.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-weather-hills.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-weather-hills.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-weather-hills.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-weather-hills.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-weather-hills.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-weather-hills.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-weather-hills.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903812",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1dLwRVUmbjPSZupem1OpYj06xgWGY0fQ0&export=download&confirm=t",
+    "sha256": "b1e8b38e6a0c6e5d2f13d825d2924e891885d4a7e91173d81ec330078f24123b"
+   },
+   "lines": [
+    "Forced: After Captive Villager enters play, reveal the top card of the Orc deck and attach it to Captive Villager, guarding it.",
+    "While Captive Villager is free of encounters, the first player gains control of it and is considered to have +5 threat while making engagement checks."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903813",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1bwuF91R1dZmeGR0sScVvQwB2kq2Lk9iS&export=download&confirm=t",
+    "sha256": "2525cecc75d0c0d54697dfc53a09a8f9b0d7cdd71f34894e77b835e3c77e6a27"
+   },
+   "lines": [
+    "Cannot be optionally engaged.",
+    "Forced: After Rearguard Ambusher engages you, exhaust each damaged character you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903814",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1MuQM_rD9ed26a15BGcybVf7xrBFWYUmG&export=download&confirm=t",
+    "sha256": "b771a090eb432f4942301b54027366a4ccd2080eec18c4b115c131d3a451016f"
+   },
+   "lines": [
+    "Forced: After a character the engaged player controls is healed, Angmar Raider makes an immediate attack.",
+    "Shadow: Attacking enemy gets +2 Defense until the end of the phase."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903815",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1hPhmKfY1Z1FPbluZ6tH_KzWJxV72VaFK&export=download&confirm=t",
+    "sha256": "d42e2fe8fd617361945b285445ae76f9b0808a4f9c0b8f37ba3491bf105b8451"
+   },
+   "lines": [
+    "Progress cannot be placed on Weather-torn Valley while it is in the staging area.",
+    "While Weather-torn Valley is the active location, Weather cards cannot be canceled."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903816",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1CIX9M7ClDwlZDTcrzTtwQNgZ56jYAZhe&export=download&confirm=t",
+    "sha256": "e4e9018ab0db3e7ceea625324c19b2437975af8f9b273bf9e2ac1e99f851a7be"
+   },
+   "lines": [
+    "While Ruined Watch-tower is in the staging area, it gains: \"Forced: When an Orc enemy is revealed, each player must deal 1 damage to a character he controls.\"",
+    "While Ruined Watch-tower is the active location, each enemy gets +3 Defense."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903817",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1OyRemD65gwkfdwryizkSgIIEOl4BoUQK&export=download&confirm=t",
+    "sha256": "9c378b3b7d27bd5bf622f891f17d171ca68317e2a841c343e59ba828a4cb1603"
+   },
+   "lines": [
+    "When Revealed: Either remove 1 resource token from the Mission objective, or add 8 to the total Threat in the staging area this phase.",
+    "Shadow: Either remove 1 resource token from the Mission objective, or attacking enemy gets +3 Attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903818",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1PUnSMH2eVBqwkAzEhjA8a9HZAQXbw_oG&export=download&confirm=t",
+    "sha256": "7fa201b1b6447daf91aea0f07c1b96461ef243245d94de7514eb999b63f1156c"
+   },
+   "lines": [
+    "Each enemy gets +10 engagement cost and cannot be optionally engaged.",
+    "When Revealed: Reveal the top card of the Orc deck (reveal the top 2 cards instead if there are 3 or more players in the game)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903919",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1N5a8gjVWUgooqZIJ-HxES76_oZinRq-h&export=download&confirm=t",
+    "sha256": "54289a899fa3d4b4568689e94d3463a584445b51ec1c285b132a99a642cb0b36"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Each player's deck cannot include more than 50 total cards.",
+    "Setup: Each player searches the encounter deck for a copy of Cursed Dead and places it in the encounter discard pile. Shuffle the encounter deck."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903919",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=10OHN7BtuSl23gAsmRhk6mjx-1mNmN1Or&export=download&confirm=t",
+    "sha256": "fe2f75cc56ba9240c5cf6b35fad14446b9dd46bd005107b02a3446c615692551"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Deadmen's Dike scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "2x Fornost Square",
+    "3x Broken Battlements",
+    "2x Norbury Tombs",
+    "2x Restless Evil",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Deadmen's Dike encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/deadmens-dike.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/deadmens-dike.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/deadmens-dike.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/deadmens-dike.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/deadmens-dike.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/deadmens-dike.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/deadmens-dike.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/deadmens-dike.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903920",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1xQRonKXrPCCBbmQhieIc5awf6_inKJdt&export=download&confirm=t",
+    "sha256": "5979e0ff037d10cd1fb37f1b429d16ea76c8c23cadb82d44b510886859993d94"
+   },
+   "lines": [
+    "Cannot have attachments.",
+    "For each excess point of combat damage dealt by Undead Horde (damage that is dealt beyond the remaining hit points of the character damaged by its attack) you must discard 1 card from the top of your deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903921",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=11n3vFZMB62vyxaP3mBzWcvgGFHmhMVeY&export=download&confirm=t",
+    "sha256": "cf0b1622f43b1716ffedbe1c770dda9b59808c4195e29e06d6bc7264308c2ab7"
+   },
+   "lines": [
+    "When Revealed: Put each copy of Cursed Dead in the discard pile into play in the staging area.",
+    "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if there is a copy of the defending character in its owner's discard pile)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903922",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=18apSHHBjIr1e5xZyOuP0KynrmbQgETfr&export=download&confirm=t",
+    "sha256": "197ba2921722c432553d1d1812b781be70fe143f131df3caaba5797cf0b92d27"
+   },
+   "lines": [
+    "Action: Discard the top X cards of your deck to reduce Palace Ruins' Threat by X until the end of the phase. Any player may trigger this action. (Limit once per phase.)",
+    "Shadow: Discard 1 card from the top of your deck for each Undead enemy engaged with you."
+   ],
+   "inert": [],
+   "misprints": [
+    {
+     "line": 1,
+     "printed": "Action: Discard the top X cards of your deck to reduce Palace Ruin's Threat by X until the end of the phase. Any player may trigger this action. (Limit once per phase.)"
+    }
+   ],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903923",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1K8xMOECicL7FICZ0pSUR0KSCWVSXuAJR&export=download&confirm=t",
+    "sha256": "851fa80b23f0c93ab3dacf0b4cf702970ba7c1daedb71d2f0d501262445698d0"
+   },
+   "lines": [
+    "While Fornost Street is in the staging area, each other Fornost location gets +1 Threat.",
+    "Travel: Return the topmost enemy in the encounter discard pile to the staging area.",
+    "Shadow: Each Undead enemy engaged with you gets +1 Attack and +1 Defense until the end of the phase."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903924",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1DXod8YpOOhb78dUUaoyQJzhwaPn8tpBA&export=download&confirm=t",
+    "sha256": "11243f98529eddb1470ba26c5bf9d53de538a7694a0ddf066a78402b7397da36"
+   },
+   "lines": [
+    "While Decrepit City is the active location, 'when revealed' effects cannot be canceled.",
+    "Shadow: Either discard 3 cards from the top of your deck, or this attack is considered undefended."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903925",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=18LtNRME26f6CrIMvyn2TQ39uWpoP9zFy&export=download&confirm=t",
+    "sha256": "d3261c9a6cd5b68e3b53ac90a61a88ca19b20582bab5f6cb19726ee2a65974a2"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Attach to a hero and exhaust that hero. (Counts as a Condition attachment with the text: \"Forced: When attached hero would ready, it does not ready unless attached hero's controller discards a card from the top of his deck.\")"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903926",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1f6jWmcx581gXdaVzMrC8Jpi-DT6-trl6&export=download&confirm=t",
+    "sha256": "e2ccea6948c44b61402660ed5c60f5c9f26f58709fc6eec7e29b8fc14cb345a6"
+   },
+   "lines": [
+    "Doomed 1.",
+    "When Revealed: Each player discards each card in his hand that has the same title as a card in his discard pile. If no cards are discarded by this effect, Curse of Angmar gains surge."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903927",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1etwy1CjyUJwUbewrEnn4xWw5Z31jx9CF&export=download&confirm=t",
+    "sha256": "a84a77d72dd8e75eaa0a1df57777c6cadb95f7fab23bda8e7889e44fc98ab13a"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Each player places the top 8 cards of his deck facedown under this quest.",
+    "Forced: When this quest is defeated, shuffle each card under this quest into its owner's deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }
