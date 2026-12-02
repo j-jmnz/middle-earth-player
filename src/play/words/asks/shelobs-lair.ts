@@ -66,4 +66,19 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "144062:whenRevealed:1 @1 Pick": { note: "Rage and Hunger: Shelob gets +2 Attack until the end of the phase and attacks each player in turn order, the first player first.", verb: "Attack" },
   // 144072:A:1: Shelob is healed of all her damage.
   "144072:whenRevealed:1 @2 Pick": { note: "Gollum's Betrayal: choose Shelob to heal all damage from. Each player then places 1 resource on her.", verb: "Heal" },
+  // 907202:A:1 (Nightmare): 1 resource goes on Shelob, in play, when Foul-smelling Cave is explored.
+  "907202:forced:1 @0 Pick": { note: "Foul-smelling Cave was explored: choose the Shelob that gets 1 resource.", verb: "Place" },
+  // 907205:A:2: the revealing player chooses.
+  "907205:whenRevealed:1 @0 Choose": { owned: true, note: "Orc of Minas Morgul: you either discard a random card from your hand, or engage the Orc and reveal an additional encounter card." },
+  // 907206:A:2: the defending player chooses; each option is offered only while it can be taken.
+  "907206:shadow:1 @0 Choose": { owned: true, note: "Under-gate Sentry: you either discard a random card from your hand, or exhaust a ready character you control." },
+  "907206:shadow:1 @0 exhaust": { label: "Exhaust a ready character you control" },
+  "907206:shadow:1 @0.exhaust.0 Pick": { owned: true, note: "Under-gate Sentry: choose a ready character you control to exhaust.", verb: "Exhaust" },
+  // 907207:A:1: each player in turn removes a character they control from the quest and exhausts it.
+  "907207:whenRevealed:1 @0.0 Pick": { owned: true, note: "Impenetrable Dark: choose a character you control that is committed to the quest. It is removed from the quest and exhausted.", verb: "Remove" },
+  // 907207:A:2: the defending player exhausts a character; it cannot ready until the end of the round.
+  "907207:shadow:1 @0 Pick": { owned: true, note: "Impenetrable Dark: choose a ready character you control to exhaust. It cannot ready until the end of the round.", verb: "Exhaust" },
+  // 907208:A:2, A:3: Shelob is picked in play, engaged or in the staging area.
+  "907208:whenRevealed:1 @0 Pick": { note: "Growing Stench: choose the Shelob that is dealt this card facedown as a shadow card.", verb: "Deal" },
+  "907208:shadow:1 @1.0 Pick": { note: "Growing Stench: Shelob's attack destroyed a character. Choose the Shelob that gets 1 resource.", verb: "Place" },
 };

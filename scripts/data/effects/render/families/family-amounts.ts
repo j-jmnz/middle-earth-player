@@ -24,6 +24,7 @@ export function familyAmount(expr: Obj): Made | null {
   if (typeof expr.recorded === "string") return { text: `the count the earlier Resolution recorded in the Campaign Log's notes as "${expr.recorded}" (0 when none is recorded or the game has no log)`, read: ["recorded"] };
   if (typeof expr.poison === "string") return { text: `the number of poison on ${cardRef(expr.poison)}`, read: ["poison"] };
   if (typeof expr.hidden === "string") return { text: expr.hidden === "own" ? "the number of hidden cards in the acting player's play area" : expr.hidden === "max" ? "the most hidden cards in any one player's play area" : "the total number of hidden cards in every player's play area", read: ["hidden"] };
+  if (typeof expr.mire === "string") return { text: `the Mire X of ${cardRef(expr.mire)} (0 for a card with no Mire keyword or none to name)`, read: ["mire"] };
   if (expr.temperature === "value") return { text: "the temperature of the heat tracker (0 while none is set)", read: ["temperature"] };
   if (expr.temperature === "tens") return { text: "the tens digit of the temperature of the heat tracker (0 while none is set)", read: ["temperature"] };
   if (expr.willpowerGap === true) return { text: "while this enemy attacks a defending character with less Willpower than its own Threat: its Threat less that Willpower (otherwise 0; an undefended attack has no defending character)", read: ["willpowerGap"] };
@@ -31,6 +32,7 @@ export function familyAmount(expr: Obj): Made | null {
     const held = expr.heldPrinted as { stat?: unknown; ownedByActor?: unknown };
     return { text: `the printed ${held.stat === "cost" ? "cost" : "Willpower"} of the captive this card holds${held.ownedByActor === true ? " that the acting player owns" : ""} (0 when it holds none)`, read: ["heldPrinted"] };
   }
+  if (typeof expr.prowl === "string") return { text: `the Prowl value of ${cardRef(expr.prowl)}, the number its own Prowl record discards (0 when it has no Prowl)`, read: ["prowl"] };
   if (expr.part === true) return { text: "the part number of the campaign card of the scenario being played: its place in its campaign, counting from 1", read: ["part"] };
   return null;
 }
@@ -54,7 +56,9 @@ export const FAMILY_AMOUNT_SAMPLES: readonly Obj[] = [
   { heldPrinted: { stat: "willpower" } },
   { heldPrinted: { stat: "cost", ownedByActor: true } },
   { poison: "picked" },
+  { mire: "activeLocation" },
   { hidden: "own" },
   { hidden: "all" },
   { hidden: "max" },
+  { prowl: "attacker" },
 ];

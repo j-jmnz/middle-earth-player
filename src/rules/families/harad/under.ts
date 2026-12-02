@@ -8,7 +8,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { hostOf, inPlay, livingSeats, updateCard } from "../../core/state.ts";
+import { flagged, hostOf, inPlay, livingSeats, updateCard } from "../../core/state.ts";
 import { isPlayerType, printedOf } from "../../core/printed.ts";
 import { placeUnderHost } from "../encounter/moves.ts";
 import { facedownCount, facedownWithin } from "../misc/amounts.ts";
@@ -28,7 +28,7 @@ export function placeFacedownUnder(state: ScenarioState, instruction: Extract<In
   const id = refCard(state, instruction.target ?? "picked", frameScope(state, focus.seat, focus.sourceId));
   const card = id ? state.cards[id] : undefined;
   const host = instruction.host === "self" ? focus.sourceId : instruction.code != null ? hostOf(state, instruction.code) : null;
-  if (!id || !card || host == null || host === id || !inPlay(card.zone)) return state;
+  if (!id || !card || host == null || host === id || !inPlay(card.zone) || flagged(state, id, "cannotBePlacedUnder")) return state;
   // A player card placed under a card stays its owner's (it returns to his hand when the host is explored), though its controller is cleared as it leaves play.
   const owner = isPlayerType(printedOf(ctx.cards, card.code)) ? (card.owner ?? card.controller) : null;
   const placed = placeUnderHost(state, id, host, ctx, steps);

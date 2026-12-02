@@ -126,7 +126,7 @@ Scenario piles that place cards with no record (quest: 144068 Ambush the Men of 
 
 144032:A:2 (front): Travel: The first player reveals the top facedown card under The Cross-roads and adds it to the staging area to travel here.
   144032:travel:1: Travel
-    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the pile and its discard pile are empty (read by the wilderland family)
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the pile and its discard pile, for a pile that has one, are empty (read by the wilderland family)
     - the acting player reveals the top card of the harad deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
 
 ## 144033 Foothills of Ephel Dúath
@@ -321,4 +321,158 @@ Scenario piles that place cards with no record (quest: 144068 Ambush the Men of 
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 206 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 907101 Journey to the Cross-roads Nightmare
+
+907101:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+907101:A:2 (front): Setup: Place 1 Southron Warrior per player facedown under The Cross-roads, then shuffle the facedown cards under The Cross-roads. Set any remaining Southron Warriors aside, out of play.
+  907101:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the number of players copies of the card with code 907102 go from the encounter deck or the set-aside cards to the bottom of the harad deck, facedown, one at a time (fewer when fewer are there; nothing when the game has no such deck)
+    - every copy of the card with code 907102 in the encounter deck or its discard pile is set aside, out of play
+    - shuffle the harad deck
+
+907101:B:1 (back): Begin with the standard quest deck and encounter deck for The Journey to the Cross-roads scenario.
+  (inert: the engine applies it by rule, no record)
+
+907101:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+907101:B:3 (back): 1x Captain of Harad
+  (inert: the engine applies it by rule, no record)
+
+907101:B:4 (back): 1x Henneth Annun
+  (inert: the engine applies it by rule, no record)
+
+907101:B:5 (back): 2x Southward Road
+  (inert: the engine applies it by rule, no record)
+
+907101:B:6 (back): 4x Hills of Ithilien
+  (inert: the engine applies it by rule, no record)
+
+907101:B:7 (back): 3x The Dark Lord's Summons
+  (inert: the engine applies it by rule, no record)
+
+907101:B:8 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Journey to the Cross-roads encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+907101:B:9 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 907102 Southron Warrior
+
+907102:A:1: Archery 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+907102:A:2 (front): Forced: After Southron Warrior engages you, discard an ally you control.
+  907102:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ally (you control)
+    - then, if there is a ally (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+
+907102:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if the defending character is damaged).
+  907102:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the defender is a damaged character (any player controls)): the attacking enemy: stat attack 1, until the end of the attack
+    - then, if the defender is a damaged character (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 2, until the end of the attack
+
+## 907103 Southron Rearguard
+
+907103:A:1 (front): Cannot have attachments or be placed under The Black Gate.
+  907103:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+    - this card: stat cannotBePlacedUnder (it cannot be placed facedown under The Black Gate; an effect that places it there leaves it where it is) 1, while this card is in play
+
+907103:A:2 (front): Southron Rearguard gets -1 engagement cost for each progress token on stage 1B.
+  907103:constant:2: Constant
+    - this card: stat engagementCost minus (progress of the current quest stage), while this card is in play
+
+907103:A:3 (shadow): Shadow: Return attacking enemy to staging area.
+  907103:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - return the attacking enemy to the staging area
+
+## 907104 Wooded Glade
+
+907104:A:1 (front): While Wooded Glade is the active location, treat each non-objective attachment's text box as if it were blank.
+  907104:constant:1: Constant
+    only if this card is the active location
+    - each attachment (any player controls) that is not an objective: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+
+907104:A:2 (shadow): Shadow: Discard a non-objective attachment you control.
+  907104:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (you control) that is not an objective
+    - then, if there is a attachment (you control) that is not an objective to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+
+## 907105 Dense Fern-brake
+
+907105:A:1 (front): While Dense Fern-brake is the active location, enemies in the staging area are immune to player card effects.
+  907105:constant:1: Constant
+    only if this card is the active location
+    - each enemy (any player controls) in the staging area only: stat immuneToPlayerCards 1, while this card is in play
+
+907105:A:2 (shadow): Shadow: Exhaust a character you control.
+  907105:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (you control)
+    - then, if there is a ready character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+
+## 907106 Shadowy Thicket
+
+907106:A:1 (front): Shadowy Thicket gets +2 Threat for each facedown card under The Black Gate.
+  907106:constant:1: Constant
+    - this card: stat threat the number of cards facedown underneath the card in play with code 144027 (0 when it is not in play) x 2, while this card is in play
+
+907106:A:2 (front): Travel: The first player reveals the top facedown card under The Cross-roads and adds it to the staging area to travel here.
+  907106:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the pile and its discard pile, for a pile that has one, are empty (read by the wilderland family)
+    - the first player reveals the top card of the harad deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
+
+## 907107 Blind Wrath
+
+907107:A:1 (front): When Revealed: Until the end of the round, each Harad enemy in the staging area gets +2 Threat, -30 engagement cost, and cannot be optionally engaged.
+  907107:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - every enemy and location in the staging area, now and arriving there later while the effect lasts (Harad only: an enemy or a location that holds the Trait): stat threat 2, until the end of the round
+    - every enemy and location in the staging area, now and arriving there later while the effect lasts (Harad only: an enemy or a location that holds the Trait): stat engagementCost -30, until the end of the round
+    - every enemy and location in the staging area, now and arriving there later while the effect lasts (Harad only: an enemy or a location that holds the Trait): stat cannotBeOptionallyEngaged 1, until the end of the round
+
+907107:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, return attacking enemy to the staging area.
+  907107:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 907108 Ware! Ware!
+
+907108:A:1: Peril. Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+907108:A:2 (front): When Revealed: Either place this card facedown under The Black Gate, or put the top card under The Cross-roads into play engaged with you.
+  907108:whenRevealed:1: When revealed
+    - the acting player chooses one of:
+      * option "place":
+        - place this card facedown under the card with code 144027 in play (out of play there; its attachments are discarded, its tokens go)
+      * option "engage" (only if the number of cards in the Harad deck is at least 1):
+        - for the acting player, the top card(s) of the harad deck go to the engaged area
+
+907108:A:3 (shadow): Shadow: Choose an enemy in the staging area. Engage that enemy and deal it a shadow card.
+  907108:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) in the staging area only, chosen by the first player
+    - then, if there is a enemy (any player controls) in the staging area only, chosen by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): engage the picked card
+    - then, if there is a enemy (any player controls) in the staging area only, chosen by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is dealt a shadow card
+
+(rendered pieces: 283 by template, 0 as JSON)

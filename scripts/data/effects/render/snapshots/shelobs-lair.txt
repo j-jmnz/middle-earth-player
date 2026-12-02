@@ -393,4 +393,167 @@ Scenario piles that place cards with no record (quest: 144070 The Stairs of Ciri
     note: this is the quest's last stage, so when the players defeat it no stage follows and the engine ends the game as a win by its own rule
     - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
 
-(rendered pieces: 254 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 907201 Shelob's Lair Nightmare
+
+907201:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+907201:A:2 (front): Do not discard unresolved shadow cards from Shelob at the end of the combat phase.
+  907201:constant:1: Constant
+    - each enemy (any player controls) or in the staging area, named "Shelob": stat keepShadowCards (unresolved shadow cards are not discarded at the end of the combat phase, so those dealt to enemies that did not attack stay and add up; an enemy that attacks from the staging area keeps the shadow cards it holds and is dealt one more) 1, while this card is in play
+
+907201:A:3 (front): While Cleft of Cirith Ungol is in the staging area, players cannot travel to locations not named Cleft of Cirith Ungol.
+  907201:constant:2: Constant
+    only if the number of location (any player controls) in the staging area only, named "Cleft of Cirith Ungol" is at least 1
+    - the players cannot travel to a location whose title is not Cleft of Cirith Ungol while this holds (the Trait is no title; another copy of the title may be traveled to)
+
+907201:B:1 (back): Begin with the standard quest deck and encounter deck for the Shelob's Lair scenario.
+  (inert: the engine applies it by rule, no record)
+
+907201:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+907201:B:3 (back): 4x Morgul Orc
+  (inert: the engine applies it by rule, no record)
+
+907201:B:4 (back): 2x The Under-way
+  (inert: the engine applies it by rule, no record)
+
+907201:B:5 (back): 3x Deep Dark Passage
+  (inert: the engine applies it by rule, no record)
+
+907201:B:6 (back): 2x Many Openings
+  (inert: the engine applies it by rule, no record)
+
+907201:B:7 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Shelob's Lair encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+907201:B:8 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 907202 Foul-smelling Cave
+
+907202:A:1 (front): Forced: When Foul-smelling Cave is explored, place 1 resource on Shelob, if able.
+  907202:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, named "Shelob"
+    - place 1 resource tokens on the picked card
+
+907202:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if attacking enemy is Shelob).
+  907202:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the attacking enemy is a enemy (any player controls) named "Shelob"): the attacking enemy: stat attack 1, until the end of the attack
+    - then, if the attacking enemy is a enemy (any player controls) named "Shelob" (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 2, until the end of the attack
+
+## 907203 Torech Ungol
+
+907203:A:1 (front): While Torech Ungol is in the staging area, Shelob gets +1 Attack and +1 Defense.
+  907203:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area, named "Shelob": stat attack 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Shelob": stat defense 1, while this card is in play
+
+907203:A:2 (front): Travel: Exhaust Sméagol to travel here.
+  907203:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no ready copy of the card it exhausts is in play
+    - exhaust the card with code 144076
+
+## 907204 Cobwebbed Tunnel
+
+907204:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+907204:A:2 (front): While Cobwebbed Tunnel is in the staging area, each Underground location in the staging area gets +1 Threat and +5 quest points.
+  907204:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Underground location (any player controls) in the staging area only: stat threat 1, while this card is in play
+    - each Underground location (any player controls) in the staging area only: stat questPoints 5, while this card is in play
+
+907204:A:3 (front): Travel: The first player reveals an encounter card to travel here.
+  907204:travel:1: Travel
+    - the first player reveals an encounter card
+
+## 907205 Orc of Minas Morgul
+
+907205:A:1: Peril.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+907205:A:2 (front): When Revealed: Either discard a random card from your hand, or engage Orc of Minas Morgul and reveal an additional encounter card.
+  907205:whenRevealed:1: When revealed
+    - the acting player chooses one of:
+      * option "discard" (only if the actor has a card in hand):
+        - the acting player discards 1 random card(s) from hand
+      * option "engage":
+        - engage this card
+        - the acting player reveals an encounter card
+
+907205:A:3 (shadow): Shadow: Attacking enemy gets +2 Attack.
+  907205:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 2, until the end of the attack
+
+## 907206 Under-gate Sentry
+
+907206:A:1 (front): Forced: After Under-gate Sentry attacks and destroys a character you control, discard a random card from your hand.
+  907206:forced:1: Forced on the event characterDestroyedByAttack (heard about character (you control); event happened to the controller)
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player discards 1 random card(s) from hand
+
+907206:A:2 (shadow): Shadow: Either discard a random card from your hand, or exhaust a character you control.
+  907206:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "discard" (only if the actor has a card in hand):
+        - the acting player discards 1 random card(s) from hand
+      * option "exhaust" (only if there is a ready character (you control) to choose):
+        - choose ready character (you control)
+        - exhaust the picked card
+
+## 907207 Impenetrable Dark
+
+907207:A:1 (front): When Revealed: Each player removes a character he controls from the quest and exhausts that character. Until the end of the round, characters cannot be readied by player card effects.
+  907207:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - choose character (you control) committed to the quest
+      - then, if there is a character (you control) committed to the quest to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the last picked character is removed from the quest (it stays exhausted)
+      - then, if there is a character (you control) committed to the quest to choose (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+    - every character in play, now and entering later: stat cannotReadyByPlayerCard 1, until the end of the round
+
+907207:A:2 (shadow): Shadow: Exhaust a character you control. Until the end of the round, that character cannot ready.
+  907207:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (you control)
+    - then, if there is a ready character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+    - then, if there is a ready character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card: stat cannotReady 1, until the end of the round
+
+## 907208 Growing Stench
+
+907208:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+907208:A:2 (front): When Revealed: Deal Growing Stench to Shelob as a facedown shadow card.
+  907208:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, named "Shelob"
+    - this treachery, being revealed, is dealt facedown to the picked enemy in play as a shadow card, with no tokens, and is not discarded after its When Revealed effect; it resolves its Shadow effect when that enemy attacks (nothing with no enemy picked: the card is discarded as any revealed treachery is)
+
+907208:A:3 (shadow): Shadow: Defending character cannot ready. If the attacking enemy is Shelob and this attack destroys a character, place 1 resource on Shelob.
+  907208:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the defender: stat cannotReady 1, until the end of the game
+    - then, if the attacking enemy is a enemy (any player controls) named "Shelob" (checked when this step runs, after the steps above; not tied to whether they did anything): when the attack in progress ends:
+      - choose enemy (any player controls) or in the staging area, named "Shelob"
+      - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 resource tokens on the picked card
+
+(rendered pieces: 349 by template, 0 as JSON)

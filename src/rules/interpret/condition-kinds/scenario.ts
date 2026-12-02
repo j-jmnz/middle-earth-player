@@ -35,7 +35,7 @@ export const scenarioHandlers = {
   campaign: (state) => Object.values(state.cards).some((card) => card.zone === "campaign"),
   upgraded: (state, condition) => state.campaignFacts?.upgraded?.includes(condition.code) === true,
   // The aflame family's: the cards underneath The Havens Burn (families/aflame/values.ts).
-  encounterHas: (state, condition, _scope, ctx) => encounterHolds(state, condition, ctx),
+  encounterHas: (state, condition, _scope, ctx) => encounterHolds(state, condition, ctx) !== (condition.none === true),
   underBurn: (state, condition, _scope, ctx) => underBurnHolds(state, condition, ctx),
   corsairHas: (state) => corsairHolds(state),
   locationThreat: (state, condition, _scope, ctx) => locationThreatHolds(state, condition, ctx),

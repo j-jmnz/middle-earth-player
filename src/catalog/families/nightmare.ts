@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 import type { CatalogFamily } from "../family-manifest.ts";
-import { cardRefSchema, positiveAmountSchema } from "../effect-schema-amount.ts";
+import { cardRefSchema, pileNameSchema, positiveAmountSchema } from "../effect-schema-amount.ts";
 import { when } from "../effect-schema-conditions.ts";
 import { pickSchema } from "../effect-schema-pick.ts";
 import { verbFlags } from "../verb-flags.ts";
@@ -114,6 +114,12 @@ const VERBS = [
   // A shadow effect: the damage this attack deals beyond the remaining hit points of the character it damages is assigned to a Ranger objective in play, the staging area included ("Excess damage ... must be assigned to a Ranger objective in play", 902006:A:2). The record picks the
   // objective first (the defending player chooses among those in play); with none picked the first found takes it. An undefended attack has no excess. Read as the damage is dealt, in families/defense/excess.ts.
   z.strictObject({ verb: z.literal("ExcessToRanger"), ...when }),
+  // The source, a treachery being revealed, is dealt facedown as a shadow card to the enemy the effect picked last ("Deal Gollum's Rage to Gollum as a facedown shadow card, if able", 907008:A:2; "Deal Growing Stench to Shelob as a facedown shadow card", 907208:A:2): it leaves the
+  // staging area for that enemy with no tokens and resolves its Shadow effect when the enemy attacks (rr.shadow-effects), so the revealed treachery is not discarded after its When Revealed effect. Nothing happens when no enemy in play is picked ("if able"): the card is discarded as any revealed treachery is. A card that has left the staging area already is not dealt.
+  z.strictObject({ verb: z.literal("DealRevealedAsShadow"), ...when }),
+  // Setup: `count` copies of the card with this code (the players in the game, `{ players: true }`) go from the encounter deck or the set-aside cards to the bottom of the named deck, facedown, one at a time as PutOnPileBottom does ("Place 1 Southron Warrior per player facedown under The Cross-roads",
+  // 907101:A:2); fewer copies than that move what there are, and a game that dealt no such deck changes nothing. The shuffle that follows is the record's (ShufflePile).
+  z.strictObject({ verb: z.literal("PutCopiesOnPileBottom"), pile: pileNameSchema, code: z.string().min(1), count: positiveAmountSchema, ...when }),
 ] as const;
 
 const TRIGGERS = [

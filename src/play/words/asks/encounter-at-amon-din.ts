@@ -13,4 +13,10 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "06074:whenRevealed:1 @1 allow": { label: "Do not discard: {picked} is discarded" },
   // 06080:A:1 (Panicked!, When Revealed): each player in turn takes a villager token from Rescued Villagers and places it on a location in the staging area, if able.
   "06080:whenRevealed:1 @0.0 Pick": { owned: true, note: "Panicked!: choose a location in the staging area to move 1 villager token from Rescued Villagers to. Each player moves one.", verb: "Move" },
+  // 902402:A:1 (Orc Raiders, When Revealed): the first player discards a villager token or the Orc attacks him at once.
+  "902402:whenRevealed:1 @0 attack": { label: "Orc Raiders makes an immediate attack against you" },
+  // 902408:A:1 (Save Us!, When Revealed): each player in turn discards 2 villager tokens or searches the encounter deck and discard pile for an enemy to reveal.
+  "902408:whenRevealed:1 @0.0 search": { label: "Search the encounter deck and discard pile for an enemy: reveal it and add it to the staging area" },
+  // 902409:A:2 (Those Now Sundered, When Revealed): it attaches to Rescued Villagers.
+  "902409:whenRevealed:1 @0 Pick": { owned: true, note: "Those Now Sundered: choose Rescued Villagers to attach to. At the end of the round it discards 1 villager token from it.", verb: "Attach" },
 };

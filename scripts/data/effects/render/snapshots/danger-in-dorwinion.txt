@@ -50,7 +50,7 @@ Scenario piles that place cards with no record (quest: 21077 A City in Turmoil; 
 
 21033:A:1 (front): Add +1 to the total Threat in the staging area for each resource here.
   21033:constant:1: Constant
-    - the table: stat moreStagingThreat resources of this card, while this card is in play
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) resources of this card, while this card is in play
 
 21033:A:2 (front): Forced: When the active location is explored, discard the top X cards of each player's deck, where X is that location's Threat. Then, place 1 resource here for each event discarded this way.
   21033:constant:2: Constant

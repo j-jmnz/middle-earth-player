@@ -106,7 +106,8 @@ export function dealForAttack(state: ScenarioState, enemyId: string, steps: Engi
     return raised ? discardShadowOf(state, enemyId) : dealOneShadow(discardShadowOf(state, enemyId), enemyId, steps, ctx);
   }
   // Stage 1B of The Battle of Carn Dûm keeps the shadow cards dealt (10125:B:2): the enemy is dealt one more and all the facedown ones resolve; one an earlier attack turned up is discarded first, not resolved again.
-  if (state.modifiers.length > 0 && flagged(state, "table", "keepShadowCards")) return dealAdditionalShadow(discardResolvedShadowOf(state, enemyId), enemyId, steps, ctx);
+  // (907201:A:2 keeps only Shelob's: the flag on the enemy itself does the same for that enemy.)
+  if (state.modifiers.length > 0 && (flagged(state, "table", "keepShadowCards") || flagged(state, enemyId, "keepShadowCards"))) return dealAdditionalShadow(discardResolvedShadowOf(state, enemyId), enemyId, steps, ctx);
   // Thaurdir on stage 2B: the shadow cards he holds as his first attack begins resolve with it and go after it; each later attack is dealt and discards a card of its own (10126:B:1, rr.step-6-4-2).
   if (state.modifiers.length > 0 && flagged(state, enemyId, "resolvesHeldShadows") && !state.resolvedAttacks.some((key) => key.startsWith(`${enemyId}@`))) return dealAdditionalShadow(discardResolvedShadowOf(state, enemyId), enemyId, steps, ctx);
   return dealOneShadow(discardShadowOf(state, enemyId), enemyId, steps, ctx);
