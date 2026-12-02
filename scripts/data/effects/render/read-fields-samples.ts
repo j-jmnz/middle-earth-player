@@ -318,7 +318,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   SearchBoonOrTreasureToHand: [{ verb: "SearchBoonOrTreasureToHand" }],
   RemoveFromEncounterDeckIfLogged: [{ verb: "RemoveFromEncounterDeckIfLogged", line: "A line", count: 2, cardType: "enemy", nonUnique: true, except: ["Urdug"] }],
   IgnoreKeyword: [{ verb: "IgnoreKeyword", keywords: ["Surge"] }],
-  AttackFromStaging: [{ verb: "AttackFromStaging", who: "firstPlayer", target: "self", orEngaged: true, undefendedToStage: true, excessToStage: true, raiseThreatIfDestroys: 4, damageActiveIfDestroys: true, shadows: 2 }, { verb: "AttackFromStaging", who: "eventSeat", target: "subject" }],
+  AttackFromStaging: [{ verb: "AttackFromStaging", who: "firstPlayer", target: "self", orEngaged: true, undefendedToStage: true, excessToStage: true, raiseThreatIfDestroys: 4, tallyDestroyed: true, shadows: 2 }, { verb: "AttackFromStaging", who: "eventSeat", target: "subject" }],
   PlaceMireToken: [{ verb: "PlaceMireToken", on: "activeLocation", amount: 1 }],
   ReturnRandomVictoryLocation: [{ verb: "ReturnRandomVictoryLocation" }],
   DiscardRandomVictoryLocation: [{ verb: "DiscardRandomVictoryLocation", trait: "Emyn Muil" }, { verb: "DiscardRandomVictoryLocation" }],

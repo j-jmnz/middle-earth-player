@@ -42,23 +42,23 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   scour("903505:triggered:1", "903505", "903505:A:2", [{ verb: "DamageCard", amount: 2, target: "self" }]),
   { id: "903505:travel:1", cardCode: "903505", lines: ["903505:A:3"], timing: "travel", instructions: [{ verb: "Pick", pick: FIRST_PLAYERS_CARD }, { verb: "PlaceCardUnder", code: ORCS_SEARCH }] },
 
-  // 903506 Hateful Search. A:1: with no location in the staging area it gains surge (tested before the damage); 1 damage on each location in the staging area; until the end of the phase each damaged location in the staging area gets +1 Threat. Shadow: the defending player discards a non-objective attachment he controls.
+  // 903506 Hateful Search. A:1: with no location in the staging area it gains surge (tested before the damage); 1 damage on each location in the staging area; until the end of the phase each damaged location in the staging area gets +1 Threat (read live: a location damaged later has it, a healed one loses it). Shadow: the defending player discards a non-objective attachment he controls.
   {
     id: "903506:whenRevealed:1",
     cardCode: "903506",
     lines: ["903506:A:1"],
     timing: "whenRevealed",
-    instructions: [{ verb: "GainSurge", when: NO_STAGING_LOCATION }, { verb: "DamageEach", amount: 1, pick: STAGING_LOCATION }, { verb: "ModifyStat", stat: "threat", amount: 1, until: "endOfPhase", holders: { ...STAGING_LOCATION, damaged: true } }],
+    instructions: [{ verb: "GainSurge", when: NO_STAGING_LOCATION }, { verb: "DamageEach", amount: 1, pick: STAGING_LOCATION }, { verb: "ModifyStat", stat: "threat", amount: 1, until: "endOfPhase", target: "damagedStagingLocations" }],
   },
   { id: "903506:shadow:1", cardCode: "903506", lines: ["903506:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: { type: "attachment", control: "you", nonObjective: true } }, { verb: "DiscardPicked" }] },
 
-  // 903507 Sauron's Agent. A:1: Bellach attacks each player in turn order (from the staging area, dealt a shadow card); each character an attack destroys puts 1 damage on the active location. Shadow: 1 damage to the defending character.
+  // 903507 Sauron's Agent. A:1: Bellach attacks each player in turn order (from the staging area, dealt a shadow card); after all the attacks, 1 damage on the active location for each character they destroyed (once, and only if every attack was made). Shadow: 1 damage to the defending character.
   {
     id: "903507:whenRevealed:1",
     cardCode: "903507",
     lines: ["903507:A:1"],
     timing: "whenRevealed",
-    instructions: [{ verb: "Pick", pick: BELLACH_ENEMY }, EACH_PLAYER([{ verb: "AttackFromStaging", orEngaged: true, damageActiveIfDestroys: true }])],
+    instructions: [{ verb: "Pick", pick: BELLACH_ENEMY }, EACH_PLAYER([{ verb: "AttackFromStaging", orEngaged: true, tallyDestroyed: true }]), { verb: "DamageCard", amount: { x: true }, target: "activeLocation", when: { kind: "x", min: 1 } }],
   },
   { id: "903507:shadow:1", cardCode: "903507", lines: ["903507:A:2"], timing: "shadow", instructions: [{ verb: "DamageCard", amount: 1, target: "defender" }] },
 

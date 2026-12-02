@@ -13,7 +13,6 @@ const IN_VICTORY: Condition = { kind: "sourceIn", zone: "victory" };
 const SELF_ENGAGED: Condition = { kind: "sourceIn", zone: "engaged" };
 const EACH_PLAYER = (instructions: Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"]): Instruction => ({ verb: "ForEachPlayer", order: "firstFirst", instructions });
 const MARSH: PickSpec = { type: "enemy", control: "any", staging: true, names: ["Ancient Marsh-dweller"] };
-const STAGING_LOCATION: PickSpec = { type: "location", control: "any", stagingOnly: true };
 const CREATURE_IN_PLAY: PickSpec = { type: "enemy", control: "any", staging: true, trait: "Creature" };
 const TO_STAGE_TWO: Condition = { kind: "matches", card: "subject", pick: { type: "card", control: "any", names: ["Through the Marsh"] } };
 const CANNOT_READY: Instruction = { verb: "ModifyStat", stat: "cannotReady", amount: 1, until: "endOfRound", target: "defender" };
@@ -63,8 +62,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
   { id: "903406:shadow:1", cardCode: "903406", lines: ["903406:A:2"], timing: "shadow", instructions: [CANNOT_READY] },
 
-  // 903407 Rotten Stench. A:1: the topmost location in the encounter discard pile returns to the staging area (not revealed), then each location in the staging area gets +1 Threat until the end of the phase. Shadow: 1 damage to the defending character.
-  { id: "903407:whenRevealed:1", cardCode: "903407", lines: ["903407:A:1"], timing: "whenRevealed", instructions: [{ verb: "AddTopmostFromDiscard", cardType: "location" }, { verb: "ModifyStat", stat: "threat", amount: 1, until: "endOfPhase", holders: STAGING_LOCATION }] },
+  // 903407 Rotten Stench. A:1: the topmost location in the encounter discard pile returns to the staging area (not revealed), then each location in the staging area gets +1 Threat until the end of the phase (read live: one that arrives later has it, one that leaves loses it). Shadow: 1 damage to the defending character.
+  { id: "903407:whenRevealed:1", cardCode: "903407", lines: ["903407:A:1"], timing: "whenRevealed", instructions: [{ verb: "AddTopmostFromDiscard", cardType: "location" }, { verb: "ModifyStat", stat: "threat", amount: 1, until: "endOfPhase", target: "stagingLocations" }] },
   { id: "903407:shadow:1", cardCode: "903407", lines: ["903407:A:2"], timing: "shadow", instructions: [{ verb: "DamageCard", amount: 1, target: "defender" }] },
 
   // 903408 Through the Marsh (stage 2). The same four lines as the stages 2 of the scenario; B:3 allies enter play exhausted.

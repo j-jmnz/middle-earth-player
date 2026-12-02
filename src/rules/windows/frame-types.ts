@@ -115,6 +115,8 @@ export type EffectData = {
   eventSeat?: number | null;
   // The X an event was played for (Stand and Fight), or the cost of the card an effect discarded (Flame of Anor).
   x?: number;
+  // A tallied part of the effect (AttackFromStaging `tallyDestroyed`) did not resolve in full: its X stays 0.
+  tallyVoid?: true;
   // The characters that took part in the attack a Response answers.
   participants?: readonly string[];
   // The card the event a Response or Forced effect answers was about ("that ally", "that enemy"), and the other card it
@@ -337,6 +339,8 @@ export type PendingAttack = {
   onlyHeroes?: readonly string[];
   // The attack is made against the main quest card, or an effect says its undefended damage goes on it (19083:B:1, 19081:A:1): the damage of an undefended attack is placed on the quest card, not a hero (families/wilderland/night.ts).
   toStage?: boolean;
+  // The characters this attack destroys are added to the X of the effect that made it (AttackFromStaging `tallyDestroyed`, 903507:A:1).
+  tally?: true;
   // The damage beyond the remaining hit points of the defending character goes on the main quest card (19083:B:1, 19080:A:3).
   excessToStage?: boolean;
   // The damage beyond the remaining hit points of the defending character goes on the card in play with this title (901407:A:2, ExcessToCard).

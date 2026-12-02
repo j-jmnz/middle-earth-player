@@ -464,8 +464,8 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
     - the first player chooses one of:
       * option "time" (only if 0 is less than resources of the current quest stage):
         - up to 1 time counter(s) come off the current quest stage, one at a time; when the last one goes the stage's Forced effect for it is heard (a record that holds its events lets it resolve only after the whole effect has finished; a stage with none loses none)
-      * option "remove" (only if there is a character (any player controls) committed to the quest [also {"minWillpower":3}] to choose):
-        - for each character (any player controls) committed to the quest [also {"minWillpower":3}]:
+      * option "remove" (only if there is a character (any player controls) committed to the quest, with 3 or more Willpower now (counted with every bonus and penalty, as the effect resolves) to choose):
+        - for each character (any player controls) committed to the quest, with 3 or more Willpower now (counted with every bonus and penalty, as the effect resolves):
           - the last picked character is removed from the quest (it stays exhausted)
 
 903406:A:2 (shadow): Shadow: Defending character cannot ready until the end of the round.
@@ -479,7 +479,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
   903407:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the location put on the encounter discard pile last is added to the staging area (nothing with none there)
-    - each location (any player controls) in the staging area only (only the cards that match now: one that arrives later does not get it): stat threat 1, until the end of the phase
+    - every location in the staging area, now and arriving there later while the effect lasts: stat threat 1, until the end of the phase
 
 903407:A:2 (shadow): Shadow: Deal 1 damage to the defending character.
   903407:shadow:1: Shadow
@@ -532,6 +532,6 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 
 903409:B:3 (back): Treachery card effects cannot be canceled.
   903409:constant:2: Constant
-    - the table: stat treacheryUncancelable 1, while this card is in play
+    - the table: stat treacheryUncancelable (the When Revealed and Shadow effects of a treachery card cannot be canceled; canceling the whole card, as a player card says, is not barred) 1, while this card is in play
 
-(rendered pieces: 268 by template, 2 as JSON)
+(rendered pieces: 269 by template, 0 as JSON)

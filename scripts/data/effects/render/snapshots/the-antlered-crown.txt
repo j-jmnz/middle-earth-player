@@ -266,7 +266,7 @@ Scenario piles that place cards with no record (staging: 08155 Raven War-camp; a
 
 903601:A:2 (front): Locations with time counters on them cannot be discarded from play by player card effect.
   903601:constant:1: Constant
-    - each location (any player controls) or in the staging area, with the Time keyword and a time counter on it: stat cannotBeDiscardedByPlayer 1, while this card is in play
+    - each location (any player controls) or in the staging area, with the Time keyword and a time counter on it: stat cannotBeDiscardedByPlayer (a player card effect cannot discard it from play; an encounter card effect and a rule still can) 1, while this card is in play
 
 903601:B:1 (back): Begin with the standard quest deck and encounter deck for The Antlered Crown scenario.
   (inert: the engine applies it by rule, no record)
@@ -374,7 +374,7 @@ Scenario piles that place cards with no record (staging: 08155 Raven War-camp; a
     - the acting player chooses one of:
       * option "time" (only if there is a location (any player controls) or in the staging area, with the Time keyword and a time counter on it to choose):
         - 1 time counter come off the locations in play (staging area and active location) that hold some, the first player choosing the location one counter at a time (a single location is taken without asking), stopping when none is left; a location whose last counter goes hears it
-      * option "return":
+      * option "return" (only if the attacking enemy is not in the staging area):
         - when the attack in progress ends:
           - return the attacking enemy to the staging area
 
@@ -407,4 +407,4 @@ Scenario piles that place cards with no record (staging: 08155 Raven War-camp; a
     who acts: the acting player is the defending player (the player the attack is against)
     - for the acting player, the top card(s) of the raven deck go to the engaged area
 
-(rendered pieces: 193 by template, 0 as JSON)
+(rendered pieces: 194 by template, 0 as JSON)

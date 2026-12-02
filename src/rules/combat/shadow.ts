@@ -34,7 +34,7 @@ import { announceShadowsResolved } from "../families/angmar/reanimate/shadows.ts
 import { announceShadowWizardry } from "../families/wizardry/shadow.ts";
 import { announceDestroyed, charactersDestroyed, destroyedByAttack, readsX } from "../families/burden/attack.ts";
 import { printedOf } from "../core/printed.ts";
-import { attackHere, attackKey, countsEachAttack, locationDamage } from "../families/south/watcher.ts";
+import { attackHere, attackKey, countsEachAttack, locationDamage, tallyOnEffect } from "../families/south/watcher.ts";
 import { pillageAfter } from "../families/sea/pillage.ts";
 import { aimAgain } from "../families/pelargir/siege.ts";
 import { undefendedTargets } from "./combat.ts";
@@ -314,12 +314,14 @@ function noteImmediate(state: ScenarioState, enemyId: string): NonNullable<Scena
 
 // Ends the attack: endOfAttack modifiers expire, the enemy's attack is used up, and instructions a
 // shadow effect left for after the attack run in a frame of their own.
-export function finishAttack(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const attack = state.pendingAttack;
-  if (!attack) return state;
+export function finishAttack(entered: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const attack = entered.pendingAttack;
+  if (!attack) return entered;
   // The Responses to the damage just dealt, and what the end of the attack says about its defenders, come first (defense family).
-  const held = holdAttackEnd(state, ctx, steps);
+  const held = holdAttackEnd(entered, ctx, steps);
   if (held) return held;
+  // The effect that made this attack counts the characters it destroyed (AttackFromStaging `tallyDestroyed`, 903507:A:1).
+  const state = attack.tally ? tallyOnEffect(entered, attack, destroyedByAttack(entered, attack, ctx).length) : entered;
   // The characters this attack destroyed are the X of the effect it leaves for its end ("If this attack destroys a character").
   // Cave-troll's excess damage (excessToDamage) is one more instruction for the attack's end.
   const troll = excessDamageAfter(state, attack, ctx);

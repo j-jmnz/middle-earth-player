@@ -41,14 +41,14 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   ...location("903605", 3, [EACH_PLAYER([{ verb: "AddFromPile", pile: "raven", to: "staging", reveal: true }])], "903605:A:1", "903605:A:2"),
   { id: "903605:forced:2", cardCode: "903605", lines: ["903605:A:3"], timing: "forced", trigger: "locationExplored", subject: "self", instructions: [{ verb: "AddFromPile", pile: "raven", to: "staging" }] },
 
-  // 903606 Highlands of Dunland. Time 2. After the last counter each enemy engaged with a player returns to the staging area. Shadow: the defending player chooses to remove 1 time counter from a location in play or to return the attacker to the staging area after the attack.
+  // 903606 Highlands of Dunland. Time 2. After the last counter each enemy engaged with a player returns to the staging area. Shadow: the defending player chooses to remove 1 time counter from a location in play or to return the attacker to the staging area after the attack (offered while the attacker is not in the staging area: an attack made from there leaves nothing to return). The effect left for the end of the attack runs for the attacking enemy as its source, so the attacker is `self` there: the attack in progress is over by then.
   ...location("903606", 2, [{ verb: "Each", pick: { type: "enemy", control: "any", staging: true }, instructions: [{ verb: "ReturnToStaging", target: { kind: "picked" } }] }], "903606:A:1", "903606:A:2"),
   {
     id: "903606:shadow:1",
     cardCode: "903606",
     lines: ["903606:A:3"],
     timing: "shadow",
-    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "time", requires: HAS_COUNTER, instructions: [REMOVE_ONE] }, { id: "return", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "ReturnToStaging", target: { kind: "attacker" } }] }] }] }],
+    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "time", requires: HAS_COUNTER, instructions: [REMOVE_ONE] }, { id: "return", requires: { kind: "matches", card: "attacker", inStaging: false }, instructions: [{ verb: "AfterAttack", instructions: [{ verb: "ReturnToStaging", target: { kind: "self" } }] }] }] }],
   },
 
   // 903607 Raven Talisman. When Revealed: each player draws 1 card; until the end of the round the total Threat in the staging area is raised by 1 for each card in the first player's hand, counted live. Shadow: +1 Attack; a character the attack destroys makes the defending player discard his hand and draw 3 cards.
