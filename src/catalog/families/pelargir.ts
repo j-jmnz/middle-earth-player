@@ -61,7 +61,7 @@ const VERBS = [
   z.strictObject({ verb: z.literal("RevealSetAside"), trait: z.string().min(1), ...when }),
   // "Reveal 1 card from the underworld deck and add it to the staging area. If it is a Clue card, discard it instead" (06023:A:2): the top card of the underworld deck is revealed by the actor in full (its When Revealed effects, Surge, Doomed and the Forced effects that hear a reveal) and added to the staging area. A card with the
   // Trait `discardTrait` is placed in the encounter discard pile instead (ats.underworld: "placed in the encounter deck discard pile"). With the deck empty nothing happens.
-  z.strictObject({ verb: z.literal("RevealUnderworld"), discardTrait: z.string().min(1).optional(), ...when }),
+  z.strictObject({ verb: z.literal("RevealUnderworld"), discardTrait: z.string().min(1).optional(), discardType: z.enum(["objective"]).optional(), ...when }),
   // "Shuffle the underworld deck into the encounter deck" (06013:B:1): every card of the underworld deck joins the encounter deck, facedown, and the encounter deck is shuffled. The cards stacked under locations stay there; the deck no longer exists, so a later Underworld takes nothing.
   z.strictObject({ verb: z.literal("ShuffleUnderworldIntoEncounterDeck"), ...when }),
   // "Reveal the top card of the encounter deck, resolve its effects, and discard it" (06016:A:1): the top card goes faceup to the encounter discard pile and never enters play or the staging area; its Doomed threat, When Revealed effects and Surge resolve as in a reveal, and the Forced effects that hear a card revealed from the encounter deck (06016:A:2) hear it. An empty encounter deck is reset from the discard pile first.
@@ -126,6 +126,17 @@ const VERBS = [
   // "he makes an additional attack after this one" for each shadow card with no shadow effect he was dealt for the attack that has ended (06152:A:2, several shadow cards): the source enemy makes one immediate attack, dealt a shadow card of its own, and leaves the rest for the end of that attack, one after another (an attack is in progress at a time). `left`: the engine's own, the attacks still to come when the verb runs again at the end of
   // an attack; no record names it. src/rules/families/pelargir/vale/additional.ts.
   z.strictObject({ verb: z.literal("AttackPerBlankShadow"), left: z.number().int().positive().optional(), ...when }),
+  // The Steward's Fear Nightmare (902201:A:3, A:4): "shuffle it into the underworld deck" / "shuffle it back into the underworld deck". The card the reference names (`card`, the enemy the answered event is about by default), or each card in play that matches `pick` (a Clue in the staging area),
+  // leaves where it lies and joins the underworld deck facedown; the deck is shuffled with the game's seed. Nothing happens with no such card. src/rules/families/pelargir/underworld-nightmare.ts.
+  z.strictObject({ verb: z.literal("ShuffleIntoUnderworld"), card: cardRefSchema.optional(), pick: pickSchema.optional(), ...when }).refine((verb) => (verb.card == null) !== (verb.pick == null), "ShuffleIntoUnderworld names a card or a pick, not both"),
+  // "Place Murderous Turncoat facedown underneath the active location" (902204:A:2): the card the reference names (the source by default) leaves where it lies and goes facedown under the active location, as an Underworld card does: it is revealed and staged when that location leaves play.
+  // Nothing happens with no active location.
+  z.strictObject({ verb: z.literal("StackUnderActive"), card: cardRefSchema.optional(), ...when }),
+  // "Reveal at random one of the Plot cards removed from the game during setup. Add that card to the staging area" (902206:A:2): one card at random (the game's seed) among the removed-from-game cards with the Trait is revealed by the actor as an encounter card (rr.reveal, faq.reveal-and-add).
+  // Nothing happens with none.
+  z.strictObject({ verb: z.literal("RevealRemoved"), trait: z.string().min(1), ...when }),
+  // "Reveal all facedown cards underneath Arched Tunnel, one at a time" (902208:A:2): each facedown card under the source is revealed by the actor in full as an encounter card (the first one first) and so added to the staging area. Nothing happens with none.
+  z.strictObject({ verb: z.literal("RevealStackUnder"), ...when }),
 ] as const;
 
 const TRIGGERS = [
