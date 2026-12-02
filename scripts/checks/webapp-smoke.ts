@@ -416,7 +416,11 @@ async function main(log: Log): Promise<void> {
     local = { dir, site, overlay };
     closeServer = () => void served.server.close();
   }
-  const browser = await (engine === "webkit" ? launchWebkit() : launchChromium());
+  // A browser that will not start (WebKit is not installed) must not leave the local server open: it would keep the process, and `--browser all`, waiting.
+  const browser = await (engine === "webkit" ? launchWebkit() : launchChromium()).catch((error: unknown) => {
+    closeServer();
+    throw error;
+  });
   const results: Result[] = [];
   const started = performance.now();
   try {
