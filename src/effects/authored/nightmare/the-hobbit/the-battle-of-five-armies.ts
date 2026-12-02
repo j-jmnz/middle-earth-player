@@ -58,7 +58,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     ],
   },
 
-  // 906004 Gundabad Elite. A:1: it cannot be optionally engaged. A:2: at the end of the round, while it is in the staging area, the first player removes 2 progress from the current quest or it attacks him (the removal is open only with 2 progress to remove).
+  // 906004 Gundabad Elite. A:1: it cannot be optionally engaged. A:2: at the end of the round, while it is in the staging area, the first player removes 2 progress from the current quest or it attacks him (the removal is open with 2 progress to remove, and at stage 5b always: the instruction then places 1 progress on the setup card, 906001:A:2).
   { id: "906004:constant:1", cardCode: "906004", lines: ["906004:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotBeOptionallyEngaged", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   {
     id: "906004:forced:1",
@@ -72,7 +72,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
         verb: "Choose",
         who: "firstPlayer",
         options: [
-          { id: "remove", requires: { kind: "stageProgress", min: 2 }, instructions: [{ verb: "RemoveProgressFromQuest", amount: 2 }] },
+          { id: "remove", requires: { kind: "any", conditions: [{ kind: "stageProgress", min: 2 }, { kind: "stageIsCurrent", code: STAGE_5 }] }, instructions: [{ verb: "RemoveProgressFromQuest", amount: 2 }] },
           { id: "attack", instructions: [{ verb: "AttackFromStaging", target: "self", who: "firstPlayer" }] },
         ],
       },
@@ -98,7 +98,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 906006 Eastern Ridge. A:1: at the end of the round each player raises his threat by 1 for each quest stage in play with no progress. A:2 (Shadow): until the end of the phase the attacking enemy gets +1 Defense for each such stage (counted as the shadow resolves).
   { id: "906006:forced:1", cardCode: "906006", lines: ["906006:A:1"], timing: "forced", trigger: "endOfRound", instructions: [{ verb: "RaiseThreat", amount: STAGES_NO_PROGRESS, who: "eachSeat" }] },
-  { id: "906006:shadow:1", cardCode: "906006", lines: ["906006:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "defense", amount: STAGES_NO_PROGRESS, until: "endOfPhase", target: "attacker" }] },
+  { id: "906006:shadow:1", cardCode: "906006", lines: ["906006:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "defensePerBareStage", amount: 1, until: "endOfPhase", target: "attacker" }] },
 
   // 906007 Dread Has Come! A:1: Bolg attacks each player in turn, with shadow cards; when at least 1 character is destroyed no progress can be placed on the current quest for the rest of the round. A:2 (Shadow) is a template.
   {
@@ -109,7 +109,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [
       { verb: "Pick", pick: BOLG },
       EACH_PLAYER([{ verb: "AttackFromStaging", orEngaged: true, tallyDestroyed: true }]),
-      { verb: "ModifyStat", stat: "noProgressPlaced", amount: 1, until: "endOfRound", target: "currentQuest", when: DESTROYED },
+      { verb: "ModifyStat", stat: "noProgressOnCurrentQuest", amount: 1, until: "endOfRound", target: "table", when: DESTROYED },
     ],
   },
 ];

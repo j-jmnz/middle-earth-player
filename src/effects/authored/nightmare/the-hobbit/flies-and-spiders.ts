@@ -13,7 +13,7 @@ const POISONED_HERE: PickSpec = { ...CHARACTER_HERE, poisoned: true };
 // "A hero he controls" that can still be poisoned (an unconscious one cannot be).
 const MY_POISONABLE_HERO: PickSpec = { type: "hero", control: "you", unconscious: false };
 const HERO_HERE: PickSpec = { type: "hero", control: "any", atStage: true, unconscious: false };
-const PLAYER_WITH_DECK: PickSpec = { type: "player", control: "any", atStage: true, deckHasCards: true, who: "firstPlayer" };
+const PLAYER_WITH_DECK: PickSpec = { type: "player", control: "any", atStage: true, deckHasCards: true, unconscious: false, who: "firstPlayer" };
 const THIS_ENEMY: PickSpec = { type: "enemy", control: "any", isSource: true };
 const canPick = (pick: PickSpec) => ({ kind: "canPick" as const, pick });
 

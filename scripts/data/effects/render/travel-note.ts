@@ -50,6 +50,12 @@ function reason(step: Obj, steps: readonly Obj[]): string | null {
       return "the current quest card holds less progress than must be moved";
     case "RemoveProgressFromQuest":
       return "the main quest holds less progress than must be removed (read by the quest family)";
+    case "GivePoison":
+      return "no player of the first player's staging area controls a hero that is not unconscious while his deck holds a card (read by the poison family)";
+    case "Repeat": {
+      const inner = Array.isArray(step.instructions) ? step.instructions.filter(isObj) : [];
+      return inner.some((one) => one.verb === "Exhaust") && inner.some((one) => one.verb === "Pick") ? "the line's choose step finds fewer ready cards than the repeat exhausts (read by the armies family)" : null;
+    }
     case "AddFromPile":
       return "the pile and its discard pile, for a pile that has one, are empty (read by the wilderland family)";
     default:

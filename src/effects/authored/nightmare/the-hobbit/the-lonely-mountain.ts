@@ -17,14 +17,14 @@ const EACH_PLAYER = (instructions: Extract<Effect["instructions"][number], { ver
 const burgleLine = (code: string, line: string, discard: number, match: ("sphere" | "type" | "cost")[]): Effect => ({ id: `${code}:constant:1`, cardCode: code, lines: [`${code}:${line}`], timing: "constant", instructions: [{ verb: "BurgleEffect", discard, match }] });
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
-  // 905901 setup card. A:2: stage 2B's advance to stage 3 is barred while a card lies under The Lonely Mountain (stage 2 only: the advance to stage 2 comes with the treasures stacked at Setup, and the advance to 4A is no advance to stage 3).
+  // 905901 setup card. A:2: while a card lies under The Lonely Mountain at stage 2B the "may advance to stage 3" choice is not offered (the stage never advances by itself when the lock ends; the advance to stage 4A is no advance to stage 3). The table flag is read by the choice of 132072:forced:1.
   {
     id: "905901:constant:1",
     cardCode: "905901",
     lines: ["905901:A:2"],
     timing: "constant",
     condition: { kind: "all", conditions: [{ kind: "onStage", stage: 2 }, { kind: "facedownUnder", code: MOUNTAIN, min: 1 }] },
-    instructions: [{ verb: "Restrict", what: "advance" }],
+    instructions: [{ verb: "ModifyStat", stat: "cannotAdvanceToStage3", amount: 1, until: "whileSourceInPlay", target: "table" }],
   },
   // A:3: Smaug the Magnificent cannot take damage unless A Bare Patch is attached to him (the attack and its shadow card still resolve).
   {
