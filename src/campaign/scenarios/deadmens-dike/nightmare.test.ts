@@ -1,7 +1,7 @@
 // Rules: rr.setup, rr.search, rr.damage, rr.defending-player, rr.effects, rr.travel, rr.cancel, rr.ready, rr.player-elimination, rr.deckbuilding, rr.step-6-4-2, rr.step-6-4-3, faq.cancel-encounter-effect, faq.lasting-effects (data/rules/entries.json).
 import { describe, it } from "vitest";
 
-import { announce, answer, attack, attachedTo, cardSpecs, count, damageOn, defend, exhausted, reveal, resolve, stat, travel, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, attachedTo, cardSpecs, count, damageOn, defend, exhausted, flag, reveal, resolve, stat, travel, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for the Deadmen's Dike Nightmare deck (903919 to 903927): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests). What a row cannot say is a test in nightmare-lines.test.ts titled with the line id.
@@ -23,6 +23,7 @@ const ROWS: readonly Row[] = (
     { line: "903919:A:2", name: "Setup: a deck over 50 cards is brought down to 50, the cards beyond taken from the top and removed from the game, not discarded", layout: { nightmare: SETUP, deckOf: Array<string>(54).fill("filler") }, act: resolve(SETUP, "setup"), expect: [count("filler", "deck", 50), count("filler", "discard", 0)] },
     { line: "903919:A:3", name: "Setup: each player searches the encounter deck for a Cursed Dead (either printing) and puts it in the encounter discard pile", layout: { nightmare: SETUP, seats: 2, deck: [OLD_CURSED, CURSED, "f0"] }, act: resolve(SETUP, "setup"), expect: [count(OLD_CURSED, "encounterDiscard", 1), count(CURSED, "encounterDiscard", 1)] },
 
+    { line: "903920:A:1", name: "Undead Horde cannot have attachments", layout: { staging: [HORDE] }, act: [], expect: flag(HORDE, "cannotHaveAttachments") },
     { line: "903920:A:2", name: "Each point of combat damage beyond the remaining hit points of the character damaged discards 1 card from the top of the deck: attack 6 on an ally with 3 hit points discards 3", layout: { play: ["ally"] }, act: [attack(HORDE), defend("ally")], expect: count("filler", "deck", 3) },
 
     { line: "903921:A:1", name: "When Revealed: each Cursed Dead in the encounter discard pile is put into play in the staging area", layout: { discard: [OLD_CURSED, OLD_CURSED], deck: ["f0"] }, act: reveal(CURSED), expect: count(OLD_CURSED, "staging", 2) },
