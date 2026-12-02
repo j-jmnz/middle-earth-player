@@ -534,7 +534,7 @@ Scenario piles that place cards with no record (staging: 09027 Weathered Hilltop
   903814:forced:1: Forced on the event healed (heard about character (any player controls))
     only if this card is an enemy engaged with the acting player
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks now, dealt a new shadow card after its old ones are discarded (an enemy engaged in the combat phase keeps the shadow cards it holds for its normal attack; the new card is discarded after this attack)
 
 903814:A:2 (shadow): Shadow: Attacking enemy gets +2 Defense until the end of the phase.
   903814:shadow:1: Shadow

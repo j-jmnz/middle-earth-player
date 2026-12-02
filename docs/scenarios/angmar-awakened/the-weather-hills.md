@@ -49,4 +49,4 @@ Deck 9038 (`src/effects/authored/nightmare/the-weather-hills.ts`). Vision of the
 The Nightmare deck's lines create no tracker, dial, zone or held card: its setup card's lines are the reminder and the recipe the build applies (903811:A:1, 903811:B:1 to B:11); its Setup (903811:A:2) moves cards between the encounter deck and the Orc deck, a pile the table already shows (09069:A:1). What the table shows for each piece, checked with the words tests (`src/play/words/asks/the-weather-hills.ts`) and the table test (`src/play/scenarios/the-weather-hills-table.test.ts`):
 
 - **Choices**: Rain-washed Tracks (903817:A:1, 903817:A:2) and Ruined Watch-tower (903816:A:1) put the Mission token and the damage choices in the choice tray, worded in `src/play/words/asks/the-weather-hills.ts` (`docs/design-system-table.md`, Choice tray).
-- **Found and held cards**: The guard of Captive Villager (903812:A:1) lies in the staging area attached to it, as Amon Forn's guards do; no new widget.
+- **Found and held cards**: The guard of Captive Villager (903812:A:1) lies in the staging area attached to it (AttachGuard); no new widget.
