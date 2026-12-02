@@ -467,6 +467,12 @@ export type ScenarioState = {
   // effect made (the cards it returned to hands), and the permanent boons a hero held when it was put into the captured deck, set aside until the hero returns (boon id, hero id). Absent in every other game.
   capture?: { x: Readonly<Record<string, number>>; everyArea: readonly string[]; here: readonly string[]; instead: readonly string[]; refresh?: true; none?: boolean };
   rescued?: readonly string[];
+  // The encounter side quest a quest card's RevealCard last revealed and the card whose effect revealed it (Across the Ettenmoors Nightmare: the setup card guards a safe location with the side quest the stage just revealed, families/nightmare/safe-steps.ts).
+  revealedSideQuest?: { quest: string; by: string };
+  // The seats that own the cards the last rescue returned (hand or play), each once, first player first (`ForEachPlayer seats: rescuers`).
+  // Every card the last rescue returned, a hero put into play too (a hand card is in `rescued`).
+  rescuedAll?: readonly string[];
+  rescuedOwners?: readonly number[];
   heroBoons?: readonly (readonly [string, string])[];
   undo: UndoLog;
 };

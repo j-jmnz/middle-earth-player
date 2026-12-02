@@ -18,6 +18,7 @@ import { angmarDetail } from "../cards/angmar-preview.ts";
 import { sheetFor } from "../choice/sheets.ts";
 import type { PickSheet, SheetNames } from "../choice/sheet-types.ts";
 import { CURRENT_QUEST_WORDS } from "../words/scenarios/angmar/angmar-table.ts";
+import { grantedTravelWords } from "../words/scenarios/grapple.ts";
 import { dialProps } from "../readouts/dials.ts";
 import { threatLevel } from "../readouts/threat-level.ts";
 import { ettenmoorsDials, ignoredRevealNote } from "../readouts/ettenmoors.ts";
@@ -225,5 +226,16 @@ describe("a pick that spans seats names the owner on each row", () => {
     const names: SheetNames = { card: (id) => (run.state.cards[id]?.code === "10080" ? "No Rest" : `Hero ${id}`), line: () => null };
     const sheet = sheetFor(run.state, t.ctx, legalIntents(run.state, t.ctx), names) as PickSheet | null;
     expect((sheet?.options ?? []).map((option) => option.label)).toEqual([`Hero ${t.hero} · Player 1's hero`, `Hero ${seat1} · Player 2's hero`]);
+  });
+});
+
+describe("the extra Travel costs of a safe location on the Nightmare cards", () => {
+  it("904203:A:1, 904205:A:1 and 904207:A:1 the travel sheet says each extra cost: who engages the Serpent, the Beetle's attack and the resources each player spends", () => {
+    const t = at({ staging: ["10068", "904203", "904207", "904207"], engaged: ["904205"] });
+    const names = (id: string) => ({ "904203": "Hoarwell River Serpent", "904205": "Giant Beetle" })[t.state.cards[id]?.code ?? ""] ?? id;
+    const words = grantedTravelWords(t.state, idOf(t.state, "10068"), t.ctx, names);
+    expect(words).toBe("Travel: a player the first player chooses engages Hoarwell River Serpent · Travel: Giant Beetle attacks the player it is engaged with · Travel: each player spends 2 resources");
+    // A location that is not safe has none.
+    expect(grantedTravelWords(t.state, idOf(t.state, "904203"), t.ctx, names)).toBeNull();
   });
 });

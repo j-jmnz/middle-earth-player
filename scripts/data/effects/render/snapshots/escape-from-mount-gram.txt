@@ -242,7 +242,7 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
 10052:A:1 (front): When Revealed: Each player discards the top card of his captured deck and raises his threat by that card's printed resource cost. If at least 1 player discarded no cards from this effect, Interrogation gains doomed 2.
   10052:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - each player sharing the staging area, in turn, discards the top card of their captured deck to their discard pile and raises their threat by its printed resource cost (a hero counts 0); a player with no card to discard discards none
+    - each player sharing the staging area, in turn, discards the top card of their captured deck to their discard pile and raises their threat by its printed resource cost (a hero counts 0); a player with no card to discard discards none (fewer when the deck is shorter)
     - then, if the Interrogation that resolved found a captured deck with no card to discard (at least 1 player discarded none) (checked when this step runs, after the steps above; not tied to whether they did anything): each player raises their threat by 2 from the doomed keyword this card gains (doomedRaised is announced for each)
 
 10052:A:2 (shadow): Shadow: Discard a random card from your hand and raise your threat by its printed cost.
@@ -377,4 +377,178 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
   10181:response:1: Response after a player's attack destroys an enemy (heard about the host; limit once per game)
     - the event's other card is added to the victory display
 
-(rendered pieces: 204 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 904101 Escape from Mount Gram Nightmare
+
+904101:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+904101:A:2 (front): Forced: After choosing a starting hero and randomly setting another hero aside facedown, instead of the standard captured deck setup, shuffle any remaining heroes into your captured deck, then place the facedown set aside hero on the bottom of your captured deck.
+  904101:forced:1: Forced on the event duringSetup
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the table: stat capturedHeroBottom (at Setup the hero set aside at random goes on the bottom of the captured deck, not the top) 1, until the end of the game
+
+904101:A:3 (front): The players cannot win the game while a hero is captured (underneath an encounter card, or in their captured deck).
+  904101:constant:1: Constant
+    only if all of: (the card with code 10040 is in play) and (a hero of any player is captured (in a captured deck or underneath a card))
+    - the players cannot defeat the main quest stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+904101:B:1 (back): Begin with the standard quest deck and encounter deck for the Escape from Mount Gram scenario.
+  (inert: the engine applies it by rule, no record)
+
+904101:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+904101:B:3 (back): 4x Prison Cell
+  (inert: the engine applies it by rule, no record)
+
+904101:B:4 (back): 3x Dungeon Guard
+  (inert: the engine applies it by rule, no record)
+
+904101:B:5 (back): 1x Jailor Gornákh
+  (inert: the engine applies it by rule, no record)
+
+904101:B:6 (back): 2x Interrogation
+  (inert: the engine applies it by rule, no record)
+
+904101:B:7 (back): 1x Goblin Tormentor
+  (inert: the engine applies it by rule, no record)
+
+904101:B:8 (back): 1x Cruel Torturer
+  (inert: the engine applies it by rule, no record)
+
+904101:B:9 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Escape from Mount Gram encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+904101:B:10 (back): Note: This Nightmare Deck includes a card for the Angmar Orcs encounter set, Orc of Thaurdir. During setup, this card should be set aside along with the rest of the Angmar Orcs encounter set.
+  (inert: the engine applies it by rule, no record)
+
+904101:B:11 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 904102 Jailor Gornákh
+
+904102:A:1 (front): Forced: After Jailor Gornákh enters play, each player searches his captured deck for each hero and captures them underneath Jailor Gornákh.
+  904102:forced:1: Forced on the event encounterEnteredPlay (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - each player, the first player first, searches their captured deck for each hero and captures them underneath this card; the deck is shuffled after the search
+
+904102:A:2 (front): Forced: After a player rescues any number of cards, Jailor Gornákh attacks that player.
+  904102:forced:2: Forced on the event capturedRescued (heard about card (any player controls) or in the staging area or the active location)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player who owns a rescued card (once each), first player first:
+      - this enemy attacks the acting player now, as an attack outside the combat phase: from the staging area though it is not engaged, or while it is engaged with them or with another player; it is dealt a shadow card of its own (nothing when it is out of play)
+
+## 904103 Prison Guard
+
+904103:A:1 (front): Capture 1.
+  904103:constant:1: Constant
+    - Capture 1 (a marker, the verb does nothing when run): when this card enters play (revealed, added to the staging area, put into play engaged, or a quest card that becomes a stage), before its When Revealed resolves, each player sharing its staging area captures the top 1 cards of their captured deck underneath it (fewer when the deck is shorter)
+
+904103:A:2 (front): While you are engaged with Prison Guard, it gains: 'Planning Action: Rescue a random card from underneath Prison Guard. Then, raise each player's threat by X, where X is that card's printed cost. (Limit once per round).'
+  904103:action:1: Action (limit once per round)
+    only if all of: (it is the Planning phase) and (a card is captured underneath this card) and (this card is a enemy (any player controls) engaged with you)
+    - one card captured underneath this card, chosen at random, is rescued (nothing happens with none under it); then each player sharing the staging area this card lies in (every player while the areas are not separate) raises their threat by that card's printed cost (a hero counts 0)
+
+## 904104 Prison Cell
+
+904104:A:1 (front): Capture 1.
+  904104:constant:1: Constant
+    - Capture 1 (a marker, the verb does nothing when run): when this card enters play (revealed, added to the staging area, put into play engaged, or a quest card that becomes a stage), before its When Revealed resolves, each player sharing its staging area captures the top 1 cards of their captured deck underneath it (fewer when the deck is shorter)
+
+904104:A:2 (front): While Prison Cell is the active location, it gains: 'Planning Action: Rescue a random card from underneath Prison Cell. Then, raise each player's threat by X, where X is that card's printed cost. (Limit once per round).'
+  904104:action:1: Action (limit once per round; any player may use it)
+    only if all of: (it is the Planning phase) and (a card is captured underneath this card) and (this card is the active location)
+    who acts: any player may trigger it; the acting player is the one who does
+    - one card captured underneath this card, chosen at random, is rescued (nothing happens with none under it); then each player sharing the staging area this card lies in (every player while the areas are not separate) raises their threat by that card's printed cost (a hero counts 0)
+
+## 904105 Torture Chamber
+
+904105:A:1 (front): Capture 1. Surge.
+  (the keyword Surge. at the end of the line is owned by the card's keywords)
+  904105:constant:1: Constant
+    - Capture 1 (a marker, the verb does nothing when run): when this card enters play (revealed, added to the staging area, put into play engaged, or a quest card that becomes a stage), before its When Revealed resolves, each player sharing its staging area captures the top 1 cards of their captured deck underneath it (fewer when the deck is shorter)
+
+904105:A:2 (front): X is twice number of cards captured underneath Torture Chamber.
+  904105:constant:2: Constant
+    - this card: stat questPoints the number of captured cards underneath this card x 2, while this card is in play
+
+904105:A:3 (front): Forced: At the end of the combat phase, if Torture Chamber is in the staging area, deal 1 damage to each exhausted character.
+  904105:forced:1: Forced at the end of the phase
+    only if all of: (it is the Combat phase) and (this card is in the staging area)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player at this stage (the staging area holding this card, or the stage this card is attached to; every player before the areas are separate), first player first:
+      - deal 1 damage to each exhausted character (you control)
+
+## 904106 Cruel Torment
+
+904106:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904106:A:2 (front): When Revealed: Attach to the current quest. Counts as a Condition attachment with the text: 'Each player cannot have more than 6 cards in his hand. (Each player with more than 6 cards in his hand must immediately discard cards until he has 6 cards in his hand.)'
+  904106:whenRevealed:1: When revealed
+    - this card is attached to the current quest card (the side quest that is the current quest, else the main quest card) and leaves with it
+  904106:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  904106:constant:2: Constant
+    only if this card is attached to a card
+    - the table: stat handLimit (no player holds more cards in hand than this; a hand over it discards down to it at the next settle, the player choosing which cards) 6, while this card is in play
+  904106:triggered:1: Triggered (mandatory, not printed as Forced) on the event handOverLimit
+    only if this card is attached to a card
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - discard the cards in your hand - 6 cards from hand (the player chooses which cards, until 6 cards are left)
+
+## 904107 Goblin Patrol
+
+904107:A:1 (front): When Revealed: Each player may capture any number of random cards from his hand underneath the current quest. Each player raises his threat by the number of cards in his hand.
+  904107:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses X, from 0 to the cards in your hand
+      - the acting player captures X random cards of their hand (fewer when the hand is smaller) underneath the current quest card of their area (the side quest that is current, else the stage their area is at); every card in play hears that a card effect captured a card
+    - for each player, first player first:
+      - raise threat by the cards in your hand (the acting player)
+
+904107:A:2 (shadow): Shadow: Capture 3 random cards from your hand underneath attacking enemy.
+  904107:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player captures 3 random cards of their hand (fewer when the hand is smaller) underneath the attacking enemy; every card in play hears that a card effect captured a card
+
+## 904108 Raid Golfimbul's Vault
+
+904108:A:1 (front): Surge. Capture 3.
+  (the keyword part is owned by the card's keywords; the records cover: Capture 3.)
+  904108:constant:1: Constant
+    - Capture 3 (a marker, the verb does nothing when run): when this card enters play (revealed, added to the staging area, put into play engaged, or a quest card that becomes a stage), before its When Revealed resolves, each player sharing its staging area captures the top 3 cards of their captured deck underneath it (fewer when the deck is shorter)
+
+904108:A:2 (front): Forced: After a card is captured by another card effect, capture a random card from each player's hand underneath Raid Golfimbul's Vault.
+  904108:forced:1: Forced on the event cardCaptured
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - the acting player captures 1 random cards of their hand (fewer when the hand is smaller) underneath this card
+
+904108:A:3 (front): Forced: When the captured cards underneath Raid Golfimbul's Vault are rescued, put each rescued Item card into its owner's hand and discard the rest.
+  904108:forced:2: Forced on the event capturedRescued (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - each card the last rescue returned goes to its owner's discard pile unless it is an Item attachment (a hero the rescue put into play is discarded too: the card's own text wins over the rescue rule)
+
+## 904109 Orc of Thaurdir
+
+904109:A:1 (front): Forced: When Orc of Thaurdir attacks you, either discard the top 2 cards of your captured deck, or deal Orc of Thaurdir 2 additional shadow cards.
+  904109:forced:1: Forced on the event enemyAttacks (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "discard" (only if the acting player's captured deck holds a card):
+        - the acting player discards the top 2 cards of their captured deck to their discard pile; a player with no card to discard discards none (fewer when the deck is shorter)
+      * option "shadows":
+        - this card is dealt a shadow card
+        - this card is dealt a shadow card
+
+904109:A:2 (shadow): Shadow: For each damage dealt by this attack, discard the top card of your captured deck.
+  904109:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - the acting player discards the top the damage just dealt cards of their captured deck to their discard pile; a player with no card to discard discards none (fewer when the deck is shorter)
+
+(rendered pieces: 287 by template, 0 as JSON)

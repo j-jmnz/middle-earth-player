@@ -6,7 +6,7 @@ import type { CatalogFamily } from "../family-manifest.ts";
 import { verbFlags } from "../verb-flags.ts";
 import { pickSchema } from "../effect-schema-pick.ts";
 import { amountSchema, cardRefSchema } from "../effect-schema-amount.ts";
-import { when } from "../effect-schema-conditions.ts";
+import { conditionSchema, when } from "../effect-schema-conditions.ts";
 
 const VERBS = [
   // "Attach the top Easterling treachery in the discard pile to it" (21021:A:1, 21021:A:2, 21024:A:2), "Attach that treachery to Easterling Captain" (21017:A:1): a treachery of the encounter discard pile lies attached to the enemy `to` (the source, the answered event's
@@ -107,7 +107,8 @@ const VERBS = [
   // "Each player looks at his facedown cards under that quest and adds 1 to his hand" (22158:A:3): the actor chooses one of his own facedown cards under the last picked card and adds it to his hand. Nothing happens with none under it.
   verbFlags(z.strictObject({ verb: z.literal("TakeFromUnderPicked"), ...when }), { runsInFrame: true }),
   // "Deal 1 damage to each exhausted character. Discard an attachment from each character damaged by this effect" (22157:A:1): `amount` damage to each exhausted character in play, then the first player discards one attachment of his choice from each character that took damage and is still in play. `left` is engine use: the damaged characters still to lose an attachment.
-  verbFlags(z.strictObject({ verb: z.literal("DamageExhaustedDiscardAttachment"), amount: amountSchema, left: z.array(z.string()).optional(), ...when }), { runsInFrame: true }),
+  // `pick`: the characters that take the damage instead of the exhausted ones ("Deal 1 damage to each questing character", 904006:A:1); `discardWhen`: the attachments come off only while it holds ("If it is Night, discard an attachment from each character damaged by this effect").
+  verbFlags(z.strictObject({ verb: z.literal("DamageExhaustedDiscardAttachment"), amount: amountSchema, left: z.array(z.string()).optional(), pick: pickSchema.optional(), discardWhen: conditionSchema.optional(), ...when }), { runsInFrame: true }),
 ] as const;
 
 const TRIGGERS = [

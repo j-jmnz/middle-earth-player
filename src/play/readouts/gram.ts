@@ -8,9 +8,11 @@ import { DIRE_ELIMINATION_LEVEL } from "../../rules/families/black-gate/dire.ts"
 import { printedOf } from "../../rules/core/printed.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { capturedByHost } from "../../rules/families/captured/pile.ts";
+import { handLimitOf } from "../../rules/families/haradrim/hand.ts";
 
 import { ownerWords } from "../words/owner.ts";
-import { capturedDeckWords, capturedLabel, heldCapturedWords, joinedWords, startThreatWords, type ExecutionersRaise } from "../words/scenarios/angmar/gram-table.ts";
+import { capturedDeckWords, capturedLabel, heldCapturedWords, joinedWords, startThreatWords, tormentHandWords, type ExecutionersRaise } from "../words/scenarios/angmar/gram-table.ts";
+import { handLabel, handWarning } from "../words/scenarios/haradrim/umbar-table.ts";
 import type { HandMark } from "./isengard.ts";
 
 export const LOOT = "10175";
@@ -51,7 +53,15 @@ export function gramHands(game: ScenarioState, ctx: ReduceContext): readonly Han
     const notes = [capturedDeckWords(ownerWords(game.seatCount, seat), count)];
     if (joined != null) notes.push(joinedWords(ownerWords(game.seatCount, seat), ownerWords(game.seatCount, joined)));
     if (game.round <= 1 && threat != null && hero) notes.push(startThreatWords(threat, printedOf(ctx.cards, hero.code).name));
-    return [{ seat, label: capturedLabel(two ? seat : null, count), note: notes.join(" ") }];
+    const marks: HandMark[] = [{ seat, label: capturedLabel(two ? seat : null, count), note: notes.join(" ") }];
+    // Cruel Torment attached to this seat's stage: its hand against the limit of 6 (the engine's `handLimitOf` reads the players at the card's stage).
+    const limit = handLimitOf(game, seat);
+    if (limit > 0) {
+      const held = state.hand.length;
+      const warn = handWarning(held, limit);
+      marks.push({ seat, label: handLabel(two ? seat : null, held, limit), note: tormentHandWords(ownerWords(game.seatCount, seat), held, limit), ...(warn ? { warn } : {}) });
+    }
+    return marks;
   });
 }
 

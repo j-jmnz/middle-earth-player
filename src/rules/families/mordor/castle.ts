@@ -11,6 +11,7 @@ import { flagged, inPlay, livingSeats } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
+import { holds } from "../../interpret/conditions.ts";
 import { pickCandidates } from "../../interpret/pick.ts";
 import { askTarget } from "../../windows/choices.ts";
 import { effectData } from "../encounter/moves.ts";
@@ -55,10 +56,12 @@ export function damageExhaustedDiscardAttachment(state: ScenarioState, instructi
   if (instruction.left == null) {
     const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
     if (amount <= 0) return state;
-    const targets = pickCandidates(state, { type: "character", control: "any", state: "exhausted" }, focus.seat, [], focus.sourceId, ctx);
+    const targets = pickCandidates(state, instruction.pick ?? { type: "character", control: "any", state: "exhausted" }, focus.seat, [], focus.sourceId, ctx);
     const dealt = targets.reduce((next, id) => placeDamage(next, id, amount, ctx.cards, steps, "framework", cause), state);
     const hurt = targets.filter((id) => (dealt.cards[id]?.damage ?? 0) > (state.cards[id]?.damage ?? 0));
-    return hurt.length === 0 ? dealt : queueFront(dealt, [{ instruction: { ...instruction, left: hurt }, seat: state.firstPlayer, chosen: null, cause }]);
+    // `discardWhen` is read when the damage is done: the attachments come off only while it holds.
+    const discards = instruction.discardWhen == null || holds(dealt, instruction.discardWhen, { actor: focus.seat, sourceId: focus.sourceId, returned: 0 }, ctx);
+    return hurt.length === 0 || !discards ? dealt : queueFront(dealt, [{ instruction: { ...instruction, left: hurt }, seat: state.firstPlayer, chosen: null, cause }]);
   }
   const [id, ...rest] = instruction.left;
   const more = (next: ScenarioState): ScenarioState => (rest.length === 0 ? next : queueFront(next, [{ instruction: { ...instruction, left: rest }, seat: focus.seat, chosen: null, cause }]));

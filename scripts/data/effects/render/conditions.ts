@@ -37,7 +37,7 @@ const ZONE: Readonly<Record<string, string>> = {
 };
 
 // What a flag a condition reads means where its name would not say it (where the engine sets it).
-const FLAG_WORDS: Readonly<Record<string, string>> = { progressPlacedHere: " (the engine puts it on a side quest when progress is placed on it, until the end of the round; once a round)" };
+const FLAG_WORDS: Readonly<Record<string, string>> = { sideQuestProgressPlaced: " (the engine sets it on the table when progress is placed on any side quest, encounter or player, until the end of the round)", progressPlacedHere: " (the engine puts it on a side quest when progress is placed on it, until the end of the round; once a round)" };
 
 const range = (min: unknown, max: unknown): string => {
   const parts = [typeof min === "number" ? `at least ${min}` : "", typeof max === "number" ? `at most ${max}` : ""].filter((part) => part !== "");
@@ -104,7 +104,7 @@ export const CONDITION_TEMPLATES: Readonly<Record<string, Template>> = {
   onDial: (c) => ({ text: `the actor's threat dial holds a copy of the card with code ${str(c.code)}`, read: ["code"] }),
   canAttachToDial: (c) => ({ text: `a copy of the card with code ${str(c.code)} is set aside and the actor's threat dial holds none`, read: ["code"] }),
   pursuit: (c) => ({ text: `the pursuit value is ${range(c.min, c.max)}`, read: ["min", "max"] }),
-  currentQuest: (c) => ({ text: c.is === "side" ? "the current quest is a side quest" : c.is === "self" ? "this card is the current quest" : "there is a quest card besides the current quest that could be chosen to be the current quest (the main quest card, or an encounter side quest in the staging area)", read: ["is"] }),
+  currentQuest: (c) => ({ text: c.is === "side" ? "the current quest is a side quest" : c.is === "self" ? "this card is the current quest" : c.is === "host" ? "the card this card is attached to is the side quest that is the current quest" : "there is a quest card besides the current quest that could be chosen to be the current quest (the main quest card, or an encounter side quest in the staging area)", read: ["is"] }),
   questProgressNoted: (c) => ({ text: typeof c.min === "number" ? `${c.is === false ? "fewer than " : ""}${c.min} or more progress was placed on the current quest card this quest phase in all (the quest card itself; progress an active location took does not count)` : c.is === false ? "no progress was placed on the current quest card this quest phase (the quest card itself; progress an active location took does not count)" : "progress was placed on the current quest card this quest phase (the quest card itself, the overflow of an explored active location included)", read: ["is", "min"] }),
   currentQuestProgress: (c) => ({ text: c.is === "some" ? "the current quest card holds 1 or more progress" : "the current quest card holds no progress (neither is true while there is no current quest)", read: ["is"] }),
   holderEngaged: (c) => ({ text: c.seat == null ? "the card holding this stat is engaged with the acting player" : `the card holding this stat is engaged with the player in seat ${str(c.seat)} (the acting player's seat, filled in when the effect resolves)`, read: ["seat"] }),

@@ -244,6 +244,11 @@
         "pile": "quest"
       },
       {
+        "code": "10072",
+        "copies": 4,
+        "pile": "staging"
+      },
+      {
         "code": "10076",
         "copies": 2,
         "pile": "encounter"

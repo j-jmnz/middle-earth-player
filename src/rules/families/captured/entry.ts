@@ -16,10 +16,14 @@ export function markCapture(state: ScenarioState, ctx: ReduceContext): ScenarioS
   const everyArea: string[] = [];
   const instead: string[] = [];
   let refresh = false;
+  // A card that captures a hero from play (Rescue from the Trolls Nightmare, 904211:A:1) needs the table's record of captured cards, which keeps the player in the game (core/eliminate.ts) and shows the cards under their host.
+  let capturesHeroes = false;
   // The cards dealt, and the cards the Setup names to put into play (the campaign card's Loot the Dungeons).
   const codes = new Set([...Object.values(state.cards).map((card) => card.code), ...state.setup.flatMap((instruction) => ("code" in instruction && typeof instruction.code === "string" ? [instruction.code] : []))]);
   for (const effect of ctx.effects) {
     if (!codes.has(effect.cardCode)) continue;
+    // The verb sits inside a ForEachPlayer in the record, so the instructions are searched as written.
+    if (JSON.stringify(effect.instructions).includes('"CaptureLowestThreatHero"')) capturesHeroes = true;
     for (const instruction of effect.instructions) {
       if (instruction.verb === "Capture") x[effect.cardCode] = instruction.amount;
       if (instruction.verb === "InEveryArea") everyArea.push(effect.cardCode);
@@ -29,7 +33,7 @@ export function markCapture(state: ScenarioState, ctx: ReduceContext): ScenarioS
       if (instruction.verb === "RaiseThreat" && effect.trigger === "endOfPhase" && typeof instruction.amount === "object" && instruction.amount.captured === "questsAndSides") refresh = true;
     }
   }
-  return Object.keys(x).length === 0 && everyArea.length === 0 && instead.length === 0 && !refresh ? state : { ...state, capture: { x, everyArea, here: [], instead, ...(refresh ? { refresh: true as const } : {}) } };
+  return Object.keys(x).length === 0 && everyArea.length === 0 && instead.length === 0 && !refresh && !capturesHeroes ? state : { ...state, capture: { x, everyArea, here: [], instead, ...(refresh ? { refresh: true as const } : {}) } };
 }
 
 // The seats that capture for a card entering at `dest`: the seat an enemy is engaged with, the players sharing the staging area it goes to, the seat whose stage it becomes; every living player for the shared staging area.

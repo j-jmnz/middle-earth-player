@@ -281,6 +281,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
     { verb: "Restrict", what: "travel", exceptSelf: true },
     { verb: "Restrict", what: "travel", exceptTitle: "City Street" },
     { verb: "Restrict", what: "travel", withResources: true },
+    { verb: "Restrict", what: "travel", safeOnly: true },
     { verb: "Restrict", what: "travel" },
     { verb: "Restrict", what: "defend", anyDefender: true },
     { verb: "Restrict", what: "attach", exceptTrait: "Morgul" },
