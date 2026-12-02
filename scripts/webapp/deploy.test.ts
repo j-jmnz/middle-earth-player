@@ -1,9 +1,12 @@
 // What `pnpm webapp deploy` reads and builds (wrangler.ts): the bucket of each target in the real wrangler.toml, the Wrangler commands and the address in Wrangler's output.
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { standIn } from "./stand-in-audio.ts";
 import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs, WRANGLER_VERSION, wranglerCommand } from "./wrangler.ts";
 
 const TOML = readFileSync(path.join(import.meta.dirname, "..", "..", "webapp", "wrangler.toml"), "utf8");
@@ -71,5 +74,21 @@ describe("the address in Wrangler's output", () => {
   it("finds none in an output with no deploy event", () => {
     expect(deployedUrl("")).toBeNull();
     expect(deployedUrl("not json\n{}")).toBeNull();
+  });
+});
+
+describe("an export with stand-in audio", () => {
+  it("is refused before anything is stored or deployed, a dry run included", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "deploy-stand-in-"));
+    try {
+      mkdirSync(path.join(dir, "assets", "music"), { recursive: true });
+      writeFileSync(path.join(dir, "assets", "music", "loop.abc.m4a"), standIn(Buffer.from("tone"), "loop"));
+      const run = spawnSync(process.execPath, [path.join(import.meta.dirname, "deploy.ts"), "--target", "test", "--dry-run", "--dir", dir], { encoding: "utf8", env: { ...process.env, LOG_LEVEL: "info" } });
+      expect(run.status).toBe(1);
+      expect(run.stderr).toContain("stand-ins made for a check (assets/music/loop.abc.m4a)");
+      expect(run.stderr).not.toContain("wrangler ");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

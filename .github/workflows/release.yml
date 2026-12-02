@@ -589,7 +589,7 @@ jobs:
           retention-days: 14
           compression-level: 0
 
-  # The web app (docs/releasing.md, Web app): the export for Cloudflare, built once, and the seeded copy of it that the smoke plays, checked in Chromium and in Playwright's WebKit. Like the
+  # The web app (docs/releasing.md, Web app): the export for Cloudflare, built once and checked as it is (the smoke restores its saved game from a backup file), in Chromium and in Playwright's WebKit at the same time. Like the
   # native builds it starts with the assets job and waits for it only before the export. A dry run on main or a release branch, where the Cloudflare secrets are, also deploys the same
   # build to the test site and loads that in both browsers, so Cloudflare's own handling of `_headers`, the Worker and the bucket is proved before a release. This job never touches the public
   # site, and nothing waits for it but its own deploy: a failed web app build leaves the APK, the IPA and the desktop files as they are.
@@ -607,7 +607,7 @@ jobs:
     outputs:
       caches: ${{ steps.install.outputs.key }} ${{ steps.metro.outputs.key }}
     steps:
-      # Two exports of about 1.2 GB beside the packed assets need more room than the runner leaves free.
+      # The export of about 1.25 GB, the packed assets and their download, the dependencies and two browsers need more room than the runner leaves free (docs/releasing.md, Web app).
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -631,21 +631,18 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: assets
-      # The export and its seeded copy (the smoke's game checks need the seed route). They share the Metro cache: a file that inlines the seed variable is transformed again for it.
+      # The one export is what the smoke checks and what is deployed. --stand-in-audio bundles a tone for each sound and music file the assets lack (a run without the asset mirror's secrets), so the
+      # smoke plays the audio paths; `pnpm webapp deploy` refuses an export that holds one, so the public site never plays a stand-in.
       - name: Export the web app
         run: |
           pnpm --silent assets canvaskit pdfjs
-          pnpm --silent webapp build --skip-assets
-          pnpm --silent webapp build --skip-assets --e2e
-          du -sh webapp/build/web webapp/build/web-e2e
-      # --require-seed fails the run when the export has no seed route, so the game checks cannot be skipped by a stale transform cache. The seeded copy differs from the export
-      # only by that route; the export itself is loaded from Cloudflare below, and after the public deploy.
-      - name: Check the web app in Chromium
-        timeout-minutes: 15
-        run: pnpm webapp smoke --dir webapp/build/web-e2e --require-seed
-      - name: Check the web app in WebKit
-        timeout-minutes: 15
-        run: pnpm webapp smoke --dir webapp/build/web-e2e --require-seed --browser webkit
+          pnpm --silent webapp build --skip-assets --stand-in-audio
+          du -sh webapp/build/web
+      # Chromium and WebKit run side by side, each in a process of its own with its own port and browser profile; their output is printed in a block each, and the step fails when either fails.
+      # The saved game the checks need is restored from a backup file by the app's own Restore; the export itself is loaded from Cloudflare below, and after the public deploy.
+      - name: Check the web app in Chromium and WebKit
+        timeout-minutes: 20
+        run: pnpm webapp smoke --browser all
       # The deploy job downloads this, so the site that goes out is the build that was checked. Three days, so a rerun of a failed deploy finds it.
       # include-hidden-files: the export has `.assetsignore` and `_expo/.routes.json`.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -675,9 +672,7 @@ jobs:
         timeout-minutes: 20
         env:
           SITE: ${{ steps.test-site.outputs.url }}
-        run: |
-          pnpm webapp smoke --url "$SITE"
-          pnpm webapp smoke --url "$SITE" --browser webkit
+        run: pnpm webapp smoke --url "$SITE" --browser all
       - name: Say the site was not deployed
         if: ${{ inputs.dry_run && needs.plan.outputs.webapp_cloudflare != 'true' }}
         run: |
@@ -735,9 +730,7 @@ jobs:
       - if: ${{ steps.gate.outputs.deploy == 'true' }}
         name: Check the public site in Chromium and WebKit
         timeout-minutes: 20
-        run: |
-          pnpm webapp smoke --url https://ringsplayer.app
-          pnpm webapp smoke --url https://ringsplayer.app --browser webkit
+        run: pnpm webapp smoke --url https://ringsplayer.app --browser all
       - if: ${{ success() && steps.gate.outputs.deploy == 'true' }}
         name: Say the web app went out with the release
         run: .github/scripts/mark-webapp.sh ok

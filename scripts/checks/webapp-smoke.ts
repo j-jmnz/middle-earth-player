@@ -1,11 +1,10 @@
-// `pnpm webapp smoke`: the web app checked in Chromium end to end (docs/development.md, The web app on Cloudflare). It serves a built export (webapp/build/web-e2e, the seeded one
-// `pnpm webapp build --e2e` makes, or webapp/build/web, or `--dir <folder>`) the way Cloudflare does (scripts/webapp/asset-server.ts: the `_headers` file, the page routes and the 404 are
-// the deploy's), or loads a deployed site (`--url <origin>`, which skips what needs the local files and a seeded save). It prints only failures and a summary line; `--verbose` lists each check.
+// `pnpm webapp smoke`: the web app checked in Chromium or WebKit end to end (docs/development.md, The web app on Cloudflare). It serves a built export (webapp/build/web, or `--dir <folder>`) the way Cloudflare does (scripts/webapp/asset-server.ts: the `_headers` file, the page routes and the 404 are
+// the deploy's), or loads a deployed site (`--url <origin>`, which skips what needs the local files and a saved game). It prints only failures and a summary line; `--verbose` lists each check.
 //   - the headers: the worker and the pages are asked about on every load, the hashed files stay, everything is isolated;
 //   - the page is cross-origin isolated and the app opens;
 //   - the service worker installs, controls the page and holds the whole shell;
 //   - with the network off, a reload opens the app, still isolated; a page, a route with a parameter and an unknown path get the deploy's answers; a large file once seen is kept and answers a range;
-//   - a saved game (the seeded /e2e/duo) opens on the table with the network off, one move is accepted and is there after another reload;
+//   - Restore brings a saved game in from a backup file (scripts/webapp/smoke-backup.ts, the `duo` fixture, set on the Saves page's file input), which then opens on the table with the network off; one move is accepted and is there after another reload;
 //   - a second page of the same browser shows the other-tab screen and opens the app when the first closes;
 //   - the first launch asks how pictures come, once;
 //   - offline, a briefing whose pictures are not on the device draws those cards as text, says how many, and shows no error; online, the queue fills the cache for the scenario with no reload,
@@ -15,7 +14,7 @@
 //   - a browser inside another app (a Discord user agent) shows "Open in Chrome" and saves nothing; a page served without isolation shows "This browser cannot run the app" and no error;
 //     Safari on an iPhone in a tab shows the install steps before the pictures question, Not now reaches the app, stays gone after a reload, and Settings shows the steps again;
 //   - the Saves page says "No backup yet", and the time once a backup is made; the table holds the page still (no pinch, no callout) and the page does not bounce.
-// Flags: scripts/webapp/smoke-args.ts (`--require-seed` fails an unseeded export, `--browser webkit` runs the same checks on Playwright's WebKit, scripts/browser/webkit.ts). Needs Chromium (scripts/browser/chromium.ts); it is not part of `pnpm test`: the release job runs it on the deployed site.
+// Flags: scripts/webapp/smoke-args.ts (`--browser webkit` runs the same checks on Playwright's WebKit, scripts/browser/webkit.ts; `--browser all` runs both side by side, smoke-all.ts). Needs the browsers (scripts/browser/chromium.ts); it is not part of `pnpm test`: the release job runs it on the export and on the deployed site.
 import { existsSync } from "node:fs";
 import path from "node:path";
 
@@ -28,23 +27,22 @@ import { launchWebkit } from "../browser/webkit.ts";
 import { duration, runScript, type Log } from "../log.ts";
 import { createSite, serveSite, type Overlay, type Site } from "../webapp/asset-server.ts";
 import { filesIn } from "../webapp/export-files.ts";
+import { runAll } from "../webapp/smoke-all.ts";
 import { parseSmokeArgs, WEBKIT_SKIPS } from "../webapp/smoke-args.ts";
 import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT, trackOffline } from "./webapp-smoke-kit.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
 import { backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
+import { BACKUP_NAME, SAVE } from "../webapp/smoke-backup-name.ts";
 import { bundleWorker, configOf, hashOf, planFiles, workerSource } from "../webapp/worker-file.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const WEB_DIR = path.join(ROOT, "webapp", "build", "web");
-const WEB_E2E_DIR = path.join(ROOT, "webapp", "build", "web-e2e");
-const FIXTURE = "duo";
-const SAVE = `save-e2e-${FIXTURE}`;
 // The marker the update check adds to a page, so the new version can be told from the old one.
 const MARKER = "<!-- smoke: a changed shell file -->";
 const CHANGED_PAGE = "settings/index.html";
 
 type Local = { dir: string; site: Site; overlay: Overlay };
-type Run = { base: string; browser: Browser; context: BrowserContext; page: Page; log: Log; local: Local | null; seeded: boolean; failures: string[]; errors: string[]; offline: () => boolean };
+type Run = { base: string; browser: Browser; context: BrowserContext; page: Page; log: Log; local: Local | null; restored: boolean; failures: string[]; errors: string[]; offline: () => boolean };
 type Result = { name: string; verdict: "ok" | "FAIL" | "skipped"; detail?: string };
 
 // The checks this run leaves out, by name, with the reason (WEBKIT_SKIPS for WebKit).
@@ -179,20 +177,28 @@ async function largeFile(run: Run): Promise<string> {
   return `${url.split("/").pop()} (${size} bytes) kept whole, answers a range with a 206`;
 }
 
-// The seed route writes a save and opens its path only in a seeded export; any other says it works only in the e2e build.
-async function isSeeded(run: Run): Promise<boolean> {
-  try {
-    await open(run.page, run.base, `/e2e/${FIXTURE}`, "campaign-path", 15_000);
-    return true;
-  } catch {
-    return false;
-  }
+// The saved game the checks after this one play comes in through the app's own Restore, from a backup file made from the `duo` fixture (smoke-backup.ts): the page's file input is given the
+// file, Replace is confirmed, and the page reloads onto the restored games. The backup holds the picture settings the first launch left, so the question does not come back.
+async function restoreSave(run: Run): Promise<string> {
+  const { page, base } = run;
+  const { smokeBackup } = await import("../webapp/smoke-backup.ts");
+  await open(page, base, "/settings/saves", "app-settings-backup-choose");
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser", { timeout: 10_000 }), page.locator('[data-testid="app-settings-backup-choose"]').click()]);
+  await chooser.setFiles({ name: BACKUP_NAME, mimeType: "application/octet-stream", buffer: Buffer.from(smokeBackup()) });
+  await page.waitForSelector('[data-testid="app-settings-backup-confirm"]', { timeout: 10_000 });
+  await page.locator('[data-testid="app-settings-backup-confirm"]').click();
+  // The restore reloads the page once the rows are in storage; the page that opens says which file it restored.
+  await page.waitForFunction((name) => (document.querySelector('[data-testid="app-settings-backup-said"]')?.textContent ?? "").startsWith(`Restored ${name}.`), BACKUP_NAME, { timeout: 30_000 });
+  await open(page, base, `/path/${SAVE}`, "campaign-path");
+  await page.waitForTimeout(1500);
+  assert((await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "the question about pictures came back: Restore did not bring the settings of the backup");
+  return `${BACKUP_NAME} was restored from the Saves page and its save opens on the campaign path`;
 }
 
 async function savedGame(run: Run): Promise<string> {
   const { page, context, base } = run;
   await context.setOffline(true);
-  await open(page, base, `/e2e/${FIXTURE}`, "campaign-path");
+  await open(page, base, `/path/${SAVE}`, "campaign-path");
   await open(page, base, `/table/${SAVE}`, "table");
   await page.waitForTimeout(4000);
   const touch = await page.evaluate(() => {
@@ -225,7 +231,7 @@ async function savedGame(run: Run): Promise<string> {
   const after = await text(page, "dock");
   assert(/Player 2/.test(after), `after a reload with the network off the table is on "${after.slice(0, 80)}", not Player 2's turn (the move was in storage as generation ${landed})`);
   await context.setOffline(false);
-  return "the seeded game opened offline, one move was accepted and was there after a reload";
+  return "the restored game opened offline, one move was accepted and was there after a reload";
 }
 
 const MUSIC = "/assets/assets/music/";
@@ -234,7 +240,7 @@ const MUSIC = "/assets/assets/music/";
 async function musicBack(run: Run): Promise<string> {
   const { page, context, base } = run;
   const config = await workerConfig(base);
-  if (!config.files.split("\n").some((file) => `/${file}`.startsWith(MUSIC))) throw new Skipped("the export carries no music (pnpm webapp build --e2e bundles stand-ins)");
+  if (!config.files.split("\n").some((file) => `/${file}`.startsWith(MUSIC))) throw new Skipped("the export carries no music (pnpm webapp build --stand-in-audio bundles stand-ins)");
   assert((await page.locator('[data-testid="table"]').count()) === 1, "the table is not open");
   await context.setOffline(false);
   await page.waitForFunction(async ([name, folder]) => (await (await caches.open(name as string)).keys()).some((request) => new URL(request.url).pathname.startsWith(folder as string)), [FILES_CACHE, MUSIC], { timeout: 30_000 });
@@ -271,7 +277,7 @@ async function firstLaunch(run: Run): Promise<string> {
 async function pictures(run: Run): Promise<string> {
   const { page, context, base } = run;
   await context.setOffline(false);
-  await open(page, base, `/e2e/${FIXTURE}`, "campaign-path");
+  await open(page, base, `/path/${SAVE}`, "campaign-path");
   await page.evaluate(async ([name, folder]) => {
     const cache = await caches.open(name as string);
     for (const request of await cache.keys()) if (new URL(request.url).pathname.startsWith(folder as string)) await cache.delete(request);
@@ -390,10 +396,15 @@ function watch(page: Page, run: Run): void {
 }
 
 async function main(log: Log): Promise<void> {
-  const defaultDir = existsSync(path.join(WEB_E2E_DIR, "index.html")) ? WEB_E2E_DIR : WEB_DIR;
-  const { browser: engine, requireSeed, dir, url } = parseSmokeArgs(process.argv.slice(2), defaultDir);
+  const { browser: asked, dir, url } = parseSmokeArgs(process.argv.slice(2), WEB_DIR);
+  if (asked === "all") {
+    // Both engines at the same time, each as its own run of this script (smoke-all.ts); this process only prints their reports.
+    if (!(await runAll(process.argv.slice(2)))) throw new Error("the web app smoke failed in at least one browser");
+    return;
+  }
+  const engine = asked;
   skips = engine === "webkit" ? WEBKIT_SKIPS : new Map();
-  if (dir !== null && !existsSync(path.join(dir, WORKER_FILE))) throw new Error(`${dir} has no ${WORKER_FILE}: build it first (pnpm webapp build --e2e for the seeded export)`);
+  if (dir !== null && !existsSync(path.join(dir, WORKER_FILE))) throw new Error(`${dir} has no ${WORKER_FILE}: build it first (pnpm webapp build first)`);
   let local: Local | null = null;
   let closeServer = (): void => undefined;
   let base = url ?? "";
@@ -410,7 +421,7 @@ async function main(log: Log): Promise<void> {
   const started = performance.now();
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const run: Run = { base, browser, context, page: await context.newPage(), log, local, seeded: false, failures: [], errors: [], offline: trackOffline(context) };
+    const run: Run = { base, browser, context, page: await context.newPage(), log, local, restored: false, failures: [], errors: [], offline: trackOffline(context) };
     watch(run.page, run);
     await check(results, log, "headers", () => headers(run));
     if (!(await check(results, log, "isolation and the app opens", () => isolation(run)))) throw new Error("the app did not open; nothing else can run");
@@ -420,20 +431,15 @@ async function main(log: Log): Promise<void> {
     await check(results, log, "offline: a large file is kept whole and answers a range", () => largeFile(run));
     await check(results, log, "a file over the asset limit comes from the bucket, and a booklet opened once is kept", () => bigFile(run));
     await check(results, log, "Saves says when the last backup was made", () => backupTime(shared(run)));
-    // A plain export (not `pnpm webapp build --e2e`) has no seed route: the game check is skipped.
-    run.seeded = await isSeeded(run);
-    // The release job asks for the seeded export: a stale transform cache that left the seed route out would otherwise skip the game checks without a word.
-    if (requireSeed) await check(results, log, "the export is seeded", async () => assert(run.seeded, "--require-seed: the export has no seed route (build it with pnpm webapp build --e2e)"));
-    if (run.seeded) await check(results, log, "offline: a saved game opens and one move survives a reload", () => savedGame(run));
-    else skip(results, log, "offline: a saved game opens and one move survives a reload", "the export is not seeded (pnpm webapp build --e2e)");
-    if (run.seeded) await check(results, log, "audio: music that is not on the device is silent offline and comes when the network is back", () => musicBack(run));
-    if (run.seeded) {
-      await check(results, log, "pictures: text offline, then the queue fills the cache with no reload", () => pictures(run));
-      await check(results, log, "pictures: Remove deletes pictures and no save", () => removePictures(run));
-    } else {
-      skip(results, log, "pictures: text offline, then the queue fills the cache with no reload", "the export is not seeded (pnpm webapp build --e2e)");
-      skip(results, log, "pictures: Remove deletes pictures and no save", "the export is not seeded (pnpm webapp build --e2e)");
-    }
+    // Restore needs the page of a local export and the backup the smoke makes; a deployed site is checked without a saved game.
+    const NEEDS_GAME = "a deployed site is checked without a saved game";
+    if (local) run.restored = await check(results, log, "Restore brings a saved game in from a backup file", () => restoreSave(run));
+    else skip(results, log, "Restore brings a saved game in from a backup file", NEEDS_GAME);
+    const later = (name: string, work: () => Promise<string | void>) => (run.restored ? check(results, log, name, work) : Promise.resolve(skip(results, log, name, local ? "the restore failed" : NEEDS_GAME)));
+    await later("offline: a saved game opens and one move survives a reload", () => savedGame(run));
+    await later("audio: music that is not on the device is silent offline and comes when the network is back", () => musicBack(run));
+    await later("pictures: text offline, then the queue fills the cache with no reload", () => pictures(run));
+    await later("pictures: Remove deletes pictures and no save", () => removePictures(run));
     await check(results, log, "an in-app browser is sent out and saves nothing", () => inAppBrowser(shared(run)));
     if (local) await check(results, log, "a page without isolation shows the cannot-run screen", () => cannotRun(shared(run)));
     else skip(results, log, "a page without isolation shows the cannot-run screen", "a deployed site cannot be served without its headers from here");

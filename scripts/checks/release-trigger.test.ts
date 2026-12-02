@@ -200,11 +200,26 @@ describe("release.yml web app jobs", () => {
     expect(all.get("cleanup")).toContain("needs.webapp.outputs.caches");
   });
 
-  it("checks the seeded export in Chromium and WebKit, and asks for the seed", () => {
-    expect(webapp).toContain("pnpm --silent webapp build --skip-assets --e2e");
-    expect(webapp).toContain("pnpm webapp smoke --dir webapp/build/web-e2e --require-seed\n");
-    expect(webapp).toContain("pnpm webapp smoke --dir webapp/build/web-e2e --require-seed --browser webkit");
+  it("builds one export, checks that export in Chromium and WebKit at the same time, and deploys the checked bytes", () => {
+    // One export: no seeded copy, no seed flag, and the smoke's default folder is the one the artifact holds.
+    for (const gone of ["--e2e", "web-e2e", "--require-seed"]) expect(webapp, gone).not.toContain(gone);
+    expect(webapp.match(/pnpm --silent webapp build/g)).toHaveLength(1);
+    expect(webapp).toContain("pnpm --silent webapp build --skip-assets --stand-in-audio\n");
+    expect(webapp).toContain("pnpm webapp smoke --browser all\n");
+    expect(webapp).not.toMatch(/webapp smoke[^\n]*--dir/);
     expect(webapp).toContain("pnpm exec playwright install chromium webkit");
+    // The two browsers are one step (`--browser all` runs them side by side), never two steps one after the other.
+    expect(webapp.match(/pnpm webapp smoke/g)).toHaveLength(2);
+    expect(webapp).toMatch(/path: webapp\/build\/web\/\n/);
+    // The stand-in audio is for the check only: the deploy job builds nothing and the deploy command refuses an export that holds one.
+    expect(deploy).not.toContain("stand-in");
+    expect(deploy).not.toContain("webapp build");
+  });
+
+  it("loads each deployed site in both browsers at once: the test site on a dry run and the public site after the deploy", () => {
+    expect(webapp).toContain('pnpm webapp smoke --url "$SITE" --browser all');
+    expect(deploy).toContain("pnpm webapp smoke --url https://ringsplayer.app --browser all");
+    for (const body of [webapp, deploy]) expect(body).not.toMatch(/webapp smoke[^\n]*--browser (chromium|webkit)/);
   });
 
   it("holds nothing back: neither web app job is in publish's needs or condition, nor in what TestFlight waits for", () => {
@@ -223,7 +238,6 @@ describe("release.yml web app jobs", () => {
     expect(deploy).toContain("name: webapp-dist");
     expect(webapp).toContain("name: webapp-dist");
     expect(deploy).toContain("pnpm webapp deploy --target production");
-    expect(deploy).toContain("pnpm webapp smoke --url https://ringsplayer.app --browser webkit");
   });
 
   it("deploys to the public origin nowhere else: a dry run goes to the test site, and only with the secrets", () => {

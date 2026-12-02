@@ -1,4 +1,5 @@
 // `pnpm webapp deploy --target test|production`: puts a built web export on Cloudflare (docs/releasing.md, Web app). Only the release workflow runs it for the public site.
+//   0. An export that holds stand-in audio (`pnpm webapp build --stand-in-audio`, for a check) is refused: the site plays the real sounds and music.
 //   1. Each file over the asset limit (`_expo/big-files.json`) goes to the target's R2 bucket under its SHA-256, unless the bucket has it already.
 //   2. `wrangler deploy` uploads the static assets (Wrangler sends only the files whose content changed) and the Worker. The test site is the default environment, a `workers.dev` name
 //      with its own bucket; production is `--env production`, the permanent origin.
@@ -13,6 +14,7 @@ import path from "node:path";
 import { flagValue } from "../args.ts";
 import { pnpmCommand } from "../desktop/shell.ts";
 import { bytes, runScript, type Log } from "../log.ts";
+import { standInFilesIn } from "./stand-in-audio.ts";
 import { BIG_FILES_PATH, bigKey, parseBigFileList } from "../../webapp/big-files.ts";
 import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs, wranglerCommand } from "./wrangler.ts";
 
@@ -36,6 +38,10 @@ async function main(log: Log): Promise<void> {
   const env: NodeJS.ProcessEnv = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" };
   if (!dryRun && (!env["CLOUDFLARE_API_TOKEN"] || !env["CLOUDFLARE_ACCOUNT_ID"])) throw new Error("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set (docs/releasing.md, Web app)");
 
+  const standIns = standInFilesIn(dir);
+  if (standIns.length > 0) {
+    throw new Error(`${standIns.length} audio files of ${dir} are stand-ins made for a check (${standIns[0]}): the site must carry the real sounds and music, so this export is not deployed. Build it from assets that hold them (the asset mirror, docs/releasing.md, Web app)`);
+  }
   const list = parseBigFileList(JSON.parse(readFileSync(path.join(dir, BIG_FILES_PATH.slice(1)), "utf8")));
   if (!list) throw new Error(`${path.join(dir, BIG_FILES_PATH.slice(1))} is not a list of big files: build the web app first (pnpm webapp build)`);
   const bucket = bucketOf(readFileSync(path.join(WEBAPP, "wrangler.toml"), "utf8"), target);

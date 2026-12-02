@@ -1,8 +1,9 @@
 // `pnpm webapp build`: the web export in webapp/build/web with what Cloudflare needs beside it (site.ts), ready for `pnpm webapp deploy` (docs/releasing.md, Web app). It is the desktop's
 // export (EXPO_PUBLIC_DESKTOP=1) with EXPO_PUBLIC_WEBAPP=1 (src/screens/nav/webapp.ts): every picture is bundled as a hashed file of the origin, and the page keeps the ones it needs
 // on the device (docs/architecture.md, Web app, Pictures).
-// `--skip-assets` leaves the packs as they are, `--optional` lets a pack fail, `--skip-export` stages the export that is there. `--e2e` builds the seeded export `pnpm webapp smoke`
-// plays (EXPO_PUBLIC_E2E_SEED=1, so the fixture route writes saves) into webapp/build/web-e2e. The service worker (webapp/sw, worker-file.ts) is written last, from the files the export has then.
+// `--skip-assets` leaves the packs as they are, `--optional` lets a pack fail, `--skip-export` stages the export that is there. `--stand-in-audio` bundles a tone for each sound and music file the
+// checkout lacks, so `pnpm webapp smoke` plays the audio paths (stand-in-audio.ts); it is for a check, and `pnpm webapp deploy` refuses the export. The service worker (webapp/sw, worker-file.ts) is
+// written last, from the files the export has then.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -21,8 +22,6 @@ import { ASSET_COUNT_LIMIT, assetsIgnore, dynamicPages, GROUND, headersFile, ICO
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const WEB_DIR = path.join(ROOT, "webapp", "build", "web");
-/** The seeded export of `--e2e`, which the smoke serves. */
-export const WEB_E2E_DIR = path.join(ROOT, "webapp", "build", "web-e2e");
 // What this script writes into the export; webapp/worker.ts reads the list at ROUTES_PATH.
 const ROUTES_FILE = ROUTES_PATH.slice(1);
 const ICON_SOURCE = path.join(ROOT, "assets", "images", "icon.png");
@@ -40,16 +39,15 @@ async function writeIcons(dir: string): Promise<void> {
 
 async function main(log: Log): Promise<void> {
   const args = process.argv.slice(2);
-  const e2e = args.includes("--e2e");
-  const dir = e2e ? WEB_E2E_DIR : WEB_DIR;
+  const dir = WEB_DIR;
   const shown = path.relative(ROOT, dir).split(path.sep).join("/");
   if (!args.includes("--skip-export")) {
     if (!args.includes("--skip-assets")) packAssets(log, [], args.includes("--optional") ? ["--optional"] : []);
-    // The seeded test export bundles stand-ins for the sounds and music the checkout lacks, so the smoke runs the audio paths too (stand-in-audio.ts); they are removed after the export.
-    const standIns = e2e ? writeStandIns() : [];
-    if (standIns.length > 0) log.notice(`${standIns.length} stand-in sound and music files in the seeded export`);
+    // With the flag the export bundles stand-ins for the sounds and music the checkout lacks, so the smoke runs the audio paths too (stand-in-audio.ts); they are removed after the export.
+    const standIns = args.includes("--stand-in-audio") ? writeStandIns() : [];
+    if (standIns.length > 0) log.notice(`${standIns.length} stand-in sound and music files in the export: it is for a check and cannot be deployed`);
     try {
-      exportDesktopWeb(log, { out: dir, env: { EXPO_PUBLIC_WEBAPP: "1", ...(e2e ? { EXPO_PUBLIC_E2E_SEED: "1" } : {}) } });
+      exportDesktopWeb(log, { out: dir, env: { EXPO_PUBLIC_WEBAPP: "1" } });
     } finally {
       removeStandIns(standIns);
     }
