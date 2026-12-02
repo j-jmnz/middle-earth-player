@@ -46,6 +46,20 @@ The statuses are those of the Readings bullet of `docs/scenarios/the-ring-maker.
 
 Sources: the researcher's rows (`.agent/handoff/the-nin-in-eilph.research.md`); no row conflicts with a user ruling or a reading above.
 
+## Nightmare
+
+The Nightmare deck (903401 to 903409; `src/effects/authored/nightmare/the-nin-in-eilph.ts`). Sources read with no ruling on any card: https://www.hallofbeorn.com/LotR/Details/The-Nin-in-Eilph-Nightmare-NiEN, https://visionofthepalantir.com/2026/07/13/nightmare-nin-in-eilph/, https://rulespal.com/lotr-nightmare-the-nin-in-eilph/rulebook, https://visionofthepalantir.com/2018/08/09/the-nin-in-eilph/.
+
+- The quest cards 903408 and 903409 take the places of 08096 and 08098 (`nightmare.removed`, pile `quest`) and join the random sets of the scenario's stages: the stage records name them in `STAGE_2` and `STAGE_3`, and a code not in the quest deck is left out of a draw (`rm.parallel-stages`; `span-settled`).
+- 903401:A:2: it triggers each time the players reach a stage 2A (from stage 1, and when a stage 2B swaps to a different stage 2A). The Marsh-dweller comes from out of play or an engagement, keeps its damage (903409 heals it); a copy already in the staging area stays (`rm.parallel-stages`, `faq.reveal-and-add`, `rr.in-play-and-out-of-play`; `researched` for the trigger, https://visionofthepalantir.com/2018/08/09/the-nin-in-eilph/; `recommended`, no ruling settles it, for the staged copy, agent recommendation: no source names the case).
+- 903402:A:1: the engaged player chooses the damaged character (hero or ally) and discards it; none: nothing (`rr.forced`, `rr.effects`; `recommended`, no ruling settles it,, agent recommendation: no ruling names the card). A:2: it returns to the staging area after every advance to a quest stage, a swap included (`rm.parallel-stages`; `researched`, https://visionofthepalantir.com/2026/07/13/nightmare-nin-in-eilph/).
+- 903403:A:2: the gained Forced works from the victory display (`fromVictory`); the card returns to the staging area, not revealed, and its victory points stop counting (`faq.victory-display`, `rr.in-play-and-out-of-play`, `faq.reveal-and-add`; `span-settled`).
+- 903404:A:1, 903405:A:1: the gained Forced effects work while the card is in the staging area; Desolate Meadow's heals each Creature enemy in play, staged or engaged, once for each removal of time counters (`span-settled`, `rr.in-play-and-out-of-play`).
+- 903406:A:1: the first player chooses; each option is offered only when it can change the game (a time counter on the current quest; a committed character with 3 or more Willpower, `minWillpower` pick filter) (`rr.effects`, `rm.time-x`; `recommended`, no ruling settles it,, agent recommendation: no source assigns the chooser of an encounter card's "either ... or"; the first player makes encounter-card choices as in the-antlered-crown 08153:A:1).
+- 903407:A:1: the topmost location of the encounter discard pile returns to the staging area, not revealed (no Time counters, no When Revealed); the +1 Threat is read for every location in the staging area while the phase lasts (`faq.lasting-effects`, `faq.reveal-and-add`; `span-settled`).
+- 903409:B:3: no When Revealed or Shadow effect of a treachery card can be canceled; cancelling the whole card (The Door is Closed) is not barred (flag `treacheryUncancelable`; `rr.cannot`, `faq.cancel-encounter-effect`, `faq.cancel-encounter-card`; `recommended`, no ruling settles it,, agent recommendation, https://ffg-forum-archive.entropicdreams.com/topic/51029-sacked-faq-required-spoiler-for-catc and https://ffg-forum-archive.entropicdreams.com/topic/200749-canceling-treacheries give no ruling on a stage that bars treachery effects).
+- 903408:B:3: allies enter play exhausted while the stage is current; allies already in play are not changed (`rr.effects`; `span-settled`).
+
 ## Table
 
 Each piece a record creates, with the line that creates it (`docs/agents/agent-brief.md`, Scenario procedure, The Table step). The engine decides each number; the table only says it.

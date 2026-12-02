@@ -27,6 +27,7 @@ export const RING_MAKER_TEMPLATES: Templates = {
   BuryDamagedLocations: () => ({ text: "(constant, does nothing when run) at each settle a location in play, in the staging area or active, whose damage is at least its printed quest points goes facedown underneath this card, out of play, its tokens and attachments discarded", read: [] }),
   PlaceRandomHandUnder: (i) => ({ text: `each player, the first player first, places 1 random card of his hand facedown underneath the card in play with code ${str(i.code)}, out of play and still his own (nothing with an empty hand)`, read: ["code"] }),
   PlaceDestroyedUnder: (i) => ({ text: `the ${i.card ?? "other"} card, a character the attack destroyed that lies in its owner's discard pile, goes facedown underneath the card in play with code ${str(i.code)}, out of play and still its owner's`, read: ["code", "card"] }),
+  PlaceCardUnder: (i) => ({ text: `the ${i.card ?? "picked"} card goes facedown underneath the card in play with code ${str(i.code)}, out of play and still its owner's (a Travel cost: not payable while the Pick before it finds no card)`, read: ["code", "card"] }),
   ExcessToActiveLocation: () => ({ text: "the damage of the attack in progress beyond its defender's remaining hit points is placed on the active location (none placed when there is no active location)", read: [] }),
   ReturnAttachedEnemy: (i) => ({ text: `each enemy named ${str(i.name)} lying attached to a card goes back to the staging area as an enemy (one anywhere else stays)`, read: ["name"] }),
 };
@@ -49,5 +50,6 @@ export const RING_MAKER_SAMPLES: Samples = {
   BuryDamagedLocations: [{ verb: "BuryDamagedLocations" }],
   PlaceRandomHandUnder: [{ verb: "PlaceRandomHandUnder", code: "08125" }],
   PlaceDestroyedUnder: [{ verb: "PlaceDestroyedUnder", code: "08125", card: "picked" }],
+  PlaceCardUnder: [{ verb: "PlaceCardUnder", code: "08125", card: "self" }],
   ExcessToActiveLocation: [{ verb: "ExcessToActiveLocation" }],
 };

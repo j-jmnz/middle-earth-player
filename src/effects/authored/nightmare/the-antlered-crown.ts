@@ -42,7 +42,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "903605:forced:2", cardCode: "903605", lines: ["903605:A:3"], timing: "forced", trigger: "locationExplored", subject: "self", instructions: [{ verb: "AddFromPile", pile: "raven", to: "staging" }] },
 
   // 903606 Highlands of Dunland. Time 2. After the last counter each enemy engaged with a player returns to the staging area. Shadow: the defending player chooses to remove 1 time counter from a location in play or to return the attacker to the staging area after the attack.
-  ...location("903606", 2, [{ verb: "Each", pick: { type: "enemy", control: "any" }, instructions: [{ verb: "ReturnToStaging", target: { kind: "picked" } }] }], "903606:A:1", "903606:A:2"),
+  ...location("903606", 2, [{ verb: "Each", pick: { type: "enemy", control: "any", staging: true }, instructions: [{ verb: "ReturnToStaging", target: { kind: "picked" } }] }], "903606:A:1", "903606:A:2"),
   {
     id: "903606:shadow:1",
     cardCode: "903606",

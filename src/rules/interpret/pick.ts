@@ -295,9 +295,8 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   // in the resource phase (families/misc/pick.ts).
   if (!miscPickMatches(state, id, spec, at, ctx)) return false;
   if (spec.minAttack != null && modifiedStat(state, instance, "attack", ctx.cards) < spec.minAttack) return false;
-  // The nightmare family's filters: a Willpower at most this, below 0 counting as 0 (900102:A:1).
-  if (spec.maxWillpower != null && Math.max(0, modifiedStat(state, instance, "willpower", ctx.cards)) > spec.maxWillpower) return false;
-  if (spec.minWillpower != null && modifiedStat(state, instance, "willpower", ctx.cards) < spec.minWillpower) return false;
+  // The nightmare family's filters: a Willpower at most this, below 0 counting as 0 (900102:A:1), or at least this (903406:A:1).
+  if ((spec.maxWillpower != null && Math.max(0, modifiedStat(state, instance, "willpower", ctx.cards)) > spec.maxWillpower) || (spec.minWillpower != null && modifiedStat(state, instance, "willpower", ctx.cards) < spec.minWillpower)) return false;
   // A copy of it in its controller's discard pile (900309:A:2), or a card of its title in its owner's discard pile, itself counting when it lies there (09066:A:2, 09061:A:2, 09065:A:3).
   if (spec.copyInDiscard && !titleInDiscard(state, instance, spec.copyInDiscard === "owner", ctx)) return false;
   // The breaking family's filter: fewer printed hit points than the attacking enemy (families/breaking/attack.ts).
