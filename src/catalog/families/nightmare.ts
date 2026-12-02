@@ -174,6 +174,14 @@ const FLAGS = [
   "heroesDiscardLocked",
   // On a location: when it leaves its seat's active slot (separate stages) the card notes that seat (`CardInstance.leftArea`, core/zones.ts leaveActive), for MoveToLeftArea of an explored location ("add it to the staging area to the left", 906604:A:2).
   "remembersArea",
+  // On "table": Captain Sahír attacks each player in turn order, not the first player alone, when stage 2A flips him ("makes an immediate attack against each player in turn order, instead of only the first player", 905201:A:3). Read by FlipEliteAndAttack (families/grapple/cards.ts).
+  "attacksEachPlayer",
+  // On an enemy: for each point of the combat damage its attack deals beyond the remaining hit points of the character it damages, the defending player discards 1 resource from one of their objective-allies or heroes' pools ("For each point of excess damage dealt by Undersea Cave Troll ... discard 1 resource", 905208:A:1). Read as the damage is dealt, in families/defense/excess.ts.
+  "excessDiscardsResources",
+  // On "table", until the end of the phase: no more than this much progress, less 1, may be placed on Underwater locations in all ("No more than X progress may be placed on Underwater locations this phase", 905211:A:1; the 1 keeps a limit of 0 held), and the progress placed on them this phase
+  // (engine use). Read by progressRoom and notePlaced (families/south/locations.ts).
+  "underwaterProgressLimit",
+  "underwaterProgressPlaced",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

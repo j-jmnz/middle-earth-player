@@ -43,6 +43,8 @@ const VERBS = [
   z.strictObject({ verb: z.literal("FlipDoubleSided"), target: z.enum(["self", "picked", "subject"]).optional(), keepProgress: z.boolean().optional(), ...when }),
   // "Resolve its Forced effect as if it is the end of the quest phase" (12105:A:1): the active location hears the end of `phase` now. Only its own Forced effects (and Responses) answer, and their conditions read `phase`.
   z.strictObject({ verb: z.literal("ResolveActiveForced"), phase: phaseNameSchema, ...when }),
+  // "Return an Underwater location from the victory display to the bottom of the Grotto deck, Grotto side faceup" (905209:A:2): the last picked card goes to the bottom of the Grotto deck on its Grotto side, bare of tokens. With none picked the part of the effect did not resolve (rr.then).
+  z.strictObject({ verb: z.literal("PutOnGrottoBottom"), ...when }),
   // Setup: "The first player takes control of Calphon" (11025:A:1): the set-aside copy of the card with this name comes into play, ready, under the first player.
   // `withCard`: under the control of the player who controls the card in play with this name instead ("Put Calaerion into play under the control of the player with the Dream-chaser", 11191:A:2).
   // `to: "lastPlayer"`: the last player takes control of it instead of the first ("the last player takes control of Na'asiyah", 12092:A:1).

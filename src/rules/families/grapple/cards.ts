@@ -16,7 +16,7 @@ import { lastPicked, seatOf } from "../../interpret/player-verbs.ts";
 import { printedOf } from "../../core/printed.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { ScenarioState, ZoneName } from "../../core/state.ts";
-import { inPlay, updateCard } from "../../core/state.ts";
+import { heldAmount, inPlay, updateCard } from "../../core/state.ts";
 import type { Destination } from "../../core/zones.ts";
 import { moveCard } from "../../core/zones.ts";
 import { dealAttackShadow } from "../defense/listen.ts";
@@ -24,8 +24,10 @@ import { effectData, moveEncounter, setAsideNamed } from "../encounter/moves.ts"
 import { resolveGrapple } from "./attach.ts";
 import type { Focus } from "../index.ts";
 import { queueFront } from "../play/refs.ts";
+import { topFrame } from "../../windows/windows.ts";
 import { isElite } from "../sea/routes.ts";
 import { lastPlayer } from "../sea/players.ts";
+import { turnOrder } from "../smaug/cards.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
@@ -75,10 +77,41 @@ export function flipElite(state: ScenarioState, instruction: Verb<"FlipElite">, 
   return turned ? queueEvent(turned.state, { trigger: "flipped", seat, cardId: turned.id, subject: turned.id }) : state;
 }
 
-/** FlipEliteAndAttack: the Stormcaller Elite card in play with this title (its objective ally side) shows its enemy side in the staging area, faceup and without tokens, then attacks the first player (12093:A:1). */
+/** FlipEliteAndAttack: the Stormcaller Elite card in play with this title (its objective ally side) shows its enemy side in the staging area, faceup and without tokens, then attacks the first player (12093:A:1). While the table holds
+ * `attacksEachPlayer` (the Drowned Ruins Nightmare, 905201:A:3) he attacks each player in turn order instead: the later attacks follow the first, one after another, as its attack ends (`seat`, engine use: the player of a later attack). */
 export function flipEliteAndAttack(state: ScenarioState, instruction: Verb<"FlipEliteAndAttack">, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const turned = turnElite(state, ctx, steps, instruction.name, "objective", { zone: "staging" }, null, state.firstPlayer);
-  return turned ? attackFirstPlayer(turned.state, { seat: state.firstPlayer, sourceId: turned.id }, ctx, steps) : state;
+  const later = instruction.seat != null;
+  const turned = later ? eliteEnemy(state, instruction.name, ctx) : turnElite(state, ctx, steps, instruction.name, "objective", { zone: "staging" }, null, state.firstPlayer);
+  if (!turned) return state;
+  const seat = instruction.seat ?? state.firstPlayer;
+  const order = turnOrder(state);
+  const next = order[order.indexOf(seat) + 1];
+  const started = enemyAttacksSeat(turned.state, turned.id, seat, ctx, steps);
+  // A later attack begins as an attack ends, in the frame that runs what the first one left: what that frame still has to do waits for this attack's end, as it waited for the first one's.
+  const begun = later && started.pendingAttack !== state.pendingAttack ? holdRest(started, topFrame(state)?.id, steps) : started;
+  const attack = begun.pendingAttack;
+  if (next == null || heldAmount(state, "table", "attacksEachPlayer") <= 0) return begun;
+  const more: Verb<"FlipEliteAndAttack"> = { verb: "FlipEliteAndAttack", name: instruction.name, seat: next };
+  // No attack began for this player (an eliminated one, an attack barred): the next player's follows at once.
+  if (!attack || attack === state.pendingAttack) return flipEliteAndAttack(begun, more, ctx, steps);
+  return { ...begun, pendingAttack: { ...attack, after: [...(attack.after ?? []), more], afterCause: currentCause(steps, UNATTRIBUTED) } };
+}
+
+// The instructions the running effect (the frame `frameId`, which a Forced effect of the attack's own may have covered since) has left wait on the attack in progress and run when it ends: the effect goes on once the attacks are over.
+function holdRest(state: ScenarioState, frameId: string | undefined, steps: EngineStep[]): ScenarioState {
+  const attack = state.pendingAttack;
+  const frame = state.stack.find((entry) => entry.id === frameId);
+  if (!attack || frame?.data.kind !== "effect" || frame.data.queue.length === 0) return state;
+  const cause = currentCause(steps, UNATTRIBUTED);
+  const waiting = frame.data.queue.map((item) => ({ instruction: item.instruction, cause: item.cause ?? cause }));
+  const stack = state.stack.map((entry) => (entry.id === frameId && entry.data.kind === "effect" ? { ...entry, data: { ...entry.data, queue: [] } } : entry));
+  return { ...state, stack, pendingAttack: { ...attack, onEnd: [...(attack.onEnd ?? []), ...waiting] } };
+}
+
+// The card in play with this title that shows its enemy side (a later attack of FlipEliteAndAttack).
+function eliteEnemy(state: ScenarioState, name: string, ctx: ReduceContext): { state: ScenarioState; id: string } | null {
+  const found = Object.values(state.cards).find((card) => inPlay(card.zone) && isElite(printedOf(ctx.cards, card.code)) && printedOf(ctx.cards, card.code).type === "enemy" && printedOf(ctx.cards, card.code).name === name);
+  return found ? { state, id: found.id } : null;
 }
 
 /** RemoveEncounterSet: every card of the encounter set in a deck, the discard pile or a play area (and the shadow cards it dealt) leaves the game; the cards attached to those in play are discarded. With `setAsideOnly` only the cards still set aside leave. */
@@ -158,8 +191,12 @@ export function attackFirstPlayer(state: ScenarioState, focus: Focus, ctx: Reduc
 
 /** The enemy attacks the first player now, from the staging area or while engaged with any player (the nemesis of 18076:B:2 shares it). */
 export function enemyAttacksFirstPlayer(state: ScenarioState, id: string | null, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  return enemyAttacksSeat(state, id, state.firstPlayer, ctx, steps);
+}
+
+/** The enemy attacks this player now, from the staging area or while engaged with any player, as an attack outside the combat phase. */
+export function enemyAttacksSeat(state: ScenarioState, id: string | null, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const enemy = id ? state.cards[id] : undefined;
-  const seat = state.firstPlayer;
   if (!id || !enemy || (enemy.zone !== "staging" && enemy.zone !== "engaged") || attackBarred(state, id, seat) || state.seats[seat]?.eliminated) return state;
   const begun = beginEnemyAttack(dealAttackShadow(state, id, ctx, steps), seat, id, ctx, steps, { fromStaging: enemy.zone === "staging" });
   return begun.pendingAttack ? { ...begun, pendingAttack: { ...begun.pendingAttack, immediate: true } } : begun;

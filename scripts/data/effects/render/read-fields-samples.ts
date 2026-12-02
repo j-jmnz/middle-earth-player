@@ -122,7 +122,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   ChooseCurrentQuest: [{ verb: "ChooseCurrentQuest" }, { verb: "ChooseCurrentQuest", until: "endOfRound" }],
   AttachNewTo: [{ verb: "AttachNewTo", code: "10157", to: "Iârion" }],
   TradeDamageForResources: [{ verb: "TradeDamageForResources", code: "10158", damage: 4, resources: 1 }],
-  FirstTraitSurge: [{ verb: "FirstTraitSurge", trait: "Weather", type: "enemy", doomed: 2 }, { verb: "FirstTraitSurge", trait: "Hazard", type: "any" }],
+  FirstTraitSurge: [{ verb: "FirstTraitSurge", trait: "Weather", type: "enemy", doomed: 2 }, { verb: "FirstTraitSurge", trait: "Hazard", type: "any" }, { verb: "FirstTraitSurge", doomed: 1 }],
   RevealedGainDoomed: [{ verb: "RevealedGainDoomed", amount: 1, instead: { stage: 4, amount: 3 }, until: "endOfPhase" }],
   FlipTimeObjective: [{ verb: "FlipTimeObjective", to: "other" }, { verb: "FlipTimeObjective", to: "night" }],
   RecordStartingThreat: [{ verb: "RecordStartingThreat", amount: -2 }],

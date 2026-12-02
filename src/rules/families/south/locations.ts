@@ -73,6 +73,9 @@ export function progressRoom(state: ScenarioState, id: string, cards: Cards): nu
   // A cap on all the locations in the staging area together (Deep Ravine, 19042:A:1): the progress placed on any of them this round counts against it.
   const shared = heldAmount(state, id, "progressCapShared");
   if (shared > 0) room = Math.min(room, Math.max(0, shared - heldAmount(state, "table", "progressPlacedShared")));
+  // "No more than X progress may be placed on Underwater locations this phase" (905211:A:1): the table holds X plus 1 (so that a limit of 0 is held), and the progress placed on any Underwater location this phase counts against it.
+  const underwater = heldAmount(state, "table", "underwaterProgressLimit");
+  if (underwater > 0 && printedOf(cards, location.code).traits.includes("Underwater")) room = Math.min(room, Math.max(0, underwater - 1 - heldAmount(state, "table", "underwaterProgressPlaced")));
   if (flagged(state, id, "progressNeedsRingBearer")) {
     const bearer = controlledRingBearer(state, cards);
     if (bearer == null || state.cards[bearer]?.controller !== state.firstPlayer) return 0;
@@ -98,9 +101,10 @@ export function damageLoss(state: ScenarioState, cards: Cards): ScenarioState {
 }
 
 // Notes progress placed on a location this round, for a cap.
-export function notePlaced(state: ScenarioState, id: string, amount: number): ScenarioState {
+export function notePlaced(state: ScenarioState, id: string, amount: number, cards?: Cards): ScenarioState {
   if (amount <= 0) return state;
   let next = state;
+  if (cards && heldAmount(next, "table", "underwaterProgressLimit") > 0 && printedOf(cards, next.cards[id]?.code ?? "").traits.includes("Underwater")) next = { ...next, modifiers: [...next.modifiers, { instanceId: "table", sourceId: id, stat: "underwaterProgressPlaced", amount, until: "endOfPhase" }] };
   if (heldAmount(next, id, "progressCapShared") > 0) next = { ...next, modifiers: [...next.modifiers, { instanceId: "table", sourceId: id, stat: "progressPlacedShared", amount, until: "endOfRound" }] };
   if (heldAmount(next, id, "progressCap") <= 0) return next;
   return { ...next, modifiers: [...next.modifiers, { instanceId: id, sourceId: id, stat: "progressPlaced", amount, until: "endOfRound" }] };
@@ -110,7 +114,7 @@ export function notePlaced(state: ScenarioState, id: string, amount: number): Sc
 export function placeOn(state: ScenarioState, id: string, placed: number, cards: Cards, steps: EngineStep[]): ScenarioState {
   const location = state.cards[id];
   if (!location || placed <= 0) return state;
-  const next = notePlaced(updateCard(state, id, { progress: location.progress + placed }), id, placed);
+  const next = notePlaced(updateCard(state, id, { progress: location.progress + placed }), id, placed, cards);
   steps.push({ kind: "progress", targetId: id, amount: placed, cause: ruleCause("rr.step-3-4") });
   // Under Exploration a location that is full stays in play (families/island/map.ts).
   return exploreIfFull(next, id, cards, steps);
