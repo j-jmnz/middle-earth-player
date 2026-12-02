@@ -51,5 +51,5 @@ Deck 9037 (`src/effects/authored/nightmare/intruders-in-chetwood.ts`). Its setup
 
 The Nightmare deck's lines create no tracker, dial, zone or held card: its setup card's lines are the reminder and the recipe the build applies (903701:A:1, 903701:B:1 to B:13). What the table shows for each piece, checked with the words tests (`src/play/words/asks/intruders-in-chetwood.ts`) and the table test (`src/play/scenarios/intruders-in-chetwood-table.test.ts`):
 
-- **Choices** of the Nightmare cards are worded in the scenario's asks file (the choice tray: `docs/design-system-table.md`, Choice tray), one entry for each Pick and Choose of its records.
-- **Cards under, in an Orc deck or in a discard pile** (the Nightmare cards use the scenario's own zones): shown as the scenario's own cards of those zones are, with no new widget.
+- **Choices**: A Great Host (903707:A:1) and Kill Them! (903708:A:1) put the first player's either/or and the damage to each player's character in the choice tray, worded in `src/play/words/asks/intruders-in-chetwood.ts` (`docs/design-system-table.md`, Choice tray).
+- **Found and held cards**: Orc Abductor, Soldier of Angmar and the other searches (903702:A:1 to 903706:A:1) show the found card in the staging area as any revealed card; no new widget.

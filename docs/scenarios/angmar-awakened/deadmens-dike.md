@@ -57,5 +57,5 @@ Deck 9039 (`src/effects/authored/nightmare/deadmens-dike.ts`). Vision of the Pal
 
 The Nightmare deck's lines create no tracker, dial, zone or held card: its setup card's lines are the reminder and the recipe the build applies (903919:A:1, 903919:B:1 to B:8); its Setup (903919:A:3) moves a card to the encounter discard pile, which the table already shows. What the table shows for each piece, checked with the words tests (`src/play/words/asks/deadmens-dike.ts`) and the table test (`src/play/scenarios/deadmens-dike-table.test.ts`):
 
-- **Choices** of the Nightmare cards are worded in the scenario's asks file (the choice tray: `docs/design-system-table.md`, Choice tray), one entry for each Pick and Choose of its records.
-- **Cards under, in an Orc deck or in a discard pile** (the Nightmare cards use the scenario's own zones): shown as the scenario's own cards of those zones are, with no new widget.
+- **Choices**: Decrepit City (903924:A:2), Palace Ruins (903922:A:1) and the Setup search (903919:A:3) put their choices in the choice tray, worded in `src/play/words/asks/deadmens-dike.ts` (`docs/design-system-table.md`, Choice tray).
+- **Found and held cards**: Gather Your Courage (903927:A:2) keeps the cards under it facedown, out of play, as 09066's own cards do; no new widget.
