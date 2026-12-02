@@ -41,10 +41,10 @@ describe("the smoke's backup file", () => {
     // The `require` of a JSON file is what Playwright does at start-up: the loader must leave it alone.
     const code = `import { createHash } from "node:crypto"; import { createRequire } from "node:module"; createRequire(import.meta.url)("./package.json"); import { smokeBackup } from "./scripts/webapp/smoke-backup.ts"; process.stdout.write(createHash("sha256").update(smokeBackup()).digest("hex"));`;
     const make = () => spawnSync(process.execPath, ["--import", "./scripts/webapp/node-src.ts", "--disable-warning=ExperimentalWarning", "--input-type=module", "-e", code], { cwd: ROOT, encoding: "utf8" });
-    const [first, second] = [make(), make()];
-    expect(first.stderr).toBe("");
-    expect(first.stdout).toMatch(/^[0-9a-f]{64}$/);
-    expect(second.stdout).toBe(first.stdout);
-    expect(createHash("sha256").update(smokeBackup()).digest("hex")).toBe(first.stdout);
-  });
+    // One process: its bytes against this process's are two makes already, and each start loads the app's save writer (seconds on a CI runner).
+    const made = make();
+    expect(made.stderr).toBe("");
+    expect(made.stdout).toMatch(/^[0-9a-f]{64}$/);
+    expect(createHash("sha256").update(smokeBackup()).digest("hex")).toBe(made.stdout);
+  }, 60_000);
 });
