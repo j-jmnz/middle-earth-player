@@ -5911,6 +5911,758 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "904001",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ZPBIP3UhbMGiSnYLBMJRaDG8FLnkRFGJ&export=download&confirm=t",
+    "sha256": "7a3d94792af4358611808405826c531c82e92250e4e3cfa07a151e0ecf92c0a9"
+   },
+   "lines": [
+    "You are playing Nightmare mode."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904001",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1fSgMlK6Sivb-YGccaXkisEDeuf4pVD_u&export=download&confirm=t",
+    "sha256": "8011d22ef4ebb2043c88b00ea3f37d406d400ad011848cca8407098041bee0ea"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Wastes of Eriador scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "2x Northern Warg",
+    "1x White Warg",
+    "1x Sudden Darkness",
+    "1x North Downs",
+    "2x Eriador Wastes",
+    "1x Cold from Angmar",
+    "3x Biting Wind",
+    "1x Freezing Blast",
+    "1x Shrouded Hills",
+    "3x Rugged Country",
+    "2x Pressing Needs",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Wastes of Eriador encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 13,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 14,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 15,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-wastes-of-eriador.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904002",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1aNx8bWGd3hdlOPXsEOv0oDJeMZThRzSS&export=download&confirm=t",
+    "sha256": "11bb60406f721239593c72505f3e4329a24f93204a544177f41108003d2ac4e1"
+   },
+   "lines": [
+    "While it is Night, Pack Hunters gets -30 engagement cost.",
+    "Forced: When you engage Pack Hunters, search the top 5 cards of the encounter deck for a Warg enemy, and put it into play engaged with you (top 10 cards instead if it is Night). Shuffle the encounter deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904003",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1keuDHKBksk9vkC8tXeXU3EQpvPj8kM5y&export=download&confirm=t",
+    "sha256": "e8dee0c2639bb0b86d2ea7abf0dbf079ee2aaaf70471a8a81c08b033f798c52e"
+   },
+   "lines": [
+    "While it is Night, progress cannot be placed on Shrouded Wilderness.",
+    "Travel: Flip the Time objective from Daybreak to Nightfall.",
+    "Shadow: Attacking enemy gets +1 Attack. Then, if it is Night, deal attacking enemy another shadow card."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904004",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1VBFEp2BOOJQ4haVPgONSJIZ4VD8kNAI2&export=download&confirm=t",
+    "sha256": "df754063a963263428f8cec67a3ca8330a3223806df51904e1c5813c3c8c4f7c"
+   },
+   "lines": [
+    "While Snowy Badlands is in the staging area, each enemy in the staging area cannot take damage.",
+    "Travel: Each player deals 1 damage to an exhausted character he controls to travel here (2 damage instead if it is Night)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904005",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1urEhIbGdKshLKswLZinzCyHI_zu7PhmQ&export=download&confirm=t",
+    "sha256": "facc1fe225edcddde85b267f1c11febad8bfe85d1f9a531442d851990fb7cd74"
+   },
+   "lines": [
+    "When Revealed: Attach to the current quest. (Counts as a Condition attachment with the text: 'Attached quest gets +3 quest points. Each Warg enemy cannot be optionally engaged.')",
+    "Shadow: If it is Night, deal attacking enemy 2 additional shadow cards"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904006",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1UXDcIZPDfSjQuI4slfiCcNFVRFQ2CTUz&export=download&confirm=t",
+    "sha256": "0f939ad1681b7da8439f63d167a0cdb5b242e9ef96681ad7b0893228d109893f"
+   },
+   "lines": [
+    "When Revealed: Deal 1 damage to each questing character. If it is Night, discard an attachment from each character damaged by this effect.",
+    "Shadow: Discard 1 attachment you control (2 attachments instead if it is Night)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904007",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Je3FV_96awMB9Ti6EQjLb41j5-UWD5Og&export=download&confirm=t",
+    "sha256": "c7a94bbf53b1d33d77cc3a11ebfe5f6df9f7cca2d5372b6974cdc335521ee7b0"
+   },
+   "lines": [
+    "When Revealed: If it is Day, flip the Time objective to Nightfall. The Time objective cannot flip to Daybreak.",
+    "Response: After an enemy is defeated, place 1 resource token on Make a Stand. Then, if there are 2 resource tokens per player on Make a Stand, or if there are no enemies in play, add Make a Stand to the victory display."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904008",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1BRXL1ymH8n5b4Vkl5rC3H9_AEwMzvKHv&export=download&confirm=t",
+    "sha256": "d0f5dc147212cd1760d6c6b024391e3b44ebaf04a7a9826af7107dcbbb12bd4f"
+   },
+   "lines": [
+    "Surge.",
+    "Forced: At the end of the round, remove X progress from the main quest, where X is the number of Warg enemies in play.",
+    "Response: When this quest is defeated, discard a non-unique Warg enemy in the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904101",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1RdqIpsoEyoWrzF8FHOVnVCGy8zNmr_Km&export=download&confirm=t",
+    "sha256": "ea656ee56bf8bfe5ada6120dfbdcd36b272729b836abe4a80efb84537f7766af"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Forced: After choosing a starting hero and randomly setting another hero aside facedown, instead of the standard captured deck setup, shuffle any remaining heroes into your captured deck, then place the facedown set aside hero on the bottom of your captured deck.",
+    "The players cannot win the game while a hero is captured (underneath an encounter card, or in their captured deck)."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904101",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1EtzsGXfNZuT9OHO67a9xDQViOCwHYY7Q&export=download&confirm=t",
+    "sha256": "e193fb1bbe07493b935d557faa07e5c939e3eea3c0ab19359d7ca16c9c264fb7"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Escape from Mount Gram scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "4x Prison Cell",
+    "3x Dungeon Guard",
+    "1x Jailor Gornákh",
+    "2x Interrogation",
+    "1x Goblin Tormentor",
+    "1x Cruel Torturer",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Escape from Mount Gram encounter deck.",
+    "Note: This Nightmare Deck includes a card for the Angmar Orcs encounter set, Orc of Thaurdir. During setup, this card should be set aside along with the rest of the Angmar Orcs encounter set.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/escape-from-mount-gram.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/escape-from-mount-gram.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/escape-from-mount-gram.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/escape-from-mount-gram.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/escape-from-mount-gram.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/escape-from-mount-gram.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/escape-from-mount-gram.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/escape-from-mount-gram.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/escape-from-mount-gram.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/escape-from-mount-gram.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/escape-from-mount-gram.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904102",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1RN-Pc0RPCd7kFi6oIa69YbS5s-Yfbm0c&export=download&confirm=t",
+    "sha256": "9376932762a02538ba1e807eb563cd19992c0927611049387efc615b14b68c88"
+   },
+   "lines": [
+    "Forced: After Jailor Gornákh enters play, each player searches his captured deck for each hero and captures them underneath Jailor Gornákh.",
+    "Forced: After a player rescues any number of cards, Jailor Gornákh attacks that player."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904103",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ukX51pdBmhg5WJLdaXSby36FgLelcJCj&export=download&confirm=t",
+    "sha256": "f4dd3f3a835695aebcf031b6bfd4fcb96aba0678cfb73e7a2e390058c7ea6394"
+   },
+   "lines": [
+    "Capture 1.",
+    "While you are engaged with Prison Guard, it gains: 'Planning Action: Rescue a random card from underneath Prison Guard. Then, raise each player's threat by X, where X is that card's printed cost. (Limit once per round).'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904104",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1K_E_tzUdhaBvTknBU6XQ2-rysQ0QB0GH&export=download&confirm=t",
+    "sha256": "c95a4bf97919ca545633bc52e7d4ffb891d87e0450de375c9cff99867ba5b66d"
+   },
+   "lines": [
+    "Capture 1.",
+    "While Prison Cell is the active location, it gains: 'Planning Action: Rescue a random card from underneath Prison Cell. Then, raise each player's threat by X, where X is that card's printed cost. (Limit once per round).'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904105",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1hXlR4B38zzLs4JB4SlKdPIaWXv3FGop0&export=download&confirm=t",
+    "sha256": "efa8c3595480e1f491c1ad51ac52bc94b28b359b8def73b4e4f9c918f3c57b01"
+   },
+   "lines": [
+    "Capture 1. Surge.",
+    "X is twice number of cards captured underneath Torture Chamber.",
+    "Forced: At the end of the combat phase, if Torture Chamber is in the staging area, deal 1 damage to each exhausted character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904106",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1cBO5relFqHjvLnSaYXpPbFBFekuBQKz_&export=download&confirm=t",
+    "sha256": "2301a045a11e7d005f023e7022f150ff9d37479bfacb8c647a5ccd338a4d3517"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Attach to the current quest. Counts as a Condition attachment with the text: 'Each player cannot have more than 6 cards in his hand. (Each player with more than 6 cards in his hand must immediately discard cards until he has 6 cards in his hand.)'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904107",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1-xewxIasyXJvSg-6PkIhuCnSXpgvdasN&export=download&confirm=t",
+    "sha256": "05793e944a1538dff532d64aa794f3827a5ee41d41cd86893c404170189e8900"
+   },
+   "lines": [
+    "When Revealed: Each player may capture any number of random cards from his hand underneath the current quest. Each player raises his threat by the number of cards in his hand.",
+    "Shadow: Capture 3 random cards from your hand underneath attacking enemy."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904108",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1_kuYP86gUy97VrPaGhS9BAbWD12FB2cC&export=download&confirm=t",
+    "sha256": "5449f7dd2e1edf6e59f3d43d43c51f6ce086a874f62e5abb9e569f2bdbffb17d"
+   },
+   "lines": [
+    "Surge. Capture 3.",
+    "Forced: After a card is captured by another card effect, capture a random card from each player's hand underneath Raid Golfimbul's Vault.",
+    "Forced: When the captured cards underneath Raid Golfimbul's Vault are rescued, put each rescued Item card into its owner's hand and discard the rest."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904109",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1sb2ffVlFcura2BPYaQOcmiAsiM7jPgdi&export=download&confirm=t",
+    "sha256": "9fd9908405276cfe5b66973e575687ad6132b1f8767173a857fa3810fb9fabe8"
+   },
+   "lines": [
+    "Forced: When Orc of Thaurdir attacks you, either discard the top 2 cards of your captured deck, or deal Orc of Thaurdir 2 additional shadow cards.",
+    "Shadow: For each damage dealt by this attack, discard the top card of your captured deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904201",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1fwwi221zOgXMWR4c0-cW1AFFehcb78UA&export=download&confirm=t",
+    "sha256": "4c151dab8cc9a7deb968920bdea4258b84041c8ffca69fbae2128ddefbb509f8"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Forced: When resolving the 'when revealed' effect on stage 2A or stage 3A, also discard cards from the top of the encounter deck until a location with the safe keyword is discarded. Attach that location to the newly revealed side quest, as a guarded objective."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904201",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1388o5HiAXy7SFd5iUaM9trnSQj-S4qhK&export=download&confirm=t",
+    "sha256": "ff2e3cf32cf4dc5cb9a9505d3f41e24906002439edd673ca8f09955880265c2b"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Across the Ettenmoors scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Into the Ettenmoors",
+    "2x Shrouded Hills",
+    "1x No Rest",
+    "2x Arador's Bane",
+    "2x Troll-fells",
+    "2x Goblin Pursuer",
+    "2x Cold from Angmar",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Across the Ettenmoors encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/across-the-ettenmoors.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/across-the-ettenmoors.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/across-the-ettenmoors.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/across-the-ettenmoors.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/across-the-ettenmoors.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/across-the-ettenmoors.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/across-the-ettenmoors.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/across-the-ettenmoors.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/across-the-ettenmoors.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/across-the-ettenmoors.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/across-the-ettenmoors.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904202",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1wTwpkMdoxgNANXhvxCLSy5BgdWaffG_-&export=download&confirm=t",
+    "sha256": "c51396be039e0718c69a1bb39a5b9c3cecfb2ea7eb6148709d41c852420c4e72"
+   },
+   "lines": [
+    "Setup: Set aside each side quest and each location with the safe keyword. Reveal 1 of those side quests and 1 of those safe locations at random, adding them to the staging area with the safe location guarded by the side quest. Shuffle the remaining side quests and safe locations into the encounter deck. Discard cards from the top of the encounter deck until X enemies are discarded, where X is the number of players in the game. Add the discarded enemies to the staging area. The first player gains control of Amarthiúl."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904202",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1_18myFOFcD8-5_gy1WJTkay1bsGia8Dq&export=download&confirm=t",
+    "sha256": "6a672c1e4c9d8ffc30eddf3e4c1cb652d15afa7ae3257c11f7566b5962446106"
+   },
+   "lines": [
+    "Forced: At the beginning of the quest phase, if there are no encounter side quests in play, discard cards from the top of the encounter deck until a side quest is discarded, reveal it, and add it to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904203",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1U5UMw73hvytuN0pBbB67vHi75PtGdJHj&export=download&confirm=t",
+    "sha256": "287f4148924c75cb872a40687092561ccc1af60eafd5eb1192f9b9740f0a8896"
+   },
+   "lines": [
+    "As an additional cost to travel to a safe location, one player must engage Hoarwell River Serpent.",
+    "Forced: When you engage Hoarwell River Serpent, deal 1 damage to each damaged character you control."
+   ],
+   "inert": [],
+   "misprints": [
+    {
+     "line": 2,
+     "printed": "Forced: When you engage Hoarwell River Serpent, deal 1 damaged to each damaged character you control."
+    }
+   ],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904204",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1OZrtSrhtxZ7ZTO2Rgg-DJK0pwgygr9eI&export=download&confirm=t",
+    "sha256": "e47e3eb46eafe66f8ea46ec7da0ec01e2bf78e0f0a9fa2b597b1d03431bc5498"
+   },
+   "lines": [
+    "You cannot travel to a safe location while Scavenging Stone-troll has no damage on it.",
+    "While Scavenging Stone-troll is in the staging area, cards in each player's discard pile cannot leave that discard pile."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904205",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1VCqqUGTyZLWG6Pm0Zx0J5AGjjQa2VATr&export=download&confirm=t",
+    "sha256": "1d100f0e27ba6c4a228ef32cf1ec0270b3dc4b28a553939ab6b253105a225d69"
+   },
+   "lines": [
+    "While Giant Beetle is engaged with a player, it gains: 'As an additional cost to travel to a safe location, Giant Beetle makes an immediate attack against the engaged player.'",
+    "Damaged characters cannot be declared as attackers or defenders against Giant Beetle."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904206",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1HxtWGxYhYtVS_hAE_YzWFI2stLdofqZL&export=download&confirm=t",
+    "sha256": "41f76bbb911ffb6e0f16fd5aa45cd7f0c85afd102ee94c84f6a28ed5b10380b2"
+   },
+   "lines": [
+    "When faced with the option to travel, the players must travel to Rocky Foothills, if able.",
+    "Rocky Foothills gets +2 quest points for each quest in play.",
+    "Shadow: Attacking enemy gets +1 Attack for each damage on the defending character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904207",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Xsh5En7M-VJeB3QchybBQAxni0AFTuB9&export=download&confirm=t",
+    "sha256": "92a1ee70875425014dd794b9ddefba9052630de1f04d81c45d22f4a43ad392cf"
+   },
+   "lines": [
+    "As an additional cost to travel to a safe location, each player must spend 1 resource.",
+    "Heroes cannot gain resources by card effects.",
+    "Shadow: If no progress was placed on a side quest this round, attacking enemy gets +4 Attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904208",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1DSAnfb8oJZjpOmdTsoXmfkrLUH9ecNh4&export=download&confirm=t",
+    "sha256": "919a315cceb78222c0096cd8023015cd47b808b69171432cc889c111c5865f54"
+   },
+   "lines": [
+    "When Revealed: Each player assigns X damage among characters he controls, where X is the number of quests in play. Exhaust each damaged character in play.",
+    "Shadow: Shuffle each Weather card from the encounter discard pile into the encounter deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904209",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=10n56oX3qk5tPGA2eRYZqQWe5hD3r_Goq&export=download&confirm=t",
+    "sha256": "98f46646137be1c7cf16356ca00b47937af666a62f2ff941cf4224ba52951a67"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Attach to a side quest. (Counts as a Condition attachment with the text: 'Limit 1 per quest. While attached quest is the current quest, each character gets -1 Willpower.')"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904210",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1JgC6HvAqqQaENKFtd0OhFHpiZaB7dW3n&export=download&confirm=t",
+    "sha256": "449346a23be77f0a2b900821758f4b4b4fc1fed227b7a634a7ca5a175a8225a8"
+   },
+   "lines": [
+    "Surge.",
+    "Players cannot draw cards by card effects.",
+    "Forced: When this stage is defeated, each player draws 1 card."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904211",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1euzxjr-FImTcOytlXaehFciVTbvSgHgC&export=download&confirm=t",
+    "sha256": "be8544184349177da7ce08156007aebeba4e6030bf9c3ab41d1e65c6866959ed"
+   },
+   "lines": [
+    "When Revealed: Each player places the lowest-threat-cost hero he controls facedown underneath Rescue from the Trolls, out of play.",
+    "Response: After a Troll enemy is destroyed, place 3 progress on Rescue from the Trolls.",
+    "Forced: When Rescue from the Trolls is defeated, each player takes control of each of his heroes underneath it."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }

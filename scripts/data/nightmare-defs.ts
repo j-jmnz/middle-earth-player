@@ -51,9 +51,9 @@ export const NIGHTMARE_DECKS: readonly NightmareDeckDef[] = [
   { set: "Intruders in Chetwood Nightmare", prefix: "9037", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/01 - Nightmare The Lost Realm/01 - Invaders in Chetwood" },
   { set: "The Weather Hills Nightmare", prefix: "9038", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/01 - Nightmare The Lost Realm/02 - The Weather Hills" },
   { set: "Deadmen's Dike Nightmare", prefix: "9039", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/01 - Nightmare The Lost Realm/03 - Deadmen's Dike" },
-  { set: "The Wastes of Eriador Nightmare", prefix: "9040", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/01 - The Wastes of Eriador" },
-  { set: "Escape from Mount Gram Nightmare", prefix: "9041", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/02 - Escape from Mount Gram" },
-  { set: "Across the Ettenmoors Nightmare", prefix: "9042", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/03 - Across the Ettenmoors" },
+  { set: "The Wastes of Eriador Nightmare", prefix: "9040", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/01 - The Wastes of Eriador", scenario: "the-wastes-of-eriador" },
+  { set: "Escape from Mount Gram Nightmare", prefix: "9041", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/02 - Escape from Mount Gram", scenario: "escape-from-mount-gram" },
+  { set: "Across the Ettenmoors Nightmare", prefix: "9042", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/03 - Across the Ettenmoors", scenario: "across-the-ettenmoors" },
   { set: "The Treachery of Rhudaur Nightmare", prefix: "9043", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/04 - The Treachery of Rhudaur" },
   { set: "The Battle of Carn Dûm Nightmare", prefix: "9044", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/05 - The Battle of Carn Dûm" },
   { set: "The Dread Realm Nightmare", prefix: "9045", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/06 - The Dread Realm" },
@@ -116,10 +116,13 @@ export function nightmareCode(deck: Pick<NightmareDeckDef, "prefix">, number: nu
 // `encounter` pile; the scan's icon decides): it is shuffled into that set, not into the standard deck. Foundations of Stone:
 // 901702 and 901703 bear the Goblins of the Deep icon, 901704 to 901708 the Foundations of Stone icon (set aside at Setup,
 // `encounterDeck2`; scans .cache/scans/9017*.A.jpg, docs/scenarios/dwarrowdelf/foundations-of-stone.md, Foundations of Stone).
+// Escape from Mount Gram: 904109 Orc of Thaurdir bears the Angmar Orcs icon (axe, 3/3), a set the scenario sets aside at Setup
+// (`encounterDeck2`, as 09043 to 09046) and shuffles in at stage 3A; its setup card side B says so (picture 904109.A.jpg).
 export const NIGHTMARE_CARD_PILES: Readonly<Record<string, "encounterDeck2">> = {
   "901704": "encounterDeck2",
   "901705": "encounterDeck2",
   "901706": "encounterDeck2",
   "901707": "encounterDeck2",
   "901708": "encounterDeck2",
+  "904109": "encounterDeck2",
 };

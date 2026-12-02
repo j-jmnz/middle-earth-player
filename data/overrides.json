@@ -4170,6 +4170,46 @@
       },
       "reason": "Hall of Beorn gives this encounter side quest no quest points. The scan prints a quest points box of 6, so progress can be placed on it as a quest card (hrd.side-quests-in-play).",
       "source": "scan 17156.A"
+    },
+    {
+      "match": {
+        "code": "904008"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Forced Off Track no quest points. The Nightmare proxy picture prints a quest points box of 8 and Victory 10, so progress can be placed on it and it can be defeated. Read from the Nightmare proxy picture.",
+      "source": "scan 904008.A (data/printed/nightmare.json)"
+    },
+    {
+      "match": {
+        "code": "904108"
+      },
+      "set": {
+        "questPoints": 9
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Raid Golfimbul's Vault no quest points. The Nightmare proxy picture prints a quest points box of 9 and Victory 10, so progress can be placed on it and it can be defeated. Read from the Nightmare proxy picture.",
+      "source": "scan 904108.A (data/printed/nightmare.json)"
+    },
+    {
+      "match": {
+        "code": "904210"
+      },
+      "set": {
+        "questPoints": 7
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Isolated no quest points. The Nightmare proxy picture prints a quest points box of 7 and Victory 10, so progress can be placed on it and it can be defeated. Read from the Nightmare proxy picture.",
+      "source": "scan 904210.A (data/printed/nightmare.json)"
+    },
+    {
+      "match": {
+        "code": "904211"
+      },
+      "set": {
+        "questPoints": 15
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Rescue from the Trolls no quest points. The Nightmare proxy picture prints a quest points box of 15 and Victory 10, so progress can be placed on it and it can be defeated. Read from the Nightmare proxy picture.",
+      "source": "scan 904211.A (data/printed/nightmare.json)"
     }
   ],
   "scenarioPiles": [

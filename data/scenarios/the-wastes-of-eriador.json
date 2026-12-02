@@ -199,5 +199,102 @@
     "dragnNormal": "Q05.4",
     "dragnEasy": "E05.4",
     "hobSlug": "The-Wastes-of-Eriador"
+  },
+  "nightmare": {
+    "setupCard": "904001",
+    "removed": [
+      {
+        "code": "09047",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "09048",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "09049",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "09052",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "09053",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "09054",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "10018",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "10021",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "10023",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "10025",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "10026",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "904002",
+        "copies": 5,
+        "pile": "encounter"
+      },
+      {
+        "code": "904003",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904004",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904005",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904006",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904007",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "904008",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ]
   }
 }

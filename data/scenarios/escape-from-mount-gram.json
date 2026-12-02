@@ -165,5 +165,82 @@
     "dragnNormal": "Q05.5",
     "dragnEasy": "E05.5",
     "hobSlug": "Escape-from-Mount-Gram"
+  },
+  "nightmare": {
+    "setupCard": "904101",
+    "removed": [
+      {
+        "code": "10041",
+        "copies": 1,
+        "pile": "setAside"
+      },
+      {
+        "code": "10043",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "10044",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "10045",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "10046",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "10052",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "904102",
+        "copies": 1,
+        "pile": "setAside"
+      },
+      {
+        "code": "904103",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904104",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "904105",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904106",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904107",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904108",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "904109",
+        "copies": 3,
+        "pile": "encounterDeck2"
+      }
+    ]
   }
 }

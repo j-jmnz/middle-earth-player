@@ -224,5 +224,95 @@
     "dragnNormal": "Q05.6",
     "dragnEasy": "E05.6",
     "hobSlug": "Across-the-Ettenmoors"
+  },
+  "nightmare": {
+    "setupCard": "904201",
+    "removed": [
+      {
+        "code": "09048",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "09054",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "10064",
+        "copies": 1,
+        "pile": "quest"
+      },
+      {
+        "code": "10076",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "10077",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "10079",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "10080",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "904203",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904204",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904205",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904206",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904207",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904208",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904209",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904210",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "904211",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "questCards": [
+      "904202"
+    ]
   }
 }
