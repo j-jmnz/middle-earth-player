@@ -76,7 +76,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
 
   // 904303 Undead Thrall (Indestructible and Surge are keywords). Shadow: it leaves the shadow slot, engages the defending player and is dealt a shadow card of its own.
-  { id: "904303:shadow:1", cardCode: "904303", lines: ["904303:A:2"], timing: "shadow", instructions: [{ verb: "EngageShadowCard" }, { verb: "DealShadow" }] },
+  { id: "904303:shadow:1", cardCode: "904303", lines: ["904303:A:2"], timing: "shadow", instructions: [{ verb: "EngageShadowCard" }, { verb: "DealShadow", when: { kind: "sourceIn", zone: "engaged" } }] },
 
   // 904304 Forgotten Courtyard. A:1: +1 Threat for each resource on it. A:2: after an Undead enemy enters play, 1 resource goes on it (in the staging area or as the active location).
   { id: "904304:constant:1", cardCode: "904304", lines: ["904304:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { stat: "resources", of: "self" }, until: "whileSourceInPlay", target: "self" }] },

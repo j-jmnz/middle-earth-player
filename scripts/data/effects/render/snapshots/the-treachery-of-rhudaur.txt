@@ -519,7 +519,7 @@ Scenario piles that place cards with no record (quest: 10094 Secrets of Rhudaur;
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the shadow card this is, an enemy, leaves its attacker and engages the player the attack is against; it enters play there
-    - the attacking enemy is dealt a shadow card
+    - then, if this card is engaged with a player (that player is who "you" means in this record) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy is dealt a shadow card
 
 ## 904304 Forgotten Courtyard
 
@@ -609,4 +609,4 @@ Scenario piles that place cards with no record (quest: 10094 Secrets of Rhudaur;
     only if this card is attached to a card
     - its host: stat hitPoints 3, while this card is in play
 
-(rendered pieces: 383 by template, 0 as JSON)
+(rendered pieces: 384 by template, 0 as JSON)

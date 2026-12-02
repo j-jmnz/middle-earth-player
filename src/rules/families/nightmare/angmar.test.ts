@@ -12,7 +12,7 @@ import { cardMap, hero, idleScenario } from "../../core/test-fixture.ts";
 import { flagged, updateCard, type ScenarioState } from "../../core/state.ts";
 import { spawn } from "../../core/zones.ts";
 import { settle } from "../../engine/machine.ts";
-import { pushEffectFrame } from "../../interpret/effect-frames.ts";
+import { pushCardEffects, pushEffectFrame } from "../../interpret/effect-frames.ts";
 import { syncConstants } from "../../interpret/constants.ts";
 import { pickCandidates } from "../../interpret/pick.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -31,6 +31,7 @@ const cards = cardMap([
   definePrinted({ code: "904408", name: "Black Mare", type: "treachery" }),
   definePrinted({ code: "904506", name: "Power Beyond Death", type: "treachery", traits: ["Sorcery"] }),
   definePrinted({ code: "904507", name: "Daechanar's Curse", type: "treachery", traits: ["Sorcery"] }),
+  definePrinted({ code: "904303", name: "Undead Thrall", type: "enemy", traits: ["Undead"], engagementCost: 20, threat: 2, attack: 2, defense: 2, health: 5 }),
   definePrinted({ code: "904503", name: "Necromancer of Carn Dûm", type: "enemy", traits: ["Undead"], engagementCost: 30, threat: 2, attack: 3, defense: 2, health: 6 }),
   definePrinted({ code: "904509", name: "The Witch-king's Gift", type: "encounter-side-quest", questPoints: 5 }),
   definePrinted({ code: "shade", name: "Shade", type: "treachery" }),
@@ -230,4 +231,19 @@ describe("Angmar Awakened B Nightmare decks: nightmare family verbs", () => {
     expect(done.seats[0]?.discard).toEqual([]);
     expect(done.seats[0]?.engaged.map((id) => done.cards[id]?.code).sort()).toEqual(["ally~dead", "frodo~dead"]);
   });
+
+  it("puts Undead Thrall into play engaged with the defending player and deals it a shadow card (904303:A:2, EngageShadowCard)", () => {
+    const { state: base } = table();
+    const orc = spawn(base, "orc", { zone: "engaged", seat: 0 });
+    const thrall = spawn(orc.state, "904303", { zone: "shadow", enemyId: orc.id });
+    const deck = spawn(thrall.state, "shade", { zone: "encounterDeck" });
+    const found = EFFECTS.find((effect) => effect.id === "904303:shadow:1");
+    if (!found) throw new Error("No record 904303:shadow:1");
+    const attacking: ScenarioState = { ...deck.state, pendingAttack: { enemyId: orc.id, seat: 0 } };
+    const done = settle(pushCardEffects(attacking, "shadow", thrall.id, 0, false, [found], ctx, []), ctx, []);
+    expect(done.cards[thrall.id]).toMatchObject({ zone: "engaged", controller: 0 });
+    expect(done.cards[thrall.id]?.shadowId).toBe(deck.id);
+    expect(done.cards[orc.id]?.shadowId ?? null).toBeNull();
+  });
 });
+
