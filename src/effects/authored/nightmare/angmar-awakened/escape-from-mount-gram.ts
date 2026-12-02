@@ -1,4 +1,4 @@
-import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import type { Condition, Effect, Instruction, PickSpec } from "../../../../catalog/boundary.ts";
 
 // Escape from Mount Gram Nightmare (deck 9041, data/printed/nightmare.json). The setup card changes how the captured deck is made (the starting setup's hero goes on the bottom) and bars the win while a hero is captured; the encounter cards capture cards from hands and from the
 // captured decks, take the heroes of every captured deck under Jailor Gornákh, and rescue by Actions. The Capture X keyword is a constant marker the engine reads on entry (src/rules/families/captured). The vocabulary the deck added is in src/catalog/families/captured.ts.

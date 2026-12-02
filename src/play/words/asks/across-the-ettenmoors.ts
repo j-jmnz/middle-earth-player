@@ -80,4 +80,8 @@ export const ASKS: Readonly<Record<string, Ask>> = {
 
   "09049:whenRevealed:1 @0.current.0 ChooseCurrentQuest": { note: "{card}: choose the main quest card or a side quest in the staging area to be the current quest this phase.", verb: "Choose" },
   "10083:forced:1 @0 PickHighestThreat": { note: "{card}: players are tied for the highest threat. Choose the player the Troll enemy engages.", verb: "Engage" },
+  // 904209:whenRevealed:1 (Barren and Desolate, whenRevealed): When Revealed: Attach to a side quest. (Counts as a Condition attachment with the text: 'Limit 1 per quest. While attached quest is the current quest, each character gets -1 Willpower.')
+  "904209:whenRevealed:1 @0 Pick": { note: "{card}: choose a side quest in the staging area that holds no Barren and Desolate to attach it to. While that quest is the current quest each character gets -1 Willpower.", verb: "Attach" },
+  // 904211:whenRevealed:1 (Rescue from the Trolls, whenRevealed): When Revealed: Each player places the lowest-threat-cost hero he controls facedown underneath Rescue from the Trolls, out of play.
+  "904211:whenRevealed:1 @0.0 CaptureLowestThreatHero": { owned: true, note: "{card}: choose which of your heroes tied for the lowest threat cost goes facedown underneath it, out of play. Its attachments are discarded, its tokens are gone and your threat does not change.", verb: "Capture" },
 };

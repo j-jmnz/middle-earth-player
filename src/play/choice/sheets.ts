@@ -442,7 +442,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
           // A Travel line that moves progress onto the Stormcaller's stage states what it leaves there, and arms the confirm when it advances the Stormcaller or loses the game.
           const caller = stormcallerTravel(game, ctx, id);
           // A Travel cost another card gave it (Weather Deck, 12044:A:1), and the enemies grappled with it that come out and join the staging area (dcce.grapple): the confirm is armed with what they do.
-          const granted = grantedTravelWords(game, id);
+          const granted = grantedTravelWords(game, id, ctx, names.card);
           const grapple = grappleTravel(game, ctx, id);
           // The Old Ford makes each enemy in the staging area attack when it becomes active (18016:A:3).
           const attacks = wilderlandTravel(game, ctx, id);

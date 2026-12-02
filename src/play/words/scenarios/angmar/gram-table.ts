@@ -19,6 +19,9 @@ export const joinedWords = (owner: string, other: string): string => `${sentence
 /** The threat the quest card set at the start: the cost of the starting hero (10038:A:1), said in round 1. */
 export const startThreatWords = (threat: number, hero: string | null): string => `Starting threat is ${threat}${hero ? `, the threat cost of ${hero}` : ""}. It is not raised again when other heroes are rescued.`;
 
+/** The note spoken after the dial while Cruel Torment is attached to the seat's stage (904106:A:2): the hand against the limit and what a hand over it does. */
+export const tormentHandWords = (owner: string, count: number, limit: number): string => `${sentence(owner)} hand holds ${plural(count, "card", "cards")}. Cruel Torment allows ${limit}: a hand over ${limit} discards down to ${limit} at once, the player's choice.`;
+
 /** The line under a card that holds captured cards, in its preview: how many, whose, and when they come back. `owners` is a list of seats' owner words with counts. */
 export const heldCapturedWords = (owners: readonly { owner: string; count: number }[]): string => {
   const total = owners.reduce((sum, one) => sum + one.count, 0);

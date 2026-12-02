@@ -1,6 +1,6 @@
-import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import type { Condition, Effect, Instruction, PickSpec } from "../../../../catalog/boundary.ts";
 
-import { withCopies } from "../reprint.ts";
+import { withCopies } from "../../reprint.ts";
 
 // The Wastes of Eriador Nightmare (deck 9040, data/printed/nightmare.json). The deck's encounter cards read the Time objective (Daybreak and Nightfall: "it is Night" is the Nightfall side up, mec108.day-and-night); the setup card's lines are inert (the build applies its recipe).
 // Rules: mec108.day-and-night, mec108.side-quests-in-play, rr.search, rr.forced, rr.travel, rr.damage, rr.attachment-cards, rr.response, rr.victory, rr.destroy, rr.first-player, rr.defending-player, rr.then, rr.optional-engagement, faq.lasting-effects (data/rules/entries.json);

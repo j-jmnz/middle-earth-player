@@ -1,4 +1,4 @@
-import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import type { Condition, Effect, Instruction, PickSpec } from "../../../../catalog/boundary.ts";
 
 // Across the Ettenmoors Nightmare (deck 9042, data/printed/nightmare.json). The setup card guards each safe location a stage 2A or 3A discards for with the side quest it revealed; the quest card sets aside every side quest and every safe location and deals the first enemies from the
 // discard; the encounter cards add costs to traveling to a safe location (a constant marker the travel code reads, families/nightmare/safe-steps.ts), bar the draw and the gain of resources, and take the lowest-threat hero out of play. The vocabulary of the standard box is in
