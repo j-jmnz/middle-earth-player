@@ -262,7 +262,7 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; st
     (steps run in order; a step depends on an earlier one only through its own condition)
     - Setup: every non-ship enemy still in the encounter deck goes to the Corsair deck, which is shuffled; from then on a non-ship enemy that would be discarded goes to the Corsair discard pile, and the Corsair deck refills from it
     - Setup: each player in turn takes one of the six ship-objectives set aside (the Dream-chaser is forced on the last player who has not got it; a lone player takes the Dream-chaser and one other), the unused ships leave the game, and the Heading card is attached to the Dream-chaser, set to on-course
-    - Setup: the quest cards with codes 11017, 11018, 11019 and 11020 that are in the quest deck are put in a random order (the scenario's seed) on top of it, the others below them in the order they were; the quest then advances in the order of its quest deck
+    - Setup: the quest cards with codes 11017, 11018, 11019, 11020, 904602 and 904603 that are in the quest deck are put in a random order (the scenario's seed) on top of it, the others below them in the order they were; the quest then advances in the order of its quest deck
     - shuffle the encounter deck
 
 11016:B:1: Sailing.
