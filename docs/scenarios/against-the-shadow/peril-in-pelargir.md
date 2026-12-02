@@ -115,6 +115,23 @@ The readings of Peril in Pelargir use the statuses defined in the Readings bulle
 - `05067:B:2` (which enemy, when) (span-settled). Only an enemy revealed from the deck counts, in the staging step (3.3) or by another reveal effect: not an enemy dealt as a shadow card, discarded by the Fish and added, or added by a search. The attack happens after the enemy is placed in the staging area (it attacks from there); "each round" resets at the start of each round. Not taken: Any enemy that enters the staging area. Basis: rr.reveal; rr.staging (placement is step 3); faq.reveal-and-add; dwd.revealing-enemies (shadow-dealt enemies are not revealed)
 - `05067:B:3` (recommended). "cannot defeat this stage unless Alcaron's Scroll is attached to a hero": progress is still placed; the stage is defeated once progress reaches the quest points AND the Scroll is on a hero (checked again when the Scroll attaches). Defeating it wins the game. Not taken: Progress stops at the points. Basis: faq.progress-without-advancing; rr.quest-advancement. Sources: same source gap as 05066:B:2 (the later-attach check). The "wins the game" half is printed.
 
+### Nightmare
+
+The Nightmare deck (901901 to 901909, `data/printed/nightmare.json`, records in `src/effects/authored/nightmare/peril-in-pelargir.ts`). Statuses as above; sources: Vision of the Palantir (https://visionofthepalantir.com/2022/03/07/nightmare-peril-in-pelargir/), Hall of Beorn (https://hallofbeorn.com/LotR/Details/Peril-in-Pelargir-Nightmare-PiPN, text only). No official ruling names a card.
+
+- `901901:A:2` (span-settled): at the end of the combat phase a Scroll in the staging area attaches to the enemy in play (staging area or engaged) with the highest Defense as it stands; with none it stays. Basis: rr.in-play-and-out-of-play; rr.forced; as `05066:B:3`.
+- `901901:A:2` (tie, recommended): the first player chooses among tied enemies (rr.first-player). No source names a tie rule.
+- `901901:A:3` (recommended): at the beginning of the refresh phase 1 progress goes on the enemy that holds the Scroll; the tokens stay on the enemy when the Scroll leaves. https://visionofthepalantir.com/2022/03/07/nightmare-peril-in-pelargir/ says "on that enemy"; no source on a move.
+- `901901:A:4` (span-settled): a constant loses the game while any enemy has 3 or more progress tokens, whatever put them there. Printed "at any point", "an enemy".
+- `901902:A:1` and `A:2` (span-settled; copies researched): +3 Attack while the Scroll is on a hero; in the encounter phase the Scroll hero's controller counts +10 Threat in engagement checks only (`engagementThreat`, not optional engagement); each copy gives its own +10 (rr.modifiers; https://visionofthepalantir.com/2022/03/07/nightmare-peril-in-pelargir/).
+- `901903:A:1` (span-settled): the Scroll moves from an enemy to the Brute with all progress; on a hero or in the staging area nothing happens.
+- `901904:A:1` (span-settled trigger, recommended topmost): fires on any engagement; the topmost Brigand enemy of the encounter discard pile returns engaged with that player, not revealed; another Ringleader returned engages and fires its own Forced (no source on a chain).
+- `901905:A:1` and `A:2` (span-settled): staged enemies take no damage and cannot be optionally engaged while it is staged; the Travel cost exhausts the ready hero with the Scroll, and with none the players cannot travel here (rr.travel).
+- `901906:A:2` (recommended): "defending player" is the attacked player, whoever defends; progress does not move with the Scroll.
+- `901907:A:1` (recommended): each player in order removes a committed hero from the quest or engages a staged enemy (an engagement by effect, not optional), and that enemy makes an immediate attack; a player with neither does nothing (rr.the-word-choose; faq.enemy-attacks-outside-combat).
+- `901908:A:2` (span-settled): with the Scroll on a hero the first player chooses an enemy engaged with that hero's controller; with none the Scroll stays and no progress is added (rr.then).
+- `901909:A:2` (span-settled): the first player chooses 1 progress on the enemy with the Scroll or +2 Threat to each enemy and location in the staging area until the end of the phase; a lasting effect that reaches cards entering later (rr.lasting-effects; faq.lasting-effects).
+
 ## Table
 
 No tracker, dial or zone: no record creates one. The one held card is Alcaron's Scroll.

@@ -296,4 +296,165 @@ Scenario piles that place cards with no record (activeLocation: 05028 Ithilien R
   05071:constant:2: Constant
     (no instructions: this is the quest's last stage, so when the players defeat it no stage follows and the engine ends the game as a win by its own rule)
 
-(rendered pieces: 155 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 902001 Into Ithilien Nightmare
+
+902001:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+902001:A:2 (front): Setup: Set both copies of Mûmak Elite aside, out of play.
+  902001:setup:1: Setup
+    - the copy of the card with code 902002 in the encounter deck is set aside, out of play
+
+902001:A:3 (front): Forced: When quest stages 2A or 4A are revealed, add 1 of the previously set aside copies of Mûmak Elite to the staging area.
+  902001:forced:1: Forced on the event stageRevealed
+    only if the card the event is about is a card (any player controls) or in the staging area or the active location, named "Southron Counter-attack" or "Approaching Cair Andros"
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - one set-aside card with code 902002 joins the staging area (it is not revealed)
+
+902001:B:1 (back): Begin with the standard quest deck and encounter deck for the Into Ithilien scenario.
+  (inert: the engine applies it by rule, no record)
+
+902001:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+902001:B:3 (back): 1x Blocking Wargs
+  (inert: the engine applies it by rule, no record)
+
+902001:B:4 (back): 2x Watcher in the Wood
+  (inert: the engine applies it by rule, no record)
+
+902001:B:5 (back): 3x Secluded Glade
+  (inert: the engine applies it by rule, no record)
+
+902001:B:6 (back): 3x Forest Bat
+  (inert: the engine applies it by rule, no record)
+
+902001:B:7 (back): 3x Southron Mercenaries
+  (inert: the engine applies it by rule, no record)
+
+902001:B:8 (back): 1x Overgrown Trail
+  (inert: the engine applies it by rule, no record)
+
+902001:B:9 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Into Ithilien encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+902001:B:10 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 902002 Mûmak Elite
+
+902002:A:1 (front): Cannot have attachments. Archery X.
+  902002:constant:1: Constant (record also names 902002:A:2)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+    - this card: stat archeryPlayers 1, while this card is in play
+
+902002:A:2 (front): X is the number of players in the game.
+  902002:constant:1: Constant (record also names 902002:A:1)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+    - this card: stat archeryPlayers 1, while this card is in play
+
+902002:A:3 (front): Mûmak Elite cannot take more than 3 damage each round.
+  902002:constant:2: Constant
+    - this card: stat damageCap (it takes no more than this much damage each round; damage past it is not placed) 3, while this card is in play
+
+## 902003 Haradrim Marksman
+
+902003:A:1 (front): While the current quest has battle, Haradrim Marksman gets +2 Threat and gains archery 2.
+  902003:constant:1: Constant
+    only if the current quest card has the Battle keyword (printed or gained)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat threat 2, while this card is in play
+    - this card: stat archery 2, while this card is in play
+
+902003:A:2 (front): While the current quest has siege, Haradrim Marksman gets +2 Attack and allies cannot be declared as defenders against its attacks.
+  902003:constant:2: Constant
+    only if the current quest card has the Siege keyword (printed or gained)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat attack 2, while this card is in play
+    - this card: stat alliesCannotDefend (allies cannot be declared as defenders against it) 1, while this card is in play
+
+## 902004 Haradrim Captain
+
+902004:A:1 (front): Each Harad enemy in the staging area gains archery 1.
+  902004:constant:1: Constant
+    - each Harad enemy (any player controls) in the staging area only: stat archery 1, while this card is in play
+
+902004:A:2 (front): Each engaged Harad enemy gets +1 Defense.
+  902004:constant:2: Constant
+    - each Harad enemy (any player controls): stat defense 1, while this card is in play
+
+902004:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack (+3 Attack instead if it has the Harad trait).
+  902004:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the attacking enemy is a Harad enemy (any player controls) or in the staging area): the attacking enemy: stat attack 1, until the end of the attack
+    - then, if the attacking enemy is a Harad enemy (any player controls) or in the staging area (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 3, until the end of the attack
+
+## 902005 Ithilien Overlook
+
+902005:A:1: Archery 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+902005:A:2 (front): When assigning archery damage to a character, you must continue assigning archery damage to that character until that character is destroyed or there is no more archery damage to assign.
+  902005:constant:1: Constant
+    - the table: stat archeryFocus 1, while this card is in play
+
+## 902006 Dense Thickets
+
+902006:A:1 (front): While Dense Thickets is in the staging area, each Forest location in play gets +1 Threat.
+  902006:constant:1: Constant
+    only if this card is in the staging area
+    - each Forest location (any player controls) or in the staging area: stat threat 1, while this card is in play
+
+902006:A:2 (shadow): Shadow: Excess damage dealt by this attack (damage that is dealt beyond the remaining hit points of the character damaged by this attack) must be assigned to a Ranger objective in play.
+  902006:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - (a shadow effect) the damage this attack deals beyond the remaining hit points of the character it damages is assigned to a Ranger objective in play (the first found; lost when there is none)
+
+## 902007 Cormallen Fields
+
+902007:A:1 (front): While the current quest has battle, Cormallen Fields gets +2 Threat.
+  902007:constant:1: Constant
+    only if the current quest card has the Battle keyword (printed or gained)
+    - this card: stat threat 2, while this card is in play
+
+902007:A:2 (front): While the current quest has siege, when faced with the option to travel, the players must travel to Cormallen Fields, if able.
+  902007:constant:2: Constant
+    only if all of: (the current quest card has the Siege keyword (printed or gained)) and (this card is in the staging area)
+    - while no location is the active location and the players can travel to this location, they must travel to it: the travel step offers no way to decline it or to go elsewhere
+
+## 902008 Obsidian Arrows
+
+902008:A:1 (front): When Revealed: The current quest gains archery 2 until the end of the round. Then, assign all archery damage to characters in play as if it were the beginning of the combat phase.
+  902008:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the main quest card (also while a side quest is the current quest): stat archery 2, until the end of the round
+    - the acting player assigns [json amount {"archeryTotal":"exceptSource"}] damage among the character (any player controls) chosen by the first player, one at a time
+
+902008:A:2 (shadow): Shadow: Attacking enemy gets +X Attack. X is that enemy's archery value.
+  902008:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack the total archery value (printed, gained and what the card gives itself) of the card with the most among enemy (any player controls) that is the enemy making the attack in progress, 0 when none, until the end of the attack
+
+## 902009 Savage Fray
+
+902009:A:1: Doomed 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+902009:A:2 (front): When Revealed: If the current quest has a keyword, until the end of the round, switch that keyword from battle to siege, or siege to battle, if able. If the current quest does not have a keyword, Savage Fray gains surge.
+  902009:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player chooses one of:
+      * option "battle" (only if all of: (the current quest card has the Siege keyword (printed or gained)) and (the current quest card lacks the Battle keyword (printed or gained))):
+        - the main quest card (also while a side quest is the current quest): stat battle 1, until the end of the round
+        - the main quest card (also while a side quest is the current quest): stat losesSiege (held by the current quest stage: it does not have the Siege keyword it prints) 1, until the end of the round
+      * option "siege" (only if all of: (the current quest card has the Battle keyword (printed or gained)) and (the current quest card lacks the Siege keyword (printed or gained))):
+        - the main quest card (also while a side quest is the current quest): stat siege 1, until the end of the round
+        - the main quest card (also while a side quest is the current quest): stat losesBattle (held by the current quest stage: it does not have the Battle keyword it prints) 1, until the end of the round
+    - then, if all of: (the current quest card has no printed keyword) and (the current quest card lacks the Battle keyword (printed or gained)) and (the current quest card lacks the Siege keyword (printed or gained)) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+(rendered pieces: 234 by template, 1 as JSON)

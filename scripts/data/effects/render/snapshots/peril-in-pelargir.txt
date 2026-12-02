@@ -295,4 +295,166 @@ Scenario piles that place cards with no record (quest: 05065 The Leaping Fish; q
     only if the card with code 05019 is not attached to a hero (it is in the staging area, on an enemy or out of play)
     - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
 
-(rendered pieces: 166 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 901901 Peril in Pelargir Nightmare
+
+901901:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+901901:A:2 (front): Forced: At the end of the combat phase, if Alcaron's Scroll is in the staging area, attach it to the enemy in play with the highest Defense.
+  901901:forced:1: Forced at the end of the phase
+    only if all of: (it is the Combat phase) and (there is a objective (any player controls) in the staging area only, named "Alcaron's Scroll" to choose) and (there is a enemy (any player controls) or in the staging area to choose)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the enemy in play (in the staging area or engaged) with the highest Defense becomes the picked card (the first player chooses among a tie; nothing is picked when there is no enemy in play)
+    - the objective in play with code 05019 leaves the hero, the enemy or the staging area it is on and attaches to the picked card, an enemy in play that may have attachments; it stays a claimed objective that no player controls, so it returns to the staging area when it is detached; with no such enemy nothing happens
+
+901901:A:3 (front): Forced: At the beginning of the refresh phase, if Alcaron's Scroll is attached to an enemy, place 1 progress token on that enemy.
+  901901:forced:2: Forced when a phase begins
+    only if all of: (it is the Refresh phase) and (there is a enemy (any player controls) or in the staging area, with an attachment named "Alcaron's Scroll" to choose)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, with an attachment named "Alcaron's Scroll"
+    - place 1 progress on the picked card
+
+901901:A:4 (front): If at any point there are 3 or more progress tokens on an enemy, that enemy has escaped with the scroll, and the players lose the game.
+  901901:constant:1: Constant
+    only if there is a enemy (any player controls) or in the staging area, with at least 3 progress on it to choose
+    - the players lose the game (an enemy has escaped with Alcaron's Scroll)
+
+901901:B:1 (back): Begin with the standard quest deck and encounter deck for the Peril in Pelargir scenario.
+  (inert: the engine applies it by rule, no record)
+
+901901:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+901901:B:3 (back): 4x Collateral Damage
+  (inert: the engine applies it by rule, no record)
+
+901901:B:4 (back): 2x Harbor Storehouse
+  (inert: the engine applies it by rule, no record)
+
+901901:B:5 (back): 3x Pickpocket
+  (inert: the engine applies it by rule, no record)
+
+901901:B:6 (back): 1x Harbor Thug
+  (inert: the engine applies it by rule, no record)
+
+901901:B:7 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Peril in Pelargir encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+901901:B:8 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 901902 Cunning Informant
+
+901902:A:1 (front): While Alcaron's Scroll is attached to a hero, Cunning Informant gets +3 Attack.
+  901902:constant:1: Constant
+    only if the card with code 05019 is attached to a hero, any player's
+    - this card: stat attack 3, while this card is in play
+
+901902:A:2 (front): During the encounter phase, if Alcaron's Scroll is attached to a hero, that hero's controller is considered to have +10 threat for the purpose of engagement checks.
+  901902:constant:2: Constant
+    only if all of: (it is the Encounter phase) and (the card with code 05019 is attached to a hero, any player's)
+    - each player (any player controls) with an attachment named "Alcaron's Scroll": stat engagementThreat 10, while this card is in play
+
+## 901903 Harbor Brute
+
+901903:A:1 (front): When Revealed: If Alcaron's Scroll is attached to an enemy, detach it from that enemy and attach it to Harbor Brute. Move all progress tokens from that enemy to Harbor Brute.
+  901903:whenRevealed:1: When revealed
+    only if there is a enemy (any player controls) or in the staging area, with an attachment named "Alcaron's Scroll" to choose
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, with an attachment named "Alcaron's Scroll"
+    - all the progress tokens on the picked card move to this card
+    - the objective in play with code 05019 leaves the hero, the enemy or the staging area it is on and attaches to this card, an enemy in play that may have attachments; it stays a claimed objective that no player controls, so it returns to the staging area when it is detached; with no such enemy nothing happens
+
+## 901904 Pelargir Ringleader
+
+901904:A:1 (front): Forced: When Pelargir Ringleader engages a player, return the topmost Brigand enemy in the encounter discard pile to play, engaged with that player.
+  901904:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - the topmost Brigand enemy in the encounter discard pile returns to play engaged with the acting player (it is not revealed; nothing when there is none)
+
+901904:A:2 (shadow): Shadow: Attacking enemy gets +2 Attack.
+  901904:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 2, until the end of the attack
+
+## 901905 Dockside Street
+
+901905:A:1 (front): While Dockside Street is in the staging area, enemies in the staging area cannot be damaged or optionally engaged.
+  901905:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) in the staging area only: stat cannotTakeDamage 1, while this card is in play
+    - each enemy (any player controls) in the staging area only: stat cannotBeOptionallyEngaged 1, while this card is in play
+
+901905:A:2 (front): Travel: Exhaust the hero with Alcaron's Scroll attached to travel here.
+  901905:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the line's choose step finds fewer cards than it must exhaust
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready hero (any player controls) with an attachment named "Alcaron's Scroll"
+    - exhaust the picked card
+
+## 901906 Pelargir Alley
+
+901906:A:1 (front): While Alcaron's Scroll is not attached to a hero, Pelargir Alley gets +3 Threat.
+  901906:constant:1: Constant
+    only if the card with code 05019 is not attached to a hero (it is in the staging area, on an enemy or out of play)
+    - this card: stat threat 3, while this card is in play
+
+901906:A:2 (shadow): Shadow: If the defending player controls a hero with Alcaron's Scroll attached, attach Alcaron's Scroll to the attacking enemy.
+  901906:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if there is a hero (you control) with an attachment named "Alcaron's Scroll" to choose: the objective in play with code 05019 leaves the hero, the enemy or the staging area it is on and attaches to the attacking enemy, an enemy in play that may have attachments; it stays a claimed objective that no player controls, so it returns to the staging area when it is detached; with no such enemy nothing happens
+
+## 901907 Bedlam in the Streets
+
+901907:A:1 (front): When Revealed: Each player must either remove a hero he controls from the quest or engage an enemy in the staging area. Each enemy engaged by this effect makes an immediate attack.
+  901907:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "remove" (only if there is a hero (you control) committed to the quest to choose):
+          - choose hero (you control) committed to the quest
+          - the last picked character is removed from the quest (it stays exhausted)
+        * option "engage" (only if there is a enemy (any player controls) in the staging area only to choose):
+          - choose enemy (any player controls) in the staging area only
+          - engage the picked card
+          - the picked card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
+
+901907:A:2 (shadow): Shadow: Attacking enemy gets +2 Attack.
+  901907:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 2, until the end of the attack
+
+## 901908 The Thieves' Ploy
+
+901908:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+901908:A:2 (front): When Revealed: If Alcaron's Scroll is attached to a hero, choose an enemy engaged with that hero's controller, if able. Attach Alcaron's Scroll to that enemy, then add 1 progress to that enemy.
+  901908:whenRevealed:1: When revealed
+    only if there is a hero (any player controls) with an attachment named "Alcaron's Scroll" to choose
+    - for each player, first player first:
+      - if there is a hero (you control) with an attachment named "Alcaron's Scroll" to choose: choose enemy (any player controls) engaged with you, chosen by the first player
+      - then, if all of: (there is a hero (you control) with an attachment named "Alcaron's Scroll" to choose) and (there is a enemy (any player controls) engaged with you to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): the objective in play with code 05019 leaves the hero, the enemy or the staging area it is on and attaches to the picked card, an enemy in play that may have attachments; it stays a claimed objective that no player controls, so it returns to the staging area when it is detached; with no such enemy nothing happens
+      - then, if all of: (there is a hero (you control) with an attachment named "Alcaron's Scroll" to choose) and (there is a enemy (any player controls) engaged with you to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 progress on the picked card
+
+## 901909 They're Getting Away!
+
+901909:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+901909:A:2 (front): When Revealed: If Alcaron's Scroll is attached to an enemy, choose one: either add 1 progress token to that enemy, or each card in the staging area gets +2 Threat until the end of the phase.
+  901909:whenRevealed:1: When revealed
+    only if there is a enemy (any player controls) or in the staging area, with an attachment named "Alcaron's Scroll" to choose
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "progress":
+        - choose enemy (any player controls) or in the staging area, with an attachment named "Alcaron's Scroll"
+        - place 1 progress on the picked card
+      * option "threat":
+        - every enemy and location in the staging area, now and arriving there later while the effect lasts: stat threat 2, until the end of the phase
+
+(rendered pieces: 272 by template, 0 as JSON)

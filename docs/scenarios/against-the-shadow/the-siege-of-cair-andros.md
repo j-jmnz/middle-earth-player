@@ -73,6 +73,22 @@ The statuses are those of the Readings bullet of `docs/scenarios/against-the-sha
 - `05076:B:3` (researched). With 4 or more victory points in the victory display The Last Battle gains Battle and loses Siege (the text overrides the printed keyword, as The Cross-roads, `faq.errata.06123`). Points are the Victory of the display's cards (Banks 1, Approach 2, Citadel 3, Lieutenant 3); removed or discarded cards count nothing; re-checked at every change. Not taken: chosen once when revealed. Basis: faq.errata.06123; faq.victory-display; rr.victory; F4, V18, VN (community only).
 - `05076:B:4` (literal). Defeating the last stage wins the game; the record is empty (the engine's rule).
 
+### Nightmare
+
+The Nightmare deck (902101 to 902108, records in `src/effects/authored/nightmare/the-siege-of-cair-andros.ts`). Sources: Vision of the Palantir (https://visionofthepalantir.com/2022/04/03/nightmare-the-siege-of-cair-andros/), Hall of Beorn text only. No official ruling names a card.
+
+- `902101:A:2` (recommended): player cards in the victory display count no victory points while the game lasts (flag `playerVictoryIgnored`, as 901301:A:2): the stage 5 test counts only encounter cards, and the app's score ignores them too. https://visionofthepalantir.com/2022/04/03/nightmare-the-siege-of-cair-andros/ says the points "are not counted towards the total"; the score half has no source.
+- `902102:A:2` (researched): while it is in play any part of the archery total may go on Battleground locations in play as damage tokens instead of on characters (flag `archeryToBattleground`); ats.cair-andros-location-damage; https://visionofthepalantir.com/2022/04/03/nightmare-the-siege-of-cair-andros/.
+- `902103:A:1` (recommended): when it attacks, the defending player names a Battleground location in play and all the damage of the attack goes there, the defender takes none; with none in play the damage goes to the defender (flags `damageToChosen` and `takesChosenDamage`). No source on who chooses or on stage 1B.
+- `902103:A:2` (recommended): when the attack destroys a character, the first player deals 2 damage to a Battleground location in play.
+- `902104:A:1` (researched): each shadow card dealt to it (an additional card too) gives +2 Defense until the end of the phase; https://visionofthepalantir.com/2022/04/03/nightmare-the-siege-of-cair-andros/.
+- `902104:A:2` (recommended): the defending player exhausts a ready character, and the attacker is dealt another shadow card whether or not one was exhausted (no "then"); faq.errata.01091.
+- `902105:A:1`, `902106:A:1`, `902107:A:1` (span-settled): the location is discarded, not explored, when its damage reaches 5, 4 or 6 (`damageReached`); each ready character of every player is exhausted; each player in order assigns 4 damage among his characters; the first player reveals 2 cards one at a time.
+- `902105:A:2` (recommended): the defending player chooses an additional attack after this one, or 10 damage on a Battleground location (not a choice with none in play).
+- `902106:A:2` (span-settled): +X Attack, X the damage on the active location (0 with none).
+- `902107:A:2` (recommended): while it is the active location each ally played from hand costs 1 more (`IncreaseCost`, as 02018:A:1); allies put into play by an effect are not affected.
+- `902108:A:2` (recommended): each enemy in play, staged or engaged, is dealt 2 shadow cards, then 2 damage goes to each Battleground location in play. `A:3` (span-settled): the defending player discards an attachment he controls.
+
 ## Table
 
 Each piece is made by a line above and drawn only while that line makes it; none is a control (no control types damage, resources, threat, progress or life). Code: `src/play/readouts/against-the-shadow/cair-andros.ts`, `src/play/cards/against-the-shadow/cair-andros-preview.ts`, `src/play/words/scenarios/against-the-shadow/cair-andros.ts`; test `src/play/scenarios/the-siege-of-cair-andros-table.test.ts`; the design system is `docs/design-system-table.md`, The Siege of Cair Andros' Battlegrounds and stages.

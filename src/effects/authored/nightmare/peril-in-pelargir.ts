@@ -13,7 +13,6 @@ const ENEMY_WITH_SCROLL: PickSpec = { type: "enemy", control: "any", staging: tr
 const SCROLL_ON_AN_ENEMY: Condition = { kind: "canPick", pick: ENEMY_WITH_SCROLL };
 const ANY_ENEMY: Condition = { kind: "canPick", pick: { type: "enemy", control: "any", staging: true } };
 const OWN_SCROLL_HERO: PickSpec = { type: "hero", control: "you", hasAttachment: { names: [SCROLL_NAME] } };
-const STAGED_THREAT_CARDS: PickSpec = { type: "card", control: "any", stagingOnly: true, enemyOrLocation: true };
 const OWN_COMMITTED_HERO: PickSpec = { type: "hero", control: "you", committed: true };
 const STAGED_ENEMY: PickSpec = { type: "enemy", control: "any", stagingOnly: true };
 
@@ -145,7 +144,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     ],
   },
 
-  // 901909 They're Getting Away! (Surge is a keyword). A:2: with the Scroll on an enemy, the first player chooses one: 1 progress on that enemy, or each card in the staging area that has Threat gets +2 Threat until the end of the phase (the cards there when this resolves).
+  // 901909 They're Getting Away! (Surge is a keyword). A:2: with the Scroll on an enemy, the first player chooses one: 1 progress on that enemy, or each enemy and location in the staging area gets +2 Threat until the end of the phase (a lasting effect: cards that enter the staging area later in the phase get it too).
   {
     id: "901909:whenRevealed:1",
     cardCode: "901909",
@@ -158,7 +157,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
         who: "firstPlayer",
         options: [
           { id: "progress", instructions: [{ verb: "Pick", pick: ENEMY_WITH_SCROLL }, { verb: "PlaceProgressOn", amount: 1, target: "picked" }] },
-          { id: "threat", instructions: [{ verb: "RaiseStagingThreat", amount: { count: STAGED_THREAT_CARDS, times: 2 }, until: "endOfPhase" }] },
+          { id: "threat", instructions: [{ verb: "ModifyStat", stat: "threat", amount: 2, until: "endOfPhase", target: "stagingCards" }] },
         ],
       },
     ],

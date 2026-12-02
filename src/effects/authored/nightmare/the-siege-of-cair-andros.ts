@@ -5,6 +5,7 @@ import type { Effect, PickSpec } from "../../../catalog/boundary.ts";
 // Rules: ats.cair-andros-location-damage, hon.archery, hon.battle, hon.siege, rr.damage, rr.defending-player, rr.shadow-effects, rr.victory, rr.step-6-4-2, rr.step-6-4-3, rr.cost, rr.discard (data/rules/entries.json).
 const BATTLEGROUND: PickSpec = { type: "location", control: "any", trait: "Battleground" };
 const OWN_CHARACTER: PickSpec = { type: "character", control: "you" };
+const OWN_READY: PickSpec = { type: "character", control: "you", state: "ready" };
 const ANY_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true };
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
@@ -35,10 +36,10 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     cardCode: "902103",
     lines: ["902103:A:2"],
     timing: "shadow",
-    instructions: [{ verb: "AfterAttack", instructions: [{ verb: "Pick", pick: BATTLEGROUND, when: { kind: "x", min: 1 } }, { verb: "DamageCard", amount: 2, target: "picked", when: { kind: "x", min: 1 } }] }],
+    instructions: [{ verb: "AfterAttack", instructions: [{ verb: "Pick", pick: { ...BATTLEGROUND, who: "firstPlayer" }, when: { kind: "x", min: 1 } }, { verb: "DamageCard", amount: 2, target: "picked", when: { kind: "x", min: 1 } }] }],
   },
 
-  // 902104 Orc Ravager. A:1: each time it is dealt a shadow card (an additional card too) it gets +2 Defense until the end of the phase. A:2 (Shadow): the defending player exhausts a character he controls, and the attacking enemy is dealt another shadow card.
+  // 902104 Orc Ravager. A:1: each time it is dealt a shadow card (an additional card too) it gets +2 Defense until the end of the phase. A:2 (Shadow): the defending player exhausts a ready character he controls (none: nothing), and the attacking enemy is dealt another shadow card.
   { id: "902104:forced:1", cardCode: "902104", lines: ["902104:A:1"], timing: "forced", trigger: "shadowDealtTo", subject: "self", instructions: [{ verb: "ModifyStat", stat: "defense", amount: 2, until: "endOfPhase", target: "self" }] },
   {
     id: "902104:shadow:1",
@@ -46,8 +47,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["902104:A:2"],
     timing: "shadow",
     instructions: [
-      { verb: "Pick", pick: OWN_CHARACTER, when: { kind: "canPick", pick: OWN_CHARACTER } },
-      { verb: "Exhaust", target: { kind: "picked" }, when: { kind: "canPick", pick: OWN_CHARACTER } },
+      { verb: "Pick", pick: OWN_READY, when: { kind: "canPick", pick: OWN_READY } },
+      { verb: "Exhaust", target: { kind: "picked" }, when: { kind: "canPick", pick: OWN_READY } },
       { verb: "DealShadowTo", target: "attacker" },
     ],
   },
