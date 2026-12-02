@@ -5911,6 +5911,793 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "905201",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1I8Mx7Nw7lKIB5OJ_49B6VtCiVU6AmiaQ&export=download&confirm=t",
+    "sha256": "6ac3e1f2fd6270cb7f5eb79fb015649e784b486d4c936664d3dd216a5c2c881d"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "While the active location is Underwater, encounter card effects cannot be canceled.",
+    "Forced: When the 'when revealed' effect on stage 2A resolves, Captain Sahír makes an immediate attack against each player in turn order, instead of only the first player."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905201",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1TARnD9rcLeegtSDeXCOCZ46jYCFH7EcN&export=download&confirm=t",
+    "sha256": "39db2263a4bd946552dbc2541737e6739993f8d6d15e275dfa0f5e8914bb3fdb"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Drowned Ruins scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Cursed Caverns / Twisting Hollow",
+    "1x Undersea Grotto / Dark Abyss",
+    "2x Throngs of Unfaithful",
+    "2x Soulless Cadaver",
+    "2x Drowned Cave",
+    "3x Into the Abyss",
+    "1x Tangling and Grasping",
+    "2x Sea-scorpion",
+    "2x Cave Eel",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Drowned Ruins encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 13,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-drowned-ruins.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905202",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1FfcAd2YUYui_J9kha5DlPWJ2ppFjG4VV&export=download&confirm=t",
+    "sha256": "f982dd7f1aa15a139544bc3ad30f60a894eb0c8b0102ebc5a4eafae22bd775ba"
+   },
+   "lines": [
+    "While Overgrown Passage is the active location, heroes cannot gain resources.",
+    "Response: After you travel to Overgrown Passage, you may flip it to its Underwater side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905203",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1upvLaWdgkowjyVH7qYYw6LNnoKEIFn4A&export=download&confirm=t",
+    "sha256": "16d5f51970723361b6565ff74e716a33ffe9e495926c4cf3653213e5df4d7541"
+   },
+   "lines": [
+    "Forced: When faced with the option to travel, if you do not choose to travel a location named Sharp Precipice, you must raise each player's threat by 3.",
+    "Forced: After you travel to Sharp Precipice, flip it to its Underwater side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905204",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1KHLPOtM4NIOp54YEjW1c1LfTbKkIFier&export=download&confirm=t",
+    "sha256": "2bcf2d3a35b30225c87f6f5cc67f87075662e2ee25e13841e3d2c9edbba4ba45"
+   },
+   "lines": [
+    "While Jagged Cavern is the active location, the first treachery card revealed each round gains doomed 1 and surge.",
+    "Forced: If Jagged Cavern is the active location at the end of the quest phase, each player must discard each card in his or her hand. Then, you may flip Jagged Cavern to its Grotto side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905205",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=196HszHGkDH1knxRbXhe8uxZVcMfHgKaO&export=download&confirm=t",
+    "sha256": "908378a56f1b6204161cfb1d5de661f81e1f276a8f4c868db6b80c090c95a28d"
+   },
+   "lines": [
+    "While Submerged Crawlway is the active location, deal each engaged enemy 1 additional shadow card at the beginning of the combat phase.",
+    "Forced: If Submerged Crawlway is the active location at the end of the quest phase, each player must search the encounter deck and discard pile for an enemy and add it to the staging area. Then, you may flip Submerged Crawlway to its Grotto side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905206",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ixBtlPYDG6FItru-AnLMFDnK7oG_bvMr&export=download&confirm=t",
+    "sha256": "3c502f3a3c63ba588f8551a5e8c8be8c93dec0222890b7967493010ccccd31b1"
+   },
+   "lines": [
+    "When Revealed: If the active location is Underwater, return each other Submerged Dead in the encounter discard pile to the staging area.",
+    "Shadow: If the active location is Underwater, put Submerged Dead into play in the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905207",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=16VBxHoauaQ9hlxEz7wFyW9Iw8l16FVcb&export=download&confirm=t",
+    "sha256": "d51132d493e55374b6ff6c2fe20d989c0b3700e4abd15ade7992caf48d736ba1"
+   },
+   "lines": [
+    "Great Shark gets +1 Threat, +1 Attack, and +1 Defense for each Underwater location in the victory display.",
+    "Great Shark cannot be engaged or damaged unless the active location is Underwater.",
+    "Forced: At the beginning of the encounter phase, return Great Shark to the staging area unless the active location is Underwater."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905208",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1WB-O8p3wxIBezu2uDwNMZrM_hHx7FV14&export=download&confirm=t",
+    "sha256": "55cf62d74f25fbb6ffd1af015f36d5b76ce89f1377bc2f2a973a22ff5ecf0b3b"
+   },
+   "lines": [
+    "For each point of excess damage dealt by Undersea Cave Troll (damage that is dealt beyond the remaining hit points of the character damaged by its attack) discard 1 resource from one of your objective-allies or from one of your heroes' resource pools."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905209",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ltAO7Lw8PdQjE6eLXa12tcigRqCx1Xs9&export=download&confirm=t",
+    "sha256": "e948c46b88369de9c6856ee74dbe8b67d0b5d1e8bb081b457b5a80770683e8ac"
+   },
+   "lines": [
+    "If Flooded Caverns is in the staging area and the active location is Underwater, add that location's Threat to the Threat of Flooded Caverns.",
+    "Forced: If Flooded Caverns is the active location at the end of the quest phase, return an Underwater location from the victory display to the bottom of the Grotto deck, Grotto side faceup. Then, return Flooded Caverns to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905210",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1x0HPeLlzcQkD7dFXqTLRRSZO-nJPzhtR&export=download&confirm=t",
+    "sha256": "7f91b765299a4193e15cd541a26a02c36f45b27d1de400e997cddc6b1fc5e33d"
+   },
+   "lines": [
+    "When Revealed: Until the end of the quest phase, each ally gets -1 Willpower. If the active location has the Grotto trait, remove all progress from it and flip it to its Underwater side.",
+    "Shadow: If the active location is Underwater, treat this attack as if it were undefended."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905211",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ooOMip0rZvrRh34brJc-ciI9JanOX53A&export=download&confirm=t",
+    "sha256": "47f1e8138c58af66ae34ca3deb908bdb06ffcbcf360fcbd81926720322f79150"
+   },
+   "lines": [
+    "When Revealed: If the active location is Underwater, choose a number and raise each player's threat by that number. No more than X progress may be placed on Underwater locations this phase, where X is twice the chosen number. If the active location is not Underwater, Sulfur Cloud gains surge."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905301",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1m0Z39hQlkZopMjCGTLvjNmZz-YPs4HGS&export=download&confirm=t",
+    "sha256": "096639461e899b6382a17c18d5b2ef3d2d8686a449e4fc509a368e897c562c8b"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Setup: When choosing a Dol Amroth objective to put into play during setup, players must choose randomly among all 6 Dol Amroth objectives.",
+    "Raider Flagship cannot guard objectives.",
+    "While any player is engaged with Raider Flagship, no more than 5 progress can be placed on the current quest each round."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905301",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=12fmoAf41miSmXs8XLuXtdWJ0XMG3Y3su&export=download&confirm=t",
+    "sha256": "55901c8de9e3eb8aaf44656ac4dd912af6518efbb1ea861369570b770e90e8a4"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the A Storm on Cobas Haven scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "2x Belfalas Islet",
+    "2x Cobas Haven",
+    "2x Fog Bank",
+    "2x Corsair Skirmisher",
+    "1x Ramming Speed!",
+    "2x Corsair Infiltrator",
+    "1x Cunning Pirate",
+    "1x Umbar Raider",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard A Storm on Cobas Haven encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.",
+    "Wheel*: Some cards in the A Storm on Cobas Haven Nightmare Deck have Sailing success symbols (Wheel) with an asterisk (*) next to them. This indicates that the card has a Forced effect which will trigger when the card is discarded during a Sailing test."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/a-storm-on-cobas-haven.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 13,
+     "reason": "Rules reminder for the asterisk on the deck's Sailing symbols: the Forced effect of each starred card is its own line."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905302",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1kGlh_EaYuS6pQqwMN0R9xRBr0JtN0LLw&export=download&confirm=t",
+    "sha256": "e5b3e79a839c74fb0f6138f839e302799c2a574d300333f66916d0b1dde69b9a"
+   },
+   "lines": [
+    "Guarded.",
+    "If Aearlang is free of encounters, add it to the staging area, controlled by the players.",
+    "Action: Exhaust Aearlang to ready a hero. Any player may trigger this action."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905303",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1M7kLx3NH-UOHH21MgLRxWwTuq7RIcdJj&export=download&confirm=t",
+    "sha256": "3e8ec5e9f1cf26a50bc451663f3f39876a2cbf2c55848340270b3942266db5d5"
+   },
+   "lines": [
+    "Guarded.",
+    "If Docks of Dol Amroth is free of encounters, add it to the staging area, controlled by the players.",
+    "Action: Exhaust Docks of Dol Amroth to heal 2 damage from a Ship objective. Any player may trigger this action."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905304",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1swfb742ifsNp-FptEe1P1M8jrwWMt_gk&export=download&confirm=t",
+    "sha256": "046b5858a2e27d94ee65ff6553eb773e61ec9792a5263f6031cd3b955c14e22b"
+   },
+   "lines": [
+    "Cannot have attachments.",
+    "Forced: After Ramming Ship engages you, it gets +4 Attack until the end of the round.",
+    "Shadow: Put the top card of Corsair deck into play engaged with you and deal it a shadow card."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905305",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1DRc-jMwecu8LDiAu-sS7sX8BpovNroP7&export=download&confirm=t",
+    "sha256": "4ca3aa0ca3504b9fa1f98ab3372b0f799952de8abc360554ee8e2ffff365b23f"
+   },
+   "lines": [
+    "Forced: When Fang of Sahír engages you, either deal 3 damage to a Ship objective you control, or Fang of Sahír makes an immediate attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905306",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1enjKTmTLebblXYRJ5L9ezehyElkPKtQn&export=download&confirm=t",
+    "sha256": "64c7c4d11eb608cb02745332aa9eb6b7be2c3fe544c99c7e0e3ec8b8cd164231"
+   },
+   "lines": [
+    "While City Under Siege is in the staging area, it gains archery 2, and damage from the archery keyword must be applied to Ship objectives.",
+    "Shadow: If attacking enemy is guarding an objective, return it to the staging area after this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905307",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1rukVAw31T0klMdRj1tkTwt81Gx60NZWj&export=download&confirm=t",
+    "sha256": "69c2fbb77b76f089800de99fb491158142179eb2551ac568eb4076fdf32290b5"
+   },
+   "lines": [
+    "Sea-wall gets +2 Threat and +2 quest points for each objective guarded by an encounter card.",
+    "Shadow: Attacking enemy gets +1 Attack for each objective guarded by an encounter card."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905308",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1vOA5kKv2MuEyTaKpg_7zl29ew6Dq42Pl&export=download&confirm=t",
+    "sha256": "18da9cbd7e0181359f342c8dbaf78c72d4649c81f9113d6c10b62352c2dfeaa0"
+   },
+   "lines": [
+    "While War-torn Waters is in the staging area, it gains: \"Forced: At the end of the quest phase, if War-torn Waters is not guarding an objective and there is an unguarded objective in the staging area, attach War-torn Waters to that objective, guarding it.\"",
+    "Travel: Deal 2 damage to each Ship objective to travel here."
+   ],
+   "inert": [],
+   "misprints": [
+    {
+     "line": 1,
+     "printed": "While War-torn Waters is in the staging area, it gains: \"Forced: At the end of the quest phase, if War-torn Waters is not guarding an objective and there is an unguarded objective in the staging area, attach War-torn Waters to that objective, guarding it."
+    }
+   ],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905309",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Gsi_2hfBsBal7suJrqeR-cnT10E9A_jV&export=download&confirm=t",
+    "sha256": "e4466f958646b6a632e053b9deb8ca59deef7ee4008256e37ca4018269815af2"
+   },
+   "lines": [
+    "When Revealed: Attach to a Ship objective. (Counts as a Condition attachment with the text: \"During sailing tests, for each Wheel symbol found, cancel it unless you deal 1 damage to attached objective. Action: Exhaust 3 characters you control to discard Broken Rudder.\")",
+    "*Forced: After this Sailing test ends, attach Broken Rudder to a Ship objective committed to that test."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905310",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1hNk7oFXxM09ZhPItv7iU4plEpYqXgYAt&export=download&confirm=t",
+    "sha256": "7b39637c1a119b2ed3282438a1e775fa23326f28c05570fdcc709bb0705ba1ec"
+   },
+   "lines": [
+    "When Revealed: Attach to a Ship objective. (Counts as a Condition attachment with the text: \"Attached objective cannot ready. Action: Exhaust 3 characters you control to discard Grappled!\")",
+    "Shadow: If defending character is a Ship, attach Grappled! to it."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905401",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ZZ38wfqdpkDZKU2SzvlyrZiMtV9QptfS&export=download&confirm=t",
+    "sha256": "c844ee0e35284d0b0aabfb5949a4189817355f622440fb6497dd96fef36f970f"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Forced: When the 'when revealed' effect on stage 2B resolves, also search the encounter deck and discard pile for each copy of Umbar Bridge and each copy of Inspiring Fury and shuffle them into the second encounter deck.",
+    "Forced: When the 'when revealed' effect on stage 3A resolves, also search the encounter deck for The Cursed Sword and attach it to the set-aside Captain Sahír."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905401",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1x9q2LIYTwdXYF1SMYpz4cLOKU8snbBlh&export=download&confirm=t",
+    "sha256": "c3a5e347c77775a9be71e88199e4944d0b6dde7fa087e0b748365f9776791192"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The City of Corsairs scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "2x Corsair Infiltrator",
+    "2x Fog Bank",
+    "2x Starlit Sea",
+    "2x Scouting Ship",
+    "2x Serpent's Tail",
+    "1x Streets of Umbar",
+    "During setup, players are instructed to set The City of Corsairs encounter set aside, out of play. After doing so, shuffle the encounter cards in this Nightmare Deck that have The City of Corsairs encounter set icon into the set aside The City of Corsairs encounter set. Then, use the encounter cards in this Nightmare Deck that have the Coast of Umbar encounter set icon to build the standard encounter deck and Corsair deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.",
+    "Wheel*: Some cards in The City of Corsairs Nightmare Deck have Sailing success symbols (Wheel) with an asterisk (*) next to them. This indicates that the card has a Forced effect which will trigger when the card is discarded during a Sailing test."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-city-of-corsairs.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-city-of-corsairs.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-city-of-corsairs.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-city-of-corsairs.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-city-of-corsairs.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-city-of-corsairs.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-city-of-corsairs.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-city-of-corsairs.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-city-of-corsairs.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-city-of-corsairs.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "Rules reminder for the asterisk on the deck's Sailing symbols: the Forced effect of each starred card is its own line."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905402",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1zsI8ZcyyY-FSEz2VtipQdqZZt1bip36i&export=download&confirm=t",
+    "sha256": "77935415c3f4195a12d05349f1976f66bbdfba712cf4afe17adba80ac48ba87d"
+   },
+   "lines": [
+    "Boarding 2.",
+    "Forced: After you shift your heading on-course, Patrol Ship gets -40 engagement cost this round.",
+    "*Forced: After Patrol Ship is discarded from the encounter deck during a Sailing test, cancel all Wheel symbols found unless you add it to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905403",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1lVLnehXL4Xy9vgoD2kji7eKfxyioOWwe&export=download&confirm=t",
+    "sha256": "2502545a2dcc9a25f222738e5327b834dfb3d5844abf8f57eb49d9e42e505e98"
+   },
+   "lines": [
+    "While Corsair Loyalist has 4 or more resources on it, its attacks are considered to be undefended.",
+    "Shadow: If attacking enemy is a Raider, either add 2 resources to attacking enemy, or attacking enemy makes an additional attack after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905404",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1MgVZGf5Z9jQU2xFBOV3f0re3HWkWeI9Y&export=download&confirm=t",
+    "sha256": "f1ef0a2df3f8083d8f208bb0e58c3673e2220033236971297d693008bf61dba1"
+   },
+   "lines": [
+    "While Walls of Umbar is in the staging area, it gains: \"Forced: After a player commits an ally to a Sailing test, raise his or her threat by 1.\"",
+    "*Forced: After Walls of Umbar is discarded from the encounter deck during a Sailing test, raise each player's threat by 1 for each ally he or she committed to that test."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905405",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1iI0636w0n2Q4drSU3XWpZxcKVLGJhk9U&export=download&confirm=t",
+    "sha256": "f77b4a7cd034a719742e30aeffa99a6e856ea1d70f162f14cce2cbbd9f65437d"
+   },
+   "lines": [
+    "While Umbar Bridge is in the staging area, cancel the first X progress that would be placed on the current quest each round, where X is the highest number of resources on a Raider enemy in play.",
+    "Travel: Reduce the engagement cost of each Corsair enemy to 0 until the end of the round."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905406",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Qt4r_J-mfVFUyDKElGtVTyYHCVk0omlA&export=download&confirm=t",
+    "sha256": "4490ca74ccf6d9bee4449b8d17465df8d06a1122911e8006a87f9ec9a6c8882c"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Deal Inspiring Fury to the enemy with the highest Attack, as a shadow card.",
+    "Shadow: Shuffle the encounter discard pile into the encounter deck and deal attacking enemy 3 additional shadow cards. During this attack, shadow effects cannot be canceled."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905407",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1gvMoMEMATfp_OiEc3FhmZT9UDANhXUfw&export=download&confirm=t",
+    "sha256": "564c0e2c895e6365bb7c13a9038c1592d0e1cab4c3d028c90e5fd744b5c0b026"
+   },
+   "lines": [
+    "Cannot be discarded by player card effects.",
+    "The Cursed Sword counts as a Weapon attachment with the text: \"Forced: After Captain Sahír attacks and deals excess damage, assign that excess damage to Captain Sahír as resources. (Limit once per round.)\""
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905408",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Yj3R5Xv4e-UyUC5MwO92Nup5QHxEl2Zz&export=download&confirm=t",
+    "sha256": "1044ce30adcd18afae3be505bc1956814a493d0b8904d0a9980c0a3e35ed7264"
+   },
+   "lines": [
+    "Forced: At the end of the encounter phase, if Umbar Patrol is in the staging area, add 2 resources to the Raider enemy with the most resources on it.",
+    "Shadow: Add 1 resource to each Raider enemy engaged with you."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905409",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1n803Vn95QfS9SOEtlFaZJPaGCcKjYztZ&export=download&confirm=t",
+    "sha256": "df83ef067fad02d55ebce917c1e726a33057e151a5c55fe859ed6ecb71450174"
+   },
+   "lines": [
+    "When Revealed: Discard cards from the top of the encounter deck until a Raider enemy is discarded. Add that enemy to the staging area and place 3 resources on it.",
+    "Shadow: If attacking enemy is a Raider, after this attack ends, add 1 resource to attacking enemy for each damage dealt by this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905410",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1MJrFC4wfXtYYvqniGBOXcEm-vuoiOx_Y&export=download&confirm=t",
+    "sha256": "49680629598183598bed5355613102b193a39a473d6876b7efbbee938f0d10bc"
+   },
+   "lines": [
+    "When Revealed: Each player deals 2 damage to an ally he or she controls. For each ally destroyed by this effect, place resources on a Raider enemy in play equal to that ally's resource cost.",
+    "Shadow: Discard an attachment you control. If attacking enemy is a Raider, add resources to it equal to that attachment's printed cost."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }
