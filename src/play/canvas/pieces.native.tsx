@@ -6,7 +6,8 @@ import { Circle, DashPathEffect, FilterMode, Group, Image, Line, MipmapMode, Pat
 import type { ReactElement } from "react";
 
 import { cardCorner } from "../../ui/card-corner.ts";
-import { chipText, moreText, MUST_COMMIT_WORD, type CardEffects } from "../cards/card-effects.ts";
+import { chipText, moreText, type CardEffects } from "../cards/card-effects.ts";
+import { MUST_COMMIT_WORD } from "../cards/flags/card-flags.ts";
 import { SPHERE_TINT, type IconName } from "../../ui/icon-map.ts";
 import { ICONS } from "../../ui/icons/generated.ts";
 import { PEEK, type CardSlot, type Rect } from "../layout/layout.ts";
@@ -377,6 +378,15 @@ export function Badges({
           {contrast ? <RoundedRect x={px + 2 * s} y={top} width={width} height={pill} r={pill / 2} color={t.night} style="stroke" strokeWidth={1.5 * s} /> : null}
           <BadgeIcon name={item.flag.icon} x={px + 5 * s} y={top + 2 * s} size={11 * s} color={t.onAccent} images={images} />
           <Text x={px + 18 * s} y={top + 11.5 * s} text={MUST_COMMIT_WORD} font={fonts.badge} color={t.onAccent} />
+        </Group>
+      );
+    }
+    if (item.kind === "flag" && item.flag.kind === "note") {
+      // A fact that bars nothing: the icon in bone on a night pill, not struck through.
+      return (
+        <Group key={`f${item.flag.flag}`}>
+          <RoundedRect x={px + 2 * s} y={top} width={pill + 4 * s} height={pill} r={pill / 2} color={t.night} />
+          <BadgeIcon name={item.flag.icon} x={px + 5 * s} y={top + 2 * s} size={11 * s} color={t.bone} images={images} />
         </Group>
       );
     }

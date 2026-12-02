@@ -9,7 +9,7 @@ import type { ReduceContext, ScenarioState } from "../../src/rules/engine/reduce
 import { attachmentTargets } from "../../src/rules/player/planning.ts";
 import { holdCaptive } from "../../src/rules/families/captives/index.ts";
 import { guardWith } from "../../src/rules/families/objectives/guard.ts";
-import { setActive } from "../../src/rules/families/island/map.ts";
+import { setActive, syncIsland } from "../../src/rules/families/island/map.ts";
 import { syncConstants } from "../../src/rules/interpret/constants.ts";
 import { markSideQuests } from "../../src/rules/families/wilderland/night-quest.ts";
 import { markProgressNoted } from "../../src/rules/families/angmar/progress.ts";
@@ -330,7 +330,8 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
     const spawned = spawn(state, code, { zone: "staging" });
     state = takeControlOfLocation(spawned.state, { verb: "TakeControlOfLocation", card: "self" }, { seat: spawned.state.firstPlayer, sourceId: spawned.id }, ctx);
   }
-  if (layout.island) state = withIsland(state, layout.island, cards);
+  // The cells next to the marker stand in the staging area, as the Setup and every move leave them (syncIsland).
+  if (layout.island) state = syncIsland(syncConstants(withIsland(state, layout.island, cards), ctx), ctx);
   if (options.round != null) state = { ...state, round: options.round };
   return { state: syncConstants(state, ctx), ctx, hero: first.id, hero2: secondHero.id, seat1Hero, definition, cards };
 }

@@ -4,7 +4,8 @@
 import { Circle, Group, Image, Line, RoundedRect, Text, type SkFont, type SkImage, vec } from "@shopify/react-native-skia";
 
 import { cardCorner } from "../../ui/card-corner.ts";
-import { chipText, moreText, MUST_COMMIT_WORD, type CardEffects, type CombatNumber } from "../cards/card-effects.ts";
+import { chipText, moreText, type CardEffects, type CombatNumber } from "../cards/card-effects.ts";
+import { MUST_COMMIT_WORD } from "../cards/flags/card-flags.ts";
 import { DETERMINED_WORD } from "../words/scenarios/angmar/wastes-table.ts";
 import { BLANK_WORD } from "../words/card-bars.ts";
 import { CHAMPION_WORD } from "../words/scenarios/haradrim/umbar-table.ts";

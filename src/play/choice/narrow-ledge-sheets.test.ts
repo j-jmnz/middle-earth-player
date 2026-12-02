@@ -8,6 +8,7 @@ import { reduce } from "../../rules/engine/reduce.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { windowSheet } from "./bar-sheets.ts";
+import { highlightKeys } from "../canvas/highlight-of.ts";
 import { commitLimitWords } from "./commit-limit.ts";
 import { tap, type Choice, type TapContext } from "./table-choice.ts";
 
@@ -29,13 +30,22 @@ describe("the commit window under Narrow Ledge (905602:A:1)", () => {
     const full = commitLimitWords(state, made.ctx, sheet, [hero1 ?? "", hero2 ?? "", ally1 ?? ""], names);
     expect(full?.note).toContain("(3 picked)");
     expect(full?.refused.length).toBeGreaterThan(0);
-    expect(full?.refused[0]?.reason).toBe("A player cannot commit that many characters to the quest");
+    expect(full?.refused[0]?.reason).toBe("Narrow Ledge: each player commits no more than 3 characters");
   });
 
   it("905602:A:1 a tap on a 4th character is refused with the engine's words, and the 3 picked are a set the reducer accepts", () => {
     const three: Choice = { ...key, ids: [hero1 ?? "", hero2 ?? "", ally1 ?? ""] };
-    expect(tap(sheet, three, ally2 ?? "", context)).toEqual({ kind: "refused", reason: "A player cannot commit that many characters to the quest" });
+    expect(tap(sheet, three, ally2 ?? "", context)).toEqual({ kind: "refused", reason: "Narrow Ledge: each player commits no more than 3 characters" });
     expect(reduce(state, { type: "Commit", cardIds: [...three.ids] }, made.ctx).ok).toBe(true);
+  });
+
+  it("905602:A:1 dims the refused characters on the table as the tray lists their rows", () => {
+    const three: Choice = { ...key, ids: [hero1 ?? "", hero2 ?? "", ally1 ?? ""] };
+    const limit = commitLimitWords(state, made.ctx, sheet, three.ids, names);
+    const refused = limit?.refused.map((row) => row.id) ?? [];
+    expect(refused).toContain(ally2);
+    const keys = highlightKeys({ game: state, seat: 0, sheet, choice: three, panel: false, refused });
+    expect(keys.muted.split(",")).toEqual(expect.arrayContaining(refused));
   });
 
   it("905602:A:1 says nothing in a game with no limit", () => {

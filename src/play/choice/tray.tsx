@@ -104,6 +104,7 @@ export function ChoiceTray({
   onRead,
   onStep,
   refusedRows,
+  limitLine,
 }: {
   open: boolean;
   sheet: Sheet;
@@ -117,6 +118,8 @@ export function ChoiceTray({
   onStep?: ((id: string, delta: 1 | -1) => void) | null;
   // Rows of the sheet the rules refuse now (a commit's allies past the limit): listed as refused, not as choices.
   refusedRows?: readonly Unavailable[];
+  // The limit a commit holds and the count picked, a line above the rows.
+  limitLine?: string | null;
 }) {
   const s = useUiScale();
   // A phone screen reader hears each row as a radio, a checkbox, a button or an adjustable share (tray-logic.ts, tileRole); no one else does.
@@ -148,6 +151,11 @@ export function ChoiceTray({
           the table canvas under the command column, whose drag (6 pt) starts before the list scrolls and cancels it. Its own handler
           makes the list the touch's target, so a swipe on the rows scrolls them and a tap still picks one. */}
       <ScrollView style={{ flexGrow: 0, flexShrink: 1, minHeight: tiles.length > 0 ? trayRoom(small, fontScale) * s + ringRoom(s) : 0 }} contentContainerStyle={ringScroll(s).content} showsVerticalScrollIndicator={false} nestedScrollEnabled scrollEventThrottle={32} onLayout={(event) => setMore(measure(measured, { viewport: Math.round(event.nativeEvent.layout.height) }))} onContentSizeChange={(_width, height) => setMore(measure(measured, { content: Math.round(height) }))} onScroll={(event) => setMore(measure(measured, { y: Math.round(event.nativeEvent.contentOffset.y) }))}>
+        {limitLine ? (
+          <View testID="sheet-limit" accessible accessibilityLabel={limitLine} className={`${dense ? "mb-1" : "mb-1.5"} px-2 py-0.5`}>
+            <Text className="text-label font-medium text-bone">{limitLine}</Text>
+          </View>
+        ) : null}
         {tiles.map((tile) => {
           const share = shareFor(shown, picked, tile.id);
           const readId = tile.readId;

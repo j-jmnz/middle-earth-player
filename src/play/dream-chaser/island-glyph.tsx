@@ -1,4 +1,4 @@
-// The small 5 × 3 glyph of the Island Map (docs/design-system-table.md, The Island Map): the fifteen locations as cells with the one a travel row or a staging card names lit, and the marker's cell ringed when it is told.
+// The small glyph of the Island Map (docs/design-system-table.md, The Island Map), the map's columns (five, or six on the Nightmare map) by three rows: the locations as cells with the one a travel row or a staging card names lit, and the marker's cell ringed when it is told.
 // Drawn in a travel row of the choice tray; the staging card wears the same mark on the canvas (canvas/pieces.native.tsx, PlaceMarkView). Decoration: the row's words say the place.
 import { View } from "react-native";
 
@@ -7,7 +7,7 @@ import { useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { withAlphaHex } from "../../ui/tokens.ts";
 
-/** The glyph's cell size and gap (logical points at Medium): 5 across, 3 down. */
+/** The glyph's cell size and gap (logical points at Medium): as many across as the map has columns, 3 down. */
 export const GLYPH = { cell: 6, gap: 1.5 } as const;
 
 export function PlaceGlyph({ mark, surface }: { mark: PlaceMark; surface: "night" | "paper" }) {

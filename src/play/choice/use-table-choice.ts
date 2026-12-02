@@ -56,6 +56,8 @@ export type TableChoice = {
   unavailable: readonly Unavailable[];
   // The rows of a commit the tray lists as refused, no longer as choices (commit-limit.ts).
   refusedRows: readonly Unavailable[];
+  // The limit a commit holds, with the count picked, as its own line on the tray (commit-limit.ts).
+  limitLine: string | null;
   readout: Readout | null;
   highlight: TableHighlight;
   // What the reader table needs besides the highlight; null with no phone screen reader on, so the canvas gets nothing new.
@@ -182,7 +184,9 @@ export function useTableChoice({
   // does not draw the table again (docs/architecture.md, State). Card ids carry no commas.
   // The board glows, dims and marks the sheet's own cards whenever any of them is drawn on the table, the tray open or not (boardUnlit).
   const shown = tappedCopy?.key === sheet.key ? tappedCopy : null;
-  const { glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey } = highlightKeys({ game, seat: acting, sheet, choice, panel: boardUnlit(panel, sheet, onTable), shown });
+  // A table that limits the allies or the characters a commit may hold adds what is picked to the note and lists the rows it refuses (commit-limit.ts).
+  const limit = commitLimitWords(game, ctx, sheet, choice.ids, names);
+  const { glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey } = highlightKeys({ game, seat: acting, sheet, choice, panel: boardUnlit(panel, sheet, onTable), shown, refused: limit?.refused.map((row) => row.id) ?? [] });
   const highlight = useMemo((): TableHighlight => highlightOf({ glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey }), [glow, pickedKey, share, dim, markKey, mutedKey, keepKey]);
   const fightNow = fightPreview(game, sheet, choice);
   const fightKey = fightNow ? `${fightNow.enemyId}:${fightNow.kind}:${fightNow.ids.join(",")}` : "";
@@ -191,8 +195,6 @@ export function useTableChoice({
   const raised = live ? playedCard(live.sheet) : null;
   // A reader hears the sheet's own sentence for it where the visible note names a glow or a drag (sheet-types.ts, readerNote).
   const headed = headerOf(sheet, game);
-  // A table that limits the allies a commit may hold adds what is picked to the note and lists the ally rows it refuses (commit-limit.ts).
-  const limit = commitLimitWords(game, ctx, sheet, choice.ids, names);
   const noted = readerMode && sheet.kind !== "outcome" && sheet.readerNote ? { ...headed, note: sheet.readerNote } : headed;
   const baseHeader = limit ? { ...noted, note: [noted.note, limit.note].filter(Boolean).join(" ") } : noted;
   // While stops are on, the eyebrow says so first (a long eyebrow is cut at its end): the table passes some windows.
@@ -411,6 +413,7 @@ export function useTableChoice({
     picked: pickedWords(sheet, choice, names),
     unavailable: sheet.kind === "pick" ? (sheet.unavailable ?? []) : [],
     refusedRows: limit?.refused ?? NONE,
+    limitLine: limit?.note ?? null,
     readout,
     highlight,
     raised,

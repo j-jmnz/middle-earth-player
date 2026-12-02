@@ -28,6 +28,8 @@ describe("the Dream-chaser Nightmare dials", () => {
     const none = dials("the-drowned-ruins", {}, ["underwaterProgressLimit", 1]);
     expect(none.all[0]).toMatchObject({ value: 0, limit: 0 });
     expect(none.all[0]!.warn).toMatchObject({ level: "near" });
+    // A limit of 0 says plainly that nothing can be placed.
+    expect(none.all[0]).toMatchObject({ limitWords: "No progress can be placed on Underwater locations this phase", note: "No progress can be placed on Underwater locations this phase." });
   });
 
   it("905301:A:4 shows the progress placed on the current quest this round against the cap of 5 while a player is engaged with Raider Flagship", () => {
@@ -43,7 +45,7 @@ describe("the Dream-chaser Nightmare dials", () => {
   it("905405:A:1 shows the progress Umbar Bridge has canceled this round against the first X, the most resources on a Raider", () => {
     expect(dials("the-city-of-corsairs", {}).all).toEqual([]);
     const some = dials("the-city-of-corsairs", {}, ["questProgressCancel", 3], ["questProgressCancelled", 1]);
-    expect(some.all[0]).toMatchObject({ id: "cancel", value: 1, limit: 3, limitWords: "The first 3 progress on the current quest is canceled each round" });
+    expect(some.all[0]).toMatchObject({ id: "cancel", label: "Bridge", value: 1, limit: 3, limitWords: "The first 3 progress on the current quest is canceled each round" });
     expect(some.all[0]!.warn).toBeUndefined();
     const done = dials("the-city-of-corsairs", {}, ["questProgressCancel", 3], ["questProgressCancelled", 3]);
     expect(done.all[0]!.warn).toMatchObject({ level: "near" });

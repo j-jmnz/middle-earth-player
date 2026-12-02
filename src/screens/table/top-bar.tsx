@@ -23,7 +23,7 @@ import { dialProps, type TableDial } from "../../play/readouts/dials";
 import { defenseLimitWords } from "../../play/words/scenarios/fortress";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
-import { BAR_PAD, chipCompact, dialZones, DIAL_GAP, keepWidest, dialBoxOf, dialScale, EDGE_FADE, HEADING_BADGE_OVER, headingCompact, headingOffset, railWide, scrollCue, TOP_BAR, warnedDialId } from "../../play/chrome/top-bar-layout";
+import { BAR_PAD, chipCompact, dialZones, DIAL_GAP, keepWidest, dialBoxOf, dialScale, EDGE_FADE, HEADING_BADGE_OVER, headingCompact, headingOffset, railWide, scrollCue, seatDialId, TOP_BAR, warnedDialId } from "../../play/chrome/top-bar-layout";
 import { UiScaleContext, useUiScale } from "../../ui/ui-scale";
 
 export { TOP_BAR };
@@ -150,7 +150,7 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
   const mapCompact = chipHere && bar.width > 0 && dials > 0 && chipCompact(bar.width - 2 * BAR_PAD, dials - chipW - DIAL_GAP * s, s, center, island?.cols);
   // While the dials scroll, the row keeps the Heading dial whole in the zone, clear of the fade (headingOffset).
   // A dial that warns (the one that says the players lose) is kept whole before any other, a critical one first and then a near one; else the Heading dial; else a scenario dial that is the current stage of several.
-  const warnedId = warnedDialId(scenario);
+  const warnedId = warnedDialId(scenario, hands ?? NO_HANDS);
   const warnedBox = warnedId != null ? boxes.get(warnedId) : undefined;
   const headingKept = heading != null ? headingBox : undefined;
   const currentId = scenario.find((dial) => dial.current)?.id;
@@ -190,7 +190,8 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
               const hand = (hands ?? NO_HANDS).find((entry) => entry.seat === threat.seat);
               const seatLabel = threats.length > 1 ? `P${threat.seat + 1}` : "Threat";
               return (
-                <UiScaleContext.Provider key={threat.seat} value={dialScale(s)}>
+                <View key={threat.seat} onLayout={hand?.warn ? (event) => onBox(seatDialId(threat.seat), event) : undefined}>
+                <UiScaleContext.Provider value={dialScale(s)}>
                   <ThreatRing
                     threat={threat}
                     label={hand ? hand.label : seatLabel}
@@ -215,6 +216,7 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
                     onPress={() => onThreat(threat.seat)}
                   />
                 </UiScaleContext.Provider>
+                </View>
               );
             })}
             {/* The Map chip follows the seat dials; it drops its word when the row would scroll with it. */}
