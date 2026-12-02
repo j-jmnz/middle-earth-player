@@ -367,6 +367,8 @@ export const pickSchema = z.strictObject({
   // The nightmare family's filters (read in src/rules/interpret/pick.ts): a character whose current Willpower is at most this, a value below 0
   // counting as 0 ("is discarded if its Willpower is 0", 900102:A:1).
   maxWillpower: z.number().int().min(0).optional(),
+  // A character whose current Willpower is at least this ("each character with 3 or more Willpower", 903406:A:1).
+  minWillpower: z.number().int().min(1).optional(),
   // A card a player controls with a copy (a card of the same title) in that player's discard pile ("Discard each card you control that has at
   // least 1 copy of itself in your discard pile", 900309:A:2). `"owner"`: a card with its title in its OWNER's discard pile, itself counting when it lies there ("if there is a card that has the same title in its owner's discard pile", 09066:A:2; "in its owner's
   // discard pile", 09061:A:2, 09065:A:3).

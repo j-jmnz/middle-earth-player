@@ -30,6 +30,8 @@ export type Modifier = {
   allyDiscardSeat?: number;
   // A `moreStagingThreat` modifier that counts 1 for each Scout enemy in play each time it is read (RaiseStagingThreat `live: scoutEnemiesInPlay`).
   liveScouts?: true;
+  // A `moreStagingThreat` modifier that counts 1 for each card in the first player's hand each time it is read (RaiseStagingThreat `live: firstPlayerHand`).
+  liveFirstHand?: true;
   // A `revealDoomed` modifier's amount while this stage is current, read when each card is revealed (RevealedGainDoomed `instead`, families/angmar/weather.ts).
   stageAmount?: { stage: number; amount: number };
   // The Trait a `traitGained` modifier gives its holder ("gain a Trait of your choice", 11195:A:5), or the Trait an `engagedThreatSeat` modifier narrows its enemies to (quest/engaged-threat.ts).

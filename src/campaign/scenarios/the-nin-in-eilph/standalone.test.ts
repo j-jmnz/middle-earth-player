@@ -7,7 +7,7 @@ import { loadAnyScenario } from "../../../../scripts/data/load-scenarios.ts";
 const eilph = loadAnyScenario("the-nin-in-eilph");
 
 describe("The Nîn-in-Eilph in the the-ring-maker cycle", () => {
-  it("has no Nightmare deck", () => {
-    expect(eilph.nightmare).toBeUndefined();
+  it("is linked to its Nightmare deck, whose setup card is 903401", () => {
+    expect(eilph.nightmare?.setupCard).toBe("903401");
   });
 });

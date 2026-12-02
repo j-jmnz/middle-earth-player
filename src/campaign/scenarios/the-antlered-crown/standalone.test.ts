@@ -7,7 +7,7 @@ import { loadAnyScenario } from "../../../../scripts/data/load-scenarios.ts";
 const crown = loadAnyScenario("the-antlered-crown");
 
 describe("The Antlered Crown in the the-ring-maker cycle", () => {
-  it("has no Nightmare deck", () => {
-    expect(crown.nightmare).toBeUndefined();
+  it("is linked to its Nightmare deck, whose setup card is 903601", () => {
+    expect(crown.nightmare?.setupCard).toBe("903601");
   });
 });

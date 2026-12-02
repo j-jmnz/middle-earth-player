@@ -145,7 +145,7 @@ export function offerResponses(state: ScenarioState, event: GameEvent, ctx: Redu
 // An offer whose effect cancels an encounter card's effect while The Eaves of Mirkwood bars it (families/encounter/cancel.ts).
 function barred(state: ScenarioState, offer: ResponseOffer, ctx: ReduceContext): boolean {
   const effect = effectById(ctx, offer.effectId);
-  return effect != null && offer.event != null && (cancelBarred(state, offer.event, effect) || cancelNotAllowed(state, offer, effect, ctx) || whenRevealedUncancelable(state, offer.event, effect, ctx));
+  return effect != null && offer.event != null && (cancelBarred(state, offer.event, effect, ctx) || cancelNotAllowed(state, offer, effect, ctx) || whenRevealedUncancelable(state, offer.event, effect, ctx));
 }
 
 // The offers a seat can use now: those whose cost it can pay at this point of the window.

@@ -76,6 +76,9 @@ const VERBS = [
   z.strictObject({ verb: z.literal("PlaceDestroyedUnder"), code: z.string().min(1), card: cardRefSchema.optional(), ...when }),
   // "Excess damage dealt by this attack must be placed on the active location, if able" (08131:A:3): a Shadow effect marks the attack in progress: the damage beyond the defender's remaining hit points goes on the active location; with none, it is lost.
   z.strictObject({ verb: z.literal("ExcessToActiveLocation"), ...when }),
+  // "Place 1 card from his hand facedown underneath The Orcs' Search" (903505:A:3), "Place Closing In facedown underneath The Orcs' Search" (903508:A:2): the card (`card`, the last picked card by default) goes facedown under the card in play with this code, out of play and still its owner's; an encounter card
+  // being revealed that goes there is no longer discarded by its reveal. A Travel line with it is not payable while the Pick before it finds no card (families/ring-maker/travel.ts).
+  z.strictObject({ verb: z.literal("PlaceCardUnder"), code: z.string().min(1), card: cardRefSchema.optional(), ...when }),
 ] as const;
 
 const TRIGGERS = [
@@ -114,6 +117,12 @@ const FLAGS = [
   "commitDiscardsRandom",
   // On an Ancient Foundation: it is the copy whose scour effect acts ("this ability does not stack with other copies of Ancient Foundation", 08132:A:1). It is held with `doesNotStack`, so only the oldest copy in play holds it; the scour record's condition reads it.
   "scoursAlone",
+  // On a location in the staging area: each placement of progress on it is at most this much, a placement of 0 staying 0 ("When any amount of progress would be placed on a location in the staging area, reduce that amount to 1", 903501:A:2). The smallest amount held applies. Read by reducedProgress (families/south/locations.ts).
+  "progressPlacementCap",
+  // On the table, while a card in play says so ("Treachery card effects cannot be canceled", 903409:B:3): no Response is offered to cancel the When Revealed or Shadow effect of a treachery card. Read by cancelBarred (families/encounter/cancel.ts).
+  "treacheryUncancelable",
+  // On a location: no player card effect discards it from play ("cannot be discarded from play by player card effect", 903601:A:2). The flag is held while the location holds a time counter. Read by discardTarget (rules/interpret/verbs.ts), as `cannotBeDiscardedByEncounter` is.
+  "cannotBeDiscardedByPlayer",
 ] as const;
 
 export const manifest = { name: "ring-maker", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;
