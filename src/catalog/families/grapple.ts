@@ -45,7 +45,8 @@ const VERBS = [
   // shuffled by the ShuffleEncounterDeck after it.
   z.strictObject({ verb: z.literal("ShuffleSetAsideSet"), set: z.string().min(1), ...when }),
   // "At the end of the round, if Captain Sahír and Na'asiyah are not in play, add 1 resource to each of them" (12039:B:2): the set-aside cards with these codes hold the tokens until they enter play.
-  z.strictObject({ verb: z.literal("AddResourcesSetAside"), codes: z.array(z.string().min(1)).min(1), amount: positiveAmountSchema, ...when }),
+  // With `anyOutOfPlay` the cards in every out-of-play zone hold them: set aside, the encounter deck, the encounter discard pile and the victory display ("even if he is out of play", 905002:A:2; rr.in-play-and-out-of-play).
+  z.strictObject({ verb: z.literal("AddResourcesSetAside"), codes: z.array(z.string().min(1)).min(1), amount: positiveAmountSchema, anyOutOfPlay: z.literal(true).optional(), ...when }),
   // "One player adds Come Together to their hand" (11194:A:3): the first player chooses the player; the set-aside card with this code joins that player's hand and is recorded as a card the campaign
   // card gave this game ("For this game, X is plus 1", ScenarioState.chosenAtSetup).
   z.strictObject({ verb: z.literal("AddSetAsideToHand"), code: z.string().min(1), ...when }),

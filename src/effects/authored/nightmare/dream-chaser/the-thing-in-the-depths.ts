@@ -40,7 +40,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
   { id: "905001:forced:3", cardCode: "905001", lines: ["905001:A:4"], timing: "forced", trigger: "endOfPhase", condition: { kind: "all", conditions: [{ kind: "phase", is: "Refresh" }, { kind: "onStage", stage: 3 }] }, instructions: [{ verb: "ResolveGrappleEach", trait: "Tentacle" }] },
 
-  // 905002 Captain's Quarters. A:1: while an enemy is grappled with it, every Raider card in play is considered to have no resources (the tokens stay; every count and cost reads 0). A:2 (Travel): 2 resources on Captain Sahír, in play or set aside, and 1 on each other
+  // 905002 Captain's Quarters. A:1: while an enemy is grappled with it, every Raider card in play is considered to have no resources (the tokens stay; every count and cost reads 0). A:2 (Travel): 2 resources on Captain Sahír, in play or in any out-of-play zone (set aside, the encounter deck or discard pile, the victory display), and 1 on each other
   // Raider card in play.
   { id: "905002:constant:1", cardCode: "905002", lines: ["905002:A:1"], timing: "constant", condition: { kind: "grappledSelf" }, instructions: [{ verb: "ModifyStat", stat: "noResourcesRead", amount: 1, until: "whileSourceInPlay", holders: RAIDER_CARD }] },
   {
@@ -49,7 +49,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["905002:A:2"],
     timing: "travel",
     instructions: [
-      { verb: "AddResourcesSetAside", codes: [SAHIR_ENEMY_CODE], amount: 2 },
+      { verb: "AddResourcesSetAside", codes: [SAHIR_ENEMY_CODE], amount: 2, anyOutOfPlay: true },
       { verb: "Each", pick: SAHIR_CARD, instructions: [{ verb: "PlaceResourceTokens", amount: 2, on: "picked" }] },
       { verb: "Each", pick: OTHER_RAIDER_CARD, instructions: [{ verb: "PlaceResourceTokens", amount: 1, on: "picked" }] },
     ],
@@ -63,6 +63,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["905003:A:2"],
     timing: "forced",
     trigger: "grappleDetached",
+    // The event is about the detached enemy (back in the staging area or engaged); the condition reads the location it left.
+    subject: { type: "enemy", control: "any", staging: true },
     condition: { kind: "matches", card: "other", pick: { type: "location", control: "any", isSource: true } },
     instructions: [{ verb: "ModifyStat", stat: "defense", amount: 3, until: "endOfRound", target: "subject" }],
   },
