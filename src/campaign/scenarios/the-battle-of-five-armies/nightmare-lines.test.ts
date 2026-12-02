@@ -6,7 +6,7 @@ import { describe, expect } from "vitest";
 import type { Effect } from "../../../catalog/boundary.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { spawn } from "../../../rules/core/zones.ts";
-import { flagged, updateCard, type GameEvent, type ScenarioState } from "../../../rules/core/state.ts";
+import { flagged, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { runInstruction } from "../../../rules/interpret/interpret.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
@@ -28,9 +28,7 @@ const idOf = (state: ScenarioState, code: string): string => Object.values(state
 const progressOn = (state: ScenarioState, code: string): number => state.cards[idOf(state, code)]?.progress ?? 0;
 const withProgress = (state: ScenarioState, code: string, progress: number): ScenarioState => updateCard(state, idOf(state, code), { progress });
 const threatOf = (state: ScenarioState, seat = 0): number => state.seats[seat]?.threat ?? -1;
-const current = (state: ScenarioState): string | undefined => (state.questStage ? state.cards[state.questStage]?.code : undefined);
 const SOURCE = { seat: 0, sourceId: null } as const;
-const END_OF_ROUND = { trigger: "endOfRound", seat: null, phase: "End of round" } as GameEvent;
 // A player side quest in the staging area, the current quest, holding `progress`.
 function withSideQuest(state: ScenarioState, progress: number): { state: ScenarioState; id: string } {
   const made = spawn({ ...state, sideQuests: true }, SIDE_QUEST, { zone: "staging" });

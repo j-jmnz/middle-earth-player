@@ -38,7 +38,7 @@ import { arrivalFace, orderedNext } from "../families/quest/order.ts";
 import { caughtUp } from "../families/stormcaller/values.ts";
 import { islandTravelTo } from "../families/island/travel.ts";
 import { reduceQuestProgress } from "../families/angmar/progress.ts";
-import { currentSideQuest, mainQuestBarred, placeOnCurrentSideQuest } from "../families/wilderland/night-quest.ts";
+import { currentQuestBarred, currentSideQuest, mainQuestBarred, placeOnCurrentSideQuest } from "../families/wilderland/night-quest.ts";
 import { replaceStageProgress } from "./progress-replaced.ts";
 import { jointAdvance } from "../families/armies/advance.ts";
 import { familyOptionalEngageBarred, familyQuestResult } from "../interpret/family-hooks.ts";
@@ -210,8 +210,7 @@ export function placeQuestProgress(
   // Progress from questing successfully (rr.step-3-4): a location that may take it before the quest does (families/attachments/quest.ts).
   questing = false,
 ): ScenarioState {
-  // "No progress can be placed on the current quest this round" (906007:A:1): the current quest as it is now, a side quest too; the active location that would take its share first takes none either.
-  if (flagged(state, "table", "noProgressOnCurrentQuest")) return state;
+  if (currentQuestBarred(state)) return state; // "No progress can be placed on the current quest this round" (906007:A:1), the active location's share included
   const started = steps.length;
   // The active locations take it first (rr.active-location; two in The Ring Goes South stage 4); the players divide it between Fisherman's Dock and the other (families/smaug/split.ts).
   const placedOn = askSplit(state, amount, cards, steps) ?? placeOnActive(state, amount, cards, steps);
@@ -258,10 +257,8 @@ export function putOnStage(from: ScenarioState, stageId: string, wanted: number,
   const { counted, reduced = true } = options;
   // "Progress cannot be placed here" (148003:B:1, while a Great Barrow is in play): the stage takes none, whatever places it.
   if (flagged(from, stageId, "noProgressPlaced")) return from;
-  // "No progress can be placed on the current quest this round" (906007:A:1): the main quest card is the current quest while no side quest is.
-  if (flagged(from, "table", "noProgressOnCurrentQuest") && stageId === from.questStage && currentSideQuest(from) == null) return from;
   // "Progress cannot be placed on the main quest." (17079:A:2): no main quest card takes any, whatever places it; a side quest that is the current quest still does.
-  if (mainQuestBlocked(from)) return from;
+  if (currentQuestBarred(from, stageId) || mainQuestBlocked(from)) return from; // 906007:A:1: the main quest card is the current quest while no side quest is
   // Progress that would be placed on a quest card first fills the sponges in the staging area (Forbidden Descent, 10101:A:1).
   const { state, remaining: absorbed } = absorbFirst(from, stageId, wanted, cards, steps);
   // Each Orc Grunts in play reduces the progress placed on the current quest by 1 (10130:A:2).
