@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import type { CatalogFamily } from "../family-manifest.ts";
 import { when } from "../effect-schema-conditions.ts";
+import { amountSchema } from "../effect-schema-amount.ts";
 import { verbFlags } from "../verb-flags.ts";
 
 const code = z.string().min(1);
@@ -36,9 +37,18 @@ const VERBS = [
   z.strictObject({ verb: z.literal("DiscardCapturedUnder"), threat: z.number().int().positive().optional(), ...when }),
   // Each player sharing the staging area, in turn, discards the top card of their captured deck to their discard pile and, with `raiseByCost`, raises their threat by its printed resource cost (a hero, with none, 0); a player with no card to discard discards none ("Each player discards the top
   // card of his captured deck and raises his threat by that card's printed resource cost", 10052:A:1). The condition `captured: someoneEmpty` then says whether any player had none.
-  z.strictObject({ verb: z.literal("DiscardCapturedTop"), raiseByCost: z.literal(true).optional(), ...when }),
+  // With `own`, only the actor discards (not each player of the staging area), and `amount` cards (read when it runs: "for each damage dealt by this attack", 904109:A:2) instead of 1: "discard the top 2 cards of your captured deck", 904109:A:1; fewer when the deck is shorter.
+  z.strictObject({ verb: z.literal("DiscardCapturedTop"), raiseByCost: z.literal(true).optional(), own: z.literal(true).optional(), amount: amountSchema.optional(), ...when }),
   // The source enemy engages the player the last pick chose, leaving any other engagement, and keeps the one it has with that player: no engagement check ("Jailor Gornákh engages the player with the highest threat", 10041:A:1).
   z.strictObject({ verb: z.literal("EngageSelfWithPicked"), ...when }),
+  // Each player, the first player first, searches their captured deck for each hero and captures them underneath the source, then the deck is shuffled ("each player searches his captured deck for each hero and captures them underneath Jailor Gornákh", 904102:A:1). A player with no hero there captures none.
+  z.strictObject({ verb: z.literal("CaptureHeroesFromDeck"), ...when }),
+  // One card captured underneath the source, chosen at random with the game's seed, is rescued (rr: one rescue, `capturedRescued` is announced for the source); with `raiseByCost` each player then raises their threat by that card's printed cost, 0 for a hero ("Rescue a random card from underneath Prison Guard. Then, raise each player's threat by X, where X is that card's printed cost", 904103:A:2). Nothing happens, and no threat is raised, with nothing underneath it (rr.then).
+  z.strictObject({ verb: z.literal("RescueRandomUnder"), raiseByCost: z.literal(true).optional(), ...when }),
+  // The actor captures `amount` random cards from their hand underneath the card named: the source (`self`), the current quest card (the main quest of the actor's area, or the side quest that is current), or the attacking enemy; fewer when the hand is smaller ("capture 3 random cards from your hand underneath attacking enemy", 904107:A:2; "capture a random card from each player's hand underneath Raid Golfimbul's Vault", 904108:A:2). A capture under a card other than the source is a card effect's capture: `cardCaptured` is announced, once for the effect.
+  z.strictObject({ verb: z.literal("CaptureFromHand"), amount: amountSchema, under: z.enum(["self", "currentQuest", "attacker"]), ...when }),
+  // The cards the last rescue put into hands that are not Item attachments are discarded to their owners' discard piles; Item cards stay in hand ("put each rescued Item card into its owner's hand and discard the rest", 904108:A:3). A hero rescued goes into play, not into a hand, so it is not discarded (mec108.captured-cards).
+  z.strictObject({ verb: z.literal("DiscardRescuedExceptItems"), ...when }),
   // The seat whose stage the source is, when its own stage has no captured cards, joins another player: its staging cards move to that player's area, its active location is discarded, its stage leaves play and it shares that player's area and stage from then on; when no other
   // area exists every player advances together to the stage with this code, and the staging areas become the one shared area ("join another player ... If you cannot join another player, all players advance to stage 3A together", 10039:B:2; mec108.joining-another-player).
   // `holdsStage`: the stage with this Forced effect is complete at its quest points but does not advance by the ordinary rule: only this effect moves the players on ("After the 11th progress token is placed on Sheltered Rocks, join another player at the beginning of the travel phase", 04114:B:2).
@@ -58,11 +68,15 @@ const TRIGGERS = [
   "heroEnteredPlay",
   // Never announced: the line of an enemy whose attack replaces damage with a capture is a marker the damage step reads (CaptureInsteadOfDamage).
   "wouldDamageAlly",
+  // About no card (every card in play hears it): a card effect other than the Capture X keyword captured 1 or more cards underneath a card other than the one that heard it ("After a card is captured by another card effect", 904108:A:2). Announced once for everything one effect captured.
+  "cardCaptured",
 ] as const;
 
 const FLAGS = [
   // On a quest stage: progress that would be placed on it rescues that many captured cards underneath it at random instead ("rescue an equal number of captured cards at random from underneath it instead", 10039:B:1; progress goes to the active location first).
   "progressRescues",
+  // On the table: the hero put on the captured deck at Setup goes on the bottom of it instead of the top ("place the facedown set aside hero on the bottom of your captured deck", 904101:A:2). Read by prepareCapturedDeck (rules/families/captured/deck.ts).
+  "capturedHeroBottom",
 ] as const;
 
 export const manifest = { name: "captured", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

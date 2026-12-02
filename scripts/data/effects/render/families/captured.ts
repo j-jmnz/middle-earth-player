@@ -16,7 +16,14 @@ export const CAPTURED_TEMPLATES: Templates = {
   EngageSelfWithPicked: () => ({ text: "this enemy engages the player the last pick chose, leaving any other engagement, and keeps it with no engagement check", read: [] }),
   CaptureAttachments: () => ({ text: "each attachment attached to the defending character is captured underneath the attacking enemy (an encounter attachment too, rescued to the encounter discard pile)", read: [] }),
   CapturePicked: () => ({ text: "the card picked before the last pick, an ally the acting player controls, is captured from play underneath the card the last pick chose (nothing when the earlier pick found no ally)", read: [] }),
-  DiscardCapturedTop: (i) => ({ text: `each player sharing the staging area, in turn, discards the top card of their captured deck to their discard pile${i.raiseByCost === true ? " and raises their threat by its printed resource cost (a hero counts 0)" : ""}; a player with no card to discard discards none`, read: ["raiseByCost"] }),
+  DiscardCapturedTop: (i, ctx) => ({
+    text: `${i.own === true ? "the acting player" : "each player sharing the staging area, in turn,"} discards ${i.amount == null ? "the top card" : `the top ${amt(i.amount, ctx)} cards`} of their captured deck to their discard pile${i.raiseByCost === true ? " and raises their threat by its printed resource cost (a hero counts 0)" : ""}; a player with no card to discard discards none (fewer when the deck is shorter)`,
+    read: ["raiseByCost", "own", "amount"],
+  }),
+  CaptureHeroesFromDeck: () => ({ text: "each player, the first player first, searches their captured deck for each hero and captures them underneath this card; the deck is shuffled after the search", read: [] }),
+  RescueRandomUnder: (i) => ({ text: `one card captured underneath this card, chosen at random, is rescued (nothing happens with none under it)${i.raiseByCost === true ? "; then each player raises their threat by that card's printed cost (a hero counts 0)" : ""}`, read: ["raiseByCost"] }),
+  CaptureFromHand: (i, ctx) => ({ text: `the acting player captures ${amt(i.amount, ctx)} random cards of their hand (fewer when the hand is smaller) underneath ${i.under === "self" ? "this card" : i.under === "attacker" ? "the attacking enemy" : "the current quest card of their area (the side quest that is current, else the stage their area is at)"}${i.under === "self" ? "" : "; every card in play hears that a card effect captured a card"}`, read: ["amount", "under"] }),
+  DiscardRescuedExceptItems: () => ({ text: "each card the last rescue put into a hand goes to its owner's discard pile unless it is an Item attachment (a rescued hero went into play and is not discarded)", read: [] }),
   DiscardCapturedUnder: (i) => ({ text: `this card discards each card captured underneath it, each to its owner's discard pile (a hero there is dead)${typeof i.threat === "number" ? `, and each player raises their threat by ${i.threat} for each of their own characters (heroes and allies) so discarded` : ""}`, read: ["threat"] }),
   SetAsideCapturedBoons: () => ({ text: "Campaign Setup: the permanent boons attached to heroes in a captured deck are set aside, still the hero's; they are attached again when the hero is put into play", read: [] }),
   AttachHeroBoons: () => ({ text: "campaign mode: each permanent boon set aside for the hero that just entered play is attached to it, in the order they were set aside", read: [] }),
@@ -27,7 +34,7 @@ export const CAPTURED_TEMPLATES: Templates = {
 
 export const CAPTURED_CONDITIONS: ConditionTemplates = {
   captured: (c) => ({
-    text: c.is === "noneUnderSelf" ? "no card is captured underneath this card" : c.is === "noneUnderAttacker" ? "no card is captured underneath the attacking enemy" : "the Interrogation that resolved found a captured deck with no card to discard (at least 1 player discarded none)",
+    text: c.is === "noneUnderSelf" ? "no card is captured underneath this card" : c.is === "noneUnderAttacker" ? "no card is captured underneath the attacking enemy" : c.is === "heroCaptured" ? "a hero of any player is captured (in a captured deck or underneath a card)" : c.is === "deckNotEmpty" ? "the acting player's captured deck holds a card" : "the Interrogation that resolved found a captured deck with no card to discard (at least 1 player discarded none)",
     read: ["is"],
   }),
 };
@@ -41,7 +48,11 @@ export const CAPTURED_SAMPLES: Samples = {
   EngageSelfWithPicked: [{ verb: "EngageSelfWithPicked" }],
   CaptureAttachments: [{ verb: "CaptureAttachments" }],
   CapturePicked: [{ verb: "CapturePicked" }],
-  DiscardCapturedTop: [{ verb: "DiscardCapturedTop", raiseByCost: true }],
+  DiscardCapturedTop: [{ verb: "DiscardCapturedTop", raiseByCost: true }, { verb: "DiscardCapturedTop", own: true, amount: 2 }],
+  CaptureHeroesFromDeck: [{ verb: "CaptureHeroesFromDeck" }],
+  RescueRandomUnder: [{ verb: "RescueRandomUnder", raiseByCost: true }],
+  CaptureFromHand: [{ verb: "CaptureFromHand", amount: 3, under: "attacker" }, { verb: "CaptureFromHand", amount: 1, under: "self" }, { verb: "CaptureFromHand", amount: { x: true }, under: "currentQuest" }],
+  DiscardRescuedExceptItems: [{ verb: "DiscardRescuedExceptItems" }],
   DiscardCapturedUnder: [{ verb: "DiscardCapturedUnder", threat: 3 }],
   SetAsideCapturedBoons: [{ verb: "SetAsideCapturedBoons" }],
   AttachHeroBoons: [{ verb: "AttachHeroBoons" }],

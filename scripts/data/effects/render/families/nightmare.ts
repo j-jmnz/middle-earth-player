@@ -4,7 +4,7 @@ import { cardRef } from "../amounts.ts";
 import { str } from "../kit.ts";
 
 export const NIGHTMARE_TEMPLATES: Templates = {
-  AttackActor: () => ({ text: "this enemy attacks the acting player now, as an attack outside the combat phase: from the staging area though it is not engaged, or while it is engaged with them; it is dealt a shadow card of its own (nothing when it is engaged with another player or out of play)", read: [] }),
+  AttackActor: (i) => ({ text: `this enemy attacks the acting player now, as an attack outside the combat phase: from the staging area though it is not engaged, or while it is engaged with them${i.anywhere === true ? " or with another player" : ""}; it is dealt a shadow card of its own (nothing when it is ${i.anywhere === true ? "" : "engaged with another player or "}out of play)`, read: ["anywhere"] }),
   EngageSetAside: (i) => ({ text: `one set-aside copy of the card with code ${str(i.code)} is put into play engaged with the acting player (nothing with no copy set aside)`, read: ["code"] }),
   NotCanceledBy: (i) => ({ text: `(marker, does nothing when run) a Response on a card with the trait ${str(i.trait)} cannot cancel this card's effects`, read: ["trait"] }),
   AttachToDamagedDefender: () => ({ text: "(a shadow effect) once the attack in progress ends, this shadow card is attached faceup to the defending character if the attack dealt it damage (an undefended attack has no defending character)", read: ["card", "to", "dealt"] }),
@@ -33,7 +33,7 @@ export const NIGHTMARE_TEMPLATES: Templates = {
 };
 
 export const NIGHTMARE_SAMPLES: Samples = {
-  AttackActor: [{ verb: "AttackActor" }],
+  AttackActor: [{ verb: "AttackActor" }, { verb: "AttackActor", anywhere: true }],
   EngageSetAside: [{ verb: "EngageSetAside", code: "12158" }],
   NotCanceledBy: [{ verb: "NotCanceledBy", trait: "Ring-bearer" }],
   AttachToDamagedDefender: [{ verb: "AttachToDamagedDefender" }],

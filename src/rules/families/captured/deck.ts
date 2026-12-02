@@ -10,8 +10,9 @@ import { raiseThreat } from "../../core/keywords.ts";
 import { printedOf } from "../../core/printed.ts";
 import { nextUint, shuffleIds } from "../../core/seed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { inPlay, livingSeats, updateCard, withSeat, withThreat } from "../../core/state.ts";
+import { flagged, inPlay, livingSeats, updateCard, withSeat, withThreat } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
+import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { lastPicked } from "../../interpret/player-verbs.ts";
 import { askTarget } from "../../windows/choices.ts";
@@ -62,7 +63,9 @@ export function prepareCapturedDeck(state: ScenarioState, focus: Focus, ctx: Red
   const rest = capturedDeck(next, seatIndex).filter((id) => id !== top);
   const shuffled = shuffleIds(rest, next.seed, next.seedCursor + (top ? 1 : 0));
   next = { ...next, seedCursor: shuffled.cursor };
-  next = setCapturedDeck(next, seatIndex, top ? [top, ...shuffled.ids] : shuffled.ids);
+  // The Nightmare setup card puts that hero on the bottom (904101:A:2).
+  const bottom = flagged(next, "table", "capturedHeroBottom");
+  next = setCapturedDeck(next, seatIndex, top ? (bottom ? [...shuffled.ids, top] : [top, ...shuffled.ids]) : shuffled.ids);
   // The starting hero gets 2 resources and the dial is set to its threat cost.
   const hero = next.cards[start];
   if (hero) next = updateCard(next, start, { resources: hero.resources + 2 });
@@ -100,19 +103,22 @@ export function captureFromDeckVerb(state: ScenarioState, instruction: Verb<"Cap
   return seats.reduce((current, seat) => captureFromDeck(current, seat, hostId, instruction.amount, instruction.end), state);
 }
 
-// DiscardCapturedTop: each player sharing the staging area, in turn, discards the top card of their captured deck; a player with none discards none (`capture.none` says whether any such player was).
+// DiscardCapturedTop: each player sharing the staging area, in turn, discards the top card of their captured deck (`own`: only the actor, `amount` cards); a player with none discards none (`capture.none` says whether any such player was).
 export function discardCapturedTop(state: ScenarioState, instruction: Verb<"DiscardCapturedTop">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   let next = state;
   let none = false;
-  for (const seat of sharing(state, focus.seat)) {
-    const top = capturedDeck(next, seat)[0];
-    if (!top) {
-      none = true;
-      continue;
+  const count = instruction.amount == null ? 1 : resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
+  for (const seat of instruction.own ? [focus.seat] : sharing(state, focus.seat)) {
+    for (let done = 0; done < count; done += 1) {
+      const top = capturedDeck(next, seat)[0];
+      if (!top) {
+        none = true;
+        break;
+      }
+      const cost = instruction.raiseByCost ? (printedOf(ctx.cards, next.cards[top]?.code ?? "").cost ?? 0) : 0;
+      next = updateCard(moveCard(next, top, { zone: "discard", seat }), top, { face: "up", heroSlot: undefined });
+      if (cost > 0) next = raiseThreat(next, seat, cost, steps, ruleCause("mec108.captured-deck"));
     }
-    const cost = instruction.raiseByCost ? (printedOf(ctx.cards, next.cards[top]?.code ?? "").cost ?? 0) : 0;
-    next = updateCard(moveCard(next, top, { zone: "discard", seat }), top, { face: "up", heroSlot: undefined });
-    if (cost > 0) next = raiseThreat(next, seat, cost, steps, ruleCause("mec108.captured-deck"));
   }
   return next.capture ? { ...next, capture: { ...next.capture, none } } : next;
 }

@@ -19,7 +19,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import { effectData } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 import { attachHeroBoons } from "./rescue.ts";
-import { captureAlly, captureCard } from "./pile.ts";
+import { announceCaptured, captureAlly, captureCard } from "./pile.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
@@ -39,9 +39,10 @@ export function captureAttachments(state: ScenarioState): ScenarioState {
   const attack = state.pendingAttack;
   const defender = attack ? state.cards[attack.defenderId ?? attack.heroId ?? ""] : undefined;
   if (!attack || !defender || !inPlay(state.cards[attack.enemyId]?.zone ?? "removed")) return state;
-  return defender.attachments.reduce((next, id) => {
+  const captured = defender.attachments.reduce((next, id) => {
     return next.cards[id] ? captureCard(next, id, attack.enemyId) : next;
   }, state);
+  return captured !== state && defender.attachments.length > 0 ? announceCaptured(captured) : captured;
 }
 
 // CaptureInsteadOfDamage run as a Shadow effect: the attack in progress captures the ally it would damage.

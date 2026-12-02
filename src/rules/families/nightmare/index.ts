@@ -56,7 +56,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "SearchToStaging":
       return searchToStaging(state, instruction.code, ctx, instruction.deckOnly === true, instruction.noVictory === true);
     case "AttackActor":
-      return attackActor(state, focus, ctx, steps);
+      return attackActor(state, focus, ctx, steps, instruction.anywhere === true);
     case "AttachToDamagedDefender":
       return instruction.card && instruction.to ? attachIfDamaged(state, instruction.card, instruction.to) : leaveForEnd(state, focus, steps);
     case "NotCanceledBy":
@@ -144,7 +144,8 @@ function dealRevealedAsShadow(state: ScenarioState, focus: Focus): ScenarioState
 // advanceStage releases a defeated stage's attachments, rr.attachment-cards).
 function attachToQuest(state: ScenarioState, focus: Focus, main: boolean): ScenarioState {
   const source = focus.sourceId;
-  const quest = main ? state.questStage : currentQuestId(state);
+  // With separate staging areas the game holds no one main quest card: the stage the actor's area is at stands in.
+  const quest = main ? (state.questStage ?? state.seats[focus.seat]?.stage ?? null) : (currentQuestId(state) ?? state.seats[focus.seat]?.stage ?? null);
   if (!source || !quest || !state.cards[source] || !state.cards[quest]) return state;
   return updateCard(attachTo(moveCard(state, source, { zone: "attached" }), source, quest), source, { face: "up", controller: null });
 }
@@ -164,12 +165,12 @@ function searchToStaging(state: ScenarioState, code: string, ctx: ReduceContext,
 
 // AttackActor: the source enemy attacks the actor now, from the staging area or while engaged with them (906203:A:1). It is dealt a shadow
 // card of its own, as an attack outside the combat phase is (faq.enemy-attacks-outside-combat).
-function attackActor(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+function attackActor(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[], anywhere: boolean): ScenarioState {
   const id = focus.sourceId;
   const enemy = id ? state.cards[id] : undefined;
   if (!id || !enemy || state.seats[focus.seat]?.eliminated || attackBarred(state, id, focus.seat)) return state;
   const staged = enemy.zone === "staging";
-  if (!staged && !(enemy.zone === "engaged" && enemy.controller === focus.seat)) return state;
+  if (!staged && !(enemy.zone === "engaged" && (anywhere || enemy.controller === focus.seat))) return state;
   const dealt = staged ? dealForAttack(state, id, steps, ctx) : dealAttackShadow(state, id, ctx, steps);
   const begun = beginEnemyAttack(dealt, focus.seat, id, ctx, steps, { fromStaging: staged });
   return begun.pendingAttack ? { ...begun, pendingAttack: { ...begun.pendingAttack, immediate: true } } : begun;
