@@ -242,11 +242,16 @@ export function headingOffset(zones: Pick<BarZones, "left" | "scroll">, dial: { 
 }
 
 /**
- * The scenario dial the scrolling row keeps whole in the zone before any other: the one that says the game is nearly lost, a critical warning first and then a near one. Null when no dial warns (the bar then keeps the Heading dial, else the current stage of several).
+ * The dial (a scenario dial, or a seat's threat dial with a warning) the scrolling row keeps whole in the zone before any other: the one that says the game is nearly lost, a critical warning first and then a near one. Null when no dial warns (the bar then keeps the Heading dial, else the current stage of several).
  */
-export function warnedDialId(dials: readonly { id: string; warn?: { level: "near" | "critical" } }[]): string | null {
-  return (dials.find((dial) => dial.warn?.level === "critical") ?? dials.find((dial) => dial.warn?.level === "near"))?.id ?? null;
+export function warnedDialId(dials: readonly { id: string; warn?: { level: "near" | "critical" } }[], seatMarks: readonly { seat: number; warn?: { level: "near" | "critical" } }[] = []): string | null {
+  // A seat's threat dial that wears a warning (its hand at 6 of 6 under Cruel Torment) counts as a scenario dial, after them, under the key `seat:<n>` (`seatDialId`).
+  const all = [...dials, ...seatMarks.map((mark) => ({ id: seatDialId(mark.seat), ...(mark.warn ? { warn: mark.warn } : {}) }))];
+  return (all.find((dial) => dial.warn?.level === "critical") ?? all.find((dial) => dial.warn?.level === "near"))?.id ?? null;
 }
+
+/** The key a seat's threat dial has among the dials the row measures. */
+export const seatDialId = (seat: number): string => `seat:${seat}`;
 
 /** How the dials row holds a scenario dial: every dial stands in one measuring box under its own key, `measured` for the ones the row may keep whole (the current stage of several, a dial that warns). A dial never moves in or out of a box, so a change of its warning keeps its instance. */
 export function dialBoxOf(dial: { id: string; current?: boolean; warn?: object }): { key: string; measured: boolean } {

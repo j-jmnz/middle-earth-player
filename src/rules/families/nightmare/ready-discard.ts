@@ -5,7 +5,8 @@ import { queueEvent } from "../../windows/queue.ts";
 
 // The cards the hero's controller must discard for it to ready (0 for a hero that holds none).
 export function readyDiscardPrice(state: ScenarioState, id: string): number {
-  return state.modifiers.length === 0 ? 0 : heldAmount(state, id, "readyDiscards");
+  // Only a hero holds the price (Paralyzing Fear, 903925:A:2): an ally's ready reads no modifier.
+  return state.modifiers.length === 0 || state.cards[id]?.zone !== "heroes" ? 0 : heldAmount(state, id, "readyDiscards");
 }
 
 // A hero that holds `readyDiscards` readies only when its controller discards that many cards from the top of his deck ("it does not ready unless attached hero's controller discards a card from the top of his deck", 903925:A:2). Returns the state with the cards discarded, or null when the deck holds

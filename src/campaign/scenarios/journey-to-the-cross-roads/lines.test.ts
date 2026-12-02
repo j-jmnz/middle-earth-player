@@ -4,7 +4,7 @@
 // the stacked Archery and the damage cap. Each test title starts with the line it covers (scripts/checks/spec-coverage.test.ts). The harad family's verbs are src/rules/families/harad/index.test.ts.
 import { describe, expect, it } from "vitest";
 
-import { archeryTotal } from "../../../rules/combat/combat.ts";
+import { archeryTotal } from "../../../rules/combat/archery.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { flagged, heldAmount, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { legalIntents, legalTargets, type ReduceContext } from "../../../rules/engine/reduce.ts";

@@ -4,7 +4,7 @@ import { flippedActive } from "../../the-fate-of-numenor.ts";
 
 // The Temple of the Deceived Nightmare (deck 9051, data/printed/nightmare.json). The setup card widens the Island Map to six columns (the nine Lost Islands, six Edge of the Temple locations and the three Temple locations) and discards the player cards attached
 // to a location when it is explored. The cards are the Edge of the Temple locations (Desecrated Ruins, Temple Foothills, Cursed Temple: Uncharted on the back like the Lost Islands, with an Action that looks for 8 progress), King's Knight, Cursed Soldier, Deceitful
-// Island, Call of the Curse and Sudden Precipice. The readings are in docs/scenarios/dream-chaser.md (Nightmare: Temple of the Deceived).
+// Island, Call of the Curse and Sudden Precipice. The readings are in docs/scenarios/dream-chaser/temple-of-the-deceived.md (Nightmare).
 // Rules: dcce.island-map, dcce.exploration, dcce.uncharted, dcce.ship-objectives, rr.step-6-4-3, rr.shadow-effects, rr.play-and-put-into-play, rr.drawing-cards, rr.lasting-effects, rr.cannot, rr.effects, faq.additional-attacks (data/rules/entries.json).
 const ACTIVE: Condition = { kind: "sourceIn", zone: "activeLocation" };
 const NO_DAMAGE: Condition = { kind: "not", condition: { kind: "dealt", min: 1 } };

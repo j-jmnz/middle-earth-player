@@ -3,7 +3,7 @@
 // A card's keywords as they stand now, for the table's card preview: the printed ones, the ones a card effect gives (Sentinel, Ranged, Surge,
 // Toughness, Archery, Immune, Phantom), and the printed ones an effect or a blank text box takes away. Every reading goes through the engine's own
 // reader where it has one (hasKeyword, hasPhantom, indestructible, playerCardEffectCanChoose, heldAmount); this file only puts the answers in a list.
-import { cardArchery } from "../../rules/combat/combat.ts";
+import { cardArchery } from "../../rules/combat/archery.ts";
 import { isLostIsland } from "../../rules/families/uncharted/pick.ts";
 import { hasSpectral } from "../../rules/families/attack/spectral.ts";
 import { losesKeyword } from "../../rules/families/pelargir/stage-keyword.ts";

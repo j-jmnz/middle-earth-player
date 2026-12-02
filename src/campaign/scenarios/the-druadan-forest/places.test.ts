@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { settle } from "../../../rules/engine/machine.ts";
-import { archeryRecipients, archeryTotal, assignArchery } from "../../../rules/combat/combat.ts";
+import { archeryRecipients, archeryTotal, assignArchery } from "../../../rules/combat/archery.ts";
 import { playCost } from "../../../rules/player/attach.ts";
 import { legalIntents, legalTargets, type PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { resolveAmount } from "../../../rules/interpret/amounts.ts";

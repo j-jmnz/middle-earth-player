@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ruleCause } from "../../core/cause.ts";
-import { archeryRecipients, archeryTotal } from "../../combat/combat.ts";
+import { archeryRecipients, archeryTotal } from "../../combat/archery.ts";
 import { placeDamage } from "../../core/keywords.ts";
 import { legalIntents, reduce } from "../../engine/reduce.ts";
 import type { ScenarioState } from "../../core/state.ts";

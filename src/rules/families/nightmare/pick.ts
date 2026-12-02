@@ -11,7 +11,8 @@ import { tiedExtreme } from "../../interpret/tied-extreme.ts";
  * such a hero and a discard pile shuffled into a deck keeps its heroes. A state with no modifiers holds no flag, so the check costs nothing in other games.
  */
 export function heroLockedInDiscard(state: ScenarioState, id: string, ctx: ReduceContext): boolean {
-  if (state.modifiers.length === 0) return false;
+  // Only a card lying in a discard pile can be locked there, so the table's flags are read for no other.
+  if (state.modifiers.length === 0 || state.cards[id]?.zone !== "discard") return false;
   // "Cards in each player's discard pile cannot leave that discard pile" (904204:A:2): every card, not only a hero.
   const all = flagged(state, "table", "allDiscardsLocked");
   if (!all && !flagged(state, "table", "heroesDiscardLocked")) return false;

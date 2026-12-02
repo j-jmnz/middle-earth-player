@@ -387,7 +387,7 @@ Scenario piles that place cards with no record (quest: 08011 The Road to Tharbad
     (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - the acting player draws 1 card(s)
-    - the table: stat firstHandThreat 1, until the end of the round
+    - the total Threat in the staging area is raised, live, by 1 for each card in the first player's hand until the end of the round
 
 903108:A:2 (shadow): Shadow: Put the topmost enemy in the discard pile into play engaged with you and deal it a shadow card.
   903108:shadow:1: Shadow

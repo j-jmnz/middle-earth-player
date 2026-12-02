@@ -396,6 +396,9 @@ describe("the dial the scrolling row keeps whole", () => {
     expect(warnedDialId([{ id: "aside" }, { id: "garrison", warn: { level: "near" } }, { id: "gate", warn: { level: "critical" } }])).toBe("gate");
     expect(warnedDialId([{ id: "aside" }, { id: "garrison", warn: { level: "near" } }])).toBe("garrison");
     expect(warnedDialId([{ id: "aside" }, { id: "path" }])).toBeNull();
+    // A seat dial that warns (P2 holding 6 of 6 cards) is kept like a scenario dial, after them: critical first, then near.
+    expect(warnedDialId([{ id: "aside" }], [{ seat: 0 }, { seat: 1, warn: { level: "near" } }])).toBe("seat:1");
+    expect(warnedDialId([{ id: "garrison", warn: { level: "near" } }], [{ seat: 1, warn: { level: "critical" } }])).toBe("seat:1");
   });
 
   it("shows the scroll cue while the zone scrolls and its view has not reached the row's end", () => {

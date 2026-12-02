@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { ruleCause } from "../../core/cause.ts";
-import { archeryRecipients } from "../../combat/combat.ts";
+import { archeryRecipients } from "../../combat/archery.ts";
 import { flagged, heldAmount, modifierActive } from "../../core/state.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import { runInstruction } from "../../interpret/interpret.ts";

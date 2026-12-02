@@ -5,7 +5,7 @@ import { expect } from "vitest";
 
 import { settle } from "../../../rules/engine/machine.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
-import { archeryTotal } from "../../../rules/combat/combat.ts";
+import { archeryTotal } from "../../../rules/combat/archery.ts";
 import { announce, answer, attack, resolve } from "../../../../test/harness/card-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { idOf, run as runInstruction, statOf } from "../../../../test/harness/scene-kit.ts";

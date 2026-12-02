@@ -56,7 +56,7 @@ export function IslandPanel({ readout, fit, onRead, onClose }: { readout: Island
           </View>
         </View>
         <View style={{ width: fit.textW }}>
-          <Text className={beside ? "text-body text-ink" : "text-center text-body text-ink"}>{standingWords(readout)}</Text>
+          <Text className={`${fit.compact ? "text-label" : "text-body"} text-ink${beside ? "" : " text-center"}`}>{standingWords(readout)}</Text>
           <View className="flex-row flex-wrap" style={{ marginTop: 8 * s, gap: 6 * s, columnGap: 10 * s, justifyContent: beside ? "flex-start" : "center" }}>
             {LEGEND.map((item) => (
               <View key={item.state} className="flex-row items-center" style={{ gap: 4 * s }}>

@@ -105,11 +105,8 @@ export function thaurdirBarred(state: ScenarioState, seat: number, enemyId: stri
 }
 
 // The Attack and Defense the flags `attackPerReanimated` and `defensePerReanimated` give an attacking enemy (904505:A:2): the amount held for each Reanimated Dead engaged with the player the enemy attacks, read now.
-export function perReanimated(state: ScenarioState, instance: CardInstance, stat: string): number {
-  if ((stat !== "attack" && stat !== "defense") || state.modifiers.length === 0) return 0;
-  const flag = stat === "attack" ? "attackPerReanimated" : "defensePerReanimated";
-  let per = 0;
-  for (const modifier of state.modifiers) if (modifier.stat === flag && modifier.instanceId === instance.id && modifierActive(state, modifier)) per += modifier.amount;
+// `per` is the amount the flag modifiers hold, summed by the caller's own pass over the modifiers (modifiedStat), so a stat read scans them once.
+export function perReanimated(state: ScenarioState, instance: CardInstance, per: number): number {
   if (per === 0) return 0;
   const seat = state.pendingAttack?.enemyId === instance.id ? state.pendingAttack.seat : instance.controller;
   const engaged = seat == null ? [] : (state.seats[seat]?.engaged ?? []);

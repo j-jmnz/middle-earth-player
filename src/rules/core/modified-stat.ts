@@ -44,7 +44,14 @@ export function modifiedStat(
   // The value with no modifier that lowers it: what a card that "cannot have its Willpower reduced" keeps (09013:A:2), or its Defense (900506:A:1).
   let floor = total;
   const has: TraitCheck = (trait) => hasTrait(state, instance.id, trait, { effects: [], cards }); // A class named by a Trait reads the Traits the card has now.
+  // The flag that gives an attacking enemy Attack or Defense for each Reanimated Dead engaged with the player it attacks (904505:A:2), summed in the same pass.
+  const reanimatedFlag = stat === "attack" ? "attackPerReanimated" : stat === "defense" ? "defensePerReanimated" : null;
+  let reanimated = 0;
+  // Defense for each quest stage in play with no progress (906006:A:2), summed in the same pass.
+  let bareStage = 0;
   for (const modifier of state.modifiers) {
+    if (reanimatedFlag != null && modifier.stat === reanimatedFlag && modifier.instanceId === instance.id && modifierActive(state, modifier)) reanimated += modifier.amount;
+    if (stat === "defense" && modifier.stat === "defensePerBareStage" && modifier.instanceId === instance.id && modifierActive(state, modifier)) bareStage += modifier.amount;
     if (modifier.stat !== stat || !heldBy(modifier, instance, printed, has)) continue;
     if (!modifierActive(state, modifier)) continue;
     if (modifier.when?.kind === "versusHighEngagement" && !versusHighEngagement(state, modifier.when.role, instance, cards, against)) continue;
@@ -72,7 +79,7 @@ export function modifiedStat(
     if (!modifier.set && modifier.amount > 0) floor += modifier.amount;
   }
   // Effects that count the damage on the card or the Willpower of its host (146023:A:1, 146022:A:3, 146014:A:2), recalculated as they change (faq.lasting-effects).
-  total += perDamage(state, instance, printed, stat) + questProgressBonus(state, instance, printed, stat) + perShadow(state, instance, printed, stat) + perReanimated(state, instance, stat) + perBareStage(state, instance, stat);
+  total += perDamage(state, instance, printed, stat) + questProgressBonus(state, instance, printed, stat) + perShadow(state, instance, printed, stat) + perReanimated(state, instance, reanimated) + perBareStage(state, bareStage);
   if (stat === "threat") total += threatPerHostWillpower(state, instance, printed, cards);
   const lowered = set ?? total;
   const value = lowered < floor && ((stat === "willpower" && flagged(state, instance.id, "cannotReduceWillpower")) || (stat === "defense" && flagged(state, instance.id, "cannotReduceDefense"))) ? floor : lowered;

@@ -4,7 +4,7 @@ import { ALWAYS } from "../../conditions.ts";
 
 // The Thing in the Depths Nightmare (deck 9050, data/printed/nightmare.json). The setup card makes the Thing attack each player as it enters play, gives stage 3 a Forced effect that reveals a location when the players have too few, and
 // resolves the Grapple keyword of every Tentacle at the end of each refresh phase. The cards are Captain's Quarters and Aft Cabin (Deck locations that read the grappled enemies), Tumultuous Waters, Corsair Duelist, Slithering Arm, Crashing Arm
-// and Deep Maelstrom. The readings are in docs/scenarios/dream-chaser.md (Nightmare: The Thing in the Depths).
+// and Deep Maelstrom. The readings are in docs/scenarios/dream-chaser/the-thing-in-the-depths.md (Nightmare).
 // Rules: dcce.grapple, dcce.ship-objectives, dcce.ship-enemies, rr.replacement-effects, rr.step-6-4-3, rr.shadow-effects, rr.cannot, rr.effects, rr.priority-of-simultaneous-resolution, rr.running-out-of-cards, rr.in-play-and-out-of-play,
 // faq.enemy-attacks-outside-combat (data/rules/entries.json).
 const THING: PickSpec = { type: "enemy", control: "any", staging: true, names: ["The Thing in the Depths"] };

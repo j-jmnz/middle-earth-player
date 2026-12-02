@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import { regenerateEnemies } from "../../../rules/families/encounter/regenerate.ts";
 import { modifiedStat } from "../../../rules/core/modified-stat.ts";
-import { archeryTotal } from "../../../rules/combat/combat.ts";
+import { archeryTotal } from "../../../rules/combat/archery.ts";
 import { pickCandidates } from "../../../rules/interpret/pick.ts";
 import { expireModifiers, flagged, updateCard } from "../../../rules/core/state.ts";
 import { spawn } from "../../../rules/core/zones.ts";

@@ -11,7 +11,7 @@ import { handCopies } from "./hand-copies.ts";
 export type HighlightKeys = { glow: string; picked: string; share: TableHighlight["share"]; dim: boolean; marks: string; muted: string; keep: string };
 
 // `shown`: the hand copy the player tapped for the offered copy it stands for (hand-copies.ts), which wears the picked mark.
-export function highlightKeys({ game, seat, sheet, choice, panel, shown }: { game: ScenarioState; seat: number; sheet: Sheet; choice: Choice; panel: boolean; shown?: { offered: string; copy: string } | null }): HighlightKeys {
+export function highlightKeys({ game, seat, sheet, choice, panel, shown, refused }: { game: ScenarioState; seat: number; sheet: Sheet; choice: Choice; panel: boolean; shown?: { offered: string; copy: string } | null; refused?: readonly string[] }): HighlightKeys {
   // A card the seat may play from its discard pile is not drawn on the table: the pile glows, and its list plays it. While the
   // table peeks at the other seat's pile nothing glows (the canvas draws NO_HIGHLIGHT, peek.ts).
   const pile = discardPlays(game, seat, sheet).length > 0 ? ["pile:discard"] : [];
@@ -20,7 +20,9 @@ export function highlightKeys({ game, seat, sheet, choice, panel, shown }: { gam
   const copies = [...handCopies(game, offered).keys()];
   const glow = panel ? "" : [...offered, ...copies, ...pile].join(",");
   // In planning, the hand cards that cannot be played now are dimmed, so the player sees which can (a tap says why not).
-  const muted = !panel && sheet.kind === "window" && game.mode === "planning" ? (game.seats[seat]?.hand ?? []).filter((id) => !sheet.plays.includes(id)).join(",") : "";
+  const unplayable = !panel && sheet.kind === "window" && game.mode === "planning" ? (game.seats[seat]?.hand ?? []).filter((id) => !sheet.plays.includes(id)) : [];
+  // The characters a commit limit refuses (commit-limit.ts) are dimmed on the table as their rows are in the tray.
+  const muted = [...unplayable, ...(panel ? [] : (refused ?? []))].join(",");
   const marks = (panel ? [] : optionMarksOf(sheet)).map(([id, mark]) => `${id}=${mark.icon}:${mark.value}:${mark.danger ? 1 : 0}`).join(",");
   const pickedNow = [...marked(sheet, choice)].map(([id, amount]): [string, number] => [shown != null && id === shown.offered ? shown.copy : id, amount]);
   return {

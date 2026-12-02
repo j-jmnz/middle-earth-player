@@ -6,7 +6,7 @@ import { expireModifiers } from "../../../rules/core/state.ts";
 import { rowProblems, attack, flag } from "../../../../test/harness/card-spec.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
-import { archeryTotal } from "../../../rules/combat/combat.ts";
+import { archeryTotal } from "../../../rules/combat/archery.ts";
 import { pickCandidates } from "../../../rules/interpret/pick.ts";
 import { stageCapOf } from "../../../rules/families/mordor/stage-cap.ts";
 import { areaOf } from "../../../rules/families/breaking/areas.ts";

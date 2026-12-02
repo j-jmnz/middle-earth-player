@@ -7,7 +7,7 @@ import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged } from "../../core/state.ts";
 import { characters } from "../../combat/combat.ts";
-import { commitLimitFull } from "../nightmare/hobbit.ts";
+import { characterLimit, commitLimitFull } from "../nightmare/hobbit.ts";
 
 /** The heroes and allies a seat would have committed with these cards added, and the card that sets the limit; null while the table holds no limit. */
 export function commitCounts(state: ScenarioState, seat: number, cardIds: readonly string[], cards: ReadonlyMap<string, PrintedCard>): { heroes: number; allies: number; source: string } | null {
@@ -27,7 +27,11 @@ export function commitCounts(state: ScenarioState, seat: number, cardIds: readon
 
 /** Why the commitment of these cards would break the limit, or null. */
 export function commitLimitReason(state: ScenarioState, seat: number, cardIds: readonly string[], cards: ReadonlyMap<string, PrintedCard>): string | null {
-  if (commitLimitFull(state, seat, cardIds, cards)) return "A player cannot commit that many characters to the quest";
+  if (commitLimitFull(state, seat, cardIds, cards)) {
+    const limit = characterLimit(state);
+    const name = limit ? printedOf(cards, state.cards[limit.source]?.code ?? "").name : "";
+    return `${name === "" ? "The table" : name}: each player commits no more than ${limit?.amount ?? 0} characters`;
+  }
   const counts = commitCounts(state, seat, cardIds, cards);
   return counts && counts.allies > counts.heroes ? "A player cannot commit more allies than the heroes he commits" : null;
 }

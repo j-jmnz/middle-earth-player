@@ -4,7 +4,7 @@
 // character's attack into progress, the win bar of stage 3 (progress on the stage and Drû-buri-Drû in the victory display), the dial of Drû-buri-Drû, and the readout of an attack with Willpower. Every hook reads this scenario's own records (the verb GroupDiscardResources, the stat archeryBonus) or
 // the flags of The Passage Out, and is empty in any other scenario. The engine decided every number; nothing here changes one. Pure, so a test reads it.
 import type { Effect } from "../../../catalog/boundary.ts";
-import { archeryRecipients } from "../../../rules/combat/combat.ts";
+import { archeryRecipients } from "../../../rules/combat/archery.ts";
 import { isAllyLike, printedOf } from "../../../rules/core/printed.ts";
 import { flagged, modifierActive, type CardInstance, type ScenarioState } from "../../../rules/core/state.ts";
 import { heldBy } from "../../../rules/core/holder-classes.ts";

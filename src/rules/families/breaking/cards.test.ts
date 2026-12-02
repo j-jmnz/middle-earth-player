@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { expectOk } from "../../core/test-fixture.ts";
-import { archeryTotal } from "../../combat/combat.ts";
+import { archeryTotal } from "../../combat/archery.ts";
 import { holds } from "../../interpret/conditions.ts";
 import { runInstruction } from "../../interpret/interpret.ts";
 import { modifiedStat } from "../../core/keywords.ts";

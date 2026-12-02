@@ -1,15 +1,6 @@
 import { triggerIntents, triggerReason } from "../player/actions.ts";
-import {
-  archeryRecipients,
-  attackDeclared,
-  canAttack,
-  canDefend,
-  characters,
-  declarableEnemies,
-  defenderIds,
-  hasLegalAttack,
-  undefendedTargets,
-} from "../combat/combat.ts";
+import { attackDeclared, canAttack, canDefend, characters, declarableEnemies, defenderIds, hasLegalAttack, undefendedTargets } from "../combat/combat.ts";
+import { archeryRecipients } from "../combat/archery.ts";
 import { optionIntents, optionReason } from "../windows/choices.ts";
 import { mulliganTriggers } from "../families/deck/play.ts";
 import { hideCommitReason, hideCommitters } from "../quest/hide.ts";

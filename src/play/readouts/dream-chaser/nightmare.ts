@@ -12,9 +12,12 @@ const RUINS = "the-drowned-ruins";
 const COBAS = "a-storm-on-cobas-haven";
 const CORSAIRS = "the-city-of-corsairs";
 
-const limitWords = (limit: number, where: string, when: string): string => `No more than ${limit} progress ${where} ${when}`;
-const sentence = (placed: number, limit: number, where: string, when: string): string =>
-  placed >= limit ? `${limit} progress is placed ${where} ${when}: no more can be.` : `${placed} of the ${limit} progress ${where} ${when} is placed.`;
+// A limit of 0 says so plainly: nothing can be placed.
+const limitWords = (limit: number, where: string, when: string): string => (limit === 0 ? `No progress can be placed ${where} ${when}` : `No more than ${limit} progress ${where} ${when}`);
+const sentence = (placed: number, limit: number, where: string, when: string): string => {
+  if (limit === 0) return `No progress can be placed ${where} ${when}.`;
+  return placed >= limit ? `${limit} progress is placed ${where} ${when}: no more can be.` : `${placed} of the ${limit} progress ${where} ${when} is placed.`;
+};
 
 /** The dials the Dream-chaser Nightmare cards hold now: none in any other scenario. */
 export function dreamChaserNightmareDials(game: ScenarioState, nameOf: (code: string) => string): readonly TableDial[] {
@@ -39,7 +42,7 @@ export function dreamChaserNightmareDials(game: ScenarioState, nameOf: (code: st
     const done = Math.min(limit, heldAmount(game, "table", "questProgressCancelled"));
     const where = "on the current quest";
     const words = done >= limit ? `The first ${limit} progress ${where} is canceled this round: no more is.` : `${done} of the first ${limit} progress ${where} is canceled this round.`;
-    return [{ id: "cancel", testID: "corsairs-cancel", label: "Cancel", name: `Progress canceled ${where} this round, the first ${limit}:`, value: done, limit, limitWords: `The first ${limit} progress ${where} is canceled each round`, ...(done >= limit ? { warn: { level: "near" as const, words } } : {}), note: words }];
+    return [{ id: "cancel", testID: "corsairs-cancel", label: "Bridge", name: `Progress Umbar Bridge canceled ${where} this round, the first ${limit}:`, value: done, limit, limitWords: `The first ${limit} progress ${where} is canceled each round`, ...(done >= limit ? { warn: { level: "near" as const, words } } : {}), note: words }];
   }
   return [];
 }

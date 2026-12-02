@@ -189,13 +189,17 @@ function room(screen: Screen, scale: number, waiting: boolean): { width: number;
 
 describe("the panel's geometry", () => {
   // The longest sentence under the grid: a marker that is not full, with a Temple column to the right (read once the world is loaded).
-  const standingText = () => standingWords(readoutOf({ cellProgress: [[6, 1]] }).readout);
-  for (const screen of SCREENS) {
+  const standingText = (cols: number) => {
+    if (cols === 5) return standingWords(readoutOf({ cellProgress: [[6, 1]] }).readout);
+    const made = templeTable(world, { map: MAP_SIX, at: 7, phase: "Travel", cellProgress: [[7, 1]] });
+    return standingWords(islandReadout(made.state, made.ctx.cards)!);
+  };
+  for (const cols of [5, 6]) for (const screen of SCREENS) {
     for (const [name, scale] of Object.entries(UI_SCALES)) {
       for (const waiting of [false, true]) {
-        it(`fits its three rows and its words under the top bar on ${screen.name} at ${name}${waiting ? " with a choice waiting" : ""}, every tile a thumb wide and tall and the panel inside the screen`, () => {
+        it(`fits ${cols} columns, its three rows and its words under the top bar on ${screen.name} at ${name}${waiting ? " with a choice waiting" : ""}, every tile a thumb wide and tall and the panel inside the screen`, () => {
           const { width, maxHeight } = room(screen, scale, waiting);
-          const fit = islandFit(width, maxHeight, scale, standingText());
+          const fit = islandFit(width, maxHeight, scale, standingText(cols), cols);
           // Extra large on a phone cannot hold the header, the grid and the words in the room under the bar: the tiles keep their thumb size, the words stand
           // beside the grid, and the panel's scroll carries what does not fit (`fits` false). Every other scale fits whole.
           if (name !== "xlarge") expect(fit.fits, `${screen.name} ${name}: ${JSON.stringify(fit)}`).toBe(true);
@@ -217,7 +221,7 @@ describe("the panel's geometry", () => {
   }
 
   it("keeps every tile a thumb in both directions even when the words go under the grid (a narrow panel), and says when the room is too short", () => {
-    const standing = standingText();
+    const standing = standingText(5);
     const stacked = islandFit(330, 520, 1, standing);
     expect(stacked.layout).toBe("below");
     expect(stacked.tileW).toBeGreaterThanOrEqual(44);
@@ -228,7 +232,7 @@ describe("the panel's geometry", () => {
   });
 
   it("shrinks the tiles before it cuts the grid when the room is short", () => {
-    const standing = standingText();
+    const standing = standingText(5);
     const roomy = islandFit(330, 520, 1, standing);
     const tight = islandFit(330, 430, 1, standing);
     expect(tight.tileH).toBeLessThan(roomy.tileH);

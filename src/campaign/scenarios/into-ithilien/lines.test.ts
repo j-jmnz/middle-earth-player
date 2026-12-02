@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { modifiedStat, placeDamage } from "../../../rules/core/keywords.ts";
 import { ruleCause } from "../../../rules/core/cause.ts";
 import { attachBlocked } from "../../../rules/interpret/restrictions.ts";
-import { archeryRecipients, archeryTotal } from "../../../rules/combat/combat.ts";
+import { archeryRecipients, archeryTotal } from "../../../rules/combat/archery.ts";
 import { flagged, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { legalIntents, reduce, startScenario, type PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { expectOk } from "../../../rules/core/test-fixture.ts";

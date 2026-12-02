@@ -171,6 +171,8 @@ export type IslandFit = {
   // The words stand beside the grid (`beside`) or under it (`below`), and the width the words have.
   layout: "beside" | "below";
   textW: number;
+  // The sentence is set at the label size (13 pt) instead of the body size, so a grid of six columns, which leaves the words less width, keeps them beside it without a fold on a short screen.
+  compact: boolean;
   // Whether the whole panel (header, grid, words) fits its box with every tile at least a thumb in both directions; the grid is never cut, it shrinks first; when it cannot fit at thumb size `fits` is false and the panel scrolls.
   fits: boolean;
 };
@@ -205,6 +207,7 @@ export function islandFit(width: number, maxHeight: number, s: number, standing 
   const head = (FRAME_V + HEADER) * s;
   const label = TEMPLE_LABEL_H * s;
   const wordsHeight = (w: number): number => textHeight(standing.length, w, 15, 20, s) + TEXT_GAP * s + legendHeight(w, s);
+  const compactHeight = (w: number): number => textHeight(standing.length, w, 13, 17, s) + TEXT_GAP * s + legendHeight(w, s);
   const grid = (tileW: number, tileH: number) => ({ gridW: cols * tileW + (cols - 1) * gap, gridH: ROWS * tileH + (ROWS - 1) * gap });
   const down = (spent: number): number => (maxHeight - spent - label - (ROWS - 1) * gap) / ROWS;
   // Beside the grid: the largest tile that leaves the words their room and the panel its height.
@@ -213,7 +216,9 @@ export function islandFit(width: number, maxHeight: number, s: number, standing 
     if (tileH < floor) break;
     const { gridW, gridH } = grid(tileW, tileH);
     const textW = inner - gridW - SIDE_GAP * s;
-    if (Math.max(gridH + label, wordsHeight(textW)) + head <= maxHeight + 0.5) return { tileW, tileH, gap, gridW, gridH, layout: "beside", textW, fits: true };
+    if (Math.max(gridH + label, wordsHeight(textW)) + head <= maxHeight + 0.5) return { tileW, tileH, gap, gridW, gridH, layout: "beside", textW, compact: false, fits: true };
+    // A wider grid leaves the words less width, so more lines: the sentence then takes the label size.
+    if (Math.max(gridH + label, compactHeight(textW)) + head <= maxHeight + 0.5) return { tileW, tileH, gap, gridW, gridH, layout: "beside", textW, compact: true, fits: true };
   }
   // Under the grid: the words take the grid's width and the height it leaves.
   const tileW = Math.max(0, Math.min((inner - (cols - 1) * gap) / cols, TILE_MAX * s));
@@ -222,14 +227,14 @@ export function islandFit(width: number, maxHeight: number, s: number, standing 
   const tileH = Math.max(0, Math.min(tileW * 1.1, down(spent)));
   const { gridW, gridH } = grid(tileW, tileH);
   const fits = tileW >= floor && tileH >= floor && gridW <= inner + 0.5 && gridH + label + spent <= maxHeight + 0.5;
-  if (fits || tileW < floor) return { tileW, tileH, gap, gridW, gridH, layout: "below", textW: inner, fits };
+  if (fits || tileW < floor) return { tileW, tileH, gap, gridW, gridH, layout: "below", textW: inner, compact: false, fits };
   // The room cannot hold the header, the grid and the words at once (Extra large on a short phone): the tiles keep their thumb size, never shrinking
   // under it, and the panel's scroll carries what does not fit, the words beside the grid when it leaves them room, else under it.
   const small = grid(floor, floor);
   const textW = inner - small.gridW - SIDE_GAP * s;
-  if (textW >= SIDE_MIN * s && small.gridH + label + head <= maxHeight + 0.5) return { tileW: floor, tileH: floor, gap, gridW: small.gridW, gridH: small.gridH, layout: "beside", textW, fits: false };
+  if (textW >= SIDE_MIN * s && small.gridH + label + head <= maxHeight + 0.5) return { tileW: floor, tileH: floor, gap, gridW: small.gridW, gridH: small.gridH, layout: "beside", textW, compact: false, fits: false };
   const { gridW: floorW, gridH: floorH } = grid(tileW, floor);
-  return { tileW, tileH: floor, gap, gridW: floorW, gridH: floorH, layout: "below", textW: inner, fits: false };
+  return { tileW, tileH: floor, gap, gridW: floorW, gridH: floorH, layout: "below", textW: inner, compact: false, fits: false };
 }
 
 /** The chip's mini grid: five cells across and three down, each a small square, drawn inside a 44 pt target. */

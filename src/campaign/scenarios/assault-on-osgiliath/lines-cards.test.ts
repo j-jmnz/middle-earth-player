@@ -4,7 +4,7 @@
 import { expect } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
-import { archeryTotal } from "../../../rules/combat/combat.ts";
+import { archeryTotal } from "../../../rules/combat/archery.ts";
 import type { PlayerIntent } from "../../../rules/engine/reduce.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { finish, idOf, legalIntents, legalTargets, revealFromTop, send, type LayoutTable, type Run } from "../../../../test/harness/scene-kit.ts";

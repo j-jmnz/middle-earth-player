@@ -153,15 +153,20 @@ function idleStep(state: ScenarioState, instruction: Instruction, sourceId: stri
     case "Choose": {
       // The chosen option decides: each is out of reach (its requirement fails on the table) or does nothing, and an option with no instruction (a "skip") does nothing.
       if (instruction.upTo != null || (instruction.who != null && instruction.who !== "actor")) return false;
-      return instruction.options.every((option) => {
+      const outOfReach = (option: (typeof instruction.options)[number]): boolean => {
         // An option for the part after "Then" is out of reach when the part before it fell short (rr.then).
         if (option.requires != null && mark.short && waitsForThen(option.requires)) return true;
         if (option.requires != null && readsTable(option.requires) && !holds(state, option.requires, conditionScope(frame, sourceId), ctx)) return true;
         // An option that needs something on the card an earlier Pick chose ("discard a Condition attachment from that character") is out of reach when it fails for every card that Pick may have chosen.
         const need = option.requires;
-        if (need?.kind === "canPick" && need.pick.onPicked === true && frame.picked != null && frame.picked.every((id) => readCandidates(state, need.pick, sourceId, frame, ctx, [id]).length === 0)) return true;
-        return option.instructions.length === 0 || idleList(state, option.instructions, sourceId, frame, ctx, inBranch(mark));
-      });
+        return need?.kind === "canPick" && need.pick.onPicked === true && frame.picked != null && frame.picked.every((id) => readCandidates(state, need.pick, sourceId, frame, ctx, [id]).length === 0);
+      };
+      // No option within reach runs nothing and leaves the effect short, as the Choose window does (windows/choices.ts).
+      if (instruction.options.length > 0 && instruction.options.every(outOfReach)) {
+        mark.short = true;
+        return true;
+      }
+      return instruction.options.every((option) => outOfReach(option) || option.instructions.length === 0 || idleList(state, option.instructions, sourceId, frame, ctx, inBranch(mark)));
     }
     default:
       return ON_PICKED.has(instruction.verb) && frame.picked != null && frame.picked.length === 0;

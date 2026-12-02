@@ -47,6 +47,7 @@ import { flagged, inPlay, livingSeats, modifierActive, type ScenarioState } from
 
 import { engagesAt } from "../store/foresight.ts";
 import type { IconName } from "../../ui/icon-map.ts";
+import { FLAGS, flagWord, type FlagBadge } from "./flags/card-flags.ts";
 import { stagePoints } from "../readouts/objective.ts";
 import { stageDefeatLoses } from "../readouts/fortress.ts";
 import { determinedMark, type DeterminedMark } from "./determined-mark.ts";
@@ -75,14 +76,6 @@ function overshoots(modifiers: readonly ScenarioState["modifiers"][number][], ba
   return base + lowered < 0;
 }
 
-export type FlagStat = "cannotAttack" | "cannotTakeDamage" | "cannotTakeNonCombatDamage" | "cannotBeEngaged" | "cannotBeOptionallyEngaged" | "damageLimit" | "cancelsDamage" | "mustCommit" | "cannotQuest" | "noPlayerAttachments" | "bilboLimitedToGollum" | "resourcesPooled" | "pooledResources" | "excessDamagesAflame";
-
-// The short word on the pill of a card that must commit to the quest (A Fell Dread, 101163:A:1): a "must", not a "cannot", so it is drawn as the Willpower icon and this word on an accent pill, never struck through.
-export const MUST_COMMIT_WORD = "Quest";
-
-// A "cannot" an effect put on the card, with the icon of the thing it cannot do (drawn struck through in threat red); `mustCommit` is the one flag that asks for something and is drawn as its own pill (MUST_COMMIT_WORD).
-export type FlagBadge = { flag: FlagStat; icon: IconName; word: string };
-
 export type CardEffects = { stats: readonly StatBadge[]; flags: readonly FlagBadge[] };
 
 const STAT_ICON: Readonly<Record<BadgeStat, IconName>> = {
@@ -105,32 +98,6 @@ export const STAT_WORD: Readonly<Record<BadgeStat, string>> = {
   questPoints: "Quest points",
   engagementCost: "Engagement cost",
 };
-
-const FLAGS: readonly { flag: FlagStat; icon: IconName; word: string }[] = [
-  { flag: "cannotAttack", icon: "attack", word: "Cannot attack" },
-  // Bilbo Baggins in the riddle area (131030:B:3, hob.riddle-area): the stage's other limits on him, as the preview lists them.
-  { flag: "cannotQuest", icon: "willpower", word: "Cannot quest" },
-  { flag: "noPlayerAttachments", icon: "attachment", word: "Takes no attachments from players" },
-  { flag: "bilboLimitedToGollum", icon: "defense", word: "Defends against and takes damage from Gollum only" },
-  { flag: "cannotTakeDamage", icon: "hitPoints", word: "Takes no damage" },
-  { flag: "cannotTakeNonCombatDamage", icon: "hitPoints", word: "Takes only combat damage" },
-  { flag: "cannotBeEngaged", icon: "engagementCost", word: "Cannot be engaged" },
-  { flag: "cannotBeOptionallyEngaged", icon: "engagementCost", word: "Cannot be optionally engaged" },
-  { flag: "damageLimit", icon: "hitPoints", word: "Takes at most %n damage at a time" },
-  // Dragon Scales (18059:A:2), the shield badge (the Defense icon, not the hit points icon of the damage-limit badges): all the damage the attached enemy would take is canceled, then the Scales are discarded.
-  { flag: "cancelsDamage", icon: "defense", word: "Cancels all the damage it would take, once" },
-  // A Fell Dread (101163:A:1): the attached hero cannot be left out of the quest commitment while it is able to commit.
-  { flag: "mustCommit", icon: "willpower", word: "Must commit to the quest" },
-  // Sahir's Advance, Nightmare (904802:B:1): the resources on Na'asiyah count as on Captain Sahir too, and are taken from him as if on him. Elite Marauder (904805:A:1): its excess combat damage goes to an Aflame location in the staging area.
-  { flag: "resourcesPooled", icon: "resource", word: "Its resources count on Captain Sahír too" },
-  { flag: "pooledResources", icon: "resource", word: "Counts Na'asiyah's resources as its own" },
-  { flag: "excessDamagesAflame", icon: "hitPoints", word: "Excess damage goes on an Aflame location" },
-];
-
-// A flag's words; "%n" is the amount the effect holds (a damage limit).
-function flagWord(word: string, amount: number): string {
-  return word.replace("%n", String(amount));
-}
 
 // The numbers a card of this type prints, in the order the card shows them.
 function statsOf(printed: PrintedCard): readonly BadgeStat[] {
@@ -211,6 +178,7 @@ function effectsOnCard(game: ScenarioState, ctx: ReduceContext, cardId: string):
 
 // The effects that end on their own with a phase, a round or an attack.
 const TEMPORARY: ReadonlySet<ModifierUntil> = new Set(["endOfPhase", "endOfRound", "endOfCombat", "endOfQuestPhase", "endOfAttack"]);
+
 const UNTIL: Readonly<Record<ModifierUntil, string>> = {
   endOfPhase: "until the end of the phase",
   endOfRound: "until the end of the round",
