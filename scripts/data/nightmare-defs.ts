@@ -66,9 +66,9 @@ export const NIGHTMARE_DECKS: readonly NightmareDeckDef[] = [
   { set: "The Drowned Ruins Nightmare", prefix: "9052", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/04 - The Drowned Ruins", scenario: "the-drowned-ruins" },
   { set: "A Storm on Cobas Haven Nightmare", prefix: "9053", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/05 - A Storm on Cobas Haven", scenario: "a-storm-on-cobas-haven" },
   { set: "The City of Corsairs Nightmare", prefix: "9054", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/06 - The City of Corsairs", scenario: "the-city-of-corsairs" },
-  { set: "We Must Away, Ere Break of Day Nightmare", prefix: "9055", folder: "07 - Nightmare The Hobbit Saga/01 - Nightmare Over Hill and Under Hill/01 - We Must Away, Ere Break of Day" },
-  { set: "Over the Misty Mountains Grim Nightmare", prefix: "9056", folder: "07 - Nightmare The Hobbit Saga/01 - Nightmare Over Hill and Under Hill/02 - Over the Misty Mountains Grim" },
-  { set: "Dungeons Deep and Caverns Dim Nightmare", prefix: "9057", folder: "07 - Nightmare The Hobbit Saga/01 - Nightmare Over Hill and Under Hill/03 - Dungeons Deep and Caverns Dim" },
+  { set: "We Must Away, Ere Break of Day Nightmare", prefix: "9055", folder: "07 - Nightmare The Hobbit Saga/01 - Nightmare Over Hill and Under Hill/01 - We Must Away, Ere Break of Day", scenario: "we-must-away-ere-break-of-day" },
+  { set: "Over the Misty Mountains Grim Nightmare", prefix: "9056", folder: "07 - Nightmare The Hobbit Saga/01 - Nightmare Over Hill and Under Hill/02 - Over the Misty Mountains Grim", scenario: "over-the-misty-mountains-grim" },
+  { set: "Dungeons Deep and Caverns Dim Nightmare", prefix: "9057", folder: "07 - Nightmare The Hobbit Saga/01 - Nightmare Over Hill and Under Hill/03 - Dungeons Deep and Caverns Dim", scenario: "dungeons-deep-and-caverns-dim" },
   { set: "Flies and Spiders Nightmare", prefix: "9058", folder: "07 - Nightmare The Hobbit Saga/02 - Nightmare On Doorstep/04 - Flies and Spiders" },
   { set: "The Lonely Mountain Nightmare", prefix: "9059", folder: "07 - Nightmare The Hobbit Saga/02 - Nightmare On Doorstep/05 - The Lonely Mountain" },
   { set: "The Battle of Five Armies Nightmare", prefix: "9060", folder: "07 - Nightmare The Hobbit Saga/02 - Nightmare On Doorstep/06 - The Battle of Five Armies" },
@@ -165,6 +165,13 @@ export const NIGHTMARE_CARD_PILES: Readonly<Record<string, "encounterDeck2" | "u
   "905409": "encounterDeck2",
   "905410": "encounterDeck2",
   "905403": "corsairDeck",
+  // Over the Misty Mountains Grim: 905605 to 905608 bear The Great Goblin icon, the set that forms the second encounter deck
+  // (the setup card shuffles "the cards with The Great Goblin encounter set icon into the second encounter deck"). 905602 to 905604
+  // bear the Over the Misty Mountains Grim icon (first deck). .cache/pictures/9056*.A.jpg.
+  "905605": "encounterDeck2",
+  "905606": "encounterDeck2",
+  "905607": "encounterDeck2",
+  "905608": "encounterDeck2",
 };
 
 /** The Underwater side printed on the same card as a Grotto card of NIGHTMARE_CARD_PILES: the back is not dealt on its own. */
