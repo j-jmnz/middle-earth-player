@@ -1,4 +1,6 @@
 // A stand-in for the Cache API and the network, for the worker's tests (Node has neither). Not part of the worker.
+import { createHash } from "node:crypto";
+
 import type { SwConfig } from "./config.ts";
 import type { CacheLike, CachesLike, WorkerDeps } from "./store.ts";
 
@@ -69,6 +71,20 @@ export const SITE_HEADERS: SwConfig["headers"] = [
   ["content-security-policy", "default-src 'none'"],
 ];
 
+/** The first 16 hex digits of a text's SHA-256: the hash the build gives a shell file. */
+export function hashText(text: string): string {
+  return createHash("sha256").update(text).digest("hex").slice(0, 16);
+}
+
+/** The bodies the network serves for the config's shell files, by path. */
+export const SHELL_BODIES: Record<string, string> = {
+  "/index.html": "home",
+  "/settings/index.html": "settings",
+  "/table/%5BsaveId%5D.html": "table",
+  "/%2Bnot-found.html": "lost",
+  "/_expo/static/js/web/entry-1.js": "entry",
+};
+
 export function config(overrides: Partial<SwConfig> = {}): SwConfig {
   return {
     version: "v1",
@@ -77,11 +93,11 @@ export function config(overrides: Partial<SwConfig> = {}): SwConfig {
     filesCache: "mep-files",
     skipMessage: "skip-waiting",
     shell: [
-      { path: "index.html", hash: "h-index", size: 5 },
-      { path: "settings/index.html", hash: "h-settings", size: 5 },
-      { path: "table/[saveId].html", hash: "h-table", size: 5 },
-      { path: "+not-found.html", hash: "h-404", size: 5 },
-      { path: "_expo/static/js/web/entry-1.js", hash: "h-entry", size: 5 },
+      { path: "index.html", hash: hashText("home"), size: 5 },
+      { path: "settings/index.html", hash: hashText("settings"), size: 5 },
+      { path: "table/[saveId].html", hash: hashText("table"), size: 5 },
+      { path: "+not-found.html", hash: hashText("lost"), size: 5 },
+      { path: "_expo/static/js/web/entry-1.js", hash: hashText("entry"), size: 5 },
     ],
     files: "assets/assets/scans/00001.aaa.jpg\nassets/assets/music/menu.bbb.m4a",
     pages: ["table/[saveId].html"],

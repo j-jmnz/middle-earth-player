@@ -5,6 +5,7 @@ import {
   applyWorkerUpdate,
   closeWorkerOffer,
   REGISTER_DELAY_MS,
+  SAVE_WAIT_MS,
   resetWorkerUpdates,
   setGameOnScreen,
   startWorkerUpdates,
@@ -66,6 +67,8 @@ class FakeContainer extends Emitter implements ContainerLike {
 let workers: FakeContainer;
 let reloads: number;
 let visible: (() => void) | null;
+// What the host says about the saves' copy: by default it is in storage already.
+let saved: () => Promise<void>;
 let stop: () => void;
 
 function start(): void {
@@ -74,6 +77,7 @@ function start(): void {
     reload: () => {
       reloads += 1;
     },
+    saved: () => saved(),
     onVisible: (listener) => {
       visible = listener;
       return () => {
@@ -82,6 +86,11 @@ function start(): void {
     },
   };
   stop = startWorkerUpdates(host, () => undefined);
+}
+
+/** Lets the reload that waits for the saves' copy run. */
+async function settled(): Promise<void> {
+  await vi.advanceTimersByTimeAsync(0);
 }
 
 async function registered(): Promise<void> {
@@ -94,6 +103,7 @@ beforeEach(() => {
   workers = new FakeContainer();
   reloads = 0;
   visible = null;
+  saved = () => Promise.resolve();
 });
 
 afterEach(() => {
@@ -110,7 +120,7 @@ describe("registering the worker", () => {
   });
 
   it("does nothing in a browser without service workers", () => {
-    const host: WorkerHost = { workers: undefined, reload: () => undefined, onVisible: () => () => undefined };
+    const host: WorkerHost = { workers: undefined, reload: () => undefined, saved: () => Promise.resolve(), onVisible: () => () => undefined };
     expect(() => startWorkerUpdates(host, () => undefined)()).not.toThrow();
   });
 
@@ -133,7 +143,7 @@ describe("registering the worker", () => {
     workers.register = async () => {
       throw new Error("no https");
     };
-    stop = startWorkerUpdates({ workers, reload: () => undefined, onVisible: () => () => undefined }, warn);
+    stop = startWorkerUpdates({ workers, reload: () => undefined, saved: () => Promise.resolve(), onVisible: () => () => undefined }, warn);
     await registered();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("no https"));
   });
@@ -205,6 +215,7 @@ describe("a changed controller", () => {
     await registered();
     workers.emit("controllerchange");
     workers.emit("controllerchange");
+    await settled();
     expect(reloads).toBe(1);
   });
 
@@ -220,6 +231,7 @@ describe("a changed controller", () => {
     await registered();
     applyWorkerUpdate();
     workers.emit("controllerchange");
+    await settled();
     expect(reloads).toBe(1);
   });
 
@@ -233,6 +245,43 @@ describe("a changed controller", () => {
     setGameOnScreen(true);
     expect(reloads).toBe(0);
     setGameOnScreen(false);
+    await settled();
+    expect(reloads).toBe(1);
+  });
+
+  it("waits for the saves' copy to reach storage before it reloads", async () => {
+    workers.controller = {};
+    let done: () => void = () => undefined;
+    saved = () => new Promise<void>((resolve) => (done = resolve));
+    start();
+    await registered();
+    workers.emit("controllerchange");
+    await settled();
+    expect(reloads).toBe(0);
+    done();
+    await settled();
+    expect(reloads).toBe(1);
+  });
+
+  it("reloads after SAVE_WAIT_MS when the copy never finishes, and when it fails", async () => {
+    workers.controller = {};
+    saved = () => new Promise<void>(() => undefined);
+    start();
+    await registered();
+    workers.emit("controllerchange");
+    await vi.advanceTimersByTimeAsync(SAVE_WAIT_MS - 1);
+    expect(reloads).toBe(0);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(reloads).toBe(1);
+    stop();
+    reloads = 0;
+    workers = new FakeContainer();
+    workers.controller = {};
+    saved = () => Promise.reject(new Error("disk full"));
+    start();
+    await registered();
+    workers.emit("controllerchange");
+    await settled();
     expect(reloads).toBe(1);
   });
 

@@ -2,15 +2,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { stored } from "./answer.ts";
 import { clean, INSTALL_PARALLEL, precache, staleFiles, staleShellCaches } from "./lifecycle.ts";
-import { config, FakeCaches, network, ORIGIN } from "./test-kit.ts";
+import { config, FakeCaches, hashText, network, ORIGIN, SHELL_BODIES } from "./test-kit.ts";
 
-const SITE = {
-  "/index.html": "home",
-  "/settings/index.html": "settings",
-  "/table/%5BsaveId%5D.html": "table",
-  "/%2Bnot-found.html": "lost",
-  "/_expo/static/js/web/entry-1.js": "entry",
-};
+const SITE = SHELL_BODIES;
 
 let caches: FakeCaches;
 let net: ReturnType<typeof network>;
@@ -28,7 +22,7 @@ describe("install", () => {
     expect([...shell.entries.keys()].sort()).toEqual(
       ["index.html", "settings/index.html", "table/%5BsaveId%5D.html", "%2Bnot-found.html", "_expo/static/js/web/entry-1.js"].map((key) => `${ORIGIN}/${key}`).sort(),
     );
-    expect(shell.entries.get(`${ORIGIN}/index.html`)?.headers.get("x-mep-hash")).toBe("h-index");
+    expect(shell.entries.get(`${ORIGIN}/index.html`)?.headers.get("x-mep-hash")).toBe(hashText("home"));
     expect(await shell.entries.get(`${ORIGIN}/index.html`)?.text()).toBe("home");
   });
 
@@ -41,12 +35,27 @@ describe("install", () => {
 
   it("fetches only what an older build's cache lacks or has changed", async () => {
     const old = await caches.open("mep-shell-v0");
-    await old.put(`${ORIGIN}/index.html`, stored(new Blob(["home"]), "text/html", "h-index"));
+    await old.put(`${ORIGIN}/index.html`, stored(new Blob(["home"]), "text/html", hashText("home")));
     await old.put(`${ORIGIN}/settings/index.html`, stored(new Blob(["old settings"]), "text/html", "h-OLD"));
     await precache(config(), deps());
     const asked = net.requests.map((request) => new URL(request.url).pathname);
     expect(asked).not.toContain("/index.html");
     expect(asked).toContain("/settings/index.html");
+    expect(await (await caches.open("mep-shell-v1")).entries.get(`${ORIGIN}/settings/index.html`)?.text()).toBe("settings");
+  });
+
+  it("fails the install when a file's bytes are not the build's, and keeps the old build's cache", async () => {
+    await (await caches.open("mep-shell-v0")).put(`${ORIGIN}/index.html`, stored(new Blob(["old"]), "text/html", "h-old"));
+    net.files.set("/settings/index.html", "settings <script>injected by a proxy</script>");
+    await expect(precache(config(), deps())).rejects.toThrow("settings/index.html: the bytes served are not the build's");
+    expect(caches.stores.has("mep-shell-v1")).toBe(false);
+    expect(caches.stores.has("mep-shell-v0")).toBe(true);
+  });
+
+  it("copies a file forward from an older cache only under the same hash", async () => {
+    const old = await caches.open("mep-shell-v0");
+    await old.put(`${ORIGIN}/settings/index.html`, stored(new Blob(["rewritten"]), "text/html", "h-OTHER"));
+    await precache(config(), deps());
     expect(await (await caches.open("mep-shell-v1")).entries.get(`${ORIGIN}/settings/index.html`)?.text()).toBe("settings");
   });
 

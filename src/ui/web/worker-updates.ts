@@ -6,11 +6,14 @@
 import { createStore } from "zustand/vanilla";
 
 import { SKIP_WAITING_MESSAGE, WORKER_FILE } from "./offline-cache";
+import { onPageShown } from "./page-shown";
 
 /** How long after the page starts the worker is registered: its install fetches the whole shell, which must not compete with the first screen. */
 export const REGISTER_DELAY_MS = 3000;
 /** How often an open page asks for a newer worker; the browser also asks on each navigation, and the page asks again when it comes back to the front. */
 export const UPDATE_EVERY_MS = 60 * 60 * 1000;
+/** The longest a reload waits for the saves' copy to reach storage; a copy that is stuck must not keep the page from the new version for ever. */
+export const SAVE_WAIT_MS = 3000;
 
 /** The part of a ServiceWorker the page uses. */
 export type WorkerLike = {
@@ -36,10 +39,12 @@ export type ContainerLike = {
   removeEventListener(type: "controllerchange", listener: () => void): void;
 };
 
-/** What the page gives the module: `navigator.serviceWorker` (absent in a browser without service workers), the reload, and a call for the page coming back to the front. */
+/** What the page gives the module: `navigator.serviceWorker` (absent in a browser without service workers), the reload, a promise that the saves written so far are in storage, and a call for the page coming back to the front. */
 export type WorkerHost = {
   workers: ContainerLike | undefined;
   reload(): void;
+  /** Resolves once everything written so far is in storage (src/screens/data/web/saved.ts); a reload waits for it. */
+  saved(): Promise<void>;
   onVisible(listener: () => void): () => void;
 };
 
@@ -98,10 +103,18 @@ export function startWorkerUpdates(host: WorkerHost, warn: (message: string) => 
   let reloadWhenFree = false;
   const cleanups: (() => void)[] = [];
 
+  // The saves live in memory and are copied to storage a moment after each write, so the reload waits for the copy, for at most SAVE_WAIT_MS.
   const reload = (): void => {
     if (reloading) return;
     reloading = true;
-    host.reload();
+    let waited: ReturnType<typeof setTimeout> | undefined;
+    const bound = new Promise<void>((resolve) => {
+      waited = setTimeout(resolve, SAVE_WAIT_MS);
+    });
+    void Promise.race([host.saved().catch(() => undefined), bound]).then(() => {
+      clearTimeout(waited);
+      host.reload();
+    });
   };
 
   const onControllerChange = (): void => {
@@ -157,18 +170,13 @@ export function startWorkerUpdates(host: WorkerHost, warn: (message: string) => 
   };
 }
 
-/** The browser's own host: `navigator.serviceWorker`, its reload, and the page returning to the front. */
-export function browserHost(): WorkerHost {
+/** The browser's own host: `navigator.serviceWorker`, its reload, the page returning to the front, and `saved` (the web app's copy of the saves to storage, which the caller owns). */
+export function browserHost(saved: () => Promise<void>): WorkerHost {
   return {
     workers: typeof navigator !== "undefined" && "serviceWorker" in navigator ? (navigator.serviceWorker as unknown as ContainerLike) : undefined,
     reload: () => window.location.reload(),
-    onVisible: (listener) => {
-      const heard = (): void => {
-        if (document.visibilityState === "visible") listener();
-      };
-      document.addEventListener("visibilitychange", heard);
-      return () => document.removeEventListener("visibilitychange", heard);
-    },
+    saved,
+    onVisible: onPageShown,
   };
 }
 

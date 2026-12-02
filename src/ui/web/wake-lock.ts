@@ -2,6 +2,8 @@
 // A browser lets go of the lock whenever the page is hidden (another app, the lock button), so a hold takes it again when the page is shown. A browser without the API gets no Keep screen awake
 // setting (`wakeLockOffered`; play/chrome/setting-row.canvaskit.tsx). No browser here: `LockHost` is the page, so a test runs the rest. Web app only: expo-keep-awake keeps the phone, the desktop and the browser dev build.
 
+import { onPageShown } from "./page-shown";
+
 /** What a wake lock gives back: it can be released, and it says when the browser took it away. */
 export type Sentinel = { release(): Promise<void>; addEventListener(type: "release", listener: () => void): void };
 
@@ -64,12 +66,6 @@ export function browserLockHost(): LockHost {
   return {
     request: () => navigator.wakeLock.request("screen") as unknown as Promise<Sentinel>,
     visible: () => document.visibilityState === "visible",
-    onShown: (listener) => {
-      const onChange = () => {
-        if (document.visibilityState === "visible") listener();
-      };
-      document.addEventListener("visibilitychange", onChange);
-      return () => document.removeEventListener("visibilitychange", onChange);
-    },
+    onShown: onPageShown,
   };
 }

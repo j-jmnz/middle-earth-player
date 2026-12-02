@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { contentHash } from "../../webapp/sw/lifecycle.ts";
 import { bundleWorker, configOf, hashOf, planFiles, versionOf, workerSource } from "./worker-file.ts";
 
 const FILES = [
@@ -35,6 +36,10 @@ describe("what the worker holds", () => {
 
   it("hashes a file's content to 16 hex digits", () => {
     expect(hashOf(new TextEncoder().encode("a"))).toBe("ca978112ca1bbdca");
+  });
+
+  it("is the hash the worker checks each fetched shell file against", async () => {
+    for (const text of ["a", "", "<html>\u00e9</html>"]) expect(await contentHash(new Blob([text]))).toBe(hashOf(new TextEncoder().encode(text)));
   });
 });
 

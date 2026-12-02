@@ -3,7 +3,7 @@
 // ready" over "Your saves stay.", and Reload in place of Get it, which makes the waiting worker take over; the page reloads when it has (src/ui/web/worker-updates.ts). The web app's frame also holds its install steps and the first-launch question about pictures. The web app asks GitHub
 // for no release, so only the worker's offer shows there; the desktop and the browser dev build show the release offer as the phone does. Held to the phone's file by
 // scripts/checks/web-copies.test.ts: change the two together.
-import { usePathname } from "expo-router";
+import { usePathname, useRootNavigationState } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,7 +26,8 @@ import { topInsetOf } from "../nav/top-inset";
 import { openReleasePage } from "../settings/links";
 import { dismissUpdate } from "./check";
 import { APP_VERSION, useUpdateOffer } from "./offer";
-import { isTableRoute, ribbonFits } from "./ribbon-place";
+import { draftIsDirty, useDeckDraft } from "../deck/draft";
+import { ribbonFits, tableInStack } from "./ribbon-place";
 import { useWorkerOffer } from "./worker-offer";
 
 // The version a screen reader last heard announced, for the whole app run: the ribbon mounts again whenever the player leaves the table or turns the
@@ -99,7 +100,10 @@ export function UpdateFrame({ children }: { children: ReactNode }) {
   const { width, height } = useWindowDimensions();
   const released = useUpdateOffer();
   // The web app's waiting service worker comes first; in every other build it is null and the release offer stands.
-  const offer = useWorkerOffer(isTableRoute(path)) ?? released;
+  // A reload drops the whole stack, so the offer waits while a game is anywhere in it (Rules or a card opened from the table) and while the deck editor holds changes it has not saved.
+  const gameInStack = tableInStack(useRootNavigationState()?.routes);
+  const unsavedDeck = useDeckDraft(draftIsDirty);
+  const offer = useWorkerOffer(gameInStack || unsavedDeck) ?? released;
   const dismissed = useStore(updateStore, (state) => state.stored.dismissed);
   const [ribbonHeight, setRibbonHeight] = useState(0);
   const shown = offer != null && ribbonShows(offer, dismissed) && ribbonFits(path, width, height) ? offer : null;
