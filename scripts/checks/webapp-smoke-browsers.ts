@@ -1,5 +1,5 @@
 // The web app smoke's browser checks (webapp-smoke.ts; docs/architecture.md, Web app, Browsers): an in-app browser is sent out and saves nothing, a page without isolation shows the cannot-run
-// screen and no error, Safari on an iPhone in a tab shows the install steps first, and Saves says when the last backup was made. Each runs in a context of its own, with its own storage.
+// screen and no error, Safari on an iPhone in a tab shows the install steps first, Chrome on Android shows the Android app notice first, and Saves says when the last backup was made. Each runs in a context of its own, with its own storage.
 import type { Browser, Page } from "playwright";
 
 import type { Overlay, Site } from "../webapp/asset-server.ts";
@@ -10,6 +10,7 @@ export type Run = { base: string; browser: Browser; page: Page; local: { site: S
 
 const DISCORD = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36 Discord/226.0";
 const IPHONE_SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
+const ANDROID_CHROME = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
 const PHONE = { width: 390, height: 844 };
 
 // A page of a context of its own (its own storage, so a first launch), with a user agent; `use` runs, then the context is closed.
@@ -94,6 +95,29 @@ export function iosInstall(run: Run): Promise<string> {
     await page.locator('[data-testid="app-settings-install-steps"]').click();
     await page.waitForSelector('[data-testid="install-not-now"]', { timeout: 5000 });
     return "the steps show and no pictures question does, Not now goes on, a reload leaves them, Settings shows them again";
+  });
+}
+
+// Chrome on Android: the notice recommends the app from the download and the pictures question waits; Stay in the web app reaches the question; a reload brings neither back; Settings has the row.
+export function androidNotice(run: Run): Promise<string> {
+  return withBrowser(run, ANDROID_CHROME, async (page) => {
+    await page.goto(`${run.base}/`);
+    await page.waitForSelector('[data-testid="android-stay"]', { timeout: TIMEOUT });
+    assert(/plays faster and feels better than the web app/.test(await text(page, "android-sentence")), "the notice does not recommend the app");
+    assert(/do not move to it by themselves/.test(await text(page, "android-warning")), "the notice does not say games stay here");
+    assert((await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "the pictures question shows with the notice");
+    await page.locator('[data-testid="android-stay"]').click();
+    await page.waitForSelector('[data-testid="pictures-ask-play"]', { timeout: 10_000 });
+    assert((await page.locator('[data-testid="android-stay"]').count()) === 0, "the notice stays after Stay in the web app");
+    await page.locator('[data-testid="pictures-ask-play"]').click();
+    // The answers are copied to storage a moment after they are written.
+    await page.waitForTimeout(2500);
+    await open(page, run.base, "/", "campaign-list");
+    await page.waitForTimeout(1500);
+    assert((await page.locator('[data-testid="android-stay"]').count()) === 0 && (await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "a sheet came back after a reload");
+    await open(page, run.base, "/settings/saves", "app-settings-android");
+    assert((await page.locator('[data-testid="app-settings-android-get"]').count()) === 1, "Saves has no Download for the Android app");
+    return "the notice shows first and no pictures question does, Stay reaches the question, a reload leaves both, Settings has the row";
   });
 }
 

@@ -13,6 +13,7 @@
 //   - a rebuilt worker with one changed shell file shows the update ribbon, and Reload moves the page to the new version;
 //   - a browser inside another app (a Discord user agent) shows "Open in Chrome" and saves nothing; a page served without isolation shows "This browser cannot run the app" and no error;
 //     Safari on an iPhone in a tab shows the install steps before the pictures question, Not now reaches the app, stays gone after a reload, and Settings shows the steps again;
+//     Chrome on Android shows the Android app notice before the pictures question, Stay in the web app reaches the question, a reload brings neither back, and Settings shows the row;
 //   - the Saves page says "No backup yet", and the time once a backup is made; the table holds the page still (no pinch, no callout) and the page does not bounce.
 // Flags: scripts/webapp/smoke-args.ts (`--browser webkit` runs the same checks on Playwright's WebKit, scripts/browser/webkit.ts; `--browser all` runs both side by side, smoke-all.ts). Needs the browsers (scripts/browser/chromium.ts); it is not part of `pnpm test`: the release job runs it on the export and on the deployed site.
 import { existsSync } from "node:fs";
@@ -31,7 +32,7 @@ import { runAll } from "../webapp/smoke-all.ts";
 import { parseSmokeArgs, WEBKIT_SKIPS } from "../webapp/smoke-args.ts";
 import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT, trackOffline } from "./webapp-smoke-kit.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
-import { backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
+import { androidNotice, backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
 import { BACKUP_NAME, SAVE } from "../webapp/smoke-backup-name.ts";
 import { bundleWorker, configOf, hashOf, planFiles, workerSource } from "../webapp/worker-file.ts";
 
@@ -448,6 +449,7 @@ async function main(log: Log): Promise<void> {
     if (local) await check(results, log, "a page without isolation shows the cannot-run screen", () => cannotRun(shared(run)));
     else skip(results, log, "a page without isolation shows the cannot-run screen", "a deployed site cannot be served without its headers from here");
     await check(results, log, "Safari on an iPhone in a tab shows the install steps first", () => iosInstall(shared(run)));
+    await check(results, log, "Chrome on Android shows the Android app notice before the pictures question", () => androidNotice(shared(run)));
     await check(results, log, "a second page shows the other-tab screen", () => otherTab(run));
     if (local) await check(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", () => update(run));
     else skip(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", "a deployed site cannot be rebuilt from here");
