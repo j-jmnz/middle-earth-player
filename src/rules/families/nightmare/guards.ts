@@ -6,9 +6,9 @@
 // engine files can call it without importing the family's verbs.
 import type { Effect } from "../../../catalog/boundary.ts";
 import { stageNumber } from "../caves/progress.ts";
-import { printedOf, type PrintedCard } from "../../core/printed.ts";
-import type { HideResult, ScenarioState } from "../../core/state.ts";
-import { inPlay, modifierActive } from "../../core/state.ts";
+import { isReanimatedCode, printedOf, type PrintedCard } from "../../core/printed.ts";
+import type { CardInstance, HideResult, ScenarioState } from "../../core/state.ts";
+import { flagged, inPlay, modifierActive } from "../../core/state.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
@@ -89,4 +89,29 @@ export function listenerInPlay(state: ScenarioState, trigger: NonNullable<Effect
   const codes = new Set(effects.filter((effect) => effect.trigger === trigger).map((effect) => effect.cardCode));
   if (codes.size === 0) return false;
   return Object.values(state.cards).some((card) => codes.has(card.code) && (inPlay(card.zone) || card.zone === "nightmare"));
+}
+
+// The `cannotAttackThaurdir` flag (904307:A:1): a seat engaged with Apostate of Angmar cannot declare an attack on an enemy titled Thaurdir, with any of its characters (ranged ones too); other players' characters can.
+export function thaurdirBarred(state: ScenarioState, seat: number, enemyId: string, cards: Cards): boolean {
+  if (state.modifiers.length === 0) return false;
+  const enemy = state.cards[enemyId];
+  if (!enemy || printedOf(cards, enemy.code).name !== "Thaurdir") return false;
+  return state.modifiers.some((modifier) => modifier.stat === "cannotAttackThaurdir" && modifier.instanceId === `seat:${seat}` && modifier.amount > 0 && modifierActive(state, modifier));
+}
+
+// The table flag `shadowCardsImmune` (904410:A:2): the pick of an enemy for the shadow card it holds, and the discard of that card, are barred to a player card's effect.
+export function shadowCardsLocked(state: ScenarioState): boolean {
+  return state.modifiers.length > 0 && flagged(state, "table", "shadowCardsImmune");
+}
+
+// The Attack and Defense the flags `attackPerReanimated` and `defensePerReanimated` give an attacking enemy (904505:A:2): the amount held for each Reanimated Dead engaged with the player the enemy attacks, read now.
+export function perReanimated(state: ScenarioState, instance: CardInstance, stat: string): number {
+  if ((stat !== "attack" && stat !== "defense") || state.modifiers.length === 0) return 0;
+  const flag = stat === "attack" ? "attackPerReanimated" : "defensePerReanimated";
+  let per = 0;
+  for (const modifier of state.modifiers) if (modifier.stat === flag && modifier.instanceId === instance.id && modifierActive(state, modifier)) per += modifier.amount;
+  if (per === 0) return 0;
+  const seat = state.pendingAttack?.enemyId === instance.id ? state.pendingAttack.seat : instance.controller;
+  const engaged = seat == null ? [] : (state.seats[seat]?.engaged ?? []);
+  return per * engaged.filter((id) => state.cards[id] != null && isReanimatedCode(state.cards[id].code)).length;
 }

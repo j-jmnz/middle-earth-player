@@ -53,6 +53,9 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "peril-in-pelargir": "against-the-shadow",
   "into-ithilien": "against-the-shadow",
   "the-siege-of-cair-andros": "against-the-shadow",
+  "the-treachery-of-rhudaur": "angmar-awakened",
+  "the-battle-of-carn-dum": "angmar-awakened",
+  "the-dread-realm": "angmar-awakened",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {

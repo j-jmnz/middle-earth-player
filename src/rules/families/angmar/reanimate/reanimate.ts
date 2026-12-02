@@ -66,6 +66,9 @@ function sourcesOf(state: ScenarioState, instruction: Verb<"Reanimate">, seat: n
       const named = refCard(state, instruction.card ?? "picked", frameScope(state, focus.seat, focus.sourceId));
       return named && state.cards[named]?.zone === "discard" ? [named] : [];
     }
+    // Every card of the player's own discard pile, heroes too, in the order it lies (the Witch-king's Gift, 904509:A:2).
+    case "discardAll":
+      return [...own.discard];
     // The character the attack that left the effect destroyed (a shadow effect's "that character").
     case "destroyed": {
       const data = topFrame(state)?.data;

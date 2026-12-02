@@ -3,6 +3,7 @@ import { pileOf } from "../core/piles.ts";
 import { consideredEngagedSeats } from "../core/engaged.ts";
 import { discardLockedFor } from "../families/angmar/lock.ts";
 import { heroLockedInDiscard, highestToughness } from "../families/nightmare/pick.ts";
+import { shadowCardsLocked } from "../families/nightmare/guards.ts";
 import { captiveIds } from "../families/captives/values.ts";
 import type { Instruction, PickSpec } from "../../catalog/boundary.ts";
 
@@ -443,6 +444,8 @@ function candidatesOf(
     if ((playerEffect && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId))) || heroLockedInDiscard(state, id, ctx)) return false;
     // "Immune to non-Master card effects": a card without that Trait cannot choose or affect it (families/misc/guards.ts).
     if (!counting && immuneToSource(state, id, sourceId, ctx)) return false;
+    // "Shadow cards are immune to player card effects" (shadowCardsImmune, 904410:A:2): a player card cannot choose the enemy for its shadow card.
+    if (playerEffect && spec.hasShadow && shadowCardsLocked(state)) return false;
     return matchesPick(state, id, spec, at, ctx);
   });
   // "The hero you control with the most damage on it": of the cards that matched, those holding the most (every one, when tied).

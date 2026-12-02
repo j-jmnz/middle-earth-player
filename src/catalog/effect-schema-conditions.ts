@@ -285,6 +285,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // At most `max` other copies of the source card were played from the hand this round ("if this is the first time you
   // played a copy of ~ this round"); a card played again counts its earlier play. `you`: only the actor's plays count.
   z.strictObject({ kind: z.literal("copiesPlayedThisRound"), max: z.number().int().min(0), you: z.boolean().optional() }),
+  // The actor played at most `max` event cards from the hand this round, the one just played counted ("The first time you play an event card each round", 904502:A:1). Read by the nightmare family.
+  z.strictObject({ kind: z.literal("eventsPlayedThisRound"), max: z.number().int().min(0) }),
   // The actor's heroes with a resource icon that pays `sphere` (every player's, with `group`) hold at least `min` resources
   // ("the players as a group may spend 2 Leadership resources").
   z.strictObject({ kind: z.literal("resources"), min: z.number().int().positive(), sphere: z.enum(["leadership", "tactics", "spirit", "lore", "fellowship"]).optional(), group: z.boolean().optional() }),

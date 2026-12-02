@@ -17,6 +17,8 @@ import { absorbProgress } from "../angmar/sponge.ts";
 import { flipDefeated, flipsInto } from "../angmar/stage.ts";
 import { noteProgressPlaced } from "../angmar/progress.ts";
 import { addToVictory } from "./victory.ts";
+import { discardsWhenDefeated } from "../nightmare/angmar.ts";
+import { moveCard } from "../../core/zones.ts";
 
 // Progress on a side quest: it takes what it needs to be full and no more; a full one is swept up by the settle sweep (families/wilderland/night.ts).
 export function placeOnSideQuest(from: ScenarioState, questId: string, wanted: number, cause: Cause, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
@@ -47,7 +49,9 @@ export function defeatSideQuest(state: ScenarioState, questId: string, ctx: Redu
   // An encounter side quest is no player's card: the seat that revealed it does not control it as it leaves play, so the player cards facedown under it stay there for its own effect (09051:A:2) instead of going to a discard pile. A player side quest stays its player's.
   const heard = noteHostDefeated(printedOf(ctx.cards, quest.code).type === "encounter-side-quest" && quest.controller != null ? updateCard(state, questId, { controller: null }) : state, questId);
   let next = releaseHeldOnDefeat(into ? heard : releaseAttachments(heard, questId, ctx.cards, steps), questId);
-  next = into ? flipDefeated(next, questId, into) : updateCard(addToVictory(next, questId, ctx), questId, { progress: 0, committed: false });
+  // "When this quest is defeated, place it in the encounter discard pile" (904509:A:3): the card's own order wins over the victory display.
+  const toDiscard = into == null && discardsWhenDefeated(ctx, quest.code);
+  next = into ? flipDefeated(next, questId, into) : toDiscard ? { ...updateCard(moveCard(next, questId, { zone: "encounterDiscard" }), questId, { progress: 0, committed: false }), modifiers: next.modifiers.filter((modifier) => !(modifier.instanceId === questId && modifier.stat === "currentQuest")) } : updateCard(addToVictory(next, questId, ctx), questId, { progress: 0, committed: false });
   next = queueEvent(next, { trigger: "questDefeated", seat: quest.controller, cardId: questId, subject: questId });
   // Any quest card hears that a quest card was defeated ("After a quest card is defeated", 01135:A:3).
   return questCardDefeatedHeard(next, ctx) ? queueEvent(next, { trigger: "questCardDefeated", seat: null, subject: questId }) : next;

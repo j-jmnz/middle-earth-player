@@ -120,6 +120,15 @@ const VERBS = [
   // Setup: `count` copies of the card with this code (the players in the game, `{ players: true }`) go from the encounter deck or the set-aside cards to the bottom of the named deck, facedown, one at a time as PutOnPileBottom does ("Place 1 Southron Warrior per player facedown under The Cross-roads",
   // 907101:A:2); fewer copies than that move what there are, and a game that dealt no such deck changes nothing. The shuffle that follows is the record's (ShufflePile).
   z.strictObject({ verb: z.literal("PutCopiesOnPileBottom"), pile: pileNameSchema, code: z.string().min(1), count: positiveAmountSchema, ...when }),
+  // The Angmar Awakened Nightmare decks (docs/scenarios/angmar-awakened/): the source card, or with `code` the card of that code among the attacker's shadow cards (a shadow effect's "if this attack destroys a character, attach Life Drain to Thaurdir", run once the attack ends with the attacker as source),
+  // attaches faceup to the card in play with the printed title `name` (`to: named`, the staging area and the engaged enemies) or to the main quest card (`to: mainQuest`). The card's own order wins over "Cannot have attachments" (Thaurdir, docs/scenarios/angmar-awakened/deadmens-dike.md, reading 1; rr.attachment-cards). Nothing happens with no such host or card.
+  z.strictObject({ verb: z.literal("AttachCard"), to: z.enum(["named", "mainQuest"]), name: z.string().min(1).optional(), code: z.string().min(1).optional(), ...when }),
+  // Every shadow card dealt to the source enemy is dealt, facedown and in the same order, to the card the effect picked last, an enemy in play ("deal it each of the Necromancer of Carn Dûm's shadow cards", 904503:A:1). Nothing happens with no enemy picked.
+  z.strictObject({ verb: z.literal("TransferShadows"), ...when }),
+  // All damage is healed from each enemy in play, in the staging area or engaged, with this Trait ("heal all damage from each Undead enemy in play", 904306:A:2). A simple verb, so a shadow effect's AfterAttack can hold it.
+  z.strictObject({ verb: z.literal("HealEnemies"), trait: z.string().min(1), ...when }),
+  // A constant marker on a side quest ("When this quest is defeated, place it in the encounter discard pile", 904509:A:3): it goes to the encounter discard pile, with its attachments discarded and no progress, instead of the victory display. The marker does nothing when a record runs it.
+  z.strictObject({ verb: z.literal("DiscardWhenDefeated") }),
 ] as const;
 
 const TRIGGERS = [
@@ -174,6 +183,13 @@ const FLAGS = [
   "heroesDiscardLocked",
   // On a location: when it leaves its seat's active slot (separate stages) the card notes that seat (`CardInstance.leftArea`, core/zones.ts leaveActive), for MoveToLeftArea of an explored location ("add it to the staging area to the left", 906604:A:2).
   "remembersArea",
+  // On "seat:N": that player cannot attack an enemy titled Thaurdir ("While you are engaged with Apostate of Angmar, you cannot attack Thaurdir", 904307:A:1). Read by combat.ts canAttack (families/nightmare/guards.ts); effects still reach Thaurdir.
+  "cannotAttackThaurdir",
+  // On "table": a player card effect cannot choose an enemy for the shadow card it holds, or discard that shadow card ("Shadow cards are immune to player card effects", 904410:A:2). A Cancel of the shadow effect still works: it answers the effect, not the card (rr.immune). Read by the pick filter `hasShadow` and DiscardShadow (families/nightmare/guards.ts).
+  "shadowCardsImmune",
+  // On an attacking enemy until the end of the phase: +1 Attack (`attackPerReanimated`) or +1 Defense (`defensePerReanimated`), the amount held, for each Reanimated Dead engaged with the player it attacks, counted whenever the stat is read ("until the end of the phase, attacking enemy gets +1 Attack and +1 Defense for each Reanimated Dead engaged with you", 904505:A:2; rr.lasting-effects). Read by modifiedStat (families/nightmare/guards.ts).
+  "attackPerReanimated",
+  "defensePerReanimated",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

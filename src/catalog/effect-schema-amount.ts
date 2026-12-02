@@ -135,6 +135,8 @@ export const amountExprSchema = z.strictObject({
   timeOfActive: z.literal(true).optional(),
   // Every shadow card dealt to an enemy in play, the staging area's and the engaged ones, added up ("where X is the number of shadow cards in play", 10126:A:1). Read by the angmar family.
   shadowCardsInPlay: z.literal(true).optional(),
+  // Every shadow card dealt to an enemy in the staging area, added up ("where X is the total number of shadow cards dealt to enemies in the staging area", 904409:A:2). Read by the angmar family.
+  shadowCardsStaged: z.literal(true).optional(),
   // The highest printed cost among the cards in the actor's discard pile, 0 for an empty pile, a card with a printed X cost or no cost (a hero) counting 0 ("the printed cost of the highest cost card in that player's discard pile", 10137:A:1). Read by the angmar family.
   discardPileMaxCost: z.literal(true).optional(),
   // Captured cards (Escape from Mount Gram, read by the captured family): `under` the cards captured underneath the source ("X is the number of captured cards underneath Tunnels of Mount Gram", 10048:A:2), `cardsWith` the cards in play with 1 or more captured cards underneath
