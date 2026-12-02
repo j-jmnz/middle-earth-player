@@ -106,7 +106,9 @@ export function seaPickWords(instruction: Instruction, next?: Instruction, names
     case "TradeShipDamage":
       return { verb: "Trade", prompt: `Deal ${instruction.damage} damage to a Ship objective to add ${resources(instruction.resources)} to a hero's pool?` };
     case "LookAtStages":
-      return { verb: "Advance", prompt: "Choose the stage to advance to. The other goes to the bottom." };
+      // Once the stage is chosen, the first player orders the others for the bottom (904603:B:4, ALeP 3.038).
+      if (game?.stageChoice === "ordering") return { verb: "Bottom", prompt: "Choose the stage that goes to the bottom of the quest deck first. The other stage lies above it." };
+      return { verb: "Advance", prompt: instruction.count > 2 ? "Choose the stage to advance to. The other stages go to the bottom, and you order them next." : "Choose the stage to advance to. The other goes to the bottom." };
     case "SearchShips":
       return { verb: "Add", prompt: "Choose which Ship enemy with the highest Threat is added to the staging area." };
     case "AttachSelf":

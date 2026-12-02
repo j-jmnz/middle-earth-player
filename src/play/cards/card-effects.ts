@@ -75,7 +75,7 @@ function overshoots(modifiers: readonly ScenarioState["modifiers"][number][], ba
   return base + lowered < 0;
 }
 
-export type FlagStat = "cannotAttack" | "cannotTakeDamage" | "cannotTakeNonCombatDamage" | "cannotBeEngaged" | "cannotBeOptionallyEngaged" | "damageLimit" | "cancelsDamage" | "mustCommit" | "cannotQuest" | "noPlayerAttachments" | "bilboLimitedToGollum";
+export type FlagStat = "cannotAttack" | "cannotTakeDamage" | "cannotTakeNonCombatDamage" | "cannotBeEngaged" | "cannotBeOptionallyEngaged" | "damageLimit" | "cancelsDamage" | "mustCommit" | "cannotQuest" | "noPlayerAttachments" | "bilboLimitedToGollum" | "resourcesPooled" | "pooledResources" | "excessDamagesAflame";
 
 // The short word on the pill of a card that must commit to the quest (A Fell Dread, 101163:A:1): a "must", not a "cannot", so it is drawn as the Willpower icon and this word on an accent pill, never struck through.
 export const MUST_COMMIT_WORD = "Quest";
@@ -121,6 +121,10 @@ const FLAGS: readonly { flag: FlagStat; icon: IconName; word: string }[] = [
   { flag: "cancelsDamage", icon: "defense", word: "Cancels all the damage it would take, once" },
   // A Fell Dread (101163:A:1): the attached hero cannot be left out of the quest commitment while it is able to commit.
   { flag: "mustCommit", icon: "willpower", word: "Must commit to the quest" },
+  // Sahir's Advance, Nightmare (904802:B:1): the resources on Na'asiyah count as on Captain Sahir too, and are taken from him as if on him. Elite Marauder (904805:A:1): its excess combat damage goes to an Aflame location in the staging area.
+  { flag: "resourcesPooled", icon: "resource", word: "Its resources count on Captain Sahír too" },
+  { flag: "pooledResources", icon: "resource", word: "Counts Na'asiyah's resources as its own" },
+  { flag: "excessDamagesAflame", icon: "hitPoints", word: "Excess damage goes on an Aflame location" },
 ];
 
 // A flag's words; "%n" is the amount the effect holds (a damage limit).

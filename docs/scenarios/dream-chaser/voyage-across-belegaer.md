@@ -22,3 +22,12 @@ The recipe, the quest cards and the cards are built from the setup card 904601 (
 - `904609:A:1` (span-settled). The first player chooses once for all players: the heading is set to Storm (offered only when it is not Storm) or every ally in play is exhausted (ship objectives and the Dream-chaser included; offered only with a ready ally). Basis: FAQ 1.44, `rr.effects`, `rr.first-player`.
 - `904609:A:2` (span-settled). Off-course, the attacking enemy makes an additional attack after this one, dealt a new shadow card. Basis: `faq.additional-attacks`, `rr.shadow-effects`.
 - `904610:A:2` (span-settled). After a Raging Squall is discarded from the encounter deck as a Sailing test ends, it deals 1 damage to each character committed to that test (the Dream-chaser and ships included); a Squall discarded in any other way does nothing. Not taken: the damage before the success check. Basis: `dcce.sailing-tests`, `rr.after`, `rr.forced`.
+
+## Table
+
+The Nightmare deck's lines make no tracker, zone or held card, so the table has no new readout, dial or held card (`docs/agents/agent-brief.md`, Scenario procedure, The Table step); no control types damage, resources, threat, progress or life. The heading dial is the standard game's; its new settings are read by the cards below. Tested in `src/play/scenarios/voyage-across-belegaer-table.test.ts`:
+
+- **Lost at Sea** (`904603:B:2`): the Sailing sheet's note names the stage as the card that cancels the first success symbol ("Lost at Sea cancels 1.", `src/play/choice/sea-sheets.ts`).
+- **Shattered Sea** (`904607:A:1` to `904607:A:3`): the Threat chip follows the heading, +2 under Cloud, +4 under Rain, +6 under Storm.
+- **The look at the quest deck** (`904602:B:3`, `904603:B:4`): the first player's sheet asks the stage to advance to, then for Lost at Sea the stage that goes to the bottom first (`src/play/words/scenarios/sea.ts`).
+- **Asks**: Corsair Confrontation (`904602:A:1`), Sahír's Pursuer (`904605:A:2`), Open Waters (`904606:A:2`), Rogue Wave (`904608:A:1`) and Dreams of Númenor (`904609:A:1`), worded by `src/play/words/asks/voyage-across-belegaer.ts`.
