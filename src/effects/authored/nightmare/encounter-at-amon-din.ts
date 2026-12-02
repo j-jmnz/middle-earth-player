@@ -67,7 +67,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 902404 Besieged Homestead. A:1: Villagers 2. A:2: progress placed on a location in the staging area discards 1 villager token from that location. A:3 (Travel): the first player searches the encounter deck for an enemy, reveals it and puts it into play engaged with him; the deck is shuffled. The search is a Travel cost: with no enemy in the encounter deck the players cannot travel here (rr.travel).
   ...VILLAGERS("902404", "902404:A:1", 2),
-  { id: "902404:forced:3", cardCode: "902404", lines: ["902404:A:2"], timing: "forced", trigger: "progressPlaced", subject: { ...ANY_LOCATION, stagingOnly: true }, instructions: [{ verb: "DiscardVillagerTokens", from: "subject", amount: 1 }] },
+  { id: "902404:forced:3", cardCode: "902404", lines: ["902404:A:2"], timing: "forced", trigger: "progressPlaced", subject: ANY_LOCATION, condition: { kind: "matches", card: "subject", pick: ANY_LOCATION, inStaging: true }, instructions: [{ verb: "DiscardVillagerTokens", from: "subject", amount: 1 }] },
   { id: "902404:travel:1", cardCode: "902404", lines: ["902404:A:3"], timing: "travel", instructions: [{ verb: "SearchReveal", type: "enemy", who: "actor", to: "engaged", deckOnly: true, cost: true }, { verb: "ShuffleEncounterDeck" }] },
 
   // 902405 Overrun Village. A:1: Villagers 2. A:2: in the staging area, 1 villager token leaves it after an enemy engages a player. A:3 (Travel): 1 damage token on Dead Villagers.
@@ -76,7 +76,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "902405:travel:1", cardCode: "902405", lines: ["902405:A:3"], timing: "travel", instructions: [PLACE_DEAD(1)] },
 
   // 902406 Trapped Villagers. A:1: 3 damage tokens on Dead Villagers, and until the end of the round the Threat of the staging area grows by the damage tokens there. A:2 (Shadow): +2 Attack; an ally the attack destroys puts a damage token on Dead Villagers.
-  { id: "902406:whenRevealed:1", cardCode: "902406", lines: ["902406:A:1"], timing: "whenRevealed", instructions: [PLACE_DEAD(3), { verb: "ModifyStat", stat: "moreStagingThreat", amount: DEAD_TOKENS, until: "endOfRound", target: "table" }] },
+  { id: "902406:whenRevealed:1", cardCode: "902406", lines: ["902406:A:1"], timing: "whenRevealed", instructions: [PLACE_DEAD(3), { verb: "RaiseStagingThreat", live: "damageOnDeadVillagers", until: "endOfRound" }] },
   {
     id: "902406:shadow:1",
     cardCode: "902406",

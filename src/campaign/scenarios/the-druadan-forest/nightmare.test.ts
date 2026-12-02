@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { flagged } from "../../../rules/core/state.ts";
-import { enemyCard, idOf, idsOf, legalIntents, legalTargets, resolveRecords, send, start as begin } from "../../../../test/harness/scene-kit.ts";
+import { enemyCard, idOf, idsOf, finish, legalIntents, legalTargets, resolveRecords, send, start as begin } from "../../../../test/harness/scene-kit.ts";
 import { CODES, revealPlay, runSettled, table } from "../../../../test/scenarios/the-druadan-forest/table.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { restricted } from "../../../rules/interpret/restrictions.ts";
@@ -77,6 +77,18 @@ describe("902302 Drû-buri-Drû", () => {
     expect(once.cards[enemy]?.damage).toBe(1);
     const twice = runSettled(made, once, { verb: "DamageCard", amount: 1, target: "self" }, enemy);
     expect(twice.cards[enemy]?.damage).toBe(1);
+  });
+
+  it("902302:A:1 the cap also limits the progress that a stage 3 attack places on him in place of damage", () => {
+    const made = table({ stage: STAGE_3, phase: "PlayerAttacks", progress: 0, engaged: [{ code: DRU, seat: 0 }] });
+    const hero = idOf(made.state, "dh1");
+    const hero2 = idOf(made.state, "dh2");
+    const boosts = [hero, hero2].map((id) => ({ instanceId: id, sourceId: id, stat: "willpower" as const, amount: 3, until: "endOfPhase" as const }));
+    const boosted = { ...made.state, modifiers: [...made.state.modifiers, ...boosts] };
+    const sent = send(begin(boosted), { type: "DeclareAttackers", enemyId: idOf(made.state, DRU), attackerIds: [hero, hero2] }, made.ctx);
+    const state = finish(sent, made.ctx).state;
+    expect(state.cards[idOf(made.state, DRU)]?.progress).toBe(1);
+    expect(state.cards[idOf(made.state, DRU)]?.damage).toBe(0);
   });
 
   it("902302:A:3 the players cannot win while he is not in the victory display, and can once he is", () => {

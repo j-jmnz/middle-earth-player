@@ -1,7 +1,7 @@
 // Rules: ats.villagers, ats.setup-amon-din-objectives, ats.villager-tokens-discarded, rr.reveal, rr.surge, rr.travel, rr.shadow-effects, rr.forced, rr.step-6-4-1, rr.step-6-4-3 (data/rules/entries.json). The lines that need a longer game moment are the tests of the files beside this one (setup.test.ts, villagers.test.ts, stage-one.test.ts, stage-two.test.ts, ending.test.ts, alcaron.test.ts, encounter-cards.test.ts, shadows.test.ts).
 import { describe, it } from "vitest";
 
-import { announce, answer, attack, cardSpecs, damageOn, deckCount, defend, endRound, handCount, lost, quest, reveal, resolve, resourcesOn, stagingThreat, stat, threat, travel, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attachedTo, attack, cardSpecs, damageOn, flag, window, deckCount, defend, endRound, handCount, lost, quest, reveal, resolve, resourcesOn, stagingThreat, stat, threat, travel, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for Encounter at Amon Dîn (against-the-shadow part 6): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests). The stand-in heroes have 2 Willpower, 2 Attack, 2 Defense and 6 hit points
@@ -84,83 +84,40 @@ const ROWS: readonly Row[] = [
   { line: "06080:A:1", name: "When Revealed: no token on Rescued Villagers, so no token is placed and Panicked! gains surge", layout: { stage: PROTECT, staging: [RESCUED, DEAD, SECLUDED], deck: ["f3", "f0"] }, act: reveal(PANICKED), expect: [zone("f3", "staging"), resourcesOn(SECLUDED, 0)] },
   { line: "06080:A:2", name: "Shadow: the attacking enemy gets +1 Attack for each damage token on Dead Villagers (2 here: Attack 3 against Defense 2 is 1 damage)", layout: { stage: PROTECT, staging: [RESCUED, { code: DEAD, damage: 2 }] }, act: attack("f0", { shadow: PANICKED }), expect: damageOn("dh1", 1) },
 
-  // 902401 Encounter at Amon Dîn Nightmare.
-  // 902401:A:2 printed: Ghulat cannot take damage unless there are at least 15 progress tokens on Protect the Villagers.
-  // records 902401:constant:1; timing constant
-  { line: "902401:A:2", name: "Ghulat cannot take damage unless there are at least 15 progress tokens", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 902401:A:3 printed: Setup: Place 1 villager token on Rescued Villagers.
-  // records 902401:setup:1; timing setup
-  { line: "902401:A:3", name: "Setup: Place 1 villager token on Rescued Villagers.", todo: "write the row from the printed line (1 record, timing setup)", layout: {}, act: [], expect: [] },
-  // 902401:A:4 printed: Forced: At the beginning of the quest phase, either discard 1 villager token from Rescued Villagers, or reveal an encounter card.
-  // records 902401:forced:1; timing forced
-  { line: "902401:A:4", name: "Forced: At the beginning of the quest phase, either discard 1 villager", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
+  // The Nightmare deck (902401 to 902409); the lines that need a travel with no enemy, a progress placement, an engagement or a live Threat are in nightmare.test.ts.
+  { line: "902401:A:2", name: "Ghulat cannot take damage while the stage holds fewer than 15 progress tokens", layout: { nightmare: "902401", stage: PROTECT, staging: [RESCUED, DEAD, GHULAT] }, act: [], expect: [flag(GHULAT, "cannotTakeDamage")] },
+  { line: "902401:A:3", name: "Setup: 1 villager token on Rescued Villagers", layout: { nightmare: "902401", stage: PROTECT, staging: STAGING }, act: resolve("902401", "setup"), expect: [resourcesOn(RESCUED, 1)] },
+  { line: "902401:A:4", name: "Forced: at the beginning of the quest phase the first player may discard 1 villager token from Rescued Villagers", layout: { nightmare: "902401", stage: PROTECT, staging: [{ code: RESCUED, resources: 2 }, DEAD], deck: ["f3", "f0"] }, act: [announce("beginningOfPhase", undefined, { phase: "Quest" }), answer("discard")], expect: [resourcesOn(RESCUED, 1), damageOn(DEAD, 1), zone("f3", "encounterDeck")] },
+  { line: "902401:A:4", name: "Forced: or reveal an encounter card", layout: { nightmare: "902401", stage: PROTECT, staging: [{ code: RESCUED, resources: 2 }, DEAD], deck: ["f3", "f0"] }, act: [announce("beginningOfPhase", undefined, { phase: "Quest" }), answer("reveal")], expect: [resourcesOn(RESCUED, 2), zone("f3", "staging")] },
+  { line: "902401:A:4", name: "Forced: with no villager token to discard the first player reveals", layout: { nightmare: "902401", stage: PROTECT, staging: [RESCUED, DEAD], deck: ["f3", "f0"] }, act: [announce("beginningOfPhase", undefined, { phase: "Quest" })], expect: [zone("f3", "staging")] },
 
-  // 902402 Orc Raiders.
-  // 902402:A:1 printed: When Revealed: Either discard 1 villager token from Rescued Villagers, or Orc Raiders makes an immediate attack against the first player.
-  // records 902402:whenRevealed:1; timing whenRevealed
-  { line: "902402:A:1", name: "When Revealed: Either discard 1 villager token from Rescued Villagers", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 902402:A:2 printed: Shadow: Attacking enemy makes an additional attack after this one.
-  // records 902402:shadow:1; timing shadow
-  { line: "902402:A:2", name: "Shadow: Attacking enemy makes an additional attack after this one.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "902402:A:1", name: "When Revealed: the first player may discard 1 villager token from Rescued Villagers", layout: { stage: PROTECT, staging: [{ code: RESCUED, resources: 2 }, DEAD] }, act: [reveal("902402"), answer("discard")], expect: [resourcesOn(RESCUED, 1), window("defense", false)] },
+  { line: "902402:A:1", name: "When Revealed: or Orc Raiders makes an immediate attack against him", layout: { stage: PROTECT, staging: [{ code: RESCUED, resources: 2 }, DEAD] }, act: [reveal("902402"), answer("attack")], expect: [resourcesOn(RESCUED, 2), window("defense")] },
+  { line: "902402:A:2", name: "Shadow: the attacker makes an additional attack after this one (two undefended attacks of 1 damage)", layout: { stage: PROTECT, staging: [DEAD], deck: ["f0", "f0", "f0"] }, act: attack("f3", { shadow: "902402", undefended: true }), expect: [damageOn("dh1", 2)] },
 
-  // 902403 Pillaging Orc.
-  // 902403:A:1 printed: When Revealed: Either discard 1 villager token from Rescued Villagers, or reveal an additional encounter card.
-  // records 902403:whenRevealed:1; timing whenRevealed
-  { line: "902403:A:1", name: "When Revealed: Either discard 1 villager token from Rescued Villagers", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 902403:A:2 printed: Shadow: Deal attacking enemy 1 shadow card for each villager token on the active location.
-  // records 902403:shadow:1; timing shadow
-  { line: "902403:A:2", name: "Shadow: Deal attacking enemy 1 shadow card for each villager token on", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "902403:A:1", name: "When Revealed: the first player may discard 1 villager token from Rescued Villagers", layout: { stage: PROTECT, staging: [{ code: RESCUED, resources: 1 }, DEAD], deck: ["f3", "f0", "f0"] }, act: [reveal("902403"), answer("discard")], expect: [resourcesOn(RESCUED, 0), zone("f3", "encounterDeck")] },
+  { line: "902403:A:1", name: "When Revealed: or an additional encounter card is revealed", layout: { stage: PROTECT, staging: [{ code: RESCUED, resources: 1 }, DEAD], deck: ["f3", "f0", "f0"] }, act: [reveal("902403"), answer("reveal")], expect: [resourcesOn(RESCUED, 1), zone("f3", "staging")] },
+  { line: "902403:A:2", name: "Shadow: the attacker is dealt 1 shadow card for each villager token on the active location", layout: { stage: PROTECT, active: { code: FARMHOUSE, resources: 2 }, staging: STAGING, deck: ["f0", "f0", "f0"] }, act: attack("f3", { shadow: "902403" }), expect: [deckCount(1)] },
 
-  // 902404 Besieged Homestead.
-  // 902404:A:1 printed: Villagers 2.
-  // records 902404:forced:1, 902404:forced:2; timing forced
-  { line: "902404:A:1", name: "Villagers 2.", todo: "write the row from the printed line (2 records, timing forced)", layout: {}, act: [], expect: [] },
-  // 902404:A:2 printed: Forced: When any amount of progress is placed on a location in the staging area, discard 1 villager token from that location.
-  // records 902404:forced:3; timing forced
-  { line: "902404:A:2", name: "Forced: When any amount of progress is placed on a location in the", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-  // 902404:A:3 printed: Travel: The first player searches the encounter deck for an enemy, reveals it, and puts it into play engaged with him. Shuffle the encounter deck.
-  // records 902404:travel:1; timing travel
-  { line: "902404:A:3", name: "Travel: The first player searches the encounter deck for an enemy", todo: "write the row from the printed line (1 record, timing travel)", layout: {}, act: [], expect: [] },
+  { line: "902404:A:1", name: "Villagers 2: it enters play with 2 villager tokens", layout: { stage: PROTECT, staging: STAGING, deck: ["f0"] }, act: reveal("902404"), expect: [resourcesOn("902404", 2)] },
+  { line: "902404:A:3", name: "Travel: the first player searches the encounter deck for an enemy and puts it into play engaged with him", layout: { stage: PROTECT, phase: "Travel", staging: [...STAGING, "902404"], deck: ["place", "f3", "place"] }, act: travel("902404"), expect: [zone("f3", "engaged"), zone("902404", "activeLocation")] },
+  { line: "902405:A:1", name: "Villagers 2: it enters play with 2 villager tokens", layout: { stage: PROTECT, staging: STAGING, deck: ["f0"] }, act: reveal("902405"), expect: [resourcesOn("902405", 2)] },
+  { line: "902405:A:3", name: "Travel: 1 damage token on Dead Villagers", layout: { stage: PROTECT, phase: "Travel", staging: [...STAGING, "902405"] }, act: travel("902405"), expect: [damageOn(DEAD, 1)] },
 
-  // 902405 Overrun Village.
-  // 902405:A:1 printed: Villagers 2.
-  // records 902405:forced:1, 902405:forced:2; timing forced
-  { line: "902405:A:1", name: "Villagers 2.", todo: "write the row from the printed line (2 records, timing forced)", layout: {}, act: [], expect: [] },
-  // 902405:A:2 printed: While Overrun Village is in the staging area, it gains: 'Forced: After an enemy engages a player, discard 1 villager token from Overrun Village.'
-  // records 902405:forced:3; timing forced
-  { line: "902405:A:2", name: "While Overrun Village is in the staging area, it gains: 'Forced: After", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-  // 902405:A:3 printed: Travel: Place 1 damage token on Dead Villagers.
-  // records 902405:travel:1; timing travel
-  { line: "902405:A:3", name: "Travel: Place 1 damage token on Dead Villagers.", todo: "write the row from the printed line (1 record, timing travel)", layout: {}, act: [], expect: [] },
+  { line: "902406:A:1", name: "When Revealed: 3 damage tokens on Dead Villagers and the Threat in the staging area grows by them", layout: { stage: PROTECT, staging: STAGING }, act: reveal("902406"), expect: [damageOn(DEAD, 3), stagingThreat(3)] },
+  { line: "902406:A:2", name: "Shadow: the attacker gets +2 Attack (Attack 3 against Defense 2)", layout: { stage: PROTECT, staging: STAGING }, act: attack("f3", { shadow: "902406" }), expect: [damageOn("dh1", 1)] },
+  { line: "902406:A:2", name: "Shadow: an ally the attack destroys puts 1 damage token on Dead Villagers", layout: { stage: PROTECT, staging: STAGING, play: ["ally"] }, act: [attack("f3", { shadow: "902406" }), defend("ally")], expect: [zone("ally", "discard"), damageOn(DEAD, 1)] },
 
-  // 902406 Trapped Villagers.
-  // 902406:A:1 printed: When Revealed: Place 3 damage tokens on Dead Villagers. Until the end of the round, add 1 to the total Threat in the staging area for each damage token on Dead Villagers.
-  // records 902406:whenRevealed:1; timing whenRevealed
-  { line: "902406:A:1", name: "When Revealed: Place 3 damage tokens on Dead Villagers. Until the end", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 902406:A:2 printed: Shadow: Attacking enemy gets +2 Attack. If this attack destroys an ally, place 1 damage token on Dead Villagers.
-  // records 902406:shadow:1; timing shadow
-  { line: "902406:A:2", name: "Shadow: Attacking enemy gets +2 Attack. If this attack destroys an", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "902407:A:1", name: "When Revealed: 1 villager token is discarded, then the first player assigns X damage, X the damage tokens on Dead Villagers", layout: { seats: 2, firstPlayer: 1, stage: PROTECT, staging: [{ code: RESCUED, resources: 2 }, { code: DEAD, damage: 2 }] }, act: [reveal("902407"), answer("dh3"), answer("dh3"), answer("dh3")], expect: [resourcesOn(RESCUED, 1), damageOn(DEAD, 3), damageOn("dh3", 3), damageOn("dh1", 0)] },
+  { line: "902407:A:2", name: "Shadow: the defending player may discard 1 villager token from Rescued Villagers", layout: { stage: PROTECT, staging: [{ code: RESCUED, resources: 2 }, DEAD] }, act: [attack("f3", { shadow: "902407" }), answer("discard")], expect: [resourcesOn(RESCUED, 1)] },
 
-  // 902407 Run for your Lives!.
-  // 902407:A:1 printed: When Revealed: Discard 1 villager token from Rescued Villagers. Assign X damage among characters in play. X is the number of damage tokens on Dead Villagers.
-  // records 902407:whenRevealed:1; timing whenRevealed
-  { line: "902407:A:1", name: "When Revealed: Discard 1 villager token from Rescued Villagers. Assign", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 902407:A:2 printed: Shadow: Either discard 1 villager token from Rescued Villagers, or this attack is considered undefended.
-  // records 902407:shadow:1; timing shadow
-  { line: "902407:A:2", name: "Shadow: Either discard 1 villager token from Rescued Villagers, or", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "902408:A:1", name: "When Revealed: the player may discard 2 villager tokens from Rescued Villagers", layout: { stage: PROTECT, staging: [{ code: RESCUED, resources: 2 }, DEAD], deck: ["f3", "f0", "f0"] }, act: [reveal("902408"), answer("discard")], expect: [resourcesOn(RESCUED, 0), zone("f3", "encounterDeck")] },
+  { line: "902408:A:1", name: "When Revealed: or search the encounter deck for an enemy and reveal it", layout: { stage: PROTECT, staging: [{ code: RESCUED, resources: 2 }, DEAD], deck: ["f3", "f0", "f0"] }, act: [reveal("902408"), answer("search")], expect: [resourcesOn(RESCUED, 2), zone("f3", "staging")] },
+  { line: "902408:A:1", name: "When Revealed: with fewer than 2 tokens and no enemy to find, the tokens that remain are discarded", layout: { stage: PROTECT, staging: [{ code: RESCUED, resources: 1 }, DEAD], deck: ["place", "place"] }, act: reveal("902408"), expect: [resourcesOn(RESCUED, 0)] },
+  { line: "902408:A:2", name: "Shadow: the attacker gets +1 Attack and another shadow card", layout: { stage: PROTECT, staging: [DEAD], deck: ["f0", "f0"] }, act: attack("f3", { shadow: "902408", undefended: true }), expect: [damageOn("dh1", 2), deckCount(1)] },
 
-  // 902408 Save Us!.
-  // 902408:A:1 printed: When Revealed: Each player must choose: either discard 2 villager tokens from Rescued Villagers, or search the encounter deck and discard pile for an enemy, reveal it, and add it to the staging area. Shuffle the encounter deck.
-  // records 902408:whenRevealed:1; timing whenRevealed
-  { line: "902408:A:1", name: "When Revealed: Each player must choose: either discard 2 villager", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 902408:A:2 printed: Shadow: Attacking enemy gets +1 Attack. Deal it another shadow card.
-  // records 902408:shadow:1; timing shadow
-  { line: "902408:A:2", name: "Shadow: Attacking enemy gets +1 Attack. Deal it another shadow card.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
-
-  // 902409 Those Now Sundered.
-  // 902409:A:2 printed: When Revealed: Attach to Rescued Villagers. (Counts as a Condition attachment with the text: 'Forced: At the end of the round, discard 1 villager token from Rescued Villagers.')
-  // records 902409:whenRevealed:1, 902409:forced:1; timing whenRevealed, forced
-  { line: "902409:A:2", name: "When Revealed: Attach to Rescued Villagers. (Counts as a Condition", todo: "write the row from the printed line (2 records, timing whenRevealed, forced)", layout: {}, act: [], expect: [] },
+  { line: "902409:A:2", name: "When Revealed: Those Now Sundered attach to Rescued Villagers", layout: { stage: PROTECT, staging: STAGING, deck: ["f0", "f0"] }, act: reveal("902409"), expect: [attachedTo("902409", RESCUED)] },
+  { line: "902409:A:2", name: "Forced: at the end of the round 1 villager token is discarded from Rescued Villagers", layout: { stage: PROTECT, staging: [{ code: RESCUED, resources: 2 }, DEAD], attached: [{ code: "902409", to: RESCUED, encounter: true }] }, act: endRound, expect: [resourcesOn(RESCUED, 1)] },
 ];
 
 if (ROWS.length > 0) cardSpecs("encounter-at-amon-din", ROWS);

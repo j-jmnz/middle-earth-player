@@ -358,7 +358,8 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
     - place 2 resource tokens on this card
 
 902404:A:2 (front): Forced: When any amount of progress is placed on a location in the staging area, discard 1 villager token from that location.
-  902404:forced:3: Forced on the event progressPlaced (heard about location (any player controls) in the staging area only)
+  902404:forced:3: Forced on the event progressPlaced (heard about location (any player controls))
+    only if the card the event is about is a location (any player controls) that is in the staging area
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - discard up to 1 villager token(s) from the card the event is about (fewer when it holds fewer; each goes back to the token bank and is announced, one by one); the effect's X is the number discarded
 
@@ -395,7 +396,7 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
   902406:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - place 3 damage token(s) on the card in play with code 06069 (placed, not dealt: nothing cancels or reduces them)
-    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) damage of "Dead Villagers", until the end of the round
+    - the total Threat in the staging area is raised, live, by 1 for each damage token on Dead Villagers until the end of the round
 
 902406:A:2 (shadow): Shadow: Attacking enemy gets +2 Attack. If this attack destroys an ally, place 1 damage token on Dead Villagers.
   902406:shadow:1: Shadow
@@ -461,4 +462,4 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
     who acts: the acting player is the first player (a phase has no player of its own)
     - discard up to 1 villager token(s) from the card in play with code 06068 (fewer when it holds fewer; each goes back to the token bank and is announced, one by one); the effect's X is the number discarded
 
-(rendered pieces: 253 by template, 0 as JSON)
+(rendered pieces: 254 by template, 0 as JSON)
