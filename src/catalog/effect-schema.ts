@@ -319,6 +319,8 @@ export const effectSchema = z.strictObject({
   // The event happened to the source controller (`you`: "After you engage an enemy") or to another player (`other`).
   eventSeat: z.enum(["you", "other"]).optional(),
   // Any player may use this Action or Response, not only its controller ("Any player may trigger this ability").
+  // A Setup record of a Nightmare setup card that acts for each player and must resolve before the quest card's Setup does (904801:A:3: its searches replace a step of the quest card's): its frames go down after the quest card's, so they resolve first (families/nightmare/setup.ts).
+  resolvesFirst: z.literal(true).optional(),
   anyPlayer: z.boolean().optional(),
   // This Response is the player's the event happened to, whoever controls the source ("the engaged player may ...", 12125:A:3): the seat of the event answers it, and it is not offered when the event names no seat.
   // `guardian`: the player guarding Gollum answers it ("the player guarding Gollum may choose a new player to guard him", 02134:A:1).

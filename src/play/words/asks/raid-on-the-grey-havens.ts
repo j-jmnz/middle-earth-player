@@ -5,7 +5,7 @@ import type { Ask } from "../asks.ts";
 // The Nightmare deck's choices: each player's own search at the Setup is owned; the first player answers for the group (the Burning Tower's characters, the Raider that gets a resource), the defending player picks the Aflame location of Infiltration.
 export const ASKS: Readonly<Record<string, Ask>> = {
   // 904801:A:3 (Setup): each player in turn searches the encounter deck for a different unique location and adds it to the staging area.
-  "904801:forced:1 @1.0 SearchMove": { owned: true, note: "Setup: search the encounter deck for a unique location, different from the ones found before, and add it to the staging area.", verb: "Add" },
+  "904801:setup:1 @1.0 SearchMove": { owned: true, note: "Setup: search the encounter deck for a unique location, different from the ones found before, and add it to the staging area.", verb: "Add" },
 
   // 904809:A:3 (Forced, after damage is placed on Burning Tower): the first player chooses X different characters, any player's; each takes 1 damage.
   "904809:forced:1 @0.0 Pick": { note: "Burning Tower: the first player chooses a character, any player's, to take 1 damage. Each choice is a different character, one for each damage on Burning Tower.", verb: "Assign" },
