@@ -5911,6 +5911,623 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "903101",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Wc2SXbnFI7XRcOEpjXNVSCQWBdBKYLcV&export=download&confirm=t",
+    "sha256": "d2d9df4550656e73e1b449af71f83ccaf23812964dbf7a35906f722f1e9aa553"
+   },
+   "lines": [
+    "You are playing Nightmare mode."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903101",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Ui_dVrR0X5bpRCCL3XlX91Zv6UQFNR-6&export=download&confirm=t",
+    "sha256": "c4db4ba340e4dfd6c491242b7ef62ddb2d0f54766235f98887cd974cb8ba115f"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Dunland Trap scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "4x Boar Clan Warrior",
+    "4x Hithaeglir Stream",
+    "3x Plains of Enedwaith",
+    "1x Dunlending Ambush",
+    "1x Frenzied Attack",
+    "1x Low on Provisions",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Dunland Trap encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dunland-trap.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dunland-trap.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dunland-trap.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dunland-trap.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dunland-trap.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dunland-trap.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dunland-trap.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dunland-trap.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dunland-trap.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dunland-trap.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903102",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1r9mDe0CmcH0OUC5OdjJe1FKJFTO6FPwX&export=download&confirm=t",
+    "sha256": "7df3f13b1cf0b554da299ab7b51fc66aebdda816fac2304214b80c3f9cd98e19"
+   },
+   "lines": [
+    "Forced: After Boar Clan Ambusher attacks and destroys a character, discard a random card from your hand.",
+    "Shadow: If this attack destroys a character, discard a random card from your hand."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903103",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1_QWv5NvDUZTGZh9-vdjw9HbUYiLXUF1E&export=download&confirm=t",
+    "sha256": "18e613d3344feb2426f16439b0ae2f41553bf80e2c08f41d9e334b57220dfed0"
+   },
+   "lines": [
+    "Forced: After the engaged player draws any number of cards, he deals 1 damage to a hero he controls.",
+    "Shadow: Deal 1 damage to a hero you control (2 damage instead if undefended)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903104",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1RychLrUOHNIIbXppMV7sO_rKOkWB-DKd&export=download&confirm=t",
+    "sha256": "08a5b384560a8185ee1bc9d1423cae9d56ebc63c9f02e8286b5acd58e68d50fe"
+   },
+   "lines": [
+    "While Plains of Dunland is in the staging area, each Dunland enemy gets -20 engagement cost and cannot be optionally engaged.",
+    "Travel: The first player engages the highest Attack enemy in the staging area to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903105",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1rdS8o8RYLwnq8K9gQSo8kUL5KDnPQL6o&export=download&confirm=t",
+    "sha256": "6a985776b8233df42d9b3a2558306c22a7ec487bdd2acd18a9dc89ef58e08318"
+   },
+   "lines": [
+    "While Munuv Dûv River is in the staging area, it gains: 'Forced: After a player draws any number of cards, he deals 1 shadow card to an enemy engaged with him.'",
+    "Shadow: Raise your threat by 1 for each enemy engaged with you."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903106",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1knY0C_e4nnukGlR5nrLjUmW3Ud31WrQl&export=download&confirm=t",
+    "sha256": "130590d3710b9519c5e4e174c14c1b0378c3d5f575baa3cc9a10a3fb04c62a9e"
+   },
+   "lines": [
+    "While Hithaeglir Woods is in the staging area, each Dunland enemy in the staging area cannot take damage.",
+    "Travel: Deal each Dunland enemy a shadow card to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903107",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=18qqkBBf82eZqx9bABtDmHtQLgbovOLBA&export=download&confirm=t",
+    "sha256": "29c6b425e389af756064342295ad54d47635d6b815e067bf6bbd8d1a45a1a0a0"
+   },
+   "lines": [
+    "When Revealed: Each engaged enemy makes an immediate attack. If no attacks are made this way, Boar Clan Assault gains surge.",
+    "Shadow: Each enemy engaged with you gets +1 Attack until the end of the phase."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903108",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1jjGcwI746nAjBpLt5AUgYboWBMgj7D6z&export=download&confirm=t",
+    "sha256": "0561cdb61682edd45ddcfe2753e6d41dc1c83380bab6106b97a85d818b6b4732"
+   },
+   "lines": [
+    "When Revealed: Each player draws 1 card. Until the end of the round, add X Threat to the total Threat in the staging area. X is the number of cards in the first player's hand.",
+    "Shadow: Put the topmost enemy in the discard pile into play engaged with you and deal it a shadow card."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903201",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1aiqptgXoDEqxs3HNemRZO_XMKy9gfPha&export=download&confirm=t",
+    "sha256": "15009f6ca079e3728b9f9234c725f7434ab89f533574f4f757b117e8efcc2dee"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Each engaged Guardian enemy contributes its Threat to the total Threat in the staging area.",
+    "While the Trial of Intuition is the current trial, each Guardian enemy cannot be damaged, and each Barrow location cannot be the active location and is immune to player card effects."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903201",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1YG8kzzopbz1uWDGJypBi_jGHHrDljs1f&export=download&confirm=t",
+    "sha256": "a5c55ac76e6adc785de6324ad710ba0f3265406ca6842208662751da045bb373"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Three Trials scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Spirit of the Wild",
+    "3x Grim Foothills",
+    "1x Tangled Woods",
+    "3x Turned Around",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Three Trials encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-three-trials.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-three-trials.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-three-trials.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-three-trials.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-three-trials.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-three-trials.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-three-trials.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-three-trials.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903202",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1nR3cgW9EikXFko7zD7vWIp2S_gC0DBbm&export=download&confirm=t",
+    "sha256": "e1f5d81c656742b3261aa4846b8d28101a53bc3d8a6b757fa92a815e74ae530e"
+   },
+   "lines": [
+    "If Wolf's Guardian is in play or in the victory display, each Wolf enemy gets +1 Attack.",
+    "Forced: At the beginning of the encounter phase, Wolf Spirit engages the player who controls Key of the Wolf or is engaged with Wolf's Guardian, if able."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903203",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1CmsQmAmmKWfb3YDCsE3KNklPfjeE4xVG&export=download&confirm=t",
+    "sha256": "c6f7d1f1a1aa9693fd4f9540580d6ddb04489951279c4aebfd207f4a2ea255a4"
+   },
+   "lines": [
+    "If Boar's Guardian is in play or in the victory display, each Boar enemy gets +1 Defense.",
+    "Forced: At the beginning of the encounter phase, Boar Spirit engages the player who controls Key of the Boar or is engaged with Boar's Guardian, if able."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903204",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=18MYl95iwFvQyDY__Ekex2etmcZQ0BcUj&export=download&confirm=t",
+    "sha256": "b6a1d21ded350020c5f7a24901c07fa41e37e7399315da397a3af7c3e22adaee"
+   },
+   "lines": [
+    "If Raven's Guardian is in play or in the victory display, each Raven enemy gets +1 Threat.",
+    "Forced: At the beginning of the encounter phase, Raven Spirit engages the player who controls Key of the Raven or is engaged with Raven's Guardian, if able."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903205",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=16WU7auAm_g7Be0z9vwn416gR3-P7oET4&export=download&confirm=t",
+    "sha256": "d03e324b77e5e5153061c83854470695a2d709b07a5f3dc159ec02c4bc63434e"
+   },
+   "lines": [
+    "While Sacred Forest is in the staging area, each Guardian enemy gains: 'Forced: After any number of time counters are removed from this enemy, heal 2 damage on it for each time counter removed.'",
+    "Travel: Remove each time counter from an enemy in play to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903206",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1cy12NfK4siZymgsIyPqufWdxwrqP2YQw&export=download&confirm=t",
+    "sha256": "028957e2b37c1b909296c2a7818d54e892ac2c657c79d93ca8426482bd14ff5c"
+   },
+   "lines": [
+    "When faced with the option to travel, players must travel to Haunted Pillars, if able.",
+    "When Revealed: Either return the active location to the staging area, or Haunted Pillars gains surge.",
+    "Shadow: Attacking enemy gets +3 Defense until the end of the phase."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903207",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1CbAf9DfmqBlxJ-zT3JImPmVRfD3VYE4Q&export=download&confirm=t",
+    "sha256": "03b4ad782adf8c72f070c7cb878ba4981ede0c16ac35d755b90c28cf8a2ef585"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Attach to a hero with a Key objective attached, if able. (Counts as a Condition attachment with the text: 'Limit 1 per hero. Attached hero cannot commit to the quest, and cannot attack or defend against enemies with a Trait shared by any of that hero's attached Key objectives.')"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903208",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1IO-kbtLbdtw6XWjDW-JOHa-64SGRa4aU&export=download&confirm=t",
+    "sha256": "742549d1fe96d0b85de8b5ea3a7a8b3d5f14f92715dfd820786f52520d5a60b1"
+   },
+   "lines": [
+    "When Revealed: Attach to the current quest. (Counts as a Condition attachment with the text: 'Each non-unique character gets -1 Willpower and cannot attack enemies that share a Trait with the current trial's Key objective.')",
+    "Shadow: If the defending character is not unique, attacking enemy gets +10 Attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903301",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1V11HWKqTEZWHHnaCmyAWJu18SuZXr5ux&export=download&confirm=t",
+    "sha256": "b35a0b76f888d8a8bb9627b7788b1eca02118cda08bf9344268e7d7158e09557"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Setup: Raise each player's starting threat by 5.",
+    "Progress cannot be placed on The Crossing at Tharbad while Bellach is in play."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903301",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=19rlIEOdmWmxUZ2D-_qyrkh-vBe6QZR2y&export=download&confirm=t",
+    "sha256": "7dd768b1bf5fcc83c7b73541ee12306b6d6f075dcd7efc21238b31d2d8c3562d"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Trouble in Tharbad scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Orc Hunter",
+    "2x Orc Skirmisher",
+    "2x Tharbad Hideout",
+    "2x Hidden Alleyway",
+    "1x Decrepit Rooftops",
+    "2x Orc Hunting Party",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Trouble in Tharbad encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.",
+    "Playing Tip: There are many effects in the nightmare version of Trouble in Tharbad that reduce the players' threat elimination level. It may be helpful to use a separate threat tracker or pen and paper to track the players' current threat elimination level."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/trouble-in-tharbad.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/trouble-in-tharbad.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/trouble-in-tharbad.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/trouble-in-tharbad.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/trouble-in-tharbad.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/trouble-in-tharbad.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/trouble-in-tharbad.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/trouble-in-tharbad.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/trouble-in-tharbad.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/trouble-in-tharbad.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "A playing tip for the players. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903302",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1MvYao_I-2PMqOXkIy6OGppYWVWNfbk2x&export=download&confirm=t",
+    "sha256": "2c396c13be7b3c5e06d5bb46dad44a4f79744b41700bebaa925389b4e93b3c6e"
+   },
+   "lines": [
+    "While a player controls 5 or more allies, Bellach's Hunter gets -20 engagement cost.",
+    "Forced: When Bellach's Hunter engages a player, that player must either remove all time counters from the current quest or deal 5 damage to a hero he controls."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903303",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1GYJy2ezd3zvOdjTvKj2rIXr9VnqpBbTw&export=download&confirm=t",
+    "sha256": "29051bfa132c76f4f0ff26486d95a52484f4cc318b7095aa602ba0252498cc43"
+   },
+   "lines": [
+    "When Revealed: Either reduce each player's threat elimination level by 2, or Orc Seeker engages the first player and makes an immediate attack.",
+    "Shadow: Reduce each player's threat elimination level by 2 (5 instead if undefended)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903304",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1QsGPL9XJcGjeZNBEVBALj5u0xnt0SjX6&export=download&confirm=t",
+    "sha256": "4cbeea44fc49e4926bb3e4a9f984b5784d63dfffa5784f4e56c8476708c60165"
+   },
+   "lines": [
+    "Forced: When Blood Hound engages you, raise your threat by 5.",
+    "Shadow: Either raise your threat by 10, or attacking enemy makes an additional attack against you after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903305",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1L-MlAwhgfXkCKGSOv2ZHVeUGmznnHlRo&export=download&confirm=t",
+    "sha256": "80423fd33f374a5724af403e38e0a4e488bec3ceaab722446909ad0edc37ab37"
+   },
+   "lines": [
+    "While City of Spies is in the staging area, it gains: 'Forced: When you commit a character to the quest, raise your threat by 1. This effect does not stack with other copies of City of Spies.'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903306",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1fS6Z9Wje3UqCWmTdBInd8dtxbkje2iPO&export=download&confirm=t",
+    "sha256": "62b9b01be4509b0e870f83a8db1ba81deedd64b7a7c91e1de95acc2b196d8cbc"
+   },
+   "lines": [
+    "While Dark Pathway is the active location, the first treachery card without the printed surge keyword revealed during the quest phase gains surge.",
+    "Shadow: Either remove 1 time counter from the current quest or treat this attack as undefended."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903307",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1v7Nt1hKlYZYH63RHsFw7dYrOP_YDB0CQ&export=download&confirm=t",
+    "sha256": "3839fd72c52ea091669fe80fe026d857d1a6e0dfea8efe426b25169d8eb2f8d8"
+   },
+   "lines": [
+    "When Revealed: Each player must choose: either remove 1 time counter from the quest or discard an ally he controls from play. Then, if any player's threat is 20 or less, Waylaid by Agents gains doomed 3.",
+    "Shadow: Attacking enemy gets +1 Attack (+3 Attack instead if your threat is 20 or less)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903308",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1vjxadLs7bDrpDWgSi247oGv8oQ3RY6-5&export=download&confirm=t",
+    "sha256": "00b843537b032d284048e9d9f16e97b78b3acd2d7e1077a8da9745603b2fac6a"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Attach Tharbad Patrol to a non-unique location in the staging area without a copy of Tharbad Patrol attached. (Counts as a Condition attachment with the text: 'Forced: After the players travel to attached location, each player must discard the top 2 cards from the encounter deck and engage each enemy he discarded in this way.')"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }
