@@ -1,4 +1,4 @@
-// Rules: ats.underworld, rr.forced, rr.destroy, rr.attachment-cards, rr.reveal, rr.travel, rr.step-6-4-3, rr.attacks-outside-the-combat-phase, rr.leaves-play (data/rules/entries.json); ledger lines 902201:A:3, 902201:A:4, 902202:A:1, 902203:A:1, 902204:A:1, 902204:A:2, 902205:A:1, 902206:A:1, 902206:A:2, 902207:A:1, 902208:A:1, 902208:A:2, 902210:A:2
+// Rules: ats.underworld, rr.forced, rr.destroy, rr.attachment-cards, rr.reveal, rr.travel, rr.step-6-4-3, rr.attacks-outside-the-combat-phase (data/rules/entries.json); ledger lines 902201:A:3, 902201:A:4, 902202:A:1, 902203:A:1, 902204:A:1, 902204:A:2, 902205:A:1, 902206:A:1, 902206:A:2, 902207:A:1, 902208:A:1, 902208:A:2, 902210:A:2
 // What a spec row cannot show on the Nightmare deck of The Steward's Fear: the cases where a line does nothing (stage 3, the quest phase only), the underworld deck after a shuffle, the stacks under a location, the revealed removed Plot and the Assassination hero. Each test builds its moment
 // with the scene kit and its title starts with the line it proves.
 import { describe, expect, it } from "vitest";
