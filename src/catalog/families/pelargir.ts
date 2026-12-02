@@ -137,6 +137,12 @@ const VERBS = [
   z.strictObject({ verb: z.literal("RevealRemoved"), trait: z.string().min(1), ...when }),
   // "Reveal all facedown cards underneath Arched Tunnel, one at a time" (902208:A:2): each facedown card under the source is revealed by the actor in full as an encounter card (the first one first) and so added to the staging area. Nothing happens with none.
   z.strictObject({ verb: z.literal("RevealStackUnder"), ...when }),
+  // "Each player must trigger the prowl keyword on each enemy engaged with him, as if that enemy had just been revealed from the encounter deck" (902308:A:1; ats.prowl): the actor resolves the Prowl of each enemy engaged with him, one after the other, as the enemy's own Prowl record does
+  // (the group discard of resources). An enemy with no Prowl adds nothing. Run inside a ForEachPlayer. src/rules/families/pelargir/prowl.ts.
+  z.strictObject({ verb: z.literal("TriggerProwl"), ...when }),
+  // "Add resources to each hero's resource pool until each hero has 5 resources" (902301:A:3), "each hero with fewer than 3 resources gains resources until it has 3" (902301:A:4): every hero in play, any player's, with fewer than `amount` resources is given the missing ones. A hero that holds that many or more is left as it is.
+  // It runs at the top level of a Setup (setupRuns); a hero that cannot gain resources from a card effect (`noCardResources`) gains none.
+  verbFlags(z.strictObject({ verb: z.literal("TopUpResources"), amount: z.number().int().positive(), ...when }), { setupRuns: "top" }),
 ] as const;
 
 const TRIGGERS = [
@@ -152,6 +158,9 @@ const TRIGGERS = [
   // About a location a player took control of (TakeControlOfLocation): the seat is the player who took it, the subject the location ("After a player takes control of Makeshift Fortification", 22017:A:2, 22018:A:2). Announced in a game with a record that names it
   // (src/rules/families/pelargir/location-control.ts), so no other game's events change.
   "controlTaken",
+  // About a hero's player who discarded resources from a hero's pool (DiscardResources, Prowl included; not spent): the seat is the player, the amount the resources discarded ("resources discarded or spent by the first player", 902307:A:1). Announced only in a game with a record that
+  // names it (src/rules/families/costs/verbs.ts).
+  "resourcesDiscarded",
 ] as const;
 
 const FLAGS = [
@@ -229,6 +238,12 @@ const FLAGS = [
   "shieldedByBodyguard",
   // On an enemy until the end of the attack: a shadow effect ended this attack ("Attacking enemy engages the next player and makes an immediate attack", 06148:A:2), so no damage is dealt and no shadow card that is left resolves (src/rules/combat/shadow.ts resolveAttack asks families/pelargir/vale/switch.ts).
   "attackSwitched",
+  // On an enemy while it is in play (target `self`): no hero with no resources in its pool can be declared as an attacker or a defender against it ("Each hero with no resources in its resource pool cannot be declared as an attacker or defender against Drúadan Warrior", 902303:A:2).
+  // Read by the family's combat hooks (src/rules/families/pelargir/druadan.ts).
+  "barsResourcelessHeroes",
+  // On an enemy while it is in play (target `self`): the resources a player must spend as an additional cost to optionally engage it ("you must spend 2 resources", 902304:A:2). A player whose heroes hold fewer cannot engage it optionally; the cost is taken from his heroes' pools, the richest
+  // pool first (src/rules/families/pelargir/druadan.ts, the family's optional-engagement hook and optional-engage.ts).
+  "optionalEngageResources",
 ] as const;
 
 // The underworld deck lies set aside facedown, and the Villain and the Plot the Setup hides stay set aside facedown (06011:A:1): the table lists them as facedown cards without a name.

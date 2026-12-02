@@ -19,6 +19,7 @@ import { mayGainResources } from "../misc/guards.ts";
 import { lastPicked, seatOf } from "../../interpret/player-verbs.ts";
 import { printedOf, type Sphere } from "../../core/printed.ts";
 import { queueEvent } from "../../windows/queue.ts";
+import { gameReads } from "../../core/game-reads.ts";
 import type { Discount, ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
@@ -88,7 +89,9 @@ export function discardResources(state: ScenarioState, instruction: Extract<Inst
   if (!card) return state;
   const named = instruction.all ? card.resources : resolveAmount(state, instruction.amount ?? 1, scope, ctx);
   const amount = Math.min(card.resources, named);
-  const next = amount > 0 ? updateCard(state, id, { resources: card.resources - amount }) : state;
+  const taken = amount > 0 ? updateCard(state, id, { resources: card.resources - amount }) : state;
+  // A discard is heard by a card that names it (`resourcesDiscarded`, 902307:A:1), for the player who controls the pool.
+  const next = amount > 0 && card.controller != null && gameReads(taken, ctx, '"trigger":"resourcesDiscarded"') ? queueEvent(taken, { trigger: "resourcesDiscarded", seat: card.controller, amount }) : taken;
   // A discard that found fewer tokens than it names is not resolved in full, so the text after "then" is not attempted (the `thenResolves` condition, rr.then).
   return amount < named ? markShort(next, ctx) : next;
 }

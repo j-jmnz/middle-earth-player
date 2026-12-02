@@ -42,6 +42,8 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "return-to-mirkwood": "shadows-of-mirkwood",
   "into-the-pit": "dwarrowdelf",
   "the-stewards-fear": "against-the-shadow",
+  "the-druadan-forest": "against-the-shadow",
+  "encounter-at-amon-din": "against-the-shadow",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {

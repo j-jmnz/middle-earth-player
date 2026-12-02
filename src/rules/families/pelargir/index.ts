@@ -37,7 +37,9 @@ import { progressesToVictory } from "./stage-progress.ts";
 import { removeStage } from "./stage-remove.ts";
 import { resolveTopmostTreachery, shuffleStagingIntoEncounterDeck } from "./staging.ts";
 import { advanceWithoutVillagers, discardVillagerTokens, moveVillagerTokens, undefendedVillagers, villagersDamaged } from "./villagers.ts";
+import { attackerBarred, defenderBarred, engageUnpayable, topUpResources } from "./druadan.ts";
 import { assassinatedHero, pelargirPickMatches } from "./pick.ts";
+import { prowlAmount, triggerProwl } from "./prowl.ts";
 import { revealRemoved, revealStackUnder, shuffleIntoUnderworld, stackUnderActive } from "./underworld-nightmare.ts";
 import { buildUnderworldDeck, hideOneAside, releaseUnderworldStacks, revealSetAside, revealUnderworld, shuffleUnderworldIntoEncounterDeck, takeUnderworld } from "./underworld.ts";
 
@@ -130,6 +132,10 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return revealRemoved(state, instruction, focus, ctx, steps);
     case "RevealStackUnder":
       return revealStackUnder(state, focus, ctx, steps);
+    case "TopUpResources":
+      return topUpResources(state, instruction.amount);
+    case "TriggerProwl":
+      return triggerProwl(state, focus, ctx);
     default:
       return null;
   }
@@ -137,7 +143,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "pelargir",
-  verbs: ["AttachObjectiveTo", "AttachToHighestThreatCost", "AttackScrollHolder", "DiscardEncounterTopMore", "RaiseThreatPerDiscarded", "TakeControlOfStagedObjectives", "RemoveStage", "ResolveTopmostTreachery", "ShuffleStagingIntoEncounterDeck", "BuildUnderworldDeck", "HideOneAside", "TakeUnderworld", "RevealSetAside", "RevealUnderworld", "ShuffleUnderworldIntoEncounterDeck", "RevealTopThenDiscard", "PickRandom", "RemoveQuestTokens", "EachPlayerSpends", "GroupDiscardResources", "DamageCardThenSetX", "DiscardVillagerTokens", "MoveVillagerTokens", "PickFewestHitPointsLeft", "TakeControlOfLocation", "LoseControlOfLocation", "AnnounceAddedToStaging", "ActForDestroyedController", "TakeHiddenCard", "TurnHiddenCards", "TurnHiddenCard", "DiscardHiddenCard", "HoldUnderStage", "GainControlOfSelf", "DiscardResolved", "PlaceProgressOnNamed", "RemoveAllNamedFromGame", "RevealTopEngaging", "AttackPerBlankShadow", "ShuffleIntoUnderworld", "StackUnderActive", "RevealRemoved", "RevealStackUnder"],
+  verbs: ["AttachObjectiveTo", "AttachToHighestThreatCost", "AttackScrollHolder", "DiscardEncounterTopMore", "RaiseThreatPerDiscarded", "TakeControlOfStagedObjectives", "RemoveStage", "ResolveTopmostTreachery", "ShuffleStagingIntoEncounterDeck", "BuildUnderworldDeck", "HideOneAside", "TakeUnderworld", "RevealSetAside", "RevealUnderworld", "ShuffleUnderworldIntoEncounterDeck", "RevealTopThenDiscard", "PickRandom", "RemoveQuestTokens", "EachPlayerSpends", "GroupDiscardResources", "DamageCardThenSetX", "DiscardVillagerTokens", "MoveVillagerTokens", "PickFewestHitPointsLeft", "TakeControlOfLocation", "LoseControlOfLocation", "AnnounceAddedToStaging", "ActForDestroyedController", "TakeHiddenCard", "TurnHiddenCards", "TurnHiddenCard", "DiscardHiddenCard", "HoldUnderStage", "GainControlOfSelf", "DiscardResolved", "PlaceProgressOnNamed", "RemoveAllNamedFromGame", "RevealTopEngaging", "AttackPerBlankShadow", "ShuffleIntoUnderworld", "StackUnderActive", "RevealRemoved", "RevealStackUnder", "TriggerProwl", "TopUpResources"],
   run,
   condition: (state, condition, scope) => pelargirCondition(state, condition, scope),
   revealed: noteFirstEnemy,
@@ -145,8 +151,11 @@ export const manifest: RulesFamily = {
   settle: { sweep: (state, ctx, steps) => captainKept(hiddenSweep(alcaronLoss(advanceWithoutVillagers(progressesToVictory(releaseUnderworldStacks(controlSweep(sieges(state, ctx, steps), ctx, steps), ctx, steps), ctx, steps), ctx, steps), ctx), ctx, steps), ctx, steps) },
   travel: { unpayable: (state, instruction, ctx, locationId) => eachPlayerSpendsUnpayable(state, instruction, ctx, locationId) || takeHiddenUnpayable(state, instruction), reach: controlledTravelReach, cost: controlledTravelCost, second: towerSecond },
   pick: (state, id, spec) => pelargirPickMatches(state, id, spec),
-  amount: (state, amount, scope, ctx) => archeryOfAmount(state, amount, scope, ctx) ?? hiddenAmount(state, amount, scope),
+  amount: (state, amount, scope, ctx) => archeryOfAmount(state, amount, scope, ctx) ?? hiddenAmount(state, amount, scope) ?? prowlAmount(state, amount, scope, ctx),
+  optionalEngage: (state, enemyId, seat) => engageUnpayable(state, enemyId, seat),
   combat: {
+    attack: (state, enemyId, _attacker, _target, attackerId) => attackerBarred(state, enemyId, attackerId),
+    defense: (state, defender, _cards, defenderId) => defenderBarred(state, defender, defenderId),
     undefended: (state, _candidates, cards) => {
       const battlegrounds = undefendedBattlegrounds(state, cards);
       if (battlegrounds.length > 0) return battlegrounds;
