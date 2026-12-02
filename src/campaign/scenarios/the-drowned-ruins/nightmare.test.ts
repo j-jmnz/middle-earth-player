@@ -1,5 +1,5 @@
 // Rules: dcce.grotto-deck, rr.cancel, rr.forced, rr.then, rr.travel, rr.first-player, rr.defending-player, rr.effects, rr.resources, rr.reveal, rr.shadow-effects, rr.step-6-4-2, rr.step-6-4-3, rr.lasting-effects, faq.lasting-effects (data/rules/entries.json).
-import { beforeAll, expect } from "vitest";
+import { beforeAll, describe, expect } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { loadPrinted } from "../../../../test/harness/catalog.ts";
@@ -240,25 +240,27 @@ lineSpec("905209:A:1", "in the staging area with an Underwater active location i
 
 // 905210 Pit Into the Depths.
 const reveal210 = (made: Made) => finish({ state: revealFromTop(made.state, made.ctx, "905210", []).state, steps: [] }, made.ctx).state;
-lineSpec("905210:A:1", "each ally gets -1 Willpower until the end of the quest phase, one that enters play later too, and an active Grotto location flips to its Underwater side", (effects) => {
-  const made = make(effects, { sided: [{ ...sided(GROTTO, GROTTO_BACK, "activeLocation"), progress: 2 }], play: ["ally"], deck: ["f0"] });
-  const done = reveal210(made);
-  const base = world.cards.get("ally")?.willpower ?? 0;
-  expect(willpowerOf(made, done)).toBe(base - 1);
-  const later = spawn(done, "ally", { zone: "play", seat: 0 });
-  expect(modifiedStat(later.state, later.state.cards[later.id]!, "willpower", made.ctx.cards)).toBe(base - 1);
-  expect(zoneOf(done, GROTTO_BACK)).toBe("activeLocation");
-  expect(done.cards[idsAt(done, GROTTO_BACK)[0]!]?.progress).toBe(0);
-});
+describe("905210:A:1 the -1 Willpower lasts until the end of the quest phase, and to the end of the next one when it is revealed outside it", () => {
+  lineSpec("905210:A:1", "each ally gets -1 Willpower until the end of the quest phase, one that enters play later too, and an active Grotto location flips to its Underwater side", (effects) => {
+    const made = make(effects, { sided: [{ ...sided(GROTTO, GROTTO_BACK, "activeLocation"), progress: 2 }], play: ["ally"], deck: ["f0"] });
+    const done = reveal210(made);
+    const base = world.cards.get("ally")?.willpower ?? 0;
+    expect(willpowerOf(made, done)).toBe(base - 1);
+    const later = spawn(done, "ally", { zone: "play", seat: 0 });
+    expect(modifiedStat(later.state, later.state.cards[later.id]!, "willpower", made.ctx.cards)).toBe(base - 1);
+    expect(zoneOf(done, GROTTO_BACK)).toBe("activeLocation");
+    expect(done.cards[idsAt(done, GROTTO_BACK)[0]!]?.progress).toBe(0);
+  });
 
-lineSpec("905210:A:1", "revealed outside the quest phase the -1 Willpower lasts to the end of the next quest phase", (effects) => {
-  const made = make(effects, { phase: "Planning", play: ["ally"], deck: ["f0"] });
-  const done = reveal210(made);
-  const base = world.cards.get("ally")?.willpower ?? 0;
-  expect(willpowerOf(made, done)).toBe(base - 1);
-  // The planning phase ending does not end it; the quest phase does.
-  expect(willpowerOf(made, expireModifiers(done, ["endOfPhase"]))).toBe(base - 1);
-  expect(willpowerOf(made, expireModifiers(done, ["endOfPhase", "endOfQuestPhase"]))).toBe(base);
+  lineSpec("905210:A:1", "revealed outside the quest phase the -1 Willpower lasts to the end of the next quest phase", (effects) => {
+    const made = make(effects, { phase: "Planning", play: ["ally"], deck: ["f0"] });
+    const done = reveal210(made);
+    const base = world.cards.get("ally")?.willpower ?? 0;
+    expect(willpowerOf(made, done)).toBe(base - 1);
+    // The planning phase ending does not end it; the quest phase does.
+    expect(willpowerOf(made, expireModifiers(done, ["endOfPhase"]))).toBe(base - 1);
+    expect(willpowerOf(made, expireModifiers(done, ["endOfPhase", "endOfQuestPhase"]))).toBe(base);
+  });
 });
 
 lineSpec("905210:A:2", "Shadow: with an Underwater active location the attack is treated as undefended", (effects) => {

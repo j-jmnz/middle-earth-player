@@ -1,6 +1,6 @@
 // Rules: rr.forced, rr.first-player, rr.defending-player, rr.then, rr.travel, rr.cancel, rr.lasting-effects, rr.step-6-4-1, rr.step-6-4-2, rr.step-6-4-3, rr.shadow-effects, rr.reveal, rr.damage, mec108.side-quests-in-play, dcce.corsair-deck, dcce.sailing-tests,
 // faq.additional-attacks (data/rules/entries.json).
-import { expect } from "vitest";
+import { describe, expect } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { ruleCause } from "../../../rules/core/cause.ts";
@@ -54,13 +54,15 @@ lineSpec("905403:A:2", "Shadow: a Raider attacker gets 2 resources, or the defen
 });
 
 // 905405 Umbar Bridge.
-lineSpec("905405:A:2", "Travel: reduce the engagement cost of each Corsair enemy to 0 until the end of the round", (effects) => {
-  const made = table(effects, { phase: "Travel", staging: ["905405", LOYALIST, "f3"] });
-  const done = resolveRecords(made.state, made.ctx, "905405", "travel", idOf(made.state, "905405"), undefined, true).state;
-  const cost = (state: ScenarioState, code: string): number => modifiedStat(state, of(state, code)!, "engagementCost", made.ctx.cards);
-  expect(cost(done, LOYALIST)).toBe(0);
-  expect(cost(done, "f3")).toBe(cost(made.state, "f3"));
-  expect(cost(expireModifiers(done, ["endOfRound"]), LOYALIST)).toBe(cost(made.state, LOYALIST));
+describe("905405:A:2 the engagement cost of each Corsair enemy is 0 until the end of the round", () => {
+  lineSpec("905405:A:2", "Travel: reduce the engagement cost of each Corsair enemy to 0 until the end of the round", (effects) => {
+    const made = table(effects, { phase: "Travel", staging: ["905405", LOYALIST, "f3"] });
+    const done = resolveRecords(made.state, made.ctx, "905405", "travel", idOf(made.state, "905405"), undefined, true).state;
+    const cost = (state: ScenarioState, code: string): number => modifiedStat(state, of(state, code)!, "engagementCost", made.ctx.cards);
+    expect(cost(done, LOYALIST)).toBe(0);
+    expect(cost(done, "f3")).toBe(cost(made.state, "f3"));
+    expect(cost(expireModifiers(done, ["endOfRound"]), LOYALIST)).toBe(cost(made.state, LOYALIST));
+  });
 });
 
 lineSpec("905405:A:1", "X is read live: resources added later in the round raise it, and the tally of the round carries on", (effects) => {
@@ -101,18 +103,20 @@ lineSpec("905406:A:3", "Shadow: the discard pile is shuffled into the deck, the 
 });
 
 // 905407 The Cursed Sword: once each round, and once the attack ends.
-lineSpec("905407:A:2", "once each round the excess becomes resources on Captain Sahír once the attack ends: not during it, and not twice in a round", (effects) => {
-  const build = (layout: Layout) => table(effects, { staging: layout.engaged ? [] : [SAHIR], ...layout, attached: [{ code: "905407", to: SAHIR, encounter: true }] });
-  const fight = fightEnemy(build, "f0", SAHIR, {}, { undefended: true, tweak: (state) => ({ ...state, modifiers: [...state.modifiers, { instanceId: idOf(state, SAHIR), sourceId: idOf(state, SAHIR), stat: "attack", amount: 3, until: "endOfRound" }] }) });
-  expect(resourcesOf(fight.during, SAHIR)).toBe(0);
-  expect(resourcesOf(fight.run.state, SAHIR)).toBeGreaterThan(0);
-  const made = build({});
-  const sahir = idOf(made.state, SAHIR);
-  const attack = { enemyId: sahir, seat: 0, defense: { excess: 2 } } as NonNullable<ScenarioState["pendingAttack"]>;
-  expect(excessDamageAfter(made.state, attack, made.ctx)).not.toBeNull();
-  const used = { ...made.state, modifiers: [...made.state.modifiers, { instanceId: sahir, sourceId: sahir, stat: "excessResourcesGiven" as const, amount: 1, until: "endOfRound" as const }] };
-  expect(excessDamageAfter(used, attack, made.ctx)).toBeNull();
-  expect(excessDamageAfter(expireModifiers(used, ["endOfRound"]), attack, made.ctx)).not.toBeNull();
+describe("905407:A:2 the Limit once each round: a second excess in the same round gives nothing, and the next round again", () => {
+  lineSpec("905407:A:2", "once each round the excess becomes resources on Captain Sahír once the attack ends: not during it, and not twice in a round", (effects) => {
+    const build = (layout: Layout) => table(effects, { staging: layout.engaged ? [] : [SAHIR], ...layout, attached: [{ code: "905407", to: SAHIR, encounter: true }] });
+    const fight = fightEnemy(build, "f0", SAHIR, {}, { undefended: true, tweak: (state) => ({ ...state, modifiers: [...state.modifiers, { instanceId: idOf(state, SAHIR), sourceId: idOf(state, SAHIR), stat: "attack", amount: 3, until: "endOfRound" }] }) });
+    expect(resourcesOf(fight.during, SAHIR)).toBe(0);
+    expect(resourcesOf(fight.run.state, SAHIR)).toBeGreaterThan(0);
+    const made = build({});
+    const sahir = idOf(made.state, SAHIR);
+    const attack = { enemyId: sahir, seat: 0, defense: { excess: 2 } } as NonNullable<ScenarioState["pendingAttack"]>;
+    expect(excessDamageAfter(made.state, attack, made.ctx)).not.toBeNull();
+    const used = { ...made.state, modifiers: [...made.state.modifiers, { instanceId: sahir, sourceId: sahir, stat: "excessResourcesGiven" as const, amount: 1, until: "endOfRound" as const }] };
+    expect(excessDamageAfter(used, attack, made.ctx)).toBeNull();
+    expect(excessDamageAfter(expireModifiers(used, ["endOfRound"]), attack, made.ctx)).not.toBeNull();
+  });
 });
 
 // 905408 Umbar Patrol.

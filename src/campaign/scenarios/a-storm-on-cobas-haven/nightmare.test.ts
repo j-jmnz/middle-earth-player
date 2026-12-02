@@ -1,13 +1,13 @@
 // Rules: rr.guarded, rr.objective-cards, rr.action, rr.travel, rr.cost, rr.first-player, rr.defending-player, rr.engaged, rr.forced, rr.step-6-4-2, rr.shadow-effects, rr.attachment-cards, rr.setup, mec108.side-quests-in-play, dcce.corsair-deck, dcce.boarding,
 // dcce.archery, dcce.ship-objectives, dcce.sailing-tests, faq.enemy-attacks-outside-combat (data/rules/entries.json).
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { definePrinted } from "../../../rules/core/printed.ts";
-import { flagged, updateCard, type GameEvent, type ScenarioState } from "../../../rules/core/state.ts";
+import { expireModifiers, flagged, updateCard, type GameEvent, type ScenarioState } from "../../../rules/core/state.ts";
 import { moveCard, spawn } from "../../../rules/core/zones.ts";
 import { legalIntents } from "../../../rules/engine/legal.ts";
 import type { PlayerIntent } from "../../../rules/engine/reduce.ts";
@@ -46,23 +46,37 @@ const triggers = (made: LayoutTable, state: ScenarioState, code: string): Player
 const damageOn = (state: ScenarioState, ids: readonly string[]): number => ids.reduce((sum, id) => sum + state.cards[id]!.damage, 0);
 
 // 905302 Aearlang and 905303 Docks of Dol Amroth: Guarded, controlled when free of encounters, and an Action each.
-for (const code of ["905302", "905303"]) {
-  lineSpec(`${code}:A:1`, "revealed, it is guarded by the next card of the encounter deck, both in the staging area", (effects) => {
-    const { state, id } = reveal(table(effects, { deck: ["f0", "f3"] }), code);
-    expect(state.cards[id]?.zone).toBe("staging");
-    expect(first(state, "f0", "staging")).toMatchObject({ host: id, guard: true });
-    expect(first(state, "f3")?.zone).toBe("encounterDeck");
-  });
+lineSpec("905302:A:1", "revealed, it is guarded by the next card of the encounter deck, both in the staging area", (effects) => {
+  const { state, id } = reveal(table(effects, { deck: ["f0", "f3"] }), "905302");
+  expect(state.cards[id]?.zone).toBe("staging");
+  expect(first(state, "f0", "staging")).toMatchObject({ host: id, guard: true });
+  expect(first(state, "f3")?.zone).toBe("encounterDeck");
+});
 
-  lineSpec(`${code}:A:2`, "guarded, the players do not control it; free of encounters, they do, and it stays in the staging area", (effects) => {
-    const made = table(effects, { staging: [code, "f0"] });
-    const tower = idOf(made.state, code);
-    const guard = idOf(made.state, "f0");
-    const guarded = settle(guardWith(made.state, guard, tower), made.ctx, []);
-    const freed = settle(syncConstants(moveCard(guarded, guard, { zone: "encounterDiscard" }), made.ctx), made.ctx, []);
-    expect([guarded.cards[tower]?.claimed === true, freed.cards[tower]?.claimed === true, freed.cards[tower]?.zone]).toEqual([false, true, "staging"]);
-  });
-}
+lineSpec("905302:A:2", "guarded, the players do not control it; free of encounters, they do, and it stays in the staging area", (effects) => {
+  const made = table(effects, { staging: ["905302", "f0"] });
+  const tower = idOf(made.state, "905302");
+  const guard = idOf(made.state, "f0");
+  const guarded = settle(guardWith(made.state, guard, tower), made.ctx, []);
+  const freed = settle(syncConstants(moveCard(guarded, guard, { zone: "encounterDiscard" }), made.ctx), made.ctx, []);
+  expect([guarded.cards[tower]?.claimed === true, freed.cards[tower]?.claimed === true, freed.cards[tower]?.zone]).toEqual([false, true, "staging"]);
+});
+
+lineSpec("905303:A:1", "revealed, it is guarded by the next card of the encounter deck, both in the staging area", (effects) => {
+  const { state, id } = reveal(table(effects, { deck: ["f0", "f3"] }), "905303");
+  expect(state.cards[id]?.zone).toBe("staging");
+  expect(first(state, "f0", "staging")).toMatchObject({ host: id, guard: true });
+  expect(first(state, "f3")?.zone).toBe("encounterDeck");
+});
+
+lineSpec("905303:A:2", "guarded, the players do not control it; free of encounters, they do, and it stays in the staging area", (effects) => {
+  const made = table(effects, { staging: ["905303", "f0"] });
+  const tower = idOf(made.state, "905303");
+  const guard = idOf(made.state, "f0");
+  const guarded = settle(guardWith(made.state, guard, tower), made.ctx, []);
+  const freed = settle(syncConstants(moveCard(guarded, guard, { zone: "encounterDiscard" }), made.ctx), made.ctx, []);
+  expect([guarded.cards[tower]?.claimed === true, freed.cards[tower]?.claimed === true, freed.cards[tower]?.zone]).toEqual([false, true, "staging"]);
+});
 
 lineSpec("905302:A:3", "Action: exhaust it to ready a hero, any player may trigger it, and only while the players control it", (effects) => {
   const free = controlled(table(effects, { seats: 2, staging: ["905302"], exhaustedCards: ["dh1"] }));
@@ -95,12 +109,15 @@ lineSpec("905304:A:1", "it cannot have attachments", (effects) => {
   expect(attachBlocked(made.state, made.ctx, idOf(made.state, "905304"), "attachment")).toBe(true);
 });
 
-lineSpec("905304:A:2", "after it engages you it gets +4 Attack until the end of the round", (effects) => {
-  const made = table(effects, { engaged: [{ code: "905304", seat: 0 }] });
-  const ship = idOf(made.state, "905304");
-  const attack = (state: ScenarioState): number => modifiedStat(state, state.cards[ship]!, "attack", made.ctx.cards);
-  const done = announce(made, { trigger: "engaged", seat: 0, subject: ship });
-  expect(attack(done)).toBe(attack(made.state) + 4);
+describe("905304:A:2 the +4 Attack lasts until the end of the round, and ends with it", () => {
+  lineSpec("905304:A:2", "after it engages you it gets +4 Attack until the end of the round", (effects) => {
+    const made = table(effects, { engaged: [{ code: "905304", seat: 0 }] });
+    const ship = idOf(made.state, "905304");
+    const attack = (state: ScenarioState): number => modifiedStat(state, state.cards[ship]!, "attack", made.ctx.cards);
+    const done = announce(made, { trigger: "engaged", seat: 0, subject: ship });
+    expect(attack(done)).toBe(attack(made.state) + 4);
+    expect(attack(expireModifiers(done, ["endOfRound"]))).toBe(attack(made.state));
+  });
 });
 
 lineSpec("905304:A:3", "Shadow: the top card of the Corsair deck enters play engaged with you and is dealt a shadow card", (effects) => {
