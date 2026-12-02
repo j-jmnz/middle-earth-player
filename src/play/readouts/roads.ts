@@ -29,7 +29,7 @@ export function roadsDials(game: ScenarioState, ctx: ReduceContext, nameOf: (cod
   if (tally) {
     const { count, limit } = tally;
     const warn = gateWarn(Math.max(0, limit - count));
-    dials.push({ id: "gate", testID: "roads-gate", label: "Gate", name: `Enemies facedown under ${nameOf(BLACK_GATE)}, the players lose at ${limit}:`, value: count, limit, warms: true, ...(warn ? { warn } : {}), limitWords: gateWords(count, limit) });
+    dials.push({ id: "gate", testID: "roads-gate", label: "Gate", name: `Cards facedown under ${nameOf(BLACK_GATE)}, the players lose at ${limit}:`, value: count, limit, warms: true, ...(warn ? { warn } : {}), limitWords: gateWords(count, limit) });
   }
   if (game.piles?.haradDeck !== undefined) {
     const left = pileOf(game, "haradDeck").length;
