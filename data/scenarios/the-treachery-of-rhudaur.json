@@ -214,5 +214,82 @@
     "dragnNormal": "Q05.7",
     "dragnEasy": "E05.7",
     "hobSlug": "The-Treachery-of-Rhudaur"
+  },
+  "nightmare": {
+    "setupCard": "904301",
+    "removed": [
+      {
+        "code": "09056",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "09058",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "09061",
+        "copies": 5,
+        "pile": "encounter"
+      },
+      {
+        "code": "10102",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "10104",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "10107",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "904302",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904303",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904304",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904305",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904306",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904307",
+        "copies": 3,
+        "pile": "encounterDeck2"
+      },
+      {
+        "code": "904308",
+        "copies": 3,
+        "pile": "encounterDeck2"
+      },
+      {
+        "code": "904309",
+        "copies": 3,
+        "pile": "encounterDeck2"
+      }
+    ]
   }
 }

@@ -5911,6 +5911,723 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "904301",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1xRsm7_eFDInr-q4XcB9C0okTT1u-A0kL&export=download&confirm=t",
+    "sha256": "5c6d851abca03789428eed1ce42045671922735d1aadaaf93f868ebcf55a7910"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Setup: Set the Sift through the Debris, Decipher Ancient Texts and Quiet the Spirits encounter sets aside, out of play. These sets are indicated by the following icons, respectively:",
+    "Forced: After you advance to stage 2b, for each of the above sidequests that was not defeated, shuffle the encounter set that matches its title into the encounter deck, and shuffle the encounter discard pile into the encounter deck."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904301",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1RZ_xHmHtkE0QxTohP7O35vb0Y0bvqV50&export=download&confirm=t",
+    "sha256": "345c5c0e267d1d5e56654dade9fb5354b37a6b3ab841511deb614e339c3603dc"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Treachery of Rhudaur scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "2x Decrepit Remains",
+    "2x Eerie Halls",
+    "1x Dark Covenant",
+    "2x Ruins of Arnor",
+    "2x Tragic Discovery",
+    "5x Cursed Dead",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Treachery of Rhudaur encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-treachery-of-rhudaur.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-treachery-of-rhudaur.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-treachery-of-rhudaur.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-treachery-of-rhudaur.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-treachery-of-rhudaur.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-treachery-of-rhudaur.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-treachery-of-rhudaur.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-treachery-of-rhudaur.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-treachery-of-rhudaur.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-treachery-of-rhudaur.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904302",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Brhym1wHy5yOyxXfjg-nanQl3OMVxN39&export=download&confirm=t",
+    "sha256": "e78818b47347c5b033f6cfefe94b64c4c82d6752c61c9404f3656d5f869473bb"
+   },
+   "lines": [
+    "Forced: When Thaurdir's Hunter attacks, either remove 1 time counter from the main quest, or treat this attack as undefended.",
+    "Shadow: If this attack is undefended, either remove 1 time counter or 5 progress from a quest."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904303",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1UpNg4XRUk4O9qtKQEp3Mw7d1i5422nQF&export=download&confirm=t",
+    "sha256": "2557a58504298f71b32daec5e5ecc6602d5659cdee36c9d7534f38feaedf17e1"
+   },
+   "lines": [
+    "Indestructible. Surge.",
+    "Shadow: Put Undead Thrall into play engaged with the defending player and deal it a shadow card."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904304",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=17b4iTcxCTPiFHAnsbj7q_bi2M0VMh03Y&export=download&confirm=t",
+    "sha256": "39aef0117f248c23d6f63ad4508e48f9a1c8d0e168440008fe343f1f862b071a"
+   },
+   "lines": [
+    "Forgotten Courtyard gets +1 Threat for each resource on it.",
+    "Forced: After an Undead enemy enters play, place 1 resource on Forgotten Courtyard."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904305",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1bgJp08W4OvgfEoPIZ6PadCHeJYAERizp&export=download&confirm=t",
+    "sha256": "2cd25875d462f90b0bb694f63181f85b6306d71e91316b7fab8302c287dc0dcc"
+   },
+   "lines": [
+    "While Charred Cellar is the active location, it gains: 'Forced: After a player's threat is increased by an encounter card effect, that player must deal 2 damage to a character he controls.'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904306",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1EEk3B8mtt0QnjLxZZ2ahiddQD8dkOsBC&export=download&confirm=t",
+    "sha256": "b0a55386347b1c9158b1abda410718b4637a56f44908ee6508ade7d7831e5582"
+   },
+   "lines": [
+    "When Revealed: Remove the questing character with the highest Willpower from the quest. The player who controls that character raises his threat by an amount equal to that character's Willpower.",
+    "Shadow: If this attack destroys a character, heal all damage from each Undead enemy in play."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904307",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=17GTmcjQFz8YvqhwzWsIBJSxqn-URIMUC&export=download&confirm=t",
+    "sha256": "cdaa4d93fcf48d166af7522765456576f04c12c97cc24c91817f33a4dade6ad9"
+   },
+   "lines": [
+    "While you are engaged with Apostate of Angmar, you cannot attack Thaurdir.",
+    "Shadow: Discard the top card of the encounter deck. Attacking enemy gets +X Attack, where X is that card's printed threat."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904308",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1f0tTp9agaT3jAIV878J5qRQJs4jbdCrQ&export=download&confirm=t",
+    "sha256": "79a089eaf092e32f16b821e5d19bce8fa4091ada3f877f49f3703e3292bc4509"
+   },
+   "lines": [
+    "Immune to player card effects.",
+    "While Secret Antechamber is in the staging area, no more than 5 progress can be placed on the main quest each round.",
+    "Travel: Raise each player's threat by 3 to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904309",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1WWpDqk64YZzRNvz6DNHYRH6QLkN_ZkMH&export=download&confirm=t",
+    "sha256": "97c501cd59dbc2baeeb67bbfaf6ee22e1c099c75f9dbdb1f92a7bf2f982eb5d0"
+   },
+   "lines": [
+    "When Revealed: Deal Life Drain to Thaurdir, as a shadow card.",
+    "Shadow: If attacking enemy is Thaurdir, he gets +3 Attack for this attack. If this attack destroys a character, attach Life Drain to Thaurdir. (Counts as a Condition attachment with the text: 'Thaurdir gets +3 hit points.')"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904401",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1QE4Yq-BHMVlgn_up8BcHR2jE18b8xZ1O&export=download&confirm=t",
+    "sha256": "ff7b9b3aa55eb8887260e312c023fcf47f72d9d679709b132386751089d707f7"
+   },
+   "lines": [
+    "You are playing Nightmare mode."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904401",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1pXf4jc1mBVC43xxfwqGuN1r6alr6-IzG&export=download&confirm=t",
+    "sha256": "2e8f40963f685a94daa30ef2458900c7bc468229ddcc1fda21a8ee1cd92b202e"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Battle of Carn Dûm scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Vile Affliction",
+    "1x Furious Charge",
+    "1x Orc Ambush",
+    "1x Angmar Orc",
+    "3x Angmar Marauder",
+    "3x Terror of the North",
+    "2x Accursed Battlefield",
+    "1x Blight of Carn Dûm",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Battle of Carn Dûm encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.",
+    "Keyword: Siege",
+    "If a quest card has the siege keyword, when characters are committed to that quest, they count their total Defense instead of their total Willpower when resolving the quest. Enemies and locations in the staging area still use their Threat in opposition to this quest attempt."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-carn-dum.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904402",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1zKyZqrviGOqZ2PpjLWv7MxbmJmb-ggCF&export=download&confirm=t",
+    "sha256": "3f3ad274067f582c5fe86c664d9e71f562cf29e3e0c1fcc223c5e8b79121cd40"
+   },
+   "lines": [
+    "Forced: After Orc Wight enters play, deal it 2 shadow cards.",
+    "Shadow: If attacking enemy has at least 1 other shadow card currently dealt to it, return it to the staging area after this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904403",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1lr3Ir4pcrwJSuzN_yowHcl5J_jxYZAv6&export=download&confirm=t",
+    "sha256": "5cd6e30ca6e1a3b5da545376d660c487a83d0912c805c45f44f46fd34809c9d5"
+   },
+   "lines": [
+    "Forced: If there are 3 shadow cards dealt to Thaurdir's Elite, discard all shadow cards dealt to it and each player must discard an ally he controls.",
+    "Shadow: Either raise your threat by 4, or discard an ally you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904404",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1sDJfdYifcc2lAsCLkRjKFrpu6dJz70SU&export=download&confirm=t",
+    "sha256": "ecb091e01e03d8771dd38eda63b9ef13bcc03bba5b33979c3009824b6f43ddf6"
+   },
+   "lines": [
+    "While Stronghold Tower is in the staging area, shadow effects cannot be canceled.",
+    "Travel: Each player must deal 2 damage to a character he controls to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904405",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1EBxjE4VzVMWc9doj5uaCJaf9p-UX9F4x&export=download&confirm=t",
+    "sha256": "f53e01d79ab89fdb2a0c0687fbbb162c5055c95797c3dcb9d2cef17d3e2f75c9"
+   },
+   "lines": [
+    "Forced: After Gates of Carn Dûm is explored, deal it as a shadow card to the enemy in the staging area with the lowest engagement cost.",
+    "Shadow: Attacking enemy gets +1 Attack and cannot take damage this round."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904406",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1aUgPF1QMDZyeZtSg5X73u5H7oyaUcRa7&export=download&confirm=t",
+    "sha256": "15d8f7afba3fa268a0d2584acb0155ebf9584d427125f3140efd588cf41aeb12"
+   },
+   "lines": [
+    "When Revealed: Discard the top 3 cards of each player's deck. Each player discards each attachment he controls that has the same title as a card in his discard pile. If no attachments are discarded from play by this effect, Death and Decay gains surge."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904407",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1shwD8xamgP0zEyVcNQsyyfVD3QtuuK8g&export=download&confirm=t",
+    "sha256": "1ffbbf62d478e41b19e0c7f9cbdc36076c5c8f8095df29d60043182a9de62855"
+   },
+   "lines": [
+    "When Revealed: Either deal 1 shadow card to each enemy in the staging area, or search the encounter deck and discard pile for a side quest and add it to the staging area. Shuffle the encounter deck if it is searched.",
+    "Shadow: Deal 1 shadow card to each enemy engaged with you that has not attacked this phase."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904408",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1I9ytsT_uH4sfXirb68U5PlD4RP2mXHjz&export=download&confirm=t",
+    "sha256": "59e9e4863ac872d541fdfe4c013f9b1ccd250e7801f6789fd55308c67d3595a1"
+   },
+   "lines": [
+    "When Revealed: Attach to Thaurdir. (Counts as a Mount attachment with the text: 'Black Mare remains attached even if Thaurdir flips. Thaurdir gets +3 hit points. Forced: After Thaurdir is flipped, raise each player's threat by 1.')",
+    "Shadow: Attach Black Mare to Thaurdir."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904409",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1F1fgKGh_pnZcFZwVWDE0_rvdCmFkIo4_&export=download&confirm=t",
+    "sha256": "37887d1bf49b54dbc4dff5426236802dd50493ba8d2b3a542954a1ecc77fee81"
+   },
+   "lines": [
+    "Siege.",
+    "Forced: At the end of the combat phase, assign X damage among characters in play, where X is the total number of shadow cards dealt to enemies in the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904410",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1EG4K7oG105SXFKrh0SbBQep9oZvLX2Qr&export=download&confirm=t",
+    "sha256": "d51ff3c4b26613216bdb1c1d064ff383a4af7d9051117a0cdd78f3bf1f49a1c3"
+   },
+   "lines": [
+    "Surge.",
+    "Shadow cards are immune to player card effects.",
+    "Response: After this quest is defeated, discard 1 shadow card from each enemy in play."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904411",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1e-5Ymyh4FplM9BTZKHXUZAX4lZ334RQ6&export=download&confirm=t",
+    "sha256": "8f3ea38acf06a539e8679b830f4509be4ec6b9d30cc2200c5a5ba79bc8e67ee2"
+   },
+   "lines": [
+    "Battle.",
+    "Thaurdir gets +2 Threat, +2 Attack, and cannot take damage."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904501",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1dP_ZKYL971xWA2_fv-W8CzCMJThcH1nS&export=download&confirm=t",
+    "sha256": "ed786b6208d9f732b6482293ec6a4bfccc62b2274aceffbc0820f60e17bd2115"
+   },
+   "lines": [
+    "You are playing Nightmare mode."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904501",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1i8xW3GiCNp4L1bPcHqaVB03HodHU6v3C&export=download&confirm=t",
+    "sha256": "098314b8c316497368ba6de552bf508601b772bc54823c1924a4c28aacc32af3"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Dread Realm scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Witch of Angmar",
+    "2x A Fell Dread",
+    "1x Unholy Crypt",
+    "1x Sinister Dungeon",
+    "2x Dead Lord",
+    "3x Terror of the North",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Dread Realm encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dread-realm.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dread-realm.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dread-realm.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dread-realm.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dread-realm.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dread-realm.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dread-realm.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dread-realm.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dread-realm.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-dread-realm.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904502",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=10vc3y-Of7kBhOa0HFq2Q4oZe0WLg6LKT&export=download&confirm=t",
+    "sha256": "248c80b6c2435621dc3f099ac75775e3259bcbf9c4c599c3749696bc9f23abf4"
+   },
+   "lines": [
+    "While you are engaged with Silent Guardian, it gains: 'Forced: The first time you play an event card each round, instead of discarding that card after playing it, reanimate it.'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904503",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=13ylLjdgriwK1yWoPmQelUXu0HOnvy3ST&export=download&confirm=t",
+    "sha256": "20442b80f591cd66b254524f3cb3f3c6c9adf578e2c1478b6457b704065e1713"
+   },
+   "lines": [
+    "Forced: When Necromancer of Carn Dûm would attack you, instead reanimate the top card of your deck and deal it each of the Necromancer of Carn Dûm's shadow cards."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904504",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1zbGm63hUfu_ep8wggSjS7AGt-T8xez1f&export=download&confirm=t",
+    "sha256": "fa05c1ce73110d217dbb53a466e035c13a977d940cdd90bcd5018ad9377f2b9a"
+   },
+   "lines": [
+    "Progress cannot be placed on Inner Sanctum while it is in the staging area.",
+    "Travel: Discard the top 3 cards of the encounter deck. Resolve the 'when revealed' effects of each Sorcery card discarded by this effect."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904505",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1nEHzbdhuBbSvTXuiPWkQ9sLLibt9W-cJ&export=download&confirm=t",
+    "sha256": "b0a467dc8aa19177cce728d69f38f0fe2e9924f30cf9c2839df15d60ea54d20b"
+   },
+   "lines": [
+    "While Cursed Halls is in the staging area, Sorcery attachments are immune to player card effects.",
+    "Shadow: Until the end of the phase, attacking enemy gets +1 Attack and +1 Defense for each Reanimated Dead engaged with you."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904506",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1h_vEKiOkVRXpbz6g5ebj9G6RvT0KWxQQ&export=download&confirm=t",
+    "sha256": "16f220f675db13865dce9e2f3612610e42f1c86939200658747f554c96a73915"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Attach to the main quest. (Counts as a Condition attachment with the text: 'Daechanar gets +2 Defense.')",
+    "Shadow: If this attack destroys a character, resolve this card's 'when revealed' effect."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904507",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Xfs4z57Joyl-_HJvrn2QcuHDAhcx5CeI&export=download&confirm=t",
+    "sha256": "8e491043ab640f48abc7b7932453317609108af4bc6abc300ea826c6c15336be"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Attach Daechanar's Curse to the top of the first player's deck. (Counts as a Condition attachment with the text: 'The next time a player would draw 1 or more cards from attached deck, reanimate those cards instead. Then, discard Daechanar's Curse.')"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904508",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1gBYXsBWrQ6yRlFAL2SLfhlotZ0FsAS6E&export=download&confirm=t",
+    "sha256": "3796d721cdc5705e7d5cad69636289a03a4f201ee16efaad22ffc85425ca16ad"
+   },
+   "lines": [
+    "When Revealed: Attach All is Lost to the first player's threat dial. (Counts as a Condition attachment with the text: 'Each time you attack a Reanimated Dead, raise your threat by 1.')",
+    "Shadow: If attacking enemy is a Reanimated Dead, it attacks again after this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904509",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1PYj3QD-jXmQc245nygOzcojMQ8elxH-p&export=download&confirm=t",
+    "sha256": "71992b3dda1c9e3f673ac569cbd646f50e48bf95d1a0871d9ab301cf1e599277"
+   },
+   "lines": [
+    "Time 5.",
+    "Forced: When the last time counter is removed from this quest, reanimate each card in each player's discard pile. Then, remove The Witch-king's Gift from the game.",
+    "When this quest is defeated, place it in the encounter discard pile."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }
