@@ -4,9 +4,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import { regenerateEnemies } from "../../../rules/families/encounter/regenerate.ts";
+import { modifiedStat } from "../../../rules/core/modified-stat.ts";
 import { archeryTotal } from "../../../rules/combat/combat.ts";
 import { pickCandidates } from "../../../rules/interpret/pick.ts";
-import { flagged, updateCard } from "../../../rules/core/state.ts";
+import { expireModifiers, flagged, updateCard } from "../../../rules/core/state.ts";
 import { spawn } from "../../../rules/core/zones.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { loadPrinted } from "../../../../test/harness/catalog.ts";
@@ -131,5 +132,20 @@ describe("Journey in the Dark Nightmare: what a spec row cannot show", () => {
     const bare = { ...table.state, seats: [{ ...one, heroes: [] as string[] }, { ...two, heroes: [] as string[] }] as typeof table.state.seats };
     const done = fireMoria(table, spawn(bare, "906509", { zone: "staging" }).state, first(spawn(bare, "906509", { zone: "staging" }).state, "906509"), "906509:whenRevealed:1");
     expect(flagged(done, "table", "noQuestProgress")).toBe(true);
+  });
+});
+
+describe("Journey in the Dark Nightmare: Very Weary", () => {
+  it("906508:A:1 gives the damaged character -2 Willpower until the end of the phase, and the end of the phase takes it off again", () => {
+    const table = makeTable(moria, { phase: "Quest", deck: ["f0"] });
+    const committed = updateCard(table.state, table.frodo, { committed: true });
+    const card = spawn(committed, "906508", { zone: "staging" });
+    const done = fireMoria(table, card.state, card.id, "906508:whenRevealed:1");
+    const frodo = (state: typeof done) => state.cards[table.frodo]!;
+    const base = modifiedStat(committed, committed.cards[table.frodo]!, "willpower", table.ctx.cards);
+    expect(frodo(done).damage).toBe(1);
+    expect(modifiedStat(done, frodo(done), "willpower", table.ctx.cards)).toBe(Math.max(0, base - 2));
+    const over = expireModifiers(done, ["endOfPhase"]);
+    expect(modifiedStat(over, frodo(over), "willpower", table.ctx.cards)).toBe(base);
   });
 });

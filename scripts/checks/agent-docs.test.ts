@@ -22,7 +22,6 @@ import {
 // Sections over SECTION_BYTES today, at their size. None may grow; one split or cut below the limit leaves the list and
 // fails here as stale. A new section may not join it: split it under `###` headings (docs-standards.md, The index).
 const LARGE_SECTIONS: Readonly<Record<string, number>> = {
-  "docs/scenarios/dream-chaser.md#Dream-chaser": 64878,
 };
 
 // Doc paths that may name a file that does not exist: test fixtures of `pnpm move`, and the desktop comment issue #181

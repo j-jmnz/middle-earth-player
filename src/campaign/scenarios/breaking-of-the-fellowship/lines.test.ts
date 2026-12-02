@@ -2,6 +2,9 @@
 // What a spec row cannot express on the Breaking of the Fellowship Nightmare deck: the staging areas once the stages are separate, a choice of X, a game over several steps. Each test starts its title with the line id it covers.
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { expireModifiers } from "../../../rules/core/state.ts";
+import { rowProblems, attack, flag } from "../../../../test/harness/card-spec.ts";
+import { EFFECTS } from "../../../effects/index.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import { archeryTotal } from "../../../rules/combat/combat.ts";
 import { pickCandidates } from "../../../rules/interpret/pick.ts";
@@ -174,5 +177,22 @@ describe("Breaking of the Fellowship Nightmare: what a spec row cannot show", ()
     expect(state.window?.kind).not.toBe("choose");
     expect(state.seats[0]?.hand).toHaveLength(0);
     expect(state.seats[1]?.hand).toHaveLength(2);
+  });
+});
+
+describe("Breaking of the Fellowship Nightmare: durations that end with the round", () => {
+  it("906606:A:2 adds 6 to the archery total until the end of the round, and the end of the round takes it off again", () => {
+    const table = makeBreaking(breaking, { seats: 2, stage: "separate", phase: "Quest", areas: [[], []] });
+    const card = spawn(table.state, "906606", { zone: "staging" }).state;
+    const raised = fireBreaking(table, card, first(card, "906606"), "906606:whenRevealed:1", []);
+    expect(archeryTotal(raised, table.ctx.cards, 0)).toBe(6);
+    expect(archeryTotal(expireModifiers(raised, ["endOfRound"]), table.ctx.cards, 0)).toBe(0);
+  });
+
+  it("906608:A:3 keeps the defending character from readying until the end of the round, and the next round it readies", () => {
+    const row = { line: "906608:A:3", layout: {}, act: attack("f3", { shadow: "906608" }), expect: flag("dh1", "cannotReady") };
+    expect(rowProblems("breaking-of-the-fellowship", row, EFFECTS)).toEqual([]);
+    const over = { ...row, act: [row.act, { act: "endRound" as const }], expect: flag("dh1", "cannotReady", false) };
+    expect(rowProblems("breaking-of-the-fellowship", over, EFFECTS)).toEqual([]);
   });
 });
