@@ -73,7 +73,7 @@ export async function cannotRun(run: Run): Promise<string> {
   }
 }
 
-// Safari on an iPhone in a tab: the steps come first, then the question about pictures; Not now stays gone; Settings has the steps again.
+// Safari on an iPhone in a tab: the steps show and the question about pictures never does (the tab's storage does not move to the Home Screen app); Not now stays gone; Settings has the steps again.
 export function iosInstall(run: Run): Promise<string> {
   return withBrowser(run, IPHONE_SAFARI, async (page) => {
     await page.goto(`${run.base}/`);
@@ -83,10 +83,9 @@ export function iosInstall(run: Run): Promise<string> {
     assert(/after a week away/.test(await text(page, "install-warning")), "the sheet does not warn about the week");
     assert((await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "the pictures question shows with the install steps");
     await page.locator('[data-testid="install-not-now"]').click();
-    await page.waitForSelector('[data-testid="pictures-ask-play"]', { timeout: 10_000 });
-    assert((await page.locator('[data-testid="install-not-now"]').count()) === 0, "the steps stay after Not now");
-    await page.locator('[data-testid="pictures-ask-play"]').click();
     await page.waitForSelector('[data-testid="campaign-list"]', { timeout: 10_000 });
+    assert((await page.locator('[data-testid="install-not-now"]').count()) === 0, "the steps stay after Not now");
+    assert((await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "the pictures question shows in an iPhone's browser tab");
     // The answers are copied to storage a moment after they are written.
     await page.waitForTimeout(2500);
     await open(page, run.base, "/settings/saves", "app-settings-install");
@@ -94,7 +93,7 @@ export function iosInstall(run: Run): Promise<string> {
     assert((await page.locator('[data-testid="install-not-now"]').count()) === 0 && (await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "a sheet came back after a reload");
     await page.locator('[data-testid="app-settings-install-steps"]').click();
     await page.waitForSelector('[data-testid="install-not-now"]', { timeout: 5000 });
-    return "the steps show before the pictures question, Not now goes on, a reload leaves them, Settings shows them again";
+    return "the steps show and no pictures question does, Not now goes on, a reload leaves them, Settings shows them again";
   });
 }
 
