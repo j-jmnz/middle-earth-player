@@ -1,15 +1,19 @@
 // Rules: rr.response, rr.explored, rr.active-location, rr.staging-area, rr.defending-player, rr.then (data/rules/entries.json); ledger lines 902501:A:3, 902502:A:2, 902507:A:1.
 // The Nightmare cards of Assault on Osgiliath that a spec row cannot show: the setup card's Response with its choice and the leftover quest progress, the cost order of the Western Quarter's discard, and who "you" is in Invading Orc's Shadow.
 // Each moment is the real one: the quest phase begins, the player chooses, the players quest, the enemy attacks.
-import { expect } from "vitest";
+import { describe, expect } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import type { PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { idOf, legalIntents, resolveRecords, send, type LayoutTable, type Run } from "../../../../test/harness/scene-kit.ts";
+import { announce } from "../../../../test/harness/card-spec.ts";
+import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
+import { modifiedStat } from "../../../rules/core/modified-stat.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { cardOf, drive, idByCode, opened, table } from "../../../../test/scenarios/assault-on-osgiliath/table.ts";
 
+const ID = "assault-on-osgiliath";
 const HARBOR = "06098";
 const BRIDGE = "06099";
 const WEST = "06100";
@@ -108,4 +112,28 @@ lineSpec("902507:A:1", "Forced: the attachment of the highest cost the player co
   const done = resolveRecords(made.state, made.ctx, "902507", "forced", idOf(made.state, "902507"));
   expect(cardOf(done.state, "01027")?.zone).toBe("discard");
   expect(cardOf(done.state, "attachment")?.zone).not.toBe("discard");
+});
+
+// Haradrim Warrior's Forced bonus lasts only to the end of the round (a lasting effect, faq.lasting-effects). Its Archery 2 in the staging area is distributed to the first hero each combat phase.
+const WARRIOR = "902503";
+const warriorStat = (state: ScenarioState, made: LayoutTable, name: "attack" | "defense"): number => modifiedStat(state, state.cards[idOf(state, WARRIOR)]!, name, made.ctx.cards);
+const nextRound = (made: LayoutTable, from: Run): Run => {
+  const round = from.state.round;
+  let now = from;
+  for (let guard = 0; guard < 40 && now.state.round === round; guard += 1) {
+    now = now.state.window?.kind === "archery" ? send(now, { type: "Distribute", assignments: [{ cardId: made.hero2, amount: 2 }] }, made.ctx) : drive(made, now, (state) => state.round > round || state.window?.kind === "archery");
+  }
+  return now;
+};
+
+describe("902503:A:3 the lasting effect: until the end of the round, and again on a second engagement", () => {
+  lineSpec("902503:A:3", "Forced: the +X Attack and +X Defense given after it engages a player end at the end of the round, and a second engagement gives them again", (effects) => {
+    const layout = { controlled: [WEST, "06101"], staging: [WARRIOR], threat: [5, 5] } as const;
+    const held = playedLayout(ID, layout, announce("engaged", WARRIOR), effects);
+    expect([warriorStat(held.run.state, held.table, "attack"), warriorStat(held.run.state, held.table, "defense")]).toEqual([5, 5]);
+    const ended = nextRound(held.table, held.run);
+    expect([warriorStat(ended.state, held.table, "attack"), warriorStat(ended.state, held.table, "defense")]).toEqual([3, 3]);
+    const again = playedLayout(ID, layout, [announce("engaged", WARRIOR), announce("engaged", WARRIOR)], effects);
+    expect(warriorStat(again.run.state, again.table, "attack")).toBe(7);
+  });
 });
