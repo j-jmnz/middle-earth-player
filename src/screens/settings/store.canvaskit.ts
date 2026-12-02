@@ -1,7 +1,7 @@
 // The table settings' store on the web and the desktop (store.ts is the phone's, unchanged; metro.config.js serves this file in its place on the web platform only, and it
 // imports the phone's without the file extension). The desktop build starts a profile that has stored no interface size at the step its window suits (default-scale.ts)
 // and stores that step once, so later launches open at it whatever their window; every other read, and the write, are the phone's. The keyboard's settings, which the
-// phone has none of, are bound beside them (web/key-prefs-store.ts), and the web app's picture queue starts with them (images/web/controller.ts).
+// phone has none of, are bound beside them (web/key-prefs-store.ts), and the web app's picture queue starts with them (images/web/controller.ts), as does its own row (browser/prefs.ts).
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { Dimensions } from "react-native";
@@ -14,6 +14,7 @@ import { startPictures } from "../images/web/controller";
 import { desktopBuild } from "../nav/desktop";
 import { webAppBuild } from "../nav/webapp";
 import { bindKeyPrefs } from "./web/key-prefs-store";
+import { bindWebPrefs } from "../browser/prefs";
 
 export { writeTableSettings };
 
@@ -49,11 +50,14 @@ export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) 
   const unbindKeys = bindKeyPrefs(user, warn);
   // The web app's picture settings are read and its queue starts here: the root layout starts no downloads on the web (it does so for the phone's own queue only).
   if (webAppBuild()) startPictures(user);
+  // The web app's own settings (the install steps' answer, the time of the last backup: browser/prefs.ts).
+  const unbindWeb = webAppBuild() ? bindWebPrefs(user, warn) : null;
   const scale = readScale(user, warn);
   if (scale) tableSettings.getState().update({ uiScale: scale });
   return () => {
     unbind();
     unbindKeys();
+    unbindWeb?.();
   };
 }
 

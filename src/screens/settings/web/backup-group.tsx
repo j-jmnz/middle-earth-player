@@ -8,6 +8,10 @@ import { AskInPlace } from "../../kit/ask-in-place";
 import { Label, TextButton } from "../../kit/chrome";
 import { useDatabases } from "../../data/databases";
 import { savedToStorage } from "../../data/web/saved";
+import { useBackedUpAt } from "../../browser/hooks";
+import { webPrefsStore } from "../../browser/prefs";
+import { backupLine, localTime } from "../../browser/words";
+import { webAppBuild } from "../../nav/webapp";
 import { clearRestored, peekRestored, restoredLine } from "./backup-note";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./backup-run";
 
@@ -33,10 +37,18 @@ export function BackupGroup() {
     clearRestored();
   }, []);
 
+  const backedUpAt = useBackedUpAt();
   const onBackUp = async () => {
     setBusy(true);
     setSaid(null);
-    setSaid(await backUp(user, new Date()));
+    const now = new Date();
+    // The web app has no system backup, so the page says when the last file was made (browser/prefs.ts). The time is written before the file is, so the file holds its own time and
+    // a restore of it brings that time back; a backup that fails puts the old time back.
+    const before = webPrefsStore.getState().prefs.backedUpAt;
+    if (webAppBuild()) webPrefsStore.getState().update({ backedUpAt: now.getTime() });
+    const result = await backUp(user, now);
+    if (webAppBuild() && result.failed) webPrefsStore.getState().update({ backedUpAt: before });
+    setSaid(result);
     setBusy(false);
   };
   const onPick = async () => {
@@ -61,6 +73,7 @@ export function BackupGroup() {
         <View className="-mx-3 items-start">
           <TextButton label="Back up" tone="accent" testID="app-settings-backup-make" accessibilityHint="Downloads a backup file" disabled={busy} onPress={onBackUp} />
         </View>
+        {webAppBuild() ? <Label testID="app-settings-backup-time">{backupLine(backedUpAt, localTime)}</Label> : null}
       </SettingChoice>
       <SettingChoice title="Restore from a backup" detail={RESTORE_LINE} testID="app-settings-backup-restore-row">
         {picked ? (
