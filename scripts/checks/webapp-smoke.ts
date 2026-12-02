@@ -28,13 +28,14 @@ import { duration, runScript, type Log } from "../log.ts";
 import { createSite, serveSite, type Overlay, type Site } from "../webapp/asset-server.ts";
 import { filesIn } from "../webapp/export-files.ts";
 import { parseSmokeArgs } from "../webapp/smoke-args.ts";
+import { assert, open, text, TIMEOUT } from "./webapp-smoke-kit.ts";
+import { backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
 import { oversize } from "../webapp/site.ts";
 import { bundleWorker, configOf, hashOf, planFiles, workerSource } from "../webapp/worker-file.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const WEB_DIR = path.join(ROOT, "webapp", "build", "web");
 const WEB_E2E_DIR = path.join(ROOT, "webapp", "build", "web-e2e");
-const TIMEOUT = 90_000;
 const FIXTURE = "duo";
 const SAVE = `save-e2e-${FIXTURE}`;
 // The marker the update check adds to a page, so the new version can be told from the old one.
@@ -44,10 +45,6 @@ const CHANGED_PAGE = "settings/index.html";
 type Local = { dir: string; site: Site; overlay: Overlay };
 type Run = { base: string; browser: Browser; context: BrowserContext; page: Page; log: Log; local: Local | null; seeded: boolean; failures: string[]; errors: string[] };
 type Result = { name: string; verdict: "ok" | "FAIL" | "skipped"; detail?: string };
-
-function assert(condition: boolean, message: string): asserts condition {
-  if (!condition) throw new Error(message);
-}
 
 async function check(results: Result[], log: Log, name: string, run: () => Promise<string | void>): Promise<boolean> {
   try {
@@ -78,13 +75,6 @@ export function configIn(source: string): SwConfig {
 async function workerConfig(base: string): Promise<SwConfig> {
   return configIn(await (await fetch(`${base}/${WORKER_FILE}`)).text());
 }
-
-async function open(page: Page, base: string, route: string, ready: string, timeout = TIMEOUT): Promise<void> {
-  await page.goto(`${base}${route}`);
-  await page.waitForSelector(`[data-testid="${ready}"]`, { timeout });
-}
-
-const text = async (page: Page, id: string): Promise<string> => (await page.locator(`[data-testid="${id}"]`).first().innerText().catch(() => "")).replace(/\s+/g, " ").trim();
 
 const cacheSizes = (page: Page): Promise<Record<string, number>> =>
   page.evaluate(async () => {
@@ -294,108 +284,6 @@ async function removePictures(run: Run): Promise<string> {
   return `Remove deleted ${before - after} pictures; the save is still there`;
 }
 
-const DISCORD = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36 Discord/226.0";
-const IPHONE_SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
-const PHONE = { width: 390, height: 844 };
-
-// A page of a context of its own (its own storage, so a first launch), with a user agent; `use` runs, then the context is closed.
-async function withBrowser(run: Run, userAgent: string, inPage: (page: Page) => Promise<string>): Promise<string> {
-  const context = await run.browser.newContext({ userAgent, viewport: PHONE });
-  try {
-    const page = await context.newPage();
-    watch(page, run);
-    return await inPage(page);
-  } finally {
-    await context.close();
-  }
-}
-
-// Nothing of the app is in the browser's storage: no snapshot file, no cache, no worker.
-const storedAnything = (page: Page): Promise<string[]> =>
-  page.evaluate(async () => {
-    const found: string[] = [];
-    const root = await navigator.storage.getDirectory();
-    for await (const name of (root as unknown as { keys(): AsyncIterable<string> }).keys()) found.push(`file ${name}`);
-    for (const name of await caches.keys()) found.push(`cache ${name}`);
-    for (const registration of await navigator.serviceWorker.getRegistrations()) found.push(`worker ${registration.scope}`);
-    return found;
-  });
-
-// A link shared in Discord opens in Discord's own browser: the app sends the player out before it opens anything.
-function inAppBrowser(run: Run): Promise<string> {
-  return withBrowser(run, DISCORD, async (page) => {
-    await page.goto(`${run.base}/`);
-    await page.waitForSelector('[data-testid="browser-in-app"]', { timeout: TIMEOUT });
-    const screen = await text(page, "browser-in-app");
-    assert(/^Open in Chrome/.test(screen) && /inside Discord/.test(screen), `the in-app screen says "${screen.slice(0, 120)}"`);
-    assert((await page.locator('[data-testid="campaign-list"]').count()) === 0, "the app opened inside an in-app browser");
-    await page.waitForTimeout(4000);
-    const stored = await storedAnything(page);
-    assert(stored.length === 0, `an in-app browser saved ${stored.join(", ")}`);
-    return "Discord's browser shows Open in Chrome and saves nothing";
-  });
-}
-
-// A page served without the isolation headers cannot open expo-sqlite: the screen says so, and no error comes up.
-async function cannotRun(run: Run): Promise<string> {
-  const { local } = run;
-  assert(local !== null, "no local site");
-  const headersFile = new TextDecoder().decode(local.site.read("_headers") ?? new Uint8Array());
-  assert(/Cross-Origin-Embedder-Policy/i.test(headersFile), "the export's _headers names no COEP");
-  local.overlay.set("_headers", headersFile.split("\n").filter((line) => !/Cross-Origin-(Embedder|Opener)-Policy/i.test(line)).join("\n"));
-  try {
-    return await withBrowser(run, IPHONE_SAFARI, async (page) => {
-      await page.goto(`${run.base}/`);
-      await page.waitForSelector('[data-testid="browser-cannot-run"]', { timeout: TIMEOUT });
-      assert(await page.evaluate(() => !crossOriginIsolated), "the page is isolated: the overlay did not drop the headers");
-      const screen = await text(page, "browser-cannot-run");
-      assert(/^This browser cannot run the app Open this address in Safari or Chrome\./.test(screen), `the screen says "${screen.slice(0, 120)}"`);
-      assert((await page.locator('[data-testid="database-error"]').count()) === 0, "the error screen showed");
-      assert((await page.locator('[data-testid="campaign-list"]').count()) === 0, "the app opened without isolation");
-      return "a page without isolation shows This browser cannot run the app, and no error";
-    });
-  } finally {
-    local.overlay.delete("_headers");
-  }
-}
-
-// Safari on an iPhone in a tab: the steps come first, then the question about pictures; Not now stays gone; Settings has the steps again.
-function iosInstall(run: Run): Promise<string> {
-  return withBrowser(run, IPHONE_SAFARI, async (page) => {
-    await page.goto(`${run.base}/`);
-    await page.waitForSelector('[data-testid="install-not-now"]', { timeout: TIMEOUT });
-    const steps = await text(page, "install-steps");
-    assert(/Share/.test(steps) && /Add to Home Screen/.test(steps), `the steps say "${steps}"`);
-    assert(/after a week away/.test(await text(page, "install-warning")), "the sheet does not warn about the week");
-    assert((await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "the pictures question shows with the install steps");
-    await page.locator('[data-testid="install-not-now"]').click();
-    await page.waitForSelector('[data-testid="pictures-ask-play"]', { timeout: 10_000 });
-    assert((await page.locator('[data-testid="install-not-now"]').count()) === 0, "the steps stay after Not now");
-    await page.locator('[data-testid="pictures-ask-play"]').click();
-    await page.waitForSelector('[data-testid="campaign-list"]', { timeout: 10_000 });
-    // The answers are copied to storage a moment after they are written.
-    await page.waitForTimeout(2500);
-    await open(page, run.base, "/settings/saves", "app-settings-install");
-    await page.waitForTimeout(1500);
-    assert((await page.locator('[data-testid="install-not-now"]').count()) === 0 && (await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "a sheet came back after a reload");
-    await page.locator('[data-testid="app-settings-install-steps"]').click();
-    await page.waitForSelector('[data-testid="install-not-now"]', { timeout: 5000 });
-    return "the steps show before the pictures question, Not now goes on, a reload leaves them, Settings shows them again";
-  });
-}
-
-async function backupTime(run: Run): Promise<string> {
-  const { page, base } = run;
-  await open(page, base, "/settings/saves", "app-settings-backup-time");
-  const before = await text(page, "app-settings-backup-time");
-  assert(before === "No backup yet", `before a backup the page says "${before}"`);
-  await page.locator('[data-testid="app-settings-backup-make"]').click();
-  await page.waitForSelector('[data-testid="app-settings-backup-said"]', { timeout: 20_000 });
-  const after = await text(page, "app-settings-backup-time");
-  assert(/^Last backup: \S/.test(after), `after a backup the page says "${after}"`);
-  return `"${before}", then "${after}"`;
-}
-
 async function otherTab(run: Run): Promise<string> {
   const { context, base } = run;
   const second = await context.newPage();
@@ -450,6 +338,9 @@ async function update(run: Run): Promise<string> {
   return `ribbon shown, Reload moved the page from ${before.version} to ${after.version}`;
 }
 
+// What the browser checks read of the run (webapp-smoke-browsers.ts).
+const shared = (run: Run) => ({ base: run.base, browser: run.browser, page: run.page, local: run.local, watch: (page: Page) => watch(page, run) });
+
 function watch(page: Page, run: Run): void {
   page.on("pageerror", (error) => run.errors.push(`page error: ${error.message.slice(0, 200)}`));
   page.on("console", (message) => {
@@ -490,7 +381,7 @@ async function main(log: Log): Promise<void> {
     await check(results, log, "the service worker installs, controls and keeps the shell", () => worker(run));
     await check(results, log, "offline: reload, pages and routes", () => offlineReload(run));
     await check(results, log, "offline: a large file is kept whole and answers a range", () => largeFile(run));
-    await check(results, log, "Saves says when the last backup was made", () => backupTime(run));
+    await check(results, log, "Saves says when the last backup was made", () => backupTime(shared(run)));
     // A plain export (not `pnpm webapp build --e2e`) has no seed route: the game check is skipped.
     run.seeded = await isSeeded(run);
     if (run.seeded) await check(results, log, "offline: a saved game opens and one move survives a reload", () => savedGame(run));
@@ -502,10 +393,10 @@ async function main(log: Log): Promise<void> {
       skip(results, log, "pictures: text offline, then the queue fills the cache with no reload", "the export is not seeded (pnpm webapp build --e2e)");
       skip(results, log, "pictures: Remove deletes pictures and no save", "the export is not seeded (pnpm webapp build --e2e)");
     }
-    await check(results, log, "an in-app browser is sent out and saves nothing", () => inAppBrowser(run));
-    if (local) await check(results, log, "a page without isolation shows the cannot-run screen", () => cannotRun(run));
+    await check(results, log, "an in-app browser is sent out and saves nothing", () => inAppBrowser(shared(run)));
+    if (local) await check(results, log, "a page without isolation shows the cannot-run screen", () => cannotRun(shared(run)));
     else skip(results, log, "a page without isolation shows the cannot-run screen", "a deployed site cannot be served without its headers from here");
-    await check(results, log, "Safari on an iPhone in a tab shows the install steps first", () => iosInstall(run));
+    await check(results, log, "Safari on an iPhone in a tab shows the install steps first", () => iosInstall(shared(run)));
     await check(results, log, "a second page shows the other-tab screen", () => otherTab(run));
     if (local) await check(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", () => update(run));
     else skip(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", "a deployed site cannot be rebuilt from here");
