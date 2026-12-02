@@ -201,10 +201,6 @@ const FLAGS = [
   // amounts add, read live, and `questProgressCancelled` is the progress cancelled this round (engine use). Read by putOnStage (rules/quest/quest.ts, families/sea/bridge.ts).
   "questProgressCancel",
   "questProgressCancelled",
-  // On "table": no more than this much progress is placed on the current quest each round, a side quest chosen as the current quest included ("no more than 5 progress can be placed on the current quest each round", 905301:A:4); the tightest cap applies and
-  // `currentQuestProgressPlaced` is the round's count (engine use). Read by putOnStage and placeOnCurrentSideQuest (rules/quest/quest.ts, families/wilderland/night-quest.ts, families/sea/bridge.ts).
-  "currentQuestProgressCap",
-  "currentQuestProgressPlaced",
   // On an enemy: for the excess of the combat damage its attack deals (damage beyond the remaining hit points of the character it damages), that many resources are placed on it once the attack ends, at most once each round ("After Captain Sahír attacks and deals excess damage, assign that
   // excess damage to Captain Sahír as resources. (Limit once per round.)", 905407:A:2). `excessResourcesGiven` is the round's use (engine use). Read as the damage is dealt, in families/defense/excess.ts.
   "excessToResources",

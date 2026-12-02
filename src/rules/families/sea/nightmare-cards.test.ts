@@ -8,7 +8,7 @@ import { archeryRecipients } from "../../combat/combat.ts";
 import { flagged, heldAmount, modifierActive } from "../../core/state.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import { runInstruction } from "../../interpret/interpret.ts";
-import { putOnStage } from "../../quest/quest.ts";
+import { placeQuestProgress, putOnStage } from "../../quest/quest.ts";
 import { fightEnemy, idOf, resolveRecords, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { flightDefenseBarred } from "../attack/flight.ts";
 import { definePrinted, printedOf } from "../../core/printed.ts";
@@ -29,7 +29,7 @@ const corsairs = (layout: Layout = {}) => tableFromLayout(CORSAIRS, layout, EXTR
 
 describe("the Cobas Haven setup card (905301:A:2, A:3, A:4)", () => {
   it("905301:A:4 while a player is engaged with Raider Flagship no more than 5 progress can be placed on the current quest each round", () => {
-    const heldCap = (made: ReturnType<typeof cobas>) => made.state.modifiers.filter((modifier) => modifier.stat === "currentQuestProgressCap" && modifierActive(made.state, modifier)).map((modifier) => modifier.amount);
+    const heldCap = (made: ReturnType<typeof cobas>) => made.state.modifiers.filter((modifier) => modifier.stat === "questProgressCap" && modifierActive(made.state, modifier)).map((modifier) => modifier.amount);
     expect(heldCap(cobas({ engaged: [FLAGSHIP] }))).toEqual([5]);
     // In the staging area it is not engaged, and the cap is gone.
     expect(heldCap(cobas({ staging: [FLAGSHIP] }))).toEqual([]);
@@ -38,9 +38,9 @@ describe("the Cobas Haven setup card (905301:A:2, A:3, A:4)", () => {
   it("905301:A:4 the progress the quest takes counts against the cap, the rest is not placed", () => {
     const made = cobas({ engaged: [FLAGSHIP] });
     const stage = made.state.questStage!;
-    const first = putOnStage(made.state, stage, 4, 30, made.ctx.cards, [], () => false, ruleCause("rr.step-3-4"), { counted: false });
+    const first = placeQuestProgress(made.state, 4, made.ctx.cards, [], () => false);
     expect(first.cards[stage]?.progress).toBe(4);
-    const second = putOnStage(first, stage, 4, 30, made.ctx.cards, [], () => false, ruleCause("rr.step-3-4"), { counted: false });
+    const second = placeQuestProgress(first, 4, made.ctx.cards, [], () => false);
     expect(second.cards[stage]?.progress).toBe(5);
   });
 
