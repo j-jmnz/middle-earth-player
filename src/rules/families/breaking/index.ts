@@ -22,7 +22,7 @@ import { returnToSharedStage, splitOff } from "./barrow.ts";
 import { allAtStageHolds, eventFrozen } from "./conditions.ts";
 import { noteBypassedStage, noteSkippedStage, questCardDefeatedHeard } from "../quest/branch.ts";
 import { addTableModifier } from "../encounter/index.ts";
-import { runCards } from "./cards.ts";
+import { heardArrival, runCards } from "./cards.ts";
 import { ringBearerId } from "../burden/deck.ts";
 
 // The verbs src/catalog/families/breaking.ts adds. Null when the verb is not one of them. `DealOutStaging` is expanded by the effect frame
@@ -54,7 +54,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "DealOutStaging":
       return state;
     case "MovePickedToOwnStaging":
-      return movePickedToOwnStaging(state, focus.seat);
+      return movePickedToOwnStaging(state, focus.seat, ctx);
     case "DiscardSharedStage":
       return discardSharedStage(state);
     default:
@@ -175,11 +175,11 @@ function removeUnusedStages(state: ScenarioState, codes: readonly string[]): Sce
 }
 
 // MovePickedToOwnStaging (142062:B:1): the last picked card, in the shared staging area, goes to the acting seat's staging area.
-function movePickedToOwnStaging(state: ScenarioState, seat: number): ScenarioState {
+function movePickedToOwnStaging(state: ScenarioState, seat: number, ctx: ReduceContext): ScenarioState {
   const id = lastPicked(state);
   const card = state.cards[id];
   if (!state.separate || !card || card.zone !== "staging" || areaOf(state, id) != null || !state.seats[seat]) return state;
-  return moveCard(state, id, { zone: "staging", area: seat });
+  return heardArrival(moveCard(state, id, { zone: "staging", area: seat }), id, ctx);
 }
 
 // DiscardSharedStage (142062:B:1): the shared stage is discarded, and each living seat, in player order, hears it for its own stage as one occurrence, so

@@ -170,5 +170,82 @@
     "dragnNormal": "Q0C.08",
     "dragnEasy": "E0C.08",
     "hobSlug": "Helm's-Deep"
+  },
+  "nightmare": {
+    "setupCard": "906801",
+    "removed": [
+      {
+        "code": "143034",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "143037",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "143038",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "143040",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "143044",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "143063",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "143064",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "906802",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "906803",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "906804",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "906805",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "906806",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "906807",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "906808",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

@@ -168,5 +168,72 @@
     "dragnNormal": "Q0C.09",
     "dragnEasy": "E0C.09",
     "hobSlug": "The-Road-to-Isengard"
+  },
+  "nightmare": {
+    "setupCard": "906901",
+    "removed": [
+      {
+        "code": "143055",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "143059",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "143060",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "143062",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "143066",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "906902",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "906903",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "906904",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "906905",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "906906",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "906907",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "906908",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

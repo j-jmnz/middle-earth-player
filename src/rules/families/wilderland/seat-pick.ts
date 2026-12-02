@@ -19,6 +19,12 @@ export function seatPickMatches(state: ScenarioState, seat: number, spec: PickSp
   }
   // `deckHasCards`: the player's deck holds a card (04106:A:1).
   if (spec.deckHasCards === true && (state.seats[seat]?.deck.length ?? 0) === 0) return false;
+  // `hasAttachment` with `names` on a player pick: the player controls a hero that has an attachment with one of those titles (the hero with Alcaron's Scroll, 901902:A:2).
+  if (spec.hasAttachment?.names != null) {
+    const names = spec.hasAttachment.names;
+    const holds = (state.seats[seat]?.heroes ?? []).some((id) => (state.cards[id]?.attachments ?? []).some((attached) => names.includes(ctx.cards.get(state.cards[attached]?.code ?? "")?.name ?? "")));
+    if (!holds) return false;
+  }
   if (!spec.engagedWithUnique) return true;
   return uniqueEnemiesEngaged(state, seat, ctx.cards).length > 0;
 }

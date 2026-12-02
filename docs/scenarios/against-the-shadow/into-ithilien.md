@@ -113,6 +113,24 @@ The readings of Into Ithilien use the statuses defined in the Readings bullet of
 - `05071:B:2` (researched). Forced: at the end of each round each player raises his threat by 2, with the Refresh phase's own +1, 3 in all. Not taken: The +2 replaces the +1. Basis: faq.simultaneous-effects; FFG-79021 (one answer, no objection; the quest says no "instead").
 - `05071:B:3` (span-settled). Defeating the last stage wins the game: the record is empty. Basis: the printed line.
 
+### Nightmare
+
+The Nightmare deck (902001 to 902009, records in `src/effects/authored/nightmare/into-ithilien.ts`). Sources: Vision of the Palantir (https://visionofthepalantir.com/2022/03/20/nightmare-into-ithilien), Hall of Beorn (https://hallofbeorn.com/LotR/Details/Into-Ithilien-Nightmare-IIN, text only). No official ruling names a card.
+
+Sources read: https://visionofthepalantir.com/2022/03/20/nightmare-into-ithilien , https://hallofbeorn.com/LotR/Details/Into-Ithilien-Nightmare-IIN.
+
+- `902001:A:3` (span-settled): when stage 2A and when stage 4A is revealed one set-aside Mûmak Elite is added to the staging area, not revealed; a bypassed stage is never revealed. Basis: faq.reveal-and-add.
+- `902002:A:1` to `A:3` (span-settled; cap recommended): no attachments; Archery X with X the players; at most 3 damage each round from any source, as `05054:A:2`.
+- `902003:A:1`, `A:2` (span-settled): tested continuously against the quest's Battle or Siege, a gained keyword included, as `05027:A:1`; no ally can be declared as a defender against it under Siege.
+- `902004:A:1` to `A:3` (span-settled): each staged Harad enemy, itself included, gains Archery 1 (stacks); each engaged Harad enemy gets +1 Defense; Shadow +1 Attack, +3 for a Harad attacker.
+- `902005:A:2` (recommended): while the Overlook is in play one character takes the archery damage until it is destroyed or none is left; the points over its hit points are assigned again with the same rule (flag `archeryFocus`, read by `assignArchery` and the Distribute check). https://visionofthepalantir.com/2022/03/20/nightmare-into-ithilien says the damage goes to a single character and skips the excess. It also holds for the point-by-point assignment of Obsidian Arrows (`902008:A:1`), which is archery damage to characters: each point goes on the same character until it is destroyed, then the player chooses again (orchestrator ruling on the reading-judge row, 2026-12-02).
+- `902006:A:1` (span-settled): while it is staged every Forest location in play, itself included, gets +1 Threat; each copy adds its own.
+- `902006:A:2` (recommended): the excess damage of the attack goes to a Ranger objective in play (Celador, an Ithilien Guardian); the defending player chooses among the Ranger objectives in play (the record picks it before `ExcessToRanger`); with none the excess is lost. https://visionofthepalantir.com/2022/03/20/nightmare-into-ithilien diverts it to Celador or a Guardian; no source on who chooses, so the defending player does (orchestrator ruling on the reading-judge row, 2026-12-02).
+- `902007:A:1`, `A:2` (span-settled): +2 Threat under Battle; under Siege and while staged the players who face the option to travel must travel to it (`travelOnly`, as 01088:A:1).
+- `902008:A:1` (recommended): the quest gains Archery 2 until the end of the round, then the first player assigns the whole archery total to characters at once, one damage at a time (as 22127:A:2), under `archeryFocus` when Ithilien Overlook is in play; the combat-phase archery is dealt again. No source says whether the combat step repeats.
+- `902008:A:2` (span-settled): +X Attack, X the attacking enemy's archery now, printed or gained.
+- `902009:A:2` (recommended): any keyword on the quest counts as "a keyword" (as `05027:A:2`); with Siege and no Battle the quest has Battle and not Siege until the end of the round, with Battle and no Siege the reverse (faq.errata.06123 wording); a quest with no keyword makes Savage Fray gain surge. A keyword the quest gained counts too: Archery 2 from Obsidian Arrows this round gives it a keyword, so Savage Fray gains no surge (orchestrator ruling, 2026-12-02). The swap is read at resolution and does not follow a later stage.
+
 ## Table
 
 The lines create no tracker, dial or zone. What the table shows for each, checked with `pnpm game scene` and the readout and preview tests (`src/play/cards/ithilien-preview.test.ts`):

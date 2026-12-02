@@ -105,8 +105,8 @@ const VERBS = [
   // revealed. `resolve` (Lying in Wait): the When Revealed effects of each card turned resolve too and a location is added to the staging area; `shadow` (Brutal Uruk): each enemy turned is dealt a shadow card.
   z.strictObject({ verb: z.literal("TurnHiddenCards"), who: z.enum(["actor", "firstPlayer", "eachPlayer"]), resolve: z.literal(true).optional(), shadow: z.literal(true).optional(), ...when }),
   // "Turn a hidden card faceup. If that card is an enemy, deal 3 damage to it" (06132:A:2): one hidden card of a player the actor chooses among those who hold one, picked blind with the game's seed, turned as above; an enemy takes `damageEnemy` damage before it engages and one destroyed never engages.
-  // `seat` is the engine's own: the player chosen.
-  z.strictObject({ verb: z.literal("TurnHiddenCard"), damageEnemy: z.number().int().positive().optional(), seat: z.number().int().min(0).optional(), ...when }),
+  // `seat` is the engine's own: the player chosen. `own`: the card is one of the acting player's own, picked blind ("Turn 1 hidden card in your play area faceup", 902605:A:3). `markTreachery`: the effect's X becomes 1 when the card turned was a treachery, else 0 ("If it is a treachery card", 902605:A:3). A Shadow effect with this verb runs in a frame, so the effect's X and the `thenResolves` mark of a take before it live in the frame (902605:A:3, 902608:A:2).
+  verbFlags(z.strictObject({ verb: z.literal("TurnHiddenCard"), damageEnemy: z.number().int().positive().optional(), seat: z.number().int().min(0).optional(), own: z.literal(true).optional(), markTreachery: z.literal(true).optional(), ...when }), { runsInFrame: true }),
   // "The first player discards 1 hidden card" (06128:A:3): one hidden card of the player, chosen at random, goes to the encounter discard pile unresolved: nothing engages and no When Revealed resolves.
   z.strictObject({ verb: z.literal("DiscardHiddenCard"), who: z.enum(["actor", "firstPlayer"]), ...when }),
   // "Place Faramir and Lord Alcaron under Captured!" (06118:A:1): each card in play with one of these codes lies under the source stage, still in play and controlled by nobody, committed to nothing.
@@ -126,6 +126,15 @@ const VERBS = [
   // "he makes an additional attack after this one" for each shadow card with no shadow effect he was dealt for the attack that has ended (06152:A:2, several shadow cards): the source enemy makes one immediate attack, dealt a shadow card of its own, and leaves the rest for the end of that attack, one after another (an attack is in progress at a time). `left`: the engine's own, the attacks still to come when the verb runs again at the end of
   // an attack; no record names it. src/rules/families/pelargir/vale/additional.ts.
   z.strictObject({ verb: z.literal("AttackPerBlankShadow"), left: z.number().int().positive().optional(), ...when }),
+  // The source, an enemy that would be damaged, leaves play and goes facedown into the play area of a player chosen at random with the game's seed as a hidden card, with no tokens, shadow cards or attachments; the damage is not placed ("a random player takes it facedown as a hidden card in his play area instead", 902603:A:2). It is
+  // not destroyed. A record cancels the damage first (CancelDamage). src/rules/families/pelargir/nightmare/hidden.ts.
+  z.strictObject({ verb: z.literal("TakeSourceAsHidden"), ...when }),
+  // Each player turns each hidden card faceup, every list taken before any card is turned (as TurnHiddenCards `eachPlayer`); then each player takes as many hidden cards as he just turned ("Each player then takes hidden cards equal to the number of hidden cards he just turned faceup", 902608:A:1).
+  z.strictObject({ verb: z.literal("TurnThenTakeHidden"), ...when }),
+  // The actor takes as many hidden cards as the amount, read once as the effect starts ("take 1 hidden card for each questing hero he controls", 902607:A:2).
+  z.strictObject({ verb: z.literal("TakeHiddenCountOf"), amount: positiveAmountSchema, ...when }),
+  // The actor removes `amount` of the heroes he controls that are committed to the quest from the quest, choosing each one; as many as he has when he has fewer ("remove one hero he controls from the quest for each hidden card in his play area", 902607:A:2). The amount is read once, as the effect starts.
+  z.strictObject({ verb: z.literal("RemoveHeroesFromQuest"), amount: positiveAmountSchema, ...when }),
 ] as const;
 
 const TRIGGERS = [
@@ -141,9 +150,15 @@ const TRIGGERS = [
   // About a location a player took control of (TakeControlOfLocation): the seat is the player who took it, the subject the location ("After a player takes control of Makeshift Fortification", 22017:A:2, 22018:A:2). Announced in a game with a record that names it
   // (src/rules/families/pelargir/location-control.ts), so no other game's events change.
   "controlTaken",
+  // About an enemy that was just turned faceup as a hidden card and has engaged the player it was turned for (the seat); the subject is the enemy ("After Orc Trickster is turned faceup as a hidden card", 902603:A:1, 902604:A:2). Announced in a game with a record that names it (families/pelargir/hidden-turn.ts).
+  "hiddenTurned",
+  // About a player who turned one or more hidden cards faceup with one instruction, announced once it is done, with no subject: every card in play hears it ("After you turn 1 or more hidden cards faceup", 902606:A:1). Announced in a game with a record that names it.
+  "hiddenCardsTurned",
 ] as const;
 
 const FLAGS = [
+  // On a location, until the end of the phase: the progress from questing successfully that the active location could not take is placed on this card before it is placed on the current quest ("remaining progress made beyond the active location's quest points is placed on the chosen location", 902501:A:3; src/rules/families/pelargir/nightmare/leftover.ts).
+  "leftoverProgressHere",
   // On an enemy until the end of the attack: the combat damage of its attack goes to the hero that holds the card with `takesAttackDamage`, if one does, and not to the defender ("Any damage dealt by this attack is dealt to the hero with Alcaron's
   // Scroll attached, if able", 05020:A:2, 05024:A:2; src/rules/families/defense/damage.ts damageGoesTo asks families/pelargir/scroll.ts).
   "damageToScroll",
@@ -224,6 +239,7 @@ const FLAGS = [
 // The Blood of Gondor: every set-aside encounter card is a hidden card (the objective allies are in play from the Setup).
 const ASIDE_SECRETS = [
   { verb: "TakeHiddenCard", deck: true },
+  { verb: "TakeSourceAsHidden", deck: true },
   { verb: "BuildUnderworldDeck", codes: ["codes"] },
   { verb: "HideOneAside", codes: ["codes"] },
 ] as const;

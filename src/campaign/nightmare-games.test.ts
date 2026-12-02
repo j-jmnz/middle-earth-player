@@ -44,6 +44,9 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "intruders-in-chetwood": "angmar-awakened",
   "the-weather-hills": "angmar-awakened",
   "deadmens-dike": "angmar-awakened",
+  "peril-in-pelargir": "against-the-shadow",
+  "into-ithilien": "against-the-shadow",
+  "the-siege-of-cair-andros": "against-the-shadow",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {

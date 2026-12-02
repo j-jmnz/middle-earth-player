@@ -198,5 +198,92 @@
     "dragnNormal": "Q06.6",
     "dragnEasy": "E06.6",
     "hobSlug": "Temple-of-the-Deceived"
+  },
+  "nightmare": {
+    "setupCard": "905101",
+    "removed": [
+      {
+        "code": "11071",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "11074",
+        "copies": 2,
+        "pile": "islandMap"
+      },
+      {
+        "code": "11075",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "12074",
+        "copies": 1,
+        "pile": "islandMap"
+      },
+      {
+        "code": "12075",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "12078",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "12080",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "12081",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "905102",
+        "copies": 2,
+        "pile": "islandMap"
+      },
+      {
+        "code": "905103",
+        "copies": 2,
+        "pile": "islandMap"
+      },
+      {
+        "code": "905104",
+        "copies": 2,
+        "pile": "islandMap"
+      },
+      {
+        "code": "905105",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905106",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "905107",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905108",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "905109",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ]
   }
 }

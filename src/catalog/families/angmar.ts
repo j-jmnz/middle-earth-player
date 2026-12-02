@@ -63,7 +63,7 @@ const VERBS = [
   z.strictObject({ verb: z.literal("MoveToHero"), most: z.enum(["resources", "nonObjectiveAttachments", "damage"]), ...when }),
   // Setup of a pool card (a later scenario): the source attaches to the card in play with this title, or with `outOfPlay` to one set aside as well; with no such card it is removed from the game ("Attach to Thaurdir (even if he is out of play). Otherwise, remove this card
   // from the game", 10168:A:1; "Attach to Amarthiúl. Otherwise, remove ... from the game", 10167:A:1).
-  z.strictObject({ verb: z.literal("AttachSelfToNamed"), name: z.string().min(1), outOfPlay: z.boolean().optional(), ...when }),
+  z.strictObject({ verb: z.literal("AttachSelfToNamed"), name: z.string().min(1), outOfPlay: z.boolean().optional(), discardIfNone: z.boolean().optional(), ...when }),
   // The Time objective (Daybreak / Nightfall, one double-sided card) shows `to` faceup (`other`: its other side): the state is Day or Night as the side up says (mec108.day-and-night). The cards in play hear that it became Day (`becameDay`) or Night (`becameNight`);
   // a flip to the side already up changes nothing and announces nothing ("Flip the Time objective to Nightfall", 10015:A:1, 10026:A:1; "flip this objective", 10011:A:3). Nothing happens with no Time objective in play.
   z.strictObject({ verb: z.literal("FlipTimeObjective"), to: z.enum(["day", "night", "other"]), ...when }),

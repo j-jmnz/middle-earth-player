@@ -9,6 +9,8 @@ import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { AmountScope } from "../../interpret/amounts.ts";
+import { markShort } from "../../interpret/effect-verbs.ts";
+import type { ReduceContext } from "../../interpret/interpret.ts";
 import { reshuffleDiscard, seatFor } from "../../interpret/verbs.ts";
 import type { Focus } from "../index.ts";
 
@@ -45,9 +47,13 @@ export function takeHidden(state: ScenarioState, seat: number, amount: number, s
 }
 
 /** TakeHiddenCard: the acting player (or the first player) takes the top cards of the encounter deck as hidden cards, unseen and not revealed (hidden.taken-not-revealed). */
-export function takeHiddenCard(state: ScenarioState, instruction: Verb<"TakeHiddenCard">, focus: Focus, steps: EngineStep[]): ScenarioState {
+export function takeHiddenCard(state: ScenarioState, instruction: Verb<"TakeHiddenCard">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const seat = seatFor(state, instruction.who, focus.seat);
-  return state.seats[seat]?.eliminated ? state : takeHidden(state, seat, instruction.amount ?? 1, steps);
+  if (state.seats[seat]?.eliminated) return state;
+  const amount = instruction.amount ?? 1;
+  const taken = takeHidden(state, seat, amount, steps);
+  // A take that found too few cards is not resolved in full: what follows "then" is not attempted (`thenResolves`, rr.then; 902608:A:2).
+  return hiddenIds(taken, seat).length - hiddenIds(state, seat).length < amount ? markShort(taken, ctx) : taken;
 }
 
 /** One hidden card of the seat chosen with the game's seed, or null with none; a single card is taken without touching the seed. */
@@ -64,9 +70,17 @@ export function discardHiddenCard(state: ScenarioState, instruction: Verb<"Disca
   return found ? moveCard(unhide(found.state, found.id), found.id, { zone: "encounterDiscard" }) : state;
 }
 
-/** The amount `hidden`: the cards in the acting player's play area, or in all of them. Null for any other amount. */
+/** The amount `hidden`: the cards in the acting player's play area, in all of them, or the most any one play area holds. Null for any other amount. */
 export function hiddenAmount(state: ScenarioState, amount: AmountExpr, scope: AmountScope): number | null {
   if (!amount.hidden) return null;
+  if (amount.hidden === "max") {
+    const held = new Map<number, number>();
+    for (const id of hiddenIds(state)) {
+      const owner = state.cards[id]?.owner;
+      if (owner != null) held.set(owner, (held.get(owner) ?? 0) + 1);
+    }
+    return Math.max(0, ...held.values());
+  }
   return hiddenIds(state, amount.hidden === "own" ? scope.actor : undefined).length;
 }
 

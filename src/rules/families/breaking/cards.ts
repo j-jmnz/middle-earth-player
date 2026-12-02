@@ -16,6 +16,8 @@ import { attachTo, moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 import { areaOf, headOf, sharing, stageSeat, stagingDest } from "./areas.ts";
 import { addTableModifier } from "../encounter/index.ts";
+import { gameReads } from "../../core/game-reads.ts";
+import { queueEvent } from "../../windows/queue.ts";
 import { ringBearerId } from "../burden/deck.ts";
 
 // The verbs src/catalog/families/breaking.ts adds for the stage 3 and 4 cards and the encounter cards. Null when the verb is not one of them.
@@ -28,11 +30,11 @@ export function runCards(state: ScenarioState, instruction: Instruction, focus: 
     case "RaiseThreatAtStage":
       return raiseAtStage(state, instruction.amount, focus, ctx, steps);
     case "MoveToLeftArea":
-      return moveToLeft(state, focus.sourceId);
+      return moveToLeft(state, focus.sourceId, ctx);
     case "MoveToFirstStaging":
-      return moveToFirstStaging(state, instruction.target === "picked" ? lastPicked(state) : focus.sourceId);
+      return moveToFirstStaging(state, instruction.target === "picked" ? lastPicked(state) : focus.sourceId, ctx);
     case "MoveToOtherPlayerArea":
-      return moveToOtherPlayerArea(state, focus.sourceId);
+      return moveToOtherPlayerArea(state, focus.sourceId, ctx);
     case "FallIntoEvil":
       return fallIntoEvil(state, focus.sourceId, steps);
     case "ReturnFallenHero":
@@ -79,54 +81,57 @@ function raiseAtStage(state: ScenarioState, amount: number, focus: Focus, ctx: R
   return next;
 }
 
-// The staging area to the left is the next living seat's (clockwise, as the first player token passes). A location just explored (in the encounter discard pile) is added to the area to the left of the one it was the active location of (`leftArea`, noted while it holds `remembersArea`), the same area when no other
-// seat lives and the shared staging area while stages are not separate ("add it to the staging area to the left, if able", 906604:A:2).
-function moveToLeft(state: ScenarioState, id: string | null): ScenarioState {
+// The staging area to the left is the next living seat's (clockwise, as the first player token passes). A location just explored (in the encounter discard pile) is added to the area to the left of the one it was the active location of (`leftArea`, noted while it holds `remembersArea`);
+// with one staging area (stages not separate, or one living seat) there is no area to the left, so it is not able and stays in the encounter discard pile ("add it to the staging area to the left, if able", 906604:A:2).
+function moveToLeft(state: ScenarioState, id: string | null, ctx: ReduceContext): ScenarioState {
   const card = id ? state.cards[id] : undefined;
   if (!id || !card) return state;
-  if (card.zone === "encounterDiscard") return addExploredToLeft(state, id);
+  if (card.zone === "encounterDiscard") return addExploredToLeft(state, id, ctx);
   const at = areaOf(state, id);
   if (card.zone !== "staging" || at == null) return state;
   for (let step = 1; step < state.seatCount; step += 1) {
     const index = (at + step) % state.seatCount;
-    if (!state.seats[index]?.eliminated) return moveCard(state, id, { zone: "staging", area: index });
+    if (!state.seats[index]?.eliminated) return heardArrival(moveCard(state, id, { zone: "staging", area: index }), id, ctx);
   }
   return state;
 }
 
-function addExploredToLeft(state: ScenarioState, id: string): ScenarioState {
-  if (!state.separate) return updateCard(moveCard(state, id, { zone: "staging" }), id, { face: "up", controller: null, progress: 0, damage: 0, resources: 0 });
+// "After an enemy enters the staging area" hears every arrival, not only a reveal or an add: an enemy moved from one staging area to another or back from an engagement (906602:A:2, mec109.multiple-staging-areas). It is queued as `returnedToStaging`, only in a game whose records name that trigger.
+export function heardArrival(state: ScenarioState, id: string, ctx: ReduceContext): ScenarioState {
+  if (state.cards[id]?.zone !== "staging" || !gameReads(state, ctx, '"trigger":"returnedToStaging"')) return state;
+  return queueEvent(state, { trigger: "returnedToStaging", seat: state.firstPlayer, cardId: id });
+}
+
+function addExploredToLeft(state: ScenarioState, id: string, ctx: ReduceContext): ScenarioState {
+  if (!state.separate) return state;
   const card = state.cards[id];
   const from = headOf(state, card?.leftArea ?? state.viewSeat ?? state.firstPlayer);
-  let area = from;
   for (let step = 1; step < state.seatCount; step += 1) {
-    const index = (from + step) % state.seatCount;
-    if (!state.seats[index]?.eliminated) {
-      area = index;
-      break;
-    }
+    const area = (from + step) % state.seatCount;
+    if (!state.seats[area]?.eliminated) return heardArrival(updateCard(moveCard(state, id, { zone: "staging", area }), id, { face: "up", controller: area, progress: 0, damage: 0, resources: 0 }), id, ctx);
   }
-  return updateCard(moveCard(state, id, { zone: "staging", area }), id, { face: "up", controller: area, progress: 0, damage: 0, resources: 0 });
+  return state;
 }
 
 // An enemy in a staging area or engaged goes to the first player's staging area; the enemy engaged with the first player or in no area goes to that area too.
-function moveToFirstStaging(state: ScenarioState, id: string | null): ScenarioState {
+function moveToFirstStaging(state: ScenarioState, id: string | null, ctx: ReduceContext): ScenarioState {
   const card = id ? state.cards[id] : undefined;
   if (!id || !card || (card.zone !== "staging" && card.zone !== "engaged")) return state;
-  const moved = moveCard(state, id, stagingDest(state, state.firstPlayer));
-  return updateCard(moved, id, { controller: state.separate ? state.firstPlayer : null });
+  const moved = updateCard(moveCard(state, id, stagingDest(state, state.firstPlayer)), id, { controller: state.separate ? state.firstPlayer : null });
+  // An enemy already in that area does not arrive in it.
+  return card.zone === "staging" && areaOf(state, id) === areaOf(moved, id) ? moved : heardArrival(moved, id, ctx);
 }
 
 // MoveToOtherPlayerArea (901703:A:2): the engaged enemy goes to the staging area of the player the engaged player picked (a player of a different area), as a staging card. With no other area to pick, players who share an area send it to that shared area (not separate, or joined);
 // with one player it stays engaged.
-function moveToOtherPlayerArea(state: ScenarioState, id: string | null): ScenarioState {
+function moveToOtherPlayerArea(state: ScenarioState, id: string | null, ctx: ReduceContext): ScenarioState {
   const card = id ? state.cards[id] : undefined;
   if (!id || !card || card.zone !== "engaged" || card.controller == null) return state;
   const own = headOf(state, card.controller);
   const picked = seatOf(lastPicked(state));
-  if (picked != null && state.separate && headOf(state, picked) !== own) return updateCard(moveCard(state, id, { zone: "staging", area: headOf(state, picked) }), id, { controller: headOf(state, picked) });
+  if (picked != null && state.separate && headOf(state, picked) !== own) return heardArrival(updateCard(moveCard(state, id, { zone: "staging", area: headOf(state, picked) }), id, { controller: headOf(state, picked) }), id, ctx);
   if (livingSeats(state).every((seat) => seat === card.controller)) return state;
-  return updateCard(moveCard(state, id, stagingDest(state, card.controller)), id, { controller: state.separate ? own : null });
+  return heardArrival(updateCard(moveCard(state, id, stagingDest(state, card.controller)), id, { controller: state.separate ? own : null }), id, ctx);
 }
 
 // Fallen Into Evil, attached to a hero: the hero is an enemy in the first player's staging area, its player no longer controlling it.

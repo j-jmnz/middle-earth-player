@@ -187,5 +187,117 @@
     "dragnNormal": "Q03.7",
     "dragnEasy": "E03.7",
     "hobSlug": "Assault-on-Osgiliath"
+  },
+  "nightmare": {
+    "setupCard": "902501",
+    "removed": [
+      {
+        "code": "05052",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "05057",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "05060",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "05061",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "06092",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "06093",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "06094",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "06100",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06101",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06102",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "06103",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "06105",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "902502",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902503",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902504",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "902505",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902506",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902507",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902508",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902509",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902510",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

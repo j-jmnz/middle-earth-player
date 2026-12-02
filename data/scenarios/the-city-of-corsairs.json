@@ -324,5 +324,87 @@
     "dragnNormal": "Q06.9",
     "dragnEasy": "E06.9",
     "hobSlug": "The-City-of-Corsairs"
+  },
+  "nightmare": {
+    "setupCard": "905401",
+    "removed": [
+      {
+        "code": "11022",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "11023",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "11024",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "11065",
+        "copies": 2,
+        "pile": "corsairDeck"
+      },
+      {
+        "code": "12157",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "12160",
+        "copies": 1,
+        "pile": "encounterDeck2"
+      }
+    ],
+    "cards": [
+      {
+        "code": "905402",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905403",
+        "copies": 2,
+        "pile": "corsairDeck"
+      },
+      {
+        "code": "905404",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905405",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905406",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905407",
+        "copies": 1,
+        "pile": "encounterDeck2"
+      },
+      {
+        "code": "905408",
+        "copies": 3,
+        "pile": "encounterDeck2"
+      },
+      {
+        "code": "905409",
+        "copies": 2,
+        "pile": "encounterDeck2"
+      },
+      {
+        "code": "905410",
+        "copies": 3,
+        "pile": "encounterDeck2"
+      }
+    ]
   }
 }

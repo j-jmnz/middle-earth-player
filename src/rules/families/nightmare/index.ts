@@ -31,6 +31,7 @@ import { engageOutOfPlay, moveResourceFromHeroes, placeResourceTokens, returnToS
 import { discardAlliesToCost } from "./allies.ts";
 import { attackOthersUndefended, strikeUndefended } from "./undefended-others.ts";
 import { damageOncePerRound } from "./damage-once.ts";
+import { enemiesInPlay, excessToRanger, moveProgressToSelf, returnFromDiscardEngaged } from "./hon-verbs.ts";
 import { listenerInPlay } from "./guards.ts";
 import { shuffleEachIntoPile } from "./orc-deck.ts";
 import { seatThreat } from "../play/hooks.ts";
@@ -108,6 +109,19 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return moveResourceFromHeroes(state, instruction.to, focus);
     case "PlaceResourceTokens":
       return placeResourceTokens(state, instruction.on, instruction.code, instruction.amount, focus, ctx);
+    case "PickHighestDefense": {
+      const cost = (id: string): number => {
+        const card = state.cards[id];
+        return card ? modifiedStat(state, card, "defense", ctx.cards) : Number.NEGATIVE_INFINITY;
+      };
+      return pickMost(state, instruction, enemiesInPlay(state, ctx), cost, focus, steps);
+    }
+    case "MoveProgressToSelf":
+      return moveProgressToSelf(state, focus, steps);
+    case "ReturnFromDiscardEngaged":
+      return returnFromDiscardEngaged(state, instruction, focus, ctx, steps);
+    case "ExcessToRanger":
+      return excessToRanger(state, ctx);
     default:
       return null;
   }
@@ -302,7 +316,7 @@ function moveDamageTo(state: ScenarioState, from: CardRef, to: CardRef, amount: 
 // by their printed hit points, 900207:A:1; PickHighestThreat the players still in the game, as `seat:N`, by their threat, 900106:A:1). With no candidate, nothing is (an empty pick).
 function pickMost(
   state: ScenarioState,
-  instruction: Extract<Instruction, { verb: "PickLowestEngagement" | "PickMostHitPoints" | "PickHighestThreat" }>,
+  instruction: Extract<Instruction, { verb: "PickLowestEngagement" | "PickMostHitPoints" | "PickHighestThreat" | "PickHighestDefense" }>,
   candidates: readonly string[],
   measure: (id: string) => number,
   focus: Focus,
@@ -315,4 +329,4 @@ function pickMost(
   return markPicked(state, chosen ?? "");
 }
 
-export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "ShuffleEachIntoPile", "Uncancelable"], run, pick: (_state, id, spec, at) => !spec.notSource || id !== at.sourceId };
+export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "ShuffleEachIntoPile", "Uncancelable", "PickHighestDefense", "MoveProgressToSelf", "ReturnFromDiscardEngaged", "ExcessToRanger"], run, pick: (_state, id, spec, at) => !spec.notSource || id !== at.sourceId };

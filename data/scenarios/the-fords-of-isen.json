@@ -147,5 +147,72 @@
     "dragnNormal": "Q04.1",
     "dragnEasy": "E04.1",
     "hobSlug": "The-Fords-of-Isen"
+  },
+  "nightmare": {
+    "setupCard": "902801",
+    "removed": [
+      {
+        "code": "07019",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "07020",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "07042",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "07043",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "07048",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "902802",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902803",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902804",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902805",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902806",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902807",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902808",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

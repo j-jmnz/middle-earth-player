@@ -11,6 +11,7 @@ import { alcaronLoss } from "./ending.ts";
 import { actForDestroyedController, announceAddedToStaging, controlSweep, controlledTravelCost, controlledTravelReach, loseControlOfLocation, takeControlOfLocation, towerSecond } from "./location-control.ts";
 import { discardHiddenCard, hiddenAmount, takeHiddenCard, takeHiddenUnpayable } from "./hidden.ts";
 import { gainControlOfSelf, hiddenSweep, holdUnderStage } from "./hidden-sweep.ts";
+import { removeHeroesFromQuest, takeHiddenCountOf, takeSourceAsHidden, turnThenTakeHidden } from "./nightmare/hidden.ts";
 import { discardResolved, turnHiddenCard, turnHiddenCards } from "./hidden-turn.ts";
 import { inOwnSurgeChain } from "./surge-chain.ts";
 import { undefendedAnnounced } from "./undefended.ts";
@@ -100,11 +101,19 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "AnnounceAddedToStaging":
       return announceAddedToStaging(state, instruction, focus);
     case "TakeHiddenCard":
-      return takeHiddenCard(state, instruction, focus, steps);
+      return takeHiddenCard(state, instruction, focus, ctx, steps);
     case "TurnHiddenCards":
       return turnHiddenCards(state, instruction, focus, ctx, steps);
     case "TurnHiddenCard":
       return turnHiddenCard(state, instruction, focus, ctx, steps);
+    case "TakeHiddenCountOf":
+      return takeHiddenCountOf(state, instruction, focus, ctx, steps);
+    case "RemoveHeroesFromQuest":
+      return removeHeroesFromQuest(state, instruction, focus, ctx);
+    case "TakeSourceAsHidden":
+      return takeSourceAsHidden(state, focus, ctx, steps);
+    case "TurnThenTakeHidden":
+      return turnThenTakeHidden(state, instruction, focus, ctx, steps);
     case "DiscardHiddenCard":
       return discardHiddenCard(state, instruction, focus);
     case "HoldUnderStage":
@@ -128,7 +137,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "pelargir",
-  verbs: ["AttachObjectiveTo", "AttachToHighestThreatCost", "AttackScrollHolder", "DiscardEncounterTopMore", "RaiseThreatPerDiscarded", "TakeControlOfStagedObjectives", "RemoveStage", "ResolveTopmostTreachery", "ShuffleStagingIntoEncounterDeck", "BuildUnderworldDeck", "HideOneAside", "TakeUnderworld", "RevealSetAside", "RevealUnderworld", "ShuffleUnderworldIntoEncounterDeck", "RevealTopThenDiscard", "PickRandom", "RemoveQuestTokens", "EachPlayerSpends", "GroupDiscardResources", "DamageCardThenSetX", "DiscardVillagerTokens", "MoveVillagerTokens", "PickFewestHitPointsLeft", "TakeControlOfLocation", "LoseControlOfLocation", "AnnounceAddedToStaging", "ActForDestroyedController", "TakeHiddenCard", "TurnHiddenCards", "TurnHiddenCard", "DiscardHiddenCard", "HoldUnderStage", "GainControlOfSelf", "DiscardResolved", "PlaceProgressOnNamed", "RemoveAllNamedFromGame", "RevealTopEngaging", "AttackPerBlankShadow"],
+  verbs: ["TakeHiddenCountOf", "RemoveHeroesFromQuest", "TakeSourceAsHidden", "TurnThenTakeHidden", "AttachObjectiveTo", "AttachToHighestThreatCost", "AttackScrollHolder", "DiscardEncounterTopMore", "RaiseThreatPerDiscarded", "TakeControlOfStagedObjectives", "RemoveStage", "ResolveTopmostTreachery", "ShuffleStagingIntoEncounterDeck", "BuildUnderworldDeck", "HideOneAside", "TakeUnderworld", "RevealSetAside", "RevealUnderworld", "ShuffleUnderworldIntoEncounterDeck", "RevealTopThenDiscard", "PickRandom", "RemoveQuestTokens", "EachPlayerSpends", "GroupDiscardResources", "DamageCardThenSetX", "DiscardVillagerTokens", "MoveVillagerTokens", "PickFewestHitPointsLeft", "TakeControlOfLocation", "LoseControlOfLocation", "AnnounceAddedToStaging", "ActForDestroyedController", "TakeHiddenCard", "TurnHiddenCards", "TurnHiddenCard", "DiscardHiddenCard", "HoldUnderStage", "GainControlOfSelf", "DiscardResolved", "PlaceProgressOnNamed", "RemoveAllNamedFromGame", "RevealTopEngaging", "AttackPerBlankShadow"],
   run,
   condition: (state, condition, scope) => pelargirCondition(state, condition, scope),
   revealed: noteFirstEnemy,

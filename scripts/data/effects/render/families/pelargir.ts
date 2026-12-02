@@ -109,8 +109,24 @@ export const PELARGIR_TEMPLATES: Templates = {
     read: ["who", "resolve", "shadow"],
   }),
   TurnHiddenCard: (i) => ({
-    text: `the acting player chooses a player who holds a hidden card (no choice with one) and one of that player's hidden cards, picked blind with the game's seed, is turned faceup for him: an enemy${i.damageEnemy != null ? ` takes ${String(i.damageEnemy)} damage first, and one destroyed never engages; otherwise it` : ""} engages him at once whatever its engagement cost, a treachery or a location is discarded unresolved`,
-    read: ["damageEnemy", "seat"],
+    text: `${i.own === true ? "the acting player turns 1 hidden card of his own play area faceup (no choice of player), picked blind with the game's seed" : "the acting player chooses a player who holds a hidden card (no choice with one) and one of that player's hidden cards, picked blind with the game's seed, is turned faceup for him"}: an enemy${i.damageEnemy != null ? ` takes ${String(i.damageEnemy)} damage first, and one destroyed never engages; otherwise it` : ""} engages him at once whatever its engagement cost, a treachery or a location is discarded unresolved${i.markTreachery === true ? "; X, for the steps after this one, is 1 when the card turned was a treachery and 0 when it was not (or when no card was turned)" : ""}`,
+    read: ["damageEnemy", "seat", "own", "markTreachery"],
+  }),
+  TakeSourceAsHidden: () => ({
+    text: "this enemy, which the damage just canceled would have hit, leaves play and goes facedown into the play area of a player chosen at random with the game's seed, as the last hidden card he holds, with no tokens, shadow cards or attachments: it is not destroyed, even by lethal damage, because the damage is canceled before any damage is placed on it",
+    read: [],
+  }),
+  TurnThenTakeHidden: () => ({
+    text: "each player, first player first, turns each hidden card he holds faceup (every player's list is taken before any card is turned, as when each player turns his cards); then each player takes as many hidden cards as he turned, one at a time from the encounter deck as any hidden card is taken; the cards taken are not turned again",
+    read: [],
+  }),
+  TakeHiddenCountOf: (i, ctx) => ({
+    text: `the acting player takes ${amt(i.amount, ctx)} hidden card(s), the number read once as the effect starts: the top card(s) of the encounter deck are set aside facedown in his play area, unseen and not revealed; with the deck and the discard pile empty no card is taken`,
+    read: ["amount"],
+  }),
+  RemoveHeroesFromQuest: (i, ctx) => ({
+    text: `the acting player removes ${amt(i.amount, ctx)} of the heroes he controls that are committed to the quest from the quest (only heroes, never allies; he chooses each one, and as many as he has when he has fewer; the number is read once as the effect starts)`,
+    read: ["amount"],
   }),
   DiscardHiddenCard: (i) => ({ text: `${i.who === "firstPlayer" ? "the first player" : "the acting player"} discards 1 hidden card chosen at random, unseen, to the encounter discard pile: it is not turned faceup, so nothing engages and no When Revealed effect resolves; with none nothing happens`, read: ["who"] }),
   HoldUnderStage: (i) => ({ text: `each card in play with code ${codeList(i.codes)} is placed under this stage: still in play, controlled by no player, committed to nothing; its text cannot be used and its leaving play is not announced`, read: ["codes"] }),
@@ -161,7 +177,11 @@ export const PELARGIR_SAMPLES: Samples = {
   DamageCardThenSetX: [{ verb: "DamageCardThenSetX", amount: 1, value: 1 }],
   TakeHiddenCard: [{ verb: "TakeHiddenCard" }, { verb: "TakeHiddenCard", who: "firstPlayer", amount: 2 }],
   TurnHiddenCards: [{ verb: "TurnHiddenCards", who: "actor" }, { verb: "TurnHiddenCards", who: "firstPlayer", resolve: true }, { verb: "TurnHiddenCards", who: "eachPlayer", shadow: true }],
-  TurnHiddenCard: [{ verb: "TurnHiddenCard", damageEnemy: 3 }],
+  TurnHiddenCard: [{ verb: "TurnHiddenCard", damageEnemy: 3 }, { verb: "TurnHiddenCard", own: true, markTreachery: true }],
+  TakeSourceAsHidden: [{ verb: "TakeSourceAsHidden" }],
+  TurnThenTakeHidden: [{ verb: "TurnThenTakeHidden" }],
+  TakeHiddenCountOf: [{ verb: "TakeHiddenCountOf", amount: { count: { type: "hero", control: "you", committed: true } } }],
+  RemoveHeroesFromQuest: [{ verb: "RemoveHeroesFromQuest", amount: { hidden: "own" } }],
   DiscardHiddenCard: [{ verb: "DiscardHiddenCard", who: "firstPlayer" }],
   HoldUnderStage: [{ verb: "HoldUnderStage", codes: ["06132", "06133"] }],
   GainControlOfSelf: [{ verb: "GainControlOfSelf" }],
@@ -181,6 +201,7 @@ export const PELARGIR_SAMPLES: Samples = {
 };
 
 export const PELARGIR_STAT_NOTES: Readonly<Record<string, string>> = {
+  leftoverProgressHere: " (held by the location the players chose, which may lie in the staging area, be the active location or lie in a player's play area, until the end of the phase: when the players quest successfully, the progress made beyond the active location's quest points, which would go on the current quest, goes on this location instead, and it is explored if it then holds its quest points; with no active location, or a quest that is not successful, nothing changes)",
   damageToScroll: " (the damage its attack deals to the defending player's characters goes to the hero the card holding takesAttackDamage is attached to instead, if a hero holds it; with none the damage stays where it was assigned)",
   takesAttackDamage: " (the hero it is attached to takes the damage of an attack whose enemy holds damageToScroll)",
   engagedOptionally: " (marker: the player chose this enemy in the optional engagement step; set before the engagement is announced, in a game with a card that reads it)",

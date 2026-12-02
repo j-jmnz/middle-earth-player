@@ -79,7 +79,7 @@ export function moveToHero(state: ScenarioState, instruction: Verb<"MoveToHero">
 }
 
 /**
- * AttachSelfToNamed (Setup of a burden or boon of the pool): the source attaches to the card with the title in play (`outOfPlay`: or set aside, out of play), and with no such card it is removed from the game. Run for a pool card at a later scenario's
+ * AttachSelfToNamed (Setup of a burden or boon of the pool): the source attaches to the card with the title in play (`outOfPlay`: or set aside, out of play), and with no such card it is removed from the game (`discardIfNone`: discarded). Run for a pool card at a later scenario's
  * Setup (Amarthiúl's Courage, the three burdens).
  * A pool card's Setup resolves after the quest card's (rr.setup, mec109.setup), which may be the one that puts the host into play ("The first player takes control of Amarthiúl", 10013:A:1). The deal runs a pool card's Setup before that, when the host is still to come: the card then
  * waits, set aside (`pendingAttach`), and the same line runs again once the quest card's Setup is done (`attachPending`), when a missing host removes it.
@@ -100,7 +100,7 @@ export function attachSelfToNamed(state: ScenarioState, instruction: Verb<"Attac
   const comingAside = instruction.outOfPlay === true && (state.phase === "Setup" || state.phase === "Mulligan") && state.setup.some((step) => (step.verb === "SetAside" || step.verb === "AddToStaging") && printedOf(ctx.cards, step.code).name === instruction.name);
   const coming = comingInPlay || comingAside;
   if (coming && !waiting) return { ...state, pendingAttach: [...(state.pendingAttach ?? []), id] };
-  return moveCard(rest, id, { zone: "removed" });
+  return moveCard(rest, id, { zone: instruction.discardIfNone === true ? "encounterDiscard" : "removed" });
 }
 
 /** The pool cards that waited for a host the quest card's Setup puts into play, or the scenario's Setup sets aside for `outOfPlay` (`pendingAttach`): their Setup lines go down in frames of their own, which resolve once that Setup has (finishSetup). */

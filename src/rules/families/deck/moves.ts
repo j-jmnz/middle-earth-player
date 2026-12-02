@@ -16,7 +16,7 @@ import { isPlayerType, printedOf } from "../../core/printed.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { announceAllyLeft } from "../../core/ally-left.ts";
 import { discardLockedFor } from "../angmar/lock.ts";
-import { heroLockedInDiscard } from "../nightmare/discard-lock.ts";
+import { heroLockedInDiscard } from "../nightmare/pick.ts";
 import { eventShuffleBarred } from "../mordor/event-shuffle.ts";
 import { announceTopDiscard } from "./pressure.ts";
 import { markShort } from "../../interpret/effect-verbs.ts";

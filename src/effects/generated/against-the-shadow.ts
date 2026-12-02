@@ -12,4 +12,9 @@ export const GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"06097:travel:1","cardCode":"06097","lines":["06097:A:1"],"timing":"travel","instructions":[{"verb":"RevealEncounter"}]},
   {"id":"06154:shadow:1","cardCode":"06154","lines":["06154:A:2"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ReturnToStaging","target":{"kind":"self"}}]}]},
   {"id":"06158:shadow:1","cardCode":"06158","lines":["06158:A:3"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ReturnToStaging","target":{"kind":"self"}}]}]},
+  {"id":"901904:shadow:1","cardCode":"901904","lines":["901904:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":2,"until":"endOfAttack","target":"attacker"}]},
+  {"id":"901907:shadow:1","cardCode":"901907","lines":["901907:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":2,"until":"endOfAttack","target":"attacker"}]},
+  {"id":"902205:shadow:1","cardCode":"902205","lines":["902205:A:2"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ReturnToStaging","target":{"kind":"self"}}]}]},
+  {"id":"902402:shadow:1","cardCode":"902402","lines":["902402:A:2"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ImmediateAttack"}]}]},
+  {"id":"902707:shadow:1","cardCode":"902707","lines":["902707:A:2"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ReturnToStaging","target":{"kind":"self"}}]}]},
 ];

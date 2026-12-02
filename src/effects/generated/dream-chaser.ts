@@ -83,4 +83,13 @@ export const GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"12151:constant:1","cardCode":"12151","lines":["12151:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
   {"id":"12152:constant:1","cardCode":"12152","lines":["12152:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
   {"id":"12161:travel:1","cardCode":"12161","lines":["12161:A:2"],"timing":"travel","instructions":[{"verb":"SearchMove","trait":"Corsair","type":"enemy","to":"staging"},{"verb":"ShuffleEncounterDeck"}]},
+  {"id":"904605:constant:1","cardCode":"904605","lines":["904605:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
+  {"id":"904704:constant:1","cardCode":"904704","lines":["904704:B:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"noPlayerAttachments","amount":1,"until":"whileSourceInPlay"}]},
+  {"id":"904903:constant:1","cardCode":"904903","lines":["904903:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
+  {"id":"904904:constant:1","cardCode":"904904","lines":["904904:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
+  {"id":"904907:shadow:1","cardCode":"904907","lines":["904907:A:3"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ImmediateAttack"}]}]},
+  {"id":"905007:shadow:1","cardCode":"905007","lines":["905007:A:3"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ImmediateAttack"}]}]},
+  {"id":"905102:constant:1","cardCode":"905102","lines":["905102:B:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"noPlayerAttachments","amount":1,"until":"whileSourceInPlay"}]},
+  {"id":"905109:shadow:1","cardCode":"905109","lines":["905109:A:2"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ImmediateAttack"}]}]},
+  {"id":"905304:constant:1","cardCode":"905304","lines":["905304:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
 ];

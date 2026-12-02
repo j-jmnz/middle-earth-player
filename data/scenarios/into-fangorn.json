@@ -129,5 +129,67 @@
     "dragnNormal": "Q04.3",
     "dragnEasy": "E04.3",
     "hobSlug": "Into-Fangorn"
+  },
+  "nightmare": {
+    "setupCard": "903001",
+    "removed": [
+      {
+        "code": "07035",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "07051",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "07052",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "903002",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903003",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903004",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903005",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903006",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903007",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903008",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903009",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

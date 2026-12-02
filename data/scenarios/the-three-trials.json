@@ -175,5 +175,67 @@
     "dragnNormal": "Q04.5",
     "dragnEasy": "E04.5",
     "hobSlug": "The-Three-Trials"
+  },
+  "nightmare": {
+    "setupCard": "903201",
+    "removed": [
+      {
+        "code": "07051",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "07052",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "08050",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "08052",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "903202",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903203",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903204",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903205",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903206",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903207",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903208",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

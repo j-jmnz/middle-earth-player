@@ -217,6 +217,16 @@
     },
     {
       "match": {
+        "code": "901906"
+      },
+      "set": {
+        "questPoints": 5
+      },
+      "reason": "Hall of Beorn gives Pelargir Alley (Peril in Pelargir Nightmare #6) 6 quest points. The Nightmare picture prints Threat 2 and 5 quest points; read from the Nightmare proxy picture.",
+      "source": "scan 901906.A, data/printed/nightmare.json"
+    },
+    {
+      "match": {
         "code": "110129"
       },
       "set": {
@@ -1032,6 +1042,56 @@
       },
       "reason": "Hall of Beorn gives the objective-location Forest Clearing no quest points. The scan prints a quest points box of 4, no Threat and Victory 4 (a location for travel and exploring, rr.victory), so progress can be placed on it once it is the active location.",
       "source": "scan 18032.A, sha256 d60fe5f09910ff5ef7519f755d999a0f930fea1d8ba52792442635c8c0d7bd34 (data/printed/ered-mithrin.json)"
+    },
+    {
+      "match": {
+        "code": "906502"
+      },
+      "set": {
+        "health": 5
+      },
+      "reason": "Hall of Beorn gives the Nightmare enemy Slab-bearer 4 hit points. The Nightmare proxy picture prints 5 in the hit points circle (read from the Nightmare proxy picture).",
+      "source": "picture 906502.A (hallofbeorn-resources Journey-in-the-Dark-Nightmare/Slab-bearer.jpg)"
+    },
+    {
+      "match": {
+        "code": "904409"
+      },
+      "set": {
+        "questPoints": 6
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Protect the Flanks no quest points. The Nightmare proxy picture prints a quest points box of 6, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904409.A (hallofbeorn-resources The-Battle-of-Carn-Dum-Nightmare/Protect-the-Flanks.jpg)"
+    },
+    {
+      "match": {
+        "code": "904410"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Rally the Fighters no quest points. The Nightmare proxy picture prints a quest points box of 8, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904410.A (hallofbeorn-resources The-Battle-of-Carn-Dum-Nightmare/Rally-the-Fighters.jpg)"
+    },
+    {
+      "match": {
+        "code": "904411"
+      },
+      "set": {
+        "questPoints": 6
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Sever the Head no quest points. The Nightmare proxy picture prints a quest points box of 6, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904411.A (hallofbeorn-resources The-Battle-of-Carn-Dum-Nightmare/Sever-the-Head.jpg)"
+    },
+    {
+      "match": {
+        "code": "904509"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest The Witch-king's Gift no quest points. The Nightmare proxy picture prints a quest points box of 8, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904509.A (hallofbeorn-resources The-Dread-Realm-Nightmare/The-Witch-king's-Gift.jpg)"
     },
     {
       "match": {
@@ -4163,6 +4223,16 @@
     },
     {
       "match": {
+        "code": "903403"
+      },
+      "set": {
+        "victory": 1
+      },
+      "reason": "Hall of Beorn lists no Victory for Swarms of Mosquitoes. The Nightmare proxy picture prints Victory 1 on it.",
+      "source": "read from the Nightmare proxy picture, scan 903403.A, data/printed/nightmare.json"
+    },
+    {
+      "match": {
         "code": "903709"
       },
       "set": {
@@ -4200,6 +4270,158 @@
       },
       "reason": "read from the Nightmare proxy picture: Hall of Beorn lists no quest points for the Nightmare side quest Gather Your Courage. The picture prints a quest points box of 8, so progress can be placed on it as a quest card.",
       "source": "scan 903927.A, data/printed/nightmare.json"
+    },
+    {
+      "match": {
+        "code": "904008"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Forced Off Track no quest points. The Nightmare proxy picture prints a quest points box of 8 and Victory 10, so progress can be placed on it and it can be defeated. Read from the Nightmare proxy picture.",
+      "source": "scan 904008.A (data/printed/nightmare.json)"
+    },
+    {
+      "match": {
+        "code": "904108"
+      },
+      "set": {
+        "questPoints": 9
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Raid Golfimbul's Vault no quest points. The Nightmare proxy picture prints a quest points box of 9 and Victory 10, so progress can be placed on it and it can be defeated. Read from the Nightmare proxy picture.",
+      "source": "scan 904108.A (data/printed/nightmare.json)"
+    },
+    {
+      "match": {
+        "code": "904210"
+      },
+      "set": {
+        "questPoints": 7
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Isolated no quest points. The Nightmare proxy picture prints a quest points box of 7 and Victory 10, so progress can be placed on it and it can be defeated. Read from the Nightmare proxy picture.",
+      "source": "scan 904210.A (data/printed/nightmare.json)"
+    },
+    {
+      "match": {
+        "code": "904211"
+      },
+      "set": {
+        "questPoints": 15
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Rescue from the Trolls no quest points. The Nightmare proxy picture prints a quest points box of 15 and Victory 10, so progress can be placed on it and it can be defeated. Read from the Nightmare proxy picture.",
+      "source": "scan 904211.A (data/printed/nightmare.json)"
+    },
+    {
+      "match": {
+        "code": "904409"
+      },
+      "set": {
+        "questPoints": 6
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Protect the Flanks no quest points. The Nightmare proxy picture prints a quest points box of 6, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904409.A (hallofbeorn-resources The-Battle-of-Carn-Dum-Nightmare/Protect-the-Flanks.jpg)"
+    },
+    {
+      "match": {
+        "code": "904410"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Rally the Fighters no quest points. The Nightmare proxy picture prints a quest points box of 8, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904410.A (hallofbeorn-resources The-Battle-of-Carn-Dum-Nightmare/Rally-the-Fighters.jpg)"
+    },
+    {
+      "match": {
+        "code": "904411"
+      },
+      "set": {
+        "questPoints": 6
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Sever the Head no quest points. The Nightmare proxy picture prints a quest points box of 6, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904411.A (hallofbeorn-resources The-Battle-of-Carn-Dum-Nightmare/Sever-the-Head.jpg)"
+    },
+    {
+      "match": {
+        "code": "904509"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest The Witch-king's Gift no quest points. The Nightmare proxy picture prints a quest points box of 8, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904509.A (hallofbeorn-resources The-Dread-Realm-Nightmare/The-Witch-king's-Gift.jpg)"
+    },
+    {
+      "match": {
+        "code": "904606"
+      },
+      "set": {
+        "keywords": {
+          "sailingSuccess": 1
+        }
+      },
+      "reason": "The Nightmare proxy picture of Open Waters (Voyage Across Belegaer Nightmare) prints one Sailing success symbol in the bottom left corner of its text box; the source lists none (dcce.sailing-tests). Read from the Nightmare proxy picture.",
+      "source": "picture 904606.A (data/printed/nightmare.json, sailingSuccess)"
+    },
+    {
+      "match": {
+        "code": "904607"
+      },
+      "set": {
+        "keywords": {
+          "sailingSuccess": 1
+        }
+      },
+      "reason": "The Nightmare proxy picture of Shattered Sea (Voyage Across Belegaer Nightmare) prints one Sailing success symbol in the bottom left corner of its text box; the source lists none (dcce.sailing-tests). Read from the Nightmare proxy picture.",
+      "source": "picture 904607.A (data/printed/nightmare.json, sailingSuccess)"
+    },
+    {
+      "match": {
+        "code": "904609"
+      },
+      "set": {
+        "keywords": {
+          "sailingSuccess": 1
+        }
+      },
+      "reason": "The Nightmare proxy picture of Dreams of Númenor (Voyage Across Belegaer Nightmare) prints one Sailing success symbol in the bottom left corner of its text box; the source lists none (dcce.sailing-tests). Read from the Nightmare proxy picture.",
+      "source": "picture 904609.A (data/printed/nightmare.json, sailingSuccess)"
+    },
+    {
+      "match": {
+        "code": "904610"
+      },
+      "set": {
+        "keywords": {
+          "sailingSuccess": 1
+        }
+      },
+      "reason": "The Nightmare proxy picture of Raging Squall (Voyage Across Belegaer Nightmare) prints one Sailing success symbol in the bottom left corner of its text box; the source lists none (dcce.sailing-tests). Read from the Nightmare proxy picture.",
+      "source": "picture 904610.A (data/printed/nightmare.json, sailingSuccess)"
+    },
+    {
+      "match": {
+        "code": "902602"
+      },
+      "set": {
+        "victory": 3
+      },
+      "reason": "Hall of Beorn lacks the printed Victory 3 of Black Númenorean (The Blood of Gondor Nightmare #2). The Nightmare picture prints VICTORY 3, and the setup card 902601:A:3 needs the card in the victory display to win.",
+      "source": "scan 902602.A, data/printed/nightmare.json"
+    },
+    {
+      "match": {
+        "code": "902703"
+      },
+      "set": {
+        "engagementCost": 50,
+        "threat": 4,
+        "attack": 3,
+        "defense": 3,
+        "health": 4
+      },
+      "reason": "Hall of Beorn gives Orc Captor (The Morgul Vale Nightmare #3) the stats of Warrior of Nurn. The Nightmare picture prints Engagement cost 50, Threat 4, Attack 3, Defense 3 and 4 hit points.",
+      "source": "scan 902703.A, data/printed/nightmare.json"
     }
   ],
   "scenarioPiles": [

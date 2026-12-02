@@ -11,6 +11,7 @@ import { redirectProgress } from "../quest/blizzard.ts";
 import { pushEffectFrame } from "../../interpret/effect-frames.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
+import { leftoverToChosen } from "../pelargir/nightmare/leftover.ts";
 import { destroyCard, modifiedStat } from "../../core/keywords.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import { hasQuestPoints, isQuestCardType, printedOf, type PrintedCard } from "../../core/printed.ts";
@@ -37,7 +38,7 @@ function placingFirst(state: ScenarioState): boolean {
 // take it (takesProgressFirst) takes what it needs, when the players said so, and a full one is explored (rr.explored).
 // A location that must take it (`progressFirstRequired`: "progress must be placed on Mines of Moria before it can be placed on the current quest",
 // 142052:A:1) takes it from every placement; one that may (`takesProgressFirst`) takes what the players said, from questing only.
-export function progressFirstLocations(state: ScenarioState, amount: number, cards: ReadonlyMap<string, PrintedCard>, steps: EngineStep[], questing = true): { state: ScenarioState; remaining: number } {
+export function progressFirstLocations(state: ScenarioState, amount: number, cards: ReadonlyMap<string, PrintedCard>, steps: EngineStep[], questing = true, before?: ScenarioState): { state: ScenarioState; remaining: number } {
   const chosen = questing && placingFirst(state);
   let next = state;
   let remaining = amount;
@@ -58,7 +59,8 @@ export function progressFirstLocations(state: ScenarioState, amount: number, car
     remaining -= placed;
     if (location.progress + placed >= points) next = destroyCard(next, id, cards, steps, true);
   }
-  return { state: next, remaining };
+  // The Osgiliath Nightmare setup card sends what the active location could not take to the location the players chose (families/pelargir/nightmare/leftover.ts); inert unless its flag is held.
+  return before ? leftoverToChosen(before, next, remaining, cards, steps, questing) : { state: next, remaining };
 }
 
 function holderOf(state: ScenarioState): Modifier | undefined {

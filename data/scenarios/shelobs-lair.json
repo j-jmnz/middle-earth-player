@@ -185,5 +185,67 @@
     "dragnNormal": "Q0C.12",
     "dragnEasy": "E0C.12",
     "hobSlug": "Shelob's-Lair"
+  },
+  "nightmare": {
+    "setupCard": "907201",
+    "removed": [
+      {
+        "code": "144041",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "144047",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "144048",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "144051",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "907202",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "907203",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907204",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907205",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907206",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907207",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907208",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

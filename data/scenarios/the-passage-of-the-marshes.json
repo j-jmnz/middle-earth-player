@@ -151,5 +151,72 @@
     "dragnNormal": "Q0C.10",
     "dragnEasy": "E0C.10",
     "hobSlug": "The-Passage-of-the-Marshes"
+  },
+  "nightmare": {
+    "setupCard": "907001",
+    "removed": [
+      {
+        "code": "144016",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "144017",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "144021",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "144023",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "144025",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "907002",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907003",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907004",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "907005",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907006",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907007",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "907008",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

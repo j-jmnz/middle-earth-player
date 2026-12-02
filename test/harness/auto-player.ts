@@ -5,6 +5,7 @@ import { heroPays } from "../../src/rules/player/payments.ts";
 import { playsOntoHost, printedOf, type Sphere } from "../../src/rules/core/printed.ts";
 import { costPayer, costSphere } from "../../src/rules/player/usage.ts";
 import { distinctRule } from "../../src/rules/families/costs/pay.ts";
+import { resourcesLocked } from "../../src/rules/families/pelargir/spending.ts";
 import { firstShares, sharesReady, toPayments } from "../../src/play/choice/pay.ts";
 import type { EngineStep, LegalIntent, PlayerIntent } from "../../src/rules/core/intents.ts";
 import { hideCommitLimit } from "../../src/rules/families/nightmare/guards.ts";
@@ -50,7 +51,7 @@ export function paymentsFor(state: ScenarioState, ctx: ReduceContext, seat: numb
   const forCard = ability ? undefined : cardId;
   const pools = (state.seats[seat]?.heroes ?? []).flatMap((heroId) => {
     const held = state.cards[heroId]?.resources ?? 0;
-    return held > 0 && heroPays(state, heroId, sphere, ctx, forCard) ? [{ heroId, max: held }] : [];
+    return held > 0 && !resourcesLocked(state, heroId) && heroPays(state, heroId, sphere, ctx, forCard) ? [{ heroId, max: held }] : [];
   });
   const shares = firstShares({ total: cost, exact: true, pools, distinct: ability ? undefined : distinctRule(state, cardId, ctx) });
   return sharesReady(shares, cost, true) ? toPayments(shares) : null;

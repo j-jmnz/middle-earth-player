@@ -109,6 +109,16 @@ const VERBS = [
   // A constant marker (read by the response window, rules/families/nightmare/uncancelable.ts): while the source is in play and its record holds, no Response cancels the card (`card`: the whole revealed card, faq.cancel-encounter-card), its When Revealed effects (`whenRevealed`, faq.cancel-encounter-effect)
   // or its Shadow effect (`shadow`), of an encounter card with this `trait` (any card with none) ("Weather cards cannot be canceled", 903815:A:2; "'when revealed' effects cannot be canceled", 903924:A:1). It does nothing when run.
   z.strictObject({ verb: z.literal("Uncancelable"), trait: z.string().min(1).optional(), card: z.literal(true).optional(), whenRevealed: z.literal(true).optional(), shadow: z.literal(true).optional() }),
+  // The enemy in play, in the staging area or engaged, with the highest current Defense becomes the picked card; the first player chooses among a tie (rr.first-player). Nothing is picked with no enemy in play ("the enemy in play with the highest Defense", 901901:A:2).
+  z.strictObject({ verb: z.literal("PickHighestDefense"), ...when }),
+  // All the progress tokens on the last picked card move to the source card ("Move all progress tokens from that enemy to Harbor Brute", 901903:A:1). Nothing moves with no progress there.
+  z.strictObject({ verb: z.literal("MoveProgressToSelf"), ...when }),
+  // The topmost enemy with the Trait in the encounter discard pile returns to play engaged with the actor, the player the event happened to, and is not revealed ("return the topmost Brigand enemy in the encounter discard pile to play, engaged with that player", 901904:A:1).
+  // Nothing happens with none there.
+  z.strictObject({ verb: z.literal("ReturnFromDiscardEngaged"), trait: z.string().min(1), ...when }),
+  // A shadow effect: the damage this attack deals beyond the remaining hit points of the character it damages is assigned to a Ranger objective in play, the staging area included ("Excess damage ... must be assigned to a Ranger objective in play", 902006:A:2). The record picks the
+  // objective first (the defending player chooses among those in play); with none picked the first found takes it. An undefended attack has no excess. Read as the damage is dealt, in families/defense/excess.ts.
+  z.strictObject({ verb: z.literal("ExcessToRanger"), ...when }),
 ] as const;
 
 const TRIGGERS = [
@@ -144,9 +154,18 @@ const FLAGS = [
   "attackOnlyTitle",
   // On a card, until the end of the round: a card with the modifier's source's title dealt it damage this round (DamageOncePerRound, 900704:A:1).
   "damagedByTitle",
+  // On "table": archery damage assigned to a character goes on that character until it is destroyed or no damage is left: one character takes the assignment, the points over its hit points are assigned again ("you must continue assigning archery damage to that
+  // character until that character is destroyed or there is no more archery damage to assign", 902005:A:2). Read by combat.ts assignArchery and legal.ts distributeReason through families/nightmare/heirs.ts.
+  "archeryFocus",
+  // On "table": the Battleground locations in play are recipients of archery damage beside the characters ("Damage from each round's archery total may be assigned to Battleground locations, as well as characters", 902102:A:2). Read by combat.ts archeryRecipients.
+  "archeryToBattleground",
+  // On an attacking enemy until the end of the attack: all the combat damage of the attack goes to the card in play that holds `takesChosenDamage`, whoever it was assigned to ("Damage dealt by Orc Saboteur's attacks must be assigned to a Battleground location in play, if able", 902103:A:1).
+  // On the card the defending player chose: it takes that damage. Read by defense/damage.ts damageGoesTo through families/nightmare/heirs.ts.
+  "damageToChosen",
+  "takesChosenDamage",
   // On an enemy: it has Regenerate X for the amount held, besides the printed keyword ("Attached enemy gets +1 Attack and gains Regenerate 4", 906507:A:1; dwd.regenerate). Read by regenerateEnemies (rules/families/encounter/regenerate.ts). An enemy that loses all keywords loses it too.
   "regenerate",
-  // On "table": a hero lying in a discard pile cannot leave it, by any effect ("Each hero in each player's discard pile cannot leave the discard pile", 906501:A:2). Read by the pick filter and ShuffleDiscardIntoDeck (rules/families/nightmare/discard-lock.ts).
+  // On "table": a hero lying in a discard pile cannot leave it, by any effect ("Each hero in each player's discard pile cannot leave the discard pile", 906501:A:2). Read by the pick filter and ShuffleDiscardIntoDeck (rules/families/nightmare/pick.ts).
   "heroesDiscardLocked",
   // On a location: when it leaves its seat's active slot (separate stages) the card notes that seat (`CardInstance.leftArea`, core/zones.ts leaveActive), for MoveToLeftArea of an explored location ("add it to the staging area to the left", 906604:A:2).
   "remembersArea",

@@ -161,7 +161,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   PutSetAsideInPlay: [{ verb: "PutSetAsideInPlay", name: "Iârion", to: "lastPlayer" }, { verb: "PutSetAsideInPlay", name: "Calaerion", withCard: "Dream-chaser" }],
   AttachRandomBurden: [{ verb: "AttachRandomBurden", codes: ["10168", "10169"], to: "self" }],
   MoveToHero: [{ verb: "MoveToHero", most: "damage" }],
-  AttachSelfToNamed: [{ verb: "AttachSelfToNamed", name: "Thaurdir", outOfPlay: true }],
+  AttachSelfToNamed: [{ verb: "AttachSelfToNamed", name: "Thaurdir", outOfPlay: true, discardIfNone: true }],
   MoveDamageTo: [{ verb: "MoveDamageTo", from: "self", to: "other", amount: 1 }],
   EndPhase: [{ verb: "EndPhase" }],
   PlaceLoggedDamageOn: [{ verb: "PlaceLoggedDamageOn", code: "10158" }],
@@ -336,6 +336,6 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   Delay: [{ verb: "Delay", until: "endOfRound", uncancelable: { kind: "firstPlayer" }, subject: "picked", instructions: [] }],
   AfterAttack: [{ verb: "AfterAttack", instructions: [] }],
   Repeat: [{ verb: "Repeat", times: 2, instructions: [] }],
-  ForEachPlayer: [{ verb: "ForEachPlayer", order: "lastFirst", instructions: [] }, { verb: "ForEachPlayer", order: "lastFirst", seats: "guardian", instructions: [] }, { verb: "ForEachPlayer", order: "lastFirst", limit: 2, instructions: [] }],
+  ForEachPlayer: [{ verb: "ForEachPlayer", order: "lastFirst", instructions: [] }, { verb: "ForEachPlayer", order: "lastFirst", seats: "guardian", instructions: [] }, { verb: "ForEachPlayer", order: "lastFirst", seats: "atStage", limit: 1, instructions: [] }, { verb: "ForEachPlayer", order: "lastFirst", limit: 2, instructions: [] }],
 };
 

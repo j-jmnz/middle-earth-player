@@ -161,5 +161,77 @@
     "dragnNormal": "Q04.6",
     "dragnEasy": "E04.6",
     "hobSlug": "Trouble-in-Tharbad"
+  },
+  "nightmare": {
+    "setupCard": "903301",
+    "removed": [
+      {
+        "code": "07038",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "07039",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "07041",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "08075",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "08078",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "08079",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "903302",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903303",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903304",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903305",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903306",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903307",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903308",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ]
   }
 }

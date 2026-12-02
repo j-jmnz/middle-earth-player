@@ -213,5 +213,77 @@
     "dragnNormal": "Q03.4",
     "dragnEasy": "E03.4",
     "hobSlug": "The-Steward's-Fear"
+  },
+  "nightmare": {
+    "setupCard": "902201",
+    "removed": [
+      {
+        "code": "05037",
+        "copies": 3,
+        "pile": "setAside"
+      },
+      {
+        "code": "05039",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06014",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "06020",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "902202",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "902203",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "902204",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902205",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902206",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902207",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902208",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902209",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902210",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ]
   }
 }

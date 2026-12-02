@@ -175,5 +175,80 @@
     "dragnNormal": "Q06.3",
     "dragnEasy": "E06.3",
     "hobSlug": "Raid-on-the-Grey-Havens"
+  },
+  "nightmare": {
+    "setupCard": "904801",
+    "removed": [
+      {
+        "code": "11037",
+        "copies": 1,
+        "pile": "quest"
+      },
+      {
+        "code": "11040",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "11046",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "11064",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "904803",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904804",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904805",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "904806",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "904807",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "904808",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "904809",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904810",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904811",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "questCards": [
+      "904802"
+    ]
   }
 }
