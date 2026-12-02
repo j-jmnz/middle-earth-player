@@ -448,7 +448,7 @@ function discardTarget(
   if (kind === "other" && !inPlay(state.cards[id]?.zone ?? "removed")) return state;
   // "Unique locations cannot be discarded from play by encounter card effects" (12193:B:1): the card holds the flag.
   if (flagged(state, id, "cannotBeDiscardedByEncounter") && isEncounterCardEffect(state, ctx.cards, focus.sourceId)) return state;
-  // "Locations with time counters on them cannot be discarded from play by player card effect" (903601:A:2): the location holds the flag while it has a counter.
+  // "Locations with time counters on them cannot be discarded from play by player card effect" (903601:A:2, 905407:A:1): the card holds the flag (a location only while it has a counter).
   if (flagged(state, id, "cannotBeDiscardedByPlayer") && focus.sourceId != null && isPlayerCardEffect(state, ctx.cards, focus.sourceId)) return state;
   if (how.destroy === true) {
     const instance = state.cards[id];

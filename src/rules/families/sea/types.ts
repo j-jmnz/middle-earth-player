@@ -15,8 +15,9 @@ export type SeaRoute = "corsair" | "victory" | "removed";
 // characters to commit (a Commit intent, or a Pass for none, which looks at nothing); the cards are looked at at once, and when they show Sailing
 // success symbols and the heading can still shift on-course the test waits at "shift": `looked` are the cards looked at (still on top of the
 // encounter deck, for the table to show), `left` the symbols not yet answered, each answered by choosing "shift" or "keep". With no symbol to
-// answer, or once the heading is back on Sun, it waits at "look": the same cards, one answer ("done") before they are discarded.
-export type SailingTest = { step: "ask" } | { step: "shift"; looked: readonly string[]; left: number } | { step: "look"; looked: readonly string[] };
+// answer, or once the heading is back on Sun, it waits at "look": the same cards, one answer ("done") before they are discarded. "forced": the cards looked at have been announced to the Forced effects that hear them
+// (`sailingLooked`, the Nightmare's starred cards) and the test goes on to count the symbols once those effects are done.
+export type SailingTest = { step: "ask" } | { step: "shift"; looked: readonly string[]; left: number } | { step: "look"; looked: readonly string[] } | { step: "forced"; looked: readonly string[] };
 
 // Where an enemy stood before a location held it out of play: the staging area, or engaged with this seat.
 export type HeldEnemy = { zone: "staging" | "engaged"; seat: number | null };
@@ -30,6 +31,8 @@ export type SeaState = {
   routes: Readonly<Record<string, SeaRoute>>;
   // The first player is choosing what to commit to this round's Sailing test.
   sailing?: SailingTest;
+  // The characters committed to the latest Sailing test, kept until the next one (families/sea/sailing-nightmare.ts).
+  committed?: readonly string[];
   // Enemies a location holds out of play, facedown under it, while it is the active location (families/sea/islet.ts): where each stood, to put it back.
   held?: Readonly<Record<string, HeldEnemy>>;
   // The Ship objectives that were exhausted when the settle sweep last looked, kept only in a game whose cards hear `shipExhausted` (families/sea/water.ts).

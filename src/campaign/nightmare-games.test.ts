@@ -71,6 +71,9 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "the-treachery-of-rhudaur": "angmar-awakened",
   "the-battle-of-carn-dum": "angmar-awakened",
   "the-dread-realm": "angmar-awakened",
+  "the-drowned-ruins": "dream-chaser",
+  "a-storm-on-cobas-haven": "dream-chaser",
+  "the-city-of-corsairs": "dream-chaser",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {

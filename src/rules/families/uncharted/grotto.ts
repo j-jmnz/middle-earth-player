@@ -11,6 +11,8 @@ import { queueEvent } from "../../windows/queue.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { heldAmount, updateCard } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
+import { markShort } from "../../interpret/effect-verbs.ts";
+import { moveCard } from "../../core/zones.ts";
 import { stage } from "./deck.ts";
 import { shuffleUnchartedDeck } from "./zone.ts";
 
@@ -64,4 +66,15 @@ export function flipDoubleSided(state: ScenarioState, instruction: Verb<"FlipDou
 /** ResolveActiveForced: the active location hears the end of the phase now, so its Forced effects (and Responses) for that moment resolve; no other card answers. */
 export function resolveActiveForced(state: ScenarioState, instruction: Verb<"ResolveActiveForced">): ScenarioState {
   return state.activeLocation ? queueEvent(state, { trigger: "endOfPhase", seat: null, phase: instruction.phase, cardId: state.activeLocation }) : state;
+}
+
+/** PutOnGrottoBottom: the last picked card (an Underwater location from the victory display) goes to the bottom of the Grotto deck, Grotto side up and bare of tokens ("return an Underwater location from the victory display to the bottom of the Grotto deck, Grotto side faceup",
+ * 905209:A:2). Nothing picked (none in the display) is a part of the effect that did not resolve, so what follows "Then" is not attempted (rr.then). */
+export function putOnGrottoBottom(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {
+  const id = refCard(state, "picked", frameScope(state, focus.seat, focus.sourceId));
+  if (!id || !state.cards[id] || state.cards[id]?.zone !== "victory") return markShort(state, ctx);
+  const above = (state.uncharted?.deck ?? []).filter((other) => other !== id);
+  const moved = moveCard(state, id, { zone: "unchartedDeck" });
+  // Moving into the deck shuffles it; the card goes to the bottom of the deck as it was, and the seed is left as it was.
+  return moved.uncharted ? { ...moved, seedCursor: state.seedCursor, uncharted: { ...moved.uncharted, deck: [...above, id] } } : moved;
 }

@@ -8,7 +8,7 @@ import { frameScope, refCard } from "../../interpret/amounts.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { updateCard } from "../../core/state.ts";
+import { flagged, updateCard } from "../../core/state.ts";
 import { attachTo, moveCard, unhost } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 
@@ -24,6 +24,8 @@ export function attachGuard(state: ScenarioState, instruction: Extract<Instructi
   if (!guardId || !objectiveId || !guard || !objective || guardId === objectiveId) return state;
   if (objective.zone !== "staging" || printedOf(ctx.cards, objective.code).type !== "objective") return state;
   if (guard.zone !== "staging" && guard.zone !== "engaged") return state;
+  // "Raider Flagship cannot guard objectives" (905301:A:3).
+  if (flagged(state, guardId, "cannotGuard")) return state;
   // The objective's own guards are detached first and stay in the staging area as the cards they are (900401:A:2).
   const freed = instruction.replaceGuards ? objective.attachments.filter((id) => id !== guardId && detached.cards[id]?.guard === true).reduce((current, id) => unhost(current, id), detached) : detached;
   return guardWith(freed, guardId, objectiveId, instruction.stayEngaged === true);

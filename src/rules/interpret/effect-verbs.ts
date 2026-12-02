@@ -162,7 +162,7 @@ export function placeProgress(state: ScenarioState, id: string, amount: number, 
   const placed = redirected.remaining;
   if (placed <= 0) return redirected.state;
   steps.push({ kind: "progress", targetId: id, amount: placed, cause: currentCause(steps, UNATTRIBUTED), ...(placedBy != null ? { seat: placedBy } : {}) });
-  const next = notePlaced(updateCard(redirected.state, id, { progress: location.progress + placed }), id, placed);
+  const next = notePlaced(updateCard(redirected.state, id, { progress: location.progress + placed }), id, placed, ctx.cards);
   // Under Exploration a location with progress equal to its quest points is not explored; it remains in play (dcce.exploration).
   if (points == null || location.progress + placed < points || exploring(next)) return next;
   const explored = destroyCard(next, id, ctx.cards, steps, true);

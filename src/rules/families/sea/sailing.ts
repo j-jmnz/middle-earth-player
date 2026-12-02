@@ -19,6 +19,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import { committedTo, committedToSailing } from "../stormcaller/commit.ts";
 import { headingIs, shiftHeading } from "./heading.ts";
 import { tester } from "./sailing-legal.ts";
+import { announceShift, holdForLooked, noteCommitted } from "./sailing-nightmare.ts";
 import type { SailingTest } from "./types.ts";
 
 /** The main quest has the Sailing keyword (dcce.sailing). */
@@ -102,6 +103,7 @@ export function performSailing(state: ScenarioState, ids: readonly string[], ctx
     if (next.cards[id]?.zone === "heroes") next = committedToSailing(next, tester(next), id);
   }
   next = committedTo(next, tester(next), count);
+  next = noteCommitted(next, ids, ctx);
   // 3. As many cards from the top of the encounter deck as characters, and the additional cards a card in play says to look at ("look at 2 additional cards",
   // 11050:A:1); a deck too short is first shuffled with its discard pile.
   count += Math.max(0, heldAmount(next, "table", "sailingLook"));
@@ -110,6 +112,9 @@ export function performSailing(state: ScenarioState, ids: readonly string[], ctx
     next = shuffleDiscardIn(next);
   }
   const looked = next.encounterDeck.slice(0, count);
+  // A card whose starred Forced effect hears the looked-at cards is told before the symbols are counted (sailing-nightmare.ts).
+  const held = holdForLooked(next, looked, ctx);
+  if (held) return held;
   // 4. Each Sailing success symbol allows one shift on-course.
   const symbols = sailingSymbols(next, looked, ctx.cards).counted;
   if (looked.length === 0) return finish(next, looked, ctx);
@@ -118,7 +123,7 @@ export function performSailing(state: ScenarioState, ids: readonly string[], ctx
 }
 
 // The cards looked at stay on the deck, face up for the table, until the first player answers Done.
-function askLookDone(state: ScenarioState, looked: readonly string[]): ScenarioState {
+export function askLookDone(state: ScenarioState, looked: readonly string[]): ScenarioState {
   const sea = state.sea;
   if (!sea) return state;
   return { ...state, sea: { ...sea, sailing: { step: "look", looked } }, window: { kind: "choose", seat: tester(state), options: ["done"] }, activeSeat: tester(state), passed: [] };
@@ -130,7 +135,7 @@ export function chooseLookDone(state: ScenarioState, ctx: ReduceContext): Scenar
   return test?.step === "look" ? finish(state, test.looked, ctx) : state;
 }
 
-function askShift(state: ScenarioState, looked: readonly string[], left: number): ScenarioState {
+export function askShift(state: ScenarioState, looked: readonly string[], left: number): ScenarioState {
   const sea = state.sea;
   if (!sea) return state;
   return { ...state, sea: { ...sea, sailing: { step: "shift", looked, left } }, window: { kind: "choose", seat: tester(state), options: ["shift", "keep"] }, activeSeat: tester(state), passed: [] };
@@ -140,7 +145,7 @@ function askShift(state: ScenarioState, looked: readonly string[], left: number)
 export function chooseShift(state: ScenarioState, optionId: string, ctx: ReduceContext): ScenarioState {
   const test = state.sea?.sailing;
   if (test?.step !== "shift") return state;
-  const shifted = optionId === "shift" ? shiftHeading(state, "onCourse") : state;
+  const shifted = optionId === "shift" ? announceShift(shiftHeading(state, "onCourse"), ctx, true) : state;
   const left = test.left - 1;
   if (left <= 0) return finish(shifted, test.looked, ctx);
   if (headingIs(shifted, "onCourse")) return askLookDone(shifted, test.looked);

@@ -37,6 +37,7 @@ import { engagedContributors } from "./engaged-threat.ts";
 import { arrivalFace, orderedNext } from "../families/quest/order.ts";
 import { caughtUp } from "../families/stormcaller/values.ts";
 import { islandTravelTo } from "../families/island/travel.ts";
+import { cancelQuestProgress } from "../families/sea/bridge.ts";
 import { reduceQuestProgress } from "../families/angmar/progress.ts";
 import { currentSideQuest, mainQuestBarred, placeOnCurrentSideQuest } from "../families/wilderland/night-quest.ts";
 import { replaceStageProgress } from "./progress-replaced.ts";
@@ -259,9 +260,9 @@ export function putOnStage(from: ScenarioState, stageId: string, wanted: number,
   // "Progress cannot be placed on the main quest." (17079:A:2): no main quest card takes any, whatever places it; a side quest that is the current quest still does.
   if (mainQuestBlocked(from)) return from;
   // Progress that would be placed on a quest card first fills the sponges in the staging area (Forbidden Descent, 10101:A:1).
-  const { state, remaining: absorbed } = absorbFirst(from, stageId, wanted, cards, steps);
-  // Each Orc Grunts in play reduces the progress placed on the current quest by 1 (10130:A:2).
-  const amount = reduced ? reduceQuestProgress(state, absorbed) : absorbed;
+  const { state: absorbedState, remaining: absorbed } = absorbFirst(from, stageId, wanted, cards, steps);
+  // Each Orc Grunts in play reduces the progress placed on the current quest by 1 (10130:A:2); Umbar Bridge cancels the first X of the round (905405:A:1).
+  const { state, amount } = reduced ? cancelQuestProgress(absorbedState, reduceQuestProgress(absorbedState, absorbed)) : { state: absorbedState, amount: absorbed };
   const stage = state.cards[stageId];
   if (!stage) return state;
   const advancing = points != null && canAdvance(state);

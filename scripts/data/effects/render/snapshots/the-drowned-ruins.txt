@@ -103,7 +103,7 @@ Scenario piles that place cards with no record (quest: 12092 The Grotto; quest: 
   12093:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the set-aside card with code 12094 becomes the active location (not traveling: no Travel effect, nothing hears "traveled"); a location already active returns to the staging area, unless a second active location slot is free
-    - the Stormcaller Elite card in play titled "Captain Sahír" (its objective ally side) turns to its enemy side in the staging area, faceup and without tokens, and attacks the first player now, dealt a shadow card as an attack outside the combat phase is; the effect goes on once the attack is over
+    - the Stormcaller Elite card in play titled "Captain Sahír" (its objective ally side) turns to its enemy side in the staging area, faceup and without tokens, and attacks the first player now, dealt a shadow card as an attack outside the combat phase is; while the table holds attacksEachPlayer it attacks each later player in turn order too, one attack after another; the effect goes on once the attacks are over
     - when the attack in progress ends:
       - the card in play titled "Captain Sahír" and the cards attached to it leave the game, and none is announced as leaving play, so no "if it leaves play" ability triggers (the campaign pool is left alone)
       - for each player, first player first:

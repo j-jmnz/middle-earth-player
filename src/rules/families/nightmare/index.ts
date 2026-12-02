@@ -69,7 +69,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "NotCanceledBy":
       return state;
     case "SetAsideFromDeck":
-      return setAsideFromDeck(state, instruction.code);
+      return setAsideFromDeck(state, instruction.code, instruction.deckOnly === true);
     case "ShuffleEachIntoPile":
       return shuffleEachIntoPile(state, instruction);
     case "Uncancelable":
@@ -267,9 +267,9 @@ function revealedWithoutWhenRevealed(before: ScenarioState, ctx: ReduceContext):
 }
 
 // SetAsideFromDeck: each copy in the encounter deck or its discard pile goes out of play, set aside facedown (906401:A:2).
-function setAsideFromDeck(state: ScenarioState, code: string): ScenarioState {
+function setAsideFromDeck(state: ScenarioState, code: string, deckOnly = false): ScenarioState {
   let next = state;
-  for (const id of [...state.encounterDeck, ...state.encounterDiscard]) {
+  for (const id of deckOnly ? state.encounterDeck : [...state.encounterDeck, ...state.encounterDiscard]) {
     if (state.cards[id]?.code !== code) continue;
     next = updateCard(moveCard(next, id, { zone: "setAside" }), id, { face: "down", controller: null });
   }

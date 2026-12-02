@@ -36,7 +36,8 @@ const VERBS = [
   z.strictObject({ verb: z.literal("FlipElite"), name: z.string().min(1), to: z.enum(["firstPlayer", "lastPlayer"]), ...when }),
   // "Captain Sahír flips to his enemy side (removing all tokens) and makes an immediate attack against the first player" (12093:A:1): the Stormcaller Elite card in play with this title (its objective ally side) turns to its
   // enemy side in the staging area, faceup and without tokens, and attacks the first player now, dealt a shadow card as an attack outside the combat phase is. The effect goes on once the attack is over.
-  z.strictObject({ verb: z.literal("FlipEliteAndAttack"), name: z.string().min(1), ...when }),
+  // While the table holds `attacksEachPlayer` (the Drowned Ruins Nightmare, 905201:A:3) he attacks each player in turn order, the first player first, one attack after another; `seat` is engine use: the player of a later attack.
+  z.strictObject({ verb: z.literal("FlipEliteAndAttack"), name: z.string().min(1), seat: z.number().int().min(0).optional(), ...when }),
   // "Search the encounter deck, discard pile and all play areas for each encounter card from the Corsair Raiders encounter set and remove each of those cards from the game" (12040:B:1): every
   // card of the set in the encounter deck, the encounter discard pile, the staging area, a player's engaged enemies, the active location and the cards attached to them leaves the game.
   // With `setAsideOnly` only the cards of the set still set aside leave the game: a card an earlier effect put into the deck, the discard pile or play is part of the encounter deck by then and stays ("Remove the Mountains of Shadow encounter set", 17158:A:1; hrd.removed-from-the-game, hrd.multiple-encounter-sets).

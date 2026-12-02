@@ -213,7 +213,7 @@ Scenario piles that place cards with no record (quest: 132071 A Warm Welcome; qu
 132051:A:1 (front): When Revealed: Attach to the hero with the most resources without Dragon-Spell attached. (Counts as a Condition attachment with the text: "Attached hero gets -1 Willpower for each resource in its resource pool. Forced: When attached hero spends resources, attached hero takes X damage. X is equal to the number of resources spent.")
   132051:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose hero (any player controls) chosen by the first player, with no attachment named "Dragon-Spell" [also {"mostResources":true}]
+    - choose hero (any player controls) holding the most resource tokens of those (ties: the chooser decides), chosen by the first player, with no attachment named "Dragon-Spell"
     - this card attaches to the picked card (any number of copies may be attached to one card)
   132051:constant:1: Constant
     - this card counts as a Condition attachment while it is attached
@@ -314,4 +314,4 @@ Scenario piles that place cards with no record (quest: 132071 A Warm Welcome; qu
     - one set-aside card with code 132040 joins the staging area (it is not revealed)
     - the players return to stage 2 of the quest deck (side B: the stage comes back as if just beginning, with no progress; the progress on the active location and every other card stay; no When Revealed or Setup resolves again)
 
-(rendered pieces: 195 by template, 4 as JSON)
+(rendered pieces: 196 by template, 3 as JSON)

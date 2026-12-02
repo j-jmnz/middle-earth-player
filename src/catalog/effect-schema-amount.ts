@@ -84,6 +84,8 @@ export const amountExprSchema = z.strictObject({
   // Plus the number of cards the campaign card's Setup let the players choose ("X is plus 1 for each of those copies", 11182:A:2): 0 in a game whose Setup chose none.
   plusChosen: z.literal(true).optional(),
   limit: z.number().int().min(0).optional(),
+  // The allies, ship objectives included, the acting player committed to the latest Sailing test ("raise each player's threat by 1 for each ally he or she committed to that test", 905404:A:2). Read by the sea family (src/rules/families/sea/sailing-nightmare.ts).
+  sailingAllies: z.literal(true).optional(),
   // The number of enemies grappled with locations in the staging area ("equal to the number of enemies grappled with locations in the staging area", 12055:A:2; src/rules/families/grapple/values.ts).
   grappled: z.literal(true).optional(),
   // The locations in play (in the staging area or active) with no enemy grappled with them ("for each location in play that is not grappled", 905008:A:1; src/rules/families/grapple/values.ts).
