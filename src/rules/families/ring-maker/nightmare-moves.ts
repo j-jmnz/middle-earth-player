@@ -10,6 +10,7 @@ import { inPlay, livingSeats } from "../../core/state.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
 import { dealOneShadow, type ReduceContext } from "../../interpret/interpret.ts";
 import { engageEnemy, engageWith } from "../../quest/quest.ts";
+import { lastPicked } from "../../interpret/player-verbs.ts";
 import { askTarget } from "../../windows/choices.ts";
 import { effectData, moveEncounter } from "../encounter/moves.ts";
 import { holdsTimeCounter, removeTimeCounterFrom } from "../angmar/time.ts";
@@ -63,16 +64,16 @@ function enemiesWithTime(state: ScenarioState, ctx: ReduceContext): string[] {
   return Object.values(state.cards).filter((card) => inPlay(card.zone) && printedOf(ctx.cards, card.code).type === "enemy" && holdsTimeCounter(state, card.id, ctx)).map((card) => card.id);
 }
 
-/** RemoveAllEnemyTime: every time counter comes off every enemy in play, one at a time, so each enemy whose last counter goes hears it and each removal is heard (the heal of Sacred Forest). */
+/** RemoveAllEnemyTime: every time counter comes off the enemy the last Pick chose, one at a time, so each removal is heard and an enemy whose last counter goes hears it (the heal of Sacred Forest, 903205:A:1); a picked card with no counter changes nothing. */
 export function removeAllEnemyTime(state: ScenarioState, ctx: ReduceContext): ScenarioState {
+  const id = lastPicked(state);
   let next = state;
-  for (const id of enemiesWithTime(state, ctx)) {
-    for (let left = state.cards[id]?.resources ?? 0; left > 0; left -= 1) next = removeTimeCounterFrom(next, id, ctx);
-  }
+  if (state.cards[id] == null || !enemiesWithTime(state, ctx).includes(id)) return state;
+  for (let left = state.cards[id]?.resources ?? 0; left > 0; left -= 1) next = removeTimeCounterFrom(next, id, ctx);
   return next;
 }
 
-/** Whether the Travel cost RemoveAllEnemyTime cannot be paid: no enemy in play holds a time counter (a cost with no potential to change the game state, rr.cost). */
+/** Whether the Travel cost RemoveAllEnemyTime cannot be paid: no enemy in play holds a time counter (a cost with no potential to change the game state, rr.cost; the Pick before it finds none then too). */
 export function removeAllEnemyTimeUnpayable(state: ScenarioState, instruction: Instruction, ctx: ReduceContext): boolean {
   return instruction.verb === "RemoveAllEnemyTime" && enemiesWithTime(state, ctx).length === 0;
 }

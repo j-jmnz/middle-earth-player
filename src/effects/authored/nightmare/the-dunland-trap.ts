@@ -68,9 +68,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "903106:constant:1", cardCode: "903106", lines: ["903106:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "cannotTakeDamage", amount: 1, until: "whileSourceInPlay", holders: STAGED_DUNLAND }] },
   { id: "903106:travel:1", cardCode: "903106", lines: ["903106:A:2"], timing: "travel", instructions: [{ verb: "DealShadowInPlay", trait: "Dunland" }] },
 
-  // 903107 Boar Clan Assault. A:1: each engaged enemy makes an immediate attack; with no attack made it gains surge. A:2 (Shadow): each enemy engaged with the defending player gets +1 Attack until the end of the phase.
+  // 903107 Boar Clan Assault. A:1: each engaged enemy makes an immediate attack; with no attack made it gains surge. A:2 (Shadow): each enemy engaged with the defending player gets +1 Attack until the end of the phase, read live (an enemy that engages him later in the phase gets it too).
   { id: "903107:whenRevealed:1", cardCode: "903107", lines: ["903107:A:1"], timing: "whenRevealed", instructions: [{ verb: "ImmediateAttackEach" }, { verb: "GainSurge", when: { kind: "noneReturned" } }] },
-  { id: "903107:shadow:1", cardCode: "903107", lines: ["903107:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfPhase", holders: MY_ENGAGED_ENEMY }] },
+  { id: "903107:shadow:1", cardCode: "903107", lines: ["903107:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfPhase", target: "engagedEnemies" }] },
 
   // 903108 Stalked by Dunlendings. A:1: each player draws 1 card (the draws are heard after the effect); until the end of the round the total Threat in the staging area is raised by the cards in the first player's hand, read live. A:2 (Shadow): the topmost enemy of the encounter discard pile is put into play engaged with the defending player and is dealt a shadow card.
   { id: "903108:whenRevealed:1", cardCode: "903108", lines: ["903108:A:1"], timing: "whenRevealed", holdsEvents: true, instructions: [EACH_PLAYER([{ verb: "Draw", amount: 1 }]), { verb: "ModifyStat", stat: "firstHandThreat", amount: 1, until: "endOfRound", target: "table" }] },

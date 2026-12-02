@@ -82,7 +82,7 @@ const VERBS = [
   z.strictObject({ verb: z.literal("EngageEachDiscarded"), ...when }),
   // "Wolf Spirit engages the player who controls Key of the Wolf or is engaged with Wolf's Guardian, if able" (903202:A:2 to 903204:A:2): the source Spirit engages a player who has a hero holding the Key with this animal's Trait or an engaged Guardian with it; the first player chooses between two; nothing happens with none or when the Spirit is engaged with one already.
   z.strictObject({ verb: z.literal("EngageSeatOfKeyOrGuardian"), animal: z.enum(["Boar", "Wolf", "Raven"]), ...when }),
-  // "Remove each time counter from an enemy in play to travel here" (903205:A:2), a Travel cost: every time counter comes off every enemy in play, one at a time (each removal and each last counter is heard). With no counter on any enemy the cost cannot be paid (rr.cost).
+  // "Remove each time counter from an enemy in play to travel here" (903205:A:2), a Travel cost: every time counter comes off the enemy the Pick before it chose (the first player's choice of an enemy in play with a counter), one at a time (each removal and each last counter is heard). With no counter on any enemy the cost cannot be paid (rr.cost).
   z.strictObject({ verb: z.literal("RemoveAllEnemyTime"), ...when }),
   // "While Dark Pathway is the active location, the first treachery card without the printed surge keyword revealed during the quest phase gains surge" (903306:A:1), a constant marker: the first treachery the encounter deck reveals in a quest phase that prints no surge gains it while the marker holds. Read as the card is revealed (families/ring-maker/nightmare-bars.ts); the run does nothing.
   z.strictObject({ verb: z.literal("FirstTreacheryWithoutSurgeSurges") }),

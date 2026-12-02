@@ -181,10 +181,10 @@ describe("143040:A:2 Postern Door", () => {
     for (const instruction of record.instructions) done = { state: runInstruction(done.state, instruction, { seat: 0, sourceId: door.id }, ctxOf(), []) };
     const enemy = staged(table, "143036");
     const later = spawn(done.state, "q1", { zone: "heroes", seat: 0 });
-    const reason = familyAttackReason(later.state, enemy, printedOf(cardsOf(), "q1"), printedOf(cardsOf(), "143036"), later.id);
+    const reason = familyAttackReason(later.state, enemy, printedOf(cardsOf(), "q1"), printedOf(cardsOf(), "143036"), later.id, cardsOf());
     expect(reason).not.toBeNull();
     const over = { ...later.state, modifiers: later.state.modifiers.filter((modifier) => modifier.stat !== "cannotDeclareAttacks") };
-    expect(familyAttackReason(over, enemy, printedOf(cardsOf(), "q1"), printedOf(cardsOf(), "143036"), later.id)).toBeNull();
+    expect(familyAttackReason(over, enemy, printedOf(cardsOf(), "q1"), printedOf(cardsOf(), "143036"), later.id, cardsOf())).toBeNull();
   });
 });
 

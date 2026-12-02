@@ -65,16 +65,7 @@ describe("EngageSeatOfKeyOrGuardian (903202:A:2)", () => {
   });
 });
 
-describe("RemoveAllEnemyTime (903205:A:2)", () => {
-  it("takes every time counter off every enemy in play", () => {
-    const t = tableFromLayout(TRIALS, { staging: [{ code: RAVEN_GUARDIAN, resources: 3 }], engaged: [{ code: "08040", resources: 2 }] });
-    // Not settled: a Guardian whose last counter goes puts its counters on again (its own Forced effect), which the settle would run.
-    const done = runInstruction({ ...t.state, mode: "stopped" }, { verb: "RemoveAllEnemyTime" }, { seat: 0, sourceId: null }, t.ctx, []);
-    expect(done.cards[idOf(done, RAVEN_GUARDIAN)]?.resources).toBe(0);
-    expect(done.cards[idOf(done, "08040")]?.resources).toBe(0);
-    expect((done.pendingEvents ?? []).filter((event) => event.trigger === "lastTimeCounterRemoved")).toHaveLength(2);
-  });
-
+describe("RemoveAllEnemyTime (903205:A:2; the picked enemy is the first player's choice, a row in the scenario's nightmare.test.ts)", () => {
   it("cannot be paid while no enemy in play holds a time counter", () => {
     const empty = tableFromLayout(TRIALS, { staging: [SACRED_FOREST, RAVEN_GUARDIAN] });
     expect(travelCostUnpayable(empty.state, empty.ctx, idOf(empty.state, SACRED_FOREST))).toBe(true);
@@ -102,11 +93,11 @@ describe("Cursed Burden and Trial of Ancestors (903207:A:2, 903208:A:1)", () => 
     const barred = addModifier(t.state, hero, "burden", "keyTraitBar", 1, "endOfGame");
     const enemy = printedOf(t.cards, WOLVES_GUARDIAN);
     const printedHero = printedOf(t.cards, barred.cards[hero]?.code ?? "");
-    expect(attackBar(t.state, enemyId, printedHero, enemy, hero)).toBeNull();
-    expect(attackBar(barred, enemyId, printedHero, enemy, hero)).not.toBeNull();
+    expect(attackBar(t.state, enemyId, printedHero, enemy, hero, t.cards)).toBeNull();
+    expect(attackBar(barred, enemyId, printedHero, enemy, hero, t.cards)).not.toBeNull();
     const defending = { ...barred, pendingAttack: { enemyId, seat: 0 } as unknown as NonNullable<typeof barred.pendingAttack> };
     expect(defenseBar(defending, printedHero, t.cards, hero)).not.toBeNull();
-    expect(attackBar(barred, enemyId, printedHero, printedOf(t.cards, RAVEN_GUARDIAN), hero)).toBeNull();
+    expect(attackBar(barred, enemyId, printedHero, printedOf(t.cards, RAVEN_GUARDIAN), hero, t.cards)).toBeNull();
   });
 
   it("bars a non-unique character from attacking an enemy of the current trial's Key animal; a hero is unique", () => {
@@ -116,7 +107,7 @@ describe("Cursed Burden and Trial of Ancestors (903207:A:2, 903208:A:1)", () => 
     const key = idOf(t.state, KEY_OF_THE_WOLF);
     const marked = addModifier({ ...t.state, modifiers: [...t.state.modifiers, { instanceId: "table", sourceId: "ancestors", stat: "trialKeyBar" as const, amount: 1, until: "endOfGame" as const }] }, key, t.state.questStage ?? "", "trialKey", 1, "endOfGame");
     const enemy = printedOf(t.cards, WOLVES_GUARDIAN);
-    expect(attackBar(marked, idOf(marked, WOLVES_GUARDIAN), { ...printedOf(t.cards, "ally"), isUnique: false }, enemy, ally)).not.toBeNull();
-    expect(attackBar(marked, idOf(marked, WOLVES_GUARDIAN), { ...printedOf(t.cards, marked.cards[hero]?.code ?? ""), isUnique: true }, enemy, hero)).toBeNull();
+    expect(attackBar(marked, idOf(marked, WOLVES_GUARDIAN), { ...printedOf(t.cards, "ally"), isUnique: false }, enemy, ally, t.cards)).not.toBeNull();
+    expect(attackBar(marked, idOf(marked, WOLVES_GUARDIAN), { ...printedOf(t.cards, marked.cards[hero]?.code ?? ""), isUnique: true }, enemy, hero, t.cards)).toBeNull();
   });
 });

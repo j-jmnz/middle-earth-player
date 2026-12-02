@@ -33,7 +33,10 @@ export const traitedEnemies = (trait: string): ClassHolder => `${TRAITED_ENEMIES
 // The characters one seat controls, now and entering play later ("each character you control gets -1 Willpower, -1 Attack, and -1 Defense until the end of the round", 145028:A:2): the holder is `ownCharacters:` and the seat.
 const OWN_CHARACTERS = "ownCharacters:";
 export const ownCharacters = (seat: number): ClassHolder => `${OWN_CHARACTERS}${seat}`;
-export type ClassHolder = typeof ALLIES_CLASS | typeof CHARACTERS_CLASS | typeof STAGING_CLASS | typeof STAGING_LOCATIONS_CLASS | typeof ENEMIES_CLASS | typeof DAMAGED_CHARACTERS_CLASS | typeof QUESTING_CHARACTERS_CLASS | `enemies:${string}` | `locationsInPlay:${string}` | `stagingCards:${string}` | `ownCharacters:${number}`;
+// The enemies in an engagement area with one seat, now and engaging later ("Each enemy engaged with you gets +1 Attack until the end of the phase", 903107:A:2; faq.lasting-effects): the holder is `engagedEnemies:` and the seat. A staging enemy that is only considered engaged is not held.
+const ENGAGED_ENEMIES = "engagedEnemies:";
+export const engagedEnemies = (seat: number): ClassHolder => `${ENGAGED_ENEMIES}${seat}`;
+export type ClassHolder = typeof ALLIES_CLASS | typeof CHARACTERS_CLASS | typeof STAGING_CLASS | typeof STAGING_LOCATIONS_CLASS | typeof ENEMIES_CLASS | typeof DAMAGED_CHARACTERS_CLASS | typeof QUESTING_CHARACTERS_CLASS | `enemies:${string}` | `locationsInPlay:${string}` | `stagingCards:${string}` | `ownCharacters:${number}` | `engagedEnemies:${number}`;
 
 export const isTraitedStaging = (id: string): boolean => id.startsWith(TRAITED_STAGING);
 export const isTraitedLocations = (id: string): boolean => id.startsWith(TRAITED_LOCATIONS);
@@ -43,7 +46,7 @@ export const isTraitedEnemies = (id: string): boolean => id.startsWith(TRAITED_E
 
 // Whether a modifier's holder id names a class of cards rather than one card.
 export function isClassHolder(id: string): id is ClassHolder {
-  return id === ALLIES_CLASS || id === CHARACTERS_CLASS || id === STAGING_CLASS || id === STAGING_LOCATIONS_CLASS || id === ENEMIES_CLASS || id === DAMAGED_CHARACTERS_CLASS || id === QUESTING_CHARACTERS_CLASS || isTraitedEnemies(id) || isTraitedStaging(id) || isTraitedLocations(id) || id.startsWith(OWN_CHARACTERS);
+  return id === ALLIES_CLASS || id === CHARACTERS_CLASS || id === STAGING_CLASS || id === STAGING_LOCATIONS_CLASS || id === ENEMIES_CLASS || id === DAMAGED_CHARACTERS_CLASS || id === QUESTING_CHARACTERS_CLASS || isTraitedEnemies(id) || isTraitedStaging(id) || isTraitedLocations(id) || id.startsWith(OWN_CHARACTERS) || id.startsWith(ENGAGED_ENEMIES);
 }
 
 /** Whether the card has a Trait now, the ones it gained included (hasTrait, interpret/conditions.ts): the caller that has the printed cards builds it. Without one a class named by a Trait reads the printed Traits. */
@@ -63,6 +66,7 @@ export function heldBy(modifier: { instanceId: string }, instance: CardInstance,
   if (modifier.instanceId === ENEMIES_CLASS) return cardTypeOf(instance, printed) === "enemy";
   if (isTraitedEnemies(modifier.instanceId)) return cardTypeOf(instance, printed) === "enemy" && traited(modifier.instanceId.slice(TRAITED_ENEMIES.length));
   if (modifier.instanceId.startsWith(OWN_CHARACTERS)) return instance.controller === Number(modifier.instanceId.slice(OWN_CHARACTERS.length)) && (instance.zone === "heroes" || isCharacterType(printed));
+  if (modifier.instanceId.startsWith(ENGAGED_ENEMIES)) return instance.zone === "engaged" && instance.controller === Number(modifier.instanceId.slice(ENGAGED_ENEMIES.length)) && cardTypeOf(instance, printed) === "enemy";
   if (modifier.instanceId === QUESTING_CHARACTERS_CLASS) return instance.committed && (instance.zone === "heroes" || isCharacterType(printed));
   if (modifier.instanceId === DAMAGED_CHARACTERS_CLASS) return instance.damage > 0 && (instance.zone === "heroes" || isCharacterType(printed));
   return modifier.instanceId === CHARACTERS_CLASS && (instance.zone === "heroes" || isCharacterType(printed));
