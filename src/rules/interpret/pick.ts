@@ -2,7 +2,7 @@
 import { pileOf } from "../core/piles.ts";
 import { consideredEngagedSeats } from "../core/engaged.ts";
 import { discardLockedFor } from "../families/angmar/lock.ts";
-import { heroLockedInDiscard, highestToughness } from "../families/nightmare/pick.ts";
+import { heroLockedInDiscard, highestToughness, shadowCardsLocked } from "../families/nightmare/pick.ts";
 import { captiveIds } from "../families/captives/values.ts";
 import type { Instruction, PickSpec } from "../../catalog/boundary.ts";
 
@@ -440,7 +440,7 @@ function candidatesOf(
     if (spec.attachedTo && spec.controlled && instance.controller == null) return false;
     // Only an attachment a player may discard is offered for one (141071:A:2): a Permanent card on a hero is not.
     if (spec.type === "attachment" && !counting && printedOf(ctx.cards, instance.code).keywords.permanent && (state.cards[instance.host ?? ""]?.zone === "heroes" || state.cards[instance.host ?? ""]?.captive === true)) return false;
-    if ((playerEffect && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId))) || heroLockedInDiscard(state, id, ctx)) return false;
+    if ((playerEffect && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId))) || heroLockedInDiscard(state, id, ctx) || (playerEffect && spec.hasShadow && shadowCardsLocked(state))) return false;
     // "Immune to non-Master card effects": a card without that Trait cannot choose or affect it (families/misc/guards.ts).
     if (!counting && immuneToSource(state, id, sourceId, ctx)) return false;
     return matchesPick(state, id, spec, at, ctx);

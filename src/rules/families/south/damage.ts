@@ -88,5 +88,5 @@ export function countDiscarded(state: ScenarioState, count: number): ScenarioSta
 export function noneDiscarded(state: ScenarioState, condition: Condition): boolean | null {
   if (condition.kind !== "noneDiscarded") return null;
   const data = effectData(state);
-  return (data?.discardedCount ?? 0) === 0 && (data?.discardedFromDecks ?? []).length === 0;
+  return (data?.discardedCount ?? 0) === 0 && (condition.fromPlay === true || (data?.discardedFromDecks ?? []).length === 0);
 }

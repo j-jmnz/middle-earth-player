@@ -42,7 +42,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // The running effect has returned fewer than `than` cards (ReturnFromDiscard `treacheries` counts the treachery cards only, ShuffleEncounterDiscard `alsoVictory` the cards that went back): "If this effect returned less than 2 Snow treachery cards" (04020:A:1), "If you reshuffled at least two locations" (04018:A:1, with `not`). Read by the encounter family.
   z.strictObject({ kind: z.literal("returnedBelow"), than: z.number().int().positive() }),
   // The running effect has discarded no card with DiscardEach ("If no cards are discarded by this effect, ~ gains surge", 12106:A:1). Read by src/rules/families/south/damage.ts.
-  z.strictObject({ kind: z.literal("noneDiscarded") }),
+  // `fromPlay`: only the cards DiscardEach discards count, not the ones DiscardFromDeck takes from a deck ("If no attachments are discarded from play by this effect", 904406:A:1).
+  z.strictObject({ kind: z.literal("noneDiscarded"), fromPlay: z.literal(true).optional() }),
   // The acting player is the last player: the one to the first player's right, the only player of a solo game ("attacking the last player", 03035:A:2; dcce.last-player). Read by the sea family (families/sea/index.ts).
   z.strictObject({ kind: z.literal("lastPlayer") }),
   // The Embassy from the Dark Tower's pair the running effect is on (EmbassyNext): `pair`, there is one (its player card still lies faceup); `playable`, its player card can be played at no cost by its owner now (146072:B:1). Read by src/rules/families/black-gate/embassy.ts.
@@ -285,6 +286,10 @@ const atomSchema = z.discriminatedUnion("kind", [
   // At most `max` other copies of the source card were played from the hand this round ("if this is the first time you
   // played a copy of ~ this round"); a card played again counts its earlier play. `you`: only the actor's plays count.
   z.strictObject({ kind: z.literal("copiesPlayedThisRound"), max: z.number().int().min(0), you: z.boolean().optional() }),
+  // The actor played at most `max` event cards from the hand this round, the one just played counted ("The first time you play an event card each round", 904502:A:1). Read by the nightmare family.
+  z.strictObject({ kind: z.literal("eventsPlayedThisRound"), max: z.number().int().min(0) }),
+  // The side quest with the title `quest` was defeated this game: a card that flipped over when it was defeated shows the Clue and notes the quest it was (`CardInstance.other`), in play or not ("each side quest that was not defeated", 904301:A:3). Read by the nightmare family.
+  z.strictObject({ kind: z.literal("sideQuestDefeated"), quest: z.string().min(1) }),
   // The actor's heroes with a resource icon that pays `sphere` (every player's, with `group`) hold at least `min` resources
   // ("the players as a group may spend 2 Leadership resources").
   z.strictObject({ kind: z.literal("resources"), min: z.number().int().positive(), sphere: z.enum(["leadership", "tactics", "spirit", "lore", "fellowship"]).optional(), group: z.boolean().optional() }),

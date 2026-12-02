@@ -302,8 +302,18 @@ function defendingPlayer(state: ScenarioState, sourceId: string | null): number 
 // The seats a RaiseThreat raises: the host's controller for `hostController`, the seats the actor names for the multi-seat words, else the one seat.
 function raisedSeats(state: ScenarioState, who: Extract<Instruction, { verb: "RaiseThreat" }>["who"], actor: number, hostController: number | null | undefined): number[] {
   if (who === "hostController" || who === "defendingPlayer") return [hostController ?? actor];
+  if (who === "pickedController") return hostController == null ? [] : [hostController];
   if (who === "eachSeat" || who === "picked" || who === "eventSeat") return seatsFor(state, who, actor);
   return [seatFor(state, who, actor)];
+}
+
+// The seat that controls the card: its controller, or the seat whose hero it is.
+function controllerSeat(state: ScenarioState, id: string): number | null {
+  const card = state.cards[id];
+  if (!card) return null;
+  if (card.controller != null) return card.controller;
+  const seat = state.seats.findIndex((one) => one.heroes.includes(id));
+  return seat < 0 ? null : seat;
 }
 
 export function raiseFor(
@@ -318,7 +328,7 @@ export function raiseFor(
   const host = who === "hostController" ? state.cards[hostOf(state, focus.sourceId) ?? ""] : undefined;
   if (who === "hostController" && host?.controller == null) return state;
   // The defending player: the player the source enemy is engaged with (rr.defending-player).
-  const seats = raisedSeats(state, who, focus.seat, who === "defendingPlayer" ? defendingPlayer(state, focus.sourceId) : host?.controller);
+  const seats = raisedSeats(state, who, focus.seat, who === "defendingPlayer" ? defendingPlayer(state, focus.sourceId) : who === "pickedController" ? controllerSeat(state, lastPicked(state)) : host?.controller);
   const amount = instruction.amount == null ? 1 : resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
   let next = state;
   for (const seat of seats) {

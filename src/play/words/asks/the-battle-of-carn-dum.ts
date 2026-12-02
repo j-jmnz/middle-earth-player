@@ -27,4 +27,24 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   ...DETERMINATION_ASKS,
   ...POOL_BOON_ASKS,
   ...LOOT_BOON_ASKS,
+
+  // Nightmare deck (904401 to 904411). 904403:A:1 (Forced): with 3 shadow cards dealt to it they are all discarded and each player discards an ally he controls. 904403:A:2 (Shadow): raise your threat by 4, or discard an ally you control.
+  "904403:forced:1 @1.0 Pick": { owned: true, note: "Thaurdir's Elite holds 3 shadow cards. Choose an ally you control to discard.", verb: "Discard" },
+  "904403:shadow:1 @0 threat": { label: "Raise your threat by 4" },
+  "904403:shadow:1 @0 ally": { label: "Discard an ally you control" },
+  "904403:shadow:1 @0.ally.0 Pick": { owned: true, note: "Thaurdir's Elite: choose an ally you control to discard.", verb: "Discard" },
+
+  // 904404:A:2 (Travel): each player deals 2 damage to a character he controls to travel here.
+  "904404:travel:1 @0 AssignDamage": { owned: true, note: "Stronghold Tower: to travel here, choose a character you control to take 2 damage.", verb: "Assign" },
+
+  // 904405:A:1 (Forced after it is explored): it is dealt as a shadow card to the enemy in the staging area with the lowest engagement cost; the first player chooses among a tie.
+  "904405:forced:1 @0 Pick": { note: "Gates of Carn Dûm: enemies in the staging area tie for the lowest engagement cost. Choose the enemy it is dealt to as a shadow card.", verb: "Deal" },
+
+  // 904407:A:1 (When Revealed): the first player deals 1 shadow card to each enemy in the staging area, or searches the encounter deck and discard pile for a side quest and adds it to the staging area.
+  "904407:whenRevealed:1 @0 shadows": { label: "Deal 1 shadow card to each enemy in the staging area" },
+  "904407:whenRevealed:1 @0 search": { label: "Search the encounter deck and discard pile for a side quest and add it to the staging area" },
+  "904407:whenRevealed:1 @0.search.0 SearchMove": { note: "Howling of Wargs: choose a side quest from the encounter deck or discard pile to add to the staging area. The encounter deck is shuffled after.", verb: "Add" },
+
+  // 904409:A:2 (Forced at the end of the combat phase): the first player assigns X damage among characters in play, X the shadow cards dealt to enemies in the staging area.
+  "904409:forced:1 @0 AssignDamage": { note: "Protect the Flanks: assign {x} damage among characters in play, one for each shadow card dealt to an enemy in the staging area ({left} left).", bind: { x: { shadowCardsStaged: true } }, verb: "Assign" },
 };

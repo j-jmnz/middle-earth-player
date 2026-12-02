@@ -36,6 +36,7 @@ export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
   "progressPlaced",
   "progressPlacedShared",
   "progressPlacedHere",
+  "sideQuestProgressPlaced",
   "questProgressPlaced",
   "stageProgressPlaced",
   "questProgressPhase",

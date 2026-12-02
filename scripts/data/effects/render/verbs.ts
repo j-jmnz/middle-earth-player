@@ -326,8 +326,8 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
   DiscardShadowOf: (i) => ({ text: `discard ${i.all === true ? "each shadow card" : "a shadow card"} dealt to ${cardRef(i.target ?? "picked")}`, read: ["target", "all"] }),
   FlipTwoSided: (i) => ({ text: `the card with code ${str(i.front)} or ${str(i.back)} in play is flipped to show the other of the two, where it lies, with its damage, tokens, shadow cards and attachments`, read: ["front", "back"] }),
   DealShadowInPlay: (i) => ({
-    text: i.target === undefined ? `each ${typeof i.trait === "string" ? `${i.trait} ` : ""}enemy in play (in the staging area or engaged) is dealt 1 shadow card from the encounter deck (in a Travel line this is a cost: the players cannot travel unless the encounter deck holds a card for each of them)` : `${cardRef(i.target)} is dealt 1 shadow card from the encounter deck, wherever it is`,
-    read: ["target", "trait"],
+    text: i.target === undefined ? `each ${typeof i.trait === "string" ? `${i.trait} ` : ""}enemy ${i.scope === "staging" ? "in the staging area" : i.scope === "engaged" ? "engaged with the acting player" : "in play (in the staging area or engaged)"}${i.notAttacked === true ? ", other than the attacker and any enemy that has attacked this phase," : ""} is dealt 1 shadow card from the encounter deck (in a Travel line this is a cost: the players cannot travel unless the encounter deck holds a card for each of them)` : `${cardRef(i.target)} is dealt 1 shadow card from the encounter deck, wherever it is`,
+    read: ["target", "trait", "scope", "notAttacked"],
   }),
   SetStat: (i) => ({ text: `${i.target === "host" ? "the card this one is attached to" : "this card"}: stat ${str(i.stat)} is set to ${str(i.value)}, overriding every other modifier of it`, read: ["stat", "value", "target"] }),
   DestroyHighestCostAlly: () => ({ text: "the ally with the highest printed cost among every player's allies in play (no printed cost or X counts 0; the first player chooses among ties) is destroyed, and is the picked card in its owner's discard pile", read: [] }),
