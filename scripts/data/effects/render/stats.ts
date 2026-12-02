@@ -38,6 +38,7 @@ export const untilWords = (until: unknown): string => STAT_UNTIL[str(until)] ?? 
 const TARGET_STAT: Readonly<Record<string, string>> = {
   stagingCards: "every enemy and location in the staging area, now and arriving there later while the effect lasts",
   stagingLocations: "every location in the staging area, now and arriving there later while the effect lasts",
+  damagedStagingLocations: "every damaged location in the staging area, now and when damaged later while the effect lasts (a healed one, or one that leaves the staging area, loses it)",
   locationsInPlay: "every location in play (staging area or active) with the trait, now and arriving later while the effect lasts",
   heroes: "every hero in play",
   enemies: "every enemy in play, staged or engaged, now and entering later while the effect lasts",
@@ -64,6 +65,9 @@ const STAT_NOTE: Readonly<Record<string, string>> = {
   ...INVESTIGATION_STAT_NOTES,
   ...PELARGIR_STAT_NOTES,
   ...FLAG_NOTES,
+  progressPlacementCap: " (each placement of progress on the card is cut to this number, whoever places it; a card in the staging area only, the active location is not cut)",
+  treacheryUncancelable: " (the When Revealed and Shadow effects of a treachery card cannot be canceled; canceling the whole card, as a player card says, is not barred)",
+  cannotBeDiscardedByPlayer: " (a player card effect cannot discard it from play; an encounter card effect and a rule still can)",
   cannotLeaveStaging: " (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect)",
   cannotBeEngaged: " (no player engages it: not optionally, not by an engagement check, not by an effect)",
   blankText: " (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay)",

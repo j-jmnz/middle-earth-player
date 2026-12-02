@@ -27,7 +27,7 @@ const STAGE_3_LAST = "this stage goes back to the quest deck, losing its progres
 // Celebrimbor's Secret: both stages trigger every Scour effect in play when the last counter goes, and put 3 counters back (08122:B:2, 08123:B:2).
 const SCOUR_LAST = "each Scour effect in play is triggered, and 3 time counters return.";
 
-/** The standing rule of each stage of The Nîn-in-Eilph, said first on its dial so the three stages with one name read apart (08095:B:3, 08096:B:3, 08097:B:3, 08098:B:3, 08099:B:3, 08100:B:3). */
+/** The standing rule of each stage of The Nîn-in-Eilph, said first on its dial so the three stages with one name read apart (08095:B:3, 08096:B:3, 08097:B:3, 08098:B:3, 08099:B:3, 08100:B:3, 903408:B:3, 903409:B:3). */
 const STANDING: Readonly<Record<string, string>> = {
   "08095": "Player card effects cannot gain resources or draw cards.",
   "08096": "Before committing characters to the quest, a player discards a card at random from his hand. With no card, he cannot commit.",
@@ -35,6 +35,8 @@ const STANDING: Readonly<Record<string, string>> = {
   "08098": "Each location in play gets +1 Threat.",
   "08099": "Each player readies at most 5 characters in the refresh phase.",
   "08100": "Each enemy in the staging area gets -20 engagement cost.",
+  "903408": "Allies enter play exhausted.",
+  "903409": "No When Revealed or Shadow effect of a treachery card can be canceled.",
   "08148": "Each location in the staging area gets +2 quest points, until it becomes the active location.",
   "08122": "Bellach is immune to player card effects and cannot be engaged.",
   "08123": "Bellach is immune to player card effects and cannot be engaged until this stage has at least 12 progress. At 12 or more the immunity is lifted.",
@@ -66,6 +68,8 @@ const LAST_COUNTER: Readonly<Record<string, string | ((levels: NewLevels) => str
   "08098": STAGE_3_LAST,
   "08099": STAGE_3_LAST,
   "08100": STAGE_3_LAST,
+  "903408": STAGE_2_LAST,
+  "903409": STAGE_3_LAST,
   "08101": "Ancient Marsh-dweller attacks each player in player order, and 2 time counters are placed on this stage.",
   "08147": "1 time counter comes off each location in play, and 3 time counters return.",
   "08148": "the top card of the Raven deck is revealed and added to the staging area, and 3 time counters return.",

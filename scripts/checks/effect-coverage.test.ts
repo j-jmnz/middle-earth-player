@@ -121,7 +121,7 @@ describe("effect coverage", () => {
 
   // A printed "Forced:" line that is a replacement effect ("When 3 or more damage would be placed on Revenant, place 2 damage instead") holds for as long as its card is in play, however
   // the card came into play, so a constant record owns it: a Forced trigger on one way in (added to the staging area, engaged) would miss the others. Named one by one, with the reason.
-  const REPLACEMENT_RECORDS: ReadonlySet<string> = new Set(["11181:constant:2"]);
+  const REPLACEMENT_RECORDS: ReadonlySet<string> = new Set(["11181:constant:2", "903501:constant:1"]);
 
   // A constant record that is no replacement effect: it raises the table flag that makes the engine announce an event, so the card's own Forced record can hear it. 05023:constant:1 is the other half of Harbor Storehouse's Forced line (05023:A:1):
   // the flag `noteDeckDiscards` makes the engine announce a card that leaves the top of the encounter deck (families/stormcaller/zone.ts, discardedFromDeck), held while the card is in play.

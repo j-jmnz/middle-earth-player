@@ -3,11 +3,11 @@
 import { describe, expect, it } from "vitest";
 
 import { cardMap, fixtureDefinition } from "./test-fixture.ts";
-import { addClassModifier, heldAmountByClass, traitedEnemies, traitedLocations, traitedStaging } from "./holder-classes.ts";
+import { addClassModifier, DAMAGED_STAGING_LOCATIONS_CLASS, heldAmountByClass, traitedEnemies, traitedLocations, traitedStaging } from "./holder-classes.ts";
 import { hasTrait } from "../interpret/conditions.ts";
 import { modifiedStat } from "./keywords.ts";
 import { definePrinted } from "./printed.ts";
-import { blankScenario, type ScenarioState } from "./state.ts";
+import { blankScenario, updateCard, type ScenarioState } from "./state.ts";
 import { spawn } from "./zones.ts";
 
 const raider = definePrinted({ code: "raider", name: "Raider", type: "enemy", traits: ["Orc"], attack: 2, defense: 1, health: 3, threat: 1, engagementCost: 30 });
@@ -52,5 +52,20 @@ describe("a class of cards named by a Trait reads the Traits a card has now", ()
     const held = addClassModifier(gains(base.state, base.id, "Harad"), traitedEnemies("Harad"), "effect", "archery", 2, "endOfRound");
     expect(heldAmountByClass(held, held.cards[base.id]!, raider, "archery", (trait) => hasTrait(held, base.id, trait, { effects: [], cards }))).toBe(2);
     expect(heldAmountByClass(held, held.cards[base.id]!, raider, "archery")).toBe(0);
+  });
+});
+
+describe("the damaged locations in the staging area are read live (903506:A:1, faq.lasting-effects)", () => {
+  it("holds a staged location while it has damage: damaged later it gains the Threat, healed or moved out of the staging area it loses it, and an enemy never has it", () => {
+    const place = spawn(table(), "shore", { zone: "staging" });
+    const enemy = spawn(place.state, "raider", { zone: "staging" });
+    const held = addClassModifier(enemy.state, DAMAGED_STAGING_LOCATIONS_CLASS, "effect", "threat", 1, "endOfPhase");
+    const threat = (state: ScenarioState, id: string): number => modifiedStat(state, state.cards[id]!, "threat", cards);
+    expect(threat(held, place.id)).toBe(1);
+    const damaged = updateCard(held, place.id, { damage: 1 });
+    expect(threat(damaged, place.id)).toBe(2);
+    expect(threat(updateCard(damaged, enemy.id, { damage: 1 }), enemy.id)).toBe(1);
+    expect(threat(updateCard(damaged, place.id, { damage: 0 }), place.id)).toBe(1);
+    expect(threat(updateCard(damaged, place.id, { zone: "activeLocation" }), place.id)).toBe(1);
   });
 });
