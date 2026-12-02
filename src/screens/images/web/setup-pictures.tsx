@@ -1,13 +1,15 @@
-// A campaign's pictures on the campaign setup screen of the web app (docs/design-system.md, Campaign setup): where they are ("Ready offline", "Pictures 40%") and the tap that starts or stops
-// that campaign's download. The hub's tile says the same words (campaign/hub-parts.canvaskit.tsx) but is one tap target that opens this screen.
+// A campaign's pictures on the campaign setup screen of the web app (docs/design-system.md, Campaign setup): where they are ("Ready offline", "First scenarios ready offline", "34% on this device") and the tap that starts or stops
+// that campaign's download. The hub's tile says it shorter (campaign/hub-parts.canvaskit.tsx, `statusWords`) and is one tap target that opens this screen.
 import { View } from "react-native";
 
 import { Label, ProgressBar, Section, TextButton } from "../../kit/chrome";
 import { startGroup, stopGroup } from "./controller";
-import { useCampaignStatus } from "./hooks";
+import { useCampaignStatus, useNoRoomNow } from "./hooks";
+import { NO_ROOM_LINE } from "./words";
 
 export function SetupPictures({ campaignId, name }: { campaignId: string; name: string }) {
-  const { progress, running, words } = useCampaignStatus(campaignId);
+  const { progress, running, setup } = useCampaignStatus(campaignId);
+  const noRoom = useNoRoomNow();
   const ready = progress.total > 0 && progress.held === progress.total;
   if (progress.total === 0) return null;
   const group = `campaign:${campaignId}`;
@@ -15,8 +17,13 @@ export function SetupPictures({ campaignId, name }: { campaignId: string; name: 
     <View testID="setup-pictures" className="gap-1">
       <Section title="Pictures" className="mt-4" />
       <Label tone="muted" testID="setup-pictures-status">
-        {words || "Not downloaded yet."}
+        {setup}
       </Label>
+      {noRoom ? (
+        <Label tone="danger" testID="setup-pictures-no-room">
+          {NO_ROOM_LINE}
+        </Label>
+      ) : null}
       {running ? <ProgressBar value={progress.held} max={progress.total} /> : null}
       {ready ? null : (
         <View className="-mx-3 items-start">

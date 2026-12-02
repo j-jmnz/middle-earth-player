@@ -1,7 +1,7 @@
 // The install steps for Safari on iOS in a tab (docs/architecture.md, Web app): a paper sheet on the stale sheet's frame, like the first-launch question about pictures
 // (images/web/ask-sheet.tsx, docs/design-system.md, Install steps). iOS shows no install prompt, so the sheet says the steps (Share, Add to Home Screen) and the cost of staying in the tab: Safari deletes
 // its games after a week away, and they do not move to the Home Screen app. Not now goes on in the tab; the steps are found again in Settings, Saves (install-group.tsx).
-// It comes before the pictures question, which waits for it (images/web/ask-sheet.tsx), so a new player never sees two sheets at once. Never on the table.
+// The pictures question (images/web/ask-sheet.tsx) is not asked in this tab at all, so a new player never sees two sheets at once. Never on the table.
 import { usePathname } from "expo-router";
 import { View } from "react-native";
 

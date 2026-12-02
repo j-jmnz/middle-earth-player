@@ -87,6 +87,15 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     ],
   },
   {
+    // A radio tile that can say a note as its hint (the header of radio-tile.canvaskit.tsx).
+    phone: "src/screens/kit/radio-tile.tsx",
+    web: "src/screens/kit/radio-tile.canvaskit.tsx",
+    edits: [
+      ["export function RadioTile({ selected, testID, label, onPress, className, children }: { selected: boolean; testID: string; label: string; onPress: () => void; className: string; children: ReactNode }) {", "export function RadioTile({ selected, testID, label, hint, onPress, className, children }: { selected: boolean; testID: string; label: string; hint?: string; onPress: () => void; className: string; children: ReactNode }) {"],
+      ["      accessibilityLabel={label}\n", "      accessibilityLabel={label}\n      accessibilityHint={hint}\n"],
+    ],
+  },
+  {
     // A scenario's scene that renders again when its file lands or goes (the header of art.canvaskit.tsx).
     phone: "src/screens/art/art.tsx",
     web: "src/screens/art/art.canvaskit.tsx",

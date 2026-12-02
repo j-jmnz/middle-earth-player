@@ -97,6 +97,21 @@ export function statusWords(progress: Progress, running: boolean, noRoom: boolea
   return keep === "stopped" ? `Pictures ${progress.percent}%, stopped` : `Pictures ${progress.percent}%`;
 }
 
+/**
+ * The line a campaign's setup screen shows under its Pictures heading, so it never repeats the heading: "Ready offline" when all of it is here, "First scenarios ready offline" when what the queue
+ * asked for (the scenarios of a briefing or a chosen campaign) is here and the rest is not, "Not downloaded yet." while nothing of it was asked for, else its share on the device; a download
+ * that is wanted while the page is offline says it waits for the network.
+ */
+export function setupWords(progress: Progress, askedReady: boolean, running: boolean, online: boolean, keep: Keep): string {
+  if (progress.total > 0 && progress.held === progress.total) return "Ready offline";
+  if (askedReady) return "First scenarios ready offline";
+  if (keep === "none" && progress.held === 0) return "Not downloaded yet.";
+  const share = `${progress.percent}% on this device`;
+  const wanted = running || keep === "kept";
+  if (wanted && !online) return `${share}. The download waits for the network.`;
+  return keep === "stopped" ? `${share}, stopped` : share;
+}
+
 /** The briefing's line when there is no network: how many of the scenario's cards have a picture that is not on the device, so that many are drawn as their text. Empty when all are here. */
 export function offlineBriefingLine(codes: readonly string[], has: (key: string) => boolean, held: ReadonlySet<string>): string {
   const absent = codes.filter((code) => has(code) && !held.has(code)).length;

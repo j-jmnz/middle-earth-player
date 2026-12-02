@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bytesOf, keysOfCode, keysOfCodes, missingOf, offlineBriefingLine, progressOf, removableKeys, roomFor, ROOM_MARGIN, scenarioCodes, sizeWords, statusWords } from "./plan";
+import { bytesOf, keysOfCode, keysOfCodes, missingOf, offlineBriefingLine, progressOf, removableKeys, roomFor, ROOM_MARGIN, scenarioCodes, setupWords, sizeWords, statusWords } from "./plan";
 
 const MAP = new Set(["a", "a.B", "a.scene", "b", "c"]);
 const has = (key: string) => MAP.has(key);
@@ -78,5 +78,31 @@ describe("sizeWords", () => {
     expect(sizeWords(10)).toBe("Under 1 MB");
     expect(sizeWords(30 * 1024 * 1024)).toBe("30 MB");
     expect(sizeWords(1.1 * 1024 * 1024 * 1024)).toBe("1.1 GB");
+  });
+});
+
+describe("setupWords", () => {
+  const half = progressOf(["a", "b"], new Set(["a"]));
+  const none = progressOf(["a", "b"], new Set());
+
+  it("never says Pictures again under the Pictures heading", () => {
+    for (const progress of [half, none, progressOf(["a"], new Set(["a"]))]) for (const keep of ["none", "kept", "stopped"] as const) expect(setupWords(progress, false, true, true, keep)).not.toMatch(/pictures/i);
+  });
+
+  it("says Ready offline for the whole campaign and First scenarios ready offline for what was asked", () => {
+    expect(setupWords(progressOf(["a", "b"], new Set(["a", "b"])), true, false, true, "kept")).toBe("Ready offline");
+    expect(setupWords(half, true, false, true, "kept")).toBe("First scenarios ready offline");
+  });
+
+  it("says Not downloaded yet. while nothing was asked for, else the share on the device", () => {
+    expect(setupWords(none, false, false, true, "none")).toBe("Not downloaded yet.");
+    expect(setupWords(half, false, true, true, "kept")).toBe("50% on this device");
+    expect(setupWords(half, false, false, true, "stopped")).toBe("50% on this device, stopped");
+  });
+
+  it("says the download waits for the network when one is wanted offline", () => {
+    expect(setupWords(half, false, true, false, "kept")).toBe("50% on this device. The download waits for the network.");
+    expect(setupWords(none, false, true, false, "kept")).toBe("0% on this device. The download waits for the network.");
+    expect(setupWords(half, false, false, false, "stopped")).toBe("50% on this device, stopped");
   });
 });
