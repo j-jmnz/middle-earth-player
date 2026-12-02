@@ -60,9 +60,9 @@ export const NIGHTMARE_DECKS: readonly NightmareDeckDef[] = [
   { set: "Voyage Across Belegaer Nightmare", prefix: "9046", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/01 - Voyage Across Belagaer", scenario: "voyage-across-belegaer" },
   { set: "The Fate of Númenor Nightmare", prefix: "9047", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/02 - The Fate of Númenor", scenario: "the-fate-of-numenor" },
   { set: "Raid on the Grey Havens Nightmare", prefix: "9048", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/03 - Raid on the Grey Havens", scenario: "raid-on-the-grey-havens" },
-  { set: "Flight of the Stormcaller Nightmare", prefix: "9049", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/01 - Flight of the Stormcaller" },
-  { set: "The Thing in the Depths Nightmare", prefix: "9050", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/02 - The Things in the Depths" },
-  { set: "Temple of the Deceived Nightmare", prefix: "9051", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/03 - Temple of the Deceived" },
+  { set: "Flight of the Stormcaller Nightmare", prefix: "9049", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/01 - Flight of the Stormcaller", scenario: "flight-of-the-stormcaller" },
+  { set: "The Thing in the Depths Nightmare", prefix: "9050", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/02 - The Things in the Depths", scenario: "the-thing-in-the-depths" },
+  { set: "Temple of the Deceived Nightmare", prefix: "9051", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/03 - Temple of the Deceived", scenario: "temple-of-the-deceived" },
   { set: "The Drowned Ruins Nightmare", prefix: "9052", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/04 - The Drowned Ruins" },
   { set: "A Storm on Cobas Haven Nightmare", prefix: "9053", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/05 - A Storm on Cobas Haven" },
   { set: "The City of Corsairs Nightmare", prefix: "9054", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/06 - The City of Corsairs" },
@@ -140,4 +140,15 @@ export const NIGHTMARE_CARD_PILES: Readonly<Record<string, "encounterDeck2" | "u
   // take the slots of the removed copies of their titles; these two have no original to replace, so they join the `unchartedDeck` pile (scans .cache/scans/9047*.A.jpg).
   "904707": "unchartedDeck",
   "904708": "unchartedDeck",
+  // The Thing in the Depths: 905006 to 905008 (Slithering Arm, Crashing Arm, Deep Maelstrom) bear The Thing in the Depths icon, a set the Setup
+  // sets aside (`encounterDeck2`); the Stormcaller, Corsair Raiders and Nightmare-set icons on 905002 to 905005 are the main deck's
+  // (scans .cache/pictures/9050*.A.jpg, docs/scenarios/dream-chaser.md, The Thing in the Depths).
+  "905006": "encounterDeck2",
+  "905007": "encounterDeck2",
+  "905008": "encounterDeck2",
+  // Temple of the Deceived: the setup card builds the Island Map from the six new "Edge of the Temple" locations (905102 to 905104, Uncharted,
+  // the same Edge side on their backs), so they are `islandMap` cards, not encounter cards (905101:A:2).
+  "905102": "islandMap",
+  "905103": "islandMap",
+  "905104": "islandMap",
 };

@@ -198,5 +198,72 @@
     "dragnNormal": "Q06.5",
     "dragnEasy": "E06.5",
     "hobSlug": "The-Thing-in-the-Depths"
+  },
+  "nightmare": {
+    "setupCard": "905001",
+    "removed": [
+      {
+        "code": "11065",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "12046",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "12052",
+        "copies": 1,
+        "pile": "encounterDeck2"
+      },
+      {
+        "code": "12053",
+        "copies": 1,
+        "pile": "encounterDeck2"
+      },
+      {
+        "code": "12054",
+        "copies": 1,
+        "pile": "encounterDeck2"
+      }
+    ],
+    "cards": [
+      {
+        "code": "905002",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "905003",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "905004",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "905005",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "905006",
+        "copies": 3,
+        "pile": "encounterDeck2"
+      },
+      {
+        "code": "905007",
+        "copies": 3,
+        "pile": "encounterDeck2"
+      },
+      {
+        "code": "905008",
+        "copies": 3,
+        "pile": "encounterDeck2"
+      }
+    ]
   }
 }
