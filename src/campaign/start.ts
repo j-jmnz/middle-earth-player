@@ -50,6 +50,15 @@ function stagesInDeckOrder(input: StartInput, definition: ScenarioDefinition, ef
   return [...new Set(questDeckCodes(input.scenario, input.difficulty, input.seatCount))].map((code) => known.get(code) ?? stageOf(code, effects));
 }
 
+// A stage's random set names only the stages this game's quest deck holds: the Nightmare stages listed in the base records (903408, 903409) stay out of a game that dealt no Nightmare deck.
+function stagesInDealtDeck(stages: ScenarioDefinition["stages"], deck: readonly string[]): ScenarioDefinition["stages"] {
+  return stages.map((stage) => {
+    const next = stage.randomNext;
+    if (!next || next.codes.every((code) => deck.includes(code))) return stage;
+    return { ...stage, randomNext: { ...next, codes: next.codes.filter((code) => deck.includes(code)) } };
+  });
+}
+
 // The printed stages, then the Nightmare quest cards after the last one.
 function stagesWithNightmareLast(input: StartInput, definition: ScenarioDefinition, effects: readonly Effect[]): ScenarioDefinition["stages"] {
   return [...definition.stages, ...(input.scenario.nightmare?.questCards ?? []).map((code) => stageOf(code, effects))];
@@ -136,6 +145,7 @@ export function buildStart(start: StartInput): StartScenario {
     const stages = replaces ? stagesInDeckOrder(input, definition, effects) : stagesWithNightmareLast(input, definition, effects);
     definition = { ...definition, nightmareCard: nightmare?.setupCard, stages };
   }
+  definition = { ...definition, stages: stagesInDealtDeck(definition.stages, questDeckCodes(input.scenario, input.difficulty, input.seatCount)) };
   return {
     seatCount: input.seatCount,
     seed: input.seed,

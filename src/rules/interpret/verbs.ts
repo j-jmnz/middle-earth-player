@@ -10,7 +10,7 @@ import { outOfPlayChoices, outOfPlayCopies } from "./search.ts";
 import { scheduleDelayed } from "../windows/delayed.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "./interpret.ts";
-import { destroyAndAnnounce, destroyCard, isEncounterCardEffect, modifiedStat, placeDamage, raiseThreat, releaseAttachments } from "../core/keywords.ts";
+import { destroyAndAnnounce, destroyCard, isEncounterCardEffect, isPlayerCardEffect, modifiedStat, placeDamage, raiseThreat, releaseAttachments } from "../core/keywords.ts";
 import { eliminateEmpties } from "../core/eliminate.ts";
 import { lastPicked, otherSeat, seatsFor } from "./player-verbs.ts";
 import { queueEvent } from "../windows/queue.ts";
@@ -438,6 +438,8 @@ function discardTarget(
   if (kind === "other" && !inPlay(state.cards[id]?.zone ?? "removed")) return state;
   // "Unique locations cannot be discarded from play by encounter card effects" (12193:B:1): the card holds the flag.
   if (flagged(state, id, "cannotBeDiscardedByEncounter") && isEncounterCardEffect(state, ctx.cards, focus.sourceId)) return state;
+  // "Locations with time counters on them cannot be discarded from play by player card effect" (903601:A:2): the location holds the flag while it has a counter.
+  if (flagged(state, id, "cannotBeDiscardedByPlayer") && focus.sourceId != null && isPlayerCardEffect(state, ctx.cards, focus.sourceId)) return state;
   if (how.destroy === true) {
     const instance = state.cards[id];
     return instance && inPlay(instance.zone) ? destroyAndAnnounce(state, instance, printedOf(ctx.cards, instance.code), ctx.cards, steps) : state;
