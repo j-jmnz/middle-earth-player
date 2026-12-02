@@ -158,6 +158,8 @@ export const pickSchema = z.strictObject({
   isHost: z.boolean().optional(),
   // Only the source card itself, among the cards that match: "After Soldier of Isengard attacks and destroys a character" is heard by the one copy that attacked (143036:A:2). Read by the fortress family.
   isSource: z.literal(true).optional(),
+  // Not the source card itself, among the cards that match: "each other Fornost location" (903923:A:1). Read by the nightmare family's pick hook.
+  notSource: z.literal(true).optional(),
   // A location that is an active location now (either slot), not one in the staging area (142021:B:2, 142027:A:1).
   active: z.boolean().optional(),
   // A hero with at least one resource in its pool; with at least this many (`minResources`).

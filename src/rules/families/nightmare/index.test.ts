@@ -1,13 +1,13 @@
 // Rules: mec109.hide-tests, mec109.hide-x, rr.attachment-cards, rr.search, rr.discard-pile-and-victory-display, rr.forced,
 // rr.quest-advancement, rr.in-play-and-out-of-play (data/rules/entries.json). What the nightmare family adds, run with the real records of
-// A Shadow of the Past Nightmare (src/effects/authored/nightmare/a-shadow-of-the-past.ts) on fixture cards under their codes. Each test
+// A Shadow of the Past Nightmare (src/effects/authored/nightmare/fellowship-of-the-ring/a-shadow-of-the-past.ts) on fixture cards under their codes. Each test
 // names the ledger line (data/printed/nightmare.json) it is for.
 import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
-import { AUTHORED_EFFECTS } from "../../../effects/authored/nightmare/a-shadow-of-the-past.ts";
-import { AUTHORED_EFFECTS as FORD_EFFECTS } from "../../../effects/authored/nightmare/flight-to-the-ford.ts";
-import { AUTHORED_EFFECTS as KNIFE_EFFECTS } from "../../../effects/authored/nightmare/a-knife-in-the-dark.ts";
+import { AUTHORED_EFFECTS } from "../../../effects/authored/nightmare/fellowship-of-the-ring/a-shadow-of-the-past.ts";
+import { AUTHORED_EFFECTS as FORD_EFFECTS } from "../../../effects/authored/nightmare/fellowship-of-the-ring/flight-to-the-ford.ts";
+import { AUTHORED_EFFECTS as KNIFE_EFFECTS } from "../../../effects/authored/nightmare/fellowship-of-the-ring/a-knife-in-the-dark.ts";
 
 import { syncConstants } from "../../interpret/constants.ts";
 import { pushCardEffects, pushEffectFrame } from "../../interpret/effect-frames.ts";

@@ -17,9 +17,9 @@ function codeVerb<const Verb extends string>(name: Verb) {
   return z.strictObject({ verb: z.literal(name), code: z.string().min(1), ...when });
 }
 
-// A card in the encounter deck or discard pile: by code, by trait, and by printed type ("each Nazgûl enemy", 141027:A:1).
+// A card in the encounter deck or discard pile: by code, by printed title (any code: a Nightmare deck's copy is another card of the title, "a copy of Cursed Dead", 903919:A:3), by trait, and by printed type ("each Nazgûl enemy", 141027:A:1).
 const searchSelector = {
-  code: z.string().min(1).optional(),
+  code: z.string().min(1).optional(), title: z.string().min(1).optional(),
   trait: z.string().min(1).optional(),
   // A card with any one of these traits ("an Orc, Troll, or Nazgûl enemy", 146073:A:1).
   traits: z.array(z.string().min(1)).min(2).optional(),
@@ -181,17 +181,17 @@ export const simpleVerbs = [
   // `who: firstPlayer`: the first player chooses the card ("The first player chooses X Tentacle enemies", rr.first-player; Rippling From Beneath 901508:A:2); the actor does otherwise.
   z.strictObject({ verb: z.literal("ShuffleIntoDeck"), ...searchSelector, each: z.literal(true).optional(), who: z.literal("firstPlayer").optional(), ...when }),
   // Finds a card in the encounter deck or discard pile and reveals it. `cost`: the search is a Travel cost the players must be able to pay, so it needs a card to find ("Travel: The first player searches ... for a Warg enemy", 10024:A:2; rr.travel); read by the angmar family. `to: "engaged"`: the enemy found is revealed and put into play engaged with the revealing player instead of staged ("reveal it, and put it into play engaged with you", 143065:A:2).
-  // `deckOnly`: the encounter deck alone is searched, not its discard pile ("Search the encounter deck for 1 copy of Prison Cell", 10039:A:2).
+  // `deckOnly`: the encounter deck alone is searched, not its discard pile ("Search the encounter deck for 1 copy of Prison Cell", 10039:A:2). `victory`: the victory display too ("search the encounter deck, discard pile and victory display for Rescue Iârion", 903702:A:1); a card found there was not revealed from the deck (09016:A:3).
   // A Shadow effect with it runs in a frame, as its reveal waits for the card's When Revealed ("Search the encounter deck for a treachery card ... and reveal it", 901807:A:2).
-  verbFlags(z.strictObject({ verb: z.literal("SearchReveal"), ...searchSelector, who: whoSchema, to: z.enum(["staging", "engaged"]).optional(), cost: z.literal(true).optional(), deckOnly: z.literal(true).optional(), ...when }), { runsInFrame: true }),
+  verbFlags(z.strictObject({ verb: z.literal("SearchReveal"), ...searchSelector, who: whoSchema, to: z.enum(["staging", "engaged"]).optional(), cost: z.literal(true).optional(), deckOnly: z.literal(true).optional(), victory: z.literal(true).optional(), ...when }), { runsInFrame: true }),
   // Finds a card in the encounter deck or discard pile and puts it out without revealing it. With `each`, every card that
   // matches goes ("add each Nazgûl enemy found to the staging area", 141027:A:1) and nobody chooses.
   verbFlags(z.strictObject({
     verb: z.literal("SearchMove"),
     ...searchSelector,
     // `engaged`: into play engaged with the player who searches ("put it into play engaged with you", 41013:A:1, 41024:A:1).
-    // `stormcallerArea`: into the Stormcaller's area ("add it to the Stormcaller's area", 12017:A:1; dcce.stormcallers-area).
-    to: z.enum(["staging", "engagedFirstPlayer", "engaged", "stormcallerArea"]),
+    // `encounterDiscard`: into the encounter discard pile, faceup ("places it in the encounter discard pile", 903919:A:3). `stormcallerArea`: into the Stormcaller's area ("add it to the Stormcaller's area", 12017:A:1; dcce.stormcallers-area).
+    to: z.enum(["staging", "engagedFirstPlayer", "engaged", "stormcallerArea", "encounterDiscard"]),
     each: z.boolean().optional(),
     // The encounter deck alone is searched, not its discard pile ("search the encounter deck for a Harad enemy", 144037:A:1; rr.search: the discard pile is searched only when the line says so).
     deckOnly: z.literal(true).optional(),
@@ -271,7 +271,7 @@ export const simpleVerbs = [
   // `keepShadows` (with `shadow: false`): the shadow cards the enemy already holds are not discarded first, so they all resolve in this attack ("do not deal it another shadow card for this attack", 10131:A:2).
   // `afterThis`: while the source enemy's attack is in progress the new attack is made once this one has ended ("makes an additional attack against you after this one", 143052:A:1); with no attack under way nothing happens. `blankBonus`: when the shadow card dealt for this attack has no shadow effect the attacking enemy gets this much Attack for the attack ("If Hunting Warg is dealt a shadow card with no shadow effect for this attack, it gets +2 Attack", 51037:A:1).
   // `target: subject`: the enemy the answered event is about, engaged with a player, attacks that player, not the source (a Forced effect of the quest stage, "it makes an immediate attack. Do not deal it a shadow card", 50607:B:2).
-  verbFlags(z.strictObject({ verb: z.literal("ImmediateAttack"), shadow: z.literal(false).optional(), keepShadows: z.literal(true).optional(), afterThis: z.literal(true).optional(), target: z.literal("subject").optional(), blankBonus: z.number().int().positive().optional(), ...when }), { runsInFrame: true }),
+  verbFlags(z.strictObject({ verb: z.literal("ImmediateAttack"), shadow: z.literal(false).optional(), keepShadows: z.literal(true).optional(), ownShadow: z.literal(true).optional(), afterThis: z.literal(true).optional(), target: z.literal("subject").optional(), blankBonus: z.number().int().positive().optional(), ...when }), { runsInFrame: true }),
   // The attack in progress counts as undefended, even if a defender was declared. `removeDefenders`: the defending characters are removed from combat first ("Remove all defending
   // characters from combat. This attack is considered undefended.", 00007:A:2): none of them defends, is announced as a defender or can be declared again.
   z.strictObject({ verb: z.literal("ConsiderUndefended"), removeDefenders: z.literal(true).optional(), ...when }),

@@ -17,7 +17,7 @@
 
 ## The Uruk-hai Nightmare
 
-Deck 9067 (`src/effects/authored/nightmare/the-uruk-hai.ts`). Every line of the deck has a record; the pictures were read against `data/cards/Nightmare.json` and match it. Readings:
+Deck 9067 (`src/effects/authored/nightmare/the-two-towers/the-uruk-hai.ts`). Every line of the deck has a record; the pictures were read against `data/cards/Nightmare.json` and match it. Readings:
 
 - Captives (906701:A:2): immune to player card effects, their own seat's too; the attachments and tokens on a Captive are not immune, only choosing it is barred (`literal`, `rr.immune`).
 - Mauhúr (906701:A:3, A:4): set aside out of play at Setup (`SetAsideFromDeck`); the Forced fires once, when the quest card turns to stage 2A (Rescue the Captives; the record reads the current stage, `stageIsCurrent`, because a quest card is in none of the zones a card filter reads), and adds him to the staging area without revealing him, so no When Revealed and no surge (`recommended`, agent recommendation: no source rules on it; https://rulespal.com/lotr-nightmare-the-treason-of-saruman/rulebook prints the text only). Alternative: add him by a reveal.
