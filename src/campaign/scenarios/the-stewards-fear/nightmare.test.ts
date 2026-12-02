@@ -3,8 +3,7 @@
 // with the scene kit and its title starts with the line it proves.
 import { describe, expect, it } from "vitest";
 
-import { rowProblems } from "../../../../test/harness/card-spec.ts";
-import { announce, attack } from "../../../../test/harness/card-spec.ts";
+import { announce, attack, rowProblems } from "../../../../test/harness/card-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { idOf, resolveRecords, revealedTop } from "../../../../test/harness/scene-kit.ts";
 import { CODES, DECK_CODES, codeOf, deckCodes, explored, run, stackOne, stagedCodes, table, underCodes, withDeck } from "../../../../test/scenarios/the-stewards-fear/table.ts";
