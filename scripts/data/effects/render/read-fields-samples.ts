@@ -172,7 +172,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
     { verb: "SearchMove", trait: "Orc", type: "enemy", code: "09043", to: "engagedFirstPlayer", each: true, deckOnly: true, victory: true, remember: true, require: "03014", requireFor: "picked", different: true },
     { verb: "SearchMove", traits: ["Troll", "Giant"], to: "engaged" },
     { verb: "SearchMove", type: "enemy", trait: "Troll", nonUnique: true, to: "engaged" },
-    { verb: "SearchMove", type: "location", unique: true, to: "staging", deckOnly: true },
+    { verb: "SearchMove", type: "location", unique: true, to: "engaged", deckOnly: true },
     { verb: "SearchMove", code: "09061", to: "engaged", discardOnly: true },
     { verb: "SearchMove", title: "Cursed Dead", to: "encounterDiscard", deckOnly: true },
     { verb: "SearchMove", to: "engaged" },
