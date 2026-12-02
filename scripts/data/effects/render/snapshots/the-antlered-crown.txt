@@ -257,4 +257,154 @@ Scenario piles that place cards with no record (staging: 08155 Raven War-camp; a
     - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): the total Threat in the staging area is X higher until the end of the phase
     - then, if not (X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed)) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
-(rendered pieces: 132 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 903601 The Antlered Crown Nightmare
+
+903601:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+903601:A:2 (front): Locations with time counters on them cannot be discarded from play by player card effect.
+  903601:constant:1: Constant
+    - each location (any player controls) or in the staging area, with the Time keyword and a time counter on it: stat cannotBeDiscardedByPlayer (a player card effect cannot discard it from play; an encounter card effect and a rule still can) 1, while this card is in play
+
+903601:B:1 (back): Begin with the standard quest deck and encounter deck for The Antlered Crown scenario.
+  (inert: the engine applies it by rule, no record)
+
+903601:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+903601:B:3 (back): 1x Dunland Prowler
+  (inert: the engine applies it by rule, no record)
+
+903601:B:4 (back): 1x Dunland Berserker
+  (inert: the engine applies it by rule, no record)
+
+903601:B:5 (back): 2x Dunlending Bandit
+  (inert: the engine applies it by rule, no record)
+
+903601:B:6 (back): 3x Raven Skirmisher
+  (inert: the engine applies it by rule, no record)
+
+903601:B:7 (back): 3x Raven War-camp
+  (inert: the engine applies it by rule, no record)
+
+903601:B:8 (back): 2x Driven Back
+  (inert: the engine applies it by rule, no record)
+
+903601:B:9 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Antlered Crown encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+903601:B:10 (back): Finally, flip this setup card over and place it next to the quest deck. Its effects remain active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+903601:B:11 (back): Note: Dunlending Horde has the "Dunlending Warriors" encounter set icon and should be shuffled into the Raven deck during setup.
+  (inert: the engine applies it by rule, no record)
+
+## 903602 Dunlending Horde
+
+903602:A:1 (front): Cannot have attachments or take non-combat damage.
+  903602:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+    - this card: stat cannotTakeNonCombatDamage 1, while this card is in play
+
+903602:A:2 (front): Forced: After the engaged player draws any number of cards, heal all damage from Dunlending Horde.
+  903602:forced:1: Forced on the event cardsDrawn
+    only if this card is an enemy engaged with the acting player
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - heal all damage from this card
+
+## 903603 Raven Clan Elite
+
+903603:A:1 (front): When Revealed: Either remove 1 time counter from a location in play, or Raven Clan Elite makes an immediate attack against the first player.
+  903603:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "time" (only if there is a location (any player controls) or in the staging area, with the Time keyword and a time counter on it to choose):
+        - 1 time counter come off the locations in play (staging area and active location) that hold some, the first player choosing the location one counter at a time (a single location is taken without asking), stopping when none is left; a location whose last counter goes hears it
+      * option "attack":
+        - this enemy, in the staging area or engaged with any player, attacks the first player now, dealt a shadow card for the attack
+
+## 903604 Raven Clan Druid
+
+903604:A:1 (front): Forced: After the engaged player draws any number of cards, remove 1 time counter from a location in play.
+  903604:forced:1: Forced on the event cardsDrawn
+    only if this card is an enemy engaged with the acting player
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - 1 time counter come off the locations in play (staging area and active location) that hold some, the first player choosing the location one counter at a time (a single location is taken without asking), stopping when none is left; a location whose last counter goes hears it
+
+903604:A:2 (shadow): Shadow: Attacking enemy gets +X Attack, where X is the Time X value on the active location.
+  903604:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack the printed Time X value of the active location (0 with none), until the end of the attack
+
+## 903605 Raven Stronghold
+
+903605:A:1 (front): Time 3.
+  903605:constant:1: Constant
+    - Time 3: when this card is revealed, 3 resource tokens (time counters) are put on it, and one comes off at the end of each refresh phase
+
+903605:A:2 (front): Forced: After the last time counter is removed from this location, each player reveals the top card of the Raven deck and adds it to the staging area.
+  903605:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - the acting player reveals the top card of the raven deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
+
+903605:A:3 (front): Forced: When this location is explored, add the top card of the Raven deck to the staging area.
+  903605:forced:2: Forced on the event locationExplored (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for the acting player, the top card(s) of the raven deck go to the staging area
+
+## 903606 Highlands of Dunland
+
+903606:A:1 (front): Time 2.
+  903606:constant:1: Constant
+    - Time 2: when this card is revealed, 2 resource tokens (time counters) are put on it, and one comes off at the end of each refresh phase
+
+903606:A:2 (front): Forced: After the last time counter is removed from this location, return each enemy in play to the staging area.
+  903606:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each enemy (any player controls) or in the staging area:
+      - return the picked card to the staging area
+
+903606:A:3 (shadow): Shadow: Either remove 1 time counter from a location in play, or return attacking enemy to the staging area after this attack.
+  903606:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "time" (only if there is a location (any player controls) or in the staging area, with the Time keyword and a time counter on it to choose):
+        - 1 time counter come off the locations in play (staging area and active location) that hold some, the first player choosing the location one counter at a time (a single location is taken without asking), stopping when none is left; a location whose last counter goes hears it
+      * option "return" (only if the attacking enemy is not in the staging area):
+        - when the attack in progress ends:
+          - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 903607 Raven Talisman
+
+903607:A:1 (front): When Revealed: Each player draws 1 card. Until the end of the round, add 1 to the total Threat in the staging area for each card in the first player's hand.
+  903607:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player draws 1 card(s)
+    - the total Threat in the staging area is raised, live, by 1 for each card in the first player's hand until the end of the round
+
+903607:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, discard your hand and draw 3 cards.
+  903607:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): the acting player discards all the cards in their hand
+      - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player draws 3 card(s)
+
+## 903608 Gathering Forces
+
+903608:A:1 (front): When Revealed: Add the top 2 cards of the Raven Deck to the staging area. If any player has 5 or more cards in hand, this effect cannot be canceled.
+  903608:whenRevealed:1: When revealed (cannot be canceled while some living player's hand holds at least 5 cards)
+    - for the acting player, the top 2 card(s) of the raven deck go to the staging area
+
+903608:A:2 (shadow): Shadow: Put the top card of the Raven deck into play, engaged with you.
+  903608:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - for the acting player, the top card(s) of the raven deck go to the engaged area
+
+(rendered pieces: 194 by template, 0 as JSON)

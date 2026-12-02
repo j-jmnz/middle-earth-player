@@ -18,7 +18,7 @@ import { resolveAttack } from "./shadow.ts";
 import { engagementCostOf } from "../quest/quest.ts";
 import { enemyAttackWindow, playerAttackWindow } from "../engine/step-window.ts";
 import { inPlay } from "../core/zones.ts";
-import { titleBarred } from "../families/nightmare/guards.ts";
+import { thaurdirBarred, titleBarred } from "../families/nightmare/guards.ts";
 import { stagedCommitted } from "../families/pelargir/committed.ts";
 import { ruleCause } from "../core/cause.ts";
 import { fireForced } from "../windows/triggers.ts";
@@ -179,6 +179,8 @@ export function openDefense(state: ScenarioState, ctx: ReduceContext, steps: Eng
   // The enemy left play while they resolved: the attack is over.
   // What waited on the attack still happens (combat/attack-end.ts).
   if (!attackHere(state, attack.enemyId)) return runAtEnd({ ...state, pendingAttack: null }, attack, steps);
+  // A Forced effect of the attack's start canceled it ("instead reanimate ...", 904503:A:1): no defender is declared, the attack ends and is used up.
+  if (attack.defense?.canceled === true) return resolveAttack({ ...state, pendingAttack: rest }, ctx, steps);
   return toDefense({ ...state, pendingAttack: rest }, ctx);
 }
 
@@ -283,6 +285,8 @@ export function canAttack(
   if (barredFromDreadnaught(state, attackerId, enemyId, cards)) return false;
   // "You cannot attack ... enemies with a title other than Marshland Outlaws" (attackOnlyTitle, 900202:A:1).
   if (titleBarred(state, attacker.controller, enemyId, cards)) return false;
+  // "While you are engaged with Apostate of Angmar, you cannot attack Thaurdir" (cannotAttackThaurdir, 904307:A:1).
+  if (thaurdirBarred(state, attacker.controller, enemyId, cards)) return false;
   // The Dreadnaught (Massive): in the staging area but engaged with every player, so each player attacks it with their own characters, and ranged characters of the others join (rr.ranged).
   if (enemy.zone === "staging" && flagged(state, enemyId, "attackableEngagedWithAll")) {
     if (flagged(state, attackerId, "cannotAttack") || state.phase !== "Combat") return false;

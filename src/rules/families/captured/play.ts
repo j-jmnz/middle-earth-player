@@ -19,7 +19,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import { effectData } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 import { attachHeroBoons } from "./rescue.ts";
-import { captureAlly, captureCard } from "./pile.ts";
+import { announceCaptured, captureAlly, captureCard } from "./pile.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
@@ -39,9 +39,10 @@ export function captureAttachments(state: ScenarioState): ScenarioState {
   const attack = state.pendingAttack;
   const defender = attack ? state.cards[attack.defenderId ?? attack.heroId ?? ""] : undefined;
   if (!attack || !defender || !inPlay(state.cards[attack.enemyId]?.zone ?? "removed")) return state;
-  return defender.attachments.reduce((next, id) => {
+  const captured = defender.attachments.reduce((next, id) => {
     return next.cards[id] ? captureCard(next, id, attack.enemyId) : next;
   }, state);
+  return captured !== state && defender.attachments.length > 0 ? announceCaptured(captured) : captured;
 }
 
 // CaptureInsteadOfDamage run as a Shadow effect: the attack in progress captures the ally it would damage.
@@ -52,8 +53,13 @@ export function capturingAttack(state: ScenarioState): ScenarioState {
 // EngageSelfWithPicked: the source enemy engages the picked player; one already engaged with that player stays. A source enemy lying in the encounter discard pile, whose effect a card triggers from there (a Scour effect, rm.scour), engages from the pile.
 export function engageSelfWithPicked(state: ScenarioState, focus: Focus): ScenarioState {
   const seat = seatOf(lastPicked(state));
-  const enemy = focus.sourceId ? state.cards[focus.sourceId] : undefined;
-  if (seat == null || !enemy || !state.seats[seat] || state.seats[seat]?.eliminated || !(inPlay(enemy.zone) || enemy.zone === "encounterDiscard")) return state;
+  return seat == null || !focus.sourceId ? state : engageEnemyWithSeat(state, focus.sourceId, seat);
+}
+
+// The enemy engages the player (the seat) and keeps the engagement it has with that player, with no engagement check (EngageSelfWithPicked; the Travel cost of Hoarwell River Serpent, 904203:A:1).
+export function engageEnemyWithSeat(state: ScenarioState, enemyId: string, seat: number): ScenarioState {
+  const enemy = state.cards[enemyId];
+  if (!enemy || !state.seats[seat] || state.seats[seat]?.eliminated || !(inPlay(enemy.zone) || enemy.zone === "encounterDiscard")) return state;
   if (enemy.zone === "engaged" && enemy.controller === seat) return state;
   return queueEvent(updateCard(moveCard(state, enemy.id, { zone: "engaged", seat }), enemy.id, { controller: seat }), { trigger: "engaged", seat, subject: enemy.id });
 }

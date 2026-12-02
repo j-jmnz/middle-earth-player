@@ -106,7 +106,7 @@ export const POWER_OF_ANGMAR_WORDS = "While it is in the staging area, no player
 export const rearguardLimitWords = (limit: number, title: string): string => `${limit} allowed each round by ${title}`;
 
 /** The warning of the cap dial once the cap is reached. */
-export const rearguardWords = (placed: number, limit: number): string => `${placed} of ${limit} progress placed on the current quest this round. No more can be placed until the next round.`;
+export const rearguardWords = (placed: number, limit: number, quest = "current"): string => `${placed} of ${limit} progress placed on the ${quest} quest this round. No more can be placed until the next round.`;
 
 /** The line a card's preview adds when it is the current quest. */
 export const CURRENT_QUEST_WORDS = "The current quest until the end of the phase. Progress is placed on it after the active location takes its share.";

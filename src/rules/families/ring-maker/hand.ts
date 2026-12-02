@@ -5,7 +5,7 @@ import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { addModifier } from "../../core/modified-stat.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { flagged } from "../../core/state.ts";
+import { flagged, heldAmount } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 
@@ -15,6 +15,18 @@ export function heldInHand(state: ScenarioState, id: string): boolean {
   const card = state.cards[id];
   if (!card || card.zone !== "hand" || !flagged(state, id, "cannotLeaveHand")) return false;
   return card.controller == null || !state.seats[card.controller]?.eliminated;
+}
+
+/** Whether the table holds `noHandDiscard` (Isen River in the staging area, 902807:A:1): no card is discarded from a hand, by any effect or cost. A played event is no discard. False in every game without the flag. */
+export function handDiscardBarred(state: ScenarioState): boolean {
+  return state.modifiers.length > 0 && flagged(state, "table", "noHandDiscard");
+}
+
+/** Whether the enemy holds `optionalEngageHand` and the seat holds at least that many cards in hand: it cannot optionally engage it (902802:A:1, the `optionalEngage` hook). */
+export function optionalEngageHandBarred(state: ScenarioState, enemyId: string, seat: number): boolean {
+  if (state.modifiers.length === 0) return false;
+  const limit = heldAmount(state, enemyId, "optionalEngageHand");
+  return limit > 0 && (state.seats[seat]?.hand ?? []).length >= limit;
 }
 
 /** Whether the instruction takes the picked card out of a hand to another place, player or deck (a card that holds `cannotLeaveHand` is no target for it). A conditional instruction is not read. */

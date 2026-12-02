@@ -131,8 +131,8 @@ export const simpleVerbs = [
     verb: z.literal("RaiseThreat"),
     amount: positiveAmountSchema.optional(),
     // `hostController`: the controller of the card the source is attached to ("raise attached hero's controller's threat by 2", 01109:A:3).
-    // `defendingPlayer`: the player the source enemy is engaged with, the defending player of its attack ("the defending player must raise his threat by 3", 144017:A:2; rr.defending-player), the actor with none.
-    who: z.enum(["actor", "firstPlayer", "otherPlayer", "eachSeat", "picked", "eventSeat", "hostController", "defendingPlayer"]).optional(),
+    // `defendingPlayer`: the player the source enemy is engaged with, the defending player of its attack ("the defending player must raise his threat by 3", 144017:A:2; rr.defending-player), the actor with none. `pickedController`: the controller of the card picked last ("the player who controls that character", 904306:A:1).
+    who: z.enum(["actor", "firstPlayer", "otherPlayer", "eachSeat", "picked", "eventSeat", "hostController", "defendingPlayer", "pickedController"]).optional(),
     perCommitted: z
       .strictObject({
         type: z.literal("hero"),
@@ -293,8 +293,8 @@ export const simpleVerbs = [
     // With "travel" and `location`: only the location with that code that guards the objective with this title ("the Grey Moorland guarding Tiny", 19048:B:3).
     guarding: z.string().min(1).optional(),
     exceptTrait: z.string().min(1).optional(),
-    // With "travel": the players cannot travel to a location that holds resource tokens (51003:B:2).
-    withResources: z.literal(true).optional(),
+    // With "travel": the players cannot travel to a location that holds resource tokens (51003:B:2), `safeOnly`: to a location with the Safe keyword (904204:A:1).
+    withResources: z.literal(true).optional(), safeOnly: z.literal(true).optional(),
     // With "attach": the card may have boons attached though it has no other attachments ("Cannot have non-boon attachments", 146020:A:1). A boon is a card the campaign pool holds as one (`campaignKind`), which no trait names.
     exceptBoon: z.literal(true).optional(),
     // With "travel" on a card that is not the location: the players cannot travel to a location with this trait ("The players cannot travel to Pelennor locations", 145075:B:3).

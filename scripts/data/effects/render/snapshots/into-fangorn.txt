@@ -45,14 +45,14 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
 
 07033:A:1 (front): Hinder. Cannot have attachments.
   07033:constant:1: Constant
-    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase)
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase) and (this card does not hold the flag losesHinder)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat cannotAttack 1, while this card is in play
     - this card: stat noShadowDealt 1, while this card is in play
   07033:constant:2: Constant
     - this card: stat cannotHaveAttachments 1, while this card is in play
   07033:forced:1: Forced when a phase begins
-    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record))
+    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (this card does not hold the flag losesHinder)
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if not (the current quest card has progress on it): remove 1 progress from the active location
@@ -70,14 +70,14 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
 
 07034:A:1 (front): Hinder. Cannot have attachments.
   07034:constant:1: Constant
-    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase)
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase) and (this card does not hold the flag losesHinder)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat cannotAttack 1, while this card is in play
     - this card: stat noShadowDealt 1, while this card is in play
   07034:constant:2: Constant
     - this card: stat cannotHaveAttachments 1, while this card is in play
   07034:forced:1: Forced when a phase begins
-    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record))
+    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (this card does not hold the flag losesHinder)
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if not (the current quest card has progress on it): remove 1 progress from the active location
@@ -94,14 +94,14 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
 
 07035:A:1 (front): Hinder. Cannot have attachments.
   07035:constant:1: Constant
-    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase)
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase) and (this card does not hold the flag losesHinder)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat cannotAttack 1, while this card is in play
     - this card: stat noShadowDealt 1, while this card is in play
   07035:constant:2: Constant
     - this card: stat cannotHaveAttachments 1, while this card is in play
   07035:forced:1: Forced when a phase begins
-    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record))
+    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (this card does not hold the flag losesHinder)
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if not (the current quest card has progress on it): remove 1 progress from the active location
@@ -328,4 +328,209 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the acting player's stage leaves the quest (its attachments are released and it is set aside) and the quest deck's card with code 07066 becomes the stage, side B up with no progress, its When Revealed effects resolving; when the deck has no such card, a copy the quest left earlier and set aside comes back, with no tokens on it (nothing when no such card is there); the stage left is not defeated: no 'after a quest card is defeated' effect hears it, and its attachments are not told their host was defeated
 
-(rendered pieces: 251 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 903001 Into Fangorn Nightmare
+
+903001:A:1 (front): You are playing Nightmare Mode.
+  (inert: the engine applies it by rule, no record)
+
+903001:A:2 (front): Setup: Each player searches the encounter deck for a Huorn enemy and puts it into play engaged with him. Shuffle the encounter deck.
+  903001:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player finds one Huorn enemy in the encounter deck and puts it into play engaged with them (it is not revealed)
+    - shuffle the encounter deck
+
+903001:A:3 (front): The players cannot defeat stage 1B or 2B unless Edge of Fangorn is in the victory display.
+  903001:constant:1: Constant
+    only if all of: (the quest stage 07065 is the current quest stage) and (the card with code 07032 is not in the victory display)
+    - the players cannot defeat the main quest stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+  903001:constant:2: Constant
+    only if all of: (the quest stage 07066 is the current quest stage) and (the card with code 07032 is not in the victory display)
+    - the players cannot defeat the main quest stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+903001:B:1 (back): Begin with the standard quest deck and encounter deck for the Into Fangorn scenario.
+  (inert: the engine applies it by rule, no record)
+
+903001:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+903001:B:3 (back): 3x Deadly Huorn
+  (inert: the engine applies it by rule, no record)
+
+903001:B:4 (back): 3x Tangled Woods
+  (inert: the engine applies it by rule, no record)
+
+903001:B:5 (back): 3x Turned Around
+  (inert: the engine applies it by rule, no record)
+
+903001:B:6 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Into Fangorn encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+903001:B:7 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 903002 Huorn of Fangorn
+
+903002:A:1 (front): Hinder. Cannot have attachments.
+  903002:constant:1: Constant
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase) and (this card does not hold the flag losesHinder)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotAttack 1, while this card is in play
+    - this card: stat noShadowDealt 1, while this card is in play
+  903002:constant:2: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+  903002:forced:1: Forced when a phase begins
+    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (this card does not hold the flag losesHinder)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the current quest card has progress on it): remove 1 progress from the active location
+    - then, if the current quest card has progress on it (checked when this step runs, after the steps above; not tied to whether they did anything): remove 1 progress from the main quest (all of it when it holds less)
+
+903002:A:2 (front): Forced: At the beginning of each resource phase, the engaged player discards 1 attachment he controls.
+  903002:forced:2: Forced when a phase begins
+    only if all of: (it is the Resource phase) and (this card is engaged with a player (that player is who "you" means in this record))
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for the player this enemy is engaged with:
+      - choose attachment (you control) that is not an objective
+      - discard the picked card
+
+903002:A:3 (shadow): Shadow: Deal 1 damage to defending character.
+  903002:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - deal 1 damage to the defender
+
+## 903003 Blocking Huorn
+
+903003:A:1 (front): Hinder. Cannot have attachments.
+  903003:constant:1: Constant
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase) and (this card does not hold the flag losesHinder)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotAttack 1, while this card is in play
+    - this card: stat noShadowDealt 1, while this card is in play
+  903003:constant:2: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+  903003:forced:1: Forced when a phase begins
+    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (this card does not hold the flag losesHinder)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the current quest card has progress on it): remove 1 progress from the active location
+    - then, if the current quest card has progress on it (checked when this step runs, after the steps above; not tied to whether they did anything): remove 1 progress from the main quest (all of it when it holds less)
+
+903003:A:2 (front): While Blocking Huorn is engaged with a player, it adds its Threat to the staging area.
+  903003:constant:3: Constant
+    only if this card is engaged with a player (that player is who "you" means in this record)
+    - this card: stat engagedThreat (while engaged it still adds its Threat to the total Threat in the staging area) 1, while this card is in play
+
+903003:A:3 (shadow): Shadow: Put Blocking Huorn into play engaged with you.
+  903003:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the shadow card this is, an enemy, leaves its attacker and engages the player the attack is against; it enters play there
+
+## 903004 Wicked Huorn
+
+903004:A:1 (front): Hinder. Cannot have attachments.
+  903004:constant:1: Constant
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase) and (this card does not hold the flag losesHinder)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotAttack 1, while this card is in play
+    - this card: stat noShadowDealt 1, while this card is in play
+  903004:constant:2: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+  903004:forced:1: Forced when a phase begins
+    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (this card does not hold the flag losesHinder)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the current quest card has progress on it): remove 1 progress from the active location
+    - then, if the current quest card has progress on it (checked when this step runs, after the steps above; not tied to whether they did anything): remove 1 progress from the main quest (all of it when it holds less)
+
+903004:A:2 (front): Forced: At the beginning of each resource phase, the engaged player exhausts a hero he controls.
+  903004:forced:2: Forced when a phase begins
+    only if all of: (it is the Resource phase) and (this card is engaged with a player (that player is who "you" means in this record))
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for the player this enemy is engaged with:
+      - choose ready hero (you control)
+      - exhaust the picked card
+
+903004:A:3 (shadow): Shadow: Attacking enemy cannot take damage until the end of the round.
+  903004:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat cannotTakeDamage 1, until the end of the round
+
+## 903005 Tangled Forest
+
+903005:A:1 (front): While Tangled Forest is in the staging area, it gains: 'Forced: After any amount of progress is removed from the current quest, assign X damage among characters in play. X is the number of progress just removed. This ability does not stack with other copies of Tangled Forest.'
+  903005:constant:1: Constant
+    only if this card is in the staging area
+    - this card: stat removedProgressDamage 1, while this card is in play (does not stack: only the oldest copy of this card in play whose condition holds gives it)
+  903005:forced:1: Forced after progress is removed from the current quest card (the current quest, a side quest when one is; a removal from a location is not heard); X is the number of progress just removed
+    only if this card holds the flag removedProgressDamage
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - the acting player assigns X damage among the character (any player controls), one at a time
+
+## 903006 Entwood
+
+903006:A:1 (front): While Entwood is in the staging area, each Huorn enemy in the staging area gains: 'Immune to player card effects.'
+  903006:constant:1: Constant
+    only if this card is in the staging area
+    - each Huorn enemy (any player controls) in the staging area only: stat immuneToPlayerCards 1, while this card is in play
+
+903006:A:2 (front): Travel: The first player engages the highest engagement cost Huorn enemy in the staging area.
+  903006:travel:1: Travel
+    who acts: the acting player is the first player, who takes the travel opportunity (with separate staging areas, each player in turn): that player engages the enemy
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - choose, among the enemies in the staging area with the trait Huorn, the one with the highest engagement cost (ties: the first player chooses), or pick nothing when there is none
+    - engage the picked card
+
+## 903007 Dark Corner of Fangorn
+
+903007:A:1 (front): While Dark Corner of Fangorn is in the staging area, each Huorn enemy loses the hinder keyword.
+  903007:constant:1: Constant
+    only if this card is in the staging area
+    - each Huorn enemy (any player controls) or in the staging area: stat losesHinder 1, while this card is in play
+
+903007:A:2 (front): Forced: After Dark Corner of Fangorn becomes the active location, each engaged Huorn enemy makes an immediate attack.
+  903007:forced:1: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - each enemy engaged with a player (not one in the staging area) with the trait Huorn makes an immediate attack, each dealt a shadow card of its own
+
+## 903008 Stifling Woods
+
+903008:A:1 (front): When Revealed: Either remove 6 progress from the current quest, or remove 1 time counter from the current quest.
+  903008:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "progress" (only if the current quest card holds 1 or more progress):
+        - remove 6 progress from the current quest (a side quest when one is the current quest, else the main quest card) (all of it when it holds less)
+      * option "time" (only if 0 is less than resources of the current quest stage):
+        - up to 1 time counter(s) come off the current quest stage, one at a time; when the last one goes the stage's Forced effect for it is heard (a record that holds its events lets it resolve only after the whole effect has finished; a stage with none loses none)
+
+903008:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, remove all progress from the current quest.
+  903008:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): all progress on the current quest is removed (the encounter side quest that is the current quest while there is one, else the main quest card)
+
+## 903009 Fangorn's Anger
+
+903009:A:1 (front): When Revealed: If Mugash is attached to a hero, deal 2 damage to that hero. If Mugash is not attached to a hero, Fangorn's Anger gains surge and doomed 2.
+  903009:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (there is a hero (any player controls) with an attachment named "Mugash" to choose): this card gains surge (one more encounter card is revealed when it has been resolved)
+    - then, if not (there is a hero (any player controls) with an attachment named "Mugash" to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): each player raises their threat by 2 from the doomed keyword this card gains (doomedRaised is announced for each)
+    - then, if there is a hero (any player controls) with an attachment named "Mugash" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): choose hero (any player controls) with an attachment named "Mugash"
+    - then, if there is a hero (any player controls) with an attachment named "Mugash" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): deal 2 damage to the picked card
+
+903009:A:2 (shadow): Shadow: After this attack, if Mugash is attached to a hero, attacking enemy engages the player who controls that hero.
+  903009:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if there is a hero (any player controls) with an attachment named "Mugash" to choose: this enemy engages the player who controls a hero (any player controls) with an attachment named "Mugash" (the first player chooses among several; nothing when it is already engaged with that player; an enemy engaged with another player leaves that player)
+
+(rendered pieces: 412 by template, 0 as JSON)

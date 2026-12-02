@@ -90,7 +90,7 @@ export function travelIntent(state: ScenarioState, locationId: string, ctx: Redu
   const effects = textBlank(state, locationId, ctx.cards) ? [] : recordsOfFace(location, ctx.effects.filter((effect) => effect.cardCode === location.code)).filter((effect) => effect.timing === "travel");
   const first = effects[0];
   // A Travel cost another card gave the location comes after its own (families/grapple/travel.ts).
-  const granted = grantedTravel(state, locationId);
+  const granted = grantedTravel(state, locationId, ctx);
   // A family's charge for traveling here (leaving Streets of Umbar, 12160:A:1) is paid first, in a frame of its own over the location's.
   const charged = familyTravelCost(state, ctx, locationId) != null;
   if (!first && granted.length === 0 && !charged) {

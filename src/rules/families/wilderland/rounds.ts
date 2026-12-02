@@ -27,7 +27,7 @@ export function noteTreacheryReveal(state: ScenarioState, cardId: string, ctx: R
 }
 
 /** A LimitPlaysPerPhase or LimitPlaysPerRound that bars the card: the name of the card that holds it, the most cards a player plays in the phase or the round and the number the active player has played. */
-type PlayLimit = { source: string; max: number; played: number; per: "phase" | "round" };
+type PlayLimit = { source: string; max: number; played: number; per: "phase" | "round"; cards?: "event" };
 
 /**
  * The LimitPlaysPerPhase or LimitPlaysPerRound in force that bars the card from being played: the active player has played as many cards this phase (or this round, any phase) as it allows (`state.played`, whose entries leave the phase out for the Planning phase).
@@ -38,11 +38,15 @@ function playLimit(state: ScenarioState, cardId: string, ctx: ReduceContext, how
   if (how.putting === true || !card || inPlay(card.zone) || (!gameReads(state, ctx, '"LimitPlaysPerPhase"') && !gameReads(state, ctx, '"LimitPlaysPerRound"'))) return null;
   const mine = (state.played ?? []).filter((entry) => entry.round === state.round && entry.seat === state.activeSeat);
   const inPhase = mine.filter((entry) => (entry.phase ?? "Planning") === state.phase).length;
-  const held = constantInstructions(state, ctx).find(({ instruction }) => (instruction.verb === "LimitPlaysPerPhase" && inPhase >= instruction.max) || (instruction.verb === "LimitPlaysPerRound" && mine.length >= instruction.max));
+  // `cardType: event` counts, and bars, events only ("cannot play more than 1 event each round", 902806:A:1).
+  const events = mine.filter((entry) => printedOf(ctx.cards, entry.code).type === "event").length;
+  const isEvent = printedOf(ctx.cards, card.code).type === "event";
+  const roundCount = (instruction: { cardType?: "event" }): number => (instruction.cardType === "event" ? (isEvent ? events : 0) : mine.length);
+  const held = constantInstructions(state, ctx).find(({ instruction }) => (instruction.verb === "LimitPlaysPerPhase" && inPhase >= instruction.max) || (instruction.verb === "LimitPlaysPerRound" && (instruction.cardType !== "event" || isEvent) && roundCount(instruction) >= instruction.max));
   if (!held) return null;
   const source = stageName(state, ctx, held.source.id, printedOf(ctx.cards, held.source.code).name);
   if (held.instruction.verb === "LimitPlaysPerPhase") return { source, max: held.instruction.max, played: inPhase, per: "phase" };
-  return held.instruction.verb === "LimitPlaysPerRound" ? { source, max: held.instruction.max, played: mine.length, per: "round" } : null;
+  return held.instruction.verb === "LimitPlaysPerRound" ? { source, max: held.instruction.max, played: roundCount(held.instruction), per: "round", ...(held.instruction.cardType === "event" ? { cards: "event" as const } : {}) } : null;
 }
 
 /** Whether a LimitPlaysPerPhase or LimitPlaysPerRound in force bars the card from being played (families/wilderland/index.ts, the `play` hook). */
@@ -55,7 +59,7 @@ export function playLimitRefusal(state: ScenarioState, cardId: string, ctx: Redu
   const limit = playLimit(state, cardId, ctx, {});
   if (!limit) return null;
   const who = state.seatCount > 1 ? `Player ${state.activeSeat + 1} has` : "You have";
-  const cards = limit.max === 1 ? "card" : "cards";
+  const cards = `${limit.cards ?? "card"}${limit.max === 1 ? "" : "s"}`;
   return limit.per === "phase"
     ? `${limit.source}: each player can play only ${limit.max} ${cards} per phase. ${who} played ${limit.played} this ${state.phase.toLowerCase()} phase.`
     : `${limit.source}: each player can play only ${limit.max} ${cards} each round. ${who} played ${limit.played} this round.`;

@@ -11,12 +11,20 @@ import { tiedExtreme } from "../../interpret/tied-extreme.ts";
  * such a hero and a discard pile shuffled into a deck keeps its heroes. A state with no modifiers holds no flag, so the check costs nothing in other games.
  */
 export function heroLockedInDiscard(state: ScenarioState, id: string, ctx: ReduceContext): boolean {
-  if (state.modifiers.length === 0 || !flagged(state, "table", "heroesDiscardLocked")) return false;
+  if (state.modifiers.length === 0) return false;
+  // "Cards in each player's discard pile cannot leave that discard pile" (904204:A:2): every card, not only a hero.
+  const all = flagged(state, "table", "allDiscardsLocked");
+  if (!all && !flagged(state, "table", "heroesDiscardLocked")) return false;
   const card = state.cards[id];
-  return card != null && card.zone === "discard" && cardTypeOf(card, printedOf(ctx.cards, card.code)) === "hero";
+  return card != null && card.zone === "discard" && (all || cardTypeOf(card, printedOf(ctx.cards, card.code)) === "hero");
 }
 
 /** "The highest toughness enemy in the staging area" (906605:A:2): of the cards that matched, those with the highest Toughness, the printed keyword and what effects gave; every one when tied, and the chooser decides. */
 export function highestToughness(state: ScenarioState, found: readonly string[], ctx: ReduceContext): string[] {
   return tiedExtreme(found, (id) => (state.cards[id] ? toughnessOf(state, id, printedOf(ctx.cards, state.cards[id].code)) : 0), "highest");
+}
+
+/** The table flag `shadowCardsImmune` (904410:A:2): the pick of an enemy for the shadow card it holds, and the discard of that card, are barred to a player card's effect. */
+export function shadowCardsLocked(state: ScenarioState): boolean {
+  return state.modifiers.length > 0 && flagged(state, "table", "shadowCardsImmune");
 }

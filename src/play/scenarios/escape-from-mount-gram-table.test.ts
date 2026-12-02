@@ -7,7 +7,10 @@ import { legalIntents, reduce, type ReduceContext } from "../../rules/engine/red
 import { expectOk } from "../../rules/core/test-fixture.ts";
 import { settle } from "../../rules/engine/machine.ts";
 import { updateCard } from "../../rules/core/state.ts";
-import { moveCard, spawn } from "../../rules/core/zones.ts";
+import { attachTo, moveCard, spawn } from "../../rules/core/zones.ts";
+import type { PrintedCard } from "../../rules/core/printed.ts";
+import { syncConstants } from "../../rules/interpret/constants.ts";
+import { printedIn } from "../../../test/harness/scene-kit.ts";
 import { capturedByHost, capturedDeck, capturedUnder } from "../../rules/families/captured/pile.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { begin } from "../../../test/scenarios/escape-from-mount-gram/begun.ts";
@@ -278,5 +281,23 @@ describe("a pick that spans seats names the owner on each row", () => {
     const sheet = sheetFor(run, ctx, legalIntents(run, ctx), namesOf(run)) as PickSheet | null;
     expect(sheet?.kind).toBe("pick");
     expect(sheet?.options.map((option) => option.label)).toEqual([`${nameOf("10176")} · Player 1's ally`, `${nameOf("10178")} · Player 2's ally`]);
+  });
+});
+
+describe("Cruel Torment's hand limit on the seat's mark", () => {
+  it("904106:A:2 shows Hand n/6 only on the seats at the stage Cruel Torment is attached to, and says it warns at the limit", () => {
+    const base = two();
+    (ctx.cards as Map<string, PrintedCard>).set("904106", printedIn("escape-from-mount-gram", "904106")!);
+    const torment = spawn(base, "904106", { zone: "attached" }, "up");
+    const attached = syncConstants(attachTo(torment.state, torment.id, base.seats[0]!.stage!), ctx);
+    const marks = gramHands(attached, ctx);
+    const first = marks.filter((mark) => mark.seat === 0 && mark.label.includes("Hand"));
+    const second = marks.filter((mark) => mark.seat === 1 && mark.label.includes("Hand"));
+    expect(first).toHaveLength(1);
+    expect(first[0]?.label).toMatch(/Hand\s+\d+\/6/);
+    expect(first[0]?.note).toContain("Cruel Torment allows 6");
+    expect(second).toHaveLength(0);
+    // Without the card there is no hand mark.
+    expect(gramHands(base, ctx).some((mark) => mark.label.includes("Hand"))).toBe(false);
   });
 });

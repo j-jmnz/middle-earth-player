@@ -22,7 +22,17 @@ const VERBS = [
   verbFlags(z.strictObject({ verb: z.literal("ShuffleIntoOutOfPlayDecks"), once: z.string().min(1), perOtherPlayer: z.string().min(1), ...when }), { setupRuns: "top" }),
   // "Reveal the top card of each player's out-of-play deck" (07029:A:1) and "Searches X" (07027:A:2, 07028:A:1): the actor reveals the top `amount` cards of its out-of-play deck (all it holds). Each enemy is added to the staging area, not revealed; any other card is discarded to its owner's discard pile.
   // With `chooseForHand` the actor picks one of the other cards for its hand first. The deck is not shuffled. `revealed` is the verb's own note of the cards it asked about.
-  z.strictObject({ verb: z.literal("RevealOutOfPlay"), amount: positiveAmountSchema, chooseForHand: z.literal(true).optional(), revealed: z.array(z.string()).optional(), ...when }),
+  // `discardAll`: every card taken is discarded, an enemy too, and each enemy then joins the staging area, counted as added for the `noneReturned` condition ("Each player discards the top 3 cards of his out-of-play deck. Add each enemy discarded this way to the staging area. If no
+  // enemies are added ... gains surge", 902907:A:1).
+  z.strictObject({ verb: z.literal("RevealOutOfPlay"), amount: positiveAmountSchema, chooseForHand: z.literal(true).optional(), discardAll: z.literal(true).optional(), revealed: z.array(z.string()).optional(), ...when }),
+  // "Each player shuffles 1 copy of Vigilant Orc into his out-of-play deck" (902901:A:2): each seat puts one set-aside copy with this `code` into its out-of-play deck, facedown, and the deck is shuffled; the other copies stay aside. Run in the setup card's Setup, before the quest card's Setup makes the decks: CreateOutOfPlayDecks keeps a pile that holds cards and ShuffleIntoOutOfPlayDecks shuffles it.
+  z.strictObject({ verb: z.literal("ShuffleCopyIntoOutOfPlayDecks"), code: z.string().min(1), ...when }),
+  // "Choose an out of play Orc enemy, either set aside or in the victory display" (902906:A:1): the acting seat chooses among the enemies with this Trait that are set aside or in the victory display; the card becomes the last picked card (AddPickedToStaging adds it). With none the
+  // effect is short, so a "Then" step is not attempted (the `thenResolves` condition).
+  z.strictObject({ verb: z.literal("PickOutOfPlayEnemy"), trait: z.string().min(1), ...when }),
+  // "The player who controls that hero unattaches Mugash and engages it. Then, Mugash makes an immediate attack" (902909:A:1): the enemy with this title lying attached to a hero as an attachment leaves it and engages the hero's controller; with `attack` it then makes an immediate attack against him,
+  // dealt a shadow card. Nothing happens when it lies on no hero.
+  z.strictObject({ verb: z.literal("EngageAttachedEnemy"), name: z.string().min(1), attack: z.literal(true).optional(), ...when }),
   // "Return Mugash to the staging area" (07025:A:2, 07064:B:2): each enemy lying attached to a card as an attachment (`asAttachment`, AttachEnemyToPicked) with this title goes back to the staging area as an enemy. Mugash anywhere else is not moved.
   z.strictObject({ verb: z.literal("ReturnAttachedEnemy"), name: z.string().min(1), ...when }),
   // "The defending player shuffles 1 random card from his hand into his out-of-play deck" (07026:A:1): the actor puts one random card of its hand, not one that cannot leave the hand, facedown into its out-of-play deck, which is shuffled. An empty hand does nothing.
@@ -92,6 +102,10 @@ const VERBS = [
 ] as const;
 
 const TRIGGERS = [
+  // About the seat: it discarded 1 or more cards from its out-of-play deck ("After the engaged player discards any number of cards from his out-of-play deck", 902904:A:1): once for each reveal or discard of the deck, with the number as its amount.
+  "outOfPlayDiscarded",
+  // About no card (every card in play hears it): progress was taken off the current quest card ("After any amount of progress is removed from the current quest", 903005:A:1): once for each removal (Hinder, a card effect, a Shadow effect), with the amount removed as its amount (the effect's X). A removal from a location is not heard.
+  "questProgressRemoved",
   // About the card that has a Scour effect: `TriggerScour` runs its record (08124:A:2, rm.scour). Never announced as an event: the verb resolves the record in a frame of its own.
   "scour",
   // The players control the current trial's Key objective (a hero holds the Key `trialKey` marks), announced at a settle with nothing resolving (08036:B:2 to 08038:B:2).
@@ -113,6 +127,14 @@ const FLAGS = [
   "alliesLimit",
   // On a card in a hand: it cannot leave that hand ("Ill Tidings cannot leave that player's hand", 07023:A:1). core/zones.ts moveCard refuses the move; a pick that would discard it and a random discard leave it out (families/wilderland/pick.ts barredFromPlayerDiscard).
   "cannotLeaveHand",
+  // On an enemy: a player with at least this many cards in hand cannot optionally engage it ("cannot be optionally engaged by a player with 3 or more cards in his hand", 902802:A:1; rr.optional-engagement). An engagement check still engages it (families/ring-maker/hand.ts).
+  "optionalEngageHand",
+  // On a Huorn enemy in play (held by Dark Corner of Fangorn in the staging area): it has lost the Hinder keyword, so the Hinder records (the bar on its attack in the combat phase, the progress it removes) read it and do nothing ("each Huorn enemy loses the hinder keyword", 903007:A:1).
+  "losesHinder",
+  // On a Tangled Forest in the staging area (the oldest copy only: the clause does not stack, 903005:A:1): the holder's Forced effect after progress leaves the current quest is the one that acts; the record reads it as a `flag` condition.
+  "removedProgressDamage",
+  // On the table: no card is discarded from a hand ("each player cannot discard cards from his hand", 902807:A:1): an effect, a cost or a random discard that would discard from a hand leaves the card there (families/ring-maker/hand.ts handDiscardBarred; a played event is no discard).
+  "noHandDiscard",
   // On a Hills of Dunland in the staging area: it is the copy whose Forced effect after a draw acts ("this ability does not stack with other copies", 08020:A:1). It is held with `doesNotStack`, so only the oldest copy in the staging area holds it; the Forced effect's condition reads it.
   "huntsOnDraw",
   // On a quest stage (target `self`): the progress placed on it, by questing or a player card effect, is canceled and its record hears it as `progressReplaced` with the amount (08066:B:3; quest/progress-replaced.ts). The active location took its share first.

@@ -34,7 +34,7 @@ export function travelRefusals(whole: ScenarioState, ctx: ReduceContext, names: 
     const reason = short != null ? noHiddenSupply(short) : refused;
     const travel = recordsOfFace(card, effectsOf(ctx, card.code)).find((effect) => effect.timing === "travel");
     const lineId = travel?.lines[0];
-    const line = (lineId ? names.line(lineId) : null) ?? grantedTravelWords(game, id);
+    const line = (lineId ? names.line(lineId) : null) ?? grantedTravelWords(game, id, ctx, names.card);
     return [{ id, label: cardLabel(game, names, id), code: pictureKey(card), reason: line ? `${reason}. ${line}` : `${reason}.` }];
   });
 }

@@ -60,4 +60,9 @@ export const ASKS: Readonly<Record<string, Ask>> = {
 
   "10044:response:1 @1 PutCapturedIntoPlay": { note: "{card}: choose 1 of the rescued cards to put into play at no cost, under its owner's control.", verb: "Put" },
   "10046:response:1 @1 PutCapturedIntoPlay": { note: "{card}: choose 1 of the cards captured under it to put into play at no cost. The others stay captured under it.", verb: "Put" },
+  // 904109:forced:1 (Orc of Thaurdir, forced): Forced: When Orc of Thaurdir attacks you, either discard the top 2 cards of your captured deck, or deal Orc of Thaurdir 2 additional shadow cards.
+  "904109:forced:1 @0 discard": { label: "Discard the top 2 cards of your captured deck (all of it when it holds fewer)" },
+  "904109:forced:1 @0 shadows": { label: "Deal Orc of Thaurdir 2 more shadow cards" },
+  // 904107 Goblin Patrol (When Revealed): each player chooses how many random cards of their hand go underneath the current quest card; they then raise threat by the cards left in hand.
+  "904107:whenRevealed:1 @0.0 ChooseX": { owned: true, note: "{card}: choose how many random cards of your hand to capture underneath the current quest card, from none to all of them. Then your threat rises by the cards left in your hand.", verb: "Capture", xRows: { label: "Capture {x} random cards from your hand" } },
 };

@@ -39,6 +39,9 @@ export function splitSides(printed: string): { front: string; back: string | nul
   return { front: front.trim(), back: back?.trim() ?? null };
 }
 
+// A Nightmare quest card whose Setup replaces the standard stage's staging of a card: the staged copies leave with the stage (Into the Ettenmoors Nightmare, 904202:A:1, discards enemies for the staging area where the standard stage searches for Savage Trollspawn, 10064:A:1).
+const REPLACED_STAGING: Readonly<Record<string, readonly string[]>> = { "904202": ["10072"] };
+
 function resolveRemoval(printed: string, dealt: readonly string[], byCode: ReadonlyMap<string, Named>): string[] {
   // A stage the list takes out of the quest deck is printed "Orc Outpost (quest stage 2)" or "A Weary Passage (Stage 1B)" (the Nîn-in-Eilph), or by its side B title where the stage 2 cards share their side A title (Flight from Moria's
   // "Blocked by Shadow": Hall of Beorn's slug of the quest card, Search-for-an-Exit-Blocked-By-Shadow-KD, keeps the side B title).
@@ -124,6 +127,11 @@ export function nightmareOf(scenarioId: string, placed: readonly Placement[], ca
   }
   // A quest card of the deck (Conflict at the Carrock's Grimbeorn's Folly, stage 3) is recorded, not placed: which stage it stands in for is the scenario's rule.
   const questCards = own.filter((card) => card.type === "quest").map((card) => card.code).sort();
+  for (const quest of questCards) {
+    for (const code of REPLACED_STAGING[quest] ?? []) {
+      for (const at of takeable.filter((p) => p.code === code && p.pile === "staging")) removed.push({ code, copies: at.normal, pile: "staging" });
+    }
+  }
   removed.sort((a, b) => a.code.localeCompare(b.code) || a.pile.localeCompare(b.pile));
   const cardsOut = slots.filter((card) => card.copies > 0).sort((a, b) => a.code.localeCompare(b.code) || a.pile.localeCompare(b.pile));
   return { data: { setupCard: setupCard.code, removed, cards: cardsOut, ...(questCards.length > 0 ? { questCards } : {}) }, problems };

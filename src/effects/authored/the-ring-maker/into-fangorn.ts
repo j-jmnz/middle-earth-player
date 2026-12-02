@@ -52,8 +52,10 @@ const time = (code: string, amount: number, line: string): Effect => ({ id: `${c
 
 // Hinder (rm.hinder), the same on the three Huorns: while engaged, in the combat phase only, the enemy makes no attack and is dealt no shadow card (the flags are rebuilt from the phase: in the combat phase they bar every attack, an attack by a card effect included; an attack outside the combat phase is made and dealt a shadow card); at the beginning of the combat phase it removes 1 progress from
 // the current quest, else from the active location, else nothing (the location step is written first: each step's condition is read when it runs, so the quest step cannot empty the quest and send the second one on). "Cannot have attachments" holds always.
-const hinder = (code: string): Effect[] => [
-  { id: `${code}:constant:1`, cardCode: code, lines: [`${code}:A:1`], timing: "constant", condition: { kind: "all", conditions: [ENGAGED, COMBAT] }, instructions: [{ verb: "ModifyStat", stat: "cannotAttack", amount: 1, until: "whileSourceInPlay", target: "self" }, { verb: "ModifyStat", stat: "noShadowDealt", amount: 1, until: "whileSourceInPlay", target: "self" }] },
+// A Huorn that holds `losesHinder` (Dark Corner of Fangorn in the staging area, 903007:A:1) has lost the keyword: its Hinder records do nothing. "Cannot have attachments" is its own line and holds.
+const HINDER_KEPT = { kind: "flag", stat: "losesHinder", holder: "self", is: false } as const satisfies Condition;
+export const hinder = (code: string): Effect[] => [
+  { id: `${code}:constant:1`, cardCode: code, lines: [`${code}:A:1`], timing: "constant", condition: { kind: "all", conditions: [ENGAGED, COMBAT, HINDER_KEPT] }, instructions: [{ verb: "ModifyStat", stat: "cannotAttack", amount: 1, until: "whileSourceInPlay", target: "self" }, { verb: "ModifyStat", stat: "noShadowDealt", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   { id: `${code}:constant:2`, cardCode: code, lines: [`${code}:A:1`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotHaveAttachments", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   {
     id: `${code}:forced:1`,
@@ -61,7 +63,7 @@ const hinder = (code: string): Effect[] => [
     lines: [`${code}:A:1`],
     timing: "forced",
     trigger: "beginningOfPhase",
-    condition: { kind: "all", conditions: [COMBAT, ENGAGED] },
+    condition: { kind: "all", conditions: [COMBAT, ENGAGED, HINDER_KEPT] },
     instructions: [
       { verb: "RemoveProgressFrom", amount: 1, target: "activeLocation", when: { kind: "not", condition: { kind: "questProgress" } } },
       { verb: "RemoveProgressFromQuest", amount: 1, when: { kind: "questProgress" } },

@@ -218,7 +218,8 @@ const forEachPlayerSchema = verbFlags(z.strictObject({
   // `otherThanGuardian`: each player but him, in player order ("reduce the threat of each player not guarding Gollum by 2", 02133:A:2).
   // `engaged`: only the player the source enemy is engaged with ("the engaged player chooses", 901703:A:2); nobody when it is not engaged.
   // `atStage`: the players at the source's stage, the seats that share the staging area the source lies in (or the stage it is attached to) once stages are separate, every player before ("each player at this stage deals 2 damage", 906602:A:2).
-  seats: z.enum(["guardian", "otherThanGuardian", "engaged", "atStage"]).optional(),
+  // `rescuers`: the owners of the cards the last rescue returned, the first player first, each once ("that player" who rescued cards, 904102:A:2; mec108.captured-cards).
+  seats: z.enum(["guardian", "otherThanGuardian", "engaged", "atStage", "rescuers"]).optional(),
   // At most this many players, in the order the effect runs ("one different 0 cost location per player (limit 2)", 51048:A:1).
   limit: z.number().int().positive().optional(),
   // An Each runs for the player acting: "deal 1 damage to each character controlled by the player guarding Gollum" is an Each of the characters he controls (02138:A:2).

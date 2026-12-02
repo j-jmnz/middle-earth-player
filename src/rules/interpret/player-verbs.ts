@@ -19,7 +19,7 @@ import { shuffleIds } from "../core/seed.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "./interpret.ts";
 import { lowerThreatByEffect, playerSource } from "../families/quest/threat.ts";
-import { destroyCard, placeDamage } from "../core/keywords.ts";
+import { destroyCard, isPlayerCardEffect, placeDamage } from "../core/keywords.ts";
 import type { CardInstance, ScenarioState } from "../core/state.ts";
 import { flagged, inPlay, livingSeats, updateCard, withSeat, withThreat } from "../core/state.ts";
 import { facedownShadow } from "../families/defense/shadow.ts";
@@ -27,6 +27,7 @@ import { printedOf, scenarioOwned, type PrintedCard } from "../core/printed.ts";
 import { readyBarred, readyPatch } from "../core/holder-classes.ts";
 import { readyAfterDiscard, readyDiscardPrice } from "../families/nightmare/ready-discard.ts";
 import { titleBarred } from "../families/nightmare/guards.ts";
+import { shadowCardsLocked } from "../families/nightmare/pick.ts";
 import { patchTop, topFrame } from "../windows/windows.ts";
 import { attachTo, discardFromHand, moveCard } from "../core/zones.ts";
 import { cancelDealt } from "../families/defense/damage.ts";
@@ -240,6 +241,7 @@ export function runPlayerVerb(
     }
     case "DiscardShadow": {
       const enemy = state.cards[lastPicked(state)];
+      if (shadowCardsLocked(state) && isPlayerCardEffect(state, ctx.cards, focus.sourceId)) return state;
       return enemy?.shadowId ? moveCard(state, enemy.shadowId, { zone: "encounterDiscard" }) : state;
     }
     case "CancelEffect":

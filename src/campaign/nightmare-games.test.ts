@@ -66,6 +66,12 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "flies-and-spiders": "the-hobbit",
   "the-lonely-mountain": "the-hobbit",
   "the-battle-of-five-armies": "the-hobbit",
+  "the-fords-of-isen": "the-ring-maker",
+  "to-catch-an-orc": "the-ring-maker",
+  "into-fangorn": "the-ring-maker",
+  "the-treachery-of-rhudaur": "angmar-awakened",
+  "the-battle-of-carn-dum": "angmar-awakened",
+  "the-dread-realm": "angmar-awakened",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {
@@ -156,6 +162,22 @@ describe("the quest's records on Nightmare", () => {
     expect(tentacles("engaged")).toBe(1);
     expect(tentacles("encounterDeck")).toBe(3);
     expect(state.encounterDiscard).toEqual([]);
+  });
+
+  it("set the three one-title sets of The Treachery of Rhudaur aside at Setup, out of play and not in the encounter deck (904301:A:2)", () => {
+    const campaign = loadCampaign("angmar-awakened");
+    const seat = seatFor("angmar-awakened");
+    const world = loadWorld(catalog, campaign, loadScenario("the-treachery-of-rhudaur"), EFFECTS, [...seat.heroes, ...seat.deck]);
+    const ctx = contextOf(world);
+    const start = buildStart({ campaign, scenario: world.scenario, seatCount: 1, seed: 1, threatModifier: 0, seats: [{ heroes: seat.heroes, deck: seat.deck }], difficulty: "Nightmare", effects: world.effects, mode: "standalone" });
+    let state = startScenario(start, ctx);
+    while (state.window?.kind === "mulligan") state = expectOk(reduce(state, { type: "Keep" }, ctx)).state;
+    const inZone = (code: string, zone: string) => Object.values(state.cards).filter((card) => card.code === code && card.zone === zone).length;
+    // Apostate of Angmar (Quiet the Spirits), Secret Antechamber (Sift through the Debris) and Life Drain (Decipher Ancient Texts): every copy is set aside.
+    for (const code of ["904307", "904308", "904309"]) {
+      expect(inZone(code, "setAside"), `${code} set aside`).toBeGreaterThan(0);
+      expect(inZone(code, "encounterDeck"), `${code} in the deck`).toBe(0);
+    }
   });
 
   it("reveal one card for each player during Setup of Passage Through Mirkwood (900101:A:2)", () => {

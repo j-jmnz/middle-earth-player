@@ -51,4 +51,19 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "07063:response:1 @0 Choose": { note: "Searching for Mugash: cancel the progress the quest placed and add 1 time counter, or advance to the next stage with Mugash in play." },
   "07063:response:1 @0 time": { label: "Cancel all progress on this stage and place 1 time counter on it" },
   "07063:response:1 @0 advance": { label: "Advance to the next stage (Mugash is in play)" },
+
+  // 902903:A:2 (Shadow): the defending player exhausts a character he controls, or returns the attacking enemy to the staging area (not offered to an attacker that is there already).
+  "902903:shadow:1 @0 exhaust": { label: "Exhaust a character you control" },
+  "902903:shadow:1 @0 staging": { label: "Return the attacking enemy to the staging area" },
+  "902903:shadow:1 @0.exhaust.0 Pick": { owned: true, note: "Methedras Lookout's shadow: choose a character you control to exhaust.", verb: "Exhaust" },
+
+  // 902908:A:2 (Forced after a player engages an enemy): that player exhausts a character he controls, or removes 1 time counter from the current quest.
+  "902908:forced:1 @0 exhaust": { label: "Exhaust a character you control" },
+  "902908:forced:1 @0 time": { label: "Remove 1 time counter from the current quest" },
+  "902908:forced:1 @0.exhaust.0 Pick": { owned: true, note: "Patrolling Orcs: you engaged an enemy. Choose a character you control to exhaust.", verb: "Exhaust" },
+
+  // 902905:A:2 (Forced, Searches 3 when explored) and 902906:A:1 (Forced when explored): the Orc set aside or in the victory display joins the staging area, then the first player searches 4.
+  "902905:forced:1 @0.0 RevealOutOfPlay": { owned: true, note: "{card} explored: you revealed the top 3 cards of your out-of-play deck. Enemies join the staging area. Choose 1 other card for your hand. The rest are discarded.", verb: "Take" },
+  "902906:forced:1 @1 PickOutOfPlayEnemy": { note: "Orc Trail explored: choose an Orc enemy that is set aside or in the victory display. Add it to the staging area.", verb: "Add" },
+  "902906:forced:1 @3 RevealOutOfPlay": { owned: true, note: "Orc Trail explored: you revealed the top 4 cards of your out-of-play deck. Enemies join the staging area. Choose 1 other card for your hand. The rest are discarded.", verb: "Take" },
 };

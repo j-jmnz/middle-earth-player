@@ -46,4 +46,13 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   ...POOL_BOON_ASKS,
 
   "09049:whenRevealed:1 @0.current.0 ChooseCurrentQuest": { note: "{card}: choose the main quest card or a side quest in the staging area to be the current quest this phase.", verb: "Choose" },
+  // 904002:forced:1 (Pack Hunters, forced): Forced: When you engage Pack Hunters, search the top 5 cards of the encounter deck for a Warg enemy, and put it into play engaged with you (top 10 cards instead if it is Night). Shuffle the encounter deck.
+  "904002:forced:1 @0 PickEncounter": { owned: true, note: "{card}: choose a Warg enemy among the top 5 cards of the encounter deck to put into play engaged with you. The deck is shuffled after.", verb: "Engage" },
+  "904002:forced:1 @1 PickEncounter": { owned: true, note: "{card}: it is Night. Choose a Warg enemy among the top 10 cards of the encounter deck to put into play engaged with you. The deck is shuffled after.", verb: "Engage" },
+  // 904006:whenRevealed:1 (Torrent of Hail, whenRevealed): When Revealed: Deal 1 damage to each questing character. If it is Night, discard an attachment from each character damaged by this effect.
+  "904006:whenRevealed:1 @0 DamageExhaustedDiscardAttachment": { note: "{card}: it is Night. For each character the damage hit, choose 1 attachment on it to discard.", verb: "Discard" },
+  // 904004 Snowy Badlands (Travel cost): each player deals 1 damage (2 at Night) to an exhausted character they control.
+  "904004:travel:1 @0.0 Pick": { owned: true, note: [{ when: { kind: "timeOfDay", is: "night" }, text: "{card}: to travel here, choose an exhausted character you control. It takes 2 damage (it is Night)." }, { text: "{card}: to travel here, choose an exhausted character you control. It takes 1 damage." }], verb: "Deal damage" },
+  // 904008 Forced Off Track (Response): a non-unique Warg enemy in the staging area is discarded.
+  "904008:response:1 @0 Pick": { note: "{card}: choose a non-unique Warg enemy in the staging area to discard.", verb: "Discard" },
 };

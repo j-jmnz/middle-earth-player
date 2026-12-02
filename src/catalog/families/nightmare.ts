@@ -22,8 +22,8 @@ const VERBS = [
   verbFlags(z.strictObject({ verb: z.literal("SearchToStaging"), code: z.string().min(1), deckOnly: z.literal(true).optional(), noVictory: z.literal(true).optional(), ...when }), { setupRuns: "top", runsInFrame: true }),
   // The source enemy attacks the actor now, as an attack outside the combat phase: from the staging area though it is not engaged, or while
   // it is engaged with the actor ("Southern Spy makes an immediate attack against you", 906203:A:1). It is dealt a shadow card of its own.
-  // Nothing happens when it is engaged with another player or out of play.
-  z.strictObject({ verb: z.literal("AttackActor"), ...when }),
+  // Nothing happens when it is engaged with another player or out of play, unless `anywhere`: then it attacks the actor from wherever it is in play, engaged with another player too ("Jailor Gornákh attacks that player", 904102:A:2).
+  z.strictObject({ verb: z.literal("AttackActor"), anywhere: z.literal(true).optional(), ...when }),
   // A shadow effect: once the attack in progress ends, the source (the shadow card) is attached faceup to the defending character if this
   // attack dealt it damage ("If the defending character is damaged by this attack, attach Blade Tip to that character", 906209:A:2). An
   // undefended attack has no defending character. `card`, `to` and `dealt` are engine use: the instruction the shadow effect leaves for the
@@ -127,6 +127,22 @@ const VERBS = [
   // Setup: `count` copies of the card with this code (the players in the game, `{ players: true }`) go from the encounter deck or the set-aside cards to the bottom of the named deck, facedown, one at a time as PutOnPileBottom does ("Place 1 Southron Warrior per player facedown under The Cross-roads",
   // 907101:A:2); fewer copies than that move what there are, and a game that dealt no such deck changes nothing. The shuffle that follows is the record's (ShufflePile).
   z.strictObject({ verb: z.literal("PutCopiesOnPileBottom"), pile: pileNameSchema, code: z.string().min(1), count: positiveAmountSchema, ...when }),
+  // The extra Travel cost a card in play puts on traveling to a location with the Safe keyword ("As an additional cost to travel to a safe location, one player must engage Hoarwell River Serpent", 904203:A:1; "Giant Beetle makes an immediate attack against the engaged player", 904205:A:1; "each player must spend
+  // 1 resource", 904207:A:1). A constant marker on the card (`cost`: `engage` the card from the staging area by a player the first player chooses, `attack` the player it is engaged with, `spend` `amount` resources from each player's heroes); the game builds the cost's steps from these markers
+  // when the players travel (families/nightmare/safe-travel.ts, read by grantedTravel), each step carrying the card it is for (`cardId`, engine use). The verb does nothing when a record runs it.
+  z.strictObject({ verb: z.literal("SafeTravelCost"), cost: z.enum(["engage", "attack", "spend"]), amount: z.number().int().positive().optional(), cardId: z.string().min(1).optional(), ...when }),
+  // The actor discards cards from the top of the encounter deck until a location with the Safe keyword is discarded, takes it out of the discard pile and adds it to the staging area, guarded by the side quest that was newest in the staging area (the side quest a stage just revealed: "attach that location to the newly
+  // revealed side quest, as a guarded objective", 904201:A:2); with no side quest in the staging area it is added unguarded. The deck is not refilled: with no safe location in it the effect stops at the empty deck.
+  z.strictObject({ verb: z.literal("DiscardUntilSafeGuard"), ...when }),
+  // The Angmar Awakened Nightmare decks (docs/scenarios/angmar-awakened/): the source card, or with `code` the card of that code among the attacker's shadow cards (a shadow effect's "if this attack destroys a character, attach Life Drain to Thaurdir", run once the attack ends with the attacker as source),
+  // attaches faceup to the card in play with the printed title `name` (`to: named`, the staging area and the engaged enemies) or to the main quest card (`to: mainQuest`). The card's own order wins over "Cannot have attachments" (Thaurdir, docs/scenarios/angmar-awakened/deadmens-dike.md, reading 1; rr.attachment-cards). Nothing happens with no such host or card.
+  z.strictObject({ verb: z.literal("AttachCard"), to: z.enum(["named", "mainQuest"]), name: z.string().min(1).optional(), code: z.string().min(1).optional(), ...when }),
+  // Every shadow card dealt to the source enemy is dealt, facedown and in the same order, to the card the effect picked last, an enemy in play ("deal it each of the Necromancer of Carn Dûm's shadow cards", 904503:A:1). Nothing happens with no enemy picked.
+  z.strictObject({ verb: z.literal("TransferShadows"), ...when }),
+  // All damage is healed from each enemy in play, in the staging area or engaged, with this Trait ("heal all damage from each Undead enemy in play", 904306:A:2). A simple verb, so a shadow effect's AfterAttack can hold it.
+  z.strictObject({ verb: z.literal("HealEnemies"), trait: z.string().min(1), ...when }),
+  // A constant marker on a side quest ("When this quest is defeated, place it in the encounter discard pile", 904509:A:3): it goes to the encounter discard pile, with its attachments discarded and no progress, instead of the victory display. The marker does nothing when a record runs it.
+  z.strictObject({ verb: z.literal("DiscardWhenDefeated") }),
 ] as const;
 
 const TRIGGERS = [
@@ -181,12 +197,23 @@ const FLAGS = [
   "heroesDiscardLocked",
   // On a location: when it leaves its seat's active slot (separate stages) the card notes that seat (`CardInstance.leftArea`, core/zones.ts leaveActive), for MoveToLeftArea of an explored location ("add it to the staging area to the left", 906604:A:2).
   "remembersArea",
+  // On "seat:N": that player cannot attack an enemy titled Thaurdir ("While you are engaged with Apostate of Angmar, you cannot attack Thaurdir", 904307:A:1). Read by combat.ts canAttack (families/nightmare/guards.ts); effects still reach Thaurdir.
+  "cannotAttackThaurdir",
+  // On "table": a player card effect cannot choose an enemy for the shadow card it holds, or discard that shadow card ("Shadow cards are immune to player card effects", 904410:A:2). A Cancel of the shadow effect still works: it answers the effect, not the card (rr.immune). Read by the pick filter `hasShadow` and DiscardShadow (families/nightmare/guards.ts).
+  "shadowCardsImmune",
+  // On an attacking enemy until the end of the phase: +1 Attack (`attackPerReanimated`) or +1 Defense (`defensePerReanimated`), the amount held, for each Reanimated Dead engaged with the player it attacks, counted whenever the stat is read ("until the end of the phase, attacking enemy gets +1 Attack and +1 Defense for each Reanimated Dead engaged with you", 904505:A:2; rr.lasting-effects). Read by modifiedStat (families/nightmare/guards.ts).
+  "attackPerReanimated",
+  "defensePerReanimated",
   // On a hero, while its attachment is in play: each time the hero would ready, its controller discards this many cards from the top of his deck, or it does not ready ("Forced: When attached hero would ready, it does not ready unless attached hero's controller discards a card from the top of his deck", 903925:A:2). Refresh: the controller is asked (families/attachments/ready.ts, with `doesNotReady`); the refresh phase asks him and only a yes pays; a card effect that would ready it does nothing, never discarding for him, and with too few cards in the deck the hero stays exhausted (families/nightmare/ready-discard.ts, read by readyCard).
   "readyDiscards",
   // On an enemy: each point of the combat damage its attack deals beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends ("For each excess point of combat damage dealt by Undead Horde ... you must discard 1 card from the top of your deck", 903920:A:2; families/defense/excess.ts).
   "excessDiscards",
   // On a Nightmare setup card, while it holds: each instruction that removes progress from a quest stage places 1 progress on this card instead ("When the players are instructed to remove any amount of progress from a quest stage, place 1 progress here instead", 906001:A:2). Read by rules/families/nightmare/progress-redirect.ts.
   "progressRemovalToSelf",
+  // On "table": the Time objective cannot flip to Daybreak ("The Time objective cannot flip to Daybreak" while Make a Stand is in play, 904007:A:1). Read by flipTimeObjective (rules/families/angmar/day-night.ts).
+  "cannotFlipToDaybreak",
+  // On "table": the cards in each player's discard pile cannot leave it, by any effect ("cards in each player's discard pile cannot leave that discard pile", 904204:A:2). Unlike the Dike's `discardLocked` (player card effects only) it bars every effect. Read with `heroesDiscardLocked` (rules/families/nightmare/pick.ts).
+  "allDiscardsLocked",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

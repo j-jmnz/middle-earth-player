@@ -30,13 +30,15 @@ const TIMING: Readonly<Record<string, string>> = {
 };
 
 // Events that name one card: a record with no subject hears them only when they are about its own card (src/rules/windows/listen.ts, hears).
-const ABOUT_ONE_CARD: ReadonlySet<string> = new Set(["questDefeated", "lastTimeCounterRemoved", "flipped", "leftPlay", "traveled"]);
+const ABOUT_ONE_CARD: ReadonlySet<string> = new Set(["questDefeated", "questDefeating", "lastTimeCounterRemoved", "flipped", "leftPlay", "traveled"]);
 
 // Each trigger as the moment it fires, with its lead word (src/catalog/effect-schema.ts, triggerSchema, says when the engine announces it).
 const TRIGGER: Readonly<Record<string, string>> = {
   questFailed: "after the players quest unsuccessfully",
+  questDefeating: "when a side quest is defeated, while it is still in play (what it holds in force still holds)",
   questDefeated: "after a side quest is defeated (its progress reached its quest points)",
   lastTimeCounterRemoved: "after the last time counter is removed from a card, at the end of the refresh phase or by a card effect",
+  questProgressRemoved: "after progress is removed from the current quest card (the current quest, a side quest when one is; a removal from a location is not heard); X is the number of progress just removed",
   timeCounterRemoved: "after a time counter is removed from the current quest, at the end of the refresh phase or by a card effect",
   afterStageRevealed: "after a quest stage is revealed and its When Revealed effects have resolved, a parallel stage that replaces the stage before fires it too; the flip of the opening stage in the Setup does not",
   charactersRescued: "after any number of captives are rescued (once for everything one effect rescued; heard by the main quest stage)",

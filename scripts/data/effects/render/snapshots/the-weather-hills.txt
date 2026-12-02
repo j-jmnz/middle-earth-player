@@ -449,4 +449,160 @@ Scenario piles that place cards with no record (staging: 09027 Weathered Hilltop
     only if it is the Planning phase
     - its host: stat attachmentFromDiscard 1, until the end of the phase
 
-(rendered pieces: 239 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 903811 The Weather Hills Nightmare
+
+903811:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+903811:A:2 (front): Setup: Shuffle each copy of Captive Villager and Rearguard Ambusher into the Orc deck.
+  903811:setup:1: Setup
+    - Setup: each copy of the cards with code 903812 and 903813 in the encounter deck (or set aside) is moved facedown into the angmarOrcs deck, which is shuffled (nothing in a game that did not deal the deck)
+
+903811:A:3 (front): The players cannot win the game while a Captive Villager is guarded by an encounter card. If a Captive Villager leaves play, the players lose the game.
+  903811:constant:1: Constant
+    only if all of: (there is a objective (any player controls) named "Captive Villager", that has an encounter card attached as its guard to choose) and (the players are on stage 2)
+    - the players cannot defeat the main quest stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+  903811:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about objective (any player controls) named "Captive Villager")
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game (A Captive Villager left play)
+
+903811:B:1 (back): Begin with the standard quest deck and encounter deck for The Weather Hills scenario.
+  (inert: the engine applies it by rule, no record)
+
+903811:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+903811:B:3 (back): 3x Cornered Orc
+  (inert: the engine applies it by rule, no record)
+
+903811:B:4 (back): 2x Sheltered Valley
+  (inert: the engine applies it by rule, no record)
+
+903811:B:5 (back): 1x Concealed Orc-camp
+  (inert: the engine applies it by rule, no record)
+
+903811:B:6 (back): 2x Angmar Marauder
+  (inert: the engine applies it by rule, no record)
+
+903811:B:7 (back): 2x Angmar Orc
+  (inert: the engine applies it by rule, no record)
+
+903811:B:8 (back): 3x Ruins of Arnor
+  (inert: the engine applies it by rule, no record)
+
+903811:B:9 (back): 2x Tragic Discovery
+  (inert: the engine applies it by rule, no record)
+
+903811:B:10 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Weather Hills encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+903811:B:11 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 903812 Captive Villager
+
+903812:A:1 (front): Forced: After Captive Villager enters play, reveal the top card of the Orc deck and attach it to Captive Villager, guarding it.
+  903812:forced:1: Forced on the event encounterEnteredPlay (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player reveals the top card of the angmarOrcs deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
+    - the picked card becomes the guard of this card, attached to it in the staging area
+
+903812:A:2 (front): While Captive Villager is free of encounters, the first player gains control of it and is considered to have +5 threat while making engagement checks.
+  903812:constant:1: Constant
+    - (constant, does nothing when run) while this objective is free of encounters the first player gains control of it: it stays in the staging area under its guard; once none is attached to it, it enters the first player's play area, controlled by them, and from then on it follows the first player token: it passes to the new first player each time the token moves, while it stays free of encounters
+  903812:constant:2: Constant
+    only if no encounter card is attached to this card (it is free of encounters)
+    - the player who controls this card (the first player when none does): stat engagementThreat 5, while this card is in play
+
+## 903813 Rearguard Ambusher
+
+903813:A:1 (front): Cannot be optionally engaged.
+  903813:constant:1: Constant
+    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+
+903813:A:2 (front): Forced: After Rearguard Ambusher engages you, exhaust each damaged character you control.
+  903813:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - exhaust each damaged character (you control)
+
+## 903814 Angmar Raider
+
+903814:A:1 (front): Forced: After a character the engaged player controls is healed, Angmar Raider makes an immediate attack.
+  903814:forced:1: Forced on the event healed (heard about character (any player controls))
+    only if this card is an enemy engaged with the acting player
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded (an enemy engaged in the combat phase keeps the shadow cards it holds for its normal attack; the new card is discarded after this attack)
+
+903814:A:2 (shadow): Shadow: Attacking enemy gets +2 Defense until the end of the phase.
+  903814:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat defense 2, until the end of the phase
+
+## 903815 Weather-torn Valley
+
+903815:A:1 (front): Progress cannot be placed on Weather-torn Valley while it is in the staging area.
+  903815:constant:1: Constant
+    only if this card is in the staging area
+    - this card: stat noProgressPlaced 1, while this card is in play
+
+903815:A:2 (front): While Weather-torn Valley is the active location, Weather cards cannot be canceled.
+  903815:constant:2: Constant
+    only if this card is the active location
+    - (marker, does nothing when run) while this card is in play and its record holds, no Response cancels the card, the When Revealed effects, the Shadow effect of an encounter card with the trait Weather
+
+## 903816 Ruined Watch-tower
+
+903816:A:1 (front): While Ruined Watch-tower is in the staging area, it gains: "Forced: When an Orc enemy is revealed, each player must deal 1 damage to a character he controls."
+  903816:forced:1: Forced after a card is revealed (heard about Orc enemy (any player controls))
+    only if this card is in the staging area
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - if there is a character (you control) to choose: choose character (you control)
+      - then, if there is a character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the picked card
+
+903816:A:2 (front): While Ruined Watch-tower is the active location, each enemy gets +3 Defense.
+  903816:constant:1: Constant
+    only if this card is the active location
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat defense 3, while this card is in play
+
+## 903817 Rain-washed Tracks
+
+903817:A:1 (front): When Revealed: Either remove 1 resource token from the Mission objective, or add 8 to the total Threat in the staging area this phase.
+  903817:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "token" (only if any of: (the card with code 09071 in play holds at least 1 resource token(s)) or (the card with code 09072 in play holds at least 1 resource token(s))):
+        - choose Mission objective (any player controls)
+        - up to 1 resource token(s) come off the picked card
+      * option "threat":
+        - the total Threat in the staging area is 8 higher until the end of the phase
+
+903817:A:2 (shadow): Shadow: Either remove 1 resource token from the Mission objective, or attacking enemy gets +3 Attack.
+  903817:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "token" (only if any of: (the card with code 09071 in play holds at least 1 resource token(s)) or (the card with code 09072 in play holds at least 1 resource token(s))):
+        - choose Mission objective (any player controls)
+        - up to 1 resource token(s) come off the picked card
+      * option "attack":
+        - the attacking enemy: stat attack 3, until the end of the attack
+
+## 903818 Track the Orcs
+
+903818:A:1 (front): Each enemy gets +10 engagement cost and cannot be optionally engaged.
+  903818:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat engagementCost 10, while this card is in play
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat cannotBeOptionallyEngaged 1, while this card is in play
+
+903818:A:2 (front): When Revealed: Reveal the top card of the Orc deck (reveal the top 2 cards instead if there are 3 or more players in the game).
+  903818:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player reveals the top card of the angmarOrcs deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
+    - then, if 2 is less than the number of players (checked when this step runs, after the steps above; not tied to whether they did anything): the first player reveals the top card of the angmarOrcs deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
+
+(rendered pieces: 319 by template, 0 as JSON)

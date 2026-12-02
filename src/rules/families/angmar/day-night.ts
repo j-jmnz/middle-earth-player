@@ -3,7 +3,7 @@
 // (`becameDay`, `becameNight`). A flip to the side already up changes nothing and announces nothing.
 import type { Condition, Instruction } from "../../../catalog/boundary.ts";
 
-import { inPlay, updateCard, type CardInstance, type ScenarioState } from "../../core/state.ts";
+import { flagged, inPlay, updateCard, type CardInstance, type ScenarioState } from "../../core/state.ts";
 import { queueEvent } from "../../windows/queue.ts";
 
 /** Daybreak, the Time objective's Day side, and Nightfall, its Night side (one physical card: the flip swaps the two codes). */
@@ -27,7 +27,7 @@ export function flipTimeObjective(state: ScenarioState, instruction: Extract<Ins
   if (!card) return state;
   const shown = card.code === DAYBREAK ? "day" : "night";
   const to = instruction.to === "other" ? (shown === "day" ? "night" : "day") : instruction.to;
-  if (to === shown) return state;
+  if (to === shown || (to === "day" && flagged(state, "table", "cannotFlipToDaybreak"))) return state;
   const flipped = updateCard(state, card.id, { code: to === "day" ? DAYBREAK : NIGHTFALL });
   return queueEvent(flipped, { trigger: to === "day" ? "becameDay" : "becameNight", seat: null });
 }

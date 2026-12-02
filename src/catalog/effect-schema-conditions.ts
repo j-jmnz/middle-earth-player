@@ -42,7 +42,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // The running effect has returned fewer than `than` cards (ReturnFromDiscard `treacheries` counts the treachery cards only, ShuffleEncounterDiscard `alsoVictory` the cards that went back): "If this effect returned less than 2 Snow treachery cards" (04020:A:1), "If you reshuffled at least two locations" (04018:A:1, with `not`). Read by the encounter family.
   z.strictObject({ kind: z.literal("returnedBelow"), than: z.number().int().positive() }),
   // The running effect has discarded no card with DiscardEach ("If no cards are discarded by this effect, ~ gains surge", 12106:A:1). Read by src/rules/families/south/damage.ts.
-  z.strictObject({ kind: z.literal("noneDiscarded") }),
+  // `fromPlay`: only the cards DiscardEach discards count, not the ones DiscardFromDeck takes from a deck ("If no attachments are discarded from play by this effect", 904406:A:1).
+  z.strictObject({ kind: z.literal("noneDiscarded"), fromPlay: z.literal(true).optional() }),
   // The acting player is the last player: the one to the first player's right, the only player of a solo game ("attacking the last player", 03035:A:2; dcce.last-player). Read by the sea family (families/sea/index.ts).
   z.strictObject({ kind: z.literal("lastPlayer") }),
   // The Embassy from the Dark Tower's pair the running effect is on (EmbassyNext): `pair`, there is one (its player card still lies faceup); `playable`, its player card can be played at no cost by its owner now (146072:B:1). Read by src/rules/families/black-gate/embassy.ts.
@@ -285,6 +286,10 @@ const atomSchema = z.discriminatedUnion("kind", [
   // At most `max` other copies of the source card were played from the hand this round ("if this is the first time you
   // played a copy of ~ this round"); a card played again counts its earlier play. `you`: only the actor's plays count.
   z.strictObject({ kind: z.literal("copiesPlayedThisRound"), max: z.number().int().min(0), you: z.boolean().optional() }),
+  // The actor played at most `max` event cards from the hand this round, the one just played counted ("The first time you play an event card each round", 904502:A:1). Read by the nightmare family.
+  z.strictObject({ kind: z.literal("eventsPlayedThisRound"), max: z.number().int().min(0) }),
+  // The side quest with the title `quest` was defeated this game: a card that flipped over when it was defeated shows the Clue and notes the quest it was (`CardInstance.other`), in play or not ("each side quest that was not defeated", 904301:A:3). Read by the nightmare family.
+  z.strictObject({ kind: z.literal("sideQuestDefeated"), quest: z.string().min(1) }),
   // The actor's heroes with a resource icon that pays `sphere` (every player's, with `group`) hold at least `min` resources
   // ("the players as a group may spend 2 Leadership resources").
   z.strictObject({ kind: z.literal("resources"), min: z.number().int().positive(), sphere: z.enum(["leadership", "tactics", "spirit", "lore", "fellowship"]).optional(), group: z.boolean().optional() }),
@@ -387,8 +392,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // Every living player is at the source stage, sharing its staging area, or not (`is: false`): "unless each player in the game is at this stage" (148003:B:3). With one shared staging area it holds; false for a stage no player is at. Read by the breaking family.
   z.strictObject({ kind: z.literal("allAtStage"), is: z.boolean() }),
   // The current quest, read by the angmar family: `side` a side quest is the current quest ("If the current quest is a side quest", 09047:A:1), `self` the source is the side quest that is the current quest ("While Orc Rearguard is the current quest", 09023:A:2),
-  // `other` there is a quest card besides the current one that may be chosen to be the current quest (09049:A:2: the main quest card, or an encounter side quest in the staging area).
-  z.strictObject({ kind: z.literal("currentQuest"), is: z.enum(["side", "self", "other"]) }),
+  // `other` there is a quest card besides the current one that may be chosen to be the current quest (09049:A:2: the main quest card, or an encounter side quest in the staging area), `host` the card the source is attached to is the side quest that is the current quest ("While attached quest is the current quest", 904209:A:2).
+  z.strictObject({ kind: z.literal("currentQuest"), is: z.enum(["side", "self", "other", "host"]) }),
   // The current quest card holds 1 or more progress (`some`) or none (`none`) ("While the current quest has 1 or more progress on it", 10099:A:1; "has 0 progress on it", 10099:A:2). Both are false while there is no current quest: the main quest card cannot be it in the quest phase (10094:B:3). Read by the angmar family.
   z.strictObject({ kind: z.literal("currentQuestProgress"), is: z.enum(["some", "none"]) }),
   // The Battle of Five Armies, read by the armies family: every stage in play with one of these codes holds at least its quest points in progress (a stage not in play is not complete), or (`is: false`) not every one does ("Players cannot advance from this stage unless stage 3 and stage 4 are complete", 132076:B:1; hob.multiple-stages-in-play).
@@ -421,8 +426,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // The attacking enemy's current Threat is greater than the defending character's current Willpower ("+2 Attack instead if its Threat is greater than the defending character's Willpower", 16062:A:2; 16065:A:2). False for an attack with no defending character. Read by the haradrim family.
   z.strictObject({ kind: z.literal("threatAboveWillpower") }),
   // Captured cards (Escape from Mount Gram, read by the captured family): `noneUnderAttacker` no card is captured underneath the attacking enemy ("+2 Attack instead if it has no captured cards underneath it", 10045:A:3), `noneUnderSelf` no card is captured underneath the source ("If there are no captured cards underneath Gornákh's Dungeons", 10039:B:2), `someoneEmpty` the Interrogation that is
-  // resolving found a captured deck with no card to discard ("If at least 1 player discarded no cards from this effect", 10052:A:1).
-  z.strictObject({ kind: z.literal("captured"), is: z.enum(["noneUnderSelf", "someoneEmpty", "noneUnderAttacker"]) }),
+  // resolving found a captured deck with no card to discard ("If at least 1 player discarded no cards from this effect", 10052:A:1), `heroCaptured` a hero of any player is captured, in a captured deck or underneath a card ("while a hero is captured", 904101:A:3), `someUnderSelf` a card is captured underneath the source (an Action that rescues one, 904103:A:2), `deckNotEmpty` the actor's captured deck holds a card ("discard the top 2 cards of your captured deck" can change the game, 904109:A:1).
+  z.strictObject({ kind: z.literal("captured"), is: z.enum(["noneUnderSelf", "someoneEmpty", "noneUnderAttacker", "heroCaptured", "deckNotEmpty", "someUnderSelf"]) }),
   // The holder attacks, or defends against, an enemy that shares a Trait with an enemy in the victory display ("+1 Attack and +1 Defense if that enemy shares a Trait with an enemy in the victory display", 10181:A:2). Read while a stat is read (src/rules/core/modified-stat.ts).
   z.strictObject({ kind: z.literal("versusVictoryTrait") }),
   // The holder is in the staging area of the player `seat` or engaged with a player who shares it (mec108.create-staging-area): an encounter card's lasting effect on "each enemy" reaches the enemies of its own staging area only while the staging areas are separate. Engine use: the stat modifier

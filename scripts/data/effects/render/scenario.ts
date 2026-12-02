@@ -1,6 +1,6 @@
 // What `pnpm effects render` prints: a list of cards (or a scenario's cards) as each card's printed ledger lines with the records that name them rendered as plain English, and the snapshot test that
 // compares every playable scenario's text (render/snapshots.test.ts) reads through the same functions.
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -42,10 +42,20 @@ export function loadRenderEnv(): RenderEnv {
   };
 }
 
+// A scenario's Nightmare records file: src/effects/authored/nightmare/<box>/<id>.ts, the box being a folder of docs/scenarios (or directly under nightmare/).
+const NIGHTMARE_DIR = "src/effects/authored/nightmare";
+function nightmareRelOf(scenarioId: string): string | undefined {
+  const flat = `${NIGHTMARE_DIR}/${scenarioId}.ts`;
+  if (existsSync(path.join(ROOT, flat))) return flat;
+  const boxes = readdirSync(path.join(ROOT, NIGHTMARE_DIR), { withFileTypes: true }).filter((entry) => entry.isDirectory());
+  return boxes.map((box) => `${NIGHTMARE_DIR}/${box.name}/${scenarioId}.ts`).find((rel) => existsSync(path.join(ROOT, rel)));
+}
+
 // The cards the scenario's authored file has records for, or null when it has no such file (the caller says so and renders every dealt card). A file that fails to load throws: it is not "no file".
 async function authoredCodes(scenarioId: string, log: Log, nightmare = false): Promise<Set<string> | null> {
-  const rel = `src/effects/authored/${nightmare ? "nightmare/" : ""}${nightmare ? scenarioId : authoredRelOfScenario(scenarioId)}.ts`;
-  if (nightmare && !existsSync(path.join(ROOT, rel))) return new Set();
+  const nightmareRel = nightmare ? nightmareRelOf(scenarioId) : undefined;
+  if (nightmare && nightmareRel == null) return new Set();
+  const rel = nightmareRel ?? `src/effects/authored/${authoredRelOfScenario(scenarioId)}.ts`;
   const file = path.join(ROOT, rel);
   if (!existsSync(file)) {
     log.warn(`${rel} does not exist: rendering every card the scenario deals (as --all-dealt does)`);

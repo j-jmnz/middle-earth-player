@@ -410,4 +410,152 @@ Scenario piles that place cards with no record (quest: 143078 Rouse the Ents; qu
     - the table: stat eliminatedAtEmptyHand (a player with no cards in hand is eliminated from the game) 1, while this card is in play
     - the table: stat trackQuestProgress (the engine notes the progress placed on the current quest card until the end of the phase, so a later effect can take it off again; it is not a win condition: the last stage's win is the engine's own rule) 1, while this card is in play
 
-(rendered pieces: 260 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 906901 The Road to Isengard Nightmare
+
+906901:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+906901:A:2 (front): Forced: When Ent of Fangorn leaves play, remove it from the game.
+  906901:forced:1: Forced after a card leaves play (heard about card (any player controls) or in the staging area or the active location, named "Ent of Fangorn")
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the card the event is about is removed from the game
+
+906901:B:1 (back): Begin with the standard quest deck and encounter deck for The Road to Isengard scenario.
+  (inert: the engine applies it by rule, no record)
+
+906901:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+906901:B:3 (back): 3x Snaga
+  (inert: the engine applies it by rule, no record)
+
+906901:B:4 (back): 1x Ring-wall of Isengard
+  (inert: the engine applies it by rule, no record)
+
+906901:B:5 (back): 2x Open Pit
+  (inert: the engine applies it by rule, no record)
+
+906901:B:6 (back): 1x Machines of Isengard
+  (inert: the engine applies it by rule, no record)
+
+906901:B:7 (back): 3x Blast of Sorcery
+  (inert: the engine applies it by rule, no record)
+
+906901:B:8 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Road to Isengard encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+906901:B:9 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 906902 Orthanc Archer
+
+906902:A:1: Peril. Archery 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+906902:A:2 (front): When Revealed: Discard 1 random card from your hand and assign X damage among characters you control. X is the discarded card's printed cost.
+  906902:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player discards 1 random card(s) from hand (the last card discarded becomes the picked card)
+    - the acting player assigns printed cost of the picked card damage among the character (you control), one at a time
+
+## 906903 Half-orc of Isengard
+
+906903:A:1 (front): Forced: When Half-orc of Isengard attacks, either discard 1 random card from your hand, or Half-orc of Isengard gets +3 Attack for this attack.
+  906903:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "discard" (only if the actor has a card in hand):
+        - the acting player discards 1 random card(s) from hand
+      * option "attack":
+        - this card: stat attack 3, until the end of the attack
+
+906903:A:2 (shadow): Shadow: If this attack destroys a character, discard 1 random card from your hand.
+  906903:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): the acting player discards 1 random card(s) from hand
+
+## 906904 Poisonous Shaft
+
+906904:A:1 (front): While Poisonous Shaft is in the staging area, damaged characters cannot be readied by player card effects.
+  906904:constant:1: Constant
+    only if this card is in the staging area
+    - each damaged character (any player controls): stat cannotReadyByPlayerCard 1, while this card is in play
+
+906904:A:2 (front): Wizardry: Each player discards a damaged character he controls.
+  906904:forced:1: Forced on the event wizardry (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - choose damaged character (you control)
+      - then, if there is a damaged character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+
+## 906905 Fortress of Isengard
+
+906905:A:1 (front): While Fortress of Isengard is in the staging area, each Orc enemy gets +1 Threat, +1 Attack and +1 Defense.
+  906905:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts (Orc only): stat threat 1, while this card is in play
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts (Orc only): stat attack 1, while this card is in play
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts (Orc only): stat defense 1, while this card is in play
+
+906905:A:2 (front): Wizardry: Return the topmost enemy in the encounter discard pile to the staging area.
+  906905:forced:1: Forced on the event wizardry (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the topmost enemy in the encounter discard pile (the last put there) is picked (nothing with none)
+    - the picked card goes to the staging area (it is not revealed)
+
+## 906906 Traitor of Many Colors
+
+906906:A:1: Peril. Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+906906:A:2 (front): When Revealed: If Saruman is in play, he makes an immediate attack against you.
+  906906:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, named "Saruman"
+    - then, if there is a enemy (any player controls) or in the staging area, named "Saruman" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked enemy attacks the acting player now, from where it is (the staging area, or engaged with a player; it does not move), dealt a shadow card
+
+906906:A:3 (shadow): Shadow: Either discard 1 random card from your hand, or attacking enemy makes an additional attack against you after this one.
+  906906:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "discard" (only if the actor has a card in hand):
+        - the acting player discards 1 random card(s) from hand
+      * option "attack":
+        - when the attack in progress ends:
+          - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 906907 Fire and Foul Fumes
+
+906907:A:1 (front): When Revealed: Each player assigns X damage among questing characters he controls, where X is the Threat of the active location. If there is no active location, Fire and Foul Fumes gains surge.
+  906907:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player assigns threat of the active location damage among the character (you control) committed to the quest, one at a time
+    - then, if not (there is a location (any player controls) that is the active location to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+906907:A:2 (shadow): Shadow: Assign X damage among characters you control. X is the Threat of the active location.
+  906907:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player assigns threat of the active location damage among the character (you control), one at a time
+
+## 906908 Daunting Power
+
+906908:A:1 (front): When Revealed: Until the end of the round, characters cannot be declared as attackers. If there are no engaged enemies, raise each player's threat by 4.
+  906908:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat cannotDeclareAttacks 1, until the end of the round
+    - then, if the number of enemy (any player controls) is at most 0 (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by 4 (each player)
+
+906908:A:2 (shadow): Shadow: Until the end of the round, defending character cannot ready.
+  906908:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the defender: stat cannotReady 1, until the end of the round
+
+(rendered pieces: 334 by template, 0 as JSON)
