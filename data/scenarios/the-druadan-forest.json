@@ -131,5 +131,92 @@
     "dragnNormal": "Q03.5",
     "dragnEasy": "E03.5",
     "hobSlug": "The-Drúadan-Forest"
+  },
+  "nightmare": {
+    "setupCard": "902301",
+    "removed": [
+      {
+        "code": "05046",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "05047",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "05048",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06045",
+        "copies": 1,
+        "pile": "setAside"
+      },
+      {
+        "code": "06047",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "06048",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "06053",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "06054",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "902302",
+        "copies": 1,
+        "pile": "setAside"
+      },
+      {
+        "code": "902303",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902304",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902305",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902306",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902307",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902308",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902309",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ]
   }
 }
