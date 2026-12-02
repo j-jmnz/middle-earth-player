@@ -31,12 +31,10 @@ export type SeaState = {
   routes: Readonly<Record<string, SeaRoute>>;
   // The first player is choosing what to commit to this round's Sailing test.
   sailing?: SailingTest;
-  // The characters committed to the latest Sailing test, kept until the next one (families/sea/sailing-nightmare.ts).
+  // The characters committed to the latest Sailing test, kept until the next one, only in a game whose cards read it (families/sea/sailing-nightmare.ts).
   committed?: readonly string[];
   // Enemies a location holds out of play, facedown under it, while it is the active location (families/sea/islet.ts): where each stood, to put it back.
   held?: Readonly<Record<string, HeldEnemy>>;
-  // The last Sailing test, kept only in a game whose cards hear `discardedInSailing` (families/sea/sailors.ts): the characters committed to it and the cards it discarded that the settle sweep has not announced yet.
-  sailed?: { committed: readonly string[]; discarded: readonly string[] };
   // The Ship objectives that were exhausted when the settle sweep last looked, kept only in a game whose cards hear `shipExhausted` (families/sea/water.ts).
   exhausted?: readonly string[];
   // The box's own fleet has been prepared (PrepareFleet `own`): from now on a player with no ship-objective is eliminated (families/sea/fleet.ts).

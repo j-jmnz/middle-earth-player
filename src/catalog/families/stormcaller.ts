@@ -46,9 +46,6 @@ const TRIGGERS = [
   "committedToSailing",
   // About a card: it went from the top of the encounter deck to the encounter discard pile ("After a card is discarded from the encounter deck", 11193:B:2). Announced in every game with ships.
   "discardedFromEncounterDeck",
-  // About a card: it was discarded from the top of the encounter deck by a Sailing test, once the test is over and the heading is final ("*Forced: After this Sailing test ends", 904904:A:2; dcce.sailing-tests). The event names the card as its
-  // subject; it is announced only for a card whose record hears it.
-  "discardedInSailingTest",
 ] as const;
 
 const FLAGS = [

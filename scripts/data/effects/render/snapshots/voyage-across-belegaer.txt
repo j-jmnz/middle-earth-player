@@ -957,7 +957,7 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; st
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 904610:A:2 (front): *Forced: After Raging Squall is discarded from the encounter deck during a Sailing test, deal 1 damage to each character committed to that test.
-  904610:forced:1: Forced on the event discardedInSailing (heard about this card)
+  904610:forced:1: Forced on the event discardedInSailingTest (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - each character the last Sailing test committed that is still in play takes 1 damage from this card (the Dream-chaser and the Ship objectives too)
 

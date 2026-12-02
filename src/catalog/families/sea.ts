@@ -157,8 +157,9 @@ const TRIGGERS = [
   "sailingLooked",
   // About the enemy whose Pillage discarded a card: an event card discarded from the deck of the player the enemy attacked ("After an event card is discarded from your deck by Corsair Plunderer's Pillage keyword", 40021:A:2). The card is the event's subject.
   "pillaged",
-  // About a card discarded from the encounter deck by a Sailing test: the cards looked at are discarded after the symbols are answered ("After Raging Squall is discarded from the encounter deck during a Sailing test", 904610:A:2, Nightmare). The card is the event's subject.
-  "discardedInSailing",
+  // About a card the Sailing test discarded from the encounter deck, once the test is over and the heading is final ("*Forced: After this Sailing test ends", 904904:A:2; "After Raging Squall is discarded from the encounter deck during a Sailing test",
+  // 904610:A:2; dcce.sailing-tests). The event names the card as its subject; it is announced only for a card whose record hears it.
+  "discardedInSailingTest",
 ] as const;
 
 const FLAGS = [

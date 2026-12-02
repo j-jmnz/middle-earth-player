@@ -95,3 +95,29 @@ export function gameReadsOnTrigger(state: ScenarioState, ctx: ReduceContext, tri
   }
   return anyPresent(state, codes);
 }
+
+/**
+ * Whether a card in the game has a record whose instructions or conditions hold a node the test accepts (a parsed check, for a read that no
+ * text needle names stably: `key` names the test and is the engine's own literal).
+ */
+export function gameReadsNode(state: ScenarioState, ctx: ReduceContext, key: string, test: (node: Readonly<Record<string, unknown>>) => boolean): boolean {
+  const memo = `node\u0000${key}`;
+  let byNeedle = READERS.get(ctx.effects);
+  if (!byNeedle) {
+    byNeedle = new Map();
+    READERS.set(ctx.effects, byNeedle);
+  }
+  let codes = byNeedle.get(memo);
+  if (!codes) {
+    codes = new Set(ctx.effects.filter((effect) => mentions(effect, memo, (record) => holdsNode(record, test))).map((effect) => effect.cardCode));
+    byNeedle.set(memo, codes);
+  }
+  return anyPresent(state, codes);
+}
+
+function holdsNode(value: unknown, test: (node: Readonly<Record<string, unknown>>) => boolean): boolean {
+  if (Array.isArray(value)) return value.some((item) => holdsNode(item, test));
+  if (value == null || typeof value !== "object") return false;
+  const node = value as Readonly<Record<string, unknown>>;
+  return test(node) || Object.values(node).some((item) => holdsNode(item, test));
+}

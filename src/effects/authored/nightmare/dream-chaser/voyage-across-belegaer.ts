@@ -2,7 +2,7 @@ import type { Condition, Effect, PickSpec } from "../../../../catalog/boundary.t
 
 // The Voyage Across Belegaer Nightmare (deck 9046, data/printed/nightmare.json). The setup card's lines are inert (the recipe is the build's). The two stage 2 cards join the quest deck the Setup of stage 1 shuffles (11016:A:1) and read the Heading and the Corsair
 // Warship; Brash Corsair attacks when the engaged player exhausts a Ship objective; Sahír's Pursuer makes the first player engage it or shift the heading; Open Waters and Shattered Sea read the Ship enemies and the Heading; Rogue Wave, Dreams of Númenor and Raging
-// Squall make the players exhaust ships, take damage, set the heading to Storm or lose the Sailing test's characters to a Squall. New: the verbs `SetHeadingWorst` and `DamageSailors`, the trigger `discardedInSailing` and the heading conditions `cloud` and `rain`, in the sea family.
+// Squall make the players exhaust ships, take damage, set the heading to Storm or lose the Sailing test's characters to a Squall. New: the verbs `SetHeadingWorst` and `DamageSailors`, the trigger `discardedInSailingTest` and the heading conditions `cloud` and `rain`, in the sea family.
 // The readings are in docs/scenarios/dream-chaser/voyage-across-belegaer.md (Nightmare).
 // Rules: dcce.heading, dcce.sailing-tests, dcce.ship-objectives, dcce.ship-enemies, rr.search, rr.forced, rr.after, rr.travel, rr.cost, rr.effects, rr.modifiers, rr.shadow-effects, rr.cancel, faq.additional-attacks, faq.enemy-attacks-outside-combat (data/rules/entries.json).
 const IN_STAGING: Condition = { kind: "sourceIn", zone: "staging" };
@@ -124,7 +124,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "904609:shadow:1", cardCode: "904609", lines: ["904609:A:2"], timing: "shadow", instructions: [{ verb: "AfterAttack", when: OFF_COURSE, instructions: [{ verb: "ImmediateAttack" }] }] },
 
   // 904610 Raging Squall (Surge is a keyword). A:2: after it is discarded from the encounter deck by a Sailing test, 1 damage to each character committed to that test.
-  { id: "904610:forced:1", cardCode: "904610", lines: ["904610:A:2"], timing: "forced", trigger: "discardedInSailing", subject: "self", instructions: [{ verb: "DamageSailors", amount: 1 }] },
+  { id: "904610:forced:1", cardCode: "904610", lines: ["904610:A:2"], timing: "forced", trigger: "discardedInSailingTest", subject: "self", instructions: [{ verb: "DamageSailors", amount: 1 }] },
 ];
 
 export const AUTHORED_REPLACES: readonly string[] = [];
