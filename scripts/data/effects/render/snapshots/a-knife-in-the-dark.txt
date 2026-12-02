@@ -491,7 +491,7 @@ Scenario piles that place cards with no record (quest: 141025 Trouble in Bree; q
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - for each player, first player first:
       - if the actor holds the first player token: engage this card
-      - then, if the actor holds the first player token (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks now, dealt a new shadow card after its old ones are discarded
+      - then, if the actor holds the first player token (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 906203 Southern Spy
 

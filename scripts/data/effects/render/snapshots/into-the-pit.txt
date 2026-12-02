@@ -461,7 +461,7 @@ Scenario piles that place cards with no record (quest: 03064 Entering the Mines;
   901003:forced:1: Forced on the event exhausted (heard about card (any player controls) or in the staging area or the active location, named "Cave Torch")
     only if this card is engaged with a player (that player is who "you" means in this record)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 901003:A:2 (shadow): Shadow: Add Patrol Sentry to the staging area.
   901003:shadow:1: Shadow

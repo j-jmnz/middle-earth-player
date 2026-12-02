@@ -211,10 +211,10 @@ export const simpleVerbs = [
     engagedSeat: z.literal("picked").optional(),
     // The card found must have a title no card an earlier search of this effect found has: "each player searches for a different location" (41004:B:1,
     // 41005:A:1). The titles are the cards' printed names; cards that share one are the same choice.
-    different: z.boolean().optional(),
+    different: z.boolean().optional(), cost: z.literal(true).optional(), // `cost`, in a Travel line: the search is a cost (rr.travel); with no such card to find the players cannot travel (906707:A:2, angmar/travel.ts).
     ...when,
   }), { runsInFrame: true, setupRuns: "inForEachPlayer" }),
-  z.strictObject({ verb: z.literal("ReturnToStaging"), target: targetSchema, ...when }),
+  verbFlags(z.strictObject({ verb: z.literal("ReturnToStaging"), target: targetSchema, ...when }), { runsInFrame: true }), // A Shadow effect with it at the top level runs in a frame (907103:A:3).
   // Engages the enemies in the staging area with `who` (the player guarding Gollum with `guardian`). `inPlay`: every enemy in play, the ones engaged with another player too, which move to `who` ("all enemies in play engage the player guarding Gollum", 02129:B:1; rr.in-play-and-out-of-play).
   z.strictObject({
     verb: z.literal("EngageAll"),

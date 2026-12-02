@@ -31,7 +31,7 @@ Part 2 (`10159`; `mec108.setup-the-weather-hills`, `mec108.campaign-setup-the-we
 
 ## Nightmare
 
-Deck 9038 (`src/effects/authored/nightmare/the-weather-hills.ts`). Vision of the Palantir (https://visionofthepalantir.com/2023/09/16/nightmare-the-weather-hills/) and Hall of Beorn (https://hallofbeorn.com/LotR/Details/The-Weather-Hills-Nightmare-TWHN) give the text only.
+Deck 9038 (`src/effects/authored/nightmare/angmar-awakened/the-weather-hills.ts`). Vision of the Palantir (https://visionofthepalantir.com/2023/09/16/nightmare-the-weather-hills/) and Hall of Beorn (https://hallofbeorn.com/LotR/Details/The-Weather-Hills-Nightmare-TWHN) give the text only.
 
 - Setup (903811:A:2): the Orc deck is created by the quest card's Setup (09069:A:1), the Nightmare card's Setup first. The scenario deals the Orc deck before either Setup, so the order changes nothing: each Captive Villager and Rearguard Ambusher is moved from the encounter deck into that deck, which is shuffled, and the quest card's Setup shuffles it once more (`rr.setup`, `faq.simultaneous-effects`, `mec108.orc-deck`; `recommended`, agent recommendation; no source orders the two Setups).
 - Players cannot win (903811:A:3): while a Captive Villager is in play and guarded, only the defeat of the last stage (2B, 09070:B:3), the win, is barred: progress keeps being placed and the stage is defeated at once when the last guard leaves, as Amon Forn's bar. Stage 1B is not barred, since a guarded Captive Villager can enter play during stage 1 (09069:B:2). It binds the main quest only (`rr.cannot`, `faq.progress-without-advancing`, reading 10 above; `span-settled`). A Captive Villager that leaves play for any out-of-play area loses the game at once (`rr.in-play-and-out-of-play`).

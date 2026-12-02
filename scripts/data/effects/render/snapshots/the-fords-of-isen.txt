@@ -212,7 +212,7 @@ Scenario piles that place cards with no record (quest: 07059 Fight at the Fords;
   07048:forced:1: Forced on the event cardsDrawn
     only if this card is an enemy engaged with the acting player
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 07048:A:2 (shadow): Shadow: Attacking enemy makes an additional attack after this one.
   07048:shadow:1: Shadow

@@ -364,7 +364,7 @@ Scenario piles that place cards with no record (quest: 142020 The Council of Elr
 
 906401:A:2 (front): Setup: Set each copy of Pale-green Tentacle aside, out of play.
   906401:setup:1: Setup
-    - the copy of the card with code 906402 in the encounter deck is set aside, out of play
+    - every copy of the card with code 906402 in the encounter deck or its discard pile is set aside, out of play
 
 906401:A:3 (front): Forced: When the players advance to stage 4B, each player puts 1 copy of Pale-green Tentacle into play engaged with him. Shuffle any remaining copies, and the encounter discard pile, into the encounter deck.
   906401:forced:1: Forced on the event stageRevealed

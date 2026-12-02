@@ -121,6 +121,12 @@ const VERBS = [
   // A shadow effect: the damage this attack deals beyond the remaining hit points of the character it damages is assigned to a Ranger objective in play, the staging area included ("Excess damage ... must be assigned to a Ranger objective in play", 902006:A:2). The record picks the
   // objective first (the defending player chooses among those in play); with none picked the first found takes it. An undefended attack has no excess. Read as the damage is dealt, in families/defense/excess.ts.
   z.strictObject({ verb: z.literal("ExcessToRanger"), ...when }),
+  // The source, a treachery being revealed, is dealt facedown as a shadow card to the enemy the effect picked last ("Deal Gollum's Rage to Gollum as a facedown shadow card, if able", 907008:A:2; "Deal Growing Stench to Shelob as a facedown shadow card", 907208:A:2): it leaves the
+  // staging area for that enemy with no tokens and resolves its Shadow effect when the enemy attacks (rr.shadow-effects), so the revealed treachery is not discarded after its When Revealed effect. Nothing happens when no enemy in play is picked ("if able"): the card is discarded as any revealed treachery is. A card that has left the staging area already is not dealt.
+  z.strictObject({ verb: z.literal("DealRevealedAsShadow"), ...when }),
+  // Setup: `count` copies of the card with this code (the players in the game, `{ players: true }`) go from the encounter deck or the set-aside cards to the bottom of the named deck, facedown, one at a time as PutOnPileBottom does ("Place 1 Southron Warrior per player facedown under The Cross-roads",
+  // 907101:A:2); fewer copies than that move what there are, and a game that dealt no such deck changes nothing. The shuffle that follows is the record's (ShufflePile).
+  z.strictObject({ verb: z.literal("PutCopiesOnPileBottom"), pile: pileNameSchema, code: z.string().min(1), count: positiveAmountSchema, ...when }),
 ] as const;
 
 const TRIGGERS = [
@@ -130,6 +136,10 @@ const TRIGGERS = [
   // The "when revealed" effects of an encounter card were canceled (a cancel Response to a card just revealed, or to its When Revealed effect;
   // rr.cancel). About no card: every card in play hears it ("After a 'when revealed' effect is canceled", 906304:A:1, 906406:A:1).
   "whenRevealedCanceled",
+  // The Shadow effect of the card dealt to an attacking enemy was canceled (a cancel Response to "the shadow effect has just triggered", rr.cancel). About no card: every card in play hears it ("After an encounter card effect is canceled", 906706:A:1).
+  "shadowCanceled",
+  // A Forced effect of an encounter card was canceled (the paid cancel of its own record, 141077:A:2). About no card ("After an encounter card effect is canceled", 906706:A:1).
+  "forcedCanceled",
   // Setup is under way: a Forced effect of the Nightmare setup card that says "During setup" resolves once the piles are dealt and the
   // quest's own Setup is placed, before the first round ("Forced: During setup, each player reveals 1 card from the encounter deck",
   // 900101:A:2; rr.setup: card effects triggered during Setup are fully resolved). Only the setup card in zone `nightmare` hears it.

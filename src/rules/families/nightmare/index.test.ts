@@ -1,13 +1,13 @@
 // Rules: mec109.hide-tests, mec109.hide-x, rr.attachment-cards, rr.search, rr.discard-pile-and-victory-display, rr.forced,
 // rr.quest-advancement, rr.in-play-and-out-of-play (data/rules/entries.json). What the nightmare family adds, run with the real records of
-// A Shadow of the Past Nightmare (src/effects/authored/nightmare/a-shadow-of-the-past.ts) on fixture cards under their codes. Each test
+// A Shadow of the Past Nightmare (src/effects/authored/nightmare/fellowship-of-the-ring/a-shadow-of-the-past.ts) on fixture cards under their codes. Each test
 // names the ledger line (data/printed/nightmare.json) it is for.
 import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
-import { AUTHORED_EFFECTS } from "../../../effects/authored/nightmare/a-shadow-of-the-past.ts";
-import { AUTHORED_EFFECTS as FORD_EFFECTS } from "../../../effects/authored/nightmare/flight-to-the-ford.ts";
-import { AUTHORED_EFFECTS as KNIFE_EFFECTS } from "../../../effects/authored/nightmare/a-knife-in-the-dark.ts";
+import { AUTHORED_EFFECTS } from "../../../effects/authored/nightmare/fellowship-of-the-ring/a-shadow-of-the-past.ts";
+import { AUTHORED_EFFECTS as FORD_EFFECTS } from "../../../effects/authored/nightmare/fellowship-of-the-ring/flight-to-the-ford.ts";
+import { AUTHORED_EFFECTS as KNIFE_EFFECTS } from "../../../effects/authored/nightmare/fellowship-of-the-ring/a-knife-in-the-dark.ts";
 
 import { syncConstants } from "../../interpret/constants.ts";
 import { pushCardEffects, pushEffectFrame } from "../../interpret/effect-frames.ts";
@@ -24,6 +24,7 @@ import { doRefresh } from "../../engine/refresh.ts";
 import { flagged, updateCard, type ScenarioState } from "../../core/state.ts";
 import { spawn } from "../../core/zones.ts";
 import { finishSetup } from "../../setup/setup.ts";
+import { travelUnpayable } from "../angmar/travel.ts";
 import { announceCanceled, cancelNotAllowed, run as runNightmare } from "./index.ts";
 import { hideCommitLimit, twinCode } from "./guards.ts";
 import { announceStageRevealed } from "./setup.ts";
@@ -431,5 +432,36 @@ describe("The Ring Goes South Nightmare's vocabulary (906401:A:2, 906407:A:2; rr
     const set = runNightmare(state, { verb: "SetAsideFromDeck", code: "rider" }, { seat: 0, sourceId: null }, ctx, []);
     expect(set?.setAside.map((id) => set.cards[id]?.code)).toEqual(["rider", "rider", "rider"]);
     expect(set?.encounterDeck.map((id) => set.cards[id]?.code)).toEqual(["mist"]);
+  });
+});
+
+describe("The Uruk-hai Nightmare's vocabulary (906706:A:1, 906707:A:2; rr.cancel, rr.travel, rr.search)", () => {
+  const LAND = "906706";
+  const uruk = definePrinted({ code: "uruk", name: "Uruk-hai Fighter", type: "enemy", traits: ["Orc", "Uruk-hai"], threat: 2, engagementCost: 40, attack: 2, defense: 1, health: 3 });
+  const lugdush = definePrinted({ code: "lugdush", name: "Lugdush", type: "enemy", traits: ["Orc", "Uruk-hai"], isUnique: true, threat: 3, engagementCost: 32, attack: 4, defense: 2, health: 5 });
+  const landCards = cardMap([...cards.values(), definePrinted({ code: LAND, name: "Enchanted Land", type: "location", threat: 3, questPoints: 4 }), uruk, lugdush]);
+  const land: Effect = { id: "906706:forced:2", cardCode: LAND, lines: [], timing: "forced", trigger: "shadowCanceled", instructions: [{ verb: "RaisePursuit", amount: 1 }] };
+  const landCtx: ReduceContext = { effects: [land], cards: landCards };
+  const search = { verb: "SearchMove", trait: "Uruk-hai", nonUnique: true, type: "enemy", to: "staging", cost: true } as const;
+
+  it("announces a canceled Shadow effect as shadowCanceled, and only while a card that listens is in play (906706:A:1)", () => {
+    const { state: base } = table();
+    const attacking = { ...spawn(base, LAND, { zone: "staging" }).state, pendingAttack: { enemyId: "x", seat: 0, shadowCanceled: false } } as unknown as ScenarioState;
+    const canceled = { ...attacking, pendingAttack: { ...attacking.pendingAttack, shadowCanceled: true } } as unknown as ScenarioState;
+    expect(announceCanceled(canceled, attacking, landCtx, 0).pendingEvents?.at(-1)).toMatchObject({ trigger: "shadowCanceled", seat: 0 });
+    // The same cancel is not a canceled When Revealed: no listener for that event is in play.
+    expect(announceCanceled(canceled, attacking, { ...landCtx, effects: [{ ...land, trigger: "whenRevealedCanceled" }] }, 0)).toBe(canceled);
+    const quiet = { ...canceled, cards: Object.fromEntries(Object.entries(canceled.cards).filter(([, card]) => card.code !== LAND)) } as ScenarioState;
+    expect(announceCanceled(quiet, attacking, landCtx, 0)).toBe(quiet);
+  });
+
+  it("makes a Travel search for a non-unique Uruk-hai enemy a cost: nothing left to find, no travel (906707:A:2)", () => {
+    const { state: base } = table();
+    const onlyUnique = spawn(spawn(base, "lugdush", { zone: "encounterDeck" }).state, "mist", { zone: "encounterDiscard" }).state;
+    expect(travelUnpayable(onlyUnique, search, { effects: [], cards: landCards }, "x")).toBe(true);
+    const found = spawn(onlyUnique, "uruk", { zone: "encounterDiscard" }).state;
+    expect(travelUnpayable(found, search, { effects: [], cards: landCards }, "x")).toBe(false);
+    // Without the flag the search is no cost, as before.
+    expect(travelUnpayable(onlyUnique, { ...search, cost: undefined }, { effects: [], cards: landCards }, "x")).toBe(false);
   });
 });

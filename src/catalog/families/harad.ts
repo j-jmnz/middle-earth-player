@@ -16,6 +16,9 @@ const VERBS = [
 
 const TRIGGERS = [] as const;
 
-const FLAGS = [] as const;
+const FLAGS = [
+  // On an enemy: it cannot be placed under The Black Gate ("Cannot have attachments or be placed under The Black Gate", 907103:A:1; rr.cannot): PlaceFacedownUnder leaves it where it is, in the staging area or engaged. Read by src/rules/families/harad/under.ts.
+  "cannotBePlacedUnder",
+] as const;
 
 export const manifest = { name: "harad", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

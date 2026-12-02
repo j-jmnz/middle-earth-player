@@ -39,7 +39,7 @@ Part 3 (`10166`; `mec108.setup-deadmens-dike`, `mec108.campaign-setup-deadmens-d
 
 ## Nightmare
 
-Deck 9039 (`src/effects/authored/nightmare/deadmens-dike.ts`). Vision of the Palantir (https://visionofthepalantir.com/2023/10/23/nightmare-deadmens-dike/, a fan analysis that is inconsistent on the Setup count) and Hall of Beorn (https://www.hallofbeorn.com/LotR/Details/Deadmen's-Dike-Nightmare-DDN) give the text only.
+Deck 9039 (`src/effects/authored/nightmare/angmar-awakened/deadmens-dike.ts`). Vision of the Palantir (https://visionofthepalantir.com/2023/10/23/nightmare-deadmens-dike/, a fan analysis that is inconsistent on the Setup count) and Hall of Beorn (https://www.hallofbeorn.com/LotR/Details/Deadmen's-Dike-Nightmare-DDN) give the text only.
 
 - Deck cap (903919:A:2): a deckbuilding limit on the player cards of a deck, heroes not counted: between the minimum of 50 and 50 (`rr.deckbuilding`; `span-settled`). Until the loadout refuses such a deck (not built, below), the game removes the cards beyond 50 from the game at the Setup, from the top of the shuffled deck, and never discards them: the discard pile is read by 903921:A:2, 903926:A:2 and 09061:A:2, so a discard would change the game (`LimitDeckSize outOfGame`; `recommended`, orchestrator ruling, 2026-12-02; agent recommendation). No source or ruling settles it (agent recommendation).
 - Not built: the refusal of a deck over 50 player cards on the loadout screen (903919:A:2). It is screen work outside the engine half; the orchestrator follows it up.

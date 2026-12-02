@@ -138,6 +138,8 @@ describe("effects render read fields, picks", () => {
     { type: "card", control: "you", sameTitleAsDiscarded: true },
     { type: "card", control: "any", guardsCaptive: true, heldBySource: true, ownedByActor: true, unattached: true, costAboveDiscardedThreat: true },
     { type: "card", control: "any", guardsCaptive: false },
+    { type: "location", control: "any", stacked: true, earlierCopy: true },
+    { type: "hero", control: "any", assassinated: true },
     { type: "card", control: "any", inOrcsArea: true },
     { type: "card", control: "any", island: "here", sharesTrait: "self" },
   ];

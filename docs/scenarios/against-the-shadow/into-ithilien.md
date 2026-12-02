@@ -115,7 +115,7 @@ The readings of Into Ithilien use the statuses defined in the Readings bullet of
 
 ### Nightmare
 
-The Nightmare deck (902001 to 902009, records in `src/effects/authored/nightmare/into-ithilien.ts`). Sources: Vision of the Palantir (https://visionofthepalantir.com/2022/03/20/nightmare-into-ithilien), Hall of Beorn (https://hallofbeorn.com/LotR/Details/Into-Ithilien-Nightmare-IIN, text only). No official ruling names a card.
+The Nightmare deck (902001 to 902009, records in `src/effects/authored/nightmare/against-the-shadow/into-ithilien.ts`). Sources: Vision of the Palantir (https://visionofthepalantir.com/2022/03/20/nightmare-into-ithilien), Hall of Beorn (https://hallofbeorn.com/LotR/Details/Into-Ithilien-Nightmare-IIN, text only). No official ruling names a card.
 
 Sources read: https://visionofthepalantir.com/2022/03/20/nightmare-into-ithilien , https://hallofbeorn.com/LotR/Details/Into-Ithilien-Nightmare-IIN.
 

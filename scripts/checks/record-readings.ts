@@ -159,6 +159,12 @@ export function testTitles(source: string): string[] {
   return [...source.matchAll(/(?:\b(?:it|test|describe)(?:\.[a-zA-Z]+)*|\))\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)].map((match) => match[2] ?? "");
 }
 
+/** Whether a title names the id as a whole: `907002:A:1` does not name `07002:A:1`. */
+const namesId = (title: string, id: string): boolean => {
+  for (let at = title.indexOf(id); at >= 0; at = title.indexOf(id, at + 1)) if (!/[0-9A-Za-z]/.test(title[at - 1] ?? "")) return true;
+  return false;
+};
+
 /**
  * (c) A line with "Limit" or "until the end of" whose line id no test title names with a word for the second use or the end of the duration
  * (docs/agents/effect-authoring.md, Readings the review catches). `titles` are every test title of the repository. The check cannot tell that a title tests the right thing, only that it says it tests a second use or an end.
@@ -171,7 +177,7 @@ export function limitFindings(effects: readonly Effect[], textOf: TextOf, titles
     for (const line of lines) {
       // A record with neither a limit nor a duration of its own (a line that only mentions another card's) is not read.
       if (!limited && !/\blimit\b/i.test(textOf(line))) continue;
-      const named = titles.some((title) => (title.includes(line) || title.includes(effect.id)) && SECOND_OR_END.test(title));
+      const named = titles.some((title) => (namesId(title, line) || namesId(title, effect.id)) && SECOND_OR_END.test(title));
       if (!named) found.push({ check: "limitTest", recordId: effect.id, line, text: textOf(line) });
     }
   }

@@ -169,9 +169,9 @@ Scenario piles that place cards with no record (quest: 12147 The Coast of Umbar;
 12149:A:1 (front): When Revealed: Search the encounter deck for The Shattered Monument and Captain Sahír, and set them aside, out of play. Each player searches the encounter deck for 1 enemy and 1 location, and adds them to the staging area. If the Stormcaller was not destroyed at stage 1, add 1 resource to each Raider enemy in play.
   12149:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the copy of the card with code 12158 in the encounter deck is set aside, out of play
-    - the copy of the card with code 12159 in the encounter deck is set aside, out of play
-    - the copy of the card with code 110129 in the encounter deck is set aside, out of play
+    - every copy of the card with code 12158 in the encounter deck or its discard pile is set aside, out of play
+    - every copy of the card with code 12159 in the encounter deck or its discard pile is set aside, out of play
+    - every copy of the card with code 110129 in the encounter deck or its discard pile is set aside, out of play
     - for each player, first player first:
       - the acting player finds one enemy in the encounter deck or its discard pile and adds it to the staging area (it is not revealed)
       - the acting player finds one location in the encounter deck or its discard pile and adds it to the staging area (it is not revealed)
@@ -340,7 +340,7 @@ Scenario piles that place cards with no record (quest: 12147 The Coast of Umbar;
     only if it is the Combat phase
     who acts: the acting player is the defending player (the player the attack is against)
     - repeat resources of this card divided by 5, rounded down times:
-      - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+      - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 12159 The Shattered Monument
 (the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)

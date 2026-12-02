@@ -305,7 +305,7 @@ Scenario piles that place cards with no record (activeLocation: 05028 Ithilien R
 
 902001:A:2 (front): Setup: Set both copies of Mûmak Elite aside, out of play.
   902001:setup:1: Setup
-    - the copy of the card with code 902002 in the encounter deck is set aside, out of play
+    - every copy of the card with code 902002 in the encounter deck or its discard pile is set aside, out of play
 
 902001:A:3 (front): Forced: When quest stages 2A or 4A are revealed, add 1 of the previously set aside copies of Mûmak Elite to the staging area.
   902001:forced:1: Forced on the event stageRevealed

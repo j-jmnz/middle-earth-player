@@ -11,7 +11,7 @@ import { lastPicked, seatOf } from "../interpret/player-verbs.ts";
 import { topFrame } from "../windows/windows.ts";
 import { addModifier } from "../core/keywords.ts";
 import { headOf, isolatedAreas } from "../families/breaking/areas.ts";
-import { addClassModifier, ALLIES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, ENEMIES_CLASS, QUESTING_CHARACTERS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters } from "../core/holder-classes.ts";
+import { addClassModifier, ALLIES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, ENEMIES_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters } from "../core/holder-classes.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { inPlay, livingSeats } from "../core/state.ts";
 import type { VerbFocus } from "../interpret/verbs.ts";
@@ -122,6 +122,10 @@ export function modifyStat(
     // Every enemy and location in the staging area, now and arriving later (19167:A:1): the holder is the class, read by heldBy.
     case "stagingCards":
       targets = [instruction.trait != null ? traitedStaging(instruction.trait) : STAGING_CLASS];
+      break;
+    // Every location in the staging area, now and arriving later (906807:A:1): the holder is the class, read by heldBy.
+    case "stagingLocations":
+      targets = [STAGING_LOCATIONS_CLASS];
       break;
     // Every location in play with the Trait, in the staging area or active, now and arriving later (900707:A:2): the holder is the class, read by heldBy.
     case "locationsInPlay":

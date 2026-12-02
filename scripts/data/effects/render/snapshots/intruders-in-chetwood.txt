@@ -198,7 +198,7 @@ Scenario piles that place cards with no record (staging: 09017 Orc War Party; qu
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the top 1 card(s) of the acting player's deck go to their discard pile; X becomes how many of them are a ally (any player controls) among the cards this effect looked at or discarded
-    - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 09046 Orc Ambush
 (the scenario deals it into the encounter pile; the piles place it, no record does)

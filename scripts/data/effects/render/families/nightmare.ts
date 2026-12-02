@@ -1,5 +1,5 @@
 // The nightmare, prisoner and dungeon families' pieces (src/catalog/families/nightmare.ts, prisoner.ts, dungeon.ts): immediate attacks, set-aside engagements, prisoners and Orc Guards: templates and samples.
-import { type Samples, type Templates } from "../family-kit.ts";
+import { amt, type Samples, type Templates } from "../family-kit.ts";
 import { cardRef } from "../amounts.ts";
 import { str } from "../kit.ts";
 
@@ -14,6 +14,8 @@ export const NIGHTMARE_TEMPLATES: Templates = {
   TakeMorePrisoners: () => ({ text: "heard when a hero was taken prisoner at stage 1B: more heroes are captured at random with the game's seed, from players who have none captured, until the number captured is 1 with 1 or 2 players, 2 with 3 and 3 with 4; each is facedown, \"the prisoner\", as the first (nothing is announced for them)", read: [] }),
   TakeHeroPrisoner: (i) => ({ text: `when the attack ends: ${cardRef(i.card)}, the hero the reference names, if it is still in play, is turned facedown as a "prisoner" when this attack dealt it damage${i.dealt === true ? " (the attack keeps the damage it dealt for this)" : ""}; it keeps its damage`, read: ["card", "dealt"] }),
   EngageOutOfPlay: (i) => ({ text: `the card with code ${str(i.code)} is put into play engaged with the first player from wherever it is out of play: set aside, the encounter deck, its discard pile or the victory display (nothing when it is in play)`, read: ["code"] }),
+  DealRevealedAsShadow: () => ({ text: "this treachery, being revealed, is dealt facedown to the picked enemy in play as a shadow card, with no tokens, and is not discarded after its When Revealed effect; it resolves its Shadow effect when that enemy attacks (nothing with no enemy picked: the card is discarded as any revealed treachery is)", read: [] }),
+  PutCopiesOnPileBottom: (i, ctx) => ({ text: `${amt(i.count, ctx)} copies of the card with code ${str(i.code)} go from the encounter deck or the set-aside cards to the bottom of the ${str(i.pile)} deck, facedown, one at a time (fewer when fewer are there; nothing when the game has no such deck)`, read: ["pile", "code", "count"] }),
   PickMostHitPoints: () => ({ text: "the enemy with the most printed hit points in the victory display and the encounter discard pile becomes the picked card (the first player chooses among a tie; nothing is picked with no enemy there)", read: [] }),
   AttackOthersUndefended: () => ({ text: "(a shadow effect, left for the end of the attack) the attack also resolves against each other player, undefended: each of them chooses a hero they control, which takes the enemy's Attack as damage", read: [] }),
   RemoveEnemyDamage: () => ({ text: "all damage is removed from every enemy in play; each player raises their threat by the damage removed from the enemies engaged with them; the effect's X becomes the damage removed", read: [] }),
@@ -44,6 +46,8 @@ export const NIGHTMARE_SAMPLES: Samples = {
   TakeMorePrisoners: [{ verb: "TakeMorePrisoners" }],
   TakeHeroPrisoner: [{ verb: "TakeHeroPrisoner", card: "other", dealt: true }],
   EngageOutOfPlay: [{ verb: "EngageOutOfPlay", code: "01102" }],
+  DealRevealedAsShadow: [{ verb: "DealRevealedAsShadow" }],
+  PutCopiesOnPileBottom: [{ verb: "PutCopiesOnPileBottom", pile: "harad", code: "907102", count: { players: true } }],
   PickMostHitPoints: [{ verb: "PickMostHitPoints" }],
   AttackOthersUndefended: [{ verb: "AttackOthersUndefended" }],
   RemoveEnemyDamage: [{ verb: "RemoveEnemyDamage" }],

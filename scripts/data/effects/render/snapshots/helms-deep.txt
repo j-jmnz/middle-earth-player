@@ -16,7 +16,7 @@ Scenario piles that place cards with no record (setAside: 143038 Deeping Wall; q
 
 143033:A:1 (front): Add 1 to the total Threat in the staging area for each resource token here.
   143033:constant:1: Constant
-    - the table: stat moreStagingThreat resources of this card, while this card is in play
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) resources of this card, while this card is in play
 
 143033:A:2 (front): Forced: At the end of the quest phase, place 1 resource token here.
   143033:forced:1: Forced at the end of the phase (record also names 143033:A:3)
@@ -357,4 +357,167 @@ Scenario piles that place cards with no record (setAside: 143038 Deeping Wall; q
     only if there is no enemy in play (in the staging area or engaged)
     - the players win the game
 
-(rendered pieces: 198 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 906801 Helm's Deep Nightmare
+
+906801:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+906801:B:1 (back): Begin with the standard quest deck and encounter deck for the Helm's Deep scenario.
+  (inert: the engine applies it by rule, no record)
+
+906801:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+906801:B:3 (back): 1x Isengard Uruk
+  (inert: the engine applies it by rule, no record)
+
+906801:B:4 (back): 3x Uruk-hai Fighter
+  (inert: the engine applies it by rule, no record)
+
+906801:B:5 (back): 3x Wild Hillman
+  (inert: the engine applies it by rule, no record)
+
+906801:B:6 (back): 3x The Hornburg
+  (inert: the engine applies it by rule, no record)
+
+906801:B:7 (back): 1x Deeping Wall
+  (inert: the engine applies it by rule, no record)
+
+906801:B:8 (back): 2x Postern Door
+  (inert: the engine applies it by rule, no record)
+
+906801:B:9 (back): 2x Reckless Hate
+  (inert: the engine applies it by rule, no record)
+
+906801:B:10 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Helm's Deep encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+906801:B:11 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 906802 Host of Isengard
+
+906802:A:1: Toughness 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+906802:A:2 (front): Cannot have attachments.
+  906802:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+906802:A:3 (front): While Host of Isengard is in the staging area, it gains: 'Forced: At the end of the round, place 1 progress on the current quest (bypassing any active location).'
+  906802:forced:1: Forced at the end of the round
+    only if this card is in the staging area
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - 1 progress is placed on the main quest stage (a quest effect: a full stage advances)
+
+## 906803 Bloodied Berserker
+
+906803:A:1 (front): Forced: When Bloodied Berserker is dealt a shadow card with no effect, either place 2 progress on the active location, or Bloodied Berserker makes an additional attack against you.
+  906803:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - repeat X times:
+      - the acting player chooses one of:
+        * option "progress" (only if there is a location (any player controls) that is the active location to choose):
+          - place 2 progress on the active location
+        * option "attack":
+          - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
+
+906803:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack.
+  906803:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 1, until the end of the attack
+
+## 906804 Helm's Dike
+
+906804:A:1 (front): While Helm's Dike is the active location, each enemy gets -10 engagement cost.
+  906804:constant:1: Constant
+    only if this card is the active location
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat engagementCost -10, while this card is in play
+
+906804:A:2 (front): Forced: When Helm's Dike is explored, shuffle the encounter discard pile into the encounter deck and discard cards from the top until an enemy is discarded. Add the discarded enemy to the staging area.
+  906804:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck [also {"exceptSource":true}]
+    - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty; that card becomes the picked card
+    - the picked card goes to the staging area (it is not revealed)
+
+## 906805 Hornburg Wall
+
+906805:A:1 (front): Each enemy gains Toughness 1.
+  906805:constant:1: Constant
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat toughness 1, while this card is in play
+
+906805:A:2 (front): Forced: When Hornburg Wall is explored, exhaust each ally in play.
+  906805:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - exhaust each ally (any player controls)
+
+906805:A:3 (shadow): Shadow: Discard a non-objective attachment you control.
+  906805:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (you control) that is not an objective
+    - discard the picked card
+
+## 906806 Glittering Caves
+
+906806:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+906806:A:2 (front): The players cannot travel here unless they are at stage 4B.
+  906806:constant:1: Constant
+    only if not (the quest stage 143075 is the current quest stage)
+    - the players cannot travel to this location while this holds
+
+906806:A:3 (front): While Glittering Caves is the active location, it gains: 'Skip the combat phase. Forced: At the end of the round, add Glittering Caves to the victory display and raise each player's threat by 2.'
+  906806:constant:2: Constant
+    only if this card is the active location
+    - the table: stat skipCombat 1, while this card is in play
+  906806:forced:1: Forced at the end of the round
+    only if this card is the active location
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - raise threat by 2 (each player)
+    - this card is added to the victory display (the players' own, the group's)
+
+## 906807 Rain of Arrows
+
+906807:A:1 (front): When Revealed: Either remove 1 resource token from The Defense of Helm's Deep, or each location in the staging area gains archery 1 until the end of the round.
+  906807:whenRevealed:1: When revealed
+    - the acting player chooses one of:
+      * option "remove" (only if the card with code 143033 in play holds at least 1 resource token(s)):
+        - up to 1 resource token(s) come off the card with code 143033 in play
+      * option "archery":
+        - every location in the staging area, now and arriving there later while the effect lasts: stat archery 1, until the end of the round
+
+906807:A:2 (shadow): Shadow: Attacking enemy makes an additional attack against you after this one.
+  906807:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 906808 Crippling Weariness
+
+906808:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+906808:A:2 (front): When Revealed: Each player exhausts a character he controls. Until the end of the round, characters cannot be readied by player card effects.
+  906808:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - choose ready character (you control)
+      - exhaust the picked card
+    - every character in play, now and entering later: stat cannotReadyByPlayerCard 1, until the end of the round
+
+906808:A:3 (shadow): Shadow: Until the end of the round, defending character cannot ready.
+  906808:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the defender: stat cannotReady 1, until the end of the round
+
+(rendered pieces: 262 by template, 1 as JSON)

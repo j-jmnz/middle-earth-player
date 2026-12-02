@@ -206,7 +206,7 @@ Scenario piles that place cards with no record (staging: 141039 Black Rider; que
   141039:forced:1: Forced on the event hideFailed
     only if this card is an enemy engaged with the acting player
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 141040 Evil Crow
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -472,7 +472,7 @@ Scenario piles that place cards with no record (staging: 141039 Black Rider; que
     who acts: the acting player is the first player (a phase has no player of its own)
     - for each player, first player first:
       - if this card is an enemy engaged with the acting player: the revealing player makes a Hide test with Hide 2: they may exhaust any number of ready characters they control to commit them, then discard the top 2 card(s) of the encounter deck (a treachery adds 0 Threat); the test passes when the committed characters' total Willpower is at least the total Threat of the discarded cards; a failure is recorded and the Forced effects that hear it resolve
-      - then, if all of: (this card is an enemy engaged with the acting player) and (the last Hide test the running effect made was failed (false before it has made one)) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks now, dealt a new shadow card after its old ones are discarded
+      - then, if all of: (this card is an enemy engaged with the acting player) and (the last Hide test the running effect made was failed (false before it has made one)) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 906103 Dark Horseman
 

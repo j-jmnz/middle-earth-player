@@ -43,6 +43,9 @@ export function familyPickNotes(pick: Obj, note: Note): void {
   note(["doubleSided"], pick.doubleSided === true ? "that is a double-sided location, whichever side it shows" : pick.doubleSided === false ? "that is not a double-sided location" : null);
   note(["nemesis"], pick.nemesis === true ? "that is the nemesis (the enemy the stage named, until it leaves play)" : null);
   note(["sameTitleAs"], pick.sameTitleAs === "activeLocation" ? "with the same title as the active location" : pick.sameTitleAs === "picked" ? "with the same title as the last card picked, never that card itself" : null);
+  note(["stacked"], pick.stacked === true ? "with a facedown card underneath it (an Underworld stack card or a card placed there)" : null);
+  note(["assassinated"], pick.assassinated === true ? "that is the hero Assassination is attached to, whoever controls it (a hero of the first player when none carries it)" : null);
+  note(["earlierCopy"], pick.earlierCopy === true ? "that is another copy of this card's code coming before this copy in card order" : null);
   note(["guardsHero"], pick.guardsHero === true ? "that guards a hero, in play or not" : null);
   note(["poisoned"], pick.poisoned === true ? "with any poison attached (poisoned)" : pick.poisoned === false ? "with no poison attached" : null);
   note(["unconscious"], pick.unconscious === true ? "that is unconscious" : pick.unconscious === false ? "that is not unconscious" : null);

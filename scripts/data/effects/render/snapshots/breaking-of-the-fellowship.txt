@@ -456,6 +456,35 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
 
 === Nightmare deck (the cards the scenario's Nightmare deck adds) ===
 
+## 906601 Breaking of the Fellowship Nightmare
+
+906601:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+906601:B:1 (back): Begin with the standard quest deck and encounter deck for the Breaking of the Fellowship scenario.
+  (inert: the engine applies it by rule, no record)
+
+906601:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+906601:B:3 (back): 4x Uruk-hai Archer
+  (inert: the engine applies it by rule, no record)
+
+906601:B:4 (back): 2x River Anduin
+  (inert: the engine applies it by rule, no record)
+
+906601:B:5 (back): 1x Slopes of Amon Hen
+  (inert: the engine applies it by rule, no record)
+
+906601:B:6 (back): 2x Black Feathered Arrows
+  (inert: the engine applies it by rule, no record)
+
+906601:B:7 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Breaking of the Fellowship encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+906601:B:8 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
 ## 906602 Isengard Archer
 
 906602:A:1: Toughness 1. Archery 2.

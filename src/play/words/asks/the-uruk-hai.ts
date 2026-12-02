@@ -18,4 +18,18 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 143030:A:1 and 143063:A:2: the branches name what they do to the table, with the number the card prints.
   "143030:whenRevealed:1 @0 damage": { label: "Deal 1 damage to each character committed to the quest" },
   "143063:whenRevealed:1 @0 damage": { label: "Assign 3 damage among the characters you control" },
+  // The Uruk-hai Nightmare (9067). 906705:A:2: the defending player chooses the attachment (rr.effects).
+  "906705:shadow:1 @0 Pick": { owned: true, note: "Wold of Rohan's Shadow: choose a non-objective attachment you control to discard.", verb: "Discard" },
+  // 906706:A:2, 906708:A:2 and 906709:A:2: the choice says where the pursuit value stands and at what value the players lose; each branch says what it does to the table.
+  "906706:shadow:1 @0 Choose": { note: `Enchanted Land's Shadow: ${PURSUIT_NOTE} You either raise it by 1, or the attacking enemy cannot take damage this round.`, bind: PURSUIT_BIND },
+  "906706:shadow:1 @0 undamaged": { label: "The attacking enemy cannot take damage until the end of the round" },
+  "906708:whenRevealed:1 @0 Choose": { note: `Uglúk's Command: ${PURSUIT_NOTE} You either raise it by 4, or Uglúk attacks you.`, bind: PURSUIT_BIND },
+  "906708:whenRevealed:1 @0 attack": { label: "Uglúk makes an immediate attack against you from where he is, dealt a shadow card" },
+  "906708:whenRevealed:1 @0.attack.0 Pick": { owned: true, note: "Uglúk's Command: choose Uglúk, in the staging area or engaged, to make an immediate attack against you from where he is.", verb: "Attack" },
+  "906709:whenRevealed:1 @0 Choose": { note: `Orc-draught: ${PURSUIT_NOTE} You either discard an ally you control, or raise it by 1.`, bind: PURSUIT_BIND },
+  "906709:whenRevealed:1 @0 discard": { label: "Discard 1 ally you control" },
+  "906709:whenRevealed:1 @0.discard.0 Pick": { owned: true, note: "Orc-draught: choose an ally you control to discard.", verb: "Discard" },
+  "906709:shadow:1 @0 Pick": { owned: true, note: "Orc-draught's Shadow: choose a ready character you control to exhaust.", verb: "Exhaust" },
+  // 906707:A:2: the Travel search is the cost; the enemy found is added to the staging area, not revealed.
+  "906707:travel:1 @0 SearchMove": { note: "The Uruk's Trail, Travel: choose a non-unique Uruk-hai enemy from the encounter deck or discard pile to add to the staging area. It is not revealed. The encounter deck is shuffled after.", verb: "Add" },
 };

@@ -27,7 +27,7 @@ Scenario piles that place cards with no record (quest: 21077 A City in Turmoil; 
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this enemy, in the staging area or engaged with another player (it moves), engages the first player
-    - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 21032 Black Númenórean
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -50,7 +50,7 @@ Scenario piles that place cards with no record (quest: 21077 A City in Turmoil; 
 
 21033:A:1 (front): Add +1 to the total Threat in the staging area for each resource here.
   21033:constant:1: Constant
-    - the table: stat moreStagingThreat resources of this card, while this card is in play
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) resources of this card, while this card is in play
 
 21033:A:2 (front): Forced: When the active location is explored, discard the top X cards of each player's deck, where X is that location's Threat. Then, place 1 resource here for each event discarded this way.
   21033:constant:2: Constant
@@ -194,7 +194,7 @@ Scenario piles that place cards with no record (quest: 21077 A City in Turmoil; 
   21041:forced:2: Forced after a player's threat is raised (limit once per phase)
     only if this card is an enemy engaged with the acting player
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 21042 Overwhelmed
 (the scenario deals it into the encounter pile; the piles place it, no record does)
