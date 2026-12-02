@@ -2,6 +2,13 @@
 // (904701:A:2), the Lost Island flipped as if active (904712:A:1), the attackers removed down to a looked-at cost (904709:A:1) and the characters removed from the quest (904711:A:1), on the Fate of Númenor's table (test/scenarios/the-fate-of-numenor/scene.ts).
 import { beforeAll, describe, expect, it } from "vitest";
 
+import dreamChaser from "../../../../data/printed/dream-chaser.json" with { type: "json" };
+import nightmareLedger from "../../../../data/printed/nightmare.json" with { type: "json" };
+import { ledgerByCode, type PrintedSide } from "../../../catalog/active-text.ts";
+import { WITH_COPIES } from "../../../effects/authored/nightmare/dream-chaser/the-fate-of-numenor.ts";
+import { copiedLines, copyMismatch, copySource } from "../../../effects/authored/reprint.ts";
+import { loadCards } from "../../../../scripts/data/load-cards.ts";
+
 import { loadPrinted } from "../../../../test/harness/catalog.ts";
 import { CODES, answer, fateTable, finish, loadFateWorld, resolveReveal, send, type FateLayout, type FateWorld } from "../../../../test/scenarios/the-fate-of-numenor/scene.ts";
 import { idOf } from "../../../../test/harness/scene-kit.ts";
@@ -106,5 +113,22 @@ describe("Guardian of the Golden King (904709:A:1)", () => {
     // Bottom card Ally 1 costs 1: of the two attackers one is removed (the first offered) and stays exhausted; the attack goes on with the other.
     expect(looked.state.cards[made.hero]?.exhausted).toBe(true);
     expect(looked.steps.some((step) => step.kind === "attack" && step.side === "player" && step.attackerIds?.length === 1)).toBe(true);
+  });
+});
+
+// The shipped ledger the copies test reads holds no Nightmare line, so the copies of this deck are checked here against data/printed: each pair of lines reads the same with each card's own name as {self}.
+describe("the records this deck copies from the standard cards", () => {
+  it("copy only lines that read the same on both cards", () => {
+    // Two Nightmare lines word the same rule in other words: Drowned Graves "flipped to this side" for "flipped over" (904704:A:1), and Lush Jungle's en dash for the hyphen of "-1 Attack" (904706:A:1).
+    const same = (line: string): string => line.replace("flipped to this side", "flipped over").replaceAll("\u2013", "-");
+    const entries = [...(dreamChaser as { entries: PrintedSide[] }).entries, ...(nightmareLedger as { entries: PrintedSide[] }).entries].map((side) => ({ ...side, lines: side.lines.map(same) }));
+    const ledger = ledgerByCode(entries);
+    const names = new Map(loadCards().map((card) => [card.code, card.name]));
+    const refused = WITH_COPIES.flatMap((record) => {
+      const source = copySource(record);
+      return source ? (copiedLines(record) ?? []).flatMap((pair) => { const why = copyMismatch(ledger, pair, (code) => names.get(code), source); return why ? [`${record.id}: ${why}`] : []; }) : [];
+    });
+    expect(refused).toEqual([]);
+    expect(WITH_COPIES.filter((record) => copySource(record) != null).length).toBeGreaterThan(0);
   });
 });

@@ -17,7 +17,8 @@ const NAASIYAH = "11078";
 const DREAM_CHASER_CODE = "11039";
 const ANY_CHARACTER: PickSpec = { type: "character", control: "any" };
 
-export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
+// The records with their copies made. The shipped ledger the copies test reads holds no Nightmare line, so the records the app loads are plain clones; this list keeps the copy bookkeeping for the test of this box (src/rules/families/aflame/nightmare.test.ts), which reads the lines from data/printed.
+export const WITH_COPIES: readonly Effect[] = withCopies(
   [
     // 904801 Raid on the Grey Havens Nightmare. A:2: Captain Sahír and Na'asiyah cannot have attachments while in play. A:3 (Setup; a Nightmare Setup line with a ForEachPlayer step goes down as frames after the quest card's Setup, src/rules/families/nightmare/setup.ts): the Dream-chaser, which the scenario's piles stage, goes back into the encounter deck; each player in player order searches the deck for a different unique location and adds it to the
     // staging area, the first player's search taking the Dream-chaser (a lone player takes it: the game is as the standard one). The quest card's Setup shuffles the deck at its end.
@@ -146,5 +147,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
   ],
   { pool: BASE_EFFECTS },
 );
+
+export const AUTHORED_EFFECTS: readonly Effect[] = WITH_COPIES.map((record) => ({ ...record }));
 
 export const AUTHORED_REPLACES: readonly string[] = [];

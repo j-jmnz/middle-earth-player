@@ -14,7 +14,8 @@ const STAGED_LOST_ISLAND: PickSpec = { type: "location", control: "any", unchart
 const SHRINE: PickSpec = { type: "location", control: "any", names: ["Shrine to Morgoth"] };
 const DOUBLE_SIDED_WON: PickSpec = { type: "card", control: "any", from: "victory", doubleSided: true };
 
-export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
+// The records with their copies made. The shipped ledger the copies test reads holds no Nightmare line, so the records the app loads are plain clones; this list keeps the copy bookkeeping for the test of this box (src/rules/families/uncharted/nightmare.test.ts), which reads the lines from data/printed.
+export const WITH_COPIES: readonly Effect[] = withCopies(
   [
     // 904701 The Fate of Númenor Nightmare. A:2: no progress can be placed on a location in the staging area that is not Uncharted (a Lost Island is; a location flipped to its real side is not). A:3: when the players would travel to the Shrine with 3 or fewer double-sided
     // locations in the victory display, the travel does not happen: the Shrine stays in the staging area on its Lost Island side (it lies there until it becomes active), the Lost Islands lose their progress and their places are shuffled, and the players choose a location to travel to again.
@@ -64,5 +65,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
   ],
   { pool: BASE_EFFECTS },
 );
+
+export const AUTHORED_EFFECTS: readonly Effect[] = WITH_COPIES.map((record) => ({ ...record }));
 
 export const AUTHORED_REPLACES: readonly string[] = [];

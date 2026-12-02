@@ -2,6 +2,13 @@
 // to one (904811:A:2) and its resources spread among the Raiders (904811:A:1), the resources on Na'asiyah counted on Captain Sahír (904802:B:1), Corsair Pillager's extra attacks (904803:A:1) and the unique locations the Setup searches for (904801:A:3), on the Raid's table (test/scenarios/raid-on-the-grey-havens/scene.ts).
 import { beforeAll, describe, expect, it } from "vitest";
 
+import dreamChaser from "../../../../data/printed/dream-chaser.json" with { type: "json" };
+import nightmareLedger from "../../../../data/printed/nightmare.json" with { type: "json" };
+import { ledgerByCode, type PrintedSide } from "../../../catalog/active-text.ts";
+import { WITH_COPIES } from "../../../effects/authored/nightmare/dream-chaser/raid-on-the-grey-havens.ts";
+import { copiedLines, copyMismatch, copySource } from "../../../effects/authored/reprint.ts";
+import { loadCards } from "../../../../scripts/data/load-cards.ts";
+
 import { loadPrinted } from "../../../../test/harness/catalog.ts";
 import { CODES, idOf, idsOf, loadRaidWorld, raidFight, raidTable, resolveRecords, type RaidLayout, type RaidWorld } from "../../../../test/scenarios/raid-on-the-grey-havens/scene.ts";
 import { finish } from "../../../../test/harness/scene-kit.ts";
@@ -74,5 +81,19 @@ describe("Corsair Pillager (904803:A:1)", () => {
     const { run } = raidFight(world, "f0", PILLAGER, {}, { tweak: (state) => updateCard(state, idOf(state, PILLAGER), { resources: 2 }) });
     const attacks = run.steps.filter((step) => step.kind === "attack" || step.kind === "strike").length;
     expect(attacks).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// The shipped ledger the copies test reads holds no Nightmare line, so the copies of this deck are checked here against data/printed: each pair of lines reads the same with each card's own name as {self}.
+describe("the records this deck copies from the standard cards", () => {
+  it("copy only lines that read the same on both cards", () => {
+    const ledger = ledgerByCode([...(dreamChaser as { entries: PrintedSide[] }).entries, ...(nightmareLedger as { entries: PrintedSide[] }).entries]);
+    const names = new Map(loadCards().map((card) => [card.code, card.name]));
+    const refused = WITH_COPIES.flatMap((record) => {
+      const source = copySource(record);
+      return source ? (copiedLines(record) ?? []).flatMap((pair) => { const why = copyMismatch(ledger, pair, (code) => names.get(code), source); return why ? [`${record.id}: ${why}`] : []; }) : [];
+    });
+    expect(refused).toEqual([]);
+    expect(WITH_COPIES.filter((record) => copySource(record) != null).length).toBeGreaterThan(0);
   });
 });
