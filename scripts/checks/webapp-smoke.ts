@@ -29,7 +29,7 @@ import { duration, runScript, type Log } from "../log.ts";
 import { createSite, serveSite, type Overlay, type Site } from "../webapp/asset-server.ts";
 import { filesIn } from "../webapp/export-files.ts";
 import { parseSmokeArgs, WEBKIT_SKIPS } from "../webapp/smoke-args.ts";
-import { assert, open, Skipped, text, TIMEOUT } from "./webapp-smoke-kit.ts";
+import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT, trackOffline } from "./webapp-smoke-kit.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
 import { backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
 import { bundleWorker, configOf, hashOf, planFiles, workerSource } from "../webapp/worker-file.ts";
@@ -44,7 +44,7 @@ const MARKER = "<!-- smoke: a changed shell file -->";
 const CHANGED_PAGE = "settings/index.html";
 
 type Local = { dir: string; site: Site; overlay: Overlay };
-type Run = { base: string; browser: Browser; context: BrowserContext; page: Page; log: Log; local: Local | null; seeded: boolean; failures: string[]; errors: string[] };
+type Run = { base: string; browser: Browser; context: BrowserContext; page: Page; log: Log; local: Local | null; seeded: boolean; failures: string[]; errors: string[]; offline: () => boolean };
 type Result = { name: string; verdict: "ok" | "FAIL" | "skipped"; detail?: string };
 
 // The checks this run leaves out, by name, with the reason (WEBKIT_SKIPS for WebKit).
@@ -205,19 +205,40 @@ async function savedGame(run: Run): Promise<string> {
   // The stage card's opening line is read first; then the planning phase ends (the button arms, and the second tap sends Pass).
   await page.getByText("Continue", { exact: true }).click({ timeout: 10_000 });
   await page.waitForTimeout(1000);
+  // The copies that follow the table opening are done when the generation stops moving; the move's own copy is the next one.
+  let stored = await savedGeneration(page);
+  for (let again = await savedGeneration(page); again !== stored; again = await savedGeneration(page)) {
+    stored = again;
+    await page.waitForTimeout(800);
+  }
   await page.locator('[data-testid="table-pass"]').click();
   await page.waitForTimeout(600);
   await page.locator('[data-testid="table-pass"]').click();
   await page.waitForFunction(() => /Player 2/.test(document.querySelector('[data-testid="dock"]')?.textContent ?? ""), null, { timeout: 15_000 });
-  // The move is copied to storage a moment after it is accepted.
-  await page.waitForTimeout(2500);
+  // The move is copied to storage a moment after it is accepted (docs/architecture.md, Persistence): the reload waits for that copy, not for a guess of its time. A copy that never
+  // lands is the app's fault and says so; a reload before it would lose the move on any page.
+  const landed = await savedGeneration(page, (generation) => generation > stored, 30_000);
+  assert(landed > stored, `the move was not copied to storage in 30 s (generation ${landed}, was ${stored})`);
   await page.reload();
   await page.waitForSelector('[data-testid="table"]', { timeout: TIMEOUT });
-  await page.waitForTimeout(4000);
+  await page.waitForFunction(() => /Player \d/.test(document.querySelector('[data-testid="dock"]')?.textContent ?? ""), null, { timeout: 30_000 });
   const after = await text(page, "dock");
-  assert(/Player 2/.test(after), `after a reload with the network off the table is on "${after.slice(0, 80)}", not Player 2's turn`);
+  assert(/Player 2/.test(after), `after a reload with the network off the table is on "${after.slice(0, 80)}", not Player 2's turn (the move was in storage as generation ${landed})`);
   await context.setOffline(false);
   return "the seeded game opened offline, one move was accepted and was there after a reload";
+}
+
+const MUSIC = "/assets/assets/music/";
+
+// The table opened offline asked for its music and did not get it: no error was raised (the last check reads them), and when the network is back the page asks again and the worker keeps the file.
+async function musicBack(run: Run): Promise<string> {
+  const { page, context, base } = run;
+  const config = await workerConfig(base);
+  if (!config.files.split("\n").some((file) => `/${file}`.startsWith(MUSIC))) throw new Skipped("the export carries no music (pnpm webapp build --e2e bundles stand-ins)");
+  assert((await page.locator('[data-testid="table"]').count()) === 1, "the table is not open");
+  await context.setOffline(false);
+  await page.waitForFunction(async ([name, folder]) => (await (await caches.open(name as string)).keys()).some((request) => new URL(request.url).pathname.startsWith(folder as string)), [FILES_CACHE, MUSIC], { timeout: 30_000 });
+  return "no music offline and no error; the loop was asked for again when the network came back and is kept";
 }
 
 const SCANS = "/assets/assets/scans/";
@@ -362,7 +383,9 @@ function watch(page: Page, run: Run): void {
   page.on("requestfailed", (request) => {
     const url = new URL(request.url());
     // A card picture the device has not kept is the picture queue's work; every other file of the origin must come from the cache.
-    if (url.origin === new URL(run.base).origin && run.context.pages().includes(page) && !url.pathname.startsWith("/assets/assets/scans/")) run.failures.push(`${url.pathname}: ${request.failure()?.errorText ?? "failed"}`);
+    // A large file the device does not hold (a music loop, a picture, a booklet) cannot come while the page is offline: that is expected, and the app is silent about it. A shell file, or any file while online, must.
+    const expected = url.pathname.startsWith("/assets/assets/scans/") || (run.offline() && isLargeFile(url.pathname));
+    if (url.origin === new URL(run.base).origin && run.context.pages().includes(page) && !expected) run.failures.push(`${url.pathname}: ${request.failure()?.errorText ?? "failed"}`);
   });
 }
 
@@ -387,7 +410,7 @@ async function main(log: Log): Promise<void> {
   const started = performance.now();
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const run: Run = { base, browser, context, page: await context.newPage(), log, local, seeded: false, failures: [], errors: [] };
+    const run: Run = { base, browser, context, page: await context.newPage(), log, local, seeded: false, failures: [], errors: [], offline: trackOffline(context) };
     watch(run.page, run);
     await check(results, log, "headers", () => headers(run));
     if (!(await check(results, log, "isolation and the app opens", () => isolation(run)))) throw new Error("the app did not open; nothing else can run");
@@ -403,6 +426,7 @@ async function main(log: Log): Promise<void> {
     if (requireSeed) await check(results, log, "the export is seeded", async () => assert(run.seeded, "--require-seed: the export has no seed route (build it with pnpm webapp build --e2e)"));
     if (run.seeded) await check(results, log, "offline: a saved game opens and one move survives a reload", () => savedGame(run));
     else skip(results, log, "offline: a saved game opens and one move survives a reload", "the export is not seeded (pnpm webapp build --e2e)");
+    if (run.seeded) await check(results, log, "audio: music that is not on the device is silent offline and comes when the network is back", () => musicBack(run));
     if (run.seeded) {
       await check(results, log, "pictures: text offline, then the queue fills the cache with no reload", () => pictures(run));
       await check(results, log, "pictures: Remove deletes pictures and no save", () => removePictures(run));

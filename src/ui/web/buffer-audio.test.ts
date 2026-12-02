@@ -5,12 +5,12 @@ import { describe, expect, it } from "vitest";
 import { bufferAudio, MUSIC_RATE, type BufferHost } from "./buffer-audio.ts";
 
 function setup(running = true) {
-  const state = { now: 0, running, decodes: [] as string[], rates: [] as (number | null)[], listeners: [] as (() => void)[], started: [] as { offset: number; volume: number; stopped: boolean; end: () => void }[], resumes: 0 };
+  const state = { now: 0, running, decodes: [] as string[], rates: [] as (number | null)[], listeners: [] as (() => void)[], online: [] as (() => void)[], offline: false, started: [] as { offset: number; volume: number; stopped: boolean; end: () => void }[], resumes: 0 };
   const host: BufferHost = {
     decode: async (uri, rate) => {
       state.decodes.push(uri);
       state.rates.push(rate);
-      if (uri.includes("broken")) throw new Error("no such file");
+      if (uri.includes("broken") || state.offline) throw new Error("no such file");
       return { duration: 2 };
     },
     newGain: () => ({ gain: { value: 1 } }),
@@ -23,6 +23,10 @@ function setup(running = true) {
     running: () => state.running,
     resume: () => void (state.resumes += 1),
     onRunning: (listener) => void state.listeners.push(listener),
+    whenOnline: (listener) => {
+      state.online.push(listener);
+      return () => void state.online.splice(state.online.indexOf(listener), 1);
+    },
   };
   const run = (): void => {
     state.running = true;
@@ -150,5 +154,39 @@ describe("the web app's audio", () => {
     removed.remove();
     removed.play();
     expect(state.started).toHaveLength(0);
+  });
+
+  it("keeps a piece of music that could not load silent, asks again once when the network is back, and plays it then", async () => {
+    const { audio, state } = setup();
+    state.offline = true;
+    const music = audio.create("/shire.m4a", "music");
+    music.play();
+    await settle();
+    expect(music.isLoaded).toBe(false);
+    expect(state.decodes).toEqual(["/shire.m4a"]);
+    expect(state.online).toHaveLength(1);
+    // Nothing is asked again while the network is away.
+    await settle();
+    expect(state.decodes).toHaveLength(1);
+    state.offline = false;
+    for (const listener of state.online.splice(0)) listener();
+    await settle();
+    expect(state.decodes).toEqual(["/shire.m4a", "/shire.m4a"]);
+    expect(music.isLoaded).toBe(true);
+    expect(state.started).toHaveLength(1);
+  });
+
+  it("asks no more for music that was removed while it waited for the network, and a new player of a lost file asks again", async () => {
+    const { audio, state } = setup();
+    state.offline = true;
+    const music = audio.create("/shire.m4a", "music");
+    await settle();
+    music.remove();
+    expect(state.online).toHaveLength(0);
+    state.offline = false;
+    const next = audio.create("/shire.m4a", "music");
+    await settle();
+    expect(state.decodes).toHaveLength(2);
+    expect(next.isLoaded).toBe(true);
   });
 });

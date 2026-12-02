@@ -119,6 +119,13 @@ describe("release.yml desktop jobs", () => {
     expect(desktop).toContain("actions: read");
   });
 
+  // GitHub lists an artifact before it can be downloaded: the wait script lets it settle between seeing the artifact and returning, so no job downloads in the same second.
+  it("lets an artifact settle after the wait script first sees it", () => {
+    const script = readFileSync(path.join(ROOT, ".github", "scripts", "wait-for-artifact.sh"), "utf8");
+    expect(script).toMatch(/SETTLE=[1-9][0-9]*\n/);
+    expect(script).toMatch(/total_count'\)" -gt 0 \]; then\n\s+sleep "\$SETTLE"\n\s+echo "\$artifact ready/);
+  });
+
   // docs/releasing.md, Caches: one action names, restores and places each Metro cache, under the runner's temp folder (the
   // cache action refuses a path with `..`, so the web job's cache was never saved), and the job saves what it names.
   it("keeps each build's Metro cache through the metro-cache action", () => {

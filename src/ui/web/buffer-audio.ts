@@ -31,6 +31,8 @@ export type BufferHost = {
   resume(): void;
   /** Calls `listener` each time the context begins to sound. */
   onRunning(listener: () => void): void;
+  /** Calls `listener` once, the next time the network comes back; returns the call that cancels it. */
+  whenOnline(listener: () => void): () => void;
 };
 
 /** What the sound and music code calls on a player (the part of expo-audio's AudioPlayer it uses), and the element-like `media` the page's wrapper reads (web-audio.ts). */
@@ -55,7 +57,12 @@ export function bufferAudio(host: BufferHost): { create(uri: string, kind: Kind)
   const entryOf = (uri: string, kind: Kind): Entry => {
     let entry = sounds.get(uri);
     if (!entry) {
-      entry = { sound: host.decode(uri, kind === "music" ? MUSIC_RATE : null).catch(() => null), users: 0 };
+      const made: Entry = { sound: host.decode(uri, kind === "music" ? MUSIC_RATE : null).catch(() => null), users: 0 };
+      // A file that did not load (a piece of music with no network) is not kept as lost: the next player asks again.
+      void made.sound.then((ready) => {
+        if (!ready && sounds.get(uri) === made) sounds.delete(uri);
+      });
+      entry = made;
       sounds.set(uri, entry);
     }
     return entry;
@@ -69,8 +76,9 @@ export function bufferAudio(host: BufferHost): { create(uri: string, kind: Kind)
   return {
     create(uri, kind) {
       const gain = host.newGain();
-      const entry = entryOf(uri, kind);
+      let entry = entryOf(uri, kind);
       entry.users += 1;
+      let cancelRetry: (() => void) | null = null;
       let sound: Decoded | null = null;
       let playing: Playing | null = null;
       // Where the sound stands when it is not playing, and the clock's time its start would have had when it is.
@@ -105,10 +113,25 @@ export function bufferAudio(host: BufferHost): { create(uri: string, kind: Kind)
       };
       if (kind === "music") waiting.add(begin);
 
-      void entry.sound.then((ready) => {
-        sound = ready;
-        begin();
-      });
+      // A piece of music that could not be loaded is asked for once more when the network comes back, and then only: it stays silent meanwhile, with no error and no timer.
+      const load = (): void => {
+        void entry.sound.then((ready) => {
+          if (removed) return;
+          sound = ready;
+          if (ready) begin();
+          else if (kind === "music") {
+            cancelRetry = host.whenOnline(() => {
+              cancelRetry = null;
+              if (removed) return;
+              entry.users -= 1;
+              entry = entryOf(uri, kind);
+              entry.users += 1;
+              load();
+            });
+          }
+        });
+      };
+      load();
 
       const player: BufferPlayer = {
         get playing() {
@@ -164,6 +187,8 @@ export function bufferAudio(host: BufferHost): { create(uri: string, kind: Kind)
           wanted = false;
           stop();
           removed = true;
+          cancelRetry?.();
+          cancelRetry = null;
           waiting.delete(begin);
           entry.users -= 1;
           // A piece no player holds is dropped, so its memory goes back; a sound effect is a few kilobytes and stays.
@@ -238,6 +263,10 @@ export function browserBuffers(win: Window & typeof globalThis): BufferHost {
     resume,
     onRunning(listener) {
       listeners.push(listener);
+    },
+    whenOnline(listener) {
+      win.addEventListener("online", listener, { once: true });
+      return () => win.removeEventListener("online", listener);
     },
   };
 }

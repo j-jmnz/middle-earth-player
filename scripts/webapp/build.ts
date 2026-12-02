@@ -15,6 +15,7 @@ import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.t
 import { BIG_FILES_FILE, bigFileList, bigFilesText } from "./big-files.ts";
 import { filesIn } from "./export-files.ts";
 import { offlineList } from "./offline-list.ts";
+import { removeStandIns, writeStandIns } from "./stand-in-audio.ts";
 import { writeServiceWorker } from "./worker-file.ts";
 import { ASSET_COUNT_LIMIT, assetsIgnore, dynamicPages, GROUND, headersFile, ICON_FILES, MANIFEST_FILE, manifestFile, oversize, TOUCH_ICON, withHomeScreenTags, withViewportFit } from "./site.ts";
 
@@ -44,7 +45,14 @@ async function main(log: Log): Promise<void> {
   const shown = path.relative(ROOT, dir).split(path.sep).join("/");
   if (!args.includes("--skip-export")) {
     if (!args.includes("--skip-assets")) packAssets(log, [], args.includes("--optional") ? ["--optional"] : []);
-    exportDesktopWeb(log, { out: dir, env: { EXPO_PUBLIC_WEBAPP: "1", ...(e2e ? { EXPO_PUBLIC_E2E_SEED: "1" } : {}) } });
+    // The seeded test export bundles stand-ins for the sounds and music the checkout lacks, so the smoke runs the audio paths too (stand-in-audio.ts); they are removed after the export.
+    const standIns = e2e ? writeStandIns() : [];
+    if (standIns.length > 0) log.notice(`${standIns.length} stand-in sound and music files in the seeded export`);
+    try {
+      exportDesktopWeb(log, { out: dir, env: { EXPO_PUBLIC_WEBAPP: "1", ...(e2e ? { EXPO_PUBLIC_E2E_SEED: "1" } : {}) } });
+    } finally {
+      removeStandIns(standIns);
+    }
   }
   if (!existsSync(path.join(dir, "index.html"))) throw new Error(`${shown} has no export; run pnpm webapp build without --skip-export`);
   const files = filesIn(dir).filter((file) => !WRITTEN.has(file.path));
