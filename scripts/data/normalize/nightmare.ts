@@ -31,16 +31,11 @@ export function removalLines(text: string | null): { name: string; copies: numbe
 type Named = Pick<Card, "code" | "name"> & Partial<Pick<Card, "type" | "printings">>;
 type Slots = NightmareData["cards"];
 
-// A removal line that misprints a card's title by more than a typo: The Drúadan Forest Nightmare's setup card removes "Stars in the
-// Sky", the title Hall of Beorn and the encounter card (06054) print "Stars in Sky".
-const REMOVAL_TITLES: Readonly<Record<string, string>> = { "stars in the sky": "Stars in Sky" };
-
 // The scenario's one card a removal line names: the exact title, else the one near title (a printed typo, "Striken Dumb").
 function resolveRemoval(printed: string, dealt: readonly string[], byCode: ReadonlyMap<string, Named>): string[] {
   // A stage the list takes out of the quest deck is printed "Orc Outpost (quest stage 2)", or by its side B title where the stage 2 cards share their side A title (Flight from Moria's
   // "Blocked by Shadow": Hall of Beorn's slug of the quest card, Search-for-an-Exit-Blocked-By-Shadow-KD, keeps the side B title).
-  const unstaged = printed.replace(/\s*\(quest stage \d+\)$/i, "");
-  const name = REMOVAL_TITLES[titleKey(unstaged)] ?? unstaged;
+  const name = printed.replace(/\s*\(quest stage \d+\)$/i, "");
   const key = titleKey(name);
   const exact = dealt.filter((code) => titleKey(byCode.get(code)?.name ?? "") === key);
   if (exact.length > 0) return exact;

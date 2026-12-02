@@ -42,7 +42,8 @@ describe.each(cycles.map((cycle) => [cycle.id, cycle] as const))("the %s cycle",
 
   it("gives every scenario a Nightmare deck (but for the cycles that have none) and files its authored effects and seed finder in the folder of the cycle's id", () => {
     for (const scenario of cycle.scenarios) {
-      if (NO_NIGHTMARE.has(id)) expect(loadAnyScenario(scenario).nightmare, scenario).toBeUndefined();
+      // A scenario of such a cycle has a block once its deck is linked to it (nightmare-defs.ts); until then it has none.
+      if (NO_NIGHTMARE.has(id)) expect(loadAnyScenario(scenario).nightmare === undefined, scenario).toBe(nightmareDeckOf(scenario) === undefined);
       else {
         expect(loadAnyScenario(scenario).nightmare, scenario).toBeDefined();
         expect(nightmareDeckOf(scenario), scenario).toBeDefined();

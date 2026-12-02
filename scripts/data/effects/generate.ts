@@ -5,6 +5,7 @@ import { selfNamed as selfNamedBy } from "../../../src/catalog/self-named.ts";
 import { stripKeywords } from "../normalize/keywords.ts";
 import { sameName } from "../normalize/names.ts";
 import { CAMPAIGNS, productOf, scenarioDefs } from "../campaign-defs.ts";
+import { isNightmareCard } from "../nightmare-defs.ts";
 import { dealtCodes, gameCodes, starterCodes } from "../load-scenarios.ts";
 import { keyOf, lineId, type Ledger } from "../printed/ledger.ts";
 import { isPoolCard } from "../printed/pool.ts";
@@ -198,7 +199,10 @@ export function generateEffects(cards: readonly Card[], scenarios: readonly AnyS
       // The printed text has typos ("Buckleberry Ferry"), so a name may be a letter or two off.
       const exact = list.filter((card) => card.name.toLowerCase() === name.trim().toLowerCase());
       const hits = exact.length > 0 ? exact : list.filter((card) => sameName(card.name, name.trim()));
-      return hits.length === 1 ? (hits[0]?.code ?? null) : null;
+      // A Nightmare card that reprints a scenario card's title (Drû-buri-Drû) does not make a standard card's text ambiguous: a
+      // reader names the card of its own deck (the standard cards, or the Nightmare deck's for a Nightmare card).
+      const own = hits.length > 1 ? hits.filter((card) => isNightmareCard(card) === isNightmareCard(reader)) : hits;
+      return own.length === 1 ? (own[0]?.code ?? null) : null;
     };
     if (box.has(reader.code)) return among(scope.filter((card) => box.has(card.code) && (titled(reader.code) ? owners.get(card.code) === owners.get(reader.code) : !titled(card.code))));
     const pack = reader.printings[0]?.pack;
