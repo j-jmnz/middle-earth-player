@@ -145,6 +145,10 @@ export function modifyStat(
       targets = id && inPlay(state.cards[id]?.zone ?? "removed") ? [id] : [];
       break;
     }
+    // A number every living seat holds, one holder each ("reduce each player's threat elimination level by 2", 903303:A:1): the seat holders are read where the number is.
+    case "eachSeat":
+      targets = livingSeats(state).map((seat) => `seat:${seat}`);
+      break;
     // A number a seat holds (the cards it draws in the resource phase): the actor's, or the picked player's.
     case "actorSeat":
       targets = [`seat:${focus.seat}`];
