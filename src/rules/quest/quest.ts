@@ -214,7 +214,7 @@ export function placeQuestProgress(
   // The active locations take it first (rr.active-location; two in The Ring Goes South stage 4); the players divide it between Fisherman's Dock and the other (families/smaug/split.ts).
   const placedOn = askSplit(state, amount, cards, steps) ?? placeOnActive(state, amount, cards, steps);
   let { state: next, remaining } = placedOn;
-  if (remaining > 0) ({ state: next, remaining } = progressFirstLocations(next, remaining, cards, steps, questing));
+  if (remaining > 0) ({ state: next, remaining } = progressFirstLocations(next, remaining, cards, steps, questing, state));
   const onSide = currentSideQuest(next) != null; // the progress goes on the side quest, so the stage's replacements below read none (mec108.side-quests-in-play)
   // The stage's own replacements: discards, rescues, an event its record hears, Assault (quest/progress-replaced.ts).
   if (remaining > 0 && !onSide) ({ state: next, remaining } = replaceStageProgress(next, remaining, questing));

@@ -82,4 +82,6 @@ export const ASKS: Readonly<Record<string, Ask>> = {
     bind: { after: ONE_MORE },
     caution: { when: LOSES_AT_ONE, text: LOSS_CAUTION },
   },
+  // 902705:forced:1 (Banks of Morgulduin, forced): Forced: When Banks of Morgulduin is explored, deal it facedown as a shadow card to a Captain enemy.
+  "902705:forced:1 @0 Pick": { note: "Banks of Morgulduin: choose a Captain enemy to be dealt this card facedown as a shadow card.", verb: "Deal" },
 };
