@@ -127,13 +127,13 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 905708 We Hates It! A:1: it attaches to Gollum, wherever he is, as a Condition attachment: on stage 3 Gollum gets +2 Attack (each copy). A:2: the riddle names a Trait, 1 card is discarded.
   { id: "905708:whenRevealed:1", cardCode: "905708", lines: ["905708:A:1"], timing: "whenRevealed", instructions: [{ verb: "AttachToGollum" }] },
   {
-    id: "905708:constant:1",
+    id: "905708:constant:2",
     cardCode: "905708",
     lines: ["905708:A:1"],
     timing: "constant",
     instructions: [{ verb: "CountsAs", cardType: "attachment", trait: "Condition" }],
   },
-  { id: "905708:constant:2", cardCode: "905708", lines: ["905708:A:1"], timing: "constant", condition: { kind: "onStage", stage: 3 }, instructions: [{ verb: "ModifyStat", stat: "attack", amount: 2, until: "whileSourceInPlay", target: "host" }] },
+  { id: "905708:constant:3", cardCode: "905708", lines: ["905708:A:1"], timing: "constant", condition: { kind: "onStage", stage: 3 }, instructions: [{ verb: "ModifyStat", stat: "attack", amount: 2, until: "whileSourceInPlay", target: "host" }] },
   riddle("905708", "905708:A:2", ["trait"], 1),
   offer("905708:whenRevealed:2", "905708", "905708:A:2"),
 ];

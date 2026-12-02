@@ -93,7 +93,7 @@ export function discardResources(state: ScenarioState, instruction: Extract<Inst
   const amount = Math.min(card.resources, named);
   const taken = amount > 0 ? updateCard(state, id, { resources: card.resources - amount }) : state;
   // A discard is heard by a card that names it (`resourcesDiscarded`, 902307:A:1), for the player who controls the pool.
-  const next = amount > 0 && card.controller != null && gameReads(taken, ctx, '"trigger":"resourcesDiscarded"') ? queueEvent(taken, { trigger: "resourcesDiscarded", seat: card.controller, cardId: id, amount }) : taken;
+  const next = amount > 0 && card.controller != null && gameReads(taken, ctx, '"trigger":"resourcesDiscarded"') ? queueEvent(taken, { trigger: "resourcesDiscarded", seat: card.controller, subject: id, amount }) : taken;
   // A discard that found fewer tokens than it names is not resolved in full, so the text after "then" is not attempted (the `thenResolves` condition, rr.then).
   return amount < named ? markShort(next, ctx) : next;
 }

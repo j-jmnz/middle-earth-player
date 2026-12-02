@@ -5,7 +5,7 @@ import { grimStart, grimWorld } from "../../../../test/scenarios/over-the-misty-
 import { startScenario } from "../../../rules/engine/reduce.ts";
 
 // What is Over the Misty Mountains Grim's own in the standalone game. The cycle checks (a part of its cycle, no campaign card, playable, scored and recorded as a standalone run with nothing earned, the loss reasons) are the golden suite's
-// (test/harness/golden-suite.ts, standalone: true). Nightmare is not part of this scenario's engine half.
+// (test/harness/golden-suite.ts, standalone: true). Its Nightmare deck is read in nightmare.test.ts.
 describe("Over the Misty Mountains Grim in the the-hobbit cycle", () => {
   it("is dealt with Bilbo Baggins in front of the first seat only (the golden suite checks the decks the Setup leaves)", async () => {
     const { ctx } = await grimWorld("strong");
