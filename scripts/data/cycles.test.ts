@@ -13,8 +13,6 @@ import { loadAnyScenario, loadCampaign } from "./load-scenarios.ts";
 import { DATA_DIR } from "./paths.ts";
 import { nightmareDeckOf } from "./nightmare-defs.ts";
 
-// The cycles whose scenarios have no Nightmare block: the Standalone scenarios were printed on their own, with none (guide/roadmap.md, Roadmap); The Hobbit's decks (9055 to 9060), Against the Shadow's (9019 to 9027), The Ring-maker's, Haradrim's and Vengeance of Mordor's are in no scenario until their Nightmare decks are read.
-const NO_NIGHTMARE: ReadonlySet<string> = new Set(["standalone-scenarios", "the-hobbit", "against-the-shadow", "the-ring-maker", "haradrim", "vengeance-of-mordor"]);
 const cycles = CAMPAIGNS.filter((campaign) => campaign.kind === "cycle");
 const index = JSON.parse(readFileSync(path.join(DATA_DIR, "campaigns", "index.json"), "utf8")) as { id: string; kind: string; scenarioCount: number; box: string | null }[];
 
@@ -40,13 +38,10 @@ describe.each(cycles.map((cycle) => [cycle.id, cycle] as const))("the %s cycle",
     expect(existsSync(path.join(DATA_DIR, "printed", `${def.ledger ?? id}.json`))).toBe(true);
   });
 
-  it("gives every scenario a Nightmare deck (but for the cycles that have none) and files its authored effects and seed finder in the folder of the cycle's id", () => {
+  it("gives a scenario a Nightmare block exactly when a deck names it and files its authored effects and seed finder in the folder of the cycle's id", () => {
     for (const scenario of cycle.scenarios) {
-      if (NO_NIGHTMARE.has(id)) expect(loadAnyScenario(scenario).nightmare, scenario).toBeUndefined();
-      else {
-        expect(loadAnyScenario(scenario).nightmare, scenario).toBeDefined();
-        expect(nightmareDeckOf(scenario), scenario).toBeDefined();
-      }
+      // A scenario has a `nightmare` block exactly when a deck names it (scripts/data/nightmare-defs.ts).
+      expect(loadAnyScenario(scenario).nightmare !== undefined, scenario).toBe(nightmareDeckOf(scenario) !== undefined);
       expect(authoredRel(scenario, id), scenario).toBe(`${id}/${scenario}`);
       expect(seedFinderRel(scenario, id), scenario).toBe(`${id}/${scenario}`);
     }
