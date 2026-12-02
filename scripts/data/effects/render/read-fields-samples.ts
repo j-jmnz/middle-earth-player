@@ -295,7 +295,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   ActAs: [{ verb: "ActAs", who: "firstPlayer" }, { verb: "ActAs", who: "pickedPlayer" }],
   ArrangeEncounter: [{ verb: "ArrangeEncounter" }],
   TakeControlOfSetAside: [{ verb: "TakeControlOfSetAside", code: "04014" }],
-  ShuffleEncounterDiscard: [{ verb: "ShuffleEncounterDiscard", trait: "Hazard" }, { verb: "ShuffleEncounterDiscard", type: "location" }, { verb: "ShuffleEncounterDiscard", name: "Balin's Doom" }, { verb: "ShuffleEncounterDiscard", type: "location", alsoVictory: true }],
+  ShuffleEncounterDiscard: [{ verb: "ShuffleEncounterDiscard", trait: "Hazard" }, { verb: "ShuffleEncounterDiscard", type: "location" }, { verb: "ShuffleEncounterDiscard", name: "Balin's Doom" }, { verb: "ShuffleEncounterDiscard", type: "location", alsoVictory: true }, { verb: "ShuffleEncounterDiscard", exceptSource: true }],
   RemoveCodeFromGame: [{ verb: "RemoveCodeFromGame", code: "03024" }],
   RevealTopEnemies: [{ verb: "RevealTopEnemies", count: { players: true } }],
   AmbushChecks: [{ verb: "AmbushChecks" }],
