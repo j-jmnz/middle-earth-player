@@ -16,6 +16,7 @@ import { releaseHeldOnDefeat } from "../angmar/hold.ts";
 import { absorbProgress } from "../angmar/sponge.ts";
 import { flipDefeated, flipsInto } from "../angmar/stage.ts";
 import { noteProgressPlaced } from "../angmar/progress.ts";
+import { resolveDefeating } from "./defeating.ts";
 import { addToVictory } from "./victory.ts";
 
 // Progress on a side quest: it takes what it needs to be full and no more; a full one is swept up by the settle sweep (families/wilderland/night.ts).
@@ -46,7 +47,9 @@ export function defeatSideQuest(state: ScenarioState, questId: string, ctx: Redu
   const into = flipsInto(ctx, quest.code);
   // An encounter side quest is no player's card: the seat that revealed it does not control it as it leaves play, so the player cards facedown under it stay there for its own effect (09051:A:2) instead of going to a discard pile. A player side quest stays its player's.
   const heard = noteHostDefeated(printedOf(ctx.cards, quest.code).type === "encounter-side-quest" && quest.controller != null ? updateCard(state, questId, { controller: null }) : state, questId);
+  // A Forced effect "when this quest is defeated" resolves while it is still in play (rr.when; 904210:A:3).
   let next = releaseHeldOnDefeat(into ? heard : releaseAttachments(heard, questId, ctx.cards, steps), questId);
+  next = resolveDefeating(next, questId, ctx, steps);
   next = into ? flipDefeated(next, questId, into) : updateCard(addToVictory(next, questId, ctx), questId, { progress: 0, committed: false });
   next = queueEvent(next, { trigger: "questDefeated", seat: quest.controller, cardId: questId, subject: questId });
   // Any quest card hears that a quest card was defeated ("After a quest card is defeated", 01135:A:3).

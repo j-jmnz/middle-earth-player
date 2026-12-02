@@ -6,7 +6,9 @@ import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/
 // Rules: mec108.safe, mec108.objective-locations, mec108.side-quests-in-play, mec108.objective-allies, rr.guarded, rr.travel, rr.search, rr.cannot, rr.effects, rr.damage, rr.exhausted, rr.destroy, rr.first-player, rr.then, faq.enemy-attacks-outside-combat, faq.side-quest-current-quest-text (data/rules/entries.json);
 // the readings are in docs/scenarios/angmar-awakened/across-the-ettenmoors.md (Nightmare).
 const SAFE_LOCATIONS = ["10068", "10069", "10070", "10071"];
-const SIDE_QUESTS = ["10081", "10082", "10083", "10173"];
+const SIDE_QUESTS = ["10081", "10082", "10083", "10173", "904210", "904211"];
+// The side quests the deck holds that the standard setup does not set aside: the campaign's Fend Off Despair and the Nightmare deck's own (every side quest is set aside, 904202:A:1).
+const SET_ASIDE_FROM_DECK = ["10173", "904210", "904211"];
 
 const PHASE_QUEST: Condition = { kind: "phase", is: "Quest" };
 const IN_STAGING: Condition = { kind: "sourceIn", zone: "staging" };
@@ -32,7 +34,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["904202:A:1"],
     timing: "setup",
     instructions: [
-      { verb: "SetAsideFromDeck", code: "10173" },
+      ...SET_ASIDE_FROM_DECK.map((code): Instruction => ({ verb: "SetAsideFromDeck", code })),
       { verb: "StageRandomGuardedPair" },
       ...[...SIDE_QUESTS, ...SAFE_LOCATIONS].map((code): Instruction => ({ verb: "ShuffleSetAsideIntoEncounterDeck", code })),
       { verb: "ShuffleEncounterDeck" },
@@ -86,11 +88,11 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "904209:constant:1", cardCode: "904209", lines: ["904209:A:2"], timing: "constant", instructions: [{ verb: "CountsAs", cardType: "attachment", trait: "Condition" }] },
   { id: "904209:constant:2", cardCode: "904209", lines: ["904209:A:2"], timing: "constant", condition: { kind: "currentQuest", is: "host" }, instructions: [{ verb: "ModifyStat", stat: "willpower", amount: -1, until: "whileSourceInPlay", holders: { type: "character", control: "any" } }] },
 
-  // 904210 Isolated (encounter side quest, Surge). A:2: no player draws a card by a card effect while it is in play (the resource phase's draw and the opening hand are not card effects). A:3: when it is defeated each player draws 1 card, which A:2 bars while it still holds.
+  // 904210 Isolated (encounter side quest, Surge). A:2: no player draws a card by a card effect while it is in play (the resource phase's draw and the opening hand are not card effects). A:3: when it is defeated each player draws 1 card: the effect resolves while the quest is still in play (`questDefeating`, rr.when), so A:2 still bars the draw.
   { id: "904210:constant:1", cardCode: "904210", lines: ["904210:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "noCardDraw", amount: 1, until: "whileSourceInPlay", holders: { type: "player", control: "any" } }] },
-  { id: "904210:forced:1", cardCode: "904210", lines: ["904210:A:3"], timing: "forced", trigger: "questDefeated", subject: "self", instructions: [EACH_PLAYER([{ verb: "Draw", amount: 1 }])] },
+  { id: "904210:forced:1", cardCode: "904210", lines: ["904210:A:3"], timing: "forced", trigger: "questDefeating", subject: "self", instructions: [EACH_PLAYER([{ verb: "Draw", amount: 1 }])] },
 
-  // 904211 Rescue from the Trolls (encounter side quest). When Revealed: each player puts the hero they control with the lowest printed threat cost facedown under it (they choose among ties). Response: after a Troll enemy is destroyed (any zone) 3 progress is placed on it directly.
+  // 904211 Rescue from the Trolls (encounter side quest). When Revealed: each player puts the hero they control with the lowest threat cost (as it stands, not the printed one) facedown under it (they choose among ties). Response: after a Troll enemy is destroyed (any zone) 3 progress is placed on it directly.
   // Forced: when it is defeated each player takes control of their heroes under it (a card leaving play any other way rescues them as well).
   { id: "904211:whenRevealed:1", cardCode: "904211", lines: ["904211:A:1"], timing: "whenRevealed", instructions: [EACH_PLAYER([{ verb: "CaptureLowestThreatHero" }])] },
   { id: "904211:response:1", cardCode: "904211", lines: ["904211:A:2"], timing: "response", trigger: "enemyDestroyed", subject: { type: "enemy", control: "any", trait: "Troll" }, anyPlayer: true, instructions: [{ verb: "PlaceProgressOn", amount: 3, target: "self" }] },

@@ -304,7 +304,7 @@ function expandPlayers(
   const data = topFrame(state)?.data;
   if (data?.kind !== "effect") return state;
   // The players sharing the acting player's staging area when areas are joined (families/captured/); every living player otherwise. `seats: "guardian"`: the player guarding Gollum, and the others while a card widens the effect (families/guardian/seats.ts).
-  const seats = instruction.seats === "guardian" ? guardianSeats(state, ctx, topFrame(state)?.cardId ?? null) : instruction.seats === "otherThanGuardian" ? otherThanGuardian(state) : instruction.seats === "engaged" ? engagedSeats(state, topFrame(state)?.cardId ?? null) : instruction.seats === "atStage" ? seatsAtStage(state, topFrame(state)?.cardId ?? null, item.seat) : isolatedAreas(state) ? sharing(state, item.seat) : livingSeats(state);
+  const seats = instruction.seats === "guardian" ? guardianSeats(state, ctx, topFrame(state)?.cardId ?? null) : instruction.seats === "otherThanGuardian" ? otherThanGuardian(state) : instruction.seats === "engaged" ? engagedSeats(state, topFrame(state)?.cardId ?? null) : instruction.seats === "atStage" ? seatsAtStage(state, topFrame(state)?.cardId ?? null, item.seat) : instruction.seats === "rescuers" ? (state.rescuedOwners ?? []).filter((seat) => state.seats[seat] != null && state.seats[seat]?.eliminated !== true) : isolatedAreas(state) ? sharing(state, item.seat) : livingSeats(state);
   const turned = instruction.order === "lastFirst" ? [...seats].reverse() : seats;
   const ordered = instruction.limit == null ? turned : turned.slice(0, instruction.limit);
   const expanded = ordered.flatMap((seat) =>

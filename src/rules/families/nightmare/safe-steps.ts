@@ -1,5 +1,5 @@
 // Rules: rr.travel, faq.enemy-attacks-outside-combat, rr.attacks-outside-the-combat-phase, rr.search, rr.guarded, mec108.objective-locations, rr.running-out-of-cards (data/rules/entries.json); ledger lines 904201:A:2, 904203:A:1, 904205:A:1.
-// The steps of the Across the Ettenmoors Nightmare cards that move or attack: the engagement and the attack paid as a Travel cost (safe-travel.ts builds them), and the safe location discarded for and attached to the newest side quest.
+// The steps of the Across the Ettenmoors Nightmare cards that move or attack: the engagement and the attack paid as a Travel cost (safe-travel.ts builds them), and the safe location discarded for and attached to the side quest the stage revealed.
 import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { beginEnemyAttack } from "../../combat/combat.ts";
@@ -9,6 +9,7 @@ import { inPlay, updateCard, type ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { attackBarred } from "../../interpret/constants.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
+import { topFrame } from "../../windows/windows.ts";
 import { lastPicked, seatOf } from "../../interpret/player-verbs.ts";
 import { engageEnemyWithSeat } from "../captured/play.ts";
 import { dealAttackShadow } from "../defense/listen.ts";
@@ -35,8 +36,10 @@ export function safeTravelStep(state: ScenarioState, instruction: Verb<"SafeTrav
 
 /** DiscardUntilSafeGuard: see the schema entry. */
 export function discardUntilSafeGuard(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  // The side quest the stage revealed is the newest in the staging area.
-  const quest = [...state.staging].reverse().find((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "encounter-side-quest");
+  // The side quest this stage's own When Revealed just revealed; a stage that revealed none leaves the location unguarded (904201:A:2).
+  const data = topFrame(state)?.data;
+  const stage = data?.kind === "effect" ? data.subject : undefined;
+  const quest = stage != null && state.revealedSideQuest?.by === stage ? state.revealedSideQuest.quest : undefined;
   let next = state;
   let found: string | undefined;
   while (found == null && next.encounterDeck.length > 0) {

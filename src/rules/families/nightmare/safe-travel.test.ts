@@ -82,18 +82,6 @@ describe("Scavenging Stone-troll", () => {
 });
 
 describe("The setup card's safe location", () => {
-  it("904201:A:2 discards until a safe location, which joins the staging area guarded by the newest side quest", () => {
-    const t = table({ staging: ["10081"], deck: ["f3", SAFE, "f0"] });
-    const run = runInstruction(t.state, { verb: "DiscardUntilSafeGuard" }, { seat: 0, sourceId: null }, t.ctx, []);
-    const safe = idOf(run, SAFE);
-    const quest = idOf(run, "10081");
-    expect(run.cards[safe]?.zone).toBe("staging");
-    expect(run.cards[safe]?.attachments).toContain(quest);
-    expect(run.cards[quest]?.guard).toBe(true);
-    expect(run.encounterDiscard.map((id) => run.cards[id]?.code)).toEqual(["f3"]);
-    expect(run.encounterDeck.map((id) => run.cards[id]?.code)).toEqual(["f0"]);
-  });
-
   it("904201:A:2 leaves the safe location unguarded with no side quest, and stops at an empty deck with none", () => {
     const bare = table({ deck: ["f3", SAFE] });
     const run = runInstruction(bare.state, { verb: "DiscardUntilSafeGuard" }, { seat: 0, sourceId: null }, bare.ctx, []);

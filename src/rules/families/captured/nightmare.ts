@@ -7,10 +7,12 @@ import type { Instruction } from "../../../catalog/boundary.ts";
 import { currentCause, ruleCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { raiseThreat } from "../../core/keywords.ts";
+import { modifiedStat } from "../../core/modified-stat.ts";
 import { printedOf } from "../../core/printed.ts";
 import { nextUint, shuffleIds } from "../../core/seed.ts";
 import { livingSeats, updateCard, type ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
+import { seatsAtStage } from "../breaking/areas.ts";
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import { askTarget } from "../../windows/choices.ts";
 import { effectData } from "../encounter/moves.ts";
@@ -49,7 +51,8 @@ export function rescueRandomUnder(state: ScenarioState, instruction: Verb<"Rescu
   if (!chosen) return state;
   const cost = printedOf(ctx.cards, state.cards[chosen]?.code ?? "").cost ?? 0;
   let next = rescueCards({ ...state, seedCursor: state.seedCursor + 1 }, host, [chosen]);
-  if (instruction.raiseByCost && cost > 0) for (const seat of livingSeats(next)) next = raiseThreat(next, seat, cost, steps, ruleCause("mec108.captured-cards"));
+  // "Each player": the players sharing the staging area the card lies in while the areas are separate (mec108.create-staging-area).
+  if (instruction.raiseByCost && cost > 0) for (const seat of seatsAtStage(next, host, focus.seat)) next = raiseThreat(next, seat, cost, steps, ruleCause("mec108.captured-cards"));
   return next;
 }
 
@@ -80,14 +83,14 @@ export function captureFromHand(state: ScenarioState, instruction: Verb<"Capture
   return taken > 0 && instruction.under !== "self" ? announceCaptured(next) : next;
 }
 
-// DiscardRescuedExceptItems: the cards the last rescue put into hands go to their owners' discard piles unless they are Item attachments.
+// DiscardRescuedExceptItems: the cards the last rescue returned go to their owners' discard piles unless they are Item attachments; a hero it put into play is discarded too (904108:A:3, the card's own text wins over the rescue rule).
 export function discardRescuedExceptItems(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   let next = state;
-  for (const id of state.rescued ?? []) {
+  for (const id of state.rescuedAll ?? state.rescued ?? []) {
     const card = next.cards[id];
-    // The seat whose hand holds it is its owner now (a rescued card keeps no captured owner).
-    const owner = next.seats.findIndex((seat) => seat.hand.includes(id));
-    if (!card || card.zone !== "hand" || owner < 0) continue;
+    // The seat whose hand holds it, or whose heroes hold it, is its owner now (a rescued card keeps no captured owner).
+    const owner = card?.zone === "heroes" ? (card.owner ?? card.controller ?? -1) : next.seats.findIndex((seat) => seat.hand.includes(id));
+    if (!card || (card.zone !== "hand" && card.zone !== "heroes") || owner < 0) continue;
     const printed = printedOf(ctx.cards, card.code);
     if (printed.type === "attachment" && printed.traits.includes("Item")) continue;
     next = updateCard(moveCard(next, id, { zone: "discard", seat: owner }), id, { face: "up" });
@@ -95,12 +98,15 @@ export function discardRescuedExceptItems(state: ScenarioState, ctx: ReduceConte
   return next;
 }
 
-// CaptureLowestThreatHero: the actor's heroes in play with the lowest printed threat cost; one is captured under the source, the actor choosing among those that tie (asked, or the first when nothing can ask).
+// CaptureLowestThreatHero: the actor's heroes in play with the lowest threat cost as it stands now (not the printed one: rr.printed); one is captured under the source, the actor choosing among those that tie (asked, or the first when nothing can ask).
 export function captureLowestThreatHero(state: ScenarioState, instruction: Verb<"CaptureLowestThreatHero">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const host = focus.sourceId;
   const heroes = (state.seats[focus.seat]?.heroes ?? []).filter((id) => state.cards[id]?.zone === "heroes");
   if (!host || !state.cards[host] || heroes.length === 0) return state;
-  const cost = (id: string): number => printedOf(ctx.cards, state.cards[id]?.code ?? "").threat ?? 0;
+  const cost = (id: string): number => {
+    const card = state.cards[id];
+    return card ? modifiedStat(state, card, "threat", ctx.cards) : 0;
+  };
   const lowest = Math.min(...heroes.map(cost));
   const tied = heroes.filter((id) => cost(id) === lowest);
   const chosen = focus.chosen != null && tied.includes(focus.chosen) ? focus.chosen : tied.length === 1 || !effectData(state) ? tied[0] : undefined;

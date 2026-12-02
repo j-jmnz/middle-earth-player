@@ -21,7 +21,7 @@ import type { Focus } from "../index.ts";
 import { seatTurn } from "../angmar/in-turn.ts";
 import { freeCodes, takeOrSpawnSetAside } from "../angmar/set-aside.ts";
 import { sharing } from "../breaking/areas.ts";
-import { captureCard, captureFromDeck, capturedDeck, capturedUnder, setCapturedDeck } from "./pile.ts";
+import { announceCaptured, captureCard, captureFromDeck, capturedDeck, capturedUnder, setCapturedDeck } from "./pile.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
@@ -100,7 +100,9 @@ export function captureFromDeckVerb(state: ScenarioState, instruction: Verb<"Cap
   const hostId = hostFor(state, instruction.under, focus);
   if (!hostId || !state.cards[hostId]) return state;
   const seats = instruction.who === "eachSeat" ? livingSeats(state) : [focus.seat];
-  return seats.reduce((current, seat) => captureFromDeck(current, seat, hostId, instruction.amount, instruction.end), state);
+  const next = seats.reduce((current, seat) => captureFromDeck(current, seat, hostId, instruction.amount, instruction.end), state);
+  // A capture by a quest card's effect during play is a card effect's capture: Raid Golfimbul's Vault hears it (904108:A:2). The campaign Setup's capture (`eachSeat`, before anything is in play) is not announced.
+  return next !== state && instruction.who !== "eachSeat" ? announceCaptured(next) : next;
 }
 
 // DiscardCapturedTop: each player sharing the staging area, in turn, discards the top card of their captured deck (`own`: only the actor, `amount` cards); a player with none discards none (`capture.none` says whether any such player was).

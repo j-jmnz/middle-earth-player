@@ -72,6 +72,7 @@ export function capturedHolds(state: ScenarioState, condition: Condition, scope:
   }
   if (condition.kind !== "captured") return null;
   if (condition.is === "noneUnderSelf") return scope.sourceId != null && !holdsCaptured(state, scope.sourceId);
+  if (condition.is === "someUnderSelf") return scope.sourceId != null && holdsCaptured(state, scope.sourceId);
   if (condition.is === "heroCaptured") return Object.values(state.cards).some((card) => card.zone === "captured" && card.heroSlot != null);
   if (condition.is === "deckNotEmpty") return (state.seats[scope.actor]?.captured?.length ?? 0) > 0;
   if (condition.is === "noneUnderAttacker") return !holdsCaptured(state, state.pendingAttack?.enemyId ?? "");

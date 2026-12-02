@@ -72,6 +72,8 @@ const TRIGGERS = [
   // About a side quest: its progress reached its quest points and it was defeated. A player side quest in the victory display or
   // its owner's discard pile hears it ("Response: When this stage is defeated, ...").
   "questDefeated",
+  // About a side quest: it is being defeated and is still in play, so what it holds in force still holds ("When this quest is defeated", rr.when). The record's instructions run at once, before the card is added to the victory display (families/sidequests/defeating.ts).
+  "questDefeating",
   // About a card: it was flipped over (the FlipCard verb); a contract hears "When this card is flipped to this side".
   "flipped",
 ] as const;

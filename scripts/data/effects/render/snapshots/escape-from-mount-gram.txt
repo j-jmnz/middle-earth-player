@@ -437,7 +437,8 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
 904102:A:2 (front): Forced: After a player rescues any number of cards, Jailor Gornákh attacks that player.
   904102:forced:2: Forced on the event capturedRescued (heard about card (any player controls) or in the staging area or the active location)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this enemy attacks the acting player now, as an attack outside the combat phase: from the staging area though it is not engaged, or while it is engaged with them or with another player; it is dealt a shadow card of its own (nothing when it is out of play)
+    - for each player who owns a rescued card (once each), first player first:
+      - this enemy attacks the acting player now, as an attack outside the combat phase: from the staging area though it is not engaged, or while it is engaged with them or with another player; it is dealt a shadow card of its own (nothing when it is out of play)
 
 ## 904103 Prison Guard
 
@@ -447,8 +448,8 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
 
 904103:A:2 (front): While you are engaged with Prison Guard, it gains: 'Planning Action: Rescue a random card from underneath Prison Guard. Then, raise each player's threat by X, where X is that card's printed cost. (Limit once per round).'
   904103:action:1: Action (limit once per round)
-    only if all of: (it is the Planning phase) and (this card is a enemy (any player controls) engaged with you)
-    - one card captured underneath this card, chosen at random, is rescued (nothing happens with none under it); then each player raises their threat by that card's printed cost (a hero counts 0)
+    only if all of: (it is the Planning phase) and (a card is captured underneath this card) and (this card is a enemy (any player controls) engaged with you)
+    - one card captured underneath this card, chosen at random, is rescued (nothing happens with none under it); then each player sharing the staging area this card lies in (every player while the areas are not separate) raises their threat by that card's printed cost (a hero counts 0)
 
 ## 904104 Prison Cell
 
@@ -458,9 +459,9 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
 
 904104:A:2 (front): While Prison Cell is the active location, it gains: 'Planning Action: Rescue a random card from underneath Prison Cell. Then, raise each player's threat by X, where X is that card's printed cost. (Limit once per round).'
   904104:action:1: Action (limit once per round; any player may use it)
-    only if all of: (it is the Planning phase) and (this card is the active location)
+    only if all of: (it is the Planning phase) and (a card is captured underneath this card) and (this card is the active location)
     who acts: any player may trigger it; the acting player is the one who does
-    - one card captured underneath this card, chosen at random, is rescued (nothing happens with none under it); then each player raises their threat by that card's printed cost (a hero counts 0)
+    - one card captured underneath this card, chosen at random, is rescued (nothing happens with none under it); then each player sharing the staging area this card lies in (every player while the areas are not separate) raises their threat by that card's printed cost (a hero counts 0)
 
 ## 904105 Torture Chamber
 
@@ -477,7 +478,8 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
   904105:forced:1: Forced at the end of the phase
     only if all of: (it is the Combat phase) and (this card is in the staging area)
     who acts: the acting player is the first player (a phase has no player of its own)
-    - deal 1 damage to each exhausted character (any player controls)
+    - for each player at this stage (the staging area holding this card, or the stage this card is attached to; every player before the areas are separate), first player first:
+      - deal 1 damage to each exhausted character (you control)
 
 ## 904106 Cruel Torment
 
@@ -529,7 +531,7 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
 904108:A:3 (front): Forced: When the captured cards underneath Raid Golfimbul's Vault are rescued, put each rescued Item card into its owner's hand and discard the rest.
   904108:forced:2: Forced on the event capturedRescued (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - each card the last rescue put into a hand goes to its owner's discard pile unless it is an Item attachment (a rescued hero went into play and is not discarded)
+    - each card the last rescue returned goes to its owner's discard pile unless it is an Item attachment (a hero the rescue put into play is discarded too: the card's own text wins over the rescue rule)
 
 ## 904109 Orc of Thaurdir
 
@@ -549,4 +551,4 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
     - when the attack in progress ends:
       - the acting player discards the top the damage just dealt cards of their captured deck to their discard pile; a player with no card to discard discards none (fewer when the deck is shorter)
 
-(rendered pieces: 283 by template, 0 as JSON)
+(rendered pieces: 287 by template, 0 as JSON)

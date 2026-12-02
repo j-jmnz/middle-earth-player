@@ -43,7 +43,9 @@ export function revealCard(state: ScenarioState, instruction: Verb<"RevealCard">
   const id = refCard(state, instruction.card ?? "picked", frameScope(state, focus.seat, focus.sourceId));
   const card = id ? state.cards[id] : undefined;
   if (!id || !card) return state;
-  return startReveal(state, focus.seat, ctx, steps, id, undefined, false, card.zone === "encounterDiscard");
+  // A side quest revealed by a card's effect is noted with that card (904201:A:2 reads it).
+  const noted = printedOf(ctx.cards, card.code).type === "encounter-side-quest" && focus.sourceId ? { ...state, revealedSideQuest: { quest: id, by: focus.sourceId } } : state;
+  return startReveal(noted, focus.seat, ctx, steps, id, undefined, false, card.zone === "encounterDiscard");
 }
 
 /** ReleaseGuards: the encounter cards that guard the card (attached to it, marked as guards) stay in the staging area and no longer guard it (10075:A:2). */

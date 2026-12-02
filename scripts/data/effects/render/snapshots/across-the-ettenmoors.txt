@@ -506,11 +506,15 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
   904202:setup:1: Setup
     (steps run in order; a step depends on an earlier one only through its own condition)
     - every copy of the card with code 10173 in the encounter deck or its discard pile is set aside, out of play
+    - every copy of the card with code 904210 in the encounter deck or its discard pile is set aside, out of play
+    - every copy of the card with code 904211 in the encounter deck or its discard pile is set aside, out of play
     - of the set-aside encounter side quests one, and of the set-aside objective-locations one, are picked at random (the game's seed) and revealed and added to the staging area, the side quest attached to the location as its guard
     - one set-aside copy of the card with code 10081 is shuffled into the encounter deck (nothing with none set aside)
     - one set-aside copy of the card with code 10082 is shuffled into the encounter deck (nothing with none set aside)
     - one set-aside copy of the card with code 10083 is shuffled into the encounter deck (nothing with none set aside)
     - one set-aside copy of the card with code 10173 is shuffled into the encounter deck (nothing with none set aside)
+    - one set-aside copy of the card with code 904210 is shuffled into the encounter deck (nothing with none set aside)
+    - one set-aside copy of the card with code 904211 is shuffled into the encounter deck (nothing with none set aside)
     - one set-aside copy of the card with code 10068 is shuffled into the encounter deck (nothing with none set aside)
     - one set-aside copy of the card with code 10069 is shuffled into the encounter deck (nothing with none set aside)
     - one set-aside copy of the card with code 10070 is shuffled into the encounter deck (nothing with none set aside)
@@ -589,7 +593,7 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
 904207:A:3 (shadow): Shadow: If no progress was placed on a side quest this round, attacking enemy gets +4 Attack.
   904207:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - if the table does not hold the flag sideQuestProgressPlaced: the attacking enemy: stat attack 4, until the end of the attack
+    - if the table does not hold the flag sideQuestProgressPlaced (the engine sets it on the table when progress is placed on any side quest, encounter or player, until the end of the round): the attacking enemy: stat attack 4, until the end of the attack
 
 ## 904208 Crashing Thunder
 
@@ -631,7 +635,7 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
     - each player (any player controls): stat noCardDraw (the player cannot draw cards from card effects; the opening hand and the resource phase's draw are not) 1, while this card is in play
 
 904210:A:3 (front): Forced: When this stage is defeated, each player draws 1 card.
-  904210:forced:1: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
+  904210:forced:1: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - for each player, first player first:
       - the acting player draws 1 card(s)
@@ -641,7 +645,7 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
 904211:A:1 (front): When Revealed: Each player places the lowest-threat-cost hero he controls facedown underneath Rescue from the Trolls, out of play.
   904211:whenRevealed:1: When revealed
     - for each player, first player first:
-      - the acting player's hero in play with the lowest printed threat cost (the player chooses among heroes that tie) is captured underneath this card: out of play and facedown, its attachments discarded, its tokens gone, its player's threat unchanged
+      - the acting player's hero in play with the lowest threat cost as it stands now, not the printed one (the player chooses among heroes that tie) is captured underneath this card: out of play and facedown, its attachments discarded, its tokens gone, its player's threat unchanged
 
 904211:A:2 (front): Response: After a Troll enemy is destroyed, place 3 progress on Rescue from the Trolls.
   904211:response:1: Response after an enemy is destroyed (heard about Troll enemy (any player controls); any player may use it)
@@ -652,4 +656,4 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - every card captured underneath this card is rescued at once, each to its owner (a hero into play, any other card into its owner's hand)
 
-(rendered pieces: 408 by template, 0 as JSON)
+(rendered pieces: 412 by template, 0 as JSON)

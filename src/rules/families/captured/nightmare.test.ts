@@ -77,7 +77,7 @@ describe("Escape from Mount Gram Nightmare", () => {
     const item = spawn(ally.state, "10177", { zone: "captured", hostId: vault, seat: 0 }, "down");
     const rescued = runInstruction(item.state, { verb: "RescueRandomUnder" }, focus(0, vault), t.ctx, []);
     const both = runInstruction(rescued, { verb: "RescueRandomUnder" }, focus(0, vault), t.ctx, []);
-    const run = runInstruction({ ...both, rescued: [ally.id, item.id] }, { verb: "DiscardRescuedExceptItems" }, focus(0, vault), t.ctx, []);
+    const run = runInstruction({ ...both, rescued: [ally.id, item.id], rescuedAll: [ally.id, item.id] }, { verb: "DiscardRescuedExceptItems" }, focus(0, vault), t.ctx, []);
     expect(run.cards[ally.id]?.zone).toBe("discard");
     expect(run.cards[item.id]?.zone).toBe("hand");
   });

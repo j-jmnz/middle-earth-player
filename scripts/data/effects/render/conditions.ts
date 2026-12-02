@@ -37,7 +37,7 @@ const ZONE: Readonly<Record<string, string>> = {
 };
 
 // What a flag a condition reads means where its name would not say it (where the engine sets it).
-const FLAG_WORDS: Readonly<Record<string, string>> = { progressPlacedHere: " (the engine puts it on a side quest when progress is placed on it, until the end of the round; once a round)" };
+const FLAG_WORDS: Readonly<Record<string, string>> = { sideQuestProgressPlaced: " (the engine sets it on the table when progress is placed on any side quest, encounter or player, until the end of the round)", progressPlacedHere: " (the engine puts it on a side quest when progress is placed on it, until the end of the round; once a round)" };
 
 const range = (min: unknown, max: unknown): string => {
   const parts = [typeof min === "number" ? `at least ${min}` : "", typeof max === "number" ? `at most ${max}` : ""].filter((part) => part !== "");
