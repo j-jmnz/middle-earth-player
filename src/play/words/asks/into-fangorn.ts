@@ -47,4 +47,9 @@ export const ASKS: Readonly<Record<string, Ask>> = {
 
   // 07066:A:1 (When Revealed): each player searches the encounter deck and discard pile for a Huorn enemy and adds it to the staging area.
   "07066:whenRevealed:1 @0.0 SearchMove": { owned: true, why: "each player searches.", note: "Search the encounter deck and discard pile for a Huorn enemy. Add it to the staging area.", verb: "Add" },
+
+  // 903006:A:2 (Travel): the first player engages the Huorn enemy in the staging area with the highest engagement cost; he picks among a tie.
+  "903006:travel:1 @1 PickHighestEngagement": { note: "Entwood: choose which of the Huorn enemies tied for the highest engagement cost in the staging area engages you.", verb: "Engage" },
+  // 903009:A:2 (Shadow): after the attack, if Mugash is attached to a hero, the attacking enemy engages the player who controls that hero.
+  "903009:shadow:1 @0.0 EngageSeatWith": { note: "Fangorn's Anger: choose the hero Mugash is attached to. The attacking enemy engages the player who controls it.", verb: "Engage" },
 };

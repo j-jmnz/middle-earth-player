@@ -37,6 +37,7 @@ const TRIGGER: Readonly<Record<string, string>> = {
   questFailed: "after the players quest unsuccessfully",
   questDefeated: "after a side quest is defeated (its progress reached its quest points)",
   lastTimeCounterRemoved: "after the last time counter is removed from a card, at the end of the refresh phase or by a card effect",
+  questProgressRemoved: "after progress is removed from the current quest card (the current quest, a side quest when one is; a removal from a location is not heard); X is the number of progress just removed",
   timeCounterRemoved: "after a time counter is removed from the current quest, at the end of the refresh phase or by a card effect",
   afterStageRevealed: "after a quest stage is revealed and its When Revealed effects have resolved, a parallel stage that replaces the stage before fires it too; the flip of the opening stage in the Setup does not",
   charactersRescued: "after any number of captives are rescued (once for everything one effect rescued; heard by the main quest stage)",

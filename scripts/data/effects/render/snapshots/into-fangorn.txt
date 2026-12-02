@@ -45,14 +45,14 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
 
 07033:A:1 (front): Hinder. Cannot have attachments.
   07033:constant:1: Constant
-    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase)
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase) and (this card does not hold the flag losesHinder)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat cannotAttack 1, while this card is in play
     - this card: stat noShadowDealt 1, while this card is in play
   07033:constant:2: Constant
     - this card: stat cannotHaveAttachments 1, while this card is in play
   07033:forced:1: Forced when a phase begins
-    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record))
+    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (this card does not hold the flag losesHinder)
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if not (the current quest card has progress on it): remove 1 progress from the active location
@@ -70,14 +70,14 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
 
 07034:A:1 (front): Hinder. Cannot have attachments.
   07034:constant:1: Constant
-    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase)
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase) and (this card does not hold the flag losesHinder)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat cannotAttack 1, while this card is in play
     - this card: stat noShadowDealt 1, while this card is in play
   07034:constant:2: Constant
     - this card: stat cannotHaveAttachments 1, while this card is in play
   07034:forced:1: Forced when a phase begins
-    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record))
+    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (this card does not hold the flag losesHinder)
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if not (the current quest card has progress on it): remove 1 progress from the active location
@@ -94,14 +94,14 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
 
 07035:A:1 (front): Hinder. Cannot have attachments.
   07035:constant:1: Constant
-    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase)
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (it is the Combat phase) and (this card does not hold the flag losesHinder)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat cannotAttack 1, while this card is in play
     - this card: stat noShadowDealt 1, while this card is in play
   07035:constant:2: Constant
     - this card: stat cannotHaveAttachments 1, while this card is in play
   07035:forced:1: Forced when a phase begins
-    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record))
+    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (this card does not hold the flag losesHinder)
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if not (the current quest card has progress on it): remove 1 progress from the active location
@@ -328,4 +328,4 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the acting player's stage leaves the quest (its attachments are released and it is set aside) and the quest deck's card with code 07066 becomes the stage, side B up with no progress, its When Revealed effects resolving; when the deck has no such card, a copy the quest left earlier and set aside comes back, with no tokens on it (nothing when no such card is there); the stage left is not defeated: no 'after a quest card is defeated' effect hears it, and its attachments are not told their host was defeated
 
-(rendered pieces: 251 by template, 0 as JSON)
+(rendered pieces: 257 by template, 0 as JSON)

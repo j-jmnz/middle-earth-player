@@ -4,15 +4,15 @@ import { describe, expect, it } from "vitest";
 import { loadAnyScenario } from "../../../../scripts/data/load-scenarios.ts";
 import { goldenState } from "../../../../test/harness/golden-state.ts";
 
-// What is To Catch an Orc's own in the standalone game: the Easy counts, the cards the Setup places, and the stage the wins end on. The scenario is the second of its cycle and has no campaign card, no boon or burden and no Nightmare deck: it continues nothing
+// What is To Catch an Orc's own in the standalone game: the Easy counts, the cards the Setup places, and the stage the wins end on. The scenario is the second of its cycle and has no campaign card, no boon or burden and a Nightmare deck (the setup card is its own, the base game is unchanged): it continues nothing
 // from The Fords of Isen, so there is nothing for a campaign test to carry on. The cycle checks (a part of its cycle, no campaign card, playable, scored and recorded as a standalone run with nothing earned, the loss reasons) are the golden suite's (test/harness/golden-suite.ts, standalone: true).
 const orc = loadAnyScenario("to-catch-an-orc");
 const countOf = (code: string, name: string) => Object.values(goldenState(orc.id, name).cards).filter((card) => card.code === code).length;
 const WINS = ["solo win", "Easy solo win", "two-handed win", "Easy two-handed win"];
 
 describe("To Catch an Orc in the the-ring-maker cycle", () => {
-  it("has no Nightmare deck", () => {
-    expect(orc.nightmare).toBeUndefined();
+  it("has its Nightmare deck, set up by 902901", () => {
+    expect(orc.nightmare?.setupCard).toBe("902901");
   });
 
   it("deals Mugash, his 3 Guards and the three stages once on every difficulty", () => {

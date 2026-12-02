@@ -73,6 +73,8 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   shadowsImmune: " (the shadow cards dealt to it are immune to player card effects, so no Response cancels their effects)",
   shadowHitsAll: " (a Shadow effect of a card dealt to this enemy that runs for the guarding player also runs for each other player, in player order after him)",
   treacheryHitsAll: " (a treachery card's When Revealed or Shadow effect that runs for the guarding player also runs for each other player, in player order after him)",
+  optionalEngageHand: " (a player holding at least this many cards in hand cannot optionally engage it; an engagement check still engages it)",
+  noHandDiscard: " (held by the table: no card is discarded from a hand, by an effect, a cost or a random discard; a played event is no discard)",
   raiseThreatIfDestroys: " (the player attacked raises his threat by this much once the attack ends, if it destroyed a character)",
   phantom: " (its attacks' damage is canceled and the defending player raises his threat by as much instead)",
   resourceCancel: " (damage it would be dealt, all of one instance, is canceled and 1 resource is discarded from it instead while it has one)",

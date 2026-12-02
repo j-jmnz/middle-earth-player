@@ -62,6 +62,9 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "the-dunland-trap": "the-ring-maker",
   "the-three-trials": "the-ring-maker",
   "trouble-in-tharbad": "the-ring-maker",
+  "the-fords-of-isen": "the-ring-maker",
+  "to-catch-an-orc": "the-ring-maker",
+  "into-fangorn": "the-ring-maker",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {
