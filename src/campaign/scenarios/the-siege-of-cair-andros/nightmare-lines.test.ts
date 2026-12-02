@@ -3,11 +3,17 @@
 // Each test builds its moment with the scene kit. The stand-in heroes have 2 Willpower, 2 Attack, 2 Defense and 6 hit points and are Tactics. The Citadel 05033, The Approach 05034 and The Banks 05035 are the Battleground locations.
 import { describe, expect, it } from "vitest";
 
+import type { EngineStep } from "../../../rules/core/intents.ts";
+import { modifiedStat } from "../../../rules/core/keywords.ts";
+import { expireModifiers, type GameEvent, type ScenarioState } from "../../../rules/core/state.ts";
+import { settle } from "../../../rules/engine/machine.ts";
+import { syncConstants } from "../../../rules/interpret/constants.ts";
+import { fireForced } from "../../../rules/windows/triggers.ts";
 import { scoreOf } from "../../../campaign/score.ts";
 import { playCost } from "../../../rules/player/attach.ts";
 import { archeryRecipients } from "../../../rules/combat/combat.ts";
 import { legalIntents, type PlayerIntent } from "../../../rules/engine/reduce.ts";
-import { fightEnemy, first, idOf, resolveRecords, send, start, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { fightEnemy, first, idOf, resolveRecords, send, start, tableFromLayout, type Layout, type LayoutTable } from "../../../../test/harness/scene-kit.ts";
 
 const SCENARIO = "the-siege-of-cair-andros";
 const CITADEL = "05033";
@@ -17,6 +23,7 @@ const SETUP = "902101";
 const BLACK_ARROW = "132015";
 const PIPPIN = "21004";
 const WHARF = "902107";
+const RAVAGER = "902104";
 
 describe("902101 The Siege of Cair Andros Nightmare", () => {
   const scored = (setup: boolean): number => {
@@ -67,6 +74,26 @@ describe("902103 Orc Saboteur", () => {
   it("902103:A:1 puts the damage on the defender as usual when no Battleground location is in play", () => {
     const out = fightEnemy((layout: Layout) => tableFromLayout(SCENARIO, layout), "f0", "902103", { stage: STAGE });
     expect(out.run.state.cards[idOf(out.run.state, "dh1")]?.damage).toBe(3);
+  });
+});
+
+describe("902104 Orc Ravager", () => {
+  // The Ravager is dealt a shadow card: the Forced effect that hears it resolves.
+  const dealt = (made: LayoutTable, state: ScenarioState): ScenarioState => {
+    const steps: EngineStep[] = [];
+    const event = { trigger: "shadowDealtTo", seat: 0, cardId: idOf(state, RAVAGER) } as GameEvent;
+    return settle(fireForced({ ...state, window: null }, event, made.ctx, steps), made.ctx, steps);
+  };
+  const defense = (made: LayoutTable, state: ScenarioState): number => modifiedStat(state, state.cards[idOf(state, RAVAGER)]!, "defense", made.ctx.cards);
+
+  it("902104:A:1 gets +2 Defense until the end of the phase, again for a second shadow card (an additional one too), and is back to its printed 1 in the next phase", () => {
+    const made = tableFromLayout(SCENARIO, { stage: STAGE, engaged: [{ code: RAVAGER, seat: 0 }] });
+    expect(defense(made, made.state)).toBe(1);
+    const once = dealt(made, made.state);
+    expect(defense(made, once)).toBe(3);
+    const twice = dealt(made, once);
+    expect(defense(made, twice)).toBe(5);
+    expect(defense(made, syncConstants(expireModifiers(twice, ["endOfPhase"]), made.ctx))).toBe(1);
   });
 });
 
