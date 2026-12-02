@@ -30,7 +30,10 @@ export function mountainDials(game: ScenarioState, ctx: ReduceContext, nameOf: (
   if (mountain) {
     const under = stackedUnder(game, mountain.id).length;
     const threat = modifiedStat(game, mountain, "threat", ctx.cards);
-    dials.push({ id: "stack", testID: "mountain-stack", label: "Stack", name: `Treasure cards under ${nameOf(MOUNTAIN)}`, value: under, limit: STACKED, limitWords: stackLimitWords(STACKED), cardId: mountain.id, note: stackWords(nameOf(MOUNTAIN), under, STACKED, threat, ctx.cards.get(MOUNTAIN)?.threat ?? 0) });
+    // The Nightmare setup card (905901:A:2) bars the advance to stage 3 while a card lies under the Mountain: the note says it, so a missing choice at stage 2B is explained.
+    const locked = under > 0 && Object.values(game.cards).some((card) => card.zone === "nightmare" && card.code === "905901");
+    const lock = locked ? ". The Nightmare setup card bars the advance to stage 3 while any card lies under it" : "";
+    dials.push({ id: "stack", testID: "mountain-stack", label: "Stack", name: `Treasure cards under ${nameOf(MOUNTAIN)}`, value: under, limit: STACKED, limitWords: stackLimitWords(STACKED), cardId: mountain.id, note: `${stackWords(nameOf(MOUNTAIN), under, STACKED, threat, ctx.cards.get(MOUNTAIN)?.threat ?? 0)}${lock}` });
   }
   const golden = cardsOf(game, GOLDEN)[0];
   if (golden) {

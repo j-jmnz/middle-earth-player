@@ -39,4 +39,15 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 132036:A:1 and A:2 (Dark Bats, Wilderland): it attaches to the character it damaged, or to the defender.
   "132036:forced:1 @0 AttachSelf": { note: "{card}: it attaches to the character it damaged and gives it -1 Willpower, -1 Attack and -1 Defense.", verb: "Attach" },
   "132036:shadow:1 @0 AttachSelf": { note: "{card}: it attaches to the defending character and gives it -1 Willpower, -1 Attack and -1 Defense.", verb: "Attach" },
+  // 905801:setup:1 (Flies and Spiders Nightmare, setup): Setup: Each player gives 1 poison to a hero he controls.
+  "905801:setup:1 @0.0 Pick": { owned: true, note: "{card}: choose 1 hero you control to take 1 poison from the top of your deck. An unconscious hero cannot take it.", verb: "Poison" },
+  // 905804:travel:1 (Dark Colony, travel): Travel: A player at this stage must give 1 poison to a hero he controls to travel here.
+  "905804:travel:1 @0 Pick": { note: "{card}: choose the player at this stage who pays to travel here. He gives 1 poison to a hero he controls.", verb: "Pay" },
+  "905804:travel:1 @2 Pick": { owned: true, note: "{card}: choose 1 hero you control to take 1 poison from the top of your deck, to travel here.", verb: "Poison" },
+  // 905805:forced:1 (Mirkwood Path, forced): Forced: When this location is explored, make 1 hero unconscious.
+  "905805:forced:1 @0 Pick": { note: "{card} is explored: choose 1 hero that is not unconscious. It becomes unconscious and its poison is discarded.", verb: "Knock out" },
+  // 905807:whenRevealed:1 (A Horrible Battle, whenRevealed): When Revealed: Each player must either give 1 poison to each hero he controls, or reveal an encounter card.
+  "905807:whenRevealed:1 @0.0 poison": { label: "Give 1 poison to each hero you control" },
+  // 905808:whenRevealed:1 (Spider Bite, whenRevealed): When Revealed: Attach to a hero that is not unconscious. (Counts as a Condition attachment with the text: "Limit 1 per hero. Forced: At the end of the refresh phase, give attached hero 1 poison. When attached hero becomes unconscious, discard Spider Bite.")
+  "905808:whenRevealed:1 @0 Pick": { note: "{card}: choose 1 hero that is not unconscious and has no Spider Bite. {card} attaches to it and gives it 1 poison at the end of the refresh phase.", verb: "Attach" },
 };

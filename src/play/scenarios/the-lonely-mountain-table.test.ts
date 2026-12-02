@@ -32,6 +32,18 @@ describe("the Lonely Mountain's stack (132071:A:1, 132043:A:1)", () => {
   });
 });
 
+describe("the Nightmare lock on the stack (905901:A:2)", () => {
+  it("905901:A:2 the stack note says the advance to stage 3 is barred while a card lies under the Mountain, and only on Nightmare", () => {
+    const nightmare = make({ nightmare: "905901", staging: ["132043"], under: stack(2) });
+    const dial = scenarioDials(nightmare.state, nightmare.ctx, names(nightmare)).find((one) => one.id === "stack");
+    expect(dial?.note).toContain("The Nightmare setup card bars the advance to stage 3 while any card lies under it");
+    const empty = make({ nightmare: "905901", staging: ["132043"] });
+    expect(scenarioDials(empty.state, empty.ctx, names(empty)).find((one) => one.id === "stack")?.note).not.toContain("Nightmare");
+    const normal = make({ staging: ["132043"], under: stack(2) });
+    expect(scenarioDials(normal.state, normal.ctx, names(normal)).find((one) => one.id === "stack")?.note).not.toContain("Nightmare");
+  });
+});
+
 describe("Smaug the Golden's progress (132040:A:3)", () => {
   const golden = (progress: number) => {
     const made = make({ staging: [{ code: "132040", progress }] });

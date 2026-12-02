@@ -11,8 +11,8 @@ const mountain = loadAnyScenario("the-lonely-mountain");
 const pileOf = (code: string): string | undefined => mountain.cards.find((card) => card.code === code)?.pile;
 
 describe("The Lonely Mountain in the the-hobbit cycle", () => {
-  it("has no Nightmare deck", () => {
-    expect(mountain.nightmare).toBeUndefined();
+  it("has the Nightmare deck 905901, dealt on Nightmare (the Nightmare games test, src/campaign/nightmare-games.test.ts)", () => {
+    expect(mountain.nightmare?.setupCard).toBe("905901");
   });
 
   it("deals Smaug the Golden and The Lonely Mountain to the staging area and sets Smaug the Magnificent, A Bare Patch and the five Erebor treasures aside", () => {

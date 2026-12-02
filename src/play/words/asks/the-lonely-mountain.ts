@@ -44,4 +44,8 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "132036:shadow:1 @0 AttachSelf": { note: "{card}: choose the defending character that carries it. That character gets -1 Willpower, Attack and Defense.", verb: "Attach" },
 
   "132050:whenRevealed:1 @0.0 AttackHighestWillpower": { note: "{card}: players are tied for the highest willpower committed to the quest. Choose the player each Dragon enemy in the staging area attacks.", verb: "Attack" },
+  // 905906:whenRevealed:1 (The Dragon's Ire, whenRevealed): When Revealed: Each Dragon enemy in play makes an immediate attack against each player in turn order. Do not deal shadow cards for these attacks. For each character that is destroyed by one of these attacks, place 1 progress on each Dragon enemy in play.
+  "905906:whenRevealed:1 @0 Pick": { note: "{card}: choose the Dragon enemy that makes an immediate attack against each player in turn order. No shadow card is dealt for these attacks.", verb: "Attack" },
+  // 905903:A:2 (Secret Tunnel, Nightmare, Travel): Bilbo Baggins exhausts and 1 Baggins resource is spent; the group pays.
+  "905903:travel:1 @1 SpendResources": { note: "{card}: choose the Baggins hero whose pool pays 1 resource. Bilbo Baggins exhausts and 1 Baggins resource is spent to travel here.", verb: "Pay" },
 };

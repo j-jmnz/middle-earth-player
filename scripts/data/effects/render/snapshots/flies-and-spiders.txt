@@ -283,4 +283,163 @@ Scenario piles that place cards with no record (quest: 132067 Into Mirkwood; que
   132070:constant:4: Constant
     (no instructions: this is the quest's last stage, so when the players defeat it no stage follows and the engine ends the game as a win by its own rule)
 
-(rendered pieces: 234 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 905801 Flies and Spiders Nightmare
+
+905801:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+905801:A:2 (front): Setup: Each player gives 1 poison to a hero he controls.
+  905801:setup:1: Setup
+    - for each player, first player first:
+      - if there is a hero (you control) that is not unconscious to choose: choose hero (you control) that is not unconscious
+      - then, if there is a hero (you control) that is not unconscious to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card gets 1 poison: for each, the top card of its controller's deck is attached to it facedown (no poison when the deck is empty or the character cannot be poisoned); with poison equal to its printed hit points it is made unconscious at once
+
+905801:B:1 (back): Begin with the standard quest deck and encounter deck for the Flies and Spiders scenario.
+  (inert: the engine applies it by rule, no record)
+
+905801:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+905801:B:3 (back): 3x Dark Bats
+  (inert: the engine applies it by rule, no record)
+
+905801:B:4 (back): 3x Hidden Path
+  (inert: the engine applies it by rule, no record)
+
+905801:B:5 (back): 2x Fighting Among Friends
+  (inert: the engine applies it by rule, no record)
+
+905801:B:6 (back): 5x Wicked Spider
+  (inert: the engine applies it by rule, no record)
+
+905801:B:7 (back): 1x Fat Spider
+  (inert: the engine applies it by rule, no record)
+
+905801:B:8 (back): 1x Giant Web
+  (inert: the engine applies it by rule, no record)
+
+905801:B:9 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Flies and Spiders encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+905801:B:10 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 905802 Attercop
+
+905802:A:1 (front): Venom.
+  905802:constant:1: Constant
+    - this card: stat venom (the keyword Venom: an enemy that damages a character in an attack gives it 1 poison, whatever the damage; none when the damage is canceled or destroys it) 1, while this card is in play
+
+905802:A:2 (front): Attercop gets -1 engagement cost for each poison in play.
+  905802:constant:2: Constant
+    - this card: stat engagementCost minus (the number of poison in play: under every character of every player, in every staging area), while this card is in play
+
+905802:A:3 (front): Poisoned characters cannot be declared as attackers or defenders against Attercop.
+  905802:constant:3: Constant
+    - this card: stat noPoisonedFighters (a character with poison cannot be declared as an attacker or a defender against this enemy) 1, while this card is in play
+
+## 905803 Venomous Spider
+
+905803:A:1 (front): Venom.
+  905803:constant:1: Constant
+    - this card: stat venom (the keyword Venom: an enemy that damages a character in an attack gives it 1 poison, whatever the damage; none when the damage is canceled or destroys it) 1, while this card is in play
+
+905803:A:2 (front): Forced: After a character is declared as a defender against Venomous Spider, give it 1 poison.
+  905803:forced:1: Forced after a character is declared as a defender (heard about character (any player controls))
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the card the event is about gets 1 poison: for each, the top card of its controller's deck is attached to it facedown (no poison when the deck is empty or the character cannot be poisoned); with poison equal to its printed hit points it is made unconscious at once
+
+905803:A:3 (shadow): Shadow: Give 2 poison to the defending character.
+  905803:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the defender gets 2 poison: for each, the top card of its controller's deck is attached to it facedown (no poison when the deck is empty or the character cannot be poisoned); with poison equal to its printed hit points it is made unconscious at once
+
+## 905804 Dark Colony
+
+905804:A:1 (front): While Dark Colony is the active location, poisoned characters cannot ready.
+  905804:constant:1: Constant
+    only if this card is the active location
+    - each character (any player controls) at the acting player's staging area (every area before they are separate), with any poison attached (poisoned): stat cannotReady 1, while this card is in play
+
+905804:A:2 (front): Travel: A player at this stage must give 1 poison to a hero he controls to travel here.
+  905804:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no player of the first player's staging area controls a hero that is not unconscious while his deck holds a card (read by the poison family)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose player (any player controls) whose deck holds a card, at the acting player's staging area (every area before they are separate), chosen by the first player, that is not unconscious
+    - the rest of the effect is carried out by the last player picked
+    - choose hero (you control) that is not unconscious
+    - the picked card gets 1 poison: for each, the top card of its controller's deck is attached to it facedown (no poison when the deck is empty or the character cannot be poisoned); with poison equal to its printed hit points it is made unconscious at once
+
+## 905805 Mirkwood Path
+
+905805:A:1 (front): X is the number of poison in play.
+  905805:constant:1: Constant
+    - this card: stat threat the number of poison in play: under every character of every player, in every staging area, while this card is in play
+
+905805:A:2 (front): Forced: When this location is explored, make 1 hero unconscious.
+  905805:forced:1: Forced after a card leaves play (heard about this card)
+    only if all of: (the card the event is about had enough progress to be explored) and (there is a hero (any player controls) at the acting player's staging area (every area before they are separate), that is not unconscious to choose)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (any player controls) at the acting player's staging area (every area before they are separate), chosen by the first player, that is not unconscious
+    - the picked card is made unconscious: it is rotated 180 degrees (neither ready nor exhausted), it leaves the quest and its poison is discarded
+
+905805:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack for each poisoned character you control.
+  905805:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack the number of character (you control) with any poison attached (poisoned), until the end of the attack
+
+## 905806 Patch of Midnight
+
+905806:A:1 (front): While Patch of Midnight is the active location, treat the text box of each poisoned character as if it were blank (except for Traits).
+  905806:constant:1: Constant
+    only if this card is the active location
+    - each character (any player controls) at the acting player's staging area (every area before they are separate), with any poison attached (poisoned): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+
+905806:A:2 (shadow): Shadow: Raise your threat by 1 for each poisoned character you control.
+  905806:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - raise threat by the number of character (you control) with any poison attached (poisoned) (the defending player (the player this enemy is engaged with))
+
+## 905807 A Horrible Battle
+
+905807:A:1 (front): When Revealed: Each player must either give 1 poison to each hero he controls, or reveal an encounter card.
+  905807:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "poison" (only if each hero the acting player controls can be given 1 poison now: none is unconscious and his deck holds at least a card for each):
+          - for each hero (you control):
+            - the picked card gets 1 poison: for each, the top card of its controller's deck is attached to it facedown (no poison when the deck is empty or the character cannot be poisoned); with poison equal to its printed hit points it is made unconscious at once
+        * option "reveal":
+          - the acting player reveals an encounter card
+
+905807:A:2 (shadow): Shadow: Attacking enemy makes an additional attack against the defending player after this one.
+  905807:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 905808 Spider Bite
+
+905808:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+905808:A:2 (front): When Revealed: Attach to a hero that is not unconscious. (Counts as a Condition attachment with the text: "Limit 1 per hero. Forced: At the end of the refresh phase, give attached hero 1 poison. When attached hero becomes unconscious, discard Spider Bite.")
+  905808:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (any player controls) at the acting player's staging area (every area before they are separate), chosen by the first player, with no attachment named "Spider Bite", that is not unconscious
+    - this card attaches to the picked card (nowhere if that card carries one of its title already)
+  905808:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  905808:forced:1: Forced at the end of the phase
+    only if it is the Refresh phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - its host gets 1 poison: for each, the top card of its controller's deck is attached to it facedown (no poison when the deck is empty or the character cannot be poisoned); with poison equal to its printed hit points it is made unconscious at once
+  905808:forced:2: Forced after a character is made unconscious (heard about that character) (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - discard this card
+
+(rendered pieces: 317 by template, 0 as JSON)
