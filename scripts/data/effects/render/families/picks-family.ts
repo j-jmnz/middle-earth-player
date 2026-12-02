@@ -59,6 +59,7 @@ export function familyPickNotes(pick: Obj, note: Note): void {
   note(["objectiveLocation"], pick.objectiveLocation === true ? "that is an Objective-Location (its printed type line says so), in the staging area or the active location" : null);
   note(["notCardType"], typeof pick.notCardType === "string" ? `whose printed type is not ${pick.notCardType}` : null);
   note(["maxCost"], costBound(pick.maxCost));
+  note(["costlessIsZero"], pick.costlessIsZero === true ? "(a card with no printed cost, an objective ally or a Ship objective, counts as cost 0 and matches)" : null);
   note(["fewerHitPointsThan"], pick.fewerHitPointsThan === "attackingEnemy" ? "with fewer printed hit points than the enemy making the attack in progress" : null);
   note(["captured"], typeof pick.captured === "string" ? (CAPTURED[pick.captured] ?? pick.captured) : null);
   note(["minResources"], typeof pick.minResources === "number" ? `with at least ${pick.minResources} resources on it` : null);

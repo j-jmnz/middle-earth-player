@@ -23,7 +23,13 @@ export const WITH_COPIES: readonly Effect[] = withCopies(
     { id: "904701:forced:1", cardCode: "904701", lines: ["904701:A:3"], timing: "forced", trigger: "wouldTravel", subject: SHRINE, condition: { kind: "count", pick: DOUBLE_SIDED_WON, max: 3 }, instructions: [{ verb: "ScrambleUncharted", turnSubject: true }] },
 
     // 904702 Shrine to Morgoth, 904703 Cursed Temple, 904704 Drowned Graves, 904705 Flooded Ruins, 904706 Lush Jungle: the lines of the standard cards.
-    copyLines("11027", "904702", "A:1", "A:2", "B:2", "B:3", "B:4"),
+    copyLines("11027", "904702", "A:1", "B:2", "B:3", "B:4"),
+    // 904702 A:2 as the standard Shrine's, with the cost-less objective allies (Calphon) and the Ship objectives counted as cost 0 (the filed reading, ALeP 3.062: an X cost counts as 0): they are exhausted too.
+    flippedActive("904702", "904702:A:2", 1, [
+      { verb: "ExhaustEach", pick: { type: "ally", control: "any", maxCost: 2, costlessIsZero: true } },
+      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "SearchMove", trait: "Undead", type: "enemy", to: "engaged" }] },
+      { verb: "ShuffleEncounterDeck" },
+    ]),
     copyLines("11074", "904703", "A:1"),
     copyLines("11027", "904703", "B:2", "B:3", "B:4"),
     copyLines("11073", "904704", "A:1"),

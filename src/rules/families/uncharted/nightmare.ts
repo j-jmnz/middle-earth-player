@@ -41,7 +41,7 @@ export function divertTravel(state: ScenarioState, ctx: ReduceContext, locationI
 export function turnSubjectBack(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {
   const id = refCard(state, "subject", frameScope(state, focus.seat, focus.sourceId));
   const card = id ? state.cards[id] : undefined;
-  if (!id || !card || card.face !== "A" || !state.staging.includes(id) || !printedOf(ctx.cards, card.code).keywords.uncharted) return state;
+  if (!id || !card || card.face === "B" || !state.staging.includes(id) || !printedOf(ctx.cards, card.code).keywords.uncharted) return state;
   return updateCard(state, id, { face: "B", progress: 0 });
 }
 
