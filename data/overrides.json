@@ -4160,6 +4160,46 @@
       },
       "reason": "Hall of Beorn gives this encounter side quest no quest points. The scan prints a quest points box of 6, so progress can be placed on it as a quest card (hrd.side-quests-in-play).",
       "source": "scan 17156.A"
+    },
+    {
+      "match": {
+        "code": "903709"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "read from the Nightmare proxy picture: Hall of Beorn lists no quest points for the Nightmare side quest Shadow the War Party. The picture prints a quest points box of 8, so progress can be placed on it as a quest card.",
+      "source": "scan 903709.A, data/printed/nightmare.json"
+    },
+    {
+      "match": {
+        "code": "903710"
+      },
+      "set": {
+        "questPoints": 10
+      },
+      "reason": "read from the Nightmare proxy picture: Hall of Beorn lists no quest points for the Nightmare side quest Protect the Bree-landers. The picture prints a quest points box of 10, so progress can be placed on it as a quest card.",
+      "source": "scan 903710.A, data/printed/nightmare.json"
+    },
+    {
+      "match": {
+        "code": "903818"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "read from the Nightmare proxy picture: Hall of Beorn lists no quest points for the Nightmare side quest Track the Orcs. The picture prints a quest points box of 8, so progress can be placed on it as a quest card.",
+      "source": "scan 903818.A, data/printed/nightmare.json"
+    },
+    {
+      "match": {
+        "code": "903927"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "read from the Nightmare proxy picture: Hall of Beorn lists no quest points for the Nightmare side quest Gather Your Courage. The picture prints a quest points box of 8, so progress can be placed on it as a quest card.",
+      "source": "scan 903927.A, data/printed/nightmare.json"
     }
   ],
   "scenarioPiles": [

@@ -35,4 +35,8 @@ export const GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"10186:constant:2","cardCode":"10186","lines":["10186:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"willpower","amount":1,"until":"whileSourceInPlay","target":"host"}]},
   {"id":"10187:constant:1","cardCode":"10187","lines":["10187:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero"}}]},
   {"id":"10191:constant:1","cardCode":"10191","lines":["10191:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"character"}}]},
+  {"id":"903703:shadow:1","cardCode":"903703","lines":["903703:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":2,"until":"endOfAttack","target":"attacker"}]},
+  {"id":"903705:shadow:1","cardCode":"903705","lines":["903705:A:2"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ReturnToStaging","target":{"kind":"self"}}]}]},
+  {"id":"903706:shadow:1","cardCode":"903706","lines":["903706:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfAttack","target":"attacker"},{"verb":"AfterAttack","instructions":[{"verb":"RaiseThreat","amount":3,"when":{"kind":"x","min":1}}]}]},
+  {"id":"903920:constant:1","cardCode":"903920","lines":["903920:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
 ];

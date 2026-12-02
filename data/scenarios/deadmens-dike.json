@@ -182,5 +182,72 @@
     "dragnNormal": "Q05.3",
     "dragnEasy": "E05.3",
     "hobSlug": "Deadmen's-Dike"
+  },
+  "nightmare": {
+    "setupCard": "903919",
+    "removed": [
+      {
+        "code": "09036",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "09037",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "09038",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "09062",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "903920",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903921",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903922",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903923",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "903924",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903925",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903926",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903927",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ]
   }
 }
