@@ -7,7 +7,7 @@ import { HUNT_FLIP_TOKENS } from "../../effects/authored/angmar-awakened/the-wea
 import { flagged, heldAmount, inPlay, livingSeats, type CardInstance } from "../../rules/core/state.ts";
 import { frameScope, resolveAmount } from "../../rules/interpret/amounts.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
-import { questCapTally } from "../../rules/families/caves/progress.ts";
+import { capMainOnly, questCapTally } from "../../rules/families/caves/progress.ts";
 import { hitPointsOf } from "../../rules/families/angmar/quest.ts";
 import { timeOf } from "../../rules/families/angmar/time.ts";
 import { stageOf } from "../../rules/families/breaking/areas.ts";
@@ -26,7 +26,9 @@ import type { HandMark } from "./isengard.ts";
 const REARGUARD = "09023";
 const ERIADOR_WASTES = "10023";
 // The encounter cards that cap the progress placed on the current quest each round while they are in the staging area.
-const CAPPERS = [REARGUARD, ERIADOR_WASTES];
+// Secret Antechamber (904308:A:2, Nightmare) caps the main quest card only.
+const SECRET_ANTECHAMBER = "904308";
+const CAPPERS = [REARGUARD, ERIADOR_WASTES, SECRET_ANTECHAMBER];
 const HUNTING_THE_ORCS = "09071";
 const SAVAGE_COUNTER_ATTACK = "09072";
 const FIND_SHELTER = "09032";
@@ -164,16 +166,17 @@ export function angmarDials(game: ScenarioState, ctx: ReduceContext, nameOf: (co
   // Orc Rearguard: no more than 3 progress on the current quest each round (09023:A:1), Eriador Wastes: no more than 5 (10023:A:1); the tally of the round. The cap is the table's, so two copies are one dial, named for the first.
   const capper = CAPPERS.flatMap((code) => cardsOf(game, code).filter((card) => card.zone === "staging"))[0];
   const cap = capper ? questCapTally(game) : null;
+  const quest = capMainOnly(game) ? "main" : "current";
   if (capper && cap) {
     dials.push({
       id: "cap",
       testID: "angmar-cap",
       label: "This round",
       short: "Round",
-      name: "Progress placed on the current quest this round:",
+      name: `Progress placed on the ${quest} quest this round:`,
       value: cap.placed,
       limit: cap.limit,
-      ...(cap.placed >= cap.limit ? { warn: { level: "near" as const, words: rearguardWords(cap.placed, cap.limit) } } : {}),
+      ...(cap.placed >= cap.limit ? { warn: { level: "near" as const, words: rearguardWords(cap.placed, cap.limit, quest) } } : {}),
       limitWords: rearguardLimitWords(cap.limit, nameOf(capper.code)),
     });
   }

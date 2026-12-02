@@ -57,3 +57,12 @@ The Nightmare deck's readings (`docs/scenarios/nightmare.md`, Nightmare). Each k
 - `904503:A:1` (implementation). `CancelAttack` in a Forced effect of the attack's start ends the attack with no defender declared (combat/combat.ts openDefense); `TransferShadows` hands the shadow cards over; the record's condition is that the deck holds a card.
 - `904505:A:2` (implementation). The flags `attackPerReanimated` and `defensePerReanimated` count the Reanimated Dead engaged with the attacked player whenever the stat is read (families/nightmare/guards.ts perReanimated).
 - `904509:A:3` (implementation). The marker `DiscardWhenDefeated` is read by the side quest's defeat (families/sidequests/quest.ts).
+
+## Table
+
+The Nightmare deck creates no tracker or zone. Its held cards lie on a host (904506:A:2, 904507:A:2, 904508:A:1) and its Time counters are the existing time dial (904509:A:1). Checked with `src/play/scenarios/angmar-nightmare-b-table.test.ts`, `the-dread-realm-table.test.ts` and the words tests (`src/play/words/asks/the-dread-realm.ts`):
+
+- **Readout with its limit**: The Witch-king's Gift (904509:A:1) is a Time dial like the other Time cards (`readouts/angmar.ts`, `time:<card id>`), warming at 2 counters.
+- **Held card under its host**: Power Beyond Death (904506:A:2) lies on the main quest card (`zoneSelector("questStage")`, `entry.attached`); Daechanar's Curse (904507:A:2) lies on the first player's deck pile (`pileSelector("deck")`, `attached`).
+- **Held dial for each seat**: All is Lost (904508:A:1) lies in the play area of the seat whose threat dial holds it (`zoneSelector("play")`), as Overcome by Fear does.
+- **Owner on a cross-seat pick**: none; the Reanimated Dead's own pieces are worded in `the-dread-realm-table.test.ts`.

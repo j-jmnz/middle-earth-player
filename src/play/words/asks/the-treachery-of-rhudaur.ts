@@ -60,4 +60,20 @@ export const ASKS: Readonly<Record<string, Ask>> = {
 
   "10109:forced:1 @0 PickHighestThreat": { note: "{card}: players are tied for the highest threat. Choose the player the Undead enemy engages. Its Threat counts in the staging area until the end of the phase.", verb: "Engage" },
   "10109:forced:3 @0 PickHighestThreat": { note: "{card}: players are tied for the highest threat. Choose the player the Undead enemy engages. Its Threat counts in the staging area until the end of the phase.", verb: "Engage" },
+
+  // Nightmare deck (904301 to 904309). 904302:A:1 (Forced when it attacks): the first player removes 1 time counter from the main quest, or the attack is undefended. 904302:A:2 (Shadow, undefended attack only): 1 time counter, or 5 progress from a quest.
+  "904302:forced:1 @0 time": { label: "Remove 1 time counter from the main quest" },
+  "904302:forced:1 @0 undefended": { label: "Treat this attack as undefended" },
+  "904302:shadow:1 @0 time": { label: "Remove 1 time counter from the main quest" },
+  "904302:shadow:1 @0 progress": { label: "Remove 5 progress from a quest" },
+  "904302:shadow:1 @0.progress.0 Pick": { owned: true, note: "Thaurdir's Hunter: the attack is undefended. Choose the quest to remove 5 progress from.", verb: "Remove" },
+
+  // 904305:A:1 (Forced): after an encounter card effect raises a player's threat, that player deals 2 damage to a character he controls (one character takes all of it).
+  "904305:forced:1 @0 AssignDamage": { owned: true, note: "Charred Cellar: an encounter card effect raised your threat. Choose a character you control to take 2 damage.", verb: "Assign" },
+
+  // 904306:A:1 (When Revealed): the questing character with the highest Willpower leaves the quest and its controller raises his threat by that Willpower; the first player chooses among a tie.
+  "904306:whenRevealed:1 @0 Pick": { note: "Malevolent Forces: questing characters tie for the highest Willpower. Choose the one that leaves the quest. Its controller raises his threat by its Willpower.", verb: "Remove" },
+
+  // 904309:A:1 (When Revealed): Life Drain is dealt to Thaurdir as a shadow card.
+  "904309:whenRevealed:1 @0 Pick": { note: "Life Drain: choose Thaurdir, the enemy it is dealt to as a shadow card.", verb: "Deal" },
 };
