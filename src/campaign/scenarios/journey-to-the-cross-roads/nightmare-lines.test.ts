@@ -3,7 +3,9 @@
 import { describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../../effects/index.ts";
-import { engagedCodes, fightEnemy, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { expireModifiers } from "../../../rules/core/state.ts";
+import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
+import { engagedCodes, fightEnemy, statOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import { attack, defend, flag, offers, reveal, rowProblems, stat, zone, classFlag, type Row } from "../../../../test/harness/card-spec.ts";
 
 const ID = "journey-to-the-cross-roads";
@@ -44,5 +46,14 @@ describe("Ware! Ware!", () => {
     const engaged = engagedCodes(fight.run.state, 0);
     expect(["f3", "144028"].filter((code) => engaged.includes(code))).toHaveLength(1);
     expect(engagedCodes(fight.run.state, 1)).toEqual([]);
+  });
+});
+
+describe("how long Blind Wrath lasts", () => {
+  it("907107:A:1 lowers the engagement cost of a Harad enemy in the staging area until the end of the round, and no longer after it", () => {
+    const done = playedLayout(ID, { staging: ["144057"], deck: ["f0"] }, reveal("907107"));
+    const cost = (state: typeof done.run.state): number => statOf(state, done.table.cards, "144057", "engagementCost");
+    expect(cost(done.run.state)).toBe(10);
+    expect(cost(expireModifiers(done.run.state, ["endOfRound"]))).toBe(40);
   });
 });

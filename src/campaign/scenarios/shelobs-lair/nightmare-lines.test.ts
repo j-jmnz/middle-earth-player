@@ -7,7 +7,7 @@ import { EFFECTS } from "../../../effects/index.ts";
 import { discardShadows } from "../../../rules/combat/shadow.ts";
 import { flaggedByClass } from "../../../rules/core/holder-classes.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
-import { flagged, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
+import { expireModifiers, flagged, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { moveCard, shadowCards, spawn } from "../../../rules/core/zones.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { legalTargets } from "../../../rules/engine/reduce.ts";
@@ -111,5 +111,20 @@ describe("Growing Stench's duration", () => {
     const left = moveCard(done.run.state, id, { zone: "discard", seat: 0 });
     const back = moveCard(left, id, { zone: "play", seat: 0 });
     expect(flagged(back, id, "cannotReady")).toBe(false);
+  });
+});
+
+describe("how long the lasting effects of Impenetrable Dark last", () => {
+  it("907207:A:1 bars readying by player card effects until the end of the round, and no longer after it", () => {
+    const done = playedLayout(ID, { committed: ["dh1"], deck: ["f0"] }, reveal("907207"));
+    const barred = (state: ScenarioState): boolean => flaggedByClass(state, state.cards[idOf(state, "dh1")]!, printedOf(done.table.cards, "dh1"), "cannotReadyByPlayerCard");
+    expect(barred(done.run.state)).toBe(true);
+    expect(barred(expireModifiers(done.run.state, ["endOfRound"]))).toBe(false);
+  });
+  it("907207:A:2 keeps the exhausted character from readying until the end of the round, and no longer after it", () => {
+    const done = playedLayout(ID, {}, attack("f3", { shadow: "907207", undefended: true }));
+    const id = idOf(done.run.state, "dh1");
+    expect(flagged(done.run.state, id, "cannotReady")).toBe(true);
+    expect(flagged(expireModifiers(done.run.state, ["endOfRound"]), id, "cannotReady")).toBe(false);
   });
 });
