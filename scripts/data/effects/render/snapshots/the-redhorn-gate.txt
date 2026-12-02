@@ -339,7 +339,7 @@ Scenario piles that place cards with no record (quest: 04011 Up the Pass; quest:
 901301:A:2 (front): Setup: Remove all copies of Blinding Blizzard from the encounter deck and set them aside, out of play. During this game, player cards in the victory display do not count their victory points.
   901301:setup:1: Setup
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the copy of the card with code 901307 in the encounter deck is set aside, out of play
+    - every copy of the card with code 901307 in the encounter deck or its discard pile is set aside, out of play
     - the table: stat playerVictoryIgnored (the player cards in the victory display are worth no victory points: the amount, the stage's bar and the score) 1, until the end of the game
 
 901301:A:3 (front): Forced: When stage 2b is revealed, shuffle each set aside copy of Blinding Blizzard into the encounter deck.

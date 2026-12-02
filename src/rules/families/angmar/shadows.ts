@@ -53,7 +53,10 @@ export function flipTwoSided(state: ScenarioState, instruction: Verb<"FlipTwoSid
   return flipInPlace(state, { verb: "FlipInPlace", code, into }, ctx, steps);
 }
 
-/** The shadow cards left dealt at the end of the combat phase that are discarded: while the table keeps them (`keepShadowCards`) only the faceup ones (a card the attack of its enemy turned up was resolved and goes); a card Black Númenórean keeps (`keptShadow`, 21032:A:2) stays. */
+/** The shadow cards left dealt at the end of the combat phase that are discarded: while the table keeps them (`keepShadowCards`, or the enemy they lie on does) only the faceup ones (a card the attack of its enemy turned up was resolved and goes); a card Black Númenórean keeps (`keptShadow`, 21032:A:2) stays. */
 export function discardableShadow(state: ScenarioState, shadowId: string): boolean {
-  return (!flagged(state, "table", "keepShadowCards") || state.cards[shadowId]?.face === "up") && !keptShadow(state, shadowId);
+  // `keepShadowCards` held by the enemy the card was dealt to keeps only that enemy's shadow cards ("Do not discard unresolved shadow cards from Shelob", 907201:A:2).
+  const enemyId = state.cards[shadowId]?.host;
+  const kept = flagged(state, "table", "keepShadowCards") || (enemyId != null && flagged(state, enemyId, "keepShadowCards"));
+  return (!kept || state.cards[shadowId]?.face === "up") && !keptShadow(state, shadowId);
 }

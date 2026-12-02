@@ -61,6 +61,8 @@ export const amountExprSchema = z.strictObject({
   facedownUnder: z.string().min(1).optional(),
   // The poison under the card the reference names ("equal to the number of poison it has", 132034:A:1; hob.venom-poison). Read by the poison family (src/rules/families/poison/amounts.ts).
   poison: cardRefSchema.optional(),
+  // The Mire X of the card the reference names ("where X is the Mire X value of the active location", 907005:A:3; "where X is that location's Mire value", 907001:A:2): the flag `mire` its record holds, 0 for a card with no Mire keyword or none to name. A card that has left play (the explored location) is read from its own record. Read by the mire family (src/rules/families/mire/index.ts).
+  mire: cardRefSchema.optional(),
   resourcesAboveCopies: z.literal(true).optional(),
   // The Victory points of the cards in the victory display added up, read live ("X is the number of victory points in the victory display", 03025:A:3; dwd.the-nameless-fear). Read by src/rules/families/misc/amounts.ts.
   victoryPoints: z.literal(true).optional(),

@@ -170,8 +170,8 @@ Scenario piles that place cards with no record (quest: 03067 Search for the Cham
 901101:A:2 (front): Setup: Set Overseer Maurûl and Chamber of Records aside, out of play.
   901101:setup:1: Setup
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the copy of the card with code 901102 in the encounter deck is set aside, out of play
-    - the copy of the card with code 901103 in the encounter deck is set aside, out of play
+    - every copy of the card with code 901102 in the encounter deck or its discard pile is set aside, out of play
+    - every copy of the card with code 901103 in the encounter deck or its discard pile is set aside, out of play
 
 901101:A:3 (front): Forced: When stage 2B is revealed, make Chamber of Records the active location (returning any currently active location to the staging area) and add Overseer Maurûl to the staging area. Then, shuffle all copies of Balin's Doom in the encounter discard pile back into the encounter deck.
   901101:forced:1: Forced on the event stageRevealed

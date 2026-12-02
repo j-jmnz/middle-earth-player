@@ -51,7 +51,7 @@ function reason(step: Obj, steps: readonly Obj[]): string | null {
     case "RemoveProgressFromQuest":
       return "the main quest holds less progress than must be removed (read by the quest family)";
     case "AddFromPile":
-      return "the pile and its discard pile are empty (read by the wilderland family)";
+      return "the pile and its discard pile, for a pile that has one, are empty (read by the wilderland family)";
     default:
       return null;
   }

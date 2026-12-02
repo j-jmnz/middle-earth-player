@@ -6,6 +6,7 @@ import type { Ask } from "../asks.ts";
 // Ties for the lowest Attack or Threat go to the player who chooses (the card prints no tiebreaker, so the chooser settles them): only the tied enemies are offered.
 // The two-tap warning of every option that puts an enemy under The Black Gate: it arms when the Gate is one enemy short of the loss (144027:A:2, whose own record holds the players + 3: a test reads that record and keeps this min one below it).
 const LAST_ENEMY: NonNullable<Ask["caution"]> = { when: { kind: "facedownUnder", code: "144027", min: 2, players: true }, text: "Tap again: the Gate takes its last enemy and the players lose the game" };
+const LAST_CARD: NonNullable<Ask["caution"]> = { when: { kind: "facedownUnder", code: "144027", min: 2, players: true }, text: "Tap again: the Gate takes its last card and the players lose the game" };
 const CONEYS = (path: string, step: string, left: string): Record<string, Ask> => ({
   [`144014:action:1 @${path} Choose`]: { owned: true, note: `Brace of Coneys: choose the ${step} of 2 different options.${left}` },
   [`144014:action:1 @${path} heal`]: { label: "Heal up to 2 damage from a hero, any player's" },
@@ -52,4 +53,15 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "144058:forced:1 @0 AssignDamage": { owned: true, note: "Haradrim Archer: assign {x} damage among the characters you control, 1 for each player in the game.", bind: { x: { players: true } }, verb: "Assign" },
   // 144068:A:1: each player but the first searches for a different non-unique location.
   "144068:setup:1 @1.0 SearchMove": { owned: true, note: "Ambush the Men of Harad: search the encounter deck for a non-unique location no other player took. It joins the staging area.", verb: "Add" },
+  // 907102:A:2 (Nightmare): the engaged player chooses the ally to discard.
+  "907102:forced:1 @0 Pick": { owned: true, note: "Southron Warrior engaged you: choose an ally you control to discard.", verb: "Discard" },
+  // 907104:A:2, 907105:A:2: the Shadow's choice belongs to the defending player.
+  "907104:shadow:1 @0 Pick": { owned: true, note: "Wooded Glade: choose a non-objective attachment you control to discard.", verb: "Discard" },
+  "907105:shadow:1 @0 Pick": { owned: true, note: "Dense Fern-brake: choose a ready character you control to exhaust.", verb: "Exhaust" },
+  // 907108:A:2: the revealing player chooses; the card itself goes under the Gate, which counts toward the loss.
+  "907108:whenRevealed:1 @0 Choose": { owned: true, note: "Ware! Ware!: you either place this card facedown under The Black Gate, or put the top card under The Cross-roads into play engaged with you." },
+  "907108:whenRevealed:1 @0 place": { label: "Place Ware! Ware! facedown under The Black Gate", caution: LAST_CARD },
+  "907108:whenRevealed:1 @0 engage": { label: "Put the top card of the Harad deck into play engaged with you, without revealing it" },
+  // 907108:A:3: the card names no chooser, so the first player chooses the enemy (rr.first-player); the defending player is engaged with it.
+  "907108:shadow:1 @0 Pick": { owned: true, note: "Ware! Ware!: choose an enemy in the staging area. It engages the defending player and is dealt a shadow card.", verb: "Engage", rowStats: ["threat", "engagementCost"] },
 };

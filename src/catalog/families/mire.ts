@@ -21,6 +21,8 @@ const VERBS = [
 const TRIGGERS = [
   // About a location: its mire tokens reached its Mire X and the keyword discarded it ("Forced: When Evil-smelling Fens is discarded by the Mire keyword", 144019:A:1). Never heard for an explored location or any other discard. The card hears it from the encounter discard pile.
   "discardedByMire",
+  // About a location explored while it lay in the staging area ("Forced: When a location in the staging area is explored", 907001:A:2): the exploring of the active location is not heard, as `locationExplored` hears both. The event is about the card, which then lies in the encounter discard pile.
+  "exploredInStaging",
 ] as const;
 
 const FLAGS = [

@@ -12,7 +12,8 @@ import type { ScenarioState } from "../../core/state.ts";
 import { moveCard, spawn } from "../../core/zones.ts";
 import { probeTable } from "../../../../scripts/card-smoke/encounter.ts";
 import { encounterWorld, type EncounterWorld } from "../../../../scripts/card-smoke/encounter-world.ts";
-import { mireAtRefreshEnd, mireOf, mireTally } from "./index.ts";
+import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
+import { mireAtRefreshEnd, mireOf, mireTally, mireValue } from "./index.ts";
 
 let world: EncounterWorld;
 let table: ScenarioState;
@@ -160,5 +161,30 @@ describe("ReturnRandomVictoryLocation (144020:A:2)", () => {
 
   it("does nothing with an empty victory display", () => {
     expect(runInstruction(table, { verb: "ReturnRandomVictoryLocation" }, { seat: 0, sourceId: null }, ctxOf(), [])).toBe(table);
+  });
+});
+
+// Rules: mec112.mire, rr.explored; ledger lines 907001:A:2, 907005:A:3. The amount `mire`: the Mire X of a location, read after it has left play too.
+describe("the amount mire (907001:A:2, 907005:A:3)", () => {
+  const read = (state: ScenarioState, id: string, ref: "self" | "activeLocation" = "self") => resolveAmount(state, { mire: ref }, frameScope(state, 0, id), ctxOf());
+
+  it("is the Mire X of the card in play, 0 for a location without the keyword", () => {
+    const fens = placed("144019");
+    expect(read(fens.state, fens.id)).toBe(3);
+    const none = placed("place");
+    expect(read(none.state, none.id)).toBe(0);
+  });
+
+  it("is read from the card's own record once it lies in the encounter discard pile (the location a Forced effect hears explored)", () => {
+    const { state, id } = placed("144021");
+    const gone = moveCard(state, id, { zone: "encounterDiscard" });
+    expect(mireValue(gone, id, ctxOf())).toBe(2);
+    expect(read(gone, id)).toBe(2);
+  });
+
+  it("reads the active location, 0 with none", () => {
+    const active = placed("144019", "activeLocation");
+    expect(read(active.state, "none", "activeLocation")).toBe(3);
+    expect(read(table, "none", "activeLocation")).toBe(0);
   });
 });

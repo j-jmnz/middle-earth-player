@@ -378,7 +378,7 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
 
 906701:A:3 (front): Setup: Set Mauhúr aside, out of play.
   906701:setup:1: Setup
-    - the copy of the card with code 906702 in the encounter deck is set aside, out of play
+    - every copy of the card with code 906702 in the encounter deck or its discard pile is set aside, out of play
 
 906701:A:4 (front): Forced: When the players advance to stage 2A, add Mauhúr to the staging area.
   906701:forced:1: Forced on the event stageRevealed
