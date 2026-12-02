@@ -50,7 +50,9 @@ export function makeEngagementChecks(state: ScenarioState, instruction: Checks, 
       continue;
     }
     const seat = seats[ordinal] ?? 0;
-    const check = engagementCheck(reading(next, instruction, focus, ctx), seat, ctx.cards);
+    const probe = reading(next, instruction, focus, ctx);
+    // `only: source` (902209:A:2): the check looks at the source enemy alone.
+    const check = engagementCheck(instruction.only === "source" ? { ...probe, staging: probe.staging.filter((id) => id === focus.sourceId) } : probe, seat, ctx.cards);
     if (check.kind === "none") {
       ordinal += 1;
       continue;

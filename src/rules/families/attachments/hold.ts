@@ -73,8 +73,16 @@ export function textBlank(state: ScenarioState, id: string, cards: ReadonlyMap<s
 export function withStagingThreat(state: ScenarioState, total: number, cards: ReadonlyMap<string, PrintedCard>): number {
   const less = heldAmount(state, "table", "lessStagingThreat");
   // "Raise the total Threat in the staging area by X" (moreStagingThreat, families/dungeon.ts); one counting the allies in a discard pile is read live (faq.lasting-effects), as is the Orcs' area's total Threat (orcsInStagingThreat, 17046:A:1).
-  const more = heldAmount(state, "table", "moreStagingThreat") + liveAllyRaise(state, cards) + liveScoutRaise(state, cards) + liveFirstHandRaise(state) + orcsStagingRaise(state, cards);
+  const more = heldAmount(state, "table", "moreStagingThreat") + liveAllyRaise(state, cards) + liveScoutRaise(state, cards) + liveDeadRaise(state) + liveFirstHandRaise(state) + orcsStagingRaise(state, cards);
   return less === 0 && more === 0 ? total : Math.max(0, total + more - less);
+}
+
+// The live part of the table's moreStagingThreat that counts the damage tokens on Dead Villagers (06069, 902406:A:1): 1 for each token, for each such modifier while it holds.
+function liveDeadRaise(state: ScenarioState): number {
+  const raises = state.modifiers.filter((modifier) => modifier.stat === "moreStagingThreat" && modifier.liveDeadDamage === true && modifierActive(state, modifier)).length;
+  if (raises === 0) return 0;
+  const dead = Object.values(state.cards).find((instance) => instance.code === "06069" && inPlay(instance.zone));
+  return raises * (dead?.damage ?? 0);
 }
 
 // The live part of the table's moreStagingThreat that counts the cards in the first player's hand (903607:A:1), for each such modifier while it holds.

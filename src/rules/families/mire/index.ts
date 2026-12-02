@@ -1,8 +1,8 @@
 // Rules: mec112.mire (data/rules/entries.json); ledger lines 144019:A:1, 144016:A:2, 144024:A:2. The Mire X keyword of The Passage of the Marshes: the verb that places a mire token, the placement at the end of the
 // refresh phase (mireAtRefreshEnd, called where the refresh phase ends: windows/triggers.ts crossBoundary) and the discard when the tokens reach X. A mire token is a resource on the location.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Amount, Instruction } from "../../../catalog/boundary.ts";
 
-import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
+import { frameScope, refCard, resolveAmount, type AmountScope } from "../../interpret/amounts.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { RulesFamily } from "../../interpret/family-manifest.ts";
@@ -15,12 +15,34 @@ import { patchTop, topFrame } from "../../windows/windows.ts";
 import { victoryPointsOf } from "../../core/printed-stat.ts";
 import { moveEncounter, typeOf } from "../encounter/moves.ts";
 import { addResourceTokens } from "../nightmare/dungeon.ts";
+import { effectsOf } from "../../windows/listen.ts";
 import type { Focus } from "../index.ts";
 
 /** The Mire X of a card in play (the flag `mire` a location's record holds), null for a card without the keyword. */
 export function mireOf(state: ScenarioState, id: string): number | null {
   const value = heldAmount(state, id, "mire");
   return value > 0 ? value : null;
+}
+
+/**
+ * The Mire X a card has: the flag while it is in play, else (the explored location of 907001:A:2 lies in the discard pile) the X its own constant record sets, 0 for a card with no Mire keyword.
+ * A card in play whose flag is off (its text blanked) has none.
+ */
+export function mireValue(state: ScenarioState, id: string, ctx: ReduceContext): number {
+  const card = state.cards[id];
+  if (!card) return 0;
+  if (inPlay(card.zone)) return mireOf(state, id) ?? 0;
+  for (const effect of effectsOf(ctx, card.code)) {
+    for (const instruction of effect.instructions) if (instruction.verb === "ModifyStat" && instruction.stat === "mire" && typeof instruction.amount === "number") return instruction.amount;
+  }
+  return 0;
+}
+
+/** The amount `mire`: the Mire X of the card the reference names, 0 with no card. Null for any other amount. */
+export function mireAmount(state: ScenarioState, amount: Exclude<Amount, number>, scope: AmountScope, ctx: ReduceContext): number | null {
+  if (amount.mire == null) return null;
+  const id = refCard(state, amount.mire, scope);
+  return id ? mireValue(state, id, ctx) : 0;
 }
 
 /** The mire tokens on a location against its Mire X, for the table's chip and the preview. Null for a card without the keyword. */
@@ -97,4 +119,4 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
   }
 }
 
-export const manifest: RulesFamily = { name: "mire", verbs: ["PlaceMireToken", "ReturnRandomVictoryLocation", "DiscardRandomVictoryLocation"], run };
+export const manifest: RulesFamily = { name: "mire", verbs: ["PlaceMireToken", "ReturnRandomVictoryLocation", "DiscardRandomVictoryLocation"], amount: (state, amount, scope, ctx) => mireAmount(state, amount, scope, ctx), run };

@@ -4,7 +4,7 @@
 import type { RulesFamily } from "../../interpret/family-manifest.ts";
 import type { CardRef, Effect, Instruction } from "../../../catalog/boundary.ts";
 
-import { frameScope, refCard } from "../../interpret/amounts.ts";
+import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
 import { markShort } from "../../interpret/effect-verbs.ts";
 import { askTarget } from "../../windows/choices.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -35,6 +35,8 @@ import { enemiesInPlay, excessToRanger, moveProgressToSelf, returnFromDiscardEng
 import { listenerInPlay } from "./guards.ts";
 import { seatThreat } from "../play/hooks.ts";
 import { markPicked } from "../play/refs.ts";
+import { lastPicked } from "../../interpret/player-verbs.ts";
+import { putOnPileBottom } from "../wilderland/kings.ts";
 import { dealForAttack } from "../south/watcher.ts";
 import { currentQuestId } from "../wilderland/night-quest.ts";
 
@@ -117,9 +119,24 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return returnFromDiscardEngaged(state, instruction, focus, ctx, steps);
     case "ExcessToRanger":
       return excessToRanger(state, ctx);
+    case "DealRevealedAsShadow":
+      return dealRevealedAsShadow(state, focus);
+    case "PutCopiesOnPileBottom": {
+      let next = state;
+      for (let copy = 0; copy < resolveAmount(state, instruction.count, frameScope(state, focus.seat, focus.sourceId), ctx); copy += 1) next = putOnPileBottom(next, { verb: "PutOnPileBottom", pile: instruction.pile, code: instruction.code });
+      return next;
+    }
     default:
       return null;
   }
+}
+
+// DealRevealedAsShadow: the source, a treachery whose When Revealed effect resolves (it lies in the staging area until the reveal ends), is dealt facedown to the enemy the effect picked last, in play (907008:A:2, 907208:A:2).
+function dealRevealedAsShadow(state: ScenarioState, focus: Focus): ScenarioState {
+  const source = focus.sourceId ? state.cards[focus.sourceId] : undefined;
+  const enemy = state.cards[lastPicked(state)];
+  if (!source || !enemy || source.zone !== "staging" || (enemy.zone !== "engaged" && enemy.zone !== "staging") || enemy.id === source.id) return state;
+  return updateCard(moveCard(state, source.id, { zone: "shadow", enemyId: enemy.id }), source.id, { face: "down", progress: 0, damage: 0, resources: 0 });
 }
 
 // The source treachery goes onto the current quest card, faceup: the side quest that is the current quest now (09054:A:1; mec108.side-quests-in-play), else the main quest card. It is discarded with that stage when the quest advances (quest.ts
@@ -194,9 +211,11 @@ export function cancelNotAllowed(state: ScenarioState, offer: ResponseOffer, eff
 // is the state the cancel was made in: the event is announced only when the cancel changed it, only while a card that listens is in play,
 // and only when the canceled card has a When Revealed effect to cancel (a revealed enemy with none announces nothing, 144049:A:1). The event's seat is the player who canceled it: "makes an immediate attack against that player" (146031:A:2, `who: eventSeat`).
 export function announceCanceled(state: ScenarioState, before: ScenarioState, ctx: ReduceContext, seat: number | null): ScenarioState {
-  if (state === before || !listenerInPlay(state, "whenRevealedCanceled", ctx.effects)) return state;
+  if (state === before) return state;
+  // A canceled Shadow effect is heard by its own event, not as a canceled "when revealed" ("After an encounter card effect is canceled", 906706:A:1).
+  if (state.pendingAttack?.shadowCanceled && !before.pendingAttack?.shadowCanceled) return listenerInPlay(state, "shadowCanceled", ctx.effects) ? queueEvent(state, { trigger: "shadowCanceled", seat }) : state;
+  if (!listenerInPlay(state, "whenRevealedCanceled", ctx.effects)) return state;
   if (revealedWithoutWhenRevealed(before, ctx)) return state;
-  if (state.pendingAttack?.shadowCanceled && !before.pendingAttack?.shadowCanceled) return state;
   // The card whose effects were canceled is the event's subject, for a record that hears only some cards ("the 'when revealed' effect of a treachery card", 09056:A:1).
   const canceled = canceledCard(before);
   return queueEvent(state, { trigger: "whenRevealedCanceled", seat, ...(canceled ? { subject: canceled } : {}) });
@@ -324,4 +343,4 @@ function pickMost(
   return markPicked(state, chosen ?? "");
 }
 
-export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "PickHighestDefense", "MoveProgressToSelf", "ReturnFromDiscardEngaged", "ExcessToRanger"], run };
+export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "PickHighestDefense", "MoveProgressToSelf", "ReturnFromDiscardEngaged", "ExcessToRanger", "DealRevealedAsShadow", "PutCopiesOnPileBottom"], run };

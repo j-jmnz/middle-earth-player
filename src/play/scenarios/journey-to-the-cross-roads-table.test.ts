@@ -31,9 +31,9 @@ const dialsOf = (layout: Layout): readonly TableDial[] => {
 const dial = (dials: readonly TableDial[], id: string) => dials.find((one) => one.id === id);
 
 describe("the Gate dial", () => {
-  it("144027:A:2 shows the enemies facedown under The Black Gate against the players + 3, warming toward it and never the accent", () => {
+  it("144027:A:2 shows the cards facedown under The Black Gate against the players + 3, warming toward it and never the accent", () => {
     const shown = dial(dialsOf({ staging: [GATE], under: under("144057") }), "gate");
-    expect(shown).toMatchObject({ label: "Gate", value: 1, limit: 4, testID: "roads-gate", name: "Enemies facedown under The Black Gate, the players lose at 4:", warms: true });
+    expect(shown).toMatchObject({ label: "Gate", value: 1, limit: 4, testID: "roads-gate", name: "Cards facedown under The Black Gate, the players lose at 4:", warms: true });
     expect(shown?.goal).toBeUndefined();
     expect(shown?.warn).toBeUndefined();
     expect(shown?.limitWords).toBe(gateWords(1, 4));
@@ -42,27 +42,27 @@ describe("the Gate dial", () => {
   });
 
   it("144027:A:2 warns at 2 and at 1 enemy from the loss, driven by the cards left", () => {
-    expect(dial(dialsOf({ staging: [GATE], under: under("144057", "144058") }), "gate")?.warn).toEqual({ level: "near", words: "2 more enemies under The Black Gate and the players lose the game" });
-    expect(dial(dialsOf({ staging: [GATE], under: under("144057", "144058", "144028") }), "gate")?.warn).toEqual({ level: "critical", words: "1 more enemy under The Black Gate and the players lose the game" });
+    expect(dial(dialsOf({ staging: [GATE], under: under("144057", "144058") }), "gate")?.warn).toEqual({ level: "near", words: "2 more cards under The Black Gate and the players lose the game" });
+    expect(dial(dialsOf({ staging: [GATE], under: under("144057", "144058", "144028") }), "gate")?.warn).toEqual({ level: "critical", words: "1 more card under The Black Gate and the players lose the game" });
   });
 
   it("144027:A:2 reads the limit from the players in the game: 5 with two", () => {
     expect(dial(dialsOf({ seats: 2, staging: [GATE], under: under("144057", "144058", "144028") }), "gate")).toMatchObject({ value: 3, limit: 5, warn: { level: "near" } });
   });
 
-  it("144027:A:2 arms the two-tap caution of each option that places an enemy when the Gate is one enemy short of the loss, from the same number", () => {
+  it("144027:A:2 arms the two-tap caution of each option that places an enemy or Ware! Ware! (907108:A:2) when the Gate is one card short of the loss, from the same number", () => {
     const entries = Object.entries(ASKS_BY_SCENARIO[ID] ?? {}).filter(([key]) => key.endsWith(" place") || key.endsWith(" @0 place"));
-    expect(entries.map(([key]) => key.split(" ")[0])).toEqual(["144036:whenRevealed:1", "144038:whenRevealed:1", "144039:shadow:1"]);
+    expect(entries.map(([key]) => key.split(" ")[0])).toEqual(["144036:whenRevealed:1", "144038:whenRevealed:1", "144039:shadow:1", "907108:whenRevealed:1"]);
     const loss = EFFECTS.find((effect) => effect.id === "144027:constant:1")?.condition;
     expect(loss).toMatchObject({ kind: "facedownUnder", min: 3, players: true });
     const armed = (layout: Layout): boolean[] => {
       const made = table(layout);
       return entries.map(([, entry]) => holds(syncConstants(made.state, made.ctx), entry.caution!.when, { actor: 0, sourceId: null, returned: 0 }, made.ctx));
     };
-    expect(armed({ staging: [GATE], under: under("144057", "144058") })).toEqual([false, false, false]);
-    expect(armed({ staging: [GATE], under: under("144057", "144058", "144028") })).toEqual([true, true, true]);
-    expect(armed({ seats: 2, staging: [GATE], under: under("144057", "144058", "144028") })).toEqual([false, false, false]);
-    expect(armed({ seats: 2, staging: [GATE], under: under("144057", "144058", "144028", "144029") })).toEqual([true, true, true]);
+    expect(armed({ staging: [GATE], under: under("144057", "144058") })).toEqual([false, false, false, false]);
+    expect(armed({ staging: [GATE], under: under("144057", "144058", "144028") })).toEqual([true, true, true, true]);
+    expect(armed({ seats: 2, staging: [GATE], under: under("144057", "144058", "144028") })).toEqual([false, false, false, false]);
+    expect(armed({ seats: 2, staging: [GATE], under: under("144057", "144058", "144028", "144029") })).toEqual([true, true, true, true]);
     for (const [, entry] of entries) expect(entry.caution?.when).toMatchObject({ kind: "facedownUnder", min: 3 - 1, players: true });
   });
 

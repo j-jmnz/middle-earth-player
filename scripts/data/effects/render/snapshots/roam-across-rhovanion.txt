@@ -404,7 +404,7 @@ Scenario piles that place cards with no record (quest: 19047 The Goblin's Task; 
   19053:forced:1: Forced when a phase begins
     only if all of: (it is the Quest phase) and (this card is engaged with a player (that player is who "you" means in this record))
     who acts: the acting player is the first player (a phase has no player of its own)
-    - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
   19053:forced:2: Forced on the event damagedByAttack (heard about character (any player controls))
     only if all of: (it is the Quest phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (the event's other card is a enemy (any player controls) named "Urdug")
     who acts: the acting player is the player the event happened to (the first player when the event names no player)

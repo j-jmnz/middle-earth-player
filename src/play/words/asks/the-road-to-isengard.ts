@@ -24,6 +24,8 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "143052:forced:1 @0 Choose": { note: [{ when: LAST_CARD_ON_3B, text: `Wolf of Isengard was dealt a shadow card with a Wizardry effect. ${LAST_CARD}, or the Wolf makes an additional attack against you after this one.` }, { text: "Wolf of Isengard was dealt a shadow card with a Wizardry effect. You either discard 1 card from your hand, or the Wolf makes an additional attack against you after this one." }] },
   "143052:forced:1 @0 discard": { label: [{ when: LAST_CARD_ON_3B, text: LAST_CARD }, { text: "Discard 1 card of your choice from your hand" }] },
   "143052:forced:1 @0 attack": { label: "Wolf of Isengard makes an additional attack against you after this one, dealt a new shadow card" },
+  // 906906:A:3 (Traitor of Many Colors Shadow): the defending player discards a random card or the attacker makes an additional attack.
+  "906906:shadow:1 @0 attack": { label: "The attacking enemy makes an additional attack against you after this one, dealt a new shadow card" },
   // 143053:A:2: the first player looked at the top 3 cards; the one chosen is revealed, then the others are discarded.
   "143053:forced:1 @1 PickEncounter": { owned: true, note: "Orthanc: choose 1 of the 3 encounter cards you looked at to reveal. Once it is resolved, the other cards you looked at are discarded.", verb: "Reveal" },
   // 143056:A:2 and 143057:A:1, 143057:A:2, 143058:A:3: the Wizardry locations; each player chooses their own.
@@ -47,4 +49,13 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "143079:action:1 @2 Pick": { owned: true, note: "Breaking Isengard: choose a non-unique location, in the staging area or active, to place 2 progress on. Exploring it puts 1 damage on this stage.", verb: "Place" },
   // 143080:A:1: each player draws 6 cards, then discards down to 6.
   "143080:whenRevealed:1 @1.0 DiscardFromHand": { note: "The Voice of Saruman: discard {x} cards from your hand, down to 6.", bind: { x: { hand: true, plus: -6 } }, verb: "Discard" },
+  // The Road to Isengard Nightmare (9069). 906902:A:2: X is the printed cost of the card discarded at random (no card, or no printed cost: 0).
+  "906902:whenRevealed:1 @1 AssignDamage": { note: "Orthanc Archer: assign {x} damage among the characters you control, the printed cost of the card discarded.", bind: { x: { stat: "cost", of: "picked", printed: true } }, verb: "Assign" },
+  // 906904:A:2: each player discards a damaged character they control, a hero too (a hero discarded counts as killed).
+  "906904:forced:1 @0.0 Pick": { owned: true, note: "Poisonous Shaft, Wizardry: choose a damaged character you control to discard, a hero too.", verb: "Discard" },
+  // 906906:A:2: Saruman, staged or engaged, attacks the revealing player from where he is.
+  "906906:whenRevealed:1 @0 Pick": { owned: true, note: "Traitor of Many Colors: choose Saruman, in the staging area or engaged, to make an immediate attack against you from where he is.", verb: "Attack" },
+  // 906907:A:1 and A:2: X is the current Threat of the active location; the When Revealed damage goes among the questing characters, the Shadow's among all.
+  "906907:whenRevealed:1 @0.0 AssignDamage": { note: "Fire and Foul Fumes: assign {x} damage among the characters you control that are committed to the quest, the Threat of the active location.", bind: { x: { stat: "threat", of: "activeLocation" } }, verb: "Assign" },
+  "906907:shadow:1 @0 AssignDamage": { note: "Fire and Foul Fumes' Shadow: assign {x} damage among the characters you control, the Threat of the active location.", bind: { x: { stat: "threat", of: "activeLocation" } }, verb: "Assign" },
 };

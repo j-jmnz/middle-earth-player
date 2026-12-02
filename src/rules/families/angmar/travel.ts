@@ -21,12 +21,19 @@ export function missionTokenUnpayable(state: ScenarioState, instruction: Instruc
 }
 
 /** Whether a Travel line's search for a card (SearchReveal) finds none in the encounter deck or its discard pile: "searches the encounter deck and discard pile for a Warg enemy, reveals it, and puts it into play engaged with him", 10024:A:2. */
-function searchUnpayable(state: ScenarioState, instruction: Extract<Instruction, { verb: "SearchReveal" }>, ctx: ReduceContext): boolean {
-  return ![...state.encounterDeck, ...state.encounterDiscard].some((id) => {
+function searchUnpayable(state: ScenarioState, instruction: Extract<Instruction, { verb: "SearchReveal" | "SearchMove" }>, ctx: ReduceContext): boolean {
+  // `deckOnly`: the encounter deck alone is searched (902404:A:3).
+  const deckOnly = "deckOnly" in instruction && instruction.deckOnly === true;
+  return !(deckOnly ? state.encounterDeck : [...state.encounterDeck, ...state.encounterDiscard]).some((id) => {
     const card = state.cards[id];
     if (!card) return false;
     const printed = printedOf(ctx.cards, card.code);
-    return (instruction.type == null || printed.type === instruction.type) && (instruction.trait == null || hasTrait(state, id, instruction.trait, ctx)) && (instruction.code == null || card.code === instruction.code);
+    return (
+      (instruction.type == null || printed.type === instruction.type) &&
+      (instruction.trait == null || hasTrait(state, id, instruction.trait, ctx)) &&
+      (instruction.code == null || card.code === instruction.code) &&
+      (instruction.nonUnique !== true || !printed.isUnique)
+    );
   });
 }
 
@@ -37,7 +44,7 @@ function searchUnpayable(state: ScenarioState, instruction: Extract<Instruction,
 export function travelUnpayable(state: ScenarioState, instruction: Instruction, ctx: ReduceContext, locationId: string): boolean {
   if (instruction.verb === "PickDiscardTop") return topOfEncounterDiscard(state, instruction.types, ctx, instruction.trait) === undefined;
   if (instruction.verb === "DealShadowInPlay") return dealShadowUnpayable(state, instruction, ctx);
-  if (instruction.verb === "SearchReveal" && instruction.cost === true) return searchUnpayable(state, instruction, ctx);
+  if ((instruction.verb === "SearchReveal" || instruction.verb === "SearchMove") && instruction.cost === true) return searchUnpayable(state, instruction, ctx);
   if (instruction.verb === "Pick" && instruction.pick.type === "enemy") return pickCandidates(state, instruction.pick, state.activeSeat, [], locationId, ctx).length === 0;
   return missionTokenUnpayable(state, instruction, ctx, locationId);
 }

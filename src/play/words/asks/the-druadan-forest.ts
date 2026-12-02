@@ -82,4 +82,11 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "06055:whenRevealed:1 @0.0.pay.0 SpendResources": { owned: true, note: "{card}: choose the hero whose pool pays 1 resource for the attachments you control.", verb: "Pay" },
   // 06055:A:3 (Leaves on Tree, Shadow): the defending player discards an attachment of the defending character.
   "06055:shadow:1 @0 Pick": { owned: true, note: "{card}: choose an attachment of the defending character to discard.", verb: "Discard" },
+  // The Nightmare deck. 902303:A:1 (Drúadan Warrior, Prowl 2) is worded as the Prowl of the base cards is.
+  ...prowl("902303:forced:1"),
+  // 902307:A:1 (Stonewain Valley): each resource the first player spends or discards goes on a copy of his choice when two copies lie in the staging area, one pick for each resource.
+  "902307:forced:1 @0.0 Pick": { owned: true, note: "Stonewain Valley: choose the copy, in the staging area, to place 1 of the resources you spent on.", verb: "Place" },
+  "902307:forced:2 @0.0 Pick": { owned: true, note: "Stonewain Valley: choose the copy, in the staging area, to place 1 of the resources you discarded on.", verb: "Place" },
+  // 902309:A:2 (Poison-darts, When Revealed): the first player chooses among the enemies tied for the highest engagement cost.
+  "902309:whenRevealed:1 @0 Pick": { owned: true, note: "Poison-darts: enemies in play are tied for the highest engagement cost. Choose the one it attaches to: it gets +2 Attack and Archery 2.", verb: "Attach" },
 };

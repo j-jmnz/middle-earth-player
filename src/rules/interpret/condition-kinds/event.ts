@@ -6,12 +6,17 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { ConditionHandlers } from "../condition-scope.ts";
 import type { ReduceContext } from "../interpret.ts";
 
-/** Whether the enemy holds a shadow card with no shadow effect. */
-export function shadowBlankOf(state: ScenarioState, enemyId: string | null, ctx: Pick<ReduceContext, "effects">): boolean {
-  return shadowCards(enemyId ? state.cards[enemyId] : undefined).some((id) => {
+/** How many shadow cards the enemy holds with no shadow effect ("for each shadow card with no effect dealt to it", 906803:A:1). */
+export function blankShadowsOf(state: ScenarioState, enemyId: string | null, ctx: Pick<ReduceContext, "effects">): number {
+  return shadowCards(enemyId ? state.cards[enemyId] : undefined).filter((id) => {
     const code = state.cards[id]?.code;
     return code != null && !ctx.effects.some((effect) => effect.cardCode === code && effect.timing === "shadow");
-  });
+  }).length;
+}
+
+/** Whether the enemy holds a shadow card with no shadow effect. */
+export function shadowBlankOf(state: ScenarioState, enemyId: string | null, ctx: Pick<ReduceContext, "effects">): boolean {
+  return blankShadowsOf(state, enemyId, ctx) > 0;
 }
 
 export const eventHandlers = {

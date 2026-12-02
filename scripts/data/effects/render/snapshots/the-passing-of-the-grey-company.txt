@@ -170,7 +170,7 @@ Scenario piles that place cards with no record (quest: 145063 The Forbidden Door
       * option "attach" (only if a copy of the card with code 145016 is set aside and the actor's threat dial holds none):
         - the acting player attaches a set-aside copy of the card with code 145016 to their threat dial (nothing when the dial holds one already, Limit 1 per threat dial, or none is set aside)
       * option "attack":
-        - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+        - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 145026 Blood Runs Chill
 (the scenario deals it into the encounter pile; the piles place it, no record does)

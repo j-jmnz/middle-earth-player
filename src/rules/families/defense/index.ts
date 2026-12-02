@@ -96,7 +96,13 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "ExcessToCard":
       return state.pendingAttack ? { ...state, pendingAttack: { ...state.pendingAttack, excessToCard: instruction.name } } : state;
     case "DealShadowTo":
-      return dealShadowTo(state, ref(state, instruction.target, focus), steps, ctx, instruction.from, instruction.inPlay === true);
+    {
+      const enemyId = ref(state, instruction.target, focus);
+      const times = instruction.times == null ? 1 : resolveAmount(state, instruction.times, frameScope(state, focus.seat, focus.sourceId), ctx);
+      let next = state;
+      for (let dealt = 0; dealt < times; dealt += 1) next = dealShadowTo(next, enemyId, steps, ctx, instruction.from, instruction.inPlay === true);
+      return next;
+    }
     case "LookAtShadow":
       return lookAtShadow(state, ref(state, instruction.target ?? "picked", focus), focus.seat, instruction.markEffect === true, ctx);
     case "ShadowAttacks":

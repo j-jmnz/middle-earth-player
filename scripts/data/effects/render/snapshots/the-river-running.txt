@@ -25,7 +25,7 @@ Scenario piles that place cards with no record (staging: 21014 River Running; qu
       * option "pursuit" (only if the card with code 21012 is in play):
         - place 1 resource tokens on the card in play with code 21012 (when it is not in play, on the card that holds redirectResources, else nowhere)
       * option "attack":
-        - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+        - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 21013:A:3 (shadow): Shadow: Discard an attachment you control.
   21013:shadow:1: Shadow
@@ -325,7 +325,7 @@ Scenario piles that place cards with no record (staging: 21014 River Running; qu
 
 21075:B:2 (back): Add +1 Threat to the total threat in the staging area for each resource token on Easterling Pursuit.
   21075:constant:2: Constant
-    - the table: stat moreStagingThreat resources of "Easterling Pursuit", while this card is in play
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) resources of "Easterling Pursuit", while this card is in play
 
 ## 21076 The Crossing of Araw
 (the scenario deals it into the quest pile; the piles place it, no record does)

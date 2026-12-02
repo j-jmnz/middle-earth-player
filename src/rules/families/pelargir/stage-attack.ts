@@ -6,7 +6,7 @@ import type { Cause } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { placeDamage } from "../../core/keywords.ts";
 import type { PrintedCard } from "../../core/printed.ts";
-import { flagged, inPlay, updateCard, type ScenarioState } from "../../core/state.ts";
+import { flagged, heldAmount, inPlay, updateCard, type ScenarioState } from "../../core/state.ts";
 import { attackStatAgainst } from "../attack/spectral.ts";
 
 /** The stat a character attacking this enemy reads for its attack strength: its Willpower while the table holds `attackWithWillpower`, otherwise what `attackStatAgainst` says (Willpower against a Spectral enemy, Attack for the rest). */
@@ -21,6 +21,12 @@ export function placeAttackDamage(state: ScenarioState, enemyId: string, amount:
   const enemy = state.cards[enemyId];
   if (!enemy || amount <= 0 || !inPlay(enemy.zone)) return state;
   if ((flagged(state, enemyId, "cannotTakeDamage") && !flagged(state, enemyId, "losesNoDamage")) || flagged(state, enemyId, "combatDamageCanceled")) return state;
-  steps.push({ kind: "progress", targetId: enemyId, amount, cause });
-  return updateCard(state, enemyId, { progress: enemy.progress + amount });
+  // An enemy that takes no more than a number of damage each round takes no more progress than that either, the two counted together (the flag `damageCap`, 902302:A:1: the progress stands in for the damage).
+  const cap = heldAmount(state, enemyId, "damageCap");
+  const taken = state.roundDamage?.[enemyId] ?? 0;
+  const placed = cap > 0 ? Math.max(0, Math.min(amount, cap - taken)) : amount;
+  if (placed <= 0) return state;
+  steps.push({ kind: "progress", targetId: enemyId, amount: placed, cause });
+  const counted = cap > 0 ? { ...state, roundDamage: { ...state.roundDamage, [enemyId]: taken + placed } } : state;
+  return updateCard(counted, enemyId, { progress: enemy.progress + placed });
 }
