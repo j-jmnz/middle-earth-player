@@ -81,9 +81,9 @@ export const NIGHTMARE_DECKS: readonly NightmareDeckDef[] = [
   { set: "The Uruk-hai Nightmare", prefix: "9067", folder: "08 - Nightmare The Lord of the Rings Saga/03 - Nightmare The Treason of Saruman/01 - The Uruk Hai" },
   { set: "Helm's Deep Nightmare", prefix: "9068", folder: "08 - Nightmare The Lord of the Rings Saga/03 - Nightmare The Treason of Saruman/02 - Helms Deep" },
   { set: "The Road to Isengard Nightmare", prefix: "9069", folder: "08 - Nightmare The Lord of the Rings Saga/03 - Nightmare The Treason of Saruman/03 - The Road to Isengard" },
-  { set: "The Passage of the Marshes Nightmare", prefix: "9070", folder: "08 - Nightmare The Lord of the Rings Saga/04 - Nightmare The Land of Shadow/01 - The Passage of the Marshes" },
-  { set: "Journey to the Cross-roads Nightmare", prefix: "9071", folder: "08 - Nightmare The Lord of the Rings Saga/04 - Nightmare The Land of Shadow/02 - Journey to the Cross-Roads" },
-  { set: "Shelob's Lair Nightmare", prefix: "9072", folder: "08 - Nightmare The Lord of the Rings Saga/04 - Nightmare The Land of Shadow/03 - Shelobs Lair" },
+  { set: "The Passage of the Marshes Nightmare", prefix: "9070", folder: "08 - Nightmare The Lord of the Rings Saga/04 - Nightmare The Land of Shadow/01 - The Passage of the Marshes", scenario: "the-passage-of-the-marshes" },
+  { set: "Journey to the Cross-roads Nightmare", prefix: "9071", folder: "08 - Nightmare The Lord of the Rings Saga/04 - Nightmare The Land of Shadow/02 - Journey to the Cross-Roads", scenario: "journey-to-the-cross-roads" },
+  { set: "Shelob's Lair Nightmare", prefix: "9072", folder: "08 - Nightmare The Lord of the Rings Saga/04 - Nightmare The Land of Shadow/03 - Shelobs Lair", scenario: "shelobs-lair" },
 ];
 
 const prefixes = new Set(NIGHTMARE_DECKS.map((deck) => deck.prefix));
