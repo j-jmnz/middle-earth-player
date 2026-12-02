@@ -174,6 +174,8 @@ const FLAGS = [
   "heroesDiscardLocked",
   // On a location: when it leaves its seat's active slot (separate stages) the card notes that seat (`CardInstance.leftArea`, core/zones.ts leaveActive), for MoveToLeftArea of an explored location ("add it to the staging area to the left", 906604:A:2).
   "remembersArea",
+  // On "table": the Time objective cannot flip to Daybreak ("The Time objective cannot flip to Daybreak" while Make a Stand is in play, 904007:A:1). Read by flipTimeObjective (rules/families/angmar/day-night.ts).
+  "cannotFlipToDaybreak",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

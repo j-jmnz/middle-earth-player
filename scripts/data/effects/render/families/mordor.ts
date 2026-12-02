@@ -1,6 +1,7 @@
 // The pieces The Vengeance of Mordor cycle adds (src/catalog/families/mordor.ts): a treachery of the encounter discard pile attached to an enemy, a lasting effect held by a class of cards, and the verbs and the condition of Danger in Dorwinion.
 import { amt, pck, type ConditionTemplates, type Samples, type Templates } from "../family-kit.ts";
 import { str } from "../kit.ts";
+import { renderCondition } from "../conditions.ts";
 
 const HOLDERS: Record<string, string> = {
   exhaustedCharacters: "each character in play that is exhausted, read as the table stands (one exhausted later in the phase is held too, one that readies is not)",
@@ -16,7 +17,10 @@ export const MORDOR_TEMPLATES: Templates = {
   RevealFaceupUnder: () => ({ text: "each card under this card that no player owns is revealed by the acting player as an encounter card that is not from the encounter deck (the cards players placed under it stay)", read: [] }),
   DiscardRandomUnder: (i) => ({ text: `the acting player discards ${i.count} of his own facedown cards from under this card, picked by the game seed (all of them when fewer); they are the cards this effect looked at`, read: ["count"] }),
   TakeFromUnderPicked: () => ({ text: "the acting player looks at his own facedown cards under the last picked card and adds the one he chooses to his hand (nothing with none under it)", read: [] }),
-  DamageExhaustedDiscardAttachment: (i, ctx) => ({ text: `${amt(i.amount, ctx)} damage is dealt to each exhausted character in play; then the first player discards one attachment of his choice from each character that took damage and is still in play, a character at a time (nothing from one with none)`, read: ["amount", "left"] }),
+  DamageExhaustedDiscardAttachment: (i, ctx) => ({
+    text: `${amt(i.amount, ctx)} damage is dealt to each ${i.pick ? pck(i.pick, ctx) : "exhausted character in play"}; then${i.discardWhen ? `, if ${renderCondition(i.discardWhen, ctx)} (read when the damage is done),` : ""} the first player discards one attachment of his choice from each character that took damage and is still in play, a character at a time (nothing from one with none)`,
+    read: ["amount", "left", "pick", "discardWhen"],
+  }),
   AttachTreachery: (i) => ({
     text: `${i.from === "picked" ? "the card this effect picked last, if it lies in the encounter discard pile and is a treachery," : i.from !== "discardTop" ? str(i.from) : `the topmost${i.trait ? ` ${str(i.trait)}` : ""} treachery in the encounter discard pile (the last card put there; nothing when none lies there)`} is attached to the ${str(i.to)} enemy as an attachment, its When Revealed effects and Surge not resolved (nothing when the enemy is not in play or cannot have it)`,
     read: ["from", "trait", "to"],
