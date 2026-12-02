@@ -32,6 +32,7 @@ export function familyAmount(expr: Obj): Made | null {
     const held = expr.heldPrinted as { stat?: unknown; ownedByActor?: unknown };
     return { text: `the printed ${held.stat === "cost" ? "cost" : "Willpower"} of the captive this card holds${held.ownedByActor === true ? " that the acting player owns" : ""} (0 when it holds none)`, read: ["heldPrinted"] };
   }
+  if (typeof expr.prowl === "string") return { text: `the Prowl value of ${cardRef(expr.prowl)}, the number its own Prowl record discards (0 when it has no Prowl)`, read: ["prowl"] };
   if (expr.part === true) return { text: "the part number of the campaign card of the scenario being played: its place in its campaign, counting from 1", read: ["part"] };
   return null;
 }
@@ -59,4 +60,5 @@ export const FAMILY_AMOUNT_SAMPLES: readonly Obj[] = [
   { hidden: "own" },
   { hidden: "all" },
   { hidden: "max" },
+  { prowl: "attacker" },
 ];

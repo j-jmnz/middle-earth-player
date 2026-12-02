@@ -79,7 +79,8 @@ export function revealUnderworld(state: ScenarioState, instruction: Verb<"Reveal
   const card = top ? state.cards[top] : undefined;
   if (!top || !card) return state;
   const left = leaveDeck(state, top);
-  if (instruction.discardTrait != null && printedOf(ctx.cards, card.code).traits.includes(instruction.discardTrait)) return updateCard(moveCard(left, top, { zone: "encounterDiscard" }), top, { face: "up", controller: null });
+  const printed = printedOf(ctx.cards, card.code);
+  if ((instruction.discardTrait != null && printed.traits.includes(instruction.discardTrait)) || (instruction.discardType != null && printed.type === instruction.discardType)) return updateCard(moveCard(left, top, { zone: "encounterDiscard" }), top, { face: "up", controller: null });
   return startReveal(left, focus.seat, ctx, steps, top);
 }
 

@@ -7,14 +7,17 @@ import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/
 // Rules: ats.underworld, ats.underworld-example, ats.setup-the-stewards-fear, ats.setup-the-stewards-fear-underworld-deck, rr.active-location, rr.explored, rr.forced, rr.in-play-and-out-of-play, rr.running-out-of-cards, rr.encounter-deck, rr.staging, rr.reveal, rr.surge, rr.victory, rr.destroy,
 // rr.player-elimination, rr.quest-advancement, rr.objective-cards, rr.constant-ability, rr.step-6-4b, rr.attacks-outside-the-combat-phase, rr.optional-engagement, faq.cancel-encounter-card, faq.progress-without-advancing (data/rules/entries.json).
 const VILLAINS = ["06015", "06016", "06017"];
-const PLOTS = ["06029", "06030", "06031"];
+// The Nightmare deck's Plots (902202, 902203) are set aside by its setup card before this Setup, so the hidden Plot is rolled among five; in a game without Nightmare no card has those codes.
+const PLOTS = ["06029", "06030", "06031", "902202", "902203"];
 // The enemies of Streets of Gondor and Brigands the Setup removes from the encounter deck, and the three Clue objectives (ats.setup-the-stewards-fear-underworld-deck).
-const UNDERWORLD_DECK = ["05037", "05042", "05043", "05044", "06026", "06027", "06028"];
+// False Accusations (902209) is set aside by the Nightmare setup card and joins the deck; no other game has it.
+const UNDERWORLD_DECK = ["05037", "05042", "05043", "05044", "06026", "06027", "06028", "902209"];
 
 const UNDERWORLD_LOCATION: PickSpec = { type: "location", control: "any", trait: "Underworld" };
 const READY_HERO: PickSpec = { type: "hero", control: "you", state: "ready" };
 const FIRST_PLAYER_ALLY: PickSpec = { type: "ally", control: "any", controlledBy: "firstPlayer" };
-const FIRST_PLAYER_HERO: PickSpec = { type: "hero", control: "any", controlledBy: "firstPlayer", who: "firstPlayer" };
+// `assassinated`: with Assassination attached (Nightmare, 902203:A:1) the damage goes to its hero, whoever controls it; otherwise to a hero of the first player.
+const FIRST_PLAYER_HERO: PickSpec = { type: "hero", control: "any", who: "firstPlayer", assassinated: true };
 const UNDEFENDED = { kind: "undefended" } as const satisfies Condition;
 const CAN_PICK = (pick: PickSpec) => ({ kind: "canPick", pick }) as const satisfies Condition;
 const HAS_NONE = (pick: PickSpec) => ({ kind: "not", condition: CAN_PICK(pick) }) as const satisfies Condition;

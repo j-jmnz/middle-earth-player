@@ -22,7 +22,9 @@ export function missionTokenUnpayable(state: ScenarioState, instruction: Instruc
 
 /** Whether a Travel line's search for a card (SearchReveal) finds none in the encounter deck or its discard pile: "searches the encounter deck and discard pile for a Warg enemy, reveals it, and puts it into play engaged with him", 10024:A:2. */
 function searchUnpayable(state: ScenarioState, instruction: Extract<Instruction, { verb: "SearchReveal" | "SearchMove" }>, ctx: ReduceContext): boolean {
-  return ![...state.encounterDeck, ...state.encounterDiscard].some((id) => {
+  // `deckOnly`: the encounter deck alone is searched (902404:A:3).
+  const deckOnly = "deckOnly" in instruction && instruction.deckOnly === true;
+  return !(deckOnly ? state.encounterDeck : [...state.encounterDeck, ...state.encounterDiscard]).some((id) => {
     const card = state.cards[id];
     if (!card) return false;
     const printed = printedOf(ctx.cards, card.code);

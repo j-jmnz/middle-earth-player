@@ -318,6 +318,12 @@ export const pickSchema = z.strictObject({
   // `facedownUnder`, in an `eachAttached`: the cards counted are the facedown player cards under the holder, not its attachments. `nemesis`: the enemy 18076:A:1 named the nemesis, until it leaves play. Read by the wilderland family (src/rules/families/wilderland/pick.ts); use them with `type: card`.
   guardsHero: z.literal(true).optional(),
   hasFacedownUnder: z.literal(true).optional(),
+  // The Steward's Fear Nightmare (read by the pelargir family, src/rules/families/pelargir/nightmare/pick.ts). `stacked`: a card with a facedown card underneath it, the Underworld stack ("If the active location has at least 1 facedown card underneath it", 902205:A:1). `assassinated`: the hero
+  // that carries Assassination, whoever controls it, and a hero of the first player when none is attached ("Damage from ... A Knife in the Back must be assigned to attached hero", 902203:A:1).
+  stacked: z.literal(true).optional(),
+  assassinated: z.literal(true).optional(),
+  // The Drúadan Forest Nightmare (same file): `earlierCopy`: another card with the code of the source that comes before it in card order; a record that every copy hears but one copy answers (Stonewain Valley, 902307:A:1) holds only while no earlier copy matches the rest of the spec.
+  earlierCopy: z.literal(true).optional(),
   facedownUnder: z.literal(true).optional(),
   nemesis: z.literal(true).optional(),
   // Flies and Spiders (read by the poison family, src/rules/families/poison/pick.ts; hob.venom-poison, hob.unconscious-characters). `poisoned`: a character with any poison under it (`false`: one with none). `unconscious`: an unconscious character (`false`: a conscious one).
