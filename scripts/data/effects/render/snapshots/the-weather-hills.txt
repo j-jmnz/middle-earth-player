@@ -462,7 +462,7 @@ Scenario piles that place cards with no record (staging: 09027 Weathered Hilltop
 
 903811:A:3 (front): The players cannot win the game while a Captive Villager is guarded by an encounter card. If a Captive Villager leaves play, the players lose the game.
   903811:constant:1: Constant
-    only if there is a objective (any player controls) named "Captive Villager", that has an encounter card attached as its guard to choose
+    only if all of: (there is a objective (any player controls) named "Captive Villager", that has an encounter card attached as its guard to choose) and (the players are on stage 2)
     - the players cannot defeat the main quest stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
   903811:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about objective (any player controls) named "Captive Villager")
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
@@ -605,4 +605,4 @@ Scenario piles that place cards with no record (staging: 09027 Weathered Hilltop
     - the first player reveals the top card of the angmarOrcs deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
     - then, if 2 is less than the number of players (checked when this step runs, after the steps above; not tied to whether they did anything): the first player reveals the top card of the angmarOrcs deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
 
-(rendered pieces: 317 by template, 0 as JSON)
+(rendered pieces: 319 by template, 0 as JSON)

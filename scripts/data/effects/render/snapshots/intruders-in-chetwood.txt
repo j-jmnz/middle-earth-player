@@ -384,7 +384,7 @@ Scenario piles that place cards with no record (staging: 09017 Orc War Party; qu
 
 903703:A:1 (front): Forced: After Soldier of Angmar attacks and destroys an ally, search the encounter deck, discard pile and victory display for Orc Ambush and reveal it. Shuffle the encounter deck.
   903703:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
-    only if the event's other card is a ally (any player controls) that is out of play now
+    only if all of: ([json condition {"kind":"attackDestroyed"}]) and (the event's other card is a ally (any player controls) that is out of play now)
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the first player searches the encounter deck and discard pile and the victory display (a card found in either is not revealed from the encounter deck) for the card with code 09046, a a card, reveals it and adds it to the staging area
@@ -459,7 +459,7 @@ Scenario piles that place cards with no record (staging: 09017 Orc War Party; qu
     - the acting player finds one card with code 09017 in the encounter deck or its discard pile or the victory display and adds it to the staging area (it is not revealed)
     - shuffle the encounter deck
     - the first player chooses one of:
-      * option "remove" (only if the current quest card has progress on it):
+      * option "remove" (only if the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 1 progress):
         - all progress on this stage (the main quest card) is discarded
       * option "attack" (only if there is a enemy (any player controls) in the staging area only, named "Orc War Party" to choose):
         - the player with the highest threat becomes the picked player (the first player chooses among a tie)
@@ -492,6 +492,6 @@ Scenario piles that place cards with no record (staging: 09017 Orc War Party; qu
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if this card does not hold the flag progressPlacedHere (the engine puts it on a side quest when progress is placed on it, until the end of the round; once a round): place 1 resource tokens on this card
-    - raise threat by resources of this card (each player)
+    - then, if this card does not hold the flag progressPlacedHere (the engine puts it on a side quest when progress is placed on it, until the end of the round; once a round) (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by resources of this card (each player)
 
-(rendered pieces: 290 by template, 0 as JSON)
+(rendered pieces: 292 by template, 1 as JSON)

@@ -24,10 +24,10 @@ const GUARDED_VILLAGER: Condition = { kind: "canPick", pick: { type: "objective"
 const EACH_PLAYER_DAMAGES_ONE: Instruction = EACH_PLAYER([{ verb: "Pick", pick: MY_CHARACTER, when: CAN_PICK_MINE }, { verb: "DamageCard", amount: 1, target: "picked", when: CAN_PICK_MINE }]);
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
-  // 903811 The Weather Hills Nightmare (setup card). A:2 (Setup): each Captive Villager and Rearguard Ambusher is shuffled into the Orc deck. A:3: while a Captive Villager is guarded by an encounter card the players cannot win (the stage cannot be defeated: progress keeps being placed and the stage is defeated at once when the last guard
+  // 903811 The Weather Hills Nightmare (setup card). A:2 (Setup): each Captive Villager and Rearguard Ambusher is shuffled into the Orc deck. A:3: while a Captive Villager is guarded by an encounter card the players cannot win: the last stage (2B, 09070:B:3) cannot be defeated (stage 1B is not barred, a guarded Villager can already be in play) (progress keeps being placed and the stage is defeated at once when the last guard
   // leaves, as Amon Forn's bar); a Captive Villager that leaves play loses the game.
   { id: "903811:setup:1", cardCode: "903811", lines: ["903811:A:2"], timing: "setup", instructions: [{ verb: "ShuffleEachIntoPile", pile: "angmarOrcs", codes: [CAPTIVE_VILLAGER, REARGUARD_AMBUSHER] }] },
-  { id: "903811:constant:1", cardCode: "903811", lines: ["903811:A:3"], timing: "constant", condition: GUARDED_VILLAGER, instructions: [{ verb: "Restrict", what: "advance" }] },
+  { id: "903811:constant:1", cardCode: "903811", lines: ["903811:A:3"], timing: "constant", condition: { kind: "all", conditions: [GUARDED_VILLAGER, { kind: "onStage", stage: 2 }] }, instructions: [{ verb: "Restrict", what: "advance" }] },
   { id: "903811:triggered:1", cardCode: "903811", lines: ["903811:A:3"], timing: "triggered", trigger: "leftPlay", subject: { type: "objective", control: "any", names: ["Captive Villager"] }, instructions: [{ verb: "LoseGame" }] },
 
   // 903812 Captive Villager (objective). A:1: after it enters play the top card of the Orc deck is revealed (its keywords and When Revealed resolve) and attached to it as its guard; both stay in the staging area, and an empty Orc deck gives no guard. A:2: while it is free of encounters the first player controls it (the control follows the first player token) and

@@ -465,7 +465,9 @@ export function renderInstruction(value: unknown, ctx: Ctx, depth = 0, later = f
   const template = TEMPLATES[value.verb];
   const made = template?.(value, ctx);
   if (!made) return [`${pad}- ${jsonOf(ctx, value.verb, value)}`];
-  const when = isObj(value.when) ? `${later ? "then, " : ""}if ${renderCondition(value.when, ctx)}${later ? " (checked when this step runs, after the steps above; not tied to whether they did anything)" : ""}: ` : "";
+  // A ModifyStat that keeps a stat condition does not gate the step: the modifier carries it and the stat reads it each time (modified-stat.ts).
+  const kept = value.verb === "ModifyStat" && isObj(value.when) && value.when.kind === "holderEngaged";
+  const when = kept ? `while ${renderCondition(value.when, ctx)} (a lasting effect: it follows the game as it changes, faq.lasting-effects): ` : isObj(value.when) ? `${later ? "then, " : ""}if ${renderCondition(value.when, ctx)}${later ? " (checked when this step runs, after the steps above; not tied to whether they did anything)" : ""}: ` : "";
   const text = done(ctx, `${when}${made.text}`, value, ["verb", "when", ...made.read]);
   const lines = [`${pad}- ${text}`];
   if (value.verb === "Choose") {

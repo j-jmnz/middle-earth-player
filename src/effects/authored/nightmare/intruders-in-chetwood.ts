@@ -14,14 +14,16 @@ const PROTECT_THE_BREELANDERS = "903710";
 
 const IN_STAGING: Condition = { kind: "sourceIn", zone: "staging" };
 const PHASE_QUEST: Condition = { kind: "phase", is: "Quest" };
+// "If no progress was placed on it this round."
+const NO_PROGRESS_HERE: Condition = { kind: "flag", stat: "progressPlacedHere", holder: "self", is: false };
 const MY_CHARACTER: PickSpec = { type: "character", control: "you" };
 const ANY_CHARACTER: PickSpec = { type: "character", control: "any" };
 // "Orc War Party" in play: engaged with a player, and in the staging area.
 const ORC_WAR_PARTY_ENGAGED: PickSpec = { type: "enemy", control: "any", names: ["Orc War Party"] };
 const ORC_WAR_PARTY_STAGED: PickSpec = { type: "enemy", control: "any", stagingOnly: true, names: ["Orc War Party"] };
 const ORC_WAR_PARTY_IN_PLAY: PickSpec = { type: "enemy", control: "any", staging: true, names: ["Orc War Party"] };
-// "After X attacks and destroys an ally": the defender is an ally that is out of play now.
-const DEFENDER_DESTROYED_ALLY: Condition = { kind: "matches", card: "other", pick: { type: "ally", control: "any" }, inPlay: false };
+// "After X attacks and destroys an ally": this attack destroyed its defender (a discard or a return to hand of the ally is not a destruction), and the defender is an ally.
+const DEFENDER_DESTROYED_ALLY: Condition = { kind: "all", conditions: [{ kind: "attackDestroyed" }, { kind: "matches", card: "other", pick: { type: "ally", control: "any" }, inPlay: false }] };
 // "Search the encounter deck, discard pile and victory display for X and reveal it": the first player reveals it. None found, or the card already in play: nothing.
 const FIND_AND_REVEAL = (code: string) => ({ verb: "SearchReveal", code, victory: true, who: "firstPlayer" }) as const;
 
@@ -81,7 +83,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
         verb: "Choose",
         who: "firstPlayer",
         options: [
-          { id: "remove", requires: { kind: "questProgress" }, instructions: [{ verb: "RemoveAllQuestProgress", of: "stage" }] },
+          { id: "remove", requires: { kind: "stageProgress", min: 1 }, instructions: [{ verb: "RemoveAllQuestProgress", of: "stage" }] },
           { id: "attack", requires: { kind: "canPick", pick: ORC_WAR_PARTY_STAGED }, instructions: [{ verb: "PickHighestThreat" }, { verb: "SwitchActor", to: "picked" }, { verb: "Each", pick: ORC_WAR_PARTY_STAGED, instructions: [{ verb: "AttackFromStaging" }] }] },
         ],
       },
@@ -102,8 +104,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
   { id: "903709:whenRevealed:1", cardCode: "903709", lines: ["903709:A:2"], timing: "whenRevealed", instructions: [{ verb: "Each", pick: ORC_WAR_PARTY_ENGAGED, instructions: [{ verb: "ReturnToStaging", target: { kind: "picked" } }] }] },
 
-  // 903710 Protect the Bree-landers (side quest, 10 quest points; Surge is a keyword). A:2: at the end of the quest phase, if no progress was placed on it this round (the quest phase that revealed it included), 1 resource goes on it; then, whether or not one did, each player raises his threat by the resources on it (the "if" clause governs
-  // the placing alone).
+  // 903710 Protect the Bree-landers (side quest, 10 quest points; Surge is a keyword). A:2: at the end of the quest phase, if no progress was placed on it this round (the quest phase that revealed it included), 1 resource goes on it; then each player raises his threat by the resources on it, in a round when the resource was placed only (rr.then: the part after "Then"
+  // does not resolve when the part before it did not).
   {
     id: "903710:forced:1",
     cardCode: "903710",
@@ -112,8 +114,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     trigger: "endOfPhase",
     condition: PHASE_QUEST,
     instructions: [
-      { verb: "PlaceResourceTokens", amount: 1, on: "self", when: { kind: "flag", stat: "progressPlacedHere", holder: "self", is: false } },
-      { verb: "RaiseThreat", amount: { stat: "resources", of: "self" }, who: "eachSeat" },
+      { verb: "PlaceResourceTokens", amount: 1, on: "self", when: NO_PROGRESS_HERE },
+      { verb: "RaiseThreat", amount: { stat: "resources", of: "self" }, who: "eachSeat", when: NO_PROGRESS_HERE },
     ],
   },
 ];

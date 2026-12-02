@@ -52,6 +52,8 @@ export function modifiedStat(
     if (modifier.when?.kind === "inArea" && !inAreaOf(state, instance, modifier.when.seat)) continue;
     // "While the character is exhausted" (Weighed Down, 132038:A:1); an unconscious character is not exhausted (hob.unconscious-characters).
     if (modifier.when?.kind === "holderExhausted" && !isExhausted(instance)) continue;
+    // "Each Undead enemy engaged with you gets +1 Attack": read as the stat is, so an enemy that engages later holds it and one that is no longer engaged with the player does not (faq.lasting-effects).
+    if (modifier.when?.kind === "holderEngaged" && !(instance.zone === "engaged" && (modifier.when.seat == null || instance.controller === modifier.when.seat))) continue;
     // "+2 Attack while attacking that enemy": only while the holder attacks it.
     if (modifier.against != null && modifier.against !== against) continue;
     // "+1 Attack when attacking an Orc" (families/attack/strike.ts).

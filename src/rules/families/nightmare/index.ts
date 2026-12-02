@@ -4,7 +4,8 @@
 import type { RulesFamily } from "../../interpret/family-manifest.ts";
 import type { CardRef, Effect, Instruction } from "../../../catalog/boundary.ts";
 
-import { frameScope, refCard } from "../../interpret/amounts.ts";
+import { frameScope, hostOf, refCard } from "../../interpret/amounts.ts";
+import { readyCard } from "../../interpret/player-verbs.ts";
 import { markShort } from "../../interpret/effect-verbs.ts";
 import { askTarget } from "../../windows/choices.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -65,6 +66,11 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return shuffleEachIntoPile(state, instruction);
     case "Uncancelable":
       return state;
+    case "ReadyAfterDiscard": {
+      // The "pay" answer of the refresh phase: the source's host readies after its controller discards (readyCard `paying`).
+      const host = hostOf(state, focus.sourceId);
+      return host ? readyCard(state, host, false, undefined, true) : state;
+    }
     case "EngageSetAside":
       return engageSetAside(state, instruction.code, focus, ctx, steps);
     case "PickLowestEngagement": {
@@ -329,4 +335,4 @@ function pickMost(
   return markPicked(state, chosen ?? "");
 }
 
-export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "ShuffleEachIntoPile", "Uncancelable", "PickHighestDefense", "MoveProgressToSelf", "ReturnFromDiscardEngaged", "ExcessToRanger"], run, pick: (_state, id, spec, at) => !spec.notSource || id !== at.sourceId };
+export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "ShuffleEachIntoPile", "Uncancelable", "ReadyAfterDiscard", "PickHighestDefense", "MoveProgressToSelf", "ReturnFromDiscardEngaged", "ExcessToRanger"], run, pick: (_state, id, spec, at) => !spec.notSource || id !== at.sourceId };

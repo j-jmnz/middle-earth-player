@@ -464,7 +464,7 @@ Scenario piles that place cards with no record (staging: 09038 Fornost Square; q
 903919:A:2 (front): Each player's deck cannot include more than 50 total cards.
   903919:setup:1: Setup
     - for each player, first player first:
-      - the acting player's deck and hand together are brought down to 50 cards when they hold more, by discarding cards from the top of the deck (a smaller deck is left as it is)
+      - the acting player's deck and hand together are brought down to 50 cards when they hold more, by removing cards from the top of the deck from the game (they are not discarded) (a smaller deck is left as it is)
 
 903919:A:3 (front): Setup: Each player searches the encounter deck for a copy of Cursed Dead and places it in the encounter discard pile. Shuffle the encounter deck.
   903919:setup:2: Setup
@@ -553,9 +553,9 @@ Scenario piles that place cards with no record (staging: 09038 Fornost Square; q
 903923:A:3 (shadow): Shadow: Each Undead enemy engaged with you gets +1 Attack and +1 Defense until the end of the phase.
   903923:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - for each Undead enemy (any player controls) engaged with you:
-      - the picked card: stat attack 1, until the end of the phase
-      - the picked card: stat defense 1, until the end of the phase
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - while the card holding this stat is engaged with the acting player (a lasting effect: it follows the game as it changes, faq.lasting-effects): every enemy in play, staged or engaged, now and entering later while the effect lasts (Undead only): stat attack 1, until the end of the phase
+    - while the card holding this stat is engaged with the acting player (a lasting effect: it follows the game as it changes, faq.lasting-effects): every enemy in play, staged or engaged, now and entering later while the effect lasts (Undead only): stat defense 1, until the end of the phase
 
 ## 903924 Decrepit City
 
@@ -570,7 +570,7 @@ Scenario piles that place cards with no record (staging: 09038 Fornost Square; q
     - the acting player chooses one of:
       * option "discard" (only if there is a card (you control) in the deck to choose):
         - the top 3 card(s) of the acting player's deck go to their discard pile
-      * option "undefended":
+      * option "undefended" (only if the attack has a defender):
         - this attack is considered undefended
 
 ## 903925 Paralyzing Fear
@@ -587,7 +587,7 @@ Scenario piles that place cards with no record (staging: 09038 Fornost Square; q
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Condition attachment while it is attached
     - its host: stat doesNotReady 1, while this card is in play
-    - its host: stat readyDiscards (each time the hero would ready its controller discards this many cards from the top of his deck, or it does not ready: the refresh phase asks him first, a card effect that readies it pays at once, and with too few cards it stays exhausted) 1, while this card is in play
+    - its host: stat readyDiscards (each time the hero would ready its controller discards this many cards from the top of his deck, or it does not ready: the refresh phase asks him: yes discards and readies it, and a card effect that would ready it does nothing, he is never made to discard unasked; with too few cards it stays exhausted) 1, while this card is in play
 
 ## 903926 Curse of Angmar
 
@@ -616,4 +616,4 @@ Scenario piles that place cards with no record (staging: 09038 Fornost Square; q
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already)
 
-(rendered pieces: 331 by template, 0 as JSON)
+(rendered pieces: 332 by template, 0 as JSON)

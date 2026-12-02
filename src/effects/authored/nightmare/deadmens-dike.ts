@@ -1,20 +1,22 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
-// Deadmen's Dike Nightmare (deck 9039, data/printed/nightmare.json). The setup card's recipe and reminder are inert. Its deck cap of 50 is the Mordor box's player-deck limit (LimitDeckSize); its Setup puts one Cursed Dead for each player into the encounter discard pile. The deck-discard, Undead and
+// Deadmen's Dike Nightmare (deck 9039, data/printed/nightmare.json). The setup card's recipe and reminder are inert. Its deck cap of 50 is read as the Mordor box's player-deck limit (LimitDeckSize, cards removed from the game); its Setup puts one Cursed Dead for each player into the encounter discard pile. The deck-discard, Undead and
 // elimination vocabulary is the scenario's (../angmar-awakened/deadmens-dike.ts): a player with an empty deck is eliminated by the stage. The readings are in docs/scenarios/angmar-awakened/deadmens-dike.md (Nightmare).
 // Rules: mec108.side-quests, rr.search, rr.setup, rr.damage, rr.defending-player, rr.effects, rr.travel, rr.cancel, rr.ready, rr.player-elimination, rr.deckbuilding, rr.step-6-4-2, rr.step-6-4-3, faq.cancel-encounter-effect, faq.triggering-forced-effects (data/rules/entries.json).
 const IN_STAGING: Condition = { kind: "sourceIn", zone: "staging" };
 const ACTIVE: Condition = { kind: "sourceIn", zone: "activeLocation" };
 // Each Undead enemy engaged with the defending player (the attacker included).
 const MY_UNDEAD: PickSpec = { type: "enemy", control: "any", trait: "Undead", engaged: "you" };
+// A lasting effect on "each Undead enemy engaged with you": read as the stat is, for the enemies engaged with the defending player now and later (faq.lasting-effects).
+const ENGAGED_WITH_ME: Condition = { kind: "holderEngaged" };
 const MY_DECK_CARD: PickSpec = { type: "card", control: "you", from: "deck" };
 const EACH_PLAYER = (instructions: Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"]): Instruction => ({ verb: "ForEachPlayer", order: "firstFirst", instructions });
 const ATTACKER_PLUS = (amount: number): Instruction => ({ verb: "ModifyStat", stat: "attack", amount, until: "endOfAttack", target: "attacker" });
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
-  // 903919 Deadmen's Dike Nightmare (setup card). A:2: no deck may hold more than 50 cards; a deck and hand over it are brought down to 50 at the Setup, by discarding from the top of the deck (the Mordor box's limit, 22159:A:1). A:3 (Setup): each player in turn, the first player first, searches the encounter deck (the Nightmare Cursed Dead included) for a copy of
+  // 903919 Deadmen's Dike Nightmare (setup card). A:2: no deck may hold more than 50 cards; a deck and hand over it are brought down to 50 at the Setup, the cards beyond 50 taken from the top of the shuffled deck and removed from the game, never discarded (the discard pile is read by other cards; rr.deckbuilding; the loadout screen does not refuse such a deck yet). A:3 (Setup): each player in turn, the first player first, searches the encounter deck (the Nightmare Cursed Dead included) for a copy of
   // Cursed Dead and puts it in the encounter discard pile; the deck is shuffled once.
-  { id: "903919:setup:1", cardCode: "903919", lines: ["903919:A:2"], timing: "setup", instructions: [EACH_PLAYER([{ verb: "LimitDeckSize", max: 50 }])] },
+  { id: "903919:setup:1", cardCode: "903919", lines: ["903919:A:2"], timing: "setup", instructions: [EACH_PLAYER([{ verb: "LimitDeckSize", max: 50, outOfGame: true }])] },
   { id: "903919:setup:2", cardCode: "903919", lines: ["903919:A:3"], timing: "setup", instructions: [EACH_PLAYER([{ verb: "SearchMove", title: "Cursed Dead", to: "encounterDiscard", deckOnly: true }]), { verb: "ShuffleEncounterDeck" }] },
 
   // 903920 Undead Horde (Cannot have attachments is a template). A:2: each point of combat damage it deals beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends.
@@ -55,21 +57,24 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     cardCode: "903923",
     lines: ["903923:A:3"],
     timing: "shadow",
-    instructions: [{ verb: "Each", pick: MY_UNDEAD, instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfPhase", target: "picked" }, { verb: "ModifyStat", stat: "defense", amount: 1, until: "endOfPhase", target: "picked" }] }],
+    instructions: [
+      { verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfPhase", target: "enemies", trait: "Undead", when: ENGAGED_WITH_ME },
+      { verb: "ModifyStat", stat: "defense", amount: 1, until: "endOfPhase", target: "enemies", trait: "Undead", when: ENGAGED_WITH_ME },
+    ],
   },
 
-  // 903924 Decrepit City. A:1: while it is the active location the When Revealed effects of encounter cards cannot be canceled (the card itself and Shadow effects can). A:2 (Shadow): the defending player either discards 3 cards from the top of his deck (all that are left; offered with a card in it) or the attack is considered undefended.
+  // 903924 Decrepit City. A:1: while it is the active location the When Revealed effects of encounter cards cannot be canceled (the card itself and Shadow effects can). A:2 (Shadow): the defending player either discards 3 cards from the top of his deck (all that are left; offered with a card in it) or the attack is considered undefended (offered only when the attack has a defender: an undefended attack cannot change by treating it so, rr.effects).
   { id: "903924:constant:1", cardCode: "903924", lines: ["903924:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "Uncancelable", whenRevealed: true }] },
   {
     id: "903924:shadow:1",
     cardCode: "903924",
     lines: ["903924:A:2"],
     timing: "shadow",
-    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "discard", requires: { kind: "canPick", pick: MY_DECK_CARD }, instructions: [{ verb: "DiscardFromDeck", amount: 3 }] }, { id: "undefended", instructions: [{ verb: "ConsiderUndefended" }] }] }],
+    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "discard", requires: { kind: "canPick", pick: MY_DECK_CARD }, instructions: [{ verb: "DiscardFromDeck", amount: 3 }] }, { id: "undefended", requires: { kind: "undefended", is: false }, instructions: [{ verb: "ConsiderUndefended" }] }] }],
   },
 
-  // 903925 Paralyzing Fear (Surge is a keyword). A:2: When Revealed it is attached to a hero (the first player chooses, any player's) and that hero is exhausted; it counts as a Condition attachment: each time the hero would ready, its controller discards a card from the top of his deck or it does not ready (the refresh phase asks the controller; a card effect that readies it pays at once).
-  { id: "903925:whenRevealed:1", cardCode: "903925", lines: ["903925:A:2"], timing: "whenRevealed", instructions: [{ verb: "AttachSelf", to: { kind: "hero", control: "any" } }, { verb: "Exhaust", target: { kind: "ref", ref: "host" } }] },
+  // 903925 Paralyzing Fear (Surge is a keyword). A:2: When Revealed it is attached to a hero (the first player chooses, any player's, one that carries a copy included: no rule bars a second copy) and that hero is exhausted; it counts as a Condition attachment: each time the hero would ready, its controller decides: he discards a card from the top of his deck and it readies, or it does not ready (the refresh phase asks him; a card effect that would ready it does nothing, as the engine cannot ask in the middle of an effect and never discards for him: rr.ownership-and-control, rr.player-elimination).
+  { id: "903925:whenRevealed:1", cardCode: "903925", lines: ["903925:A:2"], timing: "whenRevealed", instructions: [{ verb: "AttachSelf", to: { kind: "hero", control: "any", unlimited: true } }, { verb: "Exhaust", target: { kind: "ref", ref: "host" } }] },
   {
     id: "903925:constant:1",
     cardCode: "903925",

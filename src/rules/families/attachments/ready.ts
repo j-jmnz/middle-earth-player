@@ -23,9 +23,9 @@ export function readyPaymentChoice(amount: number): Instruction {
   };
 }
 
-// The question of a card that readies only when its controller discards from his deck (Paralyzing Fear, 903925:A:2): the Ready pays (readyCard), so the controller may say no.
+// The question of a card that readies only when its controller discards from his deck (Paralyzing Fear, 903925:A:2): the pay answer discards and readies (ReadyAfterDiscard), so the controller may say no; every other ready of the hero does nothing (readyCard).
 export function readyDiscardChoice(): Instruction {
-  return { verb: "Choose", who: "actor", options: [{ id: "pay", instructions: [{ verb: "Ready", target: "host" }] }, { id: "skip", instructions: [] }] };
+  return { verb: "Choose", who: "actor", options: [{ id: "pay", instructions: [{ verb: "ReadyAfterDiscard" }] }, { id: "skip", instructions: [] }] };
 }
 
 // Before the refresh phase readies the cards (machine.ts): the controller of each exhausted card that does not ready unless
