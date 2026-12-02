@@ -47,6 +47,8 @@ const ROWS: readonly Row[] = [
   { line: "902705:A:1", name: "Forced: when it is explored it is dealt facedown as a shadow card to a Captain enemy", layout: { active: { code: "902705", progress: 2 }, staging: [MURZAG] }, act: quest("success"), expect: zone("902705", "shadow") },
   { line: "902705:A:2", name: "Shadow: an attacking Captain is dealt 3 additional shadow cards", layout: { phase: "Encounter", engaged: [MURZAG] }, act: attack(MURZAG, { shadow: "902705" }), expect: deckCount(0) },
 
+  { line: "902705:A:2", name: "Shadow: the 3 additional shadow cards are dealt for this attack and resolve with it (each The Tower Beckons shadow places 1 progress on To the Tower)", layout: { phase: "Encounter", engaged: [MURZAG], staging: [TOWER], deck: ["902708", "902708", "902708"] }, act: attack(MURZAG, { shadow: "902705" }), expect: progressOn(TOWER, 3) },
+
   // 902706 Ephel Dúath. A:1: in the staging area each Captain enemy gets +2 Attack (Murzag 5 + 2; not as the active location). A:2 (Shadow): the defending player places 1 progress on To the Tower or treats the attack as undefended; an undefended attack leaves only the progress.
   { line: "902706:A:1", name: "while it is in the staging area each Captain enemy gets +2 Attack and a non-Captain none", layout: { staging: ["902706", MURZAG, "f0"] }, act: [], expect: [stat(MURZAG, "attack", 7), stat("f0", "attack", 1)] },
   { line: "902706:A:2", name: "Shadow: the defending player may place 1 progress on To the Tower and the attack stays defended", layout: { staging: [TOWER] }, act: [attack("f0", { shadow: "902706" }), answer("place")], expect: [progressOn(TOWER, 1), defender("dh1")] },

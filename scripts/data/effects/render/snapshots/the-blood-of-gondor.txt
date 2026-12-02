@@ -273,7 +273,8 @@ Scenario piles that place cards with no record (quest: 06117 The Ambush; quest: 
 
 902601:A:2 (front): Setup: Each player takes 1 hidden card.
   902601:setup:1: Setup
-    - the acting player takes 1 hidden card(s): the top card(s) of the encounter deck are set aside facedown in his play area, unseen and not revealed (no When Revealed effect, no surge, no shadow effect); an empty deck is refilled from the discard pile first, and with both empty no card is taken (as a Travel cost it then cannot be paid); the 5-card limit of Captured! is checked once the whole instruction is done
+    - for each player, first player first:
+      - the acting player takes 1 hidden card(s): the top card(s) of the encounter deck are set aside facedown in his play area, unseen and not revealed (no When Revealed effect, no surge, no shadow effect); an empty deck is refilled from the discard pile first, and with both empty no card is taken (as a Travel cost it then cannot be paid); the 5-card limit of Captured! is checked once the whole instruction is done
 
 902601:A:3 (front): The players cannot win the game unless The Crossroads and Black Númenorean are in the victory display.
   902601:constant:1: Constant
@@ -345,7 +346,7 @@ Scenario piles that place cards with no record (quest: 06117 The Ambush; quest: 
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - cancel all of the damage just dealt
-    - [json TakeSourceAsHidden {"verb":"TakeSourceAsHidden"}]
+    - this enemy, which the damage just canceled would have hit, leaves play and goes facedown into the play area of a player chosen at random with the game's seed, as the last hidden card he holds, with no tokens, shadow cards or attachments: it is not destroyed, even by lethal damage, because the damage is canceled before any damage is placed on it
 
 ## 902604 Uruk Marksman
 
@@ -364,17 +365,17 @@ Scenario piles that place cards with no record (quest: 06117 The Ambush; quest: 
 
 902605:A:1 (front): Archery X.
   902605:constant:1: Constant (record also names 902605:A:2)
-    - this card: stat archery the total number of hidden cards in every player's play area, while this card is in play
+    - this card: stat archery the most hidden cards in any one player's play area, while this card is in play
 
 902605:A:2 (front): X is the highest number of hidden cards in any player's play area.
   902605:constant:1: Constant (record also names 902605:A:1)
-    - this card: stat archery the total number of hidden cards in every player's play area, while this card is in play
+    - this card: stat archery the most hidden cards in any one player's play area, while this card is in play
 
 902605:A:3 (shadow): Shadow: Turn 1 hidden card in your play area faceup. If it is a treachery card, attacking enemy makes an additional attack after this one.
   902605:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the acting player chooses a player who holds a hidden card (no choice with one) and one of that player's hidden cards, picked blind with the game's seed, is turned faceup for him: an enemy engages him at once whatever its engagement cost, a treachery or a location is discarded unresolved [also {"own":true,"markTreachery":true}]
+    - the acting player turns 1 hidden card of his own play area faceup (no choice of player), picked blind with the game's seed: an enemy engages him at once whatever its engagement cost, a treachery or a location is discarded unresolved; X, for the steps after this one, is 1 when the card turned was a treachery and 0 when it was not (or when no card was turned)
     - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
 
 ## 902606 Mountains of Shadow
@@ -389,7 +390,7 @@ Scenario piles that place cards with no record (quest: 06117 The Ambush; quest: 
   902606:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     - the acting player chooses one of:
-      * option "take":
+      * option "take" (only if the encounter discard pile or deck holds a card):
         - the acting player takes 2 hidden card(s): the top card(s) of the encounter deck are set aside facedown in his play area, unseen and not revealed (no When Revealed effect, no surge, no shadow effect); an empty deck is refilled from the discard pile first, and with both empty no card is taken (as a Travel cost it then cannot be paid); the 5-card limit of Captured! is checked once the whole instruction is done
       * option "undefended" (only if the attack has a defender):
         - this attack is considered undefended
@@ -404,21 +405,21 @@ Scenario piles that place cards with no record (quest: 06117 The Ambush; quest: 
     - for each player, first player first:
       - the acting player chooses one of:
         * option "take" (only if there is a hero (you control) committed to the quest to choose):
-          - [json TakeHiddenCountOf {"verb":"TakeHiddenCountOf","amount":{"count":{"type":"hero","control":"you","committed":true}}}]
+          - the acting player takes the number of hero (you control) committed to the quest hidden card(s), the number read once as the effect starts: the top card(s) of the encounter deck are set aside facedown in his play area, unseen and not revealed; with the deck and the discard pile empty no card is taken
         * option "remove" (only if 0 is less than the number of hidden cards in the acting player's play area):
-          - [json RemoveHeroesFromQuest {"verb":"RemoveHeroesFromQuest","amount":{"hidden":"own"}}]
+          - the acting player removes the number of hidden cards in the acting player's play area of the heroes he controls that are committed to the quest from the quest (only heroes, never allies; he chooses each one, and as many as he has when he has fewer; the number is read once as the effect starts)
 
 ## 902608 Sudden Onslaught
 
 902608:A:1 (front): When Revealed: Each player turns each hidden card in his play area faceup. Each player then takes hidden cards equal to the number of hidden cards he just turned faceup.
   902608:whenRevealed:1: When revealed
-    - [json TurnThenTakeHidden {"verb":"TurnThenTakeHidden"}]
+    - each player, first player first, turns each hidden card he holds faceup (every player's list is taken before any card is turned, as when each player turns his cards); then each player takes as many hidden cards as he turned, one at a time from the encounter deck as any hidden card is taken; the cards taken are not turned again
 
 902608:A:2 (shadow): Shadow: Take 1 hidden card. Then, turn 1 hidden card in your play area faceup.
   902608:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the acting player takes 1 hidden card(s): the top card(s) of the encounter deck are set aside facedown in his play area, unseen and not revealed (no When Revealed effect, no surge, no shadow effect); an empty deck is refilled from the discard pile first, and with both empty no card is taken (as a Travel cost it then cannot be paid); the 5-card limit of Captured! is checked once the whole instruction is done
-    - the acting player chooses a player who holds a hidden card (no choice with one) and one of that player's hidden cards, picked blind with the game's seed, is turned faceup for him: an enemy engages him at once whatever its engagement cost, a treachery or a location is discarded unresolved [also {"own":true}]
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player turns 1 hidden card of his own play area faceup (no choice of player), picked blind with the game's seed: an enemy engages him at once whatever its engagement cost, a treachery or a location is discarded unresolved
 
-(rendered pieces: 190 by template, 6 as JSON)
+(rendered pieces: 202 by template, 0 as JSON)

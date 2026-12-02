@@ -383,7 +383,7 @@ Scenario piles that place cards with no record (staging: 06155 Morgul Vale; ques
   902706:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     - the acting player chooses one of:
-      * option "place" (only if all of: (the attack has a defender) and (the number of objective (any player controls) or in the staging area, named "To the Tower" is at least 1)):
+      * option "place" (only if the number of objective (any player controls) or in the staging area, named "To the Tower" is at least 1):
         - 1 progress token(s) are placed on the card in play with the title To the Tower (the staging area counts as play), in one placement: the cards that hear progress placed hear it once; with no such card in play nothing happens
       * option "undefended" (only if the attack has a defender):
         - this attack is considered undefended
@@ -435,4 +435,4 @@ Scenario piles that place cards with no record (staging: 06155 Morgul Vale; ques
     - when the attack in progress ends:
       - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): 1 progress token(s) are placed on the card in play with the title To the Tower (the staging area counts as play), in one placement: the cards that hear progress placed hear it once; with no such card in play nothing happens
 
-(rendered pieces: 239 by template, 0 as JSON)
+(rendered pieces: 237 by template, 0 as JSON)
