@@ -264,4 +264,162 @@ Scenario piles that place cards with no record (quest: 06117 The Ambush; quest: 
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players lose the game (Lord Alcaron left play)
 
-(rendered pieces: 129 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 902601 The Blood of Gondor Nightmare
+
+902601:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+902601:A:2 (front): Setup: Each player takes 1 hidden card.
+  902601:setup:1: Setup
+    - for each player, first player first:
+      - the acting player takes 1 hidden card(s): the top card(s) of the encounter deck are set aside facedown in his play area, unseen and not revealed (no When Revealed effect, no surge, no shadow effect); an empty deck is refilled from the discard pile first, and with both empty no card is taken (as a Travel cost it then cannot be paid); the 5-card limit of Captured! is checked once the whole instruction is done
+
+902601:A:3 (front): The players cannot win the game unless The Crossroads and Black Númenorean are in the victory display.
+  902601:constant:1: Constant
+    only if all of: (the quest stage 06118 is the current quest stage) and (the card with code 06123 is not in the victory display)
+    - the players cannot defeat the main quest stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+  902601:constant:2: Constant
+    only if all of: (the quest stage 06118 is the current quest stage) and (the card with code 902602 is not in the victory display)
+    - the players cannot defeat the main quest stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+902601:B:1 (back): Begin with the standard quest deck and encounter deck for The Blood of Gondor scenario.
+  (inert: the engine applies it by rule, no record)
+
+902601:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+902601:B:3 (back): 1x Black Númenorean
+  (inert: the engine applies it by rule, no record)
+
+902601:B:4 (back): 2x Evil Crow
+  (inert: the engine applies it by rule, no record)
+
+902601:B:5 (back): 2x Lying in Wait
+  (inert: the engine applies it by rule, no record)
+
+902601:B:6 (back): 4x The Dark Woods
+  (inert: the engine applies it by rule, no record)
+
+902601:B:7 (back): 1x Orc Rabble
+  (inert: the engine applies it by rule, no record)
+
+902601:B:8 (back): 1x Orc Arsonist
+  (inert: the engine applies it by rule, no record)
+
+902601:B:9 (back): 1x Scourge of Mordor
+  (inert: the engine applies it by rule, no record)
+
+902601:B:10 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Blood of Gondor encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+902601:B:11 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 902602 Black Númenorean
+
+902602:A:1 (front): X is the total number of hidden cards in the game.
+  902602:constant:1: Constant
+    - this card: stat threat the total number of hidden cards in every player's play area, while this card is in play
+
+902602:A:2 (front): Forced: When Black Númenorean engages you, turn all hidden cards in your play area faceup.
+  902602:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - the actor (the acting player) turns each hidden card he holds faceup, one at a time, the cards held when the turn begins only (a card taken meanwhile stays facedown): an enemy engages him at once whatever its engagement cost, a treachery is discarded and a location is discarded, with no When Revealed effect
+
+902602:A:3 (front): Forced: At the end of the round, each player must raise his threat by 1 for each hidden card in his play area.
+  902602:forced:2: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - raise threat by the number of hidden cards in the acting player's play area (the acting player)
+
+## 902603 Orc Trickster
+
+902603:A:1 (front): Forced: After Orc Trickster is turned faceup as a hidden card, it makes an immediate attack against the engaged player.
+  902603:forced:1: Forced on the event hiddenTurned (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this enemy attacks the acting player now, as an attack outside the combat phase: from the staging area though it is not engaged, or while it is engaged with them; it is dealt a shadow card of its own (nothing when it is engaged with another player or out of play)
+
+902603:A:2 (front): Forced: When Orc Trickster would be damaged, a random player takes it facedown as a hidden card in his play area instead.
+  902603:forced:2: Forced on the event damageDealt (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cancel all of the damage just dealt
+    - this enemy, which the damage just canceled would have hit, leaves play and goes facedown into the play area of a player chosen at random with the game's seed, as the last hidden card he holds, with no tokens, shadow cards or attachments: it is not destroyed, even by lethal damage, because the damage is canceled before any damage is placed on it
+
+## 902604 Uruk Marksman
+
+902604:A:1: Archery 3.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+902604:A:2 (front): Forced: After Uruk Marksman is turned faceup as a hidden card, deal 3 damage to a character controlled by the engaged player and return Uruk Marksman to the staging area.
+  902604:forced:1: Forced on the event hiddenTurned (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose character (you control)
+    - deal 3 damage to the picked card
+    - return this card to the staging area
+
+## 902605 Edge of Ithilien
+
+902605:A:1 (front): Archery X.
+  902605:constant:1: Constant (record also names 902605:A:2)
+    - this card: stat archery the most hidden cards in any one player's play area, while this card is in play
+
+902605:A:2 (front): X is the highest number of hidden cards in any player's play area.
+  902605:constant:1: Constant (record also names 902605:A:1)
+    - this card: stat archery the most hidden cards in any one player's play area, while this card is in play
+
+902605:A:3 (shadow): Shadow: Turn 1 hidden card in your play area faceup. If it is a treachery card, attacking enemy makes an additional attack after this one.
+  902605:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player turns 1 hidden card of his own play area faceup (no choice of player), picked blind with the game's seed: an enemy engages him at once whatever its engagement cost, a treachery or a location is discarded unresolved; X, for the steps after this one, is 1 when the card turned was a treachery and 0 when it was not (or when no card was turned)
+    - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+
+## 902606 Mountains of Shadow
+
+902606:A:1 (front): While Mountains of Shadow is the active location, it gains: 'Forced: After you turn 1 or more hidden cards faceup, take 1 hidden card.'
+  902606:forced:1: Forced on the event hiddenCardsTurned
+    only if this card is the active location
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player takes 1 hidden card(s): the top card(s) of the encounter deck are set aside facedown in his play area, unseen and not revealed (no When Revealed effect, no surge, no shadow effect); an empty deck is refilled from the discard pile first, and with both empty no card is taken (as a Travel cost it then cannot be paid); the 5-card limit of Captured! is checked once the whole instruction is done
+
+902606:A:2 (shadow): Shadow: Either take 2 hidden cards, or this attack is considered undefended.
+  902606:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "take" (only if the encounter discard pile or deck holds a card):
+        - the acting player takes 2 hidden card(s): the top card(s) of the encounter deck are set aside facedown in his play area, unseen and not revealed (no When Revealed effect, no surge, no shadow effect); an empty deck is refilled from the discard pile first, and with both empty no card is taken (as a Travel cost it then cannot be paid); the 5-card limit of Captured! is checked once the whole instruction is done
+      * option "undefended" (only if the attack has a defender):
+        - this attack is considered undefended
+
+## 902607 Surrounded by Shadow
+
+902607:A:1: Doomed 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+902607:A:2 (front): When Revealed: Each player must either take 1 hidden card for each questing hero he controls, or remove one hero he controls from the quest for each hidden card in his play area.
+  902607:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "take" (only if there is a hero (you control) committed to the quest to choose):
+          - the acting player takes the number of hero (you control) committed to the quest hidden card(s), the number read once as the effect starts: the top card(s) of the encounter deck are set aside facedown in his play area, unseen and not revealed; with the deck and the discard pile empty no card is taken
+        * option "remove" (only if 0 is less than the number of hidden cards in the acting player's play area):
+          - the acting player removes the number of hidden cards in the acting player's play area of the heroes he controls that are committed to the quest from the quest (only heroes, never allies; he chooses each one, and as many as he has when he has fewer; the number is read once as the effect starts)
+
+## 902608 Sudden Onslaught
+
+902608:A:1 (front): When Revealed: Each player turns each hidden card in his play area faceup. Each player then takes hidden cards equal to the number of hidden cards he just turned faceup.
+  902608:whenRevealed:1: When revealed
+    - each player, first player first, turns each hidden card he holds faceup (every player's list is taken before any card is turned, as when each player turns his cards); then each player takes as many hidden cards as he turned, one at a time from the encounter deck as any hidden card is taken; the cards taken are not turned again
+
+902608:A:2 (shadow): Shadow: Take 1 hidden card. Then, turn 1 hidden card in your play area faceup.
+  902608:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player takes 1 hidden card(s): the top card(s) of the encounter deck are set aside facedown in his play area, unseen and not revealed (no When Revealed effect, no surge, no shadow effect); an empty deck is refilled from the discard pile first, and with both empty no card is taken (as a Travel cost it then cannot be paid); the 5-card limit of Captured! is checked once the whole instruction is done
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player turns 1 hidden card of his own play area faceup (no choice of player), picked blind with the game's seed: an enemy engages him at once whatever its engagement cost, a treachery or a location is discarded unresolved
+
+(rendered pieces: 202 by template, 0 as JSON)
