@@ -53,13 +53,14 @@ const placementSchema = z
 // Setup slot of a removed card of its title (`pile`, `perPlayer`). The setup card is placed next to the quest deck, side A faceup,
 // and its lines stay active all game.
 // In the order a removal takes from them: the encounter deck, then the piles the quest's Setup fills from it. `encounterDeck2` is an encounter set the Setup sets aside (Foundations of Stone's),
-// which the removal list also thins; `quest` is a stage the removal list takes out of the quest deck (Road to Rivendell's "Orc Outpost (quest stage 2)"), which the Nightmare deck's own quest card replaces.
-export const NIGHTMARE_PILES = ["encounter", "staging", "activeLocation", "setAside", "attached", "encounterDeck2", "quest"] as const;
+// which the removal list also thins; `quest` is a stage the removal list takes out of the quest deck (Road to Rivendell's "Orc Outpost (quest stage 2)"), which the Nightmare deck's own quest card replaces. `corsairDeck` (Flight of the Stormcaller's Southron Sailor and Serpent's Blade) and `islandMap` (Temple of the Deceived's Jungle Path and Cursed Temple) are the Setup's own decks, which the removal list also thins; `grottoDeck` (The Drowned Ruins' double-sided locations, removed by "front / back" title) is another.
+export const NIGHTMARE_PILES = ["encounter", "staging", "activeLocation", "setAside", "attached", "encounterDeck2", "quest", "corsairDeck", "islandMap", "grottoDeck"] as const;
 const nightmareSchema = z.strictObject({
   setupCard: z.string().min(1),
-  removed: z.array(z.strictObject({ code: z.string().min(1), copies: z.number().int().positive(), pile: z.enum(NIGHTMARE_PILES) })),
+  // `back`: the other side of a double-sided card, which tells apart the copies of one front paired with different backs (the Grotto deck).
+  removed: z.array(z.strictObject({ code: z.string().min(1), copies: z.number().int().positive(), pile: z.enum(NIGHTMARE_PILES), back: z.string().min(1).optional() })),
   cards: z
-    .array(z.strictObject({ code: z.string().min(1), copies: z.number().int().positive(), pile: z.enum(NIGHTMARE_PILES), perPlayer: z.number().int().positive().optional() }))
+    .array(z.strictObject({ code: z.string().min(1), copies: z.number().int().positive(), pile: z.enum(NIGHTMARE_PILES), perPlayer: z.number().int().positive().optional(), back: z.string().min(1).optional() }))
     .min(1),
   // The deck's quest cards (side A codes), which the build records and does not place.
   questCards: z.array(z.string().min(1)).min(1).optional(),
@@ -239,12 +240,12 @@ export function placementsAt(data: AnyScenarioData, difficulty: Difficulty = "No
   if (difficulty !== "Nightmare") return data.cards;
   const nightmare = data.nightmare;
   if (!nightmare) throw new Error(`Scenario ${data.id} has no Nightmare deck`);
-  const less = (card: Placement) => nightmare.removed.filter((item) => item.code === card.code && item.pile === card.pile).reduce((sum, item) => sum + item.copies, 0);
+  const less = (card: Placement) => nightmare.removed.filter((item) => item.code === card.code && item.pile === card.pile && item.back === card.back).reduce((sum, item) => sum + item.copies, 0);
   const standard = data.cards.flatMap((card) => {
     const normal = card.normal - less(card);
     return normal > 0 ? [{ ...card, normal, easy: Math.min(card.easy, normal) }] : [];
   });
-  const added = nightmare.cards.map((card): Placement => ({ code: card.code, normal: card.copies, easy: 0, pile: card.pile, ...(card.perPlayer != null ? { perPlayer: card.perPlayer } : {}) }));
+  const added = nightmare.cards.map((card): Placement => ({ code: card.code, normal: card.copies, easy: 0, pile: card.pile, ...(card.perPlayer != null ? { perPlayer: card.perPlayer } : {}), ...(card.back != null ? { back: card.back } : {}) }));
   return [...standard, ...added];
 }
 

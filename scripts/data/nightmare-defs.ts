@@ -116,10 +116,29 @@ export function nightmareCode(deck: Pick<NightmareDeckDef, "prefix">, number: nu
 // `encounter` pile; the scan's icon decides): it is shuffled into that set, not into the standard deck. Foundations of Stone:
 // 901702 and 901703 bear the Goblins of the Deep icon, 901704 to 901708 the Foundations of Stone icon (set aside at Setup,
 // `encounterDeck2`; scans .cache/scans/9017*.A.jpg, docs/scenarios/dwarrowdelf/foundations-of-stone.md, Foundations of Stone).
-export const NIGHTMARE_CARD_PILES: Readonly<Record<string, "encounterDeck2">> = {
+export const NIGHTMARE_CARD_PILES: Readonly<Record<string, "encounterDeck2" | "corsairDeck" | "grottoDeck">> = {
   "901704": "encounterDeck2",
   "901705": "encounterDeck2",
   "901706": "encounterDeck2",
   "901707": "encounterDeck2",
   "901708": "encounterDeck2",
+  // The Drowned Ruins: 905202 and 905203 are Grotto locations whose Underwater sides are 905204 and 905205 (NIGHTMARE_CARD_BACKS); they join the
+  // Grotto deck, which the setup card's removals thin ("1x Cursed Caverns / Twisting Hollow"; scans .cache/pictures/9052*.A.jpg).
+  "905202": "grottoDeck",
+  "905203": "grottoDeck",
+  // A Storm on Cobas Haven: the recipe shuffles every card into the standard deck and the quest's Setup prepares the Corsair deck from it (dcce.corsair-deck),
+  // so its one non-ship enemy, 905305, is dealt to the Corsair deck as the scenario's own are.
+  "905305": "corsairDeck",
+  // The City of Corsairs: the cards with the City of Corsairs icon join the set the Setup sets aside (`encounterDeck2`), the Coast of Umbar ones build
+  // the standard deck and, for the non-ship enemy 905403, the Corsair deck ("build the standard encounter deck and Corsair deck"; scans .cache/pictures/9054*.A.jpg).
+  "905407": "encounterDeck2",
+  "905408": "encounterDeck2",
+  "905409": "encounterDeck2",
+  "905410": "encounterDeck2",
+  "905403": "corsairDeck",
 };
+
+/** The Underwater side printed on the same card as a Grotto card of NIGHTMARE_CARD_PILES: the back is not dealt on its own. */
+export const NIGHTMARE_CARD_BACKS: Readonly<Record<string, string>> = { "905202": "905204", "905203": "905205" };
+const BACK_CODES: ReadonlySet<string> = new Set(Object.values(NIGHTMARE_CARD_BACKS));
+export const isNightmareBackSide = (code: string): boolean => BACK_CODES.has(code);

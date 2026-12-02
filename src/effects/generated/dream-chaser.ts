@@ -83,4 +83,5 @@ export const GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"12151:constant:1","cardCode":"12151","lines":["12151:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
   {"id":"12152:constant:1","cardCode":"12152","lines":["12152:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
   {"id":"12161:travel:1","cardCode":"12161","lines":["12161:A:2"],"timing":"travel","instructions":[{"verb":"SearchMove","trait":"Corsair","type":"enemy","to":"staging"},{"verb":"ShuffleEncounterDeck"}]},
+  {"id":"905304:constant:1","cardCode":"905304","lines":["905304:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
 ];

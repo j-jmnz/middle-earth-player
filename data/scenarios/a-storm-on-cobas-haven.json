@@ -311,5 +311,97 @@
     "dragnNormal": "Q06.8",
     "dragnEasy": "E06.8",
     "hobSlug": "A-Storm-on-Cobas-Haven"
+  },
+  "nightmare": {
+    "setupCard": "905301",
+    "removed": [
+      {
+        "code": "11024",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "11061",
+        "copies": 1,
+        "pile": "corsairDeck"
+      },
+      {
+        "code": "11064",
+        "copies": 1,
+        "pile": "corsairDeck"
+      },
+      {
+        "code": "11065",
+        "copies": 2,
+        "pile": "corsairDeck"
+      },
+      {
+        "code": "12125",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "12129",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "12130",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "12131",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "905302",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "905303",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "905304",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905305",
+        "copies": 3,
+        "pile": "corsairDeck"
+      },
+      {
+        "code": "905306",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "905307",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "905308",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905309",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "905310",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }
