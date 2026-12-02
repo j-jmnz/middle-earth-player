@@ -6,13 +6,16 @@ import { flagged, heldAmount, type ScenarioState } from "../../core/state.ts";
 
 /** The start of a game with a card that reads `progressPlacedHere` notes it; every other game is left as it is. */
 export function markProgressNoted(state: ScenarioState, ctx: ReduceContext): ScenarioState {
-  return state.progressNoted === true || !gameReads(state, ctx, '"progressPlacedHere"') ? state : { ...state, progressNoted: true };
+  return state.progressNoted === true || !(gameReads(state, ctx, '"progressPlacedHere"') || gameReads(state, ctx, '"sideQuestProgressPlaced"')) ? state : { ...state, progressNoted: true };
 }
 
 /** The progress `placed` (more than 0) went on the side quest: in a game that notes it, the card holds `progressPlacedHere` until the end of the round. */
 export function noteProgressPlaced(state: ScenarioState, id: string, placed: number): ScenarioState {
-  if (state.progressNoted !== true || placed <= 0 || flagged(state, id, "progressPlacedHere")) return state;
-  return { ...state, modifiers: [...state.modifiers, { instanceId: id, sourceId: id, stat: "progressPlacedHere", amount: 1, until: "endOfRound" }] };
+  if (state.progressNoted !== true || placed <= 0) return state;
+  // The table notes it too, for any side quest ("if no progress was placed on a side quest this round", 904207:A:3).
+  const table = flagged(state, "table", "sideQuestProgressPlaced") ? [] : [{ instanceId: "table", sourceId: id, stat: "sideQuestProgressPlaced", amount: 1, until: "endOfRound" } as const];
+  const card = flagged(state, id, "progressPlacedHere") ? [] : [{ instanceId: id, sourceId: id, stat: "progressPlacedHere", amount: 1, until: "endOfRound" } as const];
+  return table.length + card.length === 0 ? state : { ...state, modifiers: [...state.modifiers, ...card, ...table] };
 }
 
 /** `amount` progress is about to be placed on the current quest (after the active location and a sponge took theirs): each Orc Grunts in play reduces it by 1 (`questProgressReduced`, 10130:A:2), to 0 at the least. The amount is as it was while no Orc Grunts is in play. */

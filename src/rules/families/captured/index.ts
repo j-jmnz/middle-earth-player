@@ -10,7 +10,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
 import { captureFromDeckVerb, chooseBoonToHand, discardCapturedTop, discardCapturedUnder, prepareCapturedDeck, setAsideCapturedBoons } from "./deck.ts";
 import { joinAnotherPlayer } from "./join.ts";
-import { captureFromHand, captureHeroesFromDeck, discardRescuedExceptItems, rescueRandomUnder } from "./nightmare.ts";
+import { captureFromHand, captureHeroesFromDeck, captureLowestThreatHero, discardRescuedExceptItems, rescueRandomUnder, rescueUnder } from "./nightmare.ts";
 import { attachBoonsOfSubject, captureAttachments, capturePicked, capturingAttack, engageSelfWithPicked, putCapturedIntoPlay } from "./play.ts";
 import { capturedAmount, capturedHolds, capturedPool } from "./values.ts";
 
@@ -50,6 +50,10 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return rescueRandomUnder(state, instruction, focus, ctx, steps);
     case "CaptureFromHand":
       return captureFromHand(state, instruction, focus, ctx);
+    case "CaptureLowestThreatHero":
+      return captureLowestThreatHero(state, instruction, focus, ctx, steps);
+    case "RescueUnder":
+      return rescueUnder(state, focus);
     case "DiscardRescuedExceptItems":
       return discardRescuedExceptItems(state, ctx);
     case "AttachHeroBoons":
@@ -63,7 +67,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "captured",
-  verbs: ["Capture", "InEveryArea", "PrepareCapturedDeck", "SetAsideCapturedBoons", "CaptureHeroesFromDeck", "RescueRandomUnder", "CaptureFromHand", "DiscardRescuedExceptItems", "CaptureFromDeck", "CapturePicked", "CaptureAttachments", "CaptureInsteadOfDamage", "PutCapturedIntoPlay", "DiscardCapturedUnder", "DiscardCapturedTop", "EngageSelfWithPicked", "JoinAnotherPlayer", "AttachHeroBoons", "RecordStolenCards", "ChooseBoonToHand"],
+  verbs: ["Capture", "InEveryArea", "PrepareCapturedDeck", "SetAsideCapturedBoons", "CaptureHeroesFromDeck", "RescueRandomUnder", "CaptureFromHand", "DiscardRescuedExceptItems", "CaptureLowestThreatHero", "RescueUnder", "CaptureFromDeck", "CapturePicked", "CaptureAttachments", "CaptureInsteadOfDamage", "PutCapturedIntoPlay", "DiscardCapturedUnder", "DiscardCapturedTop", "EngageSelfWithPicked", "JoinAnotherPlayer", "AttachHeroBoons", "RecordStolenCards", "ChooseBoonToHand"],
   run,
   // Joining another player's staging area changes the areas themselves (join.ts).
   wholeState: ["JoinAnotherPlayer"],

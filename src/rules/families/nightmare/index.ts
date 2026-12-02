@@ -34,6 +34,7 @@ import { damageOncePerRound } from "./damage-once.ts";
 import { enemiesInPlay, excessToRanger, moveProgressToSelf, returnFromDiscardEngaged } from "./hon-verbs.ts";
 import { listenerInPlay } from "./guards.ts";
 import { damageCostUnpayable } from "./travel.ts";
+import { discardUntilSafeGuard, safeTravelStep } from "./safe-steps.ts";
 import { seatThreat } from "../play/hooks.ts";
 import { markPicked } from "../play/refs.ts";
 import { lastPicked } from "../../interpret/player-verbs.ts";
@@ -55,6 +56,10 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return damageOncePerRound(state, instruction, focus, ctx, steps);
     case "SearchToStaging":
       return searchToStaging(state, instruction.code, ctx, instruction.deckOnly === true, instruction.noVictory === true);
+    case "SafeTravelCost":
+      return safeTravelStep(state, instruction, ctx, steps);
+    case "DiscardUntilSafeGuard":
+      return discardUntilSafeGuard(state, focus, ctx, steps);
     case "AttackActor":
       return attackActor(state, focus, ctx, steps, instruction.anywhere === true);
     case "AttachToDamagedDefender":
@@ -345,4 +350,4 @@ function pickMost(
   return markPicked(state, chosen ?? "");
 }
 
-export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "PickHighestDefense", "MoveProgressToSelf", "ReturnFromDiscardEngaged", "ExcessToRanger", "DealRevealedAsShadow", "PutCopiesOnPileBottom"], run, travel: { unpayable: damageCostUnpayable } };
+export const manifest: RulesFamily = { name: "nightmare", verbs: ["StrikeUndefended", "DiscardAlliesToCost", "AttachToQuest", "SearchToStaging", "AttackActor", "AttachToDamagedDefender", "NotCanceledBy", "SetAsideFromDeck", "EngageSetAside", "PickLowestEngagement", "PickHighestThreat", "PickDiscardTop", "DealShadowFromDiscard", "EngageSeatWith", "PickMostHitPoints", "AttackOthersUndefended", "RemoveEnemyDamage", "MoveDamageTo", "TakeMorePrisoners", "TakeHeroPrisoner", "ReturnToStage", "EngageOutOfPlay", "MoveResourceFromHeroes", "PlaceResourceTokens", "DamageOncePerRound", "PickHighestDefense", "MoveProgressToSelf", "ReturnFromDiscardEngaged", "ExcessToRanger", "DealRevealedAsShadow", "PutCopiesOnPileBottom", "SafeTravelCost", "DiscardUntilSafeGuard"], run, travel: { unpayable: damageCostUnpayable } };

@@ -120,6 +120,13 @@ const VERBS = [
   // Setup: `count` copies of the card with this code (the players in the game, `{ players: true }`) go from the encounter deck or the set-aside cards to the bottom of the named deck, facedown, one at a time as PutOnPileBottom does ("Place 1 Southron Warrior per player facedown under The Cross-roads",
   // 907101:A:2); fewer copies than that move what there are, and a game that dealt no such deck changes nothing. The shuffle that follows is the record's (ShufflePile).
   z.strictObject({ verb: z.literal("PutCopiesOnPileBottom"), pile: pileNameSchema, code: z.string().min(1), count: positiveAmountSchema, ...when }),
+  // The extra Travel cost a card in play puts on traveling to a location with the Safe keyword ("As an additional cost to travel to a safe location, one player must engage Hoarwell River Serpent", 904203:A:1; "Giant Beetle makes an immediate attack against the engaged player", 904205:A:1; "each player must spend
+  // 1 resource", 904207:A:1). A constant marker on the card (`cost`: `engage` the card from the staging area by a player the first player chooses, `attack` the player it is engaged with, `spend` `amount` resources from each player's heroes); the game builds the cost's steps from these markers
+  // when the players travel (families/nightmare/safe-travel.ts, read by grantedTravel), each step carrying the card it is for (`cardId`, engine use). The verb does nothing when a record runs it.
+  z.strictObject({ verb: z.literal("SafeTravelCost"), cost: z.enum(["engage", "attack", "spend"]), amount: z.number().int().positive().optional(), cardId: z.string().min(1).optional(), ...when }),
+  // The actor discards cards from the top of the encounter deck until a location with the Safe keyword is discarded, takes it out of the discard pile and adds it to the staging area, guarded by the side quest that was newest in the staging area (the side quest a stage just revealed: "attach that location to the newly
+  // revealed side quest, as a guarded objective", 904201:A:2); with no side quest in the staging area it is added unguarded. The deck is not refilled: with no safe location in it the effect stops at the empty deck.
+  z.strictObject({ verb: z.literal("DiscardUntilSafeGuard"), ...when }),
 ] as const;
 
 const TRIGGERS = [
@@ -176,6 +183,8 @@ const FLAGS = [
   "remembersArea",
   // On "table": the Time objective cannot flip to Daybreak ("The Time objective cannot flip to Daybreak" while Make a Stand is in play, 904007:A:1). Read by flipTimeObjective (rules/families/angmar/day-night.ts).
   "cannotFlipToDaybreak",
+  // On "table": the cards in each player's discard pile cannot leave it, by any effect ("cards in each player's discard pile cannot leave that discard pile", 904204:A:2). Unlike the Dike's `discardLocked` (player card effects only) it bars every effect. Read with `heroesDiscardLocked` (rules/families/nightmare/pick.ts).
+  "allDiscardsLocked",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

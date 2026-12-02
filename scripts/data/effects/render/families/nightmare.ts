@@ -4,6 +4,13 @@ import { cardRef } from "../amounts.ts";
 import { str } from "../kit.ts";
 
 export const NIGHTMARE_TEMPLATES: Templates = {
+  SafeTravelCost: (i, ctx) => ({
+    text: i.cardId == null
+      ? `(a marker, the verb does nothing when run) while this card is in play, traveling to a location with the Safe keyword costs one more: ${i.cost === "engage" ? "a player the first player chooses engages this card from the staging area (it is paid when this card is already engaged)" : i.cost === "attack" ? "this card makes an immediate attack against the player it is engaged with, with a shadow card of its own" : i.cost === "spend" ? `each player spends ${amt(i.amount ?? 1, ctx)} resource(s) from their heroes' pools` : str(i.cost)}`
+      : `the Travel cost of the card with id ${str(i.cardId)}: ${i.cost === "engage" ? "the player the last pick chose engages it" : i.cost === "attack" ? "it makes an immediate attack against the player it is engaged with" : str(i.cost)}`,
+    read: ["cost", "amount", "cardId"],
+  }),
+  DiscardUntilSafeGuard: () => ({ text: "the acting player discards cards from the top of the encounter deck until a location with the Safe keyword is discarded (the deck is not refilled); it leaves the discard pile for the staging area, guarded by the side quest that is newest in the staging area (unguarded with none), and nothing is revealed", read: [] }),
   AttackActor: (i) => ({ text: `this enemy attacks the acting player now, as an attack outside the combat phase: from the staging area though it is not engaged, or while it is engaged with them${i.anywhere === true ? " or with another player" : ""}; it is dealt a shadow card of its own (nothing when it is ${i.anywhere === true ? "" : "engaged with another player or "}out of play)`, read: ["anywhere"] }),
   EngageSetAside: (i) => ({ text: `one set-aside copy of the card with code ${str(i.code)} is put into play engaged with the acting player (nothing with no copy set aside)`, read: ["code"] }),
   NotCanceledBy: (i) => ({ text: `(marker, does nothing when run) a Response on a card with the trait ${str(i.trait)} cannot cancel this card's effects`, read: ["trait"] }),
@@ -34,6 +41,8 @@ export const NIGHTMARE_TEMPLATES: Templates = {
 
 export const NIGHTMARE_SAMPLES: Samples = {
   AttackActor: [{ verb: "AttackActor" }, { verb: "AttackActor", anywhere: true }],
+  SafeTravelCost: [{ verb: "SafeTravelCost", cost: "engage" }, { verb: "SafeTravelCost", cost: "attack", cardId: "i1" }, { verb: "SafeTravelCost", cost: "spend", amount: 2 }],
+  DiscardUntilSafeGuard: [{ verb: "DiscardUntilSafeGuard" }],
   EngageSetAside: [{ verb: "EngageSetAside", code: "12158" }],
   NotCanceledBy: [{ verb: "NotCanceledBy", trait: "Ring-bearer" }],
   AttachToDamagedDefender: [{ verb: "AttachToDamagedDefender" }],

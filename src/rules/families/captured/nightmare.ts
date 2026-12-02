@@ -4,15 +4,16 @@
 // under a quest card, the enemy or the source, and the cards a rescue put into hands discarded unless they are Items.
 import type { Instruction } from "../../../catalog/boundary.ts";
 
-import { ruleCause } from "../../core/cause.ts";
+import { currentCause, ruleCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { raiseThreat } from "../../core/keywords.ts";
 import { printedOf } from "../../core/printed.ts";
 import { nextUint, shuffleIds } from "../../core/seed.ts";
-import type { ScenarioState } from "../../core/state.ts";
-import { livingSeats, updateCard } from "../../core/state.ts";
+import { livingSeats, updateCard, type ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
+import { askTarget } from "../../windows/choices.ts";
+import { effectData } from "../encounter/moves.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { Focus } from "../index.ts";
 import { currentSideQuest } from "../wilderland/night-quest.ts";
@@ -92,4 +93,22 @@ export function discardRescuedExceptItems(state: ScenarioState, ctx: ReduceConte
     next = updateCard(moveCard(next, id, { zone: "discard", seat: owner }), id, { face: "up" });
   }
   return next;
+}
+
+// CaptureLowestThreatHero: the actor's heroes in play with the lowest printed threat cost; one is captured under the source, the actor choosing among those that tie (asked, or the first when nothing can ask).
+export function captureLowestThreatHero(state: ScenarioState, instruction: Verb<"CaptureLowestThreatHero">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const host = focus.sourceId;
+  const heroes = (state.seats[focus.seat]?.heroes ?? []).filter((id) => state.cards[id]?.zone === "heroes");
+  if (!host || !state.cards[host] || heroes.length === 0) return state;
+  const cost = (id: string): number => printedOf(ctx.cards, state.cards[id]?.code ?? "").threat ?? 0;
+  const lowest = Math.min(...heroes.map(cost));
+  const tied = heroes.filter((id) => cost(id) === lowest);
+  const chosen = focus.chosen != null && tied.includes(focus.chosen) ? focus.chosen : tied.length === 1 || !effectData(state) ? tied[0] : undefined;
+  if (chosen == null) return askTarget(state, { instruction, seat: focus.seat, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, tied);
+  return captureCard(state, chosen, host);
+}
+
+// RescueUnder: every card under the source is rescued at once.
+export function rescueUnder(state: ScenarioState, focus: Focus): ScenarioState {
+  return focus.sourceId ? rescueCards(state, focus.sourceId, capturedUnder(state, focus.sourceId)) : state;
 }

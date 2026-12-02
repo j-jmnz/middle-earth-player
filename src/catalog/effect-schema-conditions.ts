@@ -387,8 +387,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // Every living player is at the source stage, sharing its staging area, or not (`is: false`): "unless each player in the game is at this stage" (148003:B:3). With one shared staging area it holds; false for a stage no player is at. Read by the breaking family.
   z.strictObject({ kind: z.literal("allAtStage"), is: z.boolean() }),
   // The current quest, read by the angmar family: `side` a side quest is the current quest ("If the current quest is a side quest", 09047:A:1), `self` the source is the side quest that is the current quest ("While Orc Rearguard is the current quest", 09023:A:2),
-  // `other` there is a quest card besides the current one that may be chosen to be the current quest (09049:A:2: the main quest card, or an encounter side quest in the staging area).
-  z.strictObject({ kind: z.literal("currentQuest"), is: z.enum(["side", "self", "other"]) }),
+  // `other` there is a quest card besides the current one that may be chosen to be the current quest (09049:A:2: the main quest card, or an encounter side quest in the staging area), `host` the card the source is attached to is the side quest that is the current quest ("While attached quest is the current quest", 904209:A:2).
+  z.strictObject({ kind: z.literal("currentQuest"), is: z.enum(["side", "self", "other", "host"]) }),
   // The current quest card holds 1 or more progress (`some`) or none (`none`) ("While the current quest has 1 or more progress on it", 10099:A:1; "has 0 progress on it", 10099:A:2). Both are false while there is no current quest: the main quest card cannot be it in the quest phase (10094:B:3). Read by the angmar family.
   z.strictObject({ kind: z.literal("currentQuestProgress"), is: z.enum(["some", "none"]) }),
   // The Battle of Five Armies, read by the armies family: every stage in play with one of these codes holds at least its quest points in progress (a stage not in play is not complete), or (`is: false`) not every one does ("Players cannot advance from this stage unless stage 3 and stage 4 are complete", 132076:B:1; hob.multiple-stages-in-play).

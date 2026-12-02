@@ -14,7 +14,7 @@ import { spendablePools } from "../families/costs/verbs.ts";
 import { guardsTitled } from "../families/objectives/pick.ts";
 import { guardianSeat } from "../families/guardian/seats.ts";
 import { joiningStages } from "../families/captured/join.ts";
-import { guardedSafeLocation } from "../families/angmar/safe.ts";
+import { guardedSafeLocation, isSafeLocation } from "../families/angmar/safe.ts";
 import { flightDefenseBarred } from "../families/attack/flight.ts";
 import { isPlayerType, printedOf } from "../core/printed.ts";
 import { flagged, heldAmount, inPlay, livingSeats, type CardInstance, type ScenarioState } from "../core/state.ts";
@@ -27,7 +27,7 @@ const OBJECTIVE_PLAYER_CARD = "objective player card";
 // "Cannot have non-objective attachments" (19038:A:1, 19098:A:1): the same template word, a card type too: only an objective card may attach.
 const OBJECTIVE = "objective";
 
-export type Restriction = { sourceId: string; what: Restrict["what"]; location?: string; guarding?: string; trait?: string; exceptTrait?: string; withResources?: true; exceptBoon?: true; maxWillpower?: number; allies?: boolean; belowSourceHitPoints?: boolean; anyDefender?: true; exceptSelf?: boolean; exceptTitle?: string; unlessControls?: PickSpec; guardian?: true; exceptAlone?: true; engagedPlayer?: true };
+export type Restriction = { sourceId: string; what: Restrict["what"]; location?: string; guarding?: string; trait?: string; exceptTrait?: string; withResources?: true; safeOnly?: true; exceptBoon?: true; maxWillpower?: number; allies?: boolean; belowSourceHitPoints?: boolean; anyDefender?: true; exceptSelf?: boolean; exceptTitle?: string; unlessControls?: PickSpec; guardian?: true; exceptAlone?: true; engagedPlayer?: true };
 
 // Rules from constant effects that forbid something. The question names what is being asked about, and
 // each record names the card it came from, so a caller can tell whose rule it is.
@@ -58,6 +58,7 @@ function scanRestricted(state: ScenarioState, ctx: ReduceContext, what: Restrict
       ...(instruction.trait ? { trait: instruction.trait } : {}),
       ...(instruction.exceptTrait ? { exceptTrait: instruction.exceptTrait } : {}),
       ...(instruction.withResources ? { withResources: true as const } : {}),
+      ...(instruction.safeOnly ? { safeOnly: true as const } : {}),
       ...(instruction.exceptBoon ? { exceptBoon: true as const } : {}),
       ...(instruction.maxWillpower != null ? { maxWillpower: instruction.maxWillpower } : {}),
       ...(instruction.allies ? { allies: true } : {}),
@@ -85,6 +86,8 @@ export function travelBlocked(state: ScenarioState, ctx: ReduceContext, location
     if (rule.exceptSelf) return rule.sourceId !== locationId;
     // Every location without this title (City Street, 05038:A:2: another copy of the title may be travelled to).
     if (rule.exceptTitle != null) return printedOf(ctx.cards, location?.code ?? "").name !== rule.exceptTitle;
+    // Every location with the Safe keyword (Scavenging Stone-troll, 904204:A:1).
+    if (rule.safeOnly) return isSafeLocation(state, locationId, ctx);
     // Every location that holds a resource (A Fork in the Road, 51003:B:2).
     if (rule.withResources) return (location?.resources ?? 0) > 0;
     // Every location with a trait (Grond's, 145044:A:1 and the Gate's kin).
@@ -139,7 +142,7 @@ export function travelCostUnpayable(state: ScenarioState, ctx: ReduceContext, lo
   const code = location?.code;
   if (code == null) return false;
   // Only the Travel effect of the side the location shows counts: the Temple of the Deceived side of a map location prints one that its other side does not (12068:B:3).
-  const instructions = [...(location ? recordsOfFace(location, ctx.effects.filter((effect) => effect.cardCode === code)) : []).filter((effect) => effect.timing === "travel").flatMap((effect) => effect.instructions), ...grantedTravel(state, locationId)];
+  const instructions = [...(location ? recordsOfFace(location, ctx.effects.filter((effect) => effect.cardCode === code)) : []).filter((effect) => effect.timing === "travel").flatMap((effect) => effect.instructions), ...grantedTravel(state, locationId, ctx)];
   return instructions.some((instruction) => {
       // A cost line that is gated (`when`) is owed only while its condition holds: Fisherman's Dock's exhaust is owed with 1 active location (50223:A:2).
       if ("when" in instruction && instruction.when != null && !holds(state, instruction.when, { actor: payer, sourceId: locationId, returned: 0 }, ctx)) return false;

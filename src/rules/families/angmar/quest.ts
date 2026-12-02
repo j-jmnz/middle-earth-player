@@ -76,6 +76,8 @@ export function currentQuestHolds(state: ScenarioState, condition: Condition, sc
   const side = currentSideQuest(state);
   if (condition.is === "side") return side != null;
   if (condition.is === "self") return side != null && side === scope.sourceId && flagged(state, side, "currentQuest");
+  // The card the source is attached to is the current side quest ("While attached quest is the current quest", 904209:A:2).
+  if (condition.is === "host") return side != null && scope.sourceId != null && state.cards[scope.sourceId]?.host === side;
   return choosable(state, ctx).some((id) => id !== currentQuestCard(state));
 }
 
