@@ -183,5 +183,77 @@
     "dragnNormal": "Q04.9",
     "dragnEasy": "E04.9",
     "hobSlug": "The-Antlered-Crown"
+  },
+  "nightmare": {
+    "setupCard": "903601",
+    "removed": [
+      {
+        "code": "07042",
+        "copies": 1,
+        "pile": "setAside"
+      },
+      {
+        "code": "07043",
+        "copies": 2,
+        "pile": "setAside"
+      },
+      {
+        "code": "07048",
+        "copies": 1,
+        "pile": "setAside"
+      },
+      {
+        "code": "08154",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "08155",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "08161",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "903602",
+        "copies": 2,
+        "pile": "encounterDeck2"
+      },
+      {
+        "code": "903603",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "903604",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903605",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "903606",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903607",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903608",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }
