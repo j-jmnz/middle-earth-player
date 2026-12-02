@@ -12,6 +12,7 @@ import { pushCardEffects } from "../../../rules/interpret/effect-frames.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { announceStageRevealed } from "../../../rules/families/nightmare/setup.ts";
 import { defeatSideQuest, placeOnSideQuest } from "../../../rules/families/sidequests/quest.ts";
+import { defeatingRecords } from "../../../rules/families/sidequests/defeating.ts";
 import { noteProgressPlaced } from "../../../rules/families/angmar/progress.ts";
 import { finish, idOf, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 
@@ -132,6 +133,20 @@ describe("Across the Ettenmoors Nightmare cards that need a game moment", () => 
     const run = defeatSideQuest(full, quest, t.ctx, []);
     expect(run.cards[quest]?.zone).toBe("victory");
     expect(run.seats[0].hand).toHaveLength(0);
+  });
+
+  it("904210:A:3 a questDefeating record runs only when its condition holds and needs no answer", () => {
+    const t = at({ staging: [ISOLATED] });
+    const quest = idOf(t.state, ISOLATED);
+    expect(defeatingRecords(t.state, quest, t.ctx).map((effect) => effect.id)).toEqual(["904210:forced:1"]);
+    const base = t.ctx.effects.find((effect) => effect.id === "904210:forced:1");
+    expect(base).toBeDefined();
+    if (!base) return;
+    const variant = (id: string, change: object) => ({ ...base, id, ...change }) as typeof base;
+    const closed = variant("closed", { condition: { kind: "phase", is: "Combat" } });
+    const asking = variant("asking", { instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "Draw", amount: 1 }] });
+    const ctx = { ...t.ctx, effects: [...t.ctx.effects, closed, asking] };
+    expect(defeatingRecords(t.state, quest, ctx).map((effect) => effect.id)).toEqual(["904210:forced:1"]);
   });
 
   it("904211:A:1 a player with one hero puts it under the card and stays in the game", () => {

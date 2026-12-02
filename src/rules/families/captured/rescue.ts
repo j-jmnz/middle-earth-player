@@ -4,11 +4,12 @@
 // owner, ready and with no tokens; the permanent boons it held when it was put into the captured deck wait set aside until it is back (`heroBoons`). One "captured cards rescued" occurrence announces every card one effect rescued, whatever
 // the number (the host is its subject), so Jailor Gornákh and Dungeon Guard answer once. A rescue changes no threat.
 import type { ScenarioState } from "../../core/state.ts";
-import { livingSeats, updateCard } from "../../core/state.ts";
+import { updateCard } from "../../core/state.ts";
 import { attachTo, moveCard } from "../../core/zones.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { nextUint } from "../../core/seed.ts";
 import { areaHeadOf, firstOfArea } from "../breaking/areas.ts";
+import { turnOrder } from "../smaug/cards.ts";
 import { capturedUnder } from "./pile.ts";
 
 // The permanent boons set aside for the hero come back attached to it, in the order they were set aside (10174:B:2, the campaign card's record answering `heroEnteredPlay`): the Campaign Log's boons of that character.
@@ -56,9 +57,7 @@ export function rescueCards(state: ScenarioState, host: string, ids: readonly st
     all.push(id);
   }
   // First player first (rr.first-player): the order of the players a rescue is about.
-  const seats = livingSeats(next);
-  const from = Math.max(0, seats.indexOf(next.firstPlayer));
-  const rescuedOwners = [...seats.slice(from), ...seats.slice(0, from)].filter((seat) => owners.has(seat));
+  const rescuedOwners = turnOrder(next).filter((seat) => owners.has(seat));
   // The event is about the first player of the area the host was in (mec108.create-staging-area): that player answers its Response.
   // What the Nightmare cards read of the rescue (the owners Jailor attacks, the cards the Vault discards) is kept only while a Nightmare setup card is in the game, so every other game's state stays as it was.
   const nightmare = Object.values(next.cards).some((card) => card.zone === "nightmare");
