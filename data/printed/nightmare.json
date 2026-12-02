@@ -16539,6 +16539,608 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "905801",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Qoe-RjmJ58VvuSn68wEURf30UY2a182X&export=download&confirm=t",
+    "sha256": "893256c4514aae317c2c2493f967f7f97c637c88c0ba4abcda7503fc9e364e31"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Setup: Each player gives 1 poison to a hero he controls."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905801",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1SFyA7R7Mh8ZjqTM67L0v7Mrtu5yePsjG&export=download&confirm=t",
+    "sha256": "4267ebf79bcd48bca884e6a1dd7f93ed3743e274d03d0567f0a4450861469583"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Flies and Spiders scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Dark Bats",
+    "3x Hidden Path",
+    "2x Fighting Among Friends",
+    "5x Wicked Spider",
+    "1x Fat Spider",
+    "1x Giant Web",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Flies and Spiders encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flies-and-spiders.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flies-and-spiders.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flies-and-spiders.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flies-and-spiders.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flies-and-spiders.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flies-and-spiders.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flies-and-spiders.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flies-and-spiders.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flies-and-spiders.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flies-and-spiders.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905802",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1sf69keqFml8PEHpuU0gTwfajqW-9wDH1&export=download&confirm=t",
+    "sha256": "a20da7a313f764421671e91b389c019be1f9fb2336b90399c8e88f92be7b3a8c"
+   },
+   "lines": [
+    "Venom.",
+    "Attercop gets -1 engagement cost for each poison in play.",
+    "Poisoned characters cannot be declared as attackers or defenders against Attercop."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905803",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1sb79LvuDEw_KcfKnvanGjKMoHOehaq0X&export=download&confirm=t",
+    "sha256": "b61bd03628a75bb6597a3b422b7adba1ec02d55784081deb5ded3cb7b4697602"
+   },
+   "lines": [
+    "Venom.",
+    "Forced: After a character is declared as a defender against Venomous Spider, give it 1 poison.",
+    "Shadow: Give 2 poison to the defending character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905804",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ajYwu9sWIoDw1CUetHg575dM6ly4MpL2&export=download&confirm=t",
+    "sha256": "b82eac6b158a8473753438a24b88b2de4d1daa511825714e089ba88df7296891"
+   },
+   "lines": [
+    "While Dark Colony is the active location, poisoned characters cannot ready.",
+    "Travel: A player at this stage must give 1 poison to a hero he controls to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905805",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Z9CWsQ_0BsuLqsodJ--CCL7n0xwV8FcX&export=download&confirm=t",
+    "sha256": "2a33c40e1f084e10016a7791dd310900a26c31c8e24d50372e67e21e0bcc311b"
+   },
+   "lines": [
+    "X is the number of poison in play.",
+    "Forced: When this location is explored, make 1 hero unconscious.",
+    "Shadow: Attacking enemy gets +1 Attack for each poisoned character you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905806",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ft3xIihwOL0nXkYNZFQEWII6_xTgiXtd&export=download&confirm=t",
+    "sha256": "c80c730c56b65a1ca1b46f77916f98a1203139a2d4e717a5e9c4700a41faf183"
+   },
+   "lines": [
+    "While Patch of Midnight is the active location, treat the text box of each poisoned character as if it were blank (except for Traits).",
+    "Shadow: Raise your threat by 1 for each poisoned character you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905807",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1jJGTGIkXJPz-D9JbAumGwWYOCosBmmaC&export=download&confirm=t",
+    "sha256": "b021a17a9465b001363094fde740882bd8caf0be0bfc43aca5999e1d90c438fc"
+   },
+   "lines": [
+    "When Revealed: Each player must either give 1 poison to each hero he controls, or reveal an encounter card.",
+    "Shadow: Attacking enemy makes an additional attack against the defending player after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905808",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1PtI6_amKYERBE0g4xlswZLHZoSRcZ4C0&export=download&confirm=t",
+    "sha256": "a6c5c6d723ea051a7941654967706b9b7a95154d89cdd081057a8cd398ccbbae"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Attach to a hero that is not unconscious. (Counts as a Condition attachment with the text: \"Limit 1 per hero. Forced: At the end of the refresh phase, give attached hero 1 poison. When attached hero becomes unconscious, discard Spider Bite.\")"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905901",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1c7JE0rNA-fBTvF9oboNb_jUATvYJdV35&export=download&confirm=t",
+    "sha256": "1640e8d48622c30cba5575878f683384810921e9ac4ddfec9ab1a5c3cb247d02"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "While there is at least 1 card stacked underneath The Lonely Mountain, the players cannot advance to stage 3.",
+    "Smaug the Magnificent cannot take damage unless A Bare Patch is attached to him."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905901",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1W4W3j9bunpDUKEhQj72qSPFlfPowhTGl&export=download&confirm=t",
+    "sha256": "4aa32c4633e09d40e9107dfde47a07ffbc578675c81402835b7c5ea1b43643b0"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Lonely Mountain scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Dark Bats",
+    "2x Fighting Among Friends",
+    "3x Western Slopes",
+    "2x Secret Entrance",
+    "4x Belching Fire",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Lonely Mountain encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-lonely-mountain.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-lonely-mountain.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-lonely-mountain.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-lonely-mountain.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-lonely-mountain.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-lonely-mountain.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-lonely-mountain.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-lonely-mountain.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-lonely-mountain.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905902",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1dufQzucTIoAErjMfIsnGU9opRF06KJuM&export=download&confirm=t",
+    "sha256": "586187a9e97d1a0ae5c21d2689ca615eac4acedb24f4979b9f3e01f40fd9af64"
+   },
+   "lines": [
+    "Forced: When Erebor Bats attacks, the defending player discards 1 random card from his hand.",
+    "Burgle: The first player shuffles his deck and reveals the top card. He may discard 2 cards from his hand that match the revealed card's cost and type."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905903",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Ffsc8tYJxezvCvH-yACvMODJBxzIQZDy&export=download&confirm=t",
+    "sha256": "42d4b5fd979ad23ea667a97e9cdcf57f3056aa810c7088b171dba79149630959"
+   },
+   "lines": [
+    "Forced: After a player fails a burgle attempt, each player raises his threat by 2.",
+    "Travel: Exhaust Bilbo Baggins and spend 1 Baggins resource to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905904",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=10IM_OptviA-Gp05dBgnv5VRcQp9zp-Jm&export=download&confirm=t",
+    "sha256": "e2e93da60e608e8c6a0169187a41363a904313cf353e835351adaebfece77fbc"
+   },
+   "lines": [
+    "Forced: At the end of the planning phase, each player who played at least 1 ally this phase must raise his threat by 1.",
+    "Shadow: Attacking enemy gets +2 Attack. If this attack destroys a character, raise each player's threat by 3."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905905",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1B1y7-N13Me0l1VzxEg1KGOy-4m8I2V6Z&export=download&confirm=t",
+    "sha256": "06591f4e5863a7897469aa9db6badc916be036c26502572b17c47a8aa06ce69c"
+   },
+   "lines": [
+    "Forced: When the Front Gate is explored, each Dragon enemy in play makes an attack against the first player. (Deal and resolve a shadow card for this attack.)",
+    "Burgle: The first player shuffles his deck and reveals the top card. He may discard 3 cards from his hand that match the revealed card's cost."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905906",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1K_HqATD4nFP_ZuuBrJEe8GRPHCQs0MEF&export=download&confirm=t",
+    "sha256": "36fe04761e14e3f624197faf8ce98ea74f497adb383e87dda3b83af57c8e5845"
+   },
+   "lines": [
+    "Doomed 1.",
+    "When Revealed: Each Dragon enemy in play makes an immediate attack against each player in turn order. Do not deal shadow cards for these attacks. For each character that is destroyed by one of these attacks, place 1 progress on each Dragon enemy in play."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905907",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1guAyATmVnMl2umSvPQchjZEIIamZHINp&export=download&confirm=t",
+    "sha256": "d4ea9f92aa3638dda45c0ab5465bd620dab619e9027018c242281bac9ef6cb25"
+   },
+   "lines": [
+    "Doomed 1.",
+    "When Revealed: Each player raises his threat by 1 for each attachment attached to a character he controls.",
+    "Burgle: The first player shuffles his deck and reveals the top card. He may discard 1 card from his hand that matches the revealed card's sphere, type, and cost."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906001",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1dfZxdLNdJoYcA-KJNRr_nHoU6ZcMb4UZ&export=download&confirm=t",
+    "sha256": "07a3d4b56a968898a0b60b6c7bfc470e1f20de8b2b90d6d292394467832db7da"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "While the players are at stage 5b, this card gains: \"Forced: When the players are instructed to remove any amount of progress from a quest stage, place 1 progress here instead.\"",
+    "If there are X progress tokens here, the players lose the game. X depends on the number of players in the game:",
+    "1 player: X equals 5",
+    "2 players: X equals 7",
+    "3 players: X equals 9",
+    "4 players: X equals 11"
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906001",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1EYnzyJ_yWXFC_2wahXPnYSuubVW-aeHJ&export=download&confirm=t",
+    "sha256": "eca73cdd6ce3e5b6ce34519789c8102720def2785e2e3a3874623453b341fe52"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Battle of Five Armies scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Dark Bats",
+    "3x Hidden Path",
+    "2x Fighting Among Friends",
+    "1x Vanguard of Bolg",
+    "1x Ravenous Warg",
+    "4x Gundabad Climber",
+    "3x Gundabad Wolf Rider",
+    "1x Misty Mountain Eagle",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Battle of Five Armies encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-battle-of-five-armies.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906002",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1qd4be3D6DfSLM9NDtlOAQ3NUdVD8vnZO&export=download&confirm=t",
+    "sha256": "949445d1ad7f782974522ea81aabdfe678b93531f72a9b86a51a95c2ee297cc0"
+   },
+   "lines": [
+    "Forced: After Great Warg attacks and destroys a character, remove all progress from the current quest.",
+    "Shadow: Defending player discards 1 attachment he controls."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906003",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1cK6BhirlQm1gNdvsflklH9edBHknx6B8&export=download&confirm=t",
+    "sha256": "c3dc5d5034e1ae677fec992aed4ef5bd7584363e4a22a50e59677797464816f9"
+   },
+   "lines": [
+    "Forced: When Frenzied Warg-Rider attacks, remove 1 progress from each quest stage.",
+    "Shadow: Deal 1 damage to the defending character (2 damage instead if the current quest has no progress on it)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906004",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1jVyw70CbfCwasun-50uiI-gzHE3zi2ib&export=download&confirm=t",
+    "sha256": "bc404faf3278522ec5308e485a794ba89e70b2e54ad06ba7e9faf6bb88f35652"
+   },
+   "lines": [
+    "Cannot be optionally engaged.",
+    "Forced: At the end of the round, if Gundabad Elite is in the staging area, either remove 2 progress from the current quest, or Gundabad Elite makes an attack against the first player."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906005",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1C4pR0Zw1VYTTeh37kySWanXK-y_E8rmP&export=download&confirm=t",
+    "sha256": "8e1b5889e0a015f073c305fdf07e813b1ce6e2fd8031c6650ebb56940a796e3f"
+   },
+   "lines": [
+    "Forced: At the end of the round, each player assigns X damage among heroes he controls. X is the number of quest stages with no progress on them.",
+    "Travel: The players (as a group) exhaust X characters. X is the number of quest stages with no progress on them."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906006",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1SSUdYZ84I2f5VUReX8vFB2C5Q88S1_41&export=download&confirm=t",
+    "sha256": "b032123bfbc36d26a83f83f2f05cfc5d81cc260ba11436dac847b70989510beb"
+   },
+   "lines": [
+    "Forced: At the end of the round, raise each player's threat by 1 for each quest stage with no progress on it.",
+    "Shadow: Until the end of the phase, attacking enemy gets +1 Defense for each quest stage with no progress on it."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906007",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1fDTYsLyIKtB93gWwBRLGPoz7hzb2lgfZ&export=download&confirm=t",
+    "sha256": "bc7664c315b03627b3ce3b40a8dd44fdca80041bda74976292bff4377c823194"
+   },
+   "lines": [
+    "When Revealed: Bolg makes an attack against each player in turn order. If at least 1 character is destroyed by one of these attacks, the players cannot place progress on the current quest this round.",
+    "Shadow: Attacking enemy gets +2 Attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }
