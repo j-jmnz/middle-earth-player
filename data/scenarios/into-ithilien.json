@@ -159,5 +159,82 @@
     "dragnNormal": "Q03.2",
     "dragnEasy": "E03.2",
     "hobSlug": "Into-Ithilien"
+  },
+  "nightmare": {
+    "setupCard": "902001",
+    "removed": [
+      {
+        "code": "05029",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "05046",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "05047",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "05050",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "05051",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "05052",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "902002",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902003",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902004",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902005",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902006",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902007",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902008",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902009",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }
