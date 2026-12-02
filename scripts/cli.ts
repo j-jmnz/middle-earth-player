@@ -90,6 +90,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
   webapp: {
     build: { steps: [{ script: "webapp/build.ts" }], about: "assets and the web export with Cloudflare's headers, manifest, page list, ignore file and service worker, in webapp/build/web (--skip-assets, --optional, --skip-export, --e2e for the seeded export the smoke plays)" },
     deploy: { steps: [{ script: "webapp/deploy.ts" }], about: "puts a built export on Cloudflare: the files over the asset limit into the target's R2 bucket by SHA-256, then wrangler deploy (--target test|production, --dir, --dry-run); only release.yml deploys the public site" },
+    gate: { steps: [{ script: "webapp/deploy-gate.ts" }], about: "says whether a release may deploy the public site: only the highest released version may (--tag, writes deploy=true|false to GITHUB_OUTPUT)" },
     smoke: { steps: [{ script: "checks/webapp-smoke.ts" }], about: "checks a built export in Chromium, served as Cloudflare serves it: isolation, the service worker, offline play, one page at a time, an update (--dir <folder>, --url <deployed origin>)" },
   },
   browser: {

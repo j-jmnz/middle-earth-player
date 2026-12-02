@@ -94,3 +94,22 @@ export function branchProblem(branch: string, next: Version): string | undefined
   if (Number(match[2]) !== next.major || Number(match[3]) !== next.minor) return `${branch} only cuts v${match[2]}.${match[3]}.x patches, not ${tagOf(next)}`;
   return undefined;
 }
+
+/** Orders versions by major, minor, then patch: negative when `a` is lower, zero when equal. */
+export function compareVersions(a: Version, b: Version): number {
+  return a.major - b.major || a.minor - b.minor || a.patch - b.patch;
+}
+
+/**
+ * Whether `tag` is the highest released version among `tags` (the tags of the repository; a name that is no release tag is
+ * ignored). The public site only ever takes the highest release, so a patch cut from a release branch after `main` shipped
+ * a higher version, and a rerun of an older release's deploy, never put an older build on it (docs/releasing.md, Web app).
+ */
+export function isHighestRelease(tag: string, tags: readonly string[]): boolean {
+  const version = parseTag(tag);
+  if (!version) return false;
+  return tags.every((other) => {
+    const parsed = parseTag(other);
+    return !parsed || compareVersions(parsed, version) <= 0;
+  });
+}

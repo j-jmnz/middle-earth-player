@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { branchProblem, bumpOf, nextVersion, parseCommit, parseTag, tagOf, type Change } from "./version.ts";
+import { branchProblem, bumpOf, isHighestRelease, nextVersion, parseCommit, parseTag, tagOf, type Change } from "./version.ts";
 
 const change = (subject: string, body = ""): Change => parseCommit(subject, body);
 
@@ -51,5 +51,24 @@ describe("release versions (docs/agents/release-standards.md, Versioning)", () =
     expect(branchProblem("release/v0.3", { major: 0, minor: 3, patch: 3 })).toBeUndefined();
     expect(branchProblem("release/v0.3", { major: 0, minor: 4, patch: 0 })).toBeDefined();
     expect(branchProblem("fix/staging-attacks", { major: 0, minor: 4, patch: 0 })).toBeDefined();
+  });
+});
+
+describe("the public site takes the highest release only (docs/releasing.md, Web app)", () => {
+  const tags = ["v0.3.0", "v0.4.0", "v0.4.1", "v0.10.0", "release/v0.3", "latest"];
+
+  it("accepts the highest version, compared as numbers", () => {
+    expect(isHighestRelease("v0.10.0", tags)).toBe(true);
+    expect(isHighestRelease("v1.0.0", tags)).toBe(true);
+  });
+
+  it("refuses a patch of an older line and a rerun of an older release", () => {
+    expect(isHighestRelease("v0.3.1", tags)).toBe(false);
+    expect(isHighestRelease("v0.4.1", tags)).toBe(false);
+  });
+
+  it("accepts the only release, and refuses a name that is no release tag", () => {
+    expect(isHighestRelease("v0.1.0", ["v0.1.0"])).toBe(true);
+    expect(isHighestRelease("main", tags)).toBe(false);
   });
 });

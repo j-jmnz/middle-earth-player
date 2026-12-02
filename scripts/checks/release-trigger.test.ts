@@ -231,11 +231,36 @@ describe("release.yml web app jobs", () => {
     expect(webapp).toMatch(/name: Deploy to the test site\n\s+if: \$\{\{ inputs\.dry_run && needs\.plan\.outputs\.webapp_cloudflare == 'true' \}\}/);
   });
 
-  it("says in the release when the web app was not updated, and again when a rerun updated it", () => {
-    expect(deploy).toMatch(/if: \$\{\{ failure\(\) \}\}[\s\S]*mark-webapp\.sh failed/);
-    expect(deploy).toMatch(/if: \$\{\{ success\(\) \}\}[\s\S]*mark-webapp\.sh ok/);
+  it("deploys only the highest released version, and says so in the notes when it does not", () => {
+    expect(deploy).toMatch(/git fetch --tags/);
+    expect(deploy).toMatch(/id: gate[\s\S]*pnpm --silent webapp gate --tag "\$TAG"/);
+    // Every step after the gate waits for its answer; the skipped branch writes the line instead.
+    const steps = deploy.slice(deploy.indexOf("id: gate")).split("\n      - ").slice(1);
+    for (const part of ["Install the browsers", "actions/download-artifact", "Deploy to the public site", "Check the public site in Chromium and WebKit"]) {
+      const step = steps.find((text) => text.includes(part)) ?? "";
+      expect(step, part).toContain("steps.gate.outputs.deploy == 'true'");
+    }
+    expect(deploy).toMatch(/steps\.gate\.outputs\.deploy != 'true'[\s\S]*mark-webapp\.sh skipped/);
+    expect(deploy).toMatch(/success\(\) && steps\.gate\.outputs\.deploy == 'true'[\s\S]*mark-webapp\.sh ok/);
     expect(deploy).toContain("contents: write");
     expect(all.get("publish")).toContain('webapp=(--webapp)');
+  });
+
+  it("says in the release when the web app was not updated, whichever web app job failed or was cancelled", () => {
+    const notes = all.get("webapp-notes") ?? "";
+    const cond = /^\s*if: (.*)$/m.exec(notes)?.[1] ?? "";
+    expect(notes).toMatch(/needs: \[plan, webapp, publish, webapp-deploy\]/);
+    for (const part of ["always()", "!inputs.dry_run", "needs.plan.outputs.webapp_cloudflare == 'true'", "needs.publish.result == 'success'", "needs.webapp.result != 'success'", "needs.webapp-deploy.result != 'success'"]) expect(cond, part).toContain(part);
+    expect(notes).toContain("mark-webapp.sh failed");
+    expect(notes).toContain("contents: write");
+    expect(notes).not.toMatch(/CLOUDFLARE_/);
+  });
+
+  it("keeps the not-updated line when the desktop files are added and the notes are written again", () => {
+    const add = readFileSync(path.join(ROOT, ".github", "scripts", "add-desktop.sh"), "utf8");
+    expect(add).toMatch(/mark-webapp\.sh keep "\$RUNNER_TEMP\/notes\.md"\n.*gh release edit "\$TAG" --notes-file "\$RUNNER_TEMP\/notes\.md"/);
+    const mark = readFileSync(path.join(ROOT, ".github", "scripts", "mark-webapp.sh"), "utf8");
+    expect(mark).toContain('"$1" = keep');
   });
 
   it("reads the Cloudflare secrets in the plan, the two web app jobs and the add-desktop notes only", () => {
