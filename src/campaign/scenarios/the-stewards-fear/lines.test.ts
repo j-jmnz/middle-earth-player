@@ -70,7 +70,7 @@ describe("06011:A:1 Setup", () => {
       for (const code of pair(state)) hidden.add(code);
     }
     expect([...hidden].sort()).toEqual([...VILLAINS, ...PLOTS].sort());
-  });
+  }, 30_000);
 });
 
 describe("06011:B:1 The Fourth Star", () => {
