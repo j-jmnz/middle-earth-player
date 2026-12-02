@@ -32,7 +32,7 @@ const resourcePhase = (code: string, line: string, instructions: Instruction[]):
 const SHUFFLED: Instruction = { verb: "ShuffleEncounterDeck" };
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
-  // 903001 Into Fangorn Nightmare (setup card). Setup (the setup card's Setup, before stage 1A's own): each player searches the encounter deck, not the discard pile, for a Huorn enemy and puts it into play engaged with him, unrevealed (he may find none); the deck is shuffled. The players cannot
+  // 903001 Into Fangorn Nightmare (setup card). Setup (a frame of the setup card's Setup that resolves after stage 1A's own Setup and its reveals): each player searches the encounter deck, not the discard pile, for a Huorn enemy and puts it into play engaged with him, unrevealed (he may find none); the deck is shuffled. The players cannot
   // defeat stage 1B or 2B while Edge of Fangorn is outside the victory display: progress still lands on the stage, and it advances when Edge enters the victory display with enough progress there. The Time jump (07065:B:2, 07066:B:2) is no defeat.
   { id: "903001:setup:1", cardCode: "903001", lines: ["903001:A:2"], timing: "setup", instructions: [EACH_PLAYER([{ verb: "SearchMove", type: "enemy", trait: "Huorn", to: "engaged", deckOnly: true }]), SHUFFLED] },
   // One record for each stage that holds the bar: "stage 1B or 2B" (07065, 07066).

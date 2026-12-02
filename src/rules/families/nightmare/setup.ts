@@ -28,6 +28,11 @@ export function nightmareSetup(state: ScenarioState, ctx: ReduceContext, steps: 
     if (card.zone !== "nightmare") continue;
     for (const effect of ctx.effects) {
       if (effect.cardCode !== card.code || effect.timing !== "setup") continue;
+      // A Setup line that acts for each player (Into Fangorn Nightmare, 903001:A:2) is a frame, which resolves once the rest of the Setup has run and the quest card's frames above it have: the players' choices are asked then.
+      if (effect.instructions.some((instruction) => instruction.verb === "ForEachPlayer")) {
+        next = pushCardEffects(next, "setup", card.id, next.firstPlayer, false, [effect], ctx, steps);
+        continue;
+      }
       next = withFrame(next, "setup", card.id, false, (framed) => runEffect(framed, effect, card.id, next.firstPlayer, ctx, steps), steps);
       if (next.failure || next.lost) return next;
     }

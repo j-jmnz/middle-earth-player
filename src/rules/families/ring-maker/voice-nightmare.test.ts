@@ -8,7 +8,7 @@ import { updateCard, type ScenarioState } from "../../core/state.ts";
 import { attachTo, moveCard } from "../../core/zones.ts";
 import { optionalEnemies } from "../../quest/quest.ts";
 import { settle } from "../../engine/machine.ts";
-import { travelCostUnpayable } from "../../interpret/restrictions.ts";
+import { restricted, travelCostUnpayable } from "../../interpret/restrictions.ts";
 import { finish, idOf, idsOf, resolveRecords, run, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { playLimitBars } from "../wilderland/rounds.ts";
 import { hindersInCombat } from "./hinder.ts";
@@ -194,5 +194,24 @@ describe("Tangled Forest, Entwood and Dark Corner of Fangorn (903005:A:1, 903006
     expect(bar(hindered)).toBe(1);
     const free = engaged(["903007"]);
     expect(bar(free)).toBe(0);
+  });
+});
+
+describe("Into Fangorn Nightmare (903001:A:2, 903001:A:3)", () => {
+  it("903001:A:2 each player searches the encounter deck for a Huorn and puts it into play engaged with him", () => {
+    const t = tableFromLayout(FANGORN, { nightmare: "903001", deck: ["filler", "903002", "filler"] });
+    const done = resolveRecords(t.state, t.ctx, "903001", "setup", idOf(t.state, "903001"));
+    expect(done.state.cards[idOf(done.state, "903002")]).toMatchObject({ zone: "engaged", controller: 0 });
+  });
+
+  it("903001:A:3 stage 1B and 2B cannot be defeated while Edge of Fangorn is outside the victory display", () => {
+    for (const stage of ["07065", "07066"]) {
+      const out = tableFromLayout(FANGORN, { nightmare: "903001", stage });
+      expect(restricted(out.state, out.ctx, "advance").some((rule) => out.state.cards[rule.sourceId]?.code === "903001"), stage).toBe(true);
+      const won = tableFromLayout(FANGORN, { nightmare: "903001", stage, victory: ["07032"] });
+      expect(restricted(won.state, won.ctx, "advance").some((rule) => won.state.cards[rule.sourceId]?.code === "903001"), stage).toBe(false);
+    }
+    const third = tableFromLayout(FANGORN, { nightmare: "903001", stage: "07067" });
+    expect(restricted(third.state, third.ctx, "advance").some((rule) => third.state.cards[rule.sourceId]?.code === "903001")).toBe(false);
   });
 });
