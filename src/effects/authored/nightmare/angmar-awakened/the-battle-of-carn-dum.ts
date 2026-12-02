@@ -80,7 +80,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [
       EACH_PLAYER([{ verb: "DiscardFromDeck", amount: 3 }]),
       EACH_PLAYER([{ verb: "DiscardEach", pick: { type: "attachment", control: "you", copyInDiscard: true } }]),
-      { verb: "GainSurge", when: { kind: "noneDiscarded" } },
+      { verb: "GainSurge", when: { kind: "noneDiscarded", fromPlay: true } },
     ],
   },
 
