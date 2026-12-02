@@ -76,6 +76,16 @@ const VERBS = [
   z.strictObject({ verb: z.literal("PlaceDestroyedUnder"), code: z.string().min(1), card: cardRefSchema.optional(), ...when }),
   // "Excess damage dealt by this attack must be placed on the active location, if able" (08131:A:3): a Shadow effect marks the attack in progress: the damage beyond the defender's remaining hit points goes on the active location; with none, it is lost.
   z.strictObject({ verb: z.literal("ExcessToActiveLocation"), ...when }),
+  // The Nightmare decks (docs/scenarios/the-ring-maker/the-dunland-trap.md, Nightmare). "Put the topmost enemy in the discard pile into play engaged with you and deal it a shadow card" (903108:A:2): the enemy that lies highest in the encounter discard pile of any trait enters play engaged with the actor (put into play, not revealed); `dealShadow` deals it a shadow card it keeps for its next attack. Nothing happens with no enemy there.
+  z.strictObject({ verb: z.literal("PutTopmostEnemyFromDiscard"), dealShadow: z.literal(true).optional(), ...when }),
+  // "Each player must discard the top 2 cards from the encounter deck and engage each enemy he discarded in this way" (903308:A:2): each enemy among the cards the running effect's DiscardEncounterTop discarded and still in the discard pile enters play engaged with the actor, in the order discarded.
+  z.strictObject({ verb: z.literal("EngageEachDiscarded"), ...when }),
+  // "Wolf Spirit engages the player who controls Key of the Wolf or is engaged with Wolf's Guardian, if able" (903202:A:2 to 903204:A:2): the source Spirit engages a player who has a hero holding the Key with this animal's Trait or an engaged Guardian with it; the first player chooses between two; nothing happens with none or when the Spirit is engaged with one already.
+  z.strictObject({ verb: z.literal("EngageSeatOfKeyOrGuardian"), animal: z.enum(["Boar", "Wolf", "Raven"]), ...when }),
+  // "Remove each time counter from an enemy in play to travel here" (903205:A:2), a Travel cost: every time counter comes off every enemy in play, one at a time (each removal and each last counter is heard). With no counter on any enemy the cost cannot be paid (rr.cost).
+  z.strictObject({ verb: z.literal("RemoveAllEnemyTime"), ...when }),
+  // "While Dark Pathway is the active location, the first treachery card without the printed surge keyword revealed during the quest phase gains surge" (903306:A:1), a constant marker: the first treachery the encounter deck reveals in a quest phase that prints no surge gains it while the marker holds. Read as the card is revealed (families/ring-maker/nightmare-bars.ts); the run does nothing.
+  z.strictObject({ verb: z.literal("FirstTreacheryWithoutSurgeSurges") }),
 ] as const;
 
 const TRIGGERS = [
@@ -89,6 +99,8 @@ const TRIGGERS = [
   "allThreatZero",
   // After a removal of time counters took any off the current quest (08103:A:3, 08104:A:2, 08105:A:1): once for the whole removal, not for each counter, however it came off (the refresh phase, a card effect). An event about no card; a record hears it only in a game that deals one.
   "timeCountersRemoved",
+  // About an enemy: one time counter came off it (903205:A:1), announced for each counter, only in a game that deals a card whose record hears it. The Forced effect of a card that names the enemy as its subject heals it.
+  "enemyTimeCounterRemoved",
 ] as const;
 
 const FLAGS = [
@@ -114,6 +126,16 @@ const FLAGS = [
   "commitDiscardsRandom",
   // On an Ancient Foundation: it is the copy whose scour effect acts ("this ability does not stack with other copies of Ancient Foundation", 08132:A:1). It is held with `doesNotStack`, so only the oldest copy in play holds it; the scour record's condition reads it.
   "scoursAlone",
+  // On the table, until the end of the round (a Nightmare encounter card's lasting effect): the total Threat in the staging area is higher by the cards in the first player's hand, read live ("X is the number of cards in the first player's hand", 903108:A:1). Read by withStagingThreat (families/attachments/hold.ts).
+  "firstHandThreat",
+  // On a hero (Cursed Burden, 903207:A:2): it cannot attack or defend against an enemy with the Trait of a Key objective attached to it. Read by the combat hooks (families/ring-maker/nightmare-bars.ts).
+  "keyTraitBar",
+  // On the table (Trial of Ancestors, 903208:A:1): a non-unique character cannot attack an enemy that shares a Trait with the current trial's Key objective.
+  "trialKeyBar",
+  // On a City of Spies in the staging area: it is the copy whose Forced effect acts ("this effect does not stack with other copies of City of Spies", 903305:A:1). Held with `doesNotStack`, so only the oldest copy there holds it; the Forced effect's condition reads it.
+  "spiesOnCommit",
+  // On the table until the end of the phase: the first treachery without printed surge of this quest phase was revealed already (Dark Pathway, 903306:A:1).
+  "pathwayNoted",
 ] as const;
 
 export const manifest = { name: "ring-maker", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;
