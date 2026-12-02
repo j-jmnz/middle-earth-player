@@ -161,6 +161,8 @@ const stageSchema = z.strictObject({
   branch: z.array(z.string()).min(2).optional(),
   // The number of stages the first player looks at when this stage is defeated on-course (LookAtStages, 11016:B:3).
   look: z.number().int().min(2).optional(),
+  // The stage looks whatever the heading is: its LookAtStages prints no on-course condition (`anyHeading`, 904603:B:4).
+  lookAny: z.literal(true).optional(),
   // Defeating this stage when the Stormcaller is at this stage number wins the game (CatchUpWins, 12013:B:3).
   catchUp: z.number().int().positive().optional(),
   // The stages defeating this one proceeds to in a random order, each played once: one of `codes` still in the quest deck, else `otherwise`; with `remove` the stage defeated leaves the game (AdvanceToRandomStage, 19048:B:2).

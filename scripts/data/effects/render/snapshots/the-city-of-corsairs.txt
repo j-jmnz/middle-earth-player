@@ -433,4 +433,201 @@ Scenario piles that place cards with no record (quest: 12147 The Coast of Umbar;
       - the acting player assigns the resource tokens on Raider enemy (any player controls) engaged with you damage among the character (you control), one at a time
     - then, if the number of Raider enemy (any player controls) is at most 0 (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
-(rendered pieces: 313 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 905401 The City of Corsairs Nightmare
+
+905401:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+905401:A:2 (front): Forced: When the 'when revealed' effect on stage 2B resolves, also search the encounter deck and discard pile for each copy of Umbar Bridge and each copy of Inspiring Fury and shuffle them into the second encounter deck.
+  905401:forced:1: Forced on the event stageRevealed
+    only if the card the event is about is a card (any player controls) or in the staging area or the active location, named "Fate of the Dream-chaser"
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - every card with code 905405 and 905406 in the encounter deck or its discard pile is marked as carried across to the second encounter deck (a discard-pile card moves to the deck, and the stage's set-aside step keeps the marked cards in it)
+
+905401:A:3 (front): Forced: When the 'when revealed' effect on stage 3A resolves, also search the encounter deck for The Cursed Sword and attach it to the set-aside Captain Sahír.
+  905401:forced:2: Forced after a quest stage is revealed and its When Revealed effects have resolved, a parallel stage that replaces the stage before fires it too; the flip of the opening stage in the Setup does not
+    only if the card the event is about is a card (any player controls) or in the staging area or the active location, named "The Haven of Umbar"
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - every copy of the card with code 905407 in the encounter deck (not its discard pile) is set aside, out of play
+  905401:forced:3: Forced on the event encounterEnteredPlay (heard about enemy (any player controls) or in the staging area, named "Captain Sahír")
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - Campaign Setup: the set-aside copy of the card with code 905407 is attached to the card in play named "Captain Sahír" (a card dealt on its Upgraded side stays so)
+
+905401:B:1 (back): Begin with the standard quest deck and encounter deck for The City of Corsairs scenario.
+  (inert: the engine applies it by rule, no record)
+
+905401:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+905401:B:3 (back): 2x Corsair Infiltrator
+  (inert: the engine applies it by rule, no record)
+
+905401:B:4 (back): 2x Fog Bank
+  (inert: the engine applies it by rule, no record)
+
+905401:B:5 (back): 2x Starlit Sea
+  (inert: the engine applies it by rule, no record)
+
+905401:B:6 (back): 2x Scouting Ship
+  (inert: the engine applies it by rule, no record)
+
+905401:B:7 (back): 2x Serpent's Tail
+  (inert: the engine applies it by rule, no record)
+
+905401:B:8 (back): 1x Streets of Umbar
+  (inert: the engine applies it by rule, no record)
+
+905401:B:9 (back): During setup, players are instructed to set The City of Corsairs encounter set aside, out of play. After doing so, shuffle the encounter cards in this Nightmare Deck that have The City of Corsairs encounter set icon into the set aside The City of Corsairs encounter set. Then, use the encounter cards in this Nightmare Deck that have the Coast of Umbar encounter set icon to build the standard encounter deck and Corsair deck.
+  (inert: the engine applies it by rule, no record)
+
+905401:B:10 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+905401:B:11 (back): Wheel*: Some cards in The City of Corsairs Nightmare Deck have Sailing success symbols (Wheel) with an asterisk (*) next to them. This indicates that the card has a Forced effect which will trigger when the card is discarded during a Sailing test.
+  (inert: the engine applies it by rule, no record)
+
+## 905402 Patrol Ship
+
+905402:A:1: Boarding 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+905402:A:2 (front): Forced: After you shift your heading on-course, Patrol Ship gets -40 engagement cost this round.
+  905402:forced:1: Forced on the event shiftedOnCourse
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card: stat engagementCost -40, until the end of the round
+
+905402:A:3 (front): *Forced: After Patrol Ship is discarded from the encounter deck during a Sailing test, cancel all Wheel symbols found unless you add it to the staging area.
+  905402:forced:2: Forced on the event sailingLooked (heard about this card)
+    only if this card is in the encounter deck
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the first player chooses one of:
+      * option "stage":
+        - this card goes to the staging area (it is not revealed)
+      * option "cancel":
+        - the table: stat sailingCancel 99, until the end of the phase
+
+## 905403 Corsair Loyalist
+
+905403:A:1 (front): While Corsair Loyalist has 4 or more resources on it, its attacks are considered to be undefended.
+  905403:constant:1: Constant
+    only if this card is a enemy (any player controls) or in the staging area, with at least 4 resources on it
+    - this card: stat attacksUndefended 1, while this card is in play
+
+905403:A:2 (shadow): Shadow: If attacking enemy is a Raider, either add 2 resources to attacking enemy, or attacking enemy makes an additional attack after this one.
+  905403:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "resources" (only if the attacking enemy is a Raider enemy (any player controls)):
+        - place 2 resource tokens on the attacking enemy
+      * option "attack" (only if the attacking enemy is a Raider enemy (any player controls)):
+        - when the attack in progress ends:
+          - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 905404 Walls of Umbar
+
+905404:A:1 (front): While Walls of Umbar is in the staging area, it gains: "Forced: After a player commits an ally to a Sailing test, raise his or her threat by 1."
+  905404:forced:1: Forced on the event committedAllyToSailing
+    only if this card is in the staging area
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 1 (the acting player)
+
+905404:A:2 (front): *Forced: After Walls of Umbar is discarded from the encounter deck during a Sailing test, raise each player's threat by 1 for each ally he or she committed to that test.
+  905404:forced:2: Forced on the event discardedInSailingTest (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - raise threat by the allies (ship objectives included) the acting player committed to the latest Sailing test (the acting player)
+
+## 905405 Umbar Bridge
+
+905405:A:1 (front): While Umbar Bridge is in the staging area, cancel the first X progress that would be placed on the current quest each round, where X is the highest number of resources on a Raider enemy in play.
+  905405:constant:1: Constant
+    only if this card is in the staging area
+    - the table: stat questProgressCancel the resource tokens on Raider enemy (any player controls) or in the staging area (the most on any one), while this card is in play
+
+905405:A:2 (front): Travel: Reduce the engagement cost of each Corsair enemy to 0 until the end of the round.
+  905405:travel:1: Travel
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts (Corsair only): stat engagementCost -99, until the end of the round
+
+## 905406 Inspiring Fury
+
+905406:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+905406:A:2 (front): When Revealed: Deal Inspiring Fury to the enemy with the highest Attack, as a shadow card.
+  905406:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, with the highest Attack of those, as the table shows it (ties: the chooser decides), chosen by the first player
+    - this treachery, being revealed, is dealt facedown to the picked enemy in play as a shadow card, with no tokens, and is not discarded after its When Revealed effect; it resolves its Shadow effect when that enemy attacks (nothing with no enemy picked: the card is discarded as any revealed treachery is)
+
+905406:A:3 (shadow): Shadow: Shuffle the encounter discard pile into the encounter deck and deal attacking enemy 3 additional shadow cards. During this attack, shadow effects cannot be canceled.
+  905406:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck
+    - the attacking enemy is dealt 3 shadow card(s), one after the other (none for 0)
+    - the table: stat allShadowsUncancelable 1, until the end of the attack
+
+## 905407 The Cursed Sword
+
+905407:A:1 (front): Cannot be discarded by player card effects.
+  905407:constant:1: Constant
+    - this card: stat cannotBeDiscardedByPlayer (a player card effect cannot discard it from play; an encounter card effect and a rule still can) 1, while this card is in play
+
+905407:A:2 (front): The Cursed Sword counts as a Weapon attachment with the text: "Forced: After Captain Sahír attacks and deals excess damage, assign that excess damage to Captain Sahír as resources. (Limit once per round.)"
+  905407:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as a Weapon attachment while it is attached
+    - its host: stat excessToResources 1, while this card is in play
+
+## 905408 Umbar Patrol
+
+905408:A:1 (front): Forced: At the end of the encounter phase, if Umbar Patrol is in the staging area, add 2 resources to the Raider enemy with the most resources on it.
+  905408:forced:1: Forced at the end of the phase
+    only if all of: (it is the Encounter phase) and (this card is in the staging area)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose Raider enemy (any player controls) or in the staging area, holding the most resource tokens of those (ties: the chooser decides), chosen by the first player
+    - place 2 resource tokens on the picked card
+
+905408:A:2 (shadow): Shadow: Add 1 resource to each Raider enemy engaged with you.
+  905408:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - for each Raider enemy (any player controls) engaged with you:
+      - place 1 resource tokens on the picked card
+
+## 905409 Raise the Alarm!
+
+905409:A:1 (front): When Revealed: Discard cards from the top of the encounter deck until a Raider enemy is discarded. Add that enemy to the staging area and place 3 resources on it.
+  905409:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until an enemy with the trait Raider is discarded, or the deck is empty; that card becomes the picked card
+    - the picked card goes to the staging area (it is not revealed)
+    - place 3 resource tokens on the picked card
+
+905409:A:2 (shadow): Shadow: If attacking enemy is a Raider, after this attack ends, add 1 resource to attacking enemy for each damage dealt by this attack.
+  905409:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the attacking enemy is a Raider enemy (any player controls): when the attack in progress ends:
+      - place the damage just dealt resource tokens on the attacking enemy (the card whose shadow this is the attacker of)
+
+## 905410 Slave Trade
+
+905410:A:1 (front): When Revealed: Each player deals 2 damage to an ally he or she controls. For each ally destroyed by this effect, place resources on a Raider enemy in play equal to that ally's resource cost.
+  905410:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - choose ally (you control)
+      - deal 2 damage to the picked card
+      - then, if the picked card is a card (any player controls) or in the staging area or the active location, of card type ally that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): choose Raider enemy (any player controls) or in the staging area, chosen by the first player
+      - then, if the card picked before is a card (any player controls) or in the staging area or the active location, of card type ally that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): place cost of the card picked before resource tokens on the picked card
+
+905410:A:2 (shadow): Shadow: Discard an attachment you control. If attacking enemy is a Raider, add resources to it equal to that attachment's printed cost.
+  905410:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (you control)
+    - discard the picked card
+    - then, if the attacking enemy is a Raider enemy (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): place cost of the picked card resource tokens on the attacking enemy
+
+(rendered pieces: 417 by template, 0 as JSON)

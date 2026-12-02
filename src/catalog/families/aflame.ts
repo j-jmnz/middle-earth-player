@@ -23,6 +23,13 @@ const VERBS = [
   // "All copies of Snaga Scouts engage the player with the lowest threat. (The first player chooses in case of a tie.)" (00002:A:1): every copy of the source's title in the staging area or engaged with a player,
   // whoever it is engaged with, engages the living seat with the lowest threat; among tied seats the first player chooses once for all the copies. Copies already all engaged with a lowest-threat seat stay.
   z.strictObject({ verb: z.literal("EngageLowestThreat"), ...when }),
+  // "Remove 1 resource from each hero in play. Distribute those resources as evenly as possible among Raider enemies in play or set aside" (904811:A:1, Nightmare): the Raider enemies in the staging area, engaged or set aside share them evenly, the first player
+  // choosing who gets each one left over. `left` and `given` are engine use: the resources still to hand out one at a time and the Raiders that got one.
+  z.strictObject({ verb: z.literal("SpreadHeroResources"), left: z.number().int().min(0).optional(), given: z.array(z.string()).optional(), ...when }),
+  // Shadow: "Damage from this attack is dealt to an Aflame location in play instead of the defending character" (904811:A:2, Nightmare): the attack in progress sends its damage, the Attack less the Defense of a defender, to the last picked location, all to that one card.
+  z.strictObject({ verb: z.literal("SendAttackDamageToPicked"), ...when }),
+  // Setup: "Instead of adding Dream-chaser to the staging area during setup" (904801:A:3, Nightmare): the card with this code that the scenario's piles put in the staging area goes back into the encounter deck, for the players to search for. Nothing happens with none there.
+  z.strictObject({ verb: z.literal("ReturnStagedToDeck"), code: z.string().min(1), ...when }),
   // Resolution: "Add the copies of Galdor's Counsel chosen during setup to the Campaign Pool" (11182:B:2). One entry for each copy with one of these codes that a seat chose at the Setup
   // (ScenarioState.chosenAtSetup), earned for that seat wherever the copy is now (in a hand, in the victory display, in a discard pile).
   z.strictObject({ verb: z.literal("EarnDealt"), codes: z.array(z.string().min(1)).min(1), ...when }),
@@ -61,6 +68,12 @@ const FLAGS = [
   "progressHeals",
   // On a card: "For each point of damage ~ would take, discard 1 resource from him and cancel that damage" (11076:A:2). The damage placed on it is what its resources cannot pay.
   "resourceShield",
+  // On an enemy: for each point of excess combat damage it deals, the defending player places 1 damage on an Aflame location in the staging area of his choice ("you must place 1 damage on an Aflame location in the staging area", 904805:A:1; families/defense/excess.ts).
+  "excessDamagesAflame",
+  // On a card: its resources count as on another card too ("Resources on Na'asiyah are considered to be on Captain Sahír, as well", 904802:B:1), and on that card: `pooledResources`, the resources of every card holding `resourcesPooled` count as its own
+  // and can be removed from it as if they were (families/aflame/pool.ts). Set by constant ModifyStat records of the stage.
+  "resourcesPooled",
+  "pooledResources",
   // On a card: "cancel that damage and discard 1 resource from Shelob instead" (144072:B:2): damage it would be dealt, all of one instance, is canceled for 1 resource while it has one. Set by a constant ModifyStat of the stage.
   "resourceCancel",
   // On an enemy: no more than this many characters can attack it each round ("No more than 1 character can attack Graxar each round", 11188:A:2). `attackersThisRound` is engine use: the characters

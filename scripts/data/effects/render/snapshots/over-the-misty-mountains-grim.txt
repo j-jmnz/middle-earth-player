@@ -202,4 +202,147 @@ Scenario piles that place cards with no record (quest: 131026 A Short Rest; ques
     - then, if not (there is a enemy (any player controls) in the staging area only, named "Stone-Giant" to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): shuffle the encounter deck
     - then, if not (there is a enemy (any player controls) in the staging area only, named "Stone-Giant" to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player finds one enemy with code 131064 in the encounter deck and adds it to the staging area (it is not revealed)
 
-(rendered pieces: 149 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 905601 Over the Misty Mountains Grim Nightmare
+
+905601:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+905601:A:2 (front): When resolving the 'when revealed' effect of stage 3B, no more than X resources may be spent from Bilbo Baggins's resource pool, where X is the number of players in the game.
+  905601:constant:1: Constant
+    - the table: stat chooseXCap (the most a ChooseX may name while the card whose effect asks it is the current quest stage: the smallest amount held) the number of players, while this card is in play
+
+905601:B:1 (back): Begin with the standard quest deck and encounter deck for the Over the Misty Mountains Grim scenario. This scenario has two encounter decks. The first encounter deck consists of the Over the Misty Mountains Grim and Western Lands encounter sets, and the second consists of The Great Goblin and Misty Mountain Goblins encounter sets.
+  (inert: the engine applies it by rule, no record)
+
+905601:B:2 (back): Remove the following cards, in the specified quantities, from both of the standard encounter decks:
+  (inert: the engine applies it by rule, no record)
+
+905601:B:3 (back): 2x Cave Entrance
+  (inert: the engine applies it by rule, no record)
+
+905601:B:4 (back): 2x Lone-lands
+  (inert: the engine applies it by rule, no record)
+
+905601:B:5 (back): 2x Dreary Hills
+  (inert: the engine applies it by rule, no record)
+
+905601:B:6 (back): 2x Overhanging Rock
+  (inert: the engine applies it by rule, no record)
+
+905601:B:7 (back): 1x Great Cavern Room
+  (inert: the engine applies it by rule, no record)
+
+905601:B:8 (back): 1x The Great Goblin
+  (inert: the engine applies it by rule, no record)
+
+905601:B:9 (back): 3x Goblin Miners
+  (inert: the engine applies it by rule, no record)
+
+905601:B:10 (back): 3x Goblin Axeman
+  (inert: the engine applies it by rule, no record)
+
+905601:B:11 (back): Then, shuffle the encounter cards in this Nightmare Deck with the Over the Misty Mountains Grim encounter set icon into the remainder of the first encounter deck. Shuffle the cards with The Great Goblin encounter set icon into the second encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+905601:B:12 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 905602 Narrow Ledge
+
+905602:A:1 (front): While Narrow Ledge is the active location, each player cannot commit more than 3 characters to the quest.
+  905602:constant:1: Constant
+    only if this card is the active location
+    - the table: stat commitCharacterLimit (no player commits more than this many characters to the quest; each player has his own limit; read while the card is the active location when its record says so) 3, while this card is in play
+
+905602:A:2 (shadow): Shadow: Shuffle all copies of Galloping Boulders from the encounter discard pile into the encounter deck.
+  905602:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - shuffle every copy of Galloping Boulders in the encounter discard pile into the encounter deck
+
+## 905603 Dim Valley
+
+905603:A:1 (front): Action: Exhaust Bilbo Baggins and spend 1 Baggins resource to place 5 progress on Dim Valley.
+  905603:action:1: Action (cost: exhaust the card titled Bilbo Baggins in play that the acting player controls and pay 1 baggins resource(s))
+    only if any of: (this card is in the staging area) or (this card is the active location)
+    who acts: any player may trigger it; the acting player is the one who does
+    - place 5 progress on this card
+
+905603:A:2 (front): Forced: At the end of the round, each player must discard a random card from his hand.
+  905603:forced:1: Forced at the end of the round
+    only if any of: (this card is in the staging area) or (this card is the active location)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the acting player discards 1 random card(s) from hand
+
+## 905604 Lightning Splinters
+
+905604:A:1 (front): When Revealed: Each player must choose and discard 3 cards from his hand. Each player assigns X damage among characters he controls, where X is the combined printed cost of the cards he discarded.
+  905604:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the effect's X is set to 0
+      - then, if there is a card (you control) in hand to choose (checked when this step runs, after the steps above; not tied to whether they did anything): choose card (you control) in hand
+      - then, if there is a card (you control) in hand to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the effect's X grows by printed cost of the picked card
+      - then, if there is a card (you control) in hand to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+      - then, if there is a card (you control) in hand to choose (checked when this step runs, after the steps above; not tied to whether they did anything): choose card (you control) in hand
+      - then, if there is a card (you control) in hand to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the effect's X grows by printed cost of the picked card
+      - then, if there is a card (you control) in hand to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+      - then, if there is a card (you control) in hand to choose (checked when this step runs, after the steps above; not tied to whether they did anything): choose card (you control) in hand
+      - then, if there is a card (you control) in hand to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the effect's X grows by printed cost of the picked card
+      - then, if there is a card (you control) in hand to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+      - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player assigns X damage among the character (you control), one at a time
+
+## 905605 The Great Goblin
+
+905605:A:1 (front): Progress cannot be placed on the current quest.
+  905605:constant:1: Constant
+    - the table: stat noQuestProgress (no progress can be placed on the current quest while it lasts; the active location still takes its share first) 1, while this card is in play
+
+905605:A:2 (front): Forced: When The Great Goblin attacks, discard the top card of the encounter deck. If it is a Goblin enemy, put it into play engaged with the defending player and deal it a shadow card.
+  905605:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the top card of the encounter deck goes to the encounter discard pile
+    - then, if the picked card is a Goblin enemy (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
+    - then, if the picked card is a Goblin enemy (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is dealt a shadow card (an enemy in the staging area is in play too and is dealt one)
+
+## 905606 Goblin Prowler
+
+905606:A:1 (front): Goblin Prowler gets -30 engagement cost if The Great Goblin is in the victory display.
+  905606:constant:1: Constant
+    only if the card with code 131063 is in the victory display
+    - this card: stat engagementCost -30, while this card is in play
+
+905606:A:2 (front): Forced: When Goblin Prowler engages you, discard a character you control.
+  905606:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a character (you control) to choose: choose character (you control)
+    - then, if there is a character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+
+## 905607 Dark Passages
+
+905607:A:1 (front): When Revealed: Choose a location in the staging area with a title other than Dark Passages and make it the active location. (If there was already an active location, there are now 2 active locations.)
+  905607:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a location (any player controls) in the staging area only, not named "Dark Passages" to choose: choose location (any player controls) in the staging area only, not named "Dark Passages", chosen by the first player
+    - then, if there is a location (any player controls) in the staging area only, not named "Dark Passages" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked location of the staging area becomes an active location beside the one already there (2 active locations; not traveling: no cost, no Travel effect), and it hears that it became active; with both places taken it replaces the second
+
+905607:A:2 (front): Travel: Raise each player's threat by X to travel here, where X is the number of Cave locations in the staging area.
+  905607:travel:1: Travel
+    - raise threat by the number of Cave location (any player controls) in the staging area only (each player)
+
+## 905608 Swish, smack! Whip crack!
+
+905608:A:1 (front): When Revealed: Each player must assign damage among characters he controls equal to the total number of Goblin enemies engaged with him and in the staging area.
+  905608:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player assigns the number of Goblin enemy (any player controls) or in the staging area, engaged with you damage among the character (you control), one at a time
+
+905608:A:2 (shadow): Shadow: Attacking enemy cannot take damage this round.
+  905608:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat cannotTakeDamage 1, until the end of the round
+
+(rendered pieces: 251 by template, 0 as JSON)

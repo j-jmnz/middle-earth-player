@@ -28,12 +28,17 @@ export const QUEST_VERB_TEMPLATES: Templates = {
     read: ["embassy"],
   }),
   RevealFewer: (i) => ({ text: `the staging step of this phase reveals ${str(i.amount)} fewer card(s)${i.who === "picked" ? " for the player picked last (the reveals the players make in turn skip that player's; nothing else is shortened)" : ""}, to a minimum of ${str(i.min)} (a player's own reveal is one card, so a minimum of 1 leaves it as it is)`, read: ["amount", "min", "who"] }),
-  LookAtStages: (i) => ({
-    text: i.bottom === true
-      ? `when this stage is defeated, whatever the heading: the first player looks at the top ${str(i.count)} stages of the quest deck and chooses 1 to place on the bottom of the quest deck; the others stay on top in their order and the quest advances to the top stage`
-      : `when this stage is defeated: if the heading is on-course (Sun), the first player looks at the top ${str(i.count)} stages of the quest deck and the quest advances to the one they choose, the others going to the bottom; otherwise it advances to the top stage; defeating the last stage wins the game (the stage's definition carries the number)`,
-    read: ["count", "bottom"],
-  }),
+  LookAtStages: (i) => {
+    const others = i.ordered === true && Number(i.count) > 2 ? "the others going to the bottom in the order the first player chooses" : "the others going to the bottom";
+    return {
+      text: i.bottom === true
+        ? `when this stage is defeated, whatever the heading: the first player looks at the top ${str(i.count)} stages of the quest deck and chooses 1 to place on the bottom of the quest deck; the others stay on top in their order and the quest advances to the top stage`
+        : i.anyHeading === true
+          ? `when this stage is defeated, whatever the heading: the first player looks at the top ${str(i.count)} stages of the quest deck and the quest advances to the one they choose, ${others}; defeating the last stage wins the game (the stage's definition carries the number)`
+          : `when this stage is defeated: if the heading is on-course (Sun), the first player looks at the top ${str(i.count)} stages of the quest deck and the quest advances to the one they choose, ${others}; otherwise it advances to the top stage; defeating the last stage wins the game (the stage's definition carries the number)`,
+      read: ["count", "bottom", "anyHeading", "ordered"],
+    };
+  },
   ShuffleStages: (i) => ({ text: `Setup: the quest cards with codes ${joinAnd((Array.isArray(i.codes) ? i.codes : []).map(str))} that are in the quest deck are put in a random order (the scenario's seed) on top of it, the others below them in the order they were; the quest then advances in the order of its quest deck`, read: ["codes"] }),
   BranchStage: (i) => ({ text: `(the stage's definition carries it; nothing runs when it is resolved) defeating this stage proceeds to one of the stages with codes ${joinAnd((Array.isArray(i.codes) ? i.codes : []).map(str))}, chosen with the scenario's seed, and the others are removed from the game; the stage reached is the last one: defeating it wins the game`, read: ["codes"] }),
   WaiveQuestThreat: (i) => ({ text: `${i.who === "picked" ? "the picked player does" : "each player does"} not raise their threat from questing unsuccessfully until ${key(UNTIL, i.until, str(i.until))}`, read: ["who", "until"] }),

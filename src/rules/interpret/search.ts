@@ -34,7 +34,7 @@ export function outOfPlayChoices(state: ScenarioState, code: string): string[] {
 
 export function searchable(
   state: ScenarioState,
-  selector: { code?: string; title?: string; trait?: string; traits?: readonly string[]; type?: string; nonUnique?: boolean; safe?: boolean; deckOnly?: boolean; discardOnly?: boolean; victory?: boolean; maxCost?: number; maxCostMulti?: number; types?: readonly string[]; top?: number },
+  selector: { code?: string; title?: string; trait?: string; traits?: readonly string[]; type?: string; nonUnique?: boolean; unique?: boolean; safe?: boolean; deckOnly?: boolean; discardOnly?: boolean; victory?: boolean; maxCost?: number; maxCostMulti?: number; types?: readonly string[]; top?: number },
   ctx: ReduceContext,
   // `deckOnly`: the encounter deck alone, not its discard pile ("search the encounter deck for a Harad enemy", 144037:A:1).
   // `discardOnly`: the encounter discard pile alone ("Put each copy of Cursed Dead in the discard pile into play", 09061:A:1).
@@ -54,7 +54,7 @@ export function searchable(
       if (selector.title != null && printed.name !== selector.title) continue;
       if (selector.trait != null && !printed.traits.includes(selector.trait)) continue;
       if (selector.traits != null && !selector.traits.some((trait) => printed.traits.includes(trait))) continue;
-      if ((selector.type != null && printed.type !== selector.type) || (selector.nonUnique === true && printed.isUnique)) continue;
+      if ((selector.type != null && printed.type !== selector.type) || (selector.nonUnique === true && printed.isUnique) || (selector.unique === true && !printed.isUnique)) continue;
       if (selector.safe === true && !isSafeLocation(state, id, ctx)) continue;
       if (costLimit != null && (printed.cost ?? Infinity) > costLimit) continue;
       if (selector.types != null && !selector.types.includes(printed.type)) continue;

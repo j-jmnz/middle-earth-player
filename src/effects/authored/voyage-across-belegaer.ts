@@ -85,7 +85,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies([
   // 11016 Departure from the Havens. Setup: the Corsair deck is prepared, each player takes a ship, the four stage 2 cards are put in a random order above stage 3,
   // and the encounter deck is shuffled. Rolling Seas and Scouting Ship are added to the staging area by the scenario's staging pile (data/scenarios), as the
   // Setup's search finds them. On-course (Sun) each Ship objective gets +2 Willpower.
-  { id: "11016:setup:1", cardCode: "11016", lines: ["11016:A:1"], timing: "setup", instructions: [{ verb: "PrepareCorsairDeck" }, { verb: "PrepareFleet" }, { verb: "ShuffleStages", codes: ["11017", "11018", "11019", "11020"] }, { verb: "ShuffleEncounterDeck" }] },
+  { id: "11016:setup:1", cardCode: "11016", lines: ["11016:A:1"], timing: "setup", instructions: [{ verb: "PrepareCorsairDeck" }, { verb: "PrepareFleet" }, { verb: "ShuffleStages", codes: ["11017", "11018", "11019", "11020", "904602", "904603"] }, { verb: "ShuffleEncounterDeck" }] },
   { id: "11016:constant:1", cardCode: "11016", lines: ["11016:B:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "willpower", amount: 2, until: "whileSourceInPlay", holders: SHIP_OBJECTIVE, when: ON_COURSE }] },
   lookAtStages("11016", "11016:B:3", 2),
 

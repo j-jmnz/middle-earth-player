@@ -11,6 +11,9 @@ import type { ScenarioState } from "../../core/state.ts";
 import { discardUntilAflame, engageFirstPlayer, engageLowestThreat, healLocations, removeNamedFromGame, searchAflame, stageSetAside } from "./cards.ts";
 import type { Focus } from "../index.ts";
 import { aflameSweep } from "./sweep.ts";
+import { spreadHeroResources } from "./spread.ts";
+import { sendAttackDamageToPicked } from "./redirect.ts";
+import { returnStagedToDeck } from "./setup.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
@@ -22,6 +25,12 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return engageFirstPlayer(state, focus, steps, instruction.moves === true, instruction.target === "subject" ? frameScope(state, focus.seat, focus.sourceId).subject ?? "" : instruction.target === "picked" ? lastPicked(state) : undefined);
     case "EngageLowestThreat":
       return engageLowestThreat(state, focus, steps);
+    case "SpreadHeroResources":
+      return spreadHeroResources(state, instruction, focus, ctx, steps);
+    case "SendAttackDamageToPicked":
+      return sendAttackDamageToPicked(state);
+    case "ReturnStagedToDeck":
+      return returnStagedToDeck(state, instruction.code);
     case "StageSetAside":
       return stageSetAside(state, instruction, focus, ctx, steps);
     case "RemoveNamedFromGame":
@@ -36,4 +45,4 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
   }
 }
 
-export const manifest: RulesFamily = { name: "aflame", settle: { sweep: aflameSweep }, verbs: ["DiscardUntilAflame", "SearchAflame", "EngageFirstPlayer", "EngageLowestThreat", "StageSetAside", "RemoveNamedFromGame", "HealLocations", "EarnDealt"], run };
+export const manifest: RulesFamily = { name: "aflame", settle: { sweep: aflameSweep }, verbs: ["DiscardUntilAflame", "SearchAflame", "EngageFirstPlayer", "EngageLowestThreat", "StageSetAside", "RemoveNamedFromGame", "HealLocations", "EarnDealt", "SpreadHeroResources", "SendAttackDamageToPicked", "ReturnStagedToDeck"], run };

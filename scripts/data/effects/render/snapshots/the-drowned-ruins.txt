@@ -375,4 +375,210 @@ Scenario piles that place cards with no record (quest: 12092 The Grotto; quest: 
     - the attacking enemy: stat attack 1, until the end of the attack
     - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 1, until the end of the attack
 
-(rendered pieces: 270 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 905201 The Drowned Ruins Nightmare
+
+905201:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+905201:A:2 (front): While the active location is Underwater, encounter card effects cannot be canceled.
+  905201:constant:1: Constant
+    only if the active location is a Underwater location (any player controls)
+    - the table: stat encounterUncancelable (no Response cancels an encounter card's When Revealed or Shadow effect, and no paid cancel is offered against one) 1, while this card is in play
+
+905201:A:3 (front): Forced: When the 'when revealed' effect on stage 2A resolves, Captain Sahír makes an immediate attack against each player in turn order, instead of only the first player.
+  905201:forced:1: Forced on the event stageRevealed
+    only if the card the event is about is a card (any player controls) or in the staging area or the active location, named "Sahír's Betrayal"
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the table: stat attacksEachPlayer 1, until the end of the phase
+
+905201:B:1 (back): Begin with the standard quest deck and encounter deck for The Drowned Ruins scenario.
+  (inert: the engine applies it by rule, no record)
+
+905201:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+905201:B:3 (back): 1x Cursed Caverns / Twisting Hollow
+  (inert: the engine applies it by rule, no record)
+
+905201:B:4 (back): 1x Undersea Grotto / Dark Abyss
+  (inert: the engine applies it by rule, no record)
+
+905201:B:5 (back): 2x Throngs of Unfaithful
+  (inert: the engine applies it by rule, no record)
+
+905201:B:6 (back): 2x Soulless Cadaver
+  (inert: the engine applies it by rule, no record)
+
+905201:B:7 (back): 2x Drowned Cave
+  (inert: the engine applies it by rule, no record)
+
+905201:B:8 (back): 3x Into the Abyss
+  (inert: the engine applies it by rule, no record)
+
+905201:B:9 (back): 1x Tangling and Grasping
+  (inert: the engine applies it by rule, no record)
+
+905201:B:10 (back): 2x Sea-scorpion
+  (inert: the engine applies it by rule, no record)
+
+905201:B:11 (back): 2x Cave Eel
+  (inert: the engine applies it by rule, no record)
+
+905201:B:12 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Drowned Ruins encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+905201:B:13 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 905202 Overgrown Passage
+
+905202:A:1 (front): While Overgrown Passage is the active location, heroes cannot gain resources.
+  905202:constant:1: Constant
+    only if this card is the active location
+    - the table: stat noCollect (no hero collects resources in the resource phase; an effect that adds resources still works) 1, while this card is in play
+  905202:constant:2: Constant
+    only if this card is the active location
+    - each hero (any player controls): stat noCardResources (the hero cannot gain resources from card effects; the resources it collects in the resource phase are not one) 1, while this card is in play
+
+905202:A:2 (front): Response: After you travel to Overgrown Passage, you may flip it to its Underwater side.
+  905202:response:1: Response after the players travel (heard about this card)
+    - this card, a double-sided location whose two sides are two cards, shows its other side and loses all its progress; the flip is announced like FlipUncharted's (nothing while the table holds noFlipActive and the card is the active location)
+
+## 905203 Sharp Precipice
+
+905203:A:1 (front): Forced: When faced with the option to travel, if you do not choose to travel a location named Sharp Precipice, you must raise each player's threat by 3.
+  905203:constant:1: Constant
+    only if this card is in the staging area
+    - when the players are faced with the option to travel, declining to travel or traveling to a location with another title raises each player's threat by 3 (traveling to a location with this title costs nothing; each copy in the staging area charges it in turn)
+
+905203:A:2 (front): Forced: After you travel to Sharp Precipice, flip it to its Underwater side.
+  905203:forced:1: Forced after the players travel (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card, a double-sided location whose two sides are two cards, shows its other side and loses all its progress; the flip is announced like FlipUncharted's (nothing while the table holds noFlipActive and the card is the active location)
+
+## 905204 Jagged Cavern
+
+905204:A:1 (front): While Jagged Cavern is the active location, the first treachery card revealed each round gains doomed 1 and surge.
+  905204:constant:1: Constant
+    only if this card is the active location
+    - the first treachery card revealed each round gains surge and doomed 1
+
+905204:A:2 (front): Forced: If Jagged Cavern is the active location at the end of the quest phase, each player must discard each card in his or her hand. Then, you may flip Jagged Cavern to its Grotto side.
+  905204:forced:1: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (this card is the active location)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player discards each card (you control) in hand
+    - the first player chooses one of:
+      * option "flip":
+        - this card, a double-sided location whose two sides are two cards, shows its other side and loses all its progress; the flip is announced like FlipUncharted's (nothing while the table holds noFlipActive and the card is the active location)
+      * option "stay":
+
+## 905205 Submerged Crawlway
+
+905205:A:1 (front): While Submerged Crawlway is the active location, deal each engaged enemy 1 additional shadow card at the beginning of the combat phase.
+  905205:forced:1: Forced when a phase begins
+    only if all of: (it is the Combat phase) and (this card is the active location)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each enemy (any player controls):
+      - the picked card is dealt a shadow card (an enemy in the staging area is in play too and is dealt one)
+
+905205:A:2 (front): Forced: If Submerged Crawlway is the active location at the end of the quest phase, each player must search the encounter deck and discard pile for an enemy and add it to the staging area. Then, you may flip Submerged Crawlway to its Grotto side.
+  905205:forced:2: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (this card is the active location)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player finds one enemy in the encounter deck or its discard pile and adds it to the staging area (it is not revealed); it is the picked card afterward
+    - shuffle the encounter deck
+    - the first player chooses one of:
+      * option "flip" (only if the picked card is a enemy (any player controls)):
+        - this card, a double-sided location whose two sides are two cards, shows its other side and loses all its progress; the flip is announced like FlipUncharted's (nothing while the table holds noFlipActive and the card is the active location)
+      * option "stay":
+
+## 905206 Submerged Dead
+
+905206:A:1 (front): When Revealed: If the active location is Underwater, return each other Submerged Dead in the encounter discard pile to the staging area.
+  905206:whenRevealed:1: When revealed
+    - if the active location is a Underwater location (any player controls): every enemy with code 905206 in the encounter discard pile (the deck is not searched) and adds it to the staging area (it is not revealed)
+
+905206:A:2 (shadow): Shadow: If the active location is Underwater, put Submerged Dead into play in the staging area.
+  905206:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the active location is a Underwater location (any player controls): return this card to the staging area
+
+## 905207 Great Shark
+
+905207:A:1 (front): Great Shark gets +1 Threat, +1 Attack, and +1 Defense for each Underwater location in the victory display.
+  905207:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat threat the number of Underwater card (any player controls) in the victory display, while this card is in play
+    - this card: stat attack the number of Underwater card (any player controls) in the victory display, while this card is in play
+    - this card: stat defense the number of Underwater card (any player controls) in the victory display, while this card is in play
+
+905207:A:2 (front): Great Shark cannot be engaged or damaged unless the active location is Underwater.
+  905207:constant:2: Constant
+    only if not (the active location is a Underwater location (any player controls))
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+    - this card: stat cannotTakeDamage 1, while this card is in play
+
+905207:A:3 (front): Forced: At the beginning of the encounter phase, return Great Shark to the staging area unless the active location is Underwater.
+  905207:forced:1: Forced when a phase begins
+    only if all of: (it is the Encounter phase) and (this card is engaged with a player (that player is who "you" means in this record))
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - if not (the active location is a Underwater location (any player controls)): return this card to the staging area
+
+## 905208 Undersea Cave Troll
+
+905208:A:1 (front): For each point of excess damage dealt by Undersea Cave Troll (damage that is dealt beyond the remaining hit points of the character damaged by its attack) discard 1 resource from one of your objective-allies or from one of your heroes' resource pools.
+  905208:constant:1: Constant
+    - this card: stat excessDiscardsResources 1, while this card is in play
+
+## 905209 Flooded Caverns
+
+905209:A:1 (front): If Flooded Caverns is in the staging area and the active location is Underwater, add that location's Threat to the Threat of Flooded Caverns.
+  905209:constant:1: Constant
+    only if all of: (this card is in the staging area) and (the active location is a Underwater location (any player controls))
+    - this card: stat threat threat of the active location, while this card is in play
+
+905209:A:2 (front): Forced: If Flooded Caverns is the active location at the end of the quest phase, return an Underwater location from the victory display to the bottom of the Grotto deck, Grotto side faceup. Then, return Flooded Caverns to the staging area.
+  905209:forced:1: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (this card is the active location)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose Underwater card (any player controls) in the victory display, chosen by the first player
+    - the last picked card (from the victory display) goes to the bottom of the Grotto deck, Grotto side faceup and bare of tokens; with none picked this part of the effect did not resolve, so a "then" after it is not attempted
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): return this card to the staging area
+
+## 905210 Pit Into the Depths
+
+905210:A:1 (front): When Revealed: Until the end of the quest phase, each ally gets -1 Willpower. If the active location has the Grotto trait, remove all progress from it and flip it to its Underwater side.
+  905210:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - every ally in play, now and entering later: stat willpower -1, until the end of the quest phase (revealed in another phase: the next quest phase)
+    - then, if there is a Grotto location (any player controls) that is the active location to choose (checked when this step runs, after the steps above; not tied to whether they did anything): remove all the progress from the active location
+    - then, if there is a Grotto location (any player controls) that is the active location to choose (checked when this step runs, after the steps above; not tied to whether they did anything): choose Grotto location (any player controls) that is the active location
+    - then, if there is a Grotto location (any player controls) that is the active location to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card, a double-sided location whose two sides are two cards, shows its other side and loses all its progress; the flip is announced like FlipUncharted's (nothing while the table holds noFlipActive and the card is the active location)
+
+905210:A:2 (shadow): Shadow: If the active location is Underwater, treat this attack as if it were undefended.
+  905210:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the active location is a Underwater location (any player controls): this attack is considered undefended
+
+## 905211 Sulfur Cloud
+
+905211:A:1 (front): When Revealed: If the active location is Underwater, choose a number and raise each player's threat by that number. No more than X progress may be placed on Underwater locations this phase, where X is twice the chosen number. If the active location is not Underwater, Sulfur Cloud gains surge.
+  905211:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the active location is a Underwater location (any player controls): the rest of the effect is carried out by the first player
+    - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player chooses X, from 0 to 10
+    - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by X (each player)
+    - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the table: stat underwaterProgressLimit X x 2 + 1, until the end of the phase
+    - then, if not (the active location is a Underwater location (any player controls)) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+(rendered pieces: 411 by template, 0 as JSON)

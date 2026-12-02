@@ -19,14 +19,14 @@ const ENGINE_ASKING = [
   "AttachCollectionHero", "AttachLootFromDiscard", "CaptureLowestThreatHero", "AttachRandomTreasure", "AttachSacked", "AttachSearched", "AttachToActiveLocation", "AttachToHighestThreatCost",
   "AttackHighestWillpower", "AttackSeatWithMost", "ChooseAttackers", "ChooseBoon", "ChooseBoonToHand", "ChooseCurrentQuest", "ChooseQuestStage", "ChooseStageToFlip", "ClaimRandomTreasure",
   "DestroyHighestCostAlly", "DiscardAlliesToCost", "DiscardFromAnyDeck", "Discover", "EachExhaustsOne", "EngageFromVictory", "EngageLowestThreat", "EngageOrGrapple",
-  "EngageSeatWith", "EngageSeatOfKeyOrGuardian", "EngageSeatWithMost", "FitShips", "GainChosenTrait", "GuardStagedHeroes", "HealAmong", "HealLakeTownByProgress", "HealLocations", "KeepOneCopy", "LocateTest",
+  "EngageSeatWith", "EngageSeatOfKeyOrGuardian", "EngageSeatWithMost", "FitShips", "GainChosenTrait", "GuardStagedHeroes", "HealAmong", "HealLakeTownByProgress", "HealLocations", "KeepOneCopy", "LimitAttackersToPickedCost", "LocateTest",
   "LookAtStages", "MakeEngagementChecks", "MayDiscardShadow", "MoveProgress", "MoveToHero", "NameCard", "NameEncounterType", "NameInvestigation", "OrderForced", "PayResources",
   "PickFewestHitPoints", "PickFewestHitPointsLeft", "PickHighestEngagement", "PickHighestThreat", "PickLowestDefense", "PickLowestEngagement", "PickHighestDefense", "PickMostHitPoints", "DamageExhaustedDiscardAttachment", "PlaceHandUnderLocation",
   "PickSideQuestInEncounter", "PlaceProgressInStaging", "PlayFrom", "PlayRevealedFree", "PrepareFleet", "PutCapturedIntoPlay", "PutIntoPlay", "PutIntoPlayFromHand", "PutSetAsideInPlay",
   "RacingTest",
-  "RaiseThreatToAttach", "ReleaseStagedHero", "RemoveProgressAmong", "RemoveWillpowerFromQuest", "ResolveBurn", "ResolveDiscover", "ResolveGrapple",
+  "RaiseThreatToAttach", "ReleaseStagedHero", "RemoveCommittedToDiscardedCost", "RemoveProgressAmong", "RemoveWillpowerFromQuest", "ResolveBurn", "ResolveDiscover", "ResolveGrapple",
   "RevealChosenFromDiscard", "RiddleStep", "SearchAflame", "SearchNemesis", "SearchQuestDeck", "SearchShips", "ShuffleHighestCostIntoDeck", "ShuffleIntoPlayerDeck",
-  "ShuffleOutOfPlayIntoEncounterDeck", "SplitProgress", "StageLooked", "SwapHero", "TakeCardFromCollection", "TakeFromUnderPicked", "TakeObjectiveAlly", "TakeObjectiveHero", "TradeDamageForResources",
+  "ShuffleOutOfPlayIntoEncounterDeck", "SpreadHeroResources", "SplitProgress", "StageLooked", "SwapHero", "TakeCardFromCollection", "TakeFromUnderPicked", "TakeObjectiveAlly", "TakeObjectiveHero", "TradeDamageForResources",
   "TradeDamageForThreat", "TradeShipDamage", "TriggerLost",
   "PickOutOfPlayEnemy", "ResolveGrappleEach", "SwitchActiveLocation"
 ] as const satisfies readonly Instruction["verb"][];

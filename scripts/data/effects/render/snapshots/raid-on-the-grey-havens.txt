@@ -518,4 +518,198 @@ Scenario piles that place cards with no record (staging: 11041 Sahír's Ravager;
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - place shadowCards of this card resource tokens on this card
 
-(rendered pieces: 346 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 904801 Raid on the Grey Havens Nightmare
+
+904801:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+904801:A:2 (front): Captain Sahír and Na'asiyah each gain: 'Cannot have attachments.'
+  904801:constant:1: Constant
+    - each enemy (any player controls) or in the staging area, named "Captain Sahír" or "Na'asiyah": stat cannotHaveAttachments 1, while this card is in play
+
+904801:A:3 (front): Setup: Instead of adding Dream-chaser to the staging area during setup, each player must search the encounter deck for a different unique location and add it to the staging area, one of which must be the Dream-chaser.
+  904801:setup:1: Setup [also {"resolvesFirst":true}]
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the card with code 11039 that the scenario put in the staging area goes back into the encounter deck (a ShuffleEncounterDeck after it shuffles); nothing happens with none there
+    - for each player, first player first:
+      - the acting player finds one unique location in the encounter deck and adds it to the staging area (it is not revealed); its title must differ from every card an earlier search of this effect found; while the card with code 11039 is there to be found, the search must take it (the first search of the effect that can)
+    - shuffle the encounter deck
+
+904801:B:1 (back): Begin with the standard quest deck and encounter deck for the Raid on the Grey Havens scenario.
+  (inert: the engine applies it by rule, no record)
+
+904801:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+904801:B:3 (back): 1x Sahír's Advance (quest stage 2)
+  (inert: the engine applies it by rule, no record)
+
+904801:B:4 (back): 3x Corsair Arsonist
+  (inert: the engine applies it by rule, no record)
+
+904801:B:5 (back): 2x Elven Wave-runner
+  (inert: the engine applies it by rule, no record)
+
+904801:B:6 (back): 1x Umbar Raider
+  (inert: the engine applies it by rule, no record)
+
+904801:B:7 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Raid on the Grey Havens encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+904801:B:8 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 904802 Sahír's Advance
+
+904802:A:1 (front): When Revealed: Add Na'asiyah and Captain Sahír to the staging area, enemy side faceup. Each player reveals the top card of the encounter deck. Place resources on Na'asiyah and Captain Sahír equal to the amount of damage on the Dream-chaser. Add 1 resource to each other Raider enemy in play.
+  904802:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the set-aside card with code 11078 joins the staging area (not revealed)
+    - the set-aside card with code 11076 joins the staging area (not revealed)
+    - for each player, first player first:
+      - the acting player reveals an encounter card
+    - for each enemy (any player controls) or in the staging area, named "Captain Sahír" or "Na'asiyah":
+      - place damage of "Dream-chaser" resource tokens on the picked card
+    - for each Raider enemy (any player controls) or in the staging area, not named "Captain Sahír" or "Na'asiyah":
+      - place 1 resource tokens on the picked card
+
+904802:B:1 (back): Resources on Na'asiyah are considered to be on Captain Sahír, as well (and can be removed as if they were on him).
+  904802:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area, named "Na'asiyah": stat resourcesPooled 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Captain Sahír": stat pooledResources 1, while this card is in play
+
+904802:B:2 (back): Each Raider enemy revealed by the encounter deck enters play with 1 resource on it.
+  904802:forced:1: Forced after a card is revealed (heard about Raider enemy (any player controls) or in the staging area; only when the encounter deck revealed it)
+    only if not (the When Revealed effects of this card are resolving now (a quest stage's side B holds from the moment it is revealed, but its text is not in force while side A's When Revealed is))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - place 1 resource tokens on the card the event is about
+
+904802:B:3 (back): If both Captain Sahír and Na'asiyah are in the victory display, the players win the game.
+  904802:constant:2: Constant
+    only if all of: (the card with code 11076 is in the victory display) and (the card with code 11078 is in the victory display)
+    - the players win the game
+
+## 904803 Corsair Pillager
+
+904803:A:1 (front): During the combat phase, Corsair Pillager makes 1 additional attack for each resource token on it.
+  904803:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card; limit once per round)
+    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record))
+    who acts: the acting player is the defending player (the player the attack is against)
+    - repeat resources of this card times:
+      - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
+
+904803:A:2 (front): Forced: After the players travel to an Aflame location, place 1 resource on Corsair Pillager for each damage on that location.
+  904803:forced:2: Forced after the players travel (heard about location (any player controls) that prints the Aflame keyword)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - place damage of the card the event is about resource tokens on this card
+
+## 904804 Corsair Pyromaniac
+
+904804:A:1 (front): Corsair Pyromaniac gets +1 Threat, +1 Attack, and +1 Defense for each resource token on it.
+  904804:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat threat resources of this card, while this card is in play
+    - this card: stat attack resources of this card, while this card is in play
+    - this card: stat defense resources of this card, while this card is in play
+
+904804:A:2 (front): Forced: After a card is placed underneath The Havens Burn, place 1 resource on Corsair Pyromaniac.
+  904804:forced:1: Forced on the event placedUnder (heard about location (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - place 1 resource tokens on this card
+
+## 904805 Elite Marauder
+
+904805:A:1 (front): For each excess point of combat damage dealt by Elite Marauder (damage that is dealt beyond the remaining hit points of the character damaged by its attack) you must place 1 damage on an Aflame location in the staging area.
+  904805:constant:1: Constant
+    - this card: stat excessDamagesAflame 1, while this card is in play
+
+## 904806 Nárelenya
+
+904806:A:1: Aflame 10. Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904806:A:2 (front): Forced: After the first player plays an ally from his hand, deal 1 damage to the Nárelenya.
+  904806:forced:1: Forced after this card is played (heard about ally (you control); event happened to the controller)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - deal 1 damage to this card
+
+## 904807 Dawn Star
+
+904807:A:1: Aflame 8. Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904807:A:2 (front): Forced: After the first player draws any number of cards, deal 1 damage to the Dawn Star.
+  904807:forced:1: Forced on the event cardsDrawn (event happened to the controller)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - deal 1 damage to this card
+
+## 904808 Silver Wing
+
+904808:A:1: Aflame 6. Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904808:A:2 (front): Forced: After the first player attacks an enemy, deal 1 damage to the Silver Wing.
+  904808:forced:1: Forced on the event enemyAttacked (heard about enemy (any player controls); event happened to the controller)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - deal 1 damage to this card
+
+## 904809 Burning Tower
+
+904809:A:1: Aflame 5.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904809:A:2 (front): While Burning Tower is in the staging area, damage cannot be healed.
+  904809:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each character (any player controls): stat cannotBeHealed 1, while this card is in play
+    - each enemy (any player controls) or in the staging area: stat cannotBeHealed 1, while this card is in play
+    - each location (any player controls): stat cannotBeHealed 1, while this card is in play
+
+904809:A:3 (front): Forced: After damage is placed on Burning Tower, choose X characters, where X is the amount of damage on Burning Tower. Deal 1 damage to each chosen character.
+  904809:forced:1: Forced after a card takes damage (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - repeat damage of this card times:
+      - choose character (any player controls) chosen by the first player, other than the cards this effect already picked
+      - deal 1 damage to the picked card
+
+## 904810 Sudden Assault
+
+904810:A:1 (front): When Revealed: Each player must either deal 2 damage to an Aflame location in play, or reveal 1 card from the top of the encounter deck.
+  904810:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "damage" (only if there is a location (any player controls) that prints the Aflame keyword to choose):
+          - choose location (any player controls) that prints the Aflame keyword
+          - deal 2 damage to the picked card
+        * option "reveal":
+          - the acting player reveals an encounter card
+
+904810:A:2 (shadow): Shadow: Either deal 2 damage to an Aflame location in play or attacking enemy makes an additional attack after this one.
+  904810:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "damage" (only if there is a location (any player controls) that prints the Aflame keyword to choose):
+        - choose location (any player controls) that prints the Aflame keyword
+        - deal 2 damage to the picked card
+      * option "attack":
+        - when the attack in progress ends:
+          - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 904811 Infiltration
+
+904811:A:1 (front): When Revealed: Remove 1 resource from each hero in play. Distribute those resources as evenly as possible among Raider enemies in play or set aside.
+  904811:whenRevealed:1: When revealed
+    - each hero in play with a resource gives 1; the resources are shared as evenly as possible among the Raider enemies in the staging area, engaged or set aside (each gets the same share, and the first player chooses who gets each one left over); with no Raider they are lost
+
+904811:A:2 (shadow): Shadow: Damage from this attack is dealt to an Aflame location in play instead of the defending character.
+  904811:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if all of: (the attack has a defender) and (there is a location (any player controls) that prints the Aflame keyword to choose): choose location (any player controls) that prints the Aflame keyword
+    - then, if all of: (the attack has a defender) and (there is a location (any player controls) that prints the Aflame keyword to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): the attack in progress sends its damage (the enemy's Attack less the Defense of the character that defends, all of it undefended) to the last picked card instead of the defending character, all to that one card
+
+(rendered pieces: 461 by template, 1 as JSON)

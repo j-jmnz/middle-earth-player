@@ -27,7 +27,7 @@ export function nightmareSetup(state: ScenarioState, ctx: ReduceContext, steps: 
   let next = state;
   for (const card of Object.values(state.cards)) {
     if (card.zone !== "nightmare") continue;
-    const own = ctx.effects.filter((effect) => effect.cardCode === card.code && effect.timing === "setup");
+    const own = ctx.effects.filter((effect) => effect.cardCode === card.code && effect.timing === "setup" && effect.resolvesFirst !== true);
     const perPlayer = (one: Effect): boolean => one.instructions.some((instruction) => instruction.verb === "ForEachPlayer");
     for (const effect of own.filter((one) => !perPlayer(one))) {
       next = withFrame(next, "setup", card.id, false, (framed) => runEffect(framed, effect, card.id, next.firstPlayer, ctx, steps), steps);
@@ -39,13 +39,13 @@ export function nightmareSetup(state: ScenarioState, ctx: ReduceContext, steps: 
   return next;
 }
 
-// The setup card's Forced effects that say "During setup" (900101:A:2) go down once the first quest card's Setup and When Revealed frames are
+// The setup card's Forced effects that say "During setup" (900101:A:2), and its Setup records marked `resolvesFirst` (904801:A:3), go down once the first quest card's Setup and When Revealed frames are
 // on the stack (setup.ts finishSetup), so they resolve first, before the first round (rr.setup).
 export function nightmareDuringSetup(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   let next = state;
   for (const card of Object.values(state.cards)) {
     if (card.zone !== "nightmare") continue;
-    const own = ctx.effects.filter((effect) => effect.cardCode === card.code && effect.timing === "forced" && effect.trigger === "duringSetup");
+    const own = ctx.effects.filter((effect) => effect.cardCode === card.code && ((effect.timing === "forced" && effect.trigger === "duringSetup") || (effect.timing === "setup" && effect.resolvesFirst === true)));
     next = pushCardEffects(next, "forced", card.id, next.firstPlayer, false, own, ctx, steps);
   }
   return next;

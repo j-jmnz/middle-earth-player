@@ -78,6 +78,9 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "we-must-away-ere-break-of-day": "the-hobbit",
   "over-the-misty-mountains-grim": "the-hobbit",
   "dungeons-deep-and-caverns-dim": "the-hobbit",
+  "voyage-across-belegaer": "dream-chaser",
+  "the-fate-of-numenor": "dream-chaser",
+  "raid-on-the-grey-havens": "dream-chaser",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {

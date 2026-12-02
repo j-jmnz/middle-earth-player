@@ -499,4 +499,329 @@ Scenario piles that place cards with no record (quest: 11025 Explore the Island;
   11179:resolution:5: Resolution
     - if the number of card (any player controls) in the victory display, named "Ominous Fate" is at least 1: Resolution: lose 1 XP (the scenario's lines add up in the Resolution's log; the Campaign Log keeps the total, never below 0; nothing is spent here)
 
-(rendered pieces: 289 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 904701 The Fate of Númenor Nightmare
+
+904701:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+904701:A:2 (front): Progress cannot be placed on non-Uncharted locations in the staging area.
+  904701:constant:1: Constant
+    - each location (any player controls) in the staging area only, that is not an Uncharted location: stat noProgressPlaced 1, while this card is in play
+
+904701:A:3 (front): Forced: When the players would travel to Shrine to Morgoth, if there are 3 or fewer double-sided locations in the victory display, return Shrine to Morgoth to the staging area and flip it to its Lost Island side. Remove all progress from each Uncharted location in the staging area and shuffle them so that the players do not know which one is which. Then, choose a new location to travel to.
+  904701:forced:1: Forced on the event wouldTravel (heard about location (any player controls) named "Shrine to Morgoth")
+    only if the number of card (any player controls) in the victory display, that is a double-sided location, whichever side it shows is at most 3
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the location the players would travel to goes back to the staging area on its Lost Island side if it lies there flipped over; then each Lost Island in the staging area loses its progress, and the game's seed shuffles their places in the staging area among themselves
+
+904701:B:1 (back): Begin with the standard quest deck and encounter deck for The Fate of Númenor scenario.
+  (inert: the engine applies it by rule, no record)
+
+904701:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+904701:B:3 (back): 2x Forbidden Coast
+  (inert: the engine applies it by rule, no record)
+
+904701:B:4 (back): 2x Cursed Temple
+  (inert: the engine applies it by rule, no record)
+
+904701:B:5 (back): 2x Flooded Ruins
+  (inert: the engine applies it by rule, no record)
+
+904701:B:6 (back): 2x Drowned Graves
+  (inert: the engine applies it by rule, no record)
+
+904701:B:7 (back): 2x Lush Jungle
+  (inert: the engine applies it by rule, no record)
+
+904701:B:8 (back): 1x Shrine to Morgoth
+  (inert: the engine applies it by rule, no record)
+
+904701:B:9 (back): 3x Steep Plateau
+  (inert: the engine applies it by rule, no record)
+
+904701:B:10 (back): 3x Aimless Wandering
+  (inert: the engine applies it by rule, no record)
+
+904701:B:11 (back): 1x Mysterious Fog
+  (inert: the engine applies it by rule, no record)
+
+904701:B:12 (back): 1x Servant of the Deceiver
+  (inert: the engine applies it by rule, no record)
+
+904701:B:13 (back): 1x Lingering Malevolence
+  (inert: the engine applies it by rule, no record)
+
+904701:B:14 (back): 1x Drowned Dead
+  (inert: the engine applies it by rule, no record)
+
+904701:B:15 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Fate of Númenor encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+904701:B:16 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+904701:B:17 (back): Note: As print-on-demand cardstock does not match that used in the original scenario, the Uncharted deck from the original scenario should be replaced with the Uncharted deck reprinted in this Nightmare Deck. This has already been taken into account in the cards listed above.
+  (inert: the engine applies it by rule, no record)
+
+## 904702 Shrine to Morgoth
+
+904702:A:1 (front): While Shrine to Morgoth is the active location, players cannot draw cards or search their decks.
+  904702:constant:1: Constant
+    only if this card is the active location
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat cannotDraw 1, while this card is in play
+    - the table: stat noDeckSearch 1, while this card is in play
+
+904702:A:2 (front): Forced: After Shrine to Morgoth is flipped over while active, exhaust each ally in play with printed cost 2 or less. Then, each player must search the encounter deck and discard pile for an Undead enemy and put it into play engaged with him. Shuffle the encounter deck.
+  904702:forced:1: Forced on the event flippedOver (heard about this card)
+    only if this card is the active location
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - exhaust each ally (any player controls) with a printed cost of 2 or less, (a card with no printed cost, an objective ally or a Ship objective, counts as cost 0 and matches)
+    - for each player, first player first:
+      - the acting player finds one Undead enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+    - shuffle the encounter deck
+
+904702:B:1: Uncharted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904702:B:2 (back): Cannot have player card attachments.
+  904702:constant:2: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+904702:B:3 (back): Forced: After Lost Island becomes the active location, flip it over.
+  904702:forced:2: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
+
+904702:B:4 (back): Action: Remove 4 progress from Lost Island to look at its facedown side.
+  904702:action:1: Action (any player may use it)
+    only if this card is a location (any player controls) with at least 4 progress on it
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player looks at the facedown side of this card, after 4 progress is taken off it in a look window (it stays facedown and none of the Forced effects of its other side happen)
+
+## 904703 Cursed Temple
+
+904703:A:1 (front): While Cursed Temple is the active location, characters with less than 2 Willpower do not ready during the refresh phase.
+  904703:constant:1: Constant
+    only if this card is the active location
+    - each character (any player controls) with a current Willpower of 1 or less: stat doesNotReady 1, while this card is in play
+
+904703:B:1: Uncharted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904703:B:2 (back): Cannot have player card attachments.
+  904703:constant:2: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+904703:B:3 (back): Forced: After Lost Island becomes the active location, flip it over.
+  904703:forced:1: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
+
+904703:B:4 (back): Action: Remove 4 progress from Lost Island to look at its facedown side.
+  904703:action:1: Action (any player may use it)
+    only if this card is a location (any player controls) with at least 4 progress on it
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player looks at the facedown side of this card, after 4 progress is taken off it in a look window (it stays facedown and none of the Forced effects of its other side happen)
+
+## 904704 Drowned Graves
+
+904704:A:1 (front): Forced: After Drowned Graves is flipped to this side while active, discard the top X cards of the encounter deck. Each player adds an Undead enemy discarded by this effect to the staging area. X is 2 more than the number of players in the game.
+  904704:forced:1: Forced on the event flippedOver (heard about this card)
+    only if this card is the active location
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - discard the number of players + 2 card(s) from the top of the encounter deck
+    - each player in turn adds one Undead enemy among the cards this effect discarded (still in the encounter discard pile) to the staging area, choosing among them; not revealed
+
+904704:B:1: Uncharted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904704:B:2 (back): Cannot have player card attachments.
+  904704:constant:1: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+904704:B:3 (back): Forced: After Lost Island becomes the active location, flip it over.
+  904704:forced:2: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
+
+904704:B:4 (back): Action: Remove 4 progress from Lost Island to look at its facedown side.
+  904704:action:1: Action (any player may use it)
+    only if this card is a location (any player controls) with at least 4 progress on it
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player looks at the facedown side of this card, after 4 progress is taken off it in a look window (it stays facedown and none of the Forced effects of its other side happen)
+
+## 904705 Flooded Ruins
+
+904705:A:1 (front): While Flooded Ruins is the active location, it contributes its Threat to the staging area.
+  904705:constant:1: Constant
+    only if this card is the active location
+    - this card: stat activeThreat (while the location is the active location its Threat counts in the staging area's total) 1, while this card is in play
+
+904705:B:1: Uncharted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904705:B:2 (back): Cannot have player card attachments.
+  904705:constant:2: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+904705:B:3 (back): Forced: After Lost Island becomes the active location, flip it over.
+  904705:forced:1: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
+
+904705:B:4 (back): Action: Remove 4 progress from Lost Island to look at its facedown side.
+  904705:action:1: Action (any player may use it)
+    only if this card is a location (any player controls) with at least 4 progress on it
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player looks at the facedown side of this card, after 4 progress is taken off it in a look window (it stays facedown and none of the Forced effects of its other side happen)
+
+## 904706 Lush Jungle
+
+904706:A:1 (front): While Lush Jungle is in the staging area, characters get –1 Attack and lose ranged.
+  904706:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each character (any player controls): stat attack -1, while this card is in play
+    - each character (any player controls): stat loseRanged 1, while this card is in play
+
+904706:A:2 (front): Forced: After Lush Jungle is flipped over while active, return it to the staging area unless each player exhausts each ready hero he controls.
+  904706:forced:1: Forced on the event flippedOver (heard about this card)
+    only if this card is the active location
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the first player chooses one of:
+      * option "exhaust":
+        - exhaust each ready hero (any player controls)
+      * option "return":
+        - return this card to the staging area
+
+904706:B:1: Uncharted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904706:B:2 (back): Cannot have player card attachments.
+  904706:constant:2: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+904706:B:3 (back): Forced: After Lost Island becomes the active location, flip it over.
+  904706:forced:2: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
+
+904706:B:4 (back): Action: Remove 4 progress from Lost Island to look at its facedown side.
+  904706:action:1: Action (any player may use it)
+    only if this card is a location (any player controls) with at least 4 progress on it
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player looks at the facedown side of this card, after 4 progress is taken off it in a look window (it stays facedown and none of the Forced effects of its other side happen)
+
+## 904707 Desecrated Grounds
+
+904707:A:1 (front): Each Undead enemy gets +1 Threat and +1 Attack.
+  904707:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Undead enemy (any player controls) or in the staging area: stat threat 1, while this card is in play
+    - each Undead enemy (any player controls) or in the staging area: stat attack 1, while this card is in play
+
+904707:A:2 (front): Forced: After Desecrated Grounds is flipped over while active, deal 1 damage to each exhausted character.
+  904707:forced:1: Forced on the event flippedOver (heard about this card)
+    only if this card is the active location
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - deal 1 damage to each exhausted character (any player controls)
+
+904707:B:1: Uncharted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904707:B:2 (back): Cannot have player card attachments.
+  904707:constant:2: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+904707:B:3 (back): Forced: After Lost Island becomes the active location, flip it over.
+  904707:forced:2: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
+
+904707:B:4 (back): Action: Remove 4 progress from Lost Island to look at its facedown side.
+  904707:action:1: Action (any player may use it)
+    only if this card is a location (any player controls) with at least 4 progress on it
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player looks at the facedown side of this card, after 4 progress is taken off it in a look window (it stays facedown and none of the Forced effects of its other side happen)
+
+## 904708 Forsaken City
+
+904708:A:1 (front): Each Undead enemy gains 'immune to player card effects.'
+  904708:constant:1: Constant
+    - each Undead enemy (any player controls) or in the staging area: stat immuneToPlayerCards 1, while this card is in play
+
+904708:A:2 (front): Forced: After Forsaken City is flipped over while active, each engaged Undead enemy makes an immediate attack.
+  904708:forced:1: Forced on the event flippedOver (heard about this card)
+    only if this card is the active location
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - each enemy engaged with a player (not one in the staging area) with the trait Undead makes an immediate attack, each dealt a shadow card of its own
+
+904708:B:1: Uncharted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904708:B:2 (back): Cannot have player card attachments.
+  904708:constant:2: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+904708:B:3 (back): Forced: After Lost Island becomes the active location, flip it over.
+  904708:forced:2: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
+
+904708:B:4 (back): Action: Remove 4 progress from Lost Island to look at its facedown side.
+  904708:action:1: Action (any player may use it)
+    only if this card is a location (any player controls) with at least 4 progress on it
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player looks at the facedown side of this card, after 4 progress is taken off it in a look window (it stays facedown and none of the Forced effects of its other side happen)
+
+## 904709 Guardian of the Golden King
+
+904709:A:1 (front): Forced: After attackers are declared during an attack against Guardian of the Golden King, look at the bottom card of the first player's deck. Choose and remove characters from the attack until only X or fewer characters are attacking, where X is the looked-at card's printed cost (those characters do not ready).
+  904709:forced:1: Forced on the event attackersDeclared (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player's deck, whoever acts: the first player looks at the bottom 1 cards in a look window (the cards shown are the ones the effect looked at, the bottom one the picked card)
+    - the first player removes attackers from the attack in progress, one at a time, until only as many are left as the printed cost of the last picked (looked-at) card, 0 for a card with no cost; the removed stay exhausted and do not ready; with no card looked at nothing is removed
+
+## 904710 Overgrown Steps
+
+904710:A:1 (front): While Overgrown Steps is in the staging area, it gains: 'Each Uncharted location in the staging area gets +1 Threat.'
+  904710:constant:1: Constant
+    only if this card is in the staging area
+    - each location (any player controls) in the staging area only, that is a double-sided location lying on its Lost Island side (Uncharted): stat threat 1, while this card is in play
+
+904710:A:2 (front): Travel: Raise each player's threat by 2 to travel here.
+  904710:travel:1: Travel
+    - raise threat by 2 (each player)
+
+## 904711 Corrupted Flora
+
+904711:A:1 (front): When Revealed: Each player discards the bottom card of his deck. Each player chooses and removes his characters from the quest until only X or fewer of his characters are questing, where X is the printed cost of the card that player discarded. Deal 1 damage to each character still committed to the quest.
+  904711:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the bottom card of the acting player's deck goes to its owner's discard pile, announced as discarded from the deck; the effect remembers it, so a later check can read its printed cost
+      - the acting player removes his committed characters from the quest, one at a time, until only as many are left as the printed cost of the card just discarded from the bottom of his deck, 0 for a card with no cost; the removed stay exhausted; with no card discarded nothing is removed
+    - deal 1 damage to each character (any player controls) committed to the quest
+
+## 904712 Calphon's Folly
+
+904712:A:1 (front): When Revealed: Choose an Uncharted location in the staging area and flip it over. If it has a Forced effect, resolve it as if that location were active. If it does not have a Forced effect, switch it with the active location, if able.
+  904712:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a location (any player controls) in the staging area only, that is a double-sided location lying on its Lost Island side (Uncharted) to choose: choose location (any player controls) in the staging area only, chosen by the first player, that is a double-sided location lying on its Lost Island side (Uncharted)
+    - then, if there is a location (any player controls) in the staging area only, that is a double-sided location lying on its Lost Island side (Uncharted) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the last picked Lost Island turns to its real side and loses its progress; if that side has a Forced effect for being flipped over it resolves as if the location were active, else the card switches places with the active location (it goes active and the old one returns to the staging area; nothing moves with no active location)
+
+904712:A:2 (shadow): Shadow: Attacking enemy gets +X Attack, where X is the active location's Threat.
+  904712:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack threat of the active location, until the end of the attack
+
+(rendered pieces: 431 by template, 0 as JSON)

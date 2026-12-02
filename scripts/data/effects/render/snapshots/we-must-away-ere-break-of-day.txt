@@ -403,4 +403,137 @@ Scenario piles that place cards with no record (quest: 131023 An Unexpected Part
     who acts: the acting player is the defending player (the player the attack is against)
     - deal 4 damage to each character (any player controls) with a Sack card attached
 
-(rendered pieces: 234 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 905501 We Must Away, Ere Break of Day Nightmare
+
+905501:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+905501:A:2 (front): The objective cards Troll Key and Troll Purse gain surge.
+  905501:forced:1: Forced after a card is revealed (heard about objective (any player controls) named "Troll Key" or "Troll Purse")
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the card just revealed gains surge
+
+905501:B:1 (back): Begin with the standard quest deck and encounter deck for the We Must Away, Ere Break of Day scenario.
+  (inert: the engine applies it by rule, no record)
+
+905501:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+905501:B:3 (back): 3x A Suspicious Crow
+  (inert: the engine applies it by rule, no record)
+
+905501:B:4 (back): 1x Lone-lands
+  (inert: the engine applies it by rule, no record)
+
+905501:B:5 (back): 1x Dreary Hills
+  (inert: the engine applies it by rule, no record)
+
+905501:B:6 (back): 2x Hobbit-lands
+  (inert: the engine applies it by rule, no record)
+
+905501:B:7 (back): 2x A Nice Pickle
+  (inert: the engine applies it by rule, no record)
+
+905501:B:8 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard We Must Away, Ere Break of Day encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+905501:B:9 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+905501:B:10 (back): Play Tip: The treachery card, Night Wanes Slow, has a Forced effect that triggers when it is discarded from the encounter deck as the result of stage 2B's effect. When discarding cards from the encounter deck at stage 2B, discard them one at a time in case Night Wanes Slow is one of them.
+  (inert: the engine applies it by rule, no record)
+
+## 905502 A Murder of Crows
+
+905502:A:1 (front): When Revealed: Reveal a random card from the encounter discard pile and add it to the staging area, if able.
+  905502:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - one card among card in the encounter discard pile is chosen with the game's seed and becomes the picked card; with none nothing is picked and nobody is asked
+    - then, if there is a card in the encounter discard pile to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is revealed in full (its keywords and When Revealed effects)
+
+905502:A:2 (front): Forced: If A Murder of Crows would be destroyed, shuffle it back into the encounter deck instead.
+  905502:constant:1: Constant
+    - this card: stat shufflesInsteadOfDestroyed (an enemy that would be destroyed is never destroyed: it heals and is shuffled into the encounter deck instead, so no destroyed effect hears it) 1, while this card is in play
+
+## 905503 Red River-bank
+
+905503:A:1 (front): Forced: At the beginning of the refresh phase, place the top card of the encounter discard pile on the bottom of the encounter deck and raise each player's threat by that card's Threat.
+  905503:forced:1: Forced when a phase begins
+    only if it is the Refresh phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the top card of the encounter discard pile goes to the bottom of the encounter deck
+    - raise threat by printed threat of the picked card (each player)
+
+## 905504 Wicked Hilltops
+
+905504:A:1 (front): Forced: After placing 1 or more progress tokens on Wicked Hilltops, each player must discard an ally he controls without an attached Sack card.
+  905504:forced:1: Forced after progress is placed on this card, the placement that explores it included (X is the amount placed; the card may have left play) (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - if there is a ally (you control) with no Sack card attached to choose: choose ally (you control) with no Sack card attached
+      - then, if there is a ally (you control) with no Sack card attached to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+
+905504:A:2 (shadow): Shadow: Attacking enemy gets +2 Attack. (+3 Attack instead if attacking enemy is a Troll.)
+  905504:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the attacking enemy is a Troll enemy (any player controls)): the attacking enemy: stat attack 2, until the end of the attack
+    - then, if the attacking enemy is a Troll enemy (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 3, until the end of the attack
+
+## 905505 Comfortable Light
+
+905505:A:1 (front): Progress cannot be placed here.
+  905505:constant:1: Constant
+    - this card: stat noProgressPlaced 1, while this card is in play
+
+905505:A:2 (front): Travel: Sack 1.
+  905505:travel:1: Travel
+    - Sack 1: the first player draws the top 1 card(s) of the Sack deck one at a time and resolves each card's When Sacked effect before the next (an empty Sack deck ignores it)
+
+905505:A:3 (front): Forced: After Comfortable Light becomes the active location, discard it.
+  905505:forced:1: Forced after this location becomes the active location (heard about this card)
+    only if this card is the active location
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - discard this card
+
+## 905506 Mince Them Fine
+
+905506:A:1 (front): When Revealed: Each engaged Troll enemy makes an immediate attack. If the players are at stage 1, immediately advance to stage 2A.
+  905506:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy engaged with a player (not one in the staging area) with the trait Troll makes an immediate attack, each dealt a shadow card of its own
+    - then, if the quest stage 131023 is the current quest stage (checked when this step runs, after the steps above; not tied to whether they did anything): advance to the next quest stage
+
+905506:A:2 (shadow): Shadow: If attacking enemy is a Troll, return it to the staging area after this attack.
+  905506:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the attacking enemy is a Troll enemy (any player controls) or in the staging area: when the attack in progress ends:
+      - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 905507 Night Wanes Slow
+
+905507:A:1 (front): Forced: When this card is discarded from the top of the encounter deck as a result of a quest card effect, immediately stop making progress and end the quest phase.
+  905507:forced:1: Forced on the event questDiscarded (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - no more progress can be placed on the quest this phase (the progress the active location took stays); the discards that stage 2B owes stop at this card, so the cards after it in the encounter deck are not discarded
+
+905507:A:2 (front): When Revealed: Shuffle the encounter discard pile into the encounter deck. Reveal 1 additional encounter card.
+  905507:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck (not this card: it is still being resolved, so it stays out of the pile that is shuffled)
+    - the acting player reveals an encounter card
+
+## 905508 One By One
+
+905508:A:1 (front): When Revealed: Choose and destroy a character with a Sack card attached. Then, return that Sack card to the top of the Sack deck and Sack 1.
+  905508:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a character (any player controls) with a Sack card attached to choose: choose character (any player controls) chosen by the first player, with a Sack card attached
+    - then, if there is a character (any player controls) with a Sack card attached to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the Sack card attached to the picked character goes on top of the Sack deck, not shuffled into it; the effect's X becomes 1 when a Sack was returned (0 with none attached)
+    - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is destroyed (not discarded: rr.destroy)
+    - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): Sack 1: the first player draws the top 1 card(s) of the Sack deck one at a time and resolves each card's When Sacked effect before the next (an empty Sack deck ignores it)
+
+(rendered pieces: 300 by template, 0 as JSON)

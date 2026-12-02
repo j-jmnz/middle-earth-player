@@ -18,6 +18,7 @@ import { effectsOf } from "../../windows/listen.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { committedTo, committedToSailing } from "../stormcaller/commit.ts";
 import { headingIs, shiftHeading } from "./heading.ts";
+import { noteDiscarded, noteSailors } from "./sailors.ts";
 import { tester } from "./sailing-legal.ts";
 import { announceShift, holdForLooked, noteCommitted } from "./sailing-nightmare.ts";
 import type { SailingTest } from "./types.ts";
@@ -81,12 +82,15 @@ export function committedWeight(state: ScenarioState, id: string): number {
 /** Step 4 done, or not needed: the looked-at cards are discarded and the test is over. */
 function finish(state: ScenarioState, looked: readonly string[], ctx: ReduceContext): ScenarioState {
   let next = state;
+  const discarded: string[] = [];
   for (const id of looked) {
     if (next.cards[id]?.zone !== "encounterDeck") continue;
     next = moveCard(next, id, { zone: "encounterDiscard" });
+    discarded.push(id);
     // "After this Sailing test ends" (904904:A:2): a card whose record hears the discard is told once the test is over (the heading is final).
     if (effectsOf(ctx, next.cards[id]?.code ?? "").some((effect) => "trigger" in effect && effect.trigger === "discardedInSailingTest")) next = queueEvent(next, { trigger: "discardedInSailingTest", seat: null, subject: id });
   }
+  next = noteDiscarded(next, discarded);
   const { sailing: _done, ...sea } = next.sea ?? { heading: null, headingCard: null, routes: {} };
   return { ...next, sea, window: null, passed: [] };
 }
@@ -103,7 +107,7 @@ export function performSailing(state: ScenarioState, ids: readonly string[], ctx
     if (next.cards[id]?.zone === "heroes") next = committedToSailing(next, tester(next), id);
   }
   next = committedTo(next, tester(next), count);
-  next = noteCommitted(next, ids, ctx);
+  next = noteSailors(noteCommitted(next, ids, ctx), ids, ctx);
   // 3. As many cards from the top of the encounter deck as characters, and the additional cards a card in play says to look at ("look at 2 additional cards",
   // 11050:A:1); a deck too short is first shuffled with its discard pile.
   count += Math.max(0, heldAmount(next, "table", "sailingLook"));

@@ -88,6 +88,8 @@ export const pickSchema = z.strictObject({
   questCardType: z.literal(true).optional(),
   // A number, or the X of a scalable card: its level in the Campaign Log (`halved`: half of it rounded up) plus 1 for each copy the campaign card's Setup let the players choose
   // ("Put an ally with cost X or less in your discard pile into play", 11201:A:5; dcce.scalable-upgradable). Read by src/rules/interpret/pick.ts.
+  // With `maxCost`, a card with no printed cost (an objective ally, a Ship objective) counts as cost 0 and may match (rr.the-letter-x: an X or missing cost counts 0; 904702:A:2).
+  costlessIsZero: z.literal(true).optional(),
   maxCost: z.union([z.number().int().min(0), z.strictObject({ level: z.literal(true), halved: z.literal(true).optional(), plusChosen: z.literal(true).optional() })]).optional(),
   minCost: z.number().int().min(0).optional(),
   // A card whose printed cost is odd ("a card with an odd printed cost", 110138:A:3): a card with no printed cost, or with X, is not.

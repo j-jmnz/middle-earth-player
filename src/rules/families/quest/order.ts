@@ -53,9 +53,10 @@ export function orderedNext(state: ScenarioState, currentCode: string): OrderedN
   // A quest deck of stage 2s (Mount Gundabad) has no stage 3: every stage leads to the top of the deck and the last one defeated wins the game.
   const deck = stageDeck(state);
   // A stage that does not look at the next ones is the last the quest has (Corsair Pursuit, 11021): defeating it wins the game, whatever stage cards are left in the deck.
-  const look = state.stages.find((stage) => stage.code === currentCode)?.look;
+  const stage = state.stages.find((entry) => entry.code === currentCode);
+  const look = stage?.look;
   if (top == null || (look == null && !deck)) return { kind: "end" };
-  if (look != null && state.stageChoice == null && state.questDeck.length >= 2 && (deck || headingIs(state, "onCourse"))) return { kind: "ask" };
+  if (look != null && state.stageChoice == null && state.questDeck.length >= 2 && (deck || stage?.lookAny === true || headingIs(state, "onCourse"))) return { kind: "ask" };
   return { kind: "next", id: top };
 }
 

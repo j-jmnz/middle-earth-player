@@ -456,4 +456,215 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; qu
     only if the players control this objective: a freed objective in the staging area, or one a player claimed and attached to a hero
     - this card: stat archeryBonus (archery added to the total at its stage: from a card in the staging area, at its stage; from a player's stat, at that player's stage until the modifier ends) -4, while this card is in play
 
-(rendered pieces: 284 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 905301 A Storm on Cobas Haven Nightmare
+
+905301:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+905301:A:2 (front): Setup: When choosing a Dol Amroth objective to put into play during setup, players must choose randomly among all 6 Dol Amroth objectives.
+  905301:setup:1: Setup
+    - the table: stat setupSearchRandom 1, until the end of the game
+
+905301:A:3 (front): Raider Flagship cannot guard objectives.
+  905301:constant:2: Constant
+    - each enemy (any player controls) or in the staging area, named "Raider Flagship": stat cannotGuard 1, while this card is in play
+
+905301:A:4 (front): While any player is engaged with Raider Flagship, no more than 5 progress can be placed on the current quest each round.
+  905301:constant:3: Constant
+    only if the number of enemy (any player controls) named "Raider Flagship" is at least 1
+    - the table: stat questProgressCap (no more than this much progress can be placed on the current quest in all each round; progress that goes to the active location first does not count) 5, while this card is in play
+
+905301:B:1 (back): Begin with the standard quest deck and encounter deck for the A Storm on Cobas Haven scenario.
+  (inert: the engine applies it by rule, no record)
+
+905301:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+905301:B:3 (back): 2x Belfalas Islet
+  (inert: the engine applies it by rule, no record)
+
+905301:B:4 (back): 2x Cobas Haven
+  (inert: the engine applies it by rule, no record)
+
+905301:B:5 (back): 2x Fog Bank
+  (inert: the engine applies it by rule, no record)
+
+905301:B:6 (back): 2x Corsair Skirmisher
+  (inert: the engine applies it by rule, no record)
+
+905301:B:7 (back): 1x Ramming Speed!
+  (inert: the engine applies it by rule, no record)
+
+905301:B:8 (back): 2x Corsair Infiltrator
+  (inert: the engine applies it by rule, no record)
+
+905301:B:9 (back): 1x Cunning Pirate
+  (inert: the engine applies it by rule, no record)
+
+905301:B:10 (back): 1x Umbar Raider
+  (inert: the engine applies it by rule, no record)
+
+905301:B:11 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard A Storm on Cobas Haven encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+905301:B:12 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+905301:B:13 (back): Wheel*: Some cards in the A Storm on Cobas Haven Nightmare Deck have Sailing success symbols (Wheel) with an asterisk (*) next to them. This indicates that the card has a Forced effect which will trigger when the card is discarded during a Sailing test.
+  (inert: the engine applies it by rule, no record)
+
+## 905302 Aearlang
+
+905302:A:1 (front): Guarded.
+  905302:whenRevealed:1: When revealed
+    - the Guarded keyword: this objective in the staging area is guarded by the next encounter card of the deck that is not an objective, revealed and attached to it
+
+905302:A:2 (front): If Aearlang is free of encounters, add it to the staging area, controlled by the players.
+  905302:constant:1: Constant
+    - (constant, does nothing when run) this objective in the staging area is controlled by the players as soon as it is free of encounters and no effect is resolving: it is marked claimed, with no controller, so it stays in the staging area
+
+905302:A:3 (front): Action: Exhaust Aearlang to ready a hero. Any player may trigger this action.
+  905302:action:1: Action (cost: exhaust this card)
+    only if all of: (the players control this objective: a freed objective in the staging area, or one a player claimed and attached to a hero) and (there is a exhausted hero (any player controls) to choose)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose exhausted hero (any player controls)
+    - ready the picked card
+
+## 905303 Docks of Dol Amroth
+
+905303:A:1 (front): Guarded.
+  905303:whenRevealed:1: When revealed
+    - the Guarded keyword: this objective in the staging area is guarded by the next encounter card of the deck that is not an objective, revealed and attached to it
+
+905303:A:2 (front): If Docks of Dol Amroth is free of encounters, add it to the staging area, controlled by the players.
+  905303:constant:1: Constant
+    - (constant, does nothing when run) this objective in the staging area is controlled by the players as soon as it is free of encounters and no effect is resolving: it is marked claimed, with no controller, so it stays in the staging area
+
+905303:A:3 (front): Action: Exhaust Docks of Dol Amroth to heal 2 damage from a Ship objective. Any player may trigger this action.
+  905303:action:1: Action (cost: exhaust this card)
+    only if all of: (the players control this objective: a freed objective in the staging area, or one a player claimed and attached to a hero) and (there is a Ship damaged character (any player controls) to choose)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose Ship damaged character (any player controls)
+    - heal 2 damage from the picked card
+
+## 905304 Ramming Ship
+
+905304:A:1 (front): Cannot have attachments.
+  905304:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+905304:A:2 (front): Forced: After Ramming Ship engages you, it gets +4 Attack until the end of the round.
+  905304:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
+    who acts: the acting player is the player the enemy engaged
+    - this card: stat attack 4, until the end of the round
+
+905304:A:3 (shadow): Shadow: Put the top card of Corsair deck into play engaged with you and deal it a shadow card.
+  905304:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player reveals the top card of the Corsair deck and puts it into play engaged with them (the deck refills from its discard pile when it runs out); each card put into play is dealt 1 shadow card(s) at once
+
+## 905305 Fang of Sahír
+
+905305:A:1 (front): Forced: When Fang of Sahír engages you, either deal 3 damage to a Ship objective you control, or Fang of Sahír makes an immediate attack.
+  905305:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "damage" (only if there is a Ship character (you control) to choose):
+        - choose Ship character (you control)
+        - deal 3 damage to the last picked card, a Ship objective, as the encounter or campaign card whose effect it is (a ship is immune to player card effects, not to this)
+      * option "attack":
+        - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
+
+## 905306 City Under Siege
+
+905306:A:1 (front): While City Under Siege is in the staging area, it gains archery 2, and damage from the archery keyword must be applied to Ship objectives.
+  905306:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat archery 2, while this card is in play
+    - the table: stat archeryToShips 1, while this card is in play
+
+905306:A:2 (shadow): Shadow: If attacking enemy is guarding an objective, return it to the staging area after this attack.
+  905306:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the attacking enemy is a enemy (any player controls) that is attached to an objective as its guard: when the attack in progress ends:
+      - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 905307 Sea-wall
+
+905307:A:1 (front): Sea-wall gets +2 Threat and +2 quest points for each objective guarded by an encounter card.
+  905307:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat threat the number of objective (any player controls) in the staging area only, that has an encounter card attached as its guard x 2, while this card is in play
+    - this card: stat questPoints the number of objective (any player controls) in the staging area only, that has an encounter card attached as its guard x 2, while this card is in play
+
+905307:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack for each objective guarded by an encounter card.
+  905307:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack the number of objective (any player controls) in the staging area only, that has an encounter card attached as its guard, until the end of the attack
+
+## 905308 War-torn Waters
+
+905308:A:1 (front): While War-torn Waters is in the staging area, it gains: "Forced: At the end of the quest phase, if War-torn Waters is not guarding an objective and there is an unguarded objective in the staging area, attach War-torn Waters to that objective, guarding it."
+  905308:forced:1: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (this card is in the staging area) and (this card is a location (any player controls) that is not guarding an objective) and (there is a objective (any player controls) in the staging area only, that has no encounter card attached (free of encounters) to choose)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose objective (any player controls) in the staging area only, that has no encounter card attached (free of encounters)
+    - this card becomes the guard of the picked card, attached to it in the staging area
+
+905308:A:2 (front): Travel: Deal 2 damage to each Ship objective to travel here.
+  905308:travel:1: Travel
+    - for each Ship character (any player controls):
+      - deal 2 damage to the picked card
+
+## 905309 Broken Rudder
+
+905309:A:1 (front): When Revealed: Attach to a Ship objective. (Counts as a Condition attachment with the text: "During sailing tests, for each Wheel symbol found, cancel it unless you deal 1 damage to attached objective. Action: Exhaust 3 characters you control to discard Broken Rudder.")
+  905309:whenRevealed:1: When revealed
+    - this card attaches itself to a Ship objective the players control, chosen by the first player
+  905309:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  905309:action:1: Action
+    only if the number of ready character (you control) is at least 3
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - repeat 3 times:
+      - choose ready character (you control)
+      - exhaust the picked card
+    - discard this card
+  905309:triggered:1: Triggered (mandatory, not printed as Forced) on the event sailingShifted
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - deal 1 damage to its host
+
+905309:A:2 (front): *Forced: After this Sailing test ends, attach Broken Rudder to a Ship objective committed to that test.
+  905309:forced:2: Forced on the event discardedInSailingTest (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card attaches itself to a Ship objective committed to the latest Sailing test, chosen by the first player
+
+## 905310 Grappled!
+
+905310:A:1 (front): When Revealed: Attach to a Ship objective. (Counts as a Condition attachment with the text: "Attached objective cannot ready. Action: Exhaust 3 characters you control to discard Grappled!")
+  905310:whenRevealed:1: When revealed
+    - this card attaches itself to a Ship objective the players control, chosen by the first player
+  905310:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  905310:action:1: Action
+    only if the number of ready character (you control) is at least 3
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - repeat 3 times:
+      - choose ready character (you control)
+      - exhaust the picked card
+    - discard this card
+  905310:constant:2: Constant
+    - its host: stat cannotReady 1, while this card is in play
+
+905310:A:2 (shadow): Shadow: If defending character is a Ship, attach Grappled! to it.
+  905310:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - this card attaches itself to the Ship objective defending the attack in progress (nothing happens if the defender is not a Ship)
+
+(rendered pieces: 402 by template, 0 as JSON)

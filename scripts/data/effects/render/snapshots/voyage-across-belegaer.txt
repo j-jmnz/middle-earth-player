@@ -262,7 +262,7 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; st
     (steps run in order; a step depends on an earlier one only through its own condition)
     - Setup: every non-ship enemy still in the encounter deck goes to the Corsair deck, which is shuffled; from then on a non-ship enemy that would be discarded goes to the Corsair discard pile, and the Corsair deck refills from it
     - Setup: each player in turn takes one of the six ship-objectives set aside (the Dream-chaser is forced on the last player who has not got it; a lone player takes the Dream-chaser and one other), the unused ships leave the game, and the Heading card is attached to the Dream-chaser, set to on-course
-    - Setup: the quest cards with codes 11017, 11018, 11019 and 11020 that are in the quest deck are put in a random order (the scenario's seed) on top of it, the others below them in the order they were; the quest then advances in the order of its quest deck
+    - Setup: the quest cards with codes 11017, 11018, 11019, 11020, 904602 and 904603 that are in the quest deck are put in a random order (the scenario's seed) on top of it, the others below them in the order they were; the quest then advances in the order of its quest deck
     - shuffle the encounter deck
 
 11016:B:1: Sailing.
@@ -771,4 +771,194 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; st
   11171:resolution:9: Resolution
     - if the number of card (any player controls) in the victory display, named "Ominous Fate" is at least 1: Resolution: lose 1 XP (the scenario's lines add up in the Resolution's log; the Campaign Log keeps the total, never below 0; nothing is spent here)
 
-(rendered pieces: 354 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 904601 Voyage Across Belegaer Nightmare
+
+904601:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+904601:B:1 (back): Begin with the standard quest deck and encounter deck for the Voyage Across Belegaer scenario.
+  (inert: the engine applies it by rule, no record)
+
+904601:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+904601:B:3 (back): 2x Southron Sailor
+  (inert: the engine applies it by rule, no record)
+
+904601:B:4 (back): 1x Starlit Sea
+  (inert: the engine applies it by rule, no record)
+
+904601:B:5 (back): 1x Fog Bank
+  (inert: the engine applies it by rule, no record)
+
+904601:B:6 (back): 2x Calm Waters
+  (inert: the engine applies it by rule, no record)
+
+904601:B:7 (back): 2x Thrown Off Course
+  (inert: the engine applies it by rule, no record)
+
+904601:B:8 (back): 1x Scouting Ship
+  (inert: the engine applies it by rule, no record)
+
+904601:B:9 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Voyage Across Belegaer encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+904601:B:10 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+904601:B:11 (back): ☸*: Some cards in The Grey Havens Nightmare Decks have Sailing success symbols (☸) with an asterisk (*) next to them. This indicates that the card has a Forced effect which will trigger when the card is discarded during a sailing test.
+  (inert: the engine applies it by rule, no record)
+
+## 904602 Corsair Confrontation
+
+904602:A:1 (front): When Revealed: Search the encounter deck, discard pile, and victory display for 1 copy of Corsair Warship and add it to the staging area. Shuffle the encounter deck.
+  904602:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player finds one card with code 11058 in the encounter deck or its discard pile or the victory display and adds it to the staging area (it is not revealed)
+    - shuffle the encounter deck
+
+904602:B:1: Sailing.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904602:B:2 (back): Forced: At the end of the quest phase, if there is no Corsair Warship in play, this stage is defeated.
+  904602:forced:1: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (the number of enemy (any player controls) or in the staging area, named "Corsair Warship" is at most 0)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - advance to the next quest stage
+
+904602:B:3 (back): When this stage is defeated, if you are on-course (Sun), look at the top 2 stages of the quest deck and advance to one of your choice, placing the other on the bottom of the quest deck. Otherwise, advance to the top stage of the quest deck.
+  904602:constant:1: Constant
+    - when this stage is defeated: if the heading is on-course (Sun), the first player looks at the top 2 stages of the quest deck and the quest advances to the one they choose, the others going to the bottom; otherwise it advances to the top stage; defeating the last stage wins the game (the stage's definition carries the number)
+
+## 904603 Lost at Sea
+
+904603:A:1 (front): When Revealed: Set your heading to the worst setting (Storm).
+  904603:whenRevealed:1: When revealed
+    - the Heading card turns to Storm (the worst setting), whatever it shows now (nothing in a game with no Heading card)
+
+904603:B:1: Sailing.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904603:B:2 (back): Cancel the first Sailing success symbol found during each Sailing test.
+  904603:constant:1: Constant
+    - the table: stat sailingCancel 1, while this card is in play
+
+904603:B:3 (back): Forced: At the end of the quest phase, if your heading is on-course (Sun), this stage is defeated.
+  904603:forced:1: Forced at the end of the phase
+    only if all of: (it is the Quest phase) and (the Heading card shows Sun (on-course) (false while the game has no Heading card))
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - advance to the next quest stage
+
+904603:B:4 (back): When this stage is defeated, look at the top 3 stages of the quest deck and advance to one of your choice, placing the others on the bottom of the quest deck.
+  904603:constant:2: Constant
+    - when this stage is defeated, whatever the heading: the first player looks at the top 3 stages of the quest deck and the quest advances to the one they choose, the others going to the bottom in the order the first player chooses; defeating the last stage wins the game (the stage's definition carries the number)
+
+## 904604 Brash Corsair
+
+904604:A:1 (front): Forced: When the engaged player exhausts a Ship objective, Brash Corsair makes an immediate attack.
+  904604:forced:1: Forced on the event shipExhausted (heard about Ship character (you control))
+    only if this card is engaged with a player (that player is who "you" means in this record)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
+
+## 904605 Sahír's Pursuer
+
+904605:A:1 (front): Boarding 1. Cannot have attachments.
+  (the keyword part is owned by the card's keywords; the records cover: Cannot have attachments.)
+  904605:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+904605:A:2 (front): Forced: At the end of the encounter phase, if Sahír's Pursuer is in the staging area, the first player must either engage it or shift your heading off-course.
+  904605:forced:1: Forced at the end of the phase
+    only if all of: (it is the Encounter phase) and (this card is in the staging area)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - the first player chooses one of:
+      * option "engage":
+        - this enemy, in the staging area, engages the first player
+      * option "shift" (only if not (the Heading card shows Storm (the worst setting) (false while the game has no Heading card))):
+        - the Heading card shifts one step toward Storm (off-course), never past either end (nothing in a game with no Heading card)
+
+## 904606 Open Waters
+
+904606:A:1 (front): While Open Waters is in the staging area, each Ship enemy gets -5 engagement cost and +1 Threat.
+  904606:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Ship enemy (any player controls) or in the staging area: stat engagementCost -5, while this card is in play
+    - each Ship enemy (any player controls) or in the staging area: stat threat 1, while this card is in play
+
+904606:A:2 (front): Travel: One player must exhaust a Ship objective to travel here.
+  904606:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the line's choose step finds fewer cards than it must exhaust
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready Ship character (any player controls) chosen by the first player
+    - exhaust the picked card
+
+## 904607 Shattered Sea
+
+904607:A:1 (front): While your heading is Cloud, Shattered Sea gets +2 Threat and +2 quest points.
+  904607:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the Heading card shows Cloud (false while the game has no Heading card): this card: stat threat 2, while this card is in play
+    - then, if the Heading card shows Cloud (false while the game has no Heading card) (checked when this step runs, after the steps above; not tied to whether they did anything): this card: stat questPoints 2, while this card is in play
+
+904607:A:2 (front): While your heading is Rain, Shattered Sea gets +4 Threat and +4 quest points.
+  904607:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the Heading card shows Rain (false while the game has no Heading card): this card: stat threat 4, while this card is in play
+    - then, if the Heading card shows Rain (false while the game has no Heading card) (checked when this step runs, after the steps above; not tied to whether they did anything): this card: stat questPoints 4, while this card is in play
+
+904607:A:3 (front): While your heading is Storm, Shattered Sea gets +6 Threat and +6 quest points.
+  904607:constant:3: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the Heading card shows Storm (the worst setting) (false while the game has no Heading card): this card: stat threat 6, while this card is in play
+    - then, if the Heading card shows Storm (the worst setting) (false while the game has no Heading card) (checked when this step runs, after the steps above; not tied to whether they did anything): this card: stat questPoints 6, while this card is in play
+
+## 904608 Rogue Wave
+
+904608:A:1 (front): When Revealed: Each player must either exhaust a Ship objective he controls or distribute 4 damage among characters he controls (6 damage instead if you are off course).
+  904608:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "exhaust" (only if there is a ready Ship character (you control) to choose):
+          - choose ready Ship character (you control)
+          - exhaust the picked card
+        * option "damage":
+          - if not (the Heading card shows Cloud, Rain or Storm (off-course) (false while the game has no Heading card)): the acting player assigns 4 damage among the character (you control), one at a time
+          - then, if the Heading card shows Cloud, Rain or Storm (off-course) (false while the game has no Heading card) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player assigns 6 damage among the character (you control), one at a time
+
+904608:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack for each quest card in the victory display.
+  904608:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack the number of card (any player controls) in the victory display, a quest card of any kind (a quest stage, an encounter side quest or a player side quest), until the end of the attack
+
+## 904609 Dreams of Númenor
+
+904609:A:1 (front): When Revealed: Either set your heading to the worst setting (Storm) or exhaust all allies in play.
+  904609:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "storm" (only if not (the Heading card shows Storm (the worst setting) (false while the game has no Heading card))):
+        - the Heading card turns to Storm (the worst setting), whatever it shows now (nothing in a game with no Heading card)
+      * option "exhaust" (only if there is a ready ally (any player controls) to choose):
+        - exhaust each ready ally (any player controls)
+
+904609:A:2 (shadow): Shadow: If you are off-course (Cloud, Rain, or Storm), attacking enemy makes an additional attack after this one.
+  904609:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the Heading card shows Cloud, Rain or Storm (off-course) (false while the game has no Heading card): when the attack in progress ends:
+      - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 904610 Raging Squall
+
+904610:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904610:A:2 (front): *Forced: After Raging Squall is discarded from the encounter deck during a Sailing test, deal 1 damage to each character committed to that test.
+  904610:forced:1: Forced on the event discardedInSailing (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - each character the last Sailing test committed that is still in play takes 1 damage from this card (the Dream-chaser and the Ship objectives too)
+
+(rendered pieces: 456 by template, 0 as JSON)

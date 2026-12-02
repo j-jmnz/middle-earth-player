@@ -5,6 +5,7 @@ import { gameReads } from "../../core/game-reads.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { PendingStrike, ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, livingSeats, updateCard } from "../../core/state.ts";
+import { takeResources } from "./pool.ts";
 
 /** A player attack was declared against an enemy: the enemy hears it once, however many characters attack it ("When Na'asiyah ... defends", 11078:A:3). Queued only in a game with a card that hears it. */
 export function announceEnemyAttacked(state: ScenarioState, seat: number, enemyId: string, attackerIds: readonly string[], ctx: ReduceContext): ScenarioState {
@@ -17,8 +18,9 @@ export function announceEnemyAttacked(state: ScenarioState, seat: number, enemyI
 export function resourceShield(state: ScenarioState, id: string, amount: number): { state: ScenarioState; amount: number } {
   const card = state.cards[id];
   if (!card || amount <= 0 || !flagged(state, id, "resourceShield")) return { state, amount };
-  const paid = Math.min(card.resources, amount);
-  return paid > 0 ? { state: updateCard(state, id, { resources: card.resources - paid }), amount: amount - paid } : { state, amount };
+  // Resources on a card that counts on this one can be removed as if they were on it (904802:B:1): its own first.
+  const taken = takeResources(state, id, amount);
+  return taken.left < amount ? { state: taken.state, amount: taken.left } : { state, amount };
 }
 
 /** "While Shelob has at least 1 resource on her, she gains: Forced: When Shelob is dealt any amount of damage, cancel that damage and discard 1 resource from Shelob instead" (144072:B:2; rr.damage, rr.cancel): a card

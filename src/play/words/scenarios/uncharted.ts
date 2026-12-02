@@ -126,11 +126,11 @@ export function unchartedWords(instruction: Instruction): string | null {
     case "LookAtFacedown":
       return "look at the facedown side of a Lost Island";
     case "ScrambleUncharted":
-      return "remove all progress from the Lost Islands in the staging area and shuffle them";
+      return instruction.turnSubject === true ? "turn the location you would travel to back to its Lost Island side, remove all progress from the Lost Islands in the staging area and shuffle them" : "remove all progress from the Lost Islands in the staging area and shuffle them";
     case "EachExhaustsOne":
       return "each player exhausts a character they control";
     case "LookAtBottom":
-      return instruction.deck === "encounter" ? "look at the bottom card of the encounter deck" : instruction.deck === "picked" ? "look at the bottom card of that player's deck" : `look at the bottom ${instruction.count == null || instruction.count === 1 ? "card" : "cards"} of your deck`;
+      return instruction.deck === "encounter" ? "look at the bottom card of the encounter deck" : instruction.deck === "picked" ? "look at the bottom card of that player's deck" : instruction.deck === "firstPlayer" ? "the first player looks at the bottom card of their deck" : `look at the bottom ${instruction.count == null || instruction.count === 1 ? "card" : "cards"} of your deck`;
     case "MayDiscardShadow":
       return "you may discard it";
     default:

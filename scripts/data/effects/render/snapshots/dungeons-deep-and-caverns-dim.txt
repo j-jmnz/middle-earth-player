@@ -264,4 +264,189 @@ Scenario piles that place cards with no record (quest: 131029 Out of the Frying 
     - discard 3 card(s) from the top of the encounter deck
     - for each card this effect discarded from the top of the encounter deck that is not of the named type, remove 1 progress from stage 2 (stage 2 takes none off while it holds its bar against card effects: no card effect but an answered riddle changes its progress)
 
-(rendered pieces: 149 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 905701 Dungeons Deep and Caverns Dim Nightmare
+
+905701:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+905701:A:2 (front): Gollum cannot take damage.
+  905701:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area, named "Gollum": stat cannotTakeDamage 1, while this card is in play
+    - each card (any player controls) or in the staging area or the active location, in the riddle area: stage 2, Gollum, Bilbo Baggins and the Ring on him (while stage 2 is there), named "Gollum": stat cannotTakeDamage 1, while this card is in play
+
+905701:A:3 (front): Setup: Search the encounter deck for The Lower Gate and set it aside, out of play.
+  905701:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - every copy of the card with code 905702 in the encounter deck or its discard pile is set aside, out of play
+    - shuffle the encounter deck
+
+905701:A:4 (front): Forced: When stage 3B is revealed, add The Lower Gate to the staging area.
+  905701:forced:1: Forced on the event stageRevealed
+    only if the card the event is about is a card (any player controls) or in the staging area or the active location, named "Into the Fire"
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - one set-aside card with code 905702 joins the staging area (it is not revealed)
+
+905701:B:1 (back): Begin with the standard quest deck and encounter deck for the Dungeons Deep and Caverns Dim scenario.
+  (inert: the engine applies it by rule, no record)
+
+905701:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+905701:B:3 (back): 3x Goblin Miners
+  (inert: the engine applies it by rule, no record)
+
+905701:B:4 (back): 3x Goblin Axeman
+  (inert: the engine applies it by rule, no record)
+
+905701:B:5 (back): 3x The Goblins' Caves
+  (inert: the engine applies it by rule, no record)
+
+905701:B:6 (back): 3x Grip, grab! Pinch, nab!
+  (inert: the engine applies it by rule, no record)
+
+905701:B:7 (back): 1x Not fair! Not fair!
+  (inert: the engine applies it by rule, no record)
+
+905701:B:8 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Dungeons Deep and Caverns Dim encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+905701:B:9 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 905702 The Lower Gate
+
+905702:A:1 (front): No more than 4 progress can be placed on the current quest each round.
+  905702:constant:1: Constant
+    - the table: stat questProgressCap (no more than this much progress can be placed on the current quest in all each round; progress that goes to the active location first does not count) 4, while this card is in play
+
+905702:A:2 (front): Creature enemies get +1 Attack.
+  905702:constant:2: Constant
+    - each Creature enemy (any player controls) or in the staging area: stat attack 1, while this card is in play
+
+905702:A:3 (front): Goblin enemies get +1 Defense.
+  905702:constant:3: Constant
+    - each Goblin enemy (any player controls) or in the staging area: stat defense 1, while this card is in play
+
+## 905703 Wicked Wolf
+
+905703:A:1 (front): Forced: If Wicked Wolf is dealt a shadow card with a riddle, the defending player must exhaust a character he controls.
+  905703:forced:1: Forced on the event shadowDealtTo (heard about this card)
+    only if this enemy was dealt a shadow card that prints a riddle
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the acting player
+    - then, if there is a ready character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): choose ready character (you control)
+    - then, if there is a ready character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+
+905703:A:2 (shadow): Shadow: Return attacking enemy to the staging area after this attack.
+  905703:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 905704 Lower Gate Sentries
+
+905704:A:1 (front): Bilbo's Magic Ring does not ready during the refresh phase.
+  905704:constant:1: Constant
+    - each objective (any player controls) including the ones an encounter card attached to a character, named "Bilbo's Magic Ring": stat doesNotReady 1, while this card is in play
+
+905704:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. (+3 Attack instead if Bilbo's Magic Ring is exhausted.)
+  905704:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the card with code 131079 in play is ready now (read each time the stat is read): the attacking enemy: stat attack 1, until the end of the attack
+    - then, if the card with code 131079 in play is exhausted now (read each time the stat is read) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 3, until the end of the attack
+
+## 905705 Pine Slopes
+
+905705:A:1 (front): Forced: Each time a Baggins resource is spent or discarded, raise each player's threat by 1.
+  905705:forced:1: Forced on the event heroResourcesSpent (heard about hero (any player controls) named "Bilbo Baggins")
+    only if any of: (this card is in the staging area) or (this card is the active location)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by X (each player)
+  905705:forced:2: Forced on the event resourcesDiscarded (heard about hero (any player controls) named "Bilbo Baggins")
+    only if any of: (this card is in the staging area) or (this card is the active location)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by X (each player)
+
+905705:A:2 (shadow): Shadow: Deal attacking enemy 2 additional shadow cards for this attack.
+  905705:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy is dealt 2 shadow card(s), one after the other (none for 0)
+
+## 905706 Fallen Stones
+
+905706:A:1 (front): Travel: Deal 3 damage to each ready character. The first player may spend up to 3 Baggins resources to reduce the damage dealt to each character by 1 for each Baggins resource spent.
+  905706:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the heroes hold fewer resources than the cost (owed only while X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed))
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - the effect's X is set to 0
+    - the acting player chooses X, from 0 to the least of 3 and resources of "Bilbo Baggins"
+    - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): choose hero (any player controls) named "Bilbo Baggins"
+    - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): X resource(s) are spent from the resource pool of the picked card (nothing is spent when the pool holds fewer)
+    - deal X x -1 + 3 damage to each ready character (any player controls)
+
+905706:A:2 (front): Riddle: The first player names a card title, shuffles his deck, and discards the top 5 cards. For each card that matches, place 1 progress on stage 2.
+  905706:constant:1: Constant
+    - a riddle: the first player names title, shuffles his deck and discards its top 5 card(s); each discarded card that matches every named item puts 1 progress on stage 2 (a marker, read when the riddle is answered)
+  905706:whenRevealed:1: When revealed
+    only if this card is being revealed from the encounter deck and no card ignores riddles: the first player may answer its riddle
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "answer":
+        - the first player answers the riddle of this card: he names its items, the top cards of his deck are discarded (Bilbo's Magic Ring may discard more), each match is 1 progress on stage 2, and with no match the riddle failed (Gollum hears it); this card then goes to the encounter discard pile; nothing while riddle effects are ignored
+      * option "resolve":
+        - resolve this card's other When Revealed effects for the first player, as the reveal would have, leaving its riddle out
+
+## 905707 Where Isss It?
+
+905707:A:1 (front): When Revealed: Discard 2 resources from Bilbo Baggins's resource pool, or Gollum makes an attack against Bilbo Baggins.
+  905707:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "discard" (only if there is a hero (any player controls) named "Bilbo Baggins", with resources on it to choose):
+        - choose hero (any player controls) named "Bilbo Baggins", with resources on it
+        - 2 resource(s) come off the resource pool of the picked card (discarded, not spent)
+      * option "attack":
+        - Gollum, in the riddle area (or, once stage 3 has him engaged, where he is), attacks Bilbo Baggins' player: a shadow card IS dealt to him for the attack, only Bilbo can defend, and damage nobody defends goes on Bilbo
+
+905707:A:2 (front): Riddle: The first player names a sphere, a cost, and a card type, shuffles his deck, and discards the top 3 cards. For each card that matches all three items, place 1 progress on stage 2.
+  905707:constant:1: Constant
+    - a riddle: the first player names a sphere (leadership, spirit, lore, tactics or Baggins), a cost (0 to 6), a card type (ally, event, attachment or treasure), shuffles his deck and discards its top 3 card(s); each discarded card that matches every named item puts 1 progress on stage 2 (a marker, read when the riddle is answered)
+  905707:whenRevealed:2: When revealed
+    only if this card is being revealed from the encounter deck and no card ignores riddles: the first player may answer its riddle
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "answer":
+        - the first player answers the riddle of this card: he names its items, the top cards of his deck are discarded (Bilbo's Magic Ring may discard more), each match is 1 progress on stage 2, and with no match the riddle failed (Gollum hears it); this card then goes to the encounter discard pile; nothing while riddle effects are ignored
+      * option "resolve":
+        - resolve this card's other When Revealed effects for the first player, as the reveal would have, leaving its riddle out
+
+## 905708 We Hates It!
+
+905708:A:1 (front): When Revealed: Attach We Hates Is! to Gollum. (Counts as a Condition attachment with the text: 'If the players are on stage 3, Gollum gets +2 Attack.')
+  905708:whenRevealed:1: When revealed
+    - this treachery attaches to Gollum, in the riddle area, engaged or in the staging area; with no Gollum in the game it is discarded as any revealed treachery is
+  905708:constant:2: Constant
+    - this card counts as a Condition attachment while it is attached
+  905708:constant:3: Constant
+    only if the players are on stage 3
+    - its host: stat attack 2, while this card is in play
+
+905708:A:2 (front): Riddle: The first player names a Trait, shuffles his deck, and discards the top card. For each card that has at least 1 matching Trait, place 1 progress on stage 2.
+  905708:constant:1: Constant
+    - a riddle: the first player names trait, shuffles his deck and discards its top 1 card(s); each discarded card that matches every named item puts 1 progress on stage 2 (a marker, read when the riddle is answered)
+  905708:whenRevealed:2: When revealed
+    only if this card is being revealed from the encounter deck and no card ignores riddles: the first player may answer its riddle
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "answer":
+        - the first player answers the riddle of this card: he names its items, the top cards of his deck are discarded (Bilbo's Magic Ring may discard more), each match is 1 progress on stage 2, and with no match the riddle failed (Gollum hears it); this card then goes to the encounter discard pile; nothing while riddle effects are ignored
+      * option "resolve":
+        - resolve this card's other When Revealed effects for the first player, as the reveal would have, leaving its riddle out
+
+(rendered pieces: 265 by template, 0 as JSON)

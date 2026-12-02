@@ -331,7 +331,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   }
   if (spec.intoPlay && (uniqueBlocked(state, printed, ctx.cards) || playBlocked(state, id, asking, ctx, true))) return false;
   if (spec.costIsX && at.x != null && printed.cost !== at.x) return false;
-  if (spec.maxCost != null && (printed.cost == null || printed.cost > maxCostOf(state, spec.maxCost, at.sourceId, ctx))) return false;
+  if (spec.maxCost != null && ((printed.cost == null && spec.costlessIsZero !== true) || (printed.cost ?? 0) > maxCostOf(state, spec.maxCost, at.sourceId, ctx))) return false;
   if (spec.minCost != null && (printed.cost == null || printed.cost < spec.minCost)) return false;
   if (spec.oddCost && (printed.cost == null || printed.cost % 2 !== 1)) return false;
   if (spec.cost != null && (from === "play" || printed.cost !== spec.cost)) return false;

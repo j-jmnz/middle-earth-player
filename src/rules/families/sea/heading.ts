@@ -19,6 +19,8 @@ export function headingIs(state: Pick<ScenarioState, "sea">, is: HeadingTest): b
   if (heading == null) return false;
   if (is === "onCourse") return heading === "Sun";
   if (is === "offCourse") return heading !== "Sun";
+  if (is === "cloud") return heading === "Cloud";
+  if (is === "rain") return heading === "Rain";
   return heading === "Storm";
 }
 
@@ -29,4 +31,10 @@ export function shiftHeading(state: ScenarioState, direction: "onCourse" | "offC
   const at = HEADINGS.indexOf(heading);
   const next = HEADINGS[Math.max(0, Math.min(HEADINGS.length - 1, at + (direction === "offCourse" ? 1 : -1)))] ?? heading;
   return next === heading ? state : { ...state, sea: { ...state.sea, heading: next } };
+}
+
+/** The Heading card turns to Storm, the worst setting (904603:A:1). A game with no Heading card is left as it is. */
+export function setHeadingWorst(state: ScenarioState): ScenarioState {
+  if (headingOf(state) == null || !state.sea) return state;
+  return headingIs(state, "worst") ? state : { ...state, sea: { ...state.sea, heading: "Storm" } };
 }

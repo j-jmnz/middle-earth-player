@@ -26,6 +26,7 @@ import { damageBarred, undefendedExtras } from "../families/defense/damage.ts";
 import { exhaustedToDefend, markDefender, moreDefenders, staysReadyToDefend } from "../families/defense/defenders.ts";
 import { holdAttack, queueHeard } from "../families/defense/listen.ts";
 import { awaitStrike, backAfter, declareStrike, endStrike } from "../families/attack/flow.ts";
+import { heard } from "../families/attack/events.ts";
 import { flightAttackBarred } from "../families/attack/flight.ts";
 import { countsDefense, rangedAttack, struck } from "../families/attack/strike.ts";
 import { attackStatOf, placeAttackDamage } from "../families/pelargir/stage-attack.ts";
@@ -84,18 +85,11 @@ export function archeryRecipients(state: ScenarioState, cards: Cards, seat?: num
   // The Battleground locations take archery damage too while a card says so (Southron Mounted Archer, 902102:A:2, families/nightmare/heirs.ts).
   const battlegrounds = archeryBattlegrounds(state, cards);
   // "Archery damage must be assigned to allies, if able" (143058:A:2).
-  if (state.modifiers.length > 0 && flagged(state, "table", "archeryToAllies")) {
-    const allies = ids.filter((id) => {
-      const instance = state.cards[id];
-      return instance != null && isAllyLike(printedOf(cards, instance.code));
-    });
-    if (allies.length > 0) return [...allies, ...battlegrounds];
-  }
+  const allies = state.modifiers.length > 0 && flagged(state, "table", "archeryToAllies") ? ids.filter((id) => { const instance = state.cards[id]; return instance != null && isAllyLike(printedOf(cards, instance.code)); }) : [];
+  if (allies.length > 0) return [...allies, ...battlegrounds];
   // "Damage from the archery keyword must be applied to Ship objectives" (905306:A:1): to a Ship objective when one can take it, to any character otherwise.
-  if (state.modifiers.length > 0 && flagged(state, "table", "archeryToShips")) {
-    const ships = ids.filter((id) => printedOf(cards, state.cards[id]?.code ?? "").ship === "objective");
-    if (ships.length > 0) return [...ships, ...battlegrounds];
-  }
+  const ships = state.modifiers.length > 0 && flagged(state, "table", "archeryToShips") ? ids.filter((id) => printedOf(cards, state.cards[id]?.code ?? "").ship === "objective") : [];
+  if (ships.length > 0) return [...ships, ...battlegrounds];
   return [...ids, ...battlegrounds];
 }
 
@@ -368,7 +362,9 @@ export function applyPlayerAttack(
     if (!flagged(next, attackerId, "noExhaustAttack")) next = exhaustAnnounced(next, attackerId, ctx);
     next = queueEvent(next, { trigger: "declaredAttacker", seat, cardId: attackerId, other: enemyId });
   }
-  const declared: ScenarioState = announceEnemyAttacked(declareStrike(next, { seat, enemyId, attackerIds: [...attackerIds], ...backAfter(state.window, enemyId) }), seat, enemyId, attackerIds, ctx);
+  const announced: ScenarioState = announceEnemyAttacked(declareStrike(next, { seat, enemyId, attackerIds: [...attackerIds], ...backAfter(state.window, enemyId) }), seat, enemyId, attackerIds, ctx);
+  // "After attackers are declared during an attack against ~" (904709:A:1): the enemy hears it once, the first player acting for it, only in a game with a card that hears it.
+  const declared: ScenarioState = heard(announced, ctx, "attackersDeclared") ? queueEvent(announced, { trigger: "attackersDeclared", seat: announced.firstPlayer, cardId: enemyId }) : announced;
   // 6.8.1: the attack and its attackers are declared; an action window comes before its strength and damage. The Responses to
   // the declaration ("After ~ is declared as an attacker") resolve before them either way (families/attack/flow.ts).
   return playerAttackWindow(declared, ctx, "strike") ?? awaitStrike(declared, ctx) ?? continueStrike(declared, ctx, steps);

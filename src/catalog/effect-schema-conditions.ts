@@ -171,8 +171,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("excess"), min: z.number().int().positive() }),
   z.strictObject({ kind: z.literal("dealt"), min: z.number().int().positive().optional() }),
   // The Heading card's setting (dcce.heading): on-course (Sun, the only on-course setting), off-course (Cloud, Rain or Storm), or at the worst
-  // setting (Storm). False when the game has no Heading card. Read by the sea family (src/rules/families/sea/heading.ts).
-  z.strictObject({ kind: z.literal("heading"), is: z.enum(["onCourse", "offCourse", "worst"]) }),
+  // setting (Storm), or exactly Cloud or Rain (Shattered Sea, 904607:A:1). False when the game has no Heading card. Read by the sea family (src/rules/families/sea/heading.ts).
+  z.strictObject({ kind: z.literal("heading"), is: z.enum(["onCourse", "offCourse", "worst", "cloud", "rain"]) }),
   // The actor's characters committed to the quest add up to at least `min` Willpower ("Each player contributing at least 8 Willpower to the quest", 12028:A:1): the stat the quest counts, as the quest reads it.
   z.strictObject({ kind: z.literal("committedWillpower"), min: z.number().int().min(0) }),
   // The allies the actor controls have a total Willpower of at least `min` ("discard allies he controls with a total of at least 3 Willpower", 12125:A:3). Read by the sea family (src/rules/families/sea/skirmisher.ts).
