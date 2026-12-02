@@ -38,7 +38,8 @@ describe("the smoke's backup file", () => {
   });
 
   it("is made under plain Node with the loader the smoke runs with, the same bytes each time", () => {
-    const code = `import { createHash } from "node:crypto"; import { smokeBackup } from "./scripts/webapp/smoke-backup.ts"; process.stdout.write(createHash("sha256").update(smokeBackup()).digest("hex"));`;
+    // The `require` of a JSON file is what Playwright does at start-up: the loader must leave it alone.
+    const code = `import { createHash } from "node:crypto"; import { createRequire } from "node:module"; createRequire(import.meta.url)("./package.json"); import { smokeBackup } from "./scripts/webapp/smoke-backup.ts"; process.stdout.write(createHash("sha256").update(smokeBackup()).digest("hex"));`;
     const make = () => spawnSync(process.execPath, ["--import", "./scripts/webapp/node-src.ts", "--disable-warning=ExperimentalWarning", "--input-type=module", "-e", code], { cwd: ROOT, encoding: "utf8" });
     const [first, second] = [make(), make()];
     expect(first.stderr).toBe("");
