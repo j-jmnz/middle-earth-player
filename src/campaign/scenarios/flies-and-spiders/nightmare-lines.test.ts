@@ -234,11 +234,10 @@ lineSpec("905807:A:1", "When Revealed: a player with an unconscious hero or too 
   expect(total(two.out), "3 heroes in all").toBe(3);
 });
 lineSpec("905807:A:2", "Shadow: the attacking enemy makes an additional attack against the defending player after this one", (effects) => {
+  const attacks = (run: { steps: readonly { kind: string; side?: string }[] }) => run.steps.filter((step) => step.kind === "attack" && step.side === "enemy").length;
   const out = fightEnemy((layout) => on(effects, layout), "905807", "f0", { seats: 1 as const });
-  const attacks = out.run.steps.filter((step) => step.kind === "attackDeclared" || (step as { kind: string }).kind === "attack");
   const base = fightEnemy((layout) => on(effects, layout), "f0", "f0", { seats: 1 as const });
-  const baseAttacks = base.run.steps.filter((step) => step.kind === "attackDeclared" || (step as { kind: string }).kind === "attack");
-  expect(attacks.length, "one more attack than with a plain shadow card").toBe(baseAttacks.length + 1);
+  expect(attacks(out.run), "one more attack than with a plain shadow card").toBe(attacks(base.run) + 1);
 });
 
 // ---- 905808 Spider Bite ----
