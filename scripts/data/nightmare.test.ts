@@ -67,7 +67,7 @@ describe("Nightmare decks", () => {
     expect(problems).toEqual([]);
   });
 
-  it("finds a picture for every side but the back of Raid on the Grey Havens' setup card, and uses every card file", () => {
+  it("finds a picture for every side (Raid on the Grey Havens' setup card back is its \"001 - Introduction\" file), and uses every card file", () => {
     const missing: string[] = [];
     const used = new Set<string>();
     for (const deck of NIGHTMARE_DECKS) {
@@ -76,7 +76,7 @@ describe("Nightmare decks", () => {
       for (const card of mine) for (const side of card.back ? ["A", "B"] : ["A"]) if (!files.has(`${card.code}.${side}`)) missing.push(`${card.code}.${side}`);
       for (const file of files.values()) used.add(file.id);
     }
-    expect(missing).toEqual(["904801.B"]);
+    expect(missing).toEqual([]);
     const cardFiles = listing.filter((file) => /\.(jpe?g|png)$/i.test(file.path) && file.path.includes("/") && !/\/000 - /.test(file.path) && !/Introduction/.test(file.path));
     expect(cardFiles.filter((file) => !used.has(file.id)).map((file) => file.path)).toEqual([]);
   });

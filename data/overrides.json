@@ -1045,6 +1045,54 @@
     },
     {
       "match": {
+        "code": "904606"
+      },
+      "set": {
+        "keywords": {
+          "sailingSuccess": 1
+        }
+      },
+      "reason": "The Nightmare proxy picture of Open Waters (Voyage Across Belegaer Nightmare) prints one Sailing success symbol in the bottom left corner of its text box; the source lists none (dcce.sailing-tests). Read from the Nightmare proxy picture.",
+      "source": "picture 904606.A (data/printed/nightmare.json, sailingSuccess)"
+    },
+    {
+      "match": {
+        "code": "904607"
+      },
+      "set": {
+        "keywords": {
+          "sailingSuccess": 1
+        }
+      },
+      "reason": "The Nightmare proxy picture of Shattered Sea (Voyage Across Belegaer Nightmare) prints one Sailing success symbol in the bottom left corner of its text box; the source lists none (dcce.sailing-tests). Read from the Nightmare proxy picture.",
+      "source": "picture 904607.A (data/printed/nightmare.json, sailingSuccess)"
+    },
+    {
+      "match": {
+        "code": "904609"
+      },
+      "set": {
+        "keywords": {
+          "sailingSuccess": 1
+        }
+      },
+      "reason": "The Nightmare proxy picture of Dreams of Númenor (Voyage Across Belegaer Nightmare) prints one Sailing success symbol in the bottom left corner of its text box; the source lists none (dcce.sailing-tests). Read from the Nightmare proxy picture.",
+      "source": "picture 904609.A (data/printed/nightmare.json, sailingSuccess)"
+    },
+    {
+      "match": {
+        "code": "904610"
+      },
+      "set": {
+        "keywords": {
+          "sailingSuccess": 1
+        }
+      },
+      "reason": "The Nightmare proxy picture of Raging Squall (Voyage Across Belegaer Nightmare) prints one Sailing success symbol in the bottom left corner of its text box; the source lists none (dcce.sailing-tests). Read from the Nightmare proxy picture.",
+      "source": "picture 904610.A (data/printed/nightmare.json, sailingSuccess)"
+    },
+    {
+      "match": {
         "code": "19066"
       },
       "set": {

@@ -54,7 +54,9 @@ const placementSchema = z
 // and its lines stay active all game.
 // In the order a removal takes from them: the encounter deck, then the piles the quest's Setup fills from it. `encounterDeck2` is an encounter set the Setup sets aside (Foundations of Stone's),
 // which the removal list also thins; `quest` is a stage the removal list takes out of the quest deck (Road to Rivendell's "Orc Outpost (quest stage 2)"), which the Nightmare deck's own quest card replaces.
-export const NIGHTMARE_PILES = ["encounter", "staging", "activeLocation", "setAside", "attached", "encounterDeck2", "quest"] as const;
+// `corsairDeck` and `unchartedDeck` are the Grey Havens decks the Setup prepares from the encounter set (Voyage Across Belegaer removes 2 Southron Sailor from the Corsair deck; The Fate of Númenor's
+// Nightmare deck reprints the Uncharted deck, so its removals thin that pile and its own copies take the slots).
+export const NIGHTMARE_PILES = ["encounter", "staging", "activeLocation", "setAside", "attached", "encounterDeck2", "corsairDeck", "unchartedDeck", "quest"] as const;
 const nightmareSchema = z.strictObject({
   setupCard: z.string().min(1),
   removed: z.array(z.strictObject({ code: z.string().min(1), copies: z.number().int().positive(), pile: z.enum(NIGHTMARE_PILES) })),

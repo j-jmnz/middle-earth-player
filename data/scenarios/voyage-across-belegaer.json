@@ -255,5 +255,81 @@
     "dragnNormal": "Q06.1",
     "dragnEasy": "E06.1",
     "hobSlug": "Voyage-Across-Belegaer"
+  },
+  "nightmare": {
+    "setupCard": "904601",
+    "removed": [
+      {
+        "code": "11022",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "11023",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "11024",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "11050",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "11052",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "11060",
+        "copies": 2,
+        "pile": "corsairDeck"
+      }
+    ],
+    "cards": [
+      {
+        "code": "904604",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904605",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904606",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904607",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904608",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904609",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904610",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "questCards": [
+      "904602",
+      "904603"
+    ]
   }
 }
