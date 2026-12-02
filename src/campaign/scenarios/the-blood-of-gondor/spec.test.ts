@@ -16,6 +16,67 @@ const ROWS: readonly Row[] = [
   { line: "06120:A:2", name: "Shadow: the attacking enemy gets +1 Attack when the attack is defended (4 + 1 - 2 = 3 damage)", act: attack(URUK, { shadow: AMBUSHER }), expect: damageOn("dh1", 3) },
   // Evil Crow (1) undefended: +3 instead of +1, a total of +3 and not +4: 1 + 3 = 4 damage on the hero, and 1 without the shadow card.
   { line: "06120:A:2", name: "Shadow: the attacking enemy gets +3 Attack instead when the attack is undefended (1 + 3 = 4 damage, not 5)", act: attack(CROW, { shadow: AMBUSHER, undefended: true }), expect: damageOn("dh1", 4) },
+
+  // 902601 The Blood of Gondor Nightmare.
+  // 902601:A:2 printed: Setup: Each player takes 1 hidden card.
+  // records 902601:setup:1; timing setup
+  { line: "902601:A:2", name: "Setup: Each player takes 1 hidden card.", todo: "write the row from the printed line (1 record, timing setup)", layout: {}, act: [], expect: [] },
+  // 902601:A:3 printed: The players cannot win the game unless The Crossroads and Black Númenorean are in the victory display.
+  // records 902601:constant:1, 902601:constant:2; timing constant
+  { line: "902601:A:3", name: "The players cannot win the game unless The Crossroads and Black", todo: "write the row from the printed line (2 records, timing constant)", layout: {}, act: [], expect: [] },
+
+  // 902602 Black Númenorean.
+  // 902602:A:1 printed: X is the total number of hidden cards in the game.
+  // records 902602:constant:1; timing constant
+  { line: "902602:A:1", name: "X is the total number of hidden cards in the game.", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
+  // 902602:A:2 printed: Forced: When Black Númenorean engages you, turn all hidden cards in your play area faceup.
+  // records 902602:forced:1; timing forced
+  { line: "902602:A:2", name: "Forced: When Black Númenorean engages you, turn all hidden cards in", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
+  // 902602:A:3 printed: Forced: At the end of the round, each player must raise his threat by 1 for each hidden card in his play area.
+  // records 902602:forced:2; timing forced
+  { line: "902602:A:3", name: "Forced: At the end of the round, each player must raise his threat by", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
+
+  // 902603 Orc Trickster.
+  // 902603:A:1 printed: Forced: After Orc Trickster is turned faceup as a hidden card, it makes an immediate attack against the engaged player.
+  // records 902603:forced:1; timing forced
+  { line: "902603:A:1", name: "Forced: After Orc Trickster is turned faceup as a hidden card, it", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
+  // 902603:A:2 printed: Forced: When Orc Trickster would be damaged, a random player takes it facedown as a hidden card in his play area instead.
+  // records 902603:forced:2; timing forced
+  { line: "902603:A:2", name: "Forced: When Orc Trickster would be damaged, a random player takes it", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
+
+  // 902604 Uruk Marksman.
+  // 902604:A:2 printed: Forced: After Uruk Marksman is turned faceup as a hidden card, deal 3 damage to a character controlled by the engaged player and return Uruk Marksman to the staging area.
+  // records 902604:forced:1; timing forced
+  { line: "902604:A:2", name: "Forced: After Uruk Marksman is turned faceup as a hidden card, deal 3", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
+
+  // 902605 Edge of Ithilien.
+  // 902605:A:1 printed: Archery X.
+  // records 902605:constant:1; timing constant
+  { line: "902605:A:1", name: "Archery X.", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
+  // 902605:A:3 printed: Shadow: Turn 1 hidden card in your play area faceup. If it is a treachery card, attacking enemy makes an additional attack after this one.
+  // records 902605:shadow:1; timing shadow
+  { line: "902605:A:3", name: "Shadow: Turn 1 hidden card in your play area faceup. If it is a", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+
+  // 902606 Mountains of Shadow.
+  // 902606:A:1 printed: While Mountains of Shadow is the active location, it gains: 'Forced: After you turn 1 or more hidden cards faceup, take 1 hidden card.'
+  // records 902606:forced:1; timing forced
+  { line: "902606:A:1", name: "While Mountains of Shadow is the active location, it gains: 'Forced", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
+  // 902606:A:2 printed: Shadow: Either take 2 hidden cards, or this attack is considered undefended.
+  // records 902606:shadow:1; timing shadow
+  { line: "902606:A:2", name: "Shadow: Either take 2 hidden cards, or this attack is considered", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+
+  // 902607 Surrounded by Shadow.
+  // 902607:A:2 printed: When Revealed: Each player must either take 1 hidden card for each questing hero he controls, or remove one hero he controls from the quest for each hidden card in his play area.
+  // records 902607:whenRevealed:1; timing whenRevealed
+  { line: "902607:A:2", name: "When Revealed: Each player must either take 1 hidden card for each", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
+
+  // 902608 Sudden Onslaught.
+  // 902608:A:1 printed: When Revealed: Each player turns each hidden card in his play area faceup. Each player then takes hidden cards equal to the number of hidden cards he just turned faceup.
+  // records 902608:whenRevealed:1; timing whenRevealed
+  { line: "902608:A:1", name: "When Revealed: Each player turns each hidden card in his play area", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
+  // 902608:A:2 printed: Shadow: Take 1 hidden card. Then, turn 1 hidden card in your play area faceup.
+  // records 902608:shadow:1; timing shadow
+  { line: "902608:A:2", name: "Shadow: Take 1 hidden card. Then, turn 1 hidden card in your play area", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
 ];
 
 if (ROWS.length > 0) cardSpecs("the-blood-of-gondor", ROWS);
