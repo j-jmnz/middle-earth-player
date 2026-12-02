@@ -107,6 +107,17 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     ],
   },
   {
+    // The lookup of useCardPreview, repeated with the picture's availability (the header of picture.canvaskit.tsx).
+    phone: "src/screens/images/picture.tsx",
+    web: "src/screens/images/picture.canvaskit.tsx",
+    from: "(code: string, imagesrc: string | null): { uri: string } | number | null {",
+    to: "    return remote ? { uri: remote } : null;\n  }, [",
+    edits: [
+      ["  const cached = useCachedImage(code);\n  return useMemo", "  const cached = useCachedImage(code);\n  const here = useHere(code);\n  return useMemo"],
+      ["    const { source } = shownCardImage({\n      cached,\n      imagesrc,\n      bundled: scanAssets[code] ?? null,\n    });\n", "    const { source } = shownCardImage({ cached, imagesrc, bundled: here ? (scanAssets[code] ?? null) : null });\n"],
+    ],
+  },
+  {
     // A scenario's scene that renders again when its file lands or goes (the header of art.canvaskit.tsx).
     phone: "src/screens/art/art.tsx",
     web: "src/screens/art/art.canvaskit.tsx",

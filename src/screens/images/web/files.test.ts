@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { keyOf } from "../../../../webapp/sw/kinds";
 import type { OfflineList } from "../../../ui/web/offline-cache";
 import { buildFiles, fileKey, normalizePath, parseOfflineList } from "./files";
 
@@ -66,5 +67,13 @@ describe("parseOfflineList", () => {
     expect(parseOfflineList({ version: 2, kinds: {} })).toBeNull();
     expect(parseOfflineList(null)).toBeNull();
     expect(parseOfflineList({ version: 1, kinds: {} })?.kinds.pictures).toEqual([]);
+  });
+});
+
+// The page spells a path as the worker's cache keys it, so a picture the queue asks for is the file the worker stores. webapp/ imports nothing from src/ and the worker bundle
+// nothing of the page's, so the two functions are two copies, pinned to each other here.
+describe("normalizePath and the worker's keyOf", () => {
+  it.each(["/assets/assets/scans/00001.aa.jpg", "/table/[saveId].html", "/table/%5BsaveId%5D.html", "//a//b/", "/+not-found.html", "/%2Bnot-found.html", "/caf%C3%A9 au lait/x", "/", "", "/bad%E0%A4%A", "/%"])("spells %j one way", (path) => {
+    expect(normalizePath(path)).toBe(keyOf(path));
   });
 });

@@ -1,6 +1,7 @@
 // What the web app's stylesheet cannot hold still on Safari (page-styles.ts, WEB_APP_CSS): older Safari pinches the page by a `gesturestart` event whatever `touch-action` says, so a pinch that starts
 // on the table is cancelled there. A pinch on any other screen is left alone (the card's picture zooms by it). Web app build only, started with the page's stylesheet.
-const TABLE = '[data-testid="table"]';
+/** The table's root: the one place the stylesheet (page-styles.ts) and the pinch guard both name it. */
+export const TABLE = '[data-testid="table"]';
 
 /** Whether a gesture that starts on `target` is the table's. */
 export function onTable(target: EventTarget | null): boolean {

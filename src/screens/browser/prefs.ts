@@ -2,11 +2,10 @@
 // ("keys") and the pictures' ("pictures"). `installNotNow` is the player's answer to the install steps (install-sheet.tsx); `backedUpAt` is the time Back up saves last made a file
 // (the Saves page says it, settings/web/backup-group.tsx). Read once when the databases open and written on each change. The row is a setting like the others, so a backup holds it and
 // a restore brings back the time its file was made, never the time of the restore. The phone, the desktop and the browser dev build never read or write it.
-import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { createStore } from "zustand/vanilla";
 
-import { settings, type StoredJson } from "../data/user-schema";
+import { bindRow } from "../data/settings-row";
 
 type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
@@ -40,30 +39,16 @@ export const webPrefsStore = createStore<WebPrefsState>()((set, get) => ({
   setLoaded: () => set({ loaded: true }),
 }));
 
-export function readWebPrefs<TRun>(user: Db<TRun>): WebPrefs {
-  const row = user.select({ value: settings.value }).from(settings).where(eq(settings.key, WEB_KEY)).get();
-  return parseWebPrefs(row?.value ?? null);
-}
-
-export function writeWebPrefs<TRun>(user: Db<TRun>, value: WebPrefs): void {
-  const json = value as unknown as StoredJson;
-  user.insert(settings).values({ key: WEB_KEY, value: json }).onConflictDoUpdate({ target: settings.key, set: { value: json } }).run();
-}
-
 /** Loads the row into its store and writes every later change back. Returns the unsubscribe. */
 export function bindWebPrefs<TRun>(user: Db<TRun>, warn: (message: string) => void): () => void {
-  try {
-    webPrefsStore.getState().hydrate(readWebPrefs(user));
-  } catch (error: unknown) {
-    warn(`The web app's settings did not load (${error instanceof Error ? error.message : "unknown error"}); the defaults are used`);
-  }
-  webPrefsStore.getState().setLoaded();
-  return webPrefsStore.subscribe((state, previous) => {
-    if (state.prefs === previous.prefs) return;
-    try {
-      writeWebPrefs(user, state.prefs);
-    } catch (error: unknown) {
-      warn(`The web app's settings were not saved (${error instanceof Error ? error.message : "unknown error"})`);
-    }
-  });
+  return bindRow(
+    user,
+    {
+      key: WEB_KEY,
+      parse: parseWebPrefs,
+      noun: "The web app's settings",
+      store: { value: (state) => state.prefs, hydrate: (prefs) => webPrefsStore.getState().hydrate(prefs), subscribe: webPrefsStore.subscribe, loaded: () => webPrefsStore.getState().setLoaded() },
+    },
+    warn,
+  );
 }

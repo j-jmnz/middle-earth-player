@@ -18,7 +18,7 @@
 import { RING_OFFSET, RING_WIDTH, ringRoom } from "../focus-ring-style.ts";
 import { tableSettings, type UiScaleOption } from "../table-settings.ts";
 import { touchSlop, uiFactor } from "../ui-scale.ts";
-import { startTouchGuards } from "./touch-guards.ts";
+import { startTouchGuards, TABLE } from "./touch-guards.ts";
 
 const STYLE_ID = "page-styles";
 
@@ -36,7 +36,6 @@ const px = (value: number): string => `${Math.round(value * 100) / 100}px`;
 // What the web app adds. `manipulation` leaves pan and pinch to the app and takes away the double-tap zoom. On the table, `pan-x pan-y` also takes away the pinch zoom of the page (a gesture of
 // the table itself, set by its own handlers, is not touched: the effective touch-action is the one every ancestor allows). `overscroll-behavior: none` stops the page bouncing behind the canvas;
 // a scroller inside a screen still scrolls, and bounces where the system makes it.
-export const TABLE = '[data-testid="table"]';
 export const WEB_APP_CSS: readonly string[] = [
   "html, body { overscroll-behavior: none; }",
   "html { touch-action: manipulation; }",

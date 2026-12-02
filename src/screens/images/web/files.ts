@@ -4,7 +4,7 @@
 import type { OfflineList } from "../../../ui/web/offline-cache";
 import type { PackedAsset } from "./packed";
 
-/** A path as the worker's cache keys it (webapp/sw/kinds.ts, keyOf): no leading slash, each segment decoded then encoded as encodeURIComponent does. */
+/** A path as the worker's cache keys it (webapp/sw/kinds.ts, keyOf; files.test.ts pins the two to each other): no leading slash, each segment decoded then encoded as encodeURIComponent does. */
 export function normalizePath(pathname: string): string | null {
   const parts: string[] = [];
   for (const part of pathname.split("/")) {
