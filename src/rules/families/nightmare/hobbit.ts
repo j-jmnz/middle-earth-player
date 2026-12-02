@@ -82,6 +82,11 @@ export function commitLimitFull(state: ScenarioState, seat: number, cardIds: rea
   return counted.size > limit;
 }
 
+/** Whether a card's encounter set is the set a record names: the Nightmare deck's cards of a set carry its name and "Nightmare" ("The Great Goblin Nightmare" shuffles in with "The Great Goblin" at stage 3A of Over the Misty Mountains Grim, 905605:A:1). */
+export function inSet(cardSet: string | null | undefined, set: string): boolean {
+  return cardSet === set || cardSet === `${set} Nightmare`;
+}
+
 /** The nightmare family's runner for the Hobbit verbs: null when the verb is not one of them. */
 export function runHobbit(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {

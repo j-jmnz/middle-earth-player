@@ -68,7 +68,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
 
   // 905704 Lower Gate Sentries. A:1: while it is in play Bilbo's Magic Ring does not ready in the refresh phase (any other readying works). A:2 (Shadow): +1 Attack, and +3 instead of +1 while the Ring is exhausted.
-  { id: "905704:constant:1", cardCode: "905704", lines: ["905704:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "doesNotReady", amount: 1, until: "whileSourceInPlay", holders: { type: "objective", control: "any", names: ["Bilbo's Magic Ring"] } }] },
+  { id: "905704:constant:1", cardCode: "905704", lines: ["905704:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "doesNotReady", amount: 1, until: "whileSourceInPlay", holders: { type: "objective", control: "any", onCharacter: true, names: ["Bilbo's Magic Ring"] } }] },
   {
     id: "905704:shadow:1",
     cardCode: "905704",

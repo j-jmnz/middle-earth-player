@@ -26,6 +26,7 @@ import type { Focus } from "../index.ts";
 import { queueFront } from "../play/refs.ts";
 import { isElite } from "../sea/routes.ts";
 import { lastPlayer } from "../sea/players.ts";
+import { inSet } from "../nightmare/hobbit.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
@@ -100,7 +101,7 @@ export function shuffleSetAsideSet(state: ScenarioState, instruction: Verb<"Shuf
   let count = 0;
   for (const id of state.setAside) {
     const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
-    if (printed.encounterSet !== instruction.set || printed.campaignKind != null) continue;
+    if (!inSet(printed.encounterSet, instruction.set) || printed.campaignKind != null) continue;
     count += 1;
     next = moveEncounter(next, id, "shuffle", state.firstPlayer, ctx, steps);
   }
