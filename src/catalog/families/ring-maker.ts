@@ -98,6 +98,10 @@ const FLAGS = [
   "alliesLimit",
   // On a card in a hand: it cannot leave that hand ("Ill Tidings cannot leave that player's hand", 07023:A:1). core/zones.ts moveCard refuses the move; a pick that would discard it and a random discard leave it out (families/wilderland/pick.ts barredFromPlayerDiscard).
   "cannotLeaveHand",
+  // On an enemy: a player with at least this many cards in hand cannot optionally engage it ("cannot be optionally engaged by a player with 3 or more cards in his hand", 902802:A:1; rr.optional-engagement). An engagement check still engages it (families/ring-maker/hand.ts).
+  "optionalEngageHand",
+  // On the table: no card is discarded from a hand ("each player cannot discard cards from his hand", 902807:A:1): an effect, a cost or a random discard that would discard from a hand leaves the card there (families/ring-maker/hand.ts handDiscardBarred; a played event is no discard).
+  "noHandDiscard",
   // On a Hills of Dunland in the staging area: it is the copy whose Forced effect after a draw acts ("this ability does not stack with other copies", 08020:A:1). It is held with `doesNotStack`, so only the oldest copy in the staging area holds it; the Forced effect's condition reads it.
   "huntsOnDraw",
   // On a quest stage (target `self`): the progress placed on it, by questing or a player card effect, is canceled and its record hears it as `progressReplaced` with the amount (08066:B:3; quest/progress-replaced.ts). The active location took its share first.

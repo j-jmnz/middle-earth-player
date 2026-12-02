@@ -295,7 +295,8 @@ const VERBS = [
   z.strictObject({ verb: z.literal("LimitPlaysPerPhase"), max: z.number().int().min(1) }),
 
   // A constant of a card in play: "Each player cannot play more than 1 card each round" (147016:A:1). Each player's own count of cards played this round (the plays state.played records, any phase); a card put into play is not played and does not count, unlike LimitHandPlaysPerRound.
-  z.strictObject({ verb: z.literal("LimitPlaysPerRound"), max: z.number().int().min(1) }),
+  // `cardType: event`: only events count and only events are barred ("Each player cannot play more than 1 event each round", 902806:A:1).
+  z.strictObject({ verb: z.literal("LimitPlaysPerRound"), max: z.number().int().min(1), cardType: z.literal("event").optional() }),
   // A constant of a card in play: "Each player cannot play or put into play more than 1 card from his hand each round" (00017:B:2). Every card a player plays from the hand (allies, attachments and events) and every card an effect puts into play
   // from his hand counts, each player's own; a card played or put into play from the deck, the discard pile or out of play does not. The count (`handPlays`, a table modifier for the seat until the end of the round) is kept only in a game
   // with such a card.

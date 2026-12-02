@@ -2,7 +2,7 @@
 import { queueEvent } from "../windows/queue.ts";
 import { leaveWith } from "../families/play/zones.ts";
 import { keptInPlay } from "../families/pelargir/vale/cannot-leave.ts";
-import { heldInHand } from "../families/ring-maker/hand.ts";
+import { handDiscardBarred, heldInHand } from "../families/ring-maker/hand.ts";
 import { endLastingOn } from "./lasting.ts";
 import { releaseOrcGuard } from "../families/dungeon/guard.ts";
 import { dealtFace } from "../families/dreamchaser/facts.ts";
@@ -496,5 +496,7 @@ export { inPlay } from "./state.ts";
 
 /** A card of a hand goes to `owner`'s discard pile and "discarded from your hand" is queued for `eventSeat` (the owner unless a card's own wording says otherwise). */
 export function discardFromHand(state: ScenarioState, id: string, owner: number, eventSeat: number = owner): ScenarioState {
+  // The table holds `noHandDiscard` (Isen River, 902807:A:1): the card stays in the hand and nothing is announced.
+  if (handDiscardBarred(state)) return state;
   return queueEvent(moveCard(state, id, { zone: "discard", seat: owner }), { trigger: "discardedFromHand", seat: eventSeat, cardId: id });
 }
