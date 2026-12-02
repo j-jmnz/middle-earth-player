@@ -468,6 +468,10 @@ const atomSchema = z.discriminatedUnion("kind", [
   // Some living player's hand holds at least `min` and at most `max` cards: "If any player has 3 or fewer cards in his hand" (143081:B:1, `max: 3`), "3 or more" (`min: 3`).
   // With `every`: every living player's hand does ("each player holds at least 3 cards", the cost of 144070:B:2 paid by each hand; rr.cost).
   z.strictObject({ kind: z.literal("anyHand"), min: z.number().int().min(0).optional(), max: z.number().int().min(0).optional(), every: z.literal(true).optional() }),
+  // Each hero the actor controls can be given 1 poison now: none is unconscious and the actor's deck holds a card for each ("give 1 poison to each hero he controls", 905807:A:1; rr.effects). Read by the poison family.
+  z.strictObject({ kind: z.literal("canPoisonAllHeroes") }),
+  // The actor played at least 1 ally from his hand in the Planning phase of this round ("each player who played at least 1 ally this phase", 905904:A:1; rr.play-and-put-into-play). Read by the nightmare family.
+  z.strictObject({ kind: z.literal("playedAllyThisPhase") }),
 ]);
 
 export const conditionSchema = z.discriminatedUnion("kind", [

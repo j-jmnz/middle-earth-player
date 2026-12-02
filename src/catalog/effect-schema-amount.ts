@@ -172,6 +172,8 @@ export const amountExprSchema = z.strictObject({
   // The Battle of Lake-town (docs/scenarios/standalone-scenarios/the-battle-of-lake-town.md, The Battle of Lake-town), read by the smaug family: the damage on Lake-town ("X is the amount of damage on Lake-town", 50222:A:2), and the Victory points in the victory display (50203:B:3).
   lakeTownDamage: z.literal(true).optional(),
   victoryDisplay: z.literal(true).optional(),
+  // The poison in play, under every character of every player and in every staging area ("X is the number of poison in play", 905805:A:1; "-1 engagement cost for each poison in play", 905802:A:2; hob.venom-poison). Read by the poison family (src/rules/families/poison/amounts.ts).
+  poisonInPlay: z.literal(true).optional(),
 });
 
 export const amountSchema = z.union([z.number().int(), amountExprSchema]);

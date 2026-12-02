@@ -27,7 +27,10 @@ const VERBS = [
   z.strictObject({ verb: z.literal("JoinAtStage"), code: z.string().min(1), ...when }),
 ] as const;
 
-const TRIGGERS = [] as const;
+const TRIGGERS = [
+  // The character was made unconscious (Flies and Spiders Nightmare, 905808:A:2: "When attached hero becomes unconscious, discard Spider Bite"). Heard about the character; `subject: host` for an attachment. Announced only while a card that hears it is in play.
+  "becameUnconscious",
+] as const;
 
 const FLAGS = [
   // On an enemy: it has the Venom keyword ("Venom.", 132028:A:1). An enemy that damages a character in an attack gives that character 1 poison for that damage, whatever the damage; none when the damage is canceled or absorbed, or destroys the character (hob.venom-poison; rules/families/poison/venom.ts).
@@ -36,6 +39,8 @@ const FLAGS = [
   "cannotBePoisoned",
   // On a card: its Forced effects do not trigger ("Unconscious characters cannot ... trigger abilities", 132067:B:1). `cannotTriggerEffects` bars its Actions and Responses; this bars the Forced effects too (hob.unconscious-characters).
   "cannotTriggerForced",
+  // On an enemy (Attercop, 905802:A:3): a character with poison cannot be declared as an attacker or a defender against it (rules/families/attack/flight.ts).
+  "noPoisonedFighters",
 ] as const;
 
 export const manifest = { name: "poison", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

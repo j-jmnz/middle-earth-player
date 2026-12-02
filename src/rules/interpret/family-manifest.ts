@@ -112,6 +112,8 @@ export type RulesFamily = {
   /** Every verb `run` answers, so a test can check them against the verbs the catalog side declares. */
   readonly verbs: readonly Instruction["verb"][];
   readonly run: Runner;
+  /** Asked before any family's `run` for every instruction: a state means the family took the instruction in place of the verb's own run, null leaves it to the verbs (a card that replaces the removal of progress, families/nightmare/progress-redirect.ts). */
+  readonly before?: Runner;
   /** The verbs of `verbs` that act on the areas themselves, so they run on the whole state, not on the acting seat's view of it (runInstruction in interpret.ts). */
   readonly wholeState?: readonly Instruction["verb"][];
   /** Optional hooks into the core; each is called through rulesFamilies() (src/rules/interpret/family-hooks.ts), in list order unless the hook says otherwise. */

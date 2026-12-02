@@ -7,6 +7,7 @@ import { hasKeyword } from "../../core/keywords.ts";
 import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged } from "../../core/state.ts";
+import { cardsUnder } from "../../core/zones.ts";
 import { flaggedTraits, lostTrait } from "../misc/traits.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
@@ -19,8 +20,14 @@ function isEagle(state: ScenarioState, id: string, cards: Cards): boolean {
   return (printedOf(cards, card.code).traits.includes("Eagle") && !flagged(state, id, "blanksTraits")) || flaggedTraits(state, id).includes("Eagle");
 }
 
-/** Whether the character may be declared as an attacker against the enemy for the sake of `eagleOrRangedOnly` or `cannotBeAttackedByRanged`. */
+// "Poisoned characters cannot be declared as attackers or defenders against Attercop" (905802:A:3): a character with poison under it takes no part against an enemy that holds `noPoisonedFighters`.
+function poisonBarred(state: ScenarioState, enemyId: string, characterId: string): boolean {
+  return flagged(state, enemyId, "noPoisonedFighters") && cardsUnder(state, characterId).some((id) => state.cards[id]?.poison === true);
+}
+
+/** Whether the character may be declared as an attacker against the enemy for the sake of `eagleOrRangedOnly`, `cannotBeAttackedByRanged` or `noPoisonedFighters`. */
 export function flightAttackBarred(state: ScenarioState, enemyId: string, attackerId: string, cards: Cards): boolean {
+  if (poisonBarred(state, enemyId, attackerId)) return true;
   if (flagged(state, enemyId, "eagleOrRangedOnly") && !isEagle(state, attackerId, cards) && !hasKeyword(state, attackerId, "ranged", cards)) return true;
   // "Only characters with ranged can attack or defend against Moria Bats" (04127:A:1).
   if (flagged(state, enemyId, "onlyRangedCombat") && !hasKeyword(state, attackerId, "ranged", cards)) return true;
@@ -29,6 +36,7 @@ export function flightAttackBarred(state: ScenarioState, enemyId: string, attack
 
 /** Whether the character may not be declared as a defender against the attack of this enemy for the sake of `eagleOrRangedOnly`. */
 export function flightDefenseBarred(state: ScenarioState, enemyId: string, defenderId: string, cards: Cards): boolean {
+  if (poisonBarred(state, enemyId, defenderId)) return true;
   if (flagged(state, enemyId, "onlyRangedCombat") && !hasKeyword(state, defenderId, "ranged", cards)) return true;
   return flagged(state, enemyId, "eagleOrRangedOnly") && !isEagle(state, defenderId, cards) && !hasKeyword(state, defenderId, "ranged", cards);
 }

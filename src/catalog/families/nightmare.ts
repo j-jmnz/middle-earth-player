@@ -185,6 +185,8 @@ const FLAGS = [
   "readyDiscards",
   // On an enemy: each point of the combat damage its attack deals beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends ("For each excess point of combat damage dealt by Undead Horde ... you must discard 1 card from the top of your deck", 903920:A:2; families/defense/excess.ts).
   "excessDiscards",
+  // On a Nightmare setup card, while it holds: each instruction that removes progress from a quest stage places 1 progress on this card instead ("When the players are instructed to remove any amount of progress from a quest stage, place 1 progress here instead", 906001:A:2). Read by rules/families/nightmare/progress-redirect.ts.
+  "progressRemovalToSelf",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;
