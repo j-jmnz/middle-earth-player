@@ -27,7 +27,7 @@ Scenario piles that place cards with no record (quest: 132071 A Warm Welcome; qu
     - this card: stat threat the number of character (any player controls) without Burglar, committed to the quest, while this card is in play
 
 132040:A:3 (front): Forced: After the 6th progress token is placed here, the players advance to stage 4A.
-  132040:forced:1: Forced on the event progressPlaced (heard about this card)
+  132040:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     only if this card is a enemy (any player controls) or in the staging area, with at least 6 progress on it
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the acting player's stage leaves the quest (its attachments are released and it is set aside) and the quest deck's card with code 132074 becomes the stage, side B up with no progress, its When Revealed effects resolving (nothing when no such card is there)
@@ -279,7 +279,7 @@ Scenario piles that place cards with no record (quest: 132071 A Warm Welcome; qu
     - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
 
 132073:B:2 (back): Forced: If the total number of progress on this stage is greater than the total remaining hit points on Smaug the Magnificent, remove Smaug the Magnificent from play.
-  132073:forced:1: Forced on the event progressPlaced (heard about this card)
+  132073:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     only if remaining hit points of "Smaug the Magnificent" (its hit points less its damage, at least 0) is less than progress of this card
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the card in play with code 132041 (an enemy in the staging area or engaged with a player) is set aside, out of play: it loses its attachments and its tokens; a later step can bring it back (nothing when no card with the code is in play) [also {"byQuest":true}]

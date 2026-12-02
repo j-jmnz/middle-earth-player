@@ -182,7 +182,7 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 143029:A:1 (front): Forced: After any amount of progress is placed on Banks of Entwash, increase the pursuit value by 1.
-  143029:forced:1: Forced on the event progressPlaced (heard about this card)
+  143029:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - increase the pursuit value by 1
 

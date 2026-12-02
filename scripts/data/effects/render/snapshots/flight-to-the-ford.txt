@@ -129,7 +129,7 @@ Scenario piles that place cards with no record (quest: 141028 Pursued by the Ene
     - every enemy in play, staged or engaged, now and entering later while the effect lasts (Nazgûl only): stat noShadowDealt 1, while this card is in play
 
 141061:A:2 (front): Forced: After any amount of progress is placed on Ettenmoors, reduce the Ring-bearer's life by 1.
-  141061:forced:1: Forced on the event progressPlaced
+  141061:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the Ring-bearer's life goes down by 1, to a minimum of 0, and the step names its cause (healing never raises it; at 0 the players lose the game; nothing in a game with no life number)
 

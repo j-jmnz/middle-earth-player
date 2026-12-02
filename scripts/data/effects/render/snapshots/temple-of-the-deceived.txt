@@ -189,7 +189,7 @@ Scenario piles that place cards with no record (quest: 12067 Searching the Islan
     - the card titled "Temple Guardian" leaves the victory display for the engagement area of the player with the highest threat (the first player chooses among those tied; nothing when it is in play or not in the victory display)
 
 12068:A:2 (front): When the 8th progress is placed on The Grotto's Entrance, the players have found the sunken ruins and win the game.
-  12068:triggered:1: Triggered (mandatory, not printed as Forced) on the event progressPlaced (heard about this card)
+  12068:triggered:1: Triggered (mandatory, not printed as Forced) after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     only if this card is a location (any player controls) with at least 8 progress on it
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game

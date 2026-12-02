@@ -18,7 +18,7 @@ Scenario piles that place cards with no record (quest: 19134 The Side Door; ques
   12193:constant:1: Constant
     - ignore the discover keyword(s)
   12193:constant:2: Constant
-    - each unique location (any player controls) or in the staging area: stat cannotBeDiscardedByEncounter 1, while this card is in play
+    - each unique location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included): stat cannotBeDiscardedByEncounter 1, while this card is in play
 
 12193:B:2 (back): Resolution: The players may, as a group, look at 3 random undiscovered treasures and choose 1 to attach to an eligible character.
   12193:resolution:1: Resolution

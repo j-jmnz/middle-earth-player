@@ -267,7 +267,7 @@ Scenario piles that place cards with no record (activeLocation: 10132 Accursed B
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 10139:A:2 (front): Forced: When at least 1 progress is placed on Furious Charge, each character gets -2 Defense until the end of the round. If Thaurdir is Captain side faceup, flip him.
-  10139:forced:1: Forced on the event progressPlaced
+  10139:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - each character (any player controls) (only the cards that match now: one that arrives later does not get it): stat defense -2, until the end of the round

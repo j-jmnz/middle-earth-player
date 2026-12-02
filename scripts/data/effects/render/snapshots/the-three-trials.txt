@@ -30,7 +30,7 @@ Scenario piles that place cards with no record (quest: 08035 The Trials Begin; q
   08036:constant:2: Constant
     - the players cannot travel to locations with the trait Barrow while this holds
   08036:constant:3: Constant
-    - each Barrow location (any player controls) or in the staging area: stat immuneToPlayerCards 1, while this card is in play
+    - each Barrow location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included): stat immuneToPlayerCards 1, while this card is in play
 
 08036:B:2 (back): When the players control the current trial's Key objective, add all Barrow locations in play to the victory display and immediately advance to a stage 2A of the players' choice. If all stage 2 quests have been defeated, advance to stage 3A, instead.
   08036:triggered:1: Triggered (mandatory, not printed as Forced) on the event trialKeyControlled

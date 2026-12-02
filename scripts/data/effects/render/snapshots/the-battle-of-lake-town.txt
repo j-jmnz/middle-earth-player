@@ -351,7 +351,7 @@ Scenario piles that place cards with no record (quest: 50201 Terror from the Mou
 
 50224:A:2 (front): All locations are immune to player card effects.
   50224:constant:1: Constant
-    - each location (any player controls) or in the staging area: stat immuneToPlayerCards 1, while this card is in play
+    - each location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included): stat immuneToPlayerCards 1, while this card is in play
 
 50224:A:3 (shadow): Shadow: Attacking enemy gets +2 Attack. Then, it makes an additional attack after this one.
   50224:shadow:1: Shadow

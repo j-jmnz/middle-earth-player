@@ -352,7 +352,7 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; st
 
 11020:B:2 (back): While you are off-course (Cloud, Rain, or Storm), each Ocean location gets +1 Threat.
   11020:constant:1: Constant
-    - if the Heading card shows Cloud, Rain or Storm (off-course) (false while the game has no Heading card): each Ocean location (any player controls) or in the staging area: stat threat 1, while this card is in play
+    - if the Heading card shows Cloud, Rain or Storm (off-course) (false while the game has no Heading card): each Ocean location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included): stat threat 1, while this card is in play
 
 11020:B:3 (back): When this stage is defeated, if you are on-course (Sun), look at the top 2 stages of the quest deck and advance to one of your choice, placing the other on the bottom of the quest deck. Otherwise, advance to the top stage of the quest deck.
   11020:constant:2: Constant

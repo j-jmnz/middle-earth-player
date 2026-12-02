@@ -217,7 +217,7 @@ Scenario piles that place cards with no record (staging: 19101 Forgotten Crypt; 
     - the Discover 4 keyword: the first player looks at the top 4 cards of the encounter deck (the discard pile is shuffled into it when it holds fewer), attaches one looked-at Loot objective to the active location as a guarded objective (the first player chooses among several), reveals a random looked-at card with the Hazard trait, and puts the rest in the encounter discard pile (ignored while a card in play ignores the keyword)
 
 19102:A:2 (front): While Haunted Hall is in the staging area, it gains, "Forced: After a player places any amount of progress on a Dark location in the staging area, he raises his threat by 1."
-  19102:forced:2: Forced on the event progressPlaced (heard about Dark location (any player controls) in the staging area only)
+  19102:forced:2: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about Dark location (any player controls) in the staging area only)
     only if this card is in the staging area
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - raise threat by 1 (the player the event is about)

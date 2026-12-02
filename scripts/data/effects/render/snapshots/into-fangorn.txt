@@ -165,7 +165,7 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
 07051:A:1 (front): While Tangled Woods is in the staging area, each Forest location in play gains: 'Travel: Exhaust a hero to travel here.' This ability does not stack with other copies of Tangled Woods.
   07051:constant:1: Constant
     only if this card is in the staging area
-    - each Forest location (any player controls) or in the staging area: stat travelExhaust 1, while this card is in play (does not stack: only the oldest copy of this card in play whose condition holds gives it)
+    - each Forest location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included): stat travelExhaust 1, while this card is in play (does not stack: only the oldest copy of this card in play whose condition holds gives it)
 
 ## 07052 Turned Around
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -208,8 +208,8 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
 07057:A:2 (front): When Revealed: Attach to a location in play. (Counts as a Condition attachment with the text: 'Limit 1 per location. Attached location gets +2 quest points and Gain: 'Forced: Remove an additional time counter from the current quest at the end of each refresh phase, if able.'')
   07057:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose location (any player controls) or in the staging area, chosen by the first player, with no attachment named "Off Track"
-    - then, if there is a location (any player controls) or in the staging area, with no attachment named "Off Track" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+    - choose location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), chosen by the first player, with no attachment named "Off Track"
+    - then, if there is a location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), with no attachment named "Off Track" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
   07057:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Condition attachment while it is attached
@@ -323,7 +323,7 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
     - place 3 resource tokens on this card
 
 07067:B:3 (back): Forced: After placing progress here, if there is at least 6 progress on this stage and Mugash is attached to a hero, advance to stage 2A.
-  07067:forced:2: Forced on the event progressPlaced (heard about this card)
+  07067:forced:2: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     only if all of: (5 is less than progress of this card) and (there is a hero (any player controls) with an attachment named "Mugash" to choose)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the acting player's stage leaves the quest (its attachments are released and it is set aside) and the quest deck's card with code 07066 becomes the stage, side B up with no progress, its When Revealed effects resolving; when the deck has no such card, a copy the quest left earlier and set aside comes back, with no tokens on it (nothing when no such card is there); the stage left is not defeated: no 'after a quest card is defeated' effect hears it, and its attachments are not told their host was defeated

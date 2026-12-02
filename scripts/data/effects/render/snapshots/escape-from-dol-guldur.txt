@@ -186,7 +186,7 @@ Scenario piles that place cards with no record (quest: 01123 The Necromancer's T
 (the scenario deals it into the quest pile; the piles place it, no record does)
 
 01124:B:1 (back): Response: After placing any number of progress tokens on this card, flip the "prisoner" hero card face-up, and place 1 damage token on it. This hero has been "rescued," and may now be used by its controller.
-  01124:response:1: Response on the event progressPlaced (heard about this card)
+  01124:response:1: Response after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     only if a hero is the "prisoner" now, facedown, until it is rescued
     - the prisoner hero is flipped faceup with 1 damage placed on it; its controller controls it again, with the cards attached to it faceup; it has been rescued (prisonerRescued is announced) and no hero is the prisoner any more
 

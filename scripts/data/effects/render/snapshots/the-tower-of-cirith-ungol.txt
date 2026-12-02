@@ -110,7 +110,7 @@ Scenario piles that place cards with no record (quest: 146066 Pass the Two Watch
     - allies cannot be declared as defenders against this card's attacks (only this card's, not another enemy's)
 
 146020:A:3 (front): Forced: After progress is placed on the quest, Shagrat gets -X engagement cost until the end of the round. X is the amount of progress just placed.
-  146020:forced:1: Forced on the event progressPlaced (heard about card (any player controls) or in the staging area or the active location, named "Pass the Two Watchers" or "Fighting in the Tower" or "Escape from Cirith Ungol")
+  146020:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about card (any player controls) or in the staging area or the active location, named "Pass the Two Watchers" or "Fighting in the Tower" or "Escape from Cirith Ungol")
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - this card: stat engagementCost minus X, until the end of the round
 
