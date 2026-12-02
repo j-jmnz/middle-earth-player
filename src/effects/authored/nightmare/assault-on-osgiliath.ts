@@ -110,7 +110,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       cardCode: "902508",
       lines: ["902508:A:2"],
       timing: "constant",
-      instructions: [{ verb: "ModifyStat", stat: "engagementCost", amount: { ...ANY_COUNT, times: -1 }, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true } }],
+      instructions: [{ verb: "ModifyStat", stat: "engagementCost", amount: ANY_COUNT, subtract: true, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true } }],
     },
     {
       id: "902508:forced:1",
