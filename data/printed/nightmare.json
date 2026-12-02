@@ -5911,6 +5911,659 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "906701",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1f9vTpBjhOiqMRCj56VIh0i2jsPoA9iRL&export=download&confirm=t",
+    "sha256": "84b681dffcefe6dfa4ed6dcc9af70c6476e0afbedd8f1e9ffcd2ab52d7807bf1"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Each Captive is immune to player card effects.",
+    "Setup: Set Mauhúr aside, out of play.",
+    "Forced: When the players advance to stage 2A, add Mauhúr to the staging area."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906701",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1HxrA1iounJhuksl0ZdrpaAUA0qtEMTpT&export=download&confirm=t",
+    "sha256": "faa9f055aa279e5b9845a3379f0f7c40c73fcc2f8b2358c5bbcba2479f50e1de"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Uruk-hai scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Uruk-hai Fighter",
+    "1x Snaga",
+    "2x Eastemnet",
+    "2x Plains of Rohan",
+    "3x The Wold",
+    "2x Unseen Barrier",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Uruk-hai encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-uruk-hai.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-uruk-hai.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-uruk-hai.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-uruk-hai.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-uruk-hai.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-uruk-hai.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-uruk-hai.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-uruk-hai.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-uruk-hai.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-uruk-hai.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906702",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1nLikvtH8F-a97F5LkWUSxzG3E-LKiqoU&export=download&confirm=t",
+    "sha256": "59d7196ad9ddca3646961e1f715d42f14a464634f425c38a6211fd41705ba33d"
+   },
+   "lines": [
+    "Toughness 1. Archery 2.",
+    "Forced: After Mauhúr attacks, increase the pursuit value by 1."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906703",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1UtlErLngAugbRfLwVBfBeFH8ExDu-WS5&export=download&confirm=t",
+    "sha256": "bb965f333f7d3816d839de0fe807e4e410072c5a589eb9406140ed003fb914b6"
+   },
+   "lines": [
+    "Toughness 2.",
+    "While Lugdush is engaged with a player, each other enemy cannot take damage.",
+    "Shadow: If attacking enemy is unique, it cannot take damage until the end of the round."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906704",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=17pjGcno-b8TSDtgZHt9EJj539FT2Y6zD&export=download&confirm=t",
+    "sha256": "d053aa45ec9f5ee03ff91c594f535e3eb538e5657ed2449c1d3ffdefd6aab3ae"
+   },
+   "lines": [
+    "Toughness 2.",
+    "Forced: After Orc of the White Hand attacks and destroys a character, increase the pursuit value by 1.",
+    "Shadow: If this attack destroys a character, increase the pursuit value by 1."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906705",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=13a75O66AK5N6gAUoT3sm4T3RyC4dQvkl&export=download&confirm=t",
+    "sha256": "0414970943bc1af92ae2018c3a966417237dc8d72a643e1ed2421230a905d7bb"
+   },
+   "lines": [
+    "Action: Increase the pursuit value by 1 to place 1 progress on Wold of Rohan.",
+    "Shadow: Discard a non-objective attachment you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906706",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=17fnkdJ0WWEqB4wdW7Gav_RmA-Ck3F8qG&export=download&confirm=t",
+    "sha256": "5533fdfb3aca9521b606e64d56fab01154b5deefc007443415ec9ba12d805289"
+   },
+   "lines": [
+    "Forced: After an encounter card effect is canceled, increase the pursuit value by 1.",
+    "Shadow: Either increase the pursuit value by 1, or attacking enemy cannot take damage until the end of the round."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906707",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ETB4UiWTx9aI51DC10-4ghMskgQ-K_fP&export=download&confirm=t",
+    "sha256": "56ea628e3e383f16a4b4c9753a5ff22d5a00acc93ebc9e60d91ebddcbdac278e"
+   },
+   "lines": [
+    "While The Uruk's Trail is the active location, it gains: 'Response: After The Uruk's Trail is explored, reduce the pursuit value by 3.'",
+    "Travel: Search the encounter deck and discard pile for a non-unique Uruk-hai enemy and add it to the staging area. Shuffle the encounter deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906708",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1DWm8AdEuaHi50ozHUPkjSONg1-ha4-lV&export=download&confirm=t",
+    "sha256": "0cbf7e82edf2e4873bc0c2aa16108066809687b7ad0a8aac1876888ff8947a90"
+   },
+   "lines": [
+    "Peril.",
+    "When Revealed: Either increase the pursuit value by 4, or Uglúk makes an immediate attack against you.",
+    "Shadow: Attacking enemy gets +X Attack, where X is the tens digit of the pursuit value."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906709",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1WdXH3qGEtdC6zDf1wGpw4NSsMFpXW3V9&export=download&confirm=t",
+    "sha256": "f6ea6ee711e5b79a4bb6da2b40df73d930364b77cfb06d42e521330dbc28a3b7"
+   },
+   "lines": [
+    "Peril. Surge.",
+    "When Revealed: Either discard an ally you control, or increase the pursuit value by 1.",
+    "Shadow: Exhaust a character you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906801",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1CZVabcVBFlV5vTd1OIQGVipyLDu2tnUf&export=download&confirm=t",
+    "sha256": "9bdc3d2aae3d5320ee72567e8700d60155095b86a2a2b17140bcdcc77468e504"
+   },
+   "lines": [
+    "You are playing Nightmare mode."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906801",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=18EXDjWkjDOEHseET0WHthBs35oLMGg17&export=download&confirm=t",
+    "sha256": "8cbdc9950cc457339189ce26d04d05d1dde8d752234f435f4a526b10414f0263"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Helm's Deep scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Isengard Uruk",
+    "3x Uruk-hai Fighter",
+    "3x Wild Hillman",
+    "3x The Hornburg",
+    "1x Deeping Wall",
+    "2x Postern Door",
+    "2x Reckless Hate",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Helm's Deep encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/helms-deep.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/helms-deep.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/helms-deep.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/helms-deep.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/helms-deep.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/helms-deep.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/helms-deep.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/helms-deep.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/helms-deep.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/helms-deep.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/helms-deep.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906802",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=17hLuMglym_I66Zrv9Pu5sw0_Yv_g6NsA&export=download&confirm=t",
+    "sha256": "663495547d790c4e97330603afc1250764c216f2462d6c4fe8d6772cc6026a84"
+   },
+   "lines": [
+    "Toughness 2.",
+    "Cannot have attachments.",
+    "While Host of Isengard is in the staging area, it gains: 'Forced: At the end of the round, place 1 progress on the current quest (bypassing any active location).'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906803",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ox0skxkQCFHwi1kPSEJ1r_3PmgaMaWFO&export=download&confirm=t",
+    "sha256": "3f7ea86f204c492f48602cc47cf25964c8295ebceeff18c915dc3522f05cbaa5"
+   },
+   "lines": [
+    "Forced: When Bloodied Berserker is dealt a shadow card with no effect, either place 2 progress on the active location, or Bloodied Berserker makes an additional attack against you.",
+    "Shadow: Attacking enemy gets +1 Attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906804",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1VqK1k9rNn0-o42-IcLL0onY8Ka8jkrU0&export=download&confirm=t",
+    "sha256": "de6eb0046c9014eabbe2689b3eb95f84b8ba22775e953f84fdce7dc26a30087b"
+   },
+   "lines": [
+    "While Helm's Dike is the active location, each enemy gets -10 engagement cost.",
+    "Forced: When Helm's Dike is explored, shuffle the encounter discard pile into the encounter deck and discard cards from the top until an enemy is discarded. Add the discarded enemy to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906805",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1o7ZtURjbS7B3FLg9TnjvDsPvEu5Zuy6_&export=download&confirm=t",
+    "sha256": "42a6096c9405116d1bfd5772154d3b6d09bd600e8972b4aa414b16810032c4a1"
+   },
+   "lines": [
+    "Each enemy gains Toughness 1.",
+    "Forced: When Hornburg Wall is explored, exhaust each ally in play.",
+    "Shadow: Discard a non-objective attachment you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906806",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1lkftnXIHXJX28gfoG8mS9QetqTuTiPVr&export=download&confirm=t",
+    "sha256": "7c2f5f94416f1b4cf07578ae383640bf32636fbf7aa47c62b4328a259051cf3e"
+   },
+   "lines": [
+    "Immune to player card effects.",
+    "The players cannot travel here unless they are at stage 4B.",
+    "While Glittering Caves is the active location, it gains: 'Skip the combat phase. Forced: At the end of the round, add Glittering Caves to the victory display and raise each player's threat by 2.'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906807",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1aeNIBXOdLKuUFNIVWR7eEsuABwERJbUv&export=download&confirm=t",
+    "sha256": "a9a4265c2352a641b971d2715f926245975649e66b80b12080058e44a629b290"
+   },
+   "lines": [
+    "When Revealed: Either remove 1 resource token from The Defense of Helm's Deep, or each location in the staging area gains archery 1 until the end of the round.",
+    "Shadow: Attacking enemy makes an additional attack against you after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906808",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1S9LoVqrLQTWLQVHzA8fEOCM0O-Cx_4C7&export=download&confirm=t",
+    "sha256": "0de16db21aa9abf79b0dead9bd122dec8c33b10930dfe07fb1f8c28fea04de9e"
+   },
+   "lines": [
+    "Doomed 1.",
+    "When Revealed: Each player exhausts a character he controls. Until the end of the round, characters cannot be readied by player card effects.",
+    "Shadow: Until the end of the round, defending character cannot ready."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906901",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1coMS2N-yx-1uJw4J8Rm8RzMeSmlGnzkZ&export=download&confirm=t",
+    "sha256": "d9ac9e21a4ce8192e20df3b27143cf43b487a6b7ced0f87c93dd1b4c7b2e6dc3"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Forced: When Ent of Fangorn leaves play, remove it from the game."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906901",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1kTkgPTXR-kQZZq6AiJ_1lTgr8cDenpjb&export=download&confirm=t",
+    "sha256": "e560f8756a70435cab8f9445cd80d2332dec8c37b912456459787bb569e7dd74"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Road to Isengard scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Snaga",
+    "1x Ring-wall of Isengard",
+    "2x Open Pit",
+    "1x Machines of Isengard",
+    "3x Blast of Sorcery",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Road to Isengard encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-road-to-isengard.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-road-to-isengard.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-road-to-isengard.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-road-to-isengard.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-road-to-isengard.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-road-to-isengard.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-road-to-isengard.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-road-to-isengard.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-road-to-isengard.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [
+    {
+     "line": 1,
+     "printed": "Begin with the standard quest deck and encounter deck for the The Road to Isengard scenario."
+    }
+   ],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906902",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Qfcm3Yff7oaUTEYnHnhwaKczES4eUWYh&export=download&confirm=t",
+    "sha256": "33b190a8299855326c24eec62b5354b65d08ec03fc2be4bd69ca5a6b769b13c6"
+   },
+   "lines": [
+    "Peril. Archery 2.",
+    "When Revealed: Discard 1 random card from your hand and assign X damage among characters you control. X is the discarded card's printed cost."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906903",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Runhnn7U0PCsjHq-L6SELI0UF7MvH-QB&export=download&confirm=t",
+    "sha256": "72f08dd4dd85b5239f6fc1217a30d38c290c69601061496a7e01550f961015b3"
+   },
+   "lines": [
+    "Forced: When Half-orc of Isengard attacks, either discard 1 random card from your hand, or Half-orc of Isengard gets +3 Attack for this attack.",
+    "Shadow: If this attack destroys a character, discard 1 random card from your hand."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906904",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1pLqCop5QcrhyPuRBr5K52nCPYnDvguSm&export=download&confirm=t",
+    "sha256": "b1b0da03aefde2320539f8499b312cb5751e28a678c1499da0068b4ecf53522f"
+   },
+   "lines": [
+    "While Poisonous Shaft is in the staging area, damaged characters cannot be readied by player card effects.",
+    "Wizardry: Each player discards a damaged character he controls."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906905",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1iNDTwQ7sgYfAzKgAhjDPXtEN3wCzgDA3&export=download&confirm=t",
+    "sha256": "c8a0d966208af97a8c4418bbee3a92caee2d978c3409846aefb681f6618cd8d5"
+   },
+   "lines": [
+    "While Fortress of Isengard is in the staging area, each Orc enemy gets +1 Threat, +1 Attack and +1 Defense.",
+    "Wizardry: Return the topmost enemy in the encounter discard pile to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906906",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1SP4PINvg_sH70yZxa4aajVFK7OyyPr11&export=download&confirm=t",
+    "sha256": "b6c260537ead9dd8ce942a62b57d15b3255df35fc6b1ed42c2fd2c7cfcb3c061"
+   },
+   "lines": [
+    "Peril. Surge.",
+    "When Revealed: If Saruman is in play, he makes an immediate attack against you.",
+    "Shadow: Either discard 1 random card from your hand, or attacking enemy makes an additional attack against you after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906907",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=11xFWrlK6tcY0H7wKQDaA8T2eF3roaIoj&export=download&confirm=t",
+    "sha256": "c5095515c5f6a401f46cf51c7a11f92a8afa978ae675b07fd886126df8ef7d36"
+   },
+   "lines": [
+    "When Revealed: Each player assigns X damage among questing characters he controls, where X is the Threat of the active location. If there is no active location, Fire and Foul Fumes gains surge.",
+    "Shadow: Assign X damage among characters you control. X is the Threat of the active location."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "906908",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1083YwyRSBAf_GcreIaWSeZ9s5J0P9Zpo&export=download&confirm=t",
+    "sha256": "9d383a0149473297f542f044129462a203e08f223a64310f76c393e6862f41ae"
+   },
+   "lines": [
+    "When Revealed: Until the end of the round, characters cannot be declared as attackers. If there are no engaged enemies, raise each player's threat by 4.",
+    "Shadow: Until the end of the round, defending character cannot ready."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }
