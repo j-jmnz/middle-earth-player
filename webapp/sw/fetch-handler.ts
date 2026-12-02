@@ -12,7 +12,7 @@ export const BACKGROUND_FILL_LIMIT = 16 * 1024 * 1024;
 
 /**
  * The same limit for a booklet. pdf.js reads a booklet by ranges, so a booklet the player opened is on the device afterwards only if the worker fetches the whole file once, in the
- * background, after the first range: at most one more download of the file, which is 30 MB for the largest, and then it opens offline. The limit sits well above that file.
+ * background, after the first range: at most one more download of the file, and then it opens offline. The limit sits well above the largest booklet (fetch-handler.test.ts holds that).
  */
 export const BOOKLET_FILL_LIMIT = 64 * 1024 * 1024;
 

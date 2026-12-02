@@ -1,6 +1,6 @@
-// `pnpm webapp build`: the web export in webapp/build/web with what Cloudflare needs beside it (site.ts), ready for `npx wrangler deploy` in webapp/. It is the desktop's
-// export (EXPO_PUBLIC_DESKTOP=1: every picture bundled, none fetched) with EXPO_PUBLIC_WEBAPP=1 (src/screens/nav/webapp.ts), until the web app's own pictures rule
-// (docs/architecture.md, Web app).
+// `pnpm webapp build`: the web export in webapp/build/web with what Cloudflare needs beside it (site.ts), ready for `pnpm webapp deploy` (docs/releasing.md, Web app). It is the desktop's
+// export (EXPO_PUBLIC_DESKTOP=1) with EXPO_PUBLIC_WEBAPP=1 (src/screens/nav/webapp.ts): every picture is bundled as a hashed file of the origin, and the page keeps the ones it needs
+// on the device (docs/architecture.md, Web app, Pictures).
 // `--skip-assets` leaves the packs as they are, `--optional` lets a pack fail, `--skip-export` stages the export that is there. `--e2e` builds the seeded export `pnpm webapp smoke`
 // plays (EXPO_PUBLIC_E2E_SEED=1, so the fixture route writes saves) into webapp/build/web-e2e. The service worker (webapp/sw, worker-file.ts) is written last, from the files the export has then.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";

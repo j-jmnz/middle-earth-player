@@ -136,7 +136,7 @@ The web app is the desktop's export served from `https://ringsplayer.app` by a C
 - **A dry run with the secrets** deploys the same build to the test site: the default environment of `wrangler.toml`, a `workers.dev` name, and the bucket `ringsplayer-files-test`. The job loads that address in Chromium and WebKit (`pnpm webapp smoke --url <address>`), so Cloudflare's handling of `_headers`, the Worker and the bucket is proved before a release. The test site is another origin than the permanent one: its saves are not the players'.
 - **A release** deploys the checked build after `publish`: `pnpm webapp deploy --target production` stores each file over the asset limit in `ringsplayer-files` by its SHA-256 (it reads the object first and skips one that is there), then runs `wrangler deploy --env production`. Wrangler is `pnpm dlx wrangler@<WRANGLER_VERSION>` (`scripts/webapp/wrangler.ts`), an exact version and not a dependency, since its tree includes the Workers runtime and no other job needs it. Try a new version with `pnpm webapp deploy --target test --dry-run`, which builds the Worker and checks `wrangler.toml` and needs no secret. Wrangler sends no usage data (`WRANGLER_SEND_METRICS=false`).
 - **Booklets.** The Dream-chaser booklet is over Cloudflare's 25 MiB for a static asset, so the Worker answers it from the bucket. The service worker keeps a booklet whole after its first range (`BOOKLET_FILL_LIMIT`), at the cost of one more download of the file.
-- **WebKit** is Playwright's build of Safari's engine, run on a Linux runner: it catches a header or API Chromium accepts and Safari refuses, and it is not iOS. The device checks (an iPhone and an iPad, in Safari and from the Home Screen) stay the owner's before the first public release. A check that fails only because of Playwright's build goes into `WEBKIT_SKIPS` (`scripts/webapp/smoke-args.ts`) with its reason.
+- **WebKit** is Playwright's build of Safari's engine, run on a Linux runner: it catches a header or API Chromium accepts and Safari refuses, and it is not iOS. A check that fails only because of Playwright's build goes into `WEBKIT_SKIPS` (`scripts/webapp/smoke-args.ts`) with its reason.
 
 The owner sets this up once:
 
@@ -146,7 +146,7 @@ The owner sets this up once:
 4. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the account's id, on its overview page) as secrets of the `release` environment (Release environment). With one of them, `plan` warns and the web app is built and checked but not deployed.
 5. For a first deploy by hand of the test site, the same two values in a shell run `pnpm webapp build` and `pnpm webapp deploy --target test` once; it prints the address.
 
-For the first public release: run a dry run on `main` and read the `webapp` job (both browsers green on the seeded export and on the test site; the test site's address is in the log of `Deploy to the test site`), repeat the device checks on that address, then start the release and read `webapp-deploy`.
+For the first public release: run a dry run on `main` and read the `webapp` job (both browsers green on the seeded export and on the test site; the test site's address is in the log of `Deploy to the test site`), then start the release and read `webapp-deploy`.
 
 ## Installing
 
