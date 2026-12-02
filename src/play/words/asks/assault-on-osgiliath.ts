@@ -43,4 +43,8 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "06106:whenRevealed:1 @0.0 return": { label: "Return your highest-Threat location to the staging area" },
   "06106:whenRevealed:1 @0.0 raise": { label: "Raise your threat by the total Threat of your locations" },
   "06106:whenRevealed:1 @0.0.return.0 Pick": { owned: true, note: "Counter-attack: choose, among the locations you control with the highest Threat, the one to return to the staging area. Its progress is removed.", verb: "Return" },
+  // 902502:forced:1 (Invading Orc, forced): Forced: After Invading Orc attacks and destroys a character, that character's controller returns a location he controls to the staging area.
+  "902502:forced:1 @0 Pick": { owned: true, note: "Invading Orc (Forced): choose a location you control to return to the staging area. Its progress is removed.", verb: "Return" },
+  // 902502:shadow:1 (Invading Orc, shadow): Shadow: If this attack destroys a character, return a location you control to the staging area.
+  "902502:shadow:1 @0.0 Pick": { owned: true, note: "Invading Orc (shadow): the attack destroyed your character. Choose a location you control to return to the staging area. Its progress is removed.", verb: "Return" },
 };

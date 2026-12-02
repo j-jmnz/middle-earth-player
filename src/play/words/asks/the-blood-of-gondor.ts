@@ -25,4 +25,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "06120:forced:1 @0 Pick": { owned: true, note: "Orc Ambusher engaged you: choose a non-objective ally you control to discard. Faramir and Lord Alcaron are objectives and cannot be chosen.", verb: "Discard" },
   // 06133:A:2 (Lord Alcaron, Action): exhaust him to return an enemy engaged with you to the staging area, an enemy just engaged by a hidden turn too.
   "06133:action:1 @0 Pick": { owned: true, note: "Lord Alcaron: choose an enemy engaged with you to return to the staging area. He exhausts.", verb: "Return" },
+  // 902607:whenRevealed:1 (Surrounded by Shadow, whenRevealed): When Revealed: Each player must either take 1 hidden card for each questing hero he controls, or remove one hero he controls from the quest for each hidden card in his play area.
+  "902607:whenRevealed:1 @0.0 take": { label: "Take 1 hidden card for each hero you have questing: each lies facedown in your play area, unseen" },
+  "902607:whenRevealed:1 @0.0 remove": { label: "Remove 1 hero from the quest for each hidden card in your play area" },
 };
