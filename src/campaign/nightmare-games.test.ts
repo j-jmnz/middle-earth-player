@@ -41,6 +41,9 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "the-dead-marshes": "shadows-of-mirkwood",
   "return-to-mirkwood": "shadows-of-mirkwood",
   "into-the-pit": "dwarrowdelf",
+  "the-uruk-hai": "the-two-towers",
+  "helms-deep": "the-two-towers",
+  "the-road-to-isengard": "the-two-towers",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {

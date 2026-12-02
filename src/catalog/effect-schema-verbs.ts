@@ -212,6 +212,8 @@ export const simpleVerbs = [
     // The card found must have a title no card an earlier search of this effect found has: "each player searches for a different location" (41004:B:1,
     // 41005:A:1). The titles are the cards' printed names; cards that share one are the same choice.
     different: z.boolean().optional(),
+    // In a Travel line: the search is a cost the players must be able to pay (rr.travel), so with no such card in the deck and the discard pile they cannot travel ("Travel: Search the encounter deck and discard pile for a non-unique Uruk-hai enemy and add it to the staging area", 906707:A:2).
+    cost: z.literal(true).optional(),
     ...when,
   }), { runsInFrame: true, setupRuns: "inForEachPlayer" }),
   z.strictObject({ verb: z.literal("ReturnToStaging"), target: targetSchema, ...when }),
