@@ -10541,6 +10541,708 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "903401",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1E2uOzmPtg68hB8pn89oF193M1wwIdLfe&export=download&confirm=t",
+    "sha256": "4a19ffc22ff81ff3612bfb7b07e4198cd3d97798112e874ab542d909e9f46152"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Forced: When the players advance to stage 2A, add Ancient Marsh-dweller to the staging area (from out of play or engaged with a player)."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903401",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1gfvNmUECcdSJ9Xeg1s2_VEid4TqJ6SG2&export=download&confirm=t",
+    "sha256": "1c453970d90dfba38d8e1f4c6cd1a364de9b5e952cbba2d43e32ebbccd3b93f9"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Nîn-in-Eilph scenario.",
+    "Remove the following cards, in the specified quantities, from the standard quest deck and encounter deck:",
+    "1x A Weary Passage (Stage 1B)",
+    "1x Impassable Marshland (Stage 2B)",
+    "3x Neekerbreekers",
+    "1x Hidden Eyot",
+    "3x Finger of Glanduin",
+    "2x Off Track",
+    "1x Low on Provisions",
+    "Then, add the new quest cards to the quest deck and shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Nîn-in-Eilph encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-nin-in-eilph.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-nin-in-eilph.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-nin-in-eilph.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-nin-in-eilph.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-nin-in-eilph.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-nin-in-eilph.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-nin-in-eilph.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-nin-in-eilph.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-nin-in-eilph.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-nin-in-eilph.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-nin-in-eilph.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903402",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ubUNfnVP6BDYZqJlxAo3ke1pksmGidWe&export=download&confirm=t",
+    "sha256": "a6f207f5665d14ff310dce547a717df4c369ddb0db138708d0a18894d603c4d2"
+   },
+   "lines": [
+    "Forced: After Deadly Marsh Adder engages you, discard a damaged character you control.",
+    "Forced: After the players advance to a quest stage return Deadly Marsh Adder to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903403",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ohNuRILCWQYskBZOjfgpDUQq75b_B17D&export=download&confirm=t",
+    "sha256": "0e5cd1ae4e822cf514e1cf3ab1f5fd881ec1790aec9dce9d239b2b9f4aaab6d5"
+   },
+   "lines": [
+    "Cannot have attachments.",
+    "While Swarms of Mosquitoes is in the victory display, it gains: \"Forced: After the players advance to a quest stage, return Swarms of Mosquitoes to the staging area.\""
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903404",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1pnJPdW8d7uV0Hs59MXwXdsFnq084X-VX&export=download&confirm=t",
+    "sha256": "1c9b890a4ad2d66e1baacedd3ae8b70f5c2d136807ddbcbfdec41b496a5afbf0"
+   },
+   "lines": [
+    "While Desolate Meadow is in the staging area, it gains: \"Forced: After any number of time counters are removed from the current quest, heal 2 damage on each Creature enemy in play.\"",
+    "Shadow: If this attack destroys a character, remove all progress from the current quest."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903405",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1NGKakQhnIx8cCw_ihfWgvzVW7lNmUYUt&export=download&confirm=t",
+    "sha256": "58eb0eeb96c624535cd129cdbf3a6558d922093ea9b47843044448fde8b0f0f3"
+   },
+   "lines": [
+    "While Peat Bog is in the staging area, it gains: \"Forced: After the players advance to a quest stage, each player discards 1 random card from his hand.\""
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903406",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1UnA9wimEIfFa6T1pVM1DuGrG6kH0JcV1&export=download&confirm=t",
+    "sha256": "c7c4628f51245419a22ba8664bd818d059cbb80a5637485da120b8bd0c6c02ab"
+   },
+   "lines": [
+    "When Revealed: Either remove 1 time counter from the current quest or remove each character with 3 or more Willpower from the quest.",
+    "Shadow: Defending character cannot ready until the end of the round."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903407",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1YSWLykeW8o9_Gh-KV_x8zWIGHQ6Ru2nu&export=download&confirm=t",
+    "sha256": "ce9b254bfb11a0861dda92e3afa7815f28745386d073c6b22026b5690fa48b14"
+   },
+   "lines": [
+    "When Revealed: Return the topmost location in the encounter discard pile to the staging area. Until the end of the phase, each location in the staging area gets +1 Threat.",
+    "Shadow: Deal 1 damage to the defending character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903408",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1vS0ufG-TtJRM368jfgjXm5AD4Z7aHKSD&export=download&confirm=t",
+    "sha256": "7f00c7ead96142574584b768bdad665560ebfaa395837412d10088052df419fe"
+   },
+   "lines": [
+    "When Revealed: Raise each player's threat by 1."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903408",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1-4-iQwMHbJOKi749_UnOaqRi-ifXm8mI&export=download&confirm=t",
+    "sha256": "efe5f60b250ed6137c9c2e300d516b48a665c67a0b4c065400b384ee79dc9aa4"
+   },
+   "lines": [
+    "Time 3.",
+    "Forced: After the last time counter is removed from this stage, advance to a different stage 2A at random. Return this stage to the quest deck.",
+    "Allies enter play exhausted.",
+    "Forced: When the players defeat this stage, advance to a random stage 3A."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903409",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1YTzwlMqwGj2yFCWPC91sm3VDCaZoLgIV&export=download&confirm=t",
+    "sha256": "e7399489ce1d8ab8d8219d1c3cb585f81194fde8383d49d8a2e22f845be1b55b"
+   },
+   "lines": [
+    "When Revealed: Raise each player's threat by 1. Add Ancient Marsh-dweller to the staging area (from out of play or engaged with a player) and heal all damage from it."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903409",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1FLxp2FgBbtpyqvn-HLWtct9L4VIdUG17&export=download&confirm=t",
+    "sha256": "0ec83cca6b82952b06341ca627ea2121b52c198ca69df9eac1dd399a5ad2f4cb"
+   },
+   "lines": [
+    "Time 3.",
+    "Forced: After the last time counter is removed from this stage, advance to a different stage 3A at random. Return this stage to the quest deck.",
+    "Treachery card effects cannot be canceled."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903501",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1sGj_7FaRhYGLFpLDvspg-6q-w9UD2twL&export=download&confirm=t",
+    "sha256": "fbde1ba2c3cd7b1594efa5b2b4fe151868b24f5cfc6ef19de34e43c1725f6cd8"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Forced: When any amount of progress would be placed on a location in the staging area, reduce that amount to 1.",
+    "Scour: Deal 1 damage to a location in play."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903501",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1aP5aT8UCRbEaleTpFbwWlUNf1qiuvzIV&export=download&confirm=t",
+    "sha256": "6b0a2041fded8f0d3ce970ee03ec3c6c9099aa44ad327ecbb4a6c7e86f8fb298"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Celebrimbor's Secret scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Orc Skirmisher",
+    "1x Orc Hunter",
+    "3x Prowling Wolf",
+    "1x Ruined Plaza",
+    "1x City Remains",
+    "1x Ancient Foundation",
+    "3x Broken Lands",
+    "1x Spies from Mordor",
+    "2x Orc Hunting Party",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Celebrimbor's Secret encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 13,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/celebrimbors-secret.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903502",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1iv-foxc7kfK-lN8uzjv1wbgeAR7VZqGq&export=download&confirm=t",
+    "sha256": "1d7b9abb1b5f9b0ab598e11b01207d960d0d22958497862c0851904749ff8853"
+   },
+   "lines": [
+    "Bellach cannot take damage.",
+    "Scour: Heal all damage from Bellach's Bodyguard.",
+    "Shadow: Attacking enemy cannot take damage until the end of the phase."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903503",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=14YSr7N8u8Cyhbj83lvPvi36_0csLd1Hl&export=download&confirm=t",
+    "sha256": "912d5cd6222b8260a719e5deeb7129f71ac6de07b20bb8f8560e99f63fa4aca9"
+   },
+   "lines": [
+    "When Revealed: Trigger Little Snuffler's Scour effect.",
+    "Scour: The first player discards a random card from his hand and assigns X damage among locations in the staging area. X is the discarded card's cost."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903504",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1MQ3iaIpo3gqRIk18-zVPEQJtEUCDEV0A&export=download&confirm=t",
+    "sha256": "9f193217de302b3e5c3e8baba10431ff1189420f1f41ca24c1ba4e208c0d809f"
+   },
+   "lines": [
+    "Forced: After any amount of damage is placed on Bones of Hollin, raise each player's threat by that amount.",
+    "Travel: Place 2 damage on an Ost-in-Edhil location in play to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903505",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1tX60KILjlaAznD4S4od8BH4tkihbyqQT&export=download&confirm=t",
+    "sha256": "5b659826173573a22926716aa4e8ff9b0a5fdcef7e3083155ab4411c36074b20"
+   },
+   "lines": [
+    "Dusty Labyrinth gets +1 Threat for each damage on it.",
+    "Scour: Deal 2 damage to Dusty Labyrinth.",
+    "Travel: The first player must place a card from his hand facedown underneath The Orcs' Search to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903506",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1jIHjrwQMADp83R8HI9WUhm_LPbknuovY&export=download&confirm=t",
+    "sha256": "01291312c6b1c08015b71d435a76d6e19bffdff3910cf479c1be0089445ad179"
+   },
+   "lines": [
+    "When Revealed: Deal 1 damage to each location in the staging area. Until the end of the phase, each damaged location gets +1 Threat. If there are no locations in the staging area, Hateful Search gains surge.",
+    "Shadow: Defending player discards a non-objective attachment he controls."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903507",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1pGmlqwoEUbTrkLmWBlt9LeeAv1N_nHV7&export=download&confirm=t",
+    "sha256": "d306d93aae6af39b9c6293472121931d08b78b05d09fff5ede14c28113d3808b"
+   },
+   "lines": [
+    "When Revealed: Bellach makes an immediate attack against each player in turn order. Then, deal 1 damage to the active location for each character destroyed by this effect.",
+    "Shadow: Deal 1 damage to the defending character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903508",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1eVer1Jgi53AZOdoo5efK7r9JzBfG1wLE&export=download&confirm=t",
+    "sha256": "c3aef3ad328db7fe3120c732ed73616f4e02da880177df6beeec5d565c9c4de6"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Place Closing In facedown underneath The Orcs' Search.",
+    "Shadow: Attacking enemy gets +1 Attack for each card underneath The Orcs' Search."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903601",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1HX-YEjy0sYL_bvZGz6HFbuWlg8hvr2TC&export=download&confirm=t",
+    "sha256": "eaf13aba209a361a6a379a6268b895cabf7582fee20e7b1a6b2271126a7c7c45"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Locations with time counters on them cannot be discarded from play by player card effect."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903601",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=13JYXurmANxzN2lY6Z2JpFiEr6jTbtuNB&export=download&confirm=t",
+    "sha256": "04e42875609bcad92ed573f53a12b0ee7944046f36d1c467c07d2d3d0b04463c"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Antlered Crown scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Dunland Prowler",
+    "1x Dunland Berserker",
+    "2x Dunlending Bandit",
+    "3x Raven Skirmisher",
+    "3x Raven War-camp",
+    "2x Driven Back",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Antlered Crown encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effects remain active throughout the game, which is now ready to begin.",
+    "Note: Dunlending Horde has the \"Dunlending Warriors\" encounter set icon and should be shuffled into the Raven deck during setup."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-antlered-crown.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-antlered-crown.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-antlered-crown.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-antlered-crown.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-antlered-crown.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-antlered-crown.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-antlered-crown.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-antlered-crown.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-antlered-crown.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-antlered-crown.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-antlered-crown.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903602",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1g3gB2P4uaEsZatBa_ecU5mpJyuJNKmQH&export=download&confirm=t",
+    "sha256": "06785d8ba0546756355eac4abe71f881ce224e2ca6f346a65ef9a27be8e67579"
+   },
+   "lines": [
+    "Cannot have attachments or take non-combat damage.",
+    "Forced: After the engaged player draws any number of cards, heal all damage from Dunlending Horde."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903603",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1HQ0GPBnUe_T8CnirPlfXXZg1fW6wfHaq&export=download&confirm=t",
+    "sha256": "7558e304122e951dea3631e2a6b7662105793da70fb6a45aac3e63cf2c406063"
+   },
+   "lines": [
+    "When Revealed: Either remove 1 time counter from a location in play, or Raven Clan Elite makes an immediate attack against the first player."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903604",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1KVFA9fLwzZacfWkcLLWLwFXVCvav52g4&export=download&confirm=t",
+    "sha256": "24edea965c2e657a7ddcba201ce6b8681fe5931e6a157e43a3c5c58c80a8fad3"
+   },
+   "lines": [
+    "Forced: After the engaged player draws any number of cards, remove 1 time counter from a location in play.",
+    "Shadow: Attacking enemy gets +X Attack, where X is the Time X value on the active location."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903605",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1E1BluqiV0MvcrYDg8v9MowSzSJ8vwUdV&export=download&confirm=t",
+    "sha256": "064224bbe22feea0838169cb8911a5603b0a0d1e1c48f0433556a4f44b0f595d"
+   },
+   "lines": [
+    "Time 3.",
+    "Forced: After the last time counter is removed from this location, each player reveals the top card of the Raven deck and adds it to the staging area.",
+    "Forced: When this location is explored, add the top card of the Raven deck to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903606",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=19YktRQMtQ0NainXaL74MKRpGWJvMaY95&export=download&confirm=t",
+    "sha256": "f972cadb12c796813eeb58356b8417b803fe7aed70d1aff172d3bdad9e921604"
+   },
+   "lines": [
+    "Time 2.",
+    "Forced: After the last time counter is removed from this location, return each enemy in play to the staging area.",
+    "Shadow: Either remove 1 time counter from a location in play, or return attacking enemy to the staging area after this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903607",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ckFwMf0EdSsG9OrX1g7BHEFu0TKeBAfB&export=download&confirm=t",
+    "sha256": "43a35345b4df7543bc0862ceb13168b07e838c22da7b8f3ef032e63b5c09dc79"
+   },
+   "lines": [
+    "When Revealed: Each player draws 1 card. Until the end of the round, add 1 to the total Threat in the staging area for each card in the first player's hand.",
+    "Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, discard your hand and draw 3 cards."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903608",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=18kBtpVt4IhBTNLrgq5wKElFWFUzIBMC9&export=download&confirm=t",
+    "sha256": "6eff53355c71e0e0d05c8b6f4438249acff98f817dafa6ed85d6ab57035b94d0"
+   },
+   "lines": [
+    "When Revealed: Add the top 2 cards of the Raven Deck to the staging area. If any player has 5 or more cards in hand, this effect cannot be canceled.",
+    "Shadow: Put the top card of the Raven deck into play, engaged with you."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }

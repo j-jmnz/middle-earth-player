@@ -4170,6 +4170,16 @@
       },
       "reason": "Hall of Beorn gives this encounter side quest no quest points. The scan prints a quest points box of 6, so progress can be placed on it as a quest card (hrd.side-quests-in-play).",
       "source": "scan 17156.A"
+    },
+    {
+      "match": {
+        "code": "903403"
+      },
+      "set": {
+        "victory": 1
+      },
+      "reason": "Hall of Beorn lists no Victory for Swarms of Mosquitoes. The Nightmare proxy picture prints Victory 1 on it.",
+      "source": "read from the Nightmare proxy picture, scan 903403.A, data/printed/nightmare.json"
     }
   ],
   "scenarioPiles": [

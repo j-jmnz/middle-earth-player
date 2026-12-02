@@ -45,9 +45,9 @@ export const NIGHTMARE_DECKS: readonly NightmareDeckDef[] = [
   { set: "The Dunland Trap Nightmare", prefix: "9031", folder: "04 - Nightmare The Voice of Isengard & The Ring-maker/02 - Nightmare The Ring-maker/01 - The Dunland Trap", scenario: "the-dunland-trap" },
   { set: "The Three Trials Nightmare", prefix: "9032", folder: "04 - Nightmare The Voice of Isengard & The Ring-maker/02 - Nightmare The Ring-maker/02 - The Three Trials", scenario: "the-three-trials" },
   { set: "Trouble in Tharbad Nightmare", prefix: "9033", folder: "04 - Nightmare The Voice of Isengard & The Ring-maker/02 - Nightmare The Ring-maker/03 - Trouble in Tharbad", scenario: "trouble-in-tharbad" },
-  { set: "The Nîn-in-Eilph Nightmare", prefix: "9034", folder: "04 - Nightmare The Voice of Isengard & The Ring-maker/02 - Nightmare The Ring-maker/04 - The Nîn in Eilph" },
-  { set: "Celebrimbor's Secret Nightmare", prefix: "9035", folder: "04 - Nightmare The Voice of Isengard & The Ring-maker/02 - Nightmare The Ring-maker/05 - Celebrimbors Secret" },
-  { set: "The Antlered Crown Nightmare", prefix: "9036", folder: "04 - Nightmare The Voice of Isengard & The Ring-maker/02 - Nightmare The Ring-maker/06 - The Antlered Crown" },
+  { set: "The Nîn-in-Eilph Nightmare", prefix: "9034", folder: "04 - Nightmare The Voice of Isengard & The Ring-maker/02 - Nightmare The Ring-maker/04 - The Nîn in Eilph", scenario: "the-nin-in-eilph" },
+  { set: "Celebrimbor's Secret Nightmare", prefix: "9035", folder: "04 - Nightmare The Voice of Isengard & The Ring-maker/02 - Nightmare The Ring-maker/05 - Celebrimbors Secret", scenario: "celebrimbors-secret" },
+  { set: "The Antlered Crown Nightmare", prefix: "9036", folder: "04 - Nightmare The Voice of Isengard & The Ring-maker/02 - Nightmare The Ring-maker/06 - The Antlered Crown", scenario: "the-antlered-crown" },
   { set: "Intruders in Chetwood Nightmare", prefix: "9037", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/01 - Nightmare The Lost Realm/01 - Invaders in Chetwood" },
   { set: "The Weather Hills Nightmare", prefix: "9038", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/01 - Nightmare The Lost Realm/02 - The Weather Hills" },
   { set: "Deadmen's Dike Nightmare", prefix: "9039", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/01 - Nightmare The Lost Realm/03 - Deadmen's Dike" },
@@ -122,4 +122,7 @@ export const NIGHTMARE_CARD_PILES: Readonly<Record<string, "encounterDeck2">> = 
   "901706": "encounterDeck2",
   "901707": "encounterDeck2",
   "901708": "encounterDeck2",
+  // The Antlered Crown: 903602 Dunlending Horde bears the Dunlending Warriors icon, not The Antlered Crown's; the setup card's note
+  // shuffles it into the Raven deck (the six Dunland enemies set aside at Setup, `encounterDeck2`; scan .cache/scans/903601.B.jpg).
+  "903602": "encounterDeck2",
 };

@@ -33,9 +33,9 @@ type Slots = NightmareData["cards"];
 
 // The scenario's one card a removal line names: the exact title, else the one near title (a printed typo, "Striken Dumb").
 function resolveRemoval(printed: string, dealt: readonly string[], byCode: ReadonlyMap<string, Named>): string[] {
-  // A stage the list takes out of the quest deck is printed "Orc Outpost (quest stage 2)", or by its side B title where the stage 2 cards share their side A title (Flight from Moria's
+  // A stage the list takes out of the quest deck is printed "Orc Outpost (quest stage 2)" or "A Weary Passage (Stage 1B)" (the Nîn-in-Eilph), or by its side B title where the stage 2 cards share their side A title (Flight from Moria's
   // "Blocked by Shadow": Hall of Beorn's slug of the quest card, Search-for-an-Exit-Blocked-By-Shadow-KD, keeps the side B title).
-  const name = printed.replace(/\s*\(quest stage \d+\)$/i, "");
+  const name = printed.replace(/\s*\((?:quest )?stage \d+[AB]?\)$/i, "");
   const key = titleKey(name);
   const exact = dealt.filter((code) => titleKey(byCode.get(code)?.name ?? "") === key);
   if (exact.length > 0) return exact;

@@ -188,5 +188,86 @@
     "dragnNormal": "Q04.7",
     "dragnEasy": "E04.7",
     "hobSlug": "The-Nîn-in-Eilph"
+  },
+  "nightmare": {
+    "setupCard": "903401",
+    "removed": [
+      {
+        "code": "07056",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "07057",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "08096",
+        "copies": 1,
+        "pile": "quest"
+      },
+      {
+        "code": "08098",
+        "copies": 1,
+        "pile": "quest"
+      },
+      {
+        "code": "08105",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "08107",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "08107",
+        "copies": 1,
+        "pile": "staging"
+      },
+      {
+        "code": "08108",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "903402",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903403",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903404",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903405",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "903406",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903407",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "questCards": [
+      "903408",
+      "903409"
+    ]
   }
 }
