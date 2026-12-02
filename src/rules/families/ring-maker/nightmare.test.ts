@@ -8,7 +8,6 @@ import { addModifier } from "../../core/modified-stat.ts";
 import { printedOf } from "../../core/printed.ts";
 import { withStagingThreat } from "../attachments/hold.ts";
 import { travelCostUnpayable } from "../../interpret/restrictions.ts";
-import { runInstruction } from "../../interpret/interpret.ts";
 import { idOf, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import { attackBar, defenseBar } from "./nightmare-bars.ts";
 

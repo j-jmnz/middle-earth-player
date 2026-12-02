@@ -127,7 +127,7 @@ describe("903108:A:1 the first player's hand, read live until the end of the rou
     // Each player drew 1 card (the first player's hand is 2): the staging Threat is its printed 3 plus the cards of the first player's hand.
     expect(hand(run.state, 1)).toBe(2);
     expect(raised).toBe(3 + hand(run.state, 1));
-    const spent = { ...run.state, seats: run.state.seats.map((seat, index) => (index === 1 ? { ...seat, hand: seat.hand.slice(1) } : seat)) as typeof run.state.seats };
+    const spent = { ...run.state, seats: run.state.seats.map((seat, index) => (index === 1 ? { ...seat, hand: seat.hand.slice(1) } : seat)) as unknown as typeof run.state.seats };
     expect(threatOf(spent)).toBe(3 + hand(spent, 1));
     const passed = { ...run.state, firstPlayer: 0 as const };
     expect(threatOf(passed)).toBe(3 + hand(passed, 0));
