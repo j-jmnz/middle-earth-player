@@ -44,7 +44,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     timing: "forced",
     trigger: "stageRevealed",
     condition: { kind: "stageIsCurrent", code: INTUITION },
-    instructions: [{ verb: "Each", pick: BARROW_ACTIVE, instructions: [{ verb: "ReturnToStaging", target: { kind: "picked" } }] }],
+    instructions: [{ verb: "ReturnToStaging", target: { kind: "activeLocation" }, when: { kind: "canPick", pick: BARROW_ACTIVE } }],
   },
 
   // 903202 Wolf Spirit (Wolf enemies +1 Attack), 903203 Boar Spirit (Boar enemies +1 Defense), 903204 Raven Spirit (Raven enemies +1 Threat); the Guardians are 08041, 08040 and 08042.
@@ -68,7 +68,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
         verb: "Choose",
         who: "firstPlayer",
         options: [
-          { id: "return", requires: { kind: "canPick", pick: ACTIVE_LOCATION }, instructions: [{ verb: "Each", pick: ACTIVE_LOCATION, instructions: [{ verb: "ReturnToStaging", target: { kind: "picked" } }] }] },
+          { id: "return", requires: { kind: "canPick", pick: ACTIVE_LOCATION }, instructions: [{ verb: "ReturnToStaging", target: { kind: "activeLocation" } }] },
           { id: "surge", instructions: [{ verb: "GainSurge" }] },
         ],
       },

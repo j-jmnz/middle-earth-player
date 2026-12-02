@@ -411,8 +411,7 @@ Scenario piles that place cards with no record (quest: 08035 The Trials Begin; q
   903201:forced:1: Forced on the event stageRevealed
     only if the quest stage 08038 is the current quest stage
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - for each Barrow location (any player controls) that is the active location:
-      - return the picked card to the staging area
+    - if there is a Barrow location (any player controls) that is the active location to choose: return the active location to the staging area
 
 903201:B:1 (back): Begin with the standard quest deck and encounter deck for The Three Trials scenario.
   (inert: the engine applies it by rule, no record)
@@ -503,8 +502,7 @@ Scenario piles that place cards with no record (quest: 08035 The Trials Begin; q
     who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
     - the first player chooses one of:
       * option "return" (only if there is a location (any player controls) that is the active location to choose):
-        - for each location (any player controls) that is the active location:
-          - return the picked card to the staging area
+        - return the active location to the staging area
       * option "surge":
         - this card gains surge (one more encounter card is revealed when it has been resolved)
 
@@ -550,4 +548,4 @@ Scenario piles that place cards with no record (quest: 08035 The Trials Begin; q
     who acts: the acting player is the defending player (the player the attack is against)
     - if the defender is a non-unique character (any player controls): the attacking enemy: stat attack 10, until the end of the attack
 
-(rendered pieces: 288 by template, 27 as JSON)
+(rendered pieces: 286 by template, 27 as JSON)
