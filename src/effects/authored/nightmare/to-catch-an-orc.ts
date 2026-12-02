@@ -25,13 +25,13 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 902901 To Catch an Orc Nightmare (setup card). Setup (the setup card's Setup runs before the quest card's, which keeps the Orc and shuffles each out-of-play deck at its end): every Vigilant Orc and both Mugash's Rage leave the encounter deck and lie aside, then each player shuffles 1 Vigilant Orc into his out-of-play deck.
   // Forced: when the players advance to stage 3A (by progress or by the jump) both Mugash's Rage are shuffled into the encounter deck.
   {
-    id: "902901:forced:1",
+    id: "902901:setup:1",
     cardCode: "902901",
     lines: ["902901:A:2"],
     timing: "setup",
     instructions: [{ verb: "SetAsideFromDeck", code: VIGILANT_ORC }, { verb: "SetAsideFromDeck", code: MUGASH_RAGE }, { verb: "ShuffleCopyIntoOutOfPlayDecks", code: VIGILANT_ORC }],
   },
-  { id: "902901:forced:2", cardCode: "902901", lines: ["902901:A:3"], timing: "forced", trigger: "stageRevealed", condition: { kind: "stageIsCurrent", code: STAGE_3A }, instructions: [{ verb: "ShuffleSetAsideIntoEncounterDeck", code: MUGASH_RAGE, all: true }] },
+  { id: "902901:forced:1", cardCode: "902901", lines: ["902901:A:3"], timing: "forced", trigger: "stageRevealed", condition: { kind: "stageIsCurrent", code: STAGE_3A }, instructions: [{ verb: "ShuffleSetAsideIntoEncounterDeck", code: MUGASH_RAGE, all: true }] },
 
   // 902902 Vigilant Orc. Forced: after it enters the staging area (revealed, added, or returned there) it makes an immediate attack against the first player, dealt a shadow card, and stays in the staging area; if the attack destroys a character, 1 time counter comes off the current quest.
   { id: "902902:forced:1", cardCode: VIGILANT_ORC, lines: ["902902:A:1"], timing: "forced", trigger: "addedToStaging", subject: "self", instructions: [{ verb: "AttackFromStaging", target: "self", who: "firstPlayer", removeTimeIfDestroys: true }] },

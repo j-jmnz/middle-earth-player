@@ -11,7 +11,7 @@ import { currentQuestId } from "../wilderland/night-quest.ts";
 // The steps this call of settle has already looked at, per step list.
 const SEEN = new WeakMap<object, number>();
 
-/** The settle step: each step that took progress off the current quest card is announced once as `questProgressRemoved`, about the card, with its amount (the effect's X). */
+/** The settle step: each step that took progress off the current quest card is announced once as `questProgressRemoved`, about no card (every card in play hears it), with its amount (the effect's X). */
 export function announceProgressRemoved(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const from = Math.min(SEEN.get(steps) ?? 0, steps.length);
   SEEN.set(steps, steps.length);
@@ -20,7 +20,7 @@ export function announceProgressRemoved(state: ScenarioState, ctx: ReduceContext
   let next = state;
   for (const step of steps.slice(from)) {
     if (step.kind !== "progress" || step.amount >= 0 || step.targetId !== quest) continue;
-    next = queueEvent(next, { trigger: "questProgressRemoved", seat: null, cardId: step.targetId, amount: -step.amount });
+    next = queueEvent(next, { trigger: "questProgressRemoved", seat: null, amount: -step.amount });
   }
   return next;
 }

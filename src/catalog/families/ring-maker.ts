@@ -91,7 +91,7 @@ const VERBS = [
 const TRIGGERS = [
   // About the seat: it discarded 1 or more cards from its out-of-play deck ("After the engaged player discards any number of cards from his out-of-play deck", 902904:A:1): once for each reveal or discard of the deck, with the number as its amount.
   "outOfPlayDiscarded",
-  // About the current quest card: progress was taken off it ("After any amount of progress is removed from the current quest", 903005:A:1): once for each removal (Hinder, a card effect, a Shadow effect), with the amount removed as its amount (the effect's X). A removal from a location is not heard.
+  // About no card (every card in play hears it): progress was taken off the current quest card ("After any amount of progress is removed from the current quest", 903005:A:1): once for each removal (Hinder, a card effect, a Shadow effect), with the amount removed as its amount (the effect's X). A removal from a location is not heard.
   "questProgressRemoved",
   // About the card that has a Scour effect: `TriggerScour` runs its record (08124:A:2, rm.scour). Never announced as an event: the verb resolves the record in a frame of its own.
   "scour",
