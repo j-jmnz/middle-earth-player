@@ -464,7 +464,7 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
   903005:constant:1: Constant
     only if this card is in the staging area
     - this card: stat removedProgressDamage 1, while this card is in play (does not stack: only the oldest copy of this card in play whose condition holds gives it)
-  903005:forced:1: Forced on the event questProgressRemoved
+  903005:forced:1: Forced after progress is removed from the current quest card (the current quest, a side quest when one is; a removal from a location is not heard); X is the number of progress just removed
     only if this card holds the flag removedProgressDamage
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
@@ -504,8 +504,8 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
   903008:whenRevealed:1: When revealed
     who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
     - the first player chooses one of:
-      * option "progress" (only if the current quest card has progress on it):
-        - remove 6 progress from the main quest (all of it when it holds less)
+      * option "progress" (only if the current quest card holds 1 or more progress):
+        - remove 6 progress from the current quest (a side quest when one is the current quest, else the main quest card) (all of it when it holds less)
       * option "time" (only if 0 is less than resources of the current quest stage):
         - up to 1 time counter(s) come off the current quest stage, one at a time; when the last one goes the stage's Forced effect for it is heard (a record that holds its events lets it resolve only after the whole effect has finished; a stage with none loses none)
 
@@ -522,15 +522,15 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
 903009:A:1 (front): When Revealed: If Mugash is attached to a hero, deal 2 damage to that hero. If Mugash is not attached to a hero, Fangorn's Anger gains surge and doomed 2.
   903009:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - if there is a hero (any player controls) with an attachment named "Mugash" to choose: choose hero (any player controls) with an attachment named "Mugash"
-    - then, if there is a hero (any player controls) with an attachment named "Mugash" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): deal 2 damage to the picked card
-    - then, if not (there is a hero (any player controls) with an attachment named "Mugash" to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+    - if not (there is a hero (any player controls) with an attachment named "Mugash" to choose): this card gains surge (one more encounter card is revealed when it has been resolved)
     - then, if not (there is a hero (any player controls) with an attachment named "Mugash" to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): each player raises their threat by 2 from the doomed keyword this card gains (doomedRaised is announced for each)
+    - then, if there is a hero (any player controls) with an attachment named "Mugash" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): choose hero (any player controls) with an attachment named "Mugash"
+    - then, if there is a hero (any player controls) with an attachment named "Mugash" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): deal 2 damage to the picked card
 
 903009:A:2 (shadow): Shadow: After this attack, if Mugash is attached to a hero, attacking enemy engages the player who controls that hero.
   903009:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - if there is a hero (any player controls) with an attachment named "Mugash" to choose: when the attack in progress ends:
-      - this enemy engages the player who controls a hero (any player controls) with an attachment named "Mugash" (the first player chooses among several; nothing when it is already engaged with that player; an enemy engaged with another player leaves that player)
+    - when the attack in progress ends:
+      - if there is a hero (any player controls) with an attachment named "Mugash" to choose: this enemy engages the player who controls a hero (any player controls) with an attachment named "Mugash" (the first player chooses among several; nothing when it is already engaged with that player; an enemy engaged with another player leaves that player)
 
 (rendered pieces: 412 by template, 0 as JSON)

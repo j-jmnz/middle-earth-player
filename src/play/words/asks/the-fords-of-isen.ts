@@ -26,4 +26,8 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 07060:B:1 and 07061:A:1 (When Revealed): the same, from the encounter deck and the discard pile.
   "07060:whenRevealed:1 @0.0 SearchMove": { owned: true, note: "Dunlending Attack: search the encounter deck and discard pile for a Dunland enemy with a title no other player took. Add it to the staging area.", verb: "Add" },
   "07061:whenRevealed:1 @0.0 SearchMove": { owned: true, note: "{card}: search the encounter deck and discard pile for a Dunland enemy with a title no other player took. Add it to the staging area.", verb: "Add" },
+
+  // 902808:A:1 and A:2 (When Revealed, Shadow): X damage among the characters you control, X the cards in your hand.
+  "902808:whenRevealed:1 @0.0 AssignDamage": { owned: true, note: "Brutal Assault: assign {x} damage, 1 for each card in your hand, among the characters you control ({left} left).", bind: { x: HAND }, verb: "Assign" },
+  "902808:shadow:1 @0 AssignDamage": { owned: true, note: "Brutal Assault's shadow: assign {x} damage, 1 for each card in your hand, among the characters you control ({left} left).", bind: { x: HAND }, verb: "Assign" },
 };
