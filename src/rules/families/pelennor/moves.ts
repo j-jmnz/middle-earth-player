@@ -10,6 +10,7 @@ import { attachTo, moveCard, shadowCards } from "../../core/zones.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
 import { dealOneShadow, type ReduceContext } from "../../interpret/interpret.ts";
 import { effectData, moveEncounter } from "../encounter/moves.ts";
+import { announceEntered } from "../encounter/reveal.ts";
 import type { Focus } from "../index.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
@@ -22,14 +23,15 @@ export function putTopmostFromEncounterDiscard(state: ScenarioState, instruction
   return instruction.dealShadow === true ? dealOneShadow(engaged, id, steps, ctx) : engaged;
 }
 
-/** EngageShadowCard: the shadow card the source is (an enemy) leaves the enemy it was dealt to and engages the player that enemy attacks. */
+/** EngageShadowCard: the shadow card the source is (an enemy) leaves the enemy it was dealt to and engages the player that enemy attacks; it entered play there. */
 export function engageShadowCard(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const id = focus.sourceId;
   const card = id ? state.cards[id] : undefined;
   const attack = state.pendingAttack;
   if (!id || !card || card.zone !== "shadow" || !attack || printedOf(ctx.cards, card.code).type !== "enemy") return state;
   const free = updateCard(moveCard(state, id, { zone: "staging" }), id, { host: null, face: "up", controller: null });
-  return moveEncounter(free, id, "engaged", attack.seat, ctx, steps);
+  // The enemy enters play from the shadow slot: the cards that hear an enemy enter play hear it (904304:A:2).
+  return announceEntered(moveEncounter(free, id, "engaged", attack.seat, ctx, steps), id, attack.seat, ctx);
 }
 
 /** AttachShadowToHero: at the end of an attack that damaged its defending hero (or the hero an undefended attack landed on), the attacker's shadow card with the code attaches to that hero faceup, unless the hero carries a copy. */

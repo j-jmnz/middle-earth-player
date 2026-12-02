@@ -287,6 +287,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("copiesPlayedThisRound"), max: z.number().int().min(0), you: z.boolean().optional() }),
   // The actor played at most `max` event cards from the hand this round, the one just played counted ("The first time you play an event card each round", 904502:A:1). Read by the nightmare family.
   z.strictObject({ kind: z.literal("eventsPlayedThisRound"), max: z.number().int().min(0) }),
+  // The side quest with the title `quest` was defeated this game: a card that flipped over when it was defeated shows the Clue and notes the quest it was (`CardInstance.other`), in play or not ("each side quest that was not defeated", 904301:A:3). Read by the nightmare family.
+  z.strictObject({ kind: z.literal("sideQuestDefeated"), quest: z.string().min(1) }),
   // The actor's heroes with a resource icon that pays `sphere` (every player's, with `group`) hold at least `min` resources
   // ("the players as a group may spend 2 Leadership resources").
   z.strictObject({ kind: z.literal("resources"), min: z.number().int().positive(), sphere: z.enum(["leadership", "tactics", "spirit", "lore", "fellowship"]).optional(), group: z.boolean().optional() }),

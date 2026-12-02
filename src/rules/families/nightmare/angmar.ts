@@ -59,8 +59,9 @@ export function discardsWhenDefeated(ctx: ReduceContext, code: string): boolean 
   return effectsOf(ctx, code).some((effect) => effect.instructions.some((instruction) => instruction.verb === "DiscardWhenDefeated"));
 }
 
-/** The condition `eventsPlayedThisRound`: the actor played at most `max` events from the hand this round, the one just played included. Null for any other condition. */
+/** The conditions `eventsPlayedThisRound` (the actor played at most `max` events from the hand this round, the one just played included) and `sideQuestDefeated` (a card that flipped over on its defeat notes the side quest with the title). Null for any other condition. */
 export function eventCondition(state: ScenarioState, condition: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
+  if (condition.kind === "sideQuestDefeated") return Object.values(state.cards).some((card) => card.other != null && printedOf(ctx.cards, card.other).name === condition.quest);
   if (condition.kind !== "eventsPlayedThisRound") return null;
   const plays = (state.played ?? []).filter((entry) => entry.round === state.round && entry.seat === scope.actor && printedOf(ctx.cards, entry.code).type === "event");
   return plays.length <= condition.max;

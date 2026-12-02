@@ -14,16 +14,12 @@ const UNDEFENDED: Condition = { kind: "undefended" };
 const IN_STAGING: Condition = { kind: "sourceIn", zone: "staging" };
 const ACTIVE: Condition = { kind: "sourceIn", zone: "activeLocation" };
 // The main quest card when it holds time counters (stage 1B: Time 5), and a quest card in play that holds progress.
-const MAIN_QUEST_WITH_TIME: PickSpec = { type: "card", control: "any", cardType: "quest", timeCounter: true };
+const MAIN_QUEST_WITH_TIME: PickSpec = { type: "card", control: "any", questCard: true, cardType: "quest", timeCounter: true };
 const QUEST_WITH_PROGRESS: PickSpec = { type: "card", control: "any", questCard: true, progress: true };
 const THAURDIR_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, names: [THAURDIR] };
-// "the Sift through the Debris set and the like": a side quest that was defeated has flipped into its Clue objective, which lies in the staging area or on a character (10094:B:2 removed the ones still quest side up).
-const SETS: readonly { set: string; clue: string }[] = [
-  { set: "Quiet the Spirits", clue: "Daechanar's Brand" },
-  { set: "Sift through the Debris", clue: "Heirloom of Iârchon" },
-  { set: "Decipher Ancient Texts", clue: "Orders from Angmar" },
-];
-const NOT_DEFEATED = (clue: string): Condition => ({ kind: "not", condition: { kind: "canPick", pick: { type: "objective", control: "any", names: [clue] } } });
+// The three sets, each named as its side quest: a side quest that was defeated flipped into its Clue and notes it was defeated, in play or gone (docs/scenarios/angmar-awakened/the-treachery-of-rhudaur.md, Nightmare).
+const SETS: readonly { set: string }[] = [{ set: "Quiet the Spirits" }, { set: "Sift through the Debris" }, { set: "Decipher Ancient Texts" }];
+const NOT_DEFEATED = (quest: string): Condition => ({ kind: "not", condition: { kind: "sideQuestDefeated", quest } });
 // A Forced after an Undead enemy enters play, whichever way it came (revealed or put into play, then added by a search).
 const UNDEAD_ENTERS = (trigger: "encounterEnteredPlay" | "searchedIntoPlay"): Pick<Effect, "trigger" | "subject" | "condition"> => ({ trigger, subject: UNDEAD, condition: { kind: "any", conditions: [IN_STAGING, ACTIVE] } });
 
@@ -37,7 +33,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     timing: "forced",
     trigger: "afterStageRevealed",
     condition: STAGE_2,
-    instructions: [...SETS.map(({ set, clue }): Instruction => ({ verb: "ShuffleSetAsideSet", set, when: NOT_DEFEATED(clue) })), { verb: "ShuffleEncounterDiscard" }],
+    instructions: [...SETS.map(({ set }): Instruction => ({ verb: "ShuffleSetAsideSet", set, when: NOT_DEFEATED(set) })), { verb: "ShuffleEncounterDiscard" }],
   },
 
   // 904302 Thaurdir's Hunter. A:1: when it attacks the first player either removes 1 time counter from the main quest (with none the option cannot be done) or the attack is undefended. A:2 (Shadow): with an undefended attack the defending player removes 1 time counter from the main quest or 5 progress from a quest.
@@ -77,7 +73,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
 
   // 904303 Undead Thrall (Indestructible and Surge are keywords). Shadow: it leaves the shadow slot, engages the defending player and is dealt a shadow card of its own.
-  { id: "904303:shadow:1", cardCode: "904303", lines: ["904303:A:2"], timing: "shadow", instructions: [{ verb: "EngageShadowCard" }, { verb: "DealShadow", when: { kind: "sourceIn", zone: "engaged" } }] },
+  { id: "904303:shadow:1", cardCode: "904303", lines: ["904303:A:2"], timing: "shadow", instructions: [{ verb: "EngageShadowCard" }, { verb: "DealShadowTo", target: "self", when: { kind: "sourceIn", zone: "engaged" } }] },
 
   // 904304 Forgotten Courtyard. A:1: +1 Threat for each resource on it. A:2: after an Undead enemy enters play, 1 resource goes on it (in the staging area or as the active location).
   { id: "904304:constant:1", cardCode: "904304", lines: ["904304:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { stat: "resources", of: "self" }, until: "whileSourceInPlay", target: "self" }] },
@@ -104,7 +100,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [
       { verb: "Pick", pick: { type: "character", control: "any", committed: true, highestWillpower: true, who: "firstPlayer" } },
       { verb: "RemoveFromQuest" },
-      { verb: "RaiseThreat", amount: { stat: "willpower", of: "picked" }, who: "picked" },
+      { verb: "RaiseThreat", amount: { stat: "willpower", of: "picked" }, who: "pickedController" },
     ],
   },
   {
@@ -125,8 +121,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [{ verb: "DiscardEncounterTop", count: 1, reset: true }, { verb: "ModifyStat", stat: "attack", amount: { discardedThreat: true }, until: "endOfAttack", target: "attacker" }],
   },
 
-  // 904308 Secret Antechamber (Immune to player card effects is a keyword). A:2: while it is in the staging area no more than 5 progress is placed on the main quest each round. A:3 (Travel): each player raises his threat by 3.
-  { id: "904308:constant:1", cardCode: "904308", lines: ["904308:A:2"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "questProgressCap", amount: 5, until: "whileSourceInPlay", target: "table" }] },
+  // 904308 Secret Antechamber (Immune to player card effects is a keyword). A:2: while it is in the staging area no more than 5 progress is placed on the main quest each round (the main quest card only: a current side quest takes its progress free of the cap, as under Torech Gorgor Patrol, 22099:A:2). A:3 (Travel): each player raises his threat by 3.
+  { id: "904308:constant:1", cardCode: "904308", lines: ["904308:A:2"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "questProgressCap", amount: 5, until: "whileSourceInPlay", target: "table" }, { verb: "ModifyStat", stat: "questProgressCapMain", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   { id: "904308:travel:1", cardCode: "904308", lines: ["904308:A:3"], timing: "travel", instructions: [{ verb: "RaiseThreat", amount: 3, who: "eachSeat" }] },
 
   // 904309 Life Drain. When Revealed: it is dealt to Thaurdir as a shadow card (with Thaurdir not in play it is discarded). Shadow: Thaurdir as attacker gets +3 Attack for this attack; if the attack destroys a character it attaches to Thaurdir, whoever attacked, and gives him +3 hit points

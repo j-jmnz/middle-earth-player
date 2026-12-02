@@ -13,7 +13,6 @@ const MY_ALLY: PickSpec = { type: "ally", control: "you" };
 const EACH_PLAYER = (instructions: Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"]): Instruction => ({ verb: "ForEachPlayer", order: "firstFirst", instructions });
 // "If there are 3 shadow cards dealt to" the source (exactly 3, checked as each is dealt).
 const EXACTLY_THREE_ON_SELF: Condition = { kind: "all", conditions: [{ kind: "less", left: 2, right: { stat: "shadowCards", of: "self" } }, { kind: "less", left: { stat: "shadowCards", of: "self" }, right: 4 }] };
-const ATTACKER_PLUS = (amount: number): Instruction => ({ verb: "ModifyStat", stat: "attack", amount, until: "endOfAttack", target: "attacker" });
 const DEAL_SELF: Instruction = { verb: "DealShadowInPlay", target: "self" };
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
@@ -60,7 +59,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "904404:constant:1", cardCode: "904404", lines: ["904404:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "allShadowsUncancelable", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   { id: "904404:travel:1", cardCode: "904404", lines: ["904404:A:2"], timing: "travel", instructions: [{ verb: "AssignDamage", amount: 2, pick: MY_CHARACTER, single: true, who: "eachSeat" }] },
 
-  // 904405 Gates of Carn Dûm. A:1: when it is explored it is dealt, as a shadow card, to the enemy in the staging area with the lowest engagement cost as it is now (the first player chooses among a tie); with no enemy there it stays in the discard pile. A:2 (Shadow): +1 Attack, and the attacker takes no damage this round.
+  // 904405 Gates of Carn Dûm. A:1: when it is explored it is dealt, as a shadow card, to the enemy in the staging area with the lowest engagement cost as it is now (the first player chooses among a tie); with no enemy there it stays in the discard pile. A:2 (Shadow): +1 Attack and no damage, both until the end of the round (one duration word closes the sentence; docs/scenarios/angmar-awakened/the-battle-of-carn-dum.md, Nightmare).
   {
     id: "904405:forced:1",
     cardCode: "904405",
@@ -70,7 +69,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     subject: "self",
     instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", stagingOnly: true, lowestEngagementCost: true, who: "firstPlayer" } }, { verb: "DealSourceAsShadow" }],
   },
-  { id: "904405:shadow:1", cardCode: "904405", lines: ["904405:A:2"], timing: "shadow", instructions: [ATTACKER_PLUS(1), { verb: "ModifyStat", stat: "cannotTakeDamage", amount: 1, until: "endOfRound", target: "attacker" }] },
+  { id: "904405:shadow:1", cardCode: "904405", lines: ["904405:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfRound", target: "attacker" }, { verb: "ModifyStat", stat: "cannotTakeDamage", amount: 1, until: "endOfRound", target: "attacker" }] },
 
   // 904406 Death and Decay. When Revealed: each player discards the top 3 cards of his deck, then each player discards each attachment he controls with the title of a card in his discard pile; with no attachment discarded by it, it gains surge.
   {
@@ -133,6 +132,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     timing: "response",
     trigger: "questDefeated",
     subject: "self",
+    condition: { kind: "canPick", pick: { type: "enemy", control: "any", staging: true, hasShadow: true } },
     instructions: [{ verb: "Each", pick: { type: "enemy", control: "any", staging: true, hasShadow: true }, instructions: [{ verb: "DiscardShadowOf", target: "picked" }] }],
   },
 
