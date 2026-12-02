@@ -191,5 +191,102 @@
     "dragnNormal": "Q05.8",
     "dragnEasy": "E05.8",
     "hobSlug": "The-Battle-of-Carn-Dûm"
+  },
+  "nightmare": {
+    "setupCard": "904401",
+    "removed": [
+      {
+        "code": "09043",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "09044",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "09046",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "09064",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "10132",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "10134",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "10137",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "10139",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "904402",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904403",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904404",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904405",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904406",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904407",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904408",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "904409",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "904410",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "904411",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ]
   }
 }

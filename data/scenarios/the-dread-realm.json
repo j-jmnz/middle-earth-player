@@ -186,5 +186,82 @@
     "dragnNormal": "Q05.9",
     "dragnEasy": "E05.9",
     "hobSlug": "The-Dread-Realm"
+  },
+  "nightmare": {
+    "setupCard": "904501",
+    "removed": [
+      {
+        "code": "09060",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "09064",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "101156",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "101158",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "101161",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "101163",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "904502",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904503",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904504",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904505",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904506",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904507",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904508",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904509",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ]
   }
 }

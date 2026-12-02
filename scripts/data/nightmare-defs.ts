@@ -54,9 +54,9 @@ export const NIGHTMARE_DECKS: readonly NightmareDeckDef[] = [
   { set: "The Wastes of Eriador Nightmare", prefix: "9040", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/01 - The Wastes of Eriador", scenario: "the-wastes-of-eriador" },
   { set: "Escape from Mount Gram Nightmare", prefix: "9041", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/02 - Escape from Mount Gram", scenario: "escape-from-mount-gram" },
   { set: "Across the Ettenmoors Nightmare", prefix: "9042", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/03 - Across the Ettenmoors", scenario: "across-the-ettenmoors" },
-  { set: "The Treachery of Rhudaur Nightmare", prefix: "9043", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/04 - The Treachery of Rhudaur" },
-  { set: "The Battle of Carn Dûm Nightmare", prefix: "9044", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/05 - The Battle of Carn Dûm" },
-  { set: "The Dread Realm Nightmare", prefix: "9045", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/06 - The Dread Realm" },
+  { set: "The Treachery of Rhudaur Nightmare", prefix: "9043", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/04 - The Treachery of Rhudaur", scenario: "the-treachery-of-rhudaur" },
+  { set: "The Battle of Carn Dûm Nightmare", prefix: "9044", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/05 - The Battle of Carn Dûm", scenario: "the-battle-of-carn-dum" },
+  { set: "The Dread Realm Nightmare", prefix: "9045", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/06 - The Dread Realm", scenario: "the-dread-realm" },
   { set: "Voyage Across Belegaer Nightmare", prefix: "9046", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/01 - Voyage Across Belagaer" },
   { set: "The Fate of Númenor Nightmare", prefix: "9047", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/02 - The Fate of Númenor" },
   { set: "Raid on the Grey Havens Nightmare", prefix: "9048", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/03 - Raid on the Grey Havens" },
@@ -128,4 +128,11 @@ export const NIGHTMARE_CARD_PILES: Readonly<Record<string, "encounterDeck2">> = 
   // shuffles it into the Raven deck (the six Dunland enemies set aside at Setup, `encounterDeck2`; scan .cache/scans/903601.B.jpg).
   "903602": "encounterDeck2",
   "904109": "encounterDeck2",
+  // The Treachery of Rhudaur: the setup card sets the Sift through the Debris, Decipher Ancient Texts and Quiet the Spirits encounter sets aside, out of play
+  // (scans .cache/scans/904301.A.jpg; the icons on 904307 Apostate of Angmar = Quiet the Spirits, 904308 Secret Antechamber = Sift through the Debris,
+  // 904309 Life Drain = Decipher Ancient Texts). 904302 to 904306 bear the Treachery of Rhudaur icon and stay in the main deck. The three sets share the
+  // one pile; each card's `encounterSet` tells them apart.
+  "904307": "encounterDeck2",
+  "904308": "encounterDeck2",
+  "904309": "encounterDeck2",
 };

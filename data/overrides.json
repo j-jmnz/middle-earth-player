@@ -1045,6 +1045,46 @@
     },
     {
       "match": {
+        "code": "904409"
+      },
+      "set": {
+        "questPoints": 6
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Protect the Flanks no quest points. The Nightmare proxy picture prints a quest points box of 6, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904409.A (hallofbeorn-resources The-Battle-of-Carn-Dum-Nightmare/Protect-the-Flanks.jpg)"
+    },
+    {
+      "match": {
+        "code": "904410"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Rally the Fighters no quest points. The Nightmare proxy picture prints a quest points box of 8, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904410.A (hallofbeorn-resources The-Battle-of-Carn-Dum-Nightmare/Rally-the-Fighters.jpg)"
+    },
+    {
+      "match": {
+        "code": "904411"
+      },
+      "set": {
+        "questPoints": 6
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest Sever the Head no quest points. The Nightmare proxy picture prints a quest points box of 6, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904411.A (hallofbeorn-resources The-Battle-of-Carn-Dum-Nightmare/Sever-the-Head.jpg)"
+    },
+    {
+      "match": {
+        "code": "904509"
+      },
+      "set": {
+        "questPoints": 8
+      },
+      "reason": "Hall of Beorn gives the Nightmare encounter side quest The Witch-king's Gift no quest points. The Nightmare proxy picture prints a quest points box of 8, so progress can be placed on it and it can be defeated (read from the Nightmare proxy picture).",
+      "source": "picture 904509.A (hallofbeorn-resources The-Dread-Realm-Nightmare/The-Witch-king's-Gift.jpg)"
+    },
+    {
+      "match": {
         "code": "19066"
       },
       "set": {
