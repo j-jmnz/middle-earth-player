@@ -3,6 +3,7 @@
 // whether an enemy was engaged this encounter phase, and the current quest card's keywords.
 import type { Condition } from "../../../catalog/boundary.ts";
 
+import { cardArchery } from "../../combat/combat.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -36,11 +37,12 @@ export function engagedThisPhase(state: ScenarioState): boolean {
   return flagged(state, "table", "engagedThisPhase");
 }
 
-// A keyword printed on the current quest card (its keywords record, any flag set or number given).
+// A keyword on the current quest card: printed (its keywords record, any flag set or number given) or Archery it gained.
 export function questHasKeywords(state: ScenarioState, ctx: ReduceContext): boolean {
   const stage = state.questStage ? state.cards[state.questStage] : undefined;
   if (!stage) return false;
-  return Object.values(printedOf(ctx.cards, stage.code).keywords).some((value) => value === true || typeof value === "number");
+  // Archery the quest gained counts as a keyword too (Obsidian Arrows, 902008:A:1, then Savage Fray, 902009:A:2).
+  return Object.values(printedOf(ctx.cards, stage.code).keywords).some((value) => value === true || typeof value === "number") || cardArchery(state, ctx.cards, stage).keyword > 0;
 }
 
 // The current quest card has this keyword, printed (Hall of Beorn's keywords) or gained from an effect (a flag on the card):

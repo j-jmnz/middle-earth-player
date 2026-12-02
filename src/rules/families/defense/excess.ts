@@ -24,6 +24,7 @@ import { noteHurt } from "../angmar/damage.ts";
 import { noteWillpower } from "../angmar/last-known.ts";
 import { removeProgressFromEachQuest } from "../angmar/excess.ts";
 import { lakeTownId } from "../smaug/cards.ts";
+import { excessCardMatches } from "../nightmare/heirs.ts";
 import { damageGoesTo } from "./damage.ts";
 
 // The damage this attack has dealt so far, kept on the attack only while a shadow effect waits to read it after the attack ("Raise your threat by 1
@@ -105,7 +106,9 @@ export function combatDamage(
   const toEachQuest = flagged(state, enemyId, "excessToEachQuest");
   // "Excess damage dealt by this attack must be assigned to Arwen Undómiel" (901407:A:2): the card in play with that title, wherever it lies; an undefended attack has none.
   const named = state.pendingAttack?.excessToCard;
-  const toCard = named != null && state.pendingAttack?.undefended !== true && state.pendingAttack?.defenderId != null ? Object.values(state.cards).find((card) => inPlay(card.zone) && card.id !== targetId && printedOf(ctx.cards, card.code).name === named)?.id : undefined;
+  const chosenId = state.pendingAttack?.excessToCardId;
+  const chosen = chosenId != null && chosenId !== targetId && inPlay(state.cards[chosenId]?.zone ?? "removed") ? chosenId : undefined;
+  const toCard = named != null && state.pendingAttack?.undefended !== true && state.pendingAttack?.defenderId != null ? (chosen ?? Object.values(state.cards).find((card) => inPlay(card.zone) && card.id !== targetId && excessCardMatches(printedOf(ctx.cards, card.code), named))?.id) : undefined;
   // Smaug the Magnificent's excess damage "must be assigned to Lake-town" (50206:A:2), and the excess of his attack against Lake-town (50211:A:1): the damage beyond the defender's remaining hit points goes on Lake-town (families/smaug/attack.ts).
   const lake = lakeTownId(state);
   const toLake = (flagged(state, enemyId, "excessToLakeTown") || state.pendingAttack?.excessToLakeTown === true) && lake != null && lake !== targetId;

@@ -217,6 +217,16 @@
     },
     {
       "match": {
+        "code": "901906"
+      },
+      "set": {
+        "questPoints": 5
+      },
+      "reason": "Hall of Beorn gives Pelargir Alley (Peril in Pelargir Nightmare #6) 6 quest points. The Nightmare picture prints Threat 2 and 5 quest points; read from the Nightmare proxy picture.",
+      "source": "scan 901906.A, data/printed/nightmare.json"
+    },
+    {
+      "match": {
         "code": "110129"
       },
       "set": {

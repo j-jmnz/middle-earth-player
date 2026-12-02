@@ -19,4 +19,15 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "05067:whenRevealed:1 @0.0 SearchMove": { owned: true, note: "Choose an enemy from the encounter deck or discard pile to add to the staging area.", verb: "Add" },
 
   "05041:whenRevealed:1 @0 AttachToHighestThreatCost": { note: "{card}: heroes are tied for the highest threat cost. Choose the hero it attaches to. Each time that hero exhausts, readies or triggers an ability, its controller raises their threat by 1.", verb: "Attach" },
+  // 901901:forced:1 (Peril in Pelargir Nightmare, forced): Forced: At the end of the combat phase, if Alcaron's Scroll is in the staging area, attach it to the enemy in play with the highest Defense.
+  "901901:forced:1 @0 PickHighestDefense": { owned: true, note: "{card}: the enemies tied for the highest Defense in play. Choose the enemy that takes Alcaron's Scroll.", verb: "Attach" },
+  // 901903:whenRevealed:1 (Harbor Brute, whenRevealed): When Revealed: If Alcaron's Scroll is attached to an enemy, detach it from that enemy and attach it to Harbor Brute. Move all progress tokens from that enemy to Harbor Brute.
+  "901903:whenRevealed:1 @0 Pick": { owned: true, note: "Harbor Brute: choose the enemy that holds Alcaron's Scroll. The Scroll and all its progress move to Harbor Brute.", verb: "Move" },
+  // 901907:whenRevealed:1 (Bedlam in the Streets, whenRevealed): When Revealed: Each player must either remove a hero he controls from the quest or engage an enemy in the staging area. Each enemy engaged by this effect makes an immediate attack.
+  "901907:whenRevealed:1 @0.0.engage.0 Pick": { owned: true, note: "Bedlam in the Streets: choose an enemy in the staging area to engage. It makes an immediate attack against you.", verb: "Engage" },
+  // 901908:whenRevealed:1 (The Thieves' Ploy, whenRevealed): When Revealed: If Alcaron's Scroll is attached to a hero, choose an enemy engaged with that hero's controller, if able. Attach Alcaron's Scroll to that enemy, then add 1 progress to that enemy.
+  "901908:whenRevealed:1 @0.0 Pick": { owned: true, note: "The Thieves' Ploy: choose an enemy engaged with the hero that holds Alcaron's Scroll. The Scroll goes to that enemy, which gets 1 progress.", verb: "Attach" },
+  // 901909:whenRevealed:1 (They're Getting Away!, When Revealed): the first player chooses 1 progress on the enemy that holds the Scroll, or +2 Threat for each card in the staging area until the end of the phase.
+  "901909:whenRevealed:1 @0 progress": { label: "Add 1 progress token to the enemy with Alcaron's Scroll" },
+  "901909:whenRevealed:1 @0 threat": { label: "Each card in the staging area gets +2 Threat until the end of the phase" },
 };

@@ -11,6 +11,8 @@ import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { placeDamage } from "../../core/keywords.ts";
+import { modifiedStat } from "../../core/modified-stat.ts";
+import { archeryFocused } from "../nightmare/heirs.ts";
 import { damageBarred } from "../defense/damage.ts";
 import { exhaustCard } from "../../interpret/player-verbs.ts";
 import { discardFromHand, moveCard } from "../../core/zones.ts";
@@ -45,7 +47,15 @@ export function assignDamage(state: ScenarioState, instruction: Assign, focus: F
   if (instruction.single === true) return exhaustDamaged(placeDamage(state, chosen, instruction.left, ctx.cards, steps, "framework", cause), chosen, instruction, state);
   const dealt = exhaustDamaged(placeDamage(state, chosen, 1, ctx.cards, steps, "framework", cause), chosen, instruction, state);
   if (instruction.left <= 1) return dealt;
-  return queueFront(dealt, [{ instruction: { ...instruction, left: instruction.left - 1 }, seat: focus.seat, chosen: null, cause }]);
+  return queueFront(dealt, [{ instruction: { ...instruction, left: instruction.left - 1 }, seat: focus.seat, chosen: focusedOn(dealt, chosen, instruction, ctx), cause }]);
+}
+
+// `archeryFocus` (Ithilien Overlook, 902005:A:2) holds for an assignment of the archery total made one damage at a time (Obsidian Arrows, 902008:A:1): the next damage goes on the same character while it is alive; once it is destroyed the player chooses again.
+function focusedOn(state: ScenarioState, id: string, instruction: Assign, ctx: ReduceContext): string | null {
+  const total = typeof instruction.amount === "object" && "archeryTotal" in instruction.amount;
+  const card = state.cards[id];
+  if (!total || !archeryFocused(state) || !card || !inPlay(card.zone)) return null;
+  return card.damage < modifiedStat(state, card, "hitPoints", ctx.cards) ? id : null;
 }
 
 // `exhaust`: "Exhaust each character damaged by this effect" (22105:A:1): a character that took damage from the assignment is exhausted.
