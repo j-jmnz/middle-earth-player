@@ -4,7 +4,7 @@ import type { PickSpec } from "../../../catalog/boundary.ts";
 
 import { hasTrait } from "../../interpret/conditions.ts";
 import { printedOf } from "../../core/printed.ts";
-import { inPlay } from "../../core/state.ts";
+import { flagged, inPlay } from "../../core/state.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { PickContext } from "../../interpret/pick.ts";
@@ -68,6 +68,8 @@ export function objectivesPickMatches(state: ScenarioState, id: string, spec: Pi
   if (spec.holdsObjective && !(state.cards[id]?.attachments ?? []).some((attachmentId) => state.cards[attachmentId]?.claimed === true && printedOf(ctx.cards, state.cards[attachmentId]?.code ?? "").type === "objective")) return false;
   if (spec.hasGuard != null && !freeOfEncounters(state, id) !== spec.hasGuard) return false;
   if (spec.isGuard != null && isGuard(state, id) !== spec.isGuard) return false;
+  // A card that cannot guard (Raider Flagship, 905301:A:3) is no candidate for the guard of an objective.
+  if (spec.isGuard === false && flagged(state, id, "cannotGuard")) return false;
   if (spec.guardedByTrait != null && !guardedByTrait(state, ctx, id, spec.guardedByTrait)) return false;
   if (spec.guardsTrait != null && !guardsTrait(state, ctx, id, spec.guardsTrait)) return false;
   if (spec.notGuardedByTrait != null && guardedByTrait(state, ctx, id, spec.notGuardedByTrait)) return false;

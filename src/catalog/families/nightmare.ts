@@ -34,7 +34,8 @@ const VERBS = [
   z.strictObject({ verb: z.literal("NotCanceledBy"), trait: z.string().min(1), ...when }),
   // Every copy of the card with this code in the encounter deck and its discard pile is set aside, facedown, out of play ("Setup: Set each copy
   // of Pale-green Tentacle aside, out of play", 906401:A:2).
-  z.strictObject({ verb: z.literal("SetAsideFromDeck"), code: z.string().min(1), ...when }),
+  // `deckOnly`: the encounter deck alone is searched, not its discard pile ("search the encounter deck for The Cursed Sword", 905401:A:3).
+  z.strictObject({ verb: z.literal("SetAsideFromDeck"), code: z.string().min(1), deckOnly: z.literal(true).optional(), ...when }),
   // One set-aside copy of the card with this code is put into play engaged with the actor ("each player puts 1 copy of Pale-green Tentacle into
   // play engaged with him", 906401:A:3; rr.engaged). Nothing happens with no copy set aside.
   z.strictObject({ verb: z.literal("EngageSetAside"), code: z.string().min(1), ...when }),
@@ -189,6 +190,25 @@ const FLAGS = [
   // (engine use). Read by progressRoom and notePlaced (families/south/locations.ts).
   "underwaterProgressLimit",
   "underwaterProgressPlaced",
+  // On "table": a search that adds a card to the staging area during Setup takes one of the cards found at random, nobody is asked ("When choosing a Dol Amroth objective to put into play during setup, players must choose randomly among all 6 Dol Amroth objectives", 905301:A:2).
+  // Read by targeted (rules/interpret/effect-targeted.ts) for a SearchMove in a Setup frame.
+  "setupSearchRandom",
+  // On an enemy: it cannot be attached to an objective as its guard ("Raider Flagship cannot guard objectives", 905301:A:3). Read by AttachGuard and by the guard filters of a pick (families/objectives/guard.ts, pick.ts).
+  "cannotGuard",
+  // On "table": archery damage must be assigned to Ship objectives, if able ("damage from the archery keyword must be applied to Ship objectives", 905306:A:1). Read by archeryRecipients (rules/combat/combat.ts).
+  "archeryToShips",
+  // On "table": the first X progress that would be placed on the current quest each round is cancelled ("cancel the first X progress that would be placed on the current quest each round, where X is the highest number of resources on a Raider enemy in play", 905405:A:1); the holders'
+  // amounts add, read live, and `questProgressCancelled` is the progress cancelled this round (engine use). Read by putOnStage (rules/quest/quest.ts, families/sea/bridge.ts).
+  "questProgressCancel",
+  "questProgressCancelled",
+  // On an enemy: for the excess of the combat damage its attack deals (damage beyond the remaining hit points of the character it damages), that many resources are placed on it once the attack ends, at most once each round ("After Captain Sahír attacks and deals excess damage, assign that
+  // excess damage to Captain Sahír as resources. (Limit once per round.)", 905407:A:2). `excessResourcesGiven` is the round's use (engine use). Read as the damage is dealt, in families/defense/excess.ts.
+  "excessToResources",
+  "excessResourcesGiven",
+  // On a card in play: no player card effect can discard it ("Cannot be discarded by player card effects", 905407:A:1). Read by the Discard verb and the discard picks (rules/interpret/verbs.ts, families/wilderland/pick.ts).
+  "cannotBeDiscardedByPlayer",
+  // On an enemy: its attacks are considered undefended while the flag holds, no defender can be declared ("While Corsair Loyalist has 4 or more resources on it, its attacks are considered to be undefended", 905403:A:1). Read by flightDefenseBarred (families/attack/flight.ts).
+  "attacksUndefended",
   // On a hero, while its attachment is in play: each time the hero would ready, its controller discards this many cards from the top of his deck, or it does not ready ("Forced: When attached hero would ready, it does not ready unless attached hero's controller discards a card from the top of his deck", 903925:A:2). Refresh: the controller is asked (families/attachments/ready.ts, with `doesNotReady`); the refresh phase asks him and only a yes pays; a card effect that would ready it does nothing, never discarding for him, and with too few cards in the deck the hero stays exhausted (families/nightmare/ready-discard.ts, read by readyCard).
   "readyDiscards",
   // On an enemy: each point of the combat damage its attack deals beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends ("For each excess point of combat damage dealt by Undead Horde ... you must discard 1 card from the top of your deck", 903920:A:2; families/defense/excess.ts).

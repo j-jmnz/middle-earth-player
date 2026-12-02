@@ -103,7 +103,8 @@ const VERBS = [
   // "Search the encounter deck and discard pile for each boon and non-Ship burden and shuffle them into the second encounter deck" (11215:B:1, dcce.from-sea-to-land): every boon, and every burden without the
   // trait `exceptBurdenTrait`, found in the encounter deck or its discard pile is marked as carried across: a discard-pile card moves to the deck, and the stage's SetAsideEncounterDeck keeps the marked cards in it
   // while it sets the rest aside. Run while the first deck is still the encounter deck (the Forced effect resolves above the stage's When Revealed, rr.forced).
-  z.strictObject({ verb: z.literal("CarryToSecondDeck"), exceptBurdenTrait: z.string().min(1), ...when }),
+  // `codes` (The City of Corsairs Nightmare, 905401:A:2): the cards with these codes in the encounter deck or its discard pile are carried across too ("each copy of Umbar Bridge and each copy of Inspiring Fury"); `exceptBurdenTrait` then may be left out.
+  z.strictObject({ verb: z.literal("CarryToSecondDeck"), exceptBurdenTrait: z.string().min(1).optional(), codes: z.array(z.string().min(1)).min(1).optional(), ...when }).refine((verb) => verb.exceptBurdenTrait != null || verb.codes != null, "CarryToSecondDeck names a burden trait to leave out or the codes to carry"),
   // "Discard all Ship enemies, Ship objectives, and Ocean locations in play" (12148:A:1): every card in play that matches `pick` is discarded (not destroyed, so a Victory enemy does not go to the victory
   // display, rr.victory): an encounter card to the encounter discard pile, a player's card to its owner's discard pile, its attachments with it and its tokens gone. A non-ship enemy goes to the Corsair discard pile
   // while a Corsair deck exists (dcce.corsair-deck).
@@ -142,6 +143,14 @@ const VERBS = [
 // whose cards hear it.
 const TRIGGERS = [
   "shipExhausted",
+  // About no card (every card in play hears it): the heading shifted on-course, by a success symbol of a Sailing test or by an effect ("After you shift your heading on-course", 905402:A:2; dcce.heading). Announced only in a game with a record that hears it.
+  "shiftedOnCourse",
+  // About no card: the heading shifted on-course because a Sailing test's success symbol allowed it ("for each Wheel symbol found", 905309:A:1; dcce.sailing-tests). Announced only in a game with a record that hears it.
+  "sailingShifted",
+  // About no card: a player committed an ally, a ship objective too, to a Sailing test, once for the commitment ("After a player commits an ally to a Sailing test", 905404:A:1). Announced only in a game with a record that hears it.
+  "committedAllyToSailing",
+  // About a card the Sailing test looked at: heard before the success symbols are counted, from the encounter deck ("*Forced: After Patrol Ship is discarded from the encounter deck during a Sailing test, cancel all Wheel symbols found", 905402:A:3). The test waits for the Forced effects of the cards that hear it.
+  "sailingLooked",
   // About the enemy whose Pillage discarded a card: an event card discarded from the deck of the player the enemy attacked ("After an event card is discarded from your deck by Corsair Plunderer's Pillage keyword", 40021:A:2). The card is the event's subject.
   "pillaged",
 ] as const;

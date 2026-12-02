@@ -91,6 +91,11 @@ export function archeryRecipients(state: ScenarioState, cards: Cards, seat?: num
     });
     if (allies.length > 0) return [...allies, ...battlegrounds];
   }
+  // "Damage from the archery keyword must be applied to Ship objectives" (905306:A:1): to a Ship objective when one can take it, to any character otherwise.
+  if (state.modifiers.length > 0 && flagged(state, "table", "archeryToShips")) {
+    const ships = ids.filter((id) => printedOf(cards, state.cards[id]?.code ?? "").ship === "objective");
+    if (ships.length > 0) return [...ships, ...battlegrounds];
+  }
   return [...ids, ...battlegrounds];
 }
 

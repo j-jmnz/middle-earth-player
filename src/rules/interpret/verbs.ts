@@ -10,7 +10,7 @@ import { outOfPlayChoices, outOfPlayCopies } from "./search.ts";
 import { scheduleDelayed } from "../windows/delayed.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "./interpret.ts";
-import { destroyAndAnnounce, destroyCard, isEncounterCardEffect, modifiedStat, placeDamage, raiseThreat, releaseAttachments } from "../core/keywords.ts";
+import { destroyAndAnnounce, destroyCard, isEncounterCardEffect, isPlayerCardEffect, modifiedStat, placeDamage, raiseThreat, releaseAttachments } from "../core/keywords.ts";
 import { eliminateEmpties } from "../core/eliminate.ts";
 import { lastPicked, otherSeat, seatsFor } from "./player-verbs.ts";
 import { queueEvent } from "../windows/queue.ts";
@@ -438,6 +438,8 @@ function discardTarget(
   if (kind === "other" && !inPlay(state.cards[id]?.zone ?? "removed")) return state;
   // "Unique locations cannot be discarded from play by encounter card effects" (12193:B:1): the card holds the flag.
   if (flagged(state, id, "cannotBeDiscardedByEncounter") && isEncounterCardEffect(state, ctx.cards, focus.sourceId)) return state;
+  // "Cannot be discarded by player card effects" (The Cursed Sword, 905407:A:1): the card holds the flag.
+  if (flagged(state, id, "cannotBeDiscardedByPlayer") && isPlayerCardEffect(state, ctx.cards, focus.sourceId)) return state;
   if (how.destroy === true) {
     const instance = state.cards[id];
     return instance && inPlay(instance.zone) ? destroyAndAnnounce(state, instance, printedOf(ctx.cards, instance.code), ctx.cards, steps) : state;

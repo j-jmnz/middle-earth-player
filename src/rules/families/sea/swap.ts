@@ -45,7 +45,7 @@ export function carryToSecondDeck(state: ScenarioState, instruction: Verb<"Carry
     const card = state.cards[id];
     if (!card) continue;
     const printed = printedOf(ctx.cards, card.code);
-    const carries = printed.campaignKind === "boon" || (printed.campaignKind === "burden" && !printed.traits.includes(instruction.exceptBurdenTrait));
+    const carries = (instruction.codes?.includes(card.code) ?? false) || (instruction.exceptBurdenTrait != null && (printed.campaignKind === "boon" || (printed.campaignKind === "burden" && !printed.traits.includes(instruction.exceptBurdenTrait))));
     if (!carries) continue;
     next = updateCard(card.zone === "encounterDiscard" ? moveCard(next, id, { zone: "encounterDeck" }) : next, id, { carried: true, ...(card.zone === "encounterDiscard" ? { face: "down" as const } : {}) });
   }

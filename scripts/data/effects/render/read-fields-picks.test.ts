@@ -63,6 +63,7 @@ describe("effects render read fields, picks", () => {
     lowestAttack: true,
     lowestThreat: true,
     highestCost: true,
+    mostResources: true,
     highestWillpower: true,
     highestEngagementCost: true,
     lowestEngagementCost: true,

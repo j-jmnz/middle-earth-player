@@ -42,6 +42,7 @@ describe("effects render read fields, amounts", () => {
     { resourcesOn: PICK, max: true },
     { archeryOf: PICK, max: true },
     { damageOn: PICK },
+    { sailingAllies: true },
     { facedown: true, times: 2 },
     { facedownUnder: "08125" },
     { firstPlayerTens: true },

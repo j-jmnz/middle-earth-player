@@ -17,7 +17,7 @@ const XP_EACH: Readonly<Record<string, (each: Record<string, unknown>) => string
 // Where AttachSelf puts the card: each kind of host the schema names.
 function attachHost(to: unknown): string {
   if (!isObj(to)) return str(to);
-  if (to.kind === "ship") return to.defender === true ? "the Ship objective defending the attack in progress (nothing happens if the defender is not a Ship)" : "a Ship objective the players control, chosen by the first player";
+  if (to.kind === "ship") return to.defender === true ? "the Ship objective defending the attack in progress (nothing happens if the defender is not a Ship)" : to.committed === true ? "a Ship objective committed to the latest Sailing test, chosen by the first player" : "a Ship objective the players control, chosen by the first player";
   if (to.kind === "attackingEnemy") return "the enemy making the attack in progress";
   if (to.kind === "subject") return "the character the event is about (nobody is asked)";
   if (to.kind === "defender") return "the defending character of the attack in progress (nothing happens when the attack is undefended)";
@@ -140,6 +140,7 @@ export const CORE_SAMPLES: Samples = {
   HideTest: [{ verb: "HideTest", x: 3 }],
   AttachSelf: [
     { verb: "AttachSelf", to: { kind: "ship", defender: true }, announces: true },
+    { verb: "AttachSelf", to: { kind: "ship", committed: true } },
     { verb: "AttachSelf", to: { kind: "hero", control: "highestThreat", exceptSphere: "fellowship", trait: "Warrior", minWillpower: 1, unlimited: true } },
     { verb: "AttachSelf", to: { kind: "enemy", trait: "Orc", challenge: true } },
     { verb: "AttachSelf", to: { kind: "attackingEnemy" } },

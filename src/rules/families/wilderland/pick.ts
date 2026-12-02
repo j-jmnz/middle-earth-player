@@ -45,5 +45,7 @@ export function wilderlandPickMatches(state: ScenarioState, id: string, spec: Pi
   if (spec.engageable && (flagged(state, id, "cannotBeEngaged") || engagementBarred(state, id, at.seat, "engage"))) return false;
   // "Cannot be discarded by player card effects": a pick from the hand that the effect discards leaves the card out. A pick that gives, swaps or moves a card still offers it.
   if (spec.from === "hand" && (at.discards || spec.discarded) && !at.counting && barredFromPlayerDiscard(state, ctx, id, at.sourceId)) return false;
+  // The same for a card in play that holds `cannotBeDiscardedByPlayer` (The Cursed Sword, 905407:A:1).
+  if ((at.discards || spec.discarded) && !at.counting && flagged(state, id, "cannotBeDiscardedByPlayer") && isPlayerCardEffect(state, ctx.cards, at.sourceId)) return false;
   return true;
 }

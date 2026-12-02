@@ -99,7 +99,7 @@ export function combatDamage(
   const toQuest = flagged(state, enemyId, "excessToQuestProgress");
   const toShip = flagged(state, enemyId, "excessToShip");
   // Cave-troll (03020:A:1): each point of excess is damage the defending player assigns to another character once the attack ends (excessDamageAfter).
-  const toDamage = flagged(state, enemyId, "excessToDamage") || flagged(state, enemyId, "excessDamagesShip") || flagged(state, enemyId, "excessDiscardsResources") || flagged(state, enemyId, "excessDiscards");
+  const toDamage = flagged(state, enemyId, "excessToDamage") || flagged(state, enemyId, "excessDamagesShip") || flagged(state, enemyId, "excessDiscardsResources") || flagged(state, enemyId, "excessDiscards") || flagged(state, enemyId, "excessToResources");
   // "Excess damage must be dealt to Hrogar's Hill" (19083:B:1, 19080:A:3): an attack that the quest card or a Shadow effect marked sends the damage beyond the defender's remaining hit points to the main quest card.
   const toStage = state.pendingAttack?.excessToStage === true && state.questStage != null && state.questStage !== targetId;
   // Cruel Mountain-troll (10074:A:1): each point of excess takes a progress token off each quest card in play.
@@ -166,6 +166,12 @@ export function excessDamageAfter(state: ScenarioState, attack: NonNullable<Scen
   if (flagged(state, attack.enemyId, "excessDamagesShip")) {
     const varjax = effectsOf(ctx, enemy.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessDamagesShip"));
     return { instructions: [{ verb: "Repeat", times: excess, instructions: [{ verb: "Pick", pick: { type: "character", control: "you", trait: "Ship" } }, { verb: "DamageShip", amount: 1 }] }], cause: varjax ? effectCause(varjax) : ruleCause("rr.damage") };
+  }
+  // The Cursed Sword (905407:A:2): once each round, the excess of the attack becomes resources on the enemy that holds the Sword, once the attack ends.
+  if (flagged(state, attack.enemyId, "excessToResources") && !flagged(state, attack.enemyId, "excessResourcesGiven")) {
+    const sword = enemy.attachments.map((id) => state.cards[id]).find((card) => card != null && effectsOf(ctx, card.code).some((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessToResources")));
+    const record = sword ? effectsOf(ctx, sword.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessToResources")) : undefined;
+    return { instructions: [{ verb: "ModifyStat", stat: "excessResourcesGiven", amount: 1, until: "endOfRound", target: "self" }, { verb: "PlaceResourceTokens", amount: excess, on: "self" }], cause: record ? effectCause(record) : ruleCause("rr.damage") };
   }
   // Undersea Cave Troll (905208:A:1): for each excess point the defending player discards 1 resource from one of their objective-allies or from one of their heroes' pools (their choice of each; a point with no resource to discard does nothing).
   if (flagged(state, attack.enemyId, "excessDiscardsResources")) {

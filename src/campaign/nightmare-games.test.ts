@@ -60,6 +60,8 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "the-three-trials": "the-ring-maker",
   "trouble-in-tharbad": "the-ring-maker",
   "the-drowned-ruins": "dream-chaser",
+  "a-storm-on-cobas-haven": "dream-chaser",
+  "the-city-of-corsairs": "dream-chaser",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {

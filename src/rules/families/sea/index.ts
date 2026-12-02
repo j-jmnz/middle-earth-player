@@ -36,6 +36,7 @@ import { pillage } from "./pillage.ts";
 import { attackOtherPlayers } from "./attacks.ts";
 import { entriesBarred, entriesRefusal, noteEntries } from "./entries.ts";
 import { mustTravelTitled, travelTax } from "./streets.ts";
+import { announceShift, committedAllies } from "./sailing-nightmare.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
@@ -45,8 +46,11 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return endCorsairDeck(state);
     case "PrepareFleet":
       return prepareFleet(state, instruction, focus, ctx, steps);
-    case "ShiftHeading":
-      return shiftHeading(state, instruction.direction);
+    case "ShiftHeading": {
+      const shifted = shiftHeading(state, instruction.direction);
+      // A shift on-course that changed the heading is heard by the cards that say "After you shift your heading on-course" (sailing-nightmare.ts).
+      return instruction.direction === "onCourse" && shifted !== state ? announceShift(shifted, ctx, false) : shifted;
+    }
     case "RevealCorsair": {
       const count = instruction.count == null ? 1 : resolveAmount(state, instruction.count, frameScope(state, focus.seat, focus.sourceId), ctx);
       if (instruction.who === "anyPlayer") return revealForAnyPlayer(state, instruction, focus, count, ctx, steps);
@@ -146,4 +150,4 @@ const SEA_TRAVEL: TravelHooks = {
   unpayable: (state, instruction) => instruction.verb === "RevealCorsair" && !corsairHolds(state),
 };
 
-export const manifest: RulesFamily = { name: "sea", settle: { after: (state, _ctx, steps) => refillCorsairDeck(state, steps), sweep: (state, ctx, steps) => eliminateWithoutShip(noteEntries(announceShipsExhausted(restoreShipEnemies(releaseHeld(state)), ctx), ctx), ctx, steps) }, verbs: ["PrepareCorsairDeck", "EndCorsairDeck", "PrepareFleet", "ShiftHeading", "RevealCorsair", "EngageLastPlayer", "Board", "SearchShips", "FitShips", "TradeShipDamage", "PlunderHand", "NameCard", "DiscardFromAnyDeck", "DamageShip", "ShuffleIntoCorsairDeck", "ShuffleRandomSetAside", "MakeEngagementChecks", "SetAsideSelf", "ConsiderOutOfPlay", "DiscardAlliesForWillpower", "TakeControlAsShip", "AttackWithPicked", "SetAsideEncounterDeck", "CarryToSecondDeck", "AttackOtherPlayers", "DiscardAllInPlay", "LimitEntries", "TravelOrAddResources", "TravelOrRaiseThreat", "Pillage", "PickFewestHitPoints", "EngageRandomSetAside", "GainHeroTraits", "FlipShip", "EliminateWithoutShip", "AddEventsToHand"], run, attached: noteAttachedToShip, combat: SHIP_COMBAT, travel: SEA_TRAVEL, play: (state, cardId, ctx, how) => entriesBarred(state, cardId, ctx, how.seat), playReason: entriesRefusal, pick: (state, id, _spec, at, ctx) => immuneToEvents(state, id, at, ctx), amount: (state, amount, scope, ctx) => (amount.damageOn ? damageOnMatching(state, amount.damageOn, scope, ctx) : null), condition: (state, condition, scope) => (condition.kind === "lastPlayer" ? scope.actor === lastPlayer(state) : null) };
+export const manifest: RulesFamily = { name: "sea", settle: { after: (state, _ctx, steps) => refillCorsairDeck(state, steps), sweep: (state, ctx, steps) => eliminateWithoutShip(noteEntries(announceShipsExhausted(restoreShipEnemies(releaseHeld(state)), ctx), ctx), ctx, steps) }, verbs: ["PrepareCorsairDeck", "EndCorsairDeck", "PrepareFleet", "ShiftHeading", "RevealCorsair", "EngageLastPlayer", "Board", "SearchShips", "FitShips", "TradeShipDamage", "PlunderHand", "NameCard", "DiscardFromAnyDeck", "DamageShip", "ShuffleIntoCorsairDeck", "ShuffleRandomSetAside", "MakeEngagementChecks", "SetAsideSelf", "ConsiderOutOfPlay", "DiscardAlliesForWillpower", "TakeControlAsShip", "AttackWithPicked", "SetAsideEncounterDeck", "CarryToSecondDeck", "AttackOtherPlayers", "DiscardAllInPlay", "LimitEntries", "TravelOrAddResources", "TravelOrRaiseThreat", "Pillage", "PickFewestHitPoints", "EngageRandomSetAside", "GainHeroTraits", "FlipShip", "EliminateWithoutShip", "AddEventsToHand"], run, attached: noteAttachedToShip, combat: SHIP_COMBAT, travel: SEA_TRAVEL, play: (state, cardId, ctx, how) => entriesBarred(state, cardId, ctx, how.seat), playReason: entriesRefusal, pick: (state, id, _spec, at, ctx) => immuneToEvents(state, id, at, ctx), amount: (state, amount, scope, ctx) => (amount.damageOn ? damageOnMatching(state, amount.damageOn, scope, ctx) : amount.sailingAllies ? committedAllies(state, scope.actor, ctx) : null), condition: (state, condition, scope) => (condition.kind === "lastPlayer" ? scope.actor === lastPlayer(state) : null) };

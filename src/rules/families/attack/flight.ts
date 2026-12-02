@@ -29,6 +29,8 @@ export function flightAttackBarred(state: ScenarioState, enemyId: string, attack
 
 /** Whether the character may not be declared as a defender against the attack of this enemy for the sake of `eagleOrRangedOnly`. */
 export function flightDefenseBarred(state: ScenarioState, enemyId: string, defenderId: string, cards: Cards): boolean {
+  // "Its attacks are considered to be undefended" (905403:A:1): nobody can be declared as its defender.
+  if (flagged(state, enemyId, "attacksUndefended")) return true;
   if (flagged(state, enemyId, "onlyRangedCombat") && !hasKeyword(state, defenderId, "ranged", cards)) return true;
   return flagged(state, enemyId, "eagleOrRangedOnly") && !isEagle(state, defenderId, cards) && !hasKeyword(state, defenderId, "ranged", cards);
 }

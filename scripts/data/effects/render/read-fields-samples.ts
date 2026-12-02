@@ -230,7 +230,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   ControlledBy: [{ verb: "ControlledBy", who: "firstPlayer", card: "host" }, { verb: "ControlledBy", who: "lastPlayer", card: "self", intoPlay: true, follows: true, announce: true }],
   ShuffleIntoDeck: [{ verb: "ShuffleIntoDeck", code: "02048", trait: "Troll", type: "enemy", each: true }, { verb: "ShuffleIntoDeck", trait: "Tentacle", type: "enemy", who: "firstPlayer" }],
   CancelEffect: [{ verb: "CancelEffect" }],
-  SetAsideFromDeck: [{ verb: "SetAsideFromDeck", code: "900503" }],
+  SetAsideFromDeck: [{ verb: "SetAsideFromDeck", code: "900503" }, { verb: "SetAsideFromDeck", code: "905407", deckOnly: true }],
   RemoveFromGame: [{ verb: "RemoveFromGame", self: true }, { verb: "RemoveFromGame", card: "other" }],
   EndQuestPhase: [{ verb: "EndQuestPhase" }, { verb: "EndQuestPhase", own: true }],
   ImmediateAttack: [{ verb: "ImmediateAttack", shadow: false, keepShadows: true }, { verb: "ImmediateAttack", blankBonus: 2 }, { verb: "ImmediateAttack", ownShadow: true }, { verb: "ImmediateAttack", shadow: false, target: "subject" }],
