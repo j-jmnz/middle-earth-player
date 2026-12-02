@@ -53,6 +53,7 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "peril-in-pelargir": "against-the-shadow",
   "into-ithilien": "against-the-shadow",
   "the-siege-of-cair-andros": "against-the-shadow",
+  "flight-of-the-stormcaller": "dream-chaser",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {

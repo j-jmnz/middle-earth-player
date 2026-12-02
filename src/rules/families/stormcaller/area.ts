@@ -6,7 +6,8 @@ import type { Instruction } from "../../../catalog/boundary.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { updateCard } from "../../core/state.ts";
+import { inPlay, updateCard } from "../../core/state.ts";
+import { announceEntered } from "../encounter/reveal.ts";
 import { sameMembers, syncMembers } from "../../core/area-members.ts";
 import { moveCard } from "../../core/zones.ts";
 import { atStormcallersStage } from "./values.ts";
@@ -36,10 +37,13 @@ export function flipStormcaller(state: ScenarioState): ScenarioState {
   return area ? updateCard(state, area.card, { face: "B" }) : state;
 }
 
-/** MoveToStormcallerArea: the card goes into the Stormcaller's area from wherever it is in play. */
-export function moveToStormcallerArea(state: ScenarioState, id: string | null | undefined): ScenarioState {
+/** MoveToStormcallerArea: the card goes into the Stormcaller's area from wherever it is in play, or is put into play there from the encounter discard pile (904904:A:2, 904906:A:2: put into play, not revealed). */
+export function moveToStormcallerArea(state: ScenarioState, id: string | null | undefined, ctx: ReduceContext, seat: number): ScenarioState {
   const card = id ? state.cards[id] : undefined;
-  return card && areaOf(state) ? moveCard(state, card.id, { zone: "stormcallerArea" }) : state;
+  if (!card || !areaOf(state)) return state;
+  if (inPlay(card.zone)) return moveCard(state, card.id, { zone: "stormcallerArea" });
+  if (card.zone !== "encounterDiscard") return state;
+  return announceEntered(updateCard(moveCard(state, card.id, { zone: "stormcallerArea" }), card.id, { face: "up", controller: null }), card.id, seat, ctx);
 }
 
 /** The cards of the area stand where the players' stage says: in the staging area at the Stormcaller's stage, in the area zone otherwise (dcce.stormcallers-area-stages). A card that has left both
