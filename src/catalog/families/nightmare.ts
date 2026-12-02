@@ -140,6 +140,8 @@ const VERBS = [
 ] as const;
 
 const TRIGGERS = [
+  // A card was discarded from the top of the encounter deck as a result of the progress a quest stage turns into discards (stage 2B of We Must Away, Ere Break of Day: "discard an equal number of cards", 905507:A:1). The event names the card as its subject; only that discard fires it, no other discard from the deck does (families/breaking/progress.ts payOwed).
+  "questDiscarded",
   // A quest card became the current stage ("When stage 3A is revealed", 906101:A:2). The event names the stage as its subject, so a record with
   // no `subject` hears it from any card in play (the Nightmare setup card, zone `nightmare`); a `matches` condition on `subject` says which stage.
   "stageRevealed",
@@ -200,6 +202,8 @@ const FLAGS = [
   "chooseXCap",
   // On "table": no player may commit more than this many characters to the quest, the smallest amount held ("each player cannot commit more than 3 characters to the quest", 905602:A:1). Read by commitLimitReason (families/play/commit-limit.ts) and CommitToQuest through families/nightmare/hobbit.ts.
   "commitCharacterLimit",
+  // On an enemy, held by a constant record of its own card (905502:A:2, "If A Murder of Crows would be destroyed, shuffle it back into the encounter deck instead"): it is never destroyed; it heals and shuffles into the encounter deck (core/destroy.ts, families/nightmare/shuffle-back.ts).
+  "shufflesInsteadOfDestroyed",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

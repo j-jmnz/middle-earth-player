@@ -17,6 +17,7 @@ import { announceAllyLeft } from "./ally-left.ts";
 import { indestructible } from "./keyword-flags.ts";
 import { addModifier, modifiedStat } from "./modified-stat.ts";
 import { healingSource } from "../families/mordor/fury.ts";
+import { shuffleBackInstead, shufflesInsteadOfDestroyed } from "../families/nightmare/shuffle-back.ts";
 
 // A hero, ally or enemy whose damage reached its hit points: the cards attached to it hear it ("When attached enemy is destroyed", families/attachments/hold.ts), it is
 // destroyed, and Responses and Forced effects hear that a hero or ally (rr.destroy) or an enemy was destroyed. Damage and the sweep below both end this way.
@@ -24,6 +25,8 @@ export function destroyAndAnnounce(state: ScenarioState, instance: CardInstance,
   // Fury (22019:A:2): the enemy heals and keeps playing, and Fury is discarded, instead (inert unless it holds the flag).
   const fury = printed.type === "enemy" ? healingSource(state, instance) : null;
   if (fury) return destroyCard(updateCard(state, instance.id, { damage: 0 }), fury, cards, steps);
+  // A Murder of Crows (905502:A:2) shuffles back into the encounter deck instead: it is never destroyed (inert unless it holds the flag).
+  if (printed.type === "enemy" && shufflesInsteadOfDestroyed(state, instance)) return shuffleBackInstead(state, instance.id);
   let next = state;
   if (printed.type === "enemy" || printed.type === "hero") next = noteHostDefeated(next, instance.id, printed.type === "hero" ? cards : undefined);
   next = destroyCard(next, instance.id, cards, steps, false, true);

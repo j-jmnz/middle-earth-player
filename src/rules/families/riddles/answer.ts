@@ -32,14 +32,13 @@ export const NAMES = {
 
 const KEPT = "riddle:";
 
-/** What the first player may name for an item: the fixed lists above; for a card title or a Trait (the Nightmare riddles, 905706:A:2, 905708:A:2) the titles and printed Traits of his own cards (deck, hand, discard pile, heroes and allies), since naming one of none of his cards can only fail. Sorted. */
+/** What the first player may name for an item: the fixed lists above; for a card title or a Trait (the Nightmare riddles, 905706:A:2, 905708:A:2) the titles and printed Traits of every card he owns in any zone but the removed ones (deck, hand, discard pile, in play, set aside; ruling hob.riddles, Step 1), since naming one of none of his cards can only fail. Sorted. */
 export function namesFor(state: ScenarioState, item: "type" | "sphere" | "cost" | "title" | "trait", ctx: ReduceContext): readonly string[] {
   if (item !== "title" && item !== "trait") return NAMES[item];
-  const seat = state.seats[state.firstPlayer];
-  const ids = [...(seat?.deck ?? []), ...(seat?.hand ?? []), ...(seat?.discard ?? []), ...(seat?.heroes ?? []), ...(seat?.play ?? [])];
   const found = new Set<string>();
-  for (const id of ids) {
-    const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
+  for (const card of Object.values(state.cards)) {
+    if (card.owner !== state.firstPlayer || card.zone === "removed") continue;
+    const printed = printedOf(ctx.cards, card.code);
     if (item === "title") found.add(printed.name);
     else for (const trait of printed.traits) found.add(trait);
   }

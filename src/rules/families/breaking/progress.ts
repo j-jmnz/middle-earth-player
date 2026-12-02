@@ -8,6 +8,7 @@ import { updateCard } from "../../core/state.ts";
 import { putObjectiveLocation } from "../wilderland/mirkwood.ts";
 import { stopsQuestDiscards } from "../nightmare/hobbit.ts";
 import { startReveal } from "../../windows/frames.ts";
+import { fireForced } from "../../windows/triggers.ts";
 import { moveCard } from "../../core/zones.ts";
 
 // Progress that would be placed on a stage 3B is owed as cards discarded from the encounter deck instead ("any time players would place progress on this quest,
@@ -33,8 +34,9 @@ export function payOwed(state: ScenarioState, ctx: ReduceContext, steps: EngineS
       const code = next.cards[id]?.code;
       if (code && effectsOf(ctx, code).some((effect) => effect.instructions.some((instruction) => instruction.verb === "RevealIfDiscarded"))) revealed.push({ seat: debt.seat, id });
       else next = updateCard(moveCard(next, id, { zone: "encounterDiscard" }), id, { face: "up", controller: null });
-      // Night Wanes Slow (905507:A:1): the discards owed end at a card whose record stops the quest's progress.
+      // Night Wanes Slow (905507:A:1): its record hears this discard (and only this one) and the discards owed end at it.
       if (stopsQuestDiscards(ctx, next.cards[id]?.code ?? "")) {
+        next = fireForced(next, { trigger: "questDiscarded", seat: null, subject: id }, ctx, steps);
         stopped = true;
         break;
       }

@@ -6,7 +6,6 @@ import type { Condition, Effect, PickSpec } from "../../../../catalog/boundary.t
 // Rules: rr.surge, rr.forced, rr.destroy, rr.cannot, rr.travel, rr.then, rr.the-word-choose, rr.printed, rr.effects, faq.reveal-and-add, faq.enemy-attacks-outside-combat, hob.sack-deck, hob.sack-x (data/rules/entries.json).
 const KEY_AND_PURSE: PickSpec = { type: "objective", control: "any", names: ["Troll Key", "Troll Purse"] };
 const AN_UNEXPECTED_PARTY = "131023";
-const ROAST_MUTTON = "131024";
 const SACK_CARRIER: PickSpec = { type: "character", control: "any", hasAttachment: { trait: "Sack" } };
 const ALLY_WITHOUT_SACK: PickSpec = { type: "ally", control: "you", hasAttachment: { trait: "Sack", none: true } };
 const ATTACKER_IS_TROLL: Condition = { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", trait: "Troll", staging: true } };
@@ -16,9 +15,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 905501 We Must Away, Ere Break of Day Nightmare (setup card). A:2: each time a Troll Key or a Troll Purse is revealed it gains surge (a copy added to the staging area is not revealed, faq.reveal-and-add).
   { id: "905501:forced:1", cardCode: "905501", lines: ["905501:A:2"], timing: "forced", trigger: "revealed", subject: KEY_AND_PURSE, instructions: [{ verb: "GrantSurgeToSubject" }] },
 
-  // 905502 A Murder of Crows. A:1: a random card of the encounter discard pile is revealed (faq.reveal-and-add: "reveal and add" means "reveal"), with no card there nothing happens. A:2: the destroyed Crows shuffle back into the encounter deck.
+  // 905502 A Murder of Crows. A:1: a random card of the encounter discard pile is revealed (faq.reveal-and-add: "reveal and add" means "reveal"), with no card there nothing happens. A:2: a replacement (rr.destroy, "would be destroyed ... instead"): the Crows are never destroyed, they shuffle back into the encounter deck (`shufflesInsteadOfDestroyed`, families/nightmare/shuffle-back.ts) and no "after an enemy is destroyed" effect hears it.
   { id: "905502:whenRevealed:1", cardCode: "905502", lines: ["905502:A:1"], timing: "whenRevealed", instructions: [{ verb: "PickRandom", pick: { type: "card", control: "any", from: "encounterDiscard" } }, { verb: "ResolveWhenRevealed", card: "picked", reveal: true, when: { kind: "canPick", pick: { type: "card", control: "any", from: "encounterDiscard" } } }] },
-  { id: "905502:forced:1", cardCode: "905502", lines: ["905502:A:2"], timing: "forced", trigger: "enemyDestroyed", subject: "self", instructions: [{ verb: "ShuffleSelfIntoEncounterDeck" }] },
+  { id: "905502:constant:1", cardCode: "905502", lines: ["905502:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "shufflesInsteadOfDestroyed", amount: 1, until: "whileSourceInPlay", target: "self" }] },
 
   // 905503 Red River-bank. A:1: at the beginning of the refresh phase the top card of the encounter discard pile goes to the bottom of the encounter deck and each player's threat rises by that card's printed Threat (0 for a card with none).
   {
@@ -57,16 +56,15 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
   { id: "905506:shadow:1", cardCode: "905506", lines: ["905506:A:2"], timing: "shadow", instructions: [{ verb: "AfterAttack", when: ATTACKER_IS_TROLL, instructions: [{ verb: "ReturnToStaging", target: { kind: "self" } }] }] },
 
-  // 905507 Night Wanes Slow. A:1: when it is discarded from the top of the encounter deck by stage 2B's progress discards (printed Play Tip: one card at a time) the remaining discards of that progress are not made and no more progress can be placed this phase.
+  // 905507 Night Wanes Slow. A:1: when it is discarded from the top of the encounter deck by stage 2B's progress discards (`questDiscarded`, fired by that discard only; printed Play Tip: one card at a time) the remaining discards of that progress are not made and no more progress can be placed this phase.
   // A:2: the encounter discard pile is shuffled into the encounter deck (this card is still being resolved, so it is not in it), then 1 additional encounter card is revealed at once.
   {
     id: "905507:forced:1",
     cardCode: "905507",
     lines: ["905507:A:1"],
     timing: "forced",
-    trigger: "encounterDiscarded",
+    trigger: "questDiscarded",
     subject: "self",
-    condition: { kind: "all", conditions: [{ kind: "stageIsCurrent", code: ROAST_MUTTON }, { kind: "sourceIn", zone: "encounterDiscard" }] },
     instructions: [{ verb: "StopQuestProgress" }],
   },
   { id: "905507:whenRevealed:1", cardCode: "905507", lines: ["905507:A:2"], timing: "whenRevealed", instructions: [{ verb: "ShuffleEncounterDiscard", exceptSource: true }, { verb: "RevealEncounter" }] },

@@ -13,7 +13,6 @@ const IN_PLAY: Condition = { kind: "any", conditions: [{ kind: "sourceIn", zone:
 const BILBO_PICK: PickSpec = { type: "hero", control: "any", names: [BILBO] };
 const BILBO_WITH_RESOURCES: PickSpec = { type: "hero", control: "any", names: [BILBO], hasResources: true };
 const MY_READY_CHARACTER: PickSpec = { type: "character", control: "you", state: "ready" };
-const RING_EXHAUSTED: Condition = { kind: "exhausted", code: RING, is: true };
 
 const ANSWER_OR_RESOLVE: Instruction = {
   verb: "Choose",
@@ -67,7 +66,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [{ verb: "ActAs", who: "sourceEngaged" }, { verb: "Pick", pick: MY_READY_CHARACTER, when: { kind: "canPick", pick: MY_READY_CHARACTER } }, { verb: "Exhaust", target: { kind: "picked" }, when: { kind: "canPick", pick: MY_READY_CHARACTER } }],
   },
 
-  // 905704 Lower Gate Sentries. A:1: while it is in play Bilbo's Magic Ring does not ready in the refresh phase (any other readying works). A:2 (Shadow): +1 Attack, and +3 instead of +1 while the Ring is exhausted.
+  // 905704 Lower Gate Sentries. A:1: while it is in play Bilbo's Magic Ring does not ready in the refresh phase (any other readying works). A:2 (Shadow): +1 Attack, and +3 instead of +1 while the Ring is exhausted, read live for the whole attack (a lasting effect of an encounter card, faq.lasting-effects: `codeExhausted`).
   { id: "905704:constant:1", cardCode: "905704", lines: ["905704:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "doesNotReady", amount: 1, until: "whileSourceInPlay", holders: { type: "objective", control: "any", onCharacter: true, names: ["Bilbo's Magic Ring"] } }] },
   {
     id: "905704:shadow:1",
@@ -75,8 +74,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["905704:A:2"],
     timing: "shadow",
     instructions: [
-      { verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfAttack", target: "attacker", when: { kind: "not", condition: RING_EXHAUSTED } },
-      { verb: "ModifyStat", stat: "attack", amount: 3, until: "endOfAttack", target: "attacker", when: RING_EXHAUSTED },
+      { verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfAttack", target: "attacker", when: { kind: "codeExhausted", code: RING, is: false } },
+      { verb: "ModifyStat", stat: "attack", amount: 3, until: "endOfAttack", target: "attacker", when: { kind: "codeExhausted", code: RING, is: true } },
     ],
   },
 

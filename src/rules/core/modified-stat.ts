@@ -3,7 +3,7 @@ import type { ModifierStat, ModifierUntil } from "../../catalog/boundary.ts";
 import { defendingAgainst } from "../families/angmar/combat.ts";
 import { cardTypeOf, printedOf, type PrintedCard } from "./printed.ts";
 import type { CardInstance, ScenarioState } from "./state.ts";
-import { flagged, isExhausted, modifierActive } from "./state.ts";
+import { flagged, inPlay, isExhausted, modifierActive } from "./state.ts";
 import { defenseFromWillpower } from "../families/defense/damage.ts";
 import { attackingHolds } from "../families/attack/strike.ts";
 import { seatThreat } from "../families/play/hooks.ts";
@@ -52,6 +52,8 @@ export function modifiedStat(
     if (modifier.when?.kind === "inArea" && !inAreaOf(state, instance, modifier.when.seat)) continue;
     // "While the character is exhausted" (Weighed Down, 132038:A:1); an unconscious character is not exhausted (hob.unconscious-characters).
     if (modifier.when?.kind === "holderExhausted" && !isExhausted(instance)) continue;
+    // "+3 Attack instead of +1 while Bilbo's Magic Ring is exhausted" (905704:A:2): the named card's state is read as the stat is.
+    if (modifier.when?.kind === "codeExhausted" && !codeExhaustedIs(state, modifier.when.code, modifier.when.is)) continue;
     // "Each Undead enemy engaged with you gets +1 Attack" (903923:A:3): read as the stat is, so an enemy that engages later holds it and one that is no longer engaged with the player does not (faq.lasting-effects).
     if (modifier.when?.kind === "holderEngaged" && !(instance.zone === "engaged" && (modifier.when.seat == null || instance.controller === modifier.when.seat))) continue;
     // "+2 Attack while attacking that enemy": only while the holder attacks it.
@@ -73,6 +75,12 @@ export function modifiedStat(
   const lowered = set ?? total;
   const value = lowered < floor && ((stat === "willpower" && flagged(state, instance.id, "cannotReduceWillpower")) || (stat === "defense" && flagged(state, instance.id, "cannotReduceDefense"))) ? floor : lowered;
   return CARD_STATS.has(stat) ? halvedThreat(state, instance, stat, Math.max(0, value)) : value;
+}
+
+// A card with this code is in play and is (or is not) exhausted now.
+function codeExhaustedIs(state: ScenarioState, code: string, is: boolean): boolean {
+  const card = Object.values(state.cards).find((candidate) => candidate.code === code && inPlay(candidate.zone));
+  return card != null && isExhausted(card) === is;
 }
 
 // The enemy in this attack costs more to engage than the threat of the holder's controller. "Your threat" in "defending

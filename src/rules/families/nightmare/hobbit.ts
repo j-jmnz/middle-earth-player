@@ -46,14 +46,13 @@ export function returnSackToTop(state: ScenarioState, ctx: ReduceContext): Scena
   return data ? patchTop(onTop, { data: { ...data, x: 1 } }) : onTop;
 }
 
-/** AddActiveLocation: the picked location of the staging area becomes an active location beside the one there ("there are now 2 active locations", 905607:A:1): no travel, so no cost and no Travel effect; with both slots taken it replaces the second. */
+/** AddActiveLocation: the picked location of the staging area becomes an active location beside the one there ("there are now 2 active locations", 905607:A:1): no travel, so no cost and no Travel effect; with both slots taken (faq.two-active-locations) the chosen location stays in the staging area and nothing is replaced. */
 export function addActiveLocation(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const id = lastPicked(state);
   if (!id || state.cards[id]?.zone !== "staging" || !isLocationId(state, id, ctx.cards)) return state;
+  if (state.activeLocation != null && state.secondActiveLocation != null) return state;
   const slot = state.activeLocation == null ? "activeLocation" : "secondActiveLocation";
-  const old = slot === "secondActiveLocation" ? state.secondActiveLocation : null;
-  const cleared = old && old !== id ? moveCard(state, old, { zone: "staging" }) : state;
-  return fireForced(moveCard(cleared, id, { zone: slot }), { trigger: "becameActive", seat: null, cardId: id }, ctx, steps);
+  return fireForced(moveCard(state, id, { zone: slot }), { trigger: "becameActive", seat: null, cardId: id }, ctx, steps);
 }
 
 /** AttachToGollum: the source (a treachery being revealed) attaches to Gollum, in the riddle area, engaged or in the staging area; with no Gollum in the game it is discarded as any revealed treachery is. */
