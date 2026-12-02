@@ -316,7 +316,7 @@ Scenario piles that place cards with no record (quest: 04086 Journey in the Blac
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the source enemy engages the last player
-    - then, if this enemy is engaged with the last player (the first player in a one-player game) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - then, if this enemy is engaged with the last player (the first player in a one-player game) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 901603:A:3: PASS.
   (keyword line: the card's keywords own it, read by the engine from the card; no record)

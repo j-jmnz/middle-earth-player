@@ -34,7 +34,7 @@ Scenario piles that place cards with no record (staging: 22041 The King's Lawn; 
       * option "resource":
         - place 1 resource tokens on the current quest stage
       * option "attack":
-        - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+        - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 22039 The King's Elite
 (the scenario deals it into the encounter pile; the piles place it, no record does)

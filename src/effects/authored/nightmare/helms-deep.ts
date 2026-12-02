@@ -29,13 +29,20 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     trigger: "attackResolved",
     subject: "self",
     condition: { kind: "shadowBlank" },
+    // Once for each shadow card with no effect dealt to it: the event's X is how many it held.
     instructions: [
       {
-        verb: "Choose",
-        who: "actor",
-        options: [
-          { id: "progress", requires: { kind: "canPick", pick: ACTIVE_LOCATION }, instructions: [{ verb: "PlaceProgressOn", amount: 2, target: "activeLocation" }] },
-          { id: "attack", instructions: [{ verb: "ImmediateAttack" }] },
+        verb: "Repeat",
+        times: { x: true },
+        instructions: [
+          {
+            verb: "Choose",
+            who: "actor",
+            options: [
+              { id: "progress", requires: { kind: "canPick", pick: ACTIVE_LOCATION }, instructions: [{ verb: "PlaceProgressOn", amount: 2, target: "activeLocation" }] },
+              { id: "attack", instructions: [{ verb: "ImmediateAttack" }] },
+            ],
+          },
         ],
       },
     ],
@@ -85,7 +92,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
         who: "actor",
         options: [
           { id: "remove", requires: { kind: "tokens", code: DEFENSE, min: 1 }, instructions: [{ verb: "RemoveResourceTokens", code: DEFENSE, amount: 1 }] },
-          { id: "archery", instructions: [{ verb: "ModifyStat", stat: "archery", amount: 1, until: "endOfRound", holders: { type: "location", control: "any", stagingOnly: true } }] },
+          { id: "archery", instructions: [{ verb: "ModifyStat", stat: "archery", amount: 1, until: "endOfRound", target: "stagingLocations" }] },
         ],
       },
     ],

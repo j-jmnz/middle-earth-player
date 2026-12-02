@@ -75,7 +75,7 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
     - choose player (any player controls) with the highest threat among the players still in the game (ties: the chooser decides), chosen by the first player
     - this enemy engages the player the last pick chose, leaving any other engagement, and keeps it with no engagement check
     - the effect goes on with the picked player as the acting player
-    - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 10042 Southern Gate
 (the scenario deals it into the setAside pile; the piles place it, no record does)

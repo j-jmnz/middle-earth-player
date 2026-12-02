@@ -115,6 +115,8 @@ const TRIGGERS = [
   "whenRevealedCanceled",
   // The Shadow effect of the card dealt to an attacking enemy was canceled (a cancel Response to "the shadow effect has just triggered", rr.cancel). About no card: every card in play hears it ("After an encounter card effect is canceled", 906706:A:1).
   "shadowCanceled",
+  // A Forced effect of an encounter card was canceled (the paid cancel of its own record, 141077:A:2). About no card ("After an encounter card effect is canceled", 906706:A:1).
+  "forcedCanceled",
   // Setup is under way: a Forced effect of the Nightmare setup card that says "During setup" resolves once the piles are dealt and the
   // quest's own Setup is placed, before the first round ("Forced: During setup, each player reveals 1 card from the encounter deck",
   // 900101:A:2; rr.setup: card effects triggered during Setup are fully resolved). Only the setup card in zone `nightmare` hears it.

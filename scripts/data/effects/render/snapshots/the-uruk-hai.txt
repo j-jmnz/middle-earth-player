@@ -439,7 +439,7 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
 906703:A:3 (shadow): Shadow: If attacking enemy is unique, it cannot take damage until the end of the round.
   906703:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - if the attacking enemy is a unique enemy (any player controls): the attacking enemy: stat cannotTakeDamage 1, until the end of the round
+    - if the attacking enemy is a unique enemy (any player controls) or in the staging area: the attacking enemy: stat cannotTakeDamage 1, until the end of the round
 
 ## 906704 Orc of the White Hand
 
@@ -448,7 +448,7 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
 
 906704:A:2 (front): Forced: After Orc of the White Hand attacks and destroys a character, increase the pursuit value by 1.
   906704:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
-    only if [json condition {"kind":"attackDestroyed"}]
+    only if the attack that just ended destroyed at least one character (read when the attack ends, as the event the effect answers)
     who acts: the acting player is the defending player (the player the attack is against)
     - increase the pursuit value by 1
 
@@ -486,6 +486,10 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
     only if any of: (this card is in the staging area) or (this card is the active location)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - increase the pursuit value by 1
+  906706:forced:3: Forced on the event forcedCanceled
+    only if any of: (this card is in the staging area) or (this card is the active location)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - increase the pursuit value by 1
 
 906706:A:2 (shadow): Shadow: Either increase the pursuit value by 1, or attacking enemy cannot take damage until the end of the round.
   906706:shadow:1: Shadow
@@ -500,6 +504,7 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
 
 906707:A:1 (front): While The Uruk's Trail is the active location, it gains: 'Response: After The Uruk's Trail is explored, reduce the pursuit value by 3.'
   906707:response:1: Response on the event activeExplored (heard about this card)
+    only if the pursuit value is at least 1
     - reduce the pursuit value by 3 (never below 0)
 
 906707:A:2 (front): Travel: Search the encounter deck and discard pile for a non-unique Uruk-hai enemy and add it to the staging area. Shuffle the encounter deck.
@@ -518,9 +523,9 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
     - the acting player chooses one of:
       * option "pursuit":
         - increase the pursuit value by 4
-      * option "attack":
+      * option "attack" (only if there is a enemy (any player controls) or in the staging area, named "Uglúk" to choose):
         - choose enemy (any player controls) or in the staging area, named "Uglúk"
-        - then, if there is a enemy (any player controls) or in the staging area, named "Uglúk" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked enemy attacks the acting player now, from the staging area, dealt a shadow card
+        - then, if there is a enemy (any player controls) or in the staging area, named "Uglúk" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked enemy attacks the acting player now, from where it is (the staging area, or engaged with a player; it does not move), dealt a shadow card
 
 906708:A:3 (shadow): Shadow: Attacking enemy gets +X Attack, where X is the tens digit of the pursuit value.
   906708:shadow:1: Shadow
@@ -548,4 +553,4 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
     - if there is a ready character (you control) to choose: choose ready character (you control)
     - then, if there is a ready character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
 
-(rendered pieces: 279 by template, 2 as JSON)
+(rendered pieces: 288 by template, 1 as JSON)

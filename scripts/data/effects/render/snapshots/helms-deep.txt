@@ -359,6 +359,44 @@ Scenario piles that place cards with no record (setAside: 143038 Deeping Wall; q
 
 === Nightmare deck (the cards the scenario's Nightmare deck adds) ===
 
+## 906801 Helm's Deep Nightmare
+
+906801:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+906801:B:1 (back): Begin with the standard quest deck and encounter deck for the Helm's Deep scenario.
+  (inert: the engine applies it by rule, no record)
+
+906801:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+906801:B:3 (back): 1x Isengard Uruk
+  (inert: the engine applies it by rule, no record)
+
+906801:B:4 (back): 3x Uruk-hai Fighter
+  (inert: the engine applies it by rule, no record)
+
+906801:B:5 (back): 3x Wild Hillman
+  (inert: the engine applies it by rule, no record)
+
+906801:B:6 (back): 3x The Hornburg
+  (inert: the engine applies it by rule, no record)
+
+906801:B:7 (back): 1x Deeping Wall
+  (inert: the engine applies it by rule, no record)
+
+906801:B:8 (back): 2x Postern Door
+  (inert: the engine applies it by rule, no record)
+
+906801:B:9 (back): 2x Reckless Hate
+  (inert: the engine applies it by rule, no record)
+
+906801:B:10 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Helm's Deep encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+906801:B:11 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
 ## 906802 Host of Isengard
 
 906802:A:1: Toughness 2.
@@ -378,13 +416,14 @@ Scenario piles that place cards with no record (setAside: 143038 Deeping Wall; q
 
 906803:A:1 (front): Forced: When Bloodied Berserker is dealt a shadow card with no effect, either place 2 progress on the active location, or Bloodied Berserker makes an additional attack against you.
   906803:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
-    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about)
+    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)
     who acts: the acting player is the defending player (the player the attack is against)
-    - the acting player chooses one of:
-      * option "progress" (only if there is a location (any player controls) that is the active location to choose):
-        - place 2 progress on the active location
-      * option "attack":
-        - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - repeat X times:
+      - the acting player chooses one of:
+        * option "progress" (only if there is a location (any player controls) that is the active location to choose):
+          - place 2 progress on the active location
+        * option "attack":
+          - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 906803:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack.
   906803:shadow:1: Shadow
@@ -455,7 +494,7 @@ Scenario piles that place cards with no record (setAside: 143038 Deeping Wall; q
       * option "remove" (only if the card with code 143033 in play holds at least 1 resource token(s)):
         - up to 1 resource token(s) come off the card with code 143033 in play
       * option "archery":
-        - each location (any player controls) in the staging area only (only the cards that match now: one that arrives later does not get it): stat archery 1, until the end of the round
+        - every location in the staging area, now and arriving there later while the effect lasts: stat archery 1, until the end of the round
 
 906807:A:2 (shadow): Shadow: Attacking enemy makes an additional attack against you after this one.
   906807:shadow:1: Shadow
@@ -481,4 +520,4 @@ Scenario piles that place cards with no record (setAside: 143038 Deeping Wall; q
     who acts: the acting player is the defending player (the player the attack is against)
     - the defender: stat cannotReady 1, until the end of the round
 
-(rendered pieces: 261 by template, 1 as JSON)
+(rendered pieces: 262 by template, 1 as JSON)

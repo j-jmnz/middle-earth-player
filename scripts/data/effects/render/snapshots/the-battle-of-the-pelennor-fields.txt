@@ -186,13 +186,13 @@ Scenario piles that place cards with no record (activeLocation: 145047 Pelennor 
 
 145052:A:1 (front): Forced: After Southron Champion is dealt a shadow card with no shadow effect, either deal 3 damage to Minas Tirith, or it makes an additional attack after this one.
   145052:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
-    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about)
+    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)
     who acts: the acting player is the defending player (the player the attack is against)
     - the acting player chooses one of:
       * option "city" (only if the card with code 145043 is in play):
         - deal 3 damage to the objective Minas Tirith, through the City Wall (damageFirst), while it is in play (nothing with it out of play)
       * option "attack":
-        - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+        - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 145052:A:2 (shadow): Shadow: Deal 1 damage to Minas Tirith.
   145052:shadow:1: Shadow
@@ -599,6 +599,6 @@ Scenario piles that place cards with no record (activeLocation: 145047 Pelennor 
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this enemy, in the staging area, engages the first player
-    - then, if this card is engaged with a player (that player is who "you" means in this record) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - then, if this card is engaged with a player (that player is who "you" means in this record) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 (rendered pieces: 364 by template, 0 as JSON)

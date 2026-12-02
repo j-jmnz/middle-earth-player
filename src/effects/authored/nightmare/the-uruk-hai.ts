@@ -7,7 +7,7 @@ import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/
 const MAUHUR = "906702";
 const RESCUE_THE_CAPTIVES = "Rescue the Captives";
 const ENEMY_NAMED_UGLUK: PickSpec = { type: "enemy", control: "any", staging: true, names: ["Uglúk"] };
-const UNIQUE_ENEMY: PickSpec = { type: "enemy", control: "any", unique: true };
+const UNIQUE_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, unique: true };
 const IN_STAGING: Condition = { kind: "sourceIn", zone: "staging" };
 const ACTIVE: Condition = { kind: "sourceIn", zone: "activeLocation" };
 const IN_PLAY: Condition = { kind: "any", conditions: [IN_STAGING, ACTIVE] };
@@ -60,11 +60,12 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 906706 Enchanted Land. Forced: after the effect of an encounter card is canceled (its When Revealed, its Shadow) the pursuit value rises by 1. Shadow: the defending player raises the value by 1, or the attacking enemy cannot take damage until the end of the round.
   { id: "906706:forced:1", cardCode: "906706", lines: ["906706:A:1"], timing: "forced", trigger: "whenRevealedCanceled", condition: IN_PLAY, instructions: [{ verb: "RaisePursuit", amount: 1 }] },
   { id: "906706:forced:2", cardCode: "906706", lines: ["906706:A:1"], timing: "forced", trigger: "shadowCanceled", condition: IN_PLAY, instructions: [{ verb: "RaisePursuit", amount: 1 }] },
+  { id: "906706:forced:3", cardCode: "906706", lines: ["906706:A:1"], timing: "forced", trigger: "forcedCanceled", condition: IN_PLAY, instructions: [{ verb: "RaisePursuit", amount: 1 }] },
   { id: "906706:shadow:1", cardCode: "906706", lines: ["906706:A:2"], timing: "shadow", instructions: [{ verb: "Choose", who: "actor", options: [PURSUIT(1), { id: "undamaged", instructions: [ATTACKER_CANNOT_TAKE_DAMAGE] }] }] },
 
   // 906707 The Uruk's Trail. While active it gains a Response (as The Wold does, 143026:A:1): after it is explored the pursuit value falls by 3. Travel: a non-unique Uruk-hai enemy is searched for in the deck and discard pile as a cost and added to
   // the staging area; the players cannot travel here when none is left (rr.travel); the deck is shuffled.
-  { id: "906707:response:1", cardCode: "906707", lines: ["906707:A:1"], timing: "response", trigger: "activeExplored", subject: "self", instructions: [{ verb: "LowerPursuit", amount: 3 }] },
+  { id: "906707:response:1", cardCode: "906707", lines: ["906707:A:1"], timing: "response", trigger: "activeExplored", subject: "self", condition: { kind: "pursuit", min: 1 }, instructions: [{ verb: "LowerPursuit", amount: 3 }] },
   { id: "906707:travel:1", cardCode: "906707", lines: ["906707:A:2"], timing: "travel", instructions: [{ verb: "SearchMove", trait: "Uruk-hai", nonUnique: true, type: "enemy", to: "staging", cost: true }, { verb: "ShuffleEncounterDeck" }] },
 
   // 906708 Uglúk's Command (Peril). When Revealed: the revealing player raises the pursuit value by 4, or Uglúk (in the staging area) makes an immediate attack against him. Shadow: +X Attack, X the tens digit of the pursuit value.
@@ -77,7 +78,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
       {
         verb: "Choose",
         who: "actor",
-        options: [PURSUIT(4), { id: "attack", instructions: [{ verb: "Pick", pick: ENEMY_NAMED_UGLUK }, { verb: "AttackFromStaging", when: { kind: "canPick", pick: ENEMY_NAMED_UGLUK } }] }],
+        options: [PURSUIT(4), { id: "attack", requires: { kind: "canPick", pick: ENEMY_NAMED_UGLUK }, instructions: [{ verb: "Pick", pick: ENEMY_NAMED_UGLUK }, { verb: "AttackFromStaging", orEngaged: true, when: { kind: "canPick", pick: ENEMY_NAMED_UGLUK } }] }],
       },
     ],
   },

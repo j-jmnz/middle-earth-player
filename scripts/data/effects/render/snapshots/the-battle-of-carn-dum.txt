@@ -150,7 +150,7 @@ Scenario piles that place cards with no record (activeLocation: 10132 Accursed B
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this enemy, in the staging area, engages the first player
-    - then, if this card is engaged with a player (that player is who "you" means in this record) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks now, dealt no new shadow card (the shadow cards it holds all resolve)
+    - then, if this card is engaged with a player (that player is who "you" means in this record) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks the acting player now, dealt no new shadow card (the shadow cards it holds all resolve)
 
 ## 10132 Accursed Battlefield
 (the scenario deals it into the activeLocation pile; the piles place it, no record does)
