@@ -195,5 +195,87 @@
     "dragnNormal": "Q03.9",
     "dragnEasy": "E03.9",
     "hobSlug": "The-Morgul-Vale"
+  },
+  "nightmare": {
+    "setupCard": "902701",
+    "removed": [
+      {
+        "code": "05050",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "05051",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "05057",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "05061",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "06149",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06150",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "06154",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "902702",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902703",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902704",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902705",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902706",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902707",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902708",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902709",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

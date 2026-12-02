@@ -31737,7 +31737,7 @@
       "site": "https://hallofbeorn.com",
       "pin": {
         "kind": "sha256",
-        "value": "10faa5d5bf175fa54bbc3bcc166c8554fda1f69ddde7496e485f58fa11a43922"
+        "value": "6d5bb034e76006eba8c40138fb5f2e5408085c357cc4521ff9a521163fb78288"
       },
       "fetchedAt": "2026-12-02T11:53:55.714Z",
       "files": [
@@ -55356,6 +55356,186 @@
           "url": "https://drive.usercontent.google.com/download?id=1-ma_b5LP5QZoHSvR6s0WN1eNm1d9nTPU&export=download&confirm=t",
           "sha256": "da5d03272936d77b90faf3db1f616604bc6c14ab302524eae0a4789aa9e27d4f",
           "bytes": 3603834
+        },
+        {
+          "path": "scans/902501.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1gaRNLNGb3YDqmhQRiQpQ6NSAf1vi-ATM&export=download&confirm=t",
+          "sha256": "ba78af33b467aee830d9f8da65f5df61ecd22b75f6ce5b594658b6b8ad629b30",
+          "bytes": 4220388
+        },
+        {
+          "path": "scans/902501.B.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1AhzV7o6saFfgnxIa_uCb2JvhMIPeauWI&export=download&confirm=t",
+          "sha256": "38865a7d4ab66e83a62a2a77258f7891cf1a0e3f3ea0c7ffc090b147769e3235",
+          "bytes": 4008168
+        },
+        {
+          "path": "scans/902502.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1u72uNG_M8JrVjO14bWgYq7fzz77HDKcq&export=download&confirm=t",
+          "sha256": "01b85d7d755110da521331ec0e264feda2b9f60503c7316829cc0b0e06399361",
+          "bytes": 3252298
+        },
+        {
+          "path": "scans/902503.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=11upsToHYo018lj1qNXfeuBVprMN1XYIm&export=download&confirm=t",
+          "sha256": "889af4d30bfdab2074b76bc57ce3b0a4c026061ca6a989c9f50c162c395f4b8d",
+          "bytes": 3313260
+        },
+        {
+          "path": "scans/902504.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1oc3IIyabGtmvdHm0l3bfImjE4dPJa2Jo&export=download&confirm=t",
+          "sha256": "215166cbc881620eacea8c797d6ef3df4a8a4e8d5a3daa04462d797b4032256c",
+          "bytes": 4256806
+        },
+        {
+          "path": "scans/902505.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1vvLVQWTnh2wvBDMvjB7bRlhxAYkNeIfL&export=download&confirm=t",
+          "sha256": "5766d7c2a3f324876c37c8ffcd0bd64191da9724228c1673c77849b8256bd92b",
+          "bytes": 4218576
+        },
+        {
+          "path": "scans/902506.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=17xVJFHcNfPfB8TTKmtLR58zACpcujZ7A&export=download&confirm=t",
+          "sha256": "1a4481655b8052c86dfdf14f6498c4dd75080c79dbe010df87f563c0fa2138d8",
+          "bytes": 3853691
+        },
+        {
+          "path": "scans/902507.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1BS_MnRxc6K-02fTmG61J5XSbXMi1YZfc&export=download&confirm=t",
+          "sha256": "7a58ee2fb1291a1b61d830e630ecf8a94f9743cd4a1da3dda8b87c19b47c846c",
+          "bytes": 4358935
+        },
+        {
+          "path": "scans/902508.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=13y6Lx23c68DALc-UgWZIjWPN1etifl8v&export=download&confirm=t",
+          "sha256": "8c98a0b50adf82439e8e3d07038662a8c2bdd193b716739804016decf230d0c0",
+          "bytes": 3746113
+        },
+        {
+          "path": "scans/902509.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1y9SkvEqUOy2eQJ8uM8-5kY-bOIC8ssCL&export=download&confirm=t",
+          "sha256": "8f4853078dc4e7f0109880496a1f8ad11acbf0e295c59b580b84cea5f2eb76b4",
+          "bytes": 3478229
+        },
+        {
+          "path": "scans/902510.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1t3tgqR7zIIvXTBGTfSCx03weSYWhQtar&export=download&confirm=t",
+          "sha256": "079c219722b2ca53f31cce94195eb10f8e7b4c26d252266dae225a1abb822e30",
+          "bytes": 3583852
+        },
+        {
+          "path": "scans/902601.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1TzSLrMWj3Yb3dxzbVT3xQxGN4Tr21Slt&export=download&confirm=t",
+          "sha256": "09a589f2b4478522bb655f1a7bbb1a38e8cae0413a251456abfb228cb30dbeaf",
+          "bytes": 3799715
+        },
+        {
+          "path": "scans/902601.B.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1m6atpIuzRCqGxkuQ99FkL0sp9gv6WmTO&export=download&confirm=t",
+          "sha256": "9d69d3dd65915fe2e9b6e4a1a0a26cea6c23444b0a14cbaf3cb4c2d68b6cfce2",
+          "bytes": 3922419
+        },
+        {
+          "path": "scans/902602.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1prNnb5s_Uh0L2WmjIaiJxHQXZp7H8jzw&export=download&confirm=t",
+          "sha256": "eca63bdc9dd8df3670e0d615bd7437737769c1706d489cfa2439003ba364b0c8",
+          "bytes": 3245376
+        },
+        {
+          "path": "scans/902603.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1oSMCRUq5DkRuqDCoPqBuYjW7EoKilPJK&export=download&confirm=t",
+          "sha256": "faa00a428120a2bc051d72f6e98546cdcf92aeb08f070464bb9a1dae87e4eb37",
+          "bytes": 3309414
+        },
+        {
+          "path": "scans/902604.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1npTsoVnlfcinqp5GF_gGcy7vMQ8XCNQ5&export=download&confirm=t",
+          "sha256": "d64ea03c50bf21c77e8482e816c28d710b5971d3f52ed5f1ac5c28eaed5d7368",
+          "bytes": 3578621
+        },
+        {
+          "path": "scans/902605.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=11Q30swQAIlPmfaCMLbZingINL7XDZTUD&export=download&confirm=t",
+          "sha256": "c2a4f7ddf12b8d3e32445e1e4a1aada4ba3f13779977161544a51c76d203976b",
+          "bytes": 3798583
+        },
+        {
+          "path": "scans/902606.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1IOJPFDgzkGNDlrlcYUQGFUmNIk7xkz31&export=download&confirm=t",
+          "sha256": "668296146045c70b7f69dcd73aa25532b924b471dc7bafc9e3bb56cdd3d52ff8",
+          "bytes": 4148021
+        },
+        {
+          "path": "scans/902607.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1yovqr33e0Een-jpXeE8-AgpI4I-yRYy1&export=download&confirm=t",
+          "sha256": "bcdb0d2bc9350e702a771e6adf43a9f77da57530d46abc13bfe4d7c17cd3a65c",
+          "bytes": 3375864
+        },
+        {
+          "path": "scans/902608.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1heBM7b4sCEIhtdpYdCon2P44KAH5N7XS&export=download&confirm=t",
+          "sha256": "eb1dec4de597ac09a115cd85bec270b61320a10d252b7eb8b3bd0b01ee08459e",
+          "bytes": 3445911
+        },
+        {
+          "path": "scans/902701.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1CdsxI8IOnWJQ70pof1Q0piACLHFpUWWL&export=download&confirm=t",
+          "sha256": "af1da2dcddd5f25f4658bc437608a98abea7ed2d28d7a254f79ffa107d53b67e",
+          "bytes": 3780912
+        },
+        {
+          "path": "scans/902701.B.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1lJXZDaB1LkrQE39DiaSQnSU0-nVid-1R&export=download&confirm=t",
+          "sha256": "2d1d4b0f34bf0c5822423cfce05891198fac7f7d0b18142bcdfdd53371924d2c",
+          "bytes": 3842001
+        },
+        {
+          "path": "scans/902702.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1Gq1qjFiRRsZHBcg97JWSMojPBUEe9mhu&export=download&confirm=t",
+          "sha256": "d7c59e5a0ecef817cf1607af61ff860725d440e9c127e8d60066d19b84a4d84e",
+          "bytes": 3325032
+        },
+        {
+          "path": "scans/902703.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1c3HNxBM5wfk3x-qqzmic_Vqaz1w2w26m&export=download&confirm=t",
+          "sha256": "ceb0da58b9aca7a05c041f4a2f3acfa1f0601e005db11e0d249ceda97cf98d29",
+          "bytes": 3511750
+        },
+        {
+          "path": "scans/902704.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1Qo97I0OfJubdruLDvXPl2Xxs4-frB6lM&export=download&confirm=t",
+          "sha256": "ade333506d2142574598b73521049fb94c9f544b6ff701b11f99221ddb26a597",
+          "bytes": 3672797
+        },
+        {
+          "path": "scans/902705.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1jcwRkEmZuKk9S-fxeCW_2w149swZHs6R&export=download&confirm=t",
+          "sha256": "d06145866d685a0cd857b0468d18207edee88da8283fdfe279c95b9d4684c743",
+          "bytes": 3943445
+        },
+        {
+          "path": "scans/902706.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1Z7_cZriLWqIYsLmVhpe1K99vw5BYWKb9&export=download&confirm=t",
+          "sha256": "11cf498eff29eeff6fe630d6fdaff50663048c19bdd16ef81094dbaeb78acdb7",
+          "bytes": 3789195
+        },
+        {
+          "path": "scans/902707.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1HVEudZcY7W7WQQJw2fhesl2C2wFcKXj0&export=download&confirm=t",
+          "sha256": "b6f7fe66f097675f6af9bc74bfa83da2e14fc5eb02c414bcd529ac6571cab0d9",
+          "bytes": 3786103
+        },
+        {
+          "path": "scans/902708.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1i3aJYEcotzCJu7cvU6X2jAPdaa_zDCzG&export=download&confirm=t",
+          "sha256": "10dedd691eca2bf12386560e68bb6549d3418d57f3e1d353b97893d6ca09e2f7",
+          "bytes": 3578274
+        },
+        {
+          "path": "scans/902709.A.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1BpTRX32XTFPpsNhGmFqoBQf2AMAyNIkT&export=download&confirm=t",
+          "sha256": "d56cb96197f2262f03647ef013db1761ae9ecafa4bea08f82433c673318583cc",
+          "bytes": 3470766
         },
         {
           "path": "scans/906101.A.jpg",
