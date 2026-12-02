@@ -56,9 +56,14 @@ function noteHitPointsOn(state: ScenarioState, id: string, hitPoints: number): S
   return attack ? { ...state, pendingAttack: { ...attack, defense: { ...attack.defense, hitPointsOn: { ...attack.defense?.hitPointsOn, [id]: hitPoints } } } } : state;
 }
 
+// The record of a card's that holds the flag (a ModifyStat of that stat), if any.
+function flagRecord(ctx: ReduceContext, code: string, flag: string) {
+  return effectsOf(ctx, code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === flag));
+}
+
 // The cause an enemy's flag effect names: the record of the enemy's card that holds the flag, else the damage rule.
 function flagCause(ctx: ReduceContext, code: string, flag: string): Cause {
-  const record = effectsOf(ctx, code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === flag));
+  const record = flagRecord(ctx, code, flag);
   return record ? effectCause(record) : ruleCause("rr.damage");
 }
 
@@ -164,32 +169,32 @@ export function excessDamageAfter(state: ScenarioState, attack: NonNullable<Scen
   if (excess <= 0 || !enemy) return null;
   // Varjax (40019:A:3): for each excess point the defending player deals 1 damage to a Ship objective they control (the player chooses; none, none).
   if (flagged(state, attack.enemyId, "excessDamagesShip")) {
-    const varjax = effectsOf(ctx, enemy.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessDamagesShip"));
+    const varjax = flagRecord(ctx, enemy.code, "excessDamagesShip");
     return { instructions: [{ verb: "Repeat", times: excess, instructions: [{ verb: "Pick", pick: { type: "character", control: "you", trait: "Ship" } }, { verb: "DamageShip", amount: 1 }] }], cause: varjax ? effectCause(varjax) : ruleCause("rr.damage") };
   }
   // The Cursed Sword (905407:A:2): once each round, the excess of the attack becomes resources on the enemy that holds the Sword, once the attack ends.
   if (flagged(state, attack.enemyId, "excessToResources") && !flagged(state, attack.enemyId, "excessResourcesGiven")) {
-    const sword = enemy.attachments.map((id) => state.cards[id]).find((card) => card != null && effectsOf(ctx, card.code).some((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessToResources")));
-    const record = sword ? effectsOf(ctx, sword.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessToResources")) : undefined;
+    const sword = enemy.attachments.map((id) => state.cards[id]).find((card) => card != null && flagRecord(ctx, card.code, "excessToResources") != null);
+    const record = sword ? flagRecord(ctx, sword.code, "excessToResources") : undefined;
     return { instructions: [{ verb: "ModifyStat", stat: "excessResourcesGiven", amount: 1, until: "endOfRound", target: "self" }, { verb: "PlaceResourceTokens", amount: excess, on: "self" }], cause: record ? effectCause(record) : ruleCause("rr.damage") };
   }
   // Undersea Cave Troll (905208:A:1): for each excess point the defending player discards 1 resource from one of their objective-allies or from one of their heroes' pools (their choice of each; a point with no resource to discard does nothing).
   if (flagged(state, attack.enemyId, "excessDiscardsResources")) {
-    const troll = effectsOf(ctx, enemy.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessDiscardsResources"));
+    const troll = flagRecord(ctx, enemy.code, "excessDiscardsResources");
     return { instructions: [{ verb: "Repeat", times: excess, instructions: [TROLL_DISCARD] }], cause: troll ? effectCause(troll) : ruleCause("rr.damage") };
   }
   // Elite Marauder (904805:A:1): for each excess point the defending player places 1 damage on an Aflame location in the staging area, one point at a time (none in the staging area, none placed).
   if (flagged(state, attack.enemyId, "excessDamagesAflame")) {
-    const marauder = effectsOf(ctx, enemy.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessDamagesAflame"));
+    const marauder = flagRecord(ctx, enemy.code, "excessDamagesAflame");
     return { instructions: [{ verb: "Repeat", times: excess, instructions: [{ verb: "Pick", pick: { type: "location", control: "any", aflame: true, stagingOnly: true } }, { verb: "DamageCard", amount: 1, target: "picked" }] }], cause: marauder ? effectCause(marauder) : ruleCause("rr.damage") };
   }
   // Undead Horde (903920:A:2): for each excess point the defending player discards 1 card from the top of his deck, once the attack ends.
   if (flagged(state, attack.enemyId, "excessDiscards")) {
-    const horde = effectsOf(ctx, enemy.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessDiscards"));
+    const horde = flagRecord(ctx, enemy.code, "excessDiscards");
     return { instructions: [{ verb: "DiscardFromDeck", amount: excess }], cause: horde ? effectCause(horde) : ruleCause("rr.damage") };
   }
   if (!flagged(state, attack.enemyId, "excessToDamage")) return null;
-  const record = effectsOf(ctx, enemy.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessToDamage"));
+  const record = flagRecord(ctx, enemy.code, "excessToDamage");
   return {
     // `excessExhausts` (Terrible Strength, 901802:A:1): each character so damaged is exhausted.
     instructions: [{ verb: "Repeat", times: excess, instructions: [{ verb: "Pick", pick: { type: "character", control: "you", notOther: true } }, { verb: "DamageCard", amount: 1 }, ...(flagged(state, attack.enemyId, "excessExhausts") ? [{ verb: "Exhaust" as const, target: { kind: "picked" as const } }] : [])] }],
