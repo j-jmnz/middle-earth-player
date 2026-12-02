@@ -127,6 +127,16 @@ const VERBS = [
   // Setup: `count` copies of the card with this code (the players in the game, `{ players: true }`) go from the encounter deck or the set-aside cards to the bottom of the named deck, facedown, one at a time as PutOnPileBottom does ("Place 1 Southron Warrior per player facedown under The Cross-roads",
   // 907101:A:2); fewer copies than that move what there are, and a game that dealt no such deck changes nothing. The shuffle that follows is the record's (ShufflePile).
   z.strictObject({ verb: z.literal("PutCopiesOnPileBottom"), pile: pileNameSchema, code: z.string().min(1), count: positiveAmountSchema, ...when }),
+  // The Hobbit decks (rules/families/nightmare/hobbit.ts). The progress of the quest stops for the rest of the phase, and the discards stage 2B owes stop at the card with this record ("When this card is discarded from the top of the encounter deck as a result of a quest card effect,
+  // immediately stop making progress and end the quest phase", 905507:A:1): the card's Forced effect places `noQuestProgress` until the end of the phase (the progress the active location took stays), and the owed discards end at it (breaking/progress.ts payOwed).
+  z.strictObject({ verb: z.literal("StopQuestProgress"), ...when }),
+  // The Sack card attached to the picked character goes on top of the Sack deck, not shuffled into it ("return that Sack card to the top of the Sack deck", 905508:A:1); the effect's X becomes 1 when a Sack was returned, 0 with none attached.
+  z.strictObject({ verb: z.literal("ReturnSackToTop"), ...when }),
+  // The picked location of the staging area becomes an active location beside the one there, with no travel ("make it the active location. (If there was already an active location, there are now 2 active locations.)", 905607:A:1; faq.two-active-locations). It hears
+  // `becameActive` as MakeActive does. With both slots taken it replaces the second.
+  z.strictObject({ verb: z.literal("AddActiveLocation"), ...when }),
+  // The source (a revealed treachery) attaches to Gollum, in the riddle area, engaged or in the staging area ("Attach We Hates It! to Gollum", 905708:A:1); with no Gollum in the game it stays where it is and is discarded as a revealed treachery is.
+  z.strictObject({ verb: z.literal("AttachToGollum"), ...when }),
 ] as const;
 
 const TRIGGERS = [
@@ -185,6 +195,11 @@ const FLAGS = [
   "readyDiscards",
   // On an enemy: each point of the combat damage its attack deals beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends ("For each excess point of combat damage dealt by Undead Horde ... you must discard 1 card from the top of your deck", 903920:A:2; families/defense/excess.ts).
   "excessDiscards",
+  // On "table": the most a ChooseX may name while the card whose effect asks it is the current quest stage, the smallest amount held ("When resolving the 'when revealed' effect of stage 3B, no more than X resources may be spent from Bilbo Baggins's resource pool", 905601:A:2).
+  // Read by chooseX (families/costs/verbs.ts) through families/nightmare/hobbit.ts.
+  "chooseXCap",
+  // On "table": no player may commit more than this many characters to the quest, the smallest amount held ("each player cannot commit more than 3 characters to the quest", 905602:A:1). Read by commitLimitReason (families/play/commit-limit.ts) and CommitToQuest through families/nightmare/hobbit.ts.
+  "commitCharacterLimit",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

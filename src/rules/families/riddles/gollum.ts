@@ -1,4 +1,6 @@
 // Rules: hob.riddle-area, rr.attacks-outside-the-combat-phase, rr.step-6-4-1, rr.step-6-4-3 (data/rules/entries.json); ledger lines 131074:A:1, 131030:B:3, 131031:B:2. Gollum's attack on Bilbo Baggins from the riddle area, and who may defend against it.
+import type { Instruction } from "../../../catalog/boundary.ts";
+
 import { beginEnemyAttack } from "../../combat/combat.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -6,13 +8,20 @@ import type { PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged } from "../../core/state.ts";
 import { areaGollum, bilbo, GOLLUM } from "./area.ts";
+import { dealForAttack } from "../south/watcher.ts";
+
+type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
 /** GollumAttacksBilbo: Gollum, in the riddle area, attacks the player who controls Bilbo as an immediate attack with no shadow card; Bilbo is the only defender, and what nobody defends is dealt to Bilbo (onlyHeroes). */
-export function gollumAttacksBilbo(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const gollum = areaGollum(state);
+export function gollumAttacksBilbo(state: ScenarioState, instruction: Verb<"GollumAttacksBilbo">, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  // `shadow` (Where Isss It?, 905707:A:1, which prints no exception): Gollum is dealt a shadow card for the attack, and attacks Bilbo from the riddle area or, once stage 3 has him engaged, from where he is.
+  const gollum = areaGollum(state) ?? (instruction.shadow === true ? Object.values(state.cards).find((card) => card.code === GOLLUM && card.zone === "engaged") : undefined);
   const hero = bilbo(state);
   if (!gollum || !hero || state.pendingAttack != null) return state;
-  const begun = beginEnemyAttack(state, hero.controller ?? state.firstPlayer, gollum.id, ctx, steps, { fromStaging: true, shadow: false });
+  const seat = hero.controller ?? state.firstPlayer;
+  const inArea = gollum.zone === "riddleArea";
+  const dealt = instruction.shadow === true && inArea ? dealForAttack(state, gollum.id, steps, ctx, seat) : state;
+  const begun = beginEnemyAttack(dealt, seat, gollum.id, ctx, steps, { fromStaging: inArea, shadow: instruction.shadow === true && !inArea });
   return begun.pendingAttack ? { ...begun, pendingAttack: { ...begun.pendingAttack, immediate: true, onlyHeroes: [hero.id] } } : begun;
 }
 

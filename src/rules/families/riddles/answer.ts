@@ -15,6 +15,7 @@ import { askTarget } from "../../windows/choices.ts";
 import { patchTop } from "../../windows/windows.ts";
 import { effectData, moveEncounter } from "../encounter/moves.ts";
 import { discardFromDeck } from "../deck/moves.ts";
+import { noteSpent } from "../costs/pay.ts";
 import { queueFront } from "../play/refs.ts";
 import type { Focus } from "../index.ts";
 import { areaStage, ringReady } from "./area.ts";
@@ -31,6 +32,20 @@ export const NAMES = {
 
 const KEPT = "riddle:";
 
+/** What the first player may name for an item: the fixed lists above; for a card title or a Trait (the Nightmare riddles, 905706:A:2, 905708:A:2) the titles and printed Traits of his own cards (deck, hand, discard pile, heroes and allies), since naming one of none of his cards can only fail. Sorted. */
+export function namesFor(state: ScenarioState, item: "type" | "sphere" | "cost" | "title" | "trait", ctx: ReduceContext): readonly string[] {
+  if (item !== "title" && item !== "trait") return NAMES[item];
+  const seat = state.seats[state.firstPlayer];
+  const ids = [...(seat?.deck ?? []), ...(seat?.hand ?? []), ...(seat?.discard ?? []), ...(seat?.heroes ?? []), ...(seat?.play ?? [])];
+  const found = new Set<string>();
+  for (const id of ids) {
+    const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
+    if (item === "title") found.add(printed.name);
+    else for (const trait of printed.traits) found.add(trait);
+  }
+  return [...found].filter((name) => name !== "").sort();
+}
+
 function withNamed(state: ScenarioState, change: (named: readonly string[]) => readonly string[]): ScenarioState {
   const data = effectData(state);
   return data ? patchTop(state, { data: { ...data, named: change(data.named ?? []) } }) : state;
@@ -44,6 +59,10 @@ function matches(state: ScenarioState, id: string, ctx: ReduceContext): boolean 
   const type = named(state, "type");
   const sphere = named(state, "sphere");
   const cost = named(state, "cost");
+  const title = named(state, "title");
+  const trait = named(state, "trait");
+  if (title != null && printed.name !== title) return false;
+  if (trait != null && !printed.traits.includes(trait)) return false;
   if (type != null && printed.type !== type) return false;
   if (sphere != null && printed.sphere !== sphere) return false;
   return cost == null || (printed.cost != null && Number(printed.cost) === Number(cost));
@@ -79,7 +98,7 @@ export function riddleStep(state: ScenarioState, instruction: Verb<"RiddleStep">
     case "name": {
       const item = instruction.item;
       if (!item) return state;
-      const options: readonly string[] = NAMES[item];
+      const options: readonly string[] = namesFor(state, item, ctx);
       if (focus.chosen == null || !options.includes(focus.chosen)) return askTarget(state, { instruction, seat, chosen: null, cause }, options);
       return withNamed(state, (kept) => [...kept, `${KEPT}${item}:${focus.chosen}`]);
     }
@@ -106,7 +125,7 @@ function ringStep(state: ScenarioState, instruction: Verb<"RiddleStep">, focus: 
   if (!ready || (state.seats[state.firstPlayer]?.deck.length ?? 0) === 0) return state;
   if (focus.chosen == null) return askTarget(state, { instruction, seat: state.firstPlayer, chosen: null, ...(cause ? { cause } : {}) }, ["ring", "stop"]);
   if (focus.chosen !== "ring") return state;
-  const spent = updateCard(state, ready.bilbo.id, { resources: ready.bilbo.resources - ready.spend });
+  const spent = noteSpent(updateCard(state, ready.bilbo.id, { resources: ready.bilbo.resources - ready.spend }), [{ heroId: ready.bilbo.id, amount: ready.spend }], ctx);
   const more = discardCards(spent, instruction.card, ctx, false, ready.discard);
   return queueFront(more, [{ instruction, seat: state.firstPlayer, chosen: null, ...(cause ? { cause } : {}) }]);
 }

@@ -29,6 +29,7 @@ import { placeProgressOnQuestCard } from "./quest-card.ts";
 import { announceEliminated } from "./eliminated.ts";
 import { resetSweep } from "./reset.ts";
 import { questIdle } from "./idle.ts";
+import { commitLimitFull } from "../nightmare/hobbit.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
@@ -138,6 +139,7 @@ function commitToQuest(state: ScenarioState, instruction: Verb<"CommitToQuest">,
   if (!id || !card || card.committed || card.controller == null || (card.zone !== "heroes" && card.zone !== "play")) return state;
   if (!isCharacterType(printedOf(ctx.cards, card.code))) return state;
   if (barredFromCommitting(state, id, ctx)) return state;
+  if (commitLimitFull(state, card.controller, [id], ctx.cards)) return state;
   let next = updateCard(state, id, { committed: true });
   steps.push({ kind: "commit", cardId: id });
   if (instruction.stat === "attack") next = addModifier(next, id, focus.sourceId ?? id, "questsWithAttack", 1, "endOfPhase");

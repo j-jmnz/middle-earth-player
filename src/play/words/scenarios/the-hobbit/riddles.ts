@@ -23,7 +23,7 @@ export function riddlesWords(instruction: Instruction): string | null {
   }
 }
 
-const ITEM_WORDS = { type: "a card type", sphere: "a sphere", cost: "a cost from 0 to 6" } as const;
+const ITEM_WORDS = { type: "a card type", sphere: "a sphere", cost: "a cost from 0 to 6", title: "a card title", trait: "a Trait" } as const;
 
 /** The words of the wait of an answered riddle or of Not Fair! Not Fair! (the verbs RiddleStep and NameEncounterType), or null for any other instruction. `queue`: the instructions that follow the asked one. */
 export function riddleAsk(instruction: Instruction, queue: readonly Instruction[], game: ScenarioState, ctx: ReduceContext, names: ChoiceNames): AskedWords | null {
