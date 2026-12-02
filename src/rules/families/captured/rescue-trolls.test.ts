@@ -3,7 +3,9 @@
 import { describe, expect, it } from "vitest";
 
 import { runInstruction } from "../../interpret/interpret.ts";
+import { eliminateEmpties } from "../../core/eliminate.ts";
 import { flagged } from "../../core/state.ts";
+import { moveCard } from "../../core/zones.ts";
 import { idOf, opened, resolveRecords, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import { capturedUnder } from "./pile.ts";
 
@@ -25,13 +27,15 @@ describe("Rescue from the Trolls", () => {
     expect(back.pendingEvents?.filter((event) => event.trigger === "capturedRescued")).toHaveLength(1);
   });
 
-  it("904211:A:1 a player with one hero loses that hero from play and stays in the game, the hero captured", () => {
+  it("904211:A:1 a player with one hero left in play loses it from play and stays in the game, as the hero is captured", () => {
     const t = table({ staging: ["904211"] });
+    expect(t.state.capture).toBeDefined();
     const quest = idOf(t.state, "904211");
-    let state = t.state;
-    for (const hero of [t.hero2, t.hero3 ?? ""]) if (hero) state = { ...state, cards: { ...state.cards, [hero]: { ...state.cards[hero]!, zone: "discard" as const } } };
-    const taken = runInstruction(state, { verb: "CaptureLowestThreatHero" }, focus(0, quest), t.ctx, []);
-    expect(capturedUnder(taken, quest).length).toBeLessThanOrEqual(1);
+    const alone = [t.hero2].reduce((state, id) => moveCard(state, id, { zone: "discard", seat: 0 }), t.state);
+    const taken = runInstruction(alone, { verb: "CaptureLowestThreatHero" }, focus(0, quest), t.ctx, []);
+    expect(capturedUnder(taken, quest).length).toBe(1);
+    const bare = (taken.seats[0]?.heroes ?? []).reduce((state, id) => moveCard(state, id, { zone: "discard", seat: 0 }), taken);
+    expect(eliminateEmpties(bare, []).seats[0].eliminated).toBe(false);
   });
 });
 
