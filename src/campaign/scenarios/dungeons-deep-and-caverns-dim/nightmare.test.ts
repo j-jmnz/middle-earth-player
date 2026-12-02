@@ -179,3 +179,16 @@ lineSpec("905708:A:1", "We Hates It! on Gollum gives him +2 Attack on stage 3 fo
   const attached = resolveRecords(card.state, made.ctx, "905708", "whenRevealed", card.id).state;
   expect(attached.cards[card.id]?.host).toBe(idOf(attached, "131074"));
 });
+
+// 905708:A:2 with no card of the first player's that has a Trait (the stand-in heroes of the encounter smoke have none): nothing can be named, so the riddle opens no empty choice that stops the game, and no card matches it.
+it("905708:A:2 with no Trait to name the riddle opens no empty choice and finds no match", () => {
+  const made = riddleTable({ ...N, deck: ["131074", RING, "f0", "f0", "f0", "f0"] });
+  const seat = made.state.seats[0];
+  const bare = { ...made.state, seats: [{ ...seat, heroes: seat.heroes.filter((id) => id !== made.bilbo) }, made.state.seats[1]] as ScenarioState["seats"] };
+  expect(namesFor(bare, "trait", made.ctx)).toEqual([]);
+  const steps: EngineStep[] = [];
+  const revealed = revealFromTop(bare, made.ctx, "905708", steps);
+  const answering = send({ state: revealed.state, steps }, { type: "Choose", optionId: "answer" }, made.ctx);
+  expect(answering.state.window?.kind === "choose" ? answering.state.window.options.length : 1).toBeGreaterThan(0);
+  expect(answering.state.cards[idOf(answering.state, "131030")]?.progress).toBe(0);
+});

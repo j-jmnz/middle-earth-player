@@ -101,6 +101,8 @@ export function riddleStep(state: ScenarioState, instruction: Verb<"RiddleStep">
       const item = instruction.item;
       if (!item) return state;
       const options: readonly string[] = namesFor(state, item, ctx);
+      // The first player owns no card with a title or a Trait to name: the riddle names nothing, and no card can match it.
+      if (options.length === 0) return withNamed(state, (kept) => [...kept, `${KEPT}${item}:`]);
       if (focus.chosen == null || !options.includes(focus.chosen)) return askTarget(state, { instruction, seat, chosen: null, cause }, options);
       return withNamed(state, (kept) => [...kept, `${KEPT}${item}:${focus.chosen}`]);
     }
