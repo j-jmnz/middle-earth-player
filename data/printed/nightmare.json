@@ -5923,12 +5923,18 @@
    "lines": [
     "You are playing Nightmare mode.",
     "Setup: Add Palace Remains to the staging area.",
-    "If there are more Osgiliath locations in the staging area than players in the game, this card gains: 'Response: At the beginning of the quest phase, choose 1 non-unique location. If the players quest successfully this phase, remaining progress made beyond the active location's quest points is placed on the chosen location"
+    "If there are more Osgiliath locations in the staging area than players in the game, this card gains: 'Response: At the beginning of the quest phase, choose 1 non-unique location. If the players quest successfully this phase, remaining progress made beyond the active location's quest points is placed on the chosen location.'"
    ],
-   "inert": [],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
    "misprints": [],
-   "readBy": "",
-   "confirmedBy": null
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "notes": "Source text lacks the closing quote and full stop of the quoted Response"
   },
   {
    "code": "902501",
@@ -5951,15 +5957,81 @@
     "2x Street Fighting",
     "3x Southron Mercenaries",
     "1x Uruk Lieutenant",
-    "1x Orc Arbalasters",
+    "1x Orc Arbalesters",
     "1x The Power of Mordor",
-    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard the Assault on Osgiliath encounter deck.",
-    "Finally, flip this setup card over and place it next to the quest deck. Its effects remain active throughout the game, which is now ready to begin."
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Assault on Osgiliath encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
    ],
-   "inert": [],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 13,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 14,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 15,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 16,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/assault-on-osgiliath.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
    "misprints": [],
-   "readBy": "",
-   "confirmedBy": null
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "notes": "Print differs from the source: scenario title in line 1, 'Orc Arbalesters' spelling, 'Its effect remains active', and the 'standard <scenario> encounter deck' wording. Lines follow the print."
   },
   {
    "code": "902502",
@@ -5975,7 +6047,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -5994,7 +6066,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6012,7 +6084,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6028,7 +6100,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6041,12 +6113,13 @@
    },
    "lines": [
     "Forced: When you take control of Eastern Quarter, discard each event card in your hand.",
-    "While a player controls Eastern Quarter it gains: 'Forced: After the 'when revealed' effect of a treachery is canceled, return Easter Quarter to the staging area.'"
+    "While a player controls Eastern Quarter it gains: 'Forced: After the 'when revealed' effect of a treachery is canceled, return Eastern Quarter to the staging area.'"
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
-   "confirmedBy": null
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "notes": "Source has 'Easter Quarter'; the card prints 'Eastern Quarter'."
   },
   {
    "code": "902507",
@@ -6062,7 +6135,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6079,7 +6152,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6096,7 +6169,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6113,7 +6186,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6127,12 +6200,18 @@
    "lines": [
     "You are playing Nightmare mode.",
     "Setup: Each player takes 1 hidden card.",
-    "The players cannot win the game unless The Crossroads and Black Númenórean are in the victory display."
+    "The players cannot win the game unless The Crossroads and Black Númenorean are in the victory display."
    ],
-   "inert": [],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
    "misprints": [],
-   "readBy": "",
-   "confirmedBy": null
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "notes": "Source has 'Númenórean'; the card prints 'Númenorean'."
   },
   {
    "code": "902601",
@@ -6143,7 +6222,7 @@
     "sha256": "9d69d3dd65915fe2e9b6e4a1a0a26cea6c23444b0a14cbaf3cb4c2d68b6cfce2"
    },
    "lines": [
-    "Begin with the standard quest deck and encounter deck for the The Blood of Gondor scenario.",
+    "Begin with the standard quest deck and encounter deck for The Blood of Gondor scenario.",
     "Remove the following cards, in the specified quantities, from the standard encounter deck:",
     "1x Black Númenorean",
     "2x Evil Crow",
@@ -6153,12 +6232,58 @@
     "1x Orc Arsonist",
     "1x Scourge of Mordor",
     "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Blood of Gondor encounter deck.",
-    "Finally, flip this setup card over and place it next to the quest deck. Its effects remain active throughout the game, which is now ready to begin."
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
    ],
-   "inert": [],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-blood-of-gondor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-blood-of-gondor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-blood-of-gondor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-blood-of-gondor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-blood-of-gondor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-blood-of-gondor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-blood-of-gondor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-blood-of-gondor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-blood-of-gondor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-blood-of-gondor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-blood-of-gondor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
    "misprints": [],
-   "readBy": "",
-   "confirmedBy": null
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "notes": "Print differs from the source: scenario title in line 1, 'Orc Arbalesters' spelling, 'Its effect remains active', and the 'standard <scenario> encounter deck' wording. Lines follow the print."
   },
   {
    "code": "902602",
@@ -6170,13 +6295,14 @@
    },
    "lines": [
     "X is the total number of hidden cards in the game.",
-    "Forced: When Black Númenórean engages you, turn all hidden cards in your play area faceup.",
+    "Forced: When Black Númenorean engages you, turn all hidden cards in your play area faceup.",
     "Forced: At the end of the round, each player must raise his threat by 1 for each hidden card in his play area."
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
-   "confirmedBy": null
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "notes": "Source has 'Númenórean'; the card prints 'Númenorean'."
   },
   {
    "code": "902603",
@@ -6192,7 +6318,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6209,7 +6335,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6227,7 +6353,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6244,7 +6370,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6261,7 +6387,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6278,7 +6404,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6293,9 +6419,14 @@
     "You are playing Nightmare mode.",
     "Setup: Place 1 progress on To the Tower."
    ],
-   "inert": [],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6307,7 +6438,7 @@
     "sha256": "2d1d4b0f34bf0c5822423cfce05891198fac7f7d0b18142bcdfdd53371924d2c"
    },
    "lines": [
-    "Begin with the standard quest deck and encounter deck for the The Morgul Vale scenario.",
+    "Begin with the standard quest deck and encounter deck for The Morgul Vale scenario.",
     "Remove the following cards, in the specified quantities, from the standard encounter deck:",
     "3x Forest Bat",
     "1x Watcher in the Wood",
@@ -6317,12 +6448,58 @@
     "2x Morgul Tracker",
     "3x Morgul Road",
     "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Morgul Vale encounter deck.",
-    "Finally, flip this setup card over and place it next to the quest deck. Its effects remain active throughout the game, which is now ready to begin."
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
    ],
-   "inert": [],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-morgul-vale.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-morgul-vale.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-morgul-vale.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-morgul-vale.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-morgul-vale.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-morgul-vale.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-morgul-vale.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-morgul-vale.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-morgul-vale.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-morgul-vale.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-morgul-vale.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
    "misprints": [],
-   "readBy": "",
-   "confirmedBy": null
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "notes": "Print differs from the source: scenario title in line 1, 'Orc Arbalesters' spelling, 'Its effect remains active', and the 'standard <scenario> encounter deck' wording. Lines follow the print."
   },
   {
    "code": "902702",
@@ -6339,7 +6516,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6356,7 +6533,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6373,7 +6550,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6390,7 +6567,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6407,7 +6584,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6424,7 +6601,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6441,7 +6618,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
   },
   {
@@ -6453,13 +6630,14 @@
     "sha256": "d56cb96197f2262f03647ef013db1761ae9ecafa4bea08f82433c673318583cc"
    },
    "lines": [
-    "When Revealed: Place 1 progress token on To the Tower. Each player must assign damage among characters he controls equal to the number of progress token on To the Tower.",
+    "When Revealed: Place 1 progress token on To the Tower. Each player must assign damage among heroes he controls equal to the number of progress tokens on To the Tower.",
     "Shadow: If this attack destroys a character, place 1 progress on To the Tower."
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "",
-   "confirmedBy": null
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "notes": "Source has 'characters he controls' and 'progress token on To the Tower'; the card prints 'heroes he controls' and 'progress tokens'."
   }
  ]
 }
