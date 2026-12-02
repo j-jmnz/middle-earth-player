@@ -117,6 +117,8 @@ export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierSt
   "exploredThisRound",
   // The temperature of the heat tracker (families/haradrim/heat.ts): held by the table for the rest of the game, replaced by each verb.
   "temperature",
+  // The first treachery Dark Pathway gave surge this phase (903306:A:1, families/ring-maker/nightmare-bars.ts): held by the table until the end of the phase.
+  "pathwayNoted",
 ]);
 
 // A modifier a record's verb made ends; so does one whose stat is in neither list; a mark of the engine stays; so does every constant effect's modifier (`origin`, rebuilt from the effect list)
