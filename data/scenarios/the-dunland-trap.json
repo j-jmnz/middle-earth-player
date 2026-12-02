@@ -159,5 +159,77 @@
     "dragnNormal": "Q04.4",
     "dragnEasy": "E04.4",
     "hobSlug": "The-Dunland-Trap"
+  },
+  "nightmare": {
+    "setupCard": "903101",
+    "removed": [
+      {
+        "code": "07056",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "08018",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "08021",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "08022",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "08023",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "08024",
+        "copies": 1,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "903102",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903103",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "903104",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903105",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903106",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "903107",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "903108",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }
