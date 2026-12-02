@@ -387,4 +387,159 @@ Scenario piles that place cards with no record (staging: 142052 Mines of Moria; 
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - deal 1 damage to its host
 
-(rendered pieces: 208 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 906501 Journey in the Dark Nightmare
+
+906501:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+906501:A:2 (front): Each hero in each player's discard pile cannot leave the discard pile.
+  906501:constant:1: Constant
+    - the table: stat heroesDiscardLocked 1, while this card is in play
+
+906501:A:3 (front): The players cannot defeat stage 3B unless The Balrog is in the victory display.
+  906501:constant:2: Constant
+    only if all of: (the quest stage 142042 is the current quest stage) and (the card with code 142044 is not in the victory display)
+    - the players cannot defeat the main quest stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+906501:B:1 (back): Begin with the standard quest deck and encounter deck for the Journey in the Dark scenario.
+  (inert: the engine applies it by rule, no record)
+
+906501:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+906501:B:3 (back): 3x Moria Archer
+  (inert: the engine applies it by rule, no record)
+
+906501:B:4 (back): 4x Mines of Moria
+  (inert: the engine applies it by rule, no record)
+
+906501:B:5 (back): 1x We Cannot Get Out
+  (inert: the engine applies it by rule, no record)
+
+906501:B:6 (back): 3x Deep Fissure
+  (inert: the engine applies it by rule, no record)
+
+906501:B:7 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Journey in the Dark encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+906501:B:8 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 906502 Slab-bearer
+
+906502:A:1 (front): Cannot have attachments.
+  906502:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+906502:A:2 (front): Forced: When Slab-bearer is destroyed, discard the top card of the encounter deck. If the discarded card is an enemy, add it to the staging area.
+  906502:forced:1: Forced after an enemy is destroyed (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the top card of the encounter deck goes to the encounter discard pile
+    - then, if the picked card is a enemy (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+
+## 906503 Zirakzigil Archer
+
+906503:A:1: Peril. Archery 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+906503:A:2 (front): When Revealed: Discard a random card from your hand. Assign X damage among characters you control, where X is the cost of the discarded card.
+  906503:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player discards 1 random card(s) from hand (the last card discarded becomes the picked card)
+    - the acting player assigns printed cost of the picked card damage among the character (you control), one at a time
+
+## 906504 Glowing Fissure
+
+906504:A:1 (front): X is 1 more than the number of damaged characters.
+  906504:constant:1: Constant
+    - this card: stat threat the number of damaged character (any player controls) + 1, while this card is in play
+
+906504:A:2 (front): Forced: After a player commits characters to the quest, he deals 1 damage to a character he controls.
+  906504:forced:1: Forced when the staging step begins, before the first card is revealed
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - if there is a character (you control) committed to the quest to choose: choose character (you control)
+      - then, if there is a character (you control) committed to the quest to choose (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the picked card
+
+## 906505 Darkened Mine
+
+906505:A:1 (front): While Darkened Mine is in the staging area, progress cannot be placed on locations in the staging area.
+  906505:constant:1: Constant
+    only if this card is in the staging area
+    - each location (any player controls) in the staging area only: stat noProgressPlaced 1, while this card is in play
+
+906505:A:2 (shadow): Shadow: Discard 1 random card from your hand.
+  906505:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player discards 1 random card(s) from hand
+
+## 906506 Fiery Whip
+
+906506:A:1 (front): When Revealed: Attach to The Balrog (even if out of play) as a Weapon attachment with the text: "Attached enemy gets +1 Defense and gains Archery 4."
+  906506:whenRevealed:1: When revealed
+    - if the card with code 142044 is not in the victory display: this card is attached to the card in play titled "The Balrog" (or one set aside, out of play); with none it is discarded
+  906506:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as a Weapon attachment while it is attached
+    - its host: stat defense 1, while this card is in play
+    - its host: stat archery 4, while this card is in play
+
+906506:A:2 (shadow): Shadow: If attacking enemy is The Balrog, attach Fiery Whip to it.
+  906506:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - (a shadow effect) when the attacking enemy is titled "The Balrog", this shadow card attaches to it and leaves the shadow cards, so the attack does not discard it; with another attacker nothing happens
+
+## 906507 Flaming Sword
+
+906507:A:1 (front): When Revealed: Attach to The Balrog (even if out of play) as a Weapon attachment with the text: "Attached enemy gets +1 Attack and gains Regenerate 4. (At the end of the refresh phase, remove 4 damage from the attached enemy.)"
+  906507:whenRevealed:1: When revealed
+    - if the card with code 142044 is not in the victory display: this card is attached to the card in play titled "The Balrog" (or one set aside, out of play); with none it is discarded
+  906507:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as a Weapon attachment while it is attached
+    - its host: stat attack 1, while this card is in play
+    - its host: stat regenerate 4, while this card is in play
+
+906507:A:2 (shadow): Shadow: If attacking enemy is The Balrog, attach Flaming Sword to it.
+  906507:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - (a shadow effect) when the attacking enemy is titled "The Balrog", this shadow card attaches to it and leaves the shadow cards, so the attack does not discard it; with another attacker nothing happens
+
+## 906508 Very Weary
+
+906508:A:1 (front): When Revealed: Each player deals 1 damage to a questing character he controls. Until the end of the phase, each damaged character gets -2 Willpower.
+  906508:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if there is a character (you control) committed to the quest to choose: choose character (you control) committed to the quest
+      - then, if there is a character (you control) committed to the quest to choose (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the picked card
+    - damagedCharacters: stat willpower -2, until the end of the phase
+
+906508:A:2 (shadow): Shadow: Deal 1 damage to the defending character.
+  906508:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - deal 1 damage to the defender
+
+## 906509 Cut Off
+
+906509:A:1: Peril.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+906509:A:2 (front): When Revealed: Either deal 1 damage to each character you control, or progress cannot be placed on the quest until the end of the round.
+  906509:whenRevealed:1: When revealed
+    - the acting player chooses one of:
+      * option "damage" (only if there is a character (you control) to choose):
+        - deal 1 damage to each character (you control)
+      * option "progress":
+        - the table: stat noQuestProgress (no progress can be placed on the current quest while it lasts; the active location still takes its share first) 1, until the end of the round
+
+906509:A:3 (shadow): Shadow: If this attack destroys a character, remove all progress from the quest.
+  906509:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): all progress on the current quest is removed (the encounter side quest that is the current quest while there is one, else the main quest card)
+
+(rendered pieces: 289 by template, 0 as JSON)

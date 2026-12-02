@@ -454,4 +454,206 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
       * option "defense":
         - the attacking enemy: stat defense 3, until the end of the phase
 
-(rendered pieces: 317 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 904201 Across the Ettenmoors Nightmare
+
+904201:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+904201:A:2 (front): Forced: When resolving the 'when revealed' effect on stage 2A or stage 3A, also discard cards from the top of the encounter deck until a location with the safe keyword is discarded. Attach that location to the newly revealed side quest, as a guarded objective.
+  904201:forced:1: Forced after a quest stage is revealed and its When Revealed effects have resolved, a parallel stage that replaces the stage before fires it too; the flip of the opening stage in the Setup does not
+    only if the card the event is about is a card (any player controls) or in the staging area or the active location, named "A Miserable Journey" or "Journey's End"
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player discards cards from the top of the encounter deck until a location with the Safe keyword is discarded (the deck is not refilled); it leaves the discard pile for the staging area, guarded by the side quest that is newest in the staging area (unguarded with none), and nothing is revealed
+
+904201:B:1 (back): Begin with the standard quest deck and encounter deck for the Across the Ettenmoors scenario.
+  (inert: the engine applies it by rule, no record)
+
+904201:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+904201:B:3 (back): 1x Into the Ettenmoors
+  (inert: the engine applies it by rule, no record)
+
+904201:B:4 (back): 2x Shrouded Hills
+  (inert: the engine applies it by rule, no record)
+
+904201:B:5 (back): 1x No Rest
+  (inert: the engine applies it by rule, no record)
+
+904201:B:6 (back): 2x Arador's Bane
+  (inert: the engine applies it by rule, no record)
+
+904201:B:7 (back): 2x Troll-fells
+  (inert: the engine applies it by rule, no record)
+
+904201:B:8 (back): 2x Goblin Pursuer
+  (inert: the engine applies it by rule, no record)
+
+904201:B:9 (back): 2x Cold from Angmar
+  (inert: the engine applies it by rule, no record)
+
+904201:B:10 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Across the Ettenmoors encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+904201:B:11 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 904202 Into the Ettenmoors
+
+904202:A:1 (front): Setup: Set aside each side quest and each location with the safe keyword. Reveal 1 of those side quests and 1 of those safe locations at random, adding them to the staging area with the safe location guarded by the side quest. Shuffle the remaining side quests and safe locations into the encounter deck. Discard cards from the top of the encounter deck until X enemies are discarded, where X is the number of players in the game. Add the discarded enemies to the staging area. The first player gains control of Amarthiúl.
+  904202:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - every copy of the card with code 10173 in the encounter deck or its discard pile is set aside, out of play
+    - every copy of the card with code 904210 in the encounter deck or its discard pile is set aside, out of play
+    - every copy of the card with code 904211 in the encounter deck or its discard pile is set aside, out of play
+    - of the set-aside encounter side quests one, and of the set-aside objective-locations one, are picked at random (the game's seed) and revealed and added to the staging area, the side quest attached to the location as its guard
+    - one set-aside copy of the card with code 10081 is shuffled into the encounter deck (nothing with none set aside)
+    - one set-aside copy of the card with code 10082 is shuffled into the encounter deck (nothing with none set aside)
+    - one set-aside copy of the card with code 10083 is shuffled into the encounter deck (nothing with none set aside)
+    - one set-aside copy of the card with code 10173 is shuffled into the encounter deck (nothing with none set aside)
+    - one set-aside copy of the card with code 904210 is shuffled into the encounter deck (nothing with none set aside)
+    - one set-aside copy of the card with code 904211 is shuffled into the encounter deck (nothing with none set aside)
+    - one set-aside copy of the card with code 10068 is shuffled into the encounter deck (nothing with none set aside)
+    - one set-aside copy of the card with code 10069 is shuffled into the encounter deck (nothing with none set aside)
+    - one set-aside copy of the card with code 10070 is shuffled into the encounter deck (nothing with none set aside)
+    - one set-aside copy of the card with code 10071 is shuffled into the encounter deck (nothing with none set aside)
+    - shuffle the encounter deck
+    - discard from the top of the encounter deck until 1 enemy for each player is discarded; add those enemies to the staging area
+    - the set-aside card titled "Amarthiúl" is put into play under the first player
+
+904202:B:1 (back): Forced: At the beginning of the quest phase, if there are no encounter side quests in play, discard cards from the top of the encounter deck until a side quest is discarded, reveal it, and add it to the staging area.
+  904202:forced:1: Forced when a phase begins
+    only if all of: (it is the Quest phase) and (the number of card (any player controls) or in the staging area or the active location, of card type encounter-side-quest is at most 0)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until a side quest is discarded, or the deck is empty; that card becomes the picked card
+    - the picked card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
+
+## 904203 Hoarwell River Serpent
+
+904203:A:1 (front): As an additional cost to travel to a safe location, one player must engage Hoarwell River Serpent.
+  904203:constant:1: Constant
+    - (a marker, the verb does nothing when run) while this card is in play, traveling to a location with the Safe keyword costs one more: a player the first player chooses engages this card from the staging area (it is paid when this card is already engaged)
+
+904203:A:2 (front): Forced: When you engage Hoarwell River Serpent, deal 1 damage to each damaged character you control.
+  904203:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - deal 1 damage to each damaged character (you control)
+
+## 904204 Scavenging Stone-troll
+
+904204:A:1 (front): You cannot travel to a safe location while Scavenging Stone-troll has no damage on it.
+  904204:constant:1: Constant
+    only if not (this card is a enemy (any player controls) with at least 1 damage on it)
+    - the players cannot travel to a location with the Safe keyword while this holds
+
+904204:A:2 (front): While Scavenging Stone-troll is in the staging area, cards in each player's discard pile cannot leave that discard pile.
+  904204:constant:2: Constant
+    only if this card is in the staging area
+    - the table: stat allDiscardsLocked (no effect, a player card's or an encounter card's, takes a card out of a discard pile or shuffles a discard pile into a deck) 1, while this card is in play
+
+## 904205 Giant Beetle
+
+904205:A:1 (front): While Giant Beetle is engaged with a player, it gains: 'As an additional cost to travel to a safe location, Giant Beetle makes an immediate attack against the engaged player.'
+  904205:constant:1: Constant
+    only if this card is engaged with a player (that player is who "you" means in this record)
+    - (a marker, the verb does nothing when run) while this card is in play, traveling to a location with the Safe keyword costs one more: this card makes an immediate attack against the player it is engaged with, with a shadow card of its own
+
+904205:A:2 (front): Damaged characters cannot be declared as attackers or defenders against Giant Beetle.
+  904205:constant:2: Constant
+    - this card: stat damagedCannotFace (a damaged character cannot be declared as an attacker against it or as a defender against its attack) 1, while this card is in play
+
+## 904206 Rocky Foothills
+
+904206:A:1 (front): When faced with the option to travel, the players must travel to Rocky Foothills, if able.
+  904206:constant:1: Constant
+    - while no location is the active location and the players can travel to this location, they must travel to it: the travel step offers no way to decline it or to go elsewhere
+
+904206:A:2 (front): Rocky Foothills gets +2 quest points for each quest in play.
+  904206:constant:2: Constant
+    - this card: stat questPoints the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) x 2, while this card is in play
+
+904206:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack for each damage on the defending character.
+  904206:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack damage of the defender, until the end of the attack
+
+## 904207 Vast Troll-fells
+
+904207:A:1 (front): As an additional cost to travel to a safe location, each player must spend 1 resource.
+  904207:constant:1: Constant
+    - (a marker, the verb does nothing when run) while this card is in play, traveling to a location with the Safe keyword costs one more: each player spends 1 resource(s) from their heroes' pools
+
+904207:A:2 (front): Heroes cannot gain resources by card effects.
+  904207:constant:2: Constant
+    - the table: stat noCardResources (the hero cannot gain resources from card effects; the resources it collects in the resource phase are not one) 1, while this card is in play
+
+904207:A:3 (shadow): Shadow: If no progress was placed on a side quest this round, attacking enemy gets +4 Attack.
+  904207:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the table does not hold the flag sideQuestProgressPlaced (the engine sets it on the table when progress is placed on any side quest, encounter or player, until the end of the round): the attacking enemy: stat attack 4, until the end of the attack
+
+## 904208 Crashing Thunder
+
+904208:A:1 (front): When Revealed: Each player assigns X damage among characters he controls, where X is the number of quests in play. Exhaust each damaged character in play.
+  904208:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each player assigns the number of quest cards in play (the main quest card, each encounter side quest in the staging area and each player side quest; at least 1) damage among the character (you control), one at a time
+    - for each damaged character (any player controls):
+      - exhaust the picked card
+
+904208:A:2 (shadow): Shadow: Shuffle each Weather card from the encounter discard pile into the encounter deck.
+  904208:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - shuffle the Weather cards of the encounter discard pile into the encounter deck
+
+## 904209 Barren and Desolate
+
+904209:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904209:A:2 (front): When Revealed: Attach to a side quest. (Counts as a Condition attachment with the text: 'Limit 1 per quest. While attached quest is the current quest, each character gets -1 Willpower.')
+  904209:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose card (any player controls) in the staging area only, a side quest of either kind (player or encounter), chosen by the first player, with no attachment named "Barren and Desolate"
+    - this card attaches to the picked card (nowhere if that card carries one of its title already)
+  904209:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  904209:constant:2: Constant
+    only if the card this card is attached to is the side quest that is the current quest
+    - each character (any player controls): stat willpower -1, while this card is in play
+
+## 904210 Isolated
+
+904210:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904210:A:2 (front): Players cannot draw cards by card effects.
+  904210:constant:1: Constant
+    - each player (any player controls): stat noCardDraw (the player cannot draw cards from card effects; the opening hand and the resource phase's draw are not) 1, while this card is in play
+
+904210:A:3 (front): Forced: When this stage is defeated, each player draws 1 card.
+  904210:forced:1: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - the acting player draws 1 card(s)
+
+## 904211 Rescue from the Trolls
+
+904211:A:1 (front): When Revealed: Each player places the lowest-threat-cost hero he controls facedown underneath Rescue from the Trolls, out of play.
+  904211:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player's hero in play with the lowest threat cost as it stands now, not the printed one (the player chooses among heroes that tie) is captured underneath this card: out of play and facedown, its attachments discarded, its tokens gone, its player's threat unchanged
+
+904211:A:2 (front): Response: After a Troll enemy is destroyed, place 3 progress on Rescue from the Trolls.
+  904211:response:1: Response after an enemy is destroyed (heard about Troll enemy (any player controls); any player may use it)
+    - place 3 progress on this card
+
+904211:A:3 (front): Forced: When Rescue from the Trolls is defeated, each player takes control of each of his heroes underneath it.
+  904211:forced:1: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - every card captured underneath this card is rescued at once, each to its owner (a hero into play, any other card into its owner's hand)
+
+(rendered pieces: 412 by template, 0 as JSON)

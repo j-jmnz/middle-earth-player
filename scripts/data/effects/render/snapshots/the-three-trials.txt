@@ -385,4 +385,167 @@ Scenario piles that place cards with no record (quest: 08035 The Trials Begin; q
     - if the attacking enemy is a Guardian enemy (any player controls): the attacking enemy is dealt a shadow card
     - then, if the attacking enemy is a Guardian enemy (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy is dealt a shadow card
 
-(rendered pieces: 189 by template, 27 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 903201 The Three Trials Nightmare
+
+903201:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+903201:A:2 (front): Each engaged Guardian enemy contributes its Threat to the total Threat in the staging area.
+  903201:constant:1: Constant
+    - each Guardian enemy (any player controls) or in the staging area: stat engagedThreat (while engaged it still adds its Threat to the total Threat in the staging area) 1, while this card is in play
+
+903201:A:3 (front): While the Trial of Intuition is the current trial, each Guardian enemy cannot be damaged, and each Barrow location cannot be the active location and is immune to player card effects.
+  903201:constant:2: Constant
+    only if the quest stage 08038 is the current quest stage
+    - each Guardian enemy (any player controls) or in the staging area: stat cannotTakeDamage 1, while this card is in play
+  903201:constant:3: Constant
+    only if the quest stage 08038 is the current quest stage
+    - the players cannot travel to locations with the trait Barrow while this holds
+  903201:constant:4: Constant
+    only if the quest stage 08038 is the current quest stage
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Barrow location (any player controls) or in the staging area: stat immuneToPlayerCards 1, while this card is in play
+    - each Barrow location (any player controls) that is the active location: stat immuneToPlayerCards 1, while this card is in play
+  903201:forced:1: Forced on the event stageRevealed
+    only if the quest stage 08038 is the current quest stage
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - if there is a Barrow location (any player controls) that is the active location to choose: return the active location to the staging area
+
+903201:B:1 (back): Begin with the standard quest deck and encounter deck for The Three Trials scenario.
+  (inert: the engine applies it by rule, no record)
+
+903201:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+903201:B:3 (back): 3x Spirit of the Wild
+  (inert: the engine applies it by rule, no record)
+
+903201:B:4 (back): 3x Grim Foothills
+  (inert: the engine applies it by rule, no record)
+
+903201:B:5 (back): 1x Tangled Woods
+  (inert: the engine applies it by rule, no record)
+
+903201:B:6 (back): 3x Turned Around
+  (inert: the engine applies it by rule, no record)
+
+903201:B:7 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Three Trials encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+903201:B:8 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 903202 Wolf Spirit
+
+903202:A:1 (front): If Wolf's Guardian is in play or in the victory display, each Wolf enemy gets +1 Attack.
+  903202:constant:1: Constant
+    only if any of: (the card with code 08041 is in the victory display) or (the number of enemy (any player controls) or in the staging area, named "Wolf's Guardian" is at least 1)
+    - each Wolf enemy (any player controls) or in the staging area: stat attack 1, while this card is in play
+
+903202:A:2 (front): Forced: At the beginning of the encounter phase, Wolf Spirit engages the player who controls Key of the Wolf or is engaged with Wolf's Guardian, if able.
+  903202:forced:1: Forced when a phase begins
+    only if it is the Encounter phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - this enemy engages a player who controls the Key of the Wolf (a hero holds it) or is engaged with Wolf's Guardian; with two such players the first player chooses; nothing happens with none, or when it is engaged with such a player already
+
+## 903203 Boar Spirit
+
+903203:A:1 (front): If Boar's Guardian is in play or in the victory display, each Boar enemy gets +1 Defense.
+  903203:constant:1: Constant
+    only if any of: (the card with code 08040 is in the victory display) or (the number of enemy (any player controls) or in the staging area, named "Boar's Guardian" is at least 1)
+    - each Boar enemy (any player controls) or in the staging area: stat defense 1, while this card is in play
+
+903203:A:2 (front): Forced: At the beginning of the encounter phase, Boar Spirit engages the player who controls Key of the Boar or is engaged with Boar's Guardian, if able.
+  903203:forced:1: Forced when a phase begins
+    only if it is the Encounter phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - this enemy engages a player who controls the Key of the Boar (a hero holds it) or is engaged with Boar's Guardian; with two such players the first player chooses; nothing happens with none, or when it is engaged with such a player already
+
+## 903204 Raven Spirit
+
+903204:A:1 (front): If Raven's Guardian is in play or in the victory display, each Raven enemy gets +1 Threat.
+  903204:constant:1: Constant
+    only if any of: (the card with code 08042 is in the victory display) or (the number of enemy (any player controls) or in the staging area, named "Raven's Guardian" is at least 1)
+    - each Raven enemy (any player controls) or in the staging area: stat threat 1, while this card is in play
+
+903204:A:2 (front): Forced: At the beginning of the encounter phase, Raven Spirit engages the player who controls Key of the Raven or is engaged with Raven's Guardian, if able.
+  903204:forced:1: Forced when a phase begins
+    only if it is the Encounter phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - this enemy engages a player who controls the Key of the Raven (a hero holds it) or is engaged with Raven's Guardian; with two such players the first player chooses; nothing happens with none, or when it is engaged with such a player already
+
+## 903205 Sacred Forest
+
+903205:A:1 (front): While Sacred Forest is in the staging area, each Guardian enemy gains: 'Forced: After any number of time counters are removed from this enemy, heal 2 damage on it for each time counter removed.'
+  903205:forced:1: Forced on the event enemyTimeCounterRemoved (heard about Guardian enemy (any player controls) or in the staging area)
+    only if this card is in the staging area
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - heal 2 damage from the card the event is about
+
+903205:A:2 (front): Travel: Remove each time counter from an enemy in play to travel here.
+  903205:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no enemy matches the choose step (read by the angmar family)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, chosen by the first player, with the Time keyword and a time counter on it
+    - each time counter comes off each enemy in play (staging area or engaged), one at a time, so each removal and each last counter is heard; a cost that cannot be paid while no enemy in play holds a time counter
+
+## 903206 Haunted Pillars
+
+903206:A:1 (front): When faced with the option to travel, players must travel to Haunted Pillars, if able.
+  903206:constant:1: Constant
+    - while no location is the active location and the players can travel to this location, they must travel to it: the travel step offers no way to decline it or to go elsewhere
+
+903206:A:2 (front): When Revealed: Either return the active location to the staging area, or Haunted Pillars gains surge.
+  903206:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "return" (only if there is a location (any player controls) that is the active location to choose):
+        - return the active location to the staging area
+      * option "surge":
+        - this card gains surge (one more encounter card is revealed when it has been resolved)
+
+903206:A:3 (shadow): Shadow: Attacking enemy gets +3 Defense until the end of the phase.
+  903206:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat defense 3, until the end of the phase
+
+## 903207 Cursed Burden
+
+903207:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+903207:A:2 (front): When Revealed: Attach to a hero with a Key objective attached, if able. (Counts as a Condition attachment with the text: 'Limit 1 per hero. Attached hero cannot commit to the quest, and cannot attack or defend against enemies with a Trait shared by any of that hero's attached Key objectives.')
+  903207:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (any player controls) that the card with code 903207 can be attached to, chosen by the first player, with a Key card attached
+    - then, if there is a hero (any player controls) that the card with code 903207 can be attached to, chosen by the first player, with a Key card attached to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+  903207:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as a Condition attachment while it is attached
+    - this attachment may be attached to a card that is a hero (any player controls) (limit 1 of it per host)
+  903207:constant:2: Constant
+    only if this card is attached to a card
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its host: stat cannotQuest 1, while this card is in play
+    - its host: stat keyTraitBar 1, while this card is in play
+
+## 903208 Trial of Ancestors
+
+903208:A:1 (front): When Revealed: Attach to the current quest. (Counts as a Condition attachment with the text: 'Each non-unique character gets -1 Willpower and cannot attack enemies that share a Trait with the current trial's Key objective.')
+  903208:whenRevealed:1: When revealed
+    - this card is attached to the current quest card (the side quest that is the current quest, else the main quest card) and leaves with it
+  903208:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  903208:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each non-unique character (any player controls): stat willpower -1, while this card is in play
+    - the table: stat trialKeyBar 1, while this card is in play
+
+903208:A:2 (shadow): Shadow: If the defending character is not unique, attacking enemy gets +10 Attack.
+  903208:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the defender is a non-unique character (any player controls): the attacking enemy: stat attack 10, until the end of the attack
+
+(rendered pieces: 286 by template, 27 as JSON)
