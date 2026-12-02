@@ -88,7 +88,10 @@ export function withTwin<T extends object>(state: ScenarioState, named: T, cards
 // Whether a card in play, or the setup card next to the quest deck, has a record that listens for the trigger: an event only those hear
 // is announced only then (`stageRevealed`, `whenRevealedCanceled`).
 export function listenerInPlay(state: ScenarioState, trigger: NonNullable<Effect["trigger"]>, effects: readonly Effect[]): boolean {
-  const codes = new Set(effects.filter((effect) => effect.trigger === trigger).map((effect) => effect.cardCode));
+  const hearing = effects.filter((effect) => effect.trigger === trigger);
+  const codes = new Set(hearing.map((effect) => effect.cardCode));
   if (codes.size === 0) return false;
-  return Object.values(state.cards).some((card) => codes.has(card.code) && (inPlay(card.zone) || card.zone === "nightmare"));
+  // A card in the victory display listens when its record says so (`fromVictory`, 903403:A:2).
+  const fromVictory = new Set(hearing.filter((effect) => effect.fromVictory === true).map((effect) => effect.cardCode));
+  return Object.values(state.cards).some((card) => codes.has(card.code) && (inPlay(card.zone) || card.zone === "nightmare" || (card.zone === "victory" && fromVictory.has(card.code))));
 }

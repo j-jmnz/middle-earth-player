@@ -35,4 +35,23 @@ export const ASKS: Readonly<Record<string, Ask>> = {
 
   // 08111:A:1 (Remnants of Elder Days): each player searches the encounter deck and discard pile for a Creature enemy to put into play engaged with him.
   "08111:whenRevealed:1 @0.0 SearchMove": { owned: true, note: "Remnants of Elder Days: choose a Creature enemy from the encounter deck or discard pile. It enters play engaged with you and is not revealed.", verb: "Engage" },
+
+  // 903401:A:2 (The Nîn-in-Eilph Nightmare): when the players reach a stage 2A the Ancient Marsh-dweller joins the staging area from out of play or from an engagement, its damage kept.
+  "903401:forced:1 @1 Pick": { note: "The Nîn-in-Eilph Nightmare: choose Ancient Marsh-dweller to return to the staging area from the engagement. Its damage stays.", verb: "Return" },
+
+  // 903402:A:1 (Deadly Marsh Adder): after it engages you, you discard a damaged character you control.
+  "903402:forced:1 @0 Pick": { owned: true, note: "Deadly Marsh Adder: choose a damaged character you control to discard.", verb: "Discard" },
+
+  // 903406:A:1 (Quicksand): the first player chooses, for the group: a time counter off the current quest, or each committed character with 3 or more Willpower off the quest.
+  "903406:whenRevealed:1 @0 Choose": {
+    note: [
+      { when: { kind: "less", left: 1, right: { players: true } }, text: "{owner}, for the group: remove 1 time counter from the current quest, or remove each character with 3 or more Willpower from the quest." },
+      { text: "Quicksand: remove 1 time counter from the current quest, or remove each character with 3 or more Willpower from the quest." },
+    ],
+  },
+  "903406:whenRevealed:1 @0 time": { label: "Remove 1 time counter from the current quest" },
+  "903406:whenRevealed:1 @0 remove": { label: "Remove each character with 3 or more Willpower now from the quest" },
+
+  // 903409:A:1 (Lost in the Swanfleet, Nightmare): the Marsh-dweller joins the staging area from out of play or from a player, healed.
+  "903409:whenRevealed:1 @2 Pick": { note: "Lost in the Swanfleet: choose Ancient Marsh-dweller to return to the staging area. Its damage is healed.", verb: "Return" },
 };

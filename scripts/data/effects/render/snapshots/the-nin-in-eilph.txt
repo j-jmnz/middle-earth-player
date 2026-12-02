@@ -13,7 +13,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 
 08094:B:1 (back): When Revealed: Advance to a random stage 2A.
   08094:whenRevealed:1: When revealed
-    - the quest proceeds to one of the stages with codes 08095, 08096 and 08097, each played once in a random order (the game's seed): one still in the quest deck (the scenario definition copies it onto the stage and the quest takes it when the stage is defeated; run on the stage the quest is at, it advances the quest at once)
+    - the quest proceeds to one of the stages with codes 08095, 08096, 08097 and 903408, each played once in a random order (the game's seed): one still in the quest deck (the scenario definition copies it onto the stage and the quest takes it when the stage is defeated; run on the stage the quest is at, it advances the quest at once)
 
 ## 08095 Through the Marsh
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -29,7 +29,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 08095:B:2 (back): Forced: After the last time counter is removed from this stage, advance to a different stage 2A at random. Return this stage to the quest deck.
   08095:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - advance to a random stage out of 08095, 08096, 08097, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
+    - advance to a random stage out of 08095, 08096, 08097, 903408, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
 
 08095:B:3 (back): Player card effects cannot be used to gain resources or draw cards.
   08095:constant:2: Constant
@@ -40,7 +40,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 08095:B:4 (back): Forced: When the players defeat this stage, advance to a random stage 3A.
   08095:forced:2: Forced on the event questCardDefeated (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the quest proceeds to one of the stages with codes 08098, 08099 and 08100, each played once in a random order (the game's seed): one still in the quest deck (the scenario definition copies it onto the stage and the quest takes it when the stage is defeated; run on the stage the quest is at, it advances the quest at once)
+    - the quest proceeds to one of the stages with codes 08098, 08099, 08100 and 903409, each played once in a random order (the game's seed): one still in the quest deck (the scenario definition copies it onto the stage and the quest takes it when the stage is defeated; run on the stage the quest is at, it advances the quest at once)
 
 ## 08096 Through the Marsh
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -56,7 +56,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 08096:B:2 (back): Forced: After the last time counter is removed from this stage, advance to a different stage 2A at random. Return this stage to the quest deck.
   08096:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - advance to a random stage out of 08095, 08096, 08097, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
+    - advance to a random stage out of 08095, 08096, 08097, 903408, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
 
 08096:B:3 (back): In order to commit characters to the quest, a player must first discard a card at random from his hand.
   08096:constant:2: Constant
@@ -65,7 +65,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 08096:B:4 (back): Forced: When the players defeat this stage, advance to a random stage 3A.
   08096:forced:2: Forced on the event questCardDefeated (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the quest proceeds to one of the stages with codes 08098, 08099 and 08100, each played once in a random order (the game's seed): one still in the quest deck (the scenario definition copies it onto the stage and the quest takes it when the stage is defeated; run on the stage the quest is at, it advances the quest at once)
+    - the quest proceeds to one of the stages with codes 08098, 08099, 08100 and 903409, each played once in a random order (the game's seed): one still in the quest deck (the scenario definition copies it onto the stage and the quest takes it when the stage is defeated; run on the stage the quest is at, it advances the quest at once)
 
 ## 08097 Through the Marsh
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -81,7 +81,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 08097:B:2 (back): Forced: After the last time counter is removed from this stage, advance to a different stage 2A at random. Return this stage to the quest deck.
   08097:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - advance to a random stage out of 08095, 08096, 08097, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
+    - advance to a random stage out of 08095, 08096, 08097, 903408, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
 
 08097:B:3 (back): Each player cannot play more than 1 card each round.
   08097:constant:2: Constant
@@ -90,7 +90,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 08097:B:4 (back): Forced: When the players defeat this stage, advance to a random stage 3A.
   08097:forced:2: Forced on the event questCardDefeated (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the quest proceeds to one of the stages with codes 08098, 08099 and 08100, each played once in a random order (the game's seed): one still in the quest deck (the scenario definition copies it onto the stage and the quest takes it when the stage is defeated; run on the stage the quest is at, it advances the quest at once)
+    - the quest proceeds to one of the stages with codes 08098, 08099, 08100 and 903409, each played once in a random order (the game's seed): one still in the quest deck (the scenario definition copies it onto the stage and the quest takes it when the stage is defeated; run on the stage the quest is at, it advances the quest at once)
 
 ## 08098 Lost in the Swanfleet
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -111,7 +111,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 08098:B:2 (back): Forced: After the last time counter is removed from this stage, advance to a different stage 3A at random. Return this stage to the quest deck.
   08098:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - advance to a random stage out of 08098, 08099, 08100, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
+    - advance to a random stage out of 08098, 08099, 08100, 903409, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
 
 08098:B:3 (back): Each location in play gets +1 Threat.
   08098:constant:2: Constant
@@ -136,7 +136,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 08099:B:2 (back): Forced: After the last time counter is removed from this stage, advance to a different stage 3A at random. Return this stage to the quest deck.
   08099:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - advance to a random stage out of 08098, 08099, 08100, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
+    - advance to a random stage out of 08098, 08099, 08100, 903409, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
 
 08099:B:3 (back): Each player cannot ready more than 5 characters during the refresh phase.
   08099:forced:2: Forced when a phase begins
@@ -164,7 +164,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 08100:B:2 (back): Forced: After the last time counter is removed from this stage, advance to a different stage 3A at random. Return this stage to the quest deck.
   08100:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - advance to a random stage out of 08098, 08099, 08100, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
+    - advance to a random stage out of 08098, 08099, 08100, 903409, chosen with the game's seed and never the one the quest is at (that stage goes back into the quest deck with no progress and no attachments; the stage reached resolves its When Revealed); the quest advances at once, by this set alone
 
 08100:B:3 (back): Each enemy in the staging area gets -20 engagement cost.
   08100:constant:2: Constant

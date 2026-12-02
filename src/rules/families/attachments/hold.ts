@@ -74,7 +74,7 @@ export function textBlank(state: ScenarioState, id: string, cards: ReadonlyMap<s
 export function withStagingThreat(state: ScenarioState, total: number, cards: ReadonlyMap<string, PrintedCard>): number {
   const less = heldAmount(state, "table", "lessStagingThreat");
   // "Raise the total Threat in the staging area by X" (moreStagingThreat, families/dungeon.ts); one counting the allies in a discard pile is read live (faq.lasting-effects), as is the Orcs' area's total Threat (orcsInStagingThreat, 17046:A:1).
-  const more = heldAmount(state, "table", "moreStagingThreat") + liveAllyRaise(state, cards) + liveScoutRaise(state, cards) + liveDeadRaise(state) + orcsStagingRaise(state, cards) + firstHandRaise(state);
+  const more = heldAmount(state, "table", "moreStagingThreat") + liveAllyRaise(state, cards) + liveScoutRaise(state, cards) + liveDeadRaise(state) + liveFirstHandRaise(state) + orcsStagingRaise(state, cards) + firstHandRaise(state);
   return less === 0 && more === 0 ? total : Math.max(0, total + more - less);
 }
 
@@ -84,6 +84,12 @@ function liveDeadRaise(state: ScenarioState): number {
   if (raises === 0) return 0;
   const dead = Object.values(state.cards).find((instance) => instance.code === "06069" && inPlay(instance.zone));
   return raises * (dead?.damage ?? 0);
+}
+
+// The live part of the table's moreStagingThreat that counts the cards in the first player's hand (903607:A:1), for each such modifier while it holds.
+function liveFirstHandRaise(state: ScenarioState): number {
+  const raises = state.modifiers.filter((modifier) => modifier.stat === "moreStagingThreat" && modifier.liveFirstHand === true && modifierActive(state, modifier)).length;
+  return raises === 0 ? 0 : raises * (state.seats[state.firstPlayer]?.hand.length ?? 0);
 }
 
 // The live part of the table's moreStagingThreat that counts Scout enemies (00013:A:1): 1 for each enemy with the Scout trait in the staging area or engaged with a player, for each such modifier while it holds.

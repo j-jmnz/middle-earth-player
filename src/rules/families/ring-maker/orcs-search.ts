@@ -70,3 +70,15 @@ export function placeDestroyedUnder(state: ScenarioState, instruction: Extract<I
   const placed = updateCard(moveCard(state, id, { zone: "under", locationId: host }), id, { owner: card.owner ?? card.controller ?? undefined });
   return queueEvent(placed, { trigger: "placedUnder", seat: null, subject: id });
 }
+
+/** PlaceCardUnder: the card (the last picked card by default, the source with `card: self`) goes facedown underneath the card in play with the code and stays its owner's. A card held in a hand, or one that is out of reach, is left alone; with no such host nothing happens. */
+export function placeCardUnder(state: ScenarioState, instruction: Extract<Instruction, { verb: "PlaceCardUnder" }>, focus: Focus, steps: EngineStep[]): ScenarioState {
+  const host = hostOf(state, instruction.code);
+  const id = refCard(state, instruction.card ?? "picked", frameScope(state, focus.seat, focus.sourceId));
+  const card = id ? state.cards[id] : undefined;
+  if (!host || !id || !card || id === host || heldInHand(state, id)) return state;
+  const seat = card.controller ?? focus.seat;
+  const placed = updateCard(moveCard(state, id, { zone: "under", locationId: host }), id, { owner: card.owner ?? card.controller ?? undefined });
+  steps.push({ kind: "placeUnder", seat, hostId: host });
+  return queueEvent(placed, { trigger: "placedUnder", seat: null, subject: id });
+}
