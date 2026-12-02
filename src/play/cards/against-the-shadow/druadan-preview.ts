@@ -2,7 +2,7 @@
 // What the card preview (table-preview.ts) says of the cards of The Drúadan Forest that hold something the table shows nowhere else: an enemy's Prowl X and the progress it holds against its hit points, the Hunter's Archery X, the archery a Glade gives a Wose, Ancestral Clearing's extra cost on a
 // player card, Garden of Poisons' two lines and the hero it stops. The engine decided each; this only says it. The stage's own line is in readouts/against-the-shadow/druadan.ts (druadanStageLines). Empty in any other scenario.
 import type { Effect } from "../../../catalog/boundary.ts";
-import { cardArchery } from "../../../rules/combat/combat.ts";
+import { cardArchery } from "../../../rules/combat/archery.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import type { ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";
 import { playCost } from "../../../rules/player/attach.ts";

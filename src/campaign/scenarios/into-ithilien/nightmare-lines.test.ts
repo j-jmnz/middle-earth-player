@@ -3,7 +3,7 @@
 // Each test builds its moment with the scene kit. The stand-in heroes have 2 Willpower, 2 Attack, 2 Defense and 6 hit points; an ally has 2 hit points.
 import { describe, expect, it } from "vitest";
 
-import { archeryTotal } from "../../../rules/combat/combat.ts";
+import { archeryTotal } from "../../../rules/combat/archery.ts";
 import { ruleCause } from "../../../rules/core/cause.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import { placeDamage } from "../../../rules/core/keywords.ts";

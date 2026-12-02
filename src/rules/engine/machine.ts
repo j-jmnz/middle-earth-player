@@ -1,21 +1,8 @@
 // Rules: rr.framework-steps, ltp.playing-the-game, ltp.phase-1-resource, ltp.gain-resources, ltp.draw-cards,
 // ltp.phase-6-combat, mec109.archery, rr.hit-points, rr.player-elimination (data/rules/entries.json).
 import { applyTrigger } from "../player/actions.ts";
-import {
-  applyDefense,
-  applyPlayerAttack,
-  applyUndefended,
-  archeryRecipients,
-  archeryTotal,
-  assignArchery,
-  beginEnemyAttack,
-  continueStrike,
-  dealShadows,
-  hasLegalAttack,
-  undefendedTargets,
-  nextEnemyGroup,
-  openDefense,
-} from "../combat/combat.ts";
+import { applyDefense, applyPlayerAttack, applyUndefended, beginEnemyAttack, continueStrike, dealShadows, hasLegalAttack, undefendedTargets, nextEnemyGroup, openDefense } from "../combat/combat.ts";
+import { archeryRecipients, archeryTotal, assignArchery } from "../combat/archery.ts";
 import { applyChoice } from "../windows/choices.ts";
 import { ruleCause } from "../core/cause.ts";
 import { canAnnounce, drainEvents } from "../windows/events.ts";

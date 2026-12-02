@@ -108,10 +108,10 @@ const FLAGS = [
   "progressDiscards",
   // On an enemy: Archery X, X the number of players at its stage (142070:A:1), the players in the game before stages are separate, one after. A number on an
   // enemy or a location in a staging area: archery added to the total at its stage ("gains archery 2", 142078:A:1). On a seat: archery added to the total at
-  // that seat's stage until the modifier ends (142082:A:1). Read by rules/combat/combat.ts archeryTotal.
+  // that seat's stage until the modifier ends (142082:A:1). Read by rules/combat/archery.ts archeryTotal.
   "archeryPlayers",
   "archeryBonus",
-  // On "table", while a card in the staging area holds it: archery damage must be assigned to allies, if able (143058:A:2; rules/combat/combat.ts archeryRecipients).
+  // On "table", while a card in the staging area holds it: archery damage must be assigned to allies, if able (143058:A:2; rules/combat/archery.ts archeryRecipients).
   "archeryToAllies",
   // On "table": the player who holds the first player token cannot lose it for the rest of the game (LockFirstPlayer, 142068:A:2); the token does not pass at the end
   // of the refresh phase (rules/engine/refresh.ts).

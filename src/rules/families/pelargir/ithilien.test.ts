@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { PickSpec } from "../../../catalog/boundary.ts";
-import { archeryRecipients } from "../../combat/combat.ts";
+import { archeryRecipients } from "../../combat/archery.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { destroyCard, placeDamage } from "../../core/keywords.ts";
 import { flagged } from "../../core/state.ts";

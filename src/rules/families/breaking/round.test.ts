@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Effect } from "../../../catalog/boundary.ts";
 import { expectOk } from "../../core/test-fixture.ts";
 import { legalIntents, legalTargets, reduce, type PlayerIntent, type ScenarioState } from "../../engine/reduce.ts";
-import { archeryRecipients, archeryTotal } from "../../combat/combat.ts";
+import { archeryRecipients, archeryTotal } from "../../combat/archery.ts";
 import { optionalEnemies, qualifyingEnemies, stagingThreat } from "../../quest/quest.ts";
 import { clearEliminated } from "../../core/eliminate.ts";
 import { withSeat, withThreat } from "../../core/state.ts";

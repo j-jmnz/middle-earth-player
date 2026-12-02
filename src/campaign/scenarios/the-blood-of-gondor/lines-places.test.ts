@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
-import { archeryTotal } from "../../../rules/combat/combat.ts";
+import { archeryTotal } from "../../../rules/combat/archery.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { stagingThreat } from "../../../rules/quest/quest.ts";
 import { revealedTop, send, statOf } from "../../../../test/harness/scene-kit.ts";

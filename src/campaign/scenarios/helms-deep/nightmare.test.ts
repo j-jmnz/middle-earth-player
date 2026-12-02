@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { EFFECTS } from "../../../effects/index.ts";
-import { archeryTotal } from "../../../rules/combat/combat.ts";
+import { archeryTotal } from "../../../rules/combat/archery.ts";
 import { flagged } from "../../../rules/core/state.ts";
 import { attachBlocked } from "../../../rules/interpret/restrictions.ts";
 import { announce, answer, attack, attackersOf, cardSpecs, classFlag, count, damageOn, defend, endPhase, endRound, exhausted, flag, progressOn, resourcesOn, reveal, rowProblems, stat, threat, zone, type Row } from "../../../../test/harness/card-spec.ts";

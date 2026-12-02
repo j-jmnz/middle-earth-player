@@ -2,7 +2,7 @@
 // What the card preview (table-preview.ts) says of the cards of The Siege of Cair Andros that hold something the table shows nowhere else: a Battleground location's damage against the number that removes it from the game, a hero whose resources cannot be spent, and Orc Arbalesters'
 // Archery X. The engine decided each; this only says it. The stage's own lines are in readouts/against-the-shadow/cair-andros.ts (cairAndrosStageLines).
 import type { Effect } from "../../../catalog/boundary.ts";
-import { cardArchery } from "../../../rules/combat/combat.ts";
+import { cardArchery } from "../../../rules/combat/archery.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import { resourcesLocked } from "../../../rules/families/pelargir/spending.ts";
 import type { ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";

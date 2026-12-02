@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { ModifierStat } from "../../catalog/boundary.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
 import { updateCard } from "../../rules/core/state.ts";
-import { archeryTotal } from "../../rules/combat/combat.ts";
+import { archeryTotal } from "../../rules/combat/archery.ts";
 import type { ScenarioState } from "../../rules/engine/reduce.ts";
 import { buildTable, FRODO, idsOf, sceneCards } from "../../../test/harness/scene.ts";
 

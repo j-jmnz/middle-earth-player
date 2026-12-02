@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
-import { archeryTotal } from "../../combat/combat.ts";
+import { archeryTotal } from "../../combat/archery.ts";
 import { resolveAmount, frameScope } from "../../interpret/amounts.ts";
 import { holds } from "../../interpret/conditions.ts";
 import { pickCandidates } from "../../interpret/pick.ts";

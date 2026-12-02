@@ -3,7 +3,7 @@
 // whether an enemy was engaged this encounter phase, and the current quest card's keywords.
 import type { Condition } from "../../../catalog/boundary.ts";
 
-import { cardArchery } from "../../combat/combat.ts";
+import { cardArchery } from "../../combat/archery.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";

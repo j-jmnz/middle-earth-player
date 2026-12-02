@@ -11,7 +11,7 @@ import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { fireForced } from "../../../rules/windows/triggers.ts";
 import { scoreOf } from "../../../campaign/score.ts";
 import { playCost } from "../../../rules/player/attach.ts";
-import { archeryRecipients } from "../../../rules/combat/combat.ts";
+import { archeryRecipients } from "../../../rules/combat/archery.ts";
 import { legalIntents, type PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { fightEnemy, first, idOf, resolveRecords, send, start, tableFromLayout, type Layout, type LayoutTable } from "../../../../test/harness/scene-kit.ts";
 

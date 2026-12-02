@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { loadPrinted } from "../../../../test/harness/catalog.ts";
 import { addStandIns } from "../../../../test/harness/scene-kit.ts";
 import { CODES, havenTable, idOf, idsOf, legalIntents, loadHavenWorld, resolveRecords, send, start, type HavenLayout, type HavenWorld } from "../../../../test/scenarios/a-storm-on-cobas-haven/scene.ts";
-import { archeryTotal } from "../../combat/combat.ts";
+import { archeryTotal } from "../../combat/archery.ts";
 import { destroyCard } from "../../core/keywords.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { heldAmount, updateCard } from "../../core/state.ts";

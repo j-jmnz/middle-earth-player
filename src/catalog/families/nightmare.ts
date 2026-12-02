@@ -230,7 +230,7 @@ const FLAGS = [
   "setupSearchRandom",
   // On an enemy: it cannot be attached to an objective as its guard ("Raider Flagship cannot guard objectives", 905301:A:3). Read by AttachGuard and by the guard filters of a pick (families/objectives/guard.ts, pick.ts).
   "cannotGuard",
-  // On "table": archery damage must be assigned to Ship objectives, if able ("damage from the archery keyword must be applied to Ship objectives", 905306:A:1). Read by archeryRecipients (rules/combat/combat.ts).
+  // On "table": archery damage must be assigned to Ship objectives, if able ("damage from the archery keyword must be applied to Ship objectives", 905306:A:1). Read by archeryRecipients (rules/combat/archery.ts).
   "archeryToShips",
   // On "table": the first X progress that would be placed on the current quest each round is cancelled ("cancel the first X progress that would be placed on the current quest each round, where X is the highest number of resources on a Raider enemy in play", 905405:A:1); the holders'
   // amounts add, read live, and `questProgressCancelled` is the progress cancelled this round (engine use). Read by putOnStage (rules/quest/quest.ts, families/sea/bridge.ts).

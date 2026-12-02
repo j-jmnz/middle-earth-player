@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
-import { archeryRecipients } from "../../../rules/combat/combat.ts";
+import { archeryRecipients } from "../../../rules/combat/archery.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import { expireModifiers, flagged, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { settle } from "../../../rules/engine/machine.ts";

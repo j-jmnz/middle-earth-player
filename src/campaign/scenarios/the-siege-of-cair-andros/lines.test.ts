@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { EFFECTS } from "../../../effects/index.ts";
-import { archeryTotal, undefendedTargets } from "../../../rules/combat/combat.ts";
+import { undefendedTargets } from "../../../rules/combat/combat.ts";
+import { archeryTotal } from "../../../rules/combat/archery.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { spawn } from "../../../rules/core/zones.ts";
 import { expectOk } from "../../../rules/core/test-fixture.ts";

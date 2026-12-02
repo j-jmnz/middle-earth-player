@@ -5,7 +5,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../../effects/index.ts";
-import { archeryTotal, canAttack } from "../../../rules/combat/combat.ts";
+import { canAttack } from "../../../rules/combat/combat.ts";
+import { archeryTotal } from "../../../rules/combat/archery.ts";
 import { definePrinted } from "../../../rules/core/printed.ts";
 import { hasKeyword } from "../../../rules/core/keywords.ts";
 import { flagged, type ScenarioState } from "../../../rules/core/state.ts";
