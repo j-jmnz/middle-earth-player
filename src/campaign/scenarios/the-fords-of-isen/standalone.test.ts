@@ -5,13 +5,13 @@ import { loadAnyScenario } from "../../../../scripts/data/load-scenarios.ts";
 import { goldenState } from "../../../../test/harness/golden-state.ts";
 
 // What is The Fords of Isen's own in the standalone game: the Easy counts, the cards the Setup places and the three stages. The scenario opens the cycle: it has no campaign card, no boon or burden and no earlier part, so there is nothing for a campaign test to
-// continue, and no Nightmare deck. The cycle checks (a part of its cycle, no campaign card, playable, scored and recorded as a standalone run with nothing earned, the loss reasons) are the golden suite's (test/harness/golden-suite.ts, standalone: true).
+// continue, and a Nightmare deck. The cycle checks (a part of its cycle, no campaign card, playable, scored and recorded as a standalone run with nothing earned, the loss reasons) are the golden suite's (test/harness/golden-suite.ts, standalone: true).
 const isen = loadAnyScenario("the-fords-of-isen");
 const countOf = (code: string, name: string) => Object.values(goldenState(isen.id, name).cards).filter((card) => card.code === code).length;
 
 describe("The Fords of Isen in the the-ring-maker cycle", () => {
-  it("has no Nightmare deck", () => {
-    expect(isen.nightmare).toBeUndefined();
+  it("has its Nightmare deck, set up by 902801", () => {
+    expect(isen.nightmare?.setupCard).toBe("902801");
   });
 
   it("deals 1 Gríma, 1 The Islet and the three stages on every difficulty", () => {

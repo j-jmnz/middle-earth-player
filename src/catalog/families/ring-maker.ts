@@ -25,7 +25,7 @@ const VERBS = [
   // `discardAll`: every card taken is discarded, an enemy too, and each enemy then joins the staging area, counted as added for the `noneReturned` condition ("Each player discards the top 3 cards of his out-of-play deck. Add each enemy discarded this way to the staging area. If no
   // enemies are added ... gains surge", 902907:A:1).
   z.strictObject({ verb: z.literal("RevealOutOfPlay"), amount: positiveAmountSchema, chooseForHand: z.literal(true).optional(), discardAll: z.literal(true).optional(), revealed: z.array(z.string()).optional(), ...when }),
-  // "Each player shuffles 1 copy of Vigilant Orc into his out-of-play deck" (902901:A:2): each seat puts one set-aside copy with this `code` into its out-of-play deck, facedown, and the deck is shuffled; the other copies stay aside. Run after the quest card's Setup made the decks (a Forced effect "During setup").
+  // "Each player shuffles 1 copy of Vigilant Orc into his out-of-play deck" (902901:A:2): each seat puts one set-aside copy with this `code` into its out-of-play deck, facedown, and the deck is shuffled; the other copies stay aside. Run in the setup card's Setup, before the quest card's Setup makes the decks: CreateOutOfPlayDecks keeps a pile that holds cards and ShuffleIntoOutOfPlayDecks shuffles it.
   z.strictObject({ verb: z.literal("ShuffleCopyIntoOutOfPlayDecks"), code: z.string().min(1), ...when }),
   // "Choose an out of play Orc enemy, either set aside or in the victory display" (902906:A:1): the acting seat chooses among the enemies with this Trait that are set aside or in the victory display; the card becomes the last picked card (AddPickedToStaging adds it). With none the
   // effect is short, so a "Then" step is not attempted (the `thenResolves` condition).

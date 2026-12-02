@@ -494,9 +494,7 @@ export function moveToEncounterDeckDown(state: ScenarioState, id: string): { sta
 
 export { inPlay } from "./state.ts";
 
-/** A card of a hand goes to `owner`'s discard pile and "discarded from your hand" is queued for `eventSeat` (the owner unless a card's own wording says otherwise). */
+/** A card of a hand goes to `owner`'s discard pile and "discarded from your hand" is queued for `eventSeat` (the owner unless a card's own wording says otherwise). While the table holds `noHandDiscard` (Isen River, 902807:A:1) the card stays and nothing is announced. */
 export function discardFromHand(state: ScenarioState, id: string, owner: number, eventSeat: number = owner): ScenarioState {
-  // The table holds `noHandDiscard` (Isen River, 902807:A:1): the card stays in the hand and nothing is announced.
-  if (handDiscardBarred(state)) return state;
-  return queueEvent(moveCard(state, id, { zone: "discard", seat: owner }), { trigger: "discardedFromHand", seat: eventSeat, cardId: id });
+  return handDiscardBarred(state) ? state : queueEvent(moveCard(state, id, { zone: "discard", seat: owner }), { trigger: "discardedFromHand", seat: eventSeat, cardId: id });
 }

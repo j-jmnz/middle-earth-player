@@ -282,4 +282,169 @@ Scenario piles that place cards with no record (quest: 07062 Orders from Orthanc
   07064:questResolution:1: Quest resolution
     - the players win the game
 
-(rendered pieces: 175 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 902901 To Catch an Orc Nightmare
+
+902901:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+902901:A:2 (front): Setup: Each player shuffles 1 copy of Vigilant Orc into his out-of-play deck. Set both copies of Mugash's Rage and any remaining copies of Vigilant Orc aside, out of play.
+  902901:forced:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the copy of the card with code 902902 in the encounter deck is set aside, out of play
+    - the copy of the card with code 902909 in the encounter deck is set aside, out of play
+    - each player puts one set-aside copy of the card with code 902902 facedown into his out-of-play deck and shuffles the deck (the other copies stay set aside; a player with no copy left gets none)
+
+902901:A:3 (front): Forced: When the players advance to stage 3A, shuffle both copies of Mugash's Rage into the encounter deck.
+  902901:forced:2: Forced on the event stageRevealed
+    only if the quest stage 07064 is the current quest stage
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - every set-aside copy of the card with code 902909 is shuffled into the encounter deck (nothing with none set aside)
+
+902901:B:1 (back): Begin with the standard quest deck and encounter deck for the To Catch an Orc scenario.
+  (inert: the engine applies it by rule, no record)
+
+902901:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+902901:B:3 (back): 1x Methedras Orc
+  (inert: the engine applies it by rule, no record)
+
+902901:B:4 (back): 1x Orc Skirmisher
+  (inert: the engine applies it by rule, no record)
+
+902901:B:5 (back): 1x Orc Hunter
+  (inert: the engine applies it by rule, no record)
+
+902901:B:6 (back): 3x Prowling Wolf
+  (inert: the engine applies it by rule, no record)
+
+902901:B:7 (back): 2x Methedras
+  (inert: the engine applies it by rule, no record)
+
+902901:B:8 (back): 1x Orc Cave
+  (inert: the engine applies it by rule, no record)
+
+902901:B:9 (back): 2x Orc Hunting Party
+  (inert: the engine applies it by rule, no record)
+
+902901:B:10 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard To Catch an Orc encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+902901:B:11 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 902902 Vigilant Orc
+
+902902:A:1 (front): Forced: After Vigilant Orc enters the staging area, it makes an immediate attack against the first player. If this attack destroys a character, remove 1 time counter from the current quest.
+  902902:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card attacks the first player now, from the staging area, dealt a shadow card; once the attack ends 1 time counter comes off the current quest if it destroyed a character
+  902902:forced:2: Forced on the event returnedToStaging (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card attacks the first player now, from the staging area, dealt a shadow card; once the attack ends 1 time counter comes off the current quest if it destroyed a character
+
+## 902903 Methedras Lookout
+
+902903:A:1 (front): While Methedras Lookout is in the staging area, it gains: 'Forced: At the end of the refresh phase, remove 1 time counter from the current quest.'
+  902903:forced:1: Forced at the end of the phase
+    only if all of: (it is the Refresh phase) and (this card is in the staging area)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - up to 1 time counter(s) come off the current quest stage, one at a time; when the last one goes the stage's Forced effect for it is heard (a record that holds its events lets it resolve only after the whole effect has finished; a stage with none loses none)
+
+902903:A:2 (shadow): Shadow: Either exhaust a character you control, or return attacking enemy to the staging area.
+  902903:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "exhaust" (only if there is a ready character (you control) to choose):
+        - choose ready character (you control)
+        - exhaust the picked card
+      * option "staging":
+        - return the attacking enemy to the staging area
+
+## 902904 Guard Warg
+
+902904:A:1 (front): Forced: After the engaged player discards any number of cards from his out-of-play deck, Guard Warg makes an immediate attack.
+  902904:forced:1: Forced on the event outOfPlayDiscarded
+    only if this card is an enemy engaged with the acting player
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
+
+902904:A:2 (shadow): Shadow: Deal 1 damage to the defending character.
+  902904:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - deal 1 damage to the defender
+
+## 902905 Methedras Peak
+
+902905:A:1 (front): X is the number of characters controlled by the first player.
+  902905:constant:1: Constant
+    - this card: stat threat the number of character (you control), while this card is in play
+
+902905:A:2 (front): Forced: After Methedras Peak leaves play as an explored location, each player searches 3.
+  902905:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - the acting player reveals the top 3 card(s) of his out-of-play deck (all it holds; none reveals nothing): each enemy is added to the staging area, not revealed; he chooses 1 of the other cards for his hand; every other card is discarded to its owner's discard pile; the deck is not shuffled
+
+## 902906 Orc Trail
+
+902906:A:1 (front): Forced: After Orc Trail leaves play as an explored location, choose an out of play Orc enemy, either set aside or in the victory display, and add it to the staging area. Then, the first player searches 4.
+  902906:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - the acting player chooses an enemy with the trait Orc that is set aside or in the victory display (copies with one title are one choice; it is the last picked card); with none the effect is short, so a "Then" step is not attempted
+    - the picked card (the set-aside card) is added to the staging area, not revealed (no When Revealed, no Surge)
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player reveals the top 4 card(s) of his out-of-play deck (all it holds; none reveals nothing): each enemy is added to the staging area, not revealed; he chooses 1 of the other cards for his hand; every other card is discarded to its owner's discard pile; the deck is not shuffled
+
+## 902907 Mugash's Cunning
+
+902907:A:1 (front): When Revealed: Each player discards the top 3 cards of his out-of-play deck. Add each enemy discarded this way to the staging area. If no enemies are added to the staging area this way, Mugash's Cunning gains surge.
+  902907:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player reveals the top 3 card(s) of his out-of-play deck (all it holds; none reveals nothing): each enemy is added to the staging area, not revealed; every other card is discarded to its owner's discard pile; the deck is not shuffled (discard all: every card taken is discarded, an enemy too, and each enemy then joins the staging area, counted as added; the effect's none-added test reads that)
+    - then, if the running effect returned no card to the staging area (ReturnToStaging, ReturnFromDiscard) and made no attack (each attack an immediate-attack step makes counts like a returned card) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+902907:A:2 (shadow): Shadow: Attacking enemy gets +3 Attack and +3 Defense until the end of the round.
+  902907:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 3, until the end of the round
+    - the attacking enemy: stat defense 3, until the end of the round
+
+## 902908 Patrolling Orcs
+
+902908:A:1: Surge. Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+902908:A:2 (front): When Revealed: Attach to the current quest. (Counts as a Condition attachment with the text: 'Forced: After a player engages an enemy, he must either exhaust a character he controls, or remove 1 time counter from the current quest.')
+  902908:whenRevealed:1: When revealed
+    - this card is attached to the current quest card (the side quest that is the current quest, else the main quest card) and leaves with it
+  902908:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  902908:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about enemy (any player controls))
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "exhaust" (only if there is a ready character (you control) to choose):
+        - choose ready character (you control)
+        - exhaust the picked card
+      * option "time" (only if 0 is less than resources of the current quest stage):
+        - up to 1 time counter(s) come off the current quest stage, one at a time; when the last one goes the stage's Forced effect for it is heard (a record that holds its events lets it resolve only after the whole effect has finished; a stage with none loses none)
+
+## 902909 Mugash's Rage
+
+902909:A:1 (front): When Revealed: If Mugash is attached to a hero, the player who controls that hero unattaches Mugash and engages it. Then, Mugash makes an immediate attack.
+  902909:whenRevealed:1: When revealed
+    - the enemy named Mugash that lies attached to a hero as an attachment leaves it and engages the player who controls that hero, then makes an immediate attack against him, dealt a shadow card (nothing when it lies on no hero: no attack either)
+
+902909:A:2 (shadow): Shadow: Attacking enemy cannot take damage until the end of the round.
+  902909:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat cannotTakeDamage 1, until the end of the round
+
+(rendered pieces: 250 by template, 0 as JSON)

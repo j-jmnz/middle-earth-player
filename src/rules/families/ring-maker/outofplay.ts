@@ -63,13 +63,14 @@ export function shuffleIntoOutOfPlayDecks(state: ScenarioState, instruction: Ver
 
 /** ShuffleCopyIntoOutOfPlayDecks ("Each player shuffles 1 copy of Vigilant Orc into his out-of-play deck", 902901:A:2): each seat takes one set-aside copy with this code into its pile, facedown and with no owner, and the pile is shuffled. A seat with no copy left gets none; the other copies stay aside. */
 export function shuffleCopyIntoOutOfPlayDecks(state: ScenarioState, instruction: Verb<"ShuffleCopyIntoOutOfPlayDecks">): ScenarioState {
-  if (!hasOutOfPlayDecks(state)) return state;
   const copies = state.setAside.filter((id) => state.cards[id]?.code === instruction.code);
   let next = state;
   for (let seat = 0; seat < state.seatCount; seat += 1) {
     const copy = copies[seat];
     if (copy == null || state.seats[seat]?.eliminated) continue;
-    next = shufflePile(putIn(next, copy, seat, undefined), outOfPlayZone(seat));
+    // The pile may not exist yet (the setup card's Setup runs before the quest card's, whose CreateOutOfPlayDecks keeps a pile that holds cards and shuffles each one at the end of its Setup): it is made here.
+    const zone = outOfPlayZone(seat);
+    next = shufflePile(putIn(withPile(next, zone, pileOf(next, zone)), copy, seat, undefined), zone);
   }
   return next;
 }

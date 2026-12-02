@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { loadAnyScenario } from "../../../../scripts/data/load-scenarios.ts";
 import { goldenState } from "../../../../test/harness/golden-state.ts";
 
-// What is Into Fangorn's own in the standalone game: the Easy counts, the cards the Setup places, and the stage the wins end on. The scenario is the third of its cycle and has no campaign card, no boon or burden and no Nightmare deck: it continues nothing
+// What is Into Fangorn's own in the standalone game: the Easy counts, the cards the Setup places, and the stage the wins end on. The scenario is the third of its cycle and has no campaign card, no boon or burden and a Nightmare deck (the setup card is its own, the base game is unchanged): it continues nothing
 // from the earlier parts, so there is nothing for a campaign test to carry on. The cycle checks (a part of its cycle, no campaign card, playable, scored and recorded as a standalone run with nothing earned, the loss reasons) are the golden suite's
 // (test/harness/golden-suite.ts, standalone: true).
 const fangorn = loadAnyScenario("into-fangorn");
@@ -12,8 +12,8 @@ const countOf = (code: string, name: string) => Object.values(goldenState(fangor
 const WINS = ["solo win", "two-handed win", "Easy solo win through stage 3", "Easy two-handed win through stage 3"];
 
 describe("Into Fangorn in the the-ring-maker cycle", () => {
-  it("has no Nightmare deck", () => {
-    expect(fangorn.nightmare).toBeUndefined();
+  it("has its Nightmare deck, set up by 903001", () => {
+    expect(fangorn.nightmare?.setupCard).toBe("903001");
   });
 
   it("deals Mugash, Edge of Fangorn and the three stages once on every difficulty", () => {

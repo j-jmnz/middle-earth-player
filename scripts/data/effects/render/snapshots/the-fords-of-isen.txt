@@ -314,4 +314,141 @@ Scenario piles that place cards with no record (quest: 07059 Fight at the Fords;
   07061:questResolution:1: Quest resolution
     - the players win the game
 
-(rendered pieces: 171 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 902801 The Fords of Isen Nightmare
+
+902801:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+902801:A:2 (front): Forced: After the players advance to a new quest stage, each player with fewer than 3 cards in his hand draws 3 cards.
+  902801:forced:1: Forced after a quest stage is revealed and its When Revealed effects have resolved, a parallel stage that replaces the stage before fires it too; the flip of the opening stage in the Setup does not (the Forced effects that hear what it does (a draw, the last time counter taken off the stage) resolve after the whole effect has finished, not between its steps or between two players' turns in it)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - if the acting player (the defending player, in a Shadow effect) holds at most 2 cards in hand: the acting player draws 3 card(s)
+
+902801:B:1 (back): Begin with the standard quest deck and encounter deck for the The Fords of Isen scenario.
+  (inert: the engine applies it by rule, no record)
+
+902801:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+902801:B:3 (back): 3x Dunland Prowler
+  (inert: the engine applies it by rule, no record)
+
+902801:B:4 (back): 2x Dunlending Bandit
+  (inert: the engine applies it by rule, no record)
+
+902801:B:5 (back): 1x Dunland Berserker
+  (inert: the engine applies it by rule, no record)
+
+902801:B:6 (back): 2x Gap of Rohan
+  (inert: the engine applies it by rule, no record)
+
+902801:B:7 (back): 2x The King's Road
+  (inert: the engine applies it by rule, no record)
+
+902801:B:8 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Fords of Isen encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+902801:B:9 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 902802 Dunland Assassin
+
+902802:A:1 (front): Dunland Assassin cannot be optionally engaged by a player with 3 or more cards in his hand.
+  902802:constant:1: Constant
+    - this card: stat optionalEngageHand (a player holding at least this many cards in hand cannot optionally engage it; an engagement check still engages it) 3, while this card is in play
+
+902802:A:2 (front): While Dunland Assassin is in the staging area, it gains: 'Forced: After the first player draws any number of cards, Dunland Assassin makes an immediate attack against him.'
+  902802:forced:1: Forced on the event cardsDrawn
+    only if all of: (this card is in the staging area) and (the actor holds the first player token)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card attacks the first player now, from the staging area, dealt a shadow card
+
+## 902803 Vengeful Hillman
+
+902803:A:1 (front): Forced: After Vengeful Hillman attacks and destroys a character, remove 1 progress from the current quest for each card in the defending player's hand.
+  902803:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    only if the attack that just ended destroyed at least one character (read when the attack ends, as the event the effect answers)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - remove the cards in your hand progress from the main quest (all of it when it holds less)
+
+902803:A:2 (shadow): Shadow: Attacking enemy gets +2 Attack.
+  902803:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 2, until the end of the attack
+
+## 902804 Savage Hillman
+
+902804:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+902804:A:2 (front): While the engaged player has 3 or more cards in hand, Savage Hillman cannot take damage.
+  902804:constant:1: Constant
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (the number of card (you control) in hand is at least 3)
+    - this card: stat cannotTakeDamage 1, while this card is in play
+
+902804:A:3 (front): While the engaged player has 5 or more cards in hand, Savage Hillman gets +2 Attack.
+  902804:constant:2: Constant
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (the number of card (you control) in hand is at least 5)
+    - this card: stat attack 2, while this card is in play
+
+## 902805 Western Shore
+
+902805:A:1 (front): X is the number of cards in the first player's hand.
+  902805:constant:1: Constant (record also names 902805:A:2)
+    only if this card is in the staging area
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat engagementCost minus the cards in your hand, while this card is in play
+
+902805:A:2 (front): While Western Shore is in the staging area, each enemy gets -X engagement cost.
+  902805:constant:1: Constant (record also names 902805:A:1)
+    only if this card is in the staging area
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat engagementCost minus the cards in your hand, while this card is in play
+
+902805:A:3 (shadow): Shadow: If you have 5 or more cards in your hand, this attack is considered undefended.
+  902805:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the number of card (you control) in hand is at least 5: this attack is considered undefended
+
+## 902806 Eastern Shore
+
+902806:A:1 (front): While Eastern Shore is in the staging area, each player cannot play more than 1 event each round.
+  902806:constant:1: Constant
+    only if this card is in the staging area
+    - each player cannot play more than 1 event each round, in any phase (a card put into play is not played and does not count)
+
+902806:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, remove 1 time counter from the current quest.
+  902806:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): up to 1 time counter(s) come off the current quest stage, one at a time; when the last one goes the stage's Forced effect for it is heard (a record that holds its events lets it resolve only after the whole effect has finished; a stage with none loses none)
+
+## 902807 Isen River
+
+902807:A:1 (front): While Isen River is in the staging area, each player cannot discard cards from his hand.
+  902807:constant:1: Constant
+    only if this card is in the staging area
+    - the table: stat noHandDiscard (held by the table: no card is discarded from a hand, by an effect, a cost or a random discard; a played event is no discard) 1, while this card is in play
+
+902807:A:2 (front): Forced: After Isen River becomes the active location, each player draws a card.
+  902807:forced:1: Forced after this location becomes the active location (heard about this card; the Forced effects that hear what it does (a draw, the last time counter taken off the stage) resolve after the whole effect has finished, not between its steps or between two players' turns in it)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - the acting player draws 1 card(s)
+
+## 902808 Brutal Assault
+
+902808:A:1 (front): When Revealed: Each player assigns X damage among characters he controls, where X is the number of cards in his hand.
+  902808:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player assigns the cards in your hand damage among the character (you control), one at a time
+
+902808:A:2 (shadow): Shadow: Assign X damage among characters you control. X is the number of cards in your hand.
+  902808:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player assigns the cards in your hand damage among the character (you control), one at a time
+
+(rendered pieces: 235 by template, 0 as JSON)
