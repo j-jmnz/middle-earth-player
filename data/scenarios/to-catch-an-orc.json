@@ -135,5 +135,87 @@
     "dragnNormal": "Q04.2",
     "dragnEasy": "E04.2",
     "hobSlug": "To-Catch-an-Orc"
+  },
+  "nightmare": {
+    "setupCard": "902901",
+    "removed": [
+      {
+        "code": "07026",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "07027",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "07028",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "07038",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "07039",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "07041",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "07053",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "902902",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "902903",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902904",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902905",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902906",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902907",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902908",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902909",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

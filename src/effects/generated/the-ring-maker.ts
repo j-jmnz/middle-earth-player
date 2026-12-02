@@ -21,4 +21,5 @@ export const GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"08110:shadow:1","cardCode":"08110","lines":["08110:A:3"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ImmediateAttack"}]}]},
   {"id":"08127:constant:1","cardCode":"08127","lines":["08127:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"lossOnLeavingPlay","amount":1,"until":"whileSourceInPlay","target":"host"}]},
   {"id":"08150:triggered:1","cardCode":"08150","lines":["08150:A:3"],"timing":"triggered","trigger":"leftPlay","subject":"self","instructions":[{"verb":"LoseGame"}]},
+  {"id":"902803:shadow:1","cardCode":"902803","lines":["902803:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":2,"until":"endOfAttack","target":"attacker"}]},
 ];

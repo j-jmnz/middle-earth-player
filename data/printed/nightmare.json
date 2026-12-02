@@ -9277,6 +9277,653 @@
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null,
    "notes": "Source has 'characters he controls' and 'progress token on To the Tower'; the card prints 'heroes he controls' and 'progress tokens'."
+  },
+  {
+   "code": "902801",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1oQFGJDgXAHnHmCfYr092uTc4pZ_gHXkf&export=download&confirm=t",
+    "sha256": "6591db8d24c7f955ee38e0b9c3a442199ba39c1cf98b9ca127edcc2fe21c13ee"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Forced: After the players advance to a new quest stage, each player with fewer than 3 cards in his hand draws 3 cards."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902801",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1SDHIQq42KIpyII9lZuK6Nkb7gR8cmYhw&export=download&confirm=t",
+    "sha256": "3706c102c31ab084fe8676ae3c55f8ca66b3a06ecda966e8ee78cea67ed2f22f"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the The Fords of Isen scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Dunland Prowler",
+    "2x Dunlending Bandit",
+    "1x Dunland Berserker",
+    "2x Gap of Rohan",
+    "2x The King's Road",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Fords of Isen encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fords-of-isen.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fords-of-isen.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fords-of-isen.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fords-of-isen.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fords-of-isen.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fords-of-isen.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fords-of-isen.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fords-of-isen.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fords-of-isen.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "notes": "Card prints 'Its effect remains active'; the source has 'effects remain'."
+  },
+  {
+   "code": "902802",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1YdCG8dzbABIsm2ca-tVY9jiQimhHAFqg&export=download&confirm=t",
+    "sha256": "81bb512c663524f9ce98fbf9cf29f7533736f3f6155c273926ee0ed8c23c2ef2"
+   },
+   "lines": [
+    "Dunland Assassin cannot be optionally engaged by a player with 3 or more cards in his hand.",
+    "While Dunland Assassin is in the staging area, it gains: 'Forced: After the first player draws any number of cards, Dunland Assassin makes an immediate attack against him.'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902803",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1yAGrg6y_Y5L5rTiP-0Ehm_StZ1rDuPYG&export=download&confirm=t",
+    "sha256": "dc36f8310ad4519ab1f9ff27ca73aa2a5457a5efc32f1b35c752cb0ae64bffe6"
+   },
+   "lines": [
+    "Forced: After Vengeful Hillman attacks and destroys a character, remove 1 progress from the current quest for each card in the defending player's hand.",
+    "Shadow: Attacking enemy gets +2 Attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "notes": "Card prints 'remove 1 progress from the current quest for each card'; the source dropped 'from' and added 'card'."
+  },
+  {
+   "code": "902804",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1l1QXu5vJncEmYiBV3XqLxMgEohtuLblW&export=download&confirm=t",
+    "sha256": "e4449f0a925bc5c35a89a681390fcf730b355c8861316f489323e14731f31911"
+   },
+   "lines": [
+    "Surge.",
+    "While the engaged player has 3 or more cards in hand, Savage Hillman cannot take damage.",
+    "While the engaged player has 5 or more cards in hand, Savage Hillman gets +2 Attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902805",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=10cLJobGqWKOfoieddjbeoBerz61MXOJp&export=download&confirm=t",
+    "sha256": "89a6571f4cd15dbd5e275460f2c4738b8f779f1775a4a6465d7e75fced0f3d94"
+   },
+   "lines": [
+    "X is the number of cards in the first player's hand.",
+    "While Western Shore is in the staging area, each enemy gets -X engagement cost.",
+    "Shadow: If you have 5 or more cards in your hand, this attack is considered undefended."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902806",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1qLdnsaWdRSLOVsYdLx1kYpQjXk9Z1OPx&export=download&confirm=t",
+    "sha256": "7a7204ead8175b04fb67b69351ee0db3272d943f534be30e98fd9174a5aed946"
+   },
+   "lines": [
+    "While Eastern Shore is in the staging area, each player cannot play more than 1 event each round.",
+    "Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, remove 1 time counter from the current quest."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902807",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ImE-UE8yTiYdHqbtJ1KL34smoiQujut0&export=download&confirm=t",
+    "sha256": "30f78c563c90d95a4e1bc2661536367533961bd010edc10e7173aa23813968b8"
+   },
+   "lines": [
+    "While Isen River is in the staging area, each player cannot discard cards from his hand.",
+    "Forced: After Isen River becomes the active location, each player draws a card."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902808",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1HGH0__yWFSMadDFobSr5WLwtk2uRP3Sr&export=download&confirm=t",
+    "sha256": "a895b1c6cb5e76c0b50576cc113c02f8385db80fac6233926f0b3deb200635d8"
+   },
+   "lines": [
+    "When Revealed: Each player assigns X damage among characters he controls, where X is the number of cards in his hand.",
+    "Shadow: Assign X damage among characters you control. X is the number of cards in your hand."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902901",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1qnwepBKx0HTNcTcAZ0LgnNzbByeQjouk&export=download&confirm=t",
+    "sha256": "52f1cbb9a73ade9186102852111a2d6c5b566fdfd8e348f408ca5b6db4c0fd70"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Setup: Each player shuffles 1 copy of Vigilant Orc into his out-of-play deck. Set both copies of Mugash's Rage and any remaining copies of Vigilant Orc aside, out of play.",
+    "Forced: When the players advance to stage 3A, shuffle both copies of Mugash's Rage into the encounter deck."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902901",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=15sjsCuj0x4MCbRuFCD3U3orsZrSEAGnL&export=download&confirm=t",
+    "sha256": "b2ce649b824fa18262aeb2f9680ccf29f4a788d8b8e11a97e99bec75ca9c660b"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the To Catch an Orc scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Methedras Orc",
+    "1x Orc Skirmisher",
+    "1x Orc Hunter",
+    "3x Prowling Wolf",
+    "2x Methedras",
+    "1x Orc Cave",
+    "2x Orc Hunting Party",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard To Catch an Orc encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/to-catch-an-orc.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/to-catch-an-orc.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/to-catch-an-orc.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/to-catch-an-orc.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/to-catch-an-orc.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/to-catch-an-orc.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/to-catch-an-orc.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/to-catch-an-orc.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/to-catch-an-orc.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/to-catch-an-orc.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/to-catch-an-orc.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902902",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1VvJULSTYSlgUNaLY8jrvIOEeaJogCdPt&export=download&confirm=t",
+    "sha256": "f3758cabf0e9149d22465183d362ae6116ff6e03c22ddb1a50a2b33a92b23d85"
+   },
+   "lines": [
+    "Forced: After Vigilant Orc enters the staging area, it makes an immediate attack against the first player. If this attack destroys a character, remove 1 time counter from the current quest."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902903",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1mbdr9wJC3SBZaJ4FZFZgi82ja0DWT1gY&export=download&confirm=t",
+    "sha256": "802eb15ca596c30ea7df6bc6b6ac28b97e1e8cc9110695ef95d1864923c8fb11"
+   },
+   "lines": [
+    "While Methedras Lookout is in the staging area, it gains: 'Forced: At the end of the refresh phase, remove 1 time counter from the current quest.'",
+    "Shadow: Either exhaust a character you control, or return attacking enemy to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902904",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1qD9vxfxbC6oNtdufkVovWtvjto47yb72&export=download&confirm=t",
+    "sha256": "bef753c7ef6cf7cb2d25b79aa6e848562a175b52d9626863cbd3baae1639f82e"
+   },
+   "lines": [
+    "Forced: After the engaged player discards any number of cards from his out-of-play deck, Guard Warg makes an immediate attack.",
+    "Shadow: Deal 1 damage to the defending character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902905",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=16cQaCoiuOOCkirjHTFpbI3unR4uSIvF3&export=download&confirm=t",
+    "sha256": "f3e38ade22c3088be3442c52dc83f762a3b4b484b2bf55b2e66b32950f1225bb"
+   },
+   "lines": [
+    "X is the number of characters controlled by the first player.",
+    "Forced: After Methedras Peak leaves play as an explored location, each player searches 3."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902906",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1XMUvuqY8472x215fc9udffyJTu4oB2WL&export=download&confirm=t",
+    "sha256": "5300b74423805b08c42db2184bdef01684ca0655eb1aeacb247fe62db956af3b"
+   },
+   "lines": [
+    "Forced: After Orc Trail leaves play as an explored location, choose an out of play Orc enemy, either set aside or in the victory display, and add it to the staging area. Then, the first player searches 4."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902907",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1aUomkYIVs8mUSTCxD59THy-_PP1r5SiT&export=download&confirm=t",
+    "sha256": "e72ee2c39eab3a68e82aac6121948f01b47a6566dc63d36c3d7496e7446f15b5"
+   },
+   "lines": [
+    "When Revealed: Each player discards the top 3 cards of his out-of-play deck. Add each enemy discarded this way to the staging area. If no enemies are added to the staging area this way, Mugash's Cunning gains surge.",
+    "Shadow: Attacking enemy gets +3 Attack and +3 Defense until the end of the round."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902908",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1HHWEkBg3zgef771qMWWQ6_Nv3tkLCNA3&export=download&confirm=t",
+    "sha256": "99f6753e39bf55bf44aa6f0431699cb66d398fa58ba7b419ae879c2d31e09209"
+   },
+   "lines": [
+    "Surge. Doomed 1.",
+    "When Revealed: Attach to the current quest. (Counts as a Condition attachment with the text: 'Forced: After a player engages an enemy, he must either exhaust a character he controls, or remove 1 time counter from the current quest.')"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "902909",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1FG8bmZlyET08eAaCM_33SVnLD6Z4wyKN&export=download&confirm=t",
+    "sha256": "3aef8f3bc76ebca912d5f51a59847ed895c342c4ea95025f977642ad7c602e8f"
+   },
+   "lines": [
+    "When Revealed: If Mugash is attached to a hero, the player who controls that hero unattaches Mugash and engages it. Then, Mugash makes an immediate attack.",
+    "Shadow: Attacking enemy cannot take damage until the end of the round."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903001",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1YGEvmP4IA1TkiA_Fe0kkSc7gJ8KXrCeX&export=download&confirm=t",
+    "sha256": "280aef2986eeb7a1a82d42a778d930dfccacc0b7f878e53abb2222adfa08bcf0"
+   },
+   "lines": [
+    "You are playing Nightmare Mode.",
+    "Setup: Each player searches the encounter deck for a Huorn enemy and puts it into play engaged with him. Shuffle the encounter deck.",
+    "The players cannot defeat stage 1B or 2B unless Edge of Fangorn is in the victory display."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903001",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1OQo1sueS-eyJEEUzXChALrxCywvznC40&export=download&confirm=t",
+    "sha256": "87356751e002a80b625cffb813540fc539ef0df34db2f221505de9dee7193796"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Into Fangorn scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Deadly Huorn",
+    "3x Tangled Woods",
+    "3x Turned Around",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Into Fangorn encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/into-fangorn.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/into-fangorn.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/into-fangorn.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/into-fangorn.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/into-fangorn.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/into-fangorn.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/into-fangorn.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "notes": "Card prints 'Tangled Woods' in the removal list."
+  },
+  {
+   "code": "903002",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1DlO3zn09_-KlOkVBcne8J2vihmwp8CvZ&export=download&confirm=t",
+    "sha256": "78f0b575816a8e8562039a364c6360b285bc2c9edf0f6eef081c07ef99279404"
+   },
+   "lines": [
+    "Hinder. Cannot have attachments.",
+    "Forced: At the beginning of each resource phase, the engaged player discards 1 attachment he controls.",
+    "Shadow: Deal 1 damage to defending character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903003",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1xoqjb0Jsc_W_IUdSApZ4tKbfuccsCKSW&export=download&confirm=t",
+    "sha256": "d4f0dcc7bff164123c1a5ecaf5a00cead114f272cbb64194ddf6db48f193b094"
+   },
+   "lines": [
+    "Hinder. Cannot have attachments.",
+    "While Blocking Huorn is engaged with a player, it adds its Threat to the staging area.",
+    "Shadow: Put Blocking Huorn into play engaged with you."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903004",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1a8csyoB0tceR27aXpqPtGD3ZZPEVeKVs&export=download&confirm=t",
+    "sha256": "2a04828e761263d514e84a11a552539624ccfe83e08858209f2ba6189260e29c"
+   },
+   "lines": [
+    "Hinder. Cannot have attachments.",
+    "Forced: At the beginning of each resource phase, the engaged player exhausts a hero he controls.",
+    "Shadow: Attacking enemy cannot take damage until the end of the round."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903005",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1K7x39xSxtMVfGcPJGG9e_pC9F3lrc_6U&export=download&confirm=t",
+    "sha256": "21ee49df2aa0175dbe55b9f04b6062773d0ea78e24ba966ae67d3f562bfc02ef"
+   },
+   "lines": [
+    "While Tangled Forest is in the staging area, it gains: 'Forced: After any amount of progress is removed from the current quest, assign X damage among characters in play. X is the number of progress just removed. This ability does not stack with other copies of Tangled Forest.'"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903006",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1cprPP5SXCTWhmVdX1mYp5uCdSQMbhrq6&export=download&confirm=t",
+    "sha256": "dfb8c4619239aab3f23e7eddbf7cf4cf267f28bb47ca88d9d3511557a29dd036"
+   },
+   "lines": [
+    "While Entwood is in the staging area, each Huorn enemy in the staging area gains: 'Immune to player card effects.'",
+    "Travel: The first player engages the highest engagement cost Huorn enemy in the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903007",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1awativXFQTQvyFmsU78Sf0LEh0Ff4CRR&export=download&confirm=t",
+    "sha256": "88a104068ec83d9349d61e4df1287c97cafc46056de490247c0fcdb02b79ad7e"
+   },
+   "lines": [
+    "While Dark Corner of Fangorn is in the staging area, each Huorn enemy loses the hinder keyword.",
+    "Forced: After Dark Corner of Fangorn becomes the active location, each engaged Huorn enemy makes an immediate attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903008",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Wf4SHPyfMyBnYR9e5D4fyX8P7n9Jfyej&export=download&confirm=t",
+    "sha256": "de0abb7e14419a9efc944d986d082b8c08e894cb4d351b7c00985b78cf79569b"
+   },
+   "lines": [
+    "When Revealed: Either remove 6 progress from the current quest, or remove 1 time counter from the current quest.",
+    "Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, remove all progress from the current quest."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "903009",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1WPz11ItDZoom7-lfBYxS0imU4WmgQMEs&export=download&confirm=t",
+    "sha256": "04d7e827423ffc19685f5679ae1d691c85235c2b34d52ecb061980806c7a9bd3"
+   },
+   "lines": [
+    "When Revealed: If Mugash is attached to a hero, deal 2 damage to that hero. If Mugash is not attached to a hero, Fangorn's Anger gains surge and doomed 2.",
+    "Shadow: After this attack, if Mugash is attached to a hero, attacking enemy engages the player who controls that hero."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }
