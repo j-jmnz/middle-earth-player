@@ -152,3 +152,12 @@ describe("903502:A:3 the Bodyguard's Shadow lasts until the end of the phase", (
     expect(flagged(expireModifiers(state, ["endOfPhase"]), attacker, "cannotTakeDamage")).toBe(false);
   });
 });
+
+describe("903506:A:1 and the end of the phase", () => {
+  it("903506:A:1 the +1 Threat ends at the end of the phase: the damaged location is back to its printed Threat", () => {
+    const t = at({ staging: ["place"], deck: ["f0", "f0"], phase: "Quest" });
+    const done = resolveRecords(t.state, t.ctx, HATEFUL, "whenRevealed", undefined).state;
+    expect(threatOf(done, t, "place")).toBe(3);
+    expect(threatOf(expireModifiers(done, ["endOfPhase"]), t, "place")).toBe(2);
+  });
+});

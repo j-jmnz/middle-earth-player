@@ -1,5 +1,5 @@
 // Rules: rm.raven-deck, rm.time-x, faq.reveal-and-add, faq.lasting-effects, faq.cancel-encounter-effect, rr.forced, rr.cannot, rr.first-player, rr.defending-player, rr.shadow-effects, rr.effects, rr.cancel, rr.lasting-effects (data/rules/entries.json).
-import { describe, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { expireModifiers, flagged, type ScenarioState } from "../../../rules/core/state.ts";
 import { announce, answer, attack, cardSpecs, damageOn, defend, drew, flag, handCount, resourcesOn, reveal, stagingThreat, window, zone, type Row } from "../../../../test/harness/card-spec.ts";
@@ -99,5 +99,14 @@ describe("903608:A:1 Gathering Forces cannot be canceled while a player holds 5 
   lineSpec("903608:A:1", "with 5 cards in a hand the effect cannot be canceled, and with 4 the cancel is offered", (effects) => {
     expect(canceled(3, { effects })).toBe(true);
     expect(canceled(4, { effects })).toBe(false);
+  });
+});
+
+describe("903607:A:1 and the end of the round", () => {
+  it("903607:A:1 the raise of the staging area's Threat ends at the end of the round", () => {
+    const t = at({ hand: ["filler", "filler"], deckOf: FILLERS, deck: ["f0"], phase: "Quest" });
+    const done = resolveRecords(t.state, t.ctx, TALISMAN, "whenRevealed", undefined).state;
+    expect(sumThreat(done, t)).toBe(3);
+    expect(sumThreat(expireModifiers(done, ["endOfRound"]), t)).toBe(0);
   });
 });

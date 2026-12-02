@@ -7,7 +7,7 @@ import { settle } from "../../../rules/engine/machine.ts";
 import { queueEvent } from "../../../rules/windows/queue.ts";
 import { legalIntents } from "../../../rules/engine/legal.ts";
 import { moveCard } from "../../../rules/core/zones.ts";
-import { announce, answer, attack, cardSpecs, committed, damageOn, defend, flag, handCount, resourcesOn, reveal, stat, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, cardSpecs, committed, damageOn, defend, flag, handCount, resolve, resourcesOn, reveal, stat, threat, zone, type Row } from "../../../../test/harness/card-spec.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { fightEnemy, finish, idOf, resolveRecords, revealFromTop, run, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 
@@ -21,6 +21,7 @@ const MEADOW = "903404";
 const PEAT_BOG = "903405";
 const QUICKSAND = "903406";
 const STENCH = "903407";
+const STAGE_TWO = "903408";
 const STAGE_THREE = "903409";
 const MARSH_DWELLER = "08103";
 const FINGER = "08107";
@@ -29,6 +30,8 @@ const BOG = "08109";
 const STAGE = "08098";
 
 const ROWS: readonly Row[] = [
+  { line: "903403:A:1", name: "it cannot have attachments", layout: { staging: [MOSQUITOES] }, act: [], expect: flag(MOSQUITOES, "cannotHaveAttachments") },
+  { line: "903408:A:1", name: "When Revealed: each player raises his threat by 1", layout: { stage: STAGE_TWO, side: "A", seats: 2, threat: [28, 30] }, act: resolve(STAGE_TWO, "whenRevealed"), expect: [threat(29), threat(31, 1)] },
   { line: "903402:A:1", name: "Forced: after it engages you, you discard a damaged character you control", layout: { engaged: [ADDER], play: [{ code: "ally", seat: 0, damage: 1 }, { code: "ally", seat: 0 }] }, act: announce("engaged", ADDER), expect: zone("ally", "discard") },
   { line: "903402:A:2", name: "Forced: after the players advance to a quest stage it returns from the engagement to the staging area", layout: { engaged: [ADDER] }, act: announce("afterStageRevealed"), expect: zone(ADDER, "staging") },
   { line: "903404:A:1", name: "Forced: in the staging area, after time counters come off the current quest, 2 damage is healed from each Creature enemy in play", layout: { stage: STAGE, staging: [MEADOW], engaged: [{ code: ADDER, seat: 0, damage: 4 }] }, act: announce("timeCountersRemoved"), expect: damageOn(ADDER, 2) },
@@ -142,5 +145,15 @@ describe("903409:B:3 no When Revealed or Shadow effect of a treachery card can b
   lineSpec("903409:B:3", "while Lost in the Swanfleet (the Nightmare stage 3) is current no Response cancels the When Revealed effect of a treachery, and on another stage 3 it is offered", (effects) => {
     expect(canceled("08098", { effects })).toBe(true);
     expect(canceled(STAGE_THREE, { effects })).toBe(false);
+  });
+});
+
+describe("903407:A:1 and the end of the phase", () => {
+  it("903407:A:1 the +1 Threat ends at the end of the phase: the staged location is back to its printed Threat", () => {
+    const t = tableFromLayout("the-nin-in-eilph", { staging: [BOG], discard: [EYOT], deck: ["f0"], phase: "Quest" });
+    const done = resolveRecords(t.state, t.ctx, STENCH, "whenRevealed", undefined).state;
+    expect(modifiedStat(done, done.cards[idOf(done, BOG)]!, "threat", t.cards)).toBe(2);
+    const ended = expireModifiers(done, ["endOfPhase"]);
+    expect(modifiedStat(ended, ended.cards[idOf(ended, BOG)]!, "threat", t.cards)).toBe(1);
   });
 });

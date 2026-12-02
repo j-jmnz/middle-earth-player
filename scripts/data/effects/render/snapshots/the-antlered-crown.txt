@@ -376,7 +376,7 @@ Scenario piles that place cards with no record (staging: 08155 Raven War-camp; a
         - 1 time counter come off the locations in play (staging area and active location) that hold some, the first player choosing the location one counter at a time (a single location is taken without asking), stopping when none is left; a location whose last counter goes hears it
       * option "return" (only if the attacking enemy is not in the staging area):
         - when the attack in progress ends:
-          - return the attacking enemy to the staging area
+          - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
 
 ## 903607 Raven Talisman
 
