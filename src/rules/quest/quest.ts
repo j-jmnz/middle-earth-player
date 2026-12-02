@@ -27,7 +27,6 @@ import { capMainOnly, noteQuestPlaced, questRoom } from "../families/caves/progr
 import { noteStageCapPlaced, stageCapRoom } from "../families/mordor/stage-cap.ts";
 import { mainQuestBlocked } from "../families/haradrim/track.ts";
 import { noteQuestPhase, overflowWaits } from "../families/wizardry/progress.ts";
-import { leftoverToChosen } from "../families/pelargir/leftover.ts";
 import { attachedStageFrom, branchFrom, holdStage, reached as reachedStage } from "../families/quest/branch.ts";
 import { leaveStage, nextInOrder, randomStageFrom } from "../families/wilderland/random-stage.ts";
 import { stagedCommitted } from "../families/pelargir/committed.ts";
@@ -215,9 +214,7 @@ export function placeQuestProgress(
   // The active locations take it first (rr.active-location; two in The Ring Goes South stage 4); the players divide it between Fisherman's Dock and the other (families/smaug/split.ts).
   const placedOn = askSplit(state, amount, cards, steps) ?? placeOnActive(state, amount, cards, steps);
   let { state: next, remaining } = placedOn;
-  if (remaining > 0) ({ state: next, remaining } = progressFirstLocations(next, remaining, cards, steps, questing));
-  // The Osgiliath Nightmare setup card sends what the active location could not take to the location the players chose (families/pelargir/leftover.ts); inert unless its flag is held.
-  if (remaining > 0) ({ state: next, remaining } = leftoverToChosen(state, next, remaining, cards, steps, questing));
+  if (remaining > 0) ({ state: next, remaining } = progressFirstLocations(next, remaining, cards, steps, questing, state));
   const onSide = currentSideQuest(next) != null; // the progress goes on the side quest, so the stage's replacements below read none (mec108.side-quests-in-play)
   // The stage's own replacements: discards, rescues, an event its record hears, Assault (quest/progress-replaced.ts).
   if (remaining > 0 && !onSide) ({ state: next, remaining } = replaceStageProgress(next, remaining, questing));

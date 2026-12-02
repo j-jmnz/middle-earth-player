@@ -11,7 +11,7 @@ import { alcaronLoss } from "./ending.ts";
 import { actForDestroyedController, announceAddedToStaging, controlSweep, controlledTravelCost, controlledTravelReach, loseControlOfLocation, takeControlOfLocation, towerSecond } from "./location-control.ts";
 import { discardHiddenCard, hiddenAmount, takeHiddenCard, takeHiddenUnpayable } from "./hidden.ts";
 import { gainControlOfSelf, hiddenSweep, holdUnderStage } from "./hidden-sweep.ts";
-import { removeHeroesFromQuest, takeHiddenCountOf, takeSourceAsHidden, turnThenTakeHidden } from "./hidden-nightmare.ts";
+import { removeHeroesFromQuest, takeHiddenCountOf, takeSourceAsHidden, turnThenTakeHidden } from "./nightmare/hidden.ts";
 import { discardResolved, turnHiddenCard, turnHiddenCards } from "./hidden-turn.ts";
 import { inOwnSurgeChain } from "./surge-chain.ts";
 import { undefendedAnnounced } from "./undefended.ts";

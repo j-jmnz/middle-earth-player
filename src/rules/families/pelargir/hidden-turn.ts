@@ -19,7 +19,7 @@ import { dealShadowTo } from "../defense/shadow.ts";
 import { effectData } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 import { hiddenIds, randomHidden, unhide } from "./hidden.ts";
-import { announceTurnedCards, announceTurnedEnemy } from "./hidden-nightmare.ts";
+import { announceTurnedCards, announceTurnedEnemy } from "./nightmare/hidden.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 

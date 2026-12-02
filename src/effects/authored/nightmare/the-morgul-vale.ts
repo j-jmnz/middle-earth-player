@@ -28,7 +28,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     { id: "902703:forced:1", cardCode: "902703", lines: ["902703:A:1"], timing: "forced", trigger: "endOfRound", condition: { kind: "sourceIn", zone: "staging" }, instructions: [PLACE(1)] },
     { id: "902703:shadow:1", cardCode: "902703", lines: ["902703:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "defense", amount: 3, until: "endOfPhase", target: "attacker" }] },
 
-    // 902704 Sentry of the White Bridge. A:1: its Threat and quest points are the tokens on To the Tower (as The White Bridge). A:2 (Shadow): +1 Attack; once the attack has dealt its damage, a character it destroyed puts 1 progress on To the Tower.
+    // 902704 Sentry of the White Bridge. A:1: its Threat and Attack are the tokens on To the Tower, read live. A:2 (Shadow): +1 Attack; once the attack has dealt its damage, a character it destroyed puts 1 progress on To the Tower.
     {
       id: "902704:constant:1",
       cardCode: "902704",
@@ -36,7 +36,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       timing: "constant",
       instructions: [
         { verb: "ModifyStat", stat: "threat", amount: TOKENS, until: "whileSourceInPlay", target: "self" },
-        { verb: "ModifyStat", stat: "questPoints", amount: TOKENS, until: "whileSourceInPlay", target: "self" },
+        { verb: "ModifyStat", stat: "attack", amount: TOKENS, until: "whileSourceInPlay", target: "self" },
       ],
     },
     {
@@ -76,7 +76,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       cardCode: "902706",
       lines: ["902706:A:2"],
       timing: "shadow",
-      instructions: [{ verb: "Choose", who: "actor", options: [{ id: "place", requires: { kind: "undefended", is: false }, instructions: [PLACE(1)] }, { id: "undefended", requires: { kind: "undefended", is: false }, instructions: [{ verb: "ConsiderUndefended" }] }] }],
+      instructions: [{ verb: "Choose", who: "actor", options: [{ id: "place", requires: { kind: "all", conditions: [{ kind: "undefended", is: false }, { kind: "count", pick: { type: "objective", control: "any", names: [TOWER], staging: true }, min: 1 }] }, instructions: [PLACE(1)] }, { id: "undefended", requires: { kind: "undefended", is: false }, instructions: [{ verb: "ConsiderUndefended" }] }] }],
     },
 
     // 902707 White-flowered Fields. A:1: at the end of the round each player, the first player first, either exhausts a hero he controls or places 1 progress on To the Tower; a player with no ready hero can only place it. A:2 (Shadow): the attacker returns to the staging area after the attack.

@@ -4,7 +4,7 @@ import { withCopies } from "../reprint.ts";
 
 // The Blood of Gondor Nightmare (deck 9026, data/printed/nightmare.json). The setup card gives each player a hidden card and bars the win until The Cross-roads and Black Númenorean lie in the victory display (the stage's advance is barred meanwhile, as Overseer Maurûl's
 // card does); side B is the recipe the build applies (its lines are inert). Hidden cards are the scenario's own (families/pelargir/hidden.ts); the Nightmare cards add the triggers `hiddenTurned` and `hiddenCardsTurned`, the verbs TakeSourceAsHidden and TurnThenTakeHidden and the flags `own`
-// and `markTreachery` of TurnHiddenCard (families/pelargir/hidden-nightmare.ts, hidden-turn.ts). The readings are in docs/scenarios/against-the-shadow/the-blood-of-gondor.md (Nightmare).
+// and `markTreachery` of TurnHiddenCard (families/pelargir/nightmare/hidden.ts, hidden-turn.ts). The readings are in docs/scenarios/against-the-shadow/the-blood-of-gondor.md (Nightmare).
 // Rules: ats.hidden-cards, ats.hidden-cards-turn-faceup, faq.blood-of-gondor-hidden-cards, faq.additional-attacks, rr.forced, rr.then, rr.doomed-x, rr.winning-the-game, rr.victory, rr.replacement-effects, rr.defending-player (data/rules/entries.json).
 const CROSSROADS = "06123";
 const NUMENOREAN = "902602";
@@ -18,8 +18,8 @@ const MY_HIDDEN = { hidden: "own" } as const;
 
 export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
   [
-    // 902601 setup card. A:2: each player takes 1 hidden card. A:3: while the last stage is current and The Cross-roads or Black Númenorean is not in the victory display, the stage cannot advance, so the players cannot win.
-    { id: "902601:setup:1", cardCode: "902601", lines: ["902601:A:2"], timing: "setup", instructions: [EACH_PLAYER([TAKE])] },
+    // 902601 setup card. A:2: each player takes 1 hidden card, the first player first, once the piles are dealt. A:3: while the last stage is current and The Cross-roads or Black Númenorean is not in the victory display, the stage cannot advance, so the players cannot win.
+    { id: "902601:setup:1", cardCode: "902601", lines: ["902601:A:2"], timing: "setup", instructions: [{ verb: "TakeHiddenCard", who: "eachPlayer" }] },
     {
       id: "902601:constant:1",
       cardCode: "902601",

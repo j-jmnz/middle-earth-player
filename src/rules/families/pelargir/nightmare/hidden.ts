@@ -1,22 +1,22 @@
 // Rules: ats.hidden-cards, ats.hidden-cards-turn-faceup, faq.blood-of-gondor-hidden-cards, rr.replacement-effects, rr.damage (data/rules/entries.json); ledger lines 902603:A:1, 902603:A:2, 902604:A:2, 902606:A:1, 902608:A:1.
 // The Blood of Gondor Nightmare's hidden-card pieces: the announcements of a hidden turn, a card taken as a hidden card from play and the turn-all-then-retake of Sudden Onslaught.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction } from "../../../../catalog/boundary.ts";
 
-import type { EngineStep } from "../../core/intents.ts";
-import { gameReads } from "../../core/game-reads.ts";
-import { shuffleIds } from "../../core/seed.ts";
-import { livingSeats, updateCard, type ScenarioState } from "../../core/state.ts";
-import { moveCard } from "../../core/zones.ts";
-import type { ReduceContext } from "../../interpret/interpret.ts";
-import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
-import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
-import { printedOf } from "../../core/printed.ts";
-import { patchTop } from "../../windows/windows.ts";
-import { queueEvent } from "../../windows/queue.ts";
-import { effectData, leavePlay } from "../encounter/moves.ts";
-import type { Focus } from "../index.ts";
-import { hiddenIds, takeHidden } from "./hidden.ts";
-import { turnHiddenCards } from "./hidden-turn.ts";
+import type { EngineStep } from "../../../core/intents.ts";
+import { gameReads } from "../../../core/game-reads.ts";
+import { shuffleIds } from "../../../core/seed.ts";
+import { livingSeats, updateCard, type ScenarioState } from "../../../core/state.ts";
+import { moveCard } from "../../../core/zones.ts";
+import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
+import { frameScope, resolveAmount } from "../../../interpret/amounts.ts";
+import { printedOf } from "../../../core/printed.ts";
+import { patchTop } from "../../../windows/windows.ts";
+import { queueEvent } from "../../../windows/queue.ts";
+import { effectData, leavePlay } from "../../encounter/moves.ts";
+import type { Focus } from "../../index.ts";
+import { hiddenIds, takeHidden } from "../hidden.ts";
+import { turnHiddenCards } from "../hidden-turn.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 

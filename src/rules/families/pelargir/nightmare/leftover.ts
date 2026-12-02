@@ -1,11 +1,11 @@
 // Rules: rr.explored, rr.active-location, rr.step-3-4 (data/rules/entries.json); ledger line 902501:A:3.
 // Assault on Osgiliath Nightmare: "remaining progress made beyond the active location's quest points is placed on the chosen location". The Response puts the flag `leftoverProgressHere` on the chosen location until the end of the phase; the quest's
 // placement (rules/quest/quest.ts placeQuestProgress) offers the progress that the active location could not take, from questing, to this card before the current quest.
-import type { EngineStep } from "../../core/intents.ts";
-import { ruleCause } from "../../core/cause.ts";
-import { destroyCard, modifiedStat } from "../../core/keywords.ts";
-import type { PrintedCard } from "../../core/printed.ts";
-import { flagged, inPlay, updateCard, type ScenarioState } from "../../core/state.ts";
+import type { EngineStep } from "../../../core/intents.ts";
+import { ruleCause } from "../../../core/cause.ts";
+import { destroyCard, modifiedStat } from "../../../core/keywords.ts";
+import type { PrintedCard } from "../../../core/printed.ts";
+import { flagged, inPlay, updateCard, type ScenarioState } from "../../../core/state.ts";
 
 /**
  * The progress left over from questing goes on the location the players chose, when the flag is held and an active location was in play before the placement. Returns `remaining` unchanged otherwise.

@@ -6,7 +6,7 @@ import type { AmountExpr, Instruction } from "../../../catalog/boundary.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { shuffleIds } from "../../core/seed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { updateCard } from "../../core/state.ts";
+import { livingSeats, updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { AmountScope } from "../../interpret/amounts.ts";
 import { reshuffleDiscard, seatFor } from "../../interpret/verbs.ts";
@@ -46,6 +46,7 @@ export function takeHidden(state: ScenarioState, seat: number, amount: number, s
 
 /** TakeHiddenCard: the acting player (or the first player) takes the top cards of the encounter deck as hidden cards, unseen and not revealed (hidden.taken-not-revealed). */
 export function takeHiddenCard(state: ScenarioState, instruction: Verb<"TakeHiddenCard">, focus: Focus, steps: EngineStep[]): ScenarioState {
+  if (instruction.who === "eachPlayer") return livingSeats(state).reduce((next, seat) => takeHidden(next, seat, instruction.amount ?? 1, steps), state);
   const seat = seatFor(state, instruction.who, focus.seat);
   return state.seats[seat]?.eliminated ? state : takeHidden(state, seat, instruction.amount ?? 1, steps);
 }
