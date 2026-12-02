@@ -46,6 +46,16 @@ describe("the settings search on the web", () => {
     expect(searchSettings("pictures fog", COMPUTER)).not.toContainEqual(saves);
   });
 
+  it("draws no Check for new versions row in the web app, and no Keep screen awake row without the Screen Wake Lock", () => {
+    expect(web.rowsFor(["checkUpdates", "awake"], COMPUTER)).toEqual(["checkUpdates", "awake"]);
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+    vi.stubGlobal("navigator", {});
+    expect(web.rowsFor(["checkUpdates", "awake", "music"], { ...COMPUTER, music: true })).toEqual(["music"]);
+    vi.stubGlobal("navigator", { wakeLock: {} });
+    expect(web.rowsFor(["checkUpdates", "awake"], COMPUTER)).toEqual(["awake"]);
+    vi.unstubAllGlobals();
+  });
+
   it("never lists Stop other audio, whatever the pointer", () => {
     const phoneLike: SettingsPlatform = { ...COMPUTER, computer: false, sounds: true, music: true };
     expect(web.shown("stopOtherAudio", phoneLike)).toBe(false);

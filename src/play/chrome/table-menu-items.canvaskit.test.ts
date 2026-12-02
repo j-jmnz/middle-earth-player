@@ -1,0 +1,20 @@
+import { describe, expect, it } from "vitest";
+
+import { menuItems } from "./table-menu-items.canvaskit.ts";
+
+const nav = { backLabel: "Path", backAccessibilityLabel: "Back to the path" };
+
+describe("table menu rows on the web and the desktop", () => {
+  it("puts Keyboard shortcuts before Table settings", () => {
+    const rows = menuItems(nav);
+    expect(rows.map((row) => row.id)).toEqual(["log", "rules", "booklet", "setup", "keys", "settings", "debug", "resign", "leave"]);
+    expect(rows[4]).toMatchObject({ testID: "keys-open", label: "Keyboard shortcuts", accessibilityHint: "Shows the list of the table's keys", icon: null });
+    expect(rows[4]?.tone).toBeUndefined();
+  });
+
+  it("keeps its place when other rows are left out, and leaves it out when asked", () => {
+    expect(menuItems(nav, ["booklet", "setup", "debug"], "0.5.0", 2).map((row) => row.id)).toEqual(["update", "log", "setAside", "rules", "keys", "settings", "resign", "leave"]);
+    expect(menuItems(nav, ["settings"]).map((row) => row.id)).toEqual(["log", "rules", "booklet", "setup", "keys", "debug", "resign", "leave"]);
+    expect(menuItems(nav, ["keys"]).some((row) => row.id === "keys")).toBe(false);
+  });
+});
