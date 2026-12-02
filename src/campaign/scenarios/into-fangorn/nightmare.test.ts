@@ -129,3 +129,10 @@ describe("Fangorn's Anger reads Mugash once (903009:A:1, 903009:A:2)", () => {
     expect(engagedCodes(fought.run.state, 0)).toContain("f0");
   });
 });
+
+describe("Wicked Huorn's shadow lasts until the end of the round (903004:A:3)", () => {
+  it("903004:A:3 the attacker cannot take damage until the end of the round: one modifier that lasts to the end of the round", () => {
+    const fought = fightEnemy(table, WICKED, "f3", { engaged: ["f3"] } as Layout, { undefended: true });
+    expect(fought.run.state.modifiers.filter((modifier) => modifier.stat === "cannotTakeDamage").map((modifier) => modifier.until)).toEqual(["endOfRound"]);
+  });
+});

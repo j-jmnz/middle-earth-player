@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { announce, answer, attack, cardSpecs, count, damageOn, defend, exhausted, flag, handCount, resourcesOn, reveal, stat, window, zone, type Row } from "../../../../test/harness/card-spec.ts";
-import { fight, idOf, opened, resolveRecords, revealFromTop, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { fight, fightEnemy, idOf, opened, resolveRecords, revealFromTop, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { pileOf } from "../../../rules/core/piles.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
@@ -110,5 +110,21 @@ describe("Methedras Lookout takes a counter itself (902903:A:1)", () => {
 
   it("902903:A:1 it removes nothing when it is engaged instead of in the staging area", () => {
     expect(counters({ engaged: [LOOKOUT] })).toBe(counters({}));
+  });
+});
+
+describe("Shadow effects that last until the end of the round (902907:A:2, 902909:A:2)", () => {
+  const lasting = (shadow: string, stat: string) => {
+    const fought = fightEnemy((layout: Layout) => tableFromLayout(ID, layout), shadow, "f3", { engaged: ["f3"] } as Layout, { undefended: true });
+    return fought.run.state.modifiers.filter((modifier) => modifier.stat === stat);
+  };
+
+  it("902907:A:2 the +3 Attack and +3 Defense on the attacker last until the end of the round and no longer: each is one modifier that the end of the round clears", () => {
+    expect(lasting(CUNNING, "attack").map((modifier) => modifier.until)).toEqual(["endOfRound"]);
+    expect(lasting(CUNNING, "defense").map((modifier) => modifier.until)).toEqual(["endOfRound"]);
+  });
+
+  it("902909:A:2 the attacker cannot take damage until the end of the round, and the bar is a single modifier read live", () => {
+    expect(lasting(RAGE, "cannotTakeDamage").map((modifier) => modifier.until)).toEqual(["endOfRound"]);
   });
 });
