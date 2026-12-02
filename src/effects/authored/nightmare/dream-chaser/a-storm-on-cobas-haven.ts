@@ -109,7 +109,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     cardCode: "905306",
     lines: ["905306:A:2"],
     timing: "shadow",
-    instructions: [{ verb: "AfterAttack", when: { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", isGuard: true } }, instructions: [{ verb: "ReturnToStaging", target: { kind: "attacker" } }] }],
+    instructions: [{ verb: "AfterAttack", when: { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", isGuard: true } }, instructions: [{ verb: "ReturnToStaging", target: { kind: "self" } }] }],
   },
 
   // 905307 Sea-wall. A:1: +2 Threat and +2 quest points for each objective guarded by an encounter card, read live. A:2 (Shadow): the attacking enemy gets +1 Attack for each such objective until the end of the attack.
