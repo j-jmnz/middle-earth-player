@@ -13,8 +13,8 @@ export const GLYPH = { cell: 6, gap: 1.5 } as const;
 export function PlaceGlyph({ mark, surface }: { mark: PlaceMark; surface: "night" | "paper" }) {
   const t = useTableTokens();
   const s = useUiScale();
-  const lit = glyphCells(mark);
-  const here = mark.from ? glyphCells(mark.from) : null;
+  const lit = glyphCells(mark, mark.cols);
+  const here = mark.from ? glyphCells(mark.from, mark.cols) : null;
   const dim = withAlphaHex(surface === "night" ? t.bone : t.ink, 0.22);
   return (
     <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={{ gap: GLYPH.gap * s }}>

@@ -1,7 +1,7 @@
 // Rules: dcce.island-map, dcce.exploration, dcce.uncharted (data/rules/entries.json). The Island Map as the table shows it (docs/design-system-table.md, The Island Map): a chip in the top bar and a reading panel, both drawn from
 // one readout of the game. Pure, so a test reads it. Nothing here changes the game, and nothing here says what lies on the facedown side of a location: a location lying Uncharted side up is "Lost Island" (or, in the
 // Temple column, "Temple of the Deceived") and nothing else, as the staging area and the card preview show it (shown-name.ts).
-import { islandOf, TEMPLE_COLUMN, COLS, ROWS } from "../../rules/families/island/map.ts";
+import { colsOf, islandOf, COLS, ROWS } from "../../rules/families/island/map.ts";
 import { islandMayTravel } from "../../rules/families/island/travel.ts";
 import { questPointsOf } from "../../rules/quest/quest.ts";
 import type { PrintedCard } from "../../rules/core/printed.ts";
@@ -39,6 +39,8 @@ export type IslandCell = {
 
 export type IslandReadout = {
   cells: readonly IslandCell[];
+  // The columns of the map: five, or six on the Nightmare map of the Temple of the Deceived (the Temple column is the last).
+  cols: number;
   active: IslandCell | null;
   // How many locations are in the staging area.
   staging: number;
@@ -65,11 +67,12 @@ const progressWords = (progress: number, points: number | null): string => (poin
 export function islandReadout(game: ScenarioState, cards: ReadonlyMap<string, PrintedCard>): IslandReadout | null {
   const island = islandOf(game);
   if (!island) return null;
+  const cols = colsOf(island);
   const cells = island.cells.map((id, at): IslandCell => {
     const card = game.cards[id];
-    const row = Math.floor(at / COLS);
-    const col = at % COLS;
-    const temple = col === TEMPLE_COLUMN;
+    const row = Math.floor(at / cols);
+    const col = at % cols;
+    const temple = col === cols - 1;
     const state: IslandState = id === game.activeLocation ? "active" : card?.face === "B" ? "covered" : island.explored?.includes(id) ? "explored" : "revealed";
     const next = card?.zone === "staging";
     const printed = card ? cards.get(card.code) : undefined;
@@ -89,7 +92,7 @@ export function islandReadout(game: ScenarioState, cards: ReadonlyMap<string, Pr
     return { id, row, col, state, next, temple, secret, name, progress, points, words };
   });
   const active = cells.find((cell) => cell.state === "active") ?? null;
-  return { cells, active, staging: cells.filter((cell) => cell.next).length, mayTravel: islandMayTravel(game, cards), covered: cells.filter((cell) => cell.state === "covered").length, explored: cells.filter((cell) => cell.state === "explored").length };
+  return { cells, cols, active, staging: cells.filter((cell) => cell.next).length, mayTravel: islandMayTravel(game, cards), covered: cells.filter((cell) => cell.state === "covered").length, explored: cells.filter((cell) => cell.state === "explored").length };
 }
 
 /** What the chip says: "Island Map, active: row 2, column 1, Cursed Temple, 3 locations in staging, 2 of 15 explored, the players may not travel yet". */
@@ -114,7 +117,7 @@ export function standingWords(readout: IslandReadout): string {
   const active = readout.active;
   if (!active) return "No location is active yet.";
   const need = active.points == null ? "" : active.progress >= active.points ? " It is full: the players may travel from it." : ` It needs ${active.points - active.progress} more progress before the players can travel from it.`;
-  const columns = TEMPLE_COLUMN - active.col;
+  const columns = readout.cols - 1 - active.col;
   const temple = columns > 0 ? ` The Temple is ${columns} ${columns === 1 ? "column" : "columns"} to the right.` : " The marker is in the Temple column.";
   return `The marker is on ${active.name} (${place(active.row, active.col)}).${need}${temple}`;
 }
@@ -191,21 +194,21 @@ function legendHeight(w: number, s: number): number {
 }
 
 /**
- * The size of a tile in a panel `width` wide and at most `maxHeight` tall (screen points, less the "Choice waiting" line while a choice is open), at UI scale `s`: five across, three down, every tile at least
+ * The size of a tile in a panel `width` wide and at most `maxHeight` tall (screen points, less the "Choice waiting" line while a choice is open), at UI scale `s`: `cols` across (five, or six on the Nightmare map), three down, every tile at least
  * a thumb (touch(s, 44)) wide and tall, as large as the room allows. `standing` is the sentence under the marker's place, counted for the room the words need. The words stand beside the grid when the panel is wide
  * enough, else under it; the header's and the words' heights are counted from their type sizes, not guessed.
  */
-export function islandFit(width: number, maxHeight: number, s: number, standing = ""): IslandFit {
+export function islandFit(width: number, maxHeight: number, s: number, standing = "", cols: number = COLS): IslandFit {
   const gap = TILE_GAP * s;
   const inner = width - 2 * PANEL_PAD * s;
   const floor = touch(s, 44);
   const head = (FRAME_V + HEADER) * s;
   const label = TEMPLE_LABEL_H * s;
   const wordsHeight = (w: number): number => textHeight(standing.length, w, 15, 20, s) + TEXT_GAP * s + legendHeight(w, s);
-  const grid = (tileW: number, tileH: number) => ({ gridW: COLS * tileW + (COLS - 1) * gap, gridH: ROWS * tileH + (ROWS - 1) * gap });
+  const grid = (tileW: number, tileH: number) => ({ gridW: cols * tileW + (cols - 1) * gap, gridH: ROWS * tileH + (ROWS - 1) * gap });
   const down = (spent: number): number => (maxHeight - spent - label - (ROWS - 1) * gap) / ROWS;
   // Beside the grid: the largest tile that leaves the words their room and the panel its height.
-  for (let tileW = Math.min(TILE_MAX * s, (inner - (COLS - 1) * gap - SIDE_GAP * s - SIDE_MIN * s) / COLS); tileW >= floor; tileW -= 1) {
+  for (let tileW = Math.min(TILE_MAX * s, (inner - (cols - 1) * gap - SIDE_GAP * s - SIDE_MIN * s) / cols); tileW >= floor; tileW -= 1) {
     const tileH = Math.min(tileW * 1.1, down(head));
     if (tileH < floor) break;
     const { gridW, gridH } = grid(tileW, tileH);
@@ -213,7 +216,7 @@ export function islandFit(width: number, maxHeight: number, s: number, standing 
     if (Math.max(gridH + label, wordsHeight(textW)) + head <= maxHeight + 0.5) return { tileW, tileH, gap, gridW, gridH, layout: "beside", textW, fits: true };
   }
   // Under the grid: the words take the grid's width and the height it leaves.
-  const tileW = Math.max(0, Math.min((inner - (COLS - 1) * gap) / COLS, TILE_MAX * s));
+  const tileW = Math.max(0, Math.min((inner - (cols - 1) * gap) / cols, TILE_MAX * s));
   // A narrow panel wraps the count of explored locations under the title: one more line.
   const spent = head + 16 * s + TEXT_GAP * s + wordsHeight(inner);
   const tileH = Math.max(0, Math.min(tileW * 1.1, down(spent)));
@@ -231,5 +234,5 @@ export function islandFit(width: number, maxHeight: number, s: number, standing 
 
 /** The chip's mini grid: five cells across and three down, each a small square, drawn inside a 44 pt target. */
 export const CHIP = { cell: 7, gap: 2, pad: 6 } as const;
-export const chipWidth = (): number => COLS * CHIP.cell + (COLS - 1) * CHIP.gap + 2 * CHIP.pad;
+export const chipWidth = (cols: number = COLS): number => cols * CHIP.cell + (cols - 1) * CHIP.gap + 2 * CHIP.pad;
 export const chipHeight = (): number => ROWS * CHIP.cell + (ROWS - 1) * CHIP.gap + 2 * CHIP.pad;

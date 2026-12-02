@@ -9,6 +9,7 @@ import type { ReduceContext, ScenarioState } from "../../src/rules/engine/reduce
 import { attachmentTargets } from "../../src/rules/player/planning.ts";
 import { holdCaptive } from "../../src/rules/families/captives/index.ts";
 import { guardWith } from "../../src/rules/families/objectives/guard.ts";
+import { setActive } from "../../src/rules/families/island/map.ts";
 import { syncConstants } from "../../src/rules/interpret/constants.ts";
 import { markSideQuests } from "../../src/rules/families/wilderland/night-quest.ts";
 import { markProgressNoted } from "../../src/rules/families/angmar/progress.ts";
@@ -125,6 +126,8 @@ export type Layout = {
   controlled?: readonly string[];
   // Other zones that hold a list of cards (a second deck, a named pile); a seat's out-of-play deck (To Catch an Orc) lies facedown.
   piles?: Partial<Record<PileZone, readonly Entry[]>>;
+  // The Island Map of Dream-chaser: the cells row by row (fifteen in five columns, eighteen in six, the Nightmare map of the Temple of the Deceived), the indexes of those that lie Uncharted side up, the index of the active one, the explored ones and the progress on a cell [index, progress].
+  island?: { cells: readonly string[]; covered?: readonly number[]; at: number; explored?: readonly number[]; progress?: readonly (readonly [number, number])[] };
 };
 
 const seatOf = (item: Placed): number => (typeof item === "object" && "seat" in item ? item.seat : 0);
@@ -327,8 +330,26 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
     const spawned = spawn(state, code, { zone: "staging" });
     state = takeControlOfLocation(spawned.state, { verb: "TakeControlOfLocation", card: "self" }, { seat: spawned.state.firstPlayer, sourceId: spawned.id }, ctx);
   }
+  if (layout.island) state = withIsland(state, layout.island, cards);
   if (options.round != null) state = { ...state, round: options.round };
   return { state: syncConstants(state, ctx), ctx, hero: first.id, hero2: secondHero.id, seat1Hero, definition, cards };
+}
+
+// The Island Map of a layout: every cell spawned on the map (a covered one on its Uncharted side, B), the map and its explored cells noted as the Setup leaves them, then the active location set.
+function withIsland(initial: ScenarioState, island: NonNullable<Layout["island"]>, cards: ReadonlyMap<string, PrintedCard>): ScenarioState {
+  let state = initial;
+  const double = [...cards.values()].filter((printed) => printed.keywords.uncharted).map((printed) => printed.code);
+  state = { ...state, uncharted: { deck: [], codes: double } };
+  const ids: string[] = [];
+  island.cells.forEach((code, at) => {
+    const spawned = spawn(state, code, { zone: "islandMap" }, island.covered?.includes(at) ? "B" : "A");
+    state = spawned.state;
+    ids.push(spawned.id);
+  });
+  const uncharted = state.uncharted;
+  if (uncharted) state = { ...state, uncharted: { ...uncharted, island: { cells: ids, ...(ids.length === 18 ? { cols: 6 } : {}), ...(island.explored ? { explored: island.explored.flatMap((at) => (ids[at] ? [ids[at]] : [])) } : {}) } } };
+  for (const [at, progress] of island.progress ?? []) if (ids[at]) state = updateCard(state, ids[at], { progress });
+  return setActive(state, ids[island.at]);
 }
 
 /** The codes (sorted) of the cards that the first card of `code` in `made` can be attached to, with the first seat acting. */

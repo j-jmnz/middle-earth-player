@@ -1,7 +1,7 @@
 // Rules: dcce.grapple, dcce.ship-objectives, dcce.ship-enemies, rr.replacement-effects, rr.step-6-4-3, rr.shadow-effects, rr.cannot, rr.effects, rr.in-play-and-out-of-play, rr.travel, faq.additional-attacks (data/rules/entries.json).
 // The Thing in the Depths Nightmare deck (9050) on the scenario's scene of plain-number heroes (test/scenarios/the-thing-in-the-depths/scene.ts): a test for each record, titled with its printed line, run again without the
 // records of the line (it must fail). Lines: 905001:A:3, 905001:A:4, 905002:A:2, 905003:A:2, 905004:A:1, 905004:A:2, 905005:A:2, 905005:A:3, 905006:A:2, 905006:A:3, 905007:A:2, 905007:A:3, 905008:A:1, 905008:A:2.
-import { beforeAll, expect } from "vitest";
+import { beforeAll, describe, expect } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
@@ -87,17 +87,19 @@ lineSpec("905002:A:2", "Travel: 2 resources on Captain Sahír, in play or out of
   expect(resources(traveled({ victory: [CODES.sahir] }), CODES.sahir)).toBe(2);
 });
 
-lineSpec("905003:A:2", "Forced: an enemy detached from Aft Cabin gets +3 Defense until the end of the round, and again no more after it; an enemy detached from another location gets nothing", (effects) => {
-  const defense = (state: ScenarioState) => modifiedStat(state, card(state, "creature")!, "defense", world.cards);
-  const travel = (to: string) => {
-    const made = make(effects, "905003:A:2", { phase: "Travel", hand: ["filler"], staging: [N.aft, "ship-place"], grappled: [["creature", to]] });
-    return { made, state: finish(send(start(made.state), { type: "Travel", locationId: idOf(made.state, to) }, made.ctx), made.ctx).state };
-  };
-  const base = modifiedStat(make(effects, "905003:A:2", { engaged: ["creature"] }).state, card(make(effects, "905003:A:2", { engaged: ["creature"] }).state, "creature")!, "defense", world.cards);
-  const detached = travel(N.aft);
-  expect(defense(detached.state)).toBe(base + 3);
-  expect(defense(endRefresh(detached.made, detached.state))).toBe(base);
-  expect(defense(travel("ship-place").state)).toBe(base);
+describe("905003:A:2 an enemy detached from Aft Cabin keeps +3 Defense until the end of the round and no longer after it", () => {
+  lineSpec("905003:A:2", "Forced: an enemy detached from Aft Cabin gets +3 Defense until the end of the round, and again no more after it; an enemy detached from another location gets nothing", (effects) => {
+    const defense = (state: ScenarioState) => modifiedStat(state, card(state, "creature")!, "defense", world.cards);
+    const travel = (to: string) => {
+      const made = make(effects, "905003:A:2", { phase: "Travel", hand: ["filler"], staging: [N.aft, "ship-place"], grappled: [["creature", to]] });
+      return { made, state: finish(send(start(made.state), { type: "Travel", locationId: idOf(made.state, to) }, made.ctx), made.ctx).state };
+    };
+    const base = modifiedStat(make(effects, "905003:A:2", { engaged: ["creature"] }).state, card(make(effects, "905003:A:2", { engaged: ["creature"] }).state, "creature")!, "defense", world.cards);
+    const detached = travel(N.aft);
+    expect(defense(detached.state)).toBe(base + 3);
+    expect(defense(endRefresh(detached.made, detached.state))).toBe(base);
+    expect(defense(travel("ship-place").state)).toBe(base);
+  });
 });
 
 lineSpec("905004:A:1", "When Revealed: each character with 1 or less Willpower is exhausted, then each hero and objective ally that is still ready loses all its resources", (effects) => {

@@ -217,16 +217,16 @@ export function headingCompact(bar: number, others: number, scale = 1, center = 
 
 /** The chip's width: its 5 × 3 grid with the padding, 4 pt each side of the target, and the word "Map" with its 6 pt gap (label size) unless it is compact. */
 export const MAP_WORD_W = Math.ceil(3 * LABEL_EM * LABEL_SIZE);
-export function mapChipWidth(compact: boolean): number {
-  return 8 + COLS * CHIP.cell + (COLS - 1) * CHIP.gap + 2 * CHIP.pad + (compact ? 0 : DIAL_LABEL_GAP + MAP_WORD_W);
+export function mapChipWidth(compact: boolean, cols: number = COLS): number {
+  return 8 + cols * CHIP.cell + (cols - 1) * CHIP.gap + 2 * CHIP.pad + (compact ? 0 : DIAL_LABEL_GAP + MAP_WORD_W);
 }
 
 /**
  * Whether the chip drops its word "Map": when the dials, with the chip at its full width, would make the left zone scroll. `others` is the width of the dials row without the chip and the gap before it, in screen
  * points; the answer does not depend on the chip's own current width, so it cannot flip back and forth.
  */
-export function chipCompact(bar: number, others: number, scale = 1, center = bar / 2): boolean {
-  return barZones(bar, others + (DIAL_GAP + mapChipWidth(false)) * scale, scale, center).scroll;
+export function chipCompact(bar: number, others: number, scale = 1, center = bar / 2, cols: number = COLS): boolean {
+  return barZones(bar, others + (DIAL_GAP + mapChipWidth(false, cols)) * scale, scale, center).scroll;
 }
 
 /**

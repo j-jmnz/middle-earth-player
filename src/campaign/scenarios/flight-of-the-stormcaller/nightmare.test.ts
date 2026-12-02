@@ -1,7 +1,7 @@
 // Rules: dcce.stormcallers-area, dcce.stormcallers-area-stages, dcce.heading, dcce.sailing-tests, dcce.boarding, dcce.ship-objectives, dcce.ship-enemies, rr.damage, rr.cannot, rr.effects, rr.travel, rr.shadow-effects, rr.lasting-effects (data/rules/entries.json).
 // The Flight of the Stormcaller Nightmare deck (9049) on the scenario's scene of plain-number heroes (test/scenarios/flight-of-the-stormcaller/scene.ts): a test for each record, titled with its printed line, run again without the
 // records of the line (it must fail). Lines: 904901:A:2, 904902:A:1, 904903:A:1, 904903:A:2, 904903:A:3, 904904:A:1, 904904:A:2, 904905:A:1, 904905:A:2, 904906:A:1, 904906:A:2, 904907:A:2, 904907:A:3, 904908:A:1, 904908:A:2.
-import { beforeAll, expect } from "vitest";
+import { beforeAll, describe, expect } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { definePrinted } from "../../../rules/core/printed.ts";
@@ -189,14 +189,16 @@ const attacksBy = (fight: ReturnType<typeof flightFight>, enemy: string): number
 };
 const shadowsOn = (state: ScenarioState, id: string): number => Object.values(state.cards).filter((held) => held.zone === "shadow" && held.host === id).length;
 
-lineSpec("904907:A:2", "When Revealed: 1 shadow card to each Ship enemy in play (engaged, staging, Stormcaller's area) and no shadow effect can be canceled until the end of the round, and again after the round has ended", (effects) => {
-  const made = make(effects, "904907:A:2", { engaged: ["ship"], staging: ["ship"], area: ["ship"], deck: ["f0", "f0", "f0", "f0", "f0"] });
-  const state = revealedTop(made, N.dark);
-  for (const id of idsOf(state, "ship")) expect([state.cards[id]?.zone, shadowsOn(state, id)], id).toEqual([state.cards[id]?.zone, 1]);
-  expect(flagged(state, "table", "allShadowsUncancelable")).toBe(true);
-  const later = flightNextRound(made, state);
-  expect(later.round).toBeGreaterThan(state.round);
-  expect(flagged(later, "table", "allShadowsUncancelable")).toBe(false);
+describe("904907:A:2 the shadow effects stay uncancelable until the end of the round and no longer after it, and each Ship enemy is dealt its shadow card once", () => {
+  lineSpec("904907:A:2", "When Revealed: 1 shadow card to each Ship enemy in play (engaged, staging, Stormcaller's area) and no shadow effect can be canceled until the end of the round, and again after the round has ended", (effects) => {
+    const made = make(effects, "904907:A:2", { engaged: ["ship"], staging: ["ship"], area: ["ship"], deck: ["f0", "f0", "f0", "f0", "f0"] });
+    const state = revealedTop(made, N.dark);
+    for (const id of idsOf(state, "ship")) expect([state.cards[id]?.zone, shadowsOn(state, id)], id).toEqual([state.cards[id]?.zone, 1]);
+    expect(flagged(state, "table", "allShadowsUncancelable")).toBe(true);
+    const later = flightNextRound(made, state);
+    expect(later.round).toBeGreaterThan(state.round);
+    expect(flagged(later, "table", "allShadowsUncancelable")).toBe(false);
+  });
 });
 
 lineSpec("904907:A:3", "Shadow: the attacking enemy makes an additional attack after this one", (effects) => {

@@ -2,7 +2,7 @@
 // The Temple of the Deceived Nightmare deck (9051) on the scenario's scene of plain-number heroes (test/scenarios/temple-of-the-deceived/scene.ts), on the Island Map of six columns: a test for each record, titled with its
 // printed line, run again without the records of the line (it must fail). Lines: 905102:A:1, 905102:B:2, 905102:B:3, 905102:B:4, 905103:B:2, 905103:B:3, 905103:B:4, 905104:A:1, 905104:A:2, 905104:B:2, 905104:B:3, 905104:B:4,
 // 905105:A:1, 905105:A:2, 905106:A:2, 905106:A:3, 905108:A:1, 905108:A:2, 905109:A:2. The map layout is in src/campaign/nightmare-temple-map.test.ts (905101:A:2).
-import { beforeAll, expect } from "vitest";
+import { beforeAll, describe, expect } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
@@ -180,26 +180,28 @@ const revealedWhole = (made: TempleTable, code: string): ScenarioState => {
   return finish({ state: revealFromTop(made.state, made.ctx, code, steps).state, steps }, made.ctx).state;
 };
 
-lineSpec("905108:A:1", "When Revealed: until the end of the round each Undead enemy gets +X Attack and +X Defense, X fixed when it resolves (the active location moving later changes nothing, an Undead enemy entering play this round gets it too), and it is gone again at the end of the round", (effects) => {
-  // The active location at index 8 has two locations to its left in its row.
-  const made = make(effects, "905108:A:1", { at: 8, engaged: ["undead"], deck: ["f0", "f0"], hand: [] });
-  const base = (state: ScenarioState, id: string, stat: "attack" | "defense") => modifiedStat(state, state.cards[id]!, stat, world.cards);
-  const before = [base(made.state, idOf(made.state, "undead"), "attack"), base(made.state, idOf(made.state, "undead"), "defense")];
-  const state = revealedWhole(made, "905108");
-  const undead = idOf(state, "undead");
-  expect([base(state, undead, "attack"), base(state, undead, "defense")]).toEqual([before[0]! + 2, before[1]! + 2]);
-  // No surge for X of 2: the card under it stays in the deck.
-  expect(state.encounterDeck).toHaveLength(2);
-  // The active location moves to index 7 (X would be 1 now): the bonus stays 2.
-  const moved = syncConstants(setActive(state, made.cells[7]), made.ctx);
-  expect(base(moved, undead, "attack")).toBe(before[0]! + 2);
-  // An Undead enemy that enters play afterwards gets +2 as well.
-  const late = spawn(state, "undead", { zone: "staging" });
-  const lateSynced = syncConstants(late.state, made.ctx);
-  expect(base(lateSynced, late.id, "attack")).toBe(before[0]! + 2);
-  // At the end of the round it is gone.
-  const later = finish({ state: settle({ ...state, ...opening("Refresh") }, made.ctx, []), steps: [] }, made.ctx).state;
-  expect(base(later, idOf(later, "undead"), "attack")).toBe(before[0]);
+describe("905108:A:1 Undead enemies keep +X Attack and +X Defense until the end of the round and no longer after it", () => {
+  lineSpec("905108:A:1", "When Revealed: until the end of the round each Undead enemy gets +X Attack and +X Defense, X fixed when it resolves (the active location moving later changes nothing, an Undead enemy entering play this round gets it too), and it is gone again at the end of the round", (effects) => {
+    // The active location at index 8 has two locations to its left in its row.
+    const made = make(effects, "905108:A:1", { at: 8, engaged: ["undead"], deck: ["f0", "f0"], hand: [] });
+    const base = (state: ScenarioState, id: string, stat: "attack" | "defense") => modifiedStat(state, state.cards[id]!, stat, world.cards);
+    const before = [base(made.state, idOf(made.state, "undead"), "attack"), base(made.state, idOf(made.state, "undead"), "defense")];
+    const state = revealedWhole(made, "905108");
+    const undead = idOf(state, "undead");
+    expect([base(state, undead, "attack"), base(state, undead, "defense")]).toEqual([before[0]! + 2, before[1]! + 2]);
+    // No surge for X of 2: the card under it stays in the deck.
+    expect(state.encounterDeck).toHaveLength(2);
+    // The active location moves to index 7 (X would be 1 now): the bonus stays 2.
+    const moved = syncConstants(setActive(state, made.cells[7]), made.ctx);
+    expect(base(moved, undead, "attack")).toBe(before[0]! + 2);
+    // An Undead enemy that enters play afterwards gets +2 as well.
+    const late = spawn(state, "undead", { zone: "staging" });
+    const lateSynced = syncConstants(late.state, made.ctx);
+    expect(base(lateSynced, late.id, "attack")).toBe(before[0]! + 2);
+    // At the end of the round it is gone.
+    const later = finish({ state: settle({ ...state, ...opening("Refresh") }, made.ctx, []), steps: [] }, made.ctx).state;
+    expect(base(later, idOf(later, "undead"), "attack")).toBe(before[0]);
+  });
 });
 
 lineSpec("905108:A:1", "When Revealed: with X of 0 or 1 Call of the Curse gains surge (another card is revealed), with X of 2 or more it does not", (effects) => {
