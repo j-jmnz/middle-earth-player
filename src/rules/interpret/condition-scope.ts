@@ -20,6 +20,8 @@ export type Scope = {
   byPlayerCard?: boolean;
   // The engagement a Forced effect answers was from the staging area (kept only in a game with ships).
   fromStaging?: boolean;
+  // The event is a location flipped over "as if it were active" (FlipUnchartedAsActive): its Forced effects read the active-location condition as met.
+  asActive?: boolean;
   exhaustedToDefend?: boolean;
   // The seat the event a Response answers happened to.
   eventSeat?: number | null;

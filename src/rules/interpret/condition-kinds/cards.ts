@@ -21,7 +21,7 @@ function sourceIn(state: ScenarioState, sourceId: string | null, zone: "activeLo
 }
 
 export const cardHandlers = {
-  sourceIn: (state, condition, scope) => sourceIn(state, scope.sourceId, condition.zone),
+  sourceIn: (state, condition, scope) => sourceIn(state, scope.sourceId, condition.zone) || (condition.zone === "activeLocation" && scope.asActive === true && scope.sourceId != null && scope.sourceId === scope.subject),
   otherLocationInPlay: (state, _condition, scope, ctx) =>
     [...state.staging, state.activeLocation, state.secondActiveLocation].some(
       (id) => id != null && id !== scope.sourceId && printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "location",

@@ -26,6 +26,7 @@ import { damageBarred, undefendedExtras } from "../families/defense/damage.ts";
 import { exhaustedToDefend, markDefender, moreDefenders, staysReadyToDefend } from "../families/defense/defenders.ts";
 import { holdAttack, queueHeard } from "../families/defense/listen.ts";
 import { awaitStrike, backAfter, declareStrike, endStrike } from "../families/attack/flow.ts";
+import { heard } from "../families/attack/events.ts";
 import { flightAttackBarred } from "../families/attack/flight.ts";
 import { countsDefense, rangedAttack, struck } from "../families/attack/strike.ts";
 import { attackStatOf, placeAttackDamage } from "../families/pelargir/stage-attack.ts";
@@ -359,7 +360,9 @@ export function applyPlayerAttack(
     if (!flagged(next, attackerId, "noExhaustAttack")) next = exhaustAnnounced(next, attackerId, ctx);
     next = queueEvent(next, { trigger: "declaredAttacker", seat, cardId: attackerId, other: enemyId });
   }
-  const declared: ScenarioState = announceEnemyAttacked(declareStrike(next, { seat, enemyId, attackerIds: [...attackerIds], ...backAfter(state.window, enemyId) }), seat, enemyId, attackerIds, ctx);
+  const announced: ScenarioState = announceEnemyAttacked(declareStrike(next, { seat, enemyId, attackerIds: [...attackerIds], ...backAfter(state.window, enemyId) }), seat, enemyId, attackerIds, ctx);
+  // "After attackers are declared during an attack against ~" (904709:A:1): the enemy hears it once, the first player acting for it, only in a game with a card that hears it.
+  const declared: ScenarioState = heard(announced, ctx, "attackersDeclared") ? queueEvent(announced, { trigger: "attackersDeclared", seat: announced.firstPlayer, cardId: enemyId }) : announced;
   // 6.8.1: the attack and its attackers are declared; an action window comes before its strength and damage. The Responses to
   // the declaration ("After ~ is declared as an attacker") resolve before them either way (families/attack/flow.ts).
   return playerAttackWindow(declared, ctx, "strike") ?? awaitStrike(declared, ctx) ?? continueStrike(declared, ctx, steps);

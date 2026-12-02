@@ -83,12 +83,26 @@ const VERBS = [
   // "The players, as a group, must remove characters with a total of at least X Willpower from the quest" (11075:A:1): the first player removes committed characters of any
   // player, one at a time, until their Willpower adds up to `amount` or none is left (`left` is engine use: the Willpower still to remove).
   z.strictObject({ verb: z.literal("RemoveWillpowerFromQuest"), amount: positiveAmountSchema, left: z.number().int().min(0).optional(), ...when }),
+  // "Choose an Uncharted location in the staging area and flip it over. If it has a Forced effect, resolve it as if that location were active. If it does not have a Forced effect, switch it with the active location, if able" (904712:A:1, Nightmare):
+  // the last picked Lost Island turns to its real side and loses its progress; when that side has a Forced effect for being flipped over, it resolves as if the location were active (the event carries `asActive`), else the card becomes the active location and the
+  // one that was active returns to the staging area (nothing moves with no active location).
+  z.strictObject({ verb: z.literal("FlipUnchartedAsActive"), ...when }),
+  // "Choose and remove characters from the attack until only X or fewer characters are attacking, where X is the looked-at card's printed cost" (904709:A:1, Nightmare): the card a LookAtBottom looked at is the last picked card; X is its printed cost (0 for a card with none, rr.the-letter-x); the first player removes
+  // attackers of the attack in progress one at a time, who stay exhausted and do not ready. With no card looked at nothing is removed.
+  z.strictObject({ verb: z.literal("LimitAttackersToPickedCost"), ...when }),
+  // "Each player chooses and removes his characters from the quest until only X or fewer of his characters are questing, where X is the printed cost of the card that player discarded" (904711:A:1, Nightmare): the actor removes his committed characters one at a time, until the printed cost of
+  // the card DiscardBottom discarded (0 for a card with none) is all that is left; with nothing discarded nothing is removed. The ones removed stay exhausted.
+  z.strictObject({ verb: z.literal("RemoveCommittedToDiscardedCost"), ...when }),
 ] as const;
 
 const TRIGGERS = [
   // About a location: it was flipped over (FlipUncharted), now on its other side. "Forced: After Lush Jungle is flipped over while active" (the record's condition says
   // `sourceIn activeLocation`).
   "flippedOver",
+  // About a location: the players would travel to it, before the travel happens ("Forced: When the players would travel to Shrine to Morgoth", 904701:A:3, Nightmare). A Forced effect that hears it takes the place of the travel: the players choose a location again.
+  "wouldTravel",
+  // About an enemy: a player attack was declared against it with its attackers, before their strength is read ("Forced: After attackers are declared during an attack against Guardian of the Golden King", 904709:A:1). Announced only in a game whose cards hear it.
+  "attackersDeclared",
 ] as const;
 
 const FLAGS = [

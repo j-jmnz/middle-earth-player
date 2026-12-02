@@ -57,6 +57,7 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "the-three-trials": "the-ring-maker",
   "trouble-in-tharbad": "the-ring-maker",
   "voyage-across-belegaer": "dream-chaser",
+  "the-fate-of-numenor": "dream-chaser",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {
