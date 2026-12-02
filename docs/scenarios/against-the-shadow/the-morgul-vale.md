@@ -106,6 +106,19 @@ Against the Shadow part 9 (pack `TMV`, MEC23), standalone only, on Easy and Norm
 - `05061:A:2` (Power of Mordor and the Captains) (researched). The count includes To the Tower and the Captain in the staging area; those two are not shuffled into the deck (they cannot leave play or the staging area) and the reveals equal the count; set-aside cards are not counted. Not taken: the count leaves them out. Basis: `rr.cannot`; thread 126185 (jjeagle quoting Caleb) and the blog. Sources: https://ffg-forum-archive.entropicdreams.com/topic/126185-question-about-murzag https://visionofthepalantir.com/2018/05/07/the-morgul-vale/.
 - Mordor Elite (05056 to 05061) and Creatures of the Forest (05049 to 05051) (span-settled). Their rows are in `the-siege-of-cair-andros.md` and `into-ithilien.md`.
 
+## Nightmare
+
+The deck's records are in `src/effects/authored/nightmare/the-morgul-vale.ts`; the setup card puts 1 progress on To the Tower and side B is the recipe the build applies (`docs/scenarios/nightmare.md`, Nightmare).
+
+- `902702:A:1`, `902702:A:2`, `902702:A:3`, `902706:A:1`, `902705:A:2` (Captain enemies in play) (span-settled). "Each Captain enemy" and "in play" reach the staging area as well as the engaged enemies (`rr.in-play-and-out-of-play`). Not taken: only engaged Captains.
+- `902703:A:2` (until the end of the combat phase) (literal). A shadow effect resolves in the combat phase, so the bonus lasts to the end of that phase.
+- `902705:A:1` (who chooses the Captain) (recommended). The first player chooses the Captain enemy in play that is dealt Banks of Morgulduin; the card is dealt as the location leaves play explored, as Sinister Dungeon is (`101158:A:1`). With no Captain in play nothing happens and the location stays in the encounter discard pile. Not taken: each player chooses; the player who explored it chooses. Basis: `rr.first-player` (the first player has the final say); no source names the card (agent recommendation).
+- `902706:A:2` (already undefended) (recommended). As Morgul Sorcerer's shadow (`06149:A:2`): an attack that is already undefended asks for no token. Not taken: the token is placed anyway. Basis: the reading of `06149:A:2` above.
+- `902707:A:1` (a player with no ready hero) (recommended). A player cannot choose to exhaust a hero when he controls none that is ready, so he places 1 progress on To the Tower. Not taken: the choice is offered and does nothing. Basis: `rr.effects`; the reading of `06157:A:1` above (agent recommendation).
+- `902708:A:1` (X) (recommended). The progress goes on To the Tower first, then X is read as the Threat is added; the amount stays live to the end of the phase. Not taken: X counted before the token. Basis: the printed order of the sentences; agent recommendation.
+- `902709:A:1` (the damage) (recommended). The token is placed first and X counts it; each player assigns the damage among the heroes he controls, in player order, as he chooses (`AssignDamage`). Not taken: X before the token. Basis: the printed order; agent recommendation.
+- `902704:A:2`, `902709:A:2` (a destroyed character) (span-settled). Read once the attack has dealt its damage, once for the attack, as `06155:A:2`.
+
 ## Engine notes
 
 The new verbs and flags are in the family `pelargir` (`src/catalog/families/pelargir.ts`, `src/rules/families/pelargir/vale/` and the files of the family named below; the render templates are in `scripts/data/effects/render/families/pelargir.ts`).
