@@ -2,6 +2,7 @@
 //
 // The reads the combat, legal and damage files make for the Heirs of Númenor Nightmare decks: the excess damage that goes to a Ranger objective, the damage an attack must put on a chosen card, and the two archery flags (one character takes the damage until destroyed;
 // Battleground locations take it too). Only state and printed-card reads are imported, so those files can call it without a cycle; the verbs are in hon-verbs.ts.
+import { modifiedStat } from "../../core/modified-stat.ts";
 import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, inPlay } from "../../core/state.ts";
@@ -42,9 +43,17 @@ export function archeryFocused(state: ScenarioState): boolean {
   return state.modifiers.length > 0 && flagged(state, "table", "archeryFocus");
 }
 
-/** Why an archery assignment is refused under `archeryFocus`: it names more than one character with damage (a Battleground location may take its share too). Null when the assignment is allowed. */
+/**
+ * Why an archery assignment is refused under `archeryFocus`: a character that is not the last one named does not receive the damage it needs to be destroyed (a Battleground location may take its share too). The damage stays on a character until it is destroyed, so the points over the
+ * hit points of a character the assignment destroys go on to the next one. Null when the assignment is allowed.
+ */
 export function focusReason(state: ScenarioState, assignments: readonly { cardId: string; amount: number }[], cards: Cards): string | null {
   if (!archeryFocused(state)) return null;
   const onCharacters = assignments.filter((assignment) => assignment.amount > 0 && printedOf(cards, state.cards[assignment.cardId]?.code ?? "").type !== "location");
-  return onCharacters.length > 1 ? "Archery damage must stay on one character until it is destroyed" : null;
+  for (const assignment of onCharacters.slice(0, -1)) {
+    const card = state.cards[assignment.cardId];
+    const room = card ? modifiedStat(state, card, "hitPoints", cards) - card.damage : 0;
+    if (assignment.amount < room) return "Archery damage must stay on one character until it is destroyed";
+  }
+  return null;
 }
