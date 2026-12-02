@@ -13,10 +13,11 @@ import { webPrefsStore } from "../../browser/prefs";
 import { backupLine, localTime } from "../../browser/words";
 import { webAppBuild } from "../../nav/webapp";
 import { clearRestored, peekRestored, restoredLine } from "./backup-note";
+import { THIS_PLACE } from "./where";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./backup-run";
 
-const BACKUP_LINE = "Saves every campaign, game, deck and run on this computer to a file. It is made only when you ask, and it stays where you save it.";
-const RESTORE_LINE = "Replaces the campaigns, games, decks, runs and settings on this computer with the ones in a backup file. A file this version of the app cannot read is refused.";
+const BACKUP_LINE = `Saves every campaign, game, deck and run on ${THIS_PLACE} to a file. It is made only when you ask, and it stays where you save it.`;
+const RESTORE_LINE = `Replaces the campaigns, games, decks, runs and settings on ${THIS_PLACE} with the ones in a backup file. A file this version of the app cannot read is refused.`;
 
 // The web app keeps its saves in memory and copies them to storage (src/screens/data/web/memory-databases.ts), so the restored rows are in storage before the page goes.
 function reloadPage(): void {
@@ -79,9 +80,9 @@ export function BackupGroup() {
         {picked ? (
           <AskInPlace
             testID="app-settings-backup-ask"
-            sentence={`This replaces every campaign, game, deck, run and setting on this computer with the ones in ${picked.name}.`}
-            confirm={{ label: "Replace", testID: "app-settings-backup-confirm", accessibilityLabel: `Replace everything on this computer with ${picked.name}`, onPress: onRestore }}
-            keep={{ testID: "app-settings-backup-keep", accessibilityLabel: "Keep what is on this computer", onPress: () => setPicked(null) }}
+            sentence={`This replaces every campaign, game, deck, run and setting on ${THIS_PLACE} with the ones in ${picked.name}.`}
+            confirm={{ label: "Replace", testID: "app-settings-backup-confirm", accessibilityLabel: `Replace everything on ${THIS_PLACE} with ${picked.name}`, onPress: onRestore }}
+            keep={{ testID: "app-settings-backup-keep", accessibilityLabel: `Keep what is on ${THIS_PLACE}`, onPress: () => setPicked(null) }}
           />
         ) : (
           <View className="-mx-3 items-start">

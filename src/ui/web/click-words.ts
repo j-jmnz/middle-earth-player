@@ -4,6 +4,8 @@
 // (a screen reader's labels and hints keep the platform's words: "Double tap" is a screen reader's gesture).
 import type { ReactNode } from "react";
 
+import { fingerIsMain } from "./main-pointer";
+
 // The sentences whose gesture has no mouse twin by a plain swap come first: a double tap is a click (a mouse has no use for two), a hold is a right click, and a swipe has no click at all.
 // The dock's note for a hand with plays is the one line the folded dock holds at the smallest window (844 x 390), where the phone's words reach "or dr…": a mouse says it in 37 characters.
 const WORDS: readonly (readonly [RegExp, string])[] = [
@@ -24,13 +26,8 @@ export function clickWords(text: string): string {
   return said;
 }
 
-// The web app on a phone or a tablet is touched, not clicked: where the main pointer is a finger, the phone's own words stay (the desktop and the browser dev build keep the swap whatever the
-// screen). Read once, since the main pointer does not change under a page.
-let fingerFirst: boolean | null = null;
-function wordsStay(): boolean {
-  fingerFirst ??= process.env.EXPO_PUBLIC_WEBAPP === "1" && typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
-  return fingerFirst;
-}
+// The web app on a phone or a tablet is touched, not clicked: where the main pointer is a finger (main-pointer.ts), the phone's own words stay (the desktop and the browser dev build keep the swap whatever the screen).
+const wordsStay = fingerIsMain;
 
 /** A Text's children with every string worded for a mouse; a node that holds no such word is returned as it was (the same object, so nothing re-renders for it). */
 export function clickChildren(children: ReactNode): ReactNode {

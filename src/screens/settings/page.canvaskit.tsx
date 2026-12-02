@@ -1,11 +1,12 @@
 // A category's page of Settings on the web and the desktop: the phone's page.tsx (metro.config.js serves this file in its place on the web platform only, and it imports
 // the phone's by its own name), with a Keyboard section at the foot of Playing: Keyboard shortcuts, Key labels and the list of the table's keys (src/ui/web/key-prefs.ts,
-// play/chrome/web/shortcut-list.tsx; docs/design-system-table.md, Pointer and keys). The phone has no keys to set.
+// play/chrome/web/shortcut-list.tsx; docs/design-system-table.md, Pointer and keys), unless the web app's main pointer is a finger. The phone has no keys to set.
 import type { ComponentProps } from "react";
 import { View } from "react-native";
 import { useStore } from "zustand";
 
 import { Section } from "../kit/chrome";
+import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
 import { ShortcutList } from "../../play/chrome/web/shortcut-list";
 import { keyPrefs, type KeyPrefs } from "../../ui/web/key-prefs";
 import { SettingSwitch } from "../../ui/setting-switch";
@@ -34,7 +35,8 @@ function KeyboardSection() {
 }
 
 export function CategoryPage(props: ComponentProps<typeof PhoneCategoryPage>) {
-  if (props.id !== "playing") return <PhoneCategoryPage {...props} />;
+  // A phone or a tablet has no keys to set (SETTINGS_PLATFORM.computer follows the main pointer in the web app).
+  if (props.id !== "playing" || !SETTINGS_PLATFORM.computer) return <PhoneCategoryPage {...props} />;
   return (
     <View>
       <PhoneCategoryPage {...props} />

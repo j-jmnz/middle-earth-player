@@ -7,6 +7,7 @@ import { rememberRestored } from "./backup-note";
 import { downloadBytes } from "./backup-io";
 import { pickFile } from "../../../ui/web/pick-file";
 import { flushRuns } from "../../data/pending-runs";
+import { THIS_PLACE } from "./where";
 
 export type Say = { text: string; failed: boolean };
 
@@ -19,7 +20,7 @@ export async function backUp(user: ExpoSQLiteDatabase, now: Date): Promise<Say> 
     flushRuns();
     const name = backupFileName(now);
     downloadBytes(await exportBackup(user), name);
-    return { text: `${name} is ready to save. It holds every campaign, game, deck and run on this computer.`, failed: false };
+    return { text: `${name} is ready to save. It holds every campaign, game, deck and run on ${THIS_PLACE}.`, failed: false };
   } catch (error: unknown) {
     console.warn(`The backup was not made: ${error instanceof Error ? error.message : "unknown error"}`);
     return { text: "The backup could not be made.", failed: true };

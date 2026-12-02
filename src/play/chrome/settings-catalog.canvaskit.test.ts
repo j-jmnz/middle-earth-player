@@ -36,4 +36,20 @@ describe("the settings search on the web", () => {
     expect(searchSettings("sleep lock", COMPUTER).some((hit) => hit.kind === "setting" && hit.id === "awake")).toBe(true);
     vi.unstubAllGlobals();
   });
+
+  it("finds the Saves page by the pictures, install and storage words in the web app only", () => {
+    const saves = { kind: "category", id: "saves" };
+    expect(searchSettings("storage", COMPUTER)).toEqual([]);
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+    for (const query of ["pictures", "download", "offline", "storage", "install", "home screen", "Home Screen"]) expect(searchSettings(query, COMPUTER), query).toContainEqual(saves);
+    expect(searchSettings("backup", COMPUTER)).toContainEqual(saves);
+    expect(searchSettings("pictures fog", COMPUTER)).not.toContainEqual(saves);
+  });
+
+  it("never lists Stop other audio, whatever the pointer", () => {
+    const phoneLike: SettingsPlatform = { ...COMPUTER, computer: false, sounds: true, music: true };
+    expect(web.shown("stopOtherAudio", phoneLike)).toBe(false);
+    expect(web.rowsFor(["music", "stopOtherAudio"], phoneLike)).toEqual(["music"]);
+    expect(searchSettings("spotify", phoneLike).some((hit) => hit.kind === "setting" && hit.id === "stopOtherAudio")).toBe(false);
+  });
 });

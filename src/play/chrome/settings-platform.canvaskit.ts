@@ -5,17 +5,21 @@
 import type { SettingsPlatform } from "./settings-catalog.ts";
 import { MUSIC_BUNDLED } from "../../ui/sound/music.ts";
 import { SOUNDS_BUNDLED } from "../../ui/sound/sound.ts";
+import { fingerIsMain } from "../../ui/web/main-pointer.ts";
 
-export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: false, tableList: true, saves: true, computer: true, sounds: SOUNDS_BUNDLED, music: MUSIC_BUNDLED };
+// A computer, unless this is the web app on a phone or a tablet, whose main pointer is a finger and whose battery matters (ui/web/main-pointer.ts): there Settings says Save battery and the full Keep
+// screen awake line, and shows no Keyboard section. The desktop and the browser dev build are computers.
+export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: false, tableList: true, saves: true, computer: !fingerIsMain(), sounds: SOUNDS_BUNDLED, music: MUSIC_BUNDLED };
 
 // Table as a list, worded for a browser and the desktop app (the phone's line names TalkBack, VoiceOver and Switch Access): a screen reader a browser cannot detect and keyboard play.
 export const TABLE_LIST_DETAIL =
   "Lists the table's cards and choices as text, in place of the drawn table. Follow screen reader does it only while the app is told a screen reader is on; Always does it for a screen reader a browser cannot detect, for keyboard play, or if you prefer it.";
 
 /**
- * A detail line as a computer says it: it has no battery to spare, so the battery clauses are dropped, and it cannot hear another app's audio,
- * so the music does not wait for it (src/ui/sound/other-audio.ts).
+ * A detail line as the web says it: a page cannot hear another app's audio, so the music does not wait for it (src/ui/sound/other-audio.ts), and a computer has no battery to spare, so
+ * its battery clauses are dropped (a phone or a tablet keeps them).
  */
 export function platformLine(line: string): string {
-  return line.replace(/ (Off saves|Uses more) battery\./, "").replace(" It waits while other audio plays.", "");
+  const said = line.replace(" It waits while other audio plays.", "");
+  return SETTINGS_PLATFORM.computer ? said.replace(/ (Off saves|Uses more) battery\./, "") : said;
 }

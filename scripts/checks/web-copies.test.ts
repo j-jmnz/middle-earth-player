@@ -96,6 +96,17 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     ],
   },
   {
+    // The category list with Saves' own line in the web app (the header of home.canvaskit.tsx).
+    phone: "src/screens/settings/home.tsx",
+    web: "src/screens/settings/home.canvaskit.tsx",
+    from: "export function CategoryList(",
+    to: "  );\n}\n",
+    edits: [
+      ["  return (\n    <View testID=\"app-settings-categories\">", "  const steps = useStepsNeeded();\n  const prompt = useInstallPrompt();\n  const installShows = steps || prompt !== null;\n  return (\n    <View testID=\"app-settings-categories\">"],
+      ["detail={category.id === \"about\" ? aboutLine : categorySummary(category.id, settings, SETTINGS_PLATFORM)}", "detail={category.id === \"about\" ? aboutLine : category.id === \"saves\" && webAppBuild() ? savesSummary(installShows) : categorySummary(category.id, settings, SETTINGS_PLATFORM)}"],
+    ],
+  },
+  {
     // A scenario's scene that renders again when its file lands or goes (the header of art.canvaskit.tsx).
     phone: "src/screens/art/art.tsx",
     web: "src/screens/art/art.canvaskit.tsx",
