@@ -23,7 +23,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 906604 Langflood River. A:1: while it is in the staging area its stage takes at most 4 progress a round (the active location takes its share first). A:2: explored, it is added to the staging area to the left.
   { id: "906604:constant:1", cardCode: "906604", lines: ["906604:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "stageProgressCap", amount: 4, until: "whileSourceInPlay", target: "areaStage" }] },
-  { id: "906604:constant:2", cardCode: "906604", lines: ["906604:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "remembersArea", amount: 1, until: "whileSourceInPlay", target: "self" }] },
+  { id: "906604:constant:2", cardCode: "906604", lines: ["906604:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "remembersArea", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   { id: "906604:forced:1", cardCode: "906604", lines: ["906604:A:2"], timing: "forced", trigger: "leftPlay", subject: "self", condition: { kind: "subjectExplored" }, instructions: [{ verb: "MoveToLeftArea" }] },
 
   // 906605 Western Emyn Muil. A:1: while it is in the staging area each Uruk-hai enemy at its stage gets Toughness 1. A:2 (Travel): the traveling player engages the enemy in the staging area with the highest Toughness (the players cannot travel here with none).

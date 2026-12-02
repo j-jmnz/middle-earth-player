@@ -498,10 +498,10 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
   906604:constant:1: Constant
     only if this card is in the staging area
     - areaStage: stat stageProgressCap (no more than this much progress can be placed on this stage this round, whoever places it; 0 holds it shut; a side quest that is the current quest is not capped) 4, while this card is in play
-
-906604:A:2 (front): Forced: When Langflood River leaves play as an explored location, add it to the staging area to the left, if able.
   906604:constant:2: Constant
     - this card: stat remembersArea 1, while this card is in play
+
+906604:A:2 (front): Forced: When Langflood River leaves play as an explored location, add it to the staging area to the left, if able.
   906604:forced:1: Forced after a card leaves play (heard about this card)
     only if the card the event is about had enough progress to be explored
     who acts: the acting player is the player the event happened to (the first player when the event names no player)

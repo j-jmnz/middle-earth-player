@@ -1,7 +1,7 @@
 import type { Condition, Effect, PickSpec } from "../../../catalog/boundary.ts";
 
 // Journey in the Dark Nightmare (deck 9065, data/printed/nightmare.json). The setup card's A:1 (reminder) and its side B (the recipe) are inert. A:2 and A:3 are its constants: no hero leaves a discard pile (the table flag `heroesDiscardLocked`,
-// rules/families/nightmare/discard-lock.ts) and stage 3B cannot be defeated until The Balrog lies in the victory display. The new cards use the vocabulary of ../journey-in-the-dark.ts: Fiery Whip and Flaming Sword attach to The Balrog, set aside or in play
+// rules/families/nightmare/pick.ts) and stage 3B cannot be defeated until The Balrog lies in the victory display. The new cards use the vocabulary of ../journey-in-the-dark.ts: Fiery Whip and Flaming Sword attach to The Balrog, set aside or in play
 // (AttachSelfToNamed), and Archery 4 and Regenerate 4 are gained keywords (`archery`, `regenerate`). The readings are in docs/scenarios/fellowship-of-the-ring/journey-in-the-dark.md (Nightmare).
 // Rules: rr.cannot, rr.in-play-and-out-of-play, rr.when, rr.shadow-effects, rr.damage, rr.cost, rr.attachment-cards, rr.modifiers, mec109.archery, dwd.regenerate, faq.lasting-effects (data/rules/entries.json).
 const BALROG = "142044";

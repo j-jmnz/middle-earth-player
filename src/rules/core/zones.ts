@@ -159,9 +159,7 @@ function leaveActive(state: ScenarioState, id: string): ScenarioState {
     const seat = next.seats[index];
     if (seat?.active !== id) continue;
     const { active: _active, ...rest } = seat;
-    next = withSeat(next, index, rest);
-    // A card that must know which area it left (Langflood River, 906604:A:2) is stamped with it.
-    if (flagged(next, id, "remembersArea")) next = updateCard(next, id, { leftArea: index });
+    next = withSeat(flagged(next, id, "remembersArea") ? updateCard(next, id, { leftArea: index }) : next, index, rest);
   }
   return next;
 }
