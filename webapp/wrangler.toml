@@ -1,4 +1,5 @@
-# The web app's Worker and its static assets (docs/plans/pwa-iphone-ipad.md). Build first (pnpm webapp build), then deploy from this folder: npx wrangler deploy.
+# The web app's Worker and its static assets (docs/architecture.md, Web app). Build first (pnpm webapp build), then deploy with pnpm webapp deploy --target test|production, which runs
+# wrangler deploy from this folder (docs/releasing.md, Web app).
 name = "middle-earth-player"
 main = "worker.ts"
 compatibility_date = "2025-09-01"
@@ -12,12 +13,23 @@ binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "none"
 
-[observability]
-enabled = true
+# The files over Cloudflare's 25 MiB for a static asset (the Dream-chaser booklet), stored by SHA-256 and answered by worker.ts on the same origin. A binding is not inherited by an
+# environment, so each target names its own bucket: the test site's has no link to the permanent origin's. Both are separate from the asset mirror, which stays private.
+[[r2_buckets]]
+binding = "BIG_FILES"
+bucket_name = "ringsplayer-files-test"
 
-# The permanent origin, which holds every player's saves and never changes (docs/plans/pwa-iphone-ipad.md, Decisions for the user): npx wrangler deploy --env production.
+# No request logs: PRIVACY.md says the project keeps no record of who asked for what, and Workers Logs would hold each request's address and headers. `wrangler tail` still shows a live request.
+[observability]
+enabled = false
+
+# The permanent origin, which holds every player's saves and never changes (docs/agents/release-standards.md, Tags and releases): pnpm webapp deploy --target production.
 # A deploy with no --env goes to the workers.dev name, for a test.
 [env.production]
 name = "ringsplayer"
 workers_dev = false
 routes = [{ pattern = "ringsplayer.app", custom_domain = true }]
+
+[[env.production.r2_buckets]]
+binding = "BIG_FILES"
+bucket_name = "ringsplayer-files"

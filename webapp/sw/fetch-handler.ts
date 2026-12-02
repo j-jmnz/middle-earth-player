@@ -7,8 +7,21 @@ import { keyOf, kindOf } from "./kinds.ts";
 import { NOT_FOUND_KEY, pageFor } from "./pages.ts";
 import type { CacheLike, WorkerDeps } from "./store.ts";
 
-/** A whole file larger than this is not fetched in the background after a request for a part of it: Safari's audio asks for ranges of a loop, and pdf.js for parts of a booklet. */
+/** A whole file larger than this is not fetched in the background after a request for a part of it: Safari's audio asks for ranges of a loop. */
 export const BACKGROUND_FILL_LIMIT = 16 * 1024 * 1024;
+
+/**
+ * The same limit for a booklet. pdf.js reads a booklet by ranges, so a booklet the player opened is on the device afterwards only if the worker fetches the whole file once, in the
+ * background, after the first range: at most one more download of the file, which is 30 MB for the largest, and then it opens offline. The limit sits well above that file.
+ */
+export const BOOKLET_FILL_LIMIT = 64 * 1024 * 1024;
+
+const BOOKLETS = "assets/assets/booklets/";
+
+/** The largest whole file the worker fetches in the background after a range of the file at `key`. */
+export function fillLimitOf(key: string): number {
+  return key.startsWith(BOOKLETS) ? BOOKLET_FILL_LIMIT : BACKGROUND_FILL_LIMIT;
+}
 
 type Index = { shell: Set<string>; pages: Set<string>; files: Set<string> };
 const indexes = new WeakMap<SwConfig, Index>();
@@ -53,7 +66,7 @@ async function fill(key: string, config: SwConfig, deps: WorkerDeps): Promise<vo
   if (filling.has(key)) return;
   filling.add(key);
   try {
-    await keepWhole(await deps.fetch(urlOf(deps, key)), key, config, deps, BACKGROUND_FILL_LIMIT);
+    await keepWhole(await deps.fetch(urlOf(deps, key)), key, config, deps, fillLimitOf(key));
   } catch {
     // Offline: the part the page asked for was answered, or failed, by its own request.
   } finally {
@@ -67,7 +80,7 @@ async function fromFiles(key: string, request: Request, config: SwConfig, deps: 
   if (hit) return answer(hit, request, config.headers);
   const network = await deps.fetch(request);
   if (request.headers.has("range")) {
-    // The part goes to the page as the network answered it. The whole file is fetched once in the background when it is small enough (a loop, a booklet), so the next launch has it offline.
+    // The part goes to the page as the network answered it. The whole file is fetched once in the background when it is small enough (a loop; a booklet up to BOOKLET_FILL_LIMIT), so the next launch has it offline.
     if (network.status === 206) waitUntil(fill(key, config, deps));
     return network;
   }

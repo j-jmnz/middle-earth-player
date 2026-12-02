@@ -23,12 +23,11 @@ export function hashOf(content: Uint8Array): string {
 const byPath = (a: SiteFile, b: SiteFile) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
 /**
- * What the worker holds, from the export's files (`left` out: the files over Cloudflare's limit, which the site does not serve), sorted by path. Only a shell file is hashed
- * (`hash` reads it); a large file is named, and its name holds its hash.
+ * What the worker holds, from the export's files, sorted by path: a file over Cloudflare's asset limit is one of them, since the site serves it from R2 on the same origin. Only a
+ * shell file is hashed (`hash` reads it); a large file is named, and its name holds its hash.
  */
-export function planFiles(files: readonly SiteFile[], left: readonly SiteFile[], hash: (path: string) => string): { shell: ShellEntry[]; files: string[] } {
-  const skipped = new Set(left.map((file) => file.path));
-  const held = files.filter((file) => isHeld(file.path, WORKER_FILE) && !skipped.has(file.path)).sort(byPath);
+export function planFiles(files: readonly SiteFile[], hash: (path: string) => string): { shell: ShellEntry[]; files: string[] } {
+  const held = files.filter((file) => isHeld(file.path, WORKER_FILE)).sort(byPath);
   return {
     shell: held.filter((file) => kindOf(file.path) === "shell").map((file) => ({ path: file.path, hash: hash(file.path), size: file.size })),
     files: held.filter((file) => kindOf(file.path) === "files").map((file) => file.path),
@@ -69,10 +68,10 @@ export async function bundleWorker(): Promise<string> {
   return output.text;
 }
 
-/** Writes the worker into the export and returns what it holds. `files` is every file of the export now, `left` the ones the site does not serve. */
-export async function writeServiceWorker(dir: string, files: readonly SiteFile[], left: readonly SiteFile[], pages: readonly string[]): Promise<{ config: SwConfig; size: number }> {
+/** Writes the worker into the export and returns what it holds. `files` is every file of the export now. */
+export async function writeServiceWorker(dir: string, files: readonly SiteFile[], pages: readonly string[]): Promise<{ config: SwConfig; size: number }> {
   const code = await bundleWorker();
-  const config = configOf(code, planFiles(files, left, (file) => hashOf(readFileSync(path.join(dir, file)))), pages);
+  const config = configOf(code, planFiles(files, (file) => hashOf(readFileSync(path.join(dir, file)))), pages);
   const source = workerSource(code, config);
   writeFileSync(path.join(dir, WORKER_FILE), source);
   return { config, size: Buffer.byteLength(source) };

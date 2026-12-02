@@ -1,15 +1,18 @@
 // The web app's site on localhost the way Cloudflare serves it: a request that names a file of the export is answered from the files with the headers of `_headers` (headers-file.ts),
 // as Workers static assets answer it (`html_handling = "auto-trailing-slash"`); any other request runs the real Worker (webapp/worker.ts) over the same files, so a route with
-// a parameter and the 404 are the deploy's. `overlay` replaces or adds files at run time (the smoke's rebuilt worker). Used by `pnpm webapp smoke`.
+// a parameter and the 404 are the deploy's. A file named in `.assetsignore` (over Cloudflare's asset limit) is no asset: its path reaches the Worker, which answers it from a stand-in for the
+// R2 bucket over the same files (stand-in-bucket.ts). `overlay` replaces or adds files at run time (the smoke's rebuilt worker). Used by `pnpm webapp smoke`.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 
 import { contentType } from "../../desktop/serve.ts";
+import { BIG_FILES_PATH, parseBigFileList, type BigBucket } from "../../webapp/big-files.ts";
 import { parseRange } from "../../webapp/sw/range.ts";
 import worker from "../../webapp/worker.ts";
 import { headersFor, parseHeadersFile } from "./headers-file.ts";
+import { standInBucket } from "./stand-in-bucket.ts";
 
 /** Files to serve in place of, or beside, the export's: by path in the export, with no leading slash. */
 export type Bytes = Uint8Array<ArrayBuffer>;
@@ -43,9 +46,26 @@ export function createSite(dir: string, overlay: Overlay = new Map()): Site {
     return existsSync(at) && statSync(at).isFile() ? new Uint8Array(readFileSync(at)) : null;
   };
 
+  // The paths the deploy does not upload, as `.assetsignore` names them (`/path`, rooted at the export).
+  const ignored = (): Set<string> => new Set(new TextDecoder().decode(read(".assetsignore") ?? new Uint8Array()).split("\n").filter((line) => line.startsWith("/")).map((line) => line.slice(1)));
+
+  // The stand-in bucket over the export's list of big files, made once for each version of the list.
+  let bucket: { text: string; bucket: BigBucket } | null = null;
+  function bigFiles(): BigBucket {
+    const text = new TextDecoder().decode(read(BIG_FILES_PATH.slice(1)) ?? new Uint8Array());
+    if (bucket?.text !== text) {
+      const list = parseBigFileList(JSON.parse(text));
+      if (!list) throw new Error(`${BIG_FILES_PATH} is not a list of big files`);
+      bucket = { text, bucket: standInBucket(read, list) };
+    }
+    return bucket.bucket;
+  }
+  const assets = { fetch: (request: Request) => asset(request) };
+
   async function asset(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    const found = candidatesFor(url.pathname)?.find((file) => read(file) !== null);
+    const left = ignored();
+    const found = candidatesFor(url.pathname)?.find((file) => read(file) !== null && !left.has(file));
     if (!found) return new Response("Not found", { status: 404 });
     const body = read(found) as Bytes;
     const headers = headersFor(parseHeadersFile(new TextDecoder().decode(read("_headers") ?? new Uint8Array())), url.pathname);
@@ -68,7 +88,7 @@ export function createSite(dir: string, overlay: Overlay = new Map()): Site {
     async fetch(request) {
       const direct = await asset(request);
       if (direct.status !== 404) return direct;
-      return worker.fetch(request, { ASSETS: { fetch: asset } });
+      return worker.fetch(request, { ASSETS: assets, BIG_FILES: bigFiles() });
     },
   };
 }

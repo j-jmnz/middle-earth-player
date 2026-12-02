@@ -5,13 +5,16 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { candidatesFor, createSite, type Site } from "./asset-server.ts";
-import { headersFile } from "./site.ts";
+import { BIG_FILES_FILE, bigFileList, bigFilesText } from "./big-files.ts";
+import { assetsIgnore, headersFile } from "./site.ts";
+
+const BOOK = "assets/assets/booklets/book.x.pdf";
 
 let dir: string;
 let site: Site;
 const get = (route: string, headers: Record<string, string> = {}) => site.fetch(new Request(`http://localhost${route}`, { headers }));
 
-beforeAll(() => {
+beforeAll(async () => {
   dir = mkdtempSync(path.join(tmpdir(), "webapp-site-"));
   const files: Record<string, string> = {
     "index.html": "<home>",
@@ -23,12 +26,17 @@ beforeAll(() => {
     "_expo/dynamic-routes.json": JSON.stringify(["settings/[category].html", "table/[saveId].html"]),
     "_expo/static/js/web/entry-1.js": "run()",
     "loop.m4a": "0123456789",
+    [BOOK]: "%PDF-0123456789",
   };
   for (const [file, text] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     writeFileSync(path.join(dir, file), text);
   }
   writeFileSync(path.join(dir, "_headers"), headersFile(Object.keys(files)));
+  // The booklet is over the asset limit: left out of the upload, listed, and answered by the Worker from the stand-in bucket.
+  const large = [{ path: BOOK, size: 15 }];
+  writeFileSync(path.join(dir, ".assetsignore"), assetsIgnore([{ path: BOOK, size: 99_000_000 }]));
+  writeFileSync(path.join(dir, BIG_FILES_FILE), bigFilesText(await bigFileList(dir, large)));
   site = createSite(dir);
 });
 
@@ -71,6 +79,21 @@ describe("the site on localhost", () => {
     expect(part.headers.get("content-range")).toBe("bytes 2-4/10");
     expect(await part.text()).toBe("234");
     expect((await get("/loop.m4a", { range: "bytes=20-" })).status).toBe(416);
+  });
+
+  it("answers a file over the asset limit through the Worker from the bucket, with the site's headers and a range", async () => {
+    const whole = await get(`/${BOOK}`);
+    expect(whole.status).toBe(200);
+    expect(await whole.text()).toBe("%PDF-0123456789");
+    expect(whole.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(whole.headers.get("content-type")).toBe("application/pdf");
+    const part = await get(`/${BOOK}`, { range: "bytes=0-4" });
+    expect(part.status).toBe(206);
+    expect(part.headers.get("content-range")).toBe("bytes 0-4/15");
+    expect(await part.text()).toBe("%PDF-");
+    const head = await site.fetch(new Request(`http://localhost/${BOOK}`, { method: "HEAD" }));
+    expect(head.status).toBe(200);
+    expect(head.headers.get("content-length")).toBe("15");
   });
 
   it("serves an overlay file in place of the export's", async () => {

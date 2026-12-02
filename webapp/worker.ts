@@ -1,14 +1,19 @@
 // The web app's Worker (docs/plans/pwa-iphone-ipad.md, Cloudflare fit). Cloudflare answers a request that names a file of the export from the static assets, with the
 // headers of `_headers`, and never runs this code. It runs for the rest: a route with a parameter gets its page, and any other path the app's not-found page.
-// A Worker module exports its handlers and nothing else, so the path is in routes.ts.
+// A Worker module exports its handlers and nothing else, so the path is in routes.ts. A file over the asset limit is no asset: its path comes here too, and big-files.ts answers it from R2.
+import { BIG_FILES_PATH, bigFileResponse, findBigFile, parseBigFileList, type BigBucket, type BigFileList } from "./big-files.ts";
 import { assetPath, matchRoute, ROUTES_PATH } from "./routes.ts";
 
 export interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
+  /** The site's R2 bucket of the files over the asset limit (webapp/wrangler.toml, `r2_buckets`). */
+  BIG_FILES: BigBucket;
 }
 
-// One read for each isolate: a deploy starts new isolates, so the list is never older than the assets beside it.
-let pages: Promise<string[]> | null = null;
+// One read of each list for each isolate (a deploy starts new isolates, so a list is never older than the assets beside it), kept for the assets binding it was read through. A read
+// that failed is tried again by the next request.
+type Lists = { pages: Promise<string[]> | null; big: Promise<BigFileList> | null };
+const lists = new WeakMap<object, Lists>();
 
 async function loadPages(env: Env, origin: string): Promise<string[]> {
   const response = await env.ASSETS.fetch(new Request(new URL(ROUTES_PATH, origin)));
@@ -16,18 +21,37 @@ async function loadPages(env: Env, origin: string): Promise<string[]> {
   return (await response.json()) as string[];
 }
 
+async function loadBigFiles(env: Env, origin: string): Promise<BigFileList> {
+  const response = await env.ASSETS.fetch(new Request(new URL(BIG_FILES_PATH, origin)));
+  if (!response.ok) throw new Error(`${BIG_FILES_PATH}: ${response.status}`);
+  const list = parseBigFileList(await response.json());
+  if (!list) throw new Error(`${BIG_FILES_PATH} is not a list of this version`);
+  return list;
+}
+
+async function once<K extends keyof Lists>(env: Env, key: K, load: () => NonNullable<Lists[K]>): Promise<Awaited<NonNullable<Lists[K]>>> {
+  let held = lists.get(env.ASSETS);
+  if (!held) {
+    held = { pages: null, big: null };
+    lists.set(env.ASSETS, held);
+  }
+  held[key] ??= load() as Lists[K];
+  try {
+    return (await held[key]) as Awaited<NonNullable<Lists[K]>>;
+  } catch (error) {
+    held[key] = null;
+    throw error;
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
-    pages ??= loadPages(env, url.origin);
-    let list: string[];
-    try {
-      list = await pages;
-    } catch (error) {
-      pages = null;
-      throw error;
-    }
+    const bigList = await once(env, "big", () => loadBigFiles(env, url.origin));
+    const file = findBigFile(url.pathname, bigList);
+    if (file) return bigFileResponse(request, file, bigList, env.BIG_FILES);
+    const list = await once(env, "pages", () => loadPages(env, url.origin));
     const page = matchRoute(url.pathname, list);
     // A route's page is answered as the asset server answers it, headers and status: the isolation pair and the CSP of `_headers`, and a 304 when the browser
     // already holds the page (a reload asks with If-None-Match).

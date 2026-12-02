@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { BACKGROUND_FILL_LIMIT, keepWhole, respondTo } from "./fetch-handler.ts";
+import { BACKGROUND_FILL_LIMIT, BOOKLET_FILL_LIMIT, fillLimitOf, keepWhole, respondTo } from "./fetch-handler.ts";
 import { config, FakeCaches, network, ORIGIN } from "./test-kit.ts";
 import { stored } from "./answer.ts";
 
@@ -133,6 +133,29 @@ describe("the large files", () => {
     await keepWhole(response, LOOP, config(), { caches, fetch: net.fetch, origin: ORIGIN }, 16);
     expect((await (await caches.open(FILES)).keys()).length).toBe(0);
     expect(BACKGROUND_FILL_LIMIT).toBe(16 * 1024 * 1024);
+  });
+
+  // A booklet is read by ranges, so a booklet the player opened is on the device afterwards only if the whole file is fetched in the background: the limit is the loops' for music and
+  // far above the largest booklet's 30 MB for a booklet, whether the site serves it from its assets or from R2.
+  it("fetches a booklet whole in the background after its first range, up to its own limit", async () => {
+    const BOOK = "assets/assets/booklets/dream-chaser.aaa.pdf";
+    expect(fillLimitOf(BOOK)).toBe(BOOKLET_FILL_LIMIT);
+    expect(fillLimitOf(LOOP)).toBe(BACKGROUND_FILL_LIMIT);
+    expect(BOOKLET_FILL_LIMIT).toBeGreaterThan(31_064_590);
+    net.files.set(`/${BOOK}`, "%PDF-0123456789");
+    const withBook = config({ files: `${config().files}\n${BOOK}` });
+    const deps = { caches, fetch: net.fetch, origin: ORIGIN };
+    const pending: Promise<unknown>[] = [];
+    const part = await respondTo(new Request(`${ORIGIN}/${BOOK}`, { headers: { range: "bytes=0-4" } }), withBook, deps, (work) => pending.push(work));
+    expect(part?.status).toBe(206);
+    expect(await part?.text()).toBe("%PDF-");
+    await Promise.all(pending);
+    expect(await (await (await caches.open(FILES)).match(`${ORIGIN}/${BOOK}`))?.text()).toBe("%PDF-0123456789");
+    net.requests.length = 0;
+    net.offline = true;
+    const offline = await respondTo(new Request(`${ORIGIN}/${BOOK}`, { headers: { range: "bytes=5-9" } }), withBook, deps, () => undefined);
+    expect(offline?.status).toBe(206);
+    expect(await offline?.text()).toBe("01234");
   });
 
   it("answers a miss with a network error when offline, as the page would have it without a worker", async () => {

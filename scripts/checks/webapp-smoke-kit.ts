@@ -3,6 +3,9 @@ import type { Page } from "playwright";
 
 export const TIMEOUT = 90_000;
 
+/** Thrown by a check that finds nothing to check (the export has no such file): the run records it as skipped, with this reason. */
+export class Skipped extends Error {}
+
 export function assert(condition: boolean, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }

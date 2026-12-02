@@ -15,7 +15,7 @@
 //   - a browser inside another app (a Discord user agent) shows "Open in Chrome" and saves nothing; a page served without isolation shows "This browser cannot run the app" and no error;
 //     Safari on an iPhone in a tab shows the install steps before the pictures question, Not now reaches the app, stays gone after a reload, and Settings shows the steps again;
 //   - the Saves page says "No backup yet", and the time once a backup is made; the table holds the page still (no pinch, no callout) and the page does not bounce.
-// Flags: scripts/webapp/smoke-args.ts. Needs Chromium (scripts/browser/chromium.ts); it is not part of `pnpm test`: the release job runs it on the deployed site.
+// Flags: scripts/webapp/smoke-args.ts (`--require-seed` fails an unseeded export, `--browser webkit` runs the same checks on Playwright's WebKit, scripts/browser/webkit.ts). Needs Chromium (scripts/browser/chromium.ts); it is not part of `pnpm test`: the release job runs it on the deployed site.
 import { existsSync } from "node:fs";
 import path from "node:path";
 
@@ -24,13 +24,14 @@ import type { Browser, BrowserContext, Page } from "playwright";
 import { FILES_CACHE, SHELL_CACHE_PREFIX, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 import type { SwConfig } from "../../webapp/sw/config.ts";
 import { launchChromium } from "../browser/chromium.ts";
+import { launchWebkit } from "../browser/webkit.ts";
 import { duration, runScript, type Log } from "../log.ts";
 import { createSite, serveSite, type Overlay, type Site } from "../webapp/asset-server.ts";
 import { filesIn } from "../webapp/export-files.ts";
-import { parseSmokeArgs } from "../webapp/smoke-args.ts";
-import { assert, open, text, TIMEOUT } from "./webapp-smoke-kit.ts";
+import { parseSmokeArgs, WEBKIT_SKIPS } from "../webapp/smoke-args.ts";
+import { assert, open, Skipped, text, TIMEOUT } from "./webapp-smoke-kit.ts";
+import { bigFile } from "./webapp-smoke-big.ts";
 import { backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
-import { oversize } from "../webapp/site.ts";
 import { bundleWorker, configOf, hashOf, planFiles, workerSource } from "../webapp/worker-file.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
@@ -46,13 +47,25 @@ type Local = { dir: string; site: Site; overlay: Overlay };
 type Run = { base: string; browser: Browser; context: BrowserContext; page: Page; log: Log; local: Local | null; seeded: boolean; failures: string[]; errors: string[] };
 type Result = { name: string; verdict: "ok" | "FAIL" | "skipped"; detail?: string };
 
+// The checks this run leaves out, by name, with the reason (WEBKIT_SKIPS for WebKit).
+let skips: ReadonlyMap<string, string> = new Map();
+
 async function check(results: Result[], log: Log, name: string, run: () => Promise<string | void>): Promise<boolean> {
+  const why = skips.get(name);
+  if (why !== undefined) {
+    skip(results, log, name, why);
+    return true;
+  }
   try {
     const detail = await run();
     results.push({ name, verdict: "ok", ...(detail ? { detail } : {}) });
     log.debug(`ok       ${name}${detail ? ` (${detail})` : ""}`);
     return true;
   } catch (error) {
+    if (error instanceof Skipped) {
+      skip(results, log, name, error.message);
+      return true;
+    }
     const detail = error instanceof Error ? error.message : String(error);
     results.push({ name, verdict: "FAIL", detail });
     log.error(`FAIL     ${name}: ${detail}`);
@@ -306,7 +319,7 @@ async function rebuiltWorker(local: Local, changes: Overlay): Promise<string> {
   const all = [...files, ...[...local.overlay.keys()].filter((file) => file !== WORKER_FILE).map((file) => ({ path: file, size: local.site.read(file)?.length ?? 0 }))];
   const pages = JSON.parse(new TextDecoder().decode(local.site.read("_expo/dynamic-routes.json") ?? new Uint8Array())) as string[];
   const code = await bundleWorker();
-  const plan = planFiles(all, oversize(all), (file) => hashOf(local.site.read(file) ?? new Uint8Array()));
+  const plan = planFiles(all, (file) => hashOf(local.site.read(file) ?? new Uint8Array()));
   return workerSource(code, configOf(code, plan, pages));
 }
 
@@ -355,7 +368,8 @@ function watch(page: Page, run: Run): void {
 
 async function main(log: Log): Promise<void> {
   const defaultDir = existsSync(path.join(WEB_E2E_DIR, "index.html")) ? WEB_E2E_DIR : WEB_DIR;
-  const { dir, url } = parseSmokeArgs(process.argv.slice(2), defaultDir);
+  const { browser: engine, requireSeed, dir, url } = parseSmokeArgs(process.argv.slice(2), defaultDir);
+  skips = engine === "webkit" ? WEBKIT_SKIPS : new Map();
   if (dir !== null && !existsSync(path.join(dir, WORKER_FILE))) throw new Error(`${dir} has no ${WORKER_FILE}: build it first (pnpm webapp build --e2e for the seeded export)`);
   let local: Local | null = null;
   let closeServer = (): void => undefined;
@@ -368,7 +382,7 @@ async function main(log: Log): Promise<void> {
     local = { dir, site, overlay };
     closeServer = () => void served.server.close();
   }
-  const browser = await launchChromium();
+  const browser = await (engine === "webkit" ? launchWebkit() : launchChromium());
   const results: Result[] = [];
   const started = performance.now();
   try {
@@ -381,9 +395,12 @@ async function main(log: Log): Promise<void> {
     await check(results, log, "the service worker installs, controls and keeps the shell", () => worker(run));
     await check(results, log, "offline: reload, pages and routes", () => offlineReload(run));
     await check(results, log, "offline: a large file is kept whole and answers a range", () => largeFile(run));
+    await check(results, log, "a file over the asset limit comes from the bucket, and a booklet opened once is kept", () => bigFile(run));
     await check(results, log, "Saves says when the last backup was made", () => backupTime(shared(run)));
     // A plain export (not `pnpm webapp build --e2e`) has no seed route: the game check is skipped.
     run.seeded = await isSeeded(run);
+    // The release job asks for the seeded export: a stale transform cache that left the seed route out would otherwise skip the game checks without a word.
+    if (requireSeed) await check(results, log, "the export is seeded", async () => assert(run.seeded, "--require-seed: the export has no seed route (build it with pnpm webapp build --e2e)"));
     if (run.seeded) await check(results, log, "offline: a saved game opens and one move survives a reload", () => savedGame(run));
     else skip(results, log, "offline: a saved game opens and one move survives a reload", "the export is not seeded (pnpm webapp build --e2e)");
     if (run.seeded) {

@@ -12,21 +12,21 @@ const FILES = [
   { path: "assets/assets/booklets/dream-chaser.x.pdf", size: 31_000_000 },
   { path: "assets/assets/music/menu.b.m4a", size: 900 },
 ];
-const LEFT = [{ path: "assets/assets/booklets/dream-chaser.x.pdf", size: 31_000_000 }];
 
 describe("what the worker holds", () => {
   it("splits the export into the shell and the large files and leaves out the worker, Cloudflare's files and what the site does not serve", () => {
-    const plan = planFiles(FILES, LEFT, (file) => `hash:${file}`);
+    const plan = planFiles(FILES, (file) => `hash:${file}`);
     expect(plan.shell).toEqual([
       { path: "canvaskit.wasm", hash: "hash:canvaskit.wasm", size: 8_000_000 },
       { path: "index.html", hash: "hash:index.html", size: 10 },
     ]);
-    expect(plan.files).toEqual(["assets/assets/music/menu.b.m4a", "assets/assets/scans/00001.aaa.jpg"]);
+    // The booklet over the asset limit is a large file like the others: the site serves it from R2, so the worker keeps it too.
+    expect(plan.files).toEqual(["assets/assets/booklets/dream-chaser.x.pdf", "assets/assets/music/menu.b.m4a", "assets/assets/scans/00001.aaa.jpg"]);
   });
 
   it("hashes a shell file and no large file", () => {
     const hashed: string[] = [];
-    planFiles(FILES, LEFT, (file) => {
+    planFiles(FILES, (file) => {
       hashed.push(file);
       return "h";
     });

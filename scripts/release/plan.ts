@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { CATALOG_VERSION } from "../../src/catalog/version.ts";
 import { ENGINE_CHANGES, ENGINE_VERSION } from "../../src/rules/engine/version.ts";
+import { WEBAPP_ORIGIN } from "../../webapp/identity.ts";
 import { flagValue as flag, flagValues } from "../args.ts";
 import { runScript, type Log } from "../log.ts";
 import { renderNotes } from "./notes.ts";
@@ -23,6 +24,7 @@ import { BUMP_REQUESTS, branchProblem, nextVersion, parseCommit, parseTag, tagOf
 //   --ipa <file>           adds the IPA's name and SHA-256
 //   --desktop <file>       adds a desktop installer's name and SHA-256; repeat it for each of the three OSes' files
 //   --desktop-missing      says the desktop build did not finish, so the notes carry no desktop files and say so (the publish job passes it instead of --desktop)
+//   --webapp               adds the web app's address (webapp/identity.ts) to the notes: the publish job passes it when the Cloudflare secrets are set, since the web app deploys after the release
 //   --windows-signed       says the Windows installer is signed (the plan job's desktop_signed), so the notes do not warn of SmartScreen
 //   --dry-run              a branch other than main or release/vX.Y only warns, so the pipeline can be tried from any branch
 //   --github-output        writes tag, version and previous_tag to $GITHUB_OUTPUT and the notes to $GITHUB_STEP_SUMMARY
@@ -165,6 +167,7 @@ async function main(log: Log): Promise<void> {
     desktop: desktop.length > 0 ? desktop : undefined,
     desktopMissing: args.includes("--desktop-missing"),
     windowsSigned: args.includes("--windows-signed"),
+    webappUrl: args.includes("--webapp") ? WEBAPP_ORIGIN : undefined,
     testflightUrl: process.env.TESTFLIGHT_URL || undefined,
   });
 

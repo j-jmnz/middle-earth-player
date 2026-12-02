@@ -23,6 +23,8 @@ export type NotesInput = {
   desktopMissing?: boolean;
   /** The Windows installer was signed with the project's certificate (the plan job's desktop_signed output), so SmartScreen does not warn first. */
   windowsSigned?: boolean;
+  /** The web app's address, given only while the web app is part of the pipeline (the plan job's webapp output: the Cloudflare secrets are set). The release workflow deploys it after the release is made. */
+  webappUrl?: string;
   /** The TestFlight public link (the repository variable TESTFLIGHT_URL), set only while the optional TestFlight channel runs. */
   testflightUrl?: string;
 };
@@ -80,6 +82,7 @@ export function renderNotes(input: NotesInput): string {
         "- The desktop app plays fully offline and keeps your campaigns on that computer; Settings can back them up to a file.",
       ]),
   );
+  if (input.webappUrl) out.push(`- Web app, for any phone, tablet or computer with a recent browser: open ${input.webappUrl}, with nothing to install. On an iPhone or iPad, Share, then Add to Home Screen. It plays offline once opened, and keeps your campaigns in that browser: Settings, Saves can back them up. It updates after this release is made.`);
   if (input.testflightUrl) out.push(`- Or join the TestFlight beta through [its public link](${input.testflightUrl}); a release reaches it once Apple has reviewed the build.`);
   out.push("");
   const facts = [`Card data version ${input.catalogVersion}`, `engine version ${input.engineVersion}`];

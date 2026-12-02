@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { WEBAPP_ORIGIN } from "../../webapp/identity.ts";
 import { obtainiumUrl, renderNotes, type NotesInput } from "./notes.ts";
 import { parseCommit, plainMarkdown } from "./version.ts";
 
@@ -115,6 +116,17 @@ describe("release notes (docs/agents/release-standards.md, Release notes)", () =
     for (const gone of ["- Windows: download", "- Mac: download", "- Linux: download", "plays fully offline"]) expect(notes).not.toContain(gone);
     expect(notes).toContain("- Android: download the `.apk`");
     expect(notes).toContain("- iPhone and iPad:");
+  });
+
+  it("gives the web app's address only when the web app is part of the pipeline", () => {
+    expect(renderNotes(base)).not.toContain("Web app");
+    const notes = renderNotes({ ...base, webappUrl: WEBAPP_ORIGIN });
+    expect(notes).toContain(`- Web app, for any phone, tablet or computer with a recent browser: open ${WEBAPP_ORIGIN}, with nothing to install.`);
+    expect(notes).toContain("Add to Home Screen");
+    // It sits in the Install list, after the installers and before the TestFlight line.
+    expect(notes.indexOf("- Web app")).toBeGreaterThan(notes.indexOf("- Android: download"));
+    const withFlight = renderNotes({ ...base, webappUrl: WEBAPP_ORIGIN, testflightUrl: "https://testflight.apple.com/join/abc" });
+    expect(withFlight.indexOf("- Web app")).toBeLessThan(withFlight.indexOf("TestFlight beta"));
   });
 
   it("writes a commit's own words as plain text: no mention, link, picture, code span or HTML", () => {
