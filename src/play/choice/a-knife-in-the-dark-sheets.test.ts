@@ -166,9 +166,12 @@ describe("the words of a choice", () => {
     const { branchWords } = await import("../words/choice.ts");
     const state = opened(2);
     const names = { card: (id: string) => id, code: (code: string) => ctx.cards.get(code)?.name ?? code };
+    const { ASKS_BY_SCENARIO } = await import("../words/asks/index.ts");
+    // A branch a scenario's asks file words with a `label` is shown by that sentence (asksOption, choice/sheets.ts); branchWords is only the fallback of the rest.
+    const labelled = new Set(Object.values(ASKS_BY_SCENARIO).flatMap((table) => Object.entries(table).filter(([, ask]) => ask.label != null).map(([key]) => key.replace(/ @\S+ /, " "))));
     const walked: string[] = [];
     for (const effect of EFFECTS) walk(effect.instructions, (instruction) => {
-      if (instruction.verb === "Choose") for (const option of instruction.options) walked.push(branchWords(instruction, option.id, state, names, null));
+      if (instruction.verb === "Choose") for (const option of instruction.options) walked.push(labelled.has(`${effect.id} ${option.id}`) ? "Worded by the asks file" : branchWords(instruction, option.id, state, names, null));
     });
     const sentences = walked;
     expect(sentences.length).toBeGreaterThan(10);
