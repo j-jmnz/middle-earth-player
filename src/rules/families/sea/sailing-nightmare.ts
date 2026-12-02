@@ -19,7 +19,9 @@ const hears = (state: ScenarioState, ctx: ReduceContext, trigger: Trigger): bool
 /** The characters committed to this test are kept (the Forced effect of a card discarded by the test reads the allies among them); an ally committed, a ship objective too, is announced once for the commitment. */
 export function noteCommitted(state: ScenarioState, ids: readonly string[], ctx: ReduceContext): ScenarioState {
   if (!state.sea) return state;
-  const kept: ScenarioState = { ...state, sea: { ...state.sea, committed: [...ids] } };
+  // Kept only in a game with a record that reads it, so no other game's state changes.
+  const reads = gameReads(state, ctx, '"sailingAllies"') || gameReads(state, ctx, '"kind":"ship","committed":true');
+  const kept: ScenarioState = reads ? { ...state, sea: { ...state.sea, committed: [...ids] } } : state;
   const ally = ids.some((id) => state.cards[id]?.zone !== "heroes");
   return ally && hears(kept, ctx, "committedAllyToSailing") ? queueEvent(kept, { trigger: "committedAllyToSailing", seat: tester(kept) }) : kept;
 }

@@ -42,7 +42,7 @@ const conditionOnShip = (code: string, line: string): Effect[] => [
 export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 905301 A Storm on Cobas Haven Nightmare (setup card). A:2: the Dol Amroth objective the Setup puts into play is found at random among the six, nobody chooses. A:3: Raider Flagship cannot guard an objective. A:4: while a player is engaged with it no more than 5 progress is
   // placed on the current quest each round (from any source).
-  { id: "905301:constant:1", cardCode: "905301", lines: ["905301:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "setupSearchRandom", amount: 1, until: "whileSourceInPlay", target: "table" }] },
+  { id: "905301:setup:1", cardCode: "905301", lines: ["905301:A:2"], timing: "setup", instructions: [{ verb: "ModifyStat", stat: "setupSearchRandom", amount: 1, until: "endOfGame", target: "table" }] },
   { id: "905301:constant:2", cardCode: "905301", lines: ["905301:A:3"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotGuard", amount: 1, until: "whileSourceInPlay", holders: FLAGSHIP }] },
   { id: "905301:constant:3", cardCode: "905301", lines: ["905301:A:4"], timing: "constant", condition: ENGAGED_FLAGSHIP, instructions: [{ verb: "ModifyStat", stat: "stageProgressCap", amount: 5, until: "whileSourceInPlay", target: "areaStage" }] },
 
@@ -70,8 +70,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [{ verb: "Pick", pick: { ...ANY_SHIP, damaged: true } }, { verb: "Heal", amount: 2, target: "picked" }],
   },
 
-  // 905304 Ramming Ship. A:1: it cannot have attachments. A:2: after it engages you it gets +4 Attack until the end of the round. A:3 (Shadow): the top card of the Corsair deck enters play engaged with you, dealt a shadow card.
-  { id: "905304:constant:1", cardCode: "905304", lines: ["905304:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotHaveAttachments", amount: 1, until: "whileSourceInPlay", target: "self" }] },
+  // 905304 Ramming Ship. A:1 (it cannot have attachments) is a template's. A:2: after it engages you it gets +4 Attack until the end of the round. A:3 (Shadow): the top card of the Corsair deck enters play engaged with you, dealt a shadow card.
   { id: "905304:forced:1", cardCode: "905304", lines: ["905304:A:2"], timing: "forced", trigger: "engaged", subject: "self", eventSeat: "you", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 4, until: "endOfRound", target: "self" }] },
   { id: "905304:shadow:1", cardCode: "905304", lines: ["905304:A:3"], timing: "shadow", instructions: [{ verb: "RevealCorsair", shadow: 1 }] },
 

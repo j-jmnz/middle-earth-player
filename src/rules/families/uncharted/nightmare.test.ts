@@ -9,6 +9,9 @@ import { spawn } from "../../core/zones.ts";
 import { addStandIns, revealFromTop } from "../../../../test/harness/scene-kit.ts";
 import { progressRoom } from "../south/locations.ts";
 import { syncConstants } from "../../interpret/constants.ts";
+import { settle } from "../../engine/machine.ts";
+import type { EngineStep } from "../../core/intents.ts";
+import { fireForced } from "../../windows/triggers.ts";
 import { placeProgress } from "../../interpret/effect-verbs.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -23,8 +26,13 @@ beforeAll(async () => {
   for (const [code, card] of await loadPrinted(["905201", "905202", "905203", "905204", "905205", "905206", "905207", "905208", "905209", "905210", "905211"])) world.cards.set(code, card);
 });
 const make = (layout: RuinsLayout = {}) => ruinsTable(world, { phase: "Quest", ...layout });
-// The table with the Nightmare setup card beside the quest deck, whose constants the table holds.
-const withSetup = (state: ScenarioState, made: ReturnType<typeof make>): ScenarioState => syncConstants(spawn(state, SETUP, { zone: "nightmare" }).state, made.ctx);
+// The table with the Nightmare setup card beside the quest deck, after the stage's reveal has been announced to its Forced effects (905201:A:3 sets the flag as stage 2A is revealed).
+const withSetup = (state: ScenarioState, made: ReturnType<typeof make>): ScenarioState => {
+  const steps: EngineStep[] = [];
+  const revealed = fireForced(syncConstants(spawn(state, SETUP, { zone: "nightmare" }).state, made.ctx), { trigger: "stageRevealed", seat: null, subject: state.questStage ?? "" }, made.ctx, steps);
+  // The mode stops the round where it is, so only what the records do is read (as resolveRecords does).
+  return finish({ state: settle({ ...revealed, window: null, mode: "stopped" }, made.ctx, steps), steps }, made.ctx).state;
+};
 
 describe("the setup card (905201:A:2, 905201:A:3)", () => {
   it("905201:A:3 Captain Sahír attacks each player in turn order when stage 2 flips him, the first player first, and leaves the game after the last attack", () => {

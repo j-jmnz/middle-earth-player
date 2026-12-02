@@ -1,7 +1,7 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../../catalog/boundary.ts";
 
-// The Drowned Ruins Nightmare (deck 9052, data/printed/nightmare.json). The setup card holds two lines of the game: encounter card effects cannot be canceled while an Underwater location is active, and Captain Sahír attacks each player when stage 2A flips him (the table flag
-// `attacksEachPlayer`, read by FlipEliteAndAttack); side B is the recipe the build applies (its lines are inert). Overgrown Passage and Sharp Precipice are Grotto locations with Underwater sides of their own (905204, 905205), dealt as copies of the Grotto deck. New to the box: the first
+// The Drowned Ruins Nightmare (deck 9052, data/printed/nightmare.json). The setup card holds two lines of the game: encounter card effects cannot be canceled while an Underwater location is active, and Captain Sahír attacks each player when stage 2A flips him (a Forced effect that sets the table flag
+// `attacksEachPlayer` as the stage is revealed, read by FlipEliteAndAttack); side B is the recipe the build applies (its lines are inert). Overgrown Passage and Sharp Precipice are Grotto locations with Underwater sides of their own (905204, 905205), dealt as copies of the Grotto deck. New to the box: the first
 // treachery of a round gaining Doomed and Surge (a FirstTraitSurge with no Trait), the excess of Undersea Cave Troll's damage discarding resources (`excessDiscardsResources`), Sulfur Cloud's cap on progress on Underwater locations (`underwaterProgressLimit`), and a victory display card going to the bottom
 // of the Grotto deck (PutOnGrottoBottom). The readings are in docs/scenarios/dream-chaser/the-drowned-ruins.md (Nightmare).
 // Rules: dcce.grotto-deck, rr.cancel, rr.forced, rr.then, rr.travel, rr.first-player, rr.defending-player, rr.effects, rr.resources, rr.reveal, rr.shadow-effects, rr.step-6-4-2, rr.step-6-4-3, faq.lasting-effects, faq.victory-display (data/rules/entries.json).
@@ -18,9 +18,17 @@ const GROTTO_ACTIVE: PickSpec = { type: "location", control: "any", active: true
 const MAY_FLIP_BACK: Instruction = { verb: "Choose", who: "firstPlayer", options: [{ id: "flip", instructions: [{ verb: "FlipDoubleSided" }] }, { id: "stay", instructions: [] }] };
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
-  // 905201 The Drowned Ruins Nightmare (setup card). A:2: while an Underwater location is active no encounter card effect can be canceled. A:3: Captain Sahír makes an immediate attack against each player in turn order when stage 2A flips him, not only against the first player.
+  // 905201 The Drowned Ruins Nightmare (setup card). A:2: while an Underwater location is active no encounter card effect can be canceled. A:3: when stage 2A (Sahír's Betrayal) is revealed, before its When Revealed resolves (rr.forced, as the campaign card's Forced does), the table holds `attacksEachPlayer` for the phase: Captain Sahír makes an immediate attack against each player in turn order, not only the first player.
   { id: "905201:constant:1", cardCode: "905201", lines: ["905201:A:2"], timing: "constant", condition: UNDERWATER_ACTIVE, instructions: [{ verb: "ModifyStat", stat: "encounterUncancelable", amount: 1, until: "whileSourceInPlay", target: "table" }] },
-  { id: "905201:constant:2", cardCode: "905201", lines: ["905201:A:3"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "attacksEachPlayer", amount: 1, until: "whileSourceInPlay", target: "table" }] },
+  {
+    id: "905201:forced:1",
+    cardCode: "905201",
+    lines: ["905201:A:3"],
+    timing: "forced",
+    trigger: "stageRevealed",
+    condition: { kind: "matches", card: "subject", pick: { type: "card", control: "any", names: ["Sahír's Betrayal"] } },
+    instructions: [{ verb: "ModifyStat", stat: "attacksEachPlayer", amount: 1, until: "endOfPhase", target: "table" }],
+  },
 
   // 905202 Overgrown Passage (Grotto side). A:1: while it is the active location no hero collects resources in the resource phase and none gains them from a card effect. A:2: after the players travel to it they may flip it to its Underwater side.
   { id: "905202:constant:1", cardCode: "905202", lines: ["905202:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "noCollect", amount: 1, until: "whileSourceInPlay", target: "table" }] },
