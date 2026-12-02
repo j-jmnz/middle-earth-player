@@ -439,7 +439,7 @@ Scenario piles that place cards with no record (quest: 05065 The Leaping Fish; q
     - for each player, first player first:
       - if there is a hero (you control) with an attachment named "Alcaron's Scroll" to choose: choose enemy (any player controls) engaged with you, chosen by the first player
       - then, if all of: (there is a hero (you control) with an attachment named "Alcaron's Scroll" to choose) and (there is a enemy (any player controls) engaged with you to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): the objective in play with code 05019 leaves the hero, the enemy or the staging area it is on and attaches to the picked card, an enemy in play that may have attachments; it stays a claimed objective that no player controls, so it returns to the staging area when it is detached; with no such enemy nothing happens
-      - then, if all of: (there is a hero (you control) with an attachment named "Alcaron's Scroll" to choose) and (there is a enemy (any player controls) engaged with you to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 progress on the picked card
+      - then, if there is a enemy (any player controls) engaged with you, with an attachment named "Alcaron's Scroll" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 progress on the picked card
 
 ## 901909 They're Getting Away!
 
@@ -457,4 +457,4 @@ Scenario piles that place cards with no record (quest: 05065 The Leaping Fish; q
       * option "threat":
         - every enemy and location in the staging area, now and arriving there later while the effect lasts: stat threat 2, until the end of the phase
 
-(rendered pieces: 272 by template, 0 as JSON)
+(rendered pieces: 269 by template, 0 as JSON)

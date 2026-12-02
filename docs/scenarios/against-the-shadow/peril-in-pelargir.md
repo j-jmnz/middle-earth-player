@@ -131,7 +131,7 @@ Sources read: https://visionofthepalantir.com/2022/03/07/nightmare-peril-in-pela
 - `901905:A:1` and `A:2` (span-settled): staged enemies take no damage and cannot be optionally engaged while it is staged; the Travel cost exhausts the ready hero with the Scroll, and with none the players cannot travel here (rr.travel).
 - `901906:A:2` (recommended): "defending player" is the attacked player, whoever defends; progress does not move with the Scroll. No source settles it.
 - `901907:A:1` (recommended): each player in order removes a committed hero from the quest or engages a staged enemy (an engagement by effect, not optional), and that enemy makes an immediate attack; a player with neither does nothing (rr.the-word-choose; faq.enemy-attacks-outside-combat). No source settles it.
-- `901908:A:2` (span-settled): with the Scroll on a hero the first player chooses an enemy engaged with that hero's controller; with none the Scroll stays and no progress is added (rr.then).
+- `901908:A:2` (span-settled): with the Scroll on a hero the first player chooses an enemy engaged with that hero's controller; with none the Scroll stays and no progress is added (rr.then). The progress step reads that the Scroll now sits on an enemy engaged with that player, since the attach moved it off the hero (orchestrator ruling on the reading-judge row, 2026-12-02).
 - `901909:A:2` (span-settled): the first player chooses 1 progress on the enemy with the Scroll or +2 Threat to each enemy and location in the staging area until the end of the phase; a lasting effect that reaches cards entering later (rr.lasting-effects; faq.lasting-effects).
 
 ## Table

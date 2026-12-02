@@ -413,7 +413,9 @@ Scenario piles that place cards with no record (activeLocation: 05028 Ithilien R
 902006:A:2 (shadow): Shadow: Excess damage dealt by this attack (damage that is dealt beyond the remaining hit points of the character damaged by this attack) must be assigned to a Ranger objective in play.
   902006:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - (a shadow effect) the damage this attack deals beyond the remaining hit points of the character it damages is assigned to a Ranger objective in play (the first found; lost when there is none)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a Ranger objective (any player controls) to choose: choose Ranger objective (any player controls)
+    - (a shadow effect) the damage this attack deals beyond the remaining hit points of the character it damages is assigned to the Ranger objective picked just before (the first found when none was picked; lost when none is in play)
 
 ## 902007 Cormallen Fields
 
@@ -457,4 +459,4 @@ Scenario piles that place cards with no record (activeLocation: 05028 Ithilien R
         - the main quest card (also while a side quest is the current quest): stat losesBattle (held by the current quest stage: it does not have the Battle keyword it prints) 1, until the end of the round
     - then, if all of: (the current quest card has no printed keyword) and (the current quest card lacks the Battle keyword (printed or gained)) and (the current quest card lacks the Siege keyword (printed or gained)) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
-(rendered pieces: 234 by template, 1 as JSON)
+(rendered pieces: 238 by template, 1 as JSON)

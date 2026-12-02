@@ -13,6 +13,7 @@ const QUEST_HAS_NO_KEYWORD: Condition = { kind: "all", conditions: [{ kind: "que
 const HARAD_STAGED: PickSpec = { type: "enemy", control: "any", stagingOnly: true, trait: "Harad" };
 const HARAD_ENGAGED: PickSpec = { type: "enemy", control: "any", trait: "Harad" };
 const ATTACKER_HARAD: Condition = { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", staging: true, trait: "Harad" } };
+const RANGER_OBJECTIVE: PickSpec = { type: "objective", control: "any", trait: "Ranger" };
 const OTHER_QUEST_STAGE = ["Southron Counter-attack", "Approaching Cair Andros"];
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
@@ -82,7 +83,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     condition: { kind: "sourceIn", zone: "staging" },
     instructions: [{ verb: "ModifyStat", stat: "threat", amount: 1, until: "whileSourceInPlay", holders: { type: "location", control: "any", staging: true, trait: "Forest" } }],
   },
-  { id: "902006:shadow:1", cardCode: "902006", lines: ["902006:A:2"], timing: "shadow", instructions: [{ verb: "ExcessToRanger" }] },
+  { id: "902006:shadow:1", cardCode: "902006", lines: ["902006:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: RANGER_OBJECTIVE, when: { kind: "canPick", pick: RANGER_OBJECTIVE } }, { verb: "ExcessToRanger" }] },
 
   // 902007 Cormallen Fields. A:1: +2 Threat while the current quest has Battle. A:2: while the current quest has Siege and the location is in the staging area, the players who face the option to travel must travel here.
   { id: "902007:constant:1", cardCode: "902007", lines: ["902007:A:1"], timing: "constant", condition: BATTLE, instructions: [{ verb: "ModifyStat", stat: "threat", amount: 2, until: "whileSourceInPlay", target: "self" }] },

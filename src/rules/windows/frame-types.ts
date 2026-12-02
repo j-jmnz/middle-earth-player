@@ -337,6 +337,8 @@ export type PendingAttack = {
   excessToStage?: boolean;
   // The damage beyond the remaining hit points of the defending character goes on the card in play with this title (901407:A:2, ExcessToCard).
   excessToCard?: string;
+  // The damage beyond the remaining hit points goes on this very card, which the defending player chose (ExcessToRanger after a Pick, 902006:A:2); `excessToCard` stays the fallback.
+  excessToCardId?: string;
   // The damage beyond the remaining hit points of the defending character goes on the active location, when there is one (08131:A:3, ExcessToActiveLocation).
   excessToActive?: Cause;
   // The attack is Smaug's against Lake-town (Town-Baiting, 50211:A:1): the damage of an undefended attack is placed on Lake-town, and so is the damage beyond a defender's remaining hit points (families/smaug/attack.ts).

@@ -124,7 +124,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     ],
   },
 
-  // 901908 The Thieves' Ploy (Surge is a keyword). A:2: with the Scroll on a hero, the first player chooses an enemy engaged with that hero's controller, if able; the Scroll is attached to it, then it takes 1 progress (not attempted when no enemy was chosen: rr.then).
+  // 901908 The Thieves' Ploy (Surge is a keyword). A:2: with the Scroll on a hero, the first player chooses an enemy engaged with that hero's controller, if able; the Scroll is attached to it, then it takes 1 progress. The progress step reads that the Scroll now sits on an enemy engaged with that player, so it is not attempted when the attach did not happen (rr.then).
   {
     id: "901908:whenRevealed:1",
     cardCode: "901908",
@@ -138,7 +138,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
         instructions: [
           { verb: "Pick", pick: { type: "enemy", control: "any", engaged: "you", who: "firstPlayer" }, when: { kind: "canPick", pick: OWN_SCROLL_HERO } },
           { verb: "AttachObjectiveTo", code: SCROLL, card: "picked", when: { kind: "all", conditions: [{ kind: "canPick", pick: OWN_SCROLL_HERO }, { kind: "canPick", pick: { type: "enemy", control: "any", engaged: "you" } }] } },
-          { verb: "PlaceProgressOn", amount: 1, target: "picked", when: { kind: "all", conditions: [{ kind: "canPick", pick: OWN_SCROLL_HERO }, { kind: "canPick", pick: { type: "enemy", control: "any", engaged: "you" } }] } },
+          { verb: "PlaceProgressOn", amount: 1, target: "picked", when: { kind: "canPick", pick: { type: "enemy", control: "any", engaged: "you", hasAttachment: { names: [SCROLL_NAME] } } } },
         ],
       },
     ],

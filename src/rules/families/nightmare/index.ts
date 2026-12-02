@@ -116,7 +116,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "ReturnFromDiscardEngaged":
       return returnFromDiscardEngaged(state, instruction, focus, ctx, steps);
     case "ExcessToRanger":
-      return excessToRanger(state);
+      return excessToRanger(state, ctx);
     default:
       return null;
   }

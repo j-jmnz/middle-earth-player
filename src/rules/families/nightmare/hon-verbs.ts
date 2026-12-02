@@ -13,7 +13,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { inPlay, updateCard } from "../../core/state.ts";
 import { moveEncounter, typeOf } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
-import { RANGER_TAG } from "./hon.ts";
+import { excessCardMatches, RANGER_TAG } from "./hon.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
@@ -45,7 +45,11 @@ export function returnFromDiscardEngaged(state: ScenarioState, instruction: Verb
   return moveEncounter(state, found, "engaged", focus.seat, ctx, steps);
 }
 
-/** ExcessToRanger: the attack in progress sends its excess damage to a Ranger objective in play (defense/excess.ts reads the tag). */
-export function excessToRanger(state: ScenarioState): ScenarioState {
-  return state.pendingAttack ? { ...state, pendingAttack: { ...state.pendingAttack, excessToCard: RANGER_TAG } } : state;
+/** ExcessToRanger: the attack in progress sends its excess damage to a Ranger objective in play (defense/excess.ts reads it). The Ranger objective the defending player picked just before takes it; with none picked the tag stands and the first one found takes it. */
+export function excessToRanger(state: ScenarioState, ctx: ReduceContext): ScenarioState {
+  if (!state.pendingAttack) return state;
+  const picked = lastPicked(state) || undefined;
+  const card = picked ? state.cards[picked] : undefined;
+  const ranger = card != null && inPlay(card.zone) && excessCardMatches(printedOf(ctx.cards, card.code), RANGER_TAG);
+  return { ...state, pendingAttack: { ...state.pendingAttack, excessToCard: RANGER_TAG, ...(ranger && picked ? { excessToCardId: picked } : {}) } };
 }

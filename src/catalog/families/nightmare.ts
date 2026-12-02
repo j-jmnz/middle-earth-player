@@ -111,8 +111,8 @@ const VERBS = [
   // The topmost enemy with the Trait in the encounter discard pile returns to play engaged with the actor, the player the event happened to, and is not revealed ("return the topmost Brigand enemy in the encounter discard pile to play, engaged with that player", 901904:A:1).
   // Nothing happens with none there.
   z.strictObject({ verb: z.literal("ReturnFromDiscardEngaged"), trait: z.string().min(1), ...when }),
-  // A shadow effect: the damage this attack deals beyond the remaining hit points of the character it damages is assigned to a Ranger objective in play, the staging area included, the first found when several are in play ("Excess damage ... must be assigned to a Ranger objective in
-  // play", 902006:A:2). An undefended attack has no excess. Read as the damage is dealt, in families/defense/excess.ts.
+  // A shadow effect: the damage this attack deals beyond the remaining hit points of the character it damages is assigned to a Ranger objective in play, the staging area included ("Excess damage ... must be assigned to a Ranger objective in play", 902006:A:2). The record picks the
+  // objective first (the defending player chooses among those in play); with none picked the first found takes it. An undefended attack has no excess. Read as the damage is dealt, in families/defense/excess.ts.
   z.strictObject({ verb: z.literal("ExcessToRanger"), ...when }),
 ] as const;
 
