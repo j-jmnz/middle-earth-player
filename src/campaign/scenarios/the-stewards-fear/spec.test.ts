@@ -1,7 +1,7 @@
 // Rules: rr.reveal, rr.staging, rr.forced, rr.shadow-effects, rr.first-player, rr.explored, rr.attacks-outside-the-combat-phase, rr.optional-engagement, rr.player-elimination, rr.running-out-of-cards, rr.quest-advancement, rr.objective-cards, ats.underworld, ats.setup-the-stewards-fear-underworld-deck (data/rules/entries.json). Lines that need a played Setup, a stage that advances, a stack that is released or a loss are tests titled with their line id in lines.test.ts.
 import { describe, it } from "vitest";
 
-import { announce, answer, attack, cardSpecs, count, damageOn, exhausted, flag, deckCount, progressOn, resolve, resourcesOn, respond, reveal, stat, threat, zone, revealedBy, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attachedTo, attack, cardSpecs, classFlag, count, window, stagingThreat, damageOn, exhausted, flag, deckCount, progressOn, resolve, resourcesOn, respond, reveal, stat, threat, zone, revealedBy, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for The Steward's Fear (against-the-shadow part 4): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests). The stand-in heroes have 2 Willpower, 2 Attack, 2 Defense and 6 hit points;
@@ -46,7 +46,34 @@ const ROWS: readonly Row[] = [
   { line: "06027:A:2", name: "Action: attached to a hero, Secret Map goes to the victory display to place 3 progress tokens on the active location", layout: { active: "place", attached: [{ code: "06027", to: "dh1", encounter: true }] }, act: respond("06027"), expect: [zone("06027", "victory"), progressOn("place", 2)] },
 
   { line: "06031:A:1", name: "At the end of each round every player raises his threat by 2", layout: { seats: 2, staging: ["06031"] }, act: announce("endOfRound"), expect: [threat(30, 0), threat(30, 1)] },
+
+  // The Nightmare deck (902201 to 902210). The setup card lies beside the quest deck; the Nightmare Plots and Villains are placed where the line needs them.
+  { line: "902201:A:2", name: "Setup: every copy of False Accusations and the two new Plots leave the encounter deck for the set-aside pile, before the quest's Setup", layout: { nightmare: "902201", deck: ["902209", "902209", "902202", "902203", "f0"] }, act: resolve("902201", "setup"), expect: [count("902209", "setAside", 2), zone("902202", "setAside"), zone("902203", "setAside"), deckCount(1)] },
+  { line: "902201:A:3", name: "Forced: a destroyed enemy is shuffled into the underworld deck at stage 1 or 2", layout: { nightmare: "902201", engaged: [{ code: "f3", seat: 0 }] }, act: announce("enemyDestroyed", "f3"), expect: [zone("f3", "setAside")] },
+  { line: "902201:A:4", name: "Forced: at the beginning of the refresh phase a Clue in the staging area goes back into the underworld deck", layout: { nightmare: "902201", phase: "Refresh", staging: ["06026"] }, act: announce("beginningOfPhase", undefined, { phase: "Refresh" }), expect: [zone("06026", "setAside")] },
+
+  { line: "902202:A:1", name: "Rise to Power adds its resource tokens to its Threat in the staging area in the quest phase", layout: { phase: "Quest", staging: [{ code: "902202", resources: 3 }] }, act: [], expect: [stat("902202", "threat", 3), stagingThreat(3)] },
+  { line: "902202:A:2", name: "Forced: at the end of the round 2 resource tokens are placed on Rise to Power", layout: { staging: [{ code: "902202", resources: 1 }] }, act: announce("endOfRound"), expect: [resourcesOn("902202", 3)] },
+
+  { line: "902203:A:1", name: "When Revealed: Assassination attaches to a hero with the highest threat cost (a tie, the first player chooses)", layout: { seats: 2 }, act: [resolve("902203", "whenRevealed"), answer("dh3")], expect: [attachedTo("902203", "dh3")] },
+  { line: "902203:A:1", name: "Each enemy, in the staging area too, gets +1 Attack and the attached hero cannot be healed", layout: { staging: ["f3"], engaged: [{ code: "f0", seat: 0 }], attached: [{ code: "902203", to: "dh1", encounter: true }] }, act: [], expect: [stat("f3", "attack", 2), stat("f0", "attack", 2), classFlag("dh1", "cannotBeHealed")] },
+  { line: "902203:A:1", name: "The damage of an undefended attack goes to the Assassination hero of another player", layout: { seats: 2, attached: [{ code: "902203", to: "dh3", encounter: true }] }, act: attack("f3", { undefended: true, lands: { f3: "dh3" } }), expect: [damageOn("dh3", 2), damageOn("dh1", 0), damageOn("dh2", 0)] },
+  { line: "06024:A:1", name: "A Knife in the Back deals its damage to the Assassination hero of another player", layout: { seats: 2, play: ["ally"], deck: ["f0", "f0"], attached: [{ code: "902203", to: "dh3", encounter: true }] }, act: reveal("06024"), expect: [damageOn("dh3", 1), damageOn("dh1", 0), zone("ally", "discard")] },
+
+  { line: "902204:A:1", name: "When Revealed: Murderous Turncoat makes an immediate attack against the first player, outside the staging area", layout: { deck: ["f0"] }, act: reveal("902204"), expect: [window("defense")] },
+  { line: "902204:A:2", name: "Forced: at the end of the combat phase it goes facedown under the active location", layout: { phase: "Combat", active: "place", staging: ["902204"] }, act: announce("endOfPhase", undefined, { phase: "Combat" }), expect: [zone("902204", "under")] },
+
+  { line: "902205:A:1", name: "With a facedown card under the active location the enemy cannot take damage", layout: { active: "place", under: [{ code: "f0", to: "place" }], engaged: [{ code: "902205", seat: 0 }] }, act: [], expect: [flag("902205", "cannotTakeDamage")] },
+  { line: "902205:A:2", name: "Shadow: the attacker returns to the staging area after the attack", layout: {}, act: attack("f3", { shadow: "902205" }), expect: [zone("f3", "staging")] },
+
+  { line: "902209:A:1", name: "When Revealed: a player may raise his threat by 5", layout: {}, act: [resolve("902209", "whenRevealed"), answer("raise")], expect: [threat(33), exhausted("dh1", false)] },
+  { line: "902209:A:1", name: "When Revealed: or exhaust each ready character he controls", layout: { play: ["ally"] }, act: [resolve("902209", "whenRevealed"), answer("exhaust")], expect: [threat(28), exhausted("dh1"), exhausted("dh2"), exhausted("ally")] },
+  { line: "902209:A:2", name: "Shadow: after the attack the enemy returns to the staging area and checks for engagement against each player", layout: { seats: 2, threat: [20, 20] }, act: attack("f3", { shadow: "902209" }), expect: [zone("f3", "staging")] },
+  { line: "902210:A:2", name: "Revealed in the staging area it attaches to a Villain enemy in play", layout: { staging: ["06016"], deck: ["f0", "f0"] }, act: reveal("902210"), expect: [attachedTo("902210", "06016")] },
+  { line: "902210:A:2", name: "A Villain added to the staging area later takes an unattached Champion", layout: { staging: ["902210"], deck: ["f0", "f0"] }, act: reveal("06016"), expect: [attachedTo("902210", "06016")] },
+  { line: "902210:A:2", name: "Attached enemy gets +1 Threat, +1 Attack, +1 Defense and +2 hit points", layout: { staging: ["06016"], attached: [{ code: "902210", to: "06016", encounter: true }] }, act: [], expect: [stat("06016", "threat", 4), stat("06016", "attack", 5), stat("06016", "defense", 4), stat("06016", "hitPoints", 8)] },
 ];
+
 
 if (ROWS.length > 0) cardSpecs("the-stewards-fear", ROWS);
 else describe("the-stewards-fear card specs", () => it.todo("a row for each record whose behaviour needs a game moment"));

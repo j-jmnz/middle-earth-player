@@ -64,6 +64,8 @@ export const amountExprSchema = z.strictObject({
   // The Mire X of the card the reference names ("where X is the Mire X value of the active location", 907005:A:3; "where X is that location's Mire value", 907001:A:2): the flag `mire` its record holds, 0 for a card with no Mire keyword or none to name. A card that has left play (the explored location) is read from its own record. Read by the mire family (src/rules/families/mire/index.ts).
   mire: cardRefSchema.optional(),
   resourcesAboveCopies: z.literal(true).optional(),
+  // The Prowl value of the enemy the reference names: the amount its Prowl record discards, 0 for an enemy with no Prowl ("X is that enemy's prowl value", 902304:A:3; ats.prowl). Read by the pelargir family (src/rules/families/pelargir/nightmare/prowl.ts).
+  prowl: cardRefSchema.optional(),
   // The Victory points of the cards in the victory display added up, read live ("X is the number of victory points in the victory display", 03025:A:3; dwd.the-nameless-fear). Read by src/rules/families/misc/amounts.ts.
   victoryPoints: z.literal(true).optional(),
   // The quest points the active location still needs: its quest points less its progress, 0 with no active location or when it is full ("where X is the active location's remaining quest points", 901302:A:2). Read by src/rules/families/misc/amounts.ts.
