@@ -42,6 +42,9 @@ const VERBS = [
   // Campaign Setup: "One player may raise their threat by 4 to attach Spyglass to a hero" (11197:A:2). In player order each player is offered it, if their threat can rise by `amount` without reaching
   // 50, and the first to accept raises their threat and chooses a hero (any player's) for the set-aside copy of the card with this code; nobody is offered it after that. `seat` and `accepted` are
   // engine use: the player being asked, and the player who said yes and now chooses the hero.
+  // "Switch the placement of the active location with the location above or below it, or to its left (the active location does not change)" (905107:A:2): the first player chooses the card above, below or to the left of the active location (among those the
+  // map has), and the two swap their places on the map; the active location marker stays on the same card, and progress and attachments stay with their cards. Nothing happens with no such card. `chosen` is engine use.
+  z.strictObject({ verb: z.literal("SwitchActiveLocation"), ...when }),
   verbFlags(z.strictObject({ verb: z.literal("RaiseThreatToAttach"), code: z.string().min(1), amount: z.number().int().positive(), seat: z.number().int().min(0).optional(), accepted: z.boolean().optional(), ...when }), { setupRole: "afterSetup" }),
 ] as const;
 
@@ -52,6 +55,8 @@ const TRIGGERS = [
   // About a card: it is out of play, whichever way it left (destroyed, discarded, shuffled into a deck, returned to a hand, removed from the game; "When Recurring Nightmare leaves play", 11199:A:2).
   // Announced only to a card whose record hears it, once it is out of play, so no other game's events change.
   "exitedPlay",
+  // About a location: it was explored by the players traveling away from it on the Island Map ("After the active location is explored", 905101:A:3). The event names the location as its subject; announced in a game with an Island Map.
+  "islandExplored",
 ] as const;
 
 const FLAGS = [
@@ -66,6 +71,11 @@ const FLAGS = [
   // On a quest stage: progress that would be placed on it may be placed on a location in the staging area instead; the stage hears the amount, once the active location has taken its share
   // (`progressReplaced`, "For each progress that would be placed on Searching the Island, you may place it on a location in the staging area, instead", 12067:B:2).
   "progressToStaging",
+  // On the table, set by the setup card before the map is laid out: the Edge of the Temple locations fill two columns between the Lost Islands and the Temple of the Deceived locations, a map of six columns ("create two middle columns using the six new
+  // 'Edge of the Temple' cards", 905101:A:2; families/island/map.ts prepareMap).
+  "islandEdgeColumns",
+  // On the table, while the active location says so: no more than one card is played in each round by the players as a group ("the players, as a group, cannot play more than 1 card each round", 905103:A:1). Cards put into play are not played. Read by the island family's play bar.
+  "onePlayEachRound",
 ] as const;
 
 export const manifest = { name: "island", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

@@ -10,7 +10,7 @@ import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import { holds } from "../../interpret/conditions.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { loadPrinted } from "../../../../test/harness/catalog.ts";
-import { finish, idOf, run } from "../../../../test/harness/scene-kit.ts";
+import { finish, idOf, revealedTop, run } from "../../../../test/harness/scene-kit.ts";
 import { pushCardEffects } from "../../interpret/effect-frames.ts";
 import { settle } from "../../engine/machine.ts";
 import { spawn } from "../../core/zones.ts";
@@ -144,5 +144,13 @@ describe("the setup card's Forced effects (905001:A:2, A:3)", () => {
     expect(effect?.condition && holds({ ...empty.state, phase: "Quest" }, effect.condition, scope, made.ctx)).toBe(true);
     const early = nightmareOf({ stage: "12039", staging: [] });
     expect(effect?.condition && holds({ ...early.state, phase: "Quest" }, effect.condition, scope, made.ctx)).toBe(false);
+  });
+});
+
+describe("Corsair Duelist enters play with 2 resources (905005:A:1)", () => {
+  it("is given them as it is revealed into the staging area", () => {
+    const made = make({ deck: ["f0"] });
+    const state = revealedTop(made, DUELIST);
+    expect(state.cards[idOf(state, DUELIST)]).toMatchObject({ zone: "staging", resources: 2 });
   });
 });

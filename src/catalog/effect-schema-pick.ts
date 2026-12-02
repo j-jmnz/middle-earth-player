@@ -218,7 +218,7 @@ export const pickSchema = z.strictObject({
   bottom: z.number().int().positive().optional(),
   // The island family's filter (src/rules/families/island/pick.ts, dcce.island-map): `start`, the faceup left corners of the Island Map at Setup, before one is the active location; `temple`, the Temple column's
   // locations that lie facedown, wherever they are on the map; `secret`, the cards facedown under those locations; `here`, the secret under the active location; `adjacent`, the copies of Lost Island (not Temple of the Deceived) next to the active location.
-  island: z.enum(["start", "temple", "secret", "here", "adjacent"]).optional(),
+  island: z.enum(["start", "temple", "secret", "here", "adjacent", "faceup"]).optional(),
   // The attack family's filters (src/rules/families/attack/pick.ts). A card that prints this keyword, not one it gained ("a hero with the
   // printed Ranged keyword").
   printedKeyword: z.enum(["ranged", "sentinel"]).optional(),

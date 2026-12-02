@@ -20,7 +20,7 @@ export const scenarioHandlers = {
   freeOfEncounters: (state, _condition, scope) => freeOfEncounters(state, scope.sourceId),
   controlledByPlayers: (state, _condition, scope) => controlledByPlayers(state, scope.sourceId),
   prisoner: (state, condition) => (prisonerHero(state) != null) === condition.is,
-  island: (state, condition) => islandHolds(state, condition),
+  island: (state, condition, scope) => islandHolds(state, condition, scope.sourceId),
   pursuit: (state, condition) => campaignHolds(state, condition),
   picked: (state, condition) => campaignHolds(state, condition),
   anyHand: (state, condition) => campaignHolds(state, condition),

@@ -43,7 +43,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "PickHighestEngagement":
       return pickHighestEngagement(state, instruction, focus, ctx, steps);
     case "AttachToActiveLocation":
-      return attachToActiveLocation(state, focus, ctx, steps);
+      return attachToActiveLocation(state, instruction, focus, ctx, steps);
     default:
       return null;
   }

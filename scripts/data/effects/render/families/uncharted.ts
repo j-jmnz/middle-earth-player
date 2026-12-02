@@ -9,7 +9,7 @@ const subject = (value: unknown): string => SUBJECT[str(value ?? "self")] ?? str
 export const UNCHARTED_TEMPLATES: Templates = {
   AttachSetAsideTo: (i, ctx) => ({ text: `${ctx.timing === "setup" ? "Setup" : "Campaign Setup"}: the set-aside copy of the card with code ${str(i.code)} is attached to the card in play named "${str(i.to)}" (a card dealt on its Upgraded side stays so)${i.uncontrolled === true ? "; it lies attached, controlled by nobody, not revealed, wherever its host lies, and in no play area" : ""}${i.claimed === true ? "; it is a claimed objective, so a host that leaves play lets it go back to the staging area when its text says so" : ""}`, read: ["code", "to", "uncontrolled", "claimed"] }),
   LookAtFacedown: (i) => ({ text: `the acting player looks at the facedown side of ${subject(i.target)}${typeof i.remove === "number" ? `, after ${i.remove} progress is taken off it` : ""} in a look window (it stays facedown and none of the Forced effects of its other side happen)`, read: ["target", "remove"] }),
-  FlipUncharted: (i) => ({ text: `${subject(i.target)} turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear`, read: ["target"] }),
+  FlipUncharted: (i) => ({ text: i.back === true ? `${subject(i.target)} shows its Uncharted side again when it shows its location side, losing all its progress and its attached player cards (nothing is announced)` : `${subject(i.target)} turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear`, read: ["target", "back"] }),
   FlipDoubleSided: (i) => ({ text: `${subject(i.target)}, a double-sided location whose two sides are two cards, shows its other side${i.keepProgress === true ? " and keeps its progress" : " and loses all its progress"}; the flip is announced like FlipUncharted's (nothing while the table holds noFlipActive and the card is the active location)`, read: ["target", "keepProgress"] }),
   DiscardBottom: (i) => ({ text: `the bottom card of ${i.who === "firstPlayer" ? "the first player's" : "the acting player's"} deck goes to its owner's discard pile, announced as discarded from the deck; the effect remembers it, so a later check can read its printed cost`, read: ["who"] }),
   AddLostIslands: (i, ctx) => ({ text: `the top ${amt(i.count, ctx)} cards of the Uncharted deck join the staging area without being revealed, Lost Island side up (the deck is not shuffled)`, read: ["count"] }),
@@ -27,6 +27,7 @@ export const UNCHARTED_TEMPLATES: Templates = {
   EngageFromVictory: (i) => ({ text: `the card titled "${str(i.name)}" leaves the victory display for the engagement area of the player with the highest threat (the first player chooses among those tied; nothing when it is in play or not in the victory display)`, read: ["name"] }),
   LookAtSecret: () => ({ text: "the acting player looks at the picked secret (a facedown Temple of the Deceived location or secret), which stays facedown", read: [] }),
   PlaceSecrets: (i) => ({ text: `Campaign Setup: the set-aside copies of the cards with codes ${codes(i.codes)} are shuffled and lie facedown under the Temple of the Deceived locations, one each, in the order the seed gives, as secrets`, read: ["codes"] }),
+  SwitchActiveLocation: () => ({ text: "the first player chooses the card above, below or to the left of the active location on the Island Map, and the two swap their places on the map: the active location stays the same card (progress and attachments stay with their cards)", read: [] }),
   RaiseThreatToAttach: (i) => ({ text: `Campaign Setup: in player order each player is offered to raise their threat by ${str(i.amount)} (if it can rise by that much without reaching 50); the first to accept raises it and chooses a hero, any player's, for the set-aside copy of the card with code ${str(i.code)} to attach to; nobody is offered it after that`, read: ["code", "amount", "seat", "accepted"] }),
   FlipSecret: () => ({ text: "the secret under the active location turns faceup and the acting player takes the card as the line says (a Recurring Nightmare engages them, Starla comes under their control ready); nothing when the active location has no secret", read: [] }),
   PrepareIslandMap: (i) => ({ text: `Setup: the double-sided locations dealt as the Uncharted deck are separated: those with codes ${codes(i.temple)} (the Temple of the Deceived locations) are shuffled and laid in the right-hand column, the others are shuffled and fill the first four columns, a grid of three rows by five; each lies with its Lost Island (or Temple) side up, which nobody looks at`, read: ["temple"] }),
@@ -38,7 +39,7 @@ export const UNCHARTED_TEMPLATES: Templates = {
 export const UNCHARTED_SAMPLES: Samples = {
   AttachSetAsideTo: [{ verb: "AttachSetAsideTo", code: "11192", to: "Raider Flagship", uncontrolled: true }, { verb: "AttachSetAsideTo", code: "07016", to: "The Islet", uncontrolled: true, claimed: true }],
   LookAtFacedown: [{ verb: "LookAtFacedown", target: "picked", remove: 4 }],
-  FlipUncharted: [{ verb: "FlipUncharted", target: "subject" }],
+  FlipUncharted: [{ verb: "FlipUncharted", target: "subject" }, { verb: "FlipUncharted", target: "picked", back: true }],
   FlipDoubleSided: [{ verb: "FlipDoubleSided", target: "picked", keepProgress: true }],
   DiscardBottom: [{ verb: "DiscardBottom", who: "firstPlayer" }],
   AddLostIslands: [{ verb: "AddLostIslands", count: 2 }],
@@ -57,6 +58,7 @@ export const UNCHARTED_SAMPLES: Samples = {
   LookAtSecret: [{ verb: "LookAtSecret" }],
   PlaceSecrets: [{ verb: "PlaceSecrets", codes: ["11198", "11199"] }],
   RaiseThreatToAttach: [{ verb: "RaiseThreatToAttach", code: "11180", amount: 4 }],
+  SwitchActiveLocation: [{ verb: "SwitchActiveLocation" }],
   FlipSecret: [{ verb: "FlipSecret" }],
   PrepareIslandMap: [{ verb: "PrepareIslandMap", temple: ["12068", "12069"] }],
   RevealIslandCorners: [{ verb: "RevealIslandCorners" }],

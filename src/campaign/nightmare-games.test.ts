@@ -55,6 +55,7 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "the-siege-of-cair-andros": "against-the-shadow",
   "flight-of-the-stormcaller": "dream-chaser",
   "the-thing-in-the-depths": "dream-chaser",
+  "temple-of-the-deceived": "dream-chaser",
 };
 
 function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {
