@@ -252,4 +252,109 @@ Scenario piles that place cards with no record (quest: 08011 The Road to Tharbad
       - the acting player finds one Dunland enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
     - shuffle the encounter deck
 
-(rendered pieces: 131 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 903102 Boar Clan Ambusher
+
+903102:A:1 (front): Forced: After Boar Clan Ambusher attacks and destroys a character, discard a random card from your hand.
+  903102:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player discards 1 random card(s) from hand
+
+903102:A:2 (shadow): Shadow: If this attack destroys a character, discard a random card from your hand.
+  903102:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): the acting player discards 1 random card(s) from hand
+
+## 903103 Boar Clan Skirmisher
+
+903103:A:1 (front): Forced: After the engaged player draws any number of cards, he deals 1 damage to a hero he controls.
+  903103:forced:1: Forced on the event cardsDrawn
+    only if this card is an enemy engaged with the acting player
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a hero (you control) to choose: choose hero (you control)
+    - then, if there is a hero (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the picked card
+
+903103:A:2 (shadow): Shadow: Deal 1 damage to a hero you control (2 damage instead if undefended).
+  903103:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (you control)
+    - then, if the attack has a defender (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to the picked card
+    - then, if the attack has no defender (checked when this step runs, after the steps above; not tied to whether they did anything): deal 2 damage to the picked card
+
+## 903104 Plains of Dunland
+
+903104:A:1 (front): While Plains of Dunland is in the staging area, each Dunland enemy gets -20 engagement cost and cannot be optionally engaged.
+  903104:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Dunland enemy (any player controls) or in the staging area: stat engagementCost minus 20, while this card is in play
+    - each Dunland enemy (any player controls) or in the staging area: stat cannotBeOptionallyEngaged 1, while this card is in play
+
+903104:A:2 (front): Travel: The first player engages the highest Attack enemy in the staging area to travel here.
+  903104:travel:1: Travel
+    who acts: the acting player is the first player, who takes the travel opportunity (with separate staging areas, each player in turn): that player engages the enemy
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no enemy matches the choose step (read by the angmar family); or when no card matches the line's choose step
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) in the staging area only, with the highest Attack of those, as the table shows it (ties: the chooser decides), chosen by the first player
+    - engage the picked card
+
+## 903105 Munuv Dûv River
+
+903105:A:1 (front): While Munuv Dûv River is in the staging area, it gains: 'Forced: After a player draws any number of cards, he deals 1 shadow card to an enemy engaged with him.'
+  903105:forced:1: Forced on the event cardsDrawn
+    only if this card is in the staging area
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a enemy (any player controls) engaged with you to choose: choose enemy (any player controls) engaged with you
+    - then, if there is a enemy (any player controls) engaged with you to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is dealt a shadow card (an enemy in the staging area is in play too and is dealt one)
+
+903105:A:2 (shadow): Shadow: Raise your threat by 1 for each enemy engaged with you.
+  903105:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - raise threat by the number of enemy (any player controls) engaged with you (the acting player)
+
+## 903106 Hithaeglir Woods
+
+903106:A:1 (front): While Hithaeglir Woods is in the staging area, each Dunland enemy in the staging area cannot take damage.
+  903106:constant:1: Constant
+    only if this card is in the staging area
+    - each Dunland enemy (any player controls) in the staging area only: stat cannotTakeDamage 1, while this card is in play
+
+903106:A:2 (front): Travel: Deal each Dunland enemy a shadow card to travel here.
+  903106:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the shadow card cannot be dealt (read by the angmar family)
+    - each Dunland enemy in play (in the staging area or engaged) is dealt 1 shadow card from the encounter deck (in a Travel line this is a cost: the players cannot travel unless the encounter deck holds a card for each of them)
+
+## 903107 Boar Clan Assault
+
+903107:A:1 (front): When Revealed: Each engaged enemy makes an immediate attack. If no attacks are made this way, Boar Clan Assault gains surge.
+  903107:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy engaged with a player makes an immediate attack, each dealt a shadow card of its own
+    - then, if the running effect returned no card to the staging area (ReturnToStaging, ReturnFromDiscard) and made no attack (each attack an immediate-attack step makes counts like a returned card) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+903107:A:2 (shadow): Shadow: Each enemy engaged with you gets +1 Attack until the end of the phase.
+  903107:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - each enemy (any player controls) engaged with you (only the cards that match now: one that arrives later does not get it): stat attack 1, until the end of the phase
+
+## 903108 Stalked by Dunlendings
+
+903108:A:1 (front): When Revealed: Each player draws 1 card. Until the end of the round, add X Threat to the total Threat in the staging area. X is the number of cards in the first player's hand.
+  903108:whenRevealed:1: When revealed (the Forced effects that hear what it does (a draw, the last time counter taken off the stage) resolve after the whole effect has finished, not between its steps or between two players' turns in it)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player draws 1 card(s)
+    - the table: stat firstHandThreat 1, until the end of the round
+
+903108:A:2 (shadow): Shadow: Put the topmost enemy in the discard pile into play engaged with you and deal it a shadow card.
+  903108:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the enemy that lies highest in the encounter discard pile (of any trait) is put into play engaged with the acting player (not revealed: no When Revealed, no engagement check) and is dealt a shadow card, which it keeps until its next attack; nothing happens with no enemy there
+
+(rendered pieces: 198 by template, 0 as JSON)

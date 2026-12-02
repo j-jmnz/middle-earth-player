@@ -323,4 +323,178 @@ Scenario piles that place cards with no record (quest: 08066 Double Dealings; qu
     - if the attack has no defender: choose character (any player controls) named "Nalir"
     - then, if the attack has no defender (checked when this step runs, after the steps above; not tied to whether they did anything): deal 2 damage to the picked card
 
-(rendered pieces: 187 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 903301 Trouble in Tharbad Nightmare
+
+903301:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+903301:A:2 (front): Setup: Raise each player's starting threat by 5.
+  903301:setup:1: Setup
+    - raise threat by 5 (each player)
+
+903301:A:3 (front): Progress cannot be placed on The Crossing at Tharbad while Bellach is in play.
+  903301:constant:1: Constant
+    only if the number of enemy (any player controls) or in the staging area, named "Bellach" is at least 1
+    - each location (any player controls) or in the staging area, named "The Crossing at Tharbad": stat noProgressPlaced 1, while this card is in play
+
+903301:B:1 (back): Begin with the standard quest deck and encounter deck for the Trouble in Tharbad scenario.
+  (inert: the engine applies it by rule, no record)
+
+903301:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+903301:B:3 (back): 1x Orc Hunter
+  (inert: the engine applies it by rule, no record)
+
+903301:B:4 (back): 2x Orc Skirmisher
+  (inert: the engine applies it by rule, no record)
+
+903301:B:5 (back): 2x Tharbad Hideout
+  (inert: the engine applies it by rule, no record)
+
+903301:B:6 (back): 2x Hidden Alleyway
+  (inert: the engine applies it by rule, no record)
+
+903301:B:7 (back): 1x Decrepit Rooftops
+  (inert: the engine applies it by rule, no record)
+
+903301:B:8 (back): 2x Orc Hunting Party
+  (inert: the engine applies it by rule, no record)
+
+903301:B:9 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Trouble in Tharbad encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+903301:B:10 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+903301:B:11 (back): Playing Tip: There are many effects in the nightmare version of Trouble in Tharbad that reduce the players' threat elimination level. It may be helpful to use a separate threat tracker or pen and paper to track the players' current threat elimination level.
+  (inert: the engine applies it by rule, no record)
+
+## 903302 Bellach's Hunter
+
+903302:A:1 (front): While a player controls 5 or more allies, Bellach's Hunter gets -20 engagement cost.
+  903302:constant:1: Constant
+    only if 4 is less than the most ally (you control) any one player controls, each player counted from their own side
+    - this card: stat engagementCost minus 20, while this card is in play
+
+903302:A:2 (front): Forced: When Bellach's Hunter engages a player, that player must either remove all time counters from the current quest or deal 5 damage to a hero he controls.
+  903302:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "time" (only if all of: (0 is less than resources of the current quest stage) and (the table does not hold the flag timeBarred)):
+        - up to resources of the current quest stage time counter(s) come off the current quest stage, one at a time; when the last one goes the stage's Forced effect for it is heard (a record that holds its events lets it resolve only after the whole effect has finished; a stage with none loses none)
+      * option "damage" (only if there is a hero (you control) to choose):
+        - choose hero (you control)
+        - deal 5 damage to the picked card
+
+## 903303 Orc Seeker
+
+903303:A:1 (front): When Revealed: Either reduce each player's threat elimination level by 2, or Orc Seeker engages the first player and makes an immediate attack.
+  903303:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - the acting player chooses one of:
+      * option "reduce":
+        - each player: stat eliminationReduction 2, until the end of the game
+      * option "attack":
+        - engage this card
+        - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - each player whose threat is at or above his threat elimination level now (50, less what the effects before this one took off) is eliminated at once
+
+903303:A:2 (shadow): Shadow: Reduce each player's threat elimination level by 2 (5 instead if undefended).
+  903303:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the attack has a defender: each player: stat eliminationReduction 2, until the end of the game
+    - then, if the attack has no defender (checked when this step runs, after the steps above; not tied to whether they did anything): each player: stat eliminationReduction 5, until the end of the game
+    - each player whose threat is at or above his threat elimination level now (50, less what the effects before this one took off) is eliminated at once
+
+## 903304 Blood Hound
+
+903304:A:1 (front): Forced: When Blood Hound engages you, raise your threat by 5.
+  903304:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - raise threat by 5 (the acting player)
+
+903304:A:2 (shadow): Shadow: Either raise your threat by 10, or attacking enemy makes an additional attack against you after this one.
+  903304:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "raise":
+        - raise threat by 10 (the acting player)
+      * option "attack":
+        - the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+
+## 903305 City of Spies
+
+903305:A:1 (front): While City of Spies is in the staging area, it gains: 'Forced: When you commit a character to the quest, raise your threat by 1. This effect does not stack with other copies of City of Spies.'
+  903305:constant:1: Constant
+    only if this card is in the staging area
+    - this card: stat spiesOnCommit 1, while this card is in play (does not stack: only the oldest copy of this card in play whose condition holds gives it)
+  903305:forced:1: Forced after a card is committed to the quest (heard about character (any player controls))
+    only if this card holds the flag spiesOnCommit
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 1 (the acting player)
+
+## 903306 Dark Pathway
+
+903306:A:1 (front): While Dark Pathway is the active location, the first treachery card without the printed surge keyword revealed during the quest phase gains surge.
+  903306:constant:1: Constant
+    only if this card is the active location
+    - (constant, does nothing when run) while this card's condition holds, the first treachery without printed surge that the encounter deck reveals in a quest phase gains surge
+
+903306:A:2 (shadow): Shadow: Either remove 1 time counter from the current quest or treat this attack as undefended.
+  903306:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "time" (only if all of: (0 is less than resources of the current quest stage) and (the table does not hold the flag timeBarred)):
+        - up to 1 time counter(s) come off the current quest stage, one at a time; when the last one goes the stage's Forced effect for it is heard (a record that holds its events lets it resolve only after the whole effect has finished; a stage with none loses none)
+      * option "undefended" (only if the attack has a defender):
+        - this attack is considered undefended
+
+## 903307 Waylaid by Agents
+
+903307:A:1 (front): When Revealed: Each player must choose: either remove 1 time counter from the quest or discard an ally he controls from play. Then, if any player's threat is 20 or less, Waylaid by Agents gains doomed 3.
+  903307:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "time" (only if all of: (0 is less than resources of the current quest stage) and (the table does not hold the flag timeBarred)):
+          - up to 1 time counter(s) come off the current quest stage, one at a time; when the last one goes the stage's Forced effect for it is heard (a record that holds its events lets it resolve only after the whole effect has finished; a stage with none loses none)
+        * option "ally" (only if there is a ally (you control) to choose):
+          - choose ally (you control)
+          - discard the picked card
+    - then, if all of: (every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did)) and (some living player's threat is 20 or less, whichever player the effect runs for) (checked when this step runs, after the steps above; not tied to whether they did anything): each player raises their threat by 3 from the doomed keyword this card gains (doomedRaised is announced for each)
+
+903307:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+3 Attack instead if your threat is 20 or less).
+  903307:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the actor's threat is at most 20): the attacking enemy: stat attack 1, until the end of the attack
+    - then, if the actor's threat is at most 20 (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 3, until the end of the attack
+
+## 903308 Tharbad Patrol
+
+903308:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+903308:A:2 (front): When Revealed: Attach Tharbad Patrol to a non-unique location in the staging area without a copy of Tharbad Patrol attached. (Counts as a Condition attachment with the text: 'Forced: After the players travel to attached location, each player must discard the top 2 cards from the encounter deck and engage each enemy he discarded in this way.')
+  903308:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose non-unique location (any player controls) in the staging area only, chosen by the first player, with no attachment named "Tharbad Patrol"
+    - then, if there is a non-unique location (any player controls) in the staging area only, chosen by the first player, with no attachment named "Tharbad Patrol" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+  903308:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card counts as a Condition attachment while it is attached
+    - this attachment may be attached to a card that is a non-unique location (any player controls) (limit 1 of it per host)
+  903308:forced:1: Forced after the players travel (heard about the host)
+    only if this card is attached to a card
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - discard 2 card(s) from the top of the encounter deck
+      - each enemy among the cards this effect discarded from the encounter deck that still lies in the discard pile is put into play engaged with the acting player, in the order discarded (not revealed)
+
+(rendered pieces: 298 by template, 0 as JSON)
