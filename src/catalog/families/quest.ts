@@ -80,7 +80,8 @@ const VERBS = [
   // card. (If there are fewer than 4 progress tokens on the quest, remove all progress tokens from that quest.)", 01086:A:1; "remove 1
   // progress token from the current quest", 01111:A:1). RemoveQuestProgress counts progress per player instead. With `each` the progress comes off every quest card in play, the main quest card and each side quest in the staging area, encounter or player
   // ("remove 2 progress from each quest card in play", 10100:A:1).
-  z.strictObject({ verb: z.literal("RemoveProgressFromQuest"), amount: positiveAmountSchema, each: z.literal(true).optional(), ...when }),
+  // With `current` the progress comes off the current quest, a side quest when one is the current quest (emce.side-quests-in-play; "from the current quest", 904905:A:2).
+  z.strictObject({ verb: z.literal("RemoveProgressFromQuest"), amount: positiveAmountSchema, each: z.literal(true).optional(), current: z.literal(true).optional(), ...when }),
   // Removes all the progress tokens from the card `target` (the picked card by default), or from each card in play that matches `pick`, read from the actor's side ("Remove all progress tokens from all Riverland locations", 02023:A:2; "remove all progress from that
   // location", 900409:A:1). A card with none is left as it is. With `remember` the effect's X becomes the number of tokens removed in all, so a later instruction can count them ("for each progress removed this way", 08161:A:1).
   z.strictObject({ verb: z.literal("RemoveAllProgress"), target: cardRefSchema.optional(), pick: pickSchema.optional(), remember: z.literal(true).optional(), ...when }),

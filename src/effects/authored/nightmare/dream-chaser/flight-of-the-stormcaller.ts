@@ -76,7 +76,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
 
   // 904905 Sharp Jetties. A:1 (When Revealed): off-course it becomes the active location, the old one returning to the staging area; on-course it stays in the staging area. A:2: each time progress is placed on it, the first player chooses to remove that much
-  // progress from the main quest or to deal that much damage to each Ship objective (an option that changes nothing is not offered).
+  // progress from the current quest (a side quest can be it: emce.side-quests-in-play) or to deal that much damage to each Ship objective (an option that changes nothing is not offered).
   { id: "904905:whenRevealed:1", cardCode: "904905", lines: ["904905:A:1"], timing: "whenRevealed", instructions: [{ verb: "MakeActive", target: "self", when: OFF_COURSE }] },
   {
     id: "904905:forced:1",
@@ -90,7 +90,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
         verb: "Choose",
         who: "firstPlayer",
         options: [
-          { id: "quest", requires: { kind: "currentQuestProgress", is: "some" }, instructions: [{ verb: "RemoveProgressFromQuest", amount: { x: true } }] },
+          { id: "quest", requires: { kind: "currentQuestProgress", is: "some" }, instructions: [{ verb: "RemoveProgressFromQuest", amount: { x: true }, current: true }] },
           { id: "damage", requires: { kind: "canPick", pick: SHIP_OBJECTIVE }, instructions: [{ verb: "DamageEach", amount: { x: true }, pick: SHIP_OBJECTIVE }] },
         ],
       },

@@ -57,13 +57,15 @@ export { HERO, HERO2, HERO3 };
 export type { Entry };
 
 const SCENE_EFFECTS = sceneEffects();
+// The Nightmare deck's cards (data/printed/nightmare.json), loaded so a test can put one in play.
+const NIGHTMARE_CODES: readonly string[] = ["905101", "905102", "905103", "905104", "905105", "905106", "905107", "905108", "905109"];
 
 export type TempleWorld = { definition: ReturnType<typeof scenarioDefinition>; cards: Map<string, PrintedCard> };
 
 export async function loadTempleWorld(): Promise<TempleWorld> {
   const definition = scenarioDefinition(dealt, campaign, EFFECTS);
   const codes = [...new Set([...dealt.cards.map((card) => card.code), ...dealt.campaignPlaced, dealt.campaignCard, ...gameCodes(campaign, temple), CODES.ominousFate, CODES.hardMode, CODES.sahirAlly, CODES.naasiyahAlly, CODES.guardianOriginal, CODES.gateKeyOriginal, CODES.northernTracker])];
-  const cards = new Map(await loadPrinted(codes));
+  const cards = new Map(await loadPrinted([...codes, ...NIGHTMARE_CODES]));
   addStandIns(cards, ["f0", "f3", "mild", "undead", "place", "treachery", "heroes", "filler", "event", "ally"], [0, 1, 2, 3]);
   return { definition, cards };
 }
@@ -76,6 +78,8 @@ export const MAP: readonly string[] = [
 ];
 
 export type TempleLayout = {
+  // The Nightmare setup card, side A faceup next to the quest deck.
+  nightmare?: string;
   seats?: 1 | 2;
   seed?: number;
   progress?: number;
@@ -197,6 +201,7 @@ export function templeTable(world: TempleWorld, layout: TempleLayout = {}): Temp
   }
   if (layout.campaign) state = spawn(state, CODES.campaignCard, { zone: "campaign" }).state;
   if (layout.mode) state = spawn(state, CODES.hardMode, { zone: "modeCard" }, layout.mode).state;
+  if (layout.nightmare) state = spawn(state, layout.nightmare, { zone: "nightmare" }, "up").state;
   state = { ...state, ...opening(layout.phase ?? "Quest") };
   state = syncIsland(syncConstants(state, ctx), ctx);
   return { state: syncConstants(state, ctx), ctx, hero: first.id, hero2: secondHero.id, seat1Hero, cells };

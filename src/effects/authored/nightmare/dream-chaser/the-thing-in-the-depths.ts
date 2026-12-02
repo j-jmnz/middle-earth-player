@@ -12,7 +12,7 @@ const THING: PickSpec = { type: "enemy", control: "any", staging: true, names: [
 const RAIDER_CARD: PickSpec = { type: "card", control: "any", engagedEnemies: true, trait: "Raider" };
 const SAHIR_CARD: PickSpec = { type: "card", control: "any", engagedEnemies: true, names: ["Captain Sahír"] };
 const OTHER_RAIDER_CARD: PickSpec = { ...RAIDER_CARD, exceptNames: ["Captain Sahír"] };
-const LOCATION_COUNT: PickSpec = { type: "location", control: "any" };
+const LOCATION_COUNT: PickSpec = { type: "location", control: "any", staging: true };
 const UNDEFENDED = { kind: "undefended" } as const;
 const SAHIR_ENEMY_CODE = "11076";
 
@@ -38,7 +38,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     condition: { kind: "all", conditions: [{ kind: "phase", is: "Quest" }, { kind: "onStage", stage: 3 }, { kind: "less", left: { count: LOCATION_COUNT }, right: { players: true } }] },
     instructions: [{ verb: "DiscardUntil", type: "location", reshuffle: true }, { verb: "ResolveWhenRevealed", card: "picked", reveal: true }],
   },
-  { id: "905001:forced:3", cardCode: "905001", lines: ["905001:A:4"], timing: "forced", trigger: "endOfPhase", condition: { kind: "phase", is: "Refresh" }, instructions: [{ verb: "ResolveGrappleEach", trait: "Tentacle" }] },
+  { id: "905001:forced:3", cardCode: "905001", lines: ["905001:A:4"], timing: "forced", trigger: "endOfPhase", condition: { kind: "all", conditions: [{ kind: "phase", is: "Refresh" }, { kind: "onStage", stage: 3 }] }, instructions: [{ verb: "ResolveGrappleEach", trait: "Tentacle" }] },
 
   // 905002 Captain's Quarters. A:1: while an enemy is grappled with it, every Raider card in play is considered to have no resources (the tokens stay; every count and cost reads 0). A:2 (Travel): 2 resources on Captain Sahír, in play or set aside, and 1 on each other
   // Raider card in play.
@@ -88,7 +88,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "905005:shadow:1", cardCode: "905005", lines: ["905005:A:3"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: { stat: "resources", of: "attacker" }, until: "endOfAttack", target: "attacker" }] },
 
   // 905006 Slithering Arm (Surge and Grapple (most enemies grappled) are keyword lines). A:2: after it engages a player it makes an immediate attack against that player. A:3 (Shadow): the defending player either resolves its Grapple keyword or treats the attack as
-  // undefended (an option that changes nothing is not offered).
+  // undefended (the grapple option is always offered: with no location in the staging area Grapple adds the enemy to the staging area, dcce.grapple).
   { id: "905006:forced:1", cardCode: "905006", lines: ["905006:A:2"], timing: "forced", trigger: "engaged", subject: "self", eventSeat: "you", instructions: [{ verb: "AttackActor" }] },
   {
     id: "905006:shadow:1",
@@ -100,7 +100,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
         verb: "Choose",
         who: "actor",
         options: [
-          { id: "grapple", requires: { kind: "canPick", pick: { type: "location", control: "any", stagingOnly: true } }, instructions: [{ verb: "ResolveGrapple", target: "self" }] },
+          { id: "grapple", instructions: [{ verb: "ResolveGrapple", target: "self" }] },
           { id: "undefended", requires: { kind: "not", condition: UNDEFENDED }, instructions: [{ verb: "ConsiderUndefended" }] },
         ],
       },
