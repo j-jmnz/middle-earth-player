@@ -82,7 +82,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["907206:A:1"],
     timing: "forced",
     trigger: "characterDestroyedByAttack",
-    subject: { type: "character", control: "any" },
+    subject: { type: "character", control: "you" },
     eventSeat: "you",
     condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", isSource: true } },
     instructions: [{ verb: "DiscardRandomFromHand" }],
@@ -113,7 +113,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       EACH_PLAYER([{ verb: "Pick", pick: YOUR_QUESTER }, { verb: "RemoveFromQuest", when: CAN_PICK(YOUR_QUESTER) }, { verb: "Exhaust", target: { kind: "picked" }, when: CAN_PICK(YOUR_QUESTER) }]),
-      { verb: "ModifyStat", stat: "cannotReadyByPlayerCard", amount: 1, until: "endOfRound", holders: { type: "character", control: "any" } },
+      { verb: "ModifyStat", stat: "cannotReadyByPlayerCard", amount: 1, until: "endOfRound", target: "characters" },
     ],
   },
   {
@@ -124,7 +124,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [{ verb: "Pick", pick: READY_CHARACTER_OF_YOURS }, { verb: "Exhaust", target: { kind: "picked" }, when: CAN_PICK(READY_CHARACTER_OF_YOURS) }, { verb: "ModifyStat", stat: "cannotReady", amount: 1, until: "endOfRound", target: "picked", when: CAN_PICK(READY_CHARACTER_OF_YOURS) }],
   },
 
-  // 907208 Growing Stench (Surge). When Revealed: it is dealt to Shelob, in play and engaged or not, as a facedown shadow card; with her out of play it is discarded as any revealed treachery is. Shadow: the defending character cannot ready until the end of the round;
+  // 907208 Growing Stench (Surge). When Revealed: it is dealt to Shelob, in play and engaged or not, as a facedown shadow card; with her out of play it is discarded as any revealed treachery is. Shadow: the defending character cannot ready for as long as it stays in play (no duration is printed, so the modifier lasts until the character leaves play, core/lasting.ts);
   // with Shelob attacking, if the attack destroys a character, 1 resource goes on her.
   { id: "907208:whenRevealed:1", cardCode: "907208", lines: ["907208:A:2"], timing: "whenRevealed", instructions: [{ verb: "Pick", pick: SHELOB_IN_PLAY }, { verb: "DealRevealedAsShadow" }] },
   {
@@ -133,7 +133,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["907208:A:3"],
     timing: "shadow",
     instructions: [
-      { verb: "ModifyStat", stat: "cannotReady", amount: 1, until: "endOfRound", target: "defender" },
+      { verb: "ModifyStat", stat: "cannotReady", amount: 1, until: "endOfGame", target: "defender" },
       { verb: "AfterAttack", when: SHELOB_IS_ATTACKER, instructions: [{ verb: "Pick", pick: SHELOB_IN_PLAY }, { verb: "PlaceResourceTokens", amount: 1, on: "picked", when: { kind: "x", min: 1 } }] },
     ],
   },

@@ -5,7 +5,6 @@ import type { Condition, Effect, PickSpec } from "../../../catalog/boundary.ts";
 // Rules: mec112.setup-journey-to-the-cross-roads, mec109.immune-to-player-card-effects, rr.forced, rr.travel, rr.cannot, rr.first-player, rr.effects, rr.engaged, rr.reveal, rr.lasting-effects, rr.shadow-effects (data/rules/entries.json); the readings are in docs/scenarios/the-two-towers/journey-to-the-cross-roads.md, Nightmare, for each reading.
 const BLACK_GATE = "144027";
 const WARRIOR = "907102";
-const HARAD_IN_STAGING = { type: "enemy", control: "any", stagingOnly: true, trait: "Harad" } as const satisfies PickSpec;
 const ACTIVE: Condition = { kind: "sourceIn", zone: "activeLocation" };
 const YOUR_NON_OBJECTIVE_ATTACHMENT: PickSpec = { type: "attachment", control: "you", nonObjective: true };
 const DEFENDER_DAMAGED: Condition = { kind: "matches", card: "defender", pick: { type: "character", control: "any", damaged: true } };
@@ -14,7 +13,7 @@ const KILLED: Condition = { kind: "x", min: 1 };
 const CAN_PICK = (pick: PickSpec): Condition => ({ kind: "canPick", pick });
 const YOUR_ALLY: PickSpec = { type: "ally", control: "you" };
 const READY_CHARACTER_OF_YOURS: PickSpec = { type: "character", control: "you", state: "ready" };
-const STAGED_ENEMY: PickSpec = { type: "enemy", control: "any", stagingOnly: true };
+const STAGED_ENEMY: PickSpec = { type: "enemy", control: "any", stagingOnly: true, who: "firstPlayer" };
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 907101 Journey to the Cross-roads Nightmare (setup card). A:2 Setup: 1 Southron Warrior for each player goes facedown into the Harad deck under The Cross-roads, the others are set aside out of play, and the deck is shuffled (stage 1A's Setup shuffles it again, after this one).
@@ -64,9 +63,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["907107:A:1"],
     timing: "whenRevealed",
     instructions: [
-      { verb: "ModifyStat", stat: "threat", amount: 2, until: "endOfRound", holders: HARAD_IN_STAGING },
-      { verb: "ModifyStat", stat: "engagementCost", amount: -30, until: "endOfRound", holders: HARAD_IN_STAGING },
-      { verb: "ModifyStat", stat: "cannotBeOptionallyEngaged", amount: 1, until: "endOfRound", holders: HARAD_IN_STAGING },
+      { verb: "ModifyStat", stat: "threat", amount: 2, until: "endOfRound", target: "stagingCards", trait: "Harad" },
+      { verb: "ModifyStat", stat: "engagementCost", amount: -30, until: "endOfRound", target: "stagingCards", trait: "Harad" },
+      { verb: "ModifyStat", stat: "cannotBeOptionallyEngaged", amount: 1, until: "endOfRound", target: "stagingCards", trait: "Harad" },
     ],
   },
   {
@@ -78,7 +77,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
 
   // 907108 Ware! Ware! (Peril, Surge). When Revealed: the revealing player chooses to place this card facedown under The Black Gate, or to put the top card of the Harad deck into play engaged with them (not revealed; an option only while the deck holds one).
-  // Shadow: the defending player chooses an enemy in the staging area, engages it and deals it a shadow card.
+  // Shadow: the first player chooses an enemy in the staging area (rr.first-player: the card names no chooser); the defending player engages it and it is dealt a shadow card.
   {
     id: "907108:whenRevealed:1",
     cardCode: "907108",

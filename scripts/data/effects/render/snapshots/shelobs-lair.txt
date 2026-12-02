@@ -502,7 +502,7 @@ Scenario piles that place cards with no record (quest: 144070 The Stairs of Ciri
 ## 907206 Under-gate Sentry
 
 907206:A:1 (front): Forced: After Under-gate Sentry attacks and destroys a character you control, discard a random card from your hand.
-  907206:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls); event happened to the controller)
+  907206:forced:1: Forced on the event characterDestroyedByAttack (heard about character (you control); event happened to the controller)
     only if the event's other card is a enemy (any player controls) that is this card itself
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the acting player discards 1 random card(s) from hand
@@ -526,7 +526,7 @@ Scenario piles that place cards with no record (quest: 144070 The Stairs of Ciri
       - choose character (you control) committed to the quest
       - then, if there is a character (you control) committed to the quest to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the last picked character is removed from the quest (it stays exhausted)
       - then, if there is a character (you control) committed to the quest to choose (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
-    - each character (any player controls) (only the cards that match now: one that arrives later does not get it): stat cannotReadyByPlayerCard 1, until the end of the round
+    - every character in play, now and entering later: stat cannotReadyByPlayerCard 1, until the end of the round
 
 907207:A:2 (shadow): Shadow: Exhaust a character you control. Until the end of the round, that character cannot ready.
   907207:shadow:1: Shadow
@@ -551,9 +551,9 @@ Scenario piles that place cards with no record (quest: 144070 The Stairs of Ciri
   907208:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the defender: stat cannotReady 1, until the end of the round
+    - the defender: stat cannotReady 1, until the end of the game
     - then, if the attacking enemy is a enemy (any player controls) named "Shelob" (checked when this step runs, after the steps above; not tied to whether they did anything): when the attack in progress ends:
       - choose enemy (any player controls) or in the staging area, named "Shelob"
       - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 resource tokens on the picked card
 
-(rendered pieces: 350 by template, 0 as JSON)
+(rendered pieces: 349 by template, 0 as JSON)

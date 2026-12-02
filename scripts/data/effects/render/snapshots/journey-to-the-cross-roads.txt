@@ -126,7 +126,7 @@ Scenario piles that place cards with no record (quest: 144068 Ambush the Men of 
 
 144032:A:2 (front): Travel: The first player reveals the top facedown card under The Cross-roads and adds it to the staging area to travel here.
   144032:travel:1: Travel
-    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the pile and its discard pile are empty (read by the wilderland family)
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the pile and its discard pile, for a pile that has one, are empty (read by the wilderland family)
     - the acting player reveals the top card of the harad deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
 
 ## 144033 Foothills of Ephel Dúath
@@ -332,7 +332,7 @@ Scenario piles that place cards with no record (quest: 144068 Ambush the Men of 
   907101:setup:1: Setup
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the number of players copies of the card with code 907102 go from the encounter deck or the set-aside cards to the bottom of the harad deck, facedown, one at a time (fewer when fewer are there; nothing when the game has no such deck)
-    - the copy of the card with code 907102 in the encounter deck is set aside, out of play
+    - every copy of the card with code 907102 in the encounter deck or its discard pile is set aside, out of play
     - shuffle the harad deck
 
 907101:B:1 (back): Begin with the standard quest deck and encounter deck for The Journey to the Cross-roads scenario.
@@ -434,7 +434,7 @@ Scenario piles that place cards with no record (quest: 144068 Ambush the Men of 
 
 907106:A:2 (front): Travel: The first player reveals the top facedown card under The Cross-roads and adds it to the staging area to travel here.
   907106:travel:1: Travel
-    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the pile and its discard pile are empty (read by the wilderland family)
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the pile and its discard pile, for a pile that has one, are empty (read by the wilderland family)
     - the first player reveals the top card of the harad deck and resolves its staging, into the staging area, as if it was just revealed from the encounter deck (nothing with the deck empty)
 
 ## 907107 Blind Wrath
@@ -442,9 +442,9 @@ Scenario piles that place cards with no record (quest: 144068 Ambush the Men of 
 907107:A:1 (front): When Revealed: Until the end of the round, each Harad enemy in the staging area gets +2 Threat, -30 engagement cost, and cannot be optionally engaged.
   907107:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - each Harad enemy (any player controls) in the staging area only (only the cards that match now: one that arrives later does not get it): stat threat 2, until the end of the round
-    - each Harad enemy (any player controls) in the staging area only (only the cards that match now: one that arrives later does not get it): stat engagementCost -30, until the end of the round
-    - each Harad enemy (any player controls) in the staging area only (only the cards that match now: one that arrives later does not get it): stat cannotBeOptionallyEngaged 1, until the end of the round
+    - every enemy and location in the staging area, now and arriving there later while the effect lasts (Harad only: an enemy or a location that holds the Trait): stat threat 2, until the end of the round
+    - every enemy and location in the staging area, now and arriving there later while the effect lasts (Harad only: an enemy or a location that holds the Trait): stat engagementCost -30, until the end of the round
+    - every enemy and location in the staging area, now and arriving there later while the effect lasts (Harad only: an enemy or a location that holds the Trait): stat cannotBeOptionallyEngaged 1, until the end of the round
 
 907107:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, return attacking enemy to the staging area.
   907107:shadow:1: Shadow
@@ -471,8 +471,8 @@ Scenario piles that place cards with no record (quest: 144068 Ambush the Men of 
   907108:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose enemy (any player controls) in the staging area only
-    - then, if there is a enemy (any player controls) in the staging area only to choose (checked when this step runs, after the steps above; not tied to whether they did anything): engage the picked card
-    - then, if there is a enemy (any player controls) in the staging area only to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is dealt a shadow card
+    - choose enemy (any player controls) in the staging area only, chosen by the first player
+    - then, if there is a enemy (any player controls) in the staging area only, chosen by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): engage the picked card
+    - then, if there is a enemy (any player controls) in the staging area only, chosen by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is dealt a shadow card
 
-(rendered pieces: 286 by template, 0 as JSON)
+(rendered pieces: 283 by template, 0 as JSON)
