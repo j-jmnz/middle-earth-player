@@ -64,9 +64,17 @@ export function discardHiddenCard(state: ScenarioState, instruction: Verb<"Disca
   return found ? moveCard(unhide(found.state, found.id), found.id, { zone: "encounterDiscard" }) : state;
 }
 
-/** The amount `hidden`: the cards in the acting player's play area, or in all of them. Null for any other amount. */
+/** The amount `hidden`: the cards in the acting player's play area, in all of them, or the most any one play area holds. Null for any other amount. */
 export function hiddenAmount(state: ScenarioState, amount: AmountExpr, scope: AmountScope): number | null {
   if (!amount.hidden) return null;
+  if (amount.hidden === "max") {
+    const held = new Map<number, number>();
+    for (const id of hiddenIds(state)) {
+      const owner = state.cards[id]?.owner;
+      if (owner != null) held.set(owner, (held.get(owner) ?? 0) + 1);
+    }
+    return Math.max(0, ...held.values());
+  }
   return hiddenIds(state, amount.hidden === "own" ? scope.actor : undefined).length;
 }
 

@@ -19,6 +19,7 @@ import { dealShadowTo } from "../defense/shadow.ts";
 import { effectData } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 import { hiddenIds, randomHidden, unhide } from "./hidden.ts";
+import { announceTurnedCards, announceTurnedEnemy } from "./hidden-nightmare.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
@@ -39,7 +40,7 @@ function turnOne(state: ScenarioState, id: string, seat: number, turn: Turn, ctx
       next = placeDamage(moveCard(open, id, { zone: "staging" }), id, turn.damage, ctx.cards, steps, "framework", currentCause(steps, UNATTRIBUTED), turn.sourceId ?? null);
       if (next.cards[id]?.zone !== "staging") return next;
     }
-    next = engageWith(next, seat, id, steps);
+    next = announceTurnedEnemy(engageWith(next, seat, id, steps), ctx, seat, id);
     // Lying in Wait resolves the When Revealed effects of an enemy it turns too, after the turn is done (the enemy has engaged by then, hidden.turn-enemy-not-revealed).
     if (turn.resolve === true) pending.push({ id, seat });
     return turn.shadow === true ? dealShadowTo(next, id, steps, ctx) : next;
@@ -78,7 +79,7 @@ export function turnAll(state: ScenarioState, seat: number, ids: readonly string
   const pending: Pending[] = [];
   let next = state;
   for (const id of ids) next = turnOne(next, id, seat, turn, ctx, steps, pending);
-  return resolvePending(next, pending, ctx, steps);
+  return announceTurnedCards(resolvePending(next, pending, ctx, steps), ctx, seat, ids.length);
 }
 
 /** TurnHiddenCards: the seats the instruction names turn each hidden card they hold when it starts. `eachPlayer` goes in player order, the first player first, and every seat's list is taken before any card is turned. */
@@ -90,6 +91,7 @@ export function turnHiddenCards(state: ScenarioState, instruction: Verb<"TurnHid
   for (const { seat, ids } of lists) {
     if (state.seats[seat]?.eliminated) continue;
     for (const id of ids) next = turnOne(next, id, seat, { resolve: instruction.resolve === true, shadow: instruction.shadow === true }, ctx, steps, pending);
+    next = announceTurnedCards(next, ctx, seat, ids.length);
   }
   return resolvePending(next, pending, ctx, steps);
 }
@@ -99,6 +101,7 @@ export function turnHiddenCards(state: ScenarioState, instruction: Verb<"TurnHid
  * enemy before it engages. The choice is queued as a Choose whose options repeat this instruction with the seat (`seat` is the engine's own field).
  */
 export function turnHiddenCard(state: ScenarioState, instruction: Verb<"TurnHiddenCard">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  if (instruction.seat == null && instruction.own === true) return turnHiddenCard(state, { ...instruction, seat: focus.seat }, focus, ctx, steps);
   if (instruction.seat == null) {
     const holders = livingSeats(state).filter((seat) => hiddenIds(state, seat).length > 0);
     const only = holders[0];
@@ -112,7 +115,11 @@ export function turnHiddenCard(state: ScenarioState, instruction: Verb<"TurnHidd
   const found = randomHidden(state, instruction.seat);
   if (!found) return state;
   const pending: Pending[] = [];
-  return turnOne(found.state, found.id, instruction.seat, { ...(instruction.damageEnemy != null ? { damage: instruction.damageEnemy } : {}), sourceId: focus.sourceId }, ctx, steps, pending);
+  const treachery = printedOf(ctx.cards, found.state.cards[found.id]?.code ?? "").type === "treachery";
+  const turned = turnOne(found.state, found.id, instruction.seat, { ...(instruction.damageEnemy != null ? { damage: instruction.damageEnemy } : {}), sourceId: focus.sourceId }, ctx, steps, pending);
+  const announced = announceTurnedCards(turned, ctx, instruction.seat, 1);
+  const data = effectData(announced);
+  return instruction.markTreachery === true && data ? patchTop(announced, { data: { ...data, x: treachery ? 1 : 0 } }) : announced;
 }
 
 /** DiscardResolved: the source card, a treachery turned faceup that lies in the staging area, goes to the encounter discard pile, with no step: a revealed treachery is discarded the same way once it is resolved. */
