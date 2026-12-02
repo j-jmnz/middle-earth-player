@@ -5911,6 +5911,739 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "904901",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=18ZmEmpettobDepocrySqJd9Eqc_kvhMB&export=download&confirm=t",
+    "sha256": "b3ba503bdaf9a3eb07d6531d0749e22b54886f5189f002ca30147093bafc7e2b"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "While you are at the same stage as the Stormcaller, the main quest gets +X quest points, where X is the Stormcaller's remaining hit points."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904901",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1uc1284CSc1lCwSrjOoRQXpqRL9-4oTby&export=download&confirm=t",
+    "sha256": "eac64daa9f4e9bec970321f1ae973584a3dd8a3f00169d9ed5e3a605f4050a35"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Flight of the Stormcaller scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "2x Calm Waters",
+    "2x Corsair Skiff",
+    "2x Southron Sailor",
+    "2x Serpent's Blade",
+    "1x Hidden Cove",
+    "2x Jagged Reef",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Flight of the Stormcaller encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.",
+    "Sailing success symbol*: Some cards in the Flight of the Stormcaller Nightmare Deck have Sailing success symbols (Sailing success symbol) with an asterisk (*) next to them. This indicates that the card has a Forced effect which will trigger when the card is discarded during a sailing test."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flight-of-the-stormcaller.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flight-of-the-stormcaller.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flight-of-the-stormcaller.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flight-of-the-stormcaller.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flight-of-the-stormcaller.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flight-of-the-stormcaller.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flight-of-the-stormcaller.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flight-of-the-stormcaller.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flight-of-the-stormcaller.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/flight-of-the-stormcaller.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "Explains the asterisk on a Sailing success symbol: the cards' own Forced lines carry the effect. No game effect of its own."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904902",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1bEFB3U9qP6MXl299ODkb6W3eiu4pIiIX&export=download&confirm=t",
+    "sha256": "a4ab2f710bad5160c22f6c191aa1f8e734dd4f9188a4cd71ae266bf48b8cf142"
+   },
+   "lines": [
+    "While Raider of the Storm is engaged with you, each Ship enemy engaged with you gets +1 Threat, +1 Attack, +1 Defense, and contributes its Threat to the total Threat in the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "904903",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1hBmjmZfTwrM1Jt8zo4FGL9YWpOhdgQuE&export=download&confirm=t",
+    "sha256": "1106eb52eafd0c9db3d4c093230b952ed90dcdc3858acf6a3db386a0b31baf48"
+   },
+   "lines": [
+    "Boarding 1. Cannot have attachments.",
+    "While you are off-course (Cloudy, Rainy, or Stormy), Tide-runner is considered to be in the Stormcaller's area and the staging area, regardless of its current location.",
+    "When Revealed: Either choose a player to engage Tide-runner, or add Tide-runner to the Stormcaller's area and it gains surge."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "904904",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1GQEQIyVxoB3Rwtb650peb-RKKRn7scWt&export=download&confirm=t",
+    "sha256": "1557d4154a4747bb9c372096df035ccccd4ec744720c58f732546dda8510819c"
+   },
+   "lines": [
+    "Boarding 2. Cannot have attachments.",
+    "*Forced: After this Sailing test ends, if you are off-course (Cloudy, Rainy, or Stormy), put the Venom's Bite into play in the staging area. If you are on-course (Sunny), put it into play in the Stormcaller's area instead."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 1
+  },
+  {
+   "code": "904905",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1qeIjhi3N-oxfJDJMqo0HgNzZ0PA6ObbZ&export=download&confirm=t",
+    "sha256": "8e59f349be54e6b36ae48d6f5856ad892c68f94bc80f2cda5ba4dfdc276ba299"
+   },
+   "lines": [
+    "When Revealed: If your heading is off-course (Cloudy, Rainy, or Stormy), make Sharp Jetties the active location, returning any currently active location to the staging area.",
+    "Forced: When any amount of progress is placed on Sharp Jetties, either remove an equal amount of progress from the current quest, or deal an equal amount of damage to each Ship objective."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "904906",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1CAkkgdlf-3iVwmWPoo9Vn8opGqB_De_b&export=download&confirm=t",
+    "sha256": "9e72f859fdad8f483a706fe33f25069d0f5f3bb23767f606b937ab2ff40de9d7"
+   },
+   "lines": [
+    "While Cliffside Inlet is in the staging area, the main quest gets +2 quest points.",
+    "Travel: Discard cards from the top of the encounter deck until a Ship enemy is discarded. Put that enemy into play in the Stormcaller's area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 1
+  },
+  {
+   "code": "904907",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1jRHnEHgXY9GMCs4DOM0jj7gra4-nPge3&export=download&confirm=t",
+    "sha256": "6eb2417f876d9f000151e15efdeae4ac533596779514e0d63fa5e7240e2bdb53"
+   },
+   "lines": [
+    "Surge.",
+    "When Revealed: Deal 1 shadow card to each Ship enemy in play. Until the end of the round, shadow effects cannot be canceled.",
+    "Shadow: Attacking enemy makes an additional attack after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "904908",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1o9wZ4RBfwukioPnlfrTRn9u7refpqwaz&export=download&confirm=t",
+    "sha256": "ce9fa0368343255a858ba5fc9d8cf8452b9afe6066d511b90459a74669b7183d"
+   },
+   "lines": [
+    "When Revealed: For each Ship enemy in the Stormcaller's area, place 1 progress on the Stormcaller's quest stage. Then, either shift your heading off-course or add 8 Threat to the staging area until the end of the phase.",
+    "Shadow: If this attack damages a Ship objective, place 1 progress on the Stormcaller's quest stage."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905001",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1hdfP5Qu8LuOxSdwv4COSZTt4MRw3LiKs&export=download&confirm=t",
+    "sha256": "d00e5a755e74abf114b831d54e305bcd6c8a85eaabceca4d0aa86b4700d02ce5"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Forced: After The Thing in the Depths enemy enters play, it attacks each player in turn order from the staging area (deal and resolve a shadow card for each attack).",
+    "Stage 3B gains: \"Forced: At the beginning of the quest phase, if there are fewer locations in play than the number of players, discard cards from the top of the encounter deck until a location is discarded. Reveal that location.",
+    "Forced: At the end of the refresh phase, resolve the grapple keyword on each Tentacle enemy in play.\""
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905001",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1laXnUHXVoIKeZoAl08QHS-yiBHuwtoSd&export=download&confirm=t",
+    "sha256": "3ec107a552b305cf13221c11537a6b545a034e79b4cbe1bfc3ea3b687500af06"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the The Thing in the Depths scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "2x Corsair Infiltrator",
+    "1x Crew Quarters",
+    "1x Crushing Arm",
+    "1x Grasping Arm",
+    "1x Giant Arm",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Thing in the Depths encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-thing-in-the-depths.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-thing-in-the-depths.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-thing-in-the-depths.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-thing-in-the-depths.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-thing-in-the-depths.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-thing-in-the-depths.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-thing-in-the-depths.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-thing-in-the-depths.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-thing-in-the-depths.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905002",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1B0XZ1WgFSrkPTyPKE3kLK4fTeXuP037_&export=download&confirm=t",
+    "sha256": "9197970fddc529dc237c0874476274211fc69097b98701a35224a4a808145704"
+   },
+   "lines": [
+    "While Captain's Quarters is grappled, Raider characters are considered to have no resources.",
+    "Travel: Add 2 resources to Captain Sahír (even if he is out of play) and 1 resource to each other Raider card in play."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905003",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1sHsVAuagEfqlimxgk1wZK8qwVJoKQW_v&export=download&confirm=t",
+    "sha256": "81fddd3321a9c1321303572952b223f447b9d16b6955a4accb524b359c4d8688"
+   },
+   "lines": [
+    "While Aft Cabin is in the staging area, each enemy grappled with each Deck location adds 3 Threat instead of 2 Threat.",
+    "Forced: After an enemy is detached from Aft Cabin, that enemy gets +3 Defense until the end of the round."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905004",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1BRoPShTWOyQUwdDSCFqu0dDPhcOUxcrY&export=download&confirm=t",
+    "sha256": "a43c2ec7e00a87910a1d4af8e5037119788ab36383f8c32ad6ca54be7b391541"
+   },
+   "lines": [
+    "When Revealed: Exhaust each character with 1 or less Willpower. Remove all resources from each ready hero and objective-ally.",
+    "Shadow: If the defending character has 1 or less Willpower, treat this attack as undefended."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905005",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1dwviA0dX6yAv-K7uiVeCS42F17UMgNZ9&export=download&confirm=t",
+    "sha256": "7523c358c7632ea6363f1663b77f0c8db87b7f4b7cf8cf352bb636e6d3d65e88"
+   },
+   "lines": [
+    "Corsair Duelist enters play with 2 resources on it.",
+    "Forced: When Corsair Duelist would be defeated, remove 1 resource and all damage from it instead.",
+    "Shadow: Attacking enemy gets +1 Attack for each resource on it."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905006",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1G6oVUiLKO3DNmK_8_vU9nGoSHBkJqiuC&export=download&confirm=t",
+    "sha256": "ab6e416a6a498f6e082c42ea960d0f4dfa980b9c44084aa9a5337b175e3bdc07"
+   },
+   "lines": [
+    "Surge. Grapple (most enemies grappled).",
+    "Forced: After Slithering Arm engages a player, it makes an immediate attack against that player.",
+    "Shadow: Either resolve Slithering Arm's grapple keyword, or treat this attack as undefended."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905007",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=10Eq2dI5sqmxG8mzXbgjcBo2e17GGr_-c&export=download&confirm=t",
+    "sha256": "59594da6021494960dcc2d34bf774e8728e7a35aa474f97876aacd0ebb3661b3"
+   },
+   "lines": [
+    "Grapple (fewest enemies grappled).",
+    "Forced: After Crashing Arm is detached from a location, deal it 3 shadow cards.",
+    "Shadow: Attacking enemy makes an additional attack after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905008",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1isGYaGUgXtLivi6mN3GdYK5i03K4c8MD&export=download&confirm=t",
+    "sha256": "f17c46cfd6c66e94c21dc44e0e1edf76d03945d4a83301b9646a22ad1204efa7"
+   },
+   "lines": [
+    "When Revealed: For each location in play that is not grappled, reveal the top card of the encounter deck. If no cards are revealed by this effect, Deep Maelstrom gains Doomed 5. Cannot be canceled.",
+    "Shadow: Attacking enemy gets +1 Attack for each enemy grappled with a location."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905101",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1bRrC2CMSqRezqsU-rldfLIpkFXNJdQ13&export=download&confirm=t",
+    "sha256": "07d55e79d1c58d34f8a494b2e9ab658e44d6ad85173e477e38455ba4ddadbd9f"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Forced: When preparing the Island Map, instead of the normal map placement, create the first three leftmost columns using the nine \"Lost Island\" cards, then create two middle columns using the six new \"Edge of the Temple\" cards, and finally one rightmost column using the three \"Temple of the Deceived\" cards.",
+    "Forced: After the active location is explored, discard all player cards attached to that location."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905101",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1L1VpSFZP32juS8YqF24q_Eo9WPIfhlmE&export=download&confirm=t",
+    "sha256": "3e0c8a8f123e4702413e8dfef795b76a976d4795ee152c65a48bb43cc2ecfdb0"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Temple of the Deceived scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Jungle Path",
+    "2x Cursed Temple",
+    "1x Deeper into the Ruins",
+    "3x Sunken Ruins",
+    "2x Aimless Wandering",
+    "2x Curse of the Downfallen",
+    "1x Dwindling Supplies",
+    "3x Faithless Desecrator",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Temple of the Deceived encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/temple-of-the-deceived.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905102",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Cg-88YpXIEUdH1o4bduHx0lW0foPKRCF&export=download&confirm=t",
+    "sha256": "2711fa5020d4f48a390d32e14135c25e216ae27884371f17b50793c66729d954"
+   },
+   "lines": [
+    "Forced: When Desecrated Ruins is flipped over while active, remove all resources from each hero and objective-ally."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905102",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1pQVMBgxxEBD43ksia4wGkF6nlmSB-N6q&export=download&confirm=t",
+    "sha256": "2aa825d461da6af31195b08b9bce44629b40f4c854a3e67f03c4d87408584301"
+   },
+   "lines": [
+    "Uncharted.",
+    "Cannot have player card attachments.",
+    "Forced: After Edge of the Temple becomes the active location, flip it over.",
+    "Action: Remove 8 progress from Edge of the Temple to look at its facedown side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905103",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1VaWHasVhcdCFMWihKrubKRSwZ2wZ8sLc&export=download&confirm=t",
+    "sha256": "cdc6b5b8f55899d711637a3fb505654fac5efc177589eb6c8c4bf2679a93901c"
+   },
+   "lines": [
+    "While Temple Foothills is the active location, the players, as a group, cannot play more than 1 card each round."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905103",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1pQVMBgxxEBD43ksia4wGkF6nlmSB-N6q&export=download&confirm=t",
+    "sha256": "2aa825d461da6af31195b08b9bce44629b40f4c854a3e67f03c4d87408584301"
+   },
+   "lines": [
+    "Uncharted.",
+    "Cannot have player card attachments.",
+    "Forced: After Edge of the Temple becomes the active location, flip it over.",
+    "Action: Remove 8 progress from Edge of the Temple to look at its facedown side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905104",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=162kGmTuK7seVu84eQhldYLG3rukkRRrP&export=download&confirm=t",
+    "sha256": "097e3961acb2f2ff78a9048d7665190be9c24014486086d9a08e075cfae5dd72"
+   },
+   "lines": [
+    "Forced: When Cursed Temple is flipped over while active, discard 3 cards at random from each player's hand.",
+    "While Cursed Temple is the active location, each player cannot draw cards by card effects."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905104",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1pQVMBgxxEBD43ksia4wGkF6nlmSB-N6q&export=download&confirm=t",
+    "sha256": "2aa825d461da6af31195b08b9bce44629b40f4c854a3e67f03c4d87408584301"
+   },
+   "lines": [
+    "Uncharted.",
+    "Cannot have player card attachments.",
+    "Forced: After Edge of the Temple becomes the active location, flip it over.",
+    "Action: Remove 8 progress from Edge of the Temple to look at its facedown side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905105",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1uCr07o50hdCe07axfVIwuVrDYVBDNWMG&export=download&confirm=t",
+    "sha256": "206c1ae02e0478a23c9c8529adfaa4e11b1f99811aa391d81e6eb7bb61d1e01e"
+   },
+   "lines": [
+    "Forced: After King's Knight attacks, if no damage was dealt by its attack, return it to the staging area.",
+    "Shadow: If no damage is dealt by this attack, return attacking enemy to the staging area after this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905106",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1s9rdKIKqdVzR-uvFurWDFkamj-b60QSe&export=download&confirm=t",
+    "sha256": "5f6db026e6dec4403bfd2e5652232c2f949f068c07b8b73fc1221161b98f9ba9"
+   },
+   "lines": [
+    "While the active location is in the top row, Cursed Soldier gets +3 Threat.",
+    "While the active location is in the middle row, Cursed Soldier gets +3 Attack.",
+    "While the active location is in the bottom row, Cursed Soldier gets +3 Defense."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905107",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1tWExoo3tGbT7eJCG7-NPzAIbeQ_zZOZF&export=download&confirm=t",
+    "sha256": "d063c747bf594789559a4f47d547ab55319c25191951881a9df74f765bff631c"
+   },
+   "lines": [
+    "Doomed 3.",
+    "When Revealed: Switch the placement of the active location with the location above or below it, or to its left (the active location does not change). Then, flip each adjacent location to its \"Lost Island\" or \"Edge of the Temple\" side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905108",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1RvB9bgi8yu009PXIFYu_170ipSgPb2L2&export=download&confirm=t",
+    "sha256": "72cfde69926d299ee4630ec32a7f5106dc238553f5177b739f587c40dfda7a2a"
+   },
+   "lines": [
+    "When Revealed: Until the end of the round, each Undead enemy gets +X Attack and +X Defense. X is the number of locations to the left of the active location (in its row). If X is 0 or 1, Call of the Curse gains surge.",
+    "Shadow: Resolve the 'when revealed' effect of Call of the Curse."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "905109",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=17U6fDj3YgpB9bWKSFoj5vFsCWSlEap-r&export=download&confirm=t",
+    "sha256": "60bc0f5912d4e4b3e6c4cff3671217585faac41c0d4106abea0b465e923e0db3"
+   },
+   "lines": [
+    "When Revealed: Attach to the active location. (Counts as a Condition attachment with the text: \"Forced: After you travel from attached location to the right, deal 2 damage to each exhausted character.\")",
+    "Shadow: Attacking enemy makes an additional attack after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
   }
  ]
 }
