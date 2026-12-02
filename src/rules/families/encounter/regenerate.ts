@@ -5,7 +5,7 @@
 import type { EngineStep } from "../../core/intents.ts";
 import { printedKeywordsBlank } from "../../core/keywords.ts";
 import { printedOf } from "../../core/printed.ts";
-import { inPlay, type ScenarioState } from "../../core/state.ts";
+import { flagged, heldAmount, inPlay, type ScenarioState } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { healDamage } from "../dreamchaser/heal-cap.ts";
 
@@ -14,8 +14,10 @@ export function regenerateEnemies(state: ScenarioState, ctx: ReduceContext, step
   for (const card of Object.values(state.cards)) {
     if (!inPlay(card.zone) || card.zone === "attached" || card.damage <= 0) continue;
     const printed = printedOf(ctx.cards, card.code);
-    const amount = printed.keywords.regenerate;
-    if (printed.type !== "enemy" || amount == null || printedKeywordsBlank(next, card.id, ctx.cards)) continue;
+    if (printed.type !== "enemy" || flagged(next, card.id, "losesKeywords")) continue;
+    // The printed keyword counts while the text box is not blank; what an effect gave (Flaming Sword, 906507:A:1) stays.
+    const amount = (printedKeywordsBlank(next, card.id, ctx.cards) ? 0 : (printed.keywords.regenerate ?? 0)) + heldAmount(next, card.id, "regenerate");
+    if (amount <= 0) continue;
     const healed = healDamage(next, card.id, amount, ctx);
     if (healed.healed <= 0) continue;
     next = healed.state;

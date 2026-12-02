@@ -24,7 +24,7 @@ import { spendsPicked } from "../families/pelargir/spending.ts";
 import { barredFromPlayerDiscard } from "../families/wilderland/pick.ts";
 import type { CancelOffer, EffectData, Frame, FrameName, GameEvent, QueueItem, ScenarioState } from "../core/state.ts";
 import { distinctChoices, livingSeats, withSeat } from "../core/state.ts";
-import { firstPlayerFor, isolatedAreas, sharing } from "../families/breaking/areas.ts";
+import { firstPlayerFor, isolatedAreas, seatsAtStage, sharing } from "../families/breaking/areas.ts";
 import { guardianSeats, otherThanGuardian } from "../families/guardian/seats.ts";
 import { offerResponses } from "../windows/responses.ts";
 import { holdsNow } from "./verbs.ts";
@@ -304,7 +304,7 @@ function expandPlayers(
   const data = topFrame(state)?.data;
   if (data?.kind !== "effect") return state;
   // The players sharing the acting player's staging area when areas are joined (families/captured/); every living player otherwise. `seats: "guardian"`: the player guarding Gollum, and the others while a card widens the effect (families/guardian/seats.ts).
-  const seats = instruction.seats === "guardian" ? guardianSeats(state, ctx, topFrame(state)?.cardId ?? null) : instruction.seats === "otherThanGuardian" ? otherThanGuardian(state) : instruction.seats === "engaged" ? engagedSeats(state, topFrame(state)?.cardId ?? null) : isolatedAreas(state) ? sharing(state, item.seat) : livingSeats(state);
+  const seats = instruction.seats === "guardian" ? guardianSeats(state, ctx, topFrame(state)?.cardId ?? null) : instruction.seats === "otherThanGuardian" ? otherThanGuardian(state) : instruction.seats === "engaged" ? engagedSeats(state, topFrame(state)?.cardId ?? null) : instruction.seats === "atStage" ? seatsAtStage(state, topFrame(state)?.cardId ?? null, item.seat) : isolatedAreas(state) ? sharing(state, item.seat) : livingSeats(state);
   const turned = instruction.order === "lastFirst" ? [...seats].reverse() : seats;
   const ordered = instruction.limit == null ? turned : turned.slice(0, instruction.limit);
   const expanded = ordered.flatMap((seat) =>

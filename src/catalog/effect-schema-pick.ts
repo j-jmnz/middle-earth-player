@@ -384,6 +384,8 @@ export const pickSchema = z.strictObject({
   highestWillpower: z.literal(true).optional(),
   // Of the cards that match, only those with the highest current engagement cost ("The enemy in the staging area with the highest engagement cost", 50926:A:2); every one of them when tied, and then the chooser decides.
   highestEngagementCost: z.literal(true).optional(),
+  // Of the cards that match, only those with the highest Toughness, printed and gained ("the highest toughness enemy in the staging area", 906605:A:2); every one of them when tied, and then the chooser decides. Read by src/rules/interpret/pick.ts.
+  highestToughness: z.literal(true).optional(),
   // Of the cards that match, only those with the lowest current engagement cost ("the lowest engagement cost enemy in the staging area", 51151:A:2); every one of them when tied, and then the chooser decides.
   lowestEngagementCost: z.literal(true).optional(),
   // With `type: card`: only an enemy or a location, among the encounter cards in play ("a non-unique enemy or location in play", 51033:A:1, docs/scenarios/standalone-scenarios/the-wizards-quest.md, The Wizard's Quest, reading 3). Read by src/rules/interpret/pick.ts.

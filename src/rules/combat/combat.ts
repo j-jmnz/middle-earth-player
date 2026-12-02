@@ -44,6 +44,8 @@ type Cards = ReadonlyMap<string, PrintedCard>;
 // 142078:A:1), which can be negative. The total below and the card preview's keyword chips both read it, so they say the same number.
 export function cardArchery(state: ScenarioState, cards: Cards, instance: CardInstance): { keyword: number; own: number } {
   const printed = printedOf(cards, instance.code);
+  // An enemy that loses all keywords (The Great Bridge, 142050:A:2) loses the archery an attachment gave it (Fiery Whip, 906506:A:1) too.
+  if (state.modifiers.length > 0 && flagged(state, instance.id, "losesKeywords")) return { keyword: 0, own: heldAmount(state, instance.id, "archeryBonus") };
   const keyword = (printed.keywords.archery ?? 0) + heldAmountByClass(state, instance, printed, "archery", (trait) => hasTrait(state, instance.id, trait, { effects: [], cards }));
   if (state.modifiers.length === 0) return { keyword, own: 0 };
   // One player at each separate stage, the players in the game before that.

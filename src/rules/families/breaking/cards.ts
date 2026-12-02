@@ -79,16 +79,34 @@ function raiseAtStage(state: ScenarioState, amount: number, focus: Focus, ctx: R
   return next;
 }
 
-// The staging area to the left is the next living seat's (clockwise, as the first player token passes).
+// The staging area to the left is the next living seat's (clockwise, as the first player token passes). A location just explored (in the encounter discard pile) is added to the area to the left of the one it was the active location of (`leftArea`, noted while it holds `remembersArea`), the same area when no other
+// seat lives and the shared staging area while stages are not separate ("add it to the staging area to the left, if able", 906604:A:2).
 function moveToLeft(state: ScenarioState, id: string | null): ScenarioState {
   const card = id ? state.cards[id] : undefined;
-  const at = id ? areaOf(state, id) : null;
-  if (!id || !card || card.zone !== "staging" || at == null) return state;
+  if (!id || !card) return state;
+  if (card.zone === "encounterDiscard") return addExploredToLeft(state, id);
+  const at = areaOf(state, id);
+  if (card.zone !== "staging" || at == null) return state;
   for (let step = 1; step < state.seatCount; step += 1) {
     const index = (at + step) % state.seatCount;
     if (!state.seats[index]?.eliminated) return moveCard(state, id, { zone: "staging", area: index });
   }
   return state;
+}
+
+function addExploredToLeft(state: ScenarioState, id: string): ScenarioState {
+  if (!state.separate) return updateCard(moveCard(state, id, { zone: "staging" }), id, { face: "up", controller: null, progress: 0, damage: 0, resources: 0 });
+  const card = state.cards[id];
+  const from = headOf(state, card?.leftArea ?? state.viewSeat ?? state.firstPlayer);
+  let area = from;
+  for (let step = 1; step < state.seatCount; step += 1) {
+    const index = (from + step) % state.seatCount;
+    if (!state.seats[index]?.eliminated) {
+      area = index;
+      break;
+    }
+  }
+  return updateCard(moveCard(state, id, { zone: "staging", area }), id, { face: "up", controller: area, progress: 0, damage: 0, resources: 0 });
 }
 
 // An enemy in a staging area or engaged goes to the first player's staging area; the enemy engaged with the first player or in no area goes to that area too.

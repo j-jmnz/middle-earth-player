@@ -143,6 +143,15 @@ export function stageSeat(state: ScenarioState, id: string): number | null {
   return at < 0 ? null : at;
 }
 
+// The players at the stage the card belongs to, first player first: the seats that share the staging area it lies in, or the stage it is attached to (a Condition on the quest, Hunting the Ring 906607:A:2) or is. A card in no area (a treachery being revealed) belongs to the
+// stage of the acting player. Every living player while stages are not separate.
+export function seatsAtStage(state: ScenarioState, id: string | null, actor: number): number[] {
+  const card = id ? state.cards[id] : undefined;
+  if (!state.separate) return livingSeats(state);
+  const head = id && card ? (areaHeadOf(state, id) ?? (card.host ? stageSeat(state, card.host) : null) ?? stageSeat(state, id)) : null;
+  return sharing(state, head ?? actor);
+}
+
 // Where a card the seat puts into "the staging area" goes: that seat's own area once stages are separate.
 export function stagingDest(state: ScenarioState, seat: number): Destination {
   return state.separate ? { zone: "staging", area: headOf(state, seat) } : { zone: "staging" };

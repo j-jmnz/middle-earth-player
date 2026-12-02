@@ -107,6 +107,8 @@ export type CardInstance = {
   extraShadowIds?: readonly string[];
   face: CardFace;
   controller: number | null;
+  // The seat whose area the card was the active location of when it left that slot, noted for a card that holds `remembersArea` (Langflood River, 906604:A:2: "add it to the staging area to the left" of the area that explored it). Absent otherwise.
+  leftArea?: number;
   // The seat whose card it is, when another seat has taken control of it (Wandering Took, Stand and Fight). A discarded
   // card goes to its owner's discard pile.
   owner?: number;

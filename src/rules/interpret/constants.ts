@@ -6,7 +6,7 @@ import { gameReads } from "../core/game-reads.ts";
 
 import { characters } from "../combat/combat.ts";
 import { hasTrait } from "./conditions.ts";
-import { sideOf } from "../families/breaking/areas.ts";
+import { areaHeadOf, firstOfArea, sideOf } from "../families/breaking/areas.ts";
 import { constantInstructions } from "./constant-records.ts";
 import { attachedCount } from "../families/sidequests/contract.ts";
 import { areaOf } from "../families/stormcaller/zone.ts";
@@ -52,6 +52,12 @@ function holdersOf(state: ScenarioState, source: CardInstance, target: string | 
       return state.questStage ? [state.questStage] : [];
     case "table":
       return ["table"];
+    // The quest stage of the staging area the source lies in once stages are separate, the current quest before (Langflood River, 906604:A:1).
+    case "areaStage": {
+      const head = areaHeadOf(state, source.id);
+      const stage = head != null ? state.seats[head]?.stage : state.questStage;
+      return stage ? [stage] : [];
+    }
     // The Stormcaller, wherever it stands: in its area, in the staging area or engaged (families/stormcaller/zone.ts).
     case "stormcaller": {
       const area = areaOf(state);
@@ -77,7 +83,9 @@ function holdersOf(state: ScenarioState, source: CardInstance, target: string | 
 // The holders a constant names by filter, from its controller's side ("Each Outlands character you control"). A player card's
 // constant does not reach a card immune to player card effects (mec109.immune-to-player-card-effects).
 function matching(state: ScenarioState, source: CardInstance, filter: PickSpec, ctx: ReduceContext): string[] {
-  return pickCandidates(state, filter, sideOf(state, source) ?? state.firstPlayer, [], source.id, ctx);
+  // "At this stage" for a card in a staging area: the area it lies in, not its controller's (Western Emyn Muil, 906605:A:1).
+  const head = filter.atStage && state.separate ? areaHeadOf(state, source.id) : null;
+  return pickCandidates(state, filter, head != null ? firstOfArea(state, head) : (sideOf(state, source) ?? state.firstPlayer), [], source.id, ctx);
 }
 
 // A constant set ("Reduce attached hero's Willpower, Attack, and Defense to 0", 141055:A:2) is a set modifier (rr.modifiers).

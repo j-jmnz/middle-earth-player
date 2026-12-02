@@ -139,6 +139,12 @@ const FLAGS = [
   "attackOnlyTitle",
   // On a card, until the end of the round: a card with the modifier's source's title dealt it damage this round (DamageOncePerRound, 900704:A:1).
   "damagedByTitle",
+  // On an enemy: it has Regenerate X for the amount held, besides the printed keyword ("Attached enemy gets +1 Attack and gains Regenerate 4", 906507:A:1; dwd.regenerate). Read by regenerateEnemies (rules/families/encounter/regenerate.ts). An enemy that loses all keywords loses it too.
+  "regenerate",
+  // On "table": a hero lying in a discard pile cannot leave it, by any effect ("Each hero in each player's discard pile cannot leave the discard pile", 906501:A:2). Read by the pick filter and ShuffleDiscardIntoDeck (rules/families/nightmare/discard-lock.ts).
+  "heroesDiscardLocked",
+  // On a location: when it leaves its seat's active slot (separate stages) the card notes that seat (`CardInstance.leftArea`, core/zones.ts leaveActive), for MoveToLeftArea of an explored location ("add it to the staging area to the left", 906604:A:2).
+  "remembersArea",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

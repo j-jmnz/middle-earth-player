@@ -2,6 +2,7 @@
 import { pileOf } from "../core/piles.ts";
 import { consideredEngagedSeats } from "../core/engaged.ts";
 import { discardLockedFor } from "../families/angmar/lock.ts";
+import { heroLockedInDiscard } from "../families/nightmare/discard-lock.ts";
 import { captiveIds } from "../families/captives/values.ts";
 import type { Instruction, PickSpec } from "../../catalog/boundary.ts";
 
@@ -27,7 +28,7 @@ import { attachmentsOn, lootUnder } from "../core/attached.ts";
 import { lookedPool } from "../families/deck/pick.ts";
 import type { ReduceContext } from "./interpret.ts";
 import { topmostMatching } from "./topmost.ts";
-import { hasKeyword, isPlayerCardEffect, modifiedStat, playerCardEffectCanChoose, sourcePrinted, uniqueBlocked } from "../core/keywords.ts";
+import { hasKeyword, isPlayerCardEffect, modifiedStat, playerCardEffectCanChoose, sourcePrinted, toughnessOf, uniqueBlocked } from "../core/keywords.ts";
 import { flaggedByClass } from "../core/holder-classes.ts";
 import { cardTypeOf, isAllyLike, isCharacterType, isQuestCardType, isSideQuestType, isPlayerType, printedOf } from "../core/printed.ts";
 import { activeFor, firstPlayerFor, headOf, sharedStaging, sharing } from "../families/breaking/areas.ts";
@@ -439,6 +440,8 @@ function candidatesOf(
     if (spec.attachedTo && spec.controlled && instance.controller == null) return false;
     // Only an attachment a player may discard is offered for one (141071:A:2): a Permanent card on a hero is not.
     if (spec.type === "attachment" && !counting && printedOf(ctx.cards, instance.code).keywords.permanent && (state.cards[instance.host ?? ""]?.zone === "heroes" || state.cards[instance.host ?? ""]?.captive === true)) return false;
+    // Journey in the Dark Nightmare: a hero in a discard pile cannot leave it (families/nightmare/discard-lock.ts).
+    if (heroLockedInDiscard(state, id, ctx)) return false;
     if (playerEffect && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId))) return false;
     // "Immune to non-Master card effects": a card without that Trait cannot choose or affect it (families/misc/guards.ts).
     if (!counting && immuneToSource(state, id, sourceId, ctx)) return false;
@@ -466,6 +469,8 @@ function candidatesOf(
   if (spec.highestWillpower) return tiedExtreme(found, (id) => (state.cards[id] ? modifiedStat(state, state.cards[id], "willpower", ctx.cards) : 0), "highest");
   // "The enemy in the staging area with the highest engagement cost" (50926:A:2).
   if (spec.highestEngagementCost) return tiedExtreme(found, (id) => (state.cards[id] ? modifiedStat(state, state.cards[id], "engagementCost", ctx.cards) : 0), "highest");
+  // "The highest toughness enemy in the staging area" (906605:A:2): the printed keyword and what effects gave.
+  if (spec.highestToughness) return tiedExtreme(found, (id) => (state.cards[id] ? toughnessOf(state, id, printedOf(ctx.cards, state.cards[id].code)) : 0), "highest");
   // "The lowest engagement cost enemy in the staging area" (51151:A:2).
   if (spec.lowestEngagementCost) return tiedExtreme(found, (id) => (state.cards[id] ? modifiedStat(state, state.cards[id], "engagementCost", ctx.cards) : 0), "lowest");
   // "The engaged Ship enemy with the highest Attack" (families/sea/ramming.ts).

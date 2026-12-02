@@ -16,6 +16,7 @@ import { isPlayerType, printedOf } from "../../core/printed.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { announceAllyLeft } from "../../core/ally-left.ts";
 import { discardLockedFor } from "../angmar/lock.ts";
+import { heroLockedInDiscard } from "../nightmare/discard-lock.ts";
 import { eventShuffleBarred } from "../mordor/event-shuffle.ts";
 import { announceTopDiscard } from "./pressure.ts";
 import { markShort } from "../../interpret/effect-verbs.ts";
@@ -134,7 +135,7 @@ export function shuffleDiscardIn(state: ScenarioState, instruction: Verb<"Shuffl
   const seat = instruction.who === "picked" ? seatOf(lastPicked(state)) : focus.seat;
   if (seat == null || !state.seats[seat]) return state;
   let next = state;
-  for (const id of [...(state.seats[seat]?.discard ?? [])]) next = moveCard(next, id, { zone: "deck", seat });
+  for (const id of [...(state.seats[seat]?.discard ?? [])]) if (!heroLockedInDiscard(state, id, ctx)) next = moveCard(next, id, { zone: "deck", seat });
   return shuffleSeatDeck(next, seat);
 }
 
