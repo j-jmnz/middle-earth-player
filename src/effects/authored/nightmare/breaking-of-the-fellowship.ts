@@ -13,8 +13,9 @@ const ENEMY_IN_AREA: PickSpec = { type: "enemy", control: "any", stagingOnly: tr
 const DESTROYS_A_CHARACTER = { trigger: "characterDestroyedByAttack", subject: { type: "character", control: "any" }, condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", isSource: true } } } as const satisfies Partial<Effect>;
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
-  // 906602 Isengard Archer (Toughness 1 and Archery 2 are keywords). A:2: after it enters the staging area each player at its stage deals 2 damage to a character he controls. A:3 (Shadow): the defending player deals 2 damage to an ally he controls.
+  // 906602 Isengard Archer (Toughness 1 and Archery 2 are keywords). A:2: after it enters a staging area (revealed or added, `addedToStaging`; moved back from an engagement or from another area, `returnedToStaging`, queued by the moves of rules/families/breaking/cards.ts heardArrival) each player at its stage deals 2 damage to a character he controls. A:3 (Shadow): the defending player deals 2 damage to an ally he controls.
   { id: "906602:forced:1", cardCode: "906602", lines: ["906602:A:2"], timing: "forced", trigger: "addedToStaging", subject: "self", instructions: [{ verb: "ForEachPlayer", order: "firstFirst", seats: "atStage", instructions: [{ verb: "Pick", pick: MY_CHARACTER, when: CAN_PICK(MY_CHARACTER) }, { verb: "DamageCard", amount: 2, target: "picked", when: CAN_PICK(MY_CHARACTER) }] }] },
+  { id: "906602:forced:2", cardCode: "906602", lines: ["906602:A:2"], timing: "forced", trigger: "returnedToStaging", subject: "self", instructions: [{ verb: "ForEachPlayer", order: "firstFirst", seats: "atStage", instructions: [{ verb: "Pick", pick: MY_CHARACTER, when: CAN_PICK(MY_CHARACTER) }, { verb: "DamageCard", amount: 2, target: "picked", when: CAN_PICK(MY_CHARACTER) }] }] },
   { id: "906602:shadow:1", cardCode: "906602", lines: ["906602:A:3"], timing: "shadow", instructions: [{ verb: "Pick", pick: MY_ALLY, when: CAN_PICK(MY_ALLY) }, { verb: "DamageCard", amount: 2, target: "picked", when: CAN_PICK(MY_ALLY) }] },
 
   // 906603 Isengard Tracker (Toughness 2 and Archery 1 are keywords). A:2: after it attacks and destroys a character it moves to the first player's staging area. A:3 (Shadow): after this attack the attacking enemy moves there.
@@ -30,7 +31,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "906605:constant:1", cardCode: "906605", lines: ["906605:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "toughness", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true, atStage: true, trait: "Uruk-hai" } }] },
   { id: "906605:travel:1", cardCode: "906605", lines: ["906605:A:2"], timing: "travel", instructions: [{ verb: "Pick", pick: { ...ENEMY_IN_AREA, highestToughness: true } }, { verb: "Engage", target: "picked" }] },
 
-  // 906606 Arrows in the Night (Peril is a keyword). A:2: until the end of the round the archery total at the revealing player's stage is 6 higher; each player at that stage may discard X cards from his hand to lower it by X. A:3 (Shadow): the defending player discards a random card from his hand.
+  // 906606 Arrows in the Night (Peril is a keyword). A:2: until the end of the round the archery total at the revealing player's stage is 6 higher; the revealing player ("you") may discard X cards from his hand to lower it by X. A:3 (Shadow): the defending player discards a random card from his hand.
   {
     id: "906606:whenRevealed:1",
     cardCode: "906606",
@@ -38,16 +39,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       { verb: "ModifyStat", stat: "archeryBonus", amount: 6, until: "endOfRound", target: "actorSeat" },
-      {
-        verb: "ForEachPlayer",
-        order: "firstFirst",
-        seats: "atStage",
-        instructions: [
-          { verb: "ChooseX", min: 0, max: [{ count: { type: "card", control: "you", from: "hand" } }] },
-          { verb: "DiscardFromHand", amount: { x: true } },
-          { verb: "ModifyStat", stat: "archeryBonus", amount: { x: true }, subtract: true, until: "endOfRound", target: "actorSeat" },
-        ],
-      },
+      { verb: "ChooseX", min: 0, max: [{ count: { type: "card", control: "you", from: "hand" } }] },
+      { verb: "DiscardFromHand", amount: { x: true } },
+      { verb: "ModifyStat", stat: "archeryBonus", amount: { x: true }, subtract: true, until: "endOfRound", target: "actorSeat" },
     ],
   },
   { id: "906606:shadow:1", cardCode: "906606", lines: ["906606:A:3"], timing: "shadow", instructions: [{ verb: "DiscardRandomFromHand" }] },
@@ -63,8 +57,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     trigger: "endOfRound",
     instructions: [
       { verb: "ForEachPlayer", order: "firstFirst", seats: "atStage", instructions: [{ verb: "RaiseThreat", amount: { count: ENEMY_IN_AREA }, who: "actor" }] },
-      { verb: "ForEachPlayer", order: "firstFirst", seats: "atStage", limit: 1, instructions: [{ verb: "Each", pick: ENEMY_IN_AREA, instructions: [{ verb: "MoveToFirstStaging", target: "picked" }] }] },
-      { verb: "Discard", target: { kind: "self" } },
+      // The discard comes first, as printed: the one player the loop runs for (limit 1) is fixed before it, and the pick reads his staging area.
+      { verb: "ForEachPlayer", order: "firstFirst", seats: "atStage", limit: 1, instructions: [{ verb: "Discard", target: { kind: "self" } }, { verb: "Each", pick: ENEMY_IN_AREA, instructions: [{ verb: "MoveToFirstStaging", target: "picked" }] }] },
     ],
   },
 

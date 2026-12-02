@@ -328,7 +328,7 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - each player at this card's stage raises their threat by 1 (once the stages are separate, the seat whose staging area holds this card; every player before that)
-    - this card, in a staging area, moves to the staging area to the left, the next living seat's, if able (nothing with one staging area or one seat)
+    - this card moves to the staging area to the left, the next living seat's, if able: a card in a staging area moves from its area, an explored location in the encounter discard pile is added from the area it was the active location of; with one staging area or one seat it is not able and stays where it is
 
 ## 142078 Wooded Shoreline
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -373,7 +373,7 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
     - the acting player chooses one of:
       * option "move" (only if the actor has an enemy engaged):
         - choose enemy (you control) engaged with you
-        - the last picked enemy, in a staging area or engaged, moves to the first player's staging area (with one staging area it goes to it)
+        - the last picked enemy, in a staging area or engaged, moves to the first player's staging area (with one staging area it goes to it); an enemy that arrives there from another area or from an engagement counts as entering a staging area
       * option "doomed":
         - each player raises their threat by 2 from the doomed keyword this card gains (doomedRaised is announced for each)
         - this card gains surge (one more encounter card is revealed when it has been resolved)
@@ -382,7 +382,7 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
   142080:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     - when the attack in progress ends:
-      - this card, in a staging area or engaged, moves to the first player's staging area (with one staging area it goes to it)
+      - this card, in a staging area or engaged, moves to the first player's staging area (with one staging area it goes to it); an enemy that arrives there from another area or from an engagement counts as entering a staging area
 
 ## 142081 Orcs of the White Hand
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -464,7 +464,12 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
 906602:A:2 (front): Forced: After Isengard Archer enters the staging area, each player at this stage deals 2 damage to a character he controls.
   906602:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - for each player, first player first:
+    - for each player at this stage (the staging area holding this card, or the stage this card is attached to; every player before the areas are separate), first player first:
+      - if there is a character (you control) to choose: choose character (you control)
+      - then, if there is a character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): deal 2 damage to the picked card
+  906602:forced:2: Forced on the event returnedToStaging (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player at this stage (the staging area holding this card, or the stage this card is attached to; every player before the areas are separate), first player first:
       - if there is a character (you control) to choose: choose character (you control)
       - then, if there is a character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): deal 2 damage to the picked card
 
@@ -484,13 +489,13 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
   906603:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
     only if the event's other card is a enemy (any player controls) that is this card itself
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this card, in a staging area or engaged, moves to the first player's staging area (with one staging area it goes to it)
+    - this card, in a staging area or engaged, moves to the first player's staging area (with one staging area it goes to it); an enemy that arrives there from another area or from an engagement counts as entering a staging area
 
 906603:A:3 (shadow): Shadow: After this attack, move attacking enemy to the first player's staging area.
   906603:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     - when the attack in progress ends:
-      - this card, in a staging area or engaged, moves to the first player's staging area (with one staging area it goes to it)
+      - this card, in a staging area or engaged, moves to the first player's staging area (with one staging area it goes to it); an enemy that arrives there from another area or from an engagement counts as entering a staging area
 
 ## 906604 Langflood River
 
@@ -505,7 +510,7 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
   906604:forced:1: Forced after a card leaves play (heard about this card)
     only if the card the event is about had enough progress to be explored
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this card, in a staging area, moves to the staging area to the left, the next living seat's, if able (nothing with one staging area or one seat)
+    - this card moves to the staging area to the left, the next living seat's, if able: a card in a staging area moves from its area, an explored location in the encounter discard pile is added from the area it was the active location of; with one staging area or one seat it is not able and stays where it is
 
 ## 906605 Western Emyn Muil
 
@@ -531,10 +536,9 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
   906606:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the acting player: stat archeryBonus (archery added to the total at its stage: from a card in the staging area, at its stage; from a player's stat, at that player's stage until the modifier ends) 6, until the end of the round
-    - for each player, first player first:
-      - the acting player chooses X, from 0 to the number of card (you control) in hand
-      - discard X cards from hand
-      - the acting player: stat archeryBonus (archery added to the total at its stage: from a card in the staging area, at its stage; from a player's stat, at that player's stage until the modifier ends) minus X, until the end of the round
+    - the acting player chooses X, from 0 to the number of card (you control) in hand
+    - discard X cards from hand
+    - the acting player: stat archeryBonus (archery added to the total at its stage: from a card in the staging area, at its stage; from a player's stat, at that player's stage until the modifier ends) minus X, until the end of the round
 
 906606:A:3 (shadow): Shadow: Discard 1 random card from your hand.
   906606:shadow:1: Shadow
@@ -554,12 +558,12 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
   906607:forced:1: Forced at the end of the round
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - for each player, first player first:
+    - for each player at this stage (the staging area holding this card, or the stage this card is attached to; every player before the areas are separate), first player first:
       - raise threat by the number of enemy (any player controls) in the staging area only (the acting player)
-    - for each player (at most 1 players), first player first:
+    - for each player at this stage (the staging area holding this card, or the stage this card is attached to; every player before the areas are separate), at most 1 of them, first player first:
+      - discard this card
       - for each enemy (any player controls) in the staging area only:
-        - the last picked enemy, in a staging area or engaged, moves to the first player's staging area (with one staging area it goes to it)
-    - discard this card
+        - the last picked enemy, in a staging area or engaged, moves to the first player's staging area (with one staging area it goes to it); an enemy that arrives there from another area or from an engagement counts as entering a staging area
 
 ## 906608 Discord and Distrust
 
@@ -575,4 +579,4 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
     who acts: the acting player is the defending player (the player the attack is against)
     - the defender: stat cannotReady 1, until the end of the round
 
-(rendered pieces: 317 by template, 1 as JSON)
+(rendered pieces: 325 by template, 1 as JSON)

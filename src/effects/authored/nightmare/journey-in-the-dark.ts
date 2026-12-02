@@ -33,12 +33,12 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "906505:shadow:1", cardCode: "906505", lines: ["906505:A:2"], timing: "shadow", instructions: [{ verb: "DiscardRandomFromHand" }] },
 
   // 906506 Fiery Whip. A:1: attached to The Balrog, set aside or in play (with the Balrog in the victory display it has nothing to attach to and is discarded), a Weapon attachment: +1 Defense and Archery 4. A:2 (Shadow): the card attaches to The Balrog when it is the attacker.
-  { id: "906506:whenRevealed:1", cardCode: "906506", lines: ["906506:A:1"], timing: "whenRevealed", instructions: [{ verb: "AttachSelfToNamed", name: "The Balrog", outOfPlay: true, when: BALROG_NOT_IN_VICTORY }] },
+  { id: "906506:whenRevealed:1", cardCode: "906506", lines: ["906506:A:1"], timing: "whenRevealed", instructions: [{ verb: "AttachSelfToNamed", name: "The Balrog", outOfPlay: true, discardIfNone: true, when: BALROG_NOT_IN_VICTORY }] },
   { id: "906506:constant:1", cardCode: "906506", lines: ["906506:A:1"], timing: "constant", instructions: [{ verb: "CountsAs", cardType: "attachment", trait: "Weapon" }, { verb: "ModifyStat", stat: "defense", amount: 1, until: "whileSourceInPlay", target: "host" }, { verb: "ModifyStat", stat: "archery", amount: 4, until: "whileSourceInPlay", target: "host" }] },
   { id: "906506:shadow:1", cardCode: "906506", lines: ["906506:A:2"], timing: "shadow", instructions: [{ verb: "AttachShadowToAttacker", title: "The Balrog" }] },
 
   // 906507 Flaming Sword. A:1: as Fiery Whip, a Weapon attachment: +1 Attack and Regenerate 4 (the enemy heals 4 damage in the refresh phase, rules/families/encounter/regenerate.ts). A:2 (Shadow): as Fiery Whip's.
-  { id: "906507:whenRevealed:1", cardCode: "906507", lines: ["906507:A:1"], timing: "whenRevealed", instructions: [{ verb: "AttachSelfToNamed", name: "The Balrog", outOfPlay: true, when: BALROG_NOT_IN_VICTORY }] },
+  { id: "906507:whenRevealed:1", cardCode: "906507", lines: ["906507:A:1"], timing: "whenRevealed", instructions: [{ verb: "AttachSelfToNamed", name: "The Balrog", outOfPlay: true, discardIfNone: true, when: BALROG_NOT_IN_VICTORY }] },
   { id: "906507:constant:1", cardCode: "906507", lines: ["906507:A:1"], timing: "constant", instructions: [{ verb: "CountsAs", cardType: "attachment", trait: "Weapon" }, { verb: "ModifyStat", stat: "attack", amount: 1, until: "whileSourceInPlay", target: "host" }, { verb: "ModifyStat", stat: "regenerate", amount: 4, until: "whileSourceInPlay", target: "host" }] },
   { id: "906507:shadow:1", cardCode: "906507", lines: ["906507:A:2"], timing: "shadow", instructions: [{ verb: "AttachShadowToAttacker", title: "The Balrog" }] },
 

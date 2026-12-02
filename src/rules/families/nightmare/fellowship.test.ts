@@ -168,7 +168,7 @@ describe("Breaking of the Fellowship Nightmare: stages and areas", () => {
   });
 
   it("906607:A:2 raises the threat of each player at its stage and moves the enemies of that area to the first player's", () => {
-    const table = separate({ areas: [[], ["906602", "906603"]] });
+    const table = separate({ areas: [[], ["906603", "906603"]] });
     const stage = table.state.seats[1]?.stage ?? "";
     const withCard = spawn(table.state, "906607", { zone: "attached" }).state;
     const hunting = first(withCard, "906607");
@@ -176,7 +176,7 @@ describe("Breaking of the Fellowship Nightmare: stages and areas", () => {
     const done = fireBreaking(table, attached, hunting, "906607:forced:1", [], "forced");
     expect(done.seats[1]?.threat).toBe((table.state.seats[1]?.threat ?? 0) + 2);
     expect(done.seats[0]?.threat).toBe(table.state.seats[0]?.threat);
-    expect(done.seats[0]?.staging.map((id) => done.cards[id]?.code).sort()).toEqual(["906602", "906603"]);
+    expect(done.seats[0]?.staging.map((id) => done.cards[id]?.code).sort()).toEqual(["906603", "906603"]);
     expect(done.cards[hunting]?.zone).not.toBe("attached");
   });
 });

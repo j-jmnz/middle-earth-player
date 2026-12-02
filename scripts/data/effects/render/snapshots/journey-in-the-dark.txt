@@ -480,7 +480,7 @@ Scenario piles that place cards with no record (staging: 142052 Mines of Moria; 
 
 906506:A:1 (front): When Revealed: Attach to The Balrog (even if out of play) as a Weapon attachment with the text: "Attached enemy gets +1 Defense and gains Archery 4."
   906506:whenRevealed:1: When revealed
-    - if the card with code 142044 is not in the victory display: this card is attached to the card in play titled "The Balrog" (or one set aside, out of play); with none it is removed from the game
+    - if the card with code 142044 is not in the victory display: this card is attached to the card in play titled "The Balrog" (or one set aside, out of play); with none it is discarded
   906506:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Weapon attachment while it is attached
@@ -490,13 +490,13 @@ Scenario piles that place cards with no record (staging: 142052 Mines of Moria; 
 906506:A:2 (shadow): Shadow: If attacking enemy is The Balrog, attach Fiery Whip to it.
   906506:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - [json AttachShadowToAttacker {"verb":"AttachShadowToAttacker","title":"The Balrog"}]
+    - (a shadow effect) when the attacking enemy is titled "The Balrog", this shadow card attaches to it and leaves the shadow cards, so the attack does not discard it; with another attacker nothing happens
 
 ## 906507 Flaming Sword
 
 906507:A:1 (front): When Revealed: Attach to The Balrog (even if out of play) as a Weapon attachment with the text: "Attached enemy gets +1 Attack and gains Regenerate 4. (At the end of the refresh phase, remove 4 damage from the attached enemy.)"
   906507:whenRevealed:1: When revealed
-    - if the card with code 142044 is not in the victory display: this card is attached to the card in play titled "The Balrog" (or one set aside, out of play); with none it is removed from the game
+    - if the card with code 142044 is not in the victory display: this card is attached to the card in play titled "The Balrog" (or one set aside, out of play); with none it is discarded
   906507:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Weapon attachment while it is attached
@@ -506,7 +506,7 @@ Scenario piles that place cards with no record (staging: 142052 Mines of Moria; 
 906507:A:2 (shadow): Shadow: If attacking enemy is The Balrog, attach Flaming Sword to it.
   906507:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - [json AttachShadowToAttacker {"verb":"AttachShadowToAttacker","title":"The Balrog"}]
+    - (a shadow effect) when the attacking enemy is titled "The Balrog", this shadow card attaches to it and leaves the shadow cards, so the attack does not discard it; with another attacker nothing happens
 
 ## 906508 Very Weary
 
@@ -542,4 +542,4 @@ Scenario piles that place cards with no record (staging: 142052 Mines of Moria; 
     - when the attack in progress ends:
       - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): all progress on the current quest is removed (the encounter side quest that is the current quest while there is one, else the main quest card)
 
-(rendered pieces: 287 by template, 2 as JSON)
+(rendered pieces: 289 by template, 0 as JSON)
