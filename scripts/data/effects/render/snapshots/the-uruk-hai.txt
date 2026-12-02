@@ -382,7 +382,7 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
 
 906701:A:4 (front): Forced: When the players advance to stage 2A, add Mauhúr to the staging area.
   906701:forced:1: Forced on the event stageRevealed
-    only if the card the event is about is a card (any player controls) or in the staging area or the active location, named "Rescue the Captives"
+    only if the quest stage 143070 is the current quest stage
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - one set-aside card with code 906702 joins the staging area (it is not revealed)
 
@@ -553,4 +553,4 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
     - if there is a ready character (you control) to choose: choose ready character (you control)
     - then, if there is a ready character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
 
-(rendered pieces: 288 by template, 1 as JSON)
+(rendered pieces: 287 by template, 1 as JSON)
