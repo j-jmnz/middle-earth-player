@@ -60,7 +60,10 @@ export function rescueCards(state: ScenarioState, host: string, ids: readonly st
   const from = Math.max(0, seats.indexOf(next.firstPlayer));
   const rescuedOwners = [...seats.slice(from), ...seats.slice(0, from)].filter((seat) => owners.has(seat));
   // The event is about the first player of the area the host was in (mec108.create-staging-area): that player answers its Response.
-  return queueEvent({ ...next, rescued: toHand, rescuedAll: all, rescuedOwners }, { trigger: "capturedRescued", seat: area == null ? null : firstOfArea(next, area), cardId: host, subject: host });
+  // What the Nightmare cards read of the rescue (the owners Jailor attacks, the cards the Vault discards) is kept only while a Nightmare setup card is in the game, so every other game's state stays as it was.
+  const nightmare = Object.values(next.cards).some((card) => card.zone === "nightmare");
+  const kept = nightmare ? { rescuedAll: all, rescuedOwners } : {};
+  return queueEvent({ ...next, rescued: toHand, ...kept }, { trigger: "capturedRescued", seat: area == null ? null : firstOfArea(next, area), cardId: host, subject: host });
 }
 
 // A host that leaves play: every card captured underneath it is rescued (moveCard).

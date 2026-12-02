@@ -75,7 +75,7 @@ describe("Single-seat tests", () => {
   });
 
   it("904108:A:3 each rescued Item goes to its owner's hand; the rest is discarded, a rescued hero included", () => {
-    const t = table({ staging: [VAULT] });
+    const t = table({ staging: [VAULT], nightmare: "904101" });
     const vault = idOf(t.state, VAULT);
     const ally = spawn(t.state, "10179", { zone: "captured", hostId: vault, seat: 0 }, "down");
     const item = spawn(ally.state, "10177", { zone: "captured", hostId: vault, seat: 0 }, "down");
@@ -104,7 +104,7 @@ describe("Separate staging areas", () => {
   beforeAll(async () => {
     ctx = (await gramWorld("strong")).ctx;
     // The Nightmare cards are not in the standalone game's world: the table takes their printed text from data/cards.
-    for (const code of ["904102", "904103", "904104", "904105", "904106"]) (ctx.cards as Map<string, PrintedCard>).set(code, printedIn("escape-from-mount-gram", code)!);
+    for (const code of ["904101", "904102", "904103", "904104", "904105", "904106"]) (ctx.cards as Map<string, PrintedCard>).set(code, printedIn("escape-from-mount-gram", code)!);
   }, 120_000);
   const two = () => begun(ctx, 2);
   // A card in the staging area of the seat, with its own Capture X cards removed and `owned` captured underneath it (code, owner seat).
@@ -148,7 +148,8 @@ describe("Separate staging areas", () => {
   });
 
   it("904102:A:2 Jailor Gornákh attacks each owner of a rescued card once, also while he is engaged with another player", () => {
-    const base = two();
+    // The Nightmare setup card is in the game: the rescue notes its owners only then.
+    const base = spawn(two(), "904101", { zone: "nightmare" }, "up").state;
     const jailor = hostWith(base, 0, "904102", [["10179", 1], ["10178", 1], ["10176", 0]]);
     const engaged = { ...moveCard(jailor.state, jailor.id, { zone: "engaged", seat: 0 }), firstPlayer: 0 };
     const rescued = runInstruction(engaged, { verb: "RescueUnder" }, focus(0, jailor.id), ctx, []);

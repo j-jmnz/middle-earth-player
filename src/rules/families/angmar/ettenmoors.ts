@@ -44,7 +44,9 @@ export function revealCard(state: ScenarioState, instruction: Verb<"RevealCard">
   const card = id ? state.cards[id] : undefined;
   if (!id || !card) return state;
   // A side quest revealed by a card's effect is noted with that card (904201:A:2 reads it).
-  const noted = printedOf(ctx.cards, card.code).type === "encounter-side-quest" && focus.sourceId ? { ...state, revealedSideQuest: { quest: id, by: focus.sourceId } } : state;
+  // Noted only while a Nightmare setup card is in the game, so a standard game's state stays as it was.
+  const nightmare = printedOf(ctx.cards, card.code).type === "encounter-side-quest" && focus.sourceId != null && Object.values(state.cards).some((other) => other.zone === "nightmare");
+  const noted = nightmare && focus.sourceId ? { ...state, revealedSideQuest: { quest: id, by: focus.sourceId } } : state;
   return startReveal(noted, focus.seat, ctx, steps, id, undefined, false, card.zone === "encounterDiscard");
 }
 
