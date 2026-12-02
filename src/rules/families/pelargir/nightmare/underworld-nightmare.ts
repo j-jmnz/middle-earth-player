@@ -27,7 +27,7 @@ export function shuffleIntoUnderworld(state: ScenarioState, instruction: Verb<"S
   const ids = instruction.pick ? pickCandidates(state, instruction.pick, focus.seat, [], focus.sourceId, ctx) : [instruction.card ? refCard(state, instruction.card, scope) : scope.subject ?? null].filter((id): id is string => id != null && state.cards[id] != null);
   if (ids.length === 0) return state;
   let next = state;
-  for (const id of ids) next = updateCard(moveCard(next, id, { zone: "setAside" }), id, { face: "down", controller: null, stackedAt: UNPLACED, damage: 0 });
+  for (const id of ids) next = updateCard(moveCard(next, id, { zone: "setAside" }), id, { face: "down", controller: null, stackedAt: UNPLACED, damage: 0, progress: 0, resources: 0 });
   const rolled = shuffleIds(underworldDeck(next), next.seed, next.seedCursor);
   next = { ...next, seedCursor: rolled.cursor };
   rolled.ids.forEach((id, place) => {
@@ -41,7 +41,7 @@ export function stackUnderActive(state: ScenarioState, instruction: Verb<"StackU
   const id = instruction.card ? refCard(state, instruction.card, frameScope(state, focus.seat, focus.sourceId)) : focus.sourceId;
   const location = state.activeLocation;
   if (!id || !location || !state.cards[id]) return state;
-  return updateCard(moveCard(state, id, { zone: "under", locationId: location }), id, { face: "down", controller: null });
+  return updateCard(moveCard(state, id, { zone: "under", locationId: location }), id, { face: "down", controller: null, damage: 0, progress: 0, resources: 0 });
 }
 
 /** RevealRemoved: one removed-from-game card with the Trait, picked with the game's seed, is revealed by the actor and so added to the staging area; with `clearsSource` the source's progress and resource tokens come off first. */

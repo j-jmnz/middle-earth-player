@@ -403,9 +403,7 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
     (steps run in order; a step depends on an earlier one only through its own condition)
     - each enemy (any player controls) or in the staging area: stat attack 1, while this card is in play
     - its host: stat cannotBeHealed 1, while this card is in play
-  902203:triggered:1: Triggered (mandatory, not printed as Forced) on the event hostLeftPlay (heard about the host)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the players lose the game (Assassination: the attached hero left play)
+    - its host: stat lossOnLeavingPlay 1, while this card is in play
 
 ## 902204 Murderous Turncoat
 
@@ -517,4 +515,4 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
     - its host: stat defense 1, while this card is in play
     - its host: stat hitPoints 2, while this card is in play
 
-(rendered pieces: 305 by template, 0 as JSON)
+(rendered pieces: 304 by template, 0 as JSON)

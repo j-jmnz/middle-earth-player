@@ -61,7 +61,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "902202:forced:1", cardCode: RISE_TO_POWER, lines: ["902202:A:2"], timing: "forced", trigger: "endOfRound", instructions: [{ verb: "PlaceResourceTokens", amount: 2, on: "self" }] },
 
   // 902203 Assassination (Plot objective). When revealed it attaches to the hero with the highest threat cost and counts as a Plot attachment: each enemy gets +1 Attack, the hero cannot be healed, the damage of undefended attacks and A Knife in the Back goes to it (the pelargir family's
-  // undefended hook, the Pick filter `assassinated` of 06024:A:1), and the players lose if it leaves play.
+  // undefended hook, the Pick filter `assassinated` of 06024:A:1), and the players lose when the hero leaves play (the flag `lossOnLeavingPlay`, which the engine reads as the hero leaves, however it leaves).
   { id: "902203:whenRevealed:1", cardCode: ASSASSINATION, lines: ["902203:A:1"], timing: "whenRevealed", instructions: [{ verb: "AttachSelf", to: { kind: "hero", control: "highestThreatCost" } }] },
   {
     id: "902203:constant:1",
@@ -69,9 +69,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["902203:A:1"],
     timing: "constant",
     condition: ATTACHED,
-    instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true } }, { verb: "ModifyStat", stat: "cannotBeHealed", amount: 1, until: "whileSourceInPlay", target: "host" }],
+    instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true } }, { verb: "ModifyStat", stat: "cannotBeHealed", amount: 1, until: "whileSourceInPlay", target: "host" }, { verb: "ModifyStat", stat: "lossOnLeavingPlay", amount: 1, until: "whileSourceInPlay", target: "host" }],
   },
-  { id: "902203:triggered:1", cardCode: ASSASSINATION, lines: ["902203:A:1"], timing: "triggered", trigger: "hostLeftPlay", subject: "host", instructions: [{ verb: "LoseGame", reason: "Assassination: the attached hero left play" }] },
 
   // 902204 Murderous Turncoat. A:1: it attacks the first player when revealed. A:2: at the end of the combat phase it goes facedown under the active location, unless the players are at stage 3.
   { id: "902204:whenRevealed:1", cardCode: "902204", lines: ["902204:A:1"], timing: "whenRevealed", instructions: [{ verb: "AttackFirstPlayer" }] },
