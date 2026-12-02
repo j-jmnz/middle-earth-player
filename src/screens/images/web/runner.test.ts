@@ -15,6 +15,7 @@ function kit(overrides: Partial<RunnerDeps> = {}, held: string[] = []) {
     put: async (url) => {
       stored.add(url);
     },
+    delete: async (url) => stored.delete(url),
   };
   const deps: RunnerDeps = {
     fetch: async (url) => {
@@ -75,7 +76,7 @@ describe("the picture queue runner", () => {
     const puts: string[] = [];
     let stored = false;
     const { runner, landed } = kit({
-      cache: async () => ({ has: async () => stored, put: async (url) => void puts.push(url) }),
+      cache: async () => ({ has: async () => stored, put: async (url) => void puts.push(url), delete: async () => false }),
       fetch: async () => {
         stored = true;
         return new Response("x");
@@ -156,6 +157,7 @@ describe("the picture queue runner", () => {
         put: async () => {
           throw new DOMException("full", "QuotaExceededError");
         },
+        delete: async () => false,
       }),
     });
     runner.add(jobs("a", "b", "c", "d", "e", "f"));
@@ -174,6 +176,90 @@ describe("the picture queue runner", () => {
     runner.resume();
     await settle();
     expect(fetched.sort()).toEqual(["/p/a.jpg", "/p/c.jpg"]);
+  });
+});
+
+describe("a job put back after a failed fetch", () => {
+  it("stays known, so asking for its key again does not put it in the line twice", async () => {
+    let online = true;
+    const asked: string[] = [];
+    let dropped = false;
+    const { runner, landed } = kit({
+      ready: () => online,
+      fetch: async (url) => {
+        if (!dropped) {
+          dropped = true;
+          online = false;
+          throw new TypeError("network");
+        }
+        asked.push(url);
+        return new Response("x");
+      },
+    });
+    runner.add(jobs("a"));
+    await settle();
+    expect(runner.load()).toBe(1);
+    runner.add(jobs("a"));
+    expect(runner.load()).toBe(1);
+    online = true;
+    runner.resume();
+    await settle();
+    expect(asked).toEqual(["/p/a.jpg"]);
+    expect(landed).toEqual(["a"]);
+  });
+});
+
+describe("discard (a Remove against work in flight)", () => {
+  it("does not keep, or count as landed, a picture whose fetch was on the way", async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const { runner, stored, landed } = kit({
+      fetch: async () => {
+        await gate;
+        return new Response("x");
+      },
+    });
+    runner.add(jobs("a"));
+    await settle();
+    const over = runner.discard(new Set(["a"]));
+    release();
+    await over;
+    expect(stored.size).toBe(0);
+    expect(landed).toEqual([]);
+    expect(runner.load()).toBe(0);
+  });
+
+  it("deletes the copy the worker stored meanwhile", async () => {
+    let stored = true;
+    const deleted: string[] = [];
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const { runner, landed } = kit({
+      cache: async () => ({ has: async () => false, put: async () => undefined, delete: async (url) => (deleted.push(url), (stored = false), true) }),
+      fetch: async () => {
+        await gate;
+        return new Response("x");
+      },
+    });
+    runner.add(jobs("a"));
+    await settle();
+    const over = runner.discard(new Set(["a"]));
+    release();
+    await over;
+    expect(deleted).toEqual(["/p/a.jpg"]);
+    expect(stored).toBe(false);
+    expect(landed).toEqual([]);
+  });
+
+  it("takes the keys out of the line too, and leaves other keys to land", async () => {
+    const { runner, state, landed } = kit();
+    state.ready = false;
+    runner.add(jobs("a", "b"));
+    await runner.discard(new Set(["a"]));
+    state.ready = true;
+    runner.resume();
+    await settle();
+    expect(landed).toEqual(["b"]);
   });
 });
 
