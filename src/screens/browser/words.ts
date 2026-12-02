@@ -1,5 +1,6 @@
 // What the web app says when the browser decides something for it: the install steps, and the two screens that replace the app (docs/plans/pwa-iphone-ipad.md, Phase 3).
-// Plain words, as the rest of the app speaks. Pure, so a test reads them.
+// Plain words, as the rest of the app speaks. Pure, so a test reads them. No "tap" or "click": the web app words a tap as a click for a mouse (src/ui/web/click-words.ts), and these steps are read on
+// a phone and on a computer alike.
 import type { System } from "../../ui/web/browser-check";
 
 
@@ -7,9 +8,9 @@ import type { System } from "../../ui/web/browser-check";
 export const INSTALL_TITLE = "Add the app to your Home Screen";
 export const INSTALL_SENTENCE = "Then it opens like any other app, works with no network and keeps your games safe.";
 export const INSTALL_STEPS: readonly string[] = [
-  "Tap the Share button. It is in the bar at the bottom of the screen, or at the top on an iPad.",
-  "Scroll down. Tap Add to Home Screen.",
-  "Tap Add. Open the app from your Home Screen.",
+  "Open the Share menu. Its button is in the bar at the bottom of the screen, or at the top on an iPad.",
+  "Scroll down. Choose Add to Home Screen.",
+  "Choose Add. Then open the app from your Home Screen.",
 ];
 export const INSTALL_WARNING = "Safari deletes the games you play in this tab after a week away. They do not move to the app on your Home Screen.";
 export const INSTALL_MOVE = "To move games, use Back up saves in Settings here, then Restore in the app.";
@@ -55,9 +56,9 @@ export function inAppSentence(app: string): string {
 /** The steps to leave an app's browser, by system. Every app puts its menu in a different place, so the last step is the address. */
 export function inAppSteps(system: System): readonly string[] {
   const browser = browserName(system);
-  if (system === "ios") return ["Tap the Share button or the ••• menu of this page.", `Tap Open in ${browser}.`, "If you do not see it, copy the address below and paste it in Safari."];
-  if (system === "android") return ["Tap the ⋮ or ••• menu of this page.", `Tap Open in ${browser}, or Open in browser.`, "If you do not see it, copy the address below and paste it in Chrome."];
-  return ["Open the menu of this page.", "Tap Open in browser.", "If you do not see it, copy the address below and paste it in your browser."];
+  if (system === "ios") return ["Open the Share button or the ••• menu of this page.", `Choose Open in ${browser}.`, "If you do not see it, copy the address below and paste it in Safari."];
+  if (system === "android") return ["Open the ⋮ or ••• menu of this page.", `Choose Open in ${browser}, or Open in browser.`, "If you do not see it, copy the address below and paste it in Chrome."];
+  return ["Open the menu of this page.", "Choose Open in browser.", "If you do not see it, copy the address below and paste it in your browser."];
 }
 
 export const CANNOT_RUN_TITLE = "This browser cannot run the app";

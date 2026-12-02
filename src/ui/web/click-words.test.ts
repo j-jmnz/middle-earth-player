@@ -1,5 +1,5 @@
 // The web's "Click" for the phone's "Tap" (click-words.ts).
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { clickChildren, clickWords } from "./click-words.ts";
 
@@ -35,5 +35,27 @@ describe("clickChildren", () => {
     expect(clickChildren(same)).toBe(same);
     expect(clickChildren(null)).toBeNull();
     expect(clickChildren(3)).toBe(3);
+  });
+});
+
+describe("clickChildren in the web app on a touch screen", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  const wording = async (webApp: boolean, coarse: boolean) => {
+    vi.resetModules();
+    vi.unstubAllEnvs();
+    if (webApp) vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)" && coarse }));
+    return (await import("./click-words.ts")).clickChildren("Tap to skip");
+  };
+
+  it("keeps Tap where the main pointer is a finger, in the web app only", async () => {
+    expect(await wording(true, true)).toBe("Tap to skip");
+    expect(await wording(true, false)).toBe("Click to skip");
+    expect(await wording(false, true)).toBe("Click to skip");
   });
 });

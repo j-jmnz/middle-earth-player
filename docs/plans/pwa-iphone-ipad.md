@@ -93,14 +93,14 @@ No player has to find a Settings page to get pictures (user decision, 2026-11-23
 
 ## Phase 3: iPhone, iPad and other browsers
 
-- An install screen for Safari on iOS that is not standalone: the Share and Add to Home Screen steps, and a warning that games in the tab are deleted after a week away and do not move to the installed app.
-- A check before the database opens: a browser that is not cross-origin isolated or has no OPFS shows one screen, "This browser cannot run the app. Open this address in Safari or Chrome.", never an error or an empty page.
-- A browser inside another app (the user agent of Discord, Facebook, Instagram and the like) shows "Open in Safari" with the steps, or "Open in Chrome" on Android, before anything is saved: a link shared on Discord opens there first.
-- The install steps follow the browser: Share and Add to Home Screen on iOS, the browser's own Install prompt on Chrome and Edge, none on Firefox.
-- A reminder to back up: the Saves page says when the last backup was made, since the web app has no system backup.
-- Haptic settings hidden, the Screen Wake Lock for Keep the screen awake, audio unlocked on the first tap and paused when the page is hidden.
-- Touch and layout pass on the phone and tablet sizes with `pnpm browser shot` (Chromium) and on the devices: pinch and double-tap zoom off on the table, no rubber-band scroll behind the canvas, the keyboard over the deck search, the Home indicator and the notch.
-- Memory: if the device checks show reloads, lower the picture cache's size and the default picture quality on the web app, and release decoded pictures when the table is hidden.
+Built: the browser check and its two screens, the install steps, the backup line, the wake lock, the audio rules and the touch rules (`docs/architecture.md`, Web app, Browsers and On the device; `docs/design-system.md`, Install steps and Browser screens; `pnpm webapp smoke`). Only Chromium is checked here. What is left is on the devices (an iPhone and an iPad, in Safari and from the Home Screen):
+
+- The in-app screen on a real Discord, Facebook and Instagram link, and that the cannot-run screen never shows on a Safari that runs the app.
+- Pinch and double-tap zoom off on the table, no bounce behind the canvas, text not selectable by a long press on the table, the notch and the Home indicator in standalone, and the keyboard over the deck search (the layout viewport does not resize on iOS; the browser scrolls the field into view).
+- The Screen Wake Lock in Safari and, from iOS 18.4, in the Home Screen app; audio after the first tap and paused when the app is hidden.
+- Memory: if the device checks show reloads, lower the picture cache's size and the default picture quality on the web app, and release decoded pictures when the table is hidden. Phase 0 recorded no reload, so none of it is built.
+
+The install steps are a sheet only on iOS in a tab. A Chrome or Edge install is the Install button in Settings, Saves, and nothing more: the browser shows its own icon in the address bar, and a sheet over the first launch would sit above the pictures question.
 
 ## Phase 4: Cloudflare and release
 
