@@ -232,7 +232,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   SetAsideFromDeck: [{ verb: "SetAsideFromDeck", code: "900503" }],
   RemoveFromGame: [{ verb: "RemoveFromGame", self: true }, { verb: "RemoveFromGame", card: "other" }],
   EndQuestPhase: [{ verb: "EndQuestPhase" }, { verb: "EndQuestPhase", own: true }],
-  ImmediateAttack: [{ verb: "ImmediateAttack", shadow: false, keepShadows: true }, { verb: "ImmediateAttack", blankBonus: 2 }, { verb: "ImmediateAttack", shadow: false, target: "subject" }],
+  ImmediateAttack: [{ verb: "ImmediateAttack", shadow: false, keepShadows: true }, { verb: "ImmediateAttack", blankBonus: 2 }, { verb: "ImmediateAttack", ownShadow: true }, { verb: "ImmediateAttack", shadow: false, target: "subject" }],
   ConsiderUndefended: [{ verb: "ConsiderUndefended" }, { verb: "ConsiderUndefended", removeDefenders: true }],
   DiscardShadowOf: [{ verb: "DiscardShadowOf", target: "other", all: true }],
   FlipTwoSided: [{ verb: "FlipTwoSided", front: "10127", back: "10128" }],

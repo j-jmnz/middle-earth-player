@@ -23,7 +23,7 @@ import { swapsPicked } from "../families/misc/collection.ts";
 import { spendsPicked } from "../families/pelargir/spending.ts";
 import { barredFromPlayerDiscard } from "../families/wilderland/pick.ts";
 import type { CancelOffer, EffectData, Frame, FrameName, GameEvent, QueueItem, ScenarioState } from "../core/state.ts";
-import { distinctChoices, livingSeats, withSeat } from "../core/state.ts";
+import { distinctChoices, livingSeats, updateCard, withSeat } from "../core/state.ts";
 import { firstPlayerFor, isolatedAreas, seatsAtStage, sharing } from "../families/breaking/areas.ts";
 import { guardianSeats, otherThanGuardian } from "../families/guardian/seats.ts";
 import { offerResponses } from "../windows/responses.ts";
@@ -32,7 +32,7 @@ import { releaseLooks } from "../families/encounter/looked.ts";
 import { patchTop, popFrame, pushFrame, topFrame } from "../windows/windows.ts";
 import { announceEventResolved } from "../windows/queue.ts";
 import { dealOut } from "../families/breaking/deal.ts";
-import { moveCard } from "../core/zones.ts";
+import { moveCard, shadowCards } from "../core/zones.ts";
 import { chooseAmount } from "../families/defense/index.ts";
 import { DEFENDERS_FRAME } from "../families/defense/defenders.ts";
 import { DONE } from "../families/deck/choose.ts";
@@ -261,7 +261,7 @@ function runItemNow(
     case "HideTest":
       return pushHide(state, { cardId: frame.cardId, seat: item.seat, peril: frame.peril }, instruction.x, steps);
     case "ImmediateAttack":
-      return instruction.afterThis ? attackAfterThis(state, frame.cardId, steps) : immediateAttack(state, instruction.target === "subject" ? (frameScope(state, item.seat, frame.cardId).subject ?? null) : frame.cardId, item.seat, ctx, steps, { shadow: instruction.shadow !== false, keep: instruction.keepShadows === true, ...(instruction.blankBonus != null ? { blankBonus: instruction.blankBonus } : {}) });
+      return instruction.afterThis ? attackAfterThis(state, frame.cardId, steps) : immediateAttack(state, instruction.target === "subject" ? (frameScope(state, item.seat, frame.cardId).subject ?? null) : frame.cardId, item.seat, ctx, steps, { shadow: instruction.shadow !== false, keep: instruction.keepShadows === true, ...(instruction.ownShadow === true ? { ownShadow: true } : {}), ...(instruction.blankBonus != null ? { blankBonus: instruction.blankBonus } : {}) });
     case "ReadyHero":
     case "BarAttack":
     case "PlaceProgressOnLocation":
@@ -371,7 +371,7 @@ function attackAfterThis(state: ScenarioState, sourceId: string | null, steps: E
 }
 
 // The enemy attacks the player it is engaged with, and the frame waits for the defense window. `shadow`: a shadow card is dealt for the attack (the default); `keep`: with none dealt, the shadow cards the enemy holds stay.
-export function immediateAttack(state: ScenarioState, sourceId: string | null, seat: number, ctx: ReduceContext, steps: EngineStep[], options: { readonly shadow?: boolean; readonly keep?: boolean; readonly blankBonus?: number } = {}): ScenarioState {
+export function immediateAttack(state: ScenarioState, sourceId: string | null, seat: number, ctx: ReduceContext, steps: EngineStep[], options: { readonly shadow?: boolean; readonly keep?: boolean; readonly ownShadow?: boolean; readonly blankBonus?: number } = {}): ScenarioState {
   const { shadow = true, keep = false, blankBonus } = options;
   const enemy = sourceId ? state.cards[sourceId] : undefined;
   // An enemy that attacked from the staging area (the Balrog, the Watcher in the Water, Uruk from Mordor, a Storm of Howls attacker) makes the
@@ -384,12 +384,15 @@ export function immediateAttack(state: ScenarioState, sourceId: string | null, s
   }
   if (!sourceId || enemy?.zone !== "engaged" || enemy.controller == null) return state;
   // An attack an effect makes is dealt a shadow card of its own (families/defense/listen.ts), unless the card says it is not (`shadow: false`, 18022:A:1).
-  const dealt = shadow ? dealAttackShadow(state, sourceId, ctx, steps) : keep ? state : discardShadowOf(state, sourceId);
+  // `ownShadow` (Angmar Raider, 903814:A:1): the shadow cards the enemy holds for its normal attack stay with it, and the immediate attack is dealt a card of its own, discarded after it (faq.enemy-attacks-outside-combat; docs/scenarios/angmar-awakened/the-weather-hills.md, Nightmare).
+  const held = options.ownShadow === true && state.phase === "Combat" ? shadowCards(enemy) : [];
+  const apart = held.length > 0 ? updateCard(state, sourceId, { shadowId: undefined, extraShadowIds: undefined }) : state;
+  const dealt = shadow ? dealAttackShadow(apart, sourceId, ctx, steps) : keep ? apart : discardShadowOf(apart, sourceId);
   // A shadow card with no shadow effect gives the enemy `blankBonus` Attack for this attack (51037:A:1).
   const bonus = blankBonus != null && shadowBlankOf(dealt, sourceId, ctx) ? addModifier(dealt, sourceId, sourceId, "attack", blankBonus, "endOfAttack") : dealt;
   const begun = beginEnemyAttack(bonus, enemy.controller, sourceId, ctx, steps);
   if (!begun.pendingAttack) return begun;
-  return { ...begun, pendingAttack: { ...begun.pendingAttack, immediate: true } };
+  return { ...begun, pendingAttack: { ...begun.pendingAttack, immediate: true, ...(held.length > 0 ? { heldShadows: held } : {}) } };
 }
 
 // A Pick records its choice on the frame: nothing to choose records "", one candidate is taken, several ask the player.

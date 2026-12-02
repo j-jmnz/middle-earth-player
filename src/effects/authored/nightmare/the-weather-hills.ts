@@ -49,7 +49,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "903813:forced:1", cardCode: "903813", lines: ["903813:A:2"], timing: "forced", trigger: "engaged", subject: "self", instructions: [{ verb: "ExhaustEach", pick: { type: "character", control: "you", damaged: true } }] },
 
   // 903814 Angmar Raider. A:1: after a character the engaged player controls is healed (some damage removed), the Raider, engaged with that player, makes an immediate attack against him: one attack for each character healed. A:2 (Shadow): the attacking enemy gets +2 Defense until the end of the phase.
-  { id: "903814:forced:1", cardCode: "903814", lines: ["903814:A:1"], timing: "forced", trigger: "healed", subject: { type: "character", control: "any" }, condition: { kind: "engagedWithActor" }, instructions: [{ verb: "ImmediateAttack" }] },
+  { id: "903814:forced:1", cardCode: "903814", lines: ["903814:A:1"], timing: "forced", trigger: "healed", subject: { type: "character", control: "any" }, condition: { kind: "engagedWithActor" }, instructions: [{ verb: "ImmediateAttack", ownShadow: true }] },
   { id: "903814:shadow:1", cardCode: "903814", lines: ["903814:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "defense", amount: 2, until: "endOfPhase", target: "attacker" }] },
 
   // 903815 Weather-torn Valley. A:1: no progress can be placed on it in the staging area. A:2: while it is the active location Weather cards cannot be canceled: the card, its When Revealed effects and its Shadow effect.

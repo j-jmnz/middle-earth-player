@@ -288,6 +288,8 @@ export type PendingAttack = {
   seat: number;
   // An attack an effect started. It does not use up the enemy's attack for the phase.
   immediate?: boolean;
+  // The shadow cards the enemy held when an immediate attack of its own began (`ImmediateAttack ownShadow`): the attack's own card is discarded after it and these go back to the enemy.
+  heldShadows?: readonly string[];
   // The attack is a shadow card's own (Wolf Rider, 01081:A:2), made once the attack it was dealt to ended.
   shadowAttack?: boolean;
   // The defending player must declare the character with the most damage, an exhausted one too, and cannot leave the attack undefended while one can defend (Ravenous Warg, 132059:A:1; families/armies/defender.ts).
