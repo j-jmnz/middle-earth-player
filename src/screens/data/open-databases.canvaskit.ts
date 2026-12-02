@@ -17,7 +17,7 @@ async function openWebApp(): Promise<AppDatabases> {
   captureInstallPrompt(window);
   const verdict = await browserVerdict();
   if (verdict.kind !== "run") throw new Error(refusalMessage(verdict));
-  installStore.getState().setSteps(needsHomeScreenSteps(verdict));
+  installStore.getState().setSteps(needsHomeScreenSteps(verdict), verdict.kind === "run" && verdict.browser === "safari");
   return openInMemory();
 }
 

@@ -90,7 +90,7 @@ describe("judge: a browser that cannot run the app", () => {
     ["WebAssembly", { wasm: false }, "WebAssembly"],
     ["storage", { storage: false }, "private file storage"],
   ])("lacks %s", (_name, over, named) => {
-    expect(judge(facts(IPHONE_SAFARI, over))).toEqual({ kind: "cannot-run", lacks: [named] });
+    expect(judge(facts(IPHONE_SAFARI, over))).toEqual({ kind: "cannot-run", lacks: [named], system: "ios" });
   });
 
   it("names everything it lacks", () => {

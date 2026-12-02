@@ -6,7 +6,7 @@ import { refusalMessage, refusalOf } from "./refusal";
 describe("refusalOf", () => {
   it("returns the verdict a message carries", () => {
     const inApp = { kind: "in-app", app: "Discord", system: "android" } as const;
-    const cannot = { kind: "cannot-run", lacks: ["cross-origin isolation"] } as const;
+    const cannot = { kind: "cannot-run", lacks: ["cross-origin isolation"], system: "ios" } as const;
     expect(refusalOf(refusalMessage(inApp))).toEqual(inApp);
     expect(refusalOf(refusalMessage(cannot))).toEqual(cannot);
   });

@@ -63,7 +63,7 @@ export async function cannotRun(run: Run): Promise<string> {
       await page.waitForSelector('[data-testid="browser-cannot-run"]', { timeout: TIMEOUT });
       assert(await page.evaluate(() => !crossOriginIsolated), "the page is isolated: the overlay did not drop the headers");
       const screen = await text(page, "browser-cannot-run");
-      assert(/^This browser cannot run the app Open this address in Safari or Chrome\./.test(screen), `the screen says "${screen.slice(0, 120)}"`);
+      assert(/^This browser cannot run the app Update your iPhone or iPad, then open this address in Safari\./.test(screen), `the screen says "${screen.slice(0, 120)}"`);
       assert((await page.locator('[data-testid="database-error"]').count()) === 0, "the error screen showed");
       assert((await page.locator('[data-testid="campaign-list"]').count()) === 0, "the app opened without isolation");
       return "a page without isolation shows This browser cannot run the app, and no error";

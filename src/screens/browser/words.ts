@@ -8,17 +8,22 @@ import type { System } from "../../ui/web/browser-check";
 export const INSTALL_TITLE = "Add the app to your Home Screen";
 export const INSTALL_SENTENCE = "Then it opens like any other app, works with no network and keeps your games safe.";
 export const INSTALL_STEPS: readonly string[] = [
-  "Open the Share menu. Its button is in the bar at the bottom of the screen, or at the top on an iPad.",
+  "Choose Share. Its button is in the bar of the page, or under the ••• menu.",
   "Scroll down. Choose Add to Home Screen.",
   "Choose Add. Then open the app from your Home Screen.",
 ];
-export const INSTALL_WARNING = "Safari deletes the games you play in this tab after a week away. They do not move to the app on your Home Screen.";
+/** What the steps' sheet says about the tab: Safari, or "This browser" for any other browser on iOS (which deletes the games the same way). */
+export function installWarning(safari: boolean): string {
+  return `${safari ? "Safari" : "This browser"} deletes the games you play in this tab after a week away. They do not move to the app on your Home Screen.`;
+}
 export const INSTALL_MOVE = "To move games, use Back up saves in Settings here, then Restore in the app.";
 export const NOT_NOW = "Not now";
 
 // --- Settings, Saves: where the steps and the Install button are found again ---
 export const INSTALL_ROW_TITLE = "Install the app";
-export const INSTALL_ROW_STEPS = "Add the app to your Home Screen with the Share button of Safari. Games you play in this tab are deleted after a week away.";
+export function installRowSteps(safari: boolean): string {
+  return `Add the app to your Home Screen with the Share button of ${safari ? "Safari" : "this browser"}. Games you play in this tab are deleted after a week away.`;
+}
 export const INSTALL_ROW_PROMPT = "Opens the app in a window of its own, with no browser bar, like any other app.";
 export const SHOW_STEPS = "Show the steps";
 export const INSTALL = "Install";
@@ -63,5 +68,17 @@ export function inAppSteps(system: System): readonly string[] {
 
 export const CANNOT_RUN_TITLE = "This browser cannot run the app";
 export const CANNOT_RUN_SENTENCE = "Open this address in Safari or Chrome.";
+export const PRIVATE_WINDOW_SENTENCE = "Open this address in a normal window, not a private one.";
+export const UPDATE_IOS_SENTENCE = "Update your iPhone or iPad, then open this address in Safari.";
+
+/**
+ * What the cannot-run screen asks, by what is missing and the system: when only the storage probe failed the page is most likely a private window; on iOS the rest means an old system;
+ * anywhere else the player is sent to a browser that has it all.
+ */
+export function cannotRunSentence(lacks: readonly string[], system: System): string {
+  if (lacks.length === 1 && lacks[0] === "private file storage") return PRIVATE_WINDOW_SENTENCE;
+  return system === "ios" ? UPDATE_IOS_SENTENCE : CANNOT_RUN_SENTENCE;
+}
 export const COPY_ADDRESS = "Copy address";
 export const COPIED = "Address copied";
+export const COPY_FAILED = "Copy did not work. Press and hold the address to copy it.";

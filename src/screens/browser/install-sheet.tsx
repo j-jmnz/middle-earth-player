@@ -9,15 +9,16 @@ import { Text } from "../../ui/text";
 import { PaperSheet, PrimaryButton } from "../kit/chrome";
 import { SheetModal } from "../kit/sheet-modal";
 import { isTableRoute } from "../update/ribbon-place";
-import { useStepsOpen } from "./hooks";
+import { useStepsOpen, useStepsSafari } from "./hooks";
 import { webPrefsStore } from "./prefs";
-import { INSTALL_MOVE, INSTALL_SENTENCE, INSTALL_STEPS, INSTALL_TITLE, INSTALL_WARNING, NOT_NOW } from "./words";
+import { INSTALL_MOVE, INSTALL_SENTENCE, INSTALL_STEPS, INSTALL_TITLE, installWarning, NOT_NOW } from "./words";
 
 const notNow = () => webPrefsStore.getState().update({ installNotNow: true });
 
 export function InstallSheet() {
   const path = usePathname();
   const open = useStepsOpen();
+  const safari = useStepsSafari();
   if (!open || isTableRoute(path)) return null;
   const footer = (
     <View className="mt-5">
@@ -38,7 +39,7 @@ export function InstallSheet() {
           ))}
         </View>
         <Text testID="install-warning" className="mt-4 text-label text-inkMuted">
-          {INSTALL_WARNING}
+          {installWarning(safari)}
         </Text>
         <Text className="mt-1 text-label text-inkMuted">{INSTALL_MOVE}</Text>
       </PaperSheet>

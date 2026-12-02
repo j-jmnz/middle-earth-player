@@ -22,6 +22,11 @@ export function useStepsNeeded(): boolean {
   return useStore(installStore, (state) => state.steps);
 }
 
+/** The browser that needs the steps is Safari, so they name it; any other says "this browser". */
+export function useStepsSafari(): boolean {
+  return useStore(installStore, (state) => state.safari);
+}
+
 export function useInstallPrompt(): InstallPrompt | null {
   return useStore(installStore, (state) => state.prompt);
 }

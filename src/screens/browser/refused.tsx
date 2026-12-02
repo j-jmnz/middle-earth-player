@@ -7,7 +7,7 @@ import { View } from "react-native";
 import { BodyText, Label, Screen, ScreenTitle, TextButton } from "../kit/chrome";
 import type { Verdict } from "../../ui/web/browser-check";
 import { refusalOf } from "./refusal";
-import { CANNOT_RUN_SENTENCE, CANNOT_RUN_TITLE, COPIED, COPY_ADDRESS, inAppSentence, inAppSteps, inAppTitle } from "./words";
+import { cannotRunSentence, CANNOT_RUN_TITLE, COPIED, COPY_ADDRESS, COPY_FAILED, inAppSentence, inAppSteps, inAppTitle } from "./words";
 
 // The page's own address: what the player opens in the real browser.
 function address(): string {
@@ -29,15 +29,21 @@ function hasClipboard(): boolean {
 }
 
 function Address() {
-  const [copied, setCopied] = useState(false);
+  // Not tried, copied, or tried and refused (an app's browser often refuses).
+  const [copied, setCopied] = useState<boolean | null>(null);
   const here = address();
   return (
     <View className="mt-4">
       <BodyText testID="browser-address">{here}</BodyText>
       {hasClipboard() ? (
         <View className="-mx-3 items-start">
-          <TextButton label={copied ? COPIED : COPY_ADDRESS} tone="accent" testID="browser-copy" onPress={() => void copyText(here).then(setCopied)} />
+          <TextButton label={copied === true ? COPIED : COPY_ADDRESS} tone="accent" testID="browser-copy" onPress={() => void copyText(here).then(setCopied)} />
         </View>
+      ) : null}
+      {copied === false ? (
+        <Label testID="browser-copy-failed" tone="muted" className="mt-1">
+          {COPY_FAILED}
+        </Label>
       ) : null}
     </View>
   );
@@ -60,13 +66,13 @@ function InAppBrowser({ app, system }: { app: string; system: "ios" | "android" 
   );
 }
 
-function CannotRun({ lacks }: { lacks: readonly string[] }) {
+function CannotRun({ lacks, system }: { lacks: readonly string[]; system: "ios" | "android" | "other" }) {
   return (
     <Screen testID="browser-cannot-run">
       <View className="pt-6">
         <ScreenTitle>{CANNOT_RUN_TITLE}</ScreenTitle>
       </View>
-      <BodyText className="mt-6">{CANNOT_RUN_SENTENCE}</BodyText>
+      <BodyText className="mt-6">{cannotRunSentence(lacks, system)}</BodyText>
       <Address />
       <Label testID="browser-lacks" tone="muted" className="mt-6">{`Missing here: ${lacks.join(", ")}.`}</Label>
     </Screen>
@@ -77,5 +83,5 @@ function CannotRun({ lacks }: { lacks: readonly string[] }) {
 export function refusedScreen(message: string): ReactElement | null {
   const verdict: Extract<Verdict, { kind: "in-app" | "cannot-run" }> | null = refusalOf(message);
   if (verdict === null) return null;
-  return verdict.kind === "in-app" ? <InAppBrowser app={verdict.app} system={verdict.system} /> : <CannotRun lacks={verdict.lacks} />;
+  return verdict.kind === "in-app" ? <InAppBrowser app={verdict.app} system={verdict.system} /> : <CannotRun lacks={verdict.lacks} system={verdict.system} />;
 }

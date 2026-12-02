@@ -28,8 +28,8 @@ export type System = "ios" | "android" | "other";
 export type Verdict =
   /** A browser inside another app: the player is sent to the real browser before anything is saved. */
   | { kind: "in-app"; app: string; system: System }
-  /** A browser without what the app needs. `lacks` names it, for a bug report. */
-  | { kind: "cannot-run"; lacks: readonly string[] }
+  /** A browser without what the app needs. `lacks` names it, for a bug report and for the sentence the screen says; `system` is the system it runs on. */
+  | { kind: "cannot-run"; lacks: readonly string[]; system: System }
   | { kind: "run"; browser: Browser; system: System; standalone: boolean };
 
 // The marks an app's own browser leaves in the user agent: the app's name, and what says it. A WebView with no name of its own is "another app".
@@ -95,7 +95,7 @@ export function judge(facts: BrowserFacts): Verdict {
     if (app !== null) return { kind: "in-app", app, system };
   }
   const missing = lacking(facts);
-  if (missing.length > 0) return { kind: "cannot-run", lacks: missing };
+  if (missing.length > 0) return { kind: "cannot-run", lacks: missing, system };
   return { kind: "run", browser: browserOf(facts.userAgent), system, standalone: facts.standalone };
 }
 

@@ -8,16 +8,19 @@ export type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: P
 export type InstallState = {
   /** This browser installs by the Home Screen steps: iOS, in a tab. */
   steps: boolean;
+  /** The browser is Safari: the steps name it. Any other browser on iOS is "this browser", since it deletes the games the same way. */
+  safari: boolean;
   /** The browser's own install prompt, kept from its `beforeinstallprompt`, or null (never fired, used, or the app is installed). */
   prompt: InstallPrompt | null;
-  setSteps: (steps: boolean) => void;
+  setSteps: (steps: boolean, safari: boolean) => void;
   setPrompt: (prompt: InstallPrompt | null) => void;
 };
 
 export const installStore = createStore<InstallState>()((set) => ({
   steps: false,
+  safari: true,
   prompt: null,
-  setSteps: (steps) => set({ steps }),
+  setSteps: (steps, safari) => set({ steps, safari }),
   setPrompt: (prompt) => set({ prompt }),
 }));
 
