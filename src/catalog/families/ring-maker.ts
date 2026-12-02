@@ -151,8 +151,6 @@ const FLAGS = [
   "commitDiscardsRandom",
   // On an Ancient Foundation: it is the copy whose scour effect acts ("this ability does not stack with other copies of Ancient Foundation", 08132:A:1). It is held with `doesNotStack`, so only the oldest copy in play holds it; the scour record's condition reads it.
   "scoursAlone",
-  // On the table, until the end of the round (a Nightmare encounter card's lasting effect): the total Threat in the staging area is higher by the cards in the first player's hand, read live ("X is the number of cards in the first player's hand", 903108:A:1). Read by withStagingThreat (families/attachments/hold.ts).
-  "firstHandThreat",
   // On a hero (Cursed Burden, 903207:A:2): it cannot attack or defend against an enemy with the Trait of a Key objective attached to it. Read by the combat hooks (families/ring-maker/nightmare-bars.ts).
   "keyTraitBar",
   // On the table (Trial of Ancestors, 903208:A:1): a non-unique character cannot attack an enemy that shares a Trait with the current trial's Key objective.

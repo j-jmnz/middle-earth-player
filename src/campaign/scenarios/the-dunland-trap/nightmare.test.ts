@@ -136,7 +136,7 @@ describe("903108:A:1 the first player's hand, read live until the end of the rou
   lineSpec("903108:A:1", "the raise lasts until the end of the round: it is a modifier that ends with it", (effects) => {
     const t = at({ staging: ["f3"], deck: ["f0"], deckOf: ["filler"] }, { effects });
     const run = resolveRecords(t.state, t.ctx, STALKED, "whenRevealed");
-    const marks = run.state.modifiers.filter((modifier) => modifier.stat === "firstHandThreat");
+    const marks = run.state.modifiers.filter((modifier) => modifier.stat === "moreStagingThreat" && modifier.liveFirstHand === true);
     expect(marks.map((modifier) => modifier.until)).toEqual(["endOfRound"]);
   });
 });

@@ -73,10 +73,10 @@ describe("RemoveAllEnemyTime (903205:A:2; the picked enemy is the first player's
   });
 });
 
-describe("firstHandThreat (903108:A:1)", () => {
+describe("the first player's hand raises the staging Threat live (903108:A:1)", () => {
   it("adds the cards in the first player's hand to the staging Threat, read live", () => {
     const t = tableFromLayout(TRAP, { seats: 2, firstPlayer: 1, hand: ["08023", "08023", { code: "08023", seat: 1 }, { code: "08023", seat: 1 }, { code: "08023", seat: 1 }] });
-    const raised = { ...t.state, modifiers: [...t.state.modifiers, { instanceId: "table", sourceId: "table", stat: "firstHandThreat" as const, amount: 1, until: "endOfRound" as const }] };
+    const raised = { ...t.state, modifiers: [...t.state.modifiers, { instanceId: "table", sourceId: "table", stat: "moreStagingThreat" as const, amount: 0, until: "endOfRound" as const, liveFirstHand: true as const }] };
     const first = raised.seats[1]?.hand.length ?? 0;
     expect(first).toBeGreaterThan(0);
     expect(withStagingThreat(raised, 5, t.cards)).toBe(5 + first);

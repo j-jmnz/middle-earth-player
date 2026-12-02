@@ -1,11 +1,11 @@
-// Rules: rr.cannot, rr.attachment-cards, rm.current-trial, rr.lasting-effects, faq.lasting-effects, rr.surge (data/rules/entries.json); ledger lines 903207:A:2, 903208:A:1, 903306:A:1, 903108:A:1.
-// The reads the Ring-maker Nightmare decks make of the table: the staging Threat the first player's hand adds (Stalked by Dunlendings), the characters that cannot attack or defend an enemy that shares a Trait with a Key (Cursed Burden, Trial of Ancestors) and the treachery that gains surge (Dark Pathway).
+// Rules: rr.cannot, rr.attachment-cards, rm.current-trial, rr.lasting-effects, faq.lasting-effects, rr.surge (data/rules/entries.json); ledger lines 903207:A:2, 903208:A:1, 903306:A:1.
+// The reads the Ring-maker Nightmare decks make of the table: the characters that cannot attack or defend an enemy that shares a Trait with a Key (Cursed Burden, Trial of Ancestors) and the treachery that gains surge (Dark Pathway).
 import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { gameReads } from "../../core/game-reads.ts";
 import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
-import { flagged, modifierActive } from "../../core/state.ts";
+import { flagged } from "../../core/state.ts";
 import { flaggedTraits, lostTrait } from "../misc/traits.ts";
 import { constantInstructions } from "../../interpret/constant-records.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -14,13 +14,6 @@ import { topFrame } from "../../windows/windows.ts";
 import { currentTrialKey } from "./trial-sweeps.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
-
-/** The staging Threat the table's `firstHandThreat` modifiers add: each active one adds the cards in the first player's hand, read live (faq.lasting-effects: an encounter card's lasting effect is recalculated). */
-export function firstHandRaise(state: ScenarioState): number {
-  if (state.modifiers.length === 0) return 0;
-  const raises = state.modifiers.filter((modifier) => modifier.stat === "firstHandThreat" && modifierActive(state, modifier)).length;
-  return raises === 0 ? 0 : raises * (state.seats[state.firstPlayer]?.hand.length ?? 0);
-}
 
 /** The Traits a card has now, as the combat hooks can read them (they hold the printed cards, not the effect records): the printed ones unless blanked, and those a modifier gives it, less any it lost. */
 function traitsNow(state: ScenarioState, id: string, printed: PrintedCard): string[] {

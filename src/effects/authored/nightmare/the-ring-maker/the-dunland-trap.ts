@@ -1,7 +1,7 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../../catalog/boundary.ts";
 
 // The Dunland Trap Nightmare (deck 9031, data/printed/nightmare.json). The setup card's lines are inert (the recipe is the build's). The Boar Clan enemies read the draw and the destruction of a character, the locations bar optional engagement, damage and Travel, the treacheries
-// attack, draw and deal shadow cards. New to the box: the staging Threat of the first player's hand (`firstHandThreat`) and the topmost enemy of the discard pile put into play (`PutTopmostEnemyFromDiscard`), both in families/ring-maker. The readings are in
+// attack, draw and deal shadow cards. New to the box: the staging Threat of the first player's hand (`RaiseStagingThreat live: firstPlayerHand`) and the topmost enemy of the discard pile put into play (`PutTopmostEnemyFromDiscard`), both in families/ring-maker. The readings are in
 // docs/scenarios/the-ring-maker/the-dunland-trap.md (Nightmare).
 // Rules: rr.forced, rr.drawing-cards, rr.shadow-effects, rr.step-6-4-2, rr.attacks-outside-the-combat-phase, faq.enemy-attacks-outside-combat, rr.optional-engagement, rr.cannot, rr.travel, rr.cost, rr.surge, rr.engaged, faq.lasting-effects (data/rules/entries.json).
 const EACH_PLAYER = (instructions: Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"]): Instruction => ({ verb: "ForEachPlayer", order: "firstFirst", instructions });
@@ -73,7 +73,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "903107:shadow:1", cardCode: "903107", lines: ["903107:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfPhase", target: "engagedEnemies" }] },
 
   // 903108 Stalked by Dunlendings. A:1: each player draws 1 card (the draws are heard after the effect); until the end of the round the total Threat in the staging area is raised by the cards in the first player's hand, read live. A:2 (Shadow): the topmost enemy of the encounter discard pile is put into play engaged with the defending player and is dealt a shadow card.
-  { id: "903108:whenRevealed:1", cardCode: "903108", lines: ["903108:A:1"], timing: "whenRevealed", holdsEvents: true, instructions: [EACH_PLAYER([{ verb: "Draw", amount: 1 }]), { verb: "ModifyStat", stat: "firstHandThreat", amount: 1, until: "endOfRound", target: "table" }] },
+  { id: "903108:whenRevealed:1", cardCode: "903108", lines: ["903108:A:1"], timing: "whenRevealed", holdsEvents: true, instructions: [EACH_PLAYER([{ verb: "Draw", amount: 1 }]), { verb: "RaiseStagingThreat", until: "endOfRound", live: "firstPlayerHand" }] },
   { id: "903108:shadow:1", cardCode: "903108", lines: ["903108:A:2"], timing: "shadow", instructions: [{ verb: "PutTopmostEnemyFromDiscard", dealShadow: true }] },
 ];
 
