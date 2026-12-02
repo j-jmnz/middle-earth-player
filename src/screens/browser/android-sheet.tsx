@@ -1,6 +1,6 @@
 // The Android app notice (docs/architecture.md, Web app, Browsers): at each launch on Android in any browser that runs the app, until the player answers it, a paper sheet on the stale sheet's frame
 // (web-sheet.tsx), like the iOS install steps (install-sheet.tsx, docs/design-system.md, Install steps). It says the app from the download plays faster and feels better, that it comes as a file, and that games
-// here do not move to it by themselves. Download the app opens the release's `.apk` (android-app.ts) and the sheet stays, saying the file is on its way, with its quiet button now reading Close; Stay in the
+// here are not in it. Download the app opens the release's `.apk` (android-app.ts) and the sheet stays, saying the file is on its way, with its quiet button now reading Close; Stay in the
 // web app and Close, which the scrim answers too, go on here and the notice does not come back by itself. It comes before the pictures question (images/web/ask-sheet.tsx waits for it), so two sheets never
 // show at once, and never on the table. Settings, Saves finds it again (android-group.tsx).
 import { View } from "react-native";
