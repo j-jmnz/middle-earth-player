@@ -21,4 +21,15 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "143074:whenRevealed:1 @2 Pick": { note: "The Hosts of Isengard: choose the Helm's Gate in the staging area to make the active location, returning the previous one to the staging area.", verb: "Make active" },
 
   "143042:whenRevealed:1 @0 AttachToActiveLocation": { note: "{card}: choose the active location it attaches to. Each enemy gets +1 Threat.", verb: "Attach" },
+
+  // Helm's Deep Nightmare (9068). 906805:A:3: the defending player chooses the attachment. 906808:A:2: each player exhausts a character, one ready character each.
+  "906805:shadow:1 @0 Pick": { owned: true, note: "Hornburg Wall's Shadow: choose a non-objective attachment you control to discard.", verb: "Discard" },
+  "906808:whenRevealed:1 @0.0 Pick": { owned: true, note: "Crippling Weariness: choose a ready character you control to exhaust. No player card effect readies a character this round.", verb: "Exhaust" },
+  // 906803:A:1: the Forced effect resolves once for each shadow card dealt with no effect; each time the defending player chooses.
+  "906803:forced:1 @0.0 Choose": { note: "Bloodied Berserker was dealt a shadow card with no effect. You either place 2 progress on the active location, or it makes an additional attack against you." },
+  "906803:forced:1 @0.0 progress": { label: "Place 2 progress on the active location" },
+  "906803:forced:1 @0.0 attack": { label: "Bloodied Berserker makes an additional attack against you, dealt a new shadow card" },
+  // 906807:A:1: the second branch is a lasting effect: a location that enters the staging area later this round gets Archery 1 too.
+  "906807:whenRevealed:1 @0 Choose": { note: "Rain of Arrows: Either remove 1 resource token from The Defense of Helm's Deep, or each staged location gets Archery 1 this round." },
+  "906807:whenRevealed:1 @0 archery": { label: "Each location in the staging area, and each that enters it later this round, gains Archery 1 until the end of the round" },
 };
