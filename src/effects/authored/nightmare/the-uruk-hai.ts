@@ -5,7 +5,8 @@ import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/
 // engaged. The Uruk's Trail lowers the value once explored; its Travel searches for an Uruk-hai as a cost. The records of the base scenario are in src/effects/authored/the-uruk-hai.ts.
 // Rules: mec112.pursuit, mec112.toughness, rr.immune, rr.cancel, rr.travel, rr.search, rr.effects, rr.forced, faq.additional-attacks (data/rules/entries.json); the readings are in docs/scenarios/the-two-towers/the-uruk-hai.md (The Uruk-hai Nightmare).
 const MAUHUR = "906702";
-const RESCUE_THE_CAPTIVES = "Rescue the Captives";
+// Rescue the Captives, stage 2 of the quest (143070): the stage that is current once the players advance to 2A.
+const RESCUE_THE_CAPTIVES = "143070";
 const ENEMY_NAMED_UGLUK: PickSpec = { type: "enemy", control: "any", staging: true, names: ["Uglúk"] };
 const UNIQUE_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, unique: true };
 const IN_STAGING: Condition = { kind: "sourceIn", zone: "staging" };
@@ -31,7 +32,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["906701:A:4"],
     timing: "forced",
     trigger: "stageRevealed",
-    condition: { kind: "matches", card: "subject", pick: { type: "card", control: "any", names: [RESCUE_THE_CAPTIVES] } },
+    condition: { kind: "stageIsCurrent", code: RESCUE_THE_CAPTIVES },
     instructions: [{ verb: "AddSetAsideToStaging", code: MAUHUR }],
   },
 
