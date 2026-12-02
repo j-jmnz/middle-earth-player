@@ -6,7 +6,7 @@ import { EFFECTS } from "../../../effects/index.ts";
 import { archeryTotal } from "../../../rules/combat/combat.ts";
 import { flagged } from "../../../rules/core/state.ts";
 import { attachBlocked } from "../../../rules/interpret/restrictions.ts";
-import { announce, answer, attack, attackersOf, cardSpecs, classFlag, count, damageOn, defend, exhausted, flag, progressOn, resourcesOn, reveal, stat, threat, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, attackersOf, cardSpecs, classFlag, count, damageOn, defend, endPhase, endRound, exhausted, flag, progressOn, resourcesOn, reveal, rowProblems, stat, threat, zone, type Row } from "../../../../test/harness/card-spec.ts";
 import { play } from "../../../../test/harness/card-spec-play.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { idOf, legalTargets, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
@@ -85,5 +85,17 @@ describe("906807:A:1 Rain of Arrows reaches a location that enters the staging a
   lineSpec("906807:A:1", "each location in the staging area, now and arriving later this round, gains Archery 1", (effects) => {
     const done = play(SCENARIO, { line: "906807:A:1", layout: { ...STAGE_2, staging: ["place"], deck: ["f0"] }, act: [reveal("906807"), reveal("place")], expect: [] }, effects, false);
     expect(archeryTotal(done.run.state, done.table.cards)).toBe(2);
+  });
+});
+
+describe("906808 lasts to the end of the round", () => {
+  it("906808:A:2 no player card effect bars a ready after the round ends: the bar lasts until the end of the round", () => {
+    const row: Row = { line: "906808:A:2", layout: { ...STAGE_2, deck: ["f0", "f0"] }, act: [reveal("906808"), answer("dh1"), endPhase, endRound], expect: classFlag("dh2", "cannotReadyByPlayerCard", false) };
+    expect(rowProblems(SCENARIO, row, EFFECTS)).toEqual([]);
+  });
+
+  it("906808:A:3 the defending character can ready again once the round ends: the bar lasts until the end of the round", () => {
+    const row: Row = { line: "906808:A:3", layout: STAGE_2, act: [attack("f3", { shadow: "906808" }), defend("dh1"), endRound], expect: flag("dh1", "cannotReady", false) };
+    expect(rowProblems(SCENARIO, row, EFFECTS)).toEqual([]);
   });
 });

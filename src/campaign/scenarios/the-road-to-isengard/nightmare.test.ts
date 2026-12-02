@@ -7,7 +7,7 @@ import { placeDamage } from "../../../rules/core/keywords.ts";
 import { canAttack } from "../../../rules/combat/combat.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { play } from "../../../../test/harness/card-spec-play.ts";
-import { announce, answer, attack, attackersOf, cardSpecs, classFlag, damageOn, defend, endPhase, flag, handCount, reveal, rowProblems, stat, threat, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, attackersOf, cardSpecs, classFlag, damageOn, defend, endPhase, endRound, flag, handCount, reveal, rowProblems, stat, threat, zone, type Row } from "../../../../test/harness/card-spec.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { idOf, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 
@@ -74,5 +74,12 @@ describe("906902 to 906908 where the card does nothing more", () => {
     };
     expect(can({ ...STAGE_2, engaged: ["f3"], deck: ["f0"] })).toBe(false);
     expect(can({ ...STAGE_2, engaged: ["f3"], deck: ["f0"] }, false)).toBe(true);
+  });
+});
+
+describe("906908:A:2 lasts to the end of the round", () => {
+  it("906908:A:2 the defending character can ready again once the round ends: the bar lasts until the end of the round", () => {
+    const row: Row = { line: "906908:A:2", layout: STAGE_2, act: [attack("f3", { shadow: "906908" }), defend("dh1"), endRound], expect: flag("dh1", "cannotReady", false) };
+    expect(held(row)).toEqual([]);
   });
 });

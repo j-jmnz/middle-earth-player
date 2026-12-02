@@ -7,7 +7,7 @@ import type { EngineStep } from "../../../rules/core/intents.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { queueEvent } from "../../../rules/windows/queue.ts";
 import { advanceAndReveal } from "../../../rules/quest/stage-reveal.ts";
-import { announce, answer, attack, attackersOf, cancel, cardSpecs, counter, damageOn, defend, endPhase, exhausted, flag, progressOn, resolve, respond, reveal, travel, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, attackersOf, cancel, cardSpecs, counter, damageOn, defend, endPhase, endRound, exhausted, flag, progressOn, resolve, respond, reveal, rowProblems, travel, zone, type Row } from "../../../../test/harness/card-spec.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { flagged } from "../../../rules/core/state.ts";
 import { idOf, legalIntents, legalTargets, tableFromLayout, zoneOf } from "../../../../test/harness/scene-kit.ts";
@@ -128,5 +128,12 @@ describe("906707 where the card does nothing", () => {
     };
     expect(offered("143064")).toBe(true);
     expect(offered(MAUHUR)).toBe(false);
+  });
+});
+
+describe("906703:A:3 lasts to the end of the round", () => {
+  it("906703:A:3 the unique attacker can take damage again once the round ends: its protection lasts until the end of the round", () => {
+    const row: Row = { line: "906703:A:3", layout: {}, act: [attack(MAUHUR, { shadow: LUGDUSH, undefended: true }), endRound], expect: flag(MAUHUR, "cannotTakeDamage", false) };
+    expect(rowProblems(SCENARIO, row, EFFECTS)).toEqual([]);
   });
 });
