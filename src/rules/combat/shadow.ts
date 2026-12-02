@@ -35,6 +35,7 @@ import { announceShadowWizardry } from "../families/wizardry/shadow.ts";
 import { announceDestroyed, charactersDestroyed, destroyedByAttack, readsX } from "../families/burden/attack.ts";
 import { printedOf } from "../core/printed.ts";
 import { attackHere, attackKey, countsEachAttack, locationDamage } from "../families/south/watcher.ts";
+import { redirectedStrike } from "../families/aflame/redirect.ts";
 import { pillageAfter } from "../families/sea/pillage.ts";
 import { aimAgain } from "../families/pelargir/siege.ts";
 import { undefendedTargets } from "./combat.ts";
@@ -236,6 +237,9 @@ export function resolveAttack(state: ScenarioState, ctx: ReduceContext, steps: E
   // Several defenders (rr.multiple-defenders), or the attack turned on another enemy (06062): the defense family deals the damage.
   const special = specialStrike(next, ctx, steps);
   if (special) return special.wait || special.state.lost ? special.state : afterDamage(special.state, ctx, steps);
+  // A shadow effect sent the damage to a card in play instead of the character (families/aflame/redirect.ts).
+  const redirected = attack.damageTo != null ? redirectedStrike(next, attack, ctx, steps) : null;
+  if (redirected) return redirected.lost ? redirected : afterDamage(noteAttackDamage(next, redirected, ctx, steps), ctx, steps);
   // A defender that left play before damage leaves the attack undefended (rr.step-6-4-3).
   const gone = attack.defenderId != null && !attack.undefended && !inPlay(next.cards[attack.defenderId]?.zone ?? "removed");
   if (gone) next = { ...next, pendingAttack: { ...attack, undefended: true } };

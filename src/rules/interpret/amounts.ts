@@ -23,6 +23,7 @@ import { grappledCount, resourcesOnMatching } from "../families/grapple/values.t
 import { leftThreat } from "../families/island/pick.ts";
 import { stagingThreat } from "../quest/quest.ts";
 import { stormcallerStageNumber } from "../families/stormcaller/values.ts";
+import { pooledOn } from "../families/aflame/pool.ts";
 
 // Who an amount is read for: the actor (the "you" of the card), the source, and what the running effect knows.
 export type AmountScope = {
@@ -114,7 +115,7 @@ function statOf(state: ScenarioState, id: string | null, stat: NonNullable<Exclu
     case "damage":
       return instance.damage;
     case "resources":
-      return instance.resources;
+      return instance.resources + pooledOn(state, instance.id);
     case "progress":
       return instance.progress;
     case "cost":

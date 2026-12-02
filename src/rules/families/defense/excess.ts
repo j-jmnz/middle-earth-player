@@ -99,7 +99,7 @@ export function combatDamage(
   const toQuest = flagged(state, enemyId, "excessToQuestProgress");
   const toShip = flagged(state, enemyId, "excessToShip");
   // Cave-troll (03020:A:1): each point of excess is damage the defending player assigns to another character once the attack ends (excessDamageAfter).
-  const toDamage = flagged(state, enemyId, "excessToDamage") || flagged(state, enemyId, "excessDamagesShip");
+  const toDamage = flagged(state, enemyId, "excessToDamage") || flagged(state, enemyId, "excessDamagesShip") || flagged(state, enemyId, "excessDamagesAflame");
   // "Excess damage must be dealt to Hrogar's Hill" (19083:B:1, 19080:A:3): an attack that the quest card or a Shadow effect marked sends the damage beyond the defender's remaining hit points to the main quest card.
   const toStage = state.pendingAttack?.excessToStage === true && state.questStage != null && state.questStage !== targetId;
   // Cruel Mountain-troll (10074:A:1): each point of excess takes a progress token off each quest card in play.
@@ -154,6 +154,11 @@ export function excessDamageAfter(state: ScenarioState, attack: NonNullable<Scen
   if (flagged(state, attack.enemyId, "excessDamagesShip")) {
     const varjax = effectsOf(ctx, enemy.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessDamagesShip"));
     return { instructions: [{ verb: "Repeat", times: excess, instructions: [{ verb: "Pick", pick: { type: "character", control: "you", trait: "Ship" } }, { verb: "DamageShip", amount: 1 }] }], cause: varjax ? effectCause(varjax) : ruleCause("rr.damage") };
+  }
+  // Elite Marauder (904805:A:1): for each excess point the defending player places 1 damage on an Aflame location in the staging area, one point at a time (none in the staging area, none placed).
+  if (flagged(state, attack.enemyId, "excessDamagesAflame")) {
+    const marauder = effectsOf(ctx, enemy.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessDamagesAflame"));
+    return { instructions: [{ verb: "Repeat", times: excess, instructions: [{ verb: "Pick", pick: { type: "location", control: "any", aflame: true, stagingOnly: true } }, { verb: "DamageCard", amount: 1, target: "picked" }] }], cause: marauder ? effectCause(marauder) : ruleCause("rr.damage") };
   }
   if (!flagged(state, attack.enemyId, "excessToDamage")) return null;
   const record = effectsOf(ctx, enemy.code).find((effect) => effect.instructions.some((instruction) => instruction.verb === "ModifyStat" && instruction.stat === "excessToDamage"));

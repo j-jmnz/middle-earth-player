@@ -288,6 +288,8 @@ export type HideFailure = { seat: number; round: number; phase: string };
 export type PendingAttack = {
   enemyId: string;
   seat: number;
+  // A shadow effect sent the attack's damage to this card instead of the defending character (SendAttackDamageToPicked, 904811:A:2; families/aflame/redirect.ts).
+  damageTo?: string;
   // An attack an effect started. It does not use up the enemy's attack for the phase.
   immediate?: boolean;
   // The attack is a shadow card's own (Wolf Rider, 01081:A:2), made once the attack it was dealt to ended.

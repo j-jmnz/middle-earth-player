@@ -25,6 +25,8 @@ const searchSelector = {
   traits: z.array(z.string().min(1)).min(2).optional(),
   // A non-unique card ("searches the encounter deck and discard pile for a non-unique Undead enemy", 19111:A:1).
   nonUnique: z.boolean().optional(),
+  // A unique card ("search the encounter deck for a different unique location", 904801:A:3).
+  unique: z.literal(true).optional(),
   // `encounter-side-quest`: "search the encounter deck and discard pile for an encounter side quest" (09049:A:2).
   type: z.enum(["enemy", "location", "treachery", "objective", "encounter-side-quest"]).optional(),
   // A card with the Safe keyword (Across the Ettenmoors, mec108.safe): "search the encounter deck and discard pile for a location with the safe keyword" (10077:A:2). With `type: "objective"` the pool's other objectives stay out.
