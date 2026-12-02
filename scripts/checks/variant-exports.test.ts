@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { ROOT } from "./tracked.ts";
 
 const PAIRS: readonly (readonly [phone: string, web: string])[] = [
+  ["src/screens/art/art.tsx", "src/screens/art/art.canvaskit.tsx"],
   ["src/screens/images/store.ts", "src/screens/images/store.canvaskit.ts"],
   ["src/screens/images/picture.tsx", "src/screens/images/picture.canvaskit.tsx"],
   ["src/screens/images/queue.ts", "src/screens/images/queue.canvaskit.ts"],

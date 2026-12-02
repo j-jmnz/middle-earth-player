@@ -76,7 +76,7 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     edits: [
       ["import { OFFER_LINK_HINT, offerDetail, offerLinkLabel, offerTitle, ribbonShows, updateStore } from \"../../ui/update/offer\";\n", "import { OFFER_LINK_HINT, offerDetail, offerLinkLabel, offerTitle, ribbonShows, updateStore } from \"../../ui/update/offer\";\nimport { applyWorkerUpdate, closeWorkerOffer, WORKER_ACTION, WORKER_ACTION_HINT, WORKER_DETAIL, WORKER_OFFER, WORKER_TITLE } from \"../../ui/web/worker-updates\";\n"],
       ["import { usePathname } from \"expo-router\";\n", "import { usePathname, useRootNavigationState } from \"expo-router\";\n"],
-      ["import { ribbonFits } from \"./ribbon-place\";\n", "import { draftIsDirty, useDeckDraft } from \"../deck/draft\";\nimport { ribbonFits, tableInStack } from \"./ribbon-place\";\nimport { useWorkerOffer } from \"./worker-offer\";\n"],
+      ["import { ribbonFits } from \"./ribbon-place\";\n", "import { draftIsDirty, useDeckDraft } from \"../deck/draft\";\nimport { ribbonFits } from \"./ribbon-place\";\nimport { tableInStack } from \"./table-stack\";\nimport { useWorkerOffer } from \"./worker-offer\";\n"],
       ["  announce(offerTitle(version));\n", "  announce(version === WORKER_OFFER ? WORKER_TITLE : offerTitle(version));\n"],
       ["            {offerTitle(version)}\n          </Text>\n          <Text className=\"text-label text-muted\">{offerDetail(APP_VERSION)}</Text>\n", "            {version === WORKER_OFFER ? WORKER_TITLE : offerTitle(version)}\n          </Text>\n          <Text className=\"text-label text-muted\">{version === WORKER_OFFER ? WORKER_DETAIL : offerDetail(APP_VERSION)}</Text>\n"],
       ["        <TextButton label=\"Get it\" tone=\"accent\" testID=\"update-ribbon-get\" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />\n", "        {version === WORKER_OFFER ? (\n          <TextButton label={WORKER_ACTION} tone=\"accent\" testID=\"update-ribbon-reload\" accessibilityHint={WORKER_ACTION_HINT} onPress={applyWorkerUpdate} />\n        ) : (\n          <TextButton label=\"Get it\" tone=\"accent\" testID=\"update-ribbon-get\" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />\n        )}\n"],
@@ -84,6 +84,17 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
       ["  const offer = useUpdateOffer();\n", "  const released = useUpdateOffer();\n  // The web app's waiting service worker comes first; in every other build it is null and the release offer stands.\n  // A reload drops the whole stack, so the offer waits while a game is anywhere in it (Rules or a card opened from the table) and while the deck editor holds changes it has not saved.\n  const gameInStack = tableInStack(useRootNavigationState()?.routes);\n  const unsavedDeck = useDeckDraft(draftIsDirty);\n  const offer = useWorkerOffer(gameInStack || unsavedDeck) ?? released;\n"],
       ["import { useTableTokens } from \"../../ui/use-table-tokens\";\n", "import { useTableTokens } from \"../../ui/use-table-tokens\";\nimport { webAppBuild } from \"../nav/webapp\";\nimport { InstallSheet } from \"../browser/install-sheet\";\nimport { PicturesAsk } from \"../images/web/ask-sheet\";\n"],
       ["    <View style={{ flex: 1 }}>\n      {shown ?", "    <View style={{ flex: 1 }}>\n      {/* The web app's sheets, never two at once: the install steps for Safari on iOS in a tab (browser/install-sheet.tsx), then the one question about pictures, once, at its first launch (images/web/ask-sheet.tsx, which waits for the steps); nothing in any other build. */}\n      {webAppBuild() ? <InstallSheet /> : null}\n      {webAppBuild() ? <PicturesAsk /> : null}\n      {shown ?"],
+    ],
+  },
+  {
+    // A scenario's scene that renders again when its file lands or goes (the header of art.canvaskit.tsx).
+    phone: "src/screens/art/art.tsx",
+    web: "src/screens/art/art.canvaskit.tsx",
+    edits: [
+      ["import { scanAssets } from \"../images/scan-map\";\n", "import { scanAssets } from \"../images/scan-map\";\nimport { webAppBuild } from \"../nav/webapp\";\nimport { useHere } from \"../images/web/here-hooks\";\n"],
+      ["/**\n * A scenario's picture:", "// Whether the scene's file can be shown now; in the web app's build the component renders again when that changes (web/here.ts), in every other build it never does.\nconst useSceneHere: (key: string) => boolean = webAppBuild() ? useHere : () => true;\n\n/**\n * A scenario's picture:"],
+      ["  const card = useSceneCard(scenarioId);\n  return useMemo(() => {\n    const scene = card ? scanAssets[`${card.code}.scene`] : undefined;", "  const card = useSceneCard(scenarioId);\n  const here = useSceneHere(card ? `${card.code}.scene` : \"\");\n  return useMemo(() => {\n    const scene = card && here ? scanAssets[`${card.code}.scene`] : undefined;"],
+      ["  }, [card]);\n}\n\n/** How tall", "  }, [card, here]);\n}\n\n/** How tall"],
     ],
   },
   {

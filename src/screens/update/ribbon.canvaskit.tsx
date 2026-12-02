@@ -27,7 +27,8 @@ import { openReleasePage } from "../settings/links";
 import { dismissUpdate } from "./check";
 import { APP_VERSION, useUpdateOffer } from "./offer";
 import { draftIsDirty, useDeckDraft } from "../deck/draft";
-import { ribbonFits, tableInStack } from "./ribbon-place";
+import { ribbonFits } from "./ribbon-place";
+import { tableInStack } from "./table-stack";
 import { useWorkerOffer } from "./worker-offer";
 
 // The version a screen reader last heard announced, for the whole app run: the ribbon mounts again whenever the player leaves the table or turns the

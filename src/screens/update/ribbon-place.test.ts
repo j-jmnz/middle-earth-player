@@ -1,7 +1,7 @@
 // Where the update ribbon shows (src/screens/update/ribbon-place.ts): every route but the table's, unless the window is a short landscape one.
 import { describe, expect, it } from "vitest";
 
-import { isTableRoute, ribbonFits, tableInStack } from "./ribbon-place.ts";
+import { isTableRoute, ribbonFits } from "./ribbon-place.ts";
 
 describe("the ribbon's place", () => {
   it("knows the table's routes", () => {
@@ -22,13 +22,5 @@ describe("the ribbon's place", () => {
   it("leaves the table and a phone turned to landscape alone", () => {
     expect(ribbonFits("/table/save-1", 1180, 820)).toBe(false);
     expect(ribbonFits("/card/141001", 844, 390)).toBe(false);
-  });
-
-  it("finds a table anywhere in the stack, so Rules or a card opened from it still has a game under it", () => {
-    expect(tableInStack([{ name: "(tabs)" }, { name: "table/[saveId]" }])).toBe(true);
-    expect(tableInStack([{ name: "(tabs)" }, { name: "standalone/table/[gameId]" }, { name: "rule/[id]" }])).toBe(true);
-    expect(tableInStack([{ name: "(tabs)" }, { name: "rule/[id]" }, { name: "deck/[id]" }])).toBe(false);
-    expect(tableInStack([])).toBe(false);
-    expect(tableInStack(undefined)).toBe(false);
   });
 });
