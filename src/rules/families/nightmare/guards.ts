@@ -8,7 +8,7 @@ import type { Effect } from "../../../catalog/boundary.ts";
 import { stageNumber } from "../caves/progress.ts";
 import { isReanimatedCode, printedOf, type PrintedCard } from "../../core/printed.ts";
 import type { CardInstance, HideResult, ScenarioState } from "../../core/state.ts";
-import { flagged, inPlay, modifierActive } from "../../core/state.ts";
+import { inPlay, modifierActive } from "../../core/state.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
@@ -97,11 +97,6 @@ export function thaurdirBarred(state: ScenarioState, seat: number, enemyId: stri
   const enemy = state.cards[enemyId];
   if (!enemy || printedOf(cards, enemy.code).name !== "Thaurdir") return false;
   return state.modifiers.some((modifier) => modifier.stat === "cannotAttackThaurdir" && modifier.instanceId === `seat:${seat}` && modifier.amount > 0 && modifierActive(state, modifier));
-}
-
-// The table flag `shadowCardsImmune` (904410:A:2): the pick of an enemy for the shadow card it holds, and the discard of that card, are barred to a player card's effect.
-export function shadowCardsLocked(state: ScenarioState): boolean {
-  return state.modifiers.length > 0 && flagged(state, "table", "shadowCardsImmune");
 }
 
 // The Attack and Defense the flags `attackPerReanimated` and `defensePerReanimated` give an attacking enemy (904505:A:2): the amount held for each Reanimated Dead engaged with the player the enemy attacks, read now.

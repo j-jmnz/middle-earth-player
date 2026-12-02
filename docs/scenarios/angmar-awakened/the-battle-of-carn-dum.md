@@ -37,7 +37,7 @@ Part 8 (`10188`; `mec108.thaurdir`, `mec108.battle`, `mec108.indestructible`, `m
 
 ## Nightmare
 
-The Nightmare deck's readings (`docs/scenarios/nightmare.md`, Nightmare). Each key is the scan-read ledger line of `data/printed/nightmare.json`. The records are in `src/effects/authored/nightmare/the-battle-of-carn-dum.ts`. Status and sources are the research task's (`.claude/rules/authority.md`, Open points); "agent recommendation" means no source settled the point.
+The Nightmare deck's readings (`docs/scenarios/nightmare.md`, Nightmare). Each key is the scan-read ledger line of `data/printed/nightmare.json`. The records are in `src/effects/authored/nightmare/angmar-awakened/the-battle-of-carn-dum.ts`. Status and sources are the research task's (`.claude/rules/authority.md`, Open points); "agent recommendation" means no source settled the point.
 
 - Sources: no FAQ entry, Hall of Beorn ruling or FFG staff answer names a card of this deck. Community: https://visionofthepalantir.com/2024/03/28/nightmare-the-battle-of-carn-dum/ (a blog, no rulings), https://rulespal.com/lotr-nightmare-the-battle-of-carn-dum/rulebook.
 - `904401:B:13`, `904401:B:14` (span-settled). The Siege keyword reminder and its rule text are inert marks in the ledger: the setup card is no quest card and has no keyword; hon.siege (committed characters count total Defense instead of Willpower; staged enemies and locations still count Threat) applies to Protect the Flanks (904409), which prints Siege. Not taken: The setup card gives every quest card siege. Basis: hon.siege; hob.siege (the text equals hon.siege word for word). Read: https://rulespal.com/lotr-nightmare-the-battle-of-carn-dum/rulebook, https://hallofbeorn.com/LotR/Details/The-Battle-of-Carn-Dum-Nightmare-TBoCDN.

@@ -1,7 +1,7 @@
-import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import type { Condition, Effect, Instruction, PickSpec } from "../../../../catalog/boundary.ts";
 
 // The Battle of Carn Dûm Nightmare (deck 9044, data/printed/nightmare.json). The setup card's lines are the reminder and the recipe (inert; its Siege keyword reminder is hon.siege, which Protect the Flanks' own keyword carries). The cards deal shadow cards to the enemies in the staging area and read them,
-// with the vocabulary of ../angmar-awakened/the-battle-of-carn-dum.ts and the nightmare family (src/rules/families/nightmare/angmar.ts).
+// with the vocabulary of ../../angmar-awakened/the-battle-of-carn-dum.ts and the nightmare family (src/rules/families/nightmare/angmar.ts).
 // Rules: mec108.thaurdir, mec108.battle, mec108.side-quests-in-play, rr.shadow-effects, rr.step-6-2, rr.step-6-4a, rr.forced, rr.first-player, rr.cancel, rr.immune, rr.travel, rr.cost, rr.then, rr.explored, rr.response, rr.attachment-cards, rr.lasting-effects, faq.enemy-attacks-outside-combat,
 // faq.lasting-effects (data/rules/entries.json); the readings are in docs/scenarios/angmar-awakened/the-battle-of-carn-dum.md (Nightmare).
 const THAURDIR = "Thaurdir";

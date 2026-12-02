@@ -25,7 +25,8 @@ import { flagged, inPlay, livingSeats, updateCard, withSeat, withThreat } from "
 import { facedownShadow } from "../families/defense/shadow.ts";
 import { printedOf, scenarioOwned, type PrintedCard } from "../core/printed.ts";
 import { readyBarred, readyPatch } from "../core/holder-classes.ts";
-import { shadowCardsLocked, titleBarred } from "../families/nightmare/guards.ts";
+import { titleBarred } from "../families/nightmare/guards.ts";
+import { shadowCardsLocked } from "../families/nightmare/pick.ts";
 import { patchTop, topFrame } from "../windows/windows.ts";
 import { attachTo, discardFromHand, moveCard } from "../core/zones.ts";
 import { cancelDealt } from "../families/defense/damage.ts";

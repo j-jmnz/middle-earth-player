@@ -1,6 +1,6 @@
-import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import type { Condition, Effect, Instruction, PickSpec } from "../../../../catalog/boundary.ts";
 
-// The Dread Realm Nightmare (deck 9045, data/printed/nightmare.json). The setup card's lines are the reminder and the recipe (inert). The cards reanimate player cards and use the vocabulary of ../angmar-awakened/the-dread-realm.ts and the nightmare family (src/rules/families/nightmare/angmar.ts);
+// The Dread Realm Nightmare (deck 9045, data/printed/nightmare.json). The setup card's lines are the reminder and the recipe (inert). The cards reanimate player cards and use the vocabulary of ../../angmar-awakened/the-dread-realm.ts and the nightmare family (src/rules/families/nightmare/angmar.ts);
 // Daechanar's Curse replaces a draw as Iron Shackles does (families/dungeon/deck.ts).
 // Rules: mec108.reanimated-dead, mec108.time-x, mec108.side-quests-in-play, rr.replacement-effects, rr.cannot, rr.immune, rr.travel, rr.cost, rr.running-out-of-cards, rr.attachment-cards, rr.step-6-4a, rr.step-6-4-2, rr.lasting-effects, rr.removed-from-game, rr.then, faq.additional-attacks,
 // faq.enemy-attacks-outside-combat (data/rules/entries.json); the readings are in docs/scenarios/angmar-awakened/the-dread-realm.md (Nightmare).
@@ -67,7 +67,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 904508 All is Lost. A:1 (When Revealed): it attaches to the first player's threat dial (a Condition attachment; copies stack): each time that player attacks a Reanimated Dead he raises his threat by 1. A:2 (Shadow): a Reanimated Dead attacker attacks again after this attack.
   { id: "904508:whenRevealed:1", cardCode: "904508", lines: ["904508:A:1"], timing: "whenRevealed", instructions: [{ verb: "AttachToDial", firstPlayer: true, unlimited: true }] },
   { id: "904508:constant:1", cardCode: "904508", lines: ["904508:A:1"], timing: "constant", instructions: [CONDITION_ATTACHMENT] },
-  { id: "904508:forced:1", cardCode: "904508", lines: ["904508:A:1"], timing: "forced", trigger: "enemyAttacked", subject: REANIMATED_ENEMY, eventSeat: "you", instructions: [{ verb: "RaiseThreat", amount: 1, who: "actor" }] },
+  { id: "904508:triggered:1", cardCode: "904508", lines: ["904508:A:1"], timing: "triggered", trigger: "enemyAttacked", subject: REANIMATED_ENEMY, eventSeat: "you", instructions: [{ verb: "RaiseThreat", amount: 1, who: "actor" }] },
   {
     id: "904508:shadow:1",
     cardCode: "904508",

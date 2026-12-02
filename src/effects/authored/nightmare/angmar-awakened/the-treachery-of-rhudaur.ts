@@ -1,7 +1,7 @@
-import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import type { Condition, Effect, Instruction, PickSpec } from "../../../../catalog/boundary.ts";
 
 // The Treachery of Rhudaur Nightmare (deck 9043, data/printed/nightmare.json). The setup card sets the three one-title sets (Apostate of Angmar, Secret Antechamber and Life Drain, 904307 to 904309) aside by the scenario's `encounterDeck2` pile (the record of its Setup line adds nothing), and once stage 2B is
-// revealed shuffles the set of each side quest that was not defeated back into the encounter deck with the discard pile. The cards use the vocabulary of ../angmar-awakened/the-treachery-of-rhudaur.ts and the nightmare family (src/rules/families/nightmare/angmar.ts).
+// revealed shuffles the set of each side quest that was not defeated back into the encounter deck with the discard pile. The cards use the vocabulary of ../../angmar-awakened/the-treachery-of-rhudaur.ts and the nightmare family (src/rules/families/nightmare/angmar.ts).
 // Rules: mec108.time-x, mec108.side-quests-in-play, mec108.thaurdir, rr.forced, rr.first-player, rr.defending-player, rr.then, rr.effects, rr.cannot, rr.attachment-cards, rr.shadow-effects, rr.printed, rr.running-out-of-cards, rr.step-6-4-2, faq.additional-attacks (data/rules/entries.json);
 // the readings are in docs/scenarios/angmar-awakened/the-treachery-of-rhudaur.md (Nightmare).
 const THAURDIR = "Thaurdir";
@@ -9,6 +9,8 @@ const LIFE_DRAIN = "904309";
 const STAGE_2: Condition = { kind: "matches", card: "subject", pick: { type: "card", control: "any", names: ["Thaurdir's Pursuit"] } };
 const UNDEAD: PickSpec = { type: "enemy", control: "any", trait: "Undead", staging: true };
 const MY_CHARACTER: PickSpec = { type: "character", control: "you" };
+// "If this attack is undefended": a Shadow runs on instruction-level conditions only, so each option holds it.
+const UNDEFENDED: Condition = { kind: "undefended" };
 const IN_STAGING: Condition = { kind: "sourceIn", zone: "staging" };
 const ACTIVE: Condition = { kind: "sourceIn", zone: "activeLocation" };
 // The main quest card when it holds time counters (stage 1B: Time 5), and a quest card in play that holds progress.
@@ -62,14 +64,13 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     cardCode: "904302",
     lines: ["904302:A:2"],
     timing: "shadow",
-    condition: { kind: "undefended" },
     instructions: [
       {
         verb: "Choose",
         who: "actor",
         options: [
-          { id: "time", requires: { kind: "canPick", pick: MAIN_QUEST_WITH_TIME }, instructions: [{ verb: "RemoveTimeFromQuest", amount: 1 }] },
-          { id: "progress", requires: { kind: "canPick", pick: QUEST_WITH_PROGRESS }, instructions: [{ verb: "Pick", pick: QUEST_WITH_PROGRESS }, { verb: "RemoveProgressFrom", amount: 5, target: "picked" }] },
+          { id: "time", requires: { kind: "all", conditions: [UNDEFENDED, { kind: "canPick", pick: MAIN_QUEST_WITH_TIME }] }, instructions: [{ verb: "RemoveTimeFromQuest", amount: 1 }] },
+          { id: "progress", requires: { kind: "all", conditions: [UNDEFENDED, { kind: "canPick", pick: QUEST_WITH_PROGRESS }] }, instructions: [{ verb: "Pick", pick: QUEST_WITH_PROGRESS }, { verb: "RemoveProgressFrom", amount: 5, target: "picked" }] },
         ],
       },
     ],

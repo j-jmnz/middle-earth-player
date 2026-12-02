@@ -20,3 +20,8 @@ export function heroLockedInDiscard(state: ScenarioState, id: string, ctx: Reduc
 export function highestToughness(state: ScenarioState, found: readonly string[], ctx: ReduceContext): string[] {
   return tiedExtreme(found, (id) => (state.cards[id] ? toughnessOf(state, id, printedOf(ctx.cards, state.cards[id].code)) : 0), "highest");
 }
+
+/** The table flag `shadowCardsImmune` (904410:A:2): the pick of an enemy for the shadow card it holds, and the discard of that card, are barred to a player card's effect. */
+export function shadowCardsLocked(state: ScenarioState): boolean {
+  return state.modifiers.length > 0 && flagged(state, "table", "shadowCardsImmune");
+}

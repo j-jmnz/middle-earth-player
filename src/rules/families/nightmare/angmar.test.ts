@@ -2,14 +2,14 @@
 // The Dread Realm), run with their real records (src/effects/authored/nightmare/) on fixture cards under their codes. Each test names the ledger line (data/printed/nightmare.json) it is for.
 import { describe, expect, it } from "vitest";
 
-import { AUTHORED_EFFECTS as CARN_DUM } from "../../../effects/authored/nightmare/the-battle-of-carn-dum.ts";
-import { AUTHORED_EFFECTS as DREAD_REALM } from "../../../effects/authored/nightmare/the-dread-realm.ts";
-import { AUTHORED_EFFECTS as RHUDAUR } from "../../../effects/authored/nightmare/the-treachery-of-rhudaur.ts";
+import { AUTHORED_EFFECTS as CARN_DUM } from "../../../effects/authored/nightmare/angmar-awakened/the-battle-of-carn-dum.ts";
+import { AUTHORED_EFFECTS as DREAD_REALM } from "../../../effects/authored/nightmare/angmar-awakened/the-dread-realm.ts";
+import { AUTHORED_EFFECTS as RHUDAUR } from "../../../effects/authored/nightmare/angmar-awakened/the-treachery-of-rhudaur.ts";
 import { canAttack, beginEnemyAttack } from "../../combat/combat.ts";
 import { addModifier, modifiedStat } from "../../core/keywords.ts";
 import { definePrinted } from "../../core/printed.ts";
 import { cardMap, hero, idleScenario } from "../../core/test-fixture.ts";
-import { flagged, updateCard, type ScenarioState } from "../../core/state.ts";
+import { expireModifiers, flagged, updateCard, type ScenarioState } from "../../core/state.ts";
 import { spawn } from "../../core/zones.ts";
 import { settle } from "../../engine/machine.ts";
 import { pushCardEffects, pushEffectFrame } from "../../interpret/effect-frames.ts";
@@ -244,6 +244,17 @@ describe("Angmar Awakened B Nightmare decks: nightmare family verbs", () => {
     expect(done.cards[thrall.id]).toMatchObject({ zone: "engaged", controller: 0 });
     expect(done.cards[thrall.id]?.shadowId).toBe(deck.id);
     expect(done.cards[orc.id]?.shadowId ?? null).toBeNull();
+  });
+
+  it("holds the Cursed Halls bonus until the end of the phase and no longer after it (904505:A:2, the duration ends with the phase)", () => {
+    const { state: base } = table();
+    const orc = spawn(base, "orc", { zone: "engaged", seat: 0 });
+    const dead = spawn(orc.state, "ally~dead", { zone: "engaged", seat: 0 });
+    let state: ScenarioState = { ...dead.state, pendingAttack: { enemyId: orc.id, seat: 0 } };
+    state = addModifier(state, orc.id, orc.id, "attackPerReanimated", 1, "endOfPhase");
+    expect(modifiedStat(state, state.cards[orc.id]!, "attack", cards)).toBe(3);
+    const over = expireModifiers(state, ["endOfPhase"]);
+    expect(modifiedStat(over, over.cards[orc.id]!, "attack", cards)).toBe(2);
   });
 });
 
