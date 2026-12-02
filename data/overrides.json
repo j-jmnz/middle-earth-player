@@ -1035,6 +1035,16 @@
     },
     {
       "match": {
+        "code": "906502"
+      },
+      "set": {
+        "health": 5
+      },
+      "reason": "Hall of Beorn gives the Nightmare enemy Slab-bearer 4 hit points. The Nightmare proxy picture prints 5 in the hit points circle (read from the Nightmare proxy picture).",
+      "source": "picture 906502.A (hallofbeorn-resources Journey-in-the-Dark-Nightmare/Slab-bearer.jpg)"
+    },
+    {
+      "match": {
         "code": "19066"
       },
       "set": {
