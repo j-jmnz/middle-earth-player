@@ -27,6 +27,7 @@ export const ANGMAR_TEMPLATES: Readonly<Record<string, (i: Obj, ctx: Ctx) => Mad
       discardTop: "the card on top of their discard pile, if it is an ally that this effect just discarded from the top of a deck",
       card: `${cardRef(i.card ?? "picked")}, if it lies in a discard pile`,
       destroyed: "the character the attack in progress destroyed, if it lies in a discard pile",
+      discardAll: "each card in their own discard pile, heroes too, in the order it lies",
     };
     return {
       text: `${seat} reanimates ${from[str(i.from)] ?? str(i.from)}: each is placed facedown ${i.to === "staging" ? "in the staging area" : "in front of them as if it had just engaged them (their engaged Responses hear it)"} and acts as an Undead enemy (0 engagement cost, 2 Threat, 2 Attack, 2 Defense, 2 hit points, no text) until it leaves play for its owner's discard pile; each is the picked card afterward`,

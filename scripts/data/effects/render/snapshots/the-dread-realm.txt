@@ -266,4 +266,153 @@ Scenario piles that place cards with no record (quest: 10150 The Catacombs of Ca
       - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): the acting player reanimates the character the attack in progress destroyed, if it lies in a discard pile: each is placed facedown in front of them as if it had just engaged them (their engaged Responses hear it) and acts as an Undead enemy (0 engagement cost, 2 Threat, 2 Attack, 2 Defense, 2 hit points, no text) until it leaves play for its owner's discard pile; each is the picked card afterward
       - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is dealt 1 shadow card from the encounter deck, wherever it is
 
-(rendered pieces: 161 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 904501 The Dread Realm Nightmare
+
+904501:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+904501:B:1 (back): Begin with the standard quest deck and encounter deck for The Dread Realm scenario.
+  (inert: the engine applies it by rule, no record)
+
+904501:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+904501:B:3 (back): 3x Witch of Angmar
+  (inert: the engine applies it by rule, no record)
+
+904501:B:4 (back): 2x A Fell Dread
+  (inert: the engine applies it by rule, no record)
+
+904501:B:5 (back): 1x Unholy Crypt
+  (inert: the engine applies it by rule, no record)
+
+904501:B:6 (back): 1x Sinister Dungeon
+  (inert: the engine applies it by rule, no record)
+
+904501:B:7 (back): 2x Dead Lord
+  (inert: the engine applies it by rule, no record)
+
+904501:B:8 (back): 3x Terror of the North
+  (inert: the engine applies it by rule, no record)
+
+904501:B:9 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Dread Realm encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+904501:B:10 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 904502 Silent Guardian
+
+904502:A:1 (front): While you are engaged with Silent Guardian, it gains: 'Forced: The first time you play an event card each round, instead of discarding that card after playing it, reanimate it.'
+  904502:forced:1: Forced after an event is played, once its effects have resolved and it lies in the discard pile (heard about card (any player controls) or in the staging area or the active location, of card type event)
+    only if all of: (this card is engaged with a player (that player is who "you" means in this record)) and (this card is an enemy engaged with the acting player) and (the acting player has played no more than 1 event card from their hand this round, the event just played included)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player reanimates the card the event is about, if it lies in a discard pile: each is placed facedown in front of them as if it had just engaged them (their engaged Responses hear it) and acts as an Undead enemy (0 engagement cost, 2 Threat, 2 Attack, 2 Defense, 2 hit points, no text) until it leaves play for its owner's discard pile; each is the picked card afterward
+
+## 904503 Necromancer of Carn Dûm
+
+904503:A:1 (front): Forced: When Necromancer of Carn Dûm would attack you, instead reanimate the top card of your deck and deal it each of the Necromancer of Carn Dûm's shadow cards.
+  904503:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    only if there is a card (you control) in the deck to choose
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the defending player reanimates the top card of their deck: each is placed facedown in front of them as if it had just engaged them (their engaged Responses hear it) and acts as an Undead enemy (0 engagement cost, 2 Threat, 2 Attack, 2 Defense, 2 hit points, no text) until it leaves play for its owner's discard pile; each is the picked card afterward
+    - each shadow card dealt to this enemy is dealt, facedown and in the same order, to the enemy the effect picked last (nothing with none picked)
+    - the attack in progress is canceled: no shadow effect or damage resolves after this, and the enemy's attack is used up
+
+## 904504 Inner Sanctum
+
+904504:A:1 (front): Progress cannot be placed on Inner Sanctum while it is in the staging area.
+  904504:constant:1: Constant
+    only if this card is in the staging area
+    - this card: stat noProgressPlaced 1, while this card is in play
+
+904504:A:2 (front): Travel: Discard the top 3 cards of the encounter deck. Resolve the 'when revealed' effects of each Sorcery card discarded by this effect.
+  904504:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - discard 3 card(s) from the top of the encounter deck
+    - the "when revealed" effects of each Sorcery card this effect discarded from the top of the encounter deck resolve, in the order discarded, the acting player revealing them
+
+## 904505 Cursed Halls
+
+904505:A:1 (front): While Cursed Halls is in the staging area, Sorcery attachments are immune to player card effects.
+  904505:constant:1: Constant
+    only if this card is in the staging area
+    - each Sorcery attachment (any player controls) in play, attachments on any card (quest cards, enemies, characters) and the staging area and active location included, shadow cards not: stat immuneToPlayerCards 1, while this card is in play
+
+904505:A:2 (shadow): Shadow: Until the end of the phase, attacking enemy gets +1 Attack and +1 Defense for each Reanimated Dead engaged with you.
+  904505:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attackPerReanimated (the attacking holder gets this much Attack for each Reanimated Dead engaged with the player it attacks, counted whenever its Attack is read) 1, until the end of the phase
+    - the attacking enemy: stat defensePerReanimated (the attacking holder gets this much Defense for each Reanimated Dead engaged with the player it attacks, counted whenever its Defense is read) 1, until the end of the phase
+
+## 904506 Power Beyond Death
+
+904506:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904506:A:2 (front): When Revealed: Attach to the main quest. (Counts as a Condition attachment with the text: 'Daechanar gets +2 Defense.')
+  904506:whenRevealed:1: When revealed
+    - this card is attached to the main quest card (never a side quest) and leaves with it
+  904506:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  904506:constant:2: Constant
+    only if this card is attached to a card
+    - each enemy (any player controls) or in the staging area, named "Daechanar": stat defense 2, while this card is in play
+
+904506:A:3 (shadow): Shadow: If this attack destroys a character, resolve this card's 'when revealed' effect.
+  904506:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): the attacker's shadow card with code 904506 (dealt to it still, or already in the encounter discard pile) attaches faceup to the main quest card, though that card prints "Cannot have attachments": the card's own order wins (nothing with no such host or card)
+
+## 904507 Daechanar's Curse
+
+904507:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904507:A:2 (front): When Revealed: Attach Daechanar's Curse to the top of the first player's deck. (Counts as a Condition attachment with the text: 'The next time a player would draw 1 or more cards from attached deck, reanimate those cards instead. Then, discard Daechanar's Curse.')
+  904507:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - this treachery, being revealed, is attached to the top of the first player's deck, in play, controlled by nobody; the next draw from that deck is replaced by discarding it (the card's own constant says so)
+  904507:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+
+## 904508 All is Lost
+
+904508:A:1 (front): When Revealed: Attach All is Lost to the first player's threat dial. (Counts as a Condition attachment with the text: 'Each time you attack a Reanimated Dead, raise your threat by 1.')
+  904508:whenRevealed:1: When revealed
+    - this card attaches itself to the first player's threat dial (whoever reveals it; a dial that holds a copy takes another)
+  904508:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  904508:forced:1: Forced on the event enemyAttacked (heard about enemy (any player controls) that is a Reanimated Dead; event happened to the controller)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 1 (the acting player)
+
+904508:A:2 (shadow): Shadow: If attacking enemy is a Reanimated Dead, it attacks again after this attack.
+  904508:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the attacking enemy is a enemy (any player controls) that is a Reanimated Dead: the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+
+## 904509 The Witch-king's Gift
+
+904509:A:1 (front): Time 5.
+  904509:constant:1: Constant
+    - Time 5: when this card is revealed, 5 resource tokens (time counters) are put on it, and one comes off at the end of each refresh phase
+
+904509:A:2 (front): Forced: When the last time counter is removed from this quest, reanimate each card in each player's discard pile. Then, remove The Witch-king's Gift from the game.
+  904509:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player reanimates each card in their own discard pile, heroes too, in the order it lies: each is placed facedown in front of them as if it had just engaged them (their engaged Responses hear it) and acts as an Undead enemy (0 engagement cost, 2 Threat, 2 Attack, 2 Defense, 2 hit points, no text) until it leaves play for its owner's discard pile; each is the picked card afterward
+    - this card is removed from the game
+
+904509:A:3 (front): When this quest is defeated, place it in the encounter discard pile.
+  904509:constant:2: Constant
+    - (marker, does nothing when run) when this side quest is defeated it is placed in the encounter discard pile, with no progress, instead of the victory display
+
+(rendered pieces: 222 by template, 0 as JSON)

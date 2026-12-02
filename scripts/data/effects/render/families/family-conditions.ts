@@ -5,6 +5,7 @@ import { str } from "../kit.ts";
 const bounds = (min: unknown, max: unknown): string => [typeof min === "number" ? `at least ${min}` : "", typeof max === "number" ? `at most ${max}` : ""].filter((part) => part !== "").join(" and ");
 
 export const FAMILY_CONDITION_TEMPLATES: ConditionTemplates = {
+  eventsPlayedThisRound: (c) => ({ text: `the acting player has played ${c.max === 1 ? "no more than 1 event card" : `at most ${str(c.max)} event cards`} from their hand this round, the event just played included`, read: ["max"] }),
   engagedWithActor: () => ({ text: "this card is an enemy engaged with the acting player", read: [] }),
   hideFailed: (c) => ({ text: `the acting player failed a Hide test in the current ${c.scope === "round" ? "round" : "phase"}`, read: ["scope"] }),
   lastHideFailed: () => ({ text: "the last Hide test the running effect made was failed (false before it has made one)", read: [] }),
@@ -58,6 +59,7 @@ export const FAMILY_CONDITION_TEMPLATES: ConditionTemplates = {
 };
 
 export const FAMILY_CONDITION_TEMPLATE_SAMPLES: Samples = {
+  eventsPlayedThisRound: [{ kind: "eventsPlayedThisRound", max: 1 }],
   engagedWithActor: [{ kind: "engagedWithActor" }],
   hideFailed: [{ kind: "hideFailed", scope: "round" }, { kind: "hideFailed", scope: "phase" }],
   lastHideFailed: [{ kind: "lastHideFailed" }],

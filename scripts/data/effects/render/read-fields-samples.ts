@@ -236,7 +236,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   ConsiderUndefended: [{ verb: "ConsiderUndefended" }, { verb: "ConsiderUndefended", removeDefenders: true }],
   DiscardShadowOf: [{ verb: "DiscardShadowOf", target: "other", all: true }],
   FlipTwoSided: [{ verb: "FlipTwoSided", front: "10127", back: "10128" }],
-  DealShadowInPlay: [{ verb: "DealShadowInPlay", target: "self" }, { verb: "DealShadowInPlay", trait: "Undead" }],
+  DealShadowInPlay: [{ verb: "DealShadowInPlay", target: "self" }, { verb: "DealShadowInPlay", trait: "Undead" }, { verb: "DealShadowInPlay", scope: "staging" }, { verb: "DealShadowInPlay", scope: "engaged", notAttacked: true }],
   SetStat: [{ verb: "SetStat", stat: "willpower", value: 0, target: "host" }],
   Reanimate: [
     { verb: "Reanimate", from: "deckTop", count: 2, who: "firstPlayer", to: "staging" },
