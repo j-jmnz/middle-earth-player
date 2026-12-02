@@ -50,7 +50,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
         who: "actor",
         options: [
           { id: "exhaust", requires: { kind: "canPick", pick: READY_CHARACTER }, instructions: [{ verb: "Pick", pick: READY_CHARACTER }, { verb: "Exhaust", target: { kind: "picked" } }] },
-          { id: "staging", instructions: [{ verb: "ReturnToStaging", target: { kind: "attacker" } }] },
+          { id: "staging", requires: { kind: "matches", card: "attacker", inStaging: false }, instructions: [{ verb: "ReturnToStaging", target: { kind: "attacker" } }] },
         ],
       },
     ],

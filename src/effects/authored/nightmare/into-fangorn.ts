@@ -88,7 +88,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     cardCode: "903008",
     lines: ["903008:A:1"],
     timing: "whenRevealed",
-    instructions: [{ verb: "Choose", who: "firstPlayer", options: [{ id: "progress", requires: { kind: "questProgress" }, instructions: [{ verb: "RemoveProgressFromQuest", amount: 6 }] }, timeOption()] }],
+    instructions: [{ verb: "Choose", who: "firstPlayer", options: [{ id: "progress", requires: { kind: "currentQuestProgress", is: "some" }, instructions: [{ verb: "RemoveProgressFromQuest", amount: 6, current: true }] }, timeOption()] }],
   },
   {
     id: "903008:shadow:1",
@@ -105,13 +105,14 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["903009:A:1"],
     timing: "whenRevealed",
     instructions: [
-      { verb: "Pick", pick: HERO_WITH_MUGASH, when: MUGASH_ATTACHED },
-      { verb: "DamageCard", amount: 2, target: "picked", when: MUGASH_ATTACHED },
+      // Either/or, read once before the damage lands: the surge and Doomed come first (they apply only with Mugash off every hero) so the damage cannot change which one is read.
       { verb: "GainSurge", when: NO_MUGASH },
       { verb: "Doomed", amount: 2, when: NO_MUGASH },
+      { verb: "Pick", pick: HERO_WITH_MUGASH, when: MUGASH_ATTACHED },
+      { verb: "DamageCard", amount: 2, target: "picked", when: MUGASH_ATTACHED },
     ],
   },
-  { id: "903009:shadow:1", cardCode: "903009", lines: ["903009:A:2"], timing: "shadow", instructions: [{ verb: "AfterAttack", when: MUGASH_ATTACHED, instructions: [{ verb: "EngageSeatWith", pick: HERO_WITH_MUGASH, controls: true }] }] },
+  { id: "903009:shadow:1", cardCode: "903009", lines: ["903009:A:2"], timing: "shadow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "EngageSeatWith", pick: HERO_WITH_MUGASH, controls: true, when: MUGASH_ATTACHED }] }] },
 ];
 
 export const AUTHORED_REPLACES: readonly string[] = [];

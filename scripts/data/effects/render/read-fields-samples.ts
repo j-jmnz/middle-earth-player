@@ -139,7 +139,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   RemoveSideQuestsFromGame: [{ verb: "RemoveSideQuestsFromGame", names: ["Quiet the Spirits", "Sift through the Debris"] }],
   FlipWhenDefeated: [{ verb: "FlipWhenDefeated", into: "10110" }],
   RemoveProgressAmong: [{ verb: "RemoveProgressAmong", amount: 3 }],
-  RemoveProgressFromQuest: [{ verb: "RemoveProgressFromQuest", amount: 2 }, { verb: "RemoveProgressFromQuest", amount: 2, each: true }],
+  RemoveProgressFromQuest: [{ verb: "RemoveProgressFromQuest", amount: 2 }, { verb: "RemoveProgressFromQuest", amount: 2, each: true }, { verb: "RemoveProgressFromQuest", amount: 2, current: true }],
   PlaceProgressOnQuestCard: [{ verb: "PlaceProgressOnQuestCard", amount: 2 }],
   ClaimObjective: [{ verb: "ClaimObjective" }],
   DiscardEach: [{ verb: "DiscardEach", pick: HERO }],

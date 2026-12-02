@@ -25,6 +25,7 @@ import { shuffleIds } from "../../core/seed.ts";
 import type { Focus } from "../index.ts";
 import { removeProgressFromEachQuest } from "../angmar/excess.ts";
 import { makeActiveIn } from "../south/locations.ts";
+import { currentQuestId } from "../wilderland/night-quest.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
@@ -104,7 +105,9 @@ export function lowerCardThreat(state: ScenarioState, instruction: Verb<"LowerCa
 // tokens on the quest, remove all progress tokens from that quest", 01086:A:1). The step records it as a negative amount.
 export function removeProgressFromQuest(state: ScenarioState, instruction: Verb<"RemoveProgressFromQuest">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
-  return instruction.each ? removeProgressFromEachQuest(state, amount, focus.seat, ctx, steps, currentCause(steps, UNATTRIBUTED)) : takeProgressOff(state, state.questStage, amount, steps);
+  if (instruction.each) return removeProgressFromEachQuest(state, amount, focus.seat, ctx, steps, currentCause(steps, UNATTRIBUTED));
+  // `current`: the current quest, a side quest when one is (mec108.side-quests-in-play), else the main quest card.
+  return takeProgressOff(state, instruction.current ? currentQuestId(state) : state.questStage, amount, steps);
 }
 
 // RemoveAllProgress: every progress token comes off the card named (the picked card by default), or off each card in play that matches the filter, read from the actor's side (02023:A:2, 900409:A:1).
