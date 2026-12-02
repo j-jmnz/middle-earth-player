@@ -66,7 +66,8 @@ export function nightmareFiles(files: readonly NightmareFile[], cards: readonly 
   };
   const plain = files.filter((file) => file.stage === null && file.number !== "000" && !/^(setup|introduction)$/i.test(file.name));
   for (const card of cards.filter((item) => item.type === "nightmare")) {
-    const setup = files.find((file) => /^setup$/i.test(file.name));
+    // Raid on the Grey Havens names its recipe side "001 - Introduction" (numbered as its setup card, unlike the pack insert "000 - Introduction").
+    const setup = files.find((file) => /^setup$/i.test(file.name)) ?? files.find((file) => /^introduction$/i.test(file.name) && file.number !== "000");
     take(`${card.code}.B`, setup);
     const scenario = card.name.replace(/ Nightmare$/, "");
     take(`${card.code}.A`, setup ? plain.find((file) => file.number === setup.number) : plain.find((file) => sameTitle(scenario, file.name)));

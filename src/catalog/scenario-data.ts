@@ -54,7 +54,10 @@ const placementSchema = z
 // and its lines stay active all game.
 // In the order a removal takes from them: the encounter deck, then the piles the quest's Setup fills from it. `encounterDeck2` is an encounter set the Setup sets aside (Foundations of Stone's),
 // which the removal list also thins; `angmarOrcDeck` is The Weather Hills' Orc deck, whose cards stand in the standard encounter deck until its Setup takes them out; `quest` is a stage the removal list takes out of the quest deck (Road to Rivendell's "Orc Outpost (quest stage 2)"), which the Nightmare deck's own quest card replaces.
-export const NIGHTMARE_PILES = ["encounter", "staging", "activeLocation", "setAside", "attached", "encounterDeck2", "angmarOrcDeck", "quest"] as const;
+// The Setup's own decks, which the removal list also thins: `corsairDeck` (Flight of the Stormcaller's Southron Sailor and Serpent's Blade; Voyage Across Belegaer removes 2 Southron Sailor from it), `unchartedDeck`
+// (The Fate of Númenor's Nightmare deck reprints the Uncharted deck, so its removals thin that pile and its own copies take the slots), `islandMap` (Temple of the Deceived's Jungle Path and Cursed Temple)
+// and `grottoDeck` (The Drowned Ruins' double-sided locations, removed by "front / back" title).
+export const NIGHTMARE_PILES = ["encounter", "staging", "activeLocation", "setAside", "attached", "encounterDeck2", "angmarOrcDeck", "quest", "corsairDeck", "unchartedDeck", "islandMap", "grottoDeck"] as const;
 const nightmareSchema = z.strictObject({
   setupCard: z.string().min(1),
   removed: z.array(z.strictObject({ code: z.string().min(1), copies: z.number().int().positive(), pile: z.enum(NIGHTMARE_PILES) })),

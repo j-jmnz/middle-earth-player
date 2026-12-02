@@ -13400,6 +13400,998 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "904601",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1vGWzKq30iY9cMJVyyWBfna_5nlpUkJtj&export=download&confirm=t",
+    "sha256": "696049a1e50aea5cf7bd2a1b17bc33090bcc2d2f93a9b22682d1203b8b9fedc1"
+   },
+   "lines": [
+    "You are playing Nightmare mode."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904601",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=18hWAIS6XGIv4vQ7ovyCMx-OlaAUdphSz&export=download&confirm=t",
+    "sha256": "95932bbcb9f5fa25d3ab1ef77efa8454c6043bed3405a9c1ee322c7fc6a85dd6"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Voyage Across Belegaer scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "2x Southron Sailor",
+    "1x Starlit Sea",
+    "1x Fog Bank",
+    "2x Calm Waters",
+    "2x Thrown Off Course",
+    "1x Scouting Ship",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Voyage Across Belegaer encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.",
+    "☸*: Some cards in The Grey Havens Nightmare Decks have Sailing success symbols (☸) with an asterisk (*) next to them. This indicates that the card has a Forced effect which will trigger when the card is discarded during a sailing test."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/voyage-across-belegaer.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/voyage-across-belegaer.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/voyage-across-belegaer.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/voyage-across-belegaer.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/voyage-across-belegaer.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/voyage-across-belegaer.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/voyage-across-belegaer.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/voyage-across-belegaer.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/voyage-across-belegaer.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/voyage-across-belegaer.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "Explains the asterisk after a Sailing success symbol. The card's own *Forced line carries the effect. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904602",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1B-Z0wUoa-NlfggJoJ1gAfPyOx93fpBON&export=download&confirm=t",
+    "sha256": "e1e56c8f1ae0a8555e418b7d90bf1cdbe293de5c94b29d2859dd19eb8d2b70c7"
+   },
+   "lines": [
+    "When Revealed: Search the encounter deck, discard pile, and victory display for 1 copy of Corsair Warship and add it to the staging area. Shuffle the encounter deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904602",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1jFJ9fWHDyAQlUrc2Y3pLD3LyE72moS05&export=download&confirm=t",
+    "sha256": "16bbdc74a0b53f861f20522fa42d0c6919fa5c41e2ab21632350f7c3fdc16c8d"
+   },
+   "lines": [
+    "Sailing.",
+    "Forced: At the end of the quest phase, if there is no Corsair Warship in play, this stage is defeated.",
+    "When this stage is defeated, if you are on-course (Sun), look at the top 2 stages of the quest deck and advance to one of your choice, placing the other on the bottom of the quest deck. Otherwise, advance to the top stage of the quest deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904603",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1TiwqtBNz22CgrrYNUg0bOFdg4aUEfIen&export=download&confirm=t",
+    "sha256": "8e9383d9ced1005a3189dfcb5ac92fa42a6690899d7aa4a84ab1050b16340609"
+   },
+   "lines": [
+    "When Revealed: Set your heading to the worst setting (Storm)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904603",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=137PMc40hvlOFBYfFvh_4m2i9_zCcUruD&export=download&confirm=t",
+    "sha256": "f0f79f3f5b9d0244c7c645444c767d3669e60cb855dbe1b782d1074650905f15"
+   },
+   "lines": [
+    "Sailing.",
+    "Cancel the first Sailing success symbol found during each Sailing test.",
+    "Forced: At the end of the quest phase, if your heading is on-course (Sun), this stage is defeated.",
+    "When this stage is defeated, look at the top 3 stages of the quest deck and advance to one of your choice, placing the others on the bottom of the quest deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904604",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1uIEhe_VSCcwPeao-Hg19dBCofls5OF2A&export=download&confirm=t",
+    "sha256": "0d8c538a4cee525dd37c8515388946c35bd4dde8a490d6424c8452a3d8f9746c"
+   },
+   "lines": [
+    "Forced: When the engaged player exhausts a Ship objective, Brash Corsair makes an immediate attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "904605",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1o4L7IHaawOQZq_qZkDCZb5zWtotQjXye&export=download&confirm=t",
+    "sha256": "a7f06553e7abdf7cdaba73c0133332f22a701b0231bb17d464310bbed801c2c5"
+   },
+   "lines": [
+    "Boarding 1. Cannot have attachments.",
+    "Forced: At the end of the encounter phase, if Sahír's Pursuer is in the staging area, the first player must either engage it or shift your heading off-course."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "904606",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1XiY0SYnuros-KXHjHM-U_2riAZjdpuzu&export=download&confirm=t",
+    "sha256": "7ce3e9c6f83d6cb38bf9b092cfefd76005ee2b6081e0e0c88f7263e4e17236f2"
+   },
+   "lines": [
+    "While Open Waters is in the staging area, each Ship enemy gets -5 engagement cost and +1 Threat.",
+    "Travel: One player must exhaust a Ship objective to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 1
+  },
+  {
+   "code": "904607",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1M29B1VMO2e1WrQjYa5wV_JkK72OGUkAn&export=download&confirm=t",
+    "sha256": "8c193be0bbdb64aff8705cdc172c4652192d7d5a686d5042ba0148748995743c"
+   },
+   "lines": [
+    "While your heading is Cloud, Shattered Sea gets +2 Threat and +2 quest points.",
+    "While your heading is Rain, Shattered Sea gets +4 Threat and +4 quest points.",
+    "While your heading is Storm, Shattered Sea gets +6 Threat and +6 quest points."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 1
+  },
+  {
+   "code": "904608",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Gn8yaoHLWS6ZdLemrRmbjG5i5bICLt_r&export=download&confirm=t",
+    "sha256": "5771445080a901029f73e8365cb962fb9a841daaf82d8f89168f7af47a863451"
+   },
+   "lines": [
+    "When Revealed: Each player must either exhaust a Ship objective he controls or distribute 4 damage among characters he controls (6 damage instead if you are off course).",
+    "Shadow: Attacking enemy gets +1 Attack for each quest card in the victory display."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 0
+  },
+  {
+   "code": "904609",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1OZZ4st04ib5_5GRE4_dxStI2TxPv9t6d&export=download&confirm=t",
+    "sha256": "5f5749d72de04638fe8662952de7395358efe0631db1c3abc248628e3b092f39"
+   },
+   "lines": [
+    "When Revealed: Either set your heading to the worst setting (Storm) or exhaust all allies in play.",
+    "Shadow: If you are off-course (Cloud, Rain, or Storm), attacking enemy makes an additional attack after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 1
+  },
+  {
+   "code": "904610",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=17oFb1QD3hHB-XseGgixtan9TBkCGjCYf&export=download&confirm=t",
+    "sha256": "34938a2f79e6ab36dd4d9d95f8fa36d30d0c414e7c7e429c6d1a3aa393df6b0b"
+   },
+   "lines": [
+    "Surge.",
+    "*Forced: After Raging Squall is discarded from the encounter deck during a Sailing test, deal 1 damage to each character committed to that test."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null,
+   "sailingSuccess": 1
+  },
+  {
+   "code": "904701",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1wicDIIFgWVg3yHSq6sLpa4iRgD8555N0&export=download&confirm=t",
+    "sha256": "12a2965d40ff3b14d0c7c868095e5a0dfb196242b0e82c13ddc2819f4f5f2a5e"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Progress cannot be placed on non-Uncharted locations in the staging area.",
+    "Forced: When the players would travel to Shrine to Morgoth, if there are 3 or fewer double-sided locations in the victory display, return Shrine to Morgoth to the staging area and flip it to its Lost Island side. Remove all progress from each Uncharted location in the staging area and shuffle them so that the players do not know which one is which. Then, choose a new location to travel to."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904701",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1d_CPis-wLeu2TcNsVwu1pyoQ58Sjcaoy&export=download&confirm=t",
+    "sha256": "8e2b25946d5c61ce4fb46eb6c83e24519ac54e72ffccf2494f9230711a89194a"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for The Fate of Númenor scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "2x Forbidden Coast",
+    "2x Cursed Temple",
+    "2x Flooded Ruins",
+    "2x Drowned Graves",
+    "2x Lush Jungle",
+    "1x Shrine to Morgoth",
+    "3x Steep Plateau",
+    "3x Aimless Wandering",
+    "1x Mysterious Fog",
+    "1x Servant of the Deceiver",
+    "1x Lingering Malevolence",
+    "1x Drowned Dead",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Fate of Númenor encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.",
+    "Note: As print-on-demand cardstock does not match that used in the original scenario, the Uncharted deck from the original scenario should be replaced with the Uncharted deck reprinted in this Nightmare Deck. This has already been taken into account in the cards listed above."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 13,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 14,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 15,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 16,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/the-fate-of-numenor.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 17,
+     "reason": "Explains that the Nightmare deck's Uncharted cards replace the original Uncharted deck: the build applies it (the Uncharted cards are the `unchartedDeck` slots of `nightmare`). No other game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904702",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1H0POyn2TL3J7KRJ6SiRacALzwqZpWFdQ&export=download&confirm=t",
+    "sha256": "c146329a5b69deb47fa14c7c13770641169d52eee0b45eab223ab3cdb008f05a"
+   },
+   "lines": [
+    "While Shrine to Morgoth is the active location, players cannot draw cards or search their decks.",
+    "Forced: After Shrine to Morgoth is flipped over while active, exhaust each ally in play with printed cost 2 or less. Then, each player must search the encounter deck and discard pile for an Undead enemy and put it into play engaged with him. Shuffle the encounter deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904702",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=145e75kztC6maoiQaMh6eATKCBf63Rb--&export=download&confirm=t",
+    "sha256": "7a4dd6c2e6f002246e7f41271c5c9f6a2089d97182f6d4848161de80b1d0e6c4"
+   },
+   "lines": [
+    "Uncharted.",
+    "Cannot have player card attachments.",
+    "Forced: After Lost Island becomes the active location, flip it over.",
+    "Action: Remove 4 progress from Lost Island to look at its facedown side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904703",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ki6oMHXU3JOK-uiq2gb7u7ggIg9R6hNz&export=download&confirm=t",
+    "sha256": "73541a07a680f25dc6140929117086cae82c74c55dfa00d9f8e474e676d37f8b"
+   },
+   "lines": [
+    "While Cursed Temple is the active location, characters with less than 2 Willpower do not ready during the refresh phase."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904703",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=145e75kztC6maoiQaMh6eATKCBf63Rb--&export=download&confirm=t",
+    "sha256": "7a4dd6c2e6f002246e7f41271c5c9f6a2089d97182f6d4848161de80b1d0e6c4"
+   },
+   "lines": [
+    "Uncharted.",
+    "Cannot have player card attachments.",
+    "Forced: After Lost Island becomes the active location, flip it over.",
+    "Action: Remove 4 progress from Lost Island to look at its facedown side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904704",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1jHTkyYHTSM-0MhS1xSnG5RinKfJGk9YC&export=download&confirm=t",
+    "sha256": "5a3b4c81f0b574fa78ef2438250981773fb22fa9b7353b5724e2c1afdc5ee8f0"
+   },
+   "lines": [
+    "Forced: After Drowned Graves is flipped to this side while active, discard the top X cards of the encounter deck. Each player adds an Undead enemy discarded by this effect to the staging area. X is 2 more than the number of players in the game."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904704",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=145e75kztC6maoiQaMh6eATKCBf63Rb--&export=download&confirm=t",
+    "sha256": "7a4dd6c2e6f002246e7f41271c5c9f6a2089d97182f6d4848161de80b1d0e6c4"
+   },
+   "lines": [
+    "Uncharted.",
+    "Cannot have player card attachments.",
+    "Forced: After Lost Island becomes the active location, flip it over.",
+    "Action: Remove 4 progress from Lost Island to look at its facedown side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904705",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1HR_04fV6QEWpzbnAggAsBkoJ3p2RlB_R&export=download&confirm=t",
+    "sha256": "6603ef10c46033c3017962ba4b02336291a139a3b781854a4ec7e9ff661c1bd3"
+   },
+   "lines": [
+    "While Flooded Ruins is the active location, it contributes its Threat to the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904705",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=145e75kztC6maoiQaMh6eATKCBf63Rb--&export=download&confirm=t",
+    "sha256": "7a4dd6c2e6f002246e7f41271c5c9f6a2089d97182f6d4848161de80b1d0e6c4"
+   },
+   "lines": [
+    "Uncharted.",
+    "Cannot have player card attachments.",
+    "Forced: After Lost Island becomes the active location, flip it over.",
+    "Action: Remove 4 progress from Lost Island to look at its facedown side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904706",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1jpKzR7Wv-z3iEDt9wIFSSJdJ_jokUEB5&export=download&confirm=t",
+    "sha256": "d01856cfbcdd8a562e82b1ecd556fb5c6e91d4b98d0fbc70448b2baca2fa001e"
+   },
+   "lines": [
+    "While Lush Jungle is in the staging area, characters get –1 Attack and lose ranged.",
+    "Forced: After Lush Jungle is flipped over while active, return it to the staging area unless each player exhausts each ready hero he controls."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904706",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=145e75kztC6maoiQaMh6eATKCBf63Rb--&export=download&confirm=t",
+    "sha256": "7a4dd6c2e6f002246e7f41271c5c9f6a2089d97182f6d4848161de80b1d0e6c4"
+   },
+   "lines": [
+    "Uncharted.",
+    "Cannot have player card attachments.",
+    "Forced: After Lost Island becomes the active location, flip it over.",
+    "Action: Remove 4 progress from Lost Island to look at its facedown side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904707",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1hFzfHAuySSjmdTAeKamZqPwbACtJDXnY&export=download&confirm=t",
+    "sha256": "9a832a4d5f9055b91ec1ec4881b153c2050fc787a31e32be571173ec66bfdf02"
+   },
+   "lines": [
+    "Each Undead enemy gets +1 Threat and +1 Attack.",
+    "Forced: After Desecrated Grounds is flipped over while active, deal 1 damage to each exhausted character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904707",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=145e75kztC6maoiQaMh6eATKCBf63Rb--&export=download&confirm=t",
+    "sha256": "7a4dd6c2e6f002246e7f41271c5c9f6a2089d97182f6d4848161de80b1d0e6c4"
+   },
+   "lines": [
+    "Uncharted.",
+    "Cannot have player card attachments.",
+    "Forced: After Lost Island becomes the active location, flip it over.",
+    "Action: Remove 4 progress from Lost Island to look at its facedown side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904708",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1IT4jnKOQDxnQmtxH9_K13_1KwojNUIWD&export=download&confirm=t",
+    "sha256": "971f55c4361eeabe2dc0ec1f075042472aed9112fd7475bfc7d3216ad3bfff0c"
+   },
+   "lines": [
+    "Each Undead enemy gains 'immune to player card effects.'",
+    "Forced: After Forsaken City is flipped over while active, each engaged Undead enemy makes an immediate attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904708",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=145e75kztC6maoiQaMh6eATKCBf63Rb--&export=download&confirm=t",
+    "sha256": "7a4dd6c2e6f002246e7f41271c5c9f6a2089d97182f6d4848161de80b1d0e6c4"
+   },
+   "lines": [
+    "Uncharted.",
+    "Cannot have player card attachments.",
+    "Forced: After Lost Island becomes the active location, flip it over.",
+    "Action: Remove 4 progress from Lost Island to look at its facedown side."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904709",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1eVK-wdModkZAktcYv6YRshuPLhgfJXir&export=download&confirm=t",
+    "sha256": "5dcbc3daea6c600d037903860741da4711fb43919b4d9b613ca10f29058f5c93"
+   },
+   "lines": [
+    "Forced: After attackers are declared during an attack against Guardian of the Golden King, look at the bottom card of the first player's deck. Choose and remove characters from the attack until only X or fewer characters are attacking, where X is the looked-at card's printed cost (those characters do not ready)."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904710",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1yjXf8kCQoEZtcNHKmGzPI-LSj1fBwVL-&export=download&confirm=t",
+    "sha256": "55de2ce487ca084e93843b3bc9d10d62a2ac8a874963c63ee43802257a63b45d"
+   },
+   "lines": [
+    "While Overgrown Steps is in the staging area, it gains: 'Each Uncharted location in the staging area gets +1 Threat.'",
+    "Travel: Raise each player's threat by 2 to travel here."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904711",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1is2oYiChxz8-Lnm7TVRmI-ln7_RTcVTn&export=download&confirm=t",
+    "sha256": "5ee35563e43aa06f1aeac9e054dddba7137c9e87c5a9fbad04465a8a10c8e9b1"
+   },
+   "lines": [
+    "When Revealed: Each player discards the bottom card of his deck. Each player chooses and removes his characters from the quest until only X or fewer of his characters are questing, where X is the printed cost of the card that player discarded. Deal 1 damage to each character still committed to the quest."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904712",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1DGscVoLjCv6CvLHD851HjtjWrfZJBkU2&export=download&confirm=t",
+    "sha256": "fdccb142ab3aeeea6ca4a7eea8998fe96bc670ad37471603b5de7e636c03a924"
+   },
+   "lines": [
+    "When Revealed: Choose an Uncharted location in the staging area and flip it over. If it has a Forced effect, resolve it as if that location were active. If it does not have a Forced effect, switch it with the active location, if able.",
+    "Shadow: Attacking enemy gets +X Attack, where X is the active location's Threat."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904801",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1o0RCeazG4_6D088xsRx3xZ0MoOV2dwuy&export=download&confirm=t",
+    "sha256": "237bbf72cb765c4951dc494a26360c61651f9316ff9086e54f7f60663c627d4e"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Captain Sahír and Na'asiyah each gain: 'Cannot have attachments.'",
+    "Setup: Instead of adding Dream-chaser to the staging area during setup, each player must search the encounter deck for a different unique location and add it to the staging area, one of which must be the Dream-chaser."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904801",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1wNXvVOBE9-EMmIsMuZX0dEyCjDgPL75C&export=download&confirm=t",
+    "sha256": "5fca93b5d347a20c0fc57bb8d79c6318794eefd05580e58f44d4aadd111a35d6"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Raid on the Grey Havens scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "1x Sahír's Advance (quest stage 2)",
+    "3x Corsair Arsonist",
+    "2x Elven Wave-runner",
+    "1x Umbar Raider",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Raid on the Grey Havens encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/raid-on-the-grey-havens.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/raid-on-the-grey-havens.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/raid-on-the-grey-havens.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/raid-on-the-grey-havens.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/raid-on-the-grey-havens.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/raid-on-the-grey-havens.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/raid-on-the-grey-havens.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/raid-on-the-grey-havens.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904802",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=11No6DSKIH9EBBUAjsXN9aGStu1gq0k23&export=download&confirm=t",
+    "sha256": "d2db726021a10fb77dd191474e363e9f51e29f5156d2934795d0e1180fd2cc92"
+   },
+   "lines": [
+    "When Revealed: Add Na'asiyah and Captain Sahír to the staging area, enemy side faceup. Each player reveals the top card of the encounter deck. Place resources on Na'asiyah and Captain Sahír equal to the amount of damage on the Dream-chaser. Add 1 resource to each other Raider enemy in play."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904802",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1GUxny20vTdgPZiqNJvxBKuMZ4Q4aM76Z&export=download&confirm=t",
+    "sha256": "6cf4f97df14ba3702f84fd52d3e7b5236fd5ef48dc6046d5fa1ac8d1e695f97b"
+   },
+   "lines": [
+    "Resources on Na'asiyah are considered to be on Captain Sahír, as well (and can be removed as if they were on him).",
+    "Each Raider enemy revealed by the encounter deck enters play with 1 resource on it.",
+    "If both Captain Sahír and Na'asiyah are in the victory display, the players win the game."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904803",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1RVrwNidTGz-xyGBchvrz5i8SW3R5i14o&export=download&confirm=t",
+    "sha256": "fd6f1ac2ac3d9ab2d5c9669b3be7187c18065080ede38c81c187276ceae8ee32"
+   },
+   "lines": [
+    "During the combat phase, Corsair Pillager makes 1 additional attack for each resource token on it.",
+    "Forced: After the players travel to an Aflame location, place 1 resource on Corsair Pillager for each damage on that location."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904804",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1LpTHdzOwhbTZfZ5UheSq7-4TdJzLj7Jm&export=download&confirm=t",
+    "sha256": "d9ae990d9a81ab1c3a891ff0b3816069629b81ee054d003ad708c0e0cb8898b6"
+   },
+   "lines": [
+    "Corsair Pyromaniac gets +1 Threat, +1 Attack, and +1 Defense for each resource token on it.",
+    "Forced: After a card is placed underneath The Havens Burn, place 1 resource on Corsair Pyromaniac."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904805",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1SzKU6ySFMX1bwieVAZ_fg-78TT7orNFN&export=download&confirm=t",
+    "sha256": "7859e23dbab4baf6c1d70da4e274db1ed19db33020b1774c19f17d61d4b32666"
+   },
+   "lines": [
+    "For each excess point of combat damage dealt by Elite Marauder (damage that is dealt beyond the remaining hit points of the character damaged by its attack) you must place 1 damage on an Aflame location in the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904806",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1AnFalAqXN5YxcgIaSUHRujxdFvekeQEQ&export=download&confirm=t",
+    "sha256": "7cc91959cd34bdf07456c4973becdefdd0d28f5bc6df592e3b472e8f0cc4e0f7"
+   },
+   "lines": [
+    "Aflame 10. Immune to player card effects.",
+    "Forced: After the first player plays an ally from his hand, deal 1 damage to the Nárelenya."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904807",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1bqG_rWHyCqWzCih0JMungGNPj9BRJcHJ&export=download&confirm=t",
+    "sha256": "892ff3b7110187e39b699d833e20e4985c3c49431a4b1f01846a420ccd70346a"
+   },
+   "lines": [
+    "Aflame 8. Immune to player card effects.",
+    "Forced: After the first player draws any number of cards, deal 1 damage to the Dawn Star."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904808",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ASMU5kPbX5CGYsFXCmJNDdUVmQssm_C6&export=download&confirm=t",
+    "sha256": "dd7a04b6e0a2800ef07da0287fd7d25fa08967d5f8daa0f904de7614274eeb58"
+   },
+   "lines": [
+    "Aflame 6. Immune to player card effects.",
+    "Forced: After the first player attacks an enemy, deal 1 damage to the Silver Wing."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904809",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1uEwI6D_Ly1TWphT-f4Yy7l6S2QynPpi9&export=download&confirm=t",
+    "sha256": "808d433619df7ac6c68db375d3bf39ff3fb580449746a48c3a54de1499df590a"
+   },
+   "lines": [
+    "Aflame 5.",
+    "While Burning Tower is in the staging area, damage cannot be healed.",
+    "Forced: After damage is placed on Burning Tower, choose X characters, where X is the amount of damage on Burning Tower. Deal 1 damage to each chosen character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904810",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Pri8bcIOYsPbdwQvNtaxEP26dLPb8Piz&export=download&confirm=t",
+    "sha256": "4d7921865188bf0d34638769cc01d28b13f8c552ea0f994c967f490f71d52b3f"
+   },
+   "lines": [
+    "When Revealed: Each player must either deal 2 damage to an Aflame location in play, or reveal 1 card from the top of the encounter deck.",
+    "Shadow: Either deal 2 damage to an Aflame location in play or attacking enemy makes an additional attack after this one."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "904811",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1goj52RSSaAUXVXWTxfxE3liTNVHcqah6&export=download&confirm=t",
+    "sha256": "e2ff57f1cedfee0db7b7c581c6214cbcddbf3af54f1b4b377de1b996b356bb00"
+   },
+   "lines": [
+    "When Revealed: Remove 1 resource from each hero in play. Distribute those resources as evenly as possible among Raider enemies in play or set aside.",
+    "Shadow: Damage from this attack is dealt to an Aflame location in play instead of the defending character."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }

@@ -62,7 +62,8 @@ function takeFromPiles(code: string, copies: number, placed: readonly Placement[
     const title = titleKey(byCode.get(code)?.name ?? "");
     const twin = slots.find((card) => card.pile === "encounter" && titleKey(byCode.get(card.code)?.name ?? "") === title);
     if (!twin) continue;
-    if (twin.copies < take) problem(`removes ${take} ${byCode.get(code)?.name ?? code} from the ${pile} pile and its deck prints only ${twin.copies}`);
+    // A deck the Setup prepares whole (Corsair, Uncharted) may lose more copies than the Nightmare deck reprints: the removal list thins it (The Fate of Númenor removes 2 Cursed Temple and its Uncharted reprint prints 1).
+    if (twin.copies < take && pile !== "unchartedDeck" && pile !== "corsairDeck") problem(`removes ${take} ${byCode.get(code)?.name ?? code} from the ${pile} pile and its deck prints only ${twin.copies}`);
     const moved = Math.min(take, twin.copies);
     twin.copies -= moved;
     if (moved > 0) slots.push({ code: twin.code, copies: moved, pile, ...(at.perPlayer != null ? { perPlayer: at.perPlayer } : {}) });

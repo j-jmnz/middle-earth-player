@@ -153,5 +153,127 @@
     "dragnNormal": "Q06.2",
     "dragnEasy": "E06.2",
     "hobSlug": "The-Fate-of-Númenor"
+  },
+  "nightmare": {
+    "setupCard": "904701",
+    "removed": [
+      {
+        "code": "11027",
+        "copies": 1,
+        "pile": "setAside"
+      },
+      {
+        "code": "11029",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "11030",
+        "copies": 2,
+        "pile": "unchartedDeck"
+      },
+      {
+        "code": "11031",
+        "copies": 2,
+        "pile": "unchartedDeck"
+      },
+      {
+        "code": "11032",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "11033",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "11034",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "11068",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "11072",
+        "copies": 2,
+        "pile": "unchartedDeck"
+      },
+      {
+        "code": "11073",
+        "copies": 2,
+        "pile": "unchartedDeck"
+      },
+      {
+        "code": "11074",
+        "copies": 2,
+        "pile": "unchartedDeck"
+      },
+      {
+        "code": "11075",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "904702",
+        "copies": 1,
+        "pile": "setAside"
+      },
+      {
+        "code": "904703",
+        "copies": 1,
+        "pile": "unchartedDeck"
+      },
+      {
+        "code": "904704",
+        "copies": 2,
+        "pile": "unchartedDeck"
+      },
+      {
+        "code": "904705",
+        "copies": 1,
+        "pile": "unchartedDeck"
+      },
+      {
+        "code": "904706",
+        "copies": 2,
+        "pile": "unchartedDeck"
+      },
+      {
+        "code": "904707",
+        "copies": 2,
+        "pile": "unchartedDeck"
+      },
+      {
+        "code": "904708",
+        "copies": 2,
+        "pile": "unchartedDeck"
+      },
+      {
+        "code": "904709",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "904710",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904711",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "904712",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

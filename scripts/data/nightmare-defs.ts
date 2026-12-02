@@ -57,9 +57,9 @@ export const NIGHTMARE_DECKS: readonly NightmareDeckDef[] = [
   { set: "The Treachery of Rhudaur Nightmare", prefix: "9043", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/04 - The Treachery of Rhudaur", scenario: "the-treachery-of-rhudaur" },
   { set: "The Battle of Carn Dûm Nightmare", prefix: "9044", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/05 - The Battle of Carn Dûm", scenario: "the-battle-of-carn-dum" },
   { set: "The Dread Realm Nightmare", prefix: "9045", folder: "05 - Nightmare The Lost Realm & Angmar Awakend/02 - Nightmare Angmar Awakend/06 - The Dread Realm", scenario: "the-dread-realm" },
-  { set: "Voyage Across Belegaer Nightmare", prefix: "9046", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/01 - Voyage Across Belagaer" },
-  { set: "The Fate of Númenor Nightmare", prefix: "9047", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/02 - The Fate of Númenor" },
-  { set: "Raid on the Grey Havens Nightmare", prefix: "9048", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/03 - Raid on the Grey Havens" },
+  { set: "Voyage Across Belegaer Nightmare", prefix: "9046", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/01 - Voyage Across Belagaer", scenario: "voyage-across-belegaer" },
+  { set: "The Fate of Númenor Nightmare", prefix: "9047", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/02 - The Fate of Númenor", scenario: "the-fate-of-numenor" },
+  { set: "Raid on the Grey Havens Nightmare", prefix: "9048", folder: "06 - Nightmare The Grey Havens & Dream-chaser/01 - Nightmare The Grey Havens/03 - Raid on the Grey Havens", scenario: "raid-on-the-grey-havens" },
   { set: "Flight of the Stormcaller Nightmare", prefix: "9049", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/01 - Flight of the Stormcaller" },
   { set: "The Thing in the Depths Nightmare", prefix: "9050", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/02 - The Things in the Depths" },
   { set: "Temple of the Deceived Nightmare", prefix: "9051", folder: "06 - Nightmare The Grey Havens & Dream-chaser/02 - Nightmare Dream-chaser/03 - Temple of the Deceived" },
@@ -118,7 +118,7 @@ export function nightmareCode(deck: Pick<NightmareDeckDef, "prefix">, number: nu
 // `encounterDeck2`; scans .cache/scans/9017*.A.jpg, docs/scenarios/dwarrowdelf/foundations-of-stone.md, Foundations of Stone).
 // Escape from Mount Gram: 904109 Orc of Thaurdir bears the Angmar Orcs icon (axe, 3/3), a set the scenario sets aside at Setup
 // (`encounterDeck2`, as 09043 to 09046) and shuffles in at stage 3A; its setup card side B says so (picture 904109.A.jpg).
-export const NIGHTMARE_CARD_PILES: Readonly<Record<string, "encounterDeck2">> = {
+export const NIGHTMARE_CARD_PILES: Readonly<Record<string, "encounterDeck2" | "unchartedDeck" | "corsairDeck" | "islandMap" | "grottoDeck">> = {
   "901704": "encounterDeck2",
   "901705": "encounterDeck2",
   "901706": "encounterDeck2",
@@ -135,4 +135,9 @@ export const NIGHTMARE_CARD_PILES: Readonly<Record<string, "encounterDeck2">> = 
   "904307": "encounterDeck2",
   "904308": "encounterDeck2",
   "904309": "encounterDeck2",
+  // The Fate of Númenor: 904707 Desecrated Grounds and 904708 Forsaken City are Uncharted locations (their back is the Lost Island side), reprinted
+  // with the Nightmare deck's Uncharted deck, which replaces the original one (setup card side B's note). The other Uncharted cards, 904703 to 904706,
+  // take the slots of the removed copies of their titles; these two have no original to replace, so they join the `unchartedDeck` pile (scans .cache/scans/9047*.A.jpg).
+  "904707": "unchartedDeck",
+  "904708": "unchartedDeck",
 };
