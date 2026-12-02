@@ -1,7 +1,7 @@
 // Rules: hob.venom-poison, hob.unconscious-characters, hob.staging-area-creating, rr.setup, rr.forced, rr.shadow-effects, rr.defending-player, rr.travel, rr.effects, rr.cannot, rr.blank, rr.attachment-cards, rr.reveal, faq.additional-attacks, faq.lasting-effects (data/rules/entries.json).
 // The Flies and Spiders Nightmare deck (905801 to 905808), each test from the printed line (data/printed/nightmare.json) on a table built from data/ by the layout kit, and run again without the records of its line (`lineSpec`).
 // The setup card, Attercop's Venom and Spider Bite's attached Forced effects need poison, an unconscious character or a second staging area, which a card-spec row cannot place.
-import { expect } from "vitest";
+import { describe, expect } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
@@ -241,6 +241,7 @@ lineSpec("905807:A:2", "Shadow: the attacking enemy makes an additional attack a
 });
 
 // ---- 905808 Spider Bite ----
+describe("905808:A:2 Spider Bite: Limit 1 per hero, a second one goes to another hero, it poisons its host again at the end of the refresh phase and ends when the host is unconscious", () => {
 const bitten = (effects: readonly Effect[], layout: Parameters<typeof spiderTable>[0] = {}) => {
   const t = on(effects, { seats: 1, deck: ["f0", "f0"], ...layout });
   const run = revealTo(t.ctx, t.state, "905808", 0);
@@ -282,4 +283,5 @@ lineSpec("905808:A:2", "it is discarded when the hero it is attached to becomes 
   const down = fire(out.t.ctx, makeUnconscious(out.state, host, out.t.ctx, []), { trigger: "becameUnconscious", seat: 0, cardId: host } as GameEvent);
   expect(down.cards[out.id]?.zone).toBe("encounterDiscard");
   expect(stagingOf(down, 0)).not.toContain(out.id);
+});
 });

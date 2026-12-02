@@ -238,7 +238,7 @@ describe("906005 Embattled Valley", () => {
 });
 
 // ---- 906006 Eastern Ridge ----
-describe("906006 Eastern Ridge", () => {
+describe("906006:A:2 Eastern Ridge: the Defense of the shadow lasts until the end of the phase, and the end of the round Forced effect (906006:A:1)", () => {
   lineSpec("906006:A:1", "Forced: at the end of the round each player raises his threat by 1 for each quest stage in play with no progress", (effects) => {
     const made = inPlay(effects, { staging: ["906006"], seats: 2 });
     const ready = withProgress(made.state, S4, 2);
