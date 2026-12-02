@@ -252,7 +252,7 @@ Scenario piles that place cards with no record (quest: 132071 A Warm Welcome; qu
     - then, if the players are on stage 2 (checked when this step runs, after the steps above; not tied to whether they did anything): the first player makes a burgle attempt: he discards encounter cards from the top (none is revealed) until one with a burgle effect is discarded; he shuffles his deck and reveals its top card (it stays on the deck), the players take actions once; then he discards the cards that card's burgle effect asks from his hand, or the attempt fails (a failed attempt is announced as burgleFailed)
     - then, if the last burgle attempt the running effect made succeeded (false before it has made one) (checked when this step runs, after the steps above; not tied to whether they did anything): the first player takes the top card stacked under the card in play with code 132043 into his hand (nothing when none is stacked)
     - the first player chooses one of:
-      * option "advance" (only if the players are on stage 2):
+      * option "advance" (only if all of: (the players are on stage 2) and (the table does not hold the flag cannotAdvanceToStage3)):
         - advance to the next quest stage
       * option "stay":
 
@@ -314,4 +314,130 @@ Scenario piles that place cards with no record (quest: 132071 A Warm Welcome; qu
     - one set-aside card with code 132040 joins the staging area (it is not revealed)
     - the players return to stage 2 of the quest deck (side B: the stage comes back as if just beginning, with no progress; the progress on the active location and every other card stay; no When Revealed or Setup resolves again)
 
-(rendered pieces: 196 by template, 3 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 905901 The Lonely Mountain Nightmare
+
+905901:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+905901:A:2 (front): While there is at least 1 card stacked underneath The Lonely Mountain, the players cannot advance to stage 3.
+  905901:constant:1: Constant
+    only if all of: (the players are on stage 2) and (the number of cards facedown under the card with code 132043 in play is at least 1)
+    - the table: stat cannotAdvanceToStage3 (the choice to advance to stage 3 at stage 2B is not offered; the stage does not advance by itself when this stops holding) 1, while this card is in play
+
+905901:A:3 (front): Smaug the Magnificent cannot take damage unless A Bare Patch is attached to him.
+  905901:constant:2: Constant
+    - each enemy (any player controls) or in the staging area, named "Smaug the Magnificent", with no attachment named "A Bare Patch": stat cannotTakeDamage 1, while this card is in play
+
+905901:B:1 (back): Begin with the standard quest deck and encounter deck for The Lonely Mountain scenario.
+  (inert: the engine applies it by rule, no record)
+
+905901:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+905901:B:3 (back): 3x Dark Bats
+  (inert: the engine applies it by rule, no record)
+
+905901:B:4 (back): 2x Fighting Among Friends
+  (inert: the engine applies it by rule, no record)
+
+905901:B:5 (back): 3x Western Slopes
+  (inert: the engine applies it by rule, no record)
+
+905901:B:6 (back): 2x Secret Entrance
+  (inert: the engine applies it by rule, no record)
+
+905901:B:7 (back): 4x Belching Fire
+  (inert: the engine applies it by rule, no record)
+
+905901:B:8 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Lonely Mountain encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+905901:B:9 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 905902 Erebor Bats
+
+905902:A:1 (front): Forced: When Erebor Bats attacks, the defending player discards 1 random card from his hand.
+  905902:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player discards 1 random card(s) from hand
+
+905902:A:2 (front): Burgle: The first player shuffles his deck and reveals the top card. He may discard 2 cards from his hand that match the revealed card's cost and type.
+  905902:constant:1: Constant
+    - (burgle effect, read only when a burgle attempt stops at this card) the first player may discard exactly 2 cards from his hand that match the revealed card's card type and printed cost (an X cost matches nothing; both must match when two are named)
+
+## 905903 Secret Tunnel
+
+905903:A:1 (front): Forced: After a player fails a burgle attempt, each player raises his threat by 2.
+  905903:forced:1: Forced after the first player's burgle attempt fails (every card in play hears it)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 2 (each player)
+
+905903:A:2 (front): Travel: Exhaust Bilbo Baggins and spend 1 Baggins resource to travel here.
+  905903:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no ready copy of the card it exhausts is in play under the first player's control; or when the heroes hold fewer resources than the cost
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - exhaust "Bilbo Baggins" (controlled by the first player)
+    - the players as a group spend 1 resource(s) from heroes with the baggins icon, choosing a hero for each resource (any player's) (with fewer resources than that, nothing is spent)
+
+## 905904 Southern Spur
+
+905904:A:1 (front): Forced: At the end of the planning phase, each player who played at least 1 ally this phase must raise his threat by 1.
+  905904:forced:1: Forced at the end of the phase
+    only if it is the Planning phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - if the acting player played an ally from his hand in the Planning phase of this round (an ally put into play by an effect is not played): raise threat by 1 (the acting player)
+
+905904:A:2 (shadow): Shadow: Attacking enemy gets +2 Attack. If this attack destroys a character, raise each player's threat by 3.
+  905904:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 2, until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): raise threat by 3 (each player)
+
+## 905905 The Front Gate
+
+905905:A:1 (front): Forced: When the Front Gate is explored, each Dragon enemy in play makes an attack against the first player. (Deal and resolve a shadow card for this attack.)
+  905905:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each Dragon enemy (any player controls) in the staging area only:
+      - the picked enemy attacks the first player now, from the staging area, dealt a shadow card
+
+905905:A:2 (front): Burgle: The first player shuffles his deck and reveals the top card. He may discard 3 cards from his hand that match the revealed card's cost.
+  905905:constant:1: Constant
+    - (burgle effect, read only when a burgle attempt stops at this card) the first player may discard exactly 3 cards from his hand that match the revealed card's printed cost (an X cost matches nothing; both must match when two are named)
+
+## 905906 The Dragon's Ire
+
+905906:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+905906:A:2 (front): When Revealed: Each Dragon enemy in play makes an immediate attack against each player in turn order. Do not deal shadow cards for these attacks. For each character that is destroyed by one of these attacks, place 1 progress on each Dragon enemy in play.
+  905906:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose Dragon enemy (any player controls) in the staging area only, chosen by the first player
+    - for each player, first player first:
+      - the picked enemy attacks the acting player now, from the staging area, with no shadow card dealt; the characters it destroys are counted for the rest of this effect, and if the attack is not made the count is void
+    - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): for each Dragon enemy (any player controls) or in the staging area:
+      - place X progress on the picked card
+
+## 905907 Lust for Treasure
+
+905907:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+905907:A:2 (front): When Revealed: Each player raises his threat by 1 for each attachment attached to a character he controls.
+  905907:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - raise threat by the attachments as the table shows it now of every character (you control) added up, read live (the acting player)
+
+905907:A:3 (front): Burgle: The first player shuffles his deck and reveals the top card. He may discard 1 card from his hand that matches the revealed card's sphere, type, and cost.
+  905907:constant:1: Constant
+    - (burgle effect, read only when a burgle attempt stops at this card) the first player may discard exactly 1 card from his hand that match the revealed card's sphere and card type and printed cost (an X cost matches nothing; both must match when two are named)
+
+(rendered pieces: 249 by template, 3 as JSON)

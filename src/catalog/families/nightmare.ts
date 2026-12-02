@@ -248,6 +248,8 @@ const FLAGS = [
   "readyDiscards",
   // On an enemy: each point of the combat damage its attack deals beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends ("For each excess point of combat damage dealt by Undead Horde ... you must discard 1 card from the top of your deck", 903920:A:2; families/defense/excess.ts).
   "excessDiscards",
+  // On a Nightmare setup card, while it holds: each instruction that removes progress from a quest stage places 1 progress on this card instead ("When the players are instructed to remove any amount of progress from a quest stage, place 1 progress here instead", 906001:A:2). Read by rules/families/nightmare/progress-redirect.ts.
+  "progressRemovalToSelf",
   // On "table": the Time objective cannot flip to Daybreak ("The Time objective cannot flip to Daybreak" while Make a Stand is in play, 904007:A:1). Read by flipTimeObjective (rules/families/angmar/day-night.ts).
   "cannotFlipToDaybreak",
   // On "table": the cards in each player's discard pile cannot leave it, by any effect ("cards in each player's discard pile cannot leave that discard pile", 904204:A:2). Unlike the Dike's `discardLocked` (player card effects only) it bars every effect. Read with `heroesDiscardLocked` (rules/families/nightmare/pick.ts).
@@ -259,6 +261,10 @@ const FLAGS = [
   "commitCharacterLimit",
   // On an enemy, held by a constant record of its own card (905502:A:2, "If A Murder of Crows would be destroyed, shuffle it back into the encounter deck instead"): it is never destroyed; it heals and shuffles into the encounter deck (core/destroy.ts, families/nightmare/shuffle-back.ts).
   "shufflesInsteadOfDestroyed",
+  // On "table": the choice "may advance to stage 3" of The Burglar's Turn (stage 2B) is not offered ("the players cannot advance to stage 3", 905901:A:2). Read by that choice's `requires` (132072:forced:1), as a `flag` condition.
+  "cannotAdvanceToStage3",
+  // On "table" until the end of the round: no progress is placed on the current quest, whichever card it is as it changes (a side quest too), and the active location takes none of that progress first ("no progress can be placed on the current quest this round", 906007:A:1; faq.lasting-effects). Read by placeQuestProgress and putOnStage (rules/quest/quest.ts).
+  "noProgressOnCurrentQuest",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

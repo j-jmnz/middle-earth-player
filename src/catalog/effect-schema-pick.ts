@@ -330,7 +330,7 @@ export const pickSchema = z.strictObject({
   earlierCopy: z.literal(true).optional(),
   facedownUnder: z.literal(true).optional(),
   nemesis: z.literal(true).optional(),
-  // Flies and Spiders (read by the poison family, src/rules/families/poison/pick.ts; hob.venom-poison, hob.unconscious-characters). `poisoned`: a character with any poison under it (`false`: one with none). `unconscious`: an unconscious character (`false`: a conscious one).
+  // Flies and Spiders (read by the poison family, src/rules/families/poison/pick.ts; hob.venom-poison, hob.unconscious-characters). `poisoned`: a character with any poison under it (`false`: one with none). `unconscious`: an unconscious character (`false`: a conscious one; on a player pick `false`: a player who controls a conscious hero, read by src/rules/families/wilderland/seat-pick.ts).
   // `mostPoison`: a character of those the chooser's area holds with as much poison as any of them (all of them when none is poisoned). `poison`, in an `eachAttached`: the cards counted are the poison under the holder.
   poisoned: z.boolean().optional(),
   unconscious: z.boolean().optional(),

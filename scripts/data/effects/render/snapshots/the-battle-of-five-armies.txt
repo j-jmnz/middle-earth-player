@@ -323,4 +323,163 @@ Scenario piles that place cards with no record (quest: 132075 The Gathering of t
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 182 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 906001 The Battle of Five Armies Nightmare
+
+906001:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+906001:A:2 (front): While the players are at stage 5b, this card gains: "Forced: When the players are instructed to remove any amount of progress from a quest stage, place 1 progress here instead."
+  906001:constant:1: Constant
+    only if the quest stage 132079 is the current quest stage
+    - this card: stat progressRemovalToSelf (each instruction that removes progress from a quest stage places 1 progress on this card instead, whatever the amount) 1, while this card is in play
+
+906001:A:3 (front): If there are X progress tokens here, the players lose the game. X depends on the number of players in the game:
+  906001:constant:2: Constant (record also names 906001:A:4, 906001:A:5, 906001:A:6, 906001:A:7)
+    only if not (progress of this card is less than the number of players x 2 + 3)
+    - the players lose the game (The Battle of Five Armies Nightmare: the players lost)
+
+906001:A:4 (front): 1 player: X equals 5
+  906001:constant:2: Constant (record also names 906001:A:3, 906001:A:5, 906001:A:6, 906001:A:7)
+    only if not (progress of this card is less than the number of players x 2 + 3)
+    - the players lose the game (The Battle of Five Armies Nightmare: the players lost)
+
+906001:A:5 (front): 2 players: X equals 7
+  906001:constant:2: Constant (record also names 906001:A:3, 906001:A:4, 906001:A:6, 906001:A:7)
+    only if not (progress of this card is less than the number of players x 2 + 3)
+    - the players lose the game (The Battle of Five Armies Nightmare: the players lost)
+
+906001:A:6 (front): 3 players: X equals 9
+  906001:constant:2: Constant (record also names 906001:A:3, 906001:A:4, 906001:A:5, 906001:A:7)
+    only if not (progress of this card is less than the number of players x 2 + 3)
+    - the players lose the game (The Battle of Five Armies Nightmare: the players lost)
+
+906001:A:7 (front): 4 players: X equals 11
+  906001:constant:2: Constant (record also names 906001:A:3, 906001:A:4, 906001:A:5, 906001:A:6)
+    only if not (progress of this card is less than the number of players x 2 + 3)
+    - the players lose the game (The Battle of Five Armies Nightmare: the players lost)
+
+906001:B:1 (back): Begin with the standard quest deck and encounter deck for The Battle of Five Armies scenario.
+  (inert: the engine applies it by rule, no record)
+
+906001:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+906001:B:3 (back): 3x Dark Bats
+  (inert: the engine applies it by rule, no record)
+
+906001:B:4 (back): 3x Hidden Path
+  (inert: the engine applies it by rule, no record)
+
+906001:B:5 (back): 2x Fighting Among Friends
+  (inert: the engine applies it by rule, no record)
+
+906001:B:6 (back): 1x Vanguard of Bolg
+  (inert: the engine applies it by rule, no record)
+
+906001:B:7 (back): 1x Ravenous Warg
+  (inert: the engine applies it by rule, no record)
+
+906001:B:8 (back): 4x Gundabad Climber
+  (inert: the engine applies it by rule, no record)
+
+906001:B:9 (back): 3x Gundabad Wolf Rider
+  (inert: the engine applies it by rule, no record)
+
+906001:B:10 (back): 1x Misty Mountain Eagle
+  (inert: the engine applies it by rule, no record)
+
+906001:B:11 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Battle of Five Armies encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+906001:B:12 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 906002 Great Warg
+
+906002:A:1 (front): Forced: After Great Warg attacks and destroys a character, remove all progress from the current quest.
+  906002:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - all progress on the current quest is removed (the encounter side quest that is the current quest while there is one, else the main quest card)
+
+906002:A:2 (shadow): Shadow: Defending player discards 1 attachment he controls.
+  906002:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a attachment (you control) to choose: choose attachment (you control)
+    - then, if there is a attachment (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+
+## 906003 Frenzied Warg-Rider
+
+906003:A:1 (front): Forced: When Frenzied Warg-Rider attacks, remove 1 progress from each quest stage.
+  906003:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - each quest stage in play loses up to 1 progress
+
+906003:A:2 (shadow): Shadow: Deal 1 damage to the defending character (2 damage instead if the current quest has no progress on it).
+  906003:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the current quest card holds 1 or more progress: deal 1 damage to the defender
+    - then, if the current quest card holds no progress (neither is true while there is no current quest) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 2 damage to the defender
+
+## 906004 Gundabad Elite
+
+906004:A:1 (front): Cannot be optionally engaged.
+  906004:constant:1: Constant
+    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+
+906004:A:2 (front): Forced: At the end of the round, if Gundabad Elite is in the staging area, either remove 2 progress from the current quest, or Gundabad Elite makes an attack against the first player.
+  906004:forced:1: Forced at the end of the round
+    only if this card is in the staging area
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - the first player chooses one of:
+      * option "remove" (only if any of: (the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 2 progress) or (the quest stage 132079 is the current quest stage)):
+        - remove 2 progress from the main quest (all of it when it holds less)
+      * option "attack":
+        - this card attacks the first player now, from the staging area, dealt a shadow card
+
+## 906005 Embattled Valley
+
+906005:A:1 (front): Forced: At the end of the round, each player assigns X damage among heroes he controls. X is the number of quest stages with no progress on them.
+  906005:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - each player assigns the number of quest stages in play with no progress on them (stages 2 to 4 in play together, the only stage before them, stage 5 after) damage among the hero (you control), one at a time
+
+906005:A:2 (front): Travel: The players (as a group) exhaust X characters. X is the number of quest stages with no progress on them.
+  906005:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when the line's choose step finds fewer ready cards than the repeat exhausts (read by the armies family)
+    - repeat the number of quest stages in play with no progress on them (stages 2 to 4 in play together, the only stage before them, stage 5 after) times:
+      - choose ready character (any player controls) chosen by the first player
+      - exhaust the picked card
+
+## 906006 Eastern Ridge
+
+906006:A:1 (front): Forced: At the end of the round, raise each player's threat by 1 for each quest stage with no progress on it.
+  906006:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - raise threat by the number of quest stages in play with no progress on them (stages 2 to 4 in play together, the only stage before them, stage 5 after) (each player)
+
+906006:A:2 (shadow): Shadow: Until the end of the phase, attacking enemy gets +1 Defense for each quest stage with no progress on it.
+  906006:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat defensePerBareStage (the attacking holder gets this much Defense for each quest stage in play with no progress, counted whenever its Defense is read) 1, until the end of the phase
+
+## 906007 Dread Has Come!
+
+906007:A:1 (front): When Revealed: Bolg makes an attack against each player in turn order. If at least 1 character is destroyed by one of these attacks, the players cannot place progress on the current quest this round.
+  906007:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, named "Bolg"
+    - for each player, first player first:
+      - the picked enemy attacks the acting player now, from where it is (the staging area, or engaged with a player; it does not move), dealt a shadow card; the characters it destroys are counted for the rest of this effect, and if the attack is not made the count is void
+    - then, if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed) (checked when this step runs, after the steps above; not tied to whether they did anything): the table: stat noProgressOnCurrentQuest (no progress is placed on the current quest, whichever card it is as it changes, and the active location takes none of that progress first) 1, until the end of the round
+
+906007:A:2 (shadow): Shadow: Attacking enemy gets +2 Attack.
+  906007:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 2, until the end of the attack
+
+(rendered pieces: 271 by template, 0 as JSON)

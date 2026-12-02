@@ -12,6 +12,7 @@ import { lastPicked } from "../../interpret/player-verbs.ts";
 import { attackNowFromStaging } from "../south/watcher.ts";
 import type { Focus } from "../index.ts";
 import { poisonAmount } from "./amounts.ts";
+import { givePoisonUnpayable, poisonCondition } from "./conditions.ts";
 import { poisonPickMatches } from "./pick.ts";
 import { venomPoison } from "./venom.ts";
 import { discardPoison, givePoison, makeUnconscious, readyUnconscious } from "./poison.ts";
@@ -58,5 +59,7 @@ export const manifest: RulesFamily = {
   combat: { damaged: venomPoison },
   pick: poisonPickMatches,
   amount: (state, amount, scope) => poisonAmount(state, amount, scope),
+  condition: (state, found, scope) => poisonCondition(state, found, scope),
+  travel: { unpayable: (state, instruction) => givePoisonUnpayable(state, instruction) },
   settle: { sweep },
 };

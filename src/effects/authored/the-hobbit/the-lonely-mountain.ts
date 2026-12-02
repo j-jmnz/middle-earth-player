@@ -216,7 +216,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
         { verb: "PlaceProgressOn", amount: 1, target: "picked" },
         { verb: "BurgleAttempt", when: STAGE_TWO_STILL },
         { verb: "TakeStacked", under: MOUNTAIN, when: { kind: "burgleSucceeded" } },
-        { verb: "Choose", who: "firstPlayer", options: [{ id: "advance", requires: STAGE_TWO_STILL, instructions: [{ verb: "AdvanceStage" }] }, { id: "stay", instructions: [] }] },
+        { verb: "Choose", who: "firstPlayer", options: [{ id: "advance", requires: { kind: "all", conditions: [STAGE_TWO_STILL, { kind: "flag", stat: "cannotAdvanceToStage3", holder: "table", is: false }] }, instructions: [{ verb: "AdvanceStage" }] }, { id: "stay", instructions: [] }] },
       ],
     },
     { id: "132072:forced:2", cardCode: STAGE_2, lines: ["132072:B:2"], timing: "forced", trigger: "burgleFailed", instructions: [{ verb: "Pick", pick: GOLDEN_PICK }, { verb: "AttackFromStaging", who: "firstPlayer" }] },

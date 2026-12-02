@@ -22,7 +22,10 @@ import { buildStart } from "./start.ts";
 import { loadWorld } from "./world.ts";
 
 const FRODO = "141001";
+// Bilbo Baggins of Over Hill and Under Hill, and of On the Doorstep (the Hobbit box each Hobbit scenario comes from).
 const BILBO = "131001";
+const BILBO_OTD = "132001";
+const ON_THE_DOORSTEP: ReadonlySet<string> = new Set(["flies-and-spiders", "the-lonely-mountain", "the-battle-of-five-armies"]);
 const catalog = drizzle(new Database(temporaryCatalog(), { readonly: true }));
 
 // The scenarios' campaigns and the seat each game is played with: the Fellowship's stealth starter with Frodo as Ring-bearer, and a
@@ -66,6 +69,9 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "the-dunland-trap": "the-ring-maker",
   "the-three-trials": "the-ring-maker",
   "trouble-in-tharbad": "the-ring-maker",
+  "flies-and-spiders": "the-hobbit",
+  "the-lonely-mountain": "the-hobbit",
+  "the-battle-of-five-armies": "the-hobbit",
   "the-fords-of-isen": "the-ring-maker",
   "to-catch-an-orc": "the-ring-maker",
   "into-fangorn": "the-ring-maker",
@@ -83,7 +89,7 @@ const CAMPAIGN_OF: Readonly<Record<string, string>> = {
   "raid-on-the-grey-havens": "dream-chaser",
 };
 
-function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protect: string } {
+function seatFor(campaignId: string, scenarioId = ""): { heroes: string[]; deck: string[]; protect: string } {
   // The Fellowship campaigns hand the Ring to Frodo: the Two Towers games start with The One Ring (mec112.multiplayer-the-one-ring) on the same seat.
   if (campaignId === "fellowship-of-the-ring" || campaignId === "the-two-towers") {
     const stealth = loadCampaign().starterDecks.find((entry) => entry.id === "stealth-and-steadfastness");
@@ -93,6 +99,8 @@ function seatFor(campaignId: string): { heroes: string[]; deck: string[]; protec
   const core = prebuilt.find((entry) => entry.id === "core-spirit");
   const deck = core?.cards.flatMap((card) => Array.from({ length: card.count }, () => card.code)) ?? [];
   // The Hobbit games deal Bilbo Baggins to the first seat in front of its three heroes (hob.bilbo-baggins-ohauh) and keep him alive.
+  // On the Doorstep's games deal its own Bilbo (hob.bilbo-baggins-otd); the policy does not protect him (Ravenous Warg makes the most damaged character defend, 132059:A:1).
+  if (campaignId === "the-hobbit" && ON_THE_DOORSTEP.has(scenarioId)) return { heroes: [BILBO_OTD, ...(core?.heroes ?? [])], deck, protect: "" };
   if (campaignId === "the-hobbit") return { heroes: [BILBO, ...(core?.heroes ?? [])], deck, protect: BILBO };
   return { heroes: core?.heroes ?? [], deck, protect: "" };
 }
@@ -102,7 +110,7 @@ describe("a seeded Nightmare game of each scenario on NIGHTMARE_PLAYABLE", () =>
     it(`${id}: deals, keeps and plays rounds without a refusal, a throw or a stall`, () => {
       const campaignId = CAMPAIGN_OF[id] ?? "fellowship-of-the-ring";
       const campaign = loadCampaign(campaignId);
-      const seat = seatFor(campaignId);
+      const seat = seatFor(campaignId, id);
       const world = loadWorld(catalog, campaign, loadAnyScenario(id), EFFECTS, [...seat.heroes, ...seat.deck]);
       const ctx = contextOf(world);
       for (const seed of [1, 2, 3]) {

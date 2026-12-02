@@ -9,8 +9,8 @@ const spiders = loadAnyScenario("flies-and-spiders");
 // What is Flies and Spiders's own in the standalone game. The cycle checks (a part of its cycle, no campaign card, playable, scored and recorded as a standalone run with nothing earned, the loss reasons) are the golden suite's
 // (test/harness/golden-suite.ts, standalone: true).
 describe("Flies and Spiders in the the-hobbit cycle", () => {
-  it("has no Nightmare deck: the cycle builds none (docs/scenarios/the-hobbit.md, The Hobbit), so nothing is dealt on Nightmare", () => {
-    expect(spiders.nightmare).toBeUndefined();
+  it("has the Nightmare deck 905801: its setup card and its cards are dealt on Nightmare (the Nightmare games test, src/campaign/nightmare-games.test.ts)", () => {
+    expect(spiders.nightmare?.setupCard).toBe("905801");
   });
 
   it("deals The Spider's Glade and 4 copies of Bilbo's Magic Ring (one for each player the cycle seats, 132067:A:1) into the set-aside pile on Normal and Easy", () => {

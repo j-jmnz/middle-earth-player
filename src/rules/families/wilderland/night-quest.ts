@@ -39,6 +39,11 @@ export function mainQuestBarred(state: ScenarioState): boolean {
   return state.phase === "Quest" && state.questStage != null && flagged(state, state.questStage, "cannotBeCurrentQuest");
 }
 
+/** Whether no progress is placed on the current quest now ("no progress can be placed on the current quest this round", 906007:A:1; faq.lasting-effects): the table flag `noProgressOnCurrentQuest` follows the current quest as it changes. With `stageId`, on that main quest stage, which is the current quest while no side quest is; without it, on whatever the current quest is, a side quest too, and the active location's share first as well. */
+export function currentQuestBarred(state: ScenarioState, stageId?: string): boolean {
+  return flagged(state, "table", "noProgressOnCurrentQuest") && (stageId == null || (stageId === state.questStage && currentSideQuest(state) == null));
+}
+
 /** The quest card that is the current quest now: the side quest chosen until the end of the phase, else the main quest card; null in the quest phase when the main quest card is barred and no side quest was chosen. */
 export function currentQuestId(state: ScenarioState): string | null {
   return currentSideQuest(state) ?? (mainQuestBarred(state) ? null : state.questStage);

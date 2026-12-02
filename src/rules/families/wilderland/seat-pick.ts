@@ -19,6 +19,8 @@ export function seatPickMatches(state: ScenarioState, seat: number, spec: PickSp
   }
   // `deckHasCards`: the player's deck holds a card (04106:A:1).
   if (spec.deckHasCards === true && (state.seats[seat]?.deck.length ?? 0) === 0) return false;
+  // `unconscious: false` on a player pick: the player controls a hero that is not unconscious (the poison Travel cost of 905804:A:2 needs a hero that can take poison).
+  if (spec.unconscious === false && !(state.seats[seat]?.heroes ?? []).some((id) => state.cards[id]?.unconscious !== true)) return false;
   // `hasAttachment` with `names` on a player pick: the player controls a hero that has an attachment with one of those titles (the hero with Alcaron's Scroll, 901902:A:2).
   if (spec.hasAttachment?.names != null) {
     const names = spec.hasAttachment.names;

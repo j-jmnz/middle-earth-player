@@ -6,7 +6,7 @@ import { ruleCause } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { takeProgressOff } from "../../core/progress.ts";
 import type { PrintedCard } from "../../core/printed.ts";
-import { updateCard, type ScenarioState } from "../../core/state.ts";
+import { modifierActive, updateCard, type CardInstance, type ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import { pushEffectFrame } from "../../interpret/effect-frames.ts";
@@ -90,4 +90,12 @@ export function askCurrentStage(state: ScenarioState, steps: EngineStep[]): Scen
   if (first == null || stages.length < 2) return marked;
   const choose: Instruction = { verb: "Choose", who: "firstPlayer", options: stages.map((id) => ({ id, instructions: [{ verb: "SetCurrentStage" as const, card: id }] })) };
   return pushEffectFrame(marked, { frame: "forced", sourceId: first, actor: marked.firstPlayer, peril: false, effectId: ARMIES_STAGE_FRAME, instructions: [choose], cancel: null, blockCancel: null, cause: ruleCause("hob.current-quest-stage") }, steps);
+}
+
+/** The Defense the flag `defensePerBareStage` gives an enemy: the amount held for each quest stage in play with no progress, read now (906006:A:2). */
+export function perBareStage(state: ScenarioState, instance: CardInstance, stat: string): number {
+  if (stat !== "defense" || state.modifiers.length === 0) return 0;
+  let per = 0;
+  for (const modifier of state.modifiers) if (modifier.stat === "defensePerBareStage" && modifier.instanceId === instance.id && modifierActive(state, modifier)) per += modifier.amount;
+  return per === 0 ? 0 : per * stagesInPlay(state).filter((id) => stageHasNoProgress(state, id)).length;
 }

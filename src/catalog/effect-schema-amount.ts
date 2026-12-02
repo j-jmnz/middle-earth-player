@@ -163,7 +163,7 @@ export const amountExprSchema = z.strictObject({
   // 145021:A:1). Read by the grey-company family (src/rules/families/grey-company/amounts.ts).
   highestThreat: z.literal(true).optional(),
   playersAtThreat: z.number().int().positive().optional(),
-  // With `stat`: the stat of every card that matches the pick, added up, read live ("X is the total Threat of each engaged enemy", 146026:A:1); with `cost` the printed costs (a card with none counts 0), as the words of 901701:A:2 say them. Read by the black-gate family.
+  // With `stat`: the stat of every card that matches the pick, added up, read live ("X is the total Threat of each engaged enemy", 146026:A:1); with `attachments` the attachments attached to them (905907:A:2); with `cost` the printed costs (a card with none counts 0), as the words of 901701:A:2 say them. Read by the black-gate family.
   totalOf: pickSchema.optional(),
   // The damage tokens on the cards that match, added up ("equal to the total damage on each Ship objective he controls", 12148:A:1; read by the sea family, src/rules/families/sea/swap.ts).
   damageOn: pickSchema.optional(),
@@ -180,6 +180,8 @@ export const amountExprSchema = z.strictObject({
   // The Battle of Lake-town (docs/scenarios/standalone-scenarios/the-battle-of-lake-town.md, The Battle of Lake-town), read by the smaug family: the damage on Lake-town ("X is the amount of damage on Lake-town", 50222:A:2), and the Victory points in the victory display (50203:B:3).
   lakeTownDamage: z.literal(true).optional(),
   victoryDisplay: z.literal(true).optional(),
+  // The poison in play, under every character of every player and in every staging area ("X is the number of poison in play", 905805:A:1; "-1 engagement cost for each poison in play", 905802:A:2; hob.venom-poison). Read by the poison family (src/rules/families/poison/amounts.ts).
+  poisonInPlay: z.literal(true).optional(),
 });
 
 export const amountSchema = z.union([z.number().int(), amountExprSchema]);

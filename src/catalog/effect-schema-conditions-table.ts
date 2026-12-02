@@ -1,0 +1,45 @@
+// Rules: rr.effects (data/rules/entries.json). The conditions that read the round's and the table's progress, the players' hands and the scenario families' own state (circuits, captives, Gollum's guard, poison),
+// split from effect-schema-conditions.ts, whose atom union spreads them.
+import { z } from "zod";
+
+export const tableAtomSchema = z.discriminatedUnion("kind", [
+  // The sole attacker: exactly one character was declared as an attacker in the attack in progress ("declared as the only attacker", 143015:A:3; rr.step-6-8b). Read by the attack family.
+  // The encounter deck placed at least 1 progress on the current quest stage itself as the result of questing, in the quest resolution just made (the Defense keyword, mec112.defense):
+  // progress the active location took does not count (143074:B:2). False while no quest has resolved under Defense. Read by the fortress family.
+  z.strictObject({ kind: z.literal("encounterPlacedOnStage") }),
+  // Some living player has no enemy engaged with them ("if any player is not engaged with an enemy", 143041:A:1). Read by the fortress family.
+  z.strictObject({ kind: z.literal("playerUnengaged") }),
+  // The main quest card has been in play for the whole of the current round: it was in play from Setup or from an earlier round, not revealed in this one ("if the main quest has been in play the entire round", 16014:A:2). Read by the haradrim family.
+  z.strictObject({ kind: z.literal("stageInPlayWholeRound") }),
+  // A location was explored this round, active or in the staging area ("+2 Attack instead if a location was explored this round", 17017:A:2); false unless the table holds the flag `noteExplored`. Read by the haradrim family.
+  z.strictObject({ kind: z.literal("locationExploredThisRound") }),
+  // The player (the actor) raised their threat this round ("+2 Attack instead if you raised your threat this round", 21048:A:2); false unless the table holds the flag `noteThreatRaised`. Read by the mordor family.
+  z.strictObject({ kind: z.literal("raisedThreatThisRound") }),
+  // The players control more locations than the staging area holds, the active location not counted ("more locations under the players' control than in the staging area", 22025:B:3, 22026:B:2). Read by the mordor family.
+  z.strictObject({ kind: z.literal("controlsOutnumberStaging") }),
+  // The source, an enemy in the staging area that holds `engagedByCost`, is considered engaged with each living player now ("City Guard ... is considered to be engaged with each player whose threat is equal to or higher than its engagement cost", 22037:A:3). Read by the mordor family.
+  z.strictObject({ kind: z.literal("engagedByCostWithEach") }),
+  // The players' main quest stage and the Orcs' stage have the same number (`sameStage`), or not (`differentStage`): "While the players are not at the same stage as the Orcs" (17040:A:1; hrd.orcs-area-different-stage); `at`: the Orcs' stage has this number ("if Uruk Chieftain is at stage 2D", 17049:B:2). False in a game with no Orcs' area. Read by the haradrim family.
+  z.strictObject({ kind: z.literal("orcsStage"), is: z.enum(["sameStage", "differentStage"]).optional(), at: z.number().int().positive().optional() }),
+  z.strictObject({ kind: z.literal("circuit"), is: z.enum(["ahead", "sameStage", "racePassed", "raceFailed"]) }), // Challenge of the Wainriders (vom.the-circuit): The Challengers is ahead of The Wainriders, at their stage, or the last racing test passed or failed. Read by the mordor family.
+  // The active location prints a Wizardry line ("If no Wizardry effect is triggered this way", 143062:A:1, read with `not`; false with no active location). Read by the wizardry family.
+  z.strictObject({ kind: z.literal("hasWizardry") }),
+  // The player guarding Gollum may choose a new player now: no card says the guard cannot change and another player is still in the game ("must choose a new player to guard Gollum, if able", 02135:A:1; the option is offered only then, rr.effects). Read by the guardian family.
+  z.strictObject({ kind: z.literal("guardianCanChange") }),
+  // Progress was placed on the current quest card itself this phase, the overflow of an explored active location included ("if no progress was placed on the current quest this phase", 900501:A:4, `is: false`); read from the note the table's `noteQuestProgress` flag keeps (src/rules/families/wizardry/progress.ts).
+  // `min`: and at least that much progress was noted in all ("if 10 or more progress was placed here this phase", 51108:B:3, docs/scenarios/standalone-scenarios/the-woodland-realm.md, The Woodland Realm, reading 14).
+  z.strictObject({ kind: z.literal("questProgressNoted"), is: z.boolean(), min: z.number().int().positive().optional() }),
+  z.strictObject({ kind: z.literal("soleAttacker") }),
+  // The Captives in play (the Uruk-hai's heroes under To Isengard! or held by an enemy; src/rules/families/captives): at least `min` and at most `max` of them, or with `of: "actor"` only the acting seat's ("a seat with no Captive chooses one", 143069:A:1; "if there are no Captives in play", 143022:A:1).
+  z.strictObject({ kind: z.literal("captives"), min: z.number().int().min(0).optional(), max: z.number().int().min(0).optional(), of: z.literal("actor").optional() }),
+  // A Resolution's ChooseOption was answered with `option` (the first player's answer for the group, or any seat's when each player answers): "either each player earns one of the Skill boons ... or one player
+  // earns Beyond All Hope" (143071:B:1). False until the option is chosen. Read by src/rules/families/campaign/resolution.ts.
+  z.strictObject({ kind: z.literal("picked"), name: z.string().min(1), option: z.string().min(1) }),
+  // Some living player's hand holds at least `min` and at most `max` cards: "If any player has 3 or fewer cards in his hand" (143081:B:1, `max: 3`), "3 or more" (`min: 3`).
+  // With `every`: every living player's hand does ("each player holds at least 3 cards", the cost of 144070:B:2 paid by each hand; rr.cost).
+  z.strictObject({ kind: z.literal("anyHand"), min: z.number().int().min(0).optional(), max: z.number().int().min(0).optional(), every: z.literal(true).optional() }),
+  // Each hero the actor controls can be given 1 poison now: none is unconscious and the actor's deck holds a card for each ("give 1 poison to each hero he controls", 905807:A:1; rr.effects). Read by the poison family.
+  z.strictObject({ kind: z.literal("canPoisonAllHeroes") }),
+  // The actor played at least 1 ally from his hand in the Planning phase of this round ("each player who played at least 1 ally this phase", 905904:A:1; rr.play-and-put-into-play). Read by the nightmare family.
+  z.strictObject({ kind: z.literal("playedAllyThisPhase") }),
+]);

@@ -27,6 +27,8 @@ const VERBS = [
 const FLAGS = [
   // On the table until the end of the round: a card revealed this round already took the surge of FirstRevealedSurges.
   "firstRevealedSeen",
+  // On an attacking enemy until the end of the phase: +1 Defense, the amount held, for each quest stage in play with no progress, counted whenever the stat is read ("until the end of the phase, attacking enemy gets +1 Defense for each quest stage with no progress", 906006:A:2; faq.lasting-effects). Read by perBareStage (rules/families/armies/stages.ts).
+  "defensePerBareStage",
 ] as const;
 
 export const manifest = { name: "armies", verbs: VERBS, triggers: [], flags: FLAGS } as const satisfies CatalogFamily;

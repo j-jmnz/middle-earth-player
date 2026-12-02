@@ -15,4 +15,6 @@ export const familyOnlyHandlers = {
   stageInPlayWholeRound: no, locationExploredThisRound: no, raisedThreatThisRound: no, temperature: no, threatAboveWillpower: no, everySeatHasAlly: no, orcsStage: no,
   // The mordor family's hook answers these (families/mordor/outnumber.ts, guard.ts).
   controlsOutnumberStaging: no, engagedByCostWithEach: no, circuit: no,
+  // The poison family's hook answers canPoisonAllHeroes, the nightmare family's playedAllyThisPhase.
+  canPoisonAllHeroes: no, playedAllyThisPhase: no,
 } satisfies Partial<ConditionHandlers>;

@@ -6,6 +6,7 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   readyDiscards: " (each time the hero would ready its controller discards this many cards from the top of his deck, or it does not ready: the refresh phase asks him: yes discards and readies it, and a card effect that would ready it does nothing, he is never made to discard unasked; with too few cards it stays exhausted)",
   excessDiscards: " (each point of its combat damage beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends)",
   // Quest, locations and progress.
+  progressRemovalToSelf: " (each instruction that removes progress from a quest stage places 1 progress on this card instead, whatever the amount)",
   activeThreat: " (while the location is the active location its Threat counts in the staging area's total)",
   progressCap: " (no more than this much progress can be placed on this location each round)",
   progressCapShared: " (all the locations holding it share one limit: no more than this much progress in all can be placed on them each round)",
@@ -112,6 +113,9 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   mustTravel: " (in the travel phase the players cannot decline to travel while a location in the staging area could be traveled to and an active location slot is free)",
   discardLocked: " (no player card effect takes a card out of a discard pile; an encounter card's effect is not stopped)",
   allDiscardsLocked: " (no effect, a player card's or an encounter card's, takes a card out of a discard pile or shuffles a discard pile into a deck)",
+  cannotAdvanceToStage3: " (the choice to advance to stage 3 at stage 2B is not offered; the stage does not advance by itself when this stops holding)",
+  defensePerBareStage: " (the attacking holder gets this much Defense for each quest stage in play with no progress, counted whenever its Defense is read)",
+  noProgressOnCurrentQuest: " (no progress is placed on the current quest, whichever card it is as it changes, and the active location takes none of that progress first)",
   cannotFlipToDaybreak: " (the Time objective does not flip to Daybreak, by any effect or at the end of the round)",
   capturedHeroBottom: " (at Setup the hero set aside at random goes on the bottom of the captured deck, not the top)",
   eliminatedAtEmptyHand: " (a player with no cards in hand is eliminated from the game)",

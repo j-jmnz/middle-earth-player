@@ -9,6 +9,8 @@ import type { ScenarioState } from "../../core/state.ts";
 import { flagged, inPlay, updateCard } from "../../core/state.ts";
 import { cardsUnder, moveCard } from "../../core/zones.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
+import { queueEvent } from "../../windows/queue.ts";
+import { listenerInPlay } from "../nightmare/guards.ts";
 import { removeFromQuest } from "./quest.ts";
 
 /** The poison under the character, in id order. */
@@ -51,7 +53,9 @@ export function makeUnconscious(state: ScenarioState, id: string | null, ctx: Re
   if (!id || !card || card.unconscious === true || !isCharacterInPlay(state, id, ctx)) return state;
   const unpoisoned = discardPoison(state, id, "all");
   steps.push({ kind: "unconscious", targetId: id, cause: currentCause(steps, ruleCause("hob.unconscious-characters")) });
-  return removeFromQuest(updateCard(unpoisoned, id, { unconscious: true, exhausted: true }), id, ctx);
+  const made = removeFromQuest(updateCard(unpoisoned, id, { unconscious: true, exhausted: true }), id, ctx);
+  // "When attached hero becomes unconscious" (905808:A:2): announced only while a card that hears it is in play, so no other game's state holds the event.
+  return card.controller != null && listenerInPlay(made, "becameUnconscious", ctx.effects) ? queueEvent(made, { trigger: "becameUnconscious", seat: card.controller, cardId: id }) : made;
 }
 
 /** ReadyUnconscious: the character is no longer unconscious and is ready. */

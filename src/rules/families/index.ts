@@ -91,6 +91,10 @@ export const SETTLE_ORDER: Readonly<Record<"before" | "after" | "sweep", readonl
 /** Runs a verb a mechanic family adds (src/catalog/families), or returns null when no family owns it. */
 export function runFamilyVerb(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   for (const family of rulesFamilies()) {
+    const instead = family.before?.(state, instruction, focus, ctx, steps);
+    if (instead) return instead;
+  }
+  for (const family of rulesFamilies()) {
     const next = family.run(state, instruction, focus, ctx, steps);
     if (next) return next;
   }
