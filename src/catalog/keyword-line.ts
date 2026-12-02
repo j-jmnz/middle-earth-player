@@ -59,6 +59,12 @@ export function parseKeywordTokens(tokens: readonly string[]): KeywordResult {
       keywords.grapple = `${grapple[1]}${grapple[2] === "threat" ? "Threat" : "QuestPoints"}`;
       continue;
     }
+    // "Grapple (most enemies grappled)" and "Grapple (fewest enemies grappled)" (the Thing in the Depths Nightmare, 905006:A:1, 905007:A:1).
+    const crowd = /^grapple \(\s*(most|fewest) enemies grappled\s*\)$/.exec(lower);
+    if (crowd?.[1]) {
+      keywords.grapple = crowd[1] === "most" ? "mostGrappled" : "fewestGrappled";
+      continue;
+    }
     const numbered = /^([a-z]+) (\d+)$/.exec(lower);
     const key = numbered?.[1] ? NUMBERED[numbered[1]] : undefined;
     if (key && numbered?.[2]) {

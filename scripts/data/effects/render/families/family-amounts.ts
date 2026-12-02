@@ -18,6 +18,7 @@ export function familyAmount(expr: Obj): Made | null {
   if (expr.stagingEnemyThreat === true) return { text: "the total Threat of each enemy in the staging area as the table shows it (no location; an enemy in the staging area counts even when it adds no Threat there, the Champion considered engaged included)", read: ["stagingEnemyThreat"] };
   if (expr.excess === true) return { text: "the damage the attack in progress sent on past its defender", read: ["excess"] };
   if (expr.grappled === true) return { text: "the number of enemies grappled with locations in the staging area", read: ["grappled"] };
+  if (expr.ungrappled === true) return { text: "the number of locations in play (in the staging area or active) with no enemy grappled with them", read: ["ungrappled"] };
   if (expr.islandLeft === true) return { text: "the total Threat of the locations to the left of the active location, in its row on the Island Map", read: ["islandLeft"] };
   if (expr.stormcallerStage === true) return { text: "the stage number of the Stormcaller's current quest stage (0 with no Stormcaller's area)", read: ["stormcallerStage"] };
   if (expr.stagedAlliesCost === true) return { text: "the total printed cost of the allies in the staging area (a card with no printed cost counts 0)", read: ["stagedAlliesCost"] };
@@ -45,6 +46,7 @@ export const FAMILY_AMOUNT_SAMPLES: readonly Obj[] = [
   { excessOf: "subject" },
   { excess: true },
   { grappled: true },
+  { ungrappled: true },
   { islandLeft: true },
   { stormcallerStage: true },
   { stagedAlliesCost: true },

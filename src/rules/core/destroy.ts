@@ -17,6 +17,7 @@ import { announceAllyLeft } from "./ally-left.ts";
 import { indestructible } from "./keyword-flags.ts";
 import { addModifier, modifiedStat } from "./modified-stat.ts";
 import { healingSource } from "../families/mordor/fury.ts";
+import { resourcesRead } from "../families/grapple/values.ts";
 
 // A hero, ally or enemy whose damage reached its hit points: the cards attached to it hear it ("When attached enemy is destroyed", families/attachments/hold.ts), it is
 // destroyed, and Responses and Forced effects hear that a hero or ally (rr.destroy) or an enemy was destroyed. Damage and the sweep below both end this way.
@@ -24,6 +25,8 @@ export function destroyAndAnnounce(state: ScenarioState, instance: CardInstance,
   // Fury (22019:A:2): the enemy heals and keeps playing, and Fury is discarded, instead (inert unless it holds the flag).
   const fury = printed.type === "enemy" ? healingSource(state, instance) : null;
   if (fury) return destroyCard(updateCard(state, instance.id, { damage: 0 }), fury, cards, steps);
+  // "When Corsair Duelist would be defeated, remove 1 resource and all damage from it instead" (905005:A:2): while it counts a resource it loses one and its damage, and is not defeated (inert unless it holds the flag).
+  if (printed.type === "enemy" && flagged(state, instance.id, "resourceInsteadOfDestroyed") && resourcesRead(state, instance.id) > 0) return updateCard(state, instance.id, { damage: 0, resources: instance.resources - 1 });
   let next = state;
   if (printed.type === "enemy" || printed.type === "hero") next = noteHostDefeated(next, instance.id, printed.type === "hero" ? cards : undefined);
   next = destroyCard(next, instance.id, cards, steps, false, true);

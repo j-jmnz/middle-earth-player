@@ -86,6 +86,8 @@ export const amountExprSchema = z.strictObject({
   limit: z.number().int().min(0).optional(),
   // The number of enemies grappled with locations in the staging area ("equal to the number of enemies grappled with locations in the staging area", 12055:A:2; src/rules/families/grapple/values.ts).
   grappled: z.literal(true).optional(),
+  // The locations in play (in the staging area or active) with no enemy grappled with them ("for each location in play that is not grappled", 905008:A:1; src/rules/families/grapple/values.ts).
+  ungrappled: z.literal(true).optional(),
   // The total Threat of the locations to the left of the active location, in its row on the Island Map ("X is the total Threat of all locations to the left of the active location", 12078:A:1; src/rules/families/island/pick.ts).
   islandLeft: z.literal(true).optional(),
   // The most cards that match the pick any one player controls, each player counted from their own side ("X is the number of characters controlled by the player with the most characters", 18023:A:1). Read by the wilderland family.

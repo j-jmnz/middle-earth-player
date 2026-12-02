@@ -16,22 +16,25 @@ import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { effectData, moveEncounter } from "../encounter/moves.ts";
+import { grappledWith } from "./values.ts";
 import type { Focus } from "../index.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
 /** The locations in the staging area the keyword names: the highest or lowest printed Threat or quest points among those there. More than one when they are tied. */
-export function grappleTargets(state: ScenarioState, rule: NonNullable<PrintedCard["keywords"]["grapple"]>, ctx: ReduceContext): string[] {
+export function grappleTargets(state: ScenarioState, rule: NonNullable<PrintedCard["keywords"]["grapple"]>, ctx: ReduceContext, except?: string): string[] {
   const stat = rule.endsWith("Threat") ? "threat" : "questPoints";
   const locations = state.staging.filter((id) => {
     const card = state.cards[id];
     return card != null && printedOf(ctx.cards, card.code).type === "location";
   });
   const value = (id: string): number => {
+    // "Most" and "fewest enemies grappled": the enemies grappled with the location now, the enemy resolving the keyword not counted (it may be grappled with one already, 905001:A:4).
+    if (rule === "mostGrappled" || rule === "fewestGrappled") return grappledWith(state, id).filter((arm) => arm !== except).length;
     const card = state.cards[id];
     return card ? printedStat(printedOf(ctx.cards, card.code), stat, card.face) : 0;
   };
-  const best = locations.reduce<number | null>((found, id) => (found == null ? value(id) : rule.startsWith("highest") ? Math.max(found, value(id)) : Math.min(found, value(id))), null);
+  const best = locations.reduce<number | null>((found, id) => (found == null ? value(id) : rule.startsWith("highest") || rule === "mostGrappled" ? Math.max(found, value(id)) : Math.min(found, value(id))), null);
   return locations.filter((id) => value(id) === best);
 }
 
@@ -53,8 +56,10 @@ export function resolveGrapple(state: ScenarioState, instruction: Verb<"ResolveG
   const enemy = id ? state.cards[id] : undefined;
   const printed = enemy ? printedOf(ctx.cards, enemy.code) : null;
   const rule = printed?.keywords.grapple ?? null;
-  if (!id || !enemy || printed?.type !== "enemy" || rule == null || enemy.zone === "grappled") return state;
-  const targets = grappleTargets(state, rule, ctx);
+  if (!id || !enemy || printed?.type !== "enemy" || rule == null) return state;
+  // An enemy that is grappled already resolves the keyword again only when the effect says so ("resolve the grapple keyword on each Tentacle enemy in play", 905001:A:4): it moves to the location the keyword names now.
+  if (enemy.zone === "grappled" && instruction.again !== true) return state;
+  const targets = grappleTargets(state, rule, ctx, id);
   if (targets.length === 0) return enemy.zone === "staging" ? state : moveEncounter(state, id, "staging", state.firstPlayer, ctx, steps);
   const chosen = focus.chosen && targets.includes(focus.chosen) ? focus.chosen : targets.length === 1 ? targets[0] : undefined;
   if (!chosen) {
@@ -63,5 +68,18 @@ export function resolveGrapple(state: ScenarioState, instruction: Verb<"ResolveG
     return askTarget(state, { instruction: { ...instruction, card: id }, seat: state.firstPlayer, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, targets);
   }
   steps.push({ kind: "grapple", enemyId: id, locationId: chosen });
+  // Moving from one location to another is no detach: the enemy stays grappled, its host changes (905001:A:4).
+  if (enemy.zone === "grappled") return updateCard(state, id, { host: chosen });
   return updateCard(moveCard(state, id, { zone: "grappled", locationId: chosen }), id, { face: "down", controller: null, exhausted: false });
+}
+
+/** ResolveGrappleEach: the Grapple keyword resolves on each enemy in play with the Trait (engaged, in the staging area or grappled already), in the order the first player chooses (rr.priority-of-simultaneous-resolution): each resolution waits in a frame of its own so a tie is asked there. */
+export function resolveGrappleEach(state: ScenarioState, instruction: Verb<"ResolveGrappleEach">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const rest = instruction.rest ?? Object.values(state.cards).filter((card) => (card.zone === "engaged" || card.zone === "staging" || card.zone === "grappled") && printedOf(ctx.cards, card.code).type === "enemy" && printedOf(ctx.cards, card.code).keywords.grapple != null && printedOf(ctx.cards, card.code).traits.includes(instruction.trait)).map((card) => card.id);
+  if (rest.length === 0) return state;
+  const chosen = instruction.rest != null && focus.chosen && rest.includes(focus.chosen) ? focus.chosen : rest.length === 1 ? rest[0] : undefined;
+  if (!chosen) return askTarget(state, { instruction: { ...instruction, rest }, seat: state.firstPlayer, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, rest);
+  const later = rest.filter((id) => id !== chosen);
+  const items: Instruction[] = [{ verb: "ResolveGrapple", card: chosen, again: true }, ...(later.length > 0 ? [{ verb: "ResolveGrappleEach" as const, trait: instruction.trait, rest: later }] : [])];
+  return pushEffectFrame(state, { frame: "forced", sourceId: chosen, actor: state.firstPlayer, peril: false, effectId: `${state.cards[chosen]?.code ?? ""}:grapple`, instructions: items, eventSeat: focus.seat, cancel: null, blockCancel: null, cause: ruleCause("dcce.grapple") }, steps);
 }

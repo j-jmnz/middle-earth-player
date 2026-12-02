@@ -8,6 +8,7 @@ import { printedOf } from "../../core/printed.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { shownSide } from "../dreamchaser/faces.ts";
 import type { ScenarioState } from "../../core/state.ts";
+import { flagged } from "../../core/state.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import { isElite } from "../sea/routes.ts";
 
@@ -46,7 +47,24 @@ export function grappledWith(state: ScenarioState, locationId: string): readonly
 
 /** The Threat the location's grappled enemies add to it (2 each). */
 export function grappleThreat(state: ScenarioState, locationId: string): number {
-  return grappledWith(state, locationId).length * GRAPPLE_THREAT;
+  const arms = grappledWith(state, locationId).length;
+  return arms === 0 ? 0 : arms * (flagged(state, locationId, "grappleThreatThree") ? 3 : GRAPPLE_THREAT);
+}
+
+/** The locations in play (the staging area and the active location) with no enemy grappled with them (`ungrappled` amount: "for each location in play that is not grappled", 905008:A:1). */
+export function ungrappledCount(state: ScenarioState, ctx: ReduceContext): number {
+  return Object.values(state.cards).filter((card) => (card.zone === "staging" || card.zone === "activeLocation" || card.zone === "secondActiveLocation") && printedOf(ctx.cards, card.code).type === "location" && grappledWith(state, card.id).length === 0).length;
+}
+
+/** The `grappledSelf` condition: an enemy is grappled with the source location ("While Captain's Quarters is grappled", 905002:A:1). */
+export function grappledSelfHolds(state: ScenarioState, sourceId: string | null): boolean {
+  return sourceId != null && grappledWith(state, sourceId).length > 0;
+}
+
+/** The resource tokens a card counts as holding: none while it is considered to have no resources (flag `noResourcesRead`), else its tokens (905002:A:1). */
+export function resourcesRead(state: ScenarioState, id: string): number {
+  const card = state.cards[id];
+  return card == null || flagged(state, id, "noResourcesRead") ? 0 : card.resources;
 }
 
 /** Every enemy grappled with a location in the staging area (`grappled` amount). */
@@ -67,7 +85,7 @@ export function locationThreatHolds(state: ScenarioState, condition: Extract<Con
 
 /** The `resourcesOn` amount: the resource tokens on the cards that match, added up, or with `most` the most on any one of them. */
 export function resourcesOnMatching(state: ScenarioState, pick: PickSpec, scope: AmountScope, ctx: ReduceContext, most = false): number {
-  const held = pickCandidates(state, pick, scope.actor, [], scope.sourceId, ctx, undefined, undefined, true).map((id) => state.cards[id]?.resources ?? 0);
+  const held = pickCandidates(state, pick, scope.actor, [], scope.sourceId, ctx, undefined, undefined, true).map((id) => resourcesRead(state, id));
   return most ? Math.max(0, ...held) : held.reduce((sum, count) => sum + count, 0);
 }
 

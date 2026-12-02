@@ -17,7 +17,11 @@ const VERBS = [
   // "Immediately attach that enemy facedown to the location in the staging area specified in parentheses" (dcce.grapple): the source enemy (or the last picked card) with the Grapple keyword
   // attaches to the staging-area location the keyword names, the first player choosing among those tied; with no location in the staging area it is added to the staging area. Resolved by a
   // revealed enemy as it is revealed, and by "resolve the Grapple keyword" (12053:A:3, 12054:A:3). `card` is engine use: the enemy to resolve for (a card the effect discarded).
-  verbFlags(z.strictObject({ verb: z.literal("ResolveGrapple"), target: z.enum(["self", "picked"]).optional(), card: z.string().min(1).optional(), ...when }), { runsInFrame: true }),
+  // `again`: an enemy that is grappled already resolves it too and moves to the location the keyword names now (engine use of ResolveGrappleEach).
+  verbFlags(z.strictObject({ verb: z.literal("ResolveGrapple"), target: z.enum(["self", "picked"]).optional(), card: z.string().min(1).optional(), again: z.literal(true).optional(), ...when }), { runsInFrame: true }),
+  // "Resolve the grapple keyword on each Tentacle enemy in play" (905001:A:4, Nightmare): each enemy with the Trait and a Grapple keyword, engaged, in the staging area or grappled already, resolves it, one after the other in the order the first player
+  // chooses. `rest` is engine use: the enemies still to resolve.
+  verbFlags(z.strictObject({ verb: z.literal("ResolveGrappleEach"), trait: z.string().min(1), rest: z.array(z.string().min(1)).optional(), ...when }), { runsInFrame: true }),
   // "Discard the top 3 cards of the encounter deck. Resolve the Grapple keyword on each enemy discarded by this effect." (12055:A:1): `count` cards; each enemy among them resolves its keyword,
   // in the order discarded.
   z.strictObject({ verb: z.literal("DiscardTopGrapple"), count: positiveAmountSchema, ...when }),
@@ -76,6 +80,12 @@ const FLAGS = [
   "travelOverActive",
   // On a location: each player must exhaust a character they control to travel there ("each other Deck location in play gains: Travel: Each player must exhaust a character he controls", 12044:A:1).
   "travelExhaust",
+  // On a location: each enemy grappled with it adds 3 Threat to it instead of 2 ("each enemy grappled with each Deck location adds 3 Threat instead of 2", 905003:A:1). Two holders do not add: the number is 3 or 2.
+  "grappleThreatThree",
+  // On a card: every count and cost reads 0 resources on it while the flag holds; the tokens stay ("Raider characters are considered to have no resources", 905002:A:1).
+  "noResourcesRead",
+  // On an enemy: when it would be defeated and it has a resource, it loses 1 resource and all its damage instead ("When Corsair Duelist would be defeated, remove 1 resource and all damage from it instead", 905005:A:2).
+  "resourceInsteadOfDestroyed",
 ] as const;
 
 export const manifest = { name: "grapple", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

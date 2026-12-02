@@ -114,13 +114,14 @@ describe("parseKeywordTokens", () => {
     expect(parseKeywordTokens(["Grapple (lowest printed Threat)."]).keywords).toEqual({ grapple: "lowestThreat" });
     expect(parseKeywordTokens(["Surge. Grapple ( highest printed quest points )"]).keywords).toEqual({ surge: true, grapple: "highestQuestPoints" });
     expect(parseKeywordTokens(["Grapple ( lowest printed quest points )."]).keywords).toEqual({ grapple: "lowestQuestPoints" });
-    // The Nightmare arm's criterion is not a printed Threat or quest points: it stays unread.
-    expect(parseKeywordTokens(["Grapple (fewest enemies grappled)."])).toEqual({ keywords: {}, unknown: ["Grapple (fewest enemies grappled)"] });
+    // The Nightmare arms' criteria count the enemies grappled with each location (905006:A:1, 905007:A:1).
+    expect(parseKeywordTokens(["Grapple (fewest enemies grappled)."]).keywords).toEqual({ grapple: "fewestGrappled" });
+    expect(parseKeywordTokens(["Grapple (most enemies grappled)."]).keywords).toEqual({ grapple: "mostGrappled" });
   });
 
-  it("the arms of The Thing in the Depths carry the keyword, and no other card of the scenario does", () => {
+  it("the arms of The Thing in the Depths and its Nightmare deck carry the keyword, and no other card does", () => {
     const grapples = [...cards.values()].filter((card) => card.keywords?.grapple != null).map((card) => [card.code, card.keywords?.grapple]);
-    expect(grapples).toEqual([["12051", "lowestThreat"], ["12052", "highestQuestPoints"], ["12053", "highestThreat"], ["12054", "lowestQuestPoints"]]);
+    expect(grapples).toEqual([["905006", "mostGrappled"], ["905007", "fewestGrappled"], ["12051", "lowestThreat"], ["12052", "highestQuestPoints"], ["12053", "highestThreat"], ["12054", "lowestQuestPoints"]]);
   });
 
   it("splits two keywords joined in one entry", () => {

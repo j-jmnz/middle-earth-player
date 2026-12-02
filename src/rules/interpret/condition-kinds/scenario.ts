@@ -1,6 +1,6 @@
 // Conditions a family or a scenario box reads from its own state: objectives, the prisoner, the island, side quests, the campaign, the burden deck, the Stormcaller, the Havens Burn and the heading.
 import { encounterHolds, underBurnHolds } from "../../families/aflame/values.ts";
-import { locationThreatHolds } from "../../families/grapple/values.ts";
+import { grappledSelfHolds, locationThreatHolds } from "../../families/grapple/values.ts";
 import { islandHolds } from "../../families/island/pick.ts";
 import { freeOfEncounters } from "../../families/objectives/index.ts";
 import { controlledByPlayers } from "../../families/objectives/control.ts";
@@ -39,4 +39,5 @@ export const scenarioHandlers = {
   underBurn: (state, condition, _scope, ctx) => underBurnHolds(state, condition, ctx),
   corsairHas: (state) => corsairHolds(state),
   locationThreat: (state, condition, _scope, ctx) => locationThreatHolds(state, condition, ctx),
+  grappledSelf: (state, _condition, scope) => grappledSelfHolds(state, scope.sourceId),
 } satisfies Partial<ConditionHandlers>;
