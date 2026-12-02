@@ -230,7 +230,7 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if not (there is a ally (any player controls) controlled by the first player to choose): this card gains surge (one more encounter card is revealed when it has been resolved)
     - one card among ally (any player controls) controlled by the first player is chosen with the game's seed and becomes the picked card; with none nothing is picked and nobody is asked
-    - then, if there is a ally (any player controls) controlled by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): choose hero (any player controls) chosen by the first player, controlled by the first player [also {"assassinated":true}]
+    - then, if there is a ally (any player controls) controlled by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): choose hero (any player controls) chosen by the first player, that is the hero Assassination is attached to, whoever controls it (a hero of the first player when none carries it)
     - then, if there is a ally (any player controls) controlled by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): deal attack of the card picked before damage to the picked card
     - then, if there is a ally (any player controls) controlled by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the card picked before
 
@@ -345,17 +345,17 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
   902201:forced:1: Forced after an enemy is destroyed (heard about enemy (any player controls))
     only if any of: (the players are on stage 1) or (the players are on stage 2)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - [json ShuffleIntoUnderworld {"verb":"ShuffleIntoUnderworld","card":"subject"}]
+    - the card the event is about goes facedown into the underworld deck, out of play: it leaves play, so its damage, its tokens and its attachments leave with it; then the underworld deck is shuffled once with the game's seed; with no such card nothing happens
 
 902201:A:4 (front): Forced: At the beginning of the refresh phase, if there is a Clue card in the staging area, shuffle it back into the underworld deck.
   902201:forced:2: Forced when a phase begins
     only if all of: (it is the Refresh phase) and (the players are on stage 1) and (there is a Clue objective (any player controls) in the staging area only to choose)
     who acts: the acting player is the first player (a phase has no player of its own)
-    - [json ShuffleIntoUnderworld {"verb":"ShuffleIntoUnderworld","pick":{"type":"objective","control":"any","trait":"Clue","stagingOnly":true}}]
+    - each card among Clue objective (any player controls) in the staging area only goes facedown into the underworld deck, out of play: it leaves play, so its damage, its tokens and its attachments leave with it; then the underworld deck is shuffled once with the game's seed; with no such card nothing happens
   902201:forced:3: Forced when a phase begins
     only if all of: (it is the Refresh phase) and (the players are on stage 2) and (there is a Clue objective (any player controls) in the staging area only to choose)
     who acts: the acting player is the first player (a phase has no player of its own)
-    - [json ShuffleIntoUnderworld {"verb":"ShuffleIntoUnderworld","pick":{"type":"objective","control":"any","trait":"Clue","stagingOnly":true}}]
+    - each card among Clue objective (any player controls) in the staging area only goes facedown into the underworld deck, out of play: it leaves play, so its damage, its tokens and its attachments leave with it; then the underworld deck is shuffled once with the game's seed; with no such card nothing happens
 
 902201:B:1 (back): Begin with the standard quest deck and encounter deck for The Steward's Fear scenario.
   (inert: the engine applies it by rule, no record)
@@ -385,7 +385,7 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
 
 902202:A:1 (front): Rise to Power contributes X Threat to the staging area during the quest phase, where X is the number of resources on it.
   902202:constant:1: Constant
-    only if this card is in the staging area
+    only if all of: (this card is in the staging area) and (it is the Quest phase)
     - this card: stat threat resources of this card, while this card is in play
 
 902202:A:2 (front): Forced: At the end of the round, place 2 resources on Rise to Power.
@@ -417,17 +417,17 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
   902204:forced:1: Forced at the end of the phase
     only if all of: (it is the Combat phase) and (the players are on stage 1)
     who acts: the acting player is the first player (a phase has no player of its own)
-    - [json StackUnderActive {"verb":"StackUnderActive"}]
+    - this card goes facedown under the active location, out of play (its damage, tokens and attachments leave with it); when that location leaves play it is revealed again as a card of the stack and added to the staging area; with no active location nothing happens
   902204:forced:2: Forced at the end of the phase
     only if all of: (it is the Combat phase) and (the players are on stage 2)
     who acts: the acting player is the first player (a phase has no player of its own)
-    - [json StackUnderActive {"verb":"StackUnderActive"}]
+    - this card goes facedown under the active location, out of play (its damage, tokens and attachments leave with it); when that location leaves play it is revealed again as a card of the stack and added to the staging area; with no active location nothing happens
 
 ## 902205 Faithless Conspirator
 
 902205:A:1 (front): If the active location has at least 1 facedown card underneath it, Faithless Conspirator cannot take damage.
   902205:constant:1: Constant
-    only if there is a location (any player controls) that is the active location [also {"stacked":true}] to choose
+    only if there is a location (any player controls) with a facedown card underneath it (an Underworld stack card or a card placed there), that is the active location to choose
     - this card: stat cannotTakeDamage 1, while this card is in play
 
 902205:A:2 (shadow): Shadow: Return attacking enemy to the staging area after this attack.
@@ -451,9 +451,7 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - place 1 resource tokens on this card
-    - [json RevealRemoved {"verb":"RevealRemoved","trait":"Plot","when":{"kind":"not","condition":{"kind":"less","left":{"stat":"resources","of":"self"},"right":4}}}]
-    - then, if not (resources of this card is less than 4) (checked when this step runs, after the steps above; not tied to whether they did anything): remove all the progress from this card
-    - then, if not (resources of this card is less than 4) (checked when this step runs, after the steps above; not tied to whether they did anything): up to resources of this card resource token(s) come off this card
+    - then, if not (resources of this card is less than 4) (checked when this step runs, after the steps above; not tied to whether they did anything): every progress and resource token comes off this card first, even when no card is left to reveal; then one card with the Trait Plot among the cards removed from the game, chosen with the game's seed, is revealed by the actor as an encounter card (its When Revealed effects, Surge and Doomed resolve) and so added to the staging area; with none left nothing is revealed
 
 ## 902207 Rath Celerdain
 
@@ -461,7 +459,7 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
   902207:forced:1: Forced when a phase begins
     only if all of: (it is the Encounter phase) and (this card is in the staging area)
     who acts: the acting player is the first player (a phase has no player of its own)
-    - the top card of the underworld deck is revealed in full (its When Revealed effects, Surge and Doomed resolve) and added to the staging area; with the deck empty nothing happens [also {"discardType":"objective"}]
+    - the top card of the underworld deck is revealed in full (its When Revealed effects, Surge and Doomed resolve) and added to the staging area; a card of the type objective is placed in the encounter discard pile instead; with the deck empty nothing happens
 
 ## 902208 Arched Tunnel
 
@@ -476,7 +474,7 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
 902208:A:2 (front): Travel: Reveal all facedown cards underneath Arched Tunnel, one at a time. Then, place the top card of the underworld deck facedown underneath Arched Tunnel, if able.
   902208:travel:1: Travel
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - [json RevealStackUnder {"verb":"RevealStackUnder"}]
+    - each facedown card under this card is revealed in full by the actor, one at a time (the first one first, each resolving before the next starts: its When Revealed effects, Surge and Doomed) and so added to the staging area; with none nothing happens
     - the top 1 card(s) of the underworld deck (fewer when fewer remain, none when it is empty) are stacked facedown under this location (self), out of play; when that location leaves play (any location, explored or not, set by the family's settle sweep), the cards under it are revealed one at a time by the first player (the staging steps: keywords, When Revealed, effects that hear a reveal) and added to the staging area
 
 ## 902209 False Accusations
@@ -495,7 +493,7 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
     who acts: the acting player is the defending player (the player the attack is against)
     - when the attack in progress ends:
       - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
-      - the players make engagement checks against each enemy in the staging area, outside the encounter phase: in player order each engages the enemy of the highest engagement cost at or below their threat, pass after pass until a pass engages none [also {"only":"source"}]
+      - this enemy alone makes an engagement check against each player in turn, outside the encounter phase, starting with the first player: the first player whose threat is at least its engagement cost is engaged by it, and the checks stop there
 
 ## 902210 The Cabal's Champion
 
@@ -519,4 +517,4 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
     - its host: stat defense 1, while this card is in play
     - its host: stat hitPoints 2, while this card is in play
 
-(rendered pieces: 296 by template, 11 as JSON)
+(rendered pieces: 305 by template, 0 as JSON)

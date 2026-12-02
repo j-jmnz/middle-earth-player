@@ -325,7 +325,7 @@ Scenario piles that place cards with no record (staging: 21014 River Running; qu
 
 21075:B:2 (back): Add +1 Threat to the total threat in the staging area for each resource token on Easterling Pursuit.
   21075:constant:2: Constant
-    - the table: stat moreStagingThreat resources of "Easterling Pursuit", while this card is in play
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) resources of "Easterling Pursuit", while this card is in play
 
 ## 21076 The Crossing of Araw
 (the scenario deals it into the quest pile; the piles place it, no record does)

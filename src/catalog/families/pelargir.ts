@@ -133,8 +133,8 @@ const VERBS = [
   // Nothing happens with no active location.
   z.strictObject({ verb: z.literal("StackUnderActive"), card: cardRefSchema.optional(), ...when }),
   // "Reveal at random one of the Plot cards removed from the game during setup. Add that card to the staging area" (902206:A:2): one card at random (the game's seed) among the removed-from-game cards with the Trait is revealed by the actor as an encounter card (rr.reveal, faq.reveal-and-add).
-  // Nothing happens with none.
-  z.strictObject({ verb: z.literal("RevealRemoved"), trait: z.string().min(1), ...when }),
+  // Nothing happens with none. `clearsSource`: every token (progress and resource) comes off the source card first, whether or not a card is left to reveal ("remove all tokens from it and reveal ...": the tokens go before the reveal, and the 4-token check is read once, before them).
+  z.strictObject({ verb: z.literal("RevealRemoved"), trait: z.string().min(1), clearsSource: z.literal(true).optional(), ...when }),
   // "Reveal all facedown cards underneath Arched Tunnel, one at a time" (902208:A:2): each facedown card under the source is revealed by the actor in full as an encounter card (the first one first) and so added to the staging area. Nothing happens with none.
   z.strictObject({ verb: z.literal("RevealStackUnder"), ...when }),
   // "Each player must trigger the prowl keyword on each enemy engaged with him, as if that enemy had just been revealed from the encounter deck" (902308:A:1; ats.prowl): the actor resolves the Prowl of each enemy engaged with him, one after the other, as the enemy's own Prowl record does

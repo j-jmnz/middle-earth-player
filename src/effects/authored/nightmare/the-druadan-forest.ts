@@ -8,6 +8,9 @@ const DRU_BURI_DRU = "902302";
 const WOSE: PickSpec = { type: "enemy", control: "any", trait: "Wose", staging: true };
 const ANY_HERO: PickSpec = { type: "hero", control: "any" };
 const NO_RESOURCES: PickSpec = { ...ANY_HERO, hasResources: false };
+const STONEWAIN: PickSpec = { type: "location", control: "any", staging: true, names: ["Stonewain Valley"], who: "firstPlayer" };
+const EARLIER_STONEWAIN: PickSpec = { ...STONEWAIN, earlierCopy: true };
+const FIRST_COPY: Condition = { kind: "not", condition: { kind: "canPick", pick: EARLIER_STONEWAIN } };
 const STAGE_2: Condition = { kind: "matches", card: "subject", pick: { type: "card", control: "any", names: ["An Untimely End"] } };
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
@@ -49,7 +52,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "902303:constant:1", cardCode: "902303", lines: ["902303:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "barsResourcelessHeroes", amount: 1, until: "whileSourceInPlay", target: "self" }] },
 
   // 902304 Drúadan Stalker (Archery 3 is its keyword). A:2: to engage it optionally a player spends 2 resources. A:3 (Shadow): the attacker gets +X Attack, X its Prowl value.
+  // The flag bars the engagement while the player's heroes hold fewer than 2 resources (the pelargir family's optional-engagement hook); the Forced record takes the payment, the player choosing the heroes, as a spend that Stonewain Valley and the other spend triggers hear.
   { id: "902304:constant:1", cardCode: "902304", lines: ["902304:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "optionalEngageResources", amount: 2, until: "whileSourceInPlay", target: "self" }] },
+  { id: "902304:forced:1", cardCode: "902304", lines: ["902304:A:2"], timing: "forced", trigger: "optionallyEngaged", subject: "self", instructions: [{ verb: "SpendResources", amount: 2 }] },
   { id: "902304:shadow:1", cardCode: "902304", lines: ["902304:A:3"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: { prowl: "attacker" }, until: "endOfAttack", target: "attacker" }] },
 
   // 902305 Devil's Mirk (Immune to player card effects is its keyword). A:2: no character is healed while it is in the staging area. A:3: each Wose enemy gets +2 Defense while it is the active location.
@@ -75,8 +80,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
       timing: "forced",
       trigger,
       eventSeat: "you",
+      // Two copies: the first copy in the staging area answers for both, and the first player chooses a copy for each resource (the other copy sees an earlier one and does nothing).
       condition: { kind: "sourceIn", zone: "staging" },
-      instructions: [{ verb: "PlaceResourceTokens", amount: { x: true }, on: "self" }],
+      instructions: [{ verb: "Repeat", times: { x: true }, instructions: [{ verb: "Pick", pick: STONEWAIN, when: FIRST_COPY }, { verb: "PlaceResourceTokens", amount: 1, on: "picked", when: FIRST_COPY }] }],
     }),
   ),
   { id: "902307:constant:1", cardCode: "902307", lines: ["902307:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { stat: "resources", of: "self" }, until: "whileSourceInPlay", target: "self" }] },
@@ -88,7 +94,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["902308:A:1"],
     timing: "whenRevealed",
     instructions: [
-      { verb: "GainSurge", when: { kind: "not", condition: { kind: "canPick", pick: { type: "enemy", control: "any", trait: "Wose", engaged: "you" } } } },
+      { verb: "GainSurge", when: { kind: "not", condition: { kind: "canPick", pick: { type: "enemy", control: "any", trait: "Wose" } } } },
       { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "TriggerProwl" }, { verb: "Each", pick: { type: "enemy", control: "you", trait: "Wose", engaged: "you" }, instructions: [{ verb: "ReturnToStaging", target: { kind: "picked" } }] }] },
     ],
   },

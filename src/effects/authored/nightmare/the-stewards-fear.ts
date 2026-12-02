@@ -57,7 +57,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   ),
 
   // 902202 Rise to Power (Plot objective). A:1: it adds its resource tokens to the Threat of the staging area. A:2: 2 resource tokens at the end of the round.
-  { id: "902202:constant:1", cardCode: RISE_TO_POWER, lines: ["902202:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "threat", amount: { stat: "resources", of: "self" }, until: "whileSourceInPlay", target: "self" }] },
+  { id: "902202:constant:1", cardCode: RISE_TO_POWER, lines: ["902202:A:1"], timing: "constant", condition: { kind: "all", conditions: [IN_STAGING, { kind: "phase", is: "Quest" }] }, instructions: [{ verb: "ModifyStat", stat: "threat", amount: { stat: "resources", of: "self" }, until: "whileSourceInPlay", target: "self" }] },
   { id: "902202:forced:1", cardCode: RISE_TO_POWER, lines: ["902202:A:2"], timing: "forced", trigger: "endOfRound", instructions: [{ verb: "PlaceResourceTokens", amount: 2, on: "self" }] },
 
   // 902203 Assassination (Plot objective). When revealed it attaches to the hero with the highest threat cost and counts as a Plot attachment: each enemy gets +1 Attack, the hero cannot be healed, the damage of undefended attacks and A Knife in the Back goes to it (the pelargir family's
@@ -100,9 +100,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     trigger: "endOfRound",
     instructions: [
       { verb: "PlaceResourceTokens", amount: 1, on: "self" },
-      { verb: "RevealRemoved", trait: "Plot", when: AT_FOUR_RESOURCES },
-      { verb: "RemoveAllProgress", target: "self", when: AT_FOUR_RESOURCES },
-      { verb: "RemoveResourceTokens", on: "self", amount: { stat: "resources", of: "self" }, when: AT_FOUR_RESOURCES },
+      { verb: "RevealRemoved", trait: "Plot", clearsSource: true, when: AT_FOUR_RESOURCES },
     ],
   },
 

@@ -198,7 +198,7 @@ Scenario piles that place cards with no record (staging: 22015 Contested Square;
 
 22022:A:1 (front): When Revealed: Until the end of the phase, add X Threat to the staging area, where X is 1 more than the number of locations the players control.
   22022:whenRevealed:1: When revealed
-    - the table: stat moreStagingThreat the number of location (any player controls) that lies in a player's play area (a location the first player took control of, not one in the staging area or active) + 1, until the end of the phase
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) the number of location (any player controls) that lies in a player's play area (a location the first player took control of, not one in the staging area or active) + 1, until the end of the phase
 
 22022:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, return the highest Threat location you control to the staging area.
   22022:shadow:1: Shadow

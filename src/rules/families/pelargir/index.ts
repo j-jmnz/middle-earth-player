@@ -150,7 +150,7 @@ export const manifest: RulesFamily = {
   deckReset: { hold: inOwnSurgeChain },
   settle: { sweep: (state, ctx, steps) => captainKept(hiddenSweep(alcaronLoss(advanceWithoutVillagers(progressesToVictory(releaseUnderworldStacks(controlSweep(sieges(state, ctx, steps), ctx, steps), ctx, steps), ctx, steps), ctx, steps), ctx), ctx, steps), ctx, steps) },
   travel: { unpayable: (state, instruction, ctx, locationId) => eachPlayerSpendsUnpayable(state, instruction, ctx, locationId) || takeHiddenUnpayable(state, instruction), reach: controlledTravelReach, cost: controlledTravelCost, second: towerSecond },
-  pick: (state, id, spec) => pelargirPickMatches(state, id, spec),
+  pick: (state, id, spec, at) => pelargirPickMatches(state, id, spec, at),
   amount: (state, amount, scope, ctx) => archeryOfAmount(state, amount, scope, ctx) ?? hiddenAmount(state, amount, scope) ?? prowlAmount(state, amount, scope, ctx),
   optionalEngage: (state, enemyId, seat) => engageUnpayable(state, enemyId, seat),
   combat: {

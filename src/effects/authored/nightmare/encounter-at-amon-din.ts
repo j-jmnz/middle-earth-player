@@ -10,6 +10,7 @@ const RESCUED_TOKENS: Amount = { stat: "resources", ofNamed: "Rescued Villagers"
 const DEAD_TOKENS: Amount = { stat: "damage", ofNamed: "Dead Villagers" };
 // A villager token can be discarded from Rescued Villagers (at least 1, or 2 for a card that asks for two).
 const HAS_TOKENS = (amount: number): Condition => ({ kind: "less", left: amount - 1, right: RESCUED_TOKENS });
+const CAN_SEARCH: Condition = { kind: "encounterHas", piles: "deckAndDiscard", cardType: "enemy" };
 const PLACE_DEAD = (amount: number) => ({ verb: "PlaceDamageOn" as const, code: DEAD, amount });
 const DISCARD_VILLAGER = (amount: number) => ({ verb: "DiscardVillagerTokens" as const, from: FROM_RESCUED, amount });
 // "If this attack destroys an ally": the defender is an ally that is out of play now (the X marks that the attack destroyed a character).
@@ -64,10 +65,10 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
   { id: "902403:shadow:1", cardCode: "902403", lines: ["902403:A:2"], timing: "shadow", instructions: [{ verb: "DealShadowTo", target: "attacker", times: { stat: "resources", of: "activeLocation" } }] },
 
-  // 902404 Besieged Homestead. A:1: Villagers 2. A:2: progress placed on a location in the staging area discards 1 villager token from that location. A:3 (Travel): the first player searches the encounter deck for an enemy, reveals it and puts it into play engaged with him; the deck is shuffled.
+  // 902404 Besieged Homestead. A:1: Villagers 2. A:2: progress placed on a location in the staging area discards 1 villager token from that location. A:3 (Travel): the first player searches the encounter deck for an enemy, reveals it and puts it into play engaged with him; the deck is shuffled. The search is a Travel cost: with no enemy in the encounter deck the players cannot travel here (rr.travel).
   ...VILLAGERS("902404", "902404:A:1", 2),
   { id: "902404:forced:3", cardCode: "902404", lines: ["902404:A:2"], timing: "forced", trigger: "progressPlaced", subject: { ...ANY_LOCATION, stagingOnly: true }, instructions: [{ verb: "DiscardVillagerTokens", from: "subject", amount: 1 }] },
-  { id: "902404:travel:1", cardCode: "902404", lines: ["902404:A:3"], timing: "travel", instructions: [{ verb: "SearchReveal", type: "enemy", who: "actor", to: "engaged", deckOnly: true }, { verb: "ShuffleEncounterDeck" }] },
+  { id: "902404:travel:1", cardCode: "902404", lines: ["902404:A:3"], timing: "travel", instructions: [{ verb: "SearchReveal", type: "enemy", who: "actor", to: "engaged", deckOnly: true, cost: true }, { verb: "ShuffleEncounterDeck" }] },
 
   // 902405 Overrun Village. A:1: Villagers 2. A:2: in the staging area, 1 villager token leaves it after an enemy engages a player. A:3 (Travel): 1 damage token on Dead Villagers.
   ...VILLAGERS("902405", "902405:A:1", 2),
@@ -85,7 +86,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   },
 
   // 902407 Run for your Lives!. A:1: 1 villager token is discarded from Rescued Villagers, then X damage is assigned among the characters in play, X the damage tokens on Dead Villagers (read after the discard puts one there). A:2 (Shadow): discard 1 villager token or the attack is undefended.
-  { id: "902407:whenRevealed:1", cardCode: "902407", lines: ["902407:A:1"], timing: "whenRevealed", instructions: [DISCARD_VILLAGER(1), { verb: "AssignDamage", amount: DEAD_TOKENS, pick: { type: "character", control: "any" } }] },
+  { id: "902407:whenRevealed:1", cardCode: "902407", lines: ["902407:A:1"], timing: "whenRevealed", instructions: [DISCARD_VILLAGER(1), { verb: "ForEachPlayer", order: "firstFirst", limit: 1, instructions: [{ verb: "AssignDamage", amount: DEAD_TOKENS, pick: { type: "character", control: "any" } }] }] },
   {
     id: "902407:shadow:1",
     cardCode: "902407",
@@ -94,14 +95,14 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [{ verb: "Choose", who: "actor", options: [{ id: "discard", requires: HAS_TOKENS(1), instructions: [DISCARD_VILLAGER(1)] }, { id: "undefended", instructions: [{ verb: "ConsiderUndefended" }] }] }],
   },
 
-  // 902408 Save Us!. A:1: each player discards 2 villager tokens from Rescued Villagers or searches the encounter deck and its discard pile for an enemy and reveals it (staged); the deck is shuffled. A:2 (Shadow): the attacker gets +1 Attack and another shadow card.
+  // 902408 Save Us!. A:1: each player discards 2 villager tokens from Rescued Villagers or searches the encounter deck and its discard pile for an enemy and reveals it (staged); a player who can do neither in full discards the tokens that remain (FAQ 1.44); the deck is shuffled. A:2 (Shadow): the attacker gets +1 Attack and another shadow card.
   {
     id: "902408:whenRevealed:1",
     cardCode: "902408",
     lines: ["902408:A:1"],
     timing: "whenRevealed",
     instructions: [
-      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "discard", requires: HAS_TOKENS(2), instructions: [DISCARD_VILLAGER(2)] }, { id: "search", requires: { kind: "encounterHas", piles: "deckAndDiscard", cardType: "enemy" }, instructions: [{ verb: "SearchReveal", type: "enemy", who: "actor" }] }] }] },
+      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "discard", requires: HAS_TOKENS(2), instructions: [DISCARD_VILLAGER(2)] }, { id: "search", requires: CAN_SEARCH, instructions: [{ verb: "SearchReveal", type: "enemy", who: "actor" }] }, { id: "remaining", requires: { kind: "all", conditions: [{ kind: "less", left: RESCUED_TOKENS, right: 2 }, { ...CAN_SEARCH, none: true }] }, instructions: [DISCARD_VILLAGER(2)] }] }] },
       { verb: "ShuffleEncounterDeck" },
     ],
   },

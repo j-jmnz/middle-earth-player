@@ -324,7 +324,7 @@ Scenario piles that place cards with no record (quest: 16068 The Desert of Harad
 16070:B:1 (back): During the quest phase, add X Threat to the total Threat in the staging area, where X is the tens digit of the temperature.
   16070:constant:1: Constant
     only if it is the Quest phase
-    - the table: stat moreStagingThreat the tens digit of the temperature of the heat tracker (0 while none is set), while this card is in play
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) the tens digit of the temperature of the heat tracker (0 while none is set), while this card is in play
 
 16070:B:2 (back): Forced: At the end of the round, increase the temperature by 4.
   16070:forced:1: Forced at the end of the round

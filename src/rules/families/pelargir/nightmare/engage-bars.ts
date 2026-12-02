@@ -28,19 +28,6 @@ export function engageUnpayable(state: ScenarioState, enemyId: string, seat: num
   return cost > 0 && pools(state, seat).reduce((sum, id) => sum + (state.cards[id]?.resources ?? 0), 0) < cost;
 }
 
-/** The resources an optional engagement costs, taken from the seat's heroes, the richest pool first (a tie by the order of the heroes). */
-export function payToEngage(state: ScenarioState, enemyId: string, seat: number): ScenarioState {
-  let left = state.modifiers.length === 0 ? 0 : heldAmount(state, enemyId, "optionalEngageResources");
-  let next = state;
-  while (left > 0) {
-    const richest = pools(next, seat).sort((a, b) => (next.cards[b]?.resources ?? 0) - (next.cards[a]?.resources ?? 0))[0];
-    if (!richest) break;
-    next = updateCard(next, richest, { resources: (next.cards[richest]?.resources ?? 0) - 1 });
-    left -= 1;
-  }
-  return next;
-}
-
 /** TopUpResources: each hero of every player in play with fewer resources than the amount is given the missing ones (rr.resources; a hero with `noCardResources` gains none). */
 export function topUpResources(state: ScenarioState, amount: number): ScenarioState {
   let next = state;

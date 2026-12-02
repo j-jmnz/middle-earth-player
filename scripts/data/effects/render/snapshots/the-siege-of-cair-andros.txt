@@ -292,7 +292,7 @@ Scenario piles that place cards with no record (quest: 05072 The Defense; quest:
 
 05075:B:2 (back): Breakthrough at the Citadel adds 5 Threat to the staging area.
   05075:constant:2: Constant
-    - the table: stat moreStagingThreat 5, while this card is in play
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) 5, while this card is in play
 
 ## 05076 The Last Battle
 (the scenario deals it into the quest pile; the piles place it, no record does)

@@ -19,7 +19,12 @@ export const AMBUSH_TEMPLATES: Readonly<Record<string, (i: Obj, ctx: Ctx) => Mad
     text: `the card in play with code ${str(i.code)} goes back to the staging area, controlled by no one, guarded by the last picked card${i.returns === "firstPlayer" ? " (which may be the active location); it stays in play with its damage, tokens and attachments and rejoins the first player's play area once nothing guards it" : ""}`,
     read: ["code", "returns"],
   }),
-  MakeEngagementChecks: (i) => ({ text: `the players make engagement checks against each enemy in the staging area, outside the encounter phase: in player order each engages the enemy of the highest engagement cost at or below their threat, pass after pass until a pass engages none${isObj(i.lower) ? ` (the enemy titled ${str(i.lower.name)} checks with ${str(i.lower.amount)} less engagement cost)` : ""}`, read: ["lower"] }),
+  MakeEngagementChecks: (i) => ({
+    text: i.only === "source"
+      ? "this enemy alone makes an engagement check against each player in turn, outside the encounter phase, starting with the first player: the first player whose threat is at least its engagement cost is engaged by it, and the checks stop there"
+      : `the players make engagement checks against each enemy in the staging area, outside the encounter phase: in player order each engages the enemy of the highest engagement cost at or below their threat, pass after pass until a pass engages none${isObj(i.lower) ? ` (the enemy titled ${str(i.lower.name)} checks with ${str(i.lower.amount)} less engagement cost)` : ""}`,
+    read: ["lower", "only"],
+  }),
   ImmediateAttackBy: (i) => ({ text: `${i.target === undefined ? "the card the answered event was about" : cardRef(i.target)} (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own${i.extraShadow === undefined ? "" : `, then ${str(i.extraShadow)} more for this attack`}`, read: ["target", "extraShadow"] }),
   ImmediateAttackEach: (i) => ({ text: `each enemy engaged with a player${i.notStaging === true ? " (not one in the staging area)" : ""}${typeof i.trait === "string" ? ` with the trait ${i.trait}` : ""}${typeof i.notTrait === "string" ? ` without the trait ${i.notTrait}` : ""}${typeof i.enemy === "string" ? ` titled ${i.enemy}` : ""}${i.own === true ? " (the acting player's)" : ""} makes an immediate attack, ${i.shadow === false ? "dealt no shadow card" : "each dealt a shadow card of its own"}`, read: ["trait", "notTrait", "enemy", "own", "shadow", "notStaging"] }),
   AddSourceToVictory: () => ({ text: "this card is added to the victory display (the players' own, the group's)", read: [] }),

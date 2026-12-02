@@ -16,7 +16,7 @@ Scenario piles that place cards with no record (setAside: 143038 Deeping Wall; q
 
 143033:A:1 (front): Add 1 to the total Threat in the staging area for each resource token here.
   143033:constant:1: Constant
-    - the table: stat moreStagingThreat resources of this card, while this card is in play
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) resources of this card, while this card is in play
 
 143033:A:2 (front): Forced: At the end of the quest phase, place 1 resource token here.
   143033:forced:1: Forced at the end of the phase (record also names 143033:A:3)

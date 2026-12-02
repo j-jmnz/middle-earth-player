@@ -256,7 +256,7 @@ Scenario piles that place cards with no record (quest: 06042 The Pursuit; quest:
 902301:A:3 (front): Setup: Add resources to each hero's resource pool until each hero has 5 resources. Search the encounter deck for 1 copy of Garden of Poisons and add it to the staging area. Shuffle the encounter deck.
   902301:setup:1: Setup
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - [json TopUpResources {"verb":"TopUpResources","amount":5}]
+    - each hero in play, any player's, that holds fewer than 5 resources is given the missing ones, so it holds 5 (a hero with 5 or more is left as it is; a hero that cannot gain resources from card effects gains none)
     - search the encounter deck only for the card with code 06051 and add it to the staging area (not revealed; nothing when none is found)
     - shuffle the encounter deck
 
@@ -264,7 +264,7 @@ Scenario piles that place cards with no record (quest: 06042 The Pursuit; quest:
   902301:forced:1: Forced after a quest stage is revealed and its When Revealed effects have resolved, a parallel stage that replaces the stage before fires it too; the flip of the opening stage in the Setup does not
     only if the card the event is about is a card (any player controls) or in the staging area or the active location, named "An Untimely End"
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - [json TopUpResources {"verb":"TopUpResources","amount":3}]
+    - each hero in play, any player's, that holds fewer than 3 resources is given the missing ones, so it holds 3 (a hero with 3 or more is left as it is; a hero that cannot gain resources from card effects gains none)
 
 902301:B:1 (back): Begin with the standard quest deck and encounter deck for The Drúadan Forest scenario.
   (inert: the engine applies it by rule, no record)
@@ -328,7 +328,7 @@ Scenario piles that place cards with no record (quest: 06042 The Pursuit; quest:
 
 902303:A:2 (front): Each hero with no resources in its resource pool cannot be declared as an attacker or defender against Drúadan Warrior.
   902303:constant:1: Constant
-    - this card: stat barsResourcelessHeroes 1, while this card is in play
+    - this card: stat barsResourcelessHeroes (held by an enemy: a hero with no resources cannot be declared as an attacker against it or as the defender of its attack; an ally can) 1, while this card is in play
 
 ## 902304 Drúadan Stalker
 
@@ -337,12 +337,15 @@ Scenario piles that place cards with no record (quest: 06042 The Pursuit; quest:
 
 902304:A:2 (front): As an additional cost to optionally engage Drúadan Stalker, you must spend 2 resources.
   902304:constant:1: Constant
-    - this card: stat optionalEngageResources 2, while this card is in play
+    - this card: stat optionalEngageResources (held by an enemy: a player whose heroes hold fewer than this many resources cannot optionally engage it; the payment is its own Forced record) 2, while this card is in play
+  902304:forced:1: Forced on the event optionallyEngaged (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player spend 2 resource(s) from any hero they control (no resource icon is matched), choosing a hero for each resource (their own) (with fewer resources than that, nothing is spent)
 
 902304:A:3 (shadow): Shadow: Attacking enemy gets +X Attack. X is that enemy's prowl value.
   902304:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy: stat attack [json amount {"prowl":"attacker"}], until the end of the attack
+    - the attacking enemy: stat attack the Prowl value of the attacking enemy, the number its own Prowl record discards (0 when it has no Prowl), until the end of the attack
 
 ## 902305 Devil's Mirk
 
@@ -379,11 +382,15 @@ Scenario piles that place cards with no record (quest: 06042 The Pursuit; quest:
   902307:forced:1: Forced on the event resourcesSpent (event happened to the controller)
     only if this card is in the staging area
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - place X resource tokens on this card
+    - repeat X times:
+      - if not (there is a location (any player controls) or in the staging area, named "Stonewain Valley", chosen by the first player, that is another copy of this card's code coming before this copy in card order to choose): choose location (any player controls) or in the staging area, named "Stonewain Valley", chosen by the first player
+      - then, if not (there is a location (any player controls) or in the staging area, named "Stonewain Valley", chosen by the first player, that is another copy of this card's code coming before this copy in card order to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 resource tokens on the picked card
   902307:forced:2: Forced on the event resourcesDiscarded (event happened to the controller)
     only if this card is in the staging area
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - place X resource tokens on this card
+    - repeat X times:
+      - if not (there is a location (any player controls) or in the staging area, named "Stonewain Valley", chosen by the first player, that is another copy of this card's code coming before this copy in card order to choose): choose location (any player controls) or in the staging area, named "Stonewain Valley", chosen by the first player
+      - then, if not (there is a location (any player controls) or in the staging area, named "Stonewain Valley", chosen by the first player, that is another copy of this card's code coming before this copy in card order to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 resource tokens on the picked card
 
 902307:A:2 (front): Stonewain Valley gets +1 Threat for each resource on it.
   902307:constant:1: Constant
@@ -394,9 +401,9 @@ Scenario piles that place cards with no record (quest: 06042 The Pursuit; quest:
 902308:A:1 (front): When Revealed: Each player must trigger the prowl keyword on each enemy engaged with him, as if that enemy had just been revealed from the encounter deck. Then, return each engaged Wose enemy to the staging area. If no enemies are returned to the staging area by this effect, Drums of the Wild Men gains surge.
   902308:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - if not (there is a Wose enemy (any player controls) engaged with you to choose): this card gains surge (one more encounter card is revealed when it has been resolved)
+    - if not (there is a Wose enemy (any player controls) to choose): this card gains surge (one more encounter card is revealed when it has been resolved)
     - for each player, first player first:
-      - [json TriggerProwl {"verb":"TriggerProwl"}]
+      - the Prowl of each enemy engaged with the acting player is triggered, one enemy after the other, the one that engaged him first coming first, as the enemy's own Prowl record does (the players discard resources as a group); an enemy with no Prowl adds nothing
       - for each Wose enemy (you control) engaged with you:
         - return the picked card to the staging area
 
@@ -416,4 +423,4 @@ Scenario piles that place cards with no record (quest: 06042 The Pursuit; quest:
     - its host: stat attack 2, while this card is in play
     - its host: stat archery 2, while this card is in play
 
-(rendered pieces: 220 by template, 4 as JSON)
+(rendered pieces: 244 by template, 0 as JSON)

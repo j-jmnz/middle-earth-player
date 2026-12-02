@@ -16,8 +16,8 @@ const UNDERWORLD_DECK = ["05037", "05042", "05043", "05044", "06026", "06027", "
 const UNDERWORLD_LOCATION: PickSpec = { type: "location", control: "any", trait: "Underworld" };
 const READY_HERO: PickSpec = { type: "hero", control: "you", state: "ready" };
 const FIRST_PLAYER_ALLY: PickSpec = { type: "ally", control: "any", controlledBy: "firstPlayer" };
-// `assassinated`: with Assassination attached (Nightmare, 902203:A:1) the damage goes to its hero.
-const FIRST_PLAYER_HERO: PickSpec = { type: "hero", control: "any", controlledBy: "firstPlayer", who: "firstPlayer", assassinated: true };
+// `assassinated`: with Assassination attached (Nightmare, 902203:A:1) the damage goes to its hero, whoever controls it; otherwise to a hero of the first player.
+const FIRST_PLAYER_HERO: PickSpec = { type: "hero", control: "any", who: "firstPlayer", assassinated: true };
 const UNDEFENDED = { kind: "undefended" } as const satisfies Condition;
 const CAN_PICK = (pick: PickSpec) => ({ kind: "canPick", pick }) as const satisfies Condition;
 const HAS_NONE = (pick: PickSpec) => ({ kind: "not", condition: CAN_PICK(pick) }) as const satisfies Condition;

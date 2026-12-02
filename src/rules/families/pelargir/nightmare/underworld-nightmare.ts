@@ -44,15 +44,16 @@ export function stackUnderActive(state: ScenarioState, instruction: Verb<"StackU
   return updateCard(moveCard(state, id, { zone: "under", locationId: location }), id, { face: "down", controller: null });
 }
 
-/** RevealRemoved: one removed-from-game card with the Trait, picked with the game's seed, is revealed by the actor and so added to the staging area. */
+/** RevealRemoved: one removed-from-game card with the Trait, picked with the game's seed, is revealed by the actor and so added to the staging area; with `clearsSource` the source's progress and resource tokens come off first. */
 export function revealRemoved(state: ScenarioState, instruction: Verb<"RevealRemoved">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const removed = Object.values(state.cards)
+  const cleared = instruction.clearsSource && focus.sourceId && state.cards[focus.sourceId] ? updateCard(state, focus.sourceId, { progress: 0, resources: 0 }) : state;
+  const removed = Object.values(cleared.cards)
     .filter((card) => card.zone === "removed" && printedOf(ctx.cards, card.code).traits.includes(instruction.trait))
     .map((card) => card.id)
     .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
-  if (removed.length === 0) return state;
-  const rolled = shuffleIds(removed, state.seed, state.seedCursor);
-  return startReveal({ ...state, seedCursor: rolled.cursor }, focus.seat, ctx, steps, rolled.ids[0]);
+  if (removed.length === 0) return cleared;
+  const rolled = shuffleIds(removed, cleared.seed, cleared.seedCursor);
+  return startReveal({ ...cleared, seedCursor: rolled.cursor }, focus.seat, ctx, steps, rolled.ids[0]);
 }
 
 /** RevealStackUnder: every facedown card under the source is revealed in full, the first one first. The reveals wait on the stack one over the other, so each resolves before the next starts. */

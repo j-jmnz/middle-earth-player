@@ -345,7 +345,7 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
 902403:A:2 (shadow): Shadow: Deal attacking enemy 1 shadow card for each villager token on the active location.
   902403:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy is dealt a shadow card [also {"times":{"stat":"resources","of":"activeLocation"}}]
+    - the attacking enemy is dealt resources of the active location shadow card(s), one after the other (none for 0)
 
 ## 902404 Besieged Homestead
 
@@ -364,8 +364,9 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
 
 902404:A:3 (front): Travel: The first player searches the encounter deck for an enemy, reveals it, and puts it into play engaged with him. Shuffle the encounter deck.
   902404:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no matching card is in the encounter deck or its discard pile (read by the angmar family)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the acting player searches the encounter deck (not its discard pile) for a enemy, reveals it and puts it into play engaged with them
+    - the acting player searches the encounter deck (not its discard pile) for a enemy, reveals it and puts it into play engaged with them (a Travel cost: payable only when a card is found)
     - shuffle the encounter deck
 
 ## 902405 Overrun Village
@@ -394,7 +395,7 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
   902406:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - place 3 damage token(s) on the card in play with code 06069 (placed, not dealt: nothing cancels or reduces them)
-    - the table: stat moreStagingThreat damage of "Dead Villagers", until the end of the round
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) damage of "Dead Villagers", until the end of the round
 
 902406:A:2 (shadow): Shadow: Attacking enemy gets +2 Attack. If this attack destroys an ally, place 1 damage token on Dead Villagers.
   902406:shadow:1: Shadow
@@ -408,9 +409,11 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
 
 902407:A:1 (front): When Revealed: Discard 1 villager token from Rescued Villagers. Assign X damage among characters in play. X is the number of damage tokens on Dead Villagers.
   902407:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - discard up to 1 villager token(s) from the card in play with code 06068 (fewer when it holds fewer; each goes back to the token bank and is announced, one by one); the effect's X is the number discarded
-    - the acting player assigns damage of "Dead Villagers" damage among the character (any player controls), one at a time
+    - for each player (at most 1 players), first player first:
+      - the acting player assigns damage of "Dead Villagers" damage among the character (any player controls), one at a time
 
 902407:A:2 (shadow): Shadow: Either discard 1 villager token from Rescued Villagers, or this attack is considered undefended.
   902407:shadow:1: Shadow
@@ -432,6 +435,8 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
           - discard up to 2 villager token(s) from the card in play with code 06068 (fewer when it holds fewer; each goes back to the token bank and is announced, one by one); the effect's X is the number discarded
         * option "search" (only if the encounter discard pile or deck holds a enemy):
           - the acting player searches the encounter deck and discard pile for a enemy, reveals it and adds it to the staging area
+        * option "remaining" (only if all of: (resources of "Rescued Villagers" is less than 2) and (the encounter discard pile or deck holds no enemy)):
+          - discard up to 2 villager token(s) from the card in play with code 06068 (fewer when it holds fewer; each goes back to the token bank and is announced, one by one); the effect's X is the number discarded
     - shuffle the encounter deck
 
 902408:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. Deal it another shadow card.
@@ -450,10 +455,10 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
   902409:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose objective (any player controls) named "Rescued Villagers"
-    - [json AttachSourceTo {"verb":"AttachSourceTo","card":"picked"}]
+    - this card leaves the staging area, a play area or its old host and attaches to the picked card, when that card is in play and may have attachments (not immune to player card effects, not barred from attachments); the attachment is announced; otherwise nothing happens
   902409:forced:1: Forced at the end of the round
     only if this card is attached to a card
     who acts: the acting player is the first player (a phase has no player of its own)
     - discard up to 1 villager token(s) from the card in play with code 06068 (fewer when it holds fewer; each goes back to the token bank and is announced, one by one); the effect's X is the number discarded
 
-(rendered pieces: 243 by template, 2 as JSON)
+(rendered pieces: 253 by template, 0 as JSON)
