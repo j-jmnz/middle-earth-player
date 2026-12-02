@@ -74,7 +74,7 @@ Scenario piles that place cards with no record (staging: 50716 Ramshackle Manor;
 
 50703:B:3 (back): While at least 1 Hideout location is in play, Suspect enemies cannot take damage. If there are no Suspect enemies in play, the players win the game.
   50703:constant:2: Constant
-    only if the number of Hideout location (any player controls) or in the staging area is at least 1
+    only if the number of Hideout location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at least 1
     - each Suspect enemy (any player controls) or in the staging area: stat cannotTakeDamage 1, while this card is in play
   50703:constant:3: Constant
     only if there is no Suspect enemy in play (in the staging area or engaged)
@@ -304,7 +304,7 @@ Scenario piles that place cards with no record (staging: 50716 Ramshackle Manor;
     - the first player shuffles the Investigation deck and looks at the top 2 card(s) (more with the flag investigateLooked; fewer if the deck holds fewer); they stay on top in the same order; nothing happens while a card in play ignores the Investigate keyword
 
 50718:A:2 (front): Forced: After a player places any amount of progress on a location in the staging area, he raises his threat by 1.
-  50718:forced:2: Forced on the event progressPlaced (heard about location (any player controls) in the staging area only)
+  50718:forced:2: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about location (any player controls) in the staging area only)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - raise threat by 1 (the player the event is about)
 

@@ -265,7 +265,7 @@ Scenario piles that place cards with no record (quest: 03069 A Presence in the D
       - then, if there is a character (you control) committed to the quest to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card: stat countsWillpower 1, until the end of the round
 
 03073:B:2 (back): Forced: After placing the 1st progress token on Narrow Paths, search the encounter deck and discard pile for Abandoned Tools and add it to the staging area, if able.
-  03073:forced:2: Forced on the event progressPlaced (heard about this card)
+  03073:forced:2: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if not (X is less than progress of this card): the acting player finds one card with code 03029 in the encounter deck or its discard pile and adds it to the staging area (it is not revealed)

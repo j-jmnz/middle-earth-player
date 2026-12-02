@@ -28,6 +28,8 @@ export function engagedContributors(view: ScenarioState, cards: Cards): ThreatSo
   });
   // The enemy engaged with every player while it stays in the staging area (the Dreadnaught, Massive) is engaged with the player the card names too: it contributes once more ("each Ship enemy engaged with you", 40024:A:1).
   for (const [id, instance] of Object.entries(view.cards)) {
+    // A card in the Stormcaller's area that is considered to be in the staging area too contributes its Threat (Tide-runner off-course, 904903:A:2; dcce.stormcallers-area-stages): the flag `engagedThreat` is the card's own.
+    if (instance.zone === "stormcallerArea" && view.modifiers.length > 0 && flagged(view, id, "engagedThreat") && !flagged(view, id, "noThreatContribution")) found.push({ id, threat: modifiedStat(view, instance, "threat", cards), from: "engaged" });
     if (instance.zone === "staging" && view.modifiers.length > 0 && flagged(view, id, "engagedThreat") && flagged(view, id, "engagedWithAll") && !flagged(view, id, "noThreatContribution")) found.push({ id, threat: modifiedStat(view, instance, "threat", cards), from: "engaged" });
   }
   return found;

@@ -401,4 +401,165 @@ Scenario piles that place cards with no record (staging: 11051 Rolling Seas; que
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - deal 1 damage to the card the event is about
 
-(rendered pieces: 204 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 904901 Flight of the Stormcaller Nightmare
+
+904901:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+904901:A:2 (front): While you are at the same stage as the Stormcaller, the main quest gets +X quest points, where X is the Stormcaller's remaining hit points.
+  904901:constant:1: Constant
+    only if the players are at the same quest stage as the Stormcaller: their main quest stage's number matches its current stage (false in a game with no Stormcaller's area)
+    - the main quest card (also while a side quest is the current quest): stat questPoints remaining hit points of "Stormcaller" (its hit points less its damage, at least 0), while this card is in play
+
+904901:B:1 (back): Begin with the standard quest deck and encounter deck for the Flight of the Stormcaller scenario.
+  (inert: the engine applies it by rule, no record)
+
+904901:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+904901:B:3 (back): 2x Calm Waters
+  (inert: the engine applies it by rule, no record)
+
+904901:B:4 (back): 2x Corsair Skiff
+  (inert: the engine applies it by rule, no record)
+
+904901:B:5 (back): 2x Southron Sailor
+  (inert: the engine applies it by rule, no record)
+
+904901:B:6 (back): 2x Serpent's Blade
+  (inert: the engine applies it by rule, no record)
+
+904901:B:7 (back): 1x Hidden Cove
+  (inert: the engine applies it by rule, no record)
+
+904901:B:8 (back): 2x Jagged Reef
+  (inert: the engine applies it by rule, no record)
+
+904901:B:9 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Flight of the Stormcaller encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+904901:B:10 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+904901:B:11 (back): Sailing success symbol*: Some cards in the Flight of the Stormcaller Nightmare Deck have Sailing success symbols (Sailing success symbol) with an asterisk (*) next to them. This indicates that the card has a Forced effect which will trigger when the card is discarded during a sailing test.
+  (inert: the engine applies it by rule, no record)
+
+## 904902 Raider of the Storm
+
+904902:A:1 (front): While Raider of the Storm is engaged with you, each Ship enemy engaged with you gets +1 Threat, +1 Attack, +1 Defense, and contributes its Threat to the total Threat in the staging area.
+  904902:constant:1: Constant
+    only if this card is engaged with a player (that player is who "you" means in this record)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Ship enemy (any player controls) engaged with you: stat threat 1, while this card is in play
+    - each Ship enemy (any player controls) engaged with you: stat attack 1, while this card is in play
+    - each Ship enemy (any player controls) engaged with you: stat defense 1, while this card is in play
+    - each Ship enemy (any player controls) engaged with you: stat engagedThreat (while engaged it still adds its Threat to the total Threat in the staging area) 1, while this card is in play
+
+## 904903 Tide-runner
+
+904903:A:1 (front): Boarding 1. Cannot have attachments.
+  (the keyword part is owned by the card's keywords; the records cover: Cannot have attachments.)
+  904903:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+904903:A:2 (front): While you are off-course (Cloudy, Rainy, or Stormy), Tide-runner is considered to be in the Stormcaller's area and the staging area, regardless of its current location.
+  904903:constant:2: Constant
+    only if the Heading card shows Cloud, Rain or Storm (off-course) (false while the game has no Heading card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat engagedThreat (while engaged it still adds its Threat to the total Threat in the staging area) 1, while this card is in play
+    - this card: stat inStormcallerAreaToo 1, while this card is in play
+
+904903:A:3 (front): When Revealed: Either choose a player to engage Tide-runner, or add Tide-runner to the Stormcaller's area and it gains surge.
+  904903:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "engage":
+        - choose player (any player controls)
+        - the effect goes on with the picked player as the acting player
+        - engage this card
+      * option "area":
+        - this card goes into the Stormcaller's area, instead of the players' staging area
+        - this card gains surge (one more encounter card is revealed when it has been resolved)
+
+## 904904 Venom's Bite
+
+904904:A:1 (front): Boarding 2. Cannot have attachments.
+  (the keyword part is owned by the card's keywords; the records cover: Cannot have attachments.)
+  904904:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+904904:A:2 (front): *Forced: After this Sailing test ends, if you are off-course (Cloudy, Rainy, or Stormy), put the Venom's Bite into play in the staging area. If you are on-course (Sunny), put it into play in the Stormcaller's area instead.
+  904904:forced:1: Forced on the event discardedInSailingTest (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the Heading card shows Cloud, Rain or Storm (off-course) (false while the game has no Heading card): this card goes to the staging area (it is not revealed)
+    - then, if the Heading card shows Sun (on-course) (false while the game has no Heading card) (checked when this step runs, after the steps above; not tied to whether they did anything): this card goes into the Stormcaller's area, instead of the players' staging area
+
+## 904905 Sharp Jetties
+
+904905:A:1 (front): When Revealed: If your heading is off-course (Cloudy, Rainy, or Stormy), make Sharp Jetties the active location, returning any currently active location to the staging area.
+  904905:whenRevealed:1: When revealed
+    - if the Heading card shows Cloud, Rain or Storm (off-course) (false while the game has no Heading card): this card (a location in the staging area) becomes the active location without traveling (another active location goes back to the staging area); a Forced effect "after it becomes the active location" resolves
+
+904905:A:2 (front): Forced: When any amount of progress is placed on Sharp Jetties, either remove an equal amount of progress from the current quest, or deal an equal amount of damage to each Ship objective.
+  904905:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the first player chooses one of:
+      * option "quest" (only if the current quest card holds 1 or more progress):
+        - remove X progress from the current quest (a side quest when one is the current quest, else the main quest card) (all of it when it holds less)
+      * option "damage" (only if there is a Ship character (any player controls) to choose):
+        - deal X damage to each Ship character (any player controls)
+
+## 904906 Cliffside Inlet
+
+904906:A:1 (front): While Cliffside Inlet is in the staging area, the main quest gets +2 quest points.
+  904906:constant:1: Constant
+    only if this card is in the staging area
+    - the main quest card (also while a side quest is the current quest): stat questPoints 2, while this card is in play
+
+904906:A:2 (front): Travel: Discard cards from the top of the encounter deck until a Ship enemy is discarded. Put that enemy into play in the Stormcaller's area.
+  904906:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until an enemy with the trait Ship is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - the last picked card goes into the Stormcaller's area, instead of the players' staging area
+
+## 904907 Dark and Stormy
+
+904907:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+904907:A:2 (front): When Revealed: Deal 1 shadow card to each Ship enemy in play. Until the end of the round, shadow effects cannot be canceled.
+  904907:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each Ship enemy (any player controls) or in the staging area [also {"inStormcallerArea":true}]:
+      - the picked card is dealt a shadow card (an enemy in the staging area is in play too and is dealt one)
+    - the table: stat allShadowsUncancelable 1, until the end of the round
+
+904907:A:3 (shadow): Shadow: Attacking enemy makes an additional attack after this one.
+  904907:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 904908 Sahír's Getting Away!
+
+904908:A:1 (front): When Revealed: For each Ship enemy in the Stormcaller's area, place 1 progress on the Stormcaller's quest stage. Then, either shift your heading off-course or add 8 Threat to the staging area until the end of the phase.
+  904908:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - 1 progress goes on the Stormcaller's current quest stage, once for each Ship enemy in the Stormcaller's area (the Stormcaller itself and a card considered to be in the area included); a full stage advances
+    - the first player chooses one of:
+      * option "heading" (only if not (the Heading card shows Storm (the worst setting) (false while the game has no Heading card))):
+        - the Heading card shifts one step toward Storm (off-course), never past either end (nothing in a game with no Heading card)
+      * option "threat":
+        - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) 8, until the end of the phase
+
+904908:A:2 (shadow): Shadow: If this attack damages a Ship objective, place 1 progress on the Stormcaller's quest stage.
+  904908:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if all of: (the attack that left this effect for its end, or the damage the answered event placed, dealt at least 1 damage) and (the event's other card is a Ship character (any player controls)): 1 progress goes on the Stormcaller's current quest stage; a full stage advances
+
+(rendered pieces: 285 by template, 1 as JSON)

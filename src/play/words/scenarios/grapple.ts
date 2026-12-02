@@ -127,6 +127,8 @@ const CRITERION: Readonly<Record<NonNullable<PrintedCard["keywords"]["grapple"]>
   lowestThreat: "the lowest printed Threat",
   highestQuestPoints: "the highest printed quest points",
   lowestQuestPoints: "the lowest printed quest points",
+  mostGrappled: "the most enemies grappled",
+  fewestGrappled: "the fewest enemies grappled",
 };
 
 /** The facts a grapple choice names, read from the game: the Grapple keyword of the enemy that grapples, and the card the effect last picked. */

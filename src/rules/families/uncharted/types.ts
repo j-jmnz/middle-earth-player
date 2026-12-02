@@ -8,4 +8,5 @@ export type UnchartedState = { deck: readonly string[]; codes: readonly string[]
 
 // The Island Map (dcce.island-map): the fifteen locations in a grid of three rows by five columns, row by row from the top left, and the last travel on it (the cells it left and reached), which "when you
 // travel to the right" reads until the next one, and the cells the players have traveled from, which are explored (dcce.exploration); a cell flipped over and never left (the second corner) is only revealed.
-export type IslandState = { cells: readonly string[]; moved?: { from: string; to: string }; explored?: readonly string[] };
+// `cols`: the columns of a map wider than five (six with the Edge of the Temple locations of the Temple of the Deceived Nightmare deck), absent for the usual five.
+export type IslandState = { cells: readonly string[]; cols?: number; moved?: { from: string; to: string }; explored?: readonly string[] };

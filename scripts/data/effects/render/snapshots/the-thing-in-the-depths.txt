@@ -395,4 +395,172 @@ Scenario piles that place cards with no record (staging: 11064 Umbar Raider; que
       - choose enemy (any player controls) or in the staging area, named "The Thing in the Depths"
       - the picked enemy attacks the acting player now, from the staging area, dealt a shadow card
 
-(rendered pieces: 217 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 905001 The Thing in the Depths Nightmare
+
+905001:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+905001:A:2 (front): Forced: After The Thing in the Depths enemy enters play, it attacks each player in turn order from the staging area (deal and resolve a shadow card for each attack).
+  905001:forced:1: Forced on the event encounterEnteredPlay (heard about enemy (any player controls) or in the staging area, named "The Thing in the Depths")
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - choose enemy (any player controls) or in the staging area, named "The Thing in the Depths"
+      - the picked enemy attacks the acting player now, from the staging area, dealt a shadow card
+
+905001:A:3 (front): Stage 3B gains: "Forced: At the beginning of the quest phase, if there are fewer locations in play than the number of players, discard cards from the top of the encounter deck until a location is discarded. Reveal that location.
+  905001:forced:2: Forced when a phase begins
+    only if all of: (it is the Quest phase) and (the players are on stage 3) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is less than the number of players)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - the picked card is revealed in full (its keywords and When Revealed effects)
+
+905001:A:4 (front): Forced: At the end of the refresh phase, resolve the grapple keyword on each Tentacle enemy in play."
+  905001:forced:3: Forced at the end of the phase
+    only if all of: (it is the Refresh phase) and (the players are on stage 3)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - each enemy with the trait Tentacle and a Grapple keyword in play (engaged, in the staging area or grappled already) resolves the keyword, one after the other in the order the first player chooses; a grappled one moves to the location the keyword names now, staying grappled
+
+905001:B:1 (back): Begin with the standard quest deck and encounter deck for the The Thing in the Depths scenario.
+  (inert: the engine applies it by rule, no record)
+
+905001:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+905001:B:3 (back): 2x Corsair Infiltrator
+  (inert: the engine applies it by rule, no record)
+
+905001:B:4 (back): 1x Crew Quarters
+  (inert: the engine applies it by rule, no record)
+
+905001:B:5 (back): 1x Crushing Arm
+  (inert: the engine applies it by rule, no record)
+
+905001:B:6 (back): 1x Grasping Arm
+  (inert: the engine applies it by rule, no record)
+
+905001:B:7 (back): 1x Giant Arm
+  (inert: the engine applies it by rule, no record)
+
+905001:B:8 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard The Thing in the Depths encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+905001:B:9 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 905002 Captain's Quarters
+
+905002:A:1 (front): While Captain's Quarters is grappled, Raider characters are considered to have no resources.
+  905002:constant:1: Constant
+    only if an enemy is grappled with this card
+    - each Raider card (any player controls) or in the staging area or the active location, (enemies engaged with a player included): stat noResourcesRead 1, while this card is in play
+
+905002:A:2 (front): Travel: Add 2 resources to Captain Sahír (even if he is out of play) and 1 resource to each other Raider card in play.
+  905002:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the cards in any out-of-play zone (set aside, the encounter deck, the encounter discard pile, the victory display) with codes 11076 get 2 resource(s) each, and hold the tokens until they enter play
+    - for each card (any player controls) or in the staging area or the active location, named "Captain Sahír", (enemies engaged with a player included):
+      - place 2 resource tokens on the picked card
+    - for each Raider card (any player controls) or in the staging area or the active location, not named "Captain Sahír", (enemies engaged with a player included):
+      - place 1 resource tokens on the picked card
+
+## 905003 Aft Cabin
+
+905003:A:1 (front): While Aft Cabin is in the staging area, each enemy grappled with each Deck location adds 3 Threat instead of 2 Threat.
+  905003:constant:1: Constant
+    only if this card is in the staging area
+    - each Deck location (any player controls): stat grappleThreatThree 1, while this card is in play
+
+905003:A:2 (front): Forced: After an enemy is detached from Aft Cabin, that enemy gets +3 Defense until the end of the round.
+  905003:forced:1: Forced on the event grappleDetached (heard about enemy (any player controls) or in the staging area)
+    only if the event's other card is a location (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the card the event is about: stat defense 3, until the end of the round
+
+## 905004 Tumultuous Waters
+
+905004:A:1 (front): When Revealed: Exhaust each character with 1 or less Willpower. Remove all resources from each ready hero and objective-ally.
+  905004:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each character (any player controls) with a current Willpower of 1 or less:
+      - exhaust the picked card
+    - for each ready hero (any player controls) with resources on it:
+      - resources of the picked card resource(s) come off the resource pool of the picked card (discarded, not spent)
+    - for each ready ally (any player controls) that is an objective, with resources on it:
+      - resources of the picked card resource(s) come off the resource pool of the picked card (discarded, not spent)
+
+905004:A:2 (shadow): Shadow: If the defending character has 1 or less Willpower, treat this attack as undefended.
+  905004:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the defender is a character (any player controls) with a current Willpower of 1 or less: this attack is considered undefended
+
+## 905005 Corsair Duelist
+
+905005:A:1 (front): Corsair Duelist enters play with 2 resources on it.
+  905005:triggered:1: Triggered (mandatory, not printed as Forced) on the event encounterEnteredPlay (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - place 2 resource tokens on this card
+
+905005:A:2 (front): Forced: When Corsair Duelist would be defeated, remove 1 resource and all damage from it instead.
+  905005:constant:1: Constant
+    - this card: stat resourceInsteadOfDestroyed 1, while this card is in play
+
+905005:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack for each resource on it.
+  905005:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack resources of the attacking enemy, until the end of the attack
+
+## 905006 Slithering Arm
+
+905006:A:1: Surge. Grapple (most enemies grappled).
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+905006:A:2 (front): Forced: After Slithering Arm engages a player, it makes an immediate attack against that player.
+  905006:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
+    who acts: the acting player is the player the enemy engaged
+    - this enemy attacks the acting player now, as an attack outside the combat phase: from the staging area though it is not engaged, or while it is engaged with them; it is dealt a shadow card of its own (nothing when it is engaged with another player or out of play)
+
+905006:A:3 (shadow): Shadow: Either resolve Slithering Arm's grapple keyword, or treat this attack as undefended.
+  905006:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "grapple":
+        - this enemy with the Grapple keyword attaches facedown to the staging-area location the keyword names, the first player choosing among those tied; with no location in the staging area it is added to the staging area
+      * option "undefended" (only if not (the attack has no defender)):
+        - this attack is considered undefended
+
+## 905007 Crashing Arm
+
+905007:A:1: Grapple (fewest enemies grappled).
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+905007:A:2 (front): Forced: After Crashing Arm is detached from a location, deal it 3 shadow cards.
+  905007:forced:1: Forced on the event grappleDetached (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card is dealt a shadow card (an enemy in the staging area is in play too and is dealt one)
+    - this card is dealt a shadow card (an enemy in the staging area is in play too and is dealt one)
+    - this card is dealt a shadow card (an enemy in the staging area is in play too and is dealt one)
+
+905007:A:3 (shadow): Shadow: Attacking enemy makes an additional attack after this one.
+  905007:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 905008 Deep Maelstrom
+
+905008:A:1 (front): When Revealed: For each location in play that is not grappled, reveal the top card of the encounter deck. If no cards are revealed by this effect, Deep Maelstrom gains Doomed 5. Cannot be canceled.
+  905008:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the number of locations in play (in the staging area or active) with no enemy grappled with them is less than 1: each player raises their threat by 5 from the doomed keyword this card gains (doomedRaised is announced for each)
+    - then, if 0 is less than the number of locations in play (in the staging area or active) with no enemy grappled with them (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player reveals the number of locations in play (in the staging area or active) with no enemy grappled with them encounter cards, one after the other, each in a staging of its own
+
+905008:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack for each enemy grappled with a location.
+  905008:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack the number of enemies grappled with locations in the staging area, until the end of the attack
+
+(rendered pieces: 312 by template, 0 as JSON)

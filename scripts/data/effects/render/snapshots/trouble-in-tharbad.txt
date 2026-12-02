@@ -203,7 +203,7 @@ Scenario piles that place cards with no record (quest: 08066 Double Dealings; qu
 08076:A:1 (front): While Ruins of the Second Age is in the staging area, City locations get +1 Threat.
   08076:constant:1: Constant
     only if this card is in the staging area
-    - each City location (any player controls) or in the staging area: stat threat 1, while this card is in play
+    - each City location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included): stat threat 1, while this card is in play
 
 08076:A:2 (front): While Ruins of the Second Age is the active location, deal engaged enemies 1 additional shadow card at the beginning of the combat phase.
   08076:forced:1: Forced when a phase begins
@@ -337,7 +337,7 @@ Scenario piles that place cards with no record (quest: 08066 Double Dealings; qu
 903301:A:3 (front): Progress cannot be placed on The Crossing at Tharbad while Bellach is in play.
   903301:constant:1: Constant
     only if the number of enemy (any player controls) or in the staging area, named "Bellach" is at least 1
-    - each location (any player controls) or in the staging area, named "The Crossing at Tharbad": stat noProgressPlaced 1, while this card is in play
+    - each location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), named "The Crossing at Tharbad": stat noProgressPlaced 1, while this card is in play
 
 903301:B:1 (back): Begin with the standard quest deck and encounter deck for the Trouble in Tharbad scenario.
   (inert: the engine applies it by rule, no record)

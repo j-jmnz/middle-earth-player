@@ -9,6 +9,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { heldAmount, updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { exploring, islandOf, setActive, within } from "./map.ts";
+import { announceExplored } from "./nightmare.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
 
@@ -46,5 +47,7 @@ export function islandTravelTo(state: ScenarioState, locationId: string, cards: 
   const moved = setActive(moveCard(cleared, locationId, { zone: "islandMap" }), locationId);
   const uncharted = moved.uncharted;
   const explored = uncharted?.island?.explored ?? [];
-  return uncharted?.island ? { ...moved, uncharted: { ...uncharted, island: { ...uncharted.island, moved: { from: old, to: locationId }, explored: explored.includes(old) ? explored : [...explored, old] } } } : moved;
+  const kept = uncharted?.island ? { ...moved, uncharted: { ...uncharted, island: { ...uncharted.island, moved: { from: old, to: locationId }, explored: explored.includes(old) ? explored : [...explored, old] } } } : moved;
+  // The location left is explored (905101:A:3): the cards that hear it are told.
+  return announceExplored(kept, old);
 }

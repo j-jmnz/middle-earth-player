@@ -115,7 +115,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
 
 08098:B:3 (back): Each location in play gets +1 Threat.
   08098:constant:2: Constant
-    - each location (any player controls) or in the staging area: stat threat 1, while this card is in play
+    - each location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included): stat threat 1, while this card is in play
 
 ## 08099 Lost in the Swanfleet
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -291,7 +291,7 @@ Scenario piles that place cards with no record (staging: 08106 Fen of Reeds; sta
   08107:forced:1: Forced at the end of the round
     only if this card is in the staging area
     who acts: the acting player is the first player (a phase has no player of its own)
-    - remove up to 1 progress from each location (any player controls) or in the staging area (the number of tokens removed in all is the effect's X)
+    - remove up to 1 progress from each location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) (the number of tokens removed in all is the effect's X)
 
 08107:A:2 (shadow): Shadow: If this attack destroys a character remove all progress from the current quest.
   08107:shadow:1: Shadow

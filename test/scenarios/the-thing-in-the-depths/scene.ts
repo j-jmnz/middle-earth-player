@@ -60,13 +60,15 @@ export { HERO, HERO2, HERO3 };
 export type { Entry };
 
 const SCENE_EFFECTS = sceneEffects();
+// The Nightmare deck's cards (data/printed/nightmare.json), loaded so a test can put one in play.
+const NIGHTMARE_CODES: readonly string[] = ["905001", "905002", "905003", "905004", "905005", "905006", "905007", "905008"];
 
 export type DepthsWorld = { definition: ReturnType<typeof scenarioDefinition>; cards: Map<string, PrintedCard> };
 
 export async function loadDepthsWorld(): Promise<DepthsWorld> {
   const definition = scenarioDefinition(dealt, campaign, EFFECTS);
   const codes = [...new Set([...dealt.cards.map((card) => card.code), ...dealt.campaignPlaced, dealt.campaignCard, ...gameCodes(campaign, depths), CODES.ominousFate, CODES.hardMode, CODES.sahirAlly, CODES.naasiyahAlly, CODES.thingOriginal, CODES.blackKeyBurden, CODES.comeTogether, CODES.seaSerpent, CODES.northernTracker])];
-  const cards = new Map(await loadPrinted(codes));
+  const cards = new Map(await loadPrinted([...codes, ...NIGHTMARE_CODES]));
   addStandIns(cards, ["f0", "f3", "mild", "corsair", "corsair2", "ship", "raider"]);
   cards.set("creature", enemyCard("creature", { traits: ["Creature"], threat: 2, engagementCost: 10, attack: 2, defense: 1, health: 3 }));
   cards.set("ship-place", definePrinted({ code: "ship-place", name: "ship-place", type: "location", traits: ["Ship"], threat: 4, questPoints: 3 }));
@@ -78,6 +80,10 @@ export async function loadDepthsWorld(): Promise<DepthsWorld> {
 }
 
 export type DepthsLayout = {
+  // The Nightmare setup card, side A faceup next to the quest deck.
+  nightmare?: string;
+  // The records that name these ledger lines are left out of the table's effects (a test run again without the records of its line).
+  without?: readonly string[];
   seats?: 1 | 2;
   seed?: number;
   stage?: (typeof STAGES)[number];
@@ -112,7 +118,8 @@ export type DepthsTable = { state: ScenarioState; ctx: ReduceContext; hero: stri
 export function depthsTable(world: DepthsWorld, layout: DepthsLayout = {}): DepthsTable {
   const seats = layout.seats ?? 1;
   const stage = layout.stage ?? "12039";
-  const ctx: ReduceContext = { effects: SCENE_EFFECTS, cards: world.cards };
+  const without = layout.without ?? [];
+  const ctx: ReduceContext = { effects: without.length === 0 ? SCENE_EFFECTS : SCENE_EFFECTS.filter((effect) => !effect.lines.some((line) => without.includes(line))), cards: world.cards };
   let state = blankScenario({ seatCount: seats, seed: layout.seed ?? 3, definition: world.definition });
   const at = STAGES.indexOf(stage);
   for (const code of STAGES) {
@@ -176,6 +183,7 @@ export function depthsTable(world: DepthsWorld, layout: DepthsLayout = {}): Dept
   if (layout.chosen) state = { ...state, chosenAtSetup: layout.chosen.map(([code, seat]) => ({ code, seat })) };
   if (layout.campaign) state = spawn(state, CODES.campaignCard, { zone: "campaign" }).state;
   if (layout.mode) state = spawn(state, CODES.hardMode, { zone: "modeCard" }, layout.mode).state;
+  if (layout.nightmare) state = spawn(state, layout.nightmare, { zone: "nightmare" }, "up").state;
   state = { ...state, ...opening(layout.phase ?? "Quest") };
   return { state: syncConstants(state, ctx), ctx, hero: first.id, hero2: secondHero.id, seat1Hero, sahir };
 }

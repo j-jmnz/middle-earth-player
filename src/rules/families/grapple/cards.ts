@@ -108,11 +108,12 @@ export function shuffleSetAsideSet(state: ScenarioState, instruction: Verb<"Shuf
   return next;
 }
 
-/** AddResourcesSetAside: the set-aside cards with these codes hold the resources until they enter play. */
+/** AddResourcesSetAside: the set-aside cards with these codes hold the resources until they enter play; with `anyOutOfPlay` so do the cards of that code in the encounter deck, the encounter discard pile and the victory display (905002:A:2). */
 export function addResourcesSetAside(state: ScenarioState, instruction: Verb<"AddResourcesSetAside">, focus: Focus, ctx: ReduceContext): ScenarioState {
   const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
   let next = state;
-  for (const id of state.setAside) {
+  const ids = instruction.anyOutOfPlay ? [...state.setAside, ...Object.values(state.cards).filter((card) => card.zone === "encounterDeck" || card.zone === "encounterDiscard" || card.zone === "victory").map((card) => card.id)] : state.setAside;
+  for (const id of ids) {
     const card = state.cards[id];
     if (card && amount > 0 && instruction.codes.includes(card.code)) next = updateCard(next, id, { resources: card.resources + amount });
   }

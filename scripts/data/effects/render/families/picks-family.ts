@@ -9,6 +9,7 @@ const ISLAND: Readonly<Record<string, string>> = {
   secret: "that is a card facedown under a Temple location (a secret)",
   here: "that is the secret under the active location",
   adjacent: "that is a copy of Lost Island (not Temple of the Deceived) next to the active location",
+  faceup: "next to the active location that shows its location side, the Temple of the Deceived locations left out",
 };
 const CAPTURED: Readonly<Record<string, string>> = {
   underSelf: "captured underneath this card (any owner's; one its owner cannot put into play is left out)",

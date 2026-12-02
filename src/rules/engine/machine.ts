@@ -169,8 +169,8 @@ export function applyIntent(
     case "Trigger":
       return applyTrigger(state, intent, ctx, steps);
     case "Choose":
-      if (askingToLook(state)) return chooseLookDone(state);
-      return askingToShift(state) ? chooseShift(state, intent.optionId) : applyChoice(state, intent.optionId);
+      if (askingToLook(state)) return chooseLookDone(state, ctx);
+      return askingToShift(state) ? chooseShift(state, intent.optionId, ctx) : applyChoice(state, intent.optionId);
     case "ChooseResolution":
       return applyResolution(state, intent.optionId);
     case "Travel":

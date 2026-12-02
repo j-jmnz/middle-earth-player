@@ -253,7 +253,7 @@ Scenario piles that place cards with no record (quest: 18066 Traveling North; qu
       - the picked card goes to the staging area (it is not revealed)
 
 18066:B:1 (back): Forced: After placing progress here from questing successfully, place 1 resource here.
-  18066:forced:1: Forced on the event progressPlaced (heard about this card)
+  18066:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     only if all of: (it is the Quest phase) and (the quest succeeded)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - 1 resource token(s) are placed on this card

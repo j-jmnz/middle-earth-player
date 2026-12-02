@@ -2,7 +2,7 @@
 // verbs inside a choice (src/catalog/families/island.ts): what a Pick or a question is for, the label of an option that is no card, and what a travel row on the map says. Every prompt names the card it is about and leads
 // with the decision; a travel row says what it leaves behind and what it brings back. Pure.
 import type { Instruction } from "../../../catalog/boundary.ts";
-import { cellOf, distance, exploring, islandOf, TEMPLE_COLUMN } from "../../../rules/families/island/map.ts";
+import { cellOf, colsOf, COLS, distance, exploring, islandOf } from "../../../rules/families/island/map.ts";
 import { progressRoom } from "../../../rules/families/south/locations.ts";
 import { seatThreat } from "../../../rules/families/play/hooks.ts";
 import { effectsOf } from "../../../rules/windows/listen.ts";
@@ -119,7 +119,7 @@ export function islandTravelRow(game: ScenarioState, ctx: ReduceContext, locatio
   if (away > 1) parts.push(`${away} locations away`);
   // Every Temple location, whichever it turns out to be, brings Temple Guardian back from the victory display (12068:A:1, 12069:A:2).
   const guardian = game.victory.find((id) => printedOf(ctx.cards, game.cards[id]?.code ?? "").name === "Temple Guardian");
-  if (to.col === TEMPLE_COLUMN && game.cards[locationId]?.face === "B" && guardian) {
+  if (to.col === colsOf(island) - 1 && game.cards[locationId]?.face === "B" && guardian) {
     parts.push(`${name(guardian)} comes back`);
     cautions.push(`${name(guardian)} comes back into play, engaged with the player with the highest threat`);
   }
@@ -131,6 +131,6 @@ export function islandTravelRow(game: ScenarioState, ctx: ReduceContext, locatio
       cautions.push(`${names} ${enemies.length === 1 ? "makes" : "make"} an immediate attack`);
     }
   }
-  const place: PlaceMark = { row: to.row, col: to.col, from: { row: from.row, col: from.col } };
+  const place: PlaceMark = { row: to.row, col: to.col, from: { row: from.row, col: from.col }, ...(colsOf(island) === COLS ? {} : { cols: colsOf(island) }) };
   return { lead: directionWords(from, to), words: parts.length > 0 ? parts.join(" · ") : null, caution: cautions.length > 0 ? `Tap again: ${cautions.join("; ")}` : null, place };
 }

@@ -72,7 +72,7 @@ Scenario piles that place cards with no record (staging: 06155 Morgul Vale; ques
     - every player card with the title Faramir, in a deck, a hand, a discard pile or play (a hero or an ally, the cards attached to it with it), goes out of the game; nothing is announced as leaving play
 
 06147:A:3 (front): If 10 or more progress tokens are on To the Tower, the players have lost the game.
-  06147:forced:2: Forced on the event progressPlaced (heard about this card)
+  06147:forced:2: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     only if this card is a objective (any player controls) with at least 10 progress on it that is in the staging area
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players lose the game (10 progress tokens lie on To the Tower)
@@ -97,7 +97,7 @@ Scenario piles that place cards with no record (staging: 06155 Morgul Vale; ques
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 06149:A:1 (front): Forced: After any number of progress tokens are placed on To the Tower, deal Morgul Sorcerer a shadow card.
-  06149:forced:1: Forced on the event progressPlaced (heard about objective (any player controls) or in the staging area, named "To the Tower")
+  06149:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about objective (any player controls) or in the staging area, named "To the Tower")
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - this card is dealt 1 shadow card from the encounter deck, wherever it is
 

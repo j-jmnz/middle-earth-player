@@ -3,7 +3,7 @@ import { amt, type Samples, type Templates } from "../family-kit.ts";
 import { str } from "../kit.ts";
 
 export const SOUTH_TEMPLATES: Templates = {
-  AttachToActiveLocation: () => ({ text: "this treachery attaches to the active location, chosen by the first player among them; it stays in the staging area's discard when the location already holds a copy (Limit 1 per location) or none is active; the effect's X is 1 when it attached, else 0", read: [] }),
+  AttachToActiveLocation: (i) => ({ text: `this treachery attaches to the active location, chosen by the first player among them; it stays in the staging area's discard when ${i.stacks === true ? "" : "the location already holds a copy (Limit 1 per location) or "}none is active; the effect's X is 1 when it attached, else 0`, read: ["stacks"] }),
   CaptureRingBearer: (i) => ({
     text: i.guarded === true
       ? `the Ring-bearer (the hero with that trait a player controls) lies faceup under the card in play with code ${str(i.under)} as a guarded objective, keeping its tokens and its attachments faceup; nobody controls it, it takes no damage while so held and its owner is not out of heroes; FreeRingBearer gives it back`
@@ -29,7 +29,7 @@ export const SOUTH_TEMPLATES: Templates = {
 };
 
 export const SOUTH_SAMPLES: Samples = {
-  AttachToActiveLocation: [{ verb: "AttachToActiveLocation" }],
+  AttachToActiveLocation: [{ verb: "AttachToActiveLocation" }, { verb: "AttachToActiveLocation", stacks: true }],
   CaptureRingBearer: [{ verb: "CaptureRingBearer", under: "142024" }, { verb: "CaptureRingBearer", under: "146015", guarded: true }],
   AssignFaceup: [{ verb: "AssignFaceup", cards: 4, outcomes: ["play", "hand", "discard", "shuffle"] }],
   ReleaseRingBearer: [{ verb: "ReleaseRingBearer", damage: 1 }],

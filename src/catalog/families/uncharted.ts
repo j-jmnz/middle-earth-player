@@ -23,7 +23,8 @@ const VERBS = [
   z.strictObject({ verb: z.literal("ScrambleUncharted"), ...when }),
   // "Flip it over" (11030:B:3 and the other Lost Island sides, dcce.uncharted): the card (the source by default) turns to its other side, loses all progress, and is announced
   // as flipped over, which the Forced effects "After ~ is flipped over while active" hear.
-  z.strictObject({ verb: z.literal("FlipUncharted"), target: z.enum(["self", "picked", "subject"]).optional(), ...when }),
+  // `back`: the location turns to its Uncharted side, not the location side: it loses all progress and the player cards attached to it (that side cannot have them), and nothing is announced ("flip each adjacent location to its 'Lost Island' or 'Edge of the Temple' side", 905107:A:2).
+  z.strictObject({ verb: z.literal("FlipUncharted"), target: z.enum(["self", "picked", "subject"]).optional(), back: z.literal(true).optional(), ...when }),
   // "Look at its facedown side" (11030:B:4, 11032:A:1): the actor sees the other side of a Lost Island, the card itself (or the picked one), in a look window; the card stays
   // facedown and none of the Forced effects of its other side happen (dcce.uncharted). `remove`: this much progress is first taken off the card ("Remove 4 progress from Lost
   // Island to look at its facedown side").

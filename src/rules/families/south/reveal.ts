@@ -46,12 +46,12 @@ export function revealUntilThreat(state: ScenarioState, instruction: Verb<"Revea
 
 // AttachToActiveLocation: the source treachery attaches to an active location that has no copy of it. The effect's X is 1 when it
 // attached, else 0. The first player chooses among several (rr.first-player).
-export function attachToActiveLocation(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+export function attachToActiveLocation(state: ScenarioState, instruction: Extract<Instruction, { verb: "AttachToActiveLocation" }>, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const source = focus.sourceId ? state.cards[focus.sourceId] : undefined;
   if (!source || !focus.sourceId) return state;
-  const free = activeLocations(state).filter((id) => !(state.cards[id]?.attachments ?? []).some((attached) => state.cards[attached]?.code === source.code));
+  const free = activeLocations(state).filter((id) => instruction.stacks === true || !(state.cards[id]?.attachments ?? []).some((attached) => state.cards[attached]?.code === source.code));
   const chosen = focus.chosen && free.includes(focus.chosen) ? focus.chosen : free.length === 1 ? free[0] : undefined;
-  if (free.length > 1 && !chosen) return askTarget(state, { instruction: { verb: "AttachToActiveLocation" }, seat: state.firstPlayer, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, free);
+  if (free.length > 1 && !chosen) return askTarget(state, { instruction, seat: state.firstPlayer, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, free);
   const data = topFrame(state)?.data;
   const marked = (attached: boolean): ScenarioState => (data?.kind === "effect" ? patchTop(state, { data: { ...data, x: attached ? 1 : 0 } }) : state);
   if (!chosen) return marked(false);

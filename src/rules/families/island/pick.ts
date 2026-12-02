@@ -19,6 +19,7 @@ export function islandPool(state: ScenarioState, spec: PickSpec): string[] | nul
   if (spec.island === "temple") return temple.filter((id) => state.cards[id]?.face === "B");
   if (spec.island === "secret") return temple.flatMap((id) => cardsUnder(state, id));
   if (spec.island === "here") return state.activeLocation ? cardsUnder(state, state.activeLocation) : [];
+  if (spec.island === "faceup") return state.activeLocation ? neighbors(island, state.activeLocation).filter((id) => state.cards[id]?.face === "A" && !temple.includes(id)) : [];
   if (spec.island === "adjacent") return state.activeLocation ? neighbors(island, state.activeLocation).filter((id) => state.cards[id]?.face === "B" && !temple.includes(id)) : [];
   return null;
 }
@@ -42,7 +43,7 @@ export function flippedCount(state: ScenarioState, code?: string): number {
 }
 
 /** The `island` condition: at most this many double-sided locations are flipped (11197:B:6, the short-route bonus), the last travel went to the right, to a column right of the one it left (12077:A:1), or this many copies of a card are no secret (11197:B:1). */
-export function islandHolds(state: ScenarioState, condition: Extract<Condition, { kind: "island" }>): boolean {
+export function islandHolds(state: ScenarioState, condition: Extract<Condition, { kind: "island" }>, sourceId?: string | null): boolean {
   if (condition.revealed) {
     const { code, min } = condition.revealed;
     if (Object.values(state.cards).filter((card) => card.code === code && card.zone !== "under" && card.zone !== "setAside").length < min) return false;
@@ -54,6 +55,14 @@ export function islandHolds(state: ScenarioState, condition: Extract<Condition, 
     const from = island && moved ? cellOf(island, moved.from) : null;
     const to = island && moved ? cellOf(island, moved.to) : null;
     if (!from || !to || to.col <= from.col) return false;
+    // "After you travel from attached location to the right" (905109:A:1): the travel left the card the source is attached to.
+    if (condition.movedFromHost && (sourceId == null || state.cards[sourceId]?.host !== island?.moved?.from)) return false;
+  }
+  // "While the active location is in the top row" (905106:A:1): the row of the active location on the map, 0 at the top.
+  if (condition.activeRow != null) {
+    const island = islandOf(state);
+    const cell = island && state.activeLocation ? cellOf(island, state.activeLocation) : null;
+    if (cell?.row !== condition.activeRow) return false;
   }
   return true;
 }

@@ -5,6 +5,7 @@ import { definePrinted, type PrintedCard } from "../../../src/rules/core/printed
 import type { PlayerIntent, ReduceContext, ScenarioState } from "../../../src/rules/engine/reduce.ts";
 import { blankScenario, updateCard, withThreat } from "../../../src/rules/core/state.ts";
 import { attachTo, spawn } from "../../../src/rules/core/zones.ts";
+import { settle } from "../../../src/rules/engine/machine.ts";
 import { stampRoutes } from "../../../src/rules/families/sea/routes.ts";
 
 import { loadCampaign, loadScenario, gameCodes } from "../../../scripts/data/load-scenarios.ts";
@@ -58,13 +59,15 @@ export { HERO, HERO2, HERO3 };
 export type { Entry };
 
 const SCENE_EFFECTS = sceneEffects();
+// The Nightmare deck's cards (data/printed/nightmare.json), loaded so a test can put one in play.
+const NIGHTMARE_CODES: readonly string[] = ["904901", "904902", "904903", "904904", "904905", "904906", "904907", "904908"];
 
 export type FlightWorld = { definition: ReturnType<typeof scenarioDefinition>; cards: Map<string, PrintedCard> };
 
 export async function loadFlightWorld(): Promise<FlightWorld> {
   const definition = scenarioDefinition(dealt, campaign, EFFECTS);
   const codes = [...new Set([...dealt.cards.map((card) => card.code), ...dealt.campaignPlaced, dealt.campaignCard, ...gameCodes(campaign, flight), ...SHIP_CODES, ...ORIGINAL_SHIPS, HEADING_CARD, CODES.ominousFate, CODES.hardMode, CODES.stormcallerOriginal, "11076", "11077"])];
-  const cards = new Map(await loadPrinted(codes));
+  const cards = new Map(await loadPrinted([...codes, ...NIGHTMARE_CODES]));
   addStandIns(cards, ["f0", "f3", "mild", "corsair", "place", "treachery", "heroes", "filler", "ally"]);
   cards.set("f5", definePrinted({ code: "f5", name: "f5", type: "location", threat: 5, questPoints: 3 }));
   cards.set("ship", definePrinted({ code: "ship", name: "ship", type: "enemy", ship: "enemy", traits: ["Corsair", "Ship"], threat: 2, engagementCost: 50, attack: 1, defense: 1, health: 3 }));
@@ -73,6 +76,10 @@ export async function loadFlightWorld(): Promise<FlightWorld> {
 }
 
 export type FlightLayout = {
+  // The Nightmare setup card, side A faceup next to the quest deck.
+  nightmare?: string;
+  // The records that name these ledger lines are left out of the table's effects (a test run again without the records of its line).
+  without?: readonly string[];
   seats?: 1 | 2;
   seed?: number;
   stage?: (typeof STAGES)[number];
@@ -108,7 +115,8 @@ export function flightTable(world: FlightWorld, layout: FlightLayout = {}): Flig
   const seats = layout.seats ?? 1;
   const stage = layout.stage ?? "12012";
   const number = layout.caller ?? 2;
-  const ctx: ReduceContext = { effects: SCENE_EFFECTS, cards: world.cards };
+  const without = layout.without ?? [];
+  const ctx: ReduceContext = { effects: without.length === 0 ? SCENE_EFFECTS : SCENE_EFFECTS.filter((effect) => !effect.lines.some((line) => without.includes(line))), cards: world.cards };
   let state = blankScenario({ seatCount: seats, seed: layout.seed ?? 3, definition: world.definition });
   const at = STAGES.indexOf(stage);
   for (const code of STAGES) {
@@ -193,6 +201,7 @@ function build(initial: ScenarioState, layout: FlightLayout, ctx: ReduceContext,
   for (const code of layout.victory ?? []) state = spawn(state, code, { zone: "victory" }).state;
   if (layout.heroDamage) state = updateCard(state, hero, { damage: layout.heroDamage });
   if (layout.campaign) state = spawn(state, CODES.campaignCard, { zone: "campaign" }).state;
+  if (layout.nightmare) state = spawn(state, layout.nightmare, { zone: "nightmare" }, "up").state;
   state = { ...state, ...opening(layout.phase ?? "Quest") };
   void world;
   return { state: syncConstants(state, ctx), ctx, hero, hero2, seat1Hero, caller, callerStage, ship };
@@ -204,4 +213,25 @@ export type { Run, PlayerIntent };
 /** An enemy engaged with the first seat attacks in the combat phase with `shadow` dealt to it, the first hero defending (or nobody). The state at the end of the attack. */
 export function flightFight(world: FlightWorld, shadow: string, enemy: string, layout: FlightLayout = {}, options: FightOptions<FlightTable> = {}): Fight<FlightTable> {
   return fightEnemy((made: FlightLayout) => flightTable(world, made), shadow, enemy, layout, options);
+}
+
+/** Both heroes of the first seat commit to the quest and every window passes until the quest is resolved and the phase moves on (travel stops it); the choices an effect opens are answered with `pick` (the first option by default). */
+export function flightQuest(made: FlightTable, state: ScenarioState = made.state, pick?: (state: ScenarioState) => string): Run {
+  let run = send(start(state), { type: "Commit", cardIds: [made.hero, made.hero2] }, made.ctx);
+  run = send(run, { type: "Pass" }, made.ctx);
+  for (let guard = 0; guard < 16; guard += 1) {
+    if (run.state.window?.kind === "choose") run = finish(run, made.ctx, pick);
+    else if (run.state.phase !== "Quest" || run.state.lost || run.state.stageCleared) break;
+    else {
+      const pass = legalIntents(run.state, made.ctx).find((intent) => intent.type === "Pass");
+      if (!pass || run.state.mode === "travel") break;
+      run = send(run, pass as PlayerIntent, made.ctx);
+    }
+  }
+  return run;
+}
+
+/** The state at the start of the next round: the refresh phase of the round ends, so the end-of-round effects run and the "until the end of the round" effects end. */
+export function flightNextRound(made: FlightTable, state: ScenarioState = made.state): ScenarioState {
+  return finish({ state: settle({ ...state, ...opening("Refresh") }, made.ctx, []), steps: [] }, made.ctx).state;
 }

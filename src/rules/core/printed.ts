@@ -74,7 +74,7 @@ export type Keywords = {
   // Burn X (The Battle of Lake-town): the burn damage a location adds to the pool "resolve all burn damage" deals, null when the card prints none.
   burn: number | null;
   // Grapple (dcce.grapple): the location in the staging area the enemy attaches to, facedown, when it is revealed; null when the card prints none.
-  grapple: "highestThreat" | "lowestThreat" | "highestQuestPoints" | "lowestQuestPoints" | null;
+  grapple: "highestThreat" | "lowestThreat" | "highestQuestPoints" | "lowestQuestPoints" | "mostGrappled" | "fewestGrappled" | null;
   // Phantom (mec113.phantom): the damage the enemy's attack would deal becomes a threat raise for the defending player (families/grey-company/).
   phantom: boolean;
   // Spectral (docs/scenarios/standalone-scenarios/the-stone-of-erech.md, The Stone of Erech): characters attacking the enemy use their Willpower instead of their Attack (families/attack/spectral.ts).

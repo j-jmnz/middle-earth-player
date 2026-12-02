@@ -7,7 +7,7 @@ const sorted = (verbs: ReadonlySet<string>) => [...verbs].sort();
 
 describe("verb flags", () => {
   it("mark exactly the verbs a Shadow effect runs in a frame for", () => {
-    expect(sorted(verbsRunningInFrame())).toEqual(["AssignDamage", "Choose", "DamageExhaustedDiscardAttachment", "DiscardBottom", "DiscardEncounterTop", "DiscardFromDeck", "Each", "EngageOrGrapple", "EscapeTest", "ForEachPlayer", "ImmediateAttack", "LocateTest", "OrderForced", "Pick", "PickSideQuestInEncounter", "RacingTest", "Repeat", "ResolveActiveTravel", "ResolveGrapple", "ResolveHeldShadowEffects", "ResolveWhenRevealed", "ResolveWhenRevealedOf", "RevealEncounter", "RevealEnemies", "RevealFacedownUnder", "RevealFaceupUnder", "RevealPowerOfMordor", "RevealTopEnemies", "Sack", "SearchMove", "SearchReveal", "SearchToStaging", "TakeFromUnderPicked", "TriggerLost", "TurnHiddenCard", "ReturnToStaging"].sort());
+    expect(sorted(verbsRunningInFrame())).toEqual(["AssignDamage", "Choose", "DamageExhaustedDiscardAttachment", "DiscardBottom", "DiscardEncounterTop", "DiscardFromDeck", "Each", "EngageOrGrapple", "EscapeTest", "ForEachPlayer", "ImmediateAttack", "LocateTest", "OrderForced", "Pick", "PickSideQuestInEncounter", "RacingTest", "Repeat", "ResolveActiveTravel", "ResolveGrapple", "ResolveGrappleEach", "ResolveHeldShadowEffects", "ResolveWhenRevealed", "ResolveWhenRevealedOf", "ReturnToStaging", "RevealEncounter", "RevealEnemies", "RevealFacedownUnder", "RevealFaceupUnder", "RevealPowerOfMordor", "RevealTopEnemies", "Sack", "SearchMove", "SearchReveal", "SearchToStaging", "TakeFromUnderPicked", "TriggerLost", "TurnHiddenCard"]);
   });
 
   it("mark exactly the verbs that make a quest card's Setup run", () => {

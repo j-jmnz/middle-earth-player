@@ -189,7 +189,7 @@ Scenario piles that place cards with no record (quest: 12067 Searching the Islan
     - the card titled "Temple Guardian" leaves the victory display for the engagement area of the player with the highest threat (the first player chooses among those tied; nothing when it is in play or not in the victory display)
 
 12068:A:2 (front): When the 8th progress is placed on The Grotto's Entrance, the players have found the sunken ruins and win the game.
-  12068:triggered:1: Triggered (mandatory, not printed as Forced) on the event progressPlaced (heard about this card)
+  12068:triggered:1: Triggered (mandatory, not printed as Forced) after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     only if this card is a location (any player controls) with at least 8 progress on it
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
@@ -494,4 +494,219 @@ RECORD NAMING NO LINE OF THIS CARD (12069:B:2)
     - then, if the active location is a Ruins location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): for each hero (any player controls) with resources on it:
       - 1 resource(s) come off the resource pool of the picked card (discarded, not spent)
 
-(rendered pieces: 330 by template, 0 as JSON)
+=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===
+
+## 905101 Temple of the Deceived Nightmare
+
+905101:A:1 (front): You are playing Nightmare mode.
+  (inert: the engine applies it by rule, no record)
+
+905101:A:2 (front): Forced: When preparing the Island Map, instead of the normal map placement, create the first three leftmost columns using the nine "Lost Island" cards, then create two middle columns using the six new "Edge of the Temple" cards, and finally one rightmost column using the three "Temple of the Deceived" cards.
+  905101:setup:1: Setup
+    - the table: stat islandEdgeColumns 1, until the end of the game
+
+905101:A:3 (front): Forced: After the active location is explored, discard all player cards attached to that location.
+  905101:forced:1: Forced on the event islandExplored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each attachment (any player controls) that is a player card, attached to the card the answered event is about:
+      - discard the picked card
+
+905101:B:1 (back): Begin with the standard quest deck and encounter deck for the Temple of the Deceived scenario.
+  (inert: the engine applies it by rule, no record)
+
+905101:B:2 (back): Remove the following cards, in the specified quantities, from the standard encounter deck:
+  (inert: the engine applies it by rule, no record)
+
+905101:B:3 (back): 1x Jungle Path
+  (inert: the engine applies it by rule, no record)
+
+905101:B:4 (back): 2x Cursed Temple
+  (inert: the engine applies it by rule, no record)
+
+905101:B:5 (back): 1x Deeper into the Ruins
+  (inert: the engine applies it by rule, no record)
+
+905101:B:6 (back): 3x Sunken Ruins
+  (inert: the engine applies it by rule, no record)
+
+905101:B:7 (back): 2x Aimless Wandering
+  (inert: the engine applies it by rule, no record)
+
+905101:B:8 (back): 2x Curse of the Downfallen
+  (inert: the engine applies it by rule, no record)
+
+905101:B:9 (back): 1x Dwindling Supplies
+  (inert: the engine applies it by rule, no record)
+
+905101:B:10 (back): 3x Faithless Desecrator
+  (inert: the engine applies it by rule, no record)
+
+905101:B:11 (back): Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Temple of the Deceived encounter deck.
+  (inert: the engine applies it by rule, no record)
+
+905101:B:12 (back): Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.
+  (inert: the engine applies it by rule, no record)
+
+## 905102 Desecrated Ruins
+
+905102:A:1 (front): Forced: When Desecrated Ruins is flipped over while active, remove all resources from each hero and objective-ally.
+  905102:forced:1: Forced on the event flippedOver (heard about this card)
+    only if this card is the active location
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each hero (any player controls) with resources on it:
+      - resources of the picked card resource(s) come off the resource pool of the picked card (discarded, not spent)
+    - for each ally (any player controls) that is an objective, with resources on it:
+      - resources of the picked card resource(s) come off the resource pool of the picked card (discarded, not spent)
+
+905102:B:1: Uncharted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+905102:B:2 (back): Cannot have player card attachments.
+  905102:constant:1: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+905102:B:3 (back): Forced: After Edge of the Temple becomes the active location, flip it over.
+  905102:forced:2: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
+
+905102:B:4 (back): Action: Remove 8 progress from Edge of the Temple to look at its facedown side.
+  905102:action:1: Action (any player may use it)
+    only if this card is a location (any player controls) with at least 8 progress on it
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player looks at the facedown side of this card, after 8 progress is taken off it in a look window (it stays facedown and none of the Forced effects of its other side happen)
+
+## 905103 Temple Foothills
+
+905103:A:1 (front): While Temple Foothills is the active location, the players, as a group, cannot play more than 1 card each round.
+  905103:constant:1: Constant
+    only if this card is the active location
+    - the table: stat onePlayEachRound 1, while this card is in play
+
+905103:B:1: Uncharted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+905103:B:2 (back): Cannot have player card attachments.
+  905103:constant:2: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+905103:B:3 (back): Forced: After Edge of the Temple becomes the active location, flip it over.
+  905103:forced:1: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
+
+905103:B:4 (back): Action: Remove 8 progress from Edge of the Temple to look at its facedown side.
+  905103:action:1: Action (any player may use it)
+    only if this card is a location (any player controls) with at least 8 progress on it
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player looks at the facedown side of this card, after 8 progress is taken off it in a look window (it stays facedown and none of the Forced effects of its other side happen)
+
+## 905104 Cursed Temple
+
+905104:A:1 (front): Forced: When Cursed Temple is flipped over while active, discard 3 cards at random from each player's hand.
+  905104:forced:1: Forced on the event flippedOver (heard about this card)
+    only if this card is the active location
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - the acting player discards 3 random card(s) from hand
+
+905104:A:2 (front): While Cursed Temple is the active location, each player cannot draw cards by card effects.
+  905104:constant:1: Constant
+    only if this card is the active location
+    - each player: stat noCardDraw (the player cannot draw cards from card effects; the opening hand and the resource phase's draw are not) 1, while this card is in play
+
+905104:B:1: Uncharted.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+905104:B:2 (back): Cannot have player card attachments.
+  905104:constant:2: Constant
+    - this card: stat noPlayerAttachments (no player card can be attached to it) 1, while this card is in play
+
+905104:B:3 (back): Forced: After Edge of the Temple becomes the active location, flip it over.
+  905104:forced:2: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
+
+905104:B:4 (back): Action: Remove 8 progress from Edge of the Temple to look at its facedown side.
+  905104:action:1: Action (any player may use it)
+    only if this card is a location (any player controls) with at least 8 progress on it
+    who acts: any player may trigger it; the acting player is the one who does
+    - the acting player looks at the facedown side of this card, after 8 progress is taken off it in a look window (it stays facedown and none of the Forced effects of its other side happen)
+
+## 905105 King's Knight
+
+905105:A:1 (front): Forced: After King's Knight attacks, if no damage was dealt by its attack, return it to the staging area.
+  905105:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if not (the attack that left this effect for its end, or the damage the answered event placed, dealt at least 1 damage): return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+905105:A:2 (shadow): Shadow: If no damage is dealt by this attack, return attacking enemy to the staging area after this attack.
+  905105:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if not (the attack that left this effect for its end, or the damage the answered event placed, dealt at least 1 damage): return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 905106 Cursed Soldier
+
+905106:A:1 (front): While the active location is in the top row, Cursed Soldier gets +3 Threat.
+  905106:constant:1: Constant
+    only if the active location is in the top row of the Island Map
+    - this card: stat threat 3, while this card is in play
+
+905106:A:2 (front): While the active location is in the middle row, Cursed Soldier gets +3 Attack.
+  905106:constant:2: Constant
+    only if the active location is in the middle row of the Island Map
+    - this card: stat attack 3, while this card is in play
+
+905106:A:3 (front): While the active location is in the bottom row, Cursed Soldier gets +3 Defense.
+  905106:constant:3: Constant
+    only if the active location is in the bottom row of the Island Map
+    - this card: stat defense 3, while this card is in play
+
+## 905107 Deceitful Island
+
+905107:A:1: Doomed 3.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+905107:A:2 (front): When Revealed: Switch the placement of the active location with the location above or below it, or to its left (the active location does not change). Then, flip each adjacent location to its "Lost Island" or "Edge of the Temple" side.
+  905107:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the first player chooses the card above, below or to the left of the active location on the Island Map, and the two swap their places on the map: the active location stays the same card (progress and attachments stay with their cards)
+    - for each location (any player controls) next to the active location that shows its location side, the Temple of the Deceived locations left out:
+      - the picked card shows its Uncharted side again when it shows its location side, losing all its progress and its attached player cards (nothing is announced)
+
+## 905108 Call of the Curse
+
+905108:A:1 (front): When Revealed: Until the end of the round, each Undead enemy gets +X Attack and +X Defense. X is the number of locations to the left of the active location (in its row). If X is 0 or 1, Call of the Curse gains surge.
+  905108:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts (Undead only): stat attack the number of locations to the left of the active location, in its row on the Island Map (the active location not counted), until the end of the round
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts (Undead only): stat defense the number of locations to the left of the active location, in its row on the Island Map (the active location not counted), until the end of the round
+    - then, if the number of locations to the left of the active location, in its row on the Island Map (the active location not counted) is less than 2 (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+905108:A:2 (shadow): Shadow: Resolve the 'when revealed' effect of Call of the Curse.
+  905108:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the When Revealed effects of this card resolve as if it had just been revealed
+
+## 905109 Sudden Precipice
+
+905109:A:1 (front): When Revealed: Attach to the active location. (Counts as a Condition attachment with the text: "Forced: After you travel from attached location to the right, deal 2 damage to each exhausted character.")
+  905109:whenRevealed:1: When revealed
+    - this treachery attaches to the active location, chosen by the first player among them; it stays in the staging area's discard when none is active; the effect's X is 1 when it attached, else 0
+  905109:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  905109:forced:1: Forced after the players travel (heard about this card only: with no subject, an event about one card is heard by that card alone)
+    only if the last travel went to the right, and that travel left the card this one is attached to
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - deal 2 damage to each exhausted character (any player controls)
+
+905109:A:2 (shadow): Shadow: Attacking enemy makes an additional attack after this one.
+  905109:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+(rendered pieces: 425 by template, 0 as JSON)

@@ -5,7 +5,8 @@ import { COLS, ROWS } from "../../rules/families/island/map.ts";
 export type Spot = { row: number; col: number };
 
 /** A map location's place on the grid, and where the marker stands when it is a different one (null for the active location itself). */
-export type PlaceMark = { row: number; col: number; from: Spot | null };
+/** `cols`: the columns of a map wider than five (the Nightmare map of the Temple of the Deceived has six); absent for the usual five. */
+export type PlaceMark = { row: number; col: number; from: Spot | null; cols?: number };
 
 /** How far the place is from the marker as a direction: the neighbors by their side ("Right of the marker"), anything further by steps ("2 right, 1 down"). Empty for the marker's own place. */
 export function directionWords(from: Spot, to: Spot): string {
@@ -22,7 +23,7 @@ export function placeWords(mark: PlaceMark): string {
   return mark.from ? directionWords(mark.from, mark) : `row ${mark.row + 1}, column ${mark.col + 1}`;
 }
 
-/** The glyph's cells, row by row, true for the lit one: five across, three down, as the map is laid out. */
-export function glyphCells(mark: Spot): boolean[][] {
-  return Array.from({ length: ROWS }, (_, row) => Array.from({ length: COLS }, (_, col) => row === mark.row && col === mark.col));
+/** The glyph's cells, row by row, true for the lit one: `cols` across (five unless the map is wider), three down, as the map is laid out. */
+export function glyphCells(mark: Spot, cols?: number): boolean[][] {
+  return Array.from({ length: ROWS }, (_, row) => Array.from({ length: cols ?? COLS }, (_, col) => row === mark.row && col === mark.col));
 }

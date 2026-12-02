@@ -408,7 +408,7 @@ Scenario piles that place cards with no record (activeLocation: 05028 Ithilien R
 902006:A:1 (front): While Dense Thickets is in the staging area, each Forest location in play gets +1 Threat.
   902006:constant:1: Constant
     only if this card is in the staging area
-    - each Forest location (any player controls) or in the staging area: stat threat 1, while this card is in play
+    - each Forest location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included): stat threat 1, while this card is in play
 
 902006:A:2 (shadow): Shadow: Excess damage dealt by this attack (damage that is dealt beyond the remaining hit points of the character damaged by this attack) must be assigned to a Ranger objective in play.
   902006:shadow:1: Shadow

@@ -2,7 +2,7 @@
 // state: covered (faint), explored (bone), next to the active location (a bone ring), active (accent fill, where the marker stands). A tap opens the map panel (island-panel.tsx); the chip sends nothing.
 import { Pressable, View } from "react-native";
 
-import { CHIP, COLS, ROWS, chipWords, type IslandCell, type IslandReadout } from "./island-table.ts";
+import { CHIP, ROWS, chipWords, type IslandCell, type IslandReadout } from "./island-table.ts";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
@@ -22,7 +22,8 @@ export function IslandChip({ readout, compact, onPress }: { readout: IslandReado
   const cell = CHIP.cell * s;
   const gap = CHIP.gap * s;
   const pad = CHIP.pad * s;
-  const width = COLS * cell + (COLS - 1) * gap + 2 * pad;
+  const cols = readout.cols;
+  const width = cols * cell + (cols - 1) * gap + 2 * pad;
   const height = ROWS * cell + (ROWS - 1) * gap + 2 * pad;
   return (
     <Pressable
@@ -36,8 +37,8 @@ export function IslandChip({ readout, compact, onPress }: { readout: IslandReado
       <View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={{ width, height, padding: pad, gap }}>
         {Array.from({ length: ROWS }, (_, row) => (
           <View key={row} style={{ flexDirection: "row", gap }}>
-            {Array.from({ length: COLS }, (_, col) => {
-              const found = readout.cells[row * COLS + col];
+            {Array.from({ length: cols }, (_, col) => {
+              const found = readout.cells[row * cols + col];
               const look = found ? cellLook(found, t) : { fill: "transparent", ring: null, edge: null };
               return <View key={col} style={{ width: cell, height: cell, borderRadius: 2 * s, backgroundColor: look.fill, borderWidth: look.ring || look.edge ? 1 : 0, borderColor: look.ring ?? look.edge ?? "transparent" }} />;
             })}

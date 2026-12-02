@@ -147,7 +147,7 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
   const others = heading ? dials - headingBox.w - DIAL_GAP * s : dials;
   const compact = heading != null && bar.width > 0 && dials > 0 && headingCompact(bar.width - 2 * BAR_PAD, others, s, center, narrow);
   const chipHere = island != null && onIsland != null;
-  const mapCompact = chipHere && bar.width > 0 && dials > 0 && chipCompact(bar.width - 2 * BAR_PAD, dials - chipW - DIAL_GAP * s, s, center);
+  const mapCompact = chipHere && bar.width > 0 && dials > 0 && chipCompact(bar.width - 2 * BAR_PAD, dials - chipW - DIAL_GAP * s, s, center, island?.cols);
   // While the dials scroll, the row keeps the Heading dial whole in the zone, clear of the fade (headingOffset).
   // A dial that warns (the one that says the players lose) is kept whole before any other, a critical one first and then a near one; else the Heading dial; else a scenario dial that is the current stage of several.
   const warnedId = warnedDialId(scenario);

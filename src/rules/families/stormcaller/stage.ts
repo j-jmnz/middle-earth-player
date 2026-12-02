@@ -4,6 +4,7 @@
 import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
+import { hasTrait } from "../../interpret/conditions.ts";
 import { currentCause, UNATTRIBUTED, type Cause } from "../../core/cause.ts";
 import { pushCardEffects } from "../../interpret/effect-frames.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -12,7 +13,7 @@ import { modifiedStat } from "../../core/keywords.ts";
 import { printedOf } from "../../core/printed.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { heldAmount, livingSeats, updateCard } from "../../core/state.ts";
+import { flagged, heldAmount, inPlay, livingSeats, updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { removeQuestProgress } from "../caves/progress.ts";
 import type { Focus } from "../index.ts";
@@ -79,4 +80,20 @@ export function moveProgressToStormcaller(state: ScenarioState, instruction: Ver
   if (moved <= 0) return state;
   const cause = currentCause(steps, UNATTRIBUTED);
   return placeOnStage(removeQuestProgress(state, moved, steps, cause), moved, ctx, steps, cause);
+}
+
+/** The Ship enemies in the Stormcaller's area: the Stormcaller itself, the cards the area holds and any card in play that is considered to be in it (`inStormcallerAreaToo`), each counted once. */
+export function shipsInArea(state: ScenarioState, ctx: ReduceContext): number {
+  const area = areaOf(state);
+  if (!area) return 0;
+  const ids = new Set<string>([area.card, ...area.members]);
+  for (const [id, card] of Object.entries(state.cards)) if (inPlay(card.zone) && flagged(state, id, "inStormcallerAreaToo")) ids.add(id);
+  return [...ids].filter((id) => state.cards[id] != null && printedOf(ctx.cards, state.cards[id]!.code).type.endsWith("enemy") && hasTrait(state, id, "Ship", ctx)).length;
+}
+
+/** PlaceProgressOnStormcaller: `amount` progress on the Stormcaller's current stage, once for each Ship enemy in its area with `perShipInArea`. */
+export function placeProgressOnStormcaller(state: ScenarioState, instruction: Verb<"PlaceProgressOnStormcaller">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  if (!areaOf(state)) return state;
+  const each = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
+  return placeOnStage(state, instruction.perShipInArea === true ? each * shipsInArea(state, ctx) : each, ctx, steps, currentCause(steps, UNATTRIBUTED));
 }

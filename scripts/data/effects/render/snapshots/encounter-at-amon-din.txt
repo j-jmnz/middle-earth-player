@@ -358,7 +358,7 @@ Scenario piles that place cards with no record (activeLocation: 06075 Burning Fa
     - place 2 resource tokens on this card
 
 902404:A:2 (front): Forced: When any amount of progress is placed on a location in the staging area, discard 1 villager token from that location.
-  902404:forced:3: Forced on the event progressPlaced (heard about location (any player controls))
+  902404:forced:3: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about location (any player controls))
     only if the card the event is about is a location (any player controls) that is in the staging area
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - discard up to 1 villager token(s) from the card the event is about (fewer when it holds fewer; each goes back to the token bank and is announced, one by one); the effect's X is the number discarded

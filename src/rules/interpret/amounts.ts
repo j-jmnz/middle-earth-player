@@ -19,7 +19,7 @@ import { topFrame } from "../windows/windows.ts";
 import { attachmentsOn } from "../core/attached.ts";
 import { shadowCards } from "../core/zones.ts";
 import { chosenCopies, levelAmount } from "../families/aflame/values.ts";
-import { grappledCount, resourcesOnMatching } from "../families/grapple/values.ts";
+import { grappledCount, resourcesOnMatching, resourcesRead } from "../families/grapple/values.ts";
 import { leftThreat } from "../families/island/pick.ts";
 import { stagingThreat } from "../quest/quest.ts";
 import { stormcallerStageNumber } from "../families/stormcaller/values.ts";
@@ -114,7 +114,7 @@ function statOf(state: ScenarioState, id: string | null, stat: NonNullable<Exclu
     case "damage":
       return instance.damage;
     case "resources":
-      return instance.resources;
+      return resourcesRead(state, instance.id);
     case "progress":
       return instance.progress;
     case "cost":

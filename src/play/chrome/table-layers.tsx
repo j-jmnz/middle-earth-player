@@ -158,7 +158,7 @@ function IslandReading({ store, ctx, width, maxHeight, onRead, onClose }: { stor
   const s = useUiScale();
   const game = useStore(store, (state) => state.game);
   const readout = useMemo(() => islandReadout(game, ctx.cards), [game, ctx]);
-  const fit = useMemo(() => islandFit(width, maxHeight, s, readout ? standingWords(readout) : ""), [width, maxHeight, s, readout]);
+  const fit = useMemo(() => islandFit(width, maxHeight, s, readout ? standingWords(readout) : "", readout?.cols), [width, maxHeight, s, readout]);
   return readout ? <IslandPanel readout={readout} fit={fit} onRead={onRead} onClose={onClose} /> : null;
 }
 

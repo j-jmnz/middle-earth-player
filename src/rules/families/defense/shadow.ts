@@ -41,9 +41,9 @@ export function discardShadowOf(state: ScenarioState, enemyId: string): Scenario
 
 // DealShadowTo: one more shadow card for an engaged enemy; during its attack it resolves after those it has (rr.step-6-4-2).
 // An enemy in the staging area that is considered engaged by threat (Durin's Bane) is dealt one too; `from` "encounter" deals it from the encounter deck, not the Balrog deck (901806:A:1), and "raven" from the Raven deck (08156:A:2, rm.raven-deck).
-// `inPlay`: an enemy in the staging area is in play too and is dealt one ("Deal 1 shadow card to each Ship enemy in play", 12157:A:1; rr.in-play-and-out-of-play).
+// `inPlay`: an enemy in the staging area is in play too and is dealt one, and so is an enemy in the Stormcaller's area (dcce.stormcallers-area; "Deal 1 shadow card to each Ship enemy in play", 12157:A:1; rr.in-play-and-out-of-play).
 export function dealShadowTo(state: ScenarioState, enemyId: string, steps: EngineStep[], ctx: ReduceContext, from?: ShadowSource, inPlay = false): ScenarioState {
-  const here = state.cards[enemyId]?.zone === "engaged" || (inPlay && state.cards[enemyId]?.zone === "staging") || (state.modifiers.length > 0 && flagged(state, enemyId, "engagedWithThreatening") && state.cards[enemyId]?.zone === "staging");
+  const here = state.cards[enemyId]?.zone === "engaged" || (inPlay && (state.cards[enemyId]?.zone === "staging" || state.cards[enemyId]?.zone === "stormcallerArea")) || (state.modifiers.length > 0 && flagged(state, enemyId, "engagedWithThreatening") && state.cards[enemyId]?.zone === "staging");
   return here ? dealAdditionalShadow(state, enemyId, steps, ctx, from) : state;
 }
 

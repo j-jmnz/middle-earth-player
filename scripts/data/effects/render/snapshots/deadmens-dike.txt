@@ -541,7 +541,7 @@ Scenario piles that place cards with no record (staging: 09038 Fornost Square; q
 903923:A:1 (front): While Fornost Street is in the staging area, each other Fornost location gets +1 Threat.
   903923:constant:1: Constant
     only if this card is in the staging area
-    - each Fornost location (any player controls) or in the staging area, other than this card itself: stat threat 1, while this card is in play
+    - each Fornost location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), other than this card itself: stat threat 1, while this card is in play
 
 903923:A:2 (front): Travel: Return the topmost enemy in the encounter discard pile to the staging area.
   903923:travel:1: Travel

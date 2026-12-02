@@ -310,7 +310,7 @@ Scenario piles that place cards with no record (staging: 146044 Orc-hold; stagin
 
 146076:B:1 (back): Dire. Forced: After placing progress here from questing successfully, each player makes a Fortitude test. If a player passes this test, he places a resource here. If a player fails this test, he discards cards from the top of the encounter deck until an enemy is discarded and puts that enemy into play engaged with him.
   (the keyword part is owned by the card's keywords; the records cover: Forced: After placing progress here from questing successfully, each player makes a Fortitude test. If a player passes this test, he places a resource here. If a player fails this test, he discards cards from the top of the encounter deck until an enemy is discarded and puts that enemy into play engaged with him.)
-  146076:forced:1: Forced on the event progressPlaced (heard about this card)
+  146076:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     only if all of: (it is the Quest phase) and (the quest succeeded)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - for each player, first player first:

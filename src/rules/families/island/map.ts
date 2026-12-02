@@ -13,6 +13,15 @@ export const ROWS = 3;
 export const COLS = 5;
 /** The column of the three Temple of the Deceived locations, the right-hand one (dcce.island-map). */
 export const TEMPLE_COLUMN = COLS - 1;
+/** The columns the Temple of the Deceived Nightmare deck adds to the map: two of Edge of the Temple between the Lost Islands and the Temple (905101:A:2). */
+export const EDGE_COLS = 2;
+/** The Edge of the Temple locations of the Nightmare deck (905102 to 905104), laid in the middle columns of the wider map. */
+export const EDGE_CODES: readonly string[] = ["905102", "905103", "905104"];
+
+/** The columns of this game's map: five, or six with the Edge of the Temple columns (a map laid out with `cols`). */
+export function colsOf(island: Pick<IslandState, "cols">): number {
+  return island.cols ?? COLS;
+}
 
 export type Cell = { row: number; col: number };
 
@@ -29,12 +38,12 @@ export function exploring(state: ScenarioState): boolean {
 /** Where a location lies on the map, or null when it is not one of its fifteen. */
 export function cellOf(island: IslandState, id: string): Cell | null {
   const at = island.cells.indexOf(id);
-  return at < 0 ? null : { row: Math.floor(at / COLS), col: at % COLS };
+  return at < 0 ? null : { row: Math.floor(at / colsOf(island)), col: at % colsOf(island) };
 }
 
 /** The card at a row and column, or null off the grid. */
 export function cardAt(island: IslandState, row: number, col: number): string | null {
-  return row < 0 || row >= ROWS || col < 0 || col >= COLS ? null : (island.cells[row * COLS + col] ?? null);
+  return row < 0 || row >= ROWS || col < 0 || col >= colsOf(island) ? null : (island.cells[row * colsOf(island) + col] ?? null);
 }
 
 /** The locations next to this one, orthogonally: above, left, right, below ("orthogonally, not diagonally", dcce.exploration). */
@@ -47,7 +56,7 @@ export function neighbors(island: IslandState, id: string): string[] {
 /** The Temple of the Deceived locations of the map, top to bottom. */
 export function templeCells(state: Pick<ScenarioState, "uncharted">): string[] {
   const island = islandOf(state);
-  return island ? Array.from({ length: ROWS }, (_, row) => cardAt(island, row, TEMPLE_COLUMN)).filter((id): id is string => id != null) : [];
+  return island ? Array.from({ length: ROWS }, (_, row) => cardAt(island, row, colsOf(island) - 1)).filter((id): id is string => id != null) : [];
 }
 
 /** How many orthogonal steps lie between two locations of the map, or null when one is not on it. */
@@ -111,24 +120,32 @@ export function syncIsland(state: ScenarioState, ctx: ReduceContext): ScenarioSt
   return next === synced ? state : next;
 }
 
-/** PrepareIslandMap: the dealt locations leave the Uncharted deck and are laid out, the Temple ones in the right-hand column and the others in the first four, each group shuffled by the seed. */
+/** PrepareIslandMap: the dealt locations leave the Uncharted deck and are laid out, the Temple ones in the right-hand column and the others in the first four, each group shuffled by the seed. With the table flag `islandEdgeColumns`
+ * (the Temple of the Deceived Nightmare setup card, 905101:A:2) the Edge of the Temple locations fill two columns between the Lost Islands (three columns) and the Temple (a map of six columns). */
 export function prepareMap(state: ScenarioState, temple: readonly string[]): ScenarioState {
   const deck = state.uncharted?.deck ?? [];
   const isTemple = (id: string): boolean => temple.includes(state.cards[id]?.code ?? "");
+  const wide = heldAmount(state, "table", "islandEdgeColumns") > 0;
+  const isEdge = (id: string): boolean => wide && EDGE_CODES.includes(state.cards[id]?.code ?? "");
   const rightHand = deck.filter(isTemple);
-  const others = deck.filter((id) => !isTemple(id));
-  if (rightHand.length !== ROWS || others.length !== ROWS * (COLS - 1)) return { ...state, failure: `The Island Map needs ${ROWS * COLS} locations, ${ROWS} of them Temple of the Deceived` };
+  const edge = deck.filter(isEdge);
+  const others = deck.filter((id) => !isTemple(id) && !isEdge(id));
+  const lostCols = wide ? COLS - 2 : COLS - 1;
+  if (rightHand.length !== ROWS || others.length !== ROWS * lostCols || edge.length !== (wide ? ROWS * EDGE_COLS : 0)) return { ...state, failure: `The Island Map needs ${ROWS * (wide ? COLS + 1 : COLS)} locations, ${ROWS} of them Temple of the Deceived` };
   const lost = shuffleIds(others, state.seed, state.seedCursor);
-  const column = shuffleIds(rightHand, state.seed, lost.cursor);
-  const cells = Array.from({ length: ROWS * COLS }, (_, at) => {
-    const col = at % COLS;
-    const row = Math.floor(at / COLS);
-    return (col === TEMPLE_COLUMN ? column.ids[row] : lost.ids[row * TEMPLE_COLUMN + col]) ?? "";
+  const middle = wide ? shuffleIds(edge, state.seed, lost.cursor) : { ids: [] as string[], cursor: lost.cursor };
+  const column = shuffleIds(rightHand, state.seed, middle.cursor);
+  const cols = wide ? COLS + 1 : COLS;
+  const cells = Array.from({ length: ROWS * cols }, (_, at) => {
+    const col = at % cols;
+    const row = Math.floor(at / cols);
+    if (col === cols - 1) return column.ids[row] ?? "";
+    return (col >= lostCols ? middle.ids[row * EDGE_COLS + (col - lostCols)] : lost.ids[row * lostCols + col]) ?? "";
   });
   let next: ScenarioState = { ...state, seedCursor: column.cursor };
   for (const id of cells) next = moveCard(next, id, { zone: "islandMap" });
   const uncharted = next.uncharted ?? { deck: [], codes: [] };
-  return { ...next, uncharted: { ...uncharted, island: { cells } } };
+  return { ...next, uncharted: { ...uncharted, island: { cells, ...(wide ? { cols } : {}) } } };
 }
 
 /** RevealIslandCorners: the top-left and bottom-left locations turn to their other side, and nothing they say happens (12067:A:1). */

@@ -16,6 +16,8 @@ import { afterProgress } from "../../quest/stage-reveal.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
+import { destroyCard } from "../../core/keywords.ts";
+import { printedOf } from "../../core/printed.ts";
 import { addedToStaging, announceEntered } from "../encounter/reveal.ts";
 import type { Focus } from "../index.ts";
 import { isLostIsland } from "./pick.ts";
@@ -76,7 +78,16 @@ export function scramble(state: ScenarioState, steps: EngineStep[], ctx: ReduceC
 export function flip(state: ScenarioState, instruction: Verb<"FlipUncharted">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const id = refCard(state, instruction.target ?? "self", frameScope(state, focus.seat, focus.sourceId));
   const card = id ? state.cards[id] : undefined;
-  if (!id || !card || !isLostIsland(card, ctx)) return state;
+  if (!id || !card) return state;
+  // Back to the Uncharted side: no progress and no player card attached (that side cannot have them), and no flip is announced. Only a double-sided location that shows its location side turns.
+  if (instruction.back === true) {
+    if (card.face === "B" || !printedOf(ctx.cards, card.code).keywords.uncharted) return state;
+    if (card.progress > 0) steps.push({ kind: "progress", targetId: id, amount: -card.progress, cause: currentCause(steps, UNATTRIBUTED) });
+    let next = updateCard(state, id, { face: "B", progress: 0 });
+    for (const attached of card.attachments) if (next.cards[attached]?.owner != null) next = destroyCard(next, attached, ctx.cards, steps);
+    return next;
+  }
+  if (!isLostIsland(card, ctx)) return state;
   if (card.progress > 0) steps.push({ kind: "progress", targetId: id, amount: -card.progress, cause: currentCause(steps, UNATTRIBUTED) });
   return queueEvent(updateCard(state, id, { face: "A", progress: 0 }), { trigger: "flippedOver", seat: null, cardId: id });
 }

@@ -70,7 +70,8 @@ const VERBS = [
   // The source (a treachery) attaches to the active location, chosen by the first player among them; it stays in the staging area's
   // discard when the location already has a copy ("Limit 1 per location") or none is active. The effect's X is 1 when it attached,
   // else 0 (142036:A:1).
-  z.strictObject({ verb: z.literal("AttachToActiveLocation"), ...when }),
+  // `stacks`: the active location may hold other copies of the source ("counts as a Condition attachment ... each one deals damage", 905109:A:1).
+  z.strictObject({ verb: z.literal("AttachToActiveLocation"), stacks: z.literal(true).optional(), ...when }),
 ] as const;
 
 const TRIGGERS = [] as const;

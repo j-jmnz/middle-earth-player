@@ -82,7 +82,7 @@ export const printedKeywordsSchema = z.strictObject({
   // Burn X on a location (docs/scenarios/standalone-scenarios/the-battle-of-lake-town.md, The Battle of Lake-town): the burn damage "Resolve all burn damage" adds up (src/rules/families/smaug/). A numbered keyword with a value of 0 does not exist.
   burn: z.number().int().positive().optional(),
   // Grapple (highest or lowest printed Threat or quest points) on an enemy (dcce.grapple): the staging-area location it attaches to, facedown, when it is revealed (src/rules/families/grapple/).
-  grapple: z.enum(["highestThreat", "lowestThreat", "highestQuestPoints", "lowestQuestPoints"]).optional(),
+  grapple: z.enum(["highestThreat", "lowestThreat", "highestQuestPoints", "lowestQuestPoints", "mostGrappled", "fewestGrappled"]).optional(),
   // Phantom on an enemy (mec113.phantom): the damage its attack would deal is canceled and the defending player raises their threat by that much (src/rules/families/grey-company/).
   phantom: z.boolean().optional(),
   // Spectral on an enemy (docs/scenarios/standalone-scenarios/the-stone-of-erech.md, The Stone of Erech): characters attacking it use their Willpower instead of their Attack to determine attack strength (src/rules/families/attack/spectral.ts).

@@ -89,7 +89,7 @@ Scenario piles that place cards with no record (quest: 04038 Along the Misty Mou
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 04044:A:1 (front): Forced: After at least 1 progress token is placed on Pathless Country, remove 1 progress token from it.
-  04044:forced:1: Forced on the event progressPlaced (heard about this card)
+  04044:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - remove 1 progress from this card
 

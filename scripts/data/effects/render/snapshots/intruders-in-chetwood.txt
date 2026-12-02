@@ -442,7 +442,7 @@ Scenario piles that place cards with no record (staging: 09017 Orc War Party; qu
 ## 903704 Northern Chetwood
 
 903704:A:1 (front): Forced: After progress is placed on Northern Chetwood (and it is still in play), search the encounter deck, discard pile and victory display for Lost in the Wilderness, and reveal it.
-  903704:forced:1: Forced on the event progressPlaced (heard about this card)
+  903704:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the first player searches the encounter deck and discard pile and the victory display (a card found in either is not revealed from the encounter deck) for the card with code 09051, a a card, reveals it and adds it to the staging area
 

@@ -79,6 +79,8 @@ export function twinCode(state: ScenarioState, code: string, cards: Cards): stri
 // An instruction or condition with a `code` field, read with that code's Nightmare twin.
 export function withTwin<T extends object>(state: ScenarioState, named: T, cards: Cards): T {
   if (!("code" in named) || typeof named.code !== "string") return named;
+  // A SetAside deals the card of that code from the scenario's piles: it names no card the game already holds, so it has no twin (the Stormcaller's stages 12016 to 12018 share their titles with the main quest's stages 12013 to 12015).
+  if ("verb" in named && named.verb === "SetAside") return named;
   const code = twinCode(state, named.code, cards);
   return code === named.code ? named : { ...named, code };
 }
