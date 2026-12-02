@@ -1,16 +1,17 @@
 // Rules: rr.setup, rr.deckbuilding, rr.ready, rr.refresh-phase, rr.ownership-and-control, rr.player-elimination, rr.cost, rr.damage, rr.step-6-4-3, faq.lasting-effects (data/rules/entries.json).
 import { describe, expect, it } from "vitest";
 
-import { updateCard, type ScenarioState } from "../../../rules/core/state.ts";
+import { expireModifiers, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { moveCard, spawn } from "../../../rules/core/zones.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { readyCard } from "../../../rules/interpret/player-verbs.ts";
+import type { PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import { play } from "../../../../test/harness/card-spec-play.ts";
 import { answer, reveal, type Row } from "../../../../test/harness/card-spec.ts";
-import { fightEnemy, idOf, resolveRecords, revealFromTop, send, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
+import { fightEnemy, finish, idOf, legalIntents, resolveRecords, revealFromTop, send, start, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
 
 // The lines of the Deadmen's Dike Nightmare deck that a card-spec row cannot show (nightmare.test.ts holds the rest): a limit that leaves a small deck alone, a lasting effect, a copy in the discard pile and the hero that readies only when its controller says so.
 const ID = "deadmens-dike";
@@ -127,5 +128,33 @@ describe("903926 Curse of Angmar", () => {
     const hand = run.state.seats[0]?.hand ?? [];
     expect(hand.filter((id) => run.state.cards[id]?.code === "c2")).toHaveLength(0);
     expect(run.state.staging.filter((id) => run.state.cards[id]?.code === "f0")).toHaveLength(0);
+  });
+});
+
+describe("903922 Palace Ruins", () => {
+  const PALACE = "903922";
+  const used = () => {
+    const t = at({ phase: "Quest", staging: [PALACE] });
+    const palace = idOf(t.state, PALACE);
+    const open = start(t.state);
+    const intent = (state: ScenarioState) => legalIntents(state, t.ctx).find((one) => one.type === "Trigger" && one.cardId === palace);
+    const offered = (state: ScenarioState) => intent(state) != null;
+    const use = (state: Run) => finish(send(state, { ...(intent(state.state) as Extract<PlayerIntent, { type: "Trigger" }>), payments: [] }, t.ctx), t.ctx, () => "x2");
+    return { t, palace, open, offered, use };
+  };
+
+  it("903922:A:1 Limit once per phase: a second use in the phase is refused", () => {
+    const { open, offered, use } = used();
+    expect(offered(open.state)).toBe(true);
+    const first = use(open);
+    expect(first.state.seats[0]?.deck).toHaveLength(4);
+    expect(offered(first.state)).toBe(false);
+  });
+
+  it("903922:A:1 Threat falls by X until the end of the phase, and is back to 9 at the end of the phase", () => {
+    const { t, palace, open, use } = used();
+    const first = use(open);
+    expect(modifiedStat(first.state, first.state.cards[palace]!, "threat", t.cards)).toBe(7);
+    expect(modifiedStat(expireModifiers(first.state, ["endOfPhase"]), first.state.cards[palace]!, "threat", t.cards)).toBe(9);
   });
 });

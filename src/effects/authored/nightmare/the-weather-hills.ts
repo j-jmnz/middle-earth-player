@@ -28,7 +28,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // leaves, as Amon Forn's bar); a Captive Villager that leaves play loses the game.
   { id: "903811:setup:1", cardCode: "903811", lines: ["903811:A:2"], timing: "setup", instructions: [{ verb: "ShuffleEachIntoPile", pile: "angmarOrcs", codes: [CAPTIVE_VILLAGER, REARGUARD_AMBUSHER] }] },
   { id: "903811:constant:1", cardCode: "903811", lines: ["903811:A:3"], timing: "constant", condition: { kind: "all", conditions: [GUARDED_VILLAGER, { kind: "onStage", stage: 2 }] }, instructions: [{ verb: "Restrict", what: "advance" }] },
-  { id: "903811:triggered:1", cardCode: "903811", lines: ["903811:A:3"], timing: "triggered", trigger: "leftPlay", subject: { type: "objective", control: "any", names: ["Captive Villager"] }, instructions: [{ verb: "LoseGame" }] },
+  { id: "903811:triggered:1", cardCode: "903811", lines: ["903811:A:3"], timing: "triggered", trigger: "leftPlay", subject: { type: "objective", control: "any", names: ["Captive Villager"] }, instructions: [{ verb: "LoseGame", reason: "A Captive Villager left play" }] },
 
   // 903812 Captive Villager (objective). A:1: after it enters play the top card of the Orc deck is revealed (its keywords and When Revealed resolve) and attached to it as its guard; both stay in the staging area, and an empty Orc deck gives no guard. A:2: while it is free of encounters the first player controls it (the control follows the first player token) and
   // counts 5 more Threat in his engagement checks only.

@@ -3,6 +3,7 @@
 // The Nightmare setup card's own lines: its Setup lines and its "During setup" Forced effects (setup.ts finishSetup), and the stage reveal
 // it hears (stage-reveal.ts). A named card read as its Nightmare twin is `twinCode` (families/nightmare/guards.ts).
 import type { EngineStep } from "../../core/intents.ts";
+import type { Effect } from "../../../catalog/boundary.ts";
 import { pushCardEffects } from "../../interpret/effect-frames.ts";
 import { runEffect, type ReduceContext } from "../../interpret/interpret.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -28,12 +29,13 @@ export function nightmareSetup(state: ScenarioState, ctx: ReduceContext, steps: 
   for (const card of Object.values(state.cards)) {
     if (card.zone !== "nightmare") continue;
     const own = ctx.effects.filter((effect) => effect.cardCode === card.code && effect.timing === "setup");
-    for (const effect of own.filter((one) => !revealsPerPlayer(one))) {
+    const perPlayer = (one: Effect): boolean => revealsPerPlayer(one) || one.instructions.some((instruction) => instruction.verb === "ForEachPlayer");
+    for (const effect of own.filter((one) => !perPlayer(one))) {
       next = withFrame(next, "setup", card.id, false, (framed) => runEffect(framed, effect, card.id, next.firstPlayer, ctx, steps), steps);
       if (next.failure || next.lost) return next;
     }
-    // A Setup line that acts for each player or asks one (a search that finds cards of different codes) goes down as frames, as the quest card's Setup does (families/quest/setup.ts): it resolves after the quest card's Setup (docs/scenarios/angmar-awakened/deadmens-dike.md, Nightmare).
-    next = pushCardEffects(next, "setup", card.id, next.firstPlayer, false, own.filter(revealsPerPlayer), ctx, steps);
+    // A Setup line that acts for each player (any ForEachPlayer step: the plain runner has no loop over players) or asks one (a search that finds cards of different codes) goes down as frames, as the quest card's Setup does (families/quest/setup.ts): it resolves after the quest card's Setup (docs/scenarios/angmar-awakened/deadmens-dike.md, Nightmare).
+    next = pushCardEffects(next, "setup", card.id, next.firstPlayer, false, own.filter(perPlayer), ctx, steps);
   }
   return next;
 }

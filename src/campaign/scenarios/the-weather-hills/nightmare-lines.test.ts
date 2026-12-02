@@ -2,12 +2,14 @@
 import { describe, expect, it } from "vitest";
 
 import { settle } from "../../../rules/engine/machine.ts";
+import { modifiedStat } from "../../../rules/core/keywords.ts";
+import { expireModifiers } from "../../../rules/core/state.ts";
 import { dealOneShadow } from "../../../rules/interpret/interpret.ts";
 import { restricted } from "../../../rules/interpret/restrictions.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import { rowProblems, type Row } from "../../../../test/harness/card-spec.ts";
-import { codesIn, idOf, resolveRecords, send, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { codesIn, fightEnemy, idOf, resolveRecords, send, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 
 // The lines of The Weather Hills Nightmare deck that a card-spec row cannot show (nightmare.test.ts holds the rest): a bar that holds on one stage only, the setup move, a lasting control, and an attack that keeps the shadow card the enemy holds.
 const SCENARIO = "the-weather-hills";
@@ -90,6 +92,13 @@ describe("903812 Captive Villager", () => {
 describe("903814 Angmar Raider", () => {
   it("903814:A:1 makes no attack when the healed character belongs to a player the Raider is not engaged with", () => {
     holds({ line: "903814:A:1", layout: { seats: 2, engaged: [{ code: RAIDER, seat: 1 }], deck: ["f0", "f0"] }, act: { act: "announce", trigger: "healed", code: "dh1" }, expect: { expect: "window", kind: "defense", value: false } });
+  });
+
+  it("903814:A:2 (shadow) the +2 Defense lasts until the end of the phase: it holds after the attack and is gone again at the end of the phase", () => {
+    const fight = fightEnemy((made: Layout) => built(made), RAIDER, "f3", {});
+    const enemy = idOf(fight.run.state, "f3");
+    expect(modifiedStat(fight.run.state, fight.run.state.cards[enemy]!, "defense", fight.ctx.cards)).toBe(3);
+    expect(modifiedStat(expireModifiers(fight.run.state, ["endOfPhase"]), fight.run.state.cards[enemy]!, "defense", fight.ctx.cards)).toBe(1);
   });
 
   it("903814:A:1 keeps the shadow card the Raider holds for its normal attack and deals the immediate attack a card of its own, discarded after it", () => {
