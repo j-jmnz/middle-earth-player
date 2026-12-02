@@ -16,7 +16,7 @@ The campaign card (142039) is not in the game: it has a Setup (the burdens, in t
 
 # Journey in the Dark Nightmare
 
-Deck 9065 (`data/printed/nightmare.json`, records in `src/effects/authored/nightmare/journey-in-the-dark.ts`). No official or community source rules on a card of the deck except the forum thread on the Whip and the Sword (https://ffg-forum-archive.entropicdreams.com/topic/307542-nightmare-journey-in-the-dark); Hall of Beorn has the setup text only (https://hallofbeorn.com/LotR/Details/Journey-in-the-Dark-Nightmare-JitDN).
+Deck 9065 (`data/printed/nightmare.json`, records in `src/effects/authored/nightmare/fellowship-of-the-ring/journey-in-the-dark.ts`). No official or community source rules on a card of the deck except the forum thread on the Whip and the Sword (https://ffg-forum-archive.entropicdreams.com/topic/307542-nightmare-journey-in-the-dark); Hall of Beorn has the setup text only (https://hallofbeorn.com/LotR/Details/Journey-in-the-Dark-Nightmare-JitDN).
 
 - Heroes in discard piles (906501:A:2): no effect, a player card's or an encounter card's, takes a hero out of a discard pile: a pick never offers it and a discard pile shuffled into a deck keeps its heroes (the table flag `heroesDiscardLocked`, `rr.cannot`; `span-settled`).
 - Stage 3B (906501:A:3): it cannot be defeated until The Balrog lies in the victory display, besides The Great Bridge's own bar (142042:B:2); both must hold (`span-settled`).

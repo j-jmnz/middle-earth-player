@@ -334,7 +334,9 @@ export function finishAttack(state: ScenarioState, ctx: ReduceContext, steps: En
   const blank = shadowBlankOf(done, attack.enemyId, ctx);
   // The event's amount is the effect's X: a Forced effect that resolves once for each blank shadow card repeats X times (906803:A:1).
   const blankCount = blank && gameReadsOnTrigger(done, ctx, "attackResolved", '"verb":"Repeat"') ? blankShadowsOf(done, attack.enemyId, ctx) : 0;
-  const cleared = attack.immediate && done.phase !== "Combat" ? discardShadowOf(done, attack.enemyId) : done;
+  const own = attack.heldShadows != null && attack.heldShadows.length > 0;
+  const given = own ? discardShadowOf(done, attack.enemyId) : done;
+  const cleared = own ? updateCard(given, attack.enemyId, { shadowId: attack.heldShadows?.[0], extraShadowIds: attack.heldShadows?.slice(1) }) : attack.immediate && done.phase !== "Combat" ? discardShadowOf(done, attack.enemyId) : done;
   // "After an attack in which ~ defends resolves", "After a non-unique enemy attacks you": the attack is over.
   const defender = attack.defenderId && !attack.undefended ? { other: attack.defenderId } : {};
   // The characters this attack destroyed, read once and only by what asks (the event below, an effect that reanimates or acts for the destroyed one).

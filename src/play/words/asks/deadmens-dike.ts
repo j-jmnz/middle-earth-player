@@ -45,4 +45,21 @@ export const ASKS: Readonly<Record<string, Ask>> = {
 
   // Ruthless (10164:A:4), worded once for every scenario that can deal it.
   ...POOL_BOON_ASKS,
+
+  // 903919:A:3 (Nightmare, Setup): each player in turn searches the encounter deck for a Cursed Dead.
+  "903919:setup:2 @0.0 SearchMove": { owned: true, note: "Deadmen's Dike Nightmare: search the encounter deck for a Cursed Dead. Put it in the encounter discard pile.", verb: "Search" },
+
+  // 903921:A:1 (Nightmare, When Revealed): every Cursed Dead in the encounter discard pile comes into play, no choice but the words.
+  "903921:whenRevealed:1 @0 SearchMove": { note: "Cursed Dead: put each Cursed Dead in the encounter discard pile into play in the staging area.", verb: "Add" },
+
+  // 903922:A:1 (Nightmare, Action): any player discards X cards from the top of his deck to lower Palace Ruins' Threat by X.
+  "903922:action:1 @0 ChooseX": { owned: true, note: "Palace Ruins: discard X cards from your deck (you have {cards}) to lower its Threat by X.", bind: { cards: { count: DECK } }, xRows: { label: "Discard {x} cards: Palace Ruins gets -{x} Threat" } },
+
+  // 903924:A:2 (Nightmare, Shadow): the defending player chooses.
+  "903924:shadow:1 @0 Choose": { owned: true, note: "Decrepit City shadow: discard 3 cards from your deck (you have {cards}), or this attack is undefended.", bind: { cards: { count: DECK } } },
+  "903924:shadow:1 @0 discard": { label: "Discard the top 3 cards of your deck", caution: { when: { kind: "count", pick: DECK, max: 3 }, text: "Tap again: your deck would be empty and you would be eliminated. If you are the last player, the game is lost" } },
+  "903924:shadow:1 @0 undefended": { label: "This attack is considered undefended: no defender is declared" },
+
+  // 903925:A:2 (Nightmare, When Revealed): the first player attaches it to a hero of any player.
+  "903925:whenRevealed:1 @0 AttachSelf": { note: "Paralyzing Fear: choose a hero, of any player, to carry it. That hero exhausts, and does not ready unless its controller discards the top card of his deck.", verb: "Attach" },
 };

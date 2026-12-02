@@ -108,7 +108,7 @@ Each piece is made by a line named here and drawn only while that line makes it;
 
 ## Nightmare
 
-The Nightmare deck's readings (`docs/scenarios/nightmare.md`, Nightmare). Each key is the scan-read ledger line of `data/printed/nightmare.json`. The records are in `src/effects/authored/nightmare/the-druadan-forest.ts`. Status and sources are the research task's (`.claude/rules/authority.md`, Open points); "agent recommendation" means no source settled the point.
+The Nightmare deck's readings (`docs/scenarios/nightmare.md`, Nightmare). Each key is the scan-read ledger line of `data/printed/nightmare.json`. The records are in `src/effects/authored/nightmare/against-the-shadow/the-druadan-forest.ts`. Status and sources are the research task's (`.claude/rules/authority.md`, Open points); "agent recommendation" means no source settled the point.
 
 - Sources: Rules read: faq.moving-resources-is-not-adding (FAQ 1.25), ats.prowl, ats.prowl-example, rr.cannot, rr.in-play-and-out-of-play, rr.keywords, rr.resource-match, rr.replacement-effects, rr.first-player, rr.attachment-cards, rr.setup, FAQ 1.44.
 - Sources: No official ruling names a card of this deck. Community: one author's post (Vision of the Palantir) and one FFG-forum thread with two replies.

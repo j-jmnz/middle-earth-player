@@ -104,6 +104,13 @@ const VERBS = [
   z.strictObject({ verb: z.literal("DamageOncePerRound"), amount: z.number().int().positive(), target: cardRefSchema.optional(), ...when }),
   // "Each player must also discard allies he controls until the total printed cost of allies he controls is 6 or less" (901701:A:2): the actor chooses and discards one ally he controls at a time (a card with no printed cost counting 0) until the allies he controls cost `cost` or less in all.
   z.strictObject({ verb: z.literal("DiscardAlliesToCost"), cost: z.number().int().min(0), ...when }),
+  // Setup: every copy of the cards with these codes in the encounter deck or set aside goes facedown into the pile's deck, which is shuffled ("Shuffle each copy of Captive Villager and Rearguard Ambusher into the Orc deck", 903811:A:2; mec108.orc-deck). A game with no such deck leaves them where they are.
+  z.strictObject({ verb: z.literal("ShuffleEachIntoPile"), pile: pileNameSchema, codes: z.array(z.string().min(1)).min(1), ...when }),
+  // A constant marker (read by the response window, rules/families/nightmare/uncancelable.ts): while the source is in play and its record holds, no Response cancels the card (`card`: the whole revealed card, faq.cancel-encounter-card), its When Revealed effects (`whenRevealed`, faq.cancel-encounter-effect)
+  // or its Shadow effect (`shadow`), of an encounter card with this `trait` (any card with none) ("Weather cards cannot be canceled", 903815:A:2; "'when revealed' effects cannot be canceled", 903924:A:1). It does nothing when run.
+  // The source's host readies after its controller discards the `readyDiscards` cards it holds from the top of his deck: the answer "pay" of the refresh phase's question (903925:A:2, families/attachments/ready.ts). With too few cards in the deck nothing happens. Any other ready of such a hero does nothing: the controller is never made to discard.
+  z.strictObject({ verb: z.literal("ReadyAfterDiscard"), ...when }),
+  z.strictObject({ verb: z.literal("Uncancelable"), trait: z.string().min(1).optional(), card: z.literal(true).optional(), whenRevealed: z.literal(true).optional(), shadow: z.literal(true).optional() }),
   // The enemy in play, in the staging area or engaged, with the highest current Defense becomes the picked card; the first player chooses among a tie (rr.first-player). Nothing is picked with no enemy in play ("the enemy in play with the highest Defense", 901901:A:2).
   z.strictObject({ verb: z.literal("PickHighestDefense"), ...when }),
   // All the progress tokens on the last picked card move to the source card ("Move all progress tokens from that enemy to Harbor Brute", 901903:A:1). Nothing moves with no progress there.
@@ -182,6 +189,10 @@ const FLAGS = [
   // (engine use). Read by progressRoom and notePlaced (families/south/locations.ts).
   "underwaterProgressLimit",
   "underwaterProgressPlaced",
+  // On a hero, while its attachment is in play: each time the hero would ready, its controller discards this many cards from the top of his deck, or it does not ready ("Forced: When attached hero would ready, it does not ready unless attached hero's controller discards a card from the top of his deck", 903925:A:2). Refresh: the controller is asked (families/attachments/ready.ts, with `doesNotReady`); the refresh phase asks him and only a yes pays; a card effect that would ready it does nothing, never discarding for him, and with too few cards in the deck the hero stays exhausted (families/nightmare/ready-discard.ts, read by readyCard).
+  "readyDiscards",
+  // On an enemy: each point of the combat damage its attack deals beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends ("For each excess point of combat damage dealt by Undead Horde ... you must discard 1 card from the top of your deck", 903920:A:2; families/defense/excess.ts).
+  "excessDiscards",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;
