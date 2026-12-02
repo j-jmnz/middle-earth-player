@@ -4160,6 +4160,30 @@
       },
       "reason": "Hall of Beorn gives this encounter side quest no quest points. The scan prints a quest points box of 6, so progress can be placed on it as a quest card (hrd.side-quests-in-play).",
       "source": "scan 17156.A"
+    },
+    {
+      "match": {
+        "code": "902602"
+      },
+      "set": {
+        "victory": 3
+      },
+      "reason": "Hall of Beorn lacks the printed Victory 3 of Black Númenorean (The Blood of Gondor Nightmare #2). The Nightmare picture prints VICTORY 3, and the setup card 902601:A:3 needs the card in the victory display to win.",
+      "source": "scan 902602.A, data/printed/nightmare.json"
+    },
+    {
+      "match": {
+        "code": "902703"
+      },
+      "set": {
+        "engagementCost": 50,
+        "threat": 4,
+        "attack": 3,
+        "defense": 3,
+        "health": 4
+      },
+      "reason": "Hall of Beorn gives Orc Captor (The Morgul Vale Nightmare #3) the stats of Warrior of Nurn. The Nightmare picture prints Engagement cost 50, Threat 4, Attack 3, Defense 3 and 4 hit points.",
+      "source": "scan 902703.A, data/printed/nightmare.json"
     }
   ],
   "scenarioPiles": [
