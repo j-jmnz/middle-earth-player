@@ -9,8 +9,8 @@ export const RING_MAKER_TEMPLATES: Templates = {
   CreateOutOfPlayDecks: (i) => ({ text: `each player moves the top ${i.count} cards of his deck (all of it when fewer) into his out-of-play deck, a facedown stack of his own: out of play, owned by him, no draw and no discard`, read: ["count"] }),
   ShuffleIntoOutOfPlayDecks: (i) => ({ text: `the set-aside ${str(i.once)} and one set-aside ${str(i.perOtherPlayer)} for each other player are dealt one to each player at random and shuffled facedown into that player's out-of-play deck (the copies left stay set aside)`, read: ["once", "perOtherPlayer"] }),
   RevealOutOfPlay: (i, ctx) => ({
-    text: `the acting player reveals the top ${amt(i.amount, ctx)} card(s) of his out-of-play deck (all it holds; none reveals nothing): each enemy is added to the staging area, not revealed${i.chooseForHand ? "; he chooses 1 of the other cards for his hand" : ""}; every other card is discarded to its owner's discard pile; the deck is not shuffled`,
-    read: ["amount", "chooseForHand", "revealed"],
+    text: `the acting player reveals the top ${amt(i.amount, ctx)} card(s) of his out-of-play deck (all it holds; none reveals nothing): each enemy is added to the staging area, not revealed${i.chooseForHand ? "; he chooses 1 of the other cards for his hand" : ""}; every other card is discarded to its owner's discard pile; the deck is not shuffled${i.discardAll === true ? " (discard all: every card taken is discarded, an enemy too, and each enemy then joins the staging area, counted as added; the effect's none-added test reads that)" : ""}`,
+    read: ["amount", "chooseForHand", "discardAll", "revealed"],
   }),
   ShuffleHandCardIntoOutOfPlay: (i) => ({ text: `the acting player puts 1 ${i.random ? "random " : ""}card of his hand, not one that cannot leave it, facedown into his out-of-play deck and shuffles the deck (nothing with an empty hand)`, read: ["random"] }),
   EngageCaptiveHolder: (i) => ({ text: `(constant, does nothing when run) while this enemy is in the staging area or engaged with another player it engages the player who controls a hero with ${str(i.captive)} attached, at once and whatever its engagement cost`, read: ["captive"] }),
@@ -28,6 +28,9 @@ export const RING_MAKER_TEMPLATES: Templates = {
   PlaceRandomHandUnder: (i) => ({ text: `each player, the first player first, places 1 random card of his hand facedown underneath the card in play with code ${str(i.code)}, out of play and still his own (nothing with an empty hand)`, read: ["code"] }),
   PlaceDestroyedUnder: (i) => ({ text: `the ${i.card ?? "other"} card, a character the attack destroyed that lies in its owner's discard pile, goes facedown underneath the card in play with code ${str(i.code)}, out of play and still its owner's`, read: ["code", "card"] }),
   ExcessToActiveLocation: () => ({ text: "the damage of the attack in progress beyond its defender's remaining hit points is placed on the active location (none placed when there is no active location)", read: [] }),
+  ShuffleCopyIntoOutOfPlayDecks: (i) => ({ text: `each player puts one set-aside copy of the card with code ${str(i.code)} facedown into his out-of-play deck and shuffles the deck (the other copies stay set aside; a player with no copy left gets none)`, read: ["code"] }),
+  PickOutOfPlayEnemy: (i) => ({ text: `the acting player chooses an enemy with the trait ${str(i.trait)} that is set aside or in the victory display (copies with one title are one choice; it is the last picked card); with none the effect is short, so a "Then" step is not attempted`, read: ["trait"] }),
+  EngageAttachedEnemy: (i) => ({ text: `the enemy named ${str(i.name)} that lies attached to a hero as an attachment leaves it and engages the player who controls that hero${i.attack === true ? ", then makes an immediate attack against him, dealt a shadow card" : ""} (nothing when it lies on no hero: no attack either)`, read: ["name", "attack"] }),
   ReturnAttachedEnemy: (i) => ({ text: `each enemy named ${str(i.name)} lying attached to a card goes back to the staging area as an enemy (one anywhere else stays)`, read: ["name"] }),
 };
 
@@ -37,7 +40,10 @@ export const RING_MAKER_SAMPLES: Samples = {
   EngageTopDiscarded: [{ verb: "EngageTopDiscarded", trait: "Dunland" }],
   CreateOutOfPlayDecks: [{ verb: "CreateOutOfPlayDecks", count: 20 }],
   ShuffleIntoOutOfPlayDecks: [{ verb: "ShuffleIntoOutOfPlayDecks", once: "07024", perOtherPlayer: "07025" }],
-  RevealOutOfPlay: [{ verb: "RevealOutOfPlay", amount: 3, chooseForHand: true }],
+  RevealOutOfPlay: [{ verb: "RevealOutOfPlay", amount: 3, chooseForHand: true }, { verb: "RevealOutOfPlay", amount: 3, discardAll: true }],
+  ShuffleCopyIntoOutOfPlayDecks: [{ verb: "ShuffleCopyIntoOutOfPlayDecks", code: "902902" }],
+  PickOutOfPlayEnemy: [{ verb: "PickOutOfPlayEnemy", trait: "Orc" }],
+  EngageAttachedEnemy: [{ verb: "EngageAttachedEnemy", name: "Mugash", attack: true }],
   ShuffleHandCardIntoOutOfPlay: [{ verb: "ShuffleHandCardIntoOutOfPlay", random: true }],
   RevealChosenFromDiscard: [{ verb: "RevealChosenFromDiscard", types: ["enemy", "objective"] }],
   CapRefresh: [{ verb: "CapRefresh", amount: 5 }],

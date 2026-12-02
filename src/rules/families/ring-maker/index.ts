@@ -10,15 +10,18 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
 import { engageCaptiveHolders, returnAttachedByName } from "./captor.ts";
 import { engageTopDiscarded } from "./engage.ts";
+import { engageAttachedEnemy, pickOutOfPlayEnemy } from "./mugash.ts";
 import { buryDamaged, placeDestroyedUnder, placeRandomHandUnder } from "./orcs-search.ts";
 import { triggerScour } from "./scour.ts";
 import { announceThreatZero, attackNalir, eliminateAtLevel } from "./nalir.ts";
 import { drawSelfIntoHand, optionalEngageHandBarred } from "./hand.ts";
-import { createOutOfPlayDecks, discardEliminatedDecks, revealOutOfPlay, shuffleHandCardIntoOutOfPlay, shuffleIntoOutOfPlayDecks } from "./outofplay.ts";
+import { createOutOfPlayDecks, discardEliminatedDecks, revealOutOfPlay, shuffleCopyIntoOutOfPlayDecks, shuffleHandCardIntoOutOfPlay, shuffleIntoOutOfPlayDecks } from "./outofplay.ts";
 import { capRefresh } from "./refresh-cap.ts";
 import { revealChosenFromDiscard } from "./reveal-chosen.ts";
 import { inOwnSurgeChain } from "./surge-chain.ts";
 import { removeTimeFromQuest } from "./time.ts";
+import { announceProgressRemoved } from "./progress-removed.ts";
+import { engageHighestUnpayable } from "./travel.ts";
 import { announceAlliesOverLimit, announceTrialKey, engageSeats } from "./trial-sweeps.ts";
 import { addInPlayToVictory, addPickedToStaging, advanceToChosenStage, attachPickedToPrevious, pickSetAside, revealFromVictory, shufflePickedIntoBottom } from "./trials.ts";
 
@@ -34,6 +37,12 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return createOutOfPlayDecks(state, instruction);
     case "ShuffleIntoOutOfPlayDecks":
       return shuffleIntoOutOfPlayDecks(state, instruction);
+    case "ShuffleCopyIntoOutOfPlayDecks":
+      return shuffleCopyIntoOutOfPlayDecks(state, instruction);
+    case "PickOutOfPlayEnemy":
+      return pickOutOfPlayEnemy(state, instruction, focus, ctx, steps);
+    case "EngageAttachedEnemy":
+      return engageAttachedEnemy(state, instruction, ctx, steps);
     case "RevealOutOfPlay":
       return revealOutOfPlay(state, instruction, focus, ctx, steps);
     case "ReturnAttachedEnemy":
@@ -81,4 +90,4 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
   }
 }
 
-export const manifest: RulesFamily = { name: "ring-maker", verbs: ["NoteEncounterDiscards", "RemoveTimeFromQuest", "DrawSelfIntoHand", "EngageTopDiscarded", "CreateOutOfPlayDecks", "ShuffleIntoOutOfPlayDecks", "RevealOutOfPlay", "ShuffleHandCardIntoOutOfPlay", "ReturnAttachedEnemy", "RevealChosenFromDiscard", "CapRefresh", "EngageCaptiveHolder", "AdvanceToChosenStage", "PickSetAside", "AttachPickedToPrevious", "AddPickedToStaging", "ShufflePickedIntoBottom", "RevealFromVictory", "AddInPlayToVictory", "EngageSeat", "AttackNalir", "EliminateAtLevel", "TriggerScour", "BuryDamagedLocations", "PlaceRandomHandUnder", "PlaceDestroyedUnder", "ExcessToActiveLocation"], run, settle: { sweep: (state, ctx, steps) => buryDamaged(announceThreatZero(announceAlliesOverLimit(announceTrialKey(engageSeats(discardEliminatedDecks(engageCaptiveHolders(state, ctx, steps)), ctx, steps), ctx), ctx), ctx), ctx, steps) }, deckReset: { hold: inOwnSurgeChain }, optionalEngage: optionalEngageHandBarred };
+export const manifest: RulesFamily = { name: "ring-maker", verbs: ["NoteEncounterDiscards", "RemoveTimeFromQuest", "DrawSelfIntoHand", "EngageTopDiscarded", "CreateOutOfPlayDecks", "ShuffleIntoOutOfPlayDecks", "RevealOutOfPlay", "ShuffleHandCardIntoOutOfPlay", "ReturnAttachedEnemy", "RevealChosenFromDiscard", "CapRefresh", "EngageCaptiveHolder", "AdvanceToChosenStage", "PickSetAside", "AttachPickedToPrevious", "AddPickedToStaging", "ShufflePickedIntoBottom", "RevealFromVictory", "AddInPlayToVictory", "EngageSeat", "AttackNalir", "EliminateAtLevel", "TriggerScour", "BuryDamagedLocations", "PlaceRandomHandUnder", "PlaceDestroyedUnder", "ExcessToActiveLocation", "ShuffleCopyIntoOutOfPlayDecks", "PickOutOfPlayEnemy", "EngageAttachedEnemy"], run, settle: { sweep: (state, ctx, steps) => buryDamaged(announceProgressRemoved(announceThreatZero(announceAlliesOverLimit(announceTrialKey(engageSeats(discardEliminatedDecks(engageCaptiveHolders(state, ctx, steps)), ctx, steps), ctx), ctx), ctx), ctx, steps), ctx, steps) }, deckReset: { hold: inOwnSurgeChain }, optionalEngage: optionalEngageHandBarred, travel: { unpayable: engageHighestUnpayable } };

@@ -72,7 +72,7 @@ export function attachPickedToPrevious(state: ScenarioState): ScenarioState {
 /** AddPickedToStaging ("add it to the staging area", 08037:A:1): the last picked set-aside card, or card of the Raven deck (08147:A:1, rm.raven-deck), enters the staging area faceup without a reveal (faq.reveal-and-add). */
 export function addPickedToStaging(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const id = lastPicked(state);
-  if (!state.cards[id] || !(state.setAside.includes(id) || pileOf(state, "ravenDeck").includes(id))) return state;
+  if (!state.cards[id] || !(state.setAside.includes(id) || state.victory.includes(id) || pileOf(state, "ravenDeck").includes(id))) return state;
   return updateCard(moveEncounter(state, id, "staging", focus.seat, ctx, steps), id, { face: "up" });
 }
 

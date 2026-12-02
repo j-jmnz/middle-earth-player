@@ -4,6 +4,7 @@
 import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
+import { gameReads } from "../../core/game-reads.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { nextUint, shuffleIds } from "../../core/seed.ts";
 import { pileOf, shufflePile, withPile, type PileZone } from "../../core/piles.ts";
@@ -14,6 +15,8 @@ import { moveCard, turnedUp } from "../../core/zones.ts";
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { askTarget } from "../../windows/choices.ts";
+import { queueEvent } from "../../windows/queue.ts";
+import { patchTop } from "../../windows/windows.ts";
 import { effectData, moveEncounter } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 import { heldInHand } from "./hand.ts";
@@ -58,9 +61,24 @@ export function shuffleIntoOutOfPlayDecks(state: ScenarioState, instruction: Ver
   return next;
 }
 
+/** ShuffleCopyIntoOutOfPlayDecks ("Each player shuffles 1 copy of Vigilant Orc into his out-of-play deck", 902901:A:2): each seat takes one set-aside copy with this code into its pile, facedown and with no owner, and the pile is shuffled. A seat with no copy left gets none; the other copies stay aside. */
+export function shuffleCopyIntoOutOfPlayDecks(state: ScenarioState, instruction: Verb<"ShuffleCopyIntoOutOfPlayDecks">): ScenarioState {
+  if (!hasOutOfPlayDecks(state)) return state;
+  const copies = state.setAside.filter((id) => state.cards[id]?.code === instruction.code);
+  let next = state;
+  for (let seat = 0; seat < state.seatCount; seat += 1) {
+    const copy = copies[seat];
+    if (copy == null || state.seats[seat]?.eliminated) continue;
+    next = shufflePile(putIn(next, copy, seat, undefined), outOfPlayZone(seat));
+  }
+  return next;
+}
+
 /**
  * RevealOutOfPlay: the actor reveals the top `amount` cards of its pile (all it holds). Each enemy is added to the staging area, not revealed; any other card goes to its owner's discard pile. With `chooseForHand` the actor picks one of the other cards for its hand first
  * ("Searches X"); the rest are discarded, and the pile is not shuffled. An empty pile reveals nothing. `revealed` is the cards the first step left to choose among.
+ * `discardAll` ("discards the top 3 cards of his out-of-play deck. Add each enemy discarded this way to the staging area", 902907:A:1): every card taken is discarded, and each enemy among them then joins the staging area, counted as added for the `noneReturned` condition of the effect.
+ * A game with a record that hears `outOfPlayDiscarded` is told once the seat has discarded one card or more from its pile (902904:A:1).
  */
 export function revealOutOfPlay(state: ScenarioState, instruction: Verb<"RevealOutOfPlay">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const seat = focus.seat;
@@ -68,11 +86,20 @@ export function revealOutOfPlay(state: ScenarioState, instruction: Verb<"RevealO
   const chosenFrom = instruction.revealed;
   let next = state;
   let others: readonly string[];
+  // The cards discarded from the pile (an enemy discarded and then added to the staging area counts with `discardAll`).
+  let taken = 0;
   if (chosenFrom == null) {
     const amount = resolveAmount(state, instruction.amount, frameScope(state, seat, focus.sourceId), ctx);
     const top = pileOf(state, zone).slice(0, Math.max(0, amount));
-    for (const id of top) if (printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "enemy") next = moveEncounter(next, id, "staging", seat, ctx, steps);
+    for (const id of top) {
+      if (printedOf(ctx.cards, state.cards[id]?.code ?? "").type !== "enemy") continue;
+      next = moveEncounter(next, id, "staging", seat, ctx, steps);
+      // An enemy added to the staging area counts as returned for "if no enemies are added to the staging area this way".
+      const data = instruction.discardAll === true ? effectData(next) : null;
+      if (data) next = patchTop(next, { data: { ...data, returned: data.returned + 1 } });
+    }
     others = top.filter((id) => next.cards[id]?.zone === zone);
+    taken = instruction.discardAll === true ? top.length : 0;
   } else {
     others = chosenFrom.filter((id) => next.cards[id]?.zone === zone);
   }
@@ -84,7 +111,8 @@ export function revealOutOfPlay(state: ScenarioState, instruction: Verb<"RevealO
     others = others.filter((id) => id !== chosen);
   }
   for (const id of others) next = updateCard(moveCard(next, id, { zone: "discard", seat }), id, { face: "up", owner: undefined });
-  return next;
+  const discarded = Math.max(taken, others.filter((id) => next.cards[id]?.zone === "discard").length);
+  return discarded > 0 && gameReads(next, ctx, '"trigger":"outOfPlayDiscarded"') ? queueEvent(next, { trigger: "outOfPlayDiscarded", seat, amount: discarded }) : next;
 }
 
 /** ShuffleHandCardIntoOutOfPlay: the actor puts one random card of its hand into its pile, facedown, and the pile is shuffled (a random place). A card that cannot leave the hand is not among the cards drawn at random; an empty hand does nothing. */
