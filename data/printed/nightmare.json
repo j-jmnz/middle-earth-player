@@ -5911,6 +5911,633 @@
    "misprints": [],
    "readBy": "Claude Code, read from the Nightmare proxy picture",
    "confirmedBy": null
+  },
+  {
+   "code": "905501",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1M0CoFmdcWrkmSlIekin0zAGTVLyRd6lN&export=download&confirm=t",
+    "sha256": "04a6e9a4dcc3db2fd6e20a2459a8a3f6aa3579f05e70d195a5485d75092f1004"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "The objective cards Troll Key and Troll Purse gain surge."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905501",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=144ZjLOVo-247ZtUoaythRupesK24SRyO&export=download&confirm=t",
+    "sha256": "1a931d8895d0527b5a029b010fda0d55f1e5b07a3fe03881e8875ed5b35318ec"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the We Must Away, Ere Break of Day scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x A Suspicious Crow",
+    "1x Lone-lands",
+    "1x Dreary Hills",
+    "2x Hobbit-lands",
+    "2x A Nice Pickle",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard We Must Away, Ere Break of Day encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin.",
+    "Play Tip: The treachery card, Night Wanes Slow, has a Forced effect that triggers when it is discarded from the encounter deck as the result of stage 2B's effect. When discarding cards from the encounter deck at stage 2B, discard them one at a time in case Night Wanes Slow is one of them."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/we-must-away-ere-break-of-day.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/we-must-away-ere-break-of-day.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/we-must-away-ere-break-of-day.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/we-must-away-ere-break-of-day.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/we-must-away-ere-break-of-day.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/we-must-away-ere-break-of-day.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/we-must-away-ere-break-of-day.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/we-must-away-ere-break-of-day.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/we-must-away-ere-break-of-day.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "A play tip about discarding one at a time. It adds no rule."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905502",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1QMz52Cdn2Z05lpvIqw1RQ3R8ktIc3QKd&export=download&confirm=t",
+    "sha256": "e80dc6553deb28b53b018d05ba38dd47d0a77b65019604db6a3e3ab8168b8aab"
+   },
+   "lines": [
+    "When Revealed: Reveal a random card from the encounter discard pile and add it to the staging area, if able.",
+    "Forced: If A Murder of Crows would be destroyed, shuffle it back into the encounter deck instead."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905503",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1BYVvB5nTm_ZoY3b1PZIjgXPnC8pDKOvX&export=download&confirm=t",
+    "sha256": "e92a5e7966e038bd2871b4e4e716b3f4bf4249cc9b8a06d5f10594ceecdaa15c"
+   },
+   "lines": [
+    "Forced: At the beginning of the refresh phase, place the top card of the encounter discard pile on the bottom of the encounter deck and raise each player's threat by that card's Threat."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905504",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1bIHS_OIi63H0Qmh1YlOoJ98NZxWhAx2v&export=download&confirm=t",
+    "sha256": "755a0d33f19533670ee9823e6a57a7a0bd66eb366920d3e1ec6fc09f9f932d8f"
+   },
+   "lines": [
+    "Forced: After placing 1 or more progress tokens on Wicked Hilltops, each player must discard an ally he controls without an attached Sack card.",
+    "Shadow: Attacking enemy gets +2 Attack. (+3 Attack instead if attacking enemy is a Troll.)"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905505",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1ytjqb82qCdLBZUH1I9h23woBIMJwzJ5L&export=download&confirm=t",
+    "sha256": "8de73d75698d2de197b1ab78166916a4545d94887a365b1d9eadc5ab4dccad47"
+   },
+   "lines": [
+    "Progress cannot be placed here.",
+    "Travel: Sack 1.",
+    "Forced: After Comfortable Light becomes the active location, discard it."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905506",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1bs2nRMkY73uzYpGSWl3Nu96wAOQwqf2T&export=download&confirm=t",
+    "sha256": "fa9ec15e7e25b81fa0f9a7bab1590701331c099e523ec589aeee4c7fd7ad28ce"
+   },
+   "lines": [
+    "When Revealed: Each engaged Troll enemy makes an immediate attack. If the players are at stage 1, immediately advance to stage 2A.",
+    "Shadow: If attacking enemy is a Troll, return it to the staging area after this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905507",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1-B01VizZTfBzDLYJK4BGa0a5ZdKJuDw6&export=download&confirm=t",
+    "sha256": "d285dd7cde69970365c29aed79720b3bd6ae33d06ada360b55f0ced580b66b46"
+   },
+   "lines": [
+    "Forced: When this card is discarded from the top of the encounter deck as a result of a quest card effect, immediately stop making progress and end the quest phase.",
+    "When Revealed: Shuffle the encounter discard pile into the encounter deck. Reveal 1 additional encounter card."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905508",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=13jZWiU8KjcKa1_dtIPSPcuhdviOZrlAe&export=download&confirm=t",
+    "sha256": "c0e3ca36678b4d65579ce88e07d6576907832f818969e0504e64229dd92f8d1f"
+   },
+   "lines": [
+    "When Revealed: Choose and destroy a character with a Sack card attached. Then, return that Sack card to the top of the Sack deck and Sack 1."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905601",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1W_RE4XuzkxVFkZHvYYgC-PYBgP32WLRu&export=download&confirm=t",
+    "sha256": "adde40579b07a5e34edb41164c8cbc19c4108f00a25a9bc35944704521e83d85"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "When resolving the 'when revealed' effect of stage 3B, no more than X resources may be spent from Bilbo Baggins's resource pool, where X is the number of players in the game."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905601",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=10ey4BWjSgNKKHMllruF20Qney29zvT3l&export=download&confirm=t",
+    "sha256": "5efb81ee7b1dea65f15a414fe09d2c0277971b4ea3d5deda583ea67f60447e0f"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Over the Misty Mountains Grim scenario. This scenario has two encounter decks. The first encounter deck consists of the Over the Misty Mountains Grim and Western Lands encounter sets, and the second consists of The Great Goblin and Misty Mountain Goblins encounter sets.",
+    "Remove the following cards, in the specified quantities, from both of the standard encounter decks:",
+    "2x Cave Entrance",
+    "2x Lone-lands",
+    "2x Dreary Hills",
+    "2x Overhanging Rock",
+    "1x Great Cavern Room",
+    "1x The Great Goblin",
+    "3x Goblin Miners",
+    "3x Goblin Axeman",
+    "Then, shuffle the encounter cards in this Nightmare Deck with the Over the Misty Mountains Grim encounter set icon into the remainder of the first encounter deck. Shuffle the cards with The Great Goblin encounter set icon into the second encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 10,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 11,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 12,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/over-the-misty-mountains-grim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905602",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1w8Mk-wP0MFhiJvr83nejWMjeM3HRyxQS&export=download&confirm=t",
+    "sha256": "89ba43017b4ed0757bdd6b6e7e3edb97c5bc5e1ae1d33f6549697d62d5d95099"
+   },
+   "lines": [
+    "While Narrow Ledge is the active location, each player cannot commit more than 3 characters to the quest.",
+    "Shadow: Shuffle all copies of Galloping Boulders from the encounter discard pile into the encounter deck."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905603",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Yo3zTVV-_GIzgrlV5K7GtYD0nlbQfGVs&export=download&confirm=t",
+    "sha256": "8e47573d3a1ba38ca7eb7ba6bd62260e9e7b3e3a5f863b9487ef9494d0faa240"
+   },
+   "lines": [
+    "Action: Exhaust Bilbo Baggins and spend 1 Baggins resource to place 5 progress on Dim Valley.",
+    "Forced: At the end of the round, each player must discard a random card from his hand."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905604",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=10I0rQ8_ixk-dd5euwWLlU0uLnxMES8q1&export=download&confirm=t",
+    "sha256": "d6e48aaec5c7eb3f1ec3779c59f7387cf3542c0ccdb7271f0921089fbabeb548"
+   },
+   "lines": [
+    "When Revealed: Each player must choose and discard 3 cards from his hand. Each player assigns X damage among characters he controls, where X is the combined printed cost of the cards he discarded."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905605",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1WUvfDM6VGTpyPA8iy4H18XlV_-2Zn0Tu&export=download&confirm=t",
+    "sha256": "451048b00dc00650fc56d5e58a034cfc540806661cb34e14834d8632c3c7ccd0"
+   },
+   "lines": [
+    "Progress cannot be placed on the current quest.",
+    "Forced: When The Great Goblin attacks, discard the top card of the encounter deck. If it is a Goblin enemy, put it into play engaged with the defending player and deal it a shadow card."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905606",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1tQCOW5QL5YrAzKYstJlwb31OvDYflNu1&export=download&confirm=t",
+    "sha256": "958b511be45f076867265d93efa058e190c70aaae969e4d7682b73020499b2d1"
+   },
+   "lines": [
+    "Goblin Prowler gets -30 engagement cost if The Great Goblin is in the victory display.",
+    "Forced: When Goblin Prowler engages you, discard a character you control."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905607",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1bGw7VVyuZTSSkDOFPyprTseksRqObory&export=download&confirm=t",
+    "sha256": "56fc5ddbc98574670ee05412e8bff1a01175b32ee084104751a8c61dd282a0d9"
+   },
+   "lines": [
+    "When Revealed: Choose a location in the staging area with a title other than Dark Passages and make it the active location. (If there was already an active location, there are now 2 active locations.)",
+    "Travel: Raise each player's threat by X to travel here, where X is the number of Cave locations in the staging area."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905608",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1rmOwxk2ptziq3I1CuotdW5oKprkkKA24&export=download&confirm=t",
+    "sha256": "4e42c2426dde1c70e293e61cf7a776da35e96cc6b03b29c3a48a806a5e301864"
+   },
+   "lines": [
+    "When Revealed: Each player must assign damage among characters he controls equal to the total number of Goblin enemies engaged with him and in the staging area.",
+    "Shadow: Attacking enemy cannot take damage this round."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905701",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1BlCdOj7Zlb86xw98DIxFK4TtKMaeT8SW&export=download&confirm=t",
+    "sha256": "159d67f2c543ee6c74d858e58b926cc74d7ea0cd9560269961bc8c23b158a770"
+   },
+   "lines": [
+    "You are playing Nightmare mode.",
+    "Gollum cannot take damage.",
+    "Setup: Search the encounter deck for The Lower Gate and set it aside, out of play.",
+    "Forced: When stage 3B is revealed, add The Lower Gate to the staging area."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "Reminder that Nightmare mode is in use. No game effect."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905701",
+   "side": "B",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1pSavA1sSdoOT6CUSqF15ph1xdFesdUBo&export=download&confirm=t",
+    "sha256": "3af04adcecac965e69e213095316b26314a4bdbab50ff960569ee5d05f3d1db0"
+   },
+   "lines": [
+    "Begin with the standard quest deck and encounter deck for the Dungeons Deep and Caverns Dim scenario.",
+    "Remove the following cards, in the specified quantities, from the standard encounter deck:",
+    "3x Goblin Miners",
+    "3x Goblin Axeman",
+    "3x The Goblins' Caves",
+    "3x Grip, grab! Pinch, nab!",
+    "1x Not fair! Not fair!",
+    "Then, shuffle the encounter cards in this Nightmare Deck into the remainder of the standard Dungeons Deep and Caverns Dim encounter deck.",
+    "Finally, flip this setup card over and place it next to the quest deck. Its effect remains active throughout the game, which is now ready to begin."
+   ],
+   "inert": [
+    {
+     "line": 1,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/dungeons-deep-and-caverns-dim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 2,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/dungeons-deep-and-caverns-dim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 3,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/dungeons-deep-and-caverns-dim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 4,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/dungeons-deep-and-caverns-dim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 5,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/dungeons-deep-and-caverns-dim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 6,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/dungeons-deep-and-caverns-dim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 7,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/dungeons-deep-and-caverns-dim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 8,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/dungeons-deep-and-caverns-dim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    },
+    {
+     "line": 9,
+     "reason": "The Nightmare recipe: applied by the build to data/scenarios/dungeons-deep-and-caverns-dim.json `nightmare` (scripts/data/normalize/nightmare.ts)."
+    }
+   ],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905702",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1hLWADjzzaJoXhwfoW6kUzpswNKh-j8e-&export=download&confirm=t",
+    "sha256": "9f1373d0d244a82236f1f0fc8eb649757abb0fe238b4141b830a23045d46d88d"
+   },
+   "lines": [
+    "No more than 4 progress can be placed on the current quest each round.",
+    "Creature enemies get +1 Attack.",
+    "Goblin enemies get +1 Defense."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905703",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1gfqXmRPEzGVTB6hVRISgezIqISo3uMUo&export=download&confirm=t",
+    "sha256": "c164f00f03b9c2d1958dec35d9c7b81e16b6ca1a20276330894d738c5dcdcd20"
+   },
+   "lines": [
+    "Forced: If Wicked Wolf is dealt a shadow card with a riddle, the defending player must exhaust a character he controls.",
+    "Shadow: Return attacking enemy to the staging area after this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905704",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=17eNGjrbJ3m_4-nNW2Uku2jQ-P2ZToRAO&export=download&confirm=t",
+    "sha256": "8aaad3459ebb05564e8ae3f3725f2ea667abbbc870465835514f7acadf39b8f8"
+   },
+   "lines": [
+    "Bilbo's Magic Ring does not ready during the refresh phase.",
+    "Shadow: Attacking enemy gets +1 Attack. (+3 Attack instead if Bilbo's Magic Ring is exhausted.)"
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905705",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1LynLidtql8FM7bhDuy9KEiGmGYd7E3iz&export=download&confirm=t",
+    "sha256": "490b24433f08001783549dead40a80fed0216f3046d67c90d0013e355b44df9b"
+   },
+   "lines": [
+    "Forced: Each time a Baggins resource is spent or discarded, raise each player's threat by 1.",
+    "Shadow: Deal attacking enemy 2 additional shadow cards for this attack."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905706",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1N_fnotaeQAsgGNuZk8jK_din8DSQ7d6n&export=download&confirm=t",
+    "sha256": "9dabb0be520c7c571166b45cdc83f27d78efc27a3e699041adda0e556f4a2466"
+   },
+   "lines": [
+    "Travel: Deal 3 damage to each ready character. The first player may spend up to 3 Baggins resources to reduce the damage dealt to each character by 1 for each Baggins resource spent.",
+    "Riddle: The first player names a card title, shuffles his deck, and discards the top 5 cards. For each card that matches, place 1 progress on stage 2."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905707",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1Bd2NnkNKf--Z-lGxkO68NPDNn_1BGmBs&export=download&confirm=t",
+    "sha256": "bd72e020870e105f447748e88d5876ad7aeb4a5e0bcb6184c21374c063a4b3b8"
+   },
+   "lines": [
+    "When Revealed: Discard 2 resources from Bilbo Baggins's resource pool, or Gollum makes an attack against Bilbo Baggins.",
+    "Riddle: The first player names a sphere, a cost, and a card type, shuffles his deck, and discards the top 3 cards. For each card that matches all three items, place 1 progress on stage 2."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
+  },
+  {
+   "code": "905708",
+   "side": "A",
+   "printing": "Nightmare",
+   "scan": {
+    "url": "https://drive.usercontent.google.com/download?id=1FjZSimtwkIz7bf7CqSBTJCxwLK1HPKSl&export=download&confirm=t",
+    "sha256": "5b850d6c1b36952aa45d1c92c7ebf925b822742ee55874c25616cbddb8b6e598"
+   },
+   "lines": [
+    "When Revealed: Attach We Hates Is! to Gollum. (Counts as a Condition attachment with the text: 'If the players are on stage 3, Gollum gets +2 Attack.')",
+    "Riddle: The first player names a Trait, shuffles his deck, and discards the top card. For each card that has at least 1 matching Trait, place 1 progress on stage 2."
+   ],
+   "inert": [],
+   "misprints": [],
+   "readBy": "Claude Code, read from the Nightmare proxy picture",
+   "confirmedBy": null
   }
  ]
 }
