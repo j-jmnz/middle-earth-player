@@ -107,7 +107,7 @@ export function modifyStat(
     case "ownCharacters":
       targets = [ownCharacters(focus.seat)];
       break;
-    // Every enemy engaged with the actor, now and engaging later in the phase (903107:A:2): the holder is the class, read by heldBy.
+    // Every enemy engaged with the actor, now and engaging later in the phase (903107:A:2, faq.lasting-effects): the holder is the class, read by heldBy.
     case "engagedEnemies":
       targets = [engagedEnemies(focus.seat)];
       break;
