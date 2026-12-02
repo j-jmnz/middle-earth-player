@@ -119,6 +119,8 @@ The readings of Peril in Pelargir use the statuses defined in the Readings bulle
 
 The Nightmare deck (901901 to 901909, `data/printed/nightmare.json`, records in `src/effects/authored/nightmare/peril-in-pelargir.ts`). Statuses as above; sources: Vision of the Palantir (https://visionofthepalantir.com/2022/03/07/nightmare-peril-in-pelargir/), Hall of Beorn (https://hallofbeorn.com/LotR/Details/Peril-in-Pelargir-Nightmare-PiPN, text only). No official ruling names a card.
 
+Sources read: https://visionofthepalantir.com/2022/03/07/nightmare-peril-in-pelargir/ , https://hallofbeorn.com/LotR/Details/Peril-in-Pelargir-Nightmare-PiPN.
+
 - `901901:A:2` (span-settled): at the end of the combat phase a Scroll in the staging area attaches to the enemy in play (staging area or engaged) with the highest Defense as it stands; with none it stays. Basis: rr.in-play-and-out-of-play; rr.forced; as `05066:B:3`.
 - `901901:A:2` (tie, recommended): the first player chooses among tied enemies (rr.first-player). No source names a tie rule.
 - `901901:A:3` (recommended): at the beginning of the refresh phase 1 progress goes on the enemy that holds the Scroll; the tokens stay on the enemy when the Scroll leaves. https://visionofthepalantir.com/2022/03/07/nightmare-peril-in-pelargir/ says "on that enemy"; no source on a move.
@@ -127,8 +129,8 @@ The Nightmare deck (901901 to 901909, `data/printed/nightmare.json`, records in 
 - `901903:A:1` (span-settled): the Scroll moves from an enemy to the Brute with all progress; on a hero or in the staging area nothing happens.
 - `901904:A:1` (span-settled trigger, recommended topmost): fires on any engagement; the topmost Brigand enemy of the encounter discard pile returns engaged with that player, not revealed; another Ringleader returned engages and fires its own Forced (no source on a chain).
 - `901905:A:1` and `A:2` (span-settled): staged enemies take no damage and cannot be optionally engaged while it is staged; the Travel cost exhausts the ready hero with the Scroll, and with none the players cannot travel here (rr.travel).
-- `901906:A:2` (recommended): "defending player" is the attacked player, whoever defends; progress does not move with the Scroll.
-- `901907:A:1` (recommended): each player in order removes a committed hero from the quest or engages a staged enemy (an engagement by effect, not optional), and that enemy makes an immediate attack; a player with neither does nothing (rr.the-word-choose; faq.enemy-attacks-outside-combat).
+- `901906:A:2` (recommended): "defending player" is the attacked player, whoever defends; progress does not move with the Scroll. No source settles it.
+- `901907:A:1` (recommended): each player in order removes a committed hero from the quest or engages a staged enemy (an engagement by effect, not optional), and that enemy makes an immediate attack; a player with neither does nothing (rr.the-word-choose; faq.enemy-attacks-outside-combat). No source settles it.
 - `901908:A:2` (span-settled): with the Scroll on a hero the first player chooses an enemy engaged with that hero's controller; with none the Scroll stays and no progress is added (rr.then).
 - `901909:A:2` (span-settled): the first player chooses 1 progress on the enemy with the Scroll or +2 Threat to each enemy and location in the staging area until the end of the phase; a lasting effect that reaches cards entering later (rr.lasting-effects; faq.lasting-effects).
 

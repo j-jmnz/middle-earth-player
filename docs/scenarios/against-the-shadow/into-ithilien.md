@@ -117,6 +117,8 @@ The readings of Into Ithilien use the statuses defined in the Readings bullet of
 
 The Nightmare deck (902001 to 902009, records in `src/effects/authored/nightmare/into-ithilien.ts`). Sources: Vision of the Palantir (https://visionofthepalantir.com/2022/03/20/nightmare-into-ithilien), Hall of Beorn (https://hallofbeorn.com/LotR/Details/Into-Ithilien-Nightmare-IIN, text only). No official ruling names a card.
 
+Sources read: https://visionofthepalantir.com/2022/03/20/nightmare-into-ithilien , https://hallofbeorn.com/LotR/Details/Into-Ithilien-Nightmare-IIN.
+
 - `902001:A:3` (span-settled): when stage 2A and when stage 4A is revealed one set-aside Mûmak Elite is added to the staging area, not revealed; a bypassed stage is never revealed. Basis: faq.reveal-and-add.
 - `902002:A:1` to `A:3` (span-settled; cap recommended): no attachments; Archery X with X the players; at most 3 damage each round from any source, as `05054:A:2`.
 - `902003:A:1`, `A:2` (span-settled): tested continuously against the quest's Battle or Siege, a gained keyword included, as `05027:A:1`; no ally can be declared as a defender against it under Siege.
