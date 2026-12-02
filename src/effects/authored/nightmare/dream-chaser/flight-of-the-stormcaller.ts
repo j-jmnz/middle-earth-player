@@ -1,8 +1,8 @@
-import type { Condition, Effect, PickSpec } from "../../../catalog/boundary.ts";
+import type { Condition, Effect, PickSpec } from "../../../../catalog/boundary.ts";
 
 // The Flight of the Stormcaller Nightmare (deck 9049, data/printed/nightmare.json). The setup card gives the main quest the Stormcaller's remaining hit points as quest points while the players are at its stage. The cards
 // are Raider of the Storm, Tide-runner, Venom's Bite and Sharp Jetties (ships and locations that read the heading and the Stormcaller's area), Cliffside Inlet, Dark and Stormy and Sahír's Getting Away!. The readings are
-// in docs/scenarios/dream-chaser.md (Flight of the Stormcaller Nightmare).
+// in docs/scenarios/dream-chaser.md (Nightmare: Flight of the Stormcaller).
 // Rules: dcce.stormcallers-area, dcce.stormcallers-area-stages, dcce.heading, dcce.sailing-tests, dcce.boarding, dcce.ship-objectives, dcce.ship-enemies, rr.damage, rr.cannot, rr.effects, rr.travel, rr.shadow-effects,
 // rr.lasting-effects, rr.staging-area, rr.the-word-choose (data/rules/entries.json).
 const OFF_COURSE = { kind: "heading", is: "offCourse" } as const;

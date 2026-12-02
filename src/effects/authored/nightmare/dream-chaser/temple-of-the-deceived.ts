@@ -1,11 +1,10 @@
-import type { Condition, Effect, PickSpec } from "../../../catalog/boundary.ts";
+import type { Condition, Effect, PickSpec } from "../../../../catalog/boundary.ts";
 
-import { copyLine, copyLines, withCopies } from "../reprint.ts";
-import { AUTHORED_EFFECTS as NUMENOR, flippedActive } from "../the-fate-of-numenor.ts";
+import { flippedActive } from "../../the-fate-of-numenor.ts";
 
 // The Temple of the Deceived Nightmare (deck 9051, data/printed/nightmare.json). The setup card widens the Island Map to six columns (the nine Lost Islands, six Edge of the Temple locations and the three Temple locations) and discards the player cards attached
 // to a location when it is explored. The cards are the Edge of the Temple locations (Desecrated Ruins, Temple Foothills, Cursed Temple: Uncharted on the back like the Lost Islands, with an Action that looks for 8 progress), King's Knight, Cursed Soldier, Deceitful
-// Island, Call of the Curse and Sudden Precipice. The readings are in docs/scenarios/dream-chaser.md (Temple of the Deceived Nightmare).
+// Island, Call of the Curse and Sudden Precipice. The readings are in docs/scenarios/dream-chaser.md (Nightmare: Temple of the Deceived).
 // Rules: dcce.island-map, dcce.exploration, dcce.uncharted, dcce.ship-objectives, rr.step-6-4-3, rr.shadow-effects, rr.play-and-put-into-play, rr.drawing-cards, rr.lasting-effects, rr.cannot, rr.effects, faq.additional-attacks (data/rules/entries.json).
 const ACTIVE: Condition = { kind: "sourceIn", zone: "activeLocation" };
 const NO_DAMAGE: Condition = { kind: "not", condition: { kind: "dealt", min: 1 } };
@@ -27,8 +26,14 @@ const edgeLook = (code: string): Effect => ({
   instructions: [{ verb: "LookAtFacedown", remove: 8 }],
 });
 
-export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
-  [
+// The Uncharted side every Edge of the Temple location prints, as the Lost Island's (11027:B:2 to B:4): no player card attachments, the flip once it is the active location, and the Action. `number`: the record numbers of the card's own.
+const edgeSide = (code: string, constant: number, forced: number, withAttachments: boolean): Effect[] => [
+  ...(withAttachments ? [{ id: `${code}:constant:${constant}`, cardCode: code, lines: [`${code}:B:2`], timing: "constant" as const, instructions: [{ verb: "ModifyStat" as const, stat: "noPlayerAttachments" as const, amount: 1, until: "whileSourceInPlay" as const }] }] : []),
+  { id: `${code}:forced:${forced}`, cardCode: code, lines: [`${code}:B:3`], timing: "forced", trigger: "becameActive", subject: "self", instructions: [{ verb: "FlipUncharted" }] },
+  edgeLook(code),
+];
+
+export const AUTHORED_EFFECTS: readonly Effect[] = [
     // 905101 Temple of the Deceived Nightmare (setup card). A:2: the Island Map is laid out in six columns, the Edge of the Temple locations in the two middle ones (a table flag the quest card's Setup reads as it prepares the map). A:3: after a location is
     // explored the player cards attached to it are discarded (a location is explored when the players travel from it; it stays on the map).
     { id: "905101:setup:1", cardCode: "905101", lines: ["905101:A:2"], timing: "setup", instructions: [{ verb: "ModifyStat", stat: "islandEdgeColumns", amount: 1, until: "endOfGame", target: "table" }] },
@@ -43,19 +48,16 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
 
     // 905102 Desecrated Ruins (Edge of the Temple on its back). A:1: once flipped over while active, all resources leave each hero and objective ally. B:2 to B:4: the Lost Island side (no player card attachments, flipped once active) with the Action of 8 progress.
     flippedActive("905102", "905102:A:1", 1, REMOVE_ALL_RESOURCES),
-    copyLine("11027:B:3", "905102:B:3"),
-    edgeLook("905102"),
+    ...edgeSide("905102", 0, 2, false),
 
     // 905103 Temple Foothills. A:1: while it is the active location the players as a group play no more than 1 card each round, counting the cards already played in the round (a card put into play is not played).
     { id: "905103:constant:1", cardCode: "905103", lines: ["905103:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "onePlayEachRound", amount: 1, until: "whileSourceInPlay", target: "table" }] },
-    copyLines("11027", "905103", "B:2", "B:3"),
-    copyLine("905102:B:4", "905103:B:4"),
+    ...edgeSide("905103", 2, 1, true),
 
     // 905104 Cursed Temple. A:1: once flipped over while active, each player discards 3 cards at random from their hand (all of a smaller hand). A:2: while it is the active location no player draws cards by card effects (the resource phase draw stays).
     flippedActive("905104", "905104:A:1", 1, [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "DiscardRandomFromHand", amount: 3 }] }]),
     { id: "905104:constant:1", cardCode: "905104", lines: ["905104:A:2"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "noCardDraw", amount: 1, until: "whileSourceInPlay", target: "eachSeat" }] },
-    copyLines("11027", "905104", "B:2", "B:3"),
-    copyLine("905102:B:4", "905104:B:4"),
+    ...edgeSide("905104", 2, 2, true),
 
     // 905105 King's Knight. A:1: after it attacks, if the attack dealt no damage it returns to the staging area. A:2 (Shadow): if this attack deals no damage, the attacking enemy returns to the staging area after it.
     { id: "905105:forced:1", cardCode: "905105", lines: ["905105:A:1"], timing: "forced", trigger: "attacks", subject: "self", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "ReturnToStaging", target: { kind: "self" }, when: NO_DAMAGE }] }] },
@@ -104,8 +106,6 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       condition: { kind: "island", movedRight: true, movedFromHost: true },
       instructions: [{ verb: "DamageEach", amount: 2, pick: EXHAUSTED_CHARACTER }],
     },
-  ],
-  { pool: NUMENOR },
-);
+];
 
 export const AUTHORED_REPLACES: readonly string[] = [];
