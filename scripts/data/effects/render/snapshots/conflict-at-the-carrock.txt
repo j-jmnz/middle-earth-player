@@ -334,7 +334,7 @@ Scenario piles that place cards with no record (setAside: 02048 Sacked!; quest: 
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the attacking enemy engages the next player
-    - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 900504 Louis
 

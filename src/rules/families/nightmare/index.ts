@@ -194,9 +194,11 @@ export function cancelNotAllowed(state: ScenarioState, offer: ResponseOffer, eff
 // is the state the cancel was made in: the event is announced only when the cancel changed it, only while a card that listens is in play,
 // and only when the canceled card has a When Revealed effect to cancel (a revealed enemy with none announces nothing, 144049:A:1). The event's seat is the player who canceled it: "makes an immediate attack against that player" (146031:A:2, `who: eventSeat`).
 export function announceCanceled(state: ScenarioState, before: ScenarioState, ctx: ReduceContext, seat: number | null): ScenarioState {
-  if (state === before || !listenerInPlay(state, "whenRevealedCanceled", ctx.effects)) return state;
+  if (state === before) return state;
+  // A canceled Shadow effect is heard by its own event, not as a canceled "when revealed" ("After an encounter card effect is canceled", 906706:A:1).
+  if (state.pendingAttack?.shadowCanceled && !before.pendingAttack?.shadowCanceled) return listenerInPlay(state, "shadowCanceled", ctx.effects) ? queueEvent(state, { trigger: "shadowCanceled", seat }) : state;
+  if (!listenerInPlay(state, "whenRevealedCanceled", ctx.effects)) return state;
   if (revealedWithoutWhenRevealed(before, ctx)) return state;
-  if (state.pendingAttack?.shadowCanceled && !before.pendingAttack?.shadowCanceled) return state;
   // The card whose effects were canceled is the event's subject, for a record that hears only some cards ("the 'when revealed' effect of a treachery card", 09056:A:1).
   const canceled = canceledCard(before);
   return queueEvent(state, { trigger: "whenRevealedCanceled", seat, ...(canceled ? { subject: canceled } : {}) });

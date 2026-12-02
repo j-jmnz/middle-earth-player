@@ -158,7 +158,7 @@ Scenario piles that place cards with no record (quest: 50601 Ruins of the First 
 
 50607:B:2 (back): Forced: After Naurlhûg attacks, if it was dealt a shadow card with no shadow effect, it engages the next player. Then, it makes an immediate attack. Do not deal it a shadow card for this attack.
   50607:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about enemy (any player controls) named "Naurlhûg")
-    only if all of: (the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about)) and (another player is still in the game)
+    only if all of: (the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)) and (another player is still in the game)
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the enemy the event is about engages the next player

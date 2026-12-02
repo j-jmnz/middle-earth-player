@@ -4,6 +4,7 @@ import type { EngineStep, LegalIntent, PlayerIntent } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { noteSpent } from "../families/costs/pay.ts";
 import { encounterUncancelable } from "../families/encounter/cancel.ts";
+import { announceEffectCanceled } from "../families/nightmare/canceled.ts";
 import { resourcesLocked } from "../families/pelargir/spending.ts";
 import { heroPays, validatePayments } from "../player/payments.ts";
 import type { CancelOffer, EffectData, Frame, ScenarioState } from "../core/state.ts";
@@ -50,7 +51,8 @@ export function cancelReason(state: ScenarioState, intent: TriggerIntent, ctx: R
 }
 
 export function applyCancel(state: ScenarioState, intent: TriggerIntent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const data = topFrame(state)?.data;
+  const frame = topFrame(state);
+  const data = frame?.data;
   if (data?.kind !== "effect") return state;
   let next = state;
   for (const payment of intent.payments ?? []) {
@@ -61,7 +63,7 @@ export function applyCancel(state: ScenarioState, intent: TriggerIntent, ctx: Re
   next = noteSpent(next, intent.payments ?? [], ctx);
   steps.push({ kind: "cancel", cardId: intent.cardId });
   const canceled = patchTop(next, { data: { ...data, canceled: true, wait: null } });
-  return { ...canceled, window: null };
+  return { ...announceEffectCanceled(canceled, frame, ctx), window: null };
 }
 
 // Pass in the cancel window: the effect goes ahead.

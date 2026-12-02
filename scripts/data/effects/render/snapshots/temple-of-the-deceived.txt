@@ -430,7 +430,7 @@ RECORD NAMING NO LINE OF THIS CARD (12069:B:2)
     only if all of: (the last travel went to the right) and (this card is engaged with a player (that player is who "you" means in this record))
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - for each player, first player first:
-      - if this card is an enemy engaged with the acting player: this enemy attacks now, dealt a new shadow card after its old ones are discarded
+      - if this card is an enemy engaged with the acting player: this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 12077:A:2 (shadow): Shadow: Attacking enemy gets +3 Attack if the players control the Gate Key.
   12077:shadow:1: Shadow

@@ -25,7 +25,7 @@ Scenario piles that place cards with no record (staging: 21014 River Running; qu
       * option "pursuit" (only if the card with code 21012 is in play):
         - place 1 resource tokens on the card in play with code 21012 (when it is not in play, on the card that holds redirectResources, else nowhere)
       * option "attack":
-        - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+        - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 21013:A:3 (shadow): Shadow: Discard an attachment you control.
   21013:shadow:1: Shadow

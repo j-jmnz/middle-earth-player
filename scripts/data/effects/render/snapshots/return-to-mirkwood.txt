@@ -279,7 +279,7 @@ Scenario piles that place cards with no record (quest: 02126 Through the Forest;
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this enemy engages the player who controls a character (any player controls) named "Gollum" (the first player chooses among several; nothing when it is already engaged with that player; an enemy engaged with another player leaves that player)
-    - then, if this card is engaged with a player (that player is who "you" means in this record) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - then, if this card is engaged with a player (that player is who "you" means in this record) (checked when this step runs, after the steps above; not tied to whether they did anything): this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 900904 Web-spinner
 
