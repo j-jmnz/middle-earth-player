@@ -104,6 +104,11 @@ export function needsHomeScreenSteps(verdict: Verdict): boolean {
   return verdict.kind === "run" && verdict.system === "ios" && !verdict.standalone;
 }
 
+/** Whether the app from the download is the better way here: any browser that runs the web app on Android, in a tab or installed to the Home screen. */
+export function needsAndroidNotice(verdict: Verdict): boolean {
+  return verdict.kind === "run" && verdict.system === "android";
+}
+
 // The storage probe: a browser that has the call may still refuse it (a private window, a blocked profile), and the open would fail the same way.
 async function storageOpens(): Promise<boolean> {
   try {

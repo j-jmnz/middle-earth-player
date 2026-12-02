@@ -10,7 +10,7 @@ describe("parseWebPrefs", () => {
   });
 
   it("reads what was stored", () => {
-    expect(parseWebPrefs({ installNotNow: true, backedUpAt: 1_765_000_000_000 })).toEqual({ installNotNow: true, backedUpAt: 1_765_000_000_000 });
+    expect(parseWebPrefs({ installNotNow: true, androidNotNow: true, backedUpAt: 1_765_000_000_000 })).toEqual({ installNotNow: true, androidNotNow: true, backedUpAt: 1_765_000_000_000 });
   });
 
   it("refuses a time that is not a time", () => {
@@ -19,13 +19,14 @@ describe("parseWebPrefs", () => {
 
   it("takes only a true as an answer to the steps", () => {
     expect(parseWebPrefs({ installNotNow: "yes" }).installNotNow).toBe(false);
+    expect(parseWebPrefs({ androidNotNow: 1 }).androidNotNow).toBe(false);
   });
 });
 
 describe("webPrefsStore", () => {
   it("changes one key and keeps the other", () => {
-    webPrefsStore.getState().hydrate({ installNotNow: false, backedUpAt: 5 });
+    webPrefsStore.getState().hydrate({ installNotNow: false, androidNotNow: false, backedUpAt: 5 });
     webPrefsStore.getState().update({ installNotNow: true });
-    expect(webPrefsStore.getState().prefs).toEqual({ installNotNow: true, backedUpAt: 5 });
+    expect(webPrefsStore.getState().prefs).toEqual({ installNotNow: true, androidNotNow: false, backedUpAt: 5 });
   });
 });

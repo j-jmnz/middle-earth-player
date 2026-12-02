@@ -5,7 +5,7 @@
 import { openDatabases as openOnDisk, type AppDatabases } from "../data/open-databases";
 import { captureInstallPrompt, installStore } from "../browser/install-store";
 import { refusalMessage } from "../browser/refusal";
-import { browserVerdict, needsHomeScreenSteps } from "../../ui/web/browser-check";
+import { browserVerdict, needsAndroidNotice, needsHomeScreenSteps } from "../../ui/web/browser-check";
 import { webAppBuild } from "../nav/webapp";
 import { openInMemory } from "./web/memory-databases";
 
@@ -18,6 +18,7 @@ async function openWebApp(): Promise<AppDatabases> {
   const verdict = await browserVerdict();
   if (verdict.kind !== "run") throw new Error(refusalMessage(verdict));
   installStore.getState().setSteps(needsHomeScreenSteps(verdict), verdict.kind === "run" && verdict.browser === "safari");
+  installStore.getState().setAndroid(needsAndroidNotice(verdict));
   return openInMemory();
 }
 

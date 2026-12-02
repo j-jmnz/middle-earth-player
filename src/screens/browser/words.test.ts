@@ -1,7 +1,7 @@
 // The words of the browser screens and the backup line (words.ts).
 import { describe, expect, it } from "vitest";
 
-import { backupLine, browserName, cannotRunSentence, CANNOT_RUN_SENTENCE, inAppSteps, inAppTitle, installRowSteps, INSTALL_STEPS, installWarning, NO_BACKUP, PRIVATE_WINDOW_SENTENCE, UPDATE_IOS_SENTENCE } from "./words";
+import { ANDROID_ROW_DETAIL, ANDROID_SENTENCE, ANDROID_WARNING, INSTALL_MOVE, backupLine, browserName, cannotRunSentence, CANNOT_RUN_SENTENCE, inAppSteps, inAppTitle, installRowSteps, INSTALL_STEPS, installWarning, NO_BACKUP, PRIVATE_WINDOW_SENTENCE, UPDATE_IOS_SENTENCE } from "./words";
 
 describe("backupLine", () => {
   it("says no backup before the first, and the time after", () => {
@@ -56,5 +56,17 @@ describe("the cannot-run sentence", () => {
   it("sends the others to Safari or Chrome", () => {
     expect(cannotRunSentence(["cross-origin isolation"], "android")).toBe(CANNOT_RUN_SENTENCE);
     expect(cannotRunSentence(["workers"], "other")).toBe(CANNOT_RUN_SENTENCE);
+  });
+});
+
+describe("the Android notice", () => {
+  it("says the app plays faster, that games do not move by themselves, and how to move them", () => {
+    expect(ANDROID_SENTENCE).toMatch(/plays faster and feels better than the web app/);
+    expect(ANDROID_WARNING).toMatch(/do not move to it by themselves/);
+    expect(INSTALL_MOVE).toMatch(/Back up saves in Settings here, then Restore in the app/);
+  });
+
+  it("has no claim about what the page cannot know", () => {
+    for (const line of [ANDROID_SENTENCE, ANDROID_WARNING, ANDROID_ROW_DETAIL]) expect(line).not.toMatch(/installed|already|tap|click/i);
   });
 });

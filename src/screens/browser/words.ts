@@ -28,6 +28,18 @@ export const INSTALL_ROW_PROMPT = "Opens the app in a window of its own, with no
 export const SHOW_STEPS = "Show the steps";
 export const INSTALL = "Install";
 
+// --- The Android app notice (Android, any browser that runs the app) ---
+export const ANDROID_TITLE = "Get the Android app";
+export const ANDROID_SENTENCE = "On Android, the app from the download plays faster and feels better than the web app.";
+export const ANDROID_WARNING = "Games you play here do not move to it by themselves.";
+export const ANDROID_GET = "Download the app";
+export const ANDROID_STAY = "Stay in the web app";
+
+// --- Settings, Saves: where the Android notice is found again ---
+export const ANDROID_ROW_TITLE = "Get the Android app";
+export const ANDROID_ROW_DETAIL = "The app from the download plays faster and feels better than the web app. Games you play here do not move to it by themselves.";
+export const ANDROID_ROW_ACTION = "Download";
+
 // --- The backup line of the Saves page ---
 export const NO_BACKUP = "No backup yet";
 

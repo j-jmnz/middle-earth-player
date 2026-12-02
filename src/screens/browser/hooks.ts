@@ -18,6 +18,24 @@ export function useStepsOpen(): boolean {
   return pending && loaded;
 }
 
+/** The Android notice is still to be answered: the browser runs on Android and the player has not said Stay. It comes before the pictures question, so a player who goes to the app is not asked to download pictures here first. */
+export function useAndroidPending(): boolean {
+  const android = useStore(installStore, (state) => state.android);
+  const notNow = useStore(webPrefsStore, (state) => state.prefs.androidNotNow);
+  return android && !notNow;
+}
+
+/** The notice's sheet is open: pending, and the web app's settings are read, so a Stay given before is known. */
+export function useAndroidOpen(): boolean {
+  const pending = useAndroidPending();
+  const loaded = useStore(webPrefsStore, (state) => state.loaded);
+  return pending && loaded;
+}
+
+export function useAndroidNeeded(): boolean {
+  return useStore(installStore, (state) => state.android);
+}
+
 export function useStepsNeeded(): boolean {
   return useStore(installStore, (state) => state.steps);
 }

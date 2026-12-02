@@ -20,6 +20,7 @@ import { OFFER_LINK_HINT, offerDetail, offerLinkLabel, offerTitle, ribbonShows, 
 import { applyWorkerUpdate, closeWorkerOffer, WORKER_ACTION, WORKER_ACTION_HINT, WORKER_DETAIL, WORKER_OFFER, WORKER_TITLE } from "../../ui/web/worker-updates";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { webAppBuild } from "../nav/webapp";
+import { AndroidSheet } from "../browser/android-sheet";
 import { InstallSheet } from "../browser/install-sheet";
 import { PicturesAsk } from "../images/web/ask-sheet";
 import { topInsetOf } from "../nav/top-inset";
@@ -112,8 +113,9 @@ export function UpdateFrame({ children }: { children: ReactNode }) {
   const room = shown ? ribbonHeight : 0;
   return (
     <View style={{ flex: 1 }}>
-      {/* The web app's sheets, never two at once: the install steps for Safari on iOS in a tab (browser/install-sheet.tsx), then the one question about pictures, once, at its first launch (images/web/ask-sheet.tsx, which waits for the steps); nothing in any other build. */}
+      {/* The web app's sheets, never two at once: the install steps for Safari on iOS in a tab (browser/install-sheet.tsx) or the Android app notice (browser/android-sheet.tsx), then the one question about pictures, once, at its first launch (images/web/ask-sheet.tsx, which waits for either); nothing in any other build. */}
       {webAppBuild() ? <InstallSheet /> : null}
+      {webAppBuild() ? <AndroidSheet /> : null}
       {webAppBuild() ? <PicturesAsk /> : null}
       {shown ? <UpdateRibbon version={shown} top={topInsetOf(insets.top, s)} left={insets.left} right={insets.right} onLayout={(event) => setRibbonHeight(event.nativeEvent.layout.height)} /> : null}
       <SafeAreaInsetsContext.Provider value={below}>

@@ -1,7 +1,7 @@
 // Which browsers the web app opens in, sends to their own browser, or cannot run in (browser-check.ts). The user agents are the ones the browsers send.
 import { describe, expect, it } from "vitest";
 
-import { inAppName, judge, lacking, needsHomeScreenSteps, type BrowserFacts } from "./browser-check.ts";
+import { inAppName, judge, lacking, needsAndroidNotice, needsHomeScreenSteps, type BrowserFacts } from "./browser-check.ts";
 
 const CAPABLE = { isolated: true, sharedMemory: true, workers: true, wasm: true, storage: true, standalone: false, platform: "", touchPoints: 0 };
 const facts = (userAgent: string, over: Partial<BrowserFacts> = {}): BrowserFacts => ({ ...CAPABLE, userAgent, ...over });
@@ -110,5 +110,21 @@ describe("needsHomeScreenSteps", () => {
     expect(needsHomeScreenSteps(judge(facts(ANDROID_CHROME)))).toBe(false);
     expect(needsHomeScreenSteps(judge(facts(DESKTOP_FIREFOX)))).toBe(false);
     expect(needsHomeScreenSteps(judge(facts(IPHONE_SAFARI, { isolated: false })))).toBe(false);
+  });
+});
+
+describe("needsAndroidNotice", () => {
+  it("is every browser that runs the app on Android, in a tab or installed", () => {
+    expect(needsAndroidNotice(judge(facts(ANDROID_CHROME)))).toBe(true);
+    expect(needsAndroidNotice(judge(facts(ANDROID_CHROME, { standalone: true })))).toBe(true);
+    expect(needsAndroidNotice(judge(facts(`${ANDROID_CHROME} Edg/126.0.0.0`)))).toBe(true);
+  });
+
+  it("is not another system, an app's own browser, or a page that does not run the app", () => {
+    expect(needsAndroidNotice(judge(facts(IPHONE_SAFARI)))).toBe(false);
+    expect(needsAndroidNotice(judge(facts(DESKTOP_CHROME)))).toBe(false);
+    expect(needsAndroidNotice(judge(facts(DISCORD_ANDROID)))).toBe(false);
+    expect(needsAndroidNotice(judge(facts(UNKNOWN_WEBVIEW)))).toBe(false);
+    expect(needsAndroidNotice(judge(facts(ANDROID_CHROME, { isolated: false })))).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-// The web app's install state (docs/architecture.md, Web app): whether the browser needs the Home Screen steps (iOS, in a tab), and the install prompt a Chromium browser hands the page.
+// The web app's install state (docs/architecture.md, Web app): whether the browser needs the Home Screen steps (iOS, in a tab), whether it runs on Android, and the install prompt a Chromium browser hands the page.
 // Neither is stored: the first is a fact of this launch, the second an event the browser fires and takes back. The player's "Not now" is stored with the web app's settings (prefs.ts).
 import { createStore } from "zustand/vanilla";
 
@@ -10,17 +10,22 @@ export type InstallState = {
   steps: boolean;
   /** The browser is Safari: the steps name it. Any other browser on iOS is "this browser", since it deletes the games the same way. */
   safari: boolean;
+  /** The browser runs the app on Android: the notice that recommends the app from the download (android-sheet.tsx). */
+  android: boolean;
   /** The browser's own install prompt, kept from its `beforeinstallprompt`, or null (never fired, used, or the app is installed). */
   prompt: InstallPrompt | null;
   setSteps: (steps: boolean, safari: boolean) => void;
+  setAndroid: (android: boolean) => void;
   setPrompt: (prompt: InstallPrompt | null) => void;
 };
 
 export const installStore = createStore<InstallState>()((set) => ({
   steps: false,
   safari: true,
+  android: false,
   prompt: null,
   setSteps: (steps, safari) => set({ steps, safari }),
+  setAndroid: (android) => set({ android }),
   setPrompt: (prompt) => set({ prompt }),
 }));
 
