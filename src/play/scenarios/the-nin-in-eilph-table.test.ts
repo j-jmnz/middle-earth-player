@@ -1,4 +1,4 @@
-// Rules: rm.time-x, rm.parallel-stages, rr.first-player (data/rules/entries.json); ledger lines 08095:B:1, 08095:B:2, 08095:B:3, 08096:B:3, 08097:B:3, 08098:B:2, 08099:B:3, 08100:B:3, 08101:B:2, 08102:A:1, 08102:A:2, 08103:A:2, 08103:A:3.
+// Rules: rm.time-x, rm.parallel-stages, rr.first-player (data/rules/entries.json); ledger lines 903408:B:1, 903408:B:3, 903409:B:1, 903409:B:3, 08095:B:1, 08095:B:2, 08095:B:3, 08096:B:3, 08097:B:3, 08098:B:2, 08099:B:3, 08100:B:3, 08101:B:2, 08102:A:1, 08102:A:2, 08103:A:2, 08103:A:3.
 // What the table says of The Nîn-in-Eilph's pieces: the time dial of the random stages (the stage that replaces one, what is lost, each stage's standing rule), the Marsh-dweller's attacks near stage 4B's last counter, Nalir under the first player and the Marsh-dweller's resource tokens. The engine decided each; nothing here changes one.
 import { describe, expect, it } from "vitest";
 
@@ -32,6 +32,14 @@ describe("the time dial of the random stages", () => {
     expect(timeDial("08095", 2)?.warn?.words).toBe("2 time counters are left.");
     expect(timeDial("08095", 1)?.warn?.words).toBe("The next refresh phase takes the last time counter. With the last gone, this stage goes back to the quest deck, losing its progress and counters, and a different stage 2 chosen at random replaces it.");
     expect(timeDial("08099", 1)?.warn?.words).toContain("a different stage 3 chosen at random replaces it");
+  });
+
+  it("903408:B:1, 903408:B:3, 903409:B:1 and 903409:B:3 give the Nightmare stages a Time 3 dial that leads with their standing rule and says the replacement of the last counter", () => {
+    expect(timeDial("903408", 3)).toMatchObject({ label: "Time", value: 3, limit: 3, limitWords: "Time 3: it starts with 3 time counters" });
+    expect(timeDial("903408", 3)?.note).toMatch(/^Allies enter play exhausted\. 3 time counters left\./);
+    expect(timeDial("903409", 3)?.note).toMatch(/^No When Revealed or Shadow effect of a treachery card can be canceled\. 3 time counters left\./);
+    expect(timeDial("903408", 1)?.warn?.words).toContain("a different stage 2 chosen at random replaces it");
+    expect(timeDial("903409", 1)?.warn?.words).toContain("a different stage 3 chosen at random replaces it");
   });
 
   it("08101:B:2 warns that the Marsh-dweller attacks each player and 2 counters are placed", () => {
