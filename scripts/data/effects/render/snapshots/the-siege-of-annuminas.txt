@@ -359,7 +359,7 @@ Scenario piles that place cards with no record (quest: 50803 Rebuild the Defense
       * option "progress" (only if the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 1 progress):
         - remove 2 progress from the main quest (all of it when it holds less)
       * option "attack":
-        - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+        - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 50826:A:3 (shadow): Shadow: Exhaust a character you control.
   50826:shadow:1: Shadow

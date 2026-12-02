@@ -29,7 +29,7 @@ Scenario piles that place cards with no record (staging: 22015 Contested Square;
         - choose location (you control) that lies in a player's play area (a location the first player took control of, not one in the staging area or active)
         - the player who controls the picked card, a location in his play area, loses control of it: it goes to the staging area with all its progress removed and nobody controls it, and the table announces the loss of control for that player; a location no player controls stays as it is
       * option "attack":
-        - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+        - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 22012:A:2 (shadow): Shadow: Deal 1 damage to defending character.
   22012:shadow:1: Shadow

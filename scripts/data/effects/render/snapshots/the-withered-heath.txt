@@ -130,7 +130,7 @@ Scenario piles that place cards with no record (quest: 19022 Searching for Drago
 
 19011:A:3 (front): Forced: After Cold-Drake is dealt a shadow card with no shadow effect, the defending character cannot ready until the end of the round.
   19011:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
-    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about)
+    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)
     who acts: the acting player is the defending player (the player the attack is against)
     - the event's other card: stat cannotReady 1, until the end of the round
 

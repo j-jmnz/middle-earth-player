@@ -93,7 +93,9 @@ export async function renderScenario(env: RenderEnv, scenarioId: string, allDeal
   const deck = nightmareCodes([scenario]);
   const ownedDeck = allDealt ? null : await authoredCodes(scenario.id, log, true);
   const codes = dealt.filter((code) => (owned === null ? !deck.has(code) : owned.has(code) && !deck.has(code))).sort();
-  const deckCodes = [...deck].filter((code) => (ownedDeck === null || ownedDeck.has(code)) && dealt.includes(code)).sort();
+  // The setup card is always shown: a card whose lines are all inert still says so (Helm's Deep Nightmare prints no effect).
+  const setup = ownedDeck !== null && ownedDeck.size > 0 ? scenario.nightmare?.setupCard : undefined;
+  const deckCodes = [...deck].filter((code) => (ownedDeck === null || ownedDeck.has(code) || code === setup) && dealt.includes(code)).sort();
   log.info(`scenario ${scenario.id}: ${codes.length + deckCodes.length} cards`);
   return renderCodes(env, codes, new Map(scenario.cards.map((card) => [card.code, card.pile])), deckCodes, checks, new Map(scenario.cards.flatMap((card) => (card.perPlayer != null ? [[card.code, card.perPlayer] as const] : []))));
 }

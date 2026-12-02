@@ -232,7 +232,7 @@ Scenario piles that place cards with no record (staging: 50716 Ramshackle Manor;
 
 50713:A:2 (front): Forced: After an attack resolves in which Old Orc-eyes was dealt a shadow card with no shadow effect, he makes an additional attack against you. Do not deal Old Orc-eyes a shadow card for this attack.
   50713:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
-    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about)
+    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)
     who acts: the acting player is the defending player (the player the attack is against)
     - the enemy the event is about, engaged with a player, attacks that player now, dealt no shadow card
 
@@ -380,7 +380,7 @@ Scenario piles that place cards with no record (staging: 50716 Ramshackle Manor;
 
 50722:A:1 (front): Response: After Bree-land Informant makes an attack against you, if it was dealt a shadow card with no shadow effect, raise your threat by 1 and spend 1 resource to look at the bottom card of the Investigation deck. Then, discard Bree-land Informant.
   50722:response:1: Response once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
-    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about)
+    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - raise threat by 1 (the acting player)
     - then, if the actor's heroes that can pay for a card of any sphere hold at least 1 resource(s) in all (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player looks at the bottom card of the Investigation deck (nothing is shuffled or moved); a card looked at that hears the look (Taken by Surprise) resolves once this effect is done

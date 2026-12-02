@@ -37,6 +37,7 @@ export const untilWords = (until: unknown): string => STAT_UNTIL[str(until)] ?? 
 
 const TARGET_STAT: Readonly<Record<string, string>> = {
   stagingCards: "every enemy and location in the staging area, now and arriving there later while the effect lasts",
+  stagingLocations: "every location in the staging area, now and arriving there later while the effect lasts",
   locationsInPlay: "every location in play (staging area or active) with the trait, now and arriving later while the effect lasts",
   heroes: "every hero in play",
   enemies: "every enemy in play, staged or engaged, now and entering later while the effect lasts",

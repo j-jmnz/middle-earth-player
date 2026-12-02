@@ -414,7 +414,7 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
 
 51127:A:2 (front): Forced: When Beast of Taur-nu-Fuin is dealt a shadow card with no shadow effect, deal 1 damage to it and the defending character.
   51127:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
-    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about)
+    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - deal 1 damage to this card
@@ -626,7 +626,7 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
 
 51142:A:1 (front): Forced: After Wild Wargs is dealt a shadow card with no shadow effect, return it to the staging area.
   51142:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
-    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about)
+    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)
     who acts: the acting player is the defending player (the player the attack is against)
     - return this card to the staging area
 
@@ -673,9 +673,9 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
 
 51145:A:2 (front): Forced: After Pack of Wargs is dealt a shadow card with no shadow effect, it makes an additional attack after this one. Do not deal it a shadow card for this attack.
   51145:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
-    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about)
+    only if the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held)
     who acts: the acting player is the defending player (the player the attack is against)
-    - this enemy attacks now, dealt no shadow card
+    - this enemy attacks the acting player now, dealt no shadow card
 
 ## 51146 Dark-wood Grove
 (the scenario deals it into the encounter pile; the piles place it, no record does)

@@ -87,7 +87,7 @@ Scenario piles that place cards with no record (quest: 07065 Into the Woods; que
   07034:forced:2: Forced when a phase begins
     only if all of: (it is the Resource phase) and (this card is engaged with a player (that player is who "you" means in this record))
     who acts: the acting player is the first player (a phase has no player of its own)
-    - this enemy attacks now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
 
 ## 07035 Deadly Huorn
 (the scenario deals it into the encounter pile; the piles place it, no record does)
