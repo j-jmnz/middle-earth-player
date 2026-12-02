@@ -105,6 +105,6 @@ describe("Guardian of the Golden King (904709:A:1)", () => {
     const looked = finish(declared, made.ctx, (state) => (state.window?.kind === "choose" ? (state.window.options.includes(made.hero) ? made.hero : (state.window.options[0] ?? "")) : ""));
     // Bottom card Ally 1 costs 1: of the two attackers one is removed (the first offered) and stays exhausted; the attack goes on with the other.
     expect(looked.state.cards[made.hero]?.exhausted).toBe(true);
-    expect(looked.steps.some((step) => step.kind === "attack" && step.side === "player" && step.attackerIds.length === 1)).toBe(true);
+    expect(looked.steps.some((step) => step.kind === "attack" && step.side === "player" && step.attackerIds?.length === 1)).toBe(true);
   });
 });
