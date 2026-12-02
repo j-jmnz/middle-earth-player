@@ -189,5 +189,77 @@
     "dragnNormal": "Q03.3",
     "dragnEasy": "E03.3",
     "hobSlug": "The-Siege-of-Cair-Andros"
+  },
+  "nightmare": {
+    "setupCard": "902101",
+    "removed": [
+      {
+        "code": "05052",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "05057",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "05061",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "05062",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "05063",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "05064",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "902102",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902103",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "902104",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "902105",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902106",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902107",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "902108",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ]
   }
 }

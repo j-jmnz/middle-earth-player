@@ -141,5 +141,72 @@
     "dragnNormal": "Q03.1",
     "dragnEasy": "E03.1",
     "hobSlug": "Peril-in-Pelargir"
+  },
+  "nightmare": {
+    "setupCard": "901901",
+    "removed": [
+      {
+        "code": "05020",
+        "copies": 1,
+        "pile": "encounter"
+      },
+      {
+        "code": "05023",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "05024",
+        "copies": 4,
+        "pile": "encounter"
+      },
+      {
+        "code": "05037",
+        "copies": 3,
+        "pile": "encounter"
+      }
+    ],
+    "cards": [
+      {
+        "code": "901902",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "901903",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "901904",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "901905",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "901906",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "901907",
+        "copies": 3,
+        "pile": "encounter"
+      },
+      {
+        "code": "901908",
+        "copies": 2,
+        "pile": "encounter"
+      },
+      {
+        "code": "901909",
+        "copies": 2,
+        "pile": "encounter"
+      }
+    ]
   }
 }

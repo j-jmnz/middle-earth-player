@@ -12,4 +12,6 @@ export const GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"06097:travel:1","cardCode":"06097","lines":["06097:A:1"],"timing":"travel","instructions":[{"verb":"RevealEncounter"}]},
   {"id":"06154:shadow:1","cardCode":"06154","lines":["06154:A:2"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ReturnToStaging","target":{"kind":"self"}}]}]},
   {"id":"06158:shadow:1","cardCode":"06158","lines":["06158:A:3"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ReturnToStaging","target":{"kind":"self"}}]}]},
+  {"id":"901904:shadow:1","cardCode":"901904","lines":["901904:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":2,"until":"endOfAttack","target":"attacker"}]},
+  {"id":"901907:shadow:1","cardCode":"901907","lines":["901907:A:2"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":2,"until":"endOfAttack","target":"attacker"}]},
 ];
