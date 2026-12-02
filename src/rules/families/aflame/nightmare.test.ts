@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { loadPrinted } from "../../../../test/harness/catalog.ts";
 import { CODES, idOf, idsOf, loadRaidWorld, raidFight, raidTable, resolveRecords, type RaidLayout, type RaidWorld } from "../../../../test/scenarios/raid-on-the-grey-havens/scene.ts";
 import { finish } from "../../../../test/harness/scene-kit.ts";
+import { ruleCause } from "../../core/cause.ts";
 import { placeDamage } from "../../core/keywords.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
@@ -61,7 +62,7 @@ describe("Sahír's Advance (904802:B:1)", () => {
     const advance = spawn(made.state, ADVANCE, { zone: "questStage" }, "B");
     let state = updateCard(updateCard(advance.state, idOf(advance.state, CODES.sahir), { resources: 1 }), idOf(advance.state, CODES.naasiyah), { resources: 2 });
     state = syncConstants(state, made.ctx);
-    const hit = placeDamage(state, idOf(state, CODES.sahir), 3, world.cards, [], "combat");
+    const hit = placeDamage(state, idOf(state, CODES.sahir), 3, world.cards, [], "combat", ruleCause("rr.damage"));
     expect(cardOf(hit, CODES.sahir)?.damage).toBe(0);
     expect(cardOf(hit, CODES.sahir)?.resources).toBe(0);
     expect(cardOf(hit, CODES.naasiyah)?.resources).toBe(0);
