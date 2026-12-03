@@ -4,18 +4,9 @@
 
 Every official campaign and scenario, then the fan-made ones: first the content from [A Long-extended Party](https://alongextendedparty.com) (ALeP), then the other community projects listed below.
 
-The official campaigns are done, so the cycles are next. Shadows of Mirkwood and Dwarrowdelf are playable on Easy, Normal and Nightmare. The Hobbit (the two Hobbit saga boxes), Against the Shadow and the Standalone scenarios (The Massing at Osgiliath to The Hunt for the Dreadnaught) are playable on Easy and Normal; their Nightmare decks are not in the app yet, and the Standalone scenarios have none. The scenarios and cycles not built yet show under Coming later in the app. They come in release order:
+The official content is done: every saga, campaign and cycle is playable on Easy and Normal. Nightmare is playable for every scenario whose Nightmare deck is in the app: The Fellowship of the Ring, The Two Towers, The Hobbit, Angmar Awakened, Dream-chaser, Shadows of Mirkwood, Dwarrowdelf, Against the Shadow, The Ring-maker and three scenarios of Mirkwood Paths.
 
-<details>
-<summary>Incoming cycles, in order of implementation</summary>
-
-- The Ring-maker cycle: The Fords of Isen, To Catch an Orc, Into Fangorn, The Dunland Trap, The Three Trials, Trouble in Tharbad, The Nîn-in-Eilph, Celebrimbor's Secret, The Antlered Crown.
-- The Haradrim cycle: Escape from Umbar, Desert Crossing, The Long Arm of Mordor, The Mûmakil, Race Across Harad, Beneath the Sands, The Black Serpent, The Dungeons of Cirith Gurat, The Crossings of Poros.
-- The Vengeance of Mordor cycle: The River Running, Danger in Dorwinion, The Temple of Doom, Wrath and Ruin, The City of Ulfast, Challenge of the Wainriders, Under the Ash Mountains, The Land of Sorrow, The Fortress of Nurn.
-
-</details>
-
-The fan-made scenarios follow the official ones. None is playable yet, and their cards are not in the app until then.
+The fan-made scenarios are next. None is playable yet, and their cards are not in the app until then.
 
 <details>
 <summary>Fan-made scenarios, in order of implementation</summary>

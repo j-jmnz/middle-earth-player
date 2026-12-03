@@ -70,6 +70,8 @@
 
 Ringwraiths is the dark theme: pale green moonlight over a black table. Rivendell is the light one: warm parchment. Pick one in Settings, or follow your device. You can also pick the interface size, the animation speed and haptics, and see your past games.
 
+Each scenario has its own music, which shifts when a fight starts, and the table has sound effects. The Sound group in Settings controls both.
+
 <table>
   <tr>
     <td width="66%" align="center"><img src=".github/readme/theme-tablet-ringwraiths.webp" width="100%" alt="The app on a tablet in the Ringwraiths theme: dark, with green fog"></td>
@@ -99,11 +101,11 @@ Ringwraiths is the dark theme: pale green moonlight over a black table. Rivendel
   <tr>
     <td valign="top">The Hobbit<br>The Fellowship of the Ring<br>The Two Towers<br>The Return of the King</td>
     <td valign="top">Mirkwood Paths<br>The Dark of Mirkwood<br>Angmar Awakened<br>Dream-chaser<br>Ered Mithrin</td>
-    <td valign="top">Shadows of Mirkwood<br>Dwarrowdelf<br>Against the Shadow<br>Standalone scenarios</td>
+    <td valign="top">Shadows of Mirkwood<br>Dwarrowdelf<br>Against the Shadow<br>The Ring-maker<br>Haradrim<br>Vengeance of Mordor<br>Standalone scenarios</td>
   </tr>
 </table>
 
-The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The [roadmap](guide/roadmap.md) lists what comes next. There is no online multiplayer, and there won't be: the app is built for one device.
+Every official saga, campaign and cycle is playable, on Easy and Normal, and on Nightmare for each scenario that has a Nightmare deck in the app. The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The fan-made scenarios come next: the [roadmap](guide/roadmap.md) lists them. There is no online multiplayer, and there won't be: the app is built for one device.
 
 ## Private by design
 
@@ -111,7 +113,7 @@ The Hobbit and the cycles have no campaign, so you play their scenarios one at a
   <tr>
     <td width="33%" valign="top"><strong>No accounts, no tracking</strong><br>No ads, no analytics, no crash reports.</td>
     <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck and to check once a day for a new version (Settings turns that off). The web app asks its own site for its files and checks nothing else.</td>
-    <td width="33%" valign="top"><strong>Your saves stay with you</strong><br>On your device, never on a server. On Android the app asks for two permissions, <code>INTERNET</code> and <code>VIBRATE</code>; on iOS and desktop, none.</td>
+    <td width="33%" valign="top"><strong>Your saves stay with you</strong><br>On your device, never on a server. Settings backs them up to a file and restores them. On Android the app asks for two permissions, <code>INTERNET</code> and <code>VIBRATE</code>; on iOS and desktop, none.</td>
   </tr>
 </table>
 
@@ -125,7 +127,7 @@ The Hobbit and the cycles have no campaign, so you play their scenarios one at a
 | [Check a download](guide/install.md#check-a-download-optional) | The SHA-256 of every file and the Android signing certificate |
 | [FAQ](guide/questions.md) | Hidden gestures, settings that are off by default, and where to find things |
 | [Accessibility](ACCESSIBILITY.md) | Screen readers, text size, contrast and motion: what works and what doesn't yet |
-| [Roadmap](guide/roadmap.md) | The next cycles and the fan-made scenarios, in order |
+| [Roadmap](guide/roadmap.md) | The fan-made scenarios that come next, in order |
 | [Attribution](guide/attribution.md) | Where every card, rule and picture comes from |
 
 ## Get involved
