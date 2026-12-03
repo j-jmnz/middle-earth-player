@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { cancelledByLeaving, expectedPageError, isLoaderLog, pageErrorLine, wasLeaving, type ErrorRecord } from "./webapp-smoke-errors.ts";
 
 const HOST = "127.0.0.1:44699";
-const record = (change: Partial<ErrorRecord>): ErrorRecord => ({ message: "Context is stopped", line: "", at: 1000, offline: false, leftAt: [], ...change });
+const record = (change: Partial<ErrorRecord>): ErrorRecord => ({ message: "Context is stopped", line: "", at: 1000, offline: false, switched: false, leftAt: [], ...change });
 
 describe("pageErrorLine", () => {
   test("names the check, the time, the page and its state", () => {
@@ -41,10 +41,12 @@ describe("expectedPageError", () => {
     expect(expectedPageError(record({ leftAt: [20_000] }), HOST, "webkit")).toBe(false);
   });
 
-  test("a log of a load of the page's own blob address passes only while its page leaves", () => {
+  test("a log of a load of the page's own blob address passes only while its page leaves or just after a network switch", () => {
     const message = `ttp://${HOST}/e730bb16-4719-4386-8265-99c53c968c31 due to access control checks.`;
     expect(expectedPageError(record({ message, leftAt: [1200] }), HOST, "webkit")).toBe(true);
     expect(expectedPageError(record({ message, leftAt: [], offline: true }), HOST, "webkit")).toBe(false);
+    expect(expectedPageError(record({ message, switched: true }), HOST, "webkit")).toBe(true);
+    expect(expectedPageError(record({ message: `ttp://${HOST}/16d84cb8-e4bb-4ebc-9156-a397971f1a26.`, switched: true }), HOST, "webkit")).toBe(true);
     expect(expectedPageError(record({ message, leftAt: [1200] }), HOST, "chromium")).toBe(false);
     expect(expectedPageError(record({ message: `ttp://other.example/e730bb16-4719-4386-8265-99c53c968c31 due to access control checks.`, leftAt: [1200] }), HOST, "webkit")).toBe(false);
   });

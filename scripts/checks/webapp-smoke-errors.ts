@@ -5,8 +5,9 @@
 //     cancels the fetches under way and Safari logs them the same way).
 //   - "Context is stopped": what WebKit's storage and worker calls reject with when the document they belong to is going away. A page that is leaving (a navigation, a reload, a close within seconds of the
 //     error) is no fault; the same message from a page that stays is one.
-//   - "Cannot load blob:<address> due to access control checks": Safari's log of a load of one of the page's own blob addresses (a baked backdrop tile, src/screens/art/web/baked-tiles.ts) that was
-//     under way when the document went away. A blob address never reaches the network or the worker, so only a page that is leaving passes; the same log from a page that stays is a fault.
+//   - "Cannot load blob:<address>", with or without "due to access control checks": Safari's log of a load of one of the page's own blob addresses (a baked backdrop tile,
+//     src/screens/art/web/baked-tiles.ts) that failed. A blob address never reaches the network or the worker, so it passes only from a page that is leaving, or within seconds of Playwright's network
+//     switch (webapp-smoke-settle.ts, goOnline); the same log from a page that stays, with the network steady, is a fault.
 // Every other page error, on either engine, fails the check. Pure, so a test reads every rule.
 export type PageErrorFacts = {
   message: string;
@@ -36,8 +37,8 @@ export function pageErrorLine(facts: PageErrorFacts): string {
 /** How long after the network came back, and around a page leaving, a log still belongs to the event (ms). */
 export const SETTLE_MS = 3000;
 
-/** What the last check keeps of a page error. `leftAt` is the page's own list of the moments it was navigating or closing (it grows as the run goes on). */
-export type ErrorRecord = { message: string; line: string; at: number; offline: boolean; leftAt: readonly number[] };
+/** What the last check keeps of a page error. `switched` is whether the network was switched, off or on, within SETTLE_MS before the error; `leftAt` is the page's own list of the moments it was navigating or closing (it grows as the run goes on). */
+export type ErrorRecord = { message: string; line: string; at: number; offline: boolean; switched: boolean; leftAt: readonly number[] };
 
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -50,7 +51,7 @@ export function isLoaderLog(message: string, host: string): boolean {
 
 /** Whether the message is Safari's log of a load of one of the page's own blob addresses, in the form Playwright leaves of it (the text after "Cannot load blob:h"). */
 export function isBlobLog(message: string, host: string): boolean {
-  return new RegExp(`^(?:Cannot load blob:h)?ttp://${escaped(host)}/[0-9a-f-]{36} due to access control checks\\.?$`).test(message);
+  return new RegExp(`^(?:Cannot load blob:h)?ttp://${escaped(host)}/[0-9a-f-]{36}(?: due to access control checks)?\\.?$`).test(message);
 }
 
 /** Whether the page was leaving at about the time of the error: some navigation or close of it within SETTLE_MS either way. */
@@ -61,7 +62,8 @@ export function wasLeaving(at: number, leftAt: readonly number[]): boolean {
 /** Whether the last check lets this page error pass. Only WebKit's own forms pass, and only in their situation (see the top of this file). */
 export function expectedPageError(record: ErrorRecord, host: string, engine: "chromium" | "webkit"): boolean {
   if (engine !== "webkit") return false;
-  if (record.message === "Context is stopped" || isBlobLog(record.message, host)) return wasLeaving(record.at, record.leftAt);
+  if (record.message === "Context is stopped") return wasLeaving(record.at, record.leftAt);
+  if (isBlobLog(record.message, host)) return record.switched || wasLeaving(record.at, record.leftAt);
   return (record.offline || wasLeaving(record.at, record.leftAt)) && isLoaderLog(record.message, host);
 }
 

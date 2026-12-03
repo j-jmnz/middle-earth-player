@@ -7,7 +7,7 @@ import type { Page } from "playwright";
 import { FILES_CACHE } from "../../src/ui/web/offline-cache.ts";
 import { BIG_FILES_PATH, bigKey, cacheControlOf, parseBigFileList, type BigFile } from "../../webapp/big-files.ts";
 import { assert, Skipped } from "./webapp-smoke-kit.ts";
-import { goOffline, type SettleRun } from "./webapp-smoke-settle.ts";
+import { goOffline, goOnline, type SettleRun } from "./webapp-smoke-settle.ts";
 
 type Run = SettleRun;
 
@@ -60,12 +60,12 @@ async function kept(page: Page, pathname: string, size: number): Promise<void> {
 
 /** The check; skipped when the export has no file over the limit. */
 export async function bigFile(run: Run): Promise<string> {
-  const { base, page, context } = run;
+  const { base, page } = run;
   const file = await largest(base);
   if (file === null) throw new Skipped("the export has no file over Cloudflare's asset limit");
   const url = await plainRequests(base, file);
   const pathname = new URL(url).pathname;
-  await context.setOffline(false);
+  await goOnline(run, "file over the asset limit");
   // The page asks for the first range as pdf.js does; the worker answers from the network and keeps the whole file behind it.
   const first = await page.evaluate(async (path) => {
     const response = await fetch(path, { headers: { range: "bytes=0-9" } });
@@ -79,7 +79,7 @@ export async function bigFile(run: Run): Promise<string> {
     const part = await fetch(path, { headers: { range: "bytes=0-9" } });
     return { status: whole.status, size: (await whole.arrayBuffer()).byteLength, rangeStatus: part.status, range: part.headers.get("content-range"), coep: whole.headers.get("cross-origin-embedder-policy") };
   }, pathname);
-  await context.setOffline(false);
+  await goOnline(run, "file over the asset limit");
   assert(offline.status === 200 && offline.size === file.size, `offline the file answered ${offline.status} with ${offline.size} bytes, not ${file.size}`);
   assert(offline.rangeStatus === 206 && offline.range === `bytes 0-9/${file.size}`, `offline a range answered ${offline.rangeStatus} ${offline.range}`);
   assert(offline.coep === "require-corp", "the kept file lost its COEP");

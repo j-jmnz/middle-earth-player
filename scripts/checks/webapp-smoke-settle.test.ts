@@ -1,7 +1,7 @@
 // The wait the web app smoke makes after it switches the network off (webapp-smoke-settle.ts): the pure report and the failure message.
 import { describe, expect, it } from "vitest";
 
-import { answers, formatSettle, settleFailure } from "./webapp-smoke-settle.ts";
+import { answers, backFailure, formatSettle, settleFailure } from "./webapp-smoke-settle.ts";
 
 const bad = { i: 0, start: 1000, ms: 4, ok: false, error: "TypeError: Load failed" };
 const good = { i: 1, start: 1110, ms: 6, ok: true, status: 200, bytes: 512 };
@@ -28,5 +28,9 @@ describe("the settle report", () => {
 
   it("names a wrong answer by its status and size", () => {
     expect(settleFailure("saved game", { ...good, status: 404, bytes: 7 }, "/m")).toContain("answered 404 with 7 bytes (settle attempt 2");
+  });
+
+  it("names the check and each kind of failed ask when the network does not come back for the page", () => {
+    expect(backFailure("music", [bad, bad, { ...good, status: 404, bytes: 7 }], "/m")).toBe("music: with the network on again, the page got no answer for /m in 5000 ms (3 attempts: TypeError: Load failed | status 404, 7 bytes)");
   });
 });

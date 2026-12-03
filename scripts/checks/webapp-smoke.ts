@@ -37,7 +37,7 @@ import { saveFailure } from "./webapp-smoke-artifacts.ts";
 import { cancelledByLeaving, expectedPageError, pageErrorLine, SETTLE_MS, type ErrorRecord, type FailureRecord } from "./webapp-smoke-errors.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
 import { explainLargeFile, fetchBoth, hammer, MANY } from "./webapp-smoke-large.ts";
-import { goOffline, SETTLE_PARAM } from "./webapp-smoke-settle.ts";
+import { goOffline, goOnline, SETTLE_PARAM } from "./webapp-smoke-settle.ts";
 import { diagnose } from "./webapp-smoke-diagnose.ts";
 import { clickFacts, waitForIdle } from "./webapp-smoke-click.ts";
 import { CHECK_LIMIT_MS, pageResponse, StuckCheck, stuckMessage, withDeadline } from "./webapp-smoke-deadline.ts";
@@ -193,9 +193,9 @@ function sampleFile(config: SwConfig): string {
 }
 
 async function largeFile(run: Run): Promise<string> {
-  const { page, context, base } = run;
+  const { page, base } = run;
   const url = sampleFile(await workerConfig(base));
-  await context.setOffline(false);
+  await goOnline(run, "offline reload");
   const size = await page.evaluate(async (file) => (await (await fetch(file)).arrayBuffer()).byteLength, url);
   assert(size > 0, `${url} came back empty`);
   // The worker keeps the whole file after answering, in the background: it is kept when the cache hands back all of its bytes, not when the entry first shows (a request in between is answered from half a write).
@@ -232,7 +232,7 @@ async function largeFile(run: Run): Promise<string> {
   // Then the same file again, over a few seconds: every whole fetch and every range fetch answered, with the right bytes.
   const wrong = await hammer(page, url, size);
   if (wrong !== null) await why(`${url} offline, after the first answers: ${wrong}`);
-  await context.setOffline(false);
+  await goOnline(run, "large file");
   return `${url.split("/").pop()} (${size} bytes) kept whole, answers a range with a 206, and ${MANY.count} whole and ${MANY.count} range fetches ${MANY.gap} ms apart were all right; ${settled}`;
 }
 
@@ -255,7 +255,7 @@ async function restoreSave(run: Run): Promise<string> {
 }
 
 async function savedGame(run: Run): Promise<string> {
-  const { page, context, base } = run;
+  const { page, base } = run;
   at("going offline and waiting for the worker to answer from its cache");
   const settled = await goOffline(run, "saved game");
   at("opening the campaign path");
@@ -308,7 +308,7 @@ async function savedGame(run: Run): Promise<string> {
   await page.waitForFunction(() => /Player \d/.test(document.querySelector('[data-testid="dock"]')?.textContent ?? ""), null, { timeout: 30_000 });
   const after = await text(page, "dock");
   assert(/Player 2/.test(after), `after a reload with the network off the table is on "${after.slice(0, 80)}", not Player 2's turn (the move was in storage as generation ${landed})`);
-  await context.setOffline(false);
+  await goOnline(run, "saved game");
   return `the restored game opened offline, one move was accepted and was there after a reload; ${settled}`;
 }
 
@@ -316,11 +316,11 @@ const MUSIC = "/assets/assets/music/";
 
 // The table opened offline asked for its music and did not get it: no error was raised (the last check reads them), and when the network is back the page asks again and the worker keeps the file.
 async function musicBack(run: Run): Promise<string> {
-  const { page, context, base } = run;
+  const { page, base } = run;
   const config = await workerConfig(base);
   if (!config.files.split("\n").some((file) => `/${file}`.startsWith(MUSIC))) throw new Skipped("the export carries no music (pnpm webapp build --stand-in-audio bundles stand-ins)");
   assert((await page.locator('[data-testid="table"]').count()) === 1, "the table is not open");
-  await context.setOffline(false);
+  await goOnline(run, "music");
   await page.waitForFunction(async ([name, folder]) => (await (await caches.open(name as string)).keys()).some((request) => new URL(request.url).pathname.startsWith(folder as string)), [FILES_CACHE, MUSIC], { timeout: 30_000 });
   return "no music offline and no error; the loop was asked for again when the network came back and is kept";
 }
@@ -377,7 +377,7 @@ function watch(page: Page, run: Run): void {
   page.on("close", leaving);
   page.on("pageerror", (error) => {
     const line = pageErrorLine({ message: error.message, stack: error.stack, check: runningCheck, at: (performance.now() - RUN_STARTED) / 1000, path: pathOf(page), closed: page.isClosed() });
-    run.pageErrors.push({ message: error.message, line, at: Date.now(), offline: run.offline.offlineWithin(SETTLE_MS), leftAt });
+    run.pageErrors.push({ message: error.message, line, at: Date.now(), offline: run.offline.offlineWithin(SETTLE_MS), switched: run.offline.switchedWithin(SETTLE_MS), leftAt });
     run.log.debug(`SMOKE page error ${line.slice(0, 500)}`);
   });
   page.on("console", (message) => {

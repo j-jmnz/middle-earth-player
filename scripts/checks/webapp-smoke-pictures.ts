@@ -7,7 +7,7 @@ import { FILES_CACHE } from "../../src/ui/web/offline-cache.ts";
 import { filesIn } from "../webapp/export-files.ts";
 import { SAVE } from "../webapp/smoke-backup-name.ts";
 import { assert, open, text } from "./webapp-smoke-kit.ts";
-import { goOffline, type SettleRun } from "./webapp-smoke-settle.ts";
+import { goOffline, goOnline, type SettleRun } from "./webapp-smoke-settle.ts";
 
 const SCANS = "/assets/assets/scans/";
 const BRIEFING = `/briefing/${SAVE}/a-shadow-of-the-past`;
@@ -50,9 +50,9 @@ function assertBundled(dir: string | null): number {
 
 // Offline a card whose picture is not on the device is its text; back online the queue fills the cache for the briefing's scenario and the pictures appear with no reload.
 export async function pictures(run: Run, dir: string | null): Promise<string> {
-  const { page, context, base } = run;
+  const { page, base } = run;
   assertBundled(dir);
-  await context.setOffline(false);
+  await goOnline(run, "pictures");
   await open(page, base, `/path/${SAVE}`, "campaign-path");
   await page.evaluate(async ([name, folder]) => {
     const cache = await caches.open(name as string);
@@ -65,7 +65,7 @@ export async function pictures(run: Run, dir: string | null): Promise<string> {
   assert(/^You are offline\. \d+ cards? will be drawn as text\.$/.test(line), `the offline line says "${line}"`);
   assert((await scanSources(page, "briefing-scenario-cards")).length === 0, "a picture is drawn offline that is not on the device");
   assert((await text(page, "briefing-campaign-card")).length > 0, "the campaign card's row is empty");
-  await context.setOffline(false);
+  await goOnline(run, "briefing");
   await page.waitForSelector('[data-testid="briefing-scenario-cards"] img', { timeout: 30_000 });
   // The briefing's own thumbnails are two or three; the queue holds the rest of the scenario's cards.
   await page.waitForFunction(async ([name, folder]) => (await (await caches.open(name as string)).keys()).filter((request) => new URL(request.url).pathname.startsWith(folder as string)).length >= 12, [FILES_CACHE, SCANS], { timeout: 60_000 });
@@ -76,7 +76,7 @@ export async function pictures(run: Run, dir: string | null): Promise<string> {
   await page.reload();
   await page.waitForSelector('[data-testid="briefing-scenario-cards"] img', { timeout: 90_000 });
   assert((await scanSources(page, "briefing-scenario-cards")).includes(shown), "the card's picture is not drawn offline after the queue kept it");
-  await context.setOffline(false);
+  await goOnline(run, "briefing after the queue");
   return `drawn as text offline (${line}); the queue kept ${kept} pictures with no reload, and the card shows its picture offline; ${settledFirst}; ${settledSecond}`;
 }
 

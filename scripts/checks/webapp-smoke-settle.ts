@@ -73,3 +73,50 @@ export async function goOffline(run: SettleRun, what: string): Promise<string> {
   await run.context.setOffline(true);
   return settleOffline(run, what);
 }
+
+/** The pause between two asks while the network comes back. */
+export const BACK_GAP_MS = 100;
+
+/** The message of a network that did not come back for the page. Pure. */
+export function backFailure(what: string, attempts: readonly Attempt[], file: string): string {
+  const errors = [...new Set(attempts.map((attempt) => attempt.error ?? `status ${attempt.status}, ${attempt.bytes} bytes`))].join(" | ");
+  return `${what}: with the network on again, the page got no answer for ${file} in ${SETTLE_LIMIT_MS} ms (${attempts.length} attempts: ${errors})`;
+}
+
+// Runs in the page: asks for the file every `gap` ms until it is answered or `limit` ms have passed.
+async function askUntilAnswered(args: { url: string; gap: number; limit: number }): Promise<Attempt[]> {
+  const out: Attempt[] = [];
+  const begun = Date.now();
+  for (let i = 0; ; i += 1) {
+    const start = Date.now();
+    try {
+      const response = await fetch(args.url);
+      const bytes = (await response.arrayBuffer()).byteLength;
+      out.push({ i, start, ms: Date.now() - start, ok: true, status: response.status, bytes });
+      if (response.status === 200 && bytes > 0) return out;
+    } catch (error) {
+      const found = error as { name?: string; message?: string };
+      out.push({ i, start, ms: Date.now() - start, ok: false, error: `${found.name ?? "Error"}: ${(found.message ?? String(error)).slice(0, 80)}` });
+    }
+    if (Date.now() - begun >= args.limit) return out;
+    await new Promise((resolve) => setTimeout(resolve, args.gap));
+  }
+}
+
+/**
+ * Switches the network on and waits until the page's loads work again (the report line). In WebKit, Playwright's switch acts on the network process, and for a moment after it every load of the page can
+ * fail, a load of the page's own blob address too, which neither the network nor the worker serves: a `page.goto` made in that moment is refused with no message. That moment is the harness's, so a check
+ * that goes on to navigate or to assert on a request waits it out here; it is not the worker's answer that is tested (goOffline tests that). The line says how many asks failed, so a run shows the moment.
+ */
+export async function goOnline(run: SettleRun, what: string): Promise<string> {
+  await run.context.setOffline(false);
+  const file = `/${MANIFEST_FILE}`;
+  const begun = Date.now();
+  const attempts = await run.page.evaluate(askUntilAnswered, { url: `${run.base}${file}?${SETTLE_PARAM}=1`, gap: BACK_GAP_MS, limit: SETTLE_LIMIT_MS });
+  const last = attempts[attempts.length - 1];
+  const report: SettleReport = { ms: Date.now() - begun, attempts, answered: last !== undefined && answers(last) };
+  const line = `${what}, back online: ${formatSettle(report)}`;
+  run.log.notice(`settle ${line}`);
+  if (!report.answered) throw new Error(backFailure(what, attempts, file));
+  return line;
+}
