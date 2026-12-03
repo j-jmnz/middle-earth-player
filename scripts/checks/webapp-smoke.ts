@@ -39,6 +39,7 @@ import { bigFile } from "./webapp-smoke-big.ts";
 import { explainLargeFile, fetchBoth } from "./webapp-smoke-large.ts";
 import { diagnose } from "./webapp-smoke-diagnose.ts";
 import { clickFacts } from "./webapp-smoke-click.ts";
+import { CHECK_LIMIT_MS, pageResponse, StuckCheck, stuckMessage, withDeadline } from "./webapp-smoke-deadline.ts";
 import { diagnosticWorker } from "../webapp/diagnostic-worker.ts";
 import { pictures, removePictures } from "./webapp-smoke-pictures.ts";
 import { androidNotice, backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
@@ -60,6 +61,10 @@ let pageNow: () => Page | undefined = () => undefined;
 let artifacts: { dir: string; engine: string } | null = null;
 // The check that is running and when the run started, for the page errors' words (webapp-smoke-errors.ts).
 let runningCheck = "";
+// The step the running check says it is in (`at`), for the text of a check that did not end (webapp-smoke-deadline.ts), and whether one did: the run stops there.
+let runningStep = "";
+let stuck = false;
+const at = (step: string): void => void (runningStep = step);
 const RUN_STARTED = performance.now();
 
 async function keepFailure(name: string, detail: string): Promise<void> {
@@ -72,9 +77,14 @@ async function check(results: Result[], log: Log, name: string, run: () => Promi
     skip(results, log, name, why);
     return true;
   }
+  if (stuck) {
+    skip(results, log, name, "an earlier check did not end in time and the run stopped");
+    return false;
+  }
   runningCheck = name;
+  runningStep = "";
   try {
-    const detail = await run();
+    const detail = await withDeadline(run(), CHECK_LIMIT_MS, async () => stuckMessage(name, runningStep, CHECK_LIMIT_MS / 1000, await pageResponse(pageNow())));
     results.push({ name, verdict: "ok", ...(detail ? { detail } : {}) });
     log.debug(`ok       ${name}${detail ? ` (${detail})` : ""}`);
     return true;
@@ -83,6 +93,7 @@ async function check(results: Result[], log: Log, name: string, run: () => Promi
       skip(results, log, name, error.message);
       return true;
     }
+    if (error instanceof StuckCheck) stuck = true;
     // The page is read, and its network recorded, before the network is put back: a goto that failed offline says so.
     const explained = await withPageFacts(error, pageNow());
     const detail = explained instanceof Error ? explained.message : String(explained);
@@ -241,21 +252,28 @@ async function restoreSave(run: Run): Promise<string> {
 
 async function savedGame(run: Run): Promise<string> {
   const { page, context, base } = run;
+  at("going offline and opening the campaign path");
   await context.setOffline(true);
   await open(page, base, `/path/${SAVE}`, "campaign-path");
+  at("opening the table");
   await open(page, base, `/table/${SAVE}`, "table");
+  at("the table is open; waiting 4 s");
   await page.waitForTimeout(4000);
+  at("reading the touch rules");
   const touch = await page.evaluate(() => {
     const table = document.querySelector('[data-testid="table"]');
     return { table: table ? getComputedStyle(table).touchAction : null, callout: table ? getComputedStyle(table).getPropertyValue("-webkit-touch-callout") : null, page: getComputedStyle(document.documentElement).touchAction, bounce: getComputedStyle(document.body).overscrollBehaviorY };
   });
   assert(touch.table === "pan-x pan-y" && touch.page === "manipulation" && touch.bounce === "none", `the touch rules are ${JSON.stringify(touch)}, not pan-x pan-y on the table, manipulation on the page and no bounce`);
+  at("reading the dock");
   const before = await text(page, "dock");
   assert(/Player 1/.test(before), `the table did not open on Player 1's turn: "${before.slice(0, 80)}"`);
   // The stage card's opening line is read first; then the planning phase ends (the button arms, and the second tap sends Pass).
+  at("clicking Continue");
   await page.getByText("Continue", { exact: true }).click({ timeout: 10_000 }).catch(async (error: unknown) => {
     throw new Error(`${error instanceof Error ? error.message : String(error)}\n  ${await clickFacts(page, "Continue")}`);
   });
+  at("waiting for the saved generation to settle");
   await page.waitForTimeout(1000);
   // The copies that follow the table opening are done when the generation stops moving; the move's own copy is the next one.
   let stored = await savedGeneration(page);
@@ -263,16 +281,21 @@ async function savedGame(run: Run): Promise<string> {
     stored = again;
     await page.waitForTimeout(800);
   }
+  at("the first Pass");
   await page.locator('[data-testid="table-pass"]').click();
   await page.waitForTimeout(600);
+  at("the second Pass");
   await page.locator('[data-testid="table-pass"]').click();
   await page.waitForFunction(() => /Player 2/.test(document.querySelector('[data-testid="dock"]')?.textContent ?? ""), null, { timeout: 15_000 });
   // The move is copied to storage a moment after it is accepted (docs/architecture.md, Persistence): the reload waits for that copy, not for a guess of its time. A copy that never
   // lands is the app's fault and says so; a reload before it would lose the move on any page.
+  at("waiting for the move's copy in storage");
   const landed = await savedGeneration(page, (generation) => generation > stored, 30_000);
   assert(landed > stored, `the move was not copied to storage in 30 s (generation ${landed}, was ${stored})`);
+  at("reloading the table");
   await page.reload();
   await page.waitForSelector('[data-testid="table"]', { timeout: TIMEOUT });
+  at("waiting for the dock after the reload");
   await page.waitForFunction(() => /Player \d/.test(document.querySelector('[data-testid="dock"]')?.textContent ?? ""), null, { timeout: 30_000 });
   const after = await text(page, "dock");
   assert(/Player 2/.test(after), `after a reload with the network off the table is on "${after.slice(0, 80)}", not Player 2's turn (the move was in storage as generation ${landed})`);
