@@ -13,7 +13,7 @@ import { boardHolds, FIXTURE_DECKS, playSeed, prebuiltDeck, seatsStanding, type 
 
 const say = createLog("e2e-showcase-past");
 const FRODO = "141001";
-const SEEDS = 40;
+const SEEDS = 60;
 
 export type PastShowcase = { seatCount: 2; loadout: StoredLoadout; seed: number; intents: PlayerIntent[] };
 export type PastShowcaseName = "past-showcase-board";

@@ -67,9 +67,9 @@ describe("two scenarios of the campaign", () => {
     const started = startScenario(start, ctx);
     const inDeck = started.encounterDeck.map((id) => started.cards[id]?.code);
     expect(inDeck).toContain("141078");
-    // It is in the encounter deck at the beginning of the game, so its hand sentence counts before the hands are drawn
-    // (mec109.setup): 6 less 1. Once the hand is kept, the encounter search puts it in the staging area.
-    expect(started.seats[0]?.hand).toHaveLength(5);
+    // The starting hand is the usual 6: its erratum skips the draw of round 1 instead (docs/scenarios/fellowship-of-the-ring.md,
+    // Gandalf's Delay). Once the hand is kept, the encounter search puts it in the staging area.
+    expect(started.seats[0]?.hand).toHaveLength(6);
     const kept = expectOk(reduce(started, { type: "Keep" }, ctx)).state;
     expect(kept.staging.map((id) => kept.cards[id]?.code)).toContain("141078");
     const underhill = Object.values(started.cards).find((card) => card.code === "141017");
