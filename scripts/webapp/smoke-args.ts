@@ -23,6 +23,11 @@ export type SmokeArgs = {
   dir: string | null;
   /** A deployed site to check instead (`--url`): only the checks that need no saved game and no local files run. */
   url: string | null;
+  /**
+   * Whether each context is a persistent one in a profile folder of its own (`--persistent`, `--ephemeral` to refuse it). WebKit's default is yes: its `newContext()` is an ephemeral session, which
+   * Safari's engine treats as Private Browsing and which has no origin private file system. Chromium's default is no.
+   */
+  persistent: boolean;
 };
 
 /** `defaultDir` is the export to serve when neither flag is given. */
@@ -32,11 +37,13 @@ export function parseSmokeArgs(args: readonly string[], defaultDir: string): Smo
   const named = flagValue(args, "--browser") ?? "chromium";
   const browser = BROWSER_CHOICES.find((name) => name === named);
   if (!browser) throw new Error(`--browser is ${BROWSER_CHOICES.join(", ")}, not "${named}"`);
+  if (args.includes("--persistent") && args.includes("--ephemeral")) throw new Error("--persistent and --ephemeral cannot be given together");
+  const persistent = args.includes("--persistent") || (!args.includes("--ephemeral") && browser === "webkit");
   if (dir !== undefined && url !== undefined) throw new Error("--dir and --url cannot be given together: the smoke serves a folder or checks a site");
   if (url !== undefined) {
     const origin = new URL(url);
     if (origin.protocol !== "https:" && origin.hostname !== "127.0.0.1" && origin.hostname !== "localhost") throw new Error(`--url ${url} is not https: a service worker needs a secure origin`);
-    return { browser, dir: null, url: origin.origin };
+    return { browser, dir: null, url: origin.origin, persistent };
   }
-  return { browser, dir: path.resolve(dir ?? defaultDir), url: null };
+  return { browser, dir: path.resolve(dir ?? defaultDir), url: null, persistent };
 }

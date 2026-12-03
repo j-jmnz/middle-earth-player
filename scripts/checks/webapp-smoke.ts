@@ -19,7 +19,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-import type { Browser, BrowserContext, Page } from "playwright";
+import type { BrowserContext, Page } from "playwright";
 
 import { FILES_CACHE, SHELL_CACHE_PREFIX, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 import type { SwConfig } from "../../webapp/sw/config.ts";
@@ -30,6 +30,8 @@ import { createSite, serveSite, type Overlay, type Site } from "../webapp/asset-
 import { filesIn } from "../webapp/export-files.ts";
 import { runAll } from "../webapp/smoke-all.ts";
 import { parseSmokeArgs, WEBKIT_SKIPS } from "../webapp/smoke-args.ts";
+import { openerFor, type OpenContext } from "./webapp-smoke-contexts.ts";
+import { keepProblems, withPageFacts } from "./webapp-smoke-why.ts";
 import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT, trackOffline } from "./webapp-smoke-kit.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
 import { androidNotice, backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
@@ -43,11 +45,13 @@ const MARKER = "<!-- smoke: a changed shell file -->";
 const CHANGED_PAGE = "settings/index.html";
 
 type Local = { dir: string; site: Site; overlay: Overlay };
-type Run = { base: string; browser: Browser; context: BrowserContext; page: Page; log: Log; local: Local | null; restored: boolean; failures: string[]; errors: string[]; offline: () => boolean };
+type Run = { base: string; openContext: OpenContext; context: BrowserContext; page: Page; log: Log; local: Local | null; restored: boolean; failures: string[]; errors: string[]; offline: () => boolean };
 type Result = { name: string; verdict: "ok" | "FAIL" | "skipped"; detail?: string };
 
 // The checks this run leaves out, by name, with the reason (WEBKIT_SKIPS for WebKit).
 let skips: ReadonlyMap<string, string> = new Map();
+// The page a check that times out explains (webapp-smoke-why.ts): the run's current page, read when the check fails.
+let pageNow: () => Page | undefined = () => undefined;
 
 async function check(results: Result[], log: Log, name: string, run: () => Promise<string | void>): Promise<boolean> {
   const why = skips.get(name);
@@ -65,7 +69,8 @@ async function check(results: Result[], log: Log, name: string, run: () => Promi
       skip(results, log, name, error.message);
       return true;
     }
-    const detail = error instanceof Error ? error.message : String(error);
+    const explained = await withPageFacts(error, pageNow());
+    const detail = explained instanceof Error ? explained.message : String(explained);
     results.push({ name, verdict: "FAIL", detail });
     log.error(`FAIL     ${name}: ${detail}`);
     return false;
@@ -380,9 +385,10 @@ async function update(run: Run): Promise<string> {
 }
 
 // What the browser checks read of the run (webapp-smoke-browsers.ts).
-const shared = (run: Run) => ({ base: run.base, browser: run.browser, page: run.page, local: run.local, watch: (page: Page) => watch(page, run) });
+const shared = (run: Run) => ({ base: run.base, openContext: run.openContext, page: run.page, local: run.local, watch: (page: Page) => watch(page, run) });
 
 function watch(page: Page, run: Run): void {
+  keepProblems(page);
   page.on("pageerror", (error) => run.errors.push(`page error: ${error.message.slice(0, 200)}`));
   page.on("console", (message) => {
     if (/content security policy/i.test(message.text())) run.errors.push(`CSP: ${message.text().slice(0, 200)}`);
@@ -397,7 +403,7 @@ function watch(page: Page, run: Run): void {
 }
 
 async function main(log: Log): Promise<void> {
-  const { browser: asked, dir, url } = parseSmokeArgs(process.argv.slice(2), WEB_DIR);
+  const { browser: asked, dir, url, persistent } = parseSmokeArgs(process.argv.slice(2), WEB_DIR);
   if (asked === "all") {
     // Both engines at the same time, each as its own run of this script (smoke-all.ts); this process only prints their reports.
     if (!(await runAll(process.argv.slice(2)))) throw new Error("the web app smoke failed in at least one browser");
@@ -418,15 +424,22 @@ async function main(log: Log): Promise<void> {
     closeServer = () => void served.server.close();
   }
   // A browser that will not start (WebKit is not installed) must not leave the local server open: it would keep the process, and `--browser all`, waiting.
-  const browser = await (engine === "webkit" ? launchWebkit() : launchChromium()).catch((error: unknown) => {
+  const { open: openContext, closeAll } = await openerFor(engine, persistent, () => (engine === "webkit" ? launchWebkit() : launchChromium())).catch((error: unknown) => {
     closeServer();
     throw error;
   });
   const results: Result[] = [];
   const started = performance.now();
+  let mainContext: (() => Promise<void>) | undefined;
   try {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const run: Run = { base, browser, context, page: await context.newPage(), log, local, restored: false, failures: [], errors: [], offline: trackOffline(context) };
+    const opened = await openContext({ viewport: { width: 1280, height: 800 } }).catch((error: unknown) => {
+      closeServer();
+      throw error;
+    });
+    mainContext = opened.close;
+    const { context } = opened;
+    const run: Run = { base, openContext, context, page: opened.page, log, local, restored: false, failures: [], errors: [], offline: trackOffline(context) };
+    pageNow = () => run.page;
     watch(run.page, run);
     await check(results, log, "headers", () => headers(run));
     if (!(await check(results, log, "isolation and the app opens", () => isolation(run)))) throw new Error("the app did not open; nothing else can run");
@@ -458,7 +471,8 @@ async function main(log: Log): Promise<void> {
       assert(run.failures.length === 0, `${run.failures.length} requests failed: ${run.failures.slice(0, 3).join(", ")}`);
     });
   } finally {
-    await browser.close().catch(() => undefined);
+    await mainContext?.().catch(() => undefined);
+    await closeAll();
     closeServer();
   }
   const failed = results.filter((result) => result.verdict === "FAIL");

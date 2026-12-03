@@ -2,6 +2,7 @@
 import type { BrowserContext, Page } from "playwright";
 
 import { FILES_FOLDERS } from "../../webapp/sw/kinds.ts";
+import { explainingTimeout } from "./webapp-smoke-why.ts";
 
 export const TIMEOUT = 90_000;
 
@@ -13,8 +14,11 @@ export function assert(condition: boolean, message: string): asserts condition {
 }
 
 export async function open(page: Page, base: string, route: string, ready: string, timeout = TIMEOUT): Promise<void> {
-  await page.goto(`${base}${route}`);
-  await page.waitForSelector(`[data-testid="${ready}"]`, { timeout });
+  // A page that does not come up says what it shows instead (webapp-smoke-why.ts).
+  await explainingTimeout(page, async () => {
+    await page.goto(`${base}${route}`);
+    await page.waitForSelector(`[data-testid="${ready}"]`, { timeout });
+  });
 }
 
 export const text = async (page: Page, id: string): Promise<string> => (await page.locator(`[data-testid="${id}"]`).first().innerText().catch(() => "")).replace(/\s+/g, " ").trim();

@@ -1,27 +1,28 @@
 // The web app smoke's browser checks (webapp-smoke.ts; docs/architecture.md, Web app, Browsers): an in-app browser is sent out and saves nothing, a page without isolation shows the cannot-run
 // screen and no error, Safari on an iPhone in a tab shows the install steps first, Chrome on Android shows the Android app notice first, and Saves says when the last backup was made. Each runs in a context of its own, with its own storage.
-import type { Browser, Page } from "playwright";
+import type { Page } from "playwright";
 
 import type { Overlay, Site } from "../webapp/asset-server.ts";
+import type { OpenContext } from "./webapp-smoke-contexts.ts";
 import { assert, open, savedGeneration, text, TIMEOUT } from "./webapp-smoke-kit.ts";
+import { explainingTimeout } from "./webapp-smoke-why.ts";
 
 /** What these checks read of the smoke's run. */
-export type Run = { base: string; browser: Browser; page: Page; local: { site: Site; overlay: Overlay } | null; watch: (page: Page) => void };
+export type Run = { base: string; openContext: OpenContext; page: Page; local: { site: Site; overlay: Overlay } | null; watch: (page: Page) => void };
 
 const DISCORD = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36 Discord/226.0";
 const IPHONE_SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
 const ANDROID_CHROME = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
 const PHONE = { width: 390, height: 844 };
 
-// A page of a context of its own (its own storage, so a first launch), with a user agent; `use` runs, then the context is closed.
+// A page of a context of its own (its own storage, so a first launch; webapp-smoke-contexts.ts), with a user agent; `inPage` runs, then the context is closed. A wait that times out says what the page shows.
 async function withBrowser(run: Run, userAgent: string, inPage: (page: Page) => Promise<string>): Promise<string> {
-  const context = await run.browser.newContext({ userAgent, viewport: PHONE });
+  const { page, close } = await run.openContext({ userAgent, viewport: PHONE });
   try {
-    const page = await context.newPage();
     run.watch(page);
-    return await inPage(page);
+    return await explainingTimeout(page, () => inPage(page));
   } finally {
-    await context.close();
+    await close();
   }
 }
 

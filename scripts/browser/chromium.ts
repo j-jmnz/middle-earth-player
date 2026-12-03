@@ -3,7 +3,7 @@
 // so that one is used when Playwright's own is missing. CHROMIUM_PATH names a binary and wins over both.
 import { existsSync } from "node:fs";
 
-import { chromium, type Browser, type LaunchOptions } from "playwright";
+import { chromium, type Browser, type BrowserContext, type BrowserContextOptions, type LaunchOptions } from "playwright";
 
 /** The Chromium a cloud container ships beside its own Playwright (a link to the binary). */
 export const CONTAINER_CHROMIUM = "/opt/pw-browsers/chromium";
@@ -25,4 +25,13 @@ export async function launchChromium(options: LaunchOptions = {}): Promise<Brows
     throw new Error("No Chromium: run `pnpm exec playwright install chromium` once, or set CHROMIUM_PATH=<binary>");
   }
   return chromium.launch({ ...options, executablePath: choice.executablePath, args: [...choice.args, ...(options.args ?? [])] });
+}
+
+/** Chromium with a profile folder of its own, kept on disk (`launchPersistentContext`), for a run that checks the persistent path with the engine at hand. The caller removes the folder after closing. */
+export function launchChromiumProfile(userDataDir: string, options: BrowserContextOptions = {}): Promise<BrowserContext> {
+  const choice = chooseChromium(process.env.CHROMIUM_PATH, chromium.executablePath(), existsSync, process.getuid?.() === 0);
+  if (!choice.executablePath && !existsSync(chromium.executablePath())) {
+    throw new Error("No Chromium: run `pnpm exec playwright install chromium` once, or set CHROMIUM_PATH=<binary>");
+  }
+  return chromium.launchPersistentContext(userDataDir, { ...options, executablePath: choice.executablePath, args: choice.args });
 }
