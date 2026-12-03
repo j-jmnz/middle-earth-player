@@ -27,6 +27,8 @@ export type OfflineTracker = {
   started: (request: Request) => void;
   /** Whether the request was offline at any time since its start (for one never stamped, only whether the network is off now: the judgement before the stamps). */
   wasOffline: (request: Request) => boolean;
+  /** Whether the network is off, or was switched on again within `ms` (what a log of a failed request still belongs to). */
+  offlineWithin: (ms: number) => boolean;
   /** The network's state now, for `expectedFailure`. */
   now: () => Stamp;
   /** The request's stamp from its start, or the state now when it was never stamped. */
@@ -37,6 +39,7 @@ export type OfflineTracker = {
 export function trackOffline(context: BrowserContext): OfflineTracker {
   let offline = false;
   let switchedOff = 0;
+  let backAt = 0;
   const stamps = new WeakMap<Request, Stamp>();
   const set = context.setOffline.bind(context);
   const now = (): Stamp => ({ offline, switchedOff });
@@ -49,10 +52,12 @@ export function trackOffline(context: BrowserContext): OfflineTracker {
     }
     await set(false);
     offline = false;
+    backAt = Date.now();
   };
   const stampOf = (request: Request): Stamp => stamps.get(request) ?? now();
   return {
     offline: () => offline,
+    offlineWithin: (ms) => offline || Date.now() - backAt <= ms,
     started: (request) => void stamps.set(request, now()),
     wasOffline: (request) => offlineDuring(stampOf(request), now()),
     now,

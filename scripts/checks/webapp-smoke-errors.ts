@@ -1,5 +1,10 @@
-// How the web app smoke words a page error (webapp-smoke.ts, the last check): the message, and where and when it came, so a failure names the check that was running, the page and whether the page was
-// going away, which the message alone does not say. Pure, so a test reads it.
+// How the web app smoke words a page error and which of them the last check lets pass (webapp-smoke.ts, docs/architecture.md, Web app, Check). Playwright's WebKit reports every console error of the
+// page's JavaScript as a page error, so two kinds of line that Chromium keeps in its console come up as page errors there, and neither is a fault of the app:
+//   - Safari's own log of a request that failed ("Load failed", "Fetch API cannot load <address> due to access control checks"). The failed request is judged by the smoke's request rules (the
+//     `requestfailed` listener: a file missing while the network was on is a failure); the log of it is expected while the network is off, and a moment after.
+//   - "Context is stopped": what WebKit's storage and worker calls reject with when the document they belong to is going away. A page that is leaving (a navigation, a reload, a close within seconds of the
+//     error) is no fault; the same message from a page that stays is one.
+// Every other page error, on either engine, fails the check. Pure, so a test reads every rule.
 export type PageErrorFacts = {
   message: string;
   stack: string | undefined;
@@ -23,4 +28,31 @@ export function pageErrorLine(facts: PageErrorFacts): string {
     .slice(0, 4)
     .join(" < ");
   return `page error: ${facts.message.slice(0, 200)} [${where}]${stack ? ` stack: ${stack.slice(0, 400)}` : ""}`;
+}
+
+/** How long after the network came back, and around a page leaving, a log still belongs to the event (ms). */
+export const SETTLE_MS = 3000;
+
+/** What the last check keeps of a page error. `leftAt` is the page's own list of the moments it was navigating or closing (it grows as the run goes on). */
+export type ErrorRecord = { message: string; line: string; at: number; offline: boolean; leftAt: readonly number[] };
+
+const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Whether the message is Safari's log of a failed request: its two plain forms, and the form the address takes once Playwright has split the message at its first colon. `host` is the smoke's origin (host and port). */
+export function isLoaderLog(message: string, host: string): boolean {
+  if (message === "Load failed" || message === "TypeError: Load failed") return true;
+  if (/^Fetch API cannot load \S+ due to access control checks\.?$/.test(message)) return true;
+  return new RegExp(`^/{1,2}${escaped(host)}/\\S*?(?: due to access control checks)?\\.?$`).test(message);
+}
+
+/** Whether the page was leaving at about the time of the error: some navigation or close of it within SETTLE_MS either way. */
+export function wasLeaving(at: number, leftAt: readonly number[]): boolean {
+  return leftAt.some((left) => Math.abs(left - at) <= SETTLE_MS);
+}
+
+/** Whether the last check lets this page error pass. Only WebKit's own forms pass, and only in their situation (see the top of this file). */
+export function expectedPageError(record: ErrorRecord, host: string, engine: "chromium" | "webkit"): boolean {
+  if (engine !== "webkit") return false;
+  if (record.message === "Context is stopped") return wasLeaving(record.at, record.leftAt);
+  return record.offline && isLoaderLog(record.message, host);
 }
