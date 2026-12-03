@@ -19,6 +19,10 @@ on:
         description: "List every check in the output, not only the failures"
         type: boolean
         default: true
+      diagnose:
+        description: "Serve the diagnostic worker and report the steps of a kept file's offline answer (scripts/checks/webapp-smoke-diagnose.ts)"
+        type: boolean
+        default: false
       stand_in_audio:
         description: "Bundle a tone for each sound and music file the asset pack lacks, as the release does (a branch has no mirror secrets)"
         type: boolean
@@ -44,6 +48,7 @@ jobs:
       BROWSER: ${{ inputs.browser }}
       VERBOSE: ${{ inputs.verbose }}
       STAND_IN_AUDIO: ${{ inputs.stand_in_audio }}
+      DIAGNOSE: ${{ inputs.diagnose }}
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -87,6 +92,7 @@ jobs:
           mkdir -p "$SMOKE_OUT/failed"
           flags=(--browser "$BROWSER" --artifacts "$SMOKE_OUT/failed")
           if [ "$VERBOSE" = true ]; then flags+=(--verbose); fi
+          if [ "$DIAGNOSE" = true ]; then flags+=(--diagnose-worker); fi
           pnpm webapp smoke "${flags[@]}" 2>&1 | tee "$SMOKE_OUT/smoke-output.txt"
       # The full output, the failed checks' screenshots and texts, and the checks' verdicts on the run's page.
       - name: Say what failed

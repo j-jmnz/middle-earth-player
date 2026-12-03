@@ -30,6 +30,8 @@ export type SmokeArgs = {
   persistent: boolean;
   /** A folder for what each failed check leaves (`--artifacts`): its screenshot and its full text (webapp-smoke-artifacts.ts). Null, the default, saves nothing. */
   artifacts: string | null;
+  /** Whether the smoke serves a diagnostic worker in place of `sw.js` and runs the diagnosis of a kept file's offline answer (`--diagnose-worker`; webapp-smoke-diagnose.ts). Needs a local export. */
+  diagnoseWorker: boolean;
 };
 
 /** `defaultDir` is the export to serve when neither flag is given. */
@@ -43,11 +45,13 @@ export function parseSmokeArgs(args: readonly string[], defaultDir: string): Smo
   const artifactsDir = flagValue(args, "--artifacts");
   const artifacts = artifactsDir === undefined ? null : path.resolve(artifactsDir);
   const persistent = args.includes("--persistent") || (!args.includes("--ephemeral") && browser === "webkit");
+  const diagnoseWorker = args.includes("--diagnose-worker");
+  if (diagnoseWorker && url !== undefined) throw new Error("--diagnose-worker needs a local export: a deployed site's worker cannot be replaced");
   if (dir !== undefined && url !== undefined) throw new Error("--dir and --url cannot be given together: the smoke serves a folder or checks a site");
   if (url !== undefined) {
     const origin = new URL(url);
     if (origin.protocol !== "https:" && origin.hostname !== "127.0.0.1" && origin.hostname !== "localhost") throw new Error(`--url ${url} is not https: a service worker needs a secure origin`);
-    return { browser, dir: null, url: origin.origin, persistent, artifacts };
+    return { browser, dir: null, url: origin.origin, persistent, artifacts, diagnoseWorker };
   }
-  return { browser, dir: path.resolve(dir ?? defaultDir), url: null, persistent, artifacts };
+  return { browser, dir: path.resolve(dir ?? defaultDir), url: null, persistent, artifacts, diagnoseWorker };
 }

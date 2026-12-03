@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { contentHash } from "../../webapp/sw/lifecycle.ts";
+import { TRACE_CHANNEL } from "./diagnostic-worker-channel.ts";
+import { diagnosticWorker } from "./diagnostic-worker.ts";
 import { bundleWorker, configOf, hashOf, planFiles, versionOf, workerSource } from "./worker-file.ts";
 
 const FILES = [
@@ -66,5 +68,18 @@ describe("the worker's version", () => {
     const code = await bundleWorker();
     expect(code).toContain("skipWaiting");
     expect(code).not.toMatch(/\bimport\s*[{(]/);
+  });
+});
+
+describe("the smoke's diagnostic worker", () => {
+  it("is the real worker's code with a trace, and the real worker holds no trace of it", async () => {
+    const real = await bundleWorker();
+    expect(real).not.toContain(TRACE_CHANNEL);
+    expect(real).not.toContain("BroadcastChannel");
+    const config = configOf(real, { shell: [], files: [] }, []);
+    const diagnostic = await diagnosticWorker(config);
+    expect(diagnostic.startsWith("const SW_CONFIG=")).toBe(true);
+    expect(diagnostic).toContain(TRACE_CHANNEL);
+    expect(diagnostic).toContain(config.skipMessage);
   });
 });

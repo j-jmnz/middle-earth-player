@@ -37,6 +37,9 @@ import { saveFailure } from "./webapp-smoke-artifacts.ts";
 import { cancelledByLeaving, expectedPageError, pageErrorLine, SETTLE_MS, type ErrorRecord, type FailureRecord } from "./webapp-smoke-errors.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
 import { explainLargeFile, fetchBoth } from "./webapp-smoke-large.ts";
+import { diagnose } from "./webapp-smoke-diagnose.ts";
+import { clickFacts } from "./webapp-smoke-click.ts";
+import { diagnosticWorker } from "../webapp/diagnostic-worker.ts";
 import { pictures, removePictures } from "./webapp-smoke-pictures.ts";
 import { androidNotice, backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
 import { BACKUP_NAME, SAVE } from "../webapp/smoke-backup-name.ts";
@@ -250,7 +253,9 @@ async function savedGame(run: Run): Promise<string> {
   const before = await text(page, "dock");
   assert(/Player 1/.test(before), `the table did not open on Player 1's turn: "${before.slice(0, 80)}"`);
   // The stage card's opening line is read first; then the planning phase ends (the button arms, and the second tap sends Pass).
-  await page.getByText("Continue", { exact: true }).click({ timeout: 10_000 });
+  await page.getByText("Continue", { exact: true }).click({ timeout: 10_000 }).catch(async (error: unknown) => {
+    throw new Error(`${error instanceof Error ? error.message : String(error)}\n  ${await clickFacts(page, "Continue")}`);
+  });
   await page.waitForTimeout(1000);
   // The copies that follow the table opening are done when the generation stops moving; the move's own copy is the next one.
   let stored = await savedGeneration(page);
@@ -361,7 +366,7 @@ function watch(page: Page, run: Run): void {
 }
 
 async function main(log: Log): Promise<void> {
-  const { browser: asked, dir, url, persistent, artifacts: artifactsDir } = parseSmokeArgs(process.argv.slice(2), WEB_DIR);
+  const { browser: asked, dir, url, persistent, artifacts: artifactsDir, diagnoseWorker } = parseSmokeArgs(process.argv.slice(2), WEB_DIR);
   if (asked === "all") {
     // Both engines at the same time, each as its own run of this script (smoke-all.ts); this process only prints their reports.
     if (!(await runAll(process.argv.slice(2)))) throw new Error("the web app smoke failed in at least one browser");
@@ -381,6 +386,8 @@ async function main(log: Log): Promise<void> {
     base = served.base;
     local = { dir, site, overlay };
     closeServer = () => void served.server.close();
+    // The diagnostic worker is the real one with a trace of each step, served in place of `sw.js` from the start (it is never written into the export).
+    if (diagnoseWorker) overlay.set(WORKER_FILE, await diagnosticWorker(configIn(new TextDecoder().decode(site.read(WORKER_FILE) ?? new Uint8Array()))));
   }
   // A browser that will not start (WebKit is not installed) must not leave the local server open: it would keep the process, and `--browser all`, waiting.
   const { open: openContext, closeAll } = await openerFor(engine, persistent, () => (engine === "webkit" ? launchWebkit() : launchChromium())).catch((error: unknown) => {
@@ -406,6 +413,7 @@ async function main(log: Log): Promise<void> {
     await check(results, log, "the service worker installs, controls and keeps the shell", () => worker(run));
     await check(results, log, "offline: reload, pages and routes", () => offlineReload(run));
     await check(results, log, "offline: a large file is kept whole and answers a range", () => largeFile(run));
+    if (diagnoseWorker) await check(results, log, "diagnose: the worker's steps for a kept file offline", async () => diagnose({ page: run.page, setOffline: (offline) => run.context.setOffline(offline), files: (await workerConfig(base)).files.split("\n").filter(Boolean), log }));
     await check(results, log, "a file over the asset limit comes from the bucket, and a booklet opened once is kept", () => bigFile(run));
     await check(results, log, "Saves says when the last backup was made", () => backupTime(shared(run)));
     // Restore needs the page of a local export and the backup the smoke makes; a deployed site is checked without a saved game.

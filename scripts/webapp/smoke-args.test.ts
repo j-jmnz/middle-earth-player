@@ -6,15 +6,15 @@ import { parseSmokeArgs } from "./smoke-args.ts";
 
 describe("the web app smoke's flags", () => {
   it("serves the default folder when no flag is given", () => {
-    expect(parseSmokeArgs([], "/export")).toEqual({ browser: "chromium", dir: path.resolve("/export"), url: null, persistent: false, artifacts: null });
+    expect(parseSmokeArgs([], "/export")).toEqual({ browser: "chromium", dir: path.resolve("/export"), url: null, persistent: false, artifacts: null, diagnoseWorker: false });
   });
 
   it("serves a folder named by --dir", () => {
-    expect(parseSmokeArgs(["--dir", "/other"], "/export")).toEqual({ browser: "chromium", dir: path.resolve("/other"), url: null, persistent: false, artifacts: null });
+    expect(parseSmokeArgs(["--dir", "/other"], "/export")).toEqual({ browser: "chromium", dir: path.resolve("/other"), url: null, persistent: false, artifacts: null, diagnoseWorker: false });
   });
 
   it("checks a deployed site's origin named by --url", () => {
-    expect(parseSmokeArgs(["--url", "https://ringsplayer.app/anything"], "/export")).toEqual({ browser: "chromium", dir: null, url: "https://ringsplayer.app", persistent: false, artifacts: null });
+    expect(parseSmokeArgs(["--url", "https://ringsplayer.app/anything"], "/export")).toEqual({ browser: "chromium", dir: null, url: "https://ringsplayer.app", persistent: false, artifacts: null, diagnoseWorker: false });
     expect(parseSmokeArgs(["--url", "http://localhost:8787"], "/export").url).toBe("http://localhost:8787");
   });
 
@@ -35,6 +35,12 @@ describe("the web app smoke's flags", () => {
     expect(parseSmokeArgs([], "/export").persistent).toBe(false);
     expect(parseSmokeArgs(["--persistent"], "/export").persistent).toBe(true);
     expect(() => parseSmokeArgs(["--persistent", "--ephemeral"], "/export")).toThrow("cannot be given together");
+  });
+
+  it("serves the diagnostic worker only for a local export", () => {
+    expect(parseSmokeArgs(["--diagnose-worker"], "/export").diagnoseWorker).toBe(true);
+    expect(parseSmokeArgs([], "/export").diagnoseWorker).toBe(false);
+    expect(() => parseSmokeArgs(["--diagnose-worker", "--url", "https://x.example"], "/export")).toThrow("needs a local export");
   });
 
   it("refuses both flags together and an insecure site", () => {
