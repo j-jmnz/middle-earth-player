@@ -214,6 +214,13 @@ describe("the enemies (142069 to 142072)", () => {
     expect(archeryTotal(make({ seats: 1, stage: 2, staging: ["142070"], heroes: [["strong"]] }).state, world.cards)).toBe(1);
   });
 
+  it("Uruk-hai Archer: a Threat of X, the players at its stage (142070:constant:2)", () => {
+    const threat = (table: BreakingTable) => modifiedStat(table.state, table.state.cards[first(table.state, "142070")]!, "threat", table.ctx.cards);
+    expect(threat(make({ areas: [["142070"], []] }))).toBe(1);
+    expect(threat(make({ stage: 2, staging: ["142070"] }))).toBe(2);
+    expect(threat(make({ seats: 1, stage: 2, staging: ["142070"], heroes: [["strong"]] }))).toBe(1);
+  });
+
   it("Uruk-hai Archer: its player discards an ally they control when it is revealed", () => {
     const table = make({ areas: [["142070"], []] });
     const ally = spawn(table.state, "ally2", { zone: "play", seat: 0 });
