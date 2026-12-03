@@ -94,7 +94,10 @@ Each scenario has its own music, which shifts when a fight starts, and the table
 
 The web app is at [ringsplayer.app](https://ringsplayer.app). Open the page and play, with nothing to download from the Releases page. After the first visit it works with no network, and Safari, Chrome and Edge can install it as an app. Your campaigns stay in that browser on that device.
 
-A browser has limits the installed apps do not have, so the Android, iPhone, iPad and desktop apps run better. Use one of them when you can. The [install guide](guide/install.md#web-app) has the steps for each browser.
+The [install guide](guide/install.md#web-app) has the steps for each browser.
+
+> [!NOTE]
+> Browsers have their limits, so the phone, tablet and desktop apps give a better experience and better performance than the web app. If you can install one of them, use it.
 
 ## What you can play
 
