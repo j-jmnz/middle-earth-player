@@ -71,6 +71,8 @@ export async function pictures(run: Run, dir: string | null): Promise<string> {
   await page.waitForFunction(async ([name, folder]) => (await (await caches.open(name as string)).keys()).filter((request) => new URL(request.url).pathname.startsWith(folder as string)).length >= 12, [FILES_CACHE, SCANS], { timeout: 60_000 });
   const shown = (await scanSources(page, "briefing-scenario-cards"))[0];
   assert(shown !== undefined, "no picture came into the briefing");
+  // The picture on the screen can come from the network before the worker has kept it: the check goes offline only when the cache holds it.
+  await page.waitForFunction(async ([name, address]) => (await (await caches.open(name as string)).match(new URL(address as string).pathname)) !== undefined, [FILES_CACHE, shown], { timeout: 30_000 });
   const kept = await scanCount(page);
   const settledSecond = await goOffline(run, "briefing after the queue");
   await page.reload();
