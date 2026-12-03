@@ -11,8 +11,8 @@ export const BROWSER_CHOICES = [...BROWSERS, "all"] as const;
 export type BrowserChoice = (typeof BROWSER_CHOICES)[number];
 
 /**
- * The checks WebKit skips, by name, with the reason: what Playwright's build of the engine cannot do, never a check that fails for a reason in the app. None is known to be skipped yet: the
- * first WebKit run in the release workflow tells (docs/releasing.md, Web app), and a check that fails only because of Playwright's build goes here with that reason.
+ * The checks WebKit skips, by name, with the reason: what Playwright's build of the engine cannot do, never a check that fails for a reason in the app. None is skipped: each failure the WebKit runs showed was a fault of a check (docs/releasing.md, Web app),
+ * and a check that fails only because of Playwright's build goes here with that reason.
  */
 export const WEBKIT_SKIPS: ReadonlyMap<string, string> = new Map();
 
