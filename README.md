@@ -37,7 +37,7 @@
 > This is a fan-made project. It is not an official app, and it is not associated with, endorsed by, sponsored by or approved by Fantasy Flight Games (FFG), Asmodee or Middle-earth Enterprises. All game content belongs to its owners.
 
 <p align="center">
-  <img src=".github/readme/game-board.webp" width="830" alt="Combat on the game table: a Black Rider attacks Celeborn, then Haldir of Lórien attacks the Black Rider, whose 4 Defense blocks his 4 Attack">
+  <img src=".github/readme/game-board.webp" width="830" alt="Combat on the game table: a Forest Spider attacks Sam Gamgee, 3 Attack against 2 Defense, for 1 damage. Then Mendor leads an attack on the Forest Spider, 6 Attack against 1 Defense, and destroys it">
 </p>
 
 ## What it does
