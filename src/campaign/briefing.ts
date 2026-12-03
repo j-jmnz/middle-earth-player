@@ -8,6 +8,7 @@ import { formatDeckRefusal } from "../catalog/deck-save.ts";
 import { lootCodes, lootRuleOf } from "../catalog/loot.ts";
 import { placementsAt, recordInstructions, type Difficulty, type ScenarioData } from "../catalog/scenario-data.ts";
 import { printedOf } from "../rules/core/printed.ts";
+import { hasEncounterKeyword } from "../rules/families/sidequests/encounter.ts";
 import type { StartScenario } from "../rules/setup/setup.ts";
 
 import { checklist, type ChecklistPlan, type ChecklistStep, type Need } from "./checklist.ts";
@@ -81,6 +82,9 @@ export function deckHasRingBearer(world: World, seat: BriefingSeat | undefined):
 // deck brings no Ring-bearer, or the ☺ hero the scenario grants the first player (☺ Aragorn: mec112.setting-up-the-game). A fallen hero is
 // not special-cased here: step 2 of the checklist names it.
 // A seat's contract takes its loot deck from the side deck (The Burglar's Turn): the cards that qualify, one of each title.
+// The cards with the Encounter keyword in the side deck join the deck the setup reads, which sets them aside (hrd.encounter-keyword):
+// "Player cards with the encounter keyword cannot be included in any player's deck ... each player may set up to 3 cards with the
+// encounter keyword aside", the deck's own copies counted first.
 export function loadoutOf(input: LoadoutInput): LoadoutSeat[] {
   const role = sagaRole(input.world);
   return input.seats.slice(0, input.seatCount).map((seat, index) => {
@@ -89,8 +93,16 @@ export function loadoutOf(input: LoadoutInput): LoadoutSeat[] {
     const loot = rule && input.world.deckFacts ? lootCodes(rule, deckCounts(seat.side ?? []), input.world.deckFacts) : [];
     // The deck's own hero limit (a contract's): the saga rules count the heroes besides the saga hero against it.
     const limit = heroLimit(deckRulesOf(input.world.effects, seat.deck));
-    return { heroes: [...slot, ...seat.heroes], deck: seat.deck, ...(loot.length > 0 ? { loot } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}) };
+    return { heroes: [...slot, ...seat.heroes], deck: [...seat.deck, ...encounterAside(input.world, seat)], ...(loot.length > 0 ? { loot } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}) };
   });
+}
+
+// The side deck's cards with the Encounter keyword that the setup sets aside: up to 3 for the seat, with those in its deck.
+const ENCOUNTER_ASIDE = 3;
+function encounterAside(world: World, seat: BriefingSeat): string[] {
+  const encounter = (code: string) => hasEncounterKeyword(world, code);
+  const room = ENCOUNTER_ASIDE - seat.deck.filter(encounter).length;
+  return room > 0 ? (seat.side ?? []).filter(encounter).slice(0, room) : [];
 }
 
 // What the scenario's saga start adds to the loadout rules: the granted ☺ hero, and the titles the box refuses in standalone play too.

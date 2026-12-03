@@ -1,8 +1,8 @@
-// Rules: rr.encounter-deck, rr.reveal, rr.staging, rr.ownership-and-control, rr.in-play-and-out-of-play, rr.removed-from-game
-// (data/rules/entries.json). The Rules Reference in data/rules has no span for the Encounter keyword; this follows the printed
-// cards (Ranger Summons, Flight of the Eagles, Tom Bombadillo!): a card with the Encounter keyword is not drawn with the player's
-// deck but set aside at the start of the game, a player card effect shuffles it into the encounter deck, and it is revealed there
-// like an encounter card.
+// Rules: hrd.encounter-keyword, rr.encounter-deck, rr.reveal, rr.staging, rr.ownership-and-control, rr.in-play-and-out-of-play,
+// rr.removed-from-game (data/rules/entries.json). A card with the Encounter keyword is not drawn with the player's deck but set aside
+// at the start of the game, a player card effect shuffles it into the encounter deck (Ranger Summons, Flight of the Eagles, Tom
+// Bombadillo!), and it is revealed there like an encounter card. The briefing adds the side deck's copies to the deck the setup
+// reads (src/campaign/briefing.ts, loadoutOf).
 import type { Instruction } from "../../../catalog/boundary.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { effectsOf } from "../../windows/listen.ts";
