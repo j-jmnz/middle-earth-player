@@ -1,0 +1,114 @@
+name: webapp-check
+
+# The web app's own check, started by hand on any branch: it does what the release's `webapp` job does up to its smoke (pack the
+# assets, build the export, run `pnpm webapp smoke`) and nothing else, so a fix for one browser is tried in minutes and not in a
+# whole release dry run. It deploys nothing, makes no tag and holds no deploy secret. docs/releasing.md (Web app) says what it
+# reads and where its output is. Start it with
+#   gh workflow run webapp-check.yml --ref <branch> -f browser=webkit
+# or the API's workflow dispatch (POST /repos/{owner}/{repo}/actions/workflows/webapp-check.yml/dispatches).
+
+on:
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: "The engine to check: all runs Chromium and WebKit side by side, as the release does"
+        type: choice
+        options: [all, chromium, webkit]
+        default: all
+      verbose:
+        description: "List every check in the output, not only the failures"
+        type: boolean
+        default: true
+      stand_in_audio:
+        description: "Bundle a tone for each sound and music file the asset pack lacks, as the release does (a branch has no mirror secrets)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# A second run on the same branch replaces the first instead of piling up behind it.
+concurrency:
+  group: webapp-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # The asset mirror's secrets live in the `release` environment, which only `main` and `release/*` may use (docs/releasing.md,
+    # Release environment): on any other branch the pack reads the sources and the cache, as a release dry run does.
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
+    timeout-minutes: 75
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      BROWSER: ${{ inputs.browser }}
+      VERBOSE: ${{ inputs.verbose }}
+      STAND_IN_AUDIO: ${{ inputs.stand_in_audio }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ vars.R2_BUCKET || secrets.R2_BUCKET }}
+    steps:
+      - name: Name the output folder
+        run: echo "SMOKE_OUT=$RUNNER_TEMP/webapp-check" >> "$GITHUB_ENV"
+      # The export, the packed assets, the dependencies and the browsers need more room than the runner leaves free (docs/releasing.md, Web app).
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The release's assets job runs this same action: it installs the dependencies (the pnpm store cache), restores and saves the
+      # pictures (the `scans-` cache) and packs the catalog, the booklets, the pictures, the sounds and the music.
+      - id: pack
+        name: Pack the assets
+        timeout-minutes: 40
+        uses: ./.github/actions/pack-assets
+      - id: metro
+        uses: ./.github/actions/metro-cache
+        with:
+          platform: webapp
+      - name: Install the browsers
+        timeout-minutes: 15
+        run: |
+          if [ "$BROWSER" = all ]; then engines="chromium webkit"; else engines="$BROWSER"; fi
+          pnpm exec playwright install $engines
+          if [ "$BROWSER" != webkit ]; then .github/scripts/linux-browser-deps.sh "$(node -e 'console.log(require("playwright").chromium.executablePath())')"; fi
+          if [ "$BROWSER" != chromium ]; then pnpm exec playwright install-deps webkit; fi
+      - name: Export the web app
+        timeout-minutes: 30
+        run: |
+          flags=(--skip-assets)
+          if [ "$STAND_IN_AUDIO" = true ]; then flags+=(--stand-in-audio); fi
+          pnpm --silent assets canvaskit pdfjs
+          pnpm --silent webapp build "${flags[@]}"
+          du -sh webapp/build/web
+      - name: Check the web app
+        timeout-minutes: 20
+        run: |
+          set -o pipefail
+          mkdir -p "$SMOKE_OUT/failed"
+          flags=(--browser "$BROWSER" --artifacts "$SMOKE_OUT/failed")
+          if [ "$VERBOSE" = true ]; then flags+=(--verbose); fi
+          pnpm webapp smoke "${flags[@]}" 2>&1 | tee "$SMOKE_OUT/smoke-output.txt"
+      # The full output, the failed checks' screenshots and texts, and the checks' verdicts on the run's page.
+      - name: Say what failed
+        if: ${{ failure() }}
+        run: |
+          {
+            echo '### Web app check'
+            echo '```'
+            grep -E 'FAIL|webapp smoke' "$SMOKE_OUT/smoke-output.txt" | cut -c1-400 | head -40 || true
+            echo '```'
+            echo 'The full output and a screenshot of each failed check are in the `webapp-check` artifact.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the output
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: webapp-check
+          path: ${{ runner.temp }}/webapp-check/
+          if-no-files-found: ignore
+          retention-days: 7
+      - if: steps.metro.outputs.hit != 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.metro.outputs.path }}
+          key: ${{ steps.metro.outputs.key }}

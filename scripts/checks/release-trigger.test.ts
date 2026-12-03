@@ -327,3 +327,54 @@ describe("workflow secrets", () => {
     expect(reading).toBeGreaterThan(0);
   });
 });
+
+// The web app check (docs/releasing.md, Web app): the release's `webapp` job up to its smoke, started by hand on any branch. It deploys nothing and holds no deploy secret, and it follows the same
+// rule as every workflow for the asset mirror's secrets (the `workflow secrets` test above names the environment).
+describe("webapp-check.yml", () => {
+  const file = path.join(GITHUB, "webapp-check.yml");
+  const text = readFileSync(file, "utf8");
+  const code = text.split("\n").filter((line) => !/^\s*#/.test(line)).join("\n");
+  const body = jobs(file).get("check") ?? "";
+
+  it("starts by hand only, with the three inputs, and one run per branch", () => {
+    expect(triggers(file)).toEqual(["workflow_dispatch"]);
+    for (const input of ["browser", "verbose", "stand_in_audio"]) expect(text, input).toMatch(new RegExp(`^ {6}${input}:$`, "m"));
+    expect(text).toMatch(/options: \[all, chromium, webkit\]/);
+    expect(text).toContain("group: webapp-check-${{ github.ref }}");
+    expect(text).toContain("cancel-in-progress: true");
+  });
+
+  it("has the least permissions, a timeout on the job and on each long step, and one job", () => {
+    expect(text).toMatch(/^permissions:\n {2}contents: read\n\n/m);
+    expect(code).not.toMatch(/\bactions: |\bwrite\b/);
+    expect([...jobs(file).keys()]).toEqual(["check"]);
+    expect(body).toMatch(/^ {4}timeout-minutes: \d+$/m);
+    for (const step of ["Pack the assets", "Install the browsers", "Export the web app", "Check the web app"]) {
+      const found = body.split("\n      - ").find((part) => part.includes(`name: ${step}`)) ?? "";
+      expect(found, step).toMatch(/timeout-minutes: \d+/);
+    }
+  });
+
+  it("does what the release's webapp job does up to its smoke, from the packed assets of its own run", () => {
+    expect(body).toContain("uses: ./.github/actions/pack-assets");
+    expect(body).toContain("uses: ./.github/actions/metro-cache");
+    expect(body).not.toMatch(/wait-for-artifact|download-artifact|pnpm install/);
+    expect(body).toContain("pnpm --silent assets canvaskit pdfjs");
+    expect(body).toContain('pnpm --silent webapp build "${flags[@]}"');
+    expect(body).toContain("flags=(--skip-assets)");
+    expect(body).toContain("--stand-in-audio");
+    expect(body).toContain('pnpm webapp smoke "${flags[@]}"');
+    expect(body).toContain('--artifacts "$SMOKE_OUT/failed"');
+  });
+
+  it("reads only the asset mirror's secrets and deploys nothing", () => {
+    const secrets = [...code.matchAll(/\bsecrets\.([A-Za-z0-9_]+)/g)].map((found) => found[1]);
+    expect(secrets.length).toBeGreaterThan(0);
+    for (const name of secrets) expect(name, name).toMatch(/^R2_/);
+    expect(code).not.toMatch(/CLOUDFLARE|webapp deploy|wrangler|--target|ringsplayer\.app|gh release|git tag|git push|contents: write/);
+  });
+
+  it("saves the Metro cache on main only, so a branch run adds no cache entry per commit", () => {
+    expect(body).toMatch(/if: steps\.metro\.outputs\.hit != 'true' && github\.ref == 'refs\/heads\/main'\n\s+uses: actions\/cache\/save@/);
+  });
+});
