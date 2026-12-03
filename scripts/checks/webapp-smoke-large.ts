@@ -17,7 +17,7 @@ export type CacheFacts = {
   /** The keys of the cache that end with the file's name. */
   keys: string[];
   /** The stored response (the exact match, else the one that ignores the query), when there is one. */
-  stored: { status: number; type: string; redirected: boolean; url: string; headers: [string, string][] } | null;
+  stored: { status: number; type: string; redirected: boolean; url: string; headers: [string, string][]; body: string } | null;
 };
 
 export type LargeFacts = { url: string; worker: WorkerFacts; cache: CacheFacts; whole: FetchOutcome; range: FetchOutcome };
@@ -30,7 +30,7 @@ export function formatLargeFacts(facts: LargeFacts): string {
   const { worker, cache } = facts;
   const registration = worker.registration ? `registration scope ${worker.registration.scope}: active ${worker.registration.active}, waiting ${worker.registration.waiting}, installing ${worker.registration.installing}` : "no registration";
   const stored = cache.stored
-    ? `stored response: ${cache.stored.status} ${cache.stored.type}${cache.stored.redirected ? " (redirected)" : ""} for ${cache.stored.url}, headers ${cache.stored.headers.map(([name, value]) => `${name}: ${value}`).join("; ")}`
+    ? `stored response: ${cache.stored.status} ${cache.stored.type}${cache.stored.redirected ? " (redirected)" : ""} for ${cache.stored.url}, headers ${cache.stored.headers.map(([name, value]) => `${name}: ${value}`).join("; ")}; body ${cache.stored.body}`
     : "stored response: none";
   return [
     `large file ${facts.url}:`,
@@ -64,7 +64,7 @@ async function readInPage(args: { path: string; cacheName: string }): Promise<Om
     const name = absolute.split("/").pop() ?? "";
     keys = (await cache.keys()).map((request) => request.url).filter((url) => url.endsWith(name));
     const found = first ?? loose;
-    if (found) stored = { status: found.status, type: found.type, redirected: found.redirected, url: found.url, headers: [...found.headers.entries()] };
+    if (found) stored = { status: found.status, type: found.type, redirected: found.redirected, url: found.url, headers: [...found.headers.entries()], body: await found.clone().blob().then((blob) => `${blob.size} bytes read back`, (error: unknown) => `could not be read: ${named(error)}`) };
   } catch (error) {
     keys = [`the cache could not be read: ${named(error)}`];
   }
