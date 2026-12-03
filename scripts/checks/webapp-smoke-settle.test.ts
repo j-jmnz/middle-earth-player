@@ -20,8 +20,13 @@ describe("the settle report", () => {
     expect(formatSettle({ ms: 5, attempts: [{ ...good, status: 404 }, good], answered: true })).toContain("1 of 2 attempts failed");
   });
 
-  it("names the file, the time limit and the errors when the worker never answers", () => {
-    const text = settleFailure({ ms: 5000, attempts: [bad, bad], answered: false }, "/manifest.webmanifest");
-    expect(text).toBe("the worker did not answer /manifest.webmanifest from its cache within 5 s after the network went off: 2 attempts, all failed (TypeError: Load failed)");
+  it("names the check, the attempt, the time and the error when the worker rejects the request", () => {
+    const text = settleFailure("large file", { ...bad, i: 0, ms: 4 }, "/manifest.webmanifest");
+    expect(text).toContain("large file: the worker's answer for /manifest.webmanifest from its cache, with the network off, was rejected: TypeError: Load failed (settle attempt 1, after 4 ms)");
+    expect(text).toContain("a fault of the worker or of respondWith");
+  });
+
+  it("names a wrong answer by its status and size", () => {
+    expect(settleFailure("saved game", { ...good, status: 404, bytes: 7 }, "/m")).toContain("answered 404 with 7 bytes (settle attempt 2");
   });
 });

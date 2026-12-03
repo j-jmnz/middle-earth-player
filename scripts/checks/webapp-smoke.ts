@@ -389,7 +389,7 @@ function watch(page: Page, run: Run): void {
     // A card picture the device has not kept is the picture queue's work; every other file of the origin must come from the cache.
     // A large file the device does not hold (a music loop, a picture, a booklet) cannot come while its request is offline: that is expected, and the app is silent about it, even when the failure is
     // reported just after the network came back (webapp-smoke-offline.ts). A shell file, or a large file that failed with the network on the whole time, must come.
-    // The smoke's own settle request (webapp-smoke-settle.ts) may fail in the first moments offline: it is what the check waits out.
+    // The smoke's own settle request (webapp-smoke-settle.ts) fails the check that sent it, with its own message: it is not reported a second time here.
     const expected = url.searchParams.has(SETTLE_PARAM) || expectedFailure({ scan: url.pathname.startsWith("/assets/assets/scans/"), largeFile: isLargeFile(url.pathname), start: run.offline.stampOf(request), now: run.offline.now() });
     if (url.origin === new URL(run.base).origin && run.context.pages().includes(page) && !expected) {
       const errorText = request.failure()?.errorText ?? "failed";

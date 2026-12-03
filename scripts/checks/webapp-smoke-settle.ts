@@ -1,79 +1,74 @@
-// What the web app smoke waits for after it switches the network off (webapp-smoke.ts, docs/architecture.md, Web app, Check). In WebKit the Cache API is served by the network process, which Playwright's offline
-// switch acts on, and for a moment after the switch the worker's read of a kept file (or its `respondWith`) has failed that worked half a second later. A check that asserted on a worker answer in that moment failed
-// about one run in four. So the smoke waits for a real signal first: the worker answers a kept shell file (the manifest, never the file a check tests) from its cache. This is not a retry of an assertion: the
-// assertion runs once, after the signal. The report says how long it took and how many attempts failed, so each run shows whether the window exists. With `--diagnose-worker` each failed attempt is printed with the
-// worker's own steps for it (the match, the body read, `respondWith`).
+// What the web app smoke does after it switches the network off (webapp-smoke.ts, docs/architecture.md, Web app, Check). WebKit serves the Cache API from the network process, which Playwright's offline switch
+// acts on, so the first requests after the switch can meet a failing read. The worker waits through that window (`RETRY_DELAYS_MS`, webapp/sw/fetch-handler.ts), so a kept shell file (the manifest, never the
+// file a check tests) must be answered from its cache at once. The smoke asks for it once, and a request the worker rejects, or answers with anything but a 200 and a body, fails the check that went offline:
+// it is a fault of the worker or of `respondWith`, and the message names the check, the attempt, the time and the error. With `--diagnose-worker` it adds the worker's own steps (the match, the body read,
+// `respondWith`). The report line says how long the answer took. The assertions of the check run after this, once.
 import type { BrowserContext, Page } from "playwright";
 
 import { MANIFEST_FILE } from "../webapp/site.ts";
 import { listen, stepsSeen, summarize, type Attempt } from "./webapp-smoke-diagnose.ts";
 
-/** The query a settle request carries: a failed one is no failure of the page (webapp-smoke.ts, `requestfailed`). */
+/** The query a settle request carries: the check that went offline reports its failure, so the page's own request failure is not reported a second time (webapp-smoke.ts, `requestfailed`). */
 export const SETTLE_PARAM = "settle";
-export const SETTLE_GAP_MS = 100;
+/** The longest the one settle request may take before the smoke gives up on it. */
 export const SETTLE_LIMIT_MS = 5000;
 
 /** What a check that goes offline reads of the run. */
 export type SettleRun = { page: Page; context: BrowserContext; base: string; log: { notice: (message: string) => void }; diagnose: boolean };
 
-/** How the wait went: the attempts in the order they were made (the last is the one that answered, when the wait succeeded). */
+/** How the wait went: the attempts in the order they were made. */
 export type SettleReport = { ms: number; attempts: Attempt[]; answered: boolean };
 
 /** Whether an attempt is the worker's answer from its cache: a 200 with a body. */
 export const answers = (attempt: Attempt): boolean => attempt.ok && attempt.status === 200 && (attempt.bytes ?? 0) > 0;
 
-/** One line for a check's detail: how long the wait took and how many attempts failed (and the slowest answer, since the worker may have waited for its own reads). Pure. */
+/** One line for a check's detail: how long the answer took and how many attempts failed. Pure. */
 export function formatSettle(report: SettleReport): string {
-  const failed = report.attempts.filter((attempt) => !attempt.ok || !answers(attempt)).length;
+  const failed = report.attempts.filter((attempt) => !answers(attempt)).length;
   const slowest = Math.max(0, ...report.attempts.map((attempt) => attempt.ms));
   return `settled in ${report.ms} ms, ${failed} of ${report.attempts.length} attempts failed, slowest ${slowest} ms`;
 }
 
-/** The message of a wait that never got its answer. Pure. */
-export function settleFailure(report: SettleReport, file: string): string {
-  const errors = [...new Set(report.attempts.map((attempt) => attempt.error ?? `status ${attempt.status}, ${attempt.bytes} bytes`))].join(" | ");
-  return `the worker did not answer ${file} from its cache within ${SETTLE_LIMIT_MS / 1000} s after the network went off: ${report.attempts.length} attempts, all failed (${errors})`;
+/** The message of a settle attempt that was rejected or answered wrongly: the check, the attempt number, the time, the error. Pure. */
+export function settleFailure(what: string, attempt: Attempt, file: string): string {
+  const how = attempt.ok ? `answered ${attempt.status} with ${attempt.bytes} bytes` : `was rejected: ${attempt.error}`;
+  return `${what}: the worker's answer for ${file} from its cache, with the network off, ${how} (settle attempt ${attempt.i + 1}, after ${attempt.ms} ms). A kept shell file must answer at once: this is a fault of the worker or of respondWith.`;
 }
 
-// Runs in the page: fetches the file every `gap` ms until it answers or `limit` ms have passed.
-async function pollInPage(args: { url: string; gap: number; limit: number }): Promise<Attempt[]> {
-  const out: Attempt[] = [];
-  const begun = Date.now();
-  for (let i = 0; ; i += 1) {
-    const start = Date.now();
-    try {
-      const response = await fetch(args.url);
-      const bytes = (await response.arrayBuffer()).byteLength;
-      out.push({ i, start, ms: Date.now() - start, ok: true, status: response.status, bytes });
-      if (response.status === 200 && bytes > 0) return out;
-    } catch (error) {
-      const found = error as { name?: string; message?: string };
-      out.push({ i, start, ms: Date.now() - start, ok: false, error: `${found.name ?? "Error"}: ${(found.message ?? String(error)).slice(0, 80)}` });
-    }
-    if (Date.now() - begun >= args.limit) return out;
-    await new Promise((resolve) => setTimeout(resolve, args.gap));
+// Runs in the page: the one fetch, ended after `limit` ms.
+async function askInPage(args: { url: string; limit: number }): Promise<Attempt> {
+  const start = Date.now();
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), args.limit);
+  try {
+    const response = await fetch(args.url, { signal: stop.signal });
+    const bytes = (await response.arrayBuffer()).byteLength;
+    return { i: 0, start, ms: Date.now() - start, ok: true, status: response.status, bytes };
+  } catch (error) {
+    const found = error as { name?: string; message?: string };
+    return { i: 0, start, ms: Date.now() - start, ok: false, error: `${found.name ?? "Error"}: ${(found.message ?? String(error)).slice(0, 80)}` };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-/** Waits until the worker answers a kept shell file, with the network already off. Returns the report line; throws with its own message when the worker never answers. */
+/** Asks the worker for a kept shell file with the network already off. Returns the report line; throws, with the worker's steps when diagnosing, when the request is rejected or answered wrongly. */
 export async function settleOffline(run: SettleRun, what: string): Promise<string> {
   const { page, base, log } = run;
   const file = `/${MANIFEST_FILE}`;
   if (run.diagnose) await listen(page);
   const begun = Date.now();
-  const attempts = await page.evaluate(pollInPage, { url: `${base}${file}?${SETTLE_PARAM}=1`, gap: SETTLE_GAP_MS, limit: SETTLE_LIMIT_MS });
-  const last = attempts[attempts.length - 1];
-  const report: SettleReport = { ms: Date.now() - begun, attempts, answered: last !== undefined && answers(last) };
+  const attempt = await page.evaluate(askInPage, { url: `${base}${file}?${SETTLE_PARAM}=1`, limit: SETTLE_LIMIT_MS });
+  const report: SettleReport = { ms: Date.now() - begun, attempts: [attempt], answered: answers(attempt) };
   const line = `${what}: ${formatSettle(report)}`;
   log.notice(`settle ${line}`);
-  if (run.diagnose && attempts.some((attempt) => !answers(attempt))) {
-    for (const traced of summarize([{ label: `settle (${what})`, offlineAt: begun, attempts: attempts.filter((attempt) => !answers(attempt)) }], await stepsSeen(page))) log.notice(`diagnose: ${traced}`);
-  }
-  if (!report.answered) throw new Error(`${settleFailure(report, file)}\n  ${line}`);
-  return line;
+  if (report.answered) return line;
+  const steps = run.diagnose ? summarize([{ label: `settle (${what})`, offlineAt: begun, attempts: [attempt] }], await stepsSeen(page)) : [];
+  for (const traced of steps) log.notice(`diagnose: ${traced}`);
+  throw new Error([settleFailure(what, attempt, file), ...steps.map((traced) => `  ${traced}`)].join("\n"));
 }
 
-/** Switches the network off and waits for the worker to answer from its cache (the report line). Every check that asserts at once on a worker answer goes offline through this. */
+/** Switches the network off and asks the worker for a kept file (the report line). Every check that asserts at once on a worker answer goes offline through this. */
 export async function goOffline(run: SettleRun, what: string): Promise<string> {
   await run.context.setOffline(true);
   return settleOffline(run, what);

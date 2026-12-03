@@ -106,7 +106,7 @@ export async function explainLargeFile(page: Page, path: string, cacheName: stri
   }
 }
 
-/** How many whole fetches and how many range fetches of the kept file the check makes, and the pause between two. */
+/** How many whole fetches and how many range fetches of the kept file the check makes (`count` each), and the pause between two (`gap`, ms). */
 export const MANY = { count: 30, gap: 50 };
 
 /** What a run of fetches of one kind has to answer: the whole file (200, `size` bytes) or its first ten bytes (206, `bytes 0-9/size`). */
@@ -139,7 +139,7 @@ async function manyInPage(args: { path: string; range: boolean; count: number; g
   return out;
 }
 
-/** The thirty whole fetches and the thirty range fetches of a kept file; null when every one was answered right, else what was wrong with the first that was not. */
+/** `MANY.count` whole fetches and `MANY.count` range fetches of a kept file; null when every one was answered right, else what was wrong with the first that was not. */
 export async function hammer(page: Page, path: string, size: number): Promise<string | null> {
   for (const range of [false, true]) {
     const outcomes = await page.evaluate(manyInPage, { path, range, ...MANY });
