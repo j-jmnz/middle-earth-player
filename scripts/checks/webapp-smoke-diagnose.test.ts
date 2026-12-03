@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { TraceStep } from "../webapp/diagnostic-worker-channel.ts";
-import { formatClickFacts } from "./webapp-smoke-click.ts";
+import { formatClickFacts, settledAfter } from "./webapp-smoke-click.ts";
 import { freshOnes, pickFiles, summarize, type Battery } from "./webapp-smoke-diagnose.ts";
 
 const step = (at: number, op: string, outcome: string): TraceStep => ({ at, instance: "abc", op, url: "http://h/pdfjs/iccs/x.icc", outcome, ms: 3 });
@@ -67,5 +67,13 @@ describe("formatClickFacts", () => {
 
   it("says when no element holds the text", () => {
     expect(formatClickFacts({ label: "Continue", candidates: [], layers: [], rafMs: 1, evaluateMs: 1 })).toContain('no element holds "Continue"');
+  });
+});
+
+describe("settledAfter", () => {
+  it("is true when the last three frames came promptly", () => {
+    expect(settledAfter([1700, 16, 20, 18])).toBe(true);
+    expect(settledAfter([16, 20, 1700])).toBe(false);
+    expect(settledAfter([16, 20])).toBe(false);
   });
 });

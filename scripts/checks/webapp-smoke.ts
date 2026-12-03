@@ -38,7 +38,7 @@ import { cancelledByLeaving, expectedPageError, pageErrorLine, SETTLE_MS, type E
 import { bigFile } from "./webapp-smoke-big.ts";
 import { explainLargeFile, fetchBoth } from "./webapp-smoke-large.ts";
 import { diagnose } from "./webapp-smoke-diagnose.ts";
-import { clickFacts } from "./webapp-smoke-click.ts";
+import { clickFacts, waitForIdle } from "./webapp-smoke-click.ts";
 import { CHECK_LIMIT_MS, pageResponse, StuckCheck, stuckMessage, withDeadline } from "./webapp-smoke-deadline.ts";
 import { diagnosticWorker } from "../webapp/diagnostic-worker.ts";
 import { pictures, removePictures } from "./webapp-smoke-pictures.ts";
@@ -269,8 +269,12 @@ async function savedGame(run: Run): Promise<string> {
   const before = await text(page, "dock");
   assert(/Player 1/.test(before), `the table did not open on Player 1's turn: "${before.slice(0, 80)}"`);
   // The stage card's opening line is read first; then the planning phase ends (the button arms, and the second tap sends Pass).
+  at("waiting for the table's frames to come promptly");
+  const idle = await waitForIdle(page);
+  run.log.debug(`the table ${idle.settled ? "settled" : "did not settle"} after ${idle.waited} ms (last frames ${idle.frames.join(", ")} ms)`);
   at("clicking Continue");
-  await page.getByText("Continue", { exact: true }).click({ timeout: 10_000 }).catch(async (error: unknown) => {
+  // A click is several round trips to the page (visible, stable, scrolled into view, the hit target), so Playwright's own 30 s is kept for it once the page has settled.
+  await page.getByText("Continue", { exact: true }).click({ timeout: 30_000 }).catch(async (error: unknown) => {
     throw new Error(`${error instanceof Error ? error.message : String(error)}\n  ${await clickFacts(page, "Continue")}`);
   });
   at("waiting for the saved generation to settle");

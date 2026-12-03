@@ -60,3 +60,30 @@ export async function clickFacts(page: Page, label: string): Promise<string> {
     return `the page could not be read for the click's facts: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`;
   }
 }
+
+/** Whether the page has settled: the last `run` frames each came within `limit` ms of being asked for. Pure. */
+export function settledAfter(frames: readonly number[], limit = 250, run = 3): boolean {
+  return frames.length >= run && frames.slice(-run).every((ms) => ms <= limit);
+}
+
+const frameIn = (page: Page, giveUp: number): Promise<number> =>
+  Promise.race([
+    page.evaluate(() => new Promise<number>((resolve) => { const at = performance.now(); requestAnimationFrame(() => resolve(Math.round(performance.now() - at))); })).catch(() => giveUp),
+    new Promise<number>((resolve) => setTimeout(() => resolve(giveUp), giveUp)),
+  ]);
+
+/**
+ * Waits until the page's frames come promptly (`settledAfter`), at most `within` ms, and says how long it waited and what the last frames took. A table that has just opened can keep a software-rendered
+ * WebKit page on a two-CPU runner busy for a while: a frame took 1.7 s and an empty evaluate 2 s in a run whose click then timed out in Playwright's "scrolling into view", which is several round trips to
+ * that page. The click waits for this signal and not for a longer fixed time; if the page does not settle in time the click goes on and reports its facts.
+ */
+export async function waitForIdle(page: Page, within = 60_000): Promise<{ settled: boolean; waited: number; frames: number[] }> {
+  const started = Date.now();
+  const frames: number[] = [];
+  while (!settledAfter(frames)) {
+    if (Date.now() - started >= within) return { settled: false, waited: Date.now() - started, frames: frames.slice(-3) };
+    frames.push(await frameIn(page, 5000));
+    if (!settledAfter(frames)) await page.waitForTimeout(200);
+  }
+  return { settled: true, waited: Date.now() - started, frames: frames.slice(-3) };
+}
