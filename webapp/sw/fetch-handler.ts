@@ -42,33 +42,51 @@ const urlOf = (deps: WorkerDeps, key: string) => `${deps.origin}/${key}`;
 // The large files being fetched whole in the background, by key: one fetch for each file, however many ranges ask.
 const filling = new Set<string>();
 
-/** How long the worker waits before it reads a kept file once more after a read that failed, or after a network that failed. */
-export const RETRY_MS = 150;
+/**
+ * The pauses before each further read of a kept file, on the paths where a read already failed or the network already failed while offline: about one second in all. WebKit's Cache API is served by
+ * another process, and for a moment after the network goes off (Playwright's switch; a real tab that loses its connection) a read or a `respondWith` has failed that worked half a second later; 150 ms was not enough.
+ */
+export const RETRY_DELAYS_MS = [100, 300, 600] as const;
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
- * The answer from a kept file, or null when the cache has none. A cache that throws on the match or on reading the stored body (Safari has answered "Load failed" for a file that was there) is read once more
- * after RETRY_MS; a second failure counts as no file, and the network answers. Nothing more is stored, deleted or fetched.
+ * The answer from a kept file (null when the cache has none) and how many of RETRY_DELAYS_MS it used. A miss answers at once, with no wait. A cache that throws on the match or on reading the stored body (Safari has
+ * answered "Load failed" for a file that was there) is read again after each pause; when the last read fails too, that counts as no file and the network answers. Nothing more is stored, deleted or fetched.
  */
-async function readKept(cache: CacheLike, key: string, request: Request, config: SwConfig, deps: WorkerDeps, status = 200): Promise<Response | null> {
+async function readKept(cache: CacheLike, key: string, request: Request, config: SwConfig, deps: WorkerDeps, status = 200): Promise<{ response: Response | null; spent: number }> {
   for (let attempt = 0; ; attempt += 1) {
     try {
       const hit = await cache.match(urlOf(deps, key));
-      return hit ? await answer(hit, request, config.headers, status) : null;
+      return { response: hit ? await answer(hit, request, config.headers, status) : null, spent: attempt };
     } catch {
-      if (attempt > 0) return null;
-      await pause(RETRY_MS);
+      const delay = RETRY_DELAYS_MS[attempt];
+      if (delay === undefined) return { response: null, spent: attempt };
+      await pause(delay);
     }
   }
 }
 
-/** The network's answer to `request`. When the network fails (offline), the kept file is read once more after RETRY_MS before the failure stands: a read that missed a moment ago may not miss now. `kept` says the answer is that late read. */
-async function networkOrKept(cache: CacheLike, key: string, request: Request, config: SwConfig, deps: WorkerDeps, status = 200): Promise<{ response: Response; kept: boolean }> {
+/** The read after a network failure: a read at each pause that the first read did not use (`spent`), or one at once when it used them all. A read that throws counts as a miss. */
+async function lateRead(cache: CacheLike, key: string, request: Request, config: SwConfig, deps: WorkerDeps, status: number, spent: number): Promise<Response | null> {
+  const delays = spent >= RETRY_DELAYS_MS.length ? [0] : RETRY_DELAYS_MS.slice(spent);
+  for (const delay of delays) {
+    if (delay > 0) await pause(delay);
+    try {
+      const hit = await cache.match(urlOf(deps, key));
+      if (hit) return await answer(hit, request, config.headers, status);
+    } catch {
+      // Read again after the next pause, if there is one.
+    }
+  }
+  return null;
+}
+
+/** The network's answer to `request`. When the network fails (offline), the kept file is read again, over about a second in all, before the failure stands: a read that missed a moment ago may not miss now. `kept` says the answer is that late read. */
+async function networkOrKept(cache: CacheLike, key: string, request: Request, config: SwConfig, deps: WorkerDeps, status = 200, spent = 0): Promise<{ response: Response; kept: boolean }> {
   try {
     return { response: await deps.fetch(request), kept: false };
   } catch (error) {
-    await pause(RETRY_MS);
-    const late = await readKept(cache, key, request, config, deps, status);
+    const late = await lateRead(cache, key, request, config, deps, status, spent);
     if (late) return { response: late, kept: true };
     throw error;
   }
@@ -77,7 +95,8 @@ async function networkOrKept(cache: CacheLike, key: string, request: Request, co
 async function fromShell(key: string, request: Request, config: SwConfig, deps: WorkerDeps, status = 200): Promise<Response> {
   const cache = await deps.caches.open(config.shellCache);
   // A file the install did not keep (an install of another build, or a cache the browser cleared): the network answers.
-  return (await readKept(cache, key, request, config, deps, status)) ?? (await networkOrKept(cache, key, request, config, deps, status)).response;
+  const { response, spent } = await readKept(cache, key, request, config, deps, status);
+  return response ?? (await networkOrKept(cache, key, request, config, deps, status, spent)).response;
 }
 
 /** Keeps a whole large file. Nothing is kept for an answer that is not a plain 200 (a 404, a part), and a failed write (no room) is dropped: the file is fetched again next time. */
@@ -108,11 +127,11 @@ async function fill(key: string, config: SwConfig, deps: WorkerDeps): Promise<vo
 
 async function fromFiles(key: string, request: Request, config: SwConfig, deps: WorkerDeps, waitUntil: (work: Promise<unknown>) => void): Promise<Response> {
   const cache: CacheLike = await deps.caches.open(config.filesCache);
-  const kept = await readKept(cache, key, request, config, deps);
+  const { response: kept, spent } = await readKept(cache, key, request, config, deps);
   if (kept) return kept;
-  const { response: network, kept: lateRead } = await networkOrKept(cache, key, request, config, deps);
+  const { response: network, kept: late } = await networkOrKept(cache, key, request, config, deps, 200, spent);
   // The late read of a kept file answers as a kept file does: only the network's own answer is kept or filled from.
-  if (lateRead) return network;
+  if (late) return network;
   if (request.headers.has("range")) {
     // The part goes to the page as the network answered it. The whole file is fetched once in the background when it is small enough (a loop; a booklet up to BOOKLET_FILL_LIMIT), so the next launch has it offline.
     if (network.status === 206) waitUntil(fill(key, config, deps));
