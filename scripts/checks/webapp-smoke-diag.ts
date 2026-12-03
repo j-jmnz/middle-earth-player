@@ -1,51 +1,34 @@
-// TEMPORARY: what the web app smoke asks of WebKit beside its checks, to find why a page with an Android Chrome user agent stayed blank. Not a check: it never fails.
-import type { Page } from "playwright";
-
-import type { Run } from "./webapp-smoke-browsers.ts";
-
-const ANDROID_CHROME = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
-const PHONE = { width: 390, height: 844 };
-const READY = '[data-testid="campaign-list"], [data-testid="android-stay"], [data-testid="install-not-now"], [data-testid="pictures-ask-play"]';
-
-type Variant = { name: string; userAgent: string | undefined; early: "route" | "stub" | "none" };
-
-async function one(run: Run, variant: Variant): Promise<string> {
-  const { page, close, context } = await run.openContext({ ...(variant.userAgent ? { userAgent: variant.userAgent } : {}), viewport: PHONE });
-  const seen: string[] = [];
-  const note = (what: string) => {
-    if (seen.length < 12) seen.push(what.slice(0, 160));
+// TEMPORARY: what the page's storage and worker calls reject with, and when a page goes away, so the smoke can say which call raised a page error ("Context is stopped") that has no stack. It wraps the
+// calls from outside the app (an init script of the smoke's own contexts) and logs through the console; the app carries nothing for it. Not a check: it changes no verdict.
+export function rejectionProbe(): void {
+  const say = (what: string) => console.log(`SMOKE-PROBE ${what}`);
+  const wrap = (proto: object | undefined, name: string, label: string): void => {
+    const target = proto as Record<string, unknown> | undefined;
+    const original = target?.[name];
+    if (typeof original !== "function") return;
+    target![name] = function (this: unknown, ...args: unknown[]) {
+      const at = (new Error().stack ?? "").split("\n").slice(1, 5).map((line) => line.trim().slice(0, 90)).join(" < ");
+      const result = (original as (...rest: unknown[]) => unknown).apply(this, args);
+      if (result && typeof (result as Promise<unknown>).then === "function") {
+        (result as Promise<unknown>).then(undefined, (error: unknown) => {
+          const named = error as { name?: string; message?: string };
+          say(`${label} rejected ${named.name}: ${named.message} (${document.visibilityState}, ${document.readyState}) called from ${at}`);
+        });
+      }
+      return result;
+    };
   };
-  try {
-    page.on("requestfailed", (request) => note(`failed ${request.url().replace(/^https?:\/\/[^/]+/, "")} [${request.resourceType()}] ${request.failure()?.errorText ?? "?"}`));
-    page.on("pageerror", (error) => note(`pageerror ${error.message}`));
-    page.on("console", (message) => {
-      if (message.type() === "error") note(`console ${message.text()}`);
-    });
-    if (variant.early === "route") await context.route((url) => url.hostname === "github.com", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "" }));
-    if (variant.early === "stub") await context.addInitScript(() => void (window.open = () => null));
-    const started = Date.now();
-    await page.goto(`${run.base}/`);
-    const shown = await page.waitForSelector(READY, { timeout: 30_000 }).then(
-      async (found) => (await found.getAttribute("data-testid")) ?? "?",
-      () => "nothing in 30 s",
-    );
-    const blank = shown === "nothing in 30 s" ? ` text "${await page.evaluate(() => (document.body?.innerText ?? "").slice(0, 60)).catch(() => "?")}"` : "";
-    return `${variant.name}: ${shown} after ${((Date.now() - started) / 1000).toFixed(1)} s${blank}; ${seen.length === 0 ? "no failures" : seen.join(" | ")}`;
-  } finally {
-    await close();
-  }
-}
-
-/** Three contexts: Android's user agent with a route on the context before the page loads (the check as it was), a plain user agent with the same route, and Android's with no route. */
-export async function diagnose(run: Run, page: Page): Promise<string> {
-  void page;
-  const lines: string[] = [];
-  for (const variant of [
-    { name: "android UA, route before goto", userAgent: ANDROID_CHROME, early: "route" },
-    { name: "default UA, route before goto", userAgent: undefined, early: "route" },
-    { name: "android UA, stubbed window.open", userAgent: ANDROID_CHROME, early: "stub" },
-  ] satisfies Variant[]) {
-    lines.push(await one(run, variant).catch((error: unknown) => `${variant.name}: threw ${error instanceof Error ? error.message.slice(0, 200) : String(error)}`));
-  }
-  return lines.join("\n    ");
+  wrap(globalThis.CacheStorage?.prototype, "open", "caches.open");
+  wrap(globalThis.CacheStorage?.prototype, "keys", "caches.keys");
+  wrap(globalThis.CacheStorage?.prototype, "match", "caches.match");
+  wrap(globalThis.CacheStorage?.prototype, "delete", "caches.delete");
+  for (const name of ["keys", "match", "put", "delete", "add"]) wrap(globalThis.Cache?.prototype, name, `cache.${name}`);
+  for (const name of ["register", "getRegistration", "getRegistrations"]) wrap(globalThis.ServiceWorkerContainer?.prototype, name, `serviceWorker.${name}`);
+  wrap(globalThis.ServiceWorkerRegistration?.prototype, "update", "registration.update");
+  for (const name of ["getDirectory", "estimate", "persist", "persisted"]) wrap(globalThis.StorageManager?.prototype, name, `storage.${name}`);
+  window.addEventListener("unhandledrejection", (event) => {
+    const reason = event.reason as { name?: string; message?: string; stack?: string } | undefined;
+    say(`unhandled rejection ${reason?.name}: ${reason?.message} (${document.visibilityState}, ${document.readyState}) ${(reason?.stack ?? "").split("\n").slice(0, 3).join(" < ").slice(0, 200)}`);
+  });
+  window.addEventListener("pagehide", () => say("pagehide"));
 }

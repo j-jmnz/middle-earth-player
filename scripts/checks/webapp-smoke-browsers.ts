@@ -4,7 +4,7 @@ import type { Page } from "playwright";
 
 import type { Overlay, Site } from "../webapp/asset-server.ts";
 import type { OpenContext } from "./webapp-smoke-contexts.ts";
-import { assert, open, snapshotHolds, snapshotUntilHolds, text, TIMEOUT, type SnapshotFacts } from "./webapp-smoke-kit.ts";
+import { assert, open, snapshotHolds, snapshotUntilHolds, text, TIMEOUT, type SnapshotFacts, type SnapshotWait } from "./webapp-smoke-kit.ts";
 import { explainingTimeout } from "./webapp-smoke-why.ts";
 
 /** What these checks read of the smoke's run. */
@@ -39,9 +39,10 @@ const storedAnything = (page: Page): Promise<string[]> =>
 
 // A tap writes an answer to the app's settings, and the page copies them to storage a moment later. The tap is done when the newest whole snapshot file in storage holds the answer (`needle`, its JSON text):
 // a copy that was already on its way when the tap came moves the generation without holding it, so the generation says nothing about the answer. Returns what storage held.
-async function savedBy(page: Page, tap: () => Promise<unknown>, what: string, needle: string): Promise<SnapshotFacts> {
+async function savedBy(page: Page, tap: () => Promise<unknown>, what: string, needle: string): Promise<SnapshotWait> {
+  const before = (await snapshotHolds(page, needle)).generation;
   await tap();
-  const facts = await snapshotUntilHolds(page, needle, 15_000);
+  const facts = await snapshotUntilHolds(page, needle, 15_000, before);
   assert(facts.holds, `${what} was not in the stored copy of the settings in 15 s (${facts.files})`);
   return facts;
 }
@@ -118,7 +119,7 @@ export function iosInstall(run: Run): Promise<string> {
     await sheetsAfterReload(page, ["install-not-now", "pictures-ask-play"], '"installNotNow":true', held);
     await page.locator('[data-testid="app-settings-install-steps"]').click();
     await page.waitForSelector('[data-testid="install-not-now"]', { timeout: 5000 });
-    return "the steps show and no pictures question does, Not now goes on, a reload leaves them, Settings shows them again";
+    return `the steps show and no pictures question does, Not now goes on, a reload leaves them, Settings shows them again (the stored generation ${held.movedWithout ? "moved before the answer was in the file" : "moved with the answer"})`;
   });
 }
 

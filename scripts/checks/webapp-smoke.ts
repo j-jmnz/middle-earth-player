@@ -35,7 +35,7 @@ import { keepProblems, withPageFacts } from "./webapp-smoke-why.ts";
 import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT } from "./webapp-smoke-kit.ts";
 import { expectedFailure, trackOffline, type OfflineTracker } from "./webapp-smoke-offline.ts";
 import { saveFailure } from "./webapp-smoke-artifacts.ts";
-import { diagnose } from "./webapp-smoke-diag.ts";
+import { rejectionProbe } from "./webapp-smoke-diag.ts";
 import { pageErrorLine } from "./webapp-smoke-errors.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
 import { explainLargeFile, fetchBoth } from "./webapp-smoke-large.ts";
@@ -188,8 +188,19 @@ async function largeFile(run: Run): Promise<string> {
   await context.setOffline(false);
   const size = await page.evaluate(async (file) => (await (await fetch(file)).arrayBuffer()).byteLength, url);
   assert(size > 0, `${url} came back empty`);
-  // The worker keeps the whole file after answering, in the background.
-  await page.waitForFunction(async ([name, file]) => (await (await caches.open(name as string)).match(file as string)) !== undefined, [FILES_CACHE, url], { timeout: 20_000 });
+  // The worker keeps the whole file after answering, in the background: it is kept when the cache hands back all of its bytes, not when the entry first shows (a request in between is answered from half a write).
+  await page.waitForFunction(
+    async ([name, file, bytes]) => {
+      try {
+        const hit = await (await caches.open(name as string)).match(file as string);
+        return hit !== undefined && (await hit.blob()).size === bytes;
+      } catch {
+        return false;
+      }
+    },
+    [FILES_CACHE, url, size],
+    { timeout: 20_000 },
+  );
   await context.setOffline(true);
   // Each fetch on its own, so a failure says which one the worker refused, and with what the page and its cache hold (webapp-smoke-large.ts).
   const fetched = await fetchBoth(page, url);
@@ -202,7 +213,14 @@ async function largeFile(run: Run): Promise<string> {
     coep: fetched.whole.ok ? fetched.whole.coep : null,
   };
   const why = async (message: string): Promise<never> => {
-    throw new Error(`${message}\n  ${await explainLargeFile(page, url, FILES_CACHE, fetched)}`);
+    // TEMPORARY: the same two fetches again, to tell a refusal that passes from one that stays.
+    const again: string[] = [];
+    for (let at = 0; at < 3; at += 1) {
+      await page.waitForTimeout(500);
+      const next = await fetchBoth(page, url);
+      again.push(`${next.whole.ok ? `${next.whole.status}/${next.whole.bytes}` : next.whole.error} + ${next.range.ok ? `${next.range.status}/${next.range.bytes}` : next.range.error}`);
+    }
+    throw new Error(`${message}\n  ${await explainLargeFile(page, url, FILES_CACHE, fetched)}\n  the fetches again, 0.5 s apart: ${again.join(" | ")}`);
   };
   if (!(answered.status === 200 && answered.size === size)) await why(`${url} offline answered ${answered.status} with ${answered.size} bytes, not ${size}`);
   if (!(answered.rangeStatus === 206 && answered.rangeSize === 10 && answered.range === `bytes 0-9/${size}`)) await why(`a range of ${url} answered ${answered.rangeStatus} ${answered.range} (${answered.rangeSize} bytes)`);
@@ -369,16 +387,19 @@ async function update(run: Run): Promise<string> {
     });
   });
   await page.locator('[data-testid="update-ribbon-reload"]').click();
-  // Reload tells the waiting worker to take over, and the page reloads when its controller changes, after its saves are in storage; the worker's activate can end before that, so the old page is still
-  // there while the caches already hold the new shell only. The new page is the one without the marker.
+  // Reload tells the waiting worker to take over, and the page reloads when its controller changes, after its saves are in storage: the worker's activate can end before that, so the caches can hold the
+  // new shell only while the old page is still there. The new page is the one without the marker.
+  await page.waitForFunction((version) => caches.keys().then((names) => names.length > 0 && names.every((name) => !name.startsWith("mep-shell-") || name === `mep-shell-${version}`)), after.version, { timeout: 30_000 });
+  const stillOld = await page.evaluate(() => (window as unknown as { __smokeOldPage?: boolean }).__smokeOldPage === true).catch(() => false);
   const reloaded = await page.waitForFunction(() => !(window as unknown as { __smokeOldPage?: boolean }).__smokeOldPage, null, { timeout: 30_000 }).then(() => true, () => false);
   if (!reloaded) throw new Error(`the page did not reload in 30 s after Reload: ${await updateFacts(page)}`);
-  await page.waitForFunction((version) => caches.keys().then((names) => names.length > 0 && names.every((name) => !name.startsWith("mep-shell-") || name === `mep-shell-${version}`)), after.version, { timeout: 30_000 });
   await page.waitForSelector('[data-testid="campaign-list"]', { timeout: TIMEOUT });
   assert((await page.locator('[data-testid="update-ribbon"]').count()) === 0, `the ribbon stays up after the reload: ${await updateFacts(page)}`);
+  // Activation ends a moment after the worker claims the page (the controller is "activating" until its waitUntil ends), so the state is waited for.
+  const settled = await page.waitForFunction(() => navigator.serviceWorker.controller?.state === "activated", null, { timeout: 15_000 }).then(() => true, () => false);
   const facts = await updateFacts(page);
-  assert(/controller activated, the active worker/.test(facts) && /no worker waits, none installs/.test(facts), `the reloaded page is not on one active worker: ${facts}`);
-  run.log.debug(`after Reload: ${facts}`);
+  assert(settled && /controller activated, the active worker/.test(facts) && /no worker waits, none installs/.test(facts), `the reloaded page is not on one active worker: ${facts}`);
+  run.log.debug(`after Reload: the caches held the new shell only while the old page was ${stillOld ? "still there" : "already gone"}; ${facts}`);
   const served = await page.evaluate(async (file) => (await fetch(file)).text(), "/settings/");
   assert(served.includes(MARKER), "the reloaded page does not read the new version's files");
   return `ribbon shown, Reload moved the page from ${before.version} to ${after.version}`;
@@ -399,6 +420,7 @@ function watch(page: Page, run: Run): void {
   keepProblems(page, () => run.offline.offline());
   page.on("pageerror", (error) => run.errors.push(pageErrorLine({ message: error.message, stack: error.stack, check: runningCheck, at: (performance.now() - RUN_STARTED) / 1000, path: pathOf(page), closed: page.isClosed() })));
   page.on("console", (message) => {
+    if (message.text().startsWith("SMOKE-PROBE")) run.log.debug(`${message.text().slice(0, 400)} [page ${pathOf(page)}, check "${runningCheck}"]`);
     if (/content security policy/i.test(message.text())) run.errors.push(`CSP: ${message.text().slice(0, 200)}`);
   });
   page.on("request", (request) => run.offline.started(request));
@@ -435,10 +457,16 @@ async function main(log: Log): Promise<void> {
     closeServer = () => void served.server.close();
   }
   // A browser that will not start (WebKit is not installed) must not leave the local server open: it would keep the process, and `--browser all`, waiting.
-  const { open: openContext, closeAll } = await openerFor(engine, persistent, () => (engine === "webkit" ? launchWebkit() : launchChromium())).catch((error: unknown) => {
+  const { open: openBare, closeAll } = await openerFor(engine, persistent, () => (engine === "webkit" ? launchWebkit() : launchChromium())).catch((error: unknown) => {
     closeServer();
     throw error;
   });
+  // TEMPORARY: WebKit's contexts say which storage or worker call rejects, and when a page goes away (webapp-smoke-diag.ts).
+  const openContext: OpenContext = async (options) => {
+    const opened = await openBare(options);
+    if (engine === "webkit") await opened.context.addInitScript(rejectionProbe);
+    return opened;
+  };
   const results: Result[] = [];
   const started = performance.now();
   let mainContext: (() => Promise<void>) | undefined;
@@ -473,13 +501,12 @@ async function main(log: Log): Promise<void> {
     if (local) await check(results, log, "a page without isolation shows the cannot-run screen", () => cannotRun(shared(run)));
     else skip(results, log, "a page without isolation shows the cannot-run screen", "a deployed site cannot be served without its headers from here");
     await check(results, log, "Safari on an iPhone in a tab shows the install steps first", () => iosInstall(shared(run)));
-    if (engine === "webkit") await check(results, log, "diag: what the Android user agent changes", () => diagnose(shared(run), run.page));
     await check(results, log, "Chrome on Android shows the Android app notice before the pictures question", () => androidNotice(shared(run)));
     await check(results, log, "a second page shows the other-tab screen", () => otherTab(run));
     if (local) await check(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", () => update(run));
     else skip(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", "a deployed site cannot be rebuilt from here");
     await check(results, log, "no page error, no CSP violation, no file missing offline", async () => {
-      assert(run.errors.length === 0, `${run.errors.length} page errors or CSP violations, first ${Math.min(3, run.errors.length)}: ${run.errors.slice(0, 3).join(" | ")}`);
+      assert(run.errors.length === 0, `${run.errors.length} page errors or CSP violations: ${run.errors.slice(0, 20).join(" | ")}`);
       assert(run.failures.length === 0, `${run.failures.length} requests failed: ${run.failures.slice(0, 3).join(", ")}`);
     });
   } finally {

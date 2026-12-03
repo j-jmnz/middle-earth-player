@@ -93,13 +93,18 @@ export function snapshotHolds(page: Page, needle: string): Promise<SnapshotFacts
   }, needle);
 }
 
+/** What polling for an answer saw: the last reading, and whether the stored generation moved past `after` while the answer was not in the file yet (a copy that was already on its way). */
+export type SnapshotWait = SnapshotFacts & { movedWithout: boolean };
+
 /** Polls `snapshotHolds` up to `within` ms until the newest whole file holds `needle`; returns the last reading. */
-export async function snapshotUntilHolds(page: Page, needle: string, within: number): Promise<SnapshotFacts> {
+export async function snapshotUntilHolds(page: Page, needle: string, within: number, after: number): Promise<SnapshotWait> {
   const end = Date.now() + within;
+  let movedWithout = false;
   let facts = await snapshotHolds(page, needle);
-  while (!facts.holds && Date.now() < end) {
+  for (;;) {
+    if (!facts.holds && facts.generation > after) movedWithout = true;
+    if (facts.holds || Date.now() >= end) return { ...facts, movedWithout };
     await page.waitForTimeout(150);
     facts = await snapshotHolds(page, needle);
   }
-  return facts;
 }
