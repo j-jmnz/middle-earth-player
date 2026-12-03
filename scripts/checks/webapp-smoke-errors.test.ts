@@ -41,8 +41,9 @@ describe("expectedPageError", () => {
     expect(expectedPageError(record({ leftAt: [20_000] }), HOST, "webkit")).toBe(false);
   });
 
-  test("a log of a failed request passes only while the network is off or just back", () => {
+  test("a log of a failed request passes only while the network is off or just back, or while its page leaves", () => {
     expect(expectedPageError(record({ message: "Load failed", offline: true }), HOST, "webkit")).toBe(true);
+    expect(expectedPageError(record({ message: "Load failed", offline: false, leftAt: [1100] }), HOST, "webkit")).toBe(true);
     expect(expectedPageError(record({ message: "Load failed", offline: false }), HOST, "webkit")).toBe(false);
   });
 

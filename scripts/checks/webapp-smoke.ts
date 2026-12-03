@@ -35,7 +35,6 @@ import { keepProblems, withPageFacts } from "./webapp-smoke-why.ts";
 import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT } from "./webapp-smoke-kit.ts";
 import { expectedFailure, trackOffline, type OfflineTracker } from "./webapp-smoke-offline.ts";
 import { saveFailure } from "./webapp-smoke-artifacts.ts";
-import { rejectionProbe } from "./webapp-smoke-diag.ts";
 import { cancelledByLeaving, expectedPageError, pageErrorLine, SETTLE_MS, type ErrorRecord, type FailureRecord } from "./webapp-smoke-errors.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
 import { explainLargeFile, fetchBoth } from "./webapp-smoke-large.ts";
@@ -214,14 +213,7 @@ async function largeFile(run: Run): Promise<string> {
     coep: fetched.whole.ok ? fetched.whole.coep : null,
   };
   const why = async (message: string): Promise<never> => {
-    // TEMPORARY: the same two fetches again, to tell a refusal that passes from one that stays.
-    const again: string[] = [];
-    for (let at = 0; at < 3; at += 1) {
-      await page.waitForTimeout(500);
-      const next = await fetchBoth(page, url);
-      again.push(`${next.whole.ok ? `${next.whole.status}/${next.whole.bytes}` : next.whole.error} + ${next.range.ok ? `${next.range.status}/${next.range.bytes}` : next.range.error}`);
-    }
-    throw new Error(`${message}\n  navigator.onLine was ${onLine} when the first fetch began\n  ${await explainLargeFile(page, url, FILES_CACHE, fetched)}\n  the fetches again, 0.5 s apart: ${again.join(" | ")}`);
+    throw new Error(`${message}\n  navigator.onLine was ${onLine} when the first fetch began\n  ${await explainLargeFile(page, url, FILES_CACHE, fetched)}`);
   };
   if (!(answered.status === 200 && answered.size === size)) await why(`${url} offline answered ${answered.status} with ${answered.size} bytes, not ${size}`);
   if (!(answered.rangeStatus === 206 && answered.rangeSize === 10 && answered.range === `bytes 0-9/${size}`)) await why(`a range of ${url} answered ${answered.rangeStatus} ${answered.range} (${answered.rangeSize} bytes)`);
@@ -359,40 +351,6 @@ const updateFacts = (page: Page): Promise<string> =>
     ].join("; ");
   });
 
-// TEMPORARY: a second rebuilt worker after the first took over, to see whether an update still goes through when the first worker's state stayed "activating".
-async function updateAgain(run: Run): Promise<string> {
-  const { page, local } = run;
-  assert(local !== null, "no local site");
-  const original = new TextDecoder().decode(local.site.read(CHANGED_PAGE) ?? new Uint8Array());
-  local.overlay.set(WORKER_FILE, await rebuiltWorker(local, new Map([[CHANGED_PAGE, `${original}${MARKER}`]])));
-  await page.evaluate(() => navigator.serviceWorker.getRegistration().then((registration) => registration?.update()));
-  const ribbon = await page.waitForSelector('[data-testid="update-ribbon"]', { timeout: 30_000 }).then(() => true, () => false);
-  const waiting = await page.evaluate(() => navigator.serviceWorker.getRegistration().then((registration) => `waiting ${registration?.waiting?.state}, installing ${registration?.installing?.state}, active ${registration?.active?.state}`));
-  if (!ribbon) return `no ribbon in 30 s (${waiting})`;
-  await page.evaluate(() => void ((window as unknown as { __smokeOldPage?: boolean }).__smokeOldPage = true));
-  await page.locator('[data-testid="update-ribbon-reload"]').click();
-  const reloaded = await page.waitForFunction(() => !(window as unknown as { __smokeOldPage?: boolean }).__smokeOldPage, null, { timeout: 30_000 }).then(() => true, () => false);
-  if (!reloaded) return `the ribbon came up (${waiting}) but the page did not reload in 30 s: ${await updateFacts(page)}`;
-  await page.waitForSelector('[data-testid="campaign-list"]', { timeout: TIMEOUT });
-  return `the ribbon came up (${waiting}), Reload reloaded the page; ${await updateFacts(page)}; the controller's state over time: ${await stateOverTime(page)}`;
-}
-
-const stateOverTime = (page: Page): Promise<string> =>
-  page.evaluate(async () => {
-    const seen: string[] = [];
-    const started = performance.now();
-    let last = "";
-    while (performance.now() - started < 30_000) {
-      const registration = await navigator.serviceWorker.getRegistration();
-      const now = `controller ${navigator.serviceWorker.controller?.state}, active ${registration?.active?.state}`;
-      if (now !== last) seen.push(`+${((performance.now() - started) / 1000).toFixed(1)}s ${now}`);
-      last = now;
-      if (navigator.serviceWorker.controller?.state === "activated" && registration?.active?.state === "activated") break;
-      await new Promise((resolve) => setTimeout(resolve, 250));
-    }
-    return seen.join("; ");
-  });
-
 async function update(run: Run): Promise<string> {
   const { page, base, local } = run;
   assert(local !== null, "no local site");
@@ -435,8 +393,6 @@ async function update(run: Run): Promise<string> {
   run.log.debug(`after Reload: the caches held the new shell only while the old page was ${stillOld ? "still there" : "already gone"}; ${facts}`);
   const served = await page.evaluate(async (file) => (await fetch(file)).text(), "/settings/");
   assert(served.includes(MARKER), "the reloaded page does not read the new version's files");
-  // TEMPORARY: how long the controller stays "activating" on this engine, from the page's own view of the worker.
-  run.log.debug(`the controller's state over time: ${await stateOverTime(page)}`);
   return `ribbon shown, Reload moved the page from ${before.version} to ${after.version}`;
 }
 
@@ -464,10 +420,7 @@ function watch(page: Page, run: Run): void {
     run.pageErrors.push({ message: error.message, line, at: Date.now(), offline: run.offline.offlineWithin(SETTLE_MS), leftAt });
     run.log.debug(`SMOKE page error ${line.slice(0, 500)}`);
   });
-  page.on("worker", (worker) => run.log.debug(`SMOKE worker ${worker.url().slice(0, 120)} [check "${runningCheck}"]`));
   page.on("console", (message) => {
-    if (message.type() === "error") run.log.debug(`SMOKE console error ${message.text().slice(0, 200)} (${message.location().url.slice(-80)}:${message.location().lineNumber}) [check "${runningCheck}"]`);
-    if (message.text().startsWith("SMOKE-PROBE")) run.log.debug(`${message.text().slice(0, 400)} [page ${pathOf(page)}, check "${runningCheck}"]`);
     if (/content security policy/i.test(message.text())) run.errors.push(`CSP: ${message.text().slice(0, 200)}`);
   });
   page.on("request", (request) => run.offline.started(request));
@@ -507,16 +460,10 @@ async function main(log: Log): Promise<void> {
     closeServer = () => void served.server.close();
   }
   // A browser that will not start (WebKit is not installed) must not leave the local server open: it would keep the process, and `--browser all`, waiting.
-  const { open: openBare, closeAll } = await openerFor(engine, persistent, () => (engine === "webkit" ? launchWebkit() : launchChromium())).catch((error: unknown) => {
+  const { open: openContext, closeAll } = await openerFor(engine, persistent, () => (engine === "webkit" ? launchWebkit() : launchChromium())).catch((error: unknown) => {
     closeServer();
     throw error;
   });
-  // TEMPORARY: WebKit's contexts say which storage or worker call rejects, and when a page goes away (webapp-smoke-diag.ts).
-  const openContext: OpenContext = async (options) => {
-    const opened = await openBare(options);
-    if (engine === "webkit") await opened.context.addInitScript(rejectionProbe);
-    return opened;
-  };
   const results: Result[] = [];
   const started = performance.now();
   let mainContext: (() => Promise<void>) | undefined;
@@ -555,7 +502,6 @@ async function main(log: Log): Promise<void> {
     await check(results, log, "a second page shows the other-tab screen", () => otherTab(run));
     if (local) await check(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", () => update(run));
     else skip(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", "a deployed site cannot be rebuilt from here");
-    if (local && engine === "webkit") await check(results, log, "diag: a second update", () => updateAgain(run));
     await check(results, log, "no page error, no CSP violation, no file missing offline", async () => {
       assert(run.errors.length === 0, `${run.errors.length} CSP violations: ${run.errors.slice(0, 5).join(" | ")}`);
       const host = new URL(run.base).host;

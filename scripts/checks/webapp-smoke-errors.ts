@@ -1,7 +1,8 @@
 // How the web app smoke words a page error and which of them the last check lets pass (webapp-smoke.ts, docs/architecture.md, Web app, Check). Playwright's WebKit reports every console error of the
 // page's JavaScript as a page error, so two kinds of line that Chromium keeps in its console come up as page errors there, and neither is a fault of the app:
 //   - Safari's own log of a request that failed ("Load failed", "Fetch API cannot load <address> due to access control checks"). The failed request is judged by the smoke's request rules (the
-//     `requestfailed` listener: a file missing while the network was on is a failure); the log of it is expected while the network is off, and a moment after.
+//     `requestfailed` listener: a file missing while the network was on is a failure); the log of it is expected while the network is off and a moment after, and from a page that is leaving (a navigation
+//     cancels the fetches under way and Safari logs them the same way).
 //   - "Context is stopped": what WebKit's storage and worker calls reject with when the document they belong to is going away. A page that is leaving (a navigation, a reload, a close within seconds of the
 //     error) is no fault; the same message from a page that stays is one.
 // Every other page error, on either engine, fails the check. Pure, so a test reads every rule.
@@ -54,7 +55,7 @@ export function wasLeaving(at: number, leftAt: readonly number[]): boolean {
 export function expectedPageError(record: ErrorRecord, host: string, engine: "chromium" | "webkit"): boolean {
   if (engine !== "webkit") return false;
   if (record.message === "Context is stopped") return wasLeaving(record.at, record.leftAt);
-  return record.offline && isLoaderLog(record.message, host);
+  return (record.offline || wasLeaving(record.at, record.leftAt)) && isLoaderLog(record.message, host);
 }
 
 /** What the last check keeps of a failed request of the origin. `leftAt` is the page's list of the moments it was navigating or closing. */
