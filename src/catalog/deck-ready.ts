@@ -1,6 +1,7 @@
 // Rules: rr.deckbuilding (data/rules/entries.json). Whether a deck is ready to play, as the deck screens and the briefing both ask it:
 // the Rules Reference's checks with its contract's deckbuilding rules (deck-save.ts, deck-rules.ts), then the loot deck a contract
-// takes from the side deck (loot.ts, The Burglar's Turn).
+// takes from the side deck (loot.ts, The Burglar's Turn). A card with the Encounter keyword "do[es] not count toward the player's deck
+// minimum of 50 cards" (hrd.encounter-keyword): the setup sets it aside (src/campaign/briefing.ts, loadoutOf).
 import type { Effect } from "./boundary.ts";
 import { deckRulesOf } from "./deck-rules.ts";
 import { deckSaveRefusal, type DeckSaveCard, type DeckSaveEntry, type DeckSaveRefusal } from "./deck-save.ts";
@@ -18,8 +19,14 @@ export function deckReadyRefusal(
   side: readonly DeckSaveEntry[] | undefined,
 ): DeckSaveRefusal | null {
   const codes = cards.map((card) => card.code);
-  const refusal = deckSaveRefusal(heroes, cards, facts, [], deckRulesOf(effects, codes));
+  const counted = cards.filter((card) => !isEncounterKeywordCard(effects, card.code));
+  const refusal = deckSaveRefusal(heroes, counted, facts, [], deckRulesOf(effects, codes));
   if (refusal || side === undefined) return refusal;
   const loot = lootRuleOf(effects, codes);
   return loot ? lootRefusal(loot, side, facts) : null;
+}
+
+// Whether the card prints the Encounter keyword (an `EncounterKeyword` constant), as the engine reads it (rules/families/sidequests/encounter.ts).
+function isEncounterKeywordCard(effects: readonly Effect[], code: string): boolean {
+  return effects.some((effect) => effect.cardCode === code && effect.timing === "constant" && effect.instructions.some((instruction) => instruction.verb === "EncounterKeyword"));
 }

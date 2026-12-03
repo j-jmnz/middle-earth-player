@@ -93,7 +93,8 @@ export function loadoutOf(input: LoadoutInput): LoadoutSeat[] {
     const loot = rule && input.world.deckFacts ? lootCodes(rule, deckCounts(seat.side ?? []), input.world.deckFacts) : [];
     // The deck's own hero limit (a contract's): the saga rules count the heroes besides the saga hero against it.
     const limit = heroLimit(deckRulesOf(input.world.effects, seat.deck));
-    return { heroes: [...slot, ...seat.heroes], deck: [...seat.deck, ...encounterAside(input.world, seat)], ...(loot.length > 0 ? { loot } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}) };
+    const deck = [...seat.deck, ...encounterAside(input.world, seat)];
+    return { heroes: [...slot, ...seat.heroes], deck, ...(loot.length > 0 ? { loot } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}) };
   });
 }
 
