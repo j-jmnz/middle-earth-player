@@ -374,6 +374,8 @@ Scenario piles that place cards with no record (quest: 06091 Retake the City)
 902503:A:2 (front): X is the number of locations controlled by the first player.
   902503:constant:1: Constant (record also names 902503:A:1)
     - this card: stat archery the number of location (you control) chosen by the first player, that lies in a player's play area (a location the first player took control of, not one in the staging area or active), while this card is in play
+  902503:constant:2: Constant
+    - this card: stat threat the number of location (you control) chosen by the first player, that lies in a player's play area (a location the first player took control of, not one in the staging area or active), while this card is in play
 
 902503:A:3 (front): Forced: After Haradrim Warrior engages a player, it gets +X Attack and +X Defense until the end of the round.
   902503:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
@@ -490,4 +492,4 @@ Scenario piles that place cards with no record (quest: 06091 Retake the City)
     who acts: the acting player is the defending player (the player the attack is against)
     - the attacking enemy: stat attack the number of location (you control) that lies in a player's play area (a location the first player took control of, not one in the staging area or active), until the end of the attack
 
-(rendered pieces: 354 by template, 0 as JSON)
+(rendered pieces: 358 by template, 0 as JSON)

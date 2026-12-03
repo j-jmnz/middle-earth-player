@@ -93,12 +93,12 @@ Scenario piles that place cards with no record (quest: 19134 The Side Door; ques
 
 19125:A:1 (front): Indestructible. Immune to player card effects. X is 1 more than the number of quest cards in the victory display.
   (the keyword part is owned by the card's keywords; the records cover: X is 1 more than the number of quest cards in the victory display.)
-  19125:constant:3: Constant
-    - this card: stat threat the number of card (any player controls) in the victory display, a quest card of any kind (a quest stage, an encounter side quest or a player side quest) + 1, while this card is in play
   19125:constant:1: Constant (record also names 19125:A:2)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat damageCap (it takes no more than this much damage each round; damage past it is not placed) the number of card (any player controls) in the victory display, a quest card of any kind (a quest stage, an encounter side quest or a player side quest) + 1, while this card is in play
     - this card: stat damageCapSparesQuest (damage from a quest card is not held to its damage cap) 1, while this card is in play
+  19125:constant:3: Constant
+    - this card: stat threat the number of card (any player controls) in the victory display, a quest card of any kind (a quest stage, an encounter side quest or a player side quest) + 1, while this card is in play
 
 19125:A:2 (front): Cannot take more than X damage each round.
   19125:constant:1: Constant (record also names 19125:A:1)

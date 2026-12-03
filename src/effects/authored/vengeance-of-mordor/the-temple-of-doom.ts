@@ -50,8 +50,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "21053:constant:1", cardCode: TRIBUTE, lines: ["21053:A:2"], timing: "constant", condition: { kind: "hitPointsLeft", code: ULCHOR }, instructions: [{ verb: "ModifyStat", stat: "cannotBeCurrentQuest", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   { id: "21053:forced:2", cardCode: TRIBUTE, lines: ["21053:A:2"], timing: "forced", trigger: "questDefeated", subject: "self", instructions: [{ verb: "WinGame" }] },
 
-  // 21054 Thane Ulchor (Indestructible and Immune to player card effects are keywords). X is 1 more than the quest stages in the victory display; he cannot be engaged unless X is 5. Forced: when he attacks and destroys a character, 1 damage goes on Tribute to Mordor.
-  { id: "21054:constant:2", cardCode: ULCHOR, lines: ["21054:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X_STAGES, until: "whileSourceInPlay", target: "self" }] },
+  // 21054 Thane Ulchor (Indestructible and Immune to player card effects are keywords). X, his Threat, is 1 more than the quest stages in the victory display; he cannot be engaged unless X is 5. Forced: when he attacks and destroys a character, 1 damage goes on Tribute to Mordor.
   {
     id: "21054:constant:1",
     cardCode: ULCHOR,
@@ -61,12 +60,13 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [{ verb: "ModifyStat", stat: "cannotBeEngaged", amount: 1, until: "whileSourceInPlay", target: "self" }],
   },
   { id: "21054:forced:1", cardCode: ULCHOR, lines: ["21054:A:3"], timing: "forced", trigger: "characterDestroyedByAttack", subject: { type: "character", control: "any" }, condition: { kind: "matches", card: "other", pick: { ...AN_ENEMY, isSource: true } }, instructions: [PLACE_ON_TRIBUTE] },
+  { id: "21054:constant:2", cardCode: ULCHOR, lines: ["21054:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X_STAGES, until: "whileSourceInPlay", target: "self" }] },
 
   // 21055 Temple of Sauron (location). Forced: when it leaves play, 1 damage goes on Tribute to Mordor. Shadow: the attacking enemy gets +1 Attack for each quest stage in the victory display.
   { id: "21055:forced:1", cardCode: "21055", lines: ["21055:A:1"], timing: "forced", trigger: "leftPlay", subject: "self", instructions: [PLACE_ON_TRIBUTE] },
   { id: "21055:shadow:1", cardCode: "21055", lines: ["21055:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: STAGES_IN_VICTORY, until: "endOfAttack", target: "attacker" }] },
 
-  // 21056 Hall of Horrors (location). X is 1 more than the quest stages in the victory display. Forced: when it leaves play, each player deals X damage to a character he controls.
+  // 21056 Hall of Horrors (location). X, its Threat, is 1 more than the quest stages in the victory display. Forced: when it leaves play, each player deals X damage to a character he controls.
   { id: "21056:constant:1", cardCode: "21056", lines: ["21056:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X_STAGES, until: "whileSourceInPlay", target: "self" }] },
   {
     id: "21056:forced:1",

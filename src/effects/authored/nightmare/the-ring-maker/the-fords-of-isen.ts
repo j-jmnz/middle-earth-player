@@ -53,8 +53,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "902804:constant:1", cardCode: "902804", lines: ["902804:A:2"], timing: "constant", condition: { kind: "all", conditions: [ENGAGED, HAND_AT_LEAST(3)] }, instructions: [{ verb: "ModifyStat", stat: "cannotTakeDamage", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   { id: "902804:constant:2", cardCode: "902804", lines: ["902804:A:3"], timing: "constant", condition: { kind: "all", conditions: [ENGAGED, HAND_AT_LEAST(5)] }, instructions: [{ verb: "ModifyStat", stat: "attack", amount: 2, until: "whileSourceInPlay", target: "self" }] },
 
-  // 902805 Western Shore. X is the number of cards in the first player's hand (read live). In the staging area each enemy in play, staged or engaged, gets -X engagement cost. Shadow: with 5 or more cards in the defending player's hand the attack is considered undefended.
+  // 902805 Western Shore. X, its Threat, is the number of cards in the first player's hand (read live). In the staging area each enemy in play, staged or engaged, gets -X engagement cost. Shadow: with 5 or more cards in the defending player's hand the attack is considered undefended.
   { id: "902805:constant:1", cardCode: "902805", lines: ["902805:A:1", "902805:A:2"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "engagementCost", amount: HAND, subtract: true, until: "whileSourceInPlay", target: "enemies" }] },
+  { id: "902805:constant:2", cardCode: "902805", lines: ["902805:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: HAND, until: "whileSourceInPlay", target: "self" }] },
   { id: "902805:shadow:1", cardCode: "902805", lines: ["902805:A:3"], timing: "shadow", instructions: [{ verb: "ConsiderUndefended", when: HAND_AT_LEAST(5) }] },
 
   // 902806 Eastern Shore. In the staging area each player cannot play a second event in a round (the events played earlier that round count). Shadow: +1 Attack; if the attack destroys a character, 1 time counter comes off the current quest.

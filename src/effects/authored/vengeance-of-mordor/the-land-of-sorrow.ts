@@ -89,7 +89,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "22129:constant:1", cardCode: "22129", lines: ["22129:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "cannotBeHealed", amount: 1, until: "whileSourceInPlay", holders: { type: "character", control: "any" } }] },
   { id: "22129:travel:1", cardCode: "22129", lines: ["22129:A:2"], timing: "travel", instructions: [EACH_PLAYER([{ verb: "Pick", pick: MY_CHARACTER }, { verb: "DamageCard", amount: 1, target: "picked" }])] },
 
-  // 22130 Watch Tower: in the staging area it gains Archery X, 1 more than the Captives the players control. Travel: the first player reveals the top card of the encounter deck.
+  // 22130 Watch Tower: its Threat is X, 1 more than the Captives the players control, and in the staging area it gains Archery X. Travel: the first player reveals the top card of the encounter deck.
   { id: "22130:constant:1", cardCode: "22130", lines: ["22130:A:1", "22130:A:2"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "archery", amount: { count: CAPTIVES, plus: 1 }, until: "whileSourceInPlay", target: "self" }] },
   { id: "22130:constant:2", cardCode: "22130", lines: ["22130:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { count: CAPTIVES, plus: 1 }, until: "whileSourceInPlay", target: "self" }] },
   { id: "22130:travel:1", cardCode: "22130", lines: ["22130:A:3"], timing: "travel", instructions: [{ verb: "RevealEncounter", who: "firstPlayer" }] },

@@ -57,8 +57,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     { id: "902502:forced:1", cardCode: "902502", lines: ["902502:A:1"], timing: "forced", ...DESTROYS_A_CHARACTER, instructions: [{ verb: "Pick", pick: MINE }, { verb: "LoseControlOfLocation", card: "picked" }] },
     { id: "902502:shadow:1", cardCode: "902502", lines: ["902502:A:2"], timing: "shadow", instructions: SHADOW_RETURN_ONE },
 
-    // 902503 Haradrim Warrior. A:1 and A:2: Archery X, X the locations the first player controls, read live. A:3: after it engages a player it gets +X Attack and +X Defense until the end of the round, X read live. A:4 (Shadow): 1 damage to the defending character (none when undefended).
+    // 902503 Haradrim Warrior. A:1 and A:2: Archery X and a Threat of X, X the locations the first player controls, read live. A:3: after it engages a player it gets +X Attack and +X Defense until the end of the round, X read live. A:4 (Shadow): 1 damage to the defending character (none when undefended).
     { id: "902503:constant:1", cardCode: "902503", lines: ["902503:A:1", "902503:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "archery", amount: FIRST_COUNT, until: "whileSourceInPlay", target: "self" }] },
+    { id: "902503:constant:2", cardCode: "902503", lines: ["902503:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: FIRST_COUNT, until: "whileSourceInPlay", target: "self" }] },
     {
       id: "902503:forced:1",
       cardCode: "902503",

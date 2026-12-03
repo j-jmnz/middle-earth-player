@@ -400,6 +400,8 @@ Scenario piles that place cards with no record (quest: 07059 Fight at the Fords;
   902805:constant:1: Constant (record also names 902805:A:2)
     only if this card is in the staging area
     - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat engagementCost minus the cards in your hand, while this card is in play
+  902805:constant:2: Constant
+    - this card: stat threat the cards in your hand, while this card is in play
 
 902805:A:2 (front): While Western Shore is in the staging area, each enemy gets -X engagement cost.
   902805:constant:1: Constant (record also names 902805:A:1)
@@ -451,4 +453,4 @@ Scenario piles that place cards with no record (quest: 07059 Fight at the Fords;
     who acts: the acting player is the defending player (the player the attack is against)
     - the acting player assigns the cards in your hand damage among the character (you control), one at a time
 
-(rendered pieces: 235 by template, 0 as JSON)
+(rendered pieces: 238 by template, 0 as JSON)

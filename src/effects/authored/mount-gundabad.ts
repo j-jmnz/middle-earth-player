@@ -274,9 +274,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     // 19124 Throat of the Mountain (Caves deck, unique). Response: when it is explored the players search the quest deck for a quest card, make it the current main quest and flip it over; the quest deck is shuffled.
     { id: "19124:response:1", cardCode: "19124", lines: ["19124:A:1"], timing: "response", trigger: "leftPlay", subject: "self", condition: { kind: "subjectExplored" }, instructions: [{ verb: "SearchQuestDeck" }] },
 
-    // 19125 Dagnir (Indestructible and Immune to player card effects are keywords). X is 1 more than the number of quest cards in the victory display: she takes at most X damage each round from effects other than a quest card's (a quest card's damage is neither held to the cap nor counted
+    // 19125 Dagnir (Indestructible and Immune to player card effects are keywords). X, her Threat, is 1 more than the number of quest cards in the victory display: she takes at most X damage each round from effects other than a quest card's (a quest card's damage is neither held to the cap nor counted
     // against it). With 5 or more quest cards in the victory display she cannot leave the staging area and is considered engaged with each player, as the Watcher in the Water is.
-    { id: "19125:constant:3", cardCode: "19125", lines: ["19125:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X, until: "whileSourceInPlay", target: "self" }] },
     {
       id: "19125:constant:1",
       cardCode: "19125",
@@ -296,6 +295,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
         { verb: "ModifyStat", stat: "attackableByAny", amount: 1, until: "whileSourceInPlay", target: "self" },
       ],
     },
+    { id: "19125:constant:3", cardCode: "19125", lines: ["19125:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X, until: "whileSourceInPlay", target: "self" }] },
 
     // 19126 Guardian of Gundabad. +2 Defense with 3 or more quest cards in the victory display. Shadow: the attacker gets +2 Defense until the end of the phase.
     { id: "19126:constant:1", cardCode: "19126", lines: ["19126:A:1"], timing: "constant", condition: AT_LEAST_QUESTS(3), instructions: [{ verb: "ModifyStat", stat: "defense", amount: 2, until: "whileSourceInPlay", target: "self" }] },

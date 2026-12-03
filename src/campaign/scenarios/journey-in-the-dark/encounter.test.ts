@@ -156,13 +156,15 @@ describe("Moria Archer (142049:A:2, A:3)", () => {
     const table = make({ heroes: [SPIRIT_MERRY, "strong"], threat: 20 });
     const merry = first(table.state, SPIRIT_MERRY);
     const strong = first(table.state, "strong");
-    // The When Revealed resolves first (its damage on the strong hero), then the Response is offered.
-    const revealed = finish({ state: revealFromTop(table.state, table.ctx, "142049", []).state, steps: [] }, table.ctx, () => strong);
+    // The Response is offered as the card is revealed, before its When Revealed deals any damage.
+    const revealed = revealFromTop(table.state, table.ctx, "142049", []);
     const offer = legalIntents(revealed.state, table.ctx).find((intent) => intent.type === "Trigger" && intent.effectId === "10001:response:1");
     expect(offer).toBeDefined();
+    expect(revealed.state.cards[strong]?.damage ?? 0).toBe(0);
     // Merry's pack has no entry in data/printed yet, so the cause check skips its line (sendUnledgered).
-    const run = sendUnledgered(revealed, offer as PlayerIntent, table.ctx);
+    const run = finish(sendUnledgered({ state: revealed.state, steps: [] }, offer as PlayerIntent, table.ctx), table.ctx, () => strong);
     expect(run.state.cards[merry]?.exhausted).toBe(true);
+    expect(run.state.cards[strong]?.damage).toBe(1);
     expect(run.state.seats[0]?.threat).toBe(19);
   });
 });

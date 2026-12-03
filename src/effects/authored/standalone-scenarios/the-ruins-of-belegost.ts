@@ -213,8 +213,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies([
   ...lootCards(GEM),
   { id: "50614:action:1", cardCode: GEM, lines: ["50614:A:3"], timing: "action", cost: { kind: "exhaustSelf" }, instructions: [{ verb: "Pick", pick: { type: "player", control: "any" } }, { verb: "LowerThreat", amount: 1, who: "picked" }] },
 
-  // 50615 Naurlhûg. Immune to player card effects and cannot take damage (until the Lair is in the victory display, 50607:B:1). X is the resources on Stalking the Ruins: when it makes an attack the defending player assigns X damage among the characters he controls.
-  { id: "50615:constant:2", cardCode: NAURLHUG, lines: ["50615:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: RESOURCES_ON_STALKING, until: "whileSourceInPlay", target: "self" }] },
+  // 50615 Naurlhûg. Immune to player card effects and cannot take damage (until the Lair is in the victory display, 50607:B:1). X, its Threat, is the resources on Stalking the Ruins: when it makes an attack the defending player assigns X damage among the characters he controls.
   {
     id: "50615:constant:1",
     cardCode: NAURLHUG,
@@ -231,6 +230,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies([
     subject: "self",
     instructions: [{ verb: "AssignDamage", amount: RESOURCES_ON_STALKING, pick: { type: "character", control: "you" } }],
   },
+  { id: "50615:constant:2", cardCode: NAURLHUG, lines: ["50615:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: RESOURCES_ON_STALKING, until: "whileSourceInPlay", target: "self" }] },
 
   // 50616 Lurker of the Depths. Cannot have attachments (template). Cannot be engaged or take more than 4 damage each round; in the staging area it is considered engaged with each player.
   { id: "50616:constant:2", cardCode: LURKER, lines: ["50616:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotBeEngaged", amount: 1, until: "whileSourceInPlay", target: "self" }, { verb: "ModifyStat", stat: "damageCap", amount: 4, until: "whileSourceInPlay", target: "self" }] },

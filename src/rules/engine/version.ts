@@ -222,8 +222,8 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 69, scenarios: ["danger-in-dorwinion"], note: "Bribes counts the Threat the explored location had in play, so City Forum's Threat for each resource counts." },
   {
     version: 70,
-    scenarios: ["journey-in-the-dark", "breaking-of-the-fellowship", "mount-gundabad", "the-ruins-of-belegost", "attack-on-dol-guldur", "race-across-harad", "the-temple-of-doom", "the-land-of-sorrow", "the-fortress-of-nurn"],
-    note: "An enemy or location that prints a Threat of X, like Moria Archer, Uruk-hai Archer, Host of Dol Guldur, Thane Ulchor or Watch Tower, has that Threat in the staging area, where it counted 0 before.",
+    scenarios: ["journey-in-the-dark", "breaking-of-the-fellowship", "mount-gundabad", "the-ruins-of-belegost", "attack-on-dol-guldur", "race-across-harad", "the-temple-of-doom", "the-land-of-sorrow", "the-fortress-of-nurn", "into-the-pit", "assault-on-osgiliath", "the-fords-of-isen"],
+    note: "An enemy or location that prints a Threat of X, like Moria Archer, Uruk-hai Archer, Host of Dol Guldur, Thane Ulchor, Watch Tower or the Nightmare Haradrim Warrior, has that Threat in the staging area, where it counted 0 before.",
   },
   { version: 70, scenarios: "all", note: "A Response to an encounter card just revealed, like Merry's, reads the card's Threat with its constant effects already applied." },
 ];

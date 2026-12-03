@@ -309,9 +309,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "50912:forced:1", cardCode: "50912", lines: ["50912:A:2"], timing: "forced", trigger: "attacks", subject: "self", instructions: [{ verb: "DiscardUntil", type: "enemy" }, { verb: "MoveEncounterCard", to: "engaged", when: { kind: "matches", card: "picked", pick: { type: "enemy", control: "any" }, inPlay: false } }] },
   { id: "50913:forced:1", cardCode: "50913", lines: ["50913:A:2"], timing: "forced", trigger: "attacks", subject: "self", instructions: [{ verb: "Pick", pick: ALLY_YOU }, { verb: "Discard", target: { kind: "picked" } }] },
 
-  // 50914 Host of Dol Guldur: Archery X with X the number of players; at the end of the encounter phase in the staging area, X progress comes off the main quest.
+  // 50914 Host of Dol Guldur: Archery X and a Threat of X, X the number of players; at the end of the encounter phase in the staging area, X progress comes off the main quest.
   { id: "50914:constant:1", cardCode: "50914", lines: ["50914:A:1", "50914:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "archeryPlayers", amount: 1, until: "whileSourceInPlay" }] },
-  { id: "50914:constant:3", cardCode: "50914", lines: ["50914:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { players: true }, until: "whileSourceInPlay", target: "self" }] },
   { id: "50914:constant:2", cardCode: "50914", lines: ["50914:A:3"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotHaveAttachments", amount: 1, until: "whileSourceInPlay" }] },
   {
     id: "50914:forced:1",
@@ -322,6 +321,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     condition: { kind: "all", conditions: [{ kind: "phase", is: "Encounter" }, { kind: "sourceIn", zone: "staging" }] },
     instructions: [{ verb: "RemoveProgressFromQuest", amount: { players: true } }],
   },
+  { id: "50914:constant:3", cardCode: "50914", lines: ["50914:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { players: true }, until: "whileSourceInPlay", target: "self" }] },
 
   // 50915 Mirkwood Olog-hai: 1 progress for each excess point of damage when it destroys a character (reading 17); the Shadow effect is a choice for the defending player.
   destroysCharacter("50915", "50915:A:1", [{ verb: "RemoveProgressFromQuest", amount: { excessOf: "subject" } }]),

@@ -25,11 +25,11 @@ Scenario piles that place cards with no record (quest: 21080 The Forgotten Templ
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 21054:A:2 (front): X is 1 more than the number of quest stages in the victory display. Cannot be engaged unless X is equal to 5.
-  21054:constant:2: Constant
-    - this card: stat threat the number of card (any player controls) in the victory display, of card type quest + 1, while this card is in play
   21054:constant:1: Constant
     only if any of: (the number of card (any player controls) in the victory display, of card type quest is less than 4) or (4 is less than the number of card (any player controls) in the victory display, of card type quest)
     - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+  21054:constant:2: Constant
+    - this card: stat threat the number of card (any player controls) in the victory display, of card type quest + 1, while this card is in play
 
 21054:A:3 (front): Forced: When Thane Ulchor attacks and destroys a character, place 1 damage token on Tribute to Mordor.
   21054:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))

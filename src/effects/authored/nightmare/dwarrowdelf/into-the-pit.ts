@@ -71,8 +71,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     { id: "901005:constant:1", cardCode: "901005", lines: ["901005:A:2"], timing: "constant", condition: TORCH_IN_PLAY, instructions: [{ verb: "ModifyStat", stat: "noEngagementChecks", amount: 1, until: "whileSourceInPlay", target: "self" }] },
     { id: "901005:shadow:1", cardCode: "901005", lines: ["901005:A:3"], timing: "shadow", instructions: [{ verb: "ShuffleSelfIntoEncounterDeck" }] },
 
-    // 901006 Twisting Shadows: X, its quest points, is the Dark locations in play (the staging area and the active location). When Revealed it removes the progress from each; the Shadow adds 1 Attack for each.
+    // 901006 Twisting Shadows: X, its Threat and its quest points, is the Dark locations in play (the staging area and the active location). When Revealed it removes the progress from each; the Shadow adds 1 Attack for each.
     { id: "901006:constant:1", cardCode: "901006", lines: ["901006:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "questPoints", amount: DARK_LOCATIONS_IN_PLAY, until: "whileSourceInPlay", target: "self" }] },
+    { id: "901006:constant:2", cardCode: "901006", lines: ["901006:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: DARK_LOCATIONS_IN_PLAY, until: "whileSourceInPlay", target: "self" }] },
     { id: "901006:whenRevealed:1", cardCode: "901006", lines: ["901006:A:2"], timing: "whenRevealed", instructions: [{ verb: "RemoveAllProgress", pick: DARK_LOCATION }] },
     { id: "901006:shadow:1", cardCode: "901006", lines: ["901006:A:3"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: DARK_LOCATIONS_IN_PLAY, until: "endOfAttack", target: "attacker" }] },
 

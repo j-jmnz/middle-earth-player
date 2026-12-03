@@ -33,8 +33,9 @@ const ROWS: readonly Row[] = [
   { line: "902502:A:1", name: "Forced: after it destroys a character, the character's controller returns a location he controls to the staging area", layout: { controlled: [WEST], play: ["ally"] }, act: [attack("902502"), defend("ally")], expect: [zone("ally", "discard"), zone(WEST, "staging")] },
   { line: "902502:A:2", name: "Shadow: when the attack destroys a character, the defending player returns a location he controls to the staging area", layout: { controlled: [WEST], play: ["ally"] }, act: [attack("902503", { shadow: "902502" }), defend("ally")], expect: [zone("ally", "discard"), zone(WEST, "staging")] },
 
-  // 902503 Haradrim Warrior. A:1: Archery X, X the locations the first player controls (2). A:3: after it engages a player it gets +X Attack and +X Defense until the end of the round (Attack 3, Defense 3, X 2). A:4 (Shadow): 1 damage to the defending character (f3 1 + 0 - 2 deals none itself).
+  // 902503 Haradrim Warrior. A:1, A:2: Archery X and a Threat of X, X the locations the first player controls (2). A:3: after it engages a player it gets +X Attack and +X Defense until the end of the round (Attack 3, Defense 3, X 2). A:4 (Shadow): 1 damage to the defending character (f3 1 + 0 - 2 deals none itself).
   { line: "902503:A:1", name: "its Archery is the number of locations the first player controls", layout: { controlled: [WEST, EAST], staging: ["902503"] }, act: [], expect: stat("902503", "archery", 2) },
+  { line: "902503:A:2", name: "its Threat is X, the number of locations the first player controls (902503:constant:2)", layout: { controlled: [WEST, EAST], staging: ["902503"] }, act: [], expect: stat("902503", "threat", 2) },
   { line: "902503:A:3", name: "Forced: after it engages a player it gets +X Attack and +X Defense until the end of the round", layout: { controlled: [WEST, EAST], engaged: ["902503"] }, act: announce("engaged", "902503"), expect: [stat("902503", "attack", 5), stat("902503", "defense", 5)] },
   { line: "902503:A:4", name: "Shadow: 1 damage is dealt to the defending character", layout: {}, act: attack("f3", { shadow: "902503" }), expect: damageOn("dh1", 1) },
 
