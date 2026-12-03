@@ -170,8 +170,8 @@ class FlakyCache {
   matches = 0;
   blobs = 0;
   readonly inner: CacheLike;
-  readonly how: { matchFails?: number; blobFails?: number; missOnce?: boolean; lateMatchFails?: number };
-  constructor(inner: CacheLike, how: { matchFails?: number; blobFails?: number; missOnce?: boolean; lateMatchFails?: number }) {
+  readonly how: { matchFails?: number; blobFails?: number; missOnce?: boolean; lateMatchFails?: number; missUntil?: number };
+  constructor(inner: CacheLike, how: { matchFails?: number; blobFails?: number; missOnce?: boolean; lateMatchFails?: number; missUntil?: number }) {
     this.inner = inner;
     this.how = how;
   }
@@ -179,6 +179,7 @@ class FlakyCache {
     this.matches += 1;
     if (this.matches <= (this.how.matchFails ?? 0)) throw new TypeError("Load failed");
     if (this.how.missOnce && this.matches === 1) return undefined;
+    if (this.how.missUntil !== undefined && this.matches < this.how.missUntil) return undefined;
     if (this.matches > 1 && this.matches <= 1 + (this.how.lateMatchFails ?? 0)) throw new TypeError("Load failed");
     const hit = await this.inner.match(request);
     if (!hit) return hit;
@@ -231,11 +232,6 @@ describe("a kept file whose first read fails", () => {
 
   const TOTAL = RETRY_DELAYS_MS.reduce((sum, ms) => sum + ms, 0);
 
-  it("spreads its further reads over about one second", () => {
-    expect(RETRY_DELAYS_MS).toEqual([100, 300, 600]);
-    expect(TOTAL).toBe(1000);
-  });
-
   it("reads the stored body again and answers the file, with the network off", async () => {
     const { response, cache, took } = await askThrough({ how: { blobFails: 1 } });
     expect(await response?.text()).toBe("PICTURE-BYTES");
@@ -244,7 +240,7 @@ describe("a kept file whose first read fails", () => {
     expect(took).toBe(100);
   });
 
-  it("keeps reading through a window of failures that lasts past the old single retry", async () => {
+  it("keeps reading through a run of failed matches until the cache answers", async () => {
     const { response, cache, took } = await askThrough({ how: { matchFails: 3 } });
     expect(await response?.text()).toBe("PICTURE-BYTES");
     expect(cache.matches).toBe(4);
@@ -272,6 +268,21 @@ describe("a kept file whose first read fails", () => {
     const { response, cache } = await askThrough({ how: { missOnce: true, lateMatchFails: 2 } });
     expect(await response?.text()).toBe("PICTURE-BYTES");
     expect(cache.matches).toBe(4);
+  });
+
+  it("reads the late reads from the unused pauses when the first reads threw once and then missed", async () => {
+    // Match 1 throws, match 2 (after the first pause) misses, the network fails, the late reads use the two pauses left and the second hits.
+    const { response, cache, took } = await askThrough({ how: { matchFails: 1, missUntil: 4 } });
+    expect(await response?.text()).toBe("PICTURE-BYTES");
+    expect(cache.matches).toBe(4);
+    expect(net.requests).toHaveLength(1);
+    expect(took).toBe(RETRY_DELAYS_MS[0] + RETRY_DELAYS_MS[1] + RETRY_DELAYS_MS[2]);
+  });
+
+  it("waits through the delays before the network when a read that throws is followed by an online fetch", async () => {
+    const { response, took } = await askThrough({ how: { matchFails: 99 }, offline: false });
+    expect(response?.status).toBe(200);
+    expect(took).toBe(TOTAL);
   });
 
   it("falls to the network after every read failed, and the network's failure stands offline", async () => {

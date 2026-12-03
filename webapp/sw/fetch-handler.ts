@@ -43,8 +43,8 @@ const urlOf = (deps: WorkerDeps, key: string) => `${deps.origin}/${key}`;
 const filling = new Set<string>();
 
 /**
- * The pauses before each further read of a kept file, on the paths where a read already failed or the network already failed while offline: about one second in all. WebKit's Cache API is served by
- * another process, and for a moment after the network goes off (Playwright's switch; a real tab that loses its connection) a read or a `respondWith` has failed that worked half a second later; 150 ms was not enough.
+ * The pauses before each further read of a kept file, on the paths where a read already failed or the network already failed while offline. WebKit's Cache API is served by another process, and for a moment
+ * after the network goes off (Playwright's switch; a real tab that loses its connection) a read or a `respondWith` can fail where the same read works a moment later.
  */
 export const RETRY_DELAYS_MS = [100, 300, 600] as const;
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
