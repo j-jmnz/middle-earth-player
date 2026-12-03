@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { BACKGROUND_FILL_LIMIT, BOOKLET_FILL_LIMIT, fillLimitOf, keepWhole, respondTo } from "./fetch-handler.ts";
+import type { CacheLike } from "./store.ts";
 import { config, FakeCaches, network, ORIGIN } from "./test-kit.ts";
 import { stored } from "./answer.ts";
 
@@ -161,5 +162,95 @@ describe("the large files", () => {
   it("answers a miss with a network error when offline, as the page would have it without a worker", async () => {
     net.offline = true;
     await expect(ask(`/${PICTURE}`)).rejects.toThrow();
+  });
+});
+
+// A cache whose reads fail the way Safari's did ("Load failed" for a file that was there): the first `failures` reads of the stored body reject, or the first matches throw.
+class FlakyCache {
+  matches = 0;
+  blobs = 0;
+  readonly inner: CacheLike;
+  readonly how: { matchFails?: number; blobFails?: number; missOnce?: boolean };
+  constructor(inner: CacheLike, how: { matchFails?: number; blobFails?: number; missOnce?: boolean }) {
+    this.inner = inner;
+    this.how = how;
+  }
+  async match(request: string): Promise<Response | undefined> {
+    this.matches += 1;
+    if (this.matches <= (this.how.matchFails ?? 0)) throw new TypeError("Load failed");
+    if (this.how.missOnce && this.matches === 1) return undefined;
+    const hit = await this.inner.match(request);
+    if (!hit) return hit;
+    const flaky = this;
+    return new Proxy(hit, {
+      get(target, name) {
+        if (name === "blob") {
+          return async () => {
+            flaky.blobs += 1;
+            if (flaky.blobs <= (flaky.how.blobFails ?? 0)) throw new TypeError("Load failed");
+            return target.blob();
+          };
+        }
+        const value = Reflect.get(target, name, target) as unknown;
+        return typeof value === "function" ? (value as () => unknown).bind(target) : value;
+      },
+    });
+  }
+  put = (request: string, response: Response) => this.inner.put(request, response);
+  delete = (request: string) => this.inner.delete(request);
+  keys = () => this.inner.keys();
+}
+
+describe("a kept file whose first read fails", () => {
+  async function askThrough(flaky: { how: ConstructorParameters<typeof FlakyCache>[1]; offline?: boolean; path?: string; init?: RequestInit }): Promise<{ response: Response | undefined; cache: FlakyCache; failure: unknown }> {
+    const path = flaky.path ?? `/${PICTURE}`;
+    await (await caches.open(FILES)).put(`${ORIGIN}${path}`, stored(new Blob(["PICTURE-BYTES"]), "image/jpeg"));
+    const cache = new FlakyCache(await caches.open(FILES), flaky.how);
+    const through = { open: async () => cache, keys: async () => [FILES], delete: async () => true };
+    net.offline = flaky.offline ?? true;
+    let failure: unknown;
+    let response: Response | undefined;
+    try {
+      response = await respondTo(new Request(`${ORIGIN}${path}`, flaky.init), config(), { caches: through, fetch: net.fetch, origin: ORIGIN }, (promise) => work.push(promise))!;
+    } catch (error) {
+      failure = error;
+    }
+    return { response, cache, failure };
+  }
+
+  it("reads the stored body once more and answers the file, with the network off", async () => {
+    const { response, cache } = await askThrough({ how: { blobFails: 1 } });
+    expect(await response?.text()).toBe("PICTURE-BYTES");
+    expect(cache.blobs).toBe(2);
+    expect(net.requests).toEqual([]);
+  });
+
+  it("does the same for a range and for a match that throws", async () => {
+    const part = await askThrough({ how: { matchFails: 1 }, init: { headers: { range: "bytes=0-6" } } });
+    expect(part.response?.status).toBe(206);
+    expect(await part.response?.text()).toBe("PICTURE");
+    expect(net.requests).toEqual([]);
+  });
+
+  it("reads the cache again after the network failed when the first match missed, and answers the file", async () => {
+    const { response, cache } = await askThrough({ how: { missOnce: true } });
+    expect(await response?.text()).toBe("PICTURE-BYTES");
+    expect(cache.matches).toBe(2);
+    expect(net.requests).toHaveLength(1);
+    expect(work).toEqual([]);
+  });
+
+  it("falls to the network after a second failed read, and the network's failure stands offline", async () => {
+    const { failure, cache } = await askThrough({ how: { blobFails: 5 } });
+    expect(failure).toBeInstanceOf(TypeError);
+    expect(cache.blobs).toBe(4);
+    expect(net.requests).toHaveLength(1);
+  });
+
+  it("answers a file the cache never held from the network online, with no wait for a retry", async () => {
+    const started = Date.now();
+    const response = await ask(`/${LOOP}`);
+    expect(await response?.text()).toBe("0123456789");
+    expect(Date.now() - started).toBeLessThan(100);
   });
 });
