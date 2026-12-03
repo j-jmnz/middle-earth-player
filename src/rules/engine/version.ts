@@ -225,7 +225,8 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
     scenarios: ["journey-in-the-dark", "breaking-of-the-fellowship", "mount-gundabad", "the-ruins-of-belegost", "attack-on-dol-guldur", "race-across-harad", "the-temple-of-doom", "the-land-of-sorrow", "the-fortress-of-nurn", "into-the-pit", "assault-on-osgiliath", "the-fords-of-isen"],
     note: "An enemy or location that prints a Threat of X, like Moria Archer, Uruk-hai Archer, Host of Dol Guldur, Thane Ulchor, Watch Tower or the Nightmare Haradrim Warrior, has that Threat in the staging area, where it counted 0 before.",
   },
-  { version: 70, scenarios: "all", note: "A Response to an encounter card just revealed, like Merry's, reads the card's Threat with its constant effects already applied." },  {
+  { version: 70, scenarios: "all", note: "A Response to an encounter card just revealed, like Merry's, reads the card's Threat with its constant effects already applied." },
+  {
     version: 71,
     scenarios: ["a-shadow-of-the-past", "a-knife-in-the-dark", "flight-to-the-ford", "the-ring-goes-south", "journey-in-the-dark", "breaking-of-the-fellowship"],
     note: "Gandalf's Delay plays its Fellowship of the Ring Saga Expansion text: each player draws a full starting hand of 6, and no player draws in the resource phase of the first round.",

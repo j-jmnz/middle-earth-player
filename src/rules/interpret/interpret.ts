@@ -181,7 +181,10 @@ function runTwinned(state: ScenarioState, instruction: Instruction, focus: Focus
 
 // Setup (rr.setup step 5) and a mulligan (rr.mulligan) draw the opening hand.
 export function drawOpeningHand(state: ScenarioState, seat: number, steps: EngineStep[], ctx: ReduceContext, cause: Cause = ruleCause("rr.setup")): ScenarioState {
-  return drawMany(state, seat, 6, steps, cause, ctx, false, false, true);
+  let next = state;
+  const count = Math.max(0, 6 - state.openingHandReduction);
+  next = drawMany(next, seat, count, steps, cause, ctx, false, false, true);
+  return next;
 }
 
 // A draw of `count` cards: one draw action, which Iron Shackles on the deck replaces as a whole (families/dungeon/deck.ts).

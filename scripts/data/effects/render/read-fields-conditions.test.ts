@@ -20,6 +20,7 @@ describe("effects render read fields, conditions", () => {
     attackedThisPhase: [{ kind: "attackedThisPhase", name: "A Card" }],
     phase: [{ kind: "phase", is: "combat" }],
     phaseEnded: [{ kind: "phaseEnded", is: "Quest" }],
+    round: [{ kind: "round", is: 1 }],
     hasEngaged: [{ kind: "hasEngaged", trait: "Orc" }],
     exhausted: [{ kind: "exhausted", code: "12345", is: true }],
     exhaustedNamed: [{ kind: "exhaustedNamed", name: "The One Ring", is: true }],

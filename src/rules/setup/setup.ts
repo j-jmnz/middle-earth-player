@@ -17,7 +17,7 @@ import type { PileZone } from "../core/piles.ts";
 import { printedOf } from "../core/printed.ts";
 import { shuffleIds } from "../core/seed.ts";
 import { modeAddsEasyResource, modeCardSetup, placeModeCard } from "./mode-card.ts";
-import { searchSetup } from "./search.ts";
+import { handSetup, searchSetup } from "./search.ts";
 import { attachPending } from "../families/angmar/burdens.ts";
 import { nightmareDuringSetup, nightmareSetup } from "../families/nightmare/setup.ts";
 import { blankScenario, livingSeats, updateCard, withMode, withSeat, withThreat, type ScenarioState } from "../core/state.ts";
@@ -199,6 +199,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
   }
   const quiet: EngineStep[] = [];
   state = searchSetup(state, "player", ctx, quiet);
+  state = handSetup(state, ctx, quiet);
   // A player Setup that fires right after the heroes are placed and may ask (The One Ring, vom.the-one-ring) resolves before the hands are drawn.
   const waiting = pushDue(withMode(state, "openingHands"), "Setup", "beforeOpeningHand", quiet);
   if (waiting.stack.length > 0) return { ...waiting, undo: snapshotOf(waiting) };

@@ -238,6 +238,8 @@ export function runExtraVerb(
       const fromShadow = state.cards[focus.sourceId]?.zone === "shadow";
       return updateCard(moveCard(state, focus.sourceId, { zone: "play", seat }), focus.sourceId, { face: "up", exhausted: false, ...(fromShadow ? { host: null } : {}) });
     }
+    case "ReduceOpeningHand":
+      return { ...state, openingHandReduction: state.openingHandReduction + instruction.amount };
     case "TransferHost":
       return transferHost(state, focus, seatFor(state, instruction.who, focus.seat), steps);
     case "WinGame":

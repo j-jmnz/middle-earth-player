@@ -1900,7 +1900,7 @@
    ],
    "inert": [],
    "misprints": [],
-   "readBy": "Claude Code, read from the scan image",
+   "readBy": "Claude Code, read from the scan image; line 2 is the MEC109 erratum, not the scan's wording (basis)",
    "confirmedBy": "sources",
    "basis": [
     "Scan: the Black Riders printing (c) 2013, card 78, which Hall of Beorn also serves as its MEC109 #46 image (byte-identical sha256) and DragnCards as an independent file; all three read 'Each player draws 1 less card in his starting hand.' No picture of the MEC109 printing was found online.",

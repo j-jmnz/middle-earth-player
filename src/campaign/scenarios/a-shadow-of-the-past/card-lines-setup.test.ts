@@ -142,6 +142,7 @@ describe("141078 Gandalf's Delay", () => {
 
   it("141078:A:2 the draw cards step of round 2 is not skipped", () => {
     const first = kept(EFFECTS, 1);
+    // The next round begins at once: the rest of round 1 changes no hand here, and the begin of a round is where the engine counts the round up and draws.
     const second = settle({ ...withMode(first, "beginRound"), window: null }, ctx, []);
     expect(second.round).toBe(2);
     expect(second.phase).toBe("Resource");

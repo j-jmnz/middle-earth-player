@@ -3,6 +3,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../../effects/index.ts";
+import type { Effect } from "../../../catalog/boundary.ts";
 import { encounterCodes } from "../../../catalog/scenario-data.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { byCode, expectOk } from "../../../rules/core/test-fixture.ts";
@@ -51,11 +52,12 @@ function afterThree(): CampaignLog {
   };
 }
 
-function dealt(): ScenarioState {
-  const plan = checklist({ log: afterThree(), scenario: south, seats: [{ heroes: [FRODO, SAM], deck: DECK }], effects: EFFECTS, cards: ctx.cards, choices: ["142013"] });
+function dealt(effects: readonly Effect[] = EFFECTS): ScenarioState {
+  const plan = checklist({ log: afterThree(), scenario: south, seats: [{ heroes: [FRODO, SAM], deck: DECK }], effects, cards: ctx.cards, choices: ["142013"] });
   if (!plan.ok) throw new Error(JSON.stringify(plan));
-  const start = buildStart({ campaign, scenario: south, seatCount: 1, seed: 5, threatModifier: plan.threatModifier, seats: plan.seats, effects: EFFECTS, poolEncounterCards: plan.poolEncounterCards, mode: "campaign" });
-  return expectOk(reduce(startScenario(start, ctx), { type: "Keep" }, ctx)).state;
+  const start = buildStart({ campaign, scenario: south, seatCount: 1, seed: 5, threatModifier: plan.threatModifier, seats: plan.seats, effects, poolEncounterCards: plan.poolEncounterCards, mode: "campaign" });
+  const at = { ...ctx, effects };
+  return expectOk(reduce(startScenario(start, at), { type: "Keep" }, at)).state;
 }
 
 describe("the campaign across scenarios 3 and 4", () => {
@@ -100,6 +102,16 @@ describe("the campaign across scenarios 3 and 4", () => {
     expect(started.encounterDeck.length + started.staging.length).toBe(base + 3);
     // 142019 has nothing to do while the scenario is played: it is not in the game.
     expect(Object.values(started.cards).some((card) => card.zone === "campaign")).toBe(false);
+  });
+
+  // Gandalf's Delay comes from the pool through the encounter deck and the Setup search, after the hands are drawn: the draw cards step of round 1 is still
+  // skipped (141078:A:2; docs/scenarios/fellowship-of-the-ring.md, Gandalf's Delay).
+  it("141078:A:2 the earned Gandalf's Delay skips the draw of round 1", () => {
+    const started = dealt();
+    expect(started.round).toBe(1);
+    expect(started.phase).toBe("Resource");
+    const drawn = dealt(EFFECTS.filter((effect) => effect.id !== "141078:constant:1"));
+    expect(drawn.seats[0]?.hand.length).toBe((started.seats[0]?.hand.length ?? 0) + 1);
   });
 
   it("a win with Lust for the Ring attached to a hero records it as earned, on that hero; with it anywhere else, nothing", () => {
