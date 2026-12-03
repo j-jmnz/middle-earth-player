@@ -32,8 +32,10 @@ runs:
         path: ${{ steps.store.outputs.path }}
         key: ${{ steps.key.outputs.key }}
         restore-keys: ${{ steps.key.outputs.prefix }}
+    # A composite action's step has no `timeout-minutes` and `timeout` is not on every runner, so a script of ours stops a stuck install (a macOS install once sat for 38 minutes in silence and held the
+    # release) after ten minutes, which a re-run of the job can then try again (docs/releasing.md, Troubleshooting).
     - shell: bash
-      run: pnpm install --frozen-lockfile
+      run: node .github/scripts/with-timeout.mjs 10 pnpm install --frozen-lockfile
     # An entry restored from an older lockfile holds packages this one no longer uses; they are pruned before it is saved.
     - if: steps.restore.outputs.cache-hit != 'true'
       shell: bash

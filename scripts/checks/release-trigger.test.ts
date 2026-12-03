@@ -119,6 +119,17 @@ describe("release.yml desktop jobs", () => {
     expect(desktop).toContain("actions: read");
   });
 
+  // docs/releasing.md, Troubleshooting: a stuck install fails after ten minutes and can be run again, and on a desktop leg Electron's download is a step with a limit of its own.
+  it("limits the install, and the Electron download of a desktop leg", () => {
+    const action = readFileSync(path.join(ROOT, ".github", "actions", "install", "action.yml"), "utf8");
+    expect(action).toContain("run: node .github/scripts/with-timeout.mjs 10 pnpm install --frozen-lockfile");
+    expect(action.match(/pnpm install/g)).toHaveLength(1);
+    expect(readFileSync(path.join(GITHUB, "release.yml"), "utf8")).not.toContain("pnpm install");
+    const desktop = all.get("desktop") ?? "";
+    expect(desktop).toMatch(/uses: \.\/\.github\/actions\/install\n\s+env:\n\s+ELECTRON_SKIP_BINARY_DOWNLOAD: "1"/);
+    expect(desktop).toMatch(/name: Fetch the Electron binary\n\s+timeout-minutes: 10\n\s+run: node node_modules\/electron\/install\.js/);
+  });
+
   // GitHub lists an artifact before it can be downloaded: the wait script lets it settle between seeing the artifact and returning, so no job downloads in the same second.
   it("lets an artifact settle after the wait script first sees it", () => {
     const script = readFileSync(path.join(ROOT, ".github", "scripts", "wait-for-artifact.sh"), "utf8");
@@ -167,7 +178,8 @@ describe("release.yml desktop jobs", () => {
 
   it("downloads Electron's binary in the desktop job only", () => {
     for (const [name, body] of all) {
-      if (name === "desktop") expect(body).not.toContain("ELECTRON_SKIP_BINARY_DOWNLOAD");
+      // The desktop job has no job-wide skip: its install step skips it and the next step fetches it (below).
+      if (name === "desktop") expect(body).not.toMatch(/^ {6}ELECTRON_SKIP_BINARY_DOWNLOAD/m);
       else if (/(uses: \.\/\.github\/actions\/(install|pack-assets)|pnpm install)/.test(body)) expect(body, name).toContain('ELECTRON_SKIP_BINARY_DOWNLOAD: "1"');
     }
   });
