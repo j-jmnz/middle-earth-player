@@ -330,6 +330,8 @@ Scenario piles that place cards with no record (quest: 50601 Ruins of the First 
     - this card: stat cannotTakeDamage 1, while this card is in play
 
 50615:A:2 (front): X is the number of resources on Stalking the Ruins.
+  50615:constant:2: Constant
+    - this card: stat threat the resource tokens on card (any player controls) or in the staging area or the active location, named "Stalking the Ruins", while this card is in play
   50615:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card) (record also names 50615:A:3)
     who acts: the acting player is the defending player (the player the attack is against)
     - the acting player assigns the resource tokens on card (any player controls) or in the staging area or the active location, named "Stalking the Ruins" damage among the character (you control), one at a time
@@ -618,4 +620,4 @@ RECORD NAMING NO LINE OF THIS CARD (50621:A:2)
     - when the attack in progress ends:
       - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): return the attacking enemy to the staging area
 
-(rendered pieces: 362 by template, 0 as JSON)
+(rendered pieces: 366 by template, 0 as JSON)

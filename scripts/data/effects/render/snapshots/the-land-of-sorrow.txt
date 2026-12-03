@@ -207,6 +207,8 @@ Scenario piles that place cards with no record (quest: 22135 Slaves of the Dark 
   22130:constant:1: Constant (record also names 22130:A:1)
     only if this card is in the staging area
     - this card: stat archery the number of Captive ally (any player controls) + 1, while this card is in play
+  22130:constant:2: Constant
+    - this card: stat threat the number of Captive ally (any player controls) + 1, while this card is in play
 
 22130:A:3 (front): Travel: Reveal the top card of the encounter deck.
   22130:travel:1: Travel
@@ -325,4 +327,4 @@ Scenario piles that place cards with no record (quest: 22135 Slaves of the Dark 
     only if there is Warden enemy in play (in the staging area or engaged)
     - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
 
-(rendered pieces: 175 by template, 1 as JSON)
+(rendered pieces: 179 by template, 1 as JSON)

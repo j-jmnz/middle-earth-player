@@ -221,6 +221,8 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
 142070:A:2 (front): X is the number of players at this stage.
   142070:constant:1: Constant (record also names 142070:A:1)
     - this card: stat archeryPlayers 1, while this card is in play
+  142070:constant:2: Constant
+    - this card: stat threat the number of players at the acting player's staging area (every player before the areas are separate), while this card is in play
 
 142070:A:3 (front): When Revealed: Discard an ally you control.
   142070:whenRevealed:1: When revealed
@@ -608,4 +610,4 @@ Scenario piles that place cards with no record (quest: 142061 The Great River; q
     who acts: the acting player is the defending player (the player the attack is against)
     - the defender: stat cannotReady 1, until the end of the round
 
-(rendered pieces: 325 by template, 1 as JSON)
+(rendered pieces: 328 by template, 1 as JSON)

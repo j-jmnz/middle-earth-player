@@ -311,6 +311,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 50914 Host of Dol Guldur: Archery X with X the number of players; at the end of the encounter phase in the staging area, X progress comes off the main quest.
   { id: "50914:constant:1", cardCode: "50914", lines: ["50914:A:1", "50914:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "archeryPlayers", amount: 1, until: "whileSourceInPlay" }] },
+  { id: "50914:constant:3", cardCode: "50914", lines: ["50914:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { players: true }, until: "whileSourceInPlay", target: "self" }] },
   { id: "50914:constant:2", cardCode: "50914", lines: ["50914:A:3"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotHaveAttachments", amount: 1, until: "whileSourceInPlay" }] },
   {
     id: "50914:forced:1",

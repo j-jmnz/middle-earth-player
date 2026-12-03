@@ -52,6 +52,8 @@ Scenario piles that place cards with no record (setAside: 16063 Uruk Warg-rider;
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 17041:A:1 (front): X is the stage number of the main quest.
+  17041:constant:1: Constant
+    - this card: stat threat the stage number of the main quest (also while a side quest is the current quest), while this card is in play
   17041:forced:1: Forced after this location becomes the active location (heard about this card) (record also names 17041:A:2)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - each player assigns the stage number of the main quest (also while a side quest is the current quest) damage among the character (you control), one at a time
@@ -338,4 +340,4 @@ Scenario piles that place cards with no record (setAside: 16063 Uruk Warg-rider;
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players lose the game (The Orcs have caught you)
 
-(rendered pieces: 214 by template, 0 as JSON)
+(rendered pieces: 217 by template, 0 as JSON)

@@ -11,14 +11,18 @@ import { legalIntents, legalTargets } from "../../../rules/engine/legal.ts";
 import type { PlayerIntent } from "../../../rules/engine/reduce.ts";
 import { BALROG, CHAMBER, CHIEFTAIN, DOOM, fire, loadMoriaWorld, makeTable, runOne, settled, type MoriaLayout, type MoriaWorld } from "../../../../test/scenarios/journey-in-the-dark/scene.ts";
 import { codesOf } from "../../../../test/scenarios/a-shadow-of-the-past/scene.ts";
-import { first, type Run, send, start } from "../../../../test/harness/scene-kit.ts";
+import { finish, first, revealFromTop, type Run, send, start } from "../../../../test/harness/scene-kit.ts";
 import { spawn } from "../../../rules/core/zones.ts";
+import { sendUnledgered } from "../../../../test/harness/player-table.ts";
 
 let world: MoriaWorld;
 
 beforeAll(async () => {
   world = await loadMoriaWorld();
 }, 60_000);
+
+// The Spirit Merry hero, whose Response reads a revealed enemy's Threat.
+const SPIRIT_MERRY = "10001";
 
 const make = (layout: MoriaLayout = {}) => makeTable(world, layout);
 
@@ -140,6 +144,26 @@ describe("Moria Archer (142049:A:2, A:3)", () => {
     expect(after.cards[strong]?.damage).toBe(seats);
     // Another player's characters take none.
     expect(after.cards[table.merry ?? ""]?.damage ?? 0).toBe(0);
+  });
+
+  it.each([1, 2] as const)("has a Threat of X, X being the %i player(s) in the game", (seats) => {
+    const table = make({ seats, staging: ["142049"] });
+    expect(modifiedStat(table.state, table.state.cards[first(table.state, "142049")]!, "threat", table.ctx.cards)).toBe(seats);
+  });
+
+  // Issue #377: Merry (10001:A:1) reduces the threat by the revealed enemy's Threat, so the Response is offered for a Moria Archer.
+  it("lets Merry (10001:response:1) reduce the revealing player's threat by its Threat when it is revealed", () => {
+    const table = make({ heroes: [SPIRIT_MERRY, "strong"], threat: 20 });
+    const merry = first(table.state, SPIRIT_MERRY);
+    const strong = first(table.state, "strong");
+    // The When Revealed resolves first (its damage on the strong hero), then the Response is offered.
+    const revealed = finish({ state: revealFromTop(table.state, table.ctx, "142049", []).state, steps: [] }, table.ctx, () => strong);
+    const offer = legalIntents(revealed.state, table.ctx).find((intent) => intent.type === "Trigger" && intent.effectId === "10001:response:1");
+    expect(offer).toBeDefined();
+    // Merry's pack has no entry in data/printed yet, so the cause check skips its line (sendUnledgered).
+    const run = sendUnledgered(revealed, offer as PlayerIntent, table.ctx);
+    expect(run.state.cards[merry]?.exhausted).toBe(true);
+    expect(run.state.seats[0]?.threat).toBe(19);
   });
 });
 

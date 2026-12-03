@@ -35,7 +35,7 @@ export type MoriaWorld = { definition: ScenarioDefinition; cards: Map<string, Pr
 
 export async function loadMoriaWorld(): Promise<MoriaWorld> {
   const definition = scenarioDefinition(moria, campaign, EFFECTS);
-  const codes = [...new Set([...scenarioCards(moria).map((card) => card.code), ...moria.campaignPlaced, moria.campaignCard, FRODO, SAM, MERRY, RING, "141057"])];
+  const codes = [...new Set([...scenarioCards(moria).map((card) => card.code), ...moria.campaignPlaced, moria.campaignCard, FRODO, SAM, MERRY, RING, "141057", "10001"])];
   const cards = new Map(await loadPrinted(codes));
   addStandIns(cards, ["f0", "f3", "filler"]);
   cards.set("grunt", enemyCard("grunt", { threat: 1, engagementCost: 10, attack: 1, defense: 1, health: 20 }));

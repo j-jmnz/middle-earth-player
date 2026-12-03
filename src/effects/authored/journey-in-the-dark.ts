@@ -73,7 +73,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   {"id":"142048:whenRevealed:1","cardCode":"142048","lines":["142048:A:1"],"timing":"whenRevealed","instructions":[{"verb":"Choose","who":"actor","options":[{"id":"doom","instructions":[{"verb":"RemoveDamageFrom","code":DOOM,"amount":1}]},{"id":"reveal","instructions":[{"verb":"RevealEncounter"}]}]}]},
   {"id":"142048:shadow:1","cardCode":"142048","lines":["142048:A:2"],"timing":"shadow","instructions":[{"verb":"RaiseThreat","amount":{"count":{"type":"enemy","control":"any","engaged":"you"}},"who":"actor"}]},
 
-  // 142049 Moria Archer (Peril and Archery 2 are keywords). X is the number of players: the revealing player assigns X damage among their characters.
+  // 142049 Moria Archer (Peril and Archery 2 are keywords). X is the number of players: it is the Archer's printed Threat, and the revealing player assigns X damage among their characters.
+  {"id":"142049:constant:1","cardCode":"142049","lines":["142049:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"threat","amount":{"players":true},"until":"whileSourceInPlay"}]},
   {"id":"142049:whenRevealed:1","cardCode":"142049","lines":["142049:A:2","142049:A:3"],"timing":"whenRevealed","instructions":[{"verb":"AssignDamage","amount":{"players":true},"pick":MY_CHARACTER}]},
 
   // 142050 The Great Bridge (immune is a keyword). Once explored, any player may discard a hero to deal X damage (the hero's threat cost) to the Balrog, which

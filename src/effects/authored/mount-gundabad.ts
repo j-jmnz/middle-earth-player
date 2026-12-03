@@ -276,6 +276,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
 
     // 19125 Dagnir (Indestructible and Immune to player card effects are keywords). X is 1 more than the number of quest cards in the victory display: she takes at most X damage each round from effects other than a quest card's (a quest card's damage is neither held to the cap nor counted
     // against it). With 5 or more quest cards in the victory display she cannot leave the staging area and is considered engaged with each player, as the Watcher in the Water is.
+    { id: "19125:constant:3", cardCode: "19125", lines: ["19125:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X, until: "whileSourceInPlay", target: "self" }] },
     {
       id: "19125:constant:1",
       cardCode: "19125",

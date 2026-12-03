@@ -91,6 +91,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 22130 Watch Tower: in the staging area it gains Archery X, 1 more than the Captives the players control. Travel: the first player reveals the top card of the encounter deck.
   { id: "22130:constant:1", cardCode: "22130", lines: ["22130:A:1", "22130:A:2"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "archery", amount: { count: CAPTIVES, plus: 1 }, until: "whileSourceInPlay", target: "self" }] },
+  { id: "22130:constant:2", cardCode: "22130", lines: ["22130:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { count: CAPTIVES, plus: 1 }, until: "whileSourceInPlay", target: "self" }] },
   { id: "22130:travel:1", cardCode: "22130", lines: ["22130:A:3"], timing: "travel", instructions: [{ verb: "RevealEncounter", who: "firstPlayer" }] },
 
   // 22131 Overseer's Whip (Surge is a keyword): attached to an enemy it counts as a Weapon with the Forced text; when that enemy attacks, the defending player deals 1 damage to an exhausted character he controls. When Revealed: attach to the Easterling enemy with the lowest engagement cost.

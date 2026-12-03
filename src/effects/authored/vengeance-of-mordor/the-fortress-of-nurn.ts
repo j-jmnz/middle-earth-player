@@ -89,6 +89,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "22154:travel:1", cardCode: "22154", lines: ["22154:A:2"], timing: "travel", instructions: [{ verb: "EachExhaustsOne" }] },
 
   // 22155 Plaza of Nurn (location). X is 1 more than the Castle side quests in the victory display. Travel: each player assigns X damage among the characters he controls.
+  { id: "22155:constant:1", cardCode: "22155", lines: ["22155:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X, until: "whileSourceInPlay", target: "self" }] },
   { id: "22155:travel:1", cardCode: "22155", lines: ["22155:A:1", "22155:A:2"], timing: "travel", instructions: [{ verb: "AssignDamage", who: "eachSeat", amount: X, pick: MY_CHARACTER }] },
 
   // 22156 Determined Defense (treachery). When Revealed: until the end of the phase 2 Threat, and 2 more for each Castle side quest in the victory display, are added to the staging area. Shadow: you exhaust a character you control.

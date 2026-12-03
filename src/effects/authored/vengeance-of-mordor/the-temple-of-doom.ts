@@ -51,6 +51,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "21053:forced:2", cardCode: TRIBUTE, lines: ["21053:A:2"], timing: "forced", trigger: "questDefeated", subject: "self", instructions: [{ verb: "WinGame" }] },
 
   // 21054 Thane Ulchor (Indestructible and Immune to player card effects are keywords). X is 1 more than the quest stages in the victory display; he cannot be engaged unless X is 5. Forced: when he attacks and destroys a character, 1 damage goes on Tribute to Mordor.
+  { id: "21054:constant:2", cardCode: ULCHOR, lines: ["21054:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X_STAGES, until: "whileSourceInPlay", target: "self" }] },
   {
     id: "21054:constant:1",
     cardCode: ULCHOR,
@@ -66,6 +67,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "21055:shadow:1", cardCode: "21055", lines: ["21055:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: STAGES_IN_VICTORY, until: "endOfAttack", target: "attacker" }] },
 
   // 21056 Hall of Horrors (location). X is 1 more than the quest stages in the victory display. Forced: when it leaves play, each player deals X damage to a character he controls.
+  { id: "21056:constant:1", cardCode: "21056", lines: ["21056:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X_STAGES, until: "whileSourceInPlay", target: "self" }] },
   {
     id: "21056:forced:1",
     cardCode: "21056",

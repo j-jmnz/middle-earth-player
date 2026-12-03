@@ -167,6 +167,8 @@ Scenario piles that place cards with no record (staging: 142052 Mines of Moria; 
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 142049:A:2 (front): X is the number of players in the game.
+  142049:constant:1: Constant
+    - this card: stat threat the number of players, while this card is in play
   142049:whenRevealed:1: When revealed (record also names 142049:A:3)
     - the acting player assigns the number of players damage among the character (you control), one at a time
 
@@ -542,4 +544,4 @@ Scenario piles that place cards with no record (staging: 142052 Mines of Moria; 
     - when the attack in progress ends:
       - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): all progress on the current quest is removed (the encounter side quest that is the current quest while there is one, else the main quest card)
 
-(rendered pieces: 289 by template, 0 as JSON)
+(rendered pieces: 292 by template, 0 as JSON)

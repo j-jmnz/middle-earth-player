@@ -163,6 +163,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 142070 Uruk-hai Archer (Peril and Toughness 1 are keywords). Archery X, X the players at its stage; when revealed its player discards an ally they control.
   { id: "142070:constant:1", cardCode: "142070", lines: ["142070:A:1", "142070:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "archeryPlayers", amount: 1, until: "whileSourceInPlay" }] },
+  { id: "142070:constant:2", cardCode: "142070", lines: ["142070:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { playersAtStage: true }, until: "whileSourceInPlay", target: "self" }] },
   { id: "142070:whenRevealed:1", cardCode: "142070", lines: ["142070:A:3"], timing: "whenRevealed", instructions: [{ verb: "Pick", pick: { type: "ally", control: "you" } }, { verb: "DiscardPicked" }] },
 
   // 142071 Uruk-hai Tracker (Surge, Toughness 1 and Archery 1 are keywords): +2 Attack against a defender with 2 or fewer printed hit points; the Shadow discards a

@@ -124,6 +124,8 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 22155:A:1 (front): X is 1 more than the number of Castle side quests in the victory display.
+  22155:constant:1: Constant
+    - this card: stat threat the number of Castle card (any player controls) in the victory display, of card type encounter-side-quest + 1, while this card is in play
   22155:travel:1: Travel (record also names 22155:A:2)
     - each player assigns the number of Castle card (any player controls) in the victory display, of card type encounter-side-quest + 1 damage among the character (you control), one at a time
 
@@ -342,4 +344,4 @@ Scenario piles that place cards with no record (quest: 22159 Assault on Dol Rhug
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already); then each player whose card went back into his deck draws 1 card(s), in turn order, and a player with none of his under this card draws nothing
 
-(rendered pieces: 193 by template, 0 as JSON)
+(rendered pieces: 197 by template, 0 as JSON)

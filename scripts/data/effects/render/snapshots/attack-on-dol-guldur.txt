@@ -315,6 +315,8 @@ Scenario piles that place cards with no record (quest: 50901 Assault on the Gold
 50914:A:2 (front): X is the number of players.
   50914:constant:1: Constant (record also names 50914:A:1)
     - this card: stat archeryPlayers 1, while this card is in play
+  50914:constant:3: Constant
+    - this card: stat threat the number of players, while this card is in play
 
 50914:A:3 (front): Cannot have attachments.
   50914:constant:2: Constant
@@ -649,4 +651,4 @@ Scenario piles that place cards with no record (quest: 50901 Assault on the Gold
     who acts: the acting player is the first player (a phase has no player of its own)
     - if all of: (the resource tokens on objective (any player controls) named "Dol Guldur" is less than 1) and (the number of Lieutenant enemy (any player controls) or in the staging area is at most 0): the players win the game
 
-(rendered pieces: 522 by template, 0 as JSON)
+(rendered pieces: 525 by template, 0 as JSON)

@@ -220,9 +220,15 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
     note: "An objective ally of a scenario, like Farin, Faramir, Mendor or Gríma, has encounter card effects, not player card effects: its damage reaches an enemy that is immune to player card effects, and a threat it raises is announced as an encounter card's.",
   },
   { version: 69, scenarios: ["danger-in-dorwinion"], note: "Bribes counts the Threat the explored location had in play, so City Forum's Threat for each resource counts." },
+  {
+    version: 70,
+    scenarios: ["journey-in-the-dark", "breaking-of-the-fellowship", "mount-gundabad", "the-ruins-of-belegost", "attack-on-dol-guldur", "race-across-harad", "the-temple-of-doom", "the-land-of-sorrow", "the-fortress-of-nurn"],
+    note: "An enemy or location that prints a Threat of X, like Moria Archer, Uruk-hai Archer, Host of Dol Guldur, Thane Ulchor or Watch Tower, has that Threat in the staging area, where it counted 0 before.",
+  },
+  { version: 70, scenarios: "all", note: "A Response to an encounter card just revealed, like Merry's, reads the card's Threat with its constant effects already applied." },
 ];
 
-export const ENGINE_VERSION = 69;
+export const ENGINE_VERSION = 70;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

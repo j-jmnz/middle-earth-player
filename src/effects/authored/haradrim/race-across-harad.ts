@@ -69,6 +69,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     { id: "17040:forced:1", cardCode: "17040", lines: ["17040:A:2"], timing: "forced", trigger: "becameActive", subject: "self", instructions: [{ verb: "RaiseThreat", amount: 2, who: "eachSeat" }] },
 
     // 17041 Blistering Erg. X is the stage number of the main quest; after it becomes the active location each player assigns X damage among the characters they control.
+    { id: "17041:constant:1", cardCode: "17041", lines: ["17041:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { stage: true }, until: "whileSourceInPlay", target: "self" }] },
     {
       id: "17041:forced:1",
       cardCode: "17041",

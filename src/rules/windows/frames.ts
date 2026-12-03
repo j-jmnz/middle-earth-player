@@ -26,6 +26,7 @@ import { sharing, stagingDest } from "../families/breaking/areas.ts";
 import { grapplesOnReveal, pushGrapple } from "../families/grapple/attach.ts";
 import { skipLoot } from "../families/wilderland/loot.ts";
 import { familyRevealed } from "../interpret/family-hooks.ts";
+import { syncConstants } from "../interpret/constants.ts";
 import { gainedDoomed } from "../families/deck/gains-doomed.ts";
 import { gameReads } from "../core/game-reads.ts";
 import { offersRiddle, revealedEffects } from "../families/riddles/reveal.ts";
@@ -175,8 +176,9 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
         const forced = fireForced(next, { trigger: "locationRevealed", seat, cardId: id }, ctx, steps);
         if (forced !== next) return forced;
       }
-      // A card just revealed from the encounter deck: a Response may cancel its effects before any of them resolves.
-      return frame.data.fromDeck ? offerResponses(next, { trigger: "encounterRevealed", seat, subject: id }, ctx, steps) : next;
+      // A card just revealed from the encounter deck: a Response may cancel its effects before any of them resolves. The constant effects are brought up
+      // to date first, so a Response that reads the card hears its value now in play (Merry reads a Threat of X, 10001:A:1 on Moria Archer, 142049:A:2).
+      return frame.data.fromDeck ? offerResponses(syncConstants(next, ctx), { trigger: "encounterRevealed", seat, subject: id }, ctx, steps) : next;
     }
     case 1: {
       let next = patchTop(state, { step: 2 });
