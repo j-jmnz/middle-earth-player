@@ -105,3 +105,46 @@ export async function explainLargeFile(page: Page, path: string, cacheName: stri
     return `the page could not be read for the large file's facts: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`;
   }
 }
+
+/** How many whole fetches and how many range fetches of the kept file the check makes, and the pause between two. */
+export const MANY = { count: 30, gap: 50 };
+
+/** What a run of fetches of one kind has to answer: the whole file (200, `size` bytes) or its first ten bytes (206, `bytes 0-9/size`). */
+export type Expect = { range: boolean; size: number };
+
+/** The first thing wrong in a run of fetches (a rejection, a wrong status, size or `Content-Range`), as a sentence; null when all were answered right. Pure. */
+export function verifyMany(kind: "whole" | "range", outcomes: readonly FetchOutcome[], expect: Expect): string | null {
+  for (const [i, outcome] of outcomes.entries()) {
+    if (!outcome.ok) return `${kind} fetch ${i + 1} of ${outcomes.length} was rejected: ${outcome.error}`;
+    const right = expect.range ? outcome.status === 206 && outcome.bytes === 10 && outcome.contentRange === `bytes 0-9/${expect.size}` : outcome.status === 200 && outcome.bytes === expect.size;
+    if (!right) return `${kind} fetch ${i + 1} of ${outcomes.length} answered ${outcome.status} with ${outcome.bytes} bytes${outcome.contentRange ? `, content-range ${outcome.contentRange}` : ""}`;
+  }
+  return outcomes.length === 0 ? `no ${kind} fetch was made` : null;
+}
+
+// Runs in the page (so it names nothing outside itself): `count` fetches one after the other, `gap` ms apart.
+async function manyInPage(args: { path: string; range: boolean; count: number; gap: number }): Promise<FetchOutcome[]> {
+  const out: FetchOutcome[] = [];
+  for (let i = 0; i < args.count; i += 1) {
+    try {
+      const response = await fetch(args.path, args.range ? { headers: { range: "bytes=0-9" } } : undefined);
+      const bytes = (await response.arrayBuffer()).byteLength;
+      out.push({ ok: true, status: response.status, bytes, contentRange: response.headers.get("content-range"), coep: response.headers.get("cross-origin-embedder-policy") });
+    } catch (error) {
+      const found = error as { name?: string; message?: string };
+      out.push({ ok: false, error: `${found.name ?? "Error"}: ${(found.message ?? String(error)).slice(0, 120)}` });
+    }
+    await new Promise((resolve) => setTimeout(resolve, args.gap));
+  }
+  return out;
+}
+
+/** The thirty whole fetches and the thirty range fetches of a kept file; null when every one was answered right, else what was wrong with the first that was not. */
+export async function hammer(page: Page, path: string, size: number): Promise<string | null> {
+  for (const range of [false, true]) {
+    const outcomes = await page.evaluate(manyInPage, { path, range, ...MANY });
+    const wrong = verifyMany(range ? "range" : "whole", outcomes, { range, size });
+    if (wrong) return wrong;
+  }
+  return null;
+}

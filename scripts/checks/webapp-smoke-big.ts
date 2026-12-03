@@ -2,13 +2,14 @@
 // from R2 on the same origin. Locally the asset server stands a bucket in for R2 (scripts/webapp/stand-in-bucket.ts); against a deployed site this reads the real bucket, so a missing object,
 // a wrong binding or a header the Worker lacks shows here. The file is read by a plain request first (headers, ranges, ETag), then by the page through the service worker as a booklet is read:
 // one range first, after which the worker keeps the whole file, so it opens with no network.
-import type { BrowserContext, Page } from "playwright";
+import type { Page } from "playwright";
 
 import { FILES_CACHE } from "../../src/ui/web/offline-cache.ts";
 import { BIG_FILES_PATH, bigKey, cacheControlOf, parseBigFileList, type BigFile } from "../../webapp/big-files.ts";
 import { assert, Skipped } from "./webapp-smoke-kit.ts";
+import { goOffline, type SettleRun } from "./webapp-smoke-settle.ts";
 
-type Run = { base: string; page: Page; context: BrowserContext };
+type Run = SettleRun;
 
 /** The list the site serves, and its largest file; null when the list has none. */
 async function largest(base: string): Promise<BigFile | null> {
@@ -58,7 +59,8 @@ async function kept(page: Page, pathname: string, size: number): Promise<void> {
 }
 
 /** The check; skipped when the export has no file over the limit. */
-export async function bigFile({ base, page, context }: Run): Promise<string> {
+export async function bigFile(run: Run): Promise<string> {
+  const { base, page, context } = run;
   const file = await largest(base);
   if (file === null) throw new Skipped("the export has no file over Cloudflare's asset limit");
   const url = await plainRequests(base, file);
@@ -71,7 +73,7 @@ export async function bigFile({ base, page, context }: Run): Promise<string> {
   }, pathname);
   assert(first.status === 206 && first.size === 10 && first.range === `bytes 0-9/${file.size}`, `the page's first range answered ${first.status} ${first.range} (${first.size} bytes)`);
   await kept(page, pathname, file.size);
-  await context.setOffline(true);
+  const settled = await goOffline(run, "file over the asset limit");
   const offline = await page.evaluate(async (path) => {
     const whole = await fetch(path);
     const part = await fetch(path, { headers: { range: "bytes=0-9" } });
@@ -81,5 +83,5 @@ export async function bigFile({ base, page, context }: Run): Promise<string> {
   assert(offline.status === 200 && offline.size === file.size, `offline the file answered ${offline.status} with ${offline.size} bytes, not ${file.size}`);
   assert(offline.rangeStatus === 206 && offline.range === `bytes 0-9/${file.size}`, `offline a range answered ${offline.rangeStatus} ${offline.range}`);
   assert(offline.coep === "require-corp", "the kept file lost its COEP");
-  return `${file.path.split("/").pop()} (${file.size} bytes) answers ranges, a 304 and a 416 from the bucket, and is kept whole after one range`;
+  return `${file.path.split("/").pop()} (${file.size} bytes) answers ranges, a 304 and a 416 from the bucket, and is kept whole after one range; ${settled}`;
 }
