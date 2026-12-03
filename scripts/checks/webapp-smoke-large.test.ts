@@ -1,7 +1,7 @@
 // The web app smoke's account of a kept large file that did not answer offline (webapp-smoke-large.ts): the pure formatting.
 import { describe, expect, it } from "vitest";
 
-import { formatLargeFacts, type LargeFacts } from "./webapp-smoke-large.ts";
+import { formatLargeFacts, verifyMany, type FetchOutcome, type LargeFacts } from "./webapp-smoke-large.ts";
 
 const facts: LargeFacts = {
   url: "http://127.0.0.1:4000/assets/assets/pdfjs/x.icc",
@@ -26,5 +26,26 @@ describe("formatLargeFacts", () => {
     expect(text).toContain("controller: none; no registration");
     expect(text).toContain("keys ending with the file's name: none");
     expect(text).toContain("stored response: none");
+  });
+});
+
+describe("verifyMany", () => {
+  const whole: FetchOutcome = { ok: true, status: 200, bytes: 3144, contentRange: null, coep: "require-corp" };
+  const part: FetchOutcome = { ok: true, status: 206, bytes: 10, contentRange: "bytes 0-9/3144", coep: "require-corp" };
+
+  it("accepts a run of whole answers and a run of range answers of the right size", () => {
+    expect(verifyMany("whole", [whole, whole], { range: false, size: 3144 })).toBeNull();
+    expect(verifyMany("range", [part, part], { range: true, size: 3144 })).toBeNull();
+  });
+
+  it("names the first fetch that was rejected, short, or answered a part for a whole", () => {
+    expect(verifyMany("whole", [whole, { ok: false, error: "TypeError: Load failed" }], { range: false, size: 3144 })).toBe("whole fetch 2 of 2 was rejected: TypeError: Load failed");
+    expect(verifyMany("whole", [{ ...whole, bytes: 10 }], { range: false, size: 3144 })).toContain("whole fetch 1 of 1 answered 200 with 10 bytes");
+    expect(verifyMany("whole", [part], { range: false, size: 3144 })).toContain("answered 206");
+    expect(verifyMany("range", [{ ...part, contentRange: "bytes 0-9/9" }], { range: true, size: 3144 })).toContain("content-range bytes 0-9/9");
+  });
+
+  it("fails a run in which nothing was fetched", () => {
+    expect(verifyMany("range", [], { range: true, size: 3144 })).toBe("no range fetch was made");
   });
 });

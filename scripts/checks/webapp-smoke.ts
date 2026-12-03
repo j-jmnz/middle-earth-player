@@ -36,7 +36,8 @@ import { expectedFailure, trackOffline, type OfflineTracker } from "./webapp-smo
 import { saveFailure } from "./webapp-smoke-artifacts.ts";
 import { cancelledByLeaving, expectedPageError, pageErrorLine, SETTLE_MS, type ErrorRecord, type FailureRecord } from "./webapp-smoke-errors.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
-import { explainLargeFile, fetchBoth } from "./webapp-smoke-large.ts";
+import { explainLargeFile, fetchBoth, hammer, MANY } from "./webapp-smoke-large.ts";
+import { goOffline, SETTLE_PARAM } from "./webapp-smoke-settle.ts";
 import { diagnose } from "./webapp-smoke-diagnose.ts";
 import { clickFacts, waitForIdle } from "./webapp-smoke-click.ts";
 import { CHECK_LIMIT_MS, pageResponse, StuckCheck, stuckMessage, withDeadline } from "./webapp-smoke-deadline.ts";
@@ -50,7 +51,7 @@ const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const WEB_DIR = path.join(ROOT, "webapp", "build", "web");
 
 type Local = { dir: string; site: Site; overlay: Overlay };
-type Run = { base: string; openContext: OpenContext; context: BrowserContext; page: Page; log: Log; local: Local | null; restored: boolean; failures: FailureRecord[]; errors: string[]; pageErrors: ErrorRecord[]; offline: OfflineTracker };
+type Run = { base: string; openContext: OpenContext; context: BrowserContext; page: Page; log: Log; local: Local | null; restored: boolean; failures: FailureRecord[]; errors: string[]; pageErrors: ErrorRecord[]; offline: OfflineTracker; diagnose: boolean };
 type Result = { name: string; verdict: "ok" | "FAIL" | "skipped"; detail?: string };
 
 // The checks this run leaves out, by name, with the reason (WEBKIT_SKIPS for WebKit).
@@ -165,8 +166,8 @@ async function worker(run: Run): Promise<string> {
 }
 
 async function offlineReload(run: Run): Promise<string> {
-  const { page, context, base } = run;
-  await context.setOffline(true);
+  const { page, base } = run;
+  const settled = await goOffline(run, "offline reload");
   await page.reload();
   await page.waitForSelector('[data-testid="campaign-list"]', { timeout: TIMEOUT });
   assert(await page.evaluate(() => crossOriginIsolated), "the page is not cross-origin isolated when it opens from the cache");
@@ -180,7 +181,7 @@ async function offlineReload(run: Run): Promise<string> {
   }
   await page.goto(`${base}/`);
   await page.waitForSelector('[data-testid="campaign-list"]', { timeout: TIMEOUT });
-  return `reloaded and opened with the network off, still isolated; ${answers.join(", ")}`;
+  return `reloaded and opened with the network off, still isolated; ${answers.join(", ")}; ${settled}`;
 }
 
 // A small large file the shell does not hold: a colour profile of pdf.js when the build lists one, otherwise the first large file.
@@ -210,7 +211,7 @@ async function largeFile(run: Run): Promise<string> {
     [FILES_CACHE, url, size],
     { timeout: 20_000 },
   );
-  await context.setOffline(true);
+  const settled = await goOffline(run, "large file");
   const onLine = await page.evaluate(() => navigator.onLine);
   // Each fetch on its own, so a failure says which one the worker refused, and with what the page and its cache hold (webapp-smoke-large.ts).
   const fetched = await fetchBoth(page, url);
@@ -228,8 +229,11 @@ async function largeFile(run: Run): Promise<string> {
   if (!(answered.status === 200 && answered.size === size)) await why(`${url} offline answered ${answered.status} with ${answered.size} bytes, not ${size}`);
   if (!(answered.rangeStatus === 206 && answered.rangeSize === 10 && answered.range === `bytes 0-9/${size}`)) await why(`a range of ${url} answered ${answered.rangeStatus} ${answered.range} (${answered.rangeSize} bytes)`);
   if (answered.coep !== "require-corp") await why("a file from the cache lost its COEP");
+  // Then the same file again, over a few seconds: every whole fetch and every range fetch answered, with the right bytes.
+  const wrong = await hammer(page, url, size);
+  if (wrong !== null) await why(`${url} offline, after the first answers: ${wrong}`);
   await context.setOffline(false);
-  return `${url.split("/").pop()} (${size} bytes) kept whole, answers a range with a 206`;
+  return `${url.split("/").pop()} (${size} bytes) kept whole, answers a range with a 206, and ${MANY.count} whole and ${MANY.count} range fetches ${MANY.gap} ms apart were all right; ${settled}`;
 }
 
 // The saved game the checks after this one play comes in through the app's own Restore, from a backup file made from the `duo` fixture (smoke-backup.ts): the page's file input is given the
@@ -252,8 +256,9 @@ async function restoreSave(run: Run): Promise<string> {
 
 async function savedGame(run: Run): Promise<string> {
   const { page, context, base } = run;
-  at("going offline and opening the campaign path");
-  await context.setOffline(true);
+  at("going offline and waiting for the worker to answer from its cache");
+  const settled = await goOffline(run, "saved game");
+  at("opening the campaign path");
   await open(page, base, `/path/${SAVE}`, "campaign-path");
   at("opening the table");
   await open(page, base, `/table/${SAVE}`, "table");
@@ -304,7 +309,7 @@ async function savedGame(run: Run): Promise<string> {
   const after = await text(page, "dock");
   assert(/Player 2/.test(after), `after a reload with the network off the table is on "${after.slice(0, 80)}", not Player 2's turn (the move was in storage as generation ${landed})`);
   await context.setOffline(false);
-  return "the restored game opened offline, one move was accepted and was there after a reload";
+  return `the restored game opened offline, one move was accepted and was there after a reload; ${settled}`;
 }
 
 const MUSIC = "/assets/assets/music/";
@@ -384,7 +389,8 @@ function watch(page: Page, run: Run): void {
     // A card picture the device has not kept is the picture queue's work; every other file of the origin must come from the cache.
     // A large file the device does not hold (a music loop, a picture, a booklet) cannot come while its request is offline: that is expected, and the app is silent about it, even when the failure is
     // reported just after the network came back (webapp-smoke-offline.ts). A shell file, or a large file that failed with the network on the whole time, must come.
-    const expected = expectedFailure({ scan: url.pathname.startsWith("/assets/assets/scans/"), largeFile: isLargeFile(url.pathname), start: run.offline.stampOf(request), now: run.offline.now() });
+    // The smoke's own settle request (webapp-smoke-settle.ts) fails the check that sent it, with its own message: it is not reported a second time here.
+    const expected = url.searchParams.has(SETTLE_PARAM) || expectedFailure({ scan: url.pathname.startsWith("/assets/assets/scans/"), largeFile: isLargeFile(url.pathname), start: run.offline.stampOf(request), now: run.offline.now() });
     if (url.origin === new URL(run.base).origin && run.context.pages().includes(page) && !expected) {
       const errorText = request.failure()?.errorText ?? "failed";
       run.failures.push({ line: `${url.pathname}: ${errorText}`, errorText, at: Date.now(), leftAt });
@@ -431,7 +437,7 @@ async function main(log: Log): Promise<void> {
     });
     mainContext = opened.close;
     const { context } = opened;
-    const run: Run = { base, openContext, context, page: opened.page, log, local, restored: false, failures: [], errors: [], pageErrors: [], offline: trackOffline(context) };
+    const run: Run = { base, openContext, context, page: opened.page, log, local, restored: false, failures: [], errors: [], pageErrors: [], offline: trackOffline(context), diagnose: diagnoseWorker };
     pageNow = () => run.page;
     watch(run.page, run);
     await check(results, log, "headers", () => headers(run));

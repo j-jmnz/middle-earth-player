@@ -96,7 +96,8 @@ export const activeScenarioSchema = z.strictObject({
 export type StoredLoadout = {
   scenarioId: string;
   difficulty: Difficulty;
-  // `side`: the deck's side deck, one code per copy, where a contract finds its loot deck (src/catalog/loot.ts). Absent for none,
+  // `side`: the deck's side deck, one code per copy, where a contract finds its loot deck (src/catalog/loot.ts) and the setup finds the
+  // cards with the Encounter keyword it sets aside (src/campaign/briefing.ts, loadoutOf). Absent for none,
   // and on a save written before side decks.
   seats: { deckId: string | null; heroes: string[]; deck: string[]; side?: string[] | undefined }[];
   ringBearer: string | null;

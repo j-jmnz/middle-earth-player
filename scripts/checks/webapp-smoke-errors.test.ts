@@ -41,6 +41,14 @@ describe("expectedPageError", () => {
     expect(expectedPageError(record({ leftAt: [20_000] }), HOST, "webkit")).toBe(false);
   });
 
+  test("a log of a load of the page's own blob address passes only while its page leaves", () => {
+    const message = `ttp://${HOST}/e730bb16-4719-4386-8265-99c53c968c31 due to access control checks.`;
+    expect(expectedPageError(record({ message, leftAt: [1200] }), HOST, "webkit")).toBe(true);
+    expect(expectedPageError(record({ message, leftAt: [], offline: true }), HOST, "webkit")).toBe(false);
+    expect(expectedPageError(record({ message, leftAt: [1200] }), HOST, "chromium")).toBe(false);
+    expect(expectedPageError(record({ message: `ttp://other.example/e730bb16-4719-4386-8265-99c53c968c31 due to access control checks.`, leftAt: [1200] }), HOST, "webkit")).toBe(false);
+  });
+
   test("a log of a failed request passes only while the network is off or just back, or while its page leaves", () => {
     expect(expectedPageError(record({ message: "Load failed", offline: true }), HOST, "webkit")).toBe(true);
     expect(expectedPageError(record({ message: "Load failed", offline: false, leftAt: [1100] }), HOST, "webkit")).toBe(true);

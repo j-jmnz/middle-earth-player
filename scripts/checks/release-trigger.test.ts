@@ -1,4 +1,6 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -133,8 +135,69 @@ describe("release.yml desktop jobs", () => {
   // GitHub lists an artifact before it can be downloaded: the wait script lets it settle between seeing the artifact and returning, so no job downloads in the same second.
   it("lets an artifact settle after the wait script first sees it", () => {
     const script = readFileSync(path.join(ROOT, ".github", "scripts", "wait-for-artifact.sh"), "utf8");
-    expect(script).toMatch(/SETTLE=[1-9][0-9]*\n/);
-    expect(script).toMatch(/total_count'\)" -gt 0 \]; then\n\s+sleep "\$SETTLE"\n\s+echo "\$artifact ready/);
+    expect(script).toMatch(/SETTLE=\$\{WAIT_SETTLE:-[1-9][0-9]*\}\n/);
+    expect(script).toMatch(/"\$answer" -gt 0 \]; then\n\s+sleep "\$SETTLE"\n\s+echo "\$artifact ready/);
+  });
+
+  // A desktop leg died on one empty answer of GitHub's API: a bad answer is "not known yet", ten in a row end the wait.
+  describe("wait-for-artifact.sh with a fake gh", () => {
+    const script = path.join(ROOT, ".github", "scripts", "wait-for-artifact.sh");
+
+    /** Runs the script with a `gh` that prints replies[n] (and exits with its code) on call n, the last reply for every later call. */
+    function run(replies: { out: string; code?: number }[], limit = 3600) {
+      const dir = mkdtempSync(path.join(tmpdir(), "fake-gh-"));
+      const bin = path.join(dir, "bin");
+      mkdirSync(bin);
+      const fake = path.join(bin, "gh");
+      const lines = replies.map(({ out, code }, i) => `${i}) printf '%s' '${out}'; exit ${code ?? 0} ;;`);
+      writeFileSync(fake, `#!/usr/bin/env bash\nn=$(cat "${dir}/n" 2>/dev/null || echo 0)\necho $((n + 1)) > "${dir}/n"\ncase $n in\n${lines.join("\n")}\n*) printf '%s' '${replies[replies.length - 1]!.out}'; exit ${replies[replies.length - 1]!.code ?? 0} ;;\nesac\n`);
+      chmodSync(fake, 0o755);
+      const result = spawnSync("bash", [script, "web-dist", "web", String(limit)], {
+        encoding: "utf8",
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ""}`, GITHUB_REPOSITORY: "o/r", GITHUB_RUN_ID: "1", GITHUB_RUN_ATTEMPT: "1", WAIT_POLL: "0", WAIT_SETTLE: "0" },
+      });
+      return { status: result.status, text: `${result.stdout}${result.stderr}` };
+    }
+
+    it("goes on after an empty answer, a failed call and a cut body, then ends when the artifact is there", () => {
+      // Calls: artifacts (empty, exit 1), artifacts (garbage, exit 0), artifacts (0), job (running), artifacts (1).
+      const result = run([
+        { out: "", code: 1 },
+        { out: "unexpected end of JSON input" },
+        { out: "0" },
+        { out: "" },
+        { out: "1" },
+      ]);
+      expect(result.text).toContain("web-dist ready");
+      expect(result.status).toBe(0);
+      expect(result.text.match(/asking again/g)).toHaveLength(2);
+    });
+
+    it("treats text that is no conclusion on the jobs call as a bad answer", () => {
+      // Calls: artifacts (0), job (garbage), artifacts (0), job (empty), artifacts (1).
+      const result = run([{ out: "0" }, { out: "<html>bad gateway</html>" }, { out: "0" }, { out: "" }, { out: "1" }]);
+      expect(result.status).toBe(0);
+      expect(result.text.match(/asking again/g)).toHaveLength(1);
+      expect(result.text).not.toContain("ended with");
+    });
+
+    it("still fails at once when the job ended without success", () => {
+      const result = run([{ out: "0" }, { out: "failure" }]);
+      expect(result.status).toBe(1);
+      expect(result.text).toContain("The web job ended with failure");
+    });
+
+    it("fails with a clear error after ten bad answers in a row", () => {
+      const result = run([{ out: "", code: 1 }]);
+      expect(result.status).toBe(1);
+      expect(result.text).toContain("10 bad answers in a row");
+    });
+
+    it("stops at the time limit", () => {
+      const result = run([{ out: "0" }, { out: "" }], 0);
+      expect(result.status).toBe(1);
+      expect(result.text).toContain("No web-dist artifact after 0 minutes");
+    });
   });
 
   // docs/releasing.md, Caches: one action names, restores and places each Metro cache, under the runner's temp folder (the

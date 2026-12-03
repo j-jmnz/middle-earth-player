@@ -226,14 +226,15 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
     note: "An enemy or location that prints a Threat of X, like Moria Archer, Uruk-hai Archer, Host of Dol Guldur, Thane Ulchor, Watch Tower or the Nightmare Haradrim Warrior, has that Threat in the staging area, where it counted 0 before.",
   },
   { version: 70, scenarios: "all", note: "A Response to an encounter card just revealed, like Merry's, reads the card's Threat with its constant effects already applied." },
+  { version: 71, scenarios: "all", note: "Cards with the Encounter keyword in your side deck, like Ranger of the North and Eagle of the North, are set aside at setup, up to 3 for each player, so Ranger Summons and Flight of the Eagles can shuffle them into the encounter deck." },
   {
-    version: 71,
+    version: 72,
     scenarios: ["a-shadow-of-the-past", "a-knife-in-the-dark", "flight-to-the-ford", "the-ring-goes-south", "journey-in-the-dark", "breaking-of-the-fellowship"],
     note: "Gandalf's Delay plays its Fellowship of the Ring Saga Expansion text: each player draws a full starting hand of 6, and no player draws in the resource phase of the first round.",
   },
 ];
 
-export const ENGINE_VERSION = 71;
+export const ENGINE_VERSION = 72;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

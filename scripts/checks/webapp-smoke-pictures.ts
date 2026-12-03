@@ -1,12 +1,13 @@
 // The web app smoke's picture checks (webapp-smoke.ts; docs/architecture.md, Web app, Pictures): offline a briefing draws the cards whose pictures are not on the device as text and says how many, the
 // queue then fills the cache with no reload, and Remove deletes the pictures of the group it names and no others. Both need an export that bundles card pictures (`pnpm assets scans` before
 // `pnpm webapp build`): an export without them draws every card as text, online and offline, and shows no offline line, so the checks stop with that cause and not at a missing line.
-import type { BrowserContext, Page } from "playwright";
+import type { Page } from "playwright";
 
 import { FILES_CACHE } from "../../src/ui/web/offline-cache.ts";
 import { filesIn } from "../webapp/export-files.ts";
 import { SAVE } from "../webapp/smoke-backup-name.ts";
 import { assert, open, text } from "./webapp-smoke-kit.ts";
+import { goOffline, type SettleRun } from "./webapp-smoke-settle.ts";
 
 const SCANS = "/assets/assets/scans/";
 const BRIEFING = `/briefing/${SAVE}/a-shadow-of-the-past`;
@@ -15,7 +16,7 @@ const CAMPAIGN = "fellowship-of-the-ring";
 const OTHER = "the-dark-of-mirkwood";
 
 /** What these checks read of the smoke's run. */
-type Run = { page: Page; context: BrowserContext; base: string };
+type Run = SettleRun;
 
 const scanUrls = (page: Page): Promise<string[]> =>
   page.evaluate(async ([name, folder]) => (await (await caches.open(name as string)).keys()).map((request) => new URL(request.url).pathname).filter((path) => path.startsWith(folder as string)), [FILES_CACHE, SCANS]);
@@ -57,7 +58,7 @@ export async function pictures(run: Run, dir: string | null): Promise<string> {
     const cache = await caches.open(name as string);
     for (const request of await cache.keys()) if (new URL(request.url).pathname.startsWith(folder as string)) await cache.delete(request);
   }, [FILES_CACHE, SCANS]);
-  await context.setOffline(true);
+  const settledFirst = await goOffline(run, "briefing");
   await open(page, base, BRIEFING, "briefing");
   await page.waitForSelector('[data-testid="briefing-offline-line"]', { timeout: 20_000 });
   const line = await text(page, "briefing-offline-line");
@@ -71,12 +72,12 @@ export async function pictures(run: Run, dir: string | null): Promise<string> {
   const shown = (await scanSources(page, "briefing-scenario-cards"))[0];
   assert(shown !== undefined, "no picture came into the briefing");
   const kept = await scanCount(page);
-  await context.setOffline(true);
+  const settledSecond = await goOffline(run, "briefing after the queue");
   await page.reload();
   await page.waitForSelector('[data-testid="briefing-scenario-cards"] img', { timeout: 90_000 });
   assert((await scanSources(page, "briefing-scenario-cards")).includes(shown), "the card's picture is not drawn offline after the queue kept it");
   await context.setOffline(false);
-  return `drawn as text offline (${line}); the queue kept ${kept} pictures with no reload, and the card shows its picture offline`;
+  return `drawn as text offline (${line}); the queue kept ${kept} pictures with no reload, and the card shows its picture offline; ${settledFirst}; ${settledSecond}`;
 }
 
 // Remove deletes the pictures of the campaign it names while the queue is still working, keeps the pictures of another kept group, and touches no save. The Pictures rows count what each

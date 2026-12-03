@@ -71,7 +71,7 @@ async function batteryInPage(args: { url: string; mode: Mode; count: number; gap
 
 type Mine = { __diagSteps?: TraceStep[]; __diagChannel?: BroadcastChannel };
 
-const listen = (page: Page): Promise<void> =>
+export const listen = (page: Page): Promise<void> =>
   page.evaluate((name) => {
     const mine = window as unknown as Mine;
     mine.__diagChannel?.close();
@@ -81,7 +81,7 @@ const listen = (page: Page): Promise<void> =>
     mine.__diagChannel = channel;
   }, TRACE_CHANNEL);
 
-const stepsSeen = (page: Page): Promise<TraceStep[]> => page.evaluate(() => (window as unknown as Mine).__diagSteps ?? []);
+export const stepsSeen = (page: Page): Promise<TraceStep[]> => page.evaluate(() => (window as unknown as Mine).__diagSteps ?? []);
 
 // Fetches a file online and waits until the cache holds all its bytes (the worker keeps it in the background after answering).
 async function keep(page: Page, url: string): Promise<number> {
