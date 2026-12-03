@@ -1,5 +1,5 @@
 // What the web app smoke's checks share (webapp-smoke.ts, webapp-smoke-browsers.ts): the failure helper, the page opener and the text reader.
-import type { BrowserContext, Page } from "playwright";
+import type { Page } from "playwright";
 
 import { FILES_FOLDERS } from "../../webapp/sw/kinds.ts";
 import { explainingTimeout } from "./webapp-smoke-why.ts";
@@ -25,17 +25,6 @@ export const text = async (page: Page, id: string): Promise<string> => (await pa
 
 /** Whether a request path is a large file: a picture, a music loop, a booklet or what a booklet reads (the worker keeps these in their own cache, `FILES_FOLDERS`). */
 export const isLargeFile = (pathname: string): boolean => FILES_FOLDERS.some((folder) => pathname.startsWith(`/${folder}`));
-
-/** Follows the context's `setOffline`, which Playwright does not let a page of the check read back. */
-export function trackOffline(context: BrowserContext): () => boolean {
-  let offline = false;
-  const set = context.setOffline.bind(context);
-  context.setOffline = async (value: boolean) => {
-    offline = value;
-    await set(value);
-  };
-  return () => offline;
-}
 
 /**
  * The newest generation of the app's user.db snapshots in the origin's file storage (src/screens/data/web/snapshot.ts: the two files `user-a.snap` and `user-b.snap`, a float64 generation

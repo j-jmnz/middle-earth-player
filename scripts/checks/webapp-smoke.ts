@@ -32,7 +32,8 @@ import { runAll } from "../webapp/smoke-all.ts";
 import { parseSmokeArgs, WEBKIT_SKIPS } from "../webapp/smoke-args.ts";
 import { openerFor, type OpenContext } from "./webapp-smoke-contexts.ts";
 import { keepProblems, withPageFacts } from "./webapp-smoke-why.ts";
-import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT, trackOffline } from "./webapp-smoke-kit.ts";
+import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT } from "./webapp-smoke-kit.ts";
+import { expectedFailure, trackOffline, type OfflineTracker } from "./webapp-smoke-offline.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
 import { pictures, removePictures } from "./webapp-smoke-pictures.ts";
 import { androidNotice, backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
@@ -46,7 +47,7 @@ const MARKER = "<!-- smoke: a changed shell file -->";
 const CHANGED_PAGE = "settings/index.html";
 
 type Local = { dir: string; site: Site; overlay: Overlay };
-type Run = { base: string; openContext: OpenContext; context: BrowserContext; page: Page; log: Log; local: Local | null; restored: boolean; failures: string[]; errors: string[]; offline: () => boolean };
+type Run = { base: string; openContext: OpenContext; context: BrowserContext; page: Page; log: Log; local: Local | null; restored: boolean; failures: string[]; errors: string[]; offline: OfflineTracker };
 type Result = { name: string; verdict: "ok" | "FAIL" | "skipped"; detail?: string };
 
 // The checks this run leaves out, by name, with the reason (WEBKIT_SKIPS for WebKit).
@@ -335,11 +336,13 @@ function watch(page: Page, run: Run): void {
   page.on("console", (message) => {
     if (/content security policy/i.test(message.text())) run.errors.push(`CSP: ${message.text().slice(0, 200)}`);
   });
+  page.on("request", (request) => run.offline.started(request));
   page.on("requestfailed", (request) => {
     const url = new URL(request.url());
     // A card picture the device has not kept is the picture queue's work; every other file of the origin must come from the cache.
-    // A large file the device does not hold (a music loop, a picture, a booklet) cannot come while the page is offline: that is expected, and the app is silent about it. A shell file, or any file while online, must.
-    const expected = url.pathname.startsWith("/assets/assets/scans/") || (run.offline() && isLargeFile(url.pathname));
+    // A large file the device does not hold (a music loop, a picture, a booklet) cannot come while its request is offline: that is expected, and the app is silent about it, even when the failure is
+    // reported just after the network came back (webapp-smoke-offline.ts). A shell file, or a large file that failed with the network on the whole time, must come.
+    const expected = expectedFailure({ scan: url.pathname.startsWith("/assets/assets/scans/"), largeFile: isLargeFile(url.pathname), start: run.offline.stampOf(request), now: run.offline.now() });
     if (url.origin === new URL(run.base).origin && run.context.pages().includes(page) && !expected) run.failures.push(`${url.pathname}: ${request.failure()?.errorText ?? "failed"}`);
   });
 }
