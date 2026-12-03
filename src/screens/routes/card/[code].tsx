@@ -5,9 +5,11 @@ import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 
 import { BodyText, Chip, Eyebrow, NavBar, Screen, ScreenScroll, ScreenTitle, TwoPane } from "../../kit/chrome";
 import { CardFacts, CardName, CardPicture, DeckUse, useCardPicture, useCardRow } from "../../pool/card-detail";
+import { useListPreview } from "../../pool/list-preview";
 import { pictureMaxWidth, type PicturePane } from "../../pool/card-picture";
 import { DECORATIVE_ALT } from "../../../ui/decorative";
 import { cachePolicyFor } from "../../../ui/image-cache";
@@ -27,7 +29,8 @@ function clampPan(value: number, size: number, nextScale: number): number {
   return Math.min(limit, Math.max(-limit, value));
 }
 
-function Zoomable({ children, width, height }: { children: ReactNode; width: number; height: number }) {
+// Pinch and pan zoom the picture; a tap opens the long-press preview (`onTap`), and a screen reader opens it with its activate action.
+function Zoomable({ children, width, height, label, onTap }: { children: ReactNode; width: number; height: number; label: string; onTap: () => void }) {
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
   const translateX = useSharedValue(0);
@@ -60,12 +63,26 @@ function Zoomable({ children, width, height }: { children: ReactNode; width: num
       savedX.value = translateX.value;
       savedY.value = translateY.value;
     });
+  const tap = Gesture.Tap().onEnd((_event, success) => {
+    if (success) scheduleOnRN(onTap);
+  });
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: translateX.value }, { translateY: translateY.value }, { scale: scale.value }],
   }));
   return (
-    <GestureDetector gesture={Gesture.Simultaneous(pinch, pan)}>
-      <Animated.View style={[{ width, height }, animatedStyle]}>{children}</Animated.View>
+    <GestureDetector gesture={Gesture.Simultaneous(pinch, pan, tap)}>
+      <Animated.View
+        testID="card-picture-tap"
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint="Shows the card large"
+        accessibilityActions={[{ name: "activate" }]}
+        onAccessibilityAction={onTap}
+        style={[{ width, height }, animatedStyle]}
+      >
+        {children}
+      </Animated.View>
     </GestureDetector>
   );
 }
@@ -84,6 +101,8 @@ export default function CardScreen() {
   // Expanded: the picture has a pane of its own, measured, and is sized by its height.
   const [pane, setPane] = useState<PicturePane | null>(null);
   const row = useCardRow(code);
+  // A tap on the picture opens it large, as a long press does in a list; Details is left out, since this is the card's screen.
+  const preview = useListPreview({ details: false });
   const { preview: previewSource, intrinsic } = useCardPicture(code, row?.imagesrc ?? null);
   // A quest card is printed sideways.
   const maxWidth = pictureMaxWidth(size, windowWidth, s, pane, intrinsic != null && intrinsic.height < intrinsic.width);
@@ -92,7 +111,12 @@ export default function CardScreen() {
 
   const picture =
     row && previewSource && intrinsic && maxWidth != null ? (
-      <CardPicture row={row} preview={previewSource} intrinsic={intrinsic} width={maxWidth} wrap={(image, box) => <Zoomable width={box.width} height={box.height}>{image}</Zoomable>} />
+      <CardPicture row={row} preview={previewSource} intrinsic={intrinsic} width={maxWidth} wrap={(image, box) => (
+          <Zoomable width={box.width} height={box.height} label={row.name} onTap={() => preview.openCode(row.code)}>
+            {image}
+          </Zoomable>
+        )}
+      />
     ) : null;
   const details = row ? (
     <>
@@ -169,6 +193,7 @@ export default function CardScreen() {
           <View className="pb-safe" />
         </ScreenScroll>
       )}
+      {preview.overlay}
     </Screen>
   );
 }

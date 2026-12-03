@@ -56,7 +56,9 @@ function sidesOf(catalog: ReturnType<typeof useDatabases>["catalog"], code: stri
   return contractSides(row?.typeCode, row?.text) ? [{ code, side: "A" }, { code, side: "B" }] : [{ code, side: "A" }];
 }
 
-export function useListPreview() {
+// `details: false` leaves out the Details button: the card screen opens its own card's preview, and Details would push the same screen.
+export function useListPreview(options?: { details?: boolean }) {
+  const details = options?.details ?? true;
   const router = useRouter();
   const { catalog } = useDatabases();
   const [card, setCard] = useState<PreviewCard | null>(null);
@@ -92,7 +94,7 @@ export function useListPreview() {
   );
   const close = useCallback(() => setCard(null), []);
   const overlay = card ? (
-    <CardPreview key={card.code} card={card} related={related} onClose={close} onDetails={(code) => router.push({ pathname: "/card/[code]", params: { code } })} />
+    <CardPreview key={card.code} card={card} related={related} onClose={close} onDetails={details ? (code) => router.push({ pathname: "/card/[code]", params: { code } }) : null} />
   ) : null;
   return { open, openCode, openSides, overlay };
 }
