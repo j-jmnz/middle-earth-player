@@ -17,8 +17,10 @@ const OTHER = "the-dark-of-mirkwood";
 /** What these checks read of the smoke's run. */
 type Run = { page: Page; context: BrowserContext; base: string };
 
-const scanCount = (page: Page): Promise<number> =>
-  page.evaluate(async ([name, folder]) => (await (await caches.open(name as string)).keys()).filter((request) => new URL(request.url).pathname.startsWith(folder as string)).length, [FILES_CACHE, SCANS]);
+const scanUrls = (page: Page): Promise<string[]> =>
+  page.evaluate(async ([name, folder]) => (await (await caches.open(name as string)).keys()).map((request) => new URL(request.url).pathname).filter((path) => path.startsWith(folder as string)), [FILES_CACHE, SCANS]);
+
+const scanCount = async (page: Page): Promise<number> => (await scanUrls(page)).length;
 
 const scanSources = (page: Page, scope: string): Promise<string[]> =>
   page.evaluate(([id, folder]) => [...document.querySelectorAll(`[data-testid="${id}"] img`)].map((image) => (image as HTMLImageElement).src).filter((src) => new URL(src).pathname.startsWith(folder as string)), [scope, SCANS]);
@@ -99,6 +101,7 @@ export async function removePictures(run: Run, dir: string | null): Promise<stri
   const removed = await heldOn(page, CAMPAIGN);
   assert(removed !== null && removed > 0, `the campaign to remove holds ${removed} pictures`);
   assert(kept > 0, "the group to keep holds no picture");
+  const before = new Set(await scanUrls(page));
   await page.locator(`[data-testid="pictures-remove-${CAMPAIGN}"]`).click();
   await page.locator(`[data-testid="pictures-confirm-${CAMPAIGN}"]`).click();
   await page.waitForFunction((row) => ((document.querySelector(`[data-testid="pictures-row-${row}"]`) as HTMLElement | null)?.innerText ?? "").includes("Not downloaded yet."), CAMPAIGN, { timeout: 20_000 });
@@ -110,7 +113,10 @@ export async function removePictures(run: Run, dir: string | null): Promise<stri
   }
   assert((await heldOn(page, CAMPAIGN)) === 0, "a picture of the removed campaign came back");
   assert((await heldOn(page, OTHER)) === kept, `the pictures of the other group went from ${kept} to ${await heldOn(page, OTHER)}`);
-  assert(after === kept, `the cache holds ${after} pictures after Remove, the kept group's ${kept} and nothing else were expected`);
+  // Other screens ask for pictures of their own (a scene, a card in view), so the cache may hold more than the two groups; what Remove must do is take the campaign's out of it.
+  const left = new Set(await scanUrls(page));
+  const gone = [...before].filter((url) => !left.has(url)).length;
+  assert(gone >= removed, `the campaign held ${removed} pictures and Remove took ${gone} out of the cache`);
   await open(page, base, `/path/${SAVE}`, "campaign-path");
-  return `Remove deleted ${removed} pictures of the campaign, and the ${kept} of the other group stayed; the save is still there`;
+  return `Remove took ${gone} pictures out of the cache (the campaign held ${removed}), and the ${kept} of the other group stayed; the save is still there`;
 }
