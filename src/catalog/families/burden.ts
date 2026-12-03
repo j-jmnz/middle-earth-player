@@ -72,6 +72,8 @@ const FLAGS = [
   "cannotBeHealed",
   // On an enemy: it is not dealt a shadow card (141061:A:1).
   "noShadowDealt",
+  // On the table: no player draws in the draw cards step of the resource phase ("Skip the draw cards step during the first round of the game", 141078:A:2).
+  "skipDraw",
 ] as const;
 
 export const manifest = { name: "burden", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

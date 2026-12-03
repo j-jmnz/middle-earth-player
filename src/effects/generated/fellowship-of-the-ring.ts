@@ -102,7 +102,7 @@ export const GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"141075:shadow:1","cardCode":"141075","lines":["141075:A:2"],"timing":"shadow","instructions":[{"verb":"AfterAttack","instructions":[{"verb":"ReturnToStaging","target":{"kind":"self"}}]}]},
   {"id":"141076:shadow:1","cardCode":"141076","lines":["141076:A:3"],"timing":"shadow","instructions":[{"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfAttack","target":"attacker"},{"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfAttack","target":"attacker","when":{"kind":"exhausted","code":"141085","is":true}}]},
   {"id":"141078:setup:1","cardCode":"141078","lines":["141078:A:1"],"timing":"setup","instructions":[{"verb":"AddToStaging","code":"141078"}]},
-  {"id":"141078:setup:2","cardCode":"141078","lines":["141078:A:2"],"timing":"setup","instructions":[{"verb":"ReduceOpeningHand","amount":1}]},
+  {"id":"141078:constant:1","cardCode":"141078","lines":["141078:A:2"],"timing":"constant","condition":{"kind":"round","is":1},"instructions":[{"verb":"ModifyStat","stat":"skipDraw","amount":1,"until":"whileSourceInPlay","target":"table"}]},
   {"id":"141085:setup:1","cardCode":"141085","lines":["141085:A:1"],"timing":"setup","instructions":[{"verb":"AttachToRingBearer","code":"141085"}]},
   {"id":"141085:constant:1","cardCode":"141085","lines":["141085:A:2"],"timing":"constant","condition":{"kind":"sourceIn","zone":"play"},"instructions":[{"verb":"Restrict","what":"heroLimit"}]},
   {"id":"141085:forced:1","cardCode":"141085","lines":["141085:A:2"],"timing":"forced","trigger":"firstPlayerTokenPassed","instructions":[{"verb":"TransferHost","who":"firstPlayer"}]},

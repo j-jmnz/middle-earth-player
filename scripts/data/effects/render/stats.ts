@@ -74,6 +74,7 @@ const STAT_NOTE: Readonly<Record<string, string>> = {
   blankText: " (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay)",
   engagedThreatSeat: " (each enemy engaged with that player adds its Threat to the staging area's total, counted live: an enemy that engages later counts too)",
   cannotHaveTreachery: " (no treachery card can be attached to it)",
+  skipDraw: " (no player draws in the draw cards step of the resource phase, extra draws included; a card effect that draws still works)",
   alliesCannotAttack: " (allies cannot be declared as attackers against it)",
   cannotBeCurrentQuest: " (in the quest phase it cannot be the current quest: only a side quest the first player chooses is, else there is none)",
   advanceNow: " (once nothing is resolving the quest advances to the next stage at once)",

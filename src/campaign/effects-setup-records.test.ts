@@ -75,24 +75,20 @@ describe("Gandalf's Delay", () => {
     return { started: startScenario(start, ctx), ctx };
   }
 
-  it("has two setup records, the second lowering the starting hand", () => {
-    const records = EFFECTS.filter((effect) => effect.cardCode === "141078" && effect.timing === "setup");
-    expect(records).toHaveLength(2);
-    expect(records[1]?.instructions).toEqual([{ verb: "ReduceOpeningHand", amount: 1 }]);
+  // The MEC109 erratum: the Setup places the card; "Skip the draw cards step during the first round of the game" is a constant table flag for round 1.
+  it("has one setup record and a constant that skips the draw of round 1", () => {
+    const setup = EFFECTS.filter((effect) => effect.cardCode === "141078" && effect.timing === "setup");
+    expect(setup.map((effect) => effect.instructions)).toEqual([[{ verb: "AddToStaging", code: "141078" }]]);
+    const constant = EFFECTS.filter((effect) => effect.cardCode === "141078" && effect.timing === "constant");
+    expect(constant.map((effect) => effect.condition)).toEqual([{ kind: "round", is: 1 }]);
   });
 
-  it("deals every seat a starting hand of five on a fixed seed", () => {
-    for (const seats of [1, 2] as const) {
-      const { started } = begin(11, seats);
-      expect(started.openingHandReduction).toBe(1);
-      for (let seat = 0; seat < seats; seat += 1) expect(started.seats[seat]?.hand, `seat ${seat}`).toHaveLength(5);
-    }
-  });
-
-  it("redraws five on a mulligan and still stages the card once", () => {
+  it("redraws six on a mulligan, draws nothing in round 1 and stages the card once", () => {
     const { started, ctx } = begin(11);
+    expect(started.seats[0]?.hand).toHaveLength(6);
     const mulled = expectOk(reduce(started, { type: "Mulligan" }, ctx)).state;
-    expect(mulled.seats[0]?.hand.slice(0, 5)).toHaveLength(5);
+    expect(mulled.round).toBe(1);
+    expect(mulled.seats[0]?.hand).toHaveLength(6);
     expect(codesOf(mulled, mulled.staging)).toContain("141078");
     expect(byCode(mulled, "141078")).toHaveLength(1);
   });

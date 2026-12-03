@@ -1896,17 +1896,17 @@
    },
    "lines": [
     "Setup: Add Gandalf's Delay to the staging area.",
-    "Each player draws 1 less card in his starting hand."
+    "Skip the draw cards step during the first round of the game."
    ],
    "inert": [],
    "misprints": [],
    "readBy": "Claude Code, read from the scan image",
    "confirmedBy": "sources",
    "basis": [
-    "Scan: the Black Riders printing (c) 2013, which Hall of Beorn also serves as its MEC109 #46 image (byte-identical sha256) and DragnCards serves as an independent file; all three read 'Each player draws 1 less card in his starting hand.'",
-    "Hall of Beorn MEC109 #46 and DragnCards cardDb text agree with the scan.",
-    "RingsDB (has_errata) prints 'Skip the draw cards step during the first round of the game.' No FAQ, rulebook or Learn to Play text in data/rules mentions Gandalf's Delay. Along Extended Party's Semi-official Errata & FAQ 1.10 (https://alongextendedparty.com/semi-official-errata-faq-1-10/), Official Reprints section, lists it under The Black Riders as a reprint in The Fellowship of the Ring saga expansion with functional changes, and gives the RingsDB wording ('Each player draws 1 less card in his starting hand. Skip the draw cards step during the first round of the game.').",
-    "Decision: the printed text. Matches the earlier user decision recorded in docs/brief.md (the MEC109 printing wins)."
+    "Scan: the Black Riders printing (c) 2013, card 78, which Hall of Beorn also serves as its MEC109 #46 image (byte-identical sha256) and DragnCards as an independent file; all three read 'Each player draws 1 less card in his starting hand.' No picture of the MEC109 printing was found online.",
+    "Erratum: the MEC109 printing (The Fellowship of the Ring Saga Expansion, #46) strikes 'Each player draws 1 less card in his starting hand.' and prints 'Skip the draw cards step during the first round of the game.' Along Extended Party's Semi-official Errata & FAQ 1.10 (https://alongextendedparty.com/semi-official-errata-faq-1-10/), Official Reprints, Gandalf's Delay [TBR 78]: the old sentence struck through, the new one added, 'This erratum was added when the card was reprinted in The Fellowship of the Ring Saga Expansion', because the old version came into play after the starting hands were drawn.",
+    "RingsDB 141078 (has_errata) prints the same two lines (https://ringsdb.com/card/141078). Caleb Grace (2020, quoted in the same ALeP page, item 3.348) said the old wording 'doesn't actually work as intended as written'.",
+    "Decision: the erratum (docs/brief.md, Data sources: an official erratum replaces the printed wording; the MEC109 printing is the product). Hall of Beorn's MEC109 text is a copy of the 2013 card."
    ]
   },
   {

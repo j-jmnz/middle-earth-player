@@ -190,6 +190,7 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       }
       if (instruction.stat === "skipPlanning") return "skip the planning phase";
       if (instruction.stat === "noCollect") return "collect no resources this round";
+      if (instruction.stat === "skipDraw") return "skip the draw cards step";
       const flag = cavesFlagWords(instruction);
       if (flag) return flag;
       const stat = STAT_WORDS[instruction.stat] ?? instruction.stat;

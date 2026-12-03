@@ -92,7 +92,6 @@ export function blankScenario(input: {
     window: null,
     passed: [],
     mulliganTaken: false,
-    openingHandReduction: 0,
     mulliganSeats: [],
     lost: false,
     lossReason: null,

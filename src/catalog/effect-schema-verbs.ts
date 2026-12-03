@@ -175,8 +175,6 @@ export const simpleVerbs = [
   // The last picked character is removed from the quest: it stays exhausted and its willpower no longer counts (141054:A:2).
   verb("RemoveFromQuest"),
   verb("ShuffleEncounterDeck"),
-  // Setup: each player draws this many fewer cards in the starting hand (and in a mulligan redraw).
-  z.strictObject({ verb: z.literal("ReduceOpeningHand"), amount: z.number().int().positive(), ...when }),
   // Moves one matching card from the encounter discard pile into the encounter deck, then shuffles. With `each`, every matching card goes and the deck is shuffled once ("shuffle all copies of the \"Sacked!\" card from the discard pile back into the encounter deck", 02041:A:1).
   // `who: firstPlayer`: the first player chooses the card ("The first player chooses X Tentacle enemies", rr.first-player; Rippling From Beneath 901508:A:2); the actor does otherwise.
   z.strictObject({ verb: z.literal("ShuffleIntoDeck"), ...searchSelector, each: z.literal(true).optional(), who: z.literal("firstPlayer").optional(), ...when }),

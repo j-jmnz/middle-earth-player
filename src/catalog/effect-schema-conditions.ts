@@ -97,6 +97,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // A player still in the game has no cards in his deck ("If any player has no cards in his deck", 06030:A:2). Read by the pelargir family (families/pelargir/empty-deck.ts).
   z.strictObject({ kind: z.literal("deckEmpty") }),
   z.strictObject({ kind: z.literal("phase"), is: phaseNameSchema }),
+  // The game is in this round ("during the first round of the game", 141078:A:2). The Setup is before round 1.
+  z.strictObject({ kind: z.literal("round"), is: z.number().int().positive() }),
   // The named phase has just ended: the engine has moved on and its boundary (Forced effects at the end of the phase) has not yet been crossed ("The players can only advance at the end of the quest phase", 40004:B:3).
   z.strictObject({ kind: z.literal("phaseEnded"), is: phaseNameSchema }),
   // The encounter deck or discard pile holds a card with this code or trait.

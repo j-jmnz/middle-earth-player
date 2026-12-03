@@ -12,6 +12,7 @@ export const questHandlers = {
     if (scope.phase == null && condition.is === "Refresh" && state.phase === "End of round") return true;
     return (scope.phase ?? state.phase) === condition.is;
   },
+  round: (state, condition) => state.round === condition.is,
   phaseEnded: (state, condition) => state.boundaryPhase === condition.is && state.phase !== condition.is,
   onStage: (state, condition) => onStage(state, condition.stage),
   stageReached: (state, condition) => (state.stagesReached ?? []).includes(condition.code) === condition.is,

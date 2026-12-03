@@ -7,6 +7,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { EFFECTS } from "../../../effects/index.ts";
 import type { Effect } from "../../../catalog/boundary.ts";
 import { reduce, startScenario, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../../rules/engine/reduce.ts";
+import { settle } from "../../../rules/engine/machine.ts";
+import { withMode } from "../../../rules/core/state.ts";
 import { pickCandidates } from "../../../rules/interpret/pick.ts";
 import { heroLimitExempt } from "../../../rules/interpret/restrictions.ts";
 import { spawn } from "../../../rules/core/zones.ts";
@@ -110,19 +112,41 @@ describe("141078 Gandalf's Delay", () => {
     ctx = { effects: EFFECTS, cards: new Map([...one.cards, ...two.cards]) };
   }, 60_000);
 
-  // "Each player draws 1 less card in his starting hand." The campaign card adds it to the staging area (141030:A:2), so a campaign game starts with 5 cards in hand, not the usual 6.
-  it("141078:A:2 the starting hand of the player is 5 cards, one less than without it", () => {
+  // "Skip the draw cards step during the first round of the game." (the MEC109 erratum; docs/scenarios/fellowship-of-the-ring.md, Gandalf's Delay). The campaign card adds it to the staging area
+  // (141030:A:2): the starting hand is the usual 6 and no player draws in the resource phase of round 1.
+  const kept = (effects: readonly Effect[], seats: 1 | 2): ScenarioState => {
+    const second = { ...starterLoadout("wisdom-and-wizardry"), heroes: ["01007", "01002"] };
+    const loadouts = seats === 1 ? [starterLoadout("stealth-and-steadfastness")] : [starterLoadout("stealth-and-steadfastness"), second];
+    const at = { ...ctx, effects };
+    let state = startScenario(buildStart({ campaign, scenario, seatCount: seats, seed: 1, threatModifier: 0, seats: loadouts, effects }), at);
+    for (let seat = 0; seat < seats; seat += 1) {
+      const done = reduce(state, { type: "Keep" }, at);
+      if (!done.ok) throw new Error(done.reason);
+      state = done.state;
+    }
+    return state;
+  };
+  const hands = (state: ScenarioState) => state.seats.slice(0, state.seatCount).map((seat) => seat.hand.length);
+
+  it("141078:A:2 each player keeps a starting hand of 6 and draws nothing in the resource phase of round 1", () => {
     const started = startScenario(starterStart("stealth-and-steadfastness", 1), ctx);
-    expect(started.seats[0]?.hand).toHaveLength(5);
-    const plain = startScenario(starterStart("stealth-and-steadfastness", 1), { ...ctx, effects: without("141078:setup:2") });
-    expect(plain.seats[0]?.hand).toHaveLength(6);
+    expect(started.seats[0]?.hand).toHaveLength(6);
+    for (const seats of [1, 2] as const) {
+      const state = kept(EFFECTS, seats);
+      expect(state.round).toBe(1);
+      expect(state.phase).toBe("Resource");
+      expect(hands(state), `${seats} seats`).toEqual(seats === 1 ? [6] : [6, 6]);
+      expect(hands(kept(without("141078:constant:1"), seats)), `${seats} seats, no record`).toEqual(seats === 1 ? [7] : [7, 7]);
+    }
   });
 
-  it("141078:A:2 each player draws 1 card less, the second player too", () => {
-    const second = { ...starterLoadout("wisdom-and-wizardry"), heroes: ["01007", "01002"] };
-    const start = buildStart({ campaign, scenario, seatCount: 2, seed: 1, threatModifier: 0, seats: [starterLoadout("stealth-and-steadfastness"), second], effects: EFFECTS });
-    const started = startScenario(start, ctx);
-    expect(started.seats.map((seat) => seat.hand.length)).toEqual([5, 5]);
+  it("141078:A:2 the draw cards step of round 2 is not skipped", () => {
+    const first = kept(EFFECTS, 1);
+    const second = settle({ ...withMode(first, "beginRound"), window: null }, ctx, []);
+    expect(second.round).toBe(2);
+    expect(second.phase).toBe("Resource");
+    expect(second.staging.map((id) => second.cards[id]?.code)).toContain("141078");
+    expect(hands(second)).toEqual([7]);
   });
 });
 

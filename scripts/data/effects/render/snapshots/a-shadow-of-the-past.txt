@@ -375,9 +375,10 @@ Scenario piles that place cards with no record (staging: 141039 Black Rider; que
   141078:setup:1: Setup
     - the card with code 141078 is added to the staging area (the copy a Setup search found, else one the Setup deals)
 
-141078:A:2 (front): Each player draws 1 less card in his starting hand.
-  141078:setup:2: Setup
-    - Setup: each player draws 1 fewer card(s) in the starting hand (and in a mulligan redraw)
+141078:A:2 (front): Skip the draw cards step during the first round of the game.
+  141078:constant:1: Constant
+    only if it is round 1 of the game
+    - the table: stat skipDraw (no player draws in the draw cards step of the resource phase, extra draws included; a card effect that draws still works) 1, while this card is in play
 
 ## 141079 The Ring Draws Them
 
@@ -585,4 +586,4 @@ Scenario piles that place cards with no record (staging: 141039 Black Rider; que
     - when the attack in progress ends:
       - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): raise threat by 3 (the acting player)
 
-(rendered pieces: 260 by template, 0 as JSON)
+(rendered pieces: 261 by template, 0 as JSON)

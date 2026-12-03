@@ -88,9 +88,9 @@ export const SCENARIO_TEMPLATES: readonly Template[] = [
     build: (_match, { card }) => [{ timing: "setup", instructions: [{ verb: "AttachToRingBearer", code: card.code }] }],
   },
   {
-    id: "draw-less-in-starting-hand",
-    pattern: /^Each player draws (\d+|an?|one) less cards? in (?:his|their) starting hand\.$/,
-    build: (match) => [{ timing: "setup", instructions: [{ verb: "ReduceOpeningHand", amount: count(match[1]) }] }],
+    id: "skip-first-round-draw",
+    pattern: /^Skip the draw cards step during the first round of the game\.$/,
+    build: () => [{ timing: "constant", condition: { kind: "round", is: 1 }, instructions: [{ verb: "ModifyStat", stat: "skipDraw", amount: 1, until: "whileSourceInPlay", target: "table" }] }],
   },
   {
     id: "hide-failed-engage-staging",

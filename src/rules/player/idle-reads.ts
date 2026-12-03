@@ -43,6 +43,7 @@ export function readsTable(condition: Condition): boolean {
   switch (condition.kind) {
     case "threat":
     case "phase":
+    case "round":
     case "resources":
     // Reads only the living seats and the actor.
     case "otherPlayer":

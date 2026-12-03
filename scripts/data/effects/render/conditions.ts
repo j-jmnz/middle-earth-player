@@ -75,6 +75,7 @@ export const CONDITION_TEMPLATES: Readonly<Record<string, Template>> = {
   hostControlledByActor: () => ({ text: "the card this one is attached to is controlled by the acting player", read: [] }),
   phaseEnded: (c) => ({ text: `the ${str(c.is)} phase has just ended`, read: ["is"] }),
   phase: (c) => ({ text: `it is the ${str(c.is)} phase`, read: ["is"] }),
+  round: (c) => ({ text: `it is round ${str(c.is)} of the game`, read: ["is"] }),
   hasEngaged: (c) => ({ text: `the actor has ${typeof c.trait === "string" ? `a ${c.trait} ` : "an "}enemy engaged`, read: ["trait"] }),
   exhaustedNamed: (c) => ({ text: `the card titled ${str(c.name)} in play is ${c.is === true ? "exhausted" : "ready"}`, read: ["name", "is"] }),
   exhausted: (c) => ({ text: `the card with code ${str(c.code)} in play is ${c.is === true ? "exhausted" : "ready"}`, read: ["code", "is"] }),

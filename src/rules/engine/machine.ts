@@ -292,7 +292,9 @@ function grant(state: ScenarioState, steps: EngineStep[], ctx: ReduceContext): S
   if (!flagged(next, "table", "noCollect")) for (const seat of livingSeats(next)) next = gainSeatResources(next, seat, steps, ruleCause("rr.step-1-2"));
   next = announceCollected(next, ctx);
   const drawn: Record<number, string[]> = {};
-  for (const seat of livingSeats(next)) {
+  // "Skip the draw cards step during the first round of the game" (141078:A:2): no seat draws, extra draws included.
+  const skipped = flagged(next, "table", "skipDraw");
+  for (const seat of skipped ? [] : livingSeats(next)) {
     // A card that lets its player draw additional cards in the resource phase holds an extraDraw on the seat.
     const draws = 1 + heldStat(next, seat, "extraDraw", NO_COUNTS);
     const before = new Set(next.seats[seat]?.hand ?? []);
