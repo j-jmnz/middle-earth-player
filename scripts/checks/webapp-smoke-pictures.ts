@@ -1,0 +1,116 @@
+// The web app smoke's picture checks (webapp-smoke.ts; docs/architecture.md, Web app, Pictures): offline a briefing draws the cards whose pictures are not on the device as text and says how many, the
+// queue then fills the cache with no reload, and Remove deletes the pictures of the group it names and no others. Both need an export that bundles card pictures (`pnpm assets scans` before
+// `pnpm webapp build`): an export without them draws every card as text, online and offline, and shows no offline line, so the checks stop with that cause and not at a missing line.
+import type { BrowserContext, Page } from "playwright";
+
+import { FILES_CACHE } from "../../src/ui/web/offline-cache.ts";
+import { filesIn } from "../webapp/export-files.ts";
+import { SAVE } from "../webapp/smoke-backup-name.ts";
+import { assert, open, text } from "./webapp-smoke-kit.ts";
+
+const SCANS = "/assets/assets/scans/";
+const BRIEFING = `/briefing/${SAVE}/a-shadow-of-the-past`;
+const CAMPAIGN = "fellowship-of-the-ring";
+// A small cycle that shares no picture with the briefing's campaign: its group is the one Remove must leave alone.
+const OTHER = "the-dark-of-mirkwood";
+
+/** What these checks read of the smoke's run. */
+type Run = { page: Page; context: BrowserContext; base: string };
+
+const scanCount = (page: Page): Promise<number> =>
+  page.evaluate(async ([name, folder]) => (await (await caches.open(name as string)).keys()).filter((request) => new URL(request.url).pathname.startsWith(folder as string)).length, [FILES_CACHE, SCANS]);
+
+const scanSources = (page: Page, scope: string): Promise<string[]> =>
+  page.evaluate(([id, folder]) => [...document.querySelectorAll(`[data-testid="${id}"] img`)].map((image) => (image as HTMLImageElement).src).filter((src) => new URL(src).pathname.startsWith(folder as string)), [scope, SCANS]);
+
+/** How many pictures a Pictures row says the device holds ("7 of 206 pictures"), 0 for "Not downloaded yet.", null for a row that is whole ("Ready offline") or missing. */
+async function heldOn(page: Page, id: string): Promise<number | null> {
+  const row = await text(page, `pictures-row-${id}`);
+  if (row.includes("Not downloaded yet.")) return 0;
+  const said = /(\d+) of \d+ pictures/.exec(row);
+  return said ? Number(said[1]) : null;
+}
+
+const waitHeld = (page: Page, id: string, least: number): Promise<unknown> =>
+  page.waitForFunction(([row, count]) => {
+    const said = /(\d+) of \d+ pictures/.exec((document.querySelector(`[data-testid="pictures-row-${row}"]`) as HTMLElement | null)?.innerText ?? "");
+    return said !== null && Number(said[1]) >= (count as number);
+  }, [id, least], { timeout: 30_000 });
+
+/** Stops a check that needs the export's pictures when the export bundles none. */
+function assertBundled(dir: string | null): number {
+  assert(dir !== null, "the picture checks need a local export");
+  const count = filesIn(dir).filter((file) => file.path.startsWith(SCANS.slice(1))).length;
+  assert(count > 0, "the export bundles no card pictures (run pnpm assets scans before pnpm webapp build): every card is text, so there is no offline line to see and nothing to remove");
+  return count;
+}
+
+// Offline a card whose picture is not on the device is its text; back online the queue fills the cache for the briefing's scenario and the pictures appear with no reload.
+export async function pictures(run: Run, dir: string | null): Promise<string> {
+  const { page, context, base } = run;
+  assertBundled(dir);
+  await context.setOffline(false);
+  await open(page, base, `/path/${SAVE}`, "campaign-path");
+  await page.evaluate(async ([name, folder]) => {
+    const cache = await caches.open(name as string);
+    for (const request of await cache.keys()) if (new URL(request.url).pathname.startsWith(folder as string)) await cache.delete(request);
+  }, [FILES_CACHE, SCANS]);
+  await context.setOffline(true);
+  await open(page, base, BRIEFING, "briefing");
+  await page.waitForSelector('[data-testid="briefing-offline-line"]', { timeout: 20_000 });
+  const line = await text(page, "briefing-offline-line");
+  assert(/^You are offline\. \d+ cards? will be drawn as text\.$/.test(line), `the offline line says "${line}"`);
+  assert((await scanSources(page, "briefing-scenario-cards")).length === 0, "a picture is drawn offline that is not on the device");
+  assert((await text(page, "briefing-campaign-card")).length > 0, "the campaign card's row is empty");
+  await context.setOffline(false);
+  await page.waitForSelector('[data-testid="briefing-scenario-cards"] img', { timeout: 30_000 });
+  // The briefing's own thumbnails are two or three; the queue holds the rest of the scenario's cards.
+  await page.waitForFunction(async ([name, folder]) => (await (await caches.open(name as string)).keys()).filter((request) => new URL(request.url).pathname.startsWith(folder as string)).length >= 12, [FILES_CACHE, SCANS], { timeout: 60_000 });
+  const shown = (await scanSources(page, "briefing-scenario-cards"))[0];
+  assert(shown !== undefined, "no picture came into the briefing");
+  const kept = await scanCount(page);
+  await context.setOffline(true);
+  await page.reload();
+  await page.waitForSelector('[data-testid="briefing-scenario-cards"] img', { timeout: 90_000 });
+  assert((await scanSources(page, "briefing-scenario-cards")).includes(shown), "the card's picture is not drawn offline after the queue kept it");
+  await context.setOffline(false);
+  return `drawn as text offline (${line}); the queue kept ${kept} pictures with no reload, and the card shows its picture offline`;
+}
+
+// Remove deletes the pictures of the campaign it names while the queue is still working, keeps the pictures of another kept group, and touches no save. The Pictures rows count what each
+// group holds, from the cache itself, so the check reads them before and after and compares them with the cache.
+export async function removePictures(run: Run, dir: string | null): Promise<string> {
+  const { page, base } = run;
+  assertBundled(dir);
+  await open(page, base, "/settings/saves", "app-settings-pictures");
+  await page.waitForSelector(`[data-testid="pictures-row-${CAMPAIGN}"]`, { timeout: 10_000 });
+  // The briefing check left the campaign's queue running with some pictures kept. A second group gets a few pictures and is stopped, so what it holds stays put while Remove runs.
+  await waitHeld(page, CAMPAIGN, 1);
+  await page.locator(`[data-testid="pictures-start-${OTHER}"]`).click();
+  await waitHeld(page, OTHER, 3);
+  await page.locator(`[data-testid="pictures-stop-${OTHER}"]`).click();
+  await page.waitForSelector(`[data-testid="pictures-start-${OTHER}"]`, { timeout: 10_000 });
+  // A fetch of that group already on the way may still land: its count is final when two reads agree.
+  let kept = (await heldOn(page, OTHER)) ?? -1;
+  for (let again = -1; kept !== again; kept = (await heldOn(page, OTHER)) ?? -1) {
+    again = kept;
+    await page.waitForTimeout(500);
+  }
+  const removed = await heldOn(page, CAMPAIGN);
+  assert(removed !== null && removed > 0, `the campaign to remove holds ${removed} pictures`);
+  assert(kept > 0, "the group to keep holds no picture");
+  await page.locator(`[data-testid="pictures-remove-${CAMPAIGN}"]`).click();
+  await page.locator(`[data-testid="pictures-confirm-${CAMPAIGN}"]`).click();
+  await page.waitForFunction((row) => ((document.querySelector(`[data-testid="pictures-row-${row}"]`) as HTMLElement | null)?.innerText ?? "").includes("Not downloaded yet."), CAMPAIGN, { timeout: 20_000 });
+  // The queue has nothing left (the other group is stopped, the removed one is gone): the cache is final when two counts agree. A picture of the removed group that came back would show here.
+  let after = await scanCount(page);
+  for (let last = -1; after !== last; after = await scanCount(page)) {
+    last = after;
+    await page.waitForTimeout(700);
+  }
+  assert((await heldOn(page, CAMPAIGN)) === 0, "a picture of the removed campaign came back");
+  assert((await heldOn(page, OTHER)) === kept, `the pictures of the other group went from ${kept} to ${await heldOn(page, OTHER)}`);
+  assert(after === kept, `the cache holds ${after} pictures after Remove, the kept group's ${kept} and nothing else were expected`);
+  await open(page, base, `/path/${SAVE}`, "campaign-path");
+  return `Remove deleted ${removed} pictures of the campaign, and the ${kept} of the other group stayed; the save is still there`;
+}

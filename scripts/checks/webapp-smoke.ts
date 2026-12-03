@@ -34,6 +34,7 @@ import { openerFor, type OpenContext } from "./webapp-smoke-contexts.ts";
 import { keepProblems, withPageFacts } from "./webapp-smoke-why.ts";
 import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT, trackOffline } from "./webapp-smoke-kit.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
+import { pictures, removePictures } from "./webapp-smoke-pictures.ts";
 import { androidNotice, backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
 import { BACKUP_NAME, SAVE } from "../webapp/smoke-backup-name.ts";
 import { bundleWorker, configOf, hashOf, planFiles, workerSource } from "../webapp/worker-file.ts";
@@ -69,6 +70,8 @@ async function check(results: Result[], log: Log, name: string, run: () => Promi
       skip(results, log, name, error.message);
       return true;
     }
+    // A check that failed offline must not leave the network off for the checks that do not depend on it.
+    await pageNow()?.context().setOffline(false).catch(() => undefined);
     const explained = await withPageFacts(error, pageNow());
     const detail = explained instanceof Error ? explained.message : String(explained);
     results.push({ name, verdict: "FAIL", detail });
@@ -253,16 +256,6 @@ async function musicBack(run: Run): Promise<string> {
   return "no music offline and no error; the loop was asked for again when the network came back and is kept";
 }
 
-const SCANS = "/assets/assets/scans/";
-const BRIEFING = `/briefing/${SAVE}/a-shadow-of-the-past`;
-const CAMPAIGN = "fellowship-of-the-ring";
-
-const scanCount = (page: Page): Promise<number> =>
-  page.evaluate(async ([name, folder]) => (await (await caches.open(name as string)).keys()).filter((request) => new URL(request.url).pathname.startsWith(folder as string)).length, [FILES_CACHE, SCANS]);
-
-const scanSources = (page: Page, scope: string): Promise<string[]> =>
-  page.evaluate(([id, folder]) => [...document.querySelectorAll(`[data-testid="${id}"] img`)].map((image) => (image as HTMLImageElement).src).filter((src) => new URL(src).pathname.startsWith(folder as string)), [scope, SCANS]);
-
 // The question about pictures shows once, and its answer is there after a reload.
 async function firstLaunch(run: Run): Promise<string> {
   const { page, base } = run;
@@ -277,57 +270,6 @@ async function firstLaunch(run: Run): Promise<string> {
   await page.waitForTimeout(1500);
   assert((await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "the question came back after a reload");
   return "asked at the first launch, not again after a reload";
-}
-
-// Offline a card whose picture is not on the device is its text; back online the queue fills the cache for the briefing's scenario and the pictures appear with no reload.
-async function pictures(run: Run): Promise<string> {
-  const { page, context, base } = run;
-  await context.setOffline(false);
-  await open(page, base, `/path/${SAVE}`, "campaign-path");
-  await page.evaluate(async ([name, folder]) => {
-    const cache = await caches.open(name as string);
-    for (const request of await cache.keys()) if (new URL(request.url).pathname.startsWith(folder as string)) await cache.delete(request);
-  }, [FILES_CACHE, SCANS]);
-  await context.setOffline(true);
-  await open(page, base, BRIEFING, "briefing");
-  await page.waitForSelector('[data-testid="briefing-offline-line"]', { timeout: 20_000 });
-  const line = await text(page, "briefing-offline-line");
-  assert(/^You are offline\. \d+ cards? will be drawn as text\.$/.test(line), `the offline line says "${line}"`);
-  assert((await scanSources(page, "briefing-scenario-cards")).length === 0, "a picture is drawn offline that is not on the device");
-  assert((await text(page, "briefing-campaign-card")).length > 0, "the campaign card's row is empty");
-  await context.setOffline(false);
-  await page.waitForSelector('[data-testid="briefing-scenario-cards"] img', { timeout: 30_000 });
-  // The briefing's own thumbnails are two or three; the queue holds the rest of the scenario's cards.
-  await page.waitForFunction(async ([name, folder]) => (await (await caches.open(name as string)).keys()).filter((request) => new URL(request.url).pathname.startsWith(folder as string)).length >= 12, [FILES_CACHE, SCANS], { timeout: 60_000 });
-  const shown = (await scanSources(page, "briefing-scenario-cards"))[0];
-  assert(shown !== undefined, "no picture came into the briefing");
-  const kept = await scanCount(page);
-  await context.setOffline(true);
-  await page.reload();
-  await page.waitForSelector('[data-testid="briefing-scenario-cards"] img', { timeout: TIMEOUT });
-  assert((await scanSources(page, "briefing-scenario-cards")).includes(shown), "the card's picture is not drawn offline after the queue kept it");
-  await context.setOffline(false);
-  return `drawn as text offline (${line}); the queue kept ${kept} pictures with no reload, and the card shows its picture offline`;
-}
-
-// Remove deletes the campaign's pictures and nothing else: the save the briefing belongs to is still there.
-async function removePictures(run: Run): Promise<string> {
-  const { page, base } = run;
-  await open(page, base, "/settings/saves", "app-settings-pictures");
-  await page.waitForSelector(`[data-testid="pictures-row-${CAMPAIGN}"]`, { timeout: 10_000 });
-  const before = await scanCount(page);
-  assert(before > 0, "the Pictures page lists a campaign and the cache holds no picture");
-  await page.locator(`[data-testid="pictures-remove-${CAMPAIGN}"]`).click();
-  await page.locator(`[data-testid="pictures-confirm-${CAMPAIGN}"]`).click();
-  await page.waitForFunction(async ([name, folder, count]) => (await (await caches.open(name as string)).keys()).filter((request) => new URL(request.url).pathname.startsWith(folder as string)).length < (count as number), [FILES_CACHE, SCANS, before], { timeout: 20_000 });
-  // The deletes run one after another: the count is final when it stops falling.
-  let after = await scanCount(page);
-  for (let last = before; after < last; after = await scanCount(page)) {
-    last = after;
-    await page.waitForTimeout(700);
-  }
-  await open(page, base, `/path/${SAVE}`, "campaign-path");
-  return `Remove deleted ${before - after} pictures; the save is still there`;
 }
 
 async function otherTab(run: Run): Promise<string> {
@@ -456,8 +398,8 @@ async function main(log: Log): Promise<void> {
     const later = (name: string, work: () => Promise<string | void>) => (run.restored ? check(results, log, name, work) : Promise.resolve(skip(results, log, name, local ? "the restore failed" : NEEDS_GAME)));
     await later("offline: a saved game opens and one move survives a reload", () => savedGame(run));
     await later("audio: music that is not on the device is silent offline and comes when the network is back", () => musicBack(run));
-    await later("pictures: text offline, then the queue fills the cache with no reload", () => pictures(run));
-    await later("pictures: Remove deletes pictures and no save", () => removePictures(run));
+    await later("pictures: text offline, then the queue fills the cache with no reload", () => pictures(run, run.local?.dir ?? null));
+    await later("pictures: Remove deletes pictures and no save", () => removePictures(run, run.local?.dir ?? null));
     await check(results, log, "an in-app browser is sent out and saves nothing", () => inAppBrowser(shared(run)));
     if (local) await check(results, log, "a page without isolation shows the cannot-run screen", () => cannotRun(shared(run)));
     else skip(results, log, "a page without isolation shows the cannot-run screen", "a deployed site cannot be served without its headers from here");
