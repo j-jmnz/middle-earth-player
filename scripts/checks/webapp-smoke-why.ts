@@ -29,13 +29,14 @@ export type PageFacts = {
 const probe = (value: Probe): string => (value.ok ? "ok" : value.error);
 
 /** A few lines about the page: which screen is up, what the browser check would read, the first problems collected, the start of the text. Short on purpose: it is printed in a CI log. */
-export function formatPageFacts(facts: PageFacts, problems: readonly string[], limit = 3): string {
+export function formatPageFacts(facts: PageFacts, problems: readonly string[], limit = 3, consoleErrors: readonly string[] = []): string {
   const types = Object.entries(facts.types).map(([name, type]) => `${name} ${type}`).join(", ");
   const lines = [
     `page at ${facts.url}: screens up: ${facts.screens.length > 0 ? facts.screens.join(", ") : "none of the known ones"}${facts.lacks ? ` ("${facts.lacks}")` : ""}${facts.reason ? ` (reason "${facts.reason}")` : ""}`,
     `crossOriginIsolated ${facts.isolated}, isSecureContext ${facts.secure}; typeof ${types}`,
     `storage.getDirectory(): ${probe(facts.directory)}; sync access handle in a worker: ${probe(facts.syncHandle)}`,
     `${problems.length === 0 ? "no page error or failed request seen" : `${problems.length} problem${problems.length === 1 ? "" : "s"} seen, first ${Math.min(limit, problems.length)}: ${problems.slice(0, limit).join(" | ")}`}`,
+    ...(consoleErrors.length > 0 ? [`console errors, first ${Math.min(5, consoleErrors.length)} of ${consoleErrors.length}: ${consoleErrors.slice(0, 5).join(" | ")}`] : []),
     `visible text: "${facts.visible.replace(/\s+/g, " ").trim().slice(0, 300)}"`,
   ];
   return lines.join("\n  ");
@@ -95,21 +96,29 @@ async function readInPage(args: { screens: readonly string[]; probeMs: number })
   };
 }
 
-// The problems each page raised, kept by the smoke's `watch` (webapp-smoke.ts) for this report: every page error, console error and failed request, in order.
-const problemsOf = new WeakMap<Page, string[]>();
+// The problems each page raised, kept by the smoke's `watch` (webapp-smoke.ts) for this report: every page error, console error and failed request, in order, and the console's error messages apart.
+type Kept = { problems: string[]; consoleErrors: string[]; offline: () => boolean | undefined };
+const problemsOf = new WeakMap<Page, Kept>();
 
-/** Starts keeping what a page raises, for `explainPage`. */
-export function keepProblems(page: Page): void {
-  const list: string[] = [];
-  problemsOf.set(page, list);
+/** How a failed request reads in the report: its path (a blob or data address whole), the resource type Playwright gives it and the failure text. */
+export function describeFailure(url: string, resourceType: string | undefined, errorText: string | undefined): string {
+  return `${url.replace(/^https?:\/\/[^/]+/, "")} [${resourceType ?? "?"}] failed: ${errorText ?? "?"}`;
+}
+
+/** Starts keeping what a page raises, for `explainPage`. `offline` reads the smoke's record of the network, which a failed goto reports. */
+export function keepProblems(page: Page, offline: () => boolean | undefined = () => undefined): void {
+  const kept: Kept = { problems: [], consoleErrors: [], offline };
+  problemsOf.set(page, kept);
   const note = (what: string) => {
-    if (list.length < 20) list.push(what.slice(0, 200));
+    if (kept.problems.length < 20) kept.problems.push(what.slice(0, 200));
   };
   page.on("pageerror", (error) => note(`page error: ${error.message}`));
   page.on("console", (message) => {
-    if (message.type() === "error") note(`console: ${message.text()}`);
+    if (message.type() !== "error") return;
+    note(`console: ${message.text()}`);
+    if (kept.consoleErrors.length < 5) kept.consoleErrors.push(message.text().slice(0, 200));
   });
-  page.on("requestfailed", (request) => note(`${request.url().replace(/^https?:\/\/[^/]+/, "")} failed: ${request.failure()?.errorText ?? "?"}`));
+  page.on("requestfailed", (request) => note(describeFailure(request.url(), request.resourceType(), request.failure()?.errorText)));
 }
 
 /** The marker that tells a message already carries the page's facts. */
@@ -119,19 +128,31 @@ export const EXPLAINED = "page at ";
 export async function explainPage(page: Page): Promise<string> {
   try {
     const facts = await page.evaluate(readInPage, { screens: KNOWN_SCREENS, probeMs: PROBE_MS });
-    return formatPageFacts(facts, problemsOf.get(page) ?? []);
+    const kept = problemsOf.get(page);
+    return formatPageFacts(facts, kept?.problems ?? [], 3, kept?.consoleErrors ?? []);
   } catch (error) {
     return `the page could not be read: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`;
   }
 }
 
-/** The error with what the page shows added when it is a Playwright timeout that does not carry that yet; any other error comes back as it is. */
-export async function withPageFacts(error: unknown, page: Page | undefined): Promise<unknown> {
-  if (!page || !(error instanceof Error) || error.name !== "TimeoutError" || error.message.includes(`\n  ${EXPLAINED}`)) return error;
-  return new Error(`${error.message}\n  ${await explainPage(page)}`, { cause: error });
+/** The line a failed `page.goto` adds: the page's own address now and whether the context was offline, which the call's error does not say. */
+export function gotoFacts(url: string, offline: boolean | undefined): string {
+  return `page.goto failed; page.url() is ${url || "(empty)"}; the context was ${offline === undefined ? "of unknown network" : offline ? "offline" : "online"}`;
 }
 
-/** Runs `work`; when it fails waiting (a Playwright timeout), the error carries what the page shows. */
+/**
+ * The error with what the page shows added when it is a Playwright timeout, or a failed `page.goto`, that does not carry that yet; any other error comes back as it is. A goto says its own message first,
+ * then the address and the network, then the page report. The network is the smoke's own record (`keepProblems`), since Playwright cannot read it back.
+ */
+export async function withPageFacts(error: unknown, page: Page | undefined): Promise<unknown> {
+  if (!page || !(error instanceof Error) || error.message.includes(`\n  ${EXPLAINED}`)) return error;
+  const isGoto = /^page\.goto:/.test(error.message);
+  if (error.name !== "TimeoutError" && !isGoto) return error;
+  const head = isGoto ? `\n  ${gotoFacts(page.url(), problemsOf.get(page)?.offline())}` : "";
+  return new Error(`${error.message}${head}\n  ${await explainPage(page)}`, { cause: error });
+}
+
+/** Runs `work`; when it fails waiting (a Playwright timeout) or in a goto, the error carries what the page shows. */
 export async function explainingTimeout<T>(page: Page, work: () => Promise<T>): Promise<T> {
   try {
     return await work();

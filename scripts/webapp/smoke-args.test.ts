@@ -6,15 +6,15 @@ import { parseSmokeArgs } from "./smoke-args.ts";
 
 describe("the web app smoke's flags", () => {
   it("serves the default folder when no flag is given", () => {
-    expect(parseSmokeArgs([], "/export")).toEqual({ browser: "chromium", dir: path.resolve("/export"), url: null, persistent: false });
+    expect(parseSmokeArgs([], "/export")).toEqual({ browser: "chromium", dir: path.resolve("/export"), url: null, persistent: false, artifacts: null });
   });
 
   it("serves a folder named by --dir", () => {
-    expect(parseSmokeArgs(["--dir", "/other"], "/export")).toEqual({ browser: "chromium", dir: path.resolve("/other"), url: null, persistent: false });
+    expect(parseSmokeArgs(["--dir", "/other"], "/export")).toEqual({ browser: "chromium", dir: path.resolve("/other"), url: null, persistent: false, artifacts: null });
   });
 
   it("checks a deployed site's origin named by --url", () => {
-    expect(parseSmokeArgs(["--url", "https://ringsplayer.app/anything"], "/export")).toEqual({ browser: "chromium", dir: null, url: "https://ringsplayer.app", persistent: false });
+    expect(parseSmokeArgs(["--url", "https://ringsplayer.app/anything"], "/export")).toEqual({ browser: "chromium", dir: null, url: "https://ringsplayer.app", persistent: false, artifacts: null });
     expect(parseSmokeArgs(["--url", "http://localhost:8787"], "/export").url).toBe("http://localhost:8787");
   });
 
@@ -40,5 +40,11 @@ describe("the web app smoke's flags", () => {
   it("refuses both flags together and an insecure site", () => {
     expect(() => parseSmokeArgs(["--dir", "/a", "--url", "https://x.example"], "/export")).toThrow("cannot be given together");
     expect(() => parseSmokeArgs(["--url", "http://x.example"], "/export")).toThrow("not https");
+  });
+
+  it("saves what a failed check leaves only when --artifacts names a folder", () => {
+    expect(parseSmokeArgs([], "/export").artifacts).toBeNull();
+    expect(parseSmokeArgs(["--artifacts", "/out"], "/export").artifacts).toBe(path.resolve("/out"));
+    expect(() => parseSmokeArgs(["--artifacts"], "/export")).toThrow("--artifacts needs a value");
   });
 });

@@ -15,7 +15,7 @@
 //     Safari on an iPhone in a tab shows the install steps before the pictures question, Not now reaches the app, stays gone after a reload, and Settings shows the steps again;
 //     Chrome on Android shows the Android app notice before the pictures question, Download adds the downloading line and Close, Close reaches the question, a reload brings neither back, and Settings shows the row;
 //   - the Saves page says "No backup yet", and the time once a backup is made; the table holds the page still (no pinch, no callout) and the page does not bounce.
-// Flags: scripts/webapp/smoke-args.ts (`--browser webkit` runs the same checks on Playwright's WebKit, scripts/browser/webkit.ts; `--browser all` runs both side by side, smoke-all.ts). Needs the browsers (scripts/browser/chromium.ts); it is not part of `pnpm test`: the release job runs it on the export and on the deployed site.
+// Flags: scripts/webapp/smoke-args.ts (`--browser webkit` runs the same checks on Playwright's WebKit, scripts/browser/webkit.ts; `--browser all` runs both side by side, smoke-all.ts; `--artifacts <dir>` saves a screenshot and the full text of each failed check, webapp-smoke-artifacts.ts). Needs the browsers (scripts/browser/chromium.ts); it is not part of `pnpm test`: the release job runs it on the export and on the deployed site.
 import { existsSync } from "node:fs";
 import path from "node:path";
 
@@ -34,7 +34,9 @@ import { openerFor, type OpenContext } from "./webapp-smoke-contexts.ts";
 import { keepProblems, withPageFacts } from "./webapp-smoke-why.ts";
 import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT } from "./webapp-smoke-kit.ts";
 import { expectedFailure, trackOffline, type OfflineTracker } from "./webapp-smoke-offline.ts";
+import { saveFailure } from "./webapp-smoke-artifacts.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
+import { explainLargeFile, fetchBoth } from "./webapp-smoke-large.ts";
 import { pictures, removePictures } from "./webapp-smoke-pictures.ts";
 import { androidNotice, backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
 import { BACKUP_NAME, SAVE } from "../webapp/smoke-backup-name.ts";
@@ -54,6 +56,12 @@ type Result = { name: string; verdict: "ok" | "FAIL" | "skipped"; detail?: strin
 let skips: ReadonlyMap<string, string> = new Map();
 // The page a check that times out explains (webapp-smoke-why.ts): the run's current page, read when the check fails.
 let pageNow: () => Page | undefined = () => undefined;
+// Where a failed check's screenshot and text go (`--artifacts`), and the engine they are named for; null saves nothing.
+let artifacts: { dir: string; engine: string } | null = null;
+
+async function keepFailure(name: string, detail: string): Promise<void> {
+  if (artifacts) await saveFailure(artifacts.dir, artifacts.engine, name, detail, pageNow());
+}
 
 async function check(results: Result[], log: Log, name: string, run: () => Promise<string | void>): Promise<boolean> {
   const why = skips.get(name);
@@ -71,10 +79,12 @@ async function check(results: Result[], log: Log, name: string, run: () => Promi
       skip(results, log, name, error.message);
       return true;
     }
-    // A check that failed offline must not leave the network off for the checks that do not depend on it.
-    await pageNow()?.context().setOffline(false).catch(() => undefined);
+    // The page is read, and its network recorded, before the network is put back: a goto that failed offline says so.
     const explained = await withPageFacts(error, pageNow());
     const detail = explained instanceof Error ? explained.message : String(explained);
+    await keepFailure(name, detail);
+    // A check that failed offline must not leave the network off for the checks that do not depend on it.
+    await pageNow()?.context().setOffline(false).catch(() => undefined);
     results.push({ name, verdict: "FAIL", detail });
     log.error(`FAIL     ${name}: ${detail}`);
     return false;
@@ -175,14 +185,22 @@ async function largeFile(run: Run): Promise<string> {
   // The worker keeps the whole file after answering, in the background.
   await page.waitForFunction(async ([name, file]) => (await (await caches.open(name as string)).match(file as string)) !== undefined, [FILES_CACHE, url], { timeout: 20_000 });
   await context.setOffline(true);
-  const answered = await page.evaluate(async (file) => {
-    const whole = await fetch(file);
-    const part = await fetch(file, { headers: { range: "bytes=0-9" } });
-    return { status: whole.status, size: (await whole.arrayBuffer()).byteLength, rangeStatus: part.status, range: part.headers.get("content-range"), rangeSize: (await part.arrayBuffer()).byteLength, coep: whole.headers.get("cross-origin-embedder-policy") };
-  }, url);
-  assert(answered.status === 200 && answered.size === size, `${url} offline answered ${answered.status} with ${answered.size} bytes, not ${size}`);
-  assert(answered.rangeStatus === 206 && answered.rangeSize === 10 && answered.range === `bytes 0-9/${size}`, `a range of ${url} answered ${answered.rangeStatus} ${answered.range} (${answered.rangeSize} bytes)`);
-  assert(answered.coep === "require-corp", "a file from the cache lost its COEP");
+  // Each fetch on its own, so a failure says which one the worker refused, and with what the page and its cache hold (webapp-smoke-large.ts).
+  const fetched = await fetchBoth(page, url);
+  const answered = {
+    status: fetched.whole.ok ? fetched.whole.status : 0,
+    size: fetched.whole.ok ? fetched.whole.bytes : -1,
+    rangeStatus: fetched.range.ok ? fetched.range.status : 0,
+    range: fetched.range.ok ? fetched.range.contentRange : null,
+    rangeSize: fetched.range.ok ? fetched.range.bytes : -1,
+    coep: fetched.whole.ok ? fetched.whole.coep : null,
+  };
+  const why = async (message: string): Promise<never> => {
+    throw new Error(`${message}\n  ${await explainLargeFile(page, url, FILES_CACHE, fetched)}`);
+  };
+  if (!(answered.status === 200 && answered.size === size)) await why(`${url} offline answered ${answered.status} with ${answered.size} bytes, not ${size}`);
+  if (!(answered.rangeStatus === 206 && answered.rangeSize === 10 && answered.range === `bytes 0-9/${size}`)) await why(`a range of ${url} answered ${answered.rangeStatus} ${answered.range} (${answered.rangeSize} bytes)`);
+  if (answered.coep !== "require-corp") await why("a file from the cache lost its COEP");
   await context.setOffline(false);
   return `${url.split("/").pop()} (${size} bytes) kept whole, answers a range with a 206`;
 }
@@ -331,7 +349,7 @@ async function update(run: Run): Promise<string> {
 const shared = (run: Run) => ({ base: run.base, openContext: run.openContext, page: run.page, local: run.local, watch: (page: Page) => watch(page, run) });
 
 function watch(page: Page, run: Run): void {
-  keepProblems(page);
+  keepProblems(page, () => run.offline.offline());
   page.on("pageerror", (error) => run.errors.push(`page error: ${error.message.slice(0, 200)}`));
   page.on("console", (message) => {
     if (/content security policy/i.test(message.text())) run.errors.push(`CSP: ${message.text().slice(0, 200)}`);
@@ -348,13 +366,14 @@ function watch(page: Page, run: Run): void {
 }
 
 async function main(log: Log): Promise<void> {
-  const { browser: asked, dir, url, persistent } = parseSmokeArgs(process.argv.slice(2), WEB_DIR);
+  const { browser: asked, dir, url, persistent, artifacts: artifactsDir } = parseSmokeArgs(process.argv.slice(2), WEB_DIR);
   if (asked === "all") {
     // Both engines at the same time, each as its own run of this script (smoke-all.ts); this process only prints their reports.
     if (!(await runAll(process.argv.slice(2)))) throw new Error("the web app smoke failed in at least one browser");
     return;
   }
   const engine = asked;
+  artifacts = artifactsDir === null ? null : { dir: artifactsDir, engine };
   skips = engine === "webkit" ? WEBKIT_SKIPS : new Map();
   if (dir !== null && !existsSync(path.join(dir, WORKER_FILE))) throw new Error(`${dir} has no ${WORKER_FILE}: build it first (pnpm webapp build first)`);
   let local: Local | null = null;
