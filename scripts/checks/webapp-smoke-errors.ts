@@ -5,6 +5,8 @@
 //     cancels the fetches under way and Safari logs them the same way).
 //   - "Context is stopped": what WebKit's storage and worker calls reject with when the document they belong to is going away. A page that is leaving (a navigation, a reload, a close within seconds of the
 //     error) is no fault; the same message from a page that stays is one.
+//   - "Cannot load blob:<address> due to access control checks": Safari's log of a load of one of the page's own blob addresses (a baked backdrop tile, src/screens/art/web/baked-tiles.ts) that was
+//     under way when the document went away. A blob address never reaches the network or the worker, so only a page that is leaving passes; the same log from a page that stays is a fault.
 // Every other page error, on either engine, fails the check. Pure, so a test reads every rule.
 export type PageErrorFacts = {
   message: string;
@@ -46,6 +48,11 @@ export function isLoaderLog(message: string, host: string): boolean {
   return new RegExp(`^/{1,2}${escaped(host)}/\\S*?(?: due to access control checks)?\\.?$`).test(message);
 }
 
+/** Whether the message is Safari's log of a load of one of the page's own blob addresses, in the form Playwright leaves of it (the text after "Cannot load blob:h"). */
+export function isBlobLog(message: string, host: string): boolean {
+  return new RegExp(`^(?:Cannot load blob:h)?ttp://${escaped(host)}/[0-9a-f-]{36} due to access control checks\\.?$`).test(message);
+}
+
 /** Whether the page was leaving at about the time of the error: some navigation or close of it within SETTLE_MS either way. */
 export function wasLeaving(at: number, leftAt: readonly number[]): boolean {
   return leftAt.some((left) => Math.abs(left - at) <= SETTLE_MS);
@@ -54,7 +61,7 @@ export function wasLeaving(at: number, leftAt: readonly number[]): boolean {
 /** Whether the last check lets this page error pass. Only WebKit's own forms pass, and only in their situation (see the top of this file). */
 export function expectedPageError(record: ErrorRecord, host: string, engine: "chromium" | "webkit"): boolean {
   if (engine !== "webkit") return false;
-  if (record.message === "Context is stopped") return wasLeaving(record.at, record.leftAt);
+  if (record.message === "Context is stopped" || isBlobLog(record.message, host)) return wasLeaving(record.at, record.leftAt);
   return (record.offline || wasLeaving(record.at, record.leftAt)) && isLoaderLog(record.message, host);
 }
 
