@@ -173,6 +173,14 @@ describe("release.yml desktop jobs", () => {
       expect(result.text.match(/asking again/g)).toHaveLength(2);
     });
 
+    it("treats text that is no conclusion on the jobs call as a bad answer", () => {
+      // Calls: artifacts (0), job (garbage), artifacts (0), job (empty), artifacts (1).
+      const result = run([{ out: "0" }, { out: "<html>bad gateway</html>" }, { out: "0" }, { out: "" }, { out: "1" }]);
+      expect(result.status).toBe(0);
+      expect(result.text.match(/asking again/g)).toHaveLength(1);
+      expect(result.text).not.toContain("ended with");
+    });
+
     it("still fails at once when the job ended without success", () => {
       const result = run([{ out: "0" }, { out: "failure" }]);
       expect(result.status).toBe(1);
