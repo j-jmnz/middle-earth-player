@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { expectedPageError, isLoaderLog, pageErrorLine, wasLeaving, type ErrorRecord } from "./webapp-smoke-errors.ts";
+import { cancelledByLeaving, expectedPageError, isLoaderLog, pageErrorLine, wasLeaving, type ErrorRecord } from "./webapp-smoke-errors.ts";
 
 const HOST = "127.0.0.1:44699";
 const record = (change: Partial<ErrorRecord>): ErrorRecord => ({ message: "Context is stopped", line: "", at: 1000, offline: false, leftAt: [], ...change });
@@ -53,5 +53,19 @@ describe("expectedPageError", () => {
   test("Chromium keeps every page error", () => {
     expect(expectedPageError(record({ leftAt: [1000] }), HOST, "chromium")).toBe(false);
     expect(expectedPageError(record({ message: "Load failed", offline: true }), HOST, "chromium")).toBe(false);
+  });
+});
+
+describe("cancelledByLeaving", () => {
+  const failure = { line: "/fonts/a.ttf: Load request cancelled", errorText: "Load request cancelled", at: 1000, leftAt: [1500] };
+
+  test("a request WebKit says was cancelled passes when its page was leaving", () => {
+    expect(cancelledByLeaving(failure, "webkit")).toBe(true);
+  });
+
+  test("it fails when the page stayed, when the text differs, and on Chromium", () => {
+    expect(cancelledByLeaving({ ...failure, leftAt: [] }, "webkit")).toBe(false);
+    expect(cancelledByLeaving({ ...failure, errorText: "Load failed" }, "webkit")).toBe(false);
+    expect(cancelledByLeaving(failure, "chromium")).toBe(false);
   });
 });

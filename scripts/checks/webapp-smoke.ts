@@ -36,7 +36,7 @@ import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT } fr
 import { expectedFailure, trackOffline, type OfflineTracker } from "./webapp-smoke-offline.ts";
 import { saveFailure } from "./webapp-smoke-artifacts.ts";
 import { rejectionProbe } from "./webapp-smoke-diag.ts";
-import { expectedPageError, pageErrorLine, SETTLE_MS, type ErrorRecord } from "./webapp-smoke-errors.ts";
+import { cancelledByLeaving, expectedPageError, pageErrorLine, SETTLE_MS, type ErrorRecord, type FailureRecord } from "./webapp-smoke-errors.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
 import { explainLargeFile, fetchBoth } from "./webapp-smoke-large.ts";
 import { pictures, removePictures } from "./webapp-smoke-pictures.ts";
@@ -51,7 +51,7 @@ const MARKER = "<!-- smoke: a changed shell file -->";
 const CHANGED_PAGE = "settings/index.html";
 
 type Local = { dir: string; site: Site; overlay: Overlay };
-type Run = { base: string; openContext: OpenContext; context: BrowserContext; page: Page; log: Log; local: Local | null; restored: boolean; failures: string[]; errors: string[]; pageErrors: ErrorRecord[]; offline: OfflineTracker };
+type Run = { base: string; openContext: OpenContext; context: BrowserContext; page: Page; log: Log; local: Local | null; restored: boolean; failures: FailureRecord[]; errors: string[]; pageErrors: ErrorRecord[]; offline: OfflineTracker };
 type Result = { name: string; verdict: "ok" | "FAIL" | "skipped"; detail?: string };
 
 // The checks this run leaves out, by name, with the reason (WEBKIT_SKIPS for WebKit).
@@ -359,6 +359,24 @@ const updateFacts = (page: Page): Promise<string> =>
     ].join("; ");
   });
 
+// TEMPORARY: a second rebuilt worker after the first took over, to see whether an update still goes through when the first worker's state stayed "activating".
+async function updateAgain(run: Run): Promise<string> {
+  const { page, local } = run;
+  assert(local !== null, "no local site");
+  const original = new TextDecoder().decode(local.site.read(CHANGED_PAGE) ?? new Uint8Array());
+  local.overlay.set(WORKER_FILE, await rebuiltWorker(local, new Map([[CHANGED_PAGE, `${original}${MARKER}`]])));
+  await page.evaluate(() => navigator.serviceWorker.getRegistration().then((registration) => registration?.update()));
+  const ribbon = await page.waitForSelector('[data-testid="update-ribbon"]', { timeout: 30_000 }).then(() => true, () => false);
+  const waiting = await page.evaluate(() => navigator.serviceWorker.getRegistration().then((registration) => `waiting ${registration?.waiting?.state}, installing ${registration?.installing?.state}, active ${registration?.active?.state}`));
+  if (!ribbon) return `no ribbon in 30 s (${waiting})`;
+  await page.evaluate(() => void ((window as unknown as { __smokeOldPage?: boolean }).__smokeOldPage = true));
+  await page.locator('[data-testid="update-ribbon-reload"]').click();
+  const reloaded = await page.waitForFunction(() => !(window as unknown as { __smokeOldPage?: boolean }).__smokeOldPage, null, { timeout: 30_000 }).then(() => true, () => false);
+  if (!reloaded) return `the ribbon came up (${waiting}) but the page did not reload in 30 s: ${await updateFacts(page)}`;
+  await page.waitForSelector('[data-testid="campaign-list"]', { timeout: TIMEOUT });
+  return `the ribbon came up (${waiting}), Reload reloaded the page; ${await updateFacts(page)}; the controller's state over time: ${await stateOverTime(page)}`;
+}
+
 const stateOverTime = (page: Page): Promise<string> =>
   page.evaluate(async () => {
     const seen: string[] = [];
@@ -459,7 +477,10 @@ function watch(page: Page, run: Run): void {
     // A large file the device does not hold (a music loop, a picture, a booklet) cannot come while its request is offline: that is expected, and the app is silent about it, even when the failure is
     // reported just after the network came back (webapp-smoke-offline.ts). A shell file, or a large file that failed with the network on the whole time, must come.
     const expected = expectedFailure({ scan: url.pathname.startsWith("/assets/assets/scans/"), largeFile: isLargeFile(url.pathname), start: run.offline.stampOf(request), now: run.offline.now() });
-    if (url.origin === new URL(run.base).origin && run.context.pages().includes(page) && !expected) run.failures.push(`${url.pathname}: ${request.failure()?.errorText ?? "failed"}`);
+    if (url.origin === new URL(run.base).origin && run.context.pages().includes(page) && !expected) {
+      const errorText = request.failure()?.errorText ?? "failed";
+      run.failures.push({ line: `${url.pathname}: ${errorText}`, errorText, at: Date.now(), leftAt });
+    }
   });
 }
 
@@ -534,12 +555,14 @@ async function main(log: Log): Promise<void> {
     await check(results, log, "a second page shows the other-tab screen", () => otherTab(run));
     if (local) await check(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", () => update(run));
     else skip(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", "a deployed site cannot be rebuilt from here");
+    if (local && engine === "webkit") await check(results, log, "diag: a second update", () => updateAgain(run));
     await check(results, log, "no page error, no CSP violation, no file missing offline", async () => {
       assert(run.errors.length === 0, `${run.errors.length} CSP violations: ${run.errors.slice(0, 5).join(" | ")}`);
       const host = new URL(run.base).host;
       const faults = run.pageErrors.filter((record) => !expectedPageError(record, host, engine));
       assert(faults.length === 0, `${faults.length} page errors: ${faults.slice(0, 5).map((record) => record.line).join(" | ")}`);
-      assert(run.failures.length === 0, `${run.failures.length} requests failed: ${run.failures.slice(0, 3).join(", ")}`);
+      const missing = run.failures.filter((record) => !cancelledByLeaving(record, engine));
+      assert(missing.length === 0, `${missing.length} requests failed: ${missing.slice(0, 3).map((record) => record.line).join(", ")}`);
     });
   } finally {
     await mainContext?.().catch(() => undefined);

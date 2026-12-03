@@ -56,3 +56,14 @@ export function expectedPageError(record: ErrorRecord, host: string, engine: "ch
   if (record.message === "Context is stopped") return wasLeaving(record.at, record.leftAt);
   return record.offline && isLoaderLog(record.message, host);
 }
+
+/** What the last check keeps of a failed request of the origin. `leftAt` is the page's list of the moments it was navigating or closing. */
+export type FailureRecord = { line: string; errorText: string; at: number; leftAt: readonly number[] };
+
+/** The text WebKit gives a request that the page's own navigation or close cancelled. */
+export const CANCELLED_TEXT = "Load request cancelled";
+
+/** Whether the failure is a request that a page cancelled by leaving (WebKit: a font or a picture still loading when the page navigates): not a file the offline cache lacks. */
+export function cancelledByLeaving(record: FailureRecord, engine: "chromium" | "webkit"): boolean {
+  return engine === "webkit" && record.errorText === CANCELLED_TEXT && wasLeaving(record.at, record.leftAt);
+}
