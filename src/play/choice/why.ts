@@ -59,8 +59,12 @@ export function whyNotPlayable(game: ScenarioState, ctx: ReduceContext, cardId: 
         return `${refused}.`;
     }
   }
-  if (playsOntoHost(printed) && attachmentTargets(game, cardId, ctx).length === 0) return `No card can take it now.${valeRefusal(game, ctx, cardId, true)}`;
-  const request = playRequest(game, ctx, cardId);
+  const hosts = playsOntoHost(printed) ? attachmentTargets(game, cardId, ctx) : null;
+  if (hosts?.length === 0) return `No card can take it now.${valeRefusal(game, ctx, cardId, true)}`;
+  // An attachment is read at its cheapest host: a discount can hold on one host only (22049:A:2).
+  const requests = hosts ? hosts.map((id) => playRequest(game, ctx, cardId, id)) : [playRequest(game, ctx, cardId)];
+  if (requests.some((request) => request == null)) return null;
+  const request = requests.reduce((best, next) => ((next?.total ?? 0) < (best?.total ?? 0) ? next : best));
   return request ? shortWords(request.total, request.pools.reduce((sum, pool) => sum + pool.max, 0), playSlack(game, ctx, cardId), printed.sphere) : null;
 }
 

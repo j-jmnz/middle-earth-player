@@ -165,9 +165,15 @@ export function playSheet(game: ScenarioState, ctx: ReduceContext, legal: readon
   const caution = warn?.armed ? { caution: warn.armed } : {};
   const said = (note: string | null): string | null => (warn ? [warn.words + ".", note].filter((part) => part != null).join(" ") : note);
   const at = (host: string | null): PlayerIntent => (host ? { type: "PlayCard", cardId, payments: [], hostId: host } : { type: "PlayCard", cardId, payments: [] });
-  const pay = (host: string | null): DistributeSheet => {
-    const sheet = paySheet(game, names, request as PayRequest, { kind: "play", cardId, hostId: host });
+  const pay = (host: string | null, asked: PayRequest): DistributeSheet => {
+    const sheet = paySheet(game, names, asked, { kind: "play", cardId, hostId: host });
     return { ...sheet, note: said(sheet.note) ?? sheet.note, ...caution };
+  };
+  // Each host asks for its own cost: a discount can hold on one host only ("the first restricted attachment you play on each of
+  // your heroes each round", 22049:A:2), so the cost read with no host is not what a picked host pays.
+  const onto = (id: string) => {
+    const asked = playRequest(game, ctx, cardId, id);
+    return asked ? { next: pay(id, asked) } : { intent: at(id) };
   };
   if (playsOntoHost(printed) && hostId == null) {
     const hosts = legalTargets(game, { type: "PlayCard", cardId }, ctx);
@@ -178,14 +184,14 @@ export function playSheet(game: ScenarioState, ctx: ReduceContext, legal: readon
       title: `Play ${name}`,
       note: said(hosts.length === 0 ? "No card can take it now." : hosts.every((id) => game.cards[id] != null) ? "Tap the card to attach it to." : "Choose where to play it."),
       verb: "Attach to",
-      options: hosts.map((id) => ({ ...option(game, names, id), ...(request ? { next: pay(id) } : { intent: at(id) }) })),
+      options: hosts.map((id) => ({ ...option(game, names, id), ...onto(id) })),
       primary: null,
       alternative: null,
       about: [cardId],
       ...caution,
     };
   }
-  if (request) return pay(hostId);
+  if (request) return pay(hostId, request);
   const sheet: PickSheet = {
     kind: "pick",
     key: `play:${cardId}:${hostId ?? ""}`,
