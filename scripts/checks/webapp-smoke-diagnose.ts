@@ -116,6 +116,44 @@ export function pickFiles(files: readonly string[]): { label: string; url: strin
   ];
 }
 
+/** Files the cache does not hold yet, to be fetched for the first time: a few pictures, a few of pdf.js's small files and a few loops (never a booklet or a WebAssembly file). */
+export function freshOnes(files: readonly string[], held: ReadonlySet<string>): string[] {
+  const fresh = files.filter((entry) => !held.has(`/${entry}`));
+  const take = (match: (entry: string) => boolean, count: number) => fresh.filter(match).slice(0, count);
+  return [
+    ...take((entry) => entry.startsWith("assets/assets/scans/"), 8),
+    ...take((entry) => entry.startsWith("pdfjs/") && !entry.endsWith(".wasm"), 6),
+    ...take((entry) => entry.startsWith("assets/assets/music/"), 3),
+  ].map((entry) => `/${entry}`);
+}
+
+// The check's own sequence on files the device has never kept: fetch online, wait until the cache holds every byte, switch the network off, then the whole file, a range, the whole file again at once and
+// again 500 ms later. Alternate files wait 2 s before the network goes off. A first offline fetch that fails here, and the worker's steps for it, is the failure the large-file check showed.
+async function fresh(page: Page, setOffline: (offline: boolean) => Promise<void>, files: readonly string[], batteries: Battery[], log: { notice: (message: string) => void }): Promise<void> {
+  const held = new Set(await page.evaluate(async (name) => (await (await caches.open(name)).keys()).map((request) => new URL(request.url).pathname), FILES_CACHE));
+  for (const [at, url] of freshOnes(files, held).entries()) {
+    try {
+      await keep(page, url);
+    } catch (error) {
+      log.notice(`diagnose: ${url} was not kept in 20 s: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
+      continue;
+    }
+    const wait = at % 2 === 1;
+    if (wait) await page.waitForTimeout(2000);
+    await setOffline(true);
+    const offlineAt = Date.now();
+    const onLine = await page.evaluate(() => navigator.onLine);
+    const attempts: Attempt[] = [];
+    for (const [mode, pause] of [["plain", 0], ["range", 0], ["plain", 0], ["plain", 500]] as const) {
+      if (pause > 0) await page.waitForTimeout(pause);
+      attempts.push(...(await page.evaluate(batteryInPage, { url, mode, count: 1, gap: 0 })));
+    }
+    batteries.push({ label: `fresh ${url.split("/").pop()?.slice(0, 24)} ${wait ? "after 2 s" : "at once"} (onLine ${onLine}; whole, range, whole, whole after 500 ms)`, offlineAt, attempts });
+    await setOffline(false);
+    await page.waitForTimeout(300);
+  }
+}
+
 /** Runs the batteries and prints the report. It never throws for what it finds: it is a diagnosis. */
 export async function diagnose(run: DiagnoseRun): Promise<string> {
   const { page, setOffline, log } = run;
@@ -131,6 +169,7 @@ export async function diagnose(run: DiagnoseRun): Promise<string> {
     }
   }
   const batteries: Battery[] = [];
+  await fresh(page, setOffline, run.files, batteries, log);
   const runBattery = async (label: string, url: string, mode: Mode, offlineAt: number): Promise<void> => {
     batteries.push({ label, offlineAt, attempts: await page.evaluate(batteryInPage, { url, mode, ...BATTERY }) });
   };

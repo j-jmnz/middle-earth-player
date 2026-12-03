@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { TraceStep } from "../webapp/diagnostic-worker-channel.ts";
 import { formatClickFacts } from "./webapp-smoke-click.ts";
-import { pickFiles, summarize, type Battery } from "./webapp-smoke-diagnose.ts";
+import { freshOnes, pickFiles, summarize, type Battery } from "./webapp-smoke-diagnose.ts";
 
 const step = (at: number, op: string, outcome: string): TraceStep => ({ at, instance: "abc", op, url: "http://h/pdfjs/iccs/x.icc", outcome, ms: 3 });
 
@@ -42,6 +42,13 @@ describe("pickFiles", () => {
   it("takes a colour profile, a picture and a music loop, whichever are listed", () => {
     expect(pickFiles(["pdfjs/iccs/a.icc", "assets/assets/scans/1.jpg", "assets/assets/music/m.m4a", "pdfjs/wasm/x.wasm"]).map((entry) => entry.label)).toEqual(["icc", "picture", "music"]);
     expect(pickFiles(["pdfjs/wasm/x.wasm"])).toEqual([]);
+  });
+});
+
+describe("freshOnes", () => {
+  it("takes files the cache lacks: pictures, pdf.js's small files and loops, never a WebAssembly file", () => {
+    const files = ["assets/assets/scans/1.jpg", "assets/assets/scans/2.jpg", "pdfjs/cmaps/a.bcmap", "pdfjs/wasm/x.wasm", "assets/assets/music/m.m4a", "assets/assets/booklets/b.pdf"];
+    expect(freshOnes(files, new Set(["/assets/assets/scans/1.jpg"]))).toEqual(["/assets/assets/scans/2.jpg", "/pdfjs/cmaps/a.bcmap", "/assets/assets/music/m.m4a"]);
   });
 });
 
