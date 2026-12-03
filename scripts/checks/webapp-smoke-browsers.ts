@@ -4,7 +4,7 @@ import type { Page } from "playwright";
 
 import type { Overlay, Site } from "../webapp/asset-server.ts";
 import type { OpenContext } from "./webapp-smoke-contexts.ts";
-import { assert, open, savedGeneration, text, TIMEOUT } from "./webapp-smoke-kit.ts";
+import { assert, open, snapshotHolds, snapshotUntilHolds, text, TIMEOUT, type SnapshotFacts } from "./webapp-smoke-kit.ts";
 import { explainingTimeout } from "./webapp-smoke-why.ts";
 
 /** What these checks read of the smoke's run. */
@@ -37,12 +37,23 @@ const storedAnything = (page: Page): Promise<string[]> =>
     return found;
   });
 
-// A tap writes an answer to the app's settings, and the page copies them to storage a moment later: the tap is done when the snapshot generation in storage has moved past what it was.
-async function savedBy(page: Page, tap: () => Promise<unknown>, what: string): Promise<void> {
-  const before = await savedGeneration(page);
+// A tap writes an answer to the app's settings, and the page copies them to storage a moment later. The tap is done when the newest whole snapshot file in storage holds the answer (`needle`, its JSON text):
+// a copy that was already on its way when the tap came moves the generation without holding it, so the generation says nothing about the answer. Returns what storage held.
+async function savedBy(page: Page, tap: () => Promise<unknown>, what: string, needle: string): Promise<SnapshotFacts> {
   await tap();
-  const after = await savedGeneration(page, (generation) => generation > before, 15_000);
-  assert(after > before, `${what} was not copied to storage in 15 s (generation ${after}, was ${before})`);
+  const facts = await snapshotUntilHolds(page, needle, 15_000);
+  assert(facts.holds, `${what} was not in the stored copy of the settings in 15 s (${facts.files})`);
+  return facts;
+}
+
+// The sheets that are on the page of a check that expects none after a reload, and what storage held before it and holds now, so a failure says which sheet and why.
+async function sheetsAfterReload(page: Page, ids: readonly string[], needle: string, before: SnapshotFacts): Promise<void> {
+  const up: string[] = [];
+  for (const id of ids) if ((await page.locator(`[data-testid="${id}"]`).count()) > 0) up.push(id);
+  if (up.length === 0) return;
+  const now = await snapshotHolds(page, needle);
+  const persisted = await page.evaluate(() => navigator.storage.persisted()).catch(() => null);
+  throw new Error(`${up.join(" and ")} came back after a reload; the stored settings held the answer before it: ${before.holds} (${before.files}); after it: ${now.holds} (${now.files}); persisted ${persisted}`);
 }
 
 // A sheet that is gone is gone from the page, not hidden.
@@ -98,13 +109,13 @@ export function iosInstall(run: Run): Promise<string> {
     assert(/Share/.test(steps) && /Add to Home Screen/.test(steps), `the steps say "${steps}"`);
     assert(/after a week away/.test(await text(page, "install-warning")), "the sheet does not warn about the week");
     assert((await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "the pictures question shows with the install steps");
-    await savedBy(page, () => page.locator('[data-testid="install-not-now"]').click(), "Not now");
+    const held = await savedBy(page, () => page.locator('[data-testid="install-not-now"]').click(), "Not now", '"installNotNow":true');
     await page.waitForSelector('[data-testid="campaign-list"]', { timeout: 10_000 });
     assert((await page.locator('[data-testid="install-not-now"]').count()) === 0, "the steps stay after Not now");
     assert((await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "the pictures question shows in an iPhone's browser tab");
     await open(page, run.base, "/settings/saves", "app-settings-install");
     await drawn(page);
-    assert((await page.locator('[data-testid="install-not-now"]').count()) === 0 && (await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "a sheet came back after a reload");
+    await sheetsAfterReload(page, ["install-not-now", "pictures-ask-play"], '"installNotNow":true', held);
     await page.locator('[data-testid="app-settings-install-steps"]').click();
     await page.waitForSelector('[data-testid="install-not-now"]', { timeout: 5000 });
     return "the steps show and no pictures question does, Not now goes on, a reload leaves them, Settings shows them again";
@@ -115,8 +126,11 @@ export function iosInstall(run: Run): Promise<string> {
 // Close reaches the question; a reload brings neither back; Settings has the row.
 export function androidNotice(run: Run): Promise<string> {
   return withBrowser(run, ANDROID_CHROME, async (page) => {
-    // The download opens the release's address in a new tab: the smoke answers it with an empty page.
-    await page.context().route((url) => url.hostname === "github.com", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "" }));
+    // The download opens the release's address in a new tab: the smoke makes `window.open` do nothing, so no request leaves the page (a route on the context would, in WebKit, put every request of it, the
+    // blob: worker of the saves included, through Playwright's interception).
+    await page.context().addInitScript(() => {
+      window.open = () => null;
+    });
     await page.goto(`${run.base}/`);
     await page.waitForSelector('[data-testid="android-stay"]', { timeout: TIMEOUT });
     assert(/^The Android app plays faster and feels better than the web app\.$/.test(await text(page, "android-sentence")), "the notice does not recommend the app");
@@ -130,13 +144,13 @@ export function androidNotice(run: Run): Promise<string> {
     assert(/^The file is downloading\. Open it, then let Chrome install it\.$/.test(await text(page, "android-downloading")), "the line after Download is wrong");
     assert((await text(page, "android-stay")) === "Close", "the quiet button does not read Close after Download");
     assert((await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "the pictures question shows while the notice is up after Download");
-    await savedBy(page, () => page.locator('[data-testid="android-stay"]').click(), "Close");
+    await savedBy(page, () => page.locator('[data-testid="android-stay"]').click(), "Close", '"androidNotNow":true');
     await gone(page, "android-stay");
     await page.waitForSelector('[data-testid="pictures-ask-play"]', { timeout: 10_000 });
-    await savedBy(page, () => page.locator('[data-testid="pictures-ask-play"]').click(), "the pictures answer");
+    const held = await savedBy(page, () => page.locator('[data-testid="pictures-ask-play"]').click(), "the pictures answer", '"asked":true');
     await open(page, run.base, "/", "campaign-list");
     await drawn(page);
-    assert((await page.locator('[data-testid="android-stay"]').count()) === 0 && (await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "a sheet came back after a reload");
+    await sheetsAfterReload(page, ["android-stay", "pictures-ask-play"], '"asked":true', held);
     await open(page, run.base, "/settings/saves", "app-settings-android");
     assert((await page.locator('[data-testid="app-settings-android-get"]').count()) === 1, "Saves has no Download for the Android app");
     assert((await text(page, "app-settings-android")).startsWith("Get the Android app"), "the Saves row is not titled Get the Android app");

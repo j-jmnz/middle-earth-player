@@ -35,6 +35,8 @@ import { keepProblems, withPageFacts } from "./webapp-smoke-why.ts";
 import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT } from "./webapp-smoke-kit.ts";
 import { expectedFailure, trackOffline, type OfflineTracker } from "./webapp-smoke-offline.ts";
 import { saveFailure } from "./webapp-smoke-artifacts.ts";
+import { diagnose } from "./webapp-smoke-diag.ts";
+import { pageErrorLine } from "./webapp-smoke-errors.ts";
 import { bigFile } from "./webapp-smoke-big.ts";
 import { explainLargeFile, fetchBoth } from "./webapp-smoke-large.ts";
 import { pictures, removePictures } from "./webapp-smoke-pictures.ts";
@@ -58,6 +60,9 @@ let skips: ReadonlyMap<string, string> = new Map();
 let pageNow: () => Page | undefined = () => undefined;
 // Where a failed check's screenshot and text go (`--artifacts`), and the engine they are named for; null saves nothing.
 let artifacts: { dir: string; engine: string } | null = null;
+// The check that is running and when the run started, for the page errors' words (webapp-smoke-errors.ts).
+let runningCheck = "";
+const RUN_STARTED = performance.now();
 
 async function keepFailure(name: string, detail: string): Promise<void> {
   if (artifacts) await saveFailure(artifacts.dir, artifacts.engine, name, detail, pageNow());
@@ -69,6 +74,7 @@ async function check(results: Result[], log: Log, name: string, run: () => Promi
     skip(results, log, name, why);
     return true;
   }
+  runningCheck = name;
   try {
     const detail = await run();
     results.push({ name, verdict: "ok", ...(detail ? { detail } : {}) });
@@ -317,6 +323,23 @@ async function rebuiltWorker(local: Local, changes: Overlay): Promise<string> {
   return workerSource(code, configOf(code, plan, pages));
 }
 
+// What the page says of the worker that controls it and of the one that waits, and the caches: the facts an update check reports.
+const updateFacts = (page: Page): Promise<string> =>
+  page.evaluate(async () => {
+    const mine = window as unknown as { __smokeOldPage?: boolean; __smokeControllerChanges?: number };
+    const registration = await navigator.serviceWorker.getRegistration();
+    const controller = navigator.serviceWorker.controller;
+    const names = await caches.keys();
+    const same = controller !== null && registration?.active?.scriptURL === controller.scriptURL;
+    return [
+      mine.__smokeOldPage ? "the old page" : "a new page",
+      `controller ${controller ? controller.state : "none"}${controller && same ? ", the active worker" : ""}`,
+      registration?.waiting || registration?.installing ? `a worker ${registration.waiting ? `waits (${registration.waiting.state})` : `installs (${registration.installing?.state})`}` : "no worker waits, none installs",
+      `controllerchange events seen by this page ${mine.__smokeControllerChanges ?? 0}`,
+      `caches ${names.join(", ")}`,
+    ].join("; ");
+  });
+
 async function update(run: Run): Promise<string> {
   const { page, base, local } = run;
   assert(local !== null, "no local site");
@@ -336,10 +359,26 @@ async function update(run: Run): Promise<string> {
   assert((await cacheSizes(page))[after.shellCache] === after.shell.length, "the new worker did not keep its shell while it waited");
   assert((await cacheSizes(page))[before.shellCache] === before.shell.length, "the running version lost its shell while the new worker waited");
   run.log.debug("the ribbon is up");
+  // The page the player sees must be told from the page after the reload: a marker on `window` goes with the page, and the controllerchange events this page gets are counted from outside.
+  await page.evaluate(() => {
+    const mine = window as unknown as { __smokeOldPage?: boolean; __smokeControllerChanges?: number };
+    mine.__smokeOldPage = true;
+    mine.__smokeControllerChanges = 0;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      mine.__smokeControllerChanges = (mine.__smokeControllerChanges ?? 0) + 1;
+    });
+  });
   await page.locator('[data-testid="update-ribbon-reload"]').click();
+  // Reload tells the waiting worker to take over, and the page reloads when its controller changes, after its saves are in storage; the worker's activate can end before that, so the old page is still
+  // there while the caches already hold the new shell only. The new page is the one without the marker.
+  const reloaded = await page.waitForFunction(() => !(window as unknown as { __smokeOldPage?: boolean }).__smokeOldPage, null, { timeout: 30_000 }).then(() => true, () => false);
+  if (!reloaded) throw new Error(`the page did not reload in 30 s after Reload: ${await updateFacts(page)}`);
   await page.waitForFunction((version) => caches.keys().then((names) => names.length > 0 && names.every((name) => !name.startsWith("mep-shell-") || name === `mep-shell-${version}`)), after.version, { timeout: 30_000 });
   await page.waitForSelector('[data-testid="campaign-list"]', { timeout: TIMEOUT });
-  assert((await page.locator('[data-testid="update-ribbon"]').count()) === 0, "the ribbon stays up after the reload");
+  assert((await page.locator('[data-testid="update-ribbon"]').count()) === 0, `the ribbon stays up after the reload: ${await updateFacts(page)}`);
+  const facts = await updateFacts(page);
+  assert(/controller activated, the active worker/.test(facts) && /no worker waits, none installs/.test(facts), `the reloaded page is not on one active worker: ${facts}`);
+  run.log.debug(`after Reload: ${facts}`);
   const served = await page.evaluate(async (file) => (await fetch(file)).text(), "/settings/");
   assert(served.includes(MARKER), "the reloaded page does not read the new version's files");
   return `ribbon shown, Reload moved the page from ${before.version} to ${after.version}`;
@@ -348,9 +387,17 @@ async function update(run: Run): Promise<string> {
 // What the browser checks read of the run (webapp-smoke-browsers.ts).
 const shared = (run: Run) => ({ base: run.base, openContext: run.openContext, page: run.page, local: run.local, watch: (page: Page) => watch(page, run) });
 
+function pathOf(page: Page): string {
+  try {
+    return new URL(page.url()).pathname;
+  } catch {
+    return "";
+  }
+}
+
 function watch(page: Page, run: Run): void {
   keepProblems(page, () => run.offline.offline());
-  page.on("pageerror", (error) => run.errors.push(`page error: ${error.message.slice(0, 200)}`));
+  page.on("pageerror", (error) => run.errors.push(pageErrorLine({ message: error.message, stack: error.stack, check: runningCheck, at: (performance.now() - RUN_STARTED) / 1000, path: pathOf(page), closed: page.isClosed() })));
   page.on("console", (message) => {
     if (/content security policy/i.test(message.text())) run.errors.push(`CSP: ${message.text().slice(0, 200)}`);
   });
@@ -426,12 +473,13 @@ async function main(log: Log): Promise<void> {
     if (local) await check(results, log, "a page without isolation shows the cannot-run screen", () => cannotRun(shared(run)));
     else skip(results, log, "a page without isolation shows the cannot-run screen", "a deployed site cannot be served without its headers from here");
     await check(results, log, "Safari on an iPhone in a tab shows the install steps first", () => iosInstall(shared(run)));
+    if (engine === "webkit") await check(results, log, "diag: what the Android user agent changes", () => diagnose(shared(run), run.page));
     await check(results, log, "Chrome on Android shows the Android app notice before the pictures question", () => androidNotice(shared(run)));
     await check(results, log, "a second page shows the other-tab screen", () => otherTab(run));
     if (local) await check(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", () => update(run));
     else skip(results, log, "a rebuilt worker shows the ribbon and Reload moves to it", "a deployed site cannot be rebuilt from here");
     await check(results, log, "no page error, no CSP violation, no file missing offline", async () => {
-      assert(run.errors.length === 0, run.errors[0] ?? "");
+      assert(run.errors.length === 0, `${run.errors.length} page errors or CSP violations, first ${Math.min(3, run.errors.length)}: ${run.errors.slice(0, 3).join(" | ")}`);
       assert(run.failures.length === 0, `${run.failures.length} requests failed: ${run.failures.slice(0, 3).join(", ")}`);
     });
   } finally {

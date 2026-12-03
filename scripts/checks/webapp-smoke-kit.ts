@@ -57,3 +57,49 @@ export async function savedGeneration(page: Page, until?: (generation: number) =
   }
   return generation;
 }
+
+/** What the snapshot files in storage hold, read from outside the app: the newest whole file's generation, and whether its bytes contain `needle` (the settings are JSON text in the database). */
+export type SnapshotFacts = { generation: number; holds: boolean; files: string };
+
+/**
+ * Reads both snapshot files (src/screens/data/web/snapshot.ts: a 52-byte header, then user.db as SQLite wrote it) and takes the newest whole one, the way the app does when it opens: its
+ * length and SHA-256 must match the header. A file the writer holds this instant counts as missing. The app carries nothing for this; the page's storage is read from the smoke.
+ */
+export function snapshotHolds(page: Page, needle: string): Promise<SnapshotFacts> {
+  return page.evaluate(async (wanted) => {
+    const found: { generation: number; holds: boolean }[] = [];
+    const files: string[] = [];
+    try {
+      const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle("middle-earth-player");
+      for (const name of ["user-a.snap", "user-b.snap"]) {
+        try {
+          const bytes = new Uint8Array(await (await (await folder.getFileHandle(name)).getFile()).arrayBuffer());
+          const view = new DataView(bytes.buffer);
+          const generation = bytes.length >= 52 ? view.getFloat64(8) : 0;
+          const length = bytes.length >= 52 ? view.getUint32(16) : 0;
+          const hash = bytes.length >= 52 ? new Uint8Array(await crypto.subtle.digest("SHA-256", bytes.slice(52))) : new Uint8Array();
+          const whole = bytes.length === 52 + length && hash.length === 32 && hash.every((byte, at) => bytes[20 + at] === byte);
+          files.push(`${name} generation ${generation}, ${bytes.length} bytes, ${whole ? "whole" : "not whole"}`);
+          if (whole) found.push({ generation, holds: new TextDecoder("latin1").decode(bytes).includes(wanted) });
+        } catch (error) {
+          files.push(`${name} ${(error as { name?: string }).name ?? "unreadable"}`);
+        }
+      }
+    } catch (error) {
+      files.push(`no folder: ${(error as { name?: string }).name ?? "error"}`);
+    }
+    const newest = found.sort((a, b) => b.generation - a.generation)[0];
+    return { generation: newest?.generation ?? 0, holds: newest?.holds ?? false, files: files.join("; ") };
+  }, needle);
+}
+
+/** Polls `snapshotHolds` up to `within` ms until the newest whole file holds `needle`; returns the last reading. */
+export async function snapshotUntilHolds(page: Page, needle: string, within: number): Promise<SnapshotFacts> {
+  const end = Date.now() + within;
+  let facts = await snapshotHolds(page, needle);
+  while (!facts.holds && Date.now() < end) {
+    await page.waitForTimeout(150);
+    facts = await snapshotHolds(page, needle);
+  }
+  return facts;
+}
