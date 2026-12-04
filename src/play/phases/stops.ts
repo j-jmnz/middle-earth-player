@@ -1,10 +1,12 @@
 // Rules: rr.action-windows, rr.framework-steps, rr.response (data/rules/entries.json).
 //
 // When the table answers for the player, on the player's own standing settings (table-settings.ts):
+// - with no enemy engaged, the windows before combat (5.3) and before the enemies attack (6.2) are passed, Stops on or off, unless the
+//   player made one a stop (Stops on) or a card usable there is new;
 // - a step's action window that is not one of the player's stops is passed, unless a card usable there is new since the
 //   last stop (a card just drawn); planning, the quest commit, Responses, cancels and every pick always ask;
 // - "Pass to next stop" passes the windows between here and the next stop;
-// - a free Response (no cost, nothing to choose) the player set to Always is used when it is offered.
+// - a free Response (no cost, nothing to choose but a target) the player set to Always is used when it is offered; the engine then asks for the target.
 // Every answer is an ordinary intent in the save: Undo takes it back, and the table then asks at that window.
 import type { Effect, Instruction } from "../../catalog/boundary.ts";
 import { effectById } from "../../rules/windows/listen.ts";
@@ -44,12 +46,25 @@ export type StopInput = {
   seen: ReadonlySet<string>;
 };
 
+// The windows before the shadow cards are dealt (5.3) and before the enemies attack (6.2): with no enemy engaged there is no combat to prepare for.
+const COMBAT_POINTS: ReadonlySet<string> = new Set(["5.3", "6.2"]);
+
+function noEnemyEngaged(game: ScenarioState): boolean {
+  return !Object.values(game.cards).some((card) => card.zone === "engaged");
+}
+
 /** "pass" when the table answers this window for the player, "ask" otherwise. */
 export function stopDecision(input: StopInput): "pass" | "ask" {
   const { game, sheet, legal, settings, running, held, seen } = input;
   if (held || !passableWindow(game, sheet, legal)) return "ask";
   const point = windowPoint(game);
-  if (!point || settings.stops.includes(point.id)) return "ask";
+  if (!point) return "ask";
+  // With no enemy engaged with any seat, the combat windows are passed, Stops on or off, unless the player made one a stop (Stops on)
+  // or a card usable there is new since the player was last asked.
+  if (COMBAT_POINTS.has(point.id) && noEnemyEngaged(game) && !(settings.stopsOn && settings.stops.includes(point.id))) {
+    return running || usableIds(sheet).every((id) => seen.has(id)) ? "pass" : "ask";
+  }
+  if (settings.stops.includes(point.id)) return "ask";
   if (running) return "pass";
   if (!settings.stopsOn) return "ask";
   // A card usable here that the player has not been asked about since the last stop: ask.
@@ -76,13 +91,23 @@ function choiceFree(instruction: Instruction): boolean {
   return !Object.values(instruction as Record<string, unknown>).some((value) => value === "picked");
 }
 
+// A target Pick of the player's own characters or players, with no pile to search or card to play: the one question an Always Response may ask.
+const TARGETS: ReadonlySet<string> = new Set(["hero", "ally", "character", "player"]);
+function targetPick(instruction: Instruction): boolean {
+  if (instruction.verb !== "Pick") return false;
+  const { pick } = instruction;
+  return instruction.when == null && TARGETS.has(pick.type) && pick.from == null && pick.intoPlay == null && pick.top == null && pick.looked == null;
+}
+
 /**
- * A Response with no cost, no cancel and nothing to choose (Sam Gamgee readies, Pippin draws, Glóin gains resources): the
- * only kind a player may set to Always.
+ * A Response with no cost and no cancel whose only question is a target (Pippin draws, Glóin gains resources: nothing to
+ * choose; Théodred's resource: which hero): the only kind a player may set to Always. The engine then asks for the target.
  */
 export function isFreeResponse(effect: Effect | undefined): boolean {
   if (!effect || effect.timing !== "response" || effect.cost != null || effect.cancel != null) return false;
-  return effect.instructions.length > 0 && effect.instructions.every(choiceFree);
+  const [first, ...rest] = effect.instructions;
+  if (!first) return false;
+  return targetPick(first) ? rest.length > 0 && rest.every((item) => FREE_VERBS.has(item.verb)) : effect.instructions.every(choiceFree);
 }
 
 /** The Trigger the table sends for a Response the player set to Always, when one is offered now; else null. */

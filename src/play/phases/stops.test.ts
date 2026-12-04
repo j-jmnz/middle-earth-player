@@ -16,7 +16,9 @@ import type { SheetNames } from "../choice/sheet-types.ts";
 import { twoHanded } from "../store/seat-fixture.ts";
 import { sheetFor } from "../choice/sheets.ts";
 import { createTableStore } from "../store/store.ts";
-import { followAnswers, isFreeResponse, nextStopTitle, passableWindow, stopDecision } from "./stops.ts";
+import { followAnswers, isFreeResponse, nextStopTitle, passableWindow, stopDecision, tableAnswer, usableIds } from "./stops.ts";
+import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
+import { begin, buildTable, idsOf, send } from "../../../test/harness/scene.ts";
 import { DEFAULT_SETTINGS, parseSettings, STOP_POINTS, toggleAlways, toggleStop } from "../../ui/table-settings.ts";
 
 const names: SheetNames = { card: (id) => id, line: () => null };
@@ -64,10 +66,73 @@ describe("free Responses", () => {
     expect(isFreeResponse(byId("141002:response:1"))).toBe(true);
     expect(isFreeResponse(byId("141004:response:1"))).toBe(true);
     expect(isFreeResponse(byId("01003:response:1"))).toBe(true);
-    // Théodred picks a hero; Merry picks a character; Aragorn pays a resource.
-    expect(isFreeResponse(byId("01002:response:1"))).toBe(false);
-    expect(isFreeResponse(byId("141003:response:1"))).toBe(false);
+    // Théodred picks a hero and Merry a character: the one question is a target, which the engine then asks. Aragorn pays a resource.
+    expect(isFreeResponse(byId("01002:response:1"))).toBe(true);
+    expect(isFreeResponse(byId("141003:response:1"))).toBe(true);
     expect(isFreeResponse(byId("01001:response:1"))).toBe(false);
+    // A Pick that searches a pile, plays a card or waits on a condition is more than a target.
+    expect(isFreeResponse(byId("12115:response:1"))).toBe(false);
+  });
+
+  it("with a target are used for the player, and the engine then asks which hero (Théodred, Always)", async () => {
+    const base = await starterBase();
+    const tab = buildTable(base, { ring: "none", start: "quest", heroes: [{ code: "01001", seat: 0 }, { code: "01002", seat: 0 }] });
+    const committed = send(begin(tab.state), { type: "Commit", cardIds: [idsOf(tab, "01001"), idsOf(tab, "01002")] }, tab.ctx);
+    const legal = legalIntents(committed.state, tab.ctx);
+    const sheet = sheetFor(committed.state, tab.ctx, legal, names);
+    if (sheet?.kind !== "trigger") throw new Error("expected the Response window");
+    const always = { ...DEFAULT_SETTINGS, alwaysUse: ["01002:response:1"] };
+    const answer = tableAnswer(committed.state, sheet, legal, tab.ctx, always, false, false, new Set());
+    expect(answer).toEqual({ type: "Trigger", cardId: idsOf(tab, "01002"), effectId: "01002:response:1" });
+    // Not set to Always, or Undo came back to it: the table asks.
+    expect(tableAnswer(committed.state, sheet, legal, tab.ctx, DEFAULT_SETTINGS, false, false, new Set())).toBeNull();
+    expect(tableAnswer(committed.state, sheet, legal, tab.ctx, always, false, true, new Set())).toBeNull();
+    // After the Trigger the window asks which hero; nothing in it is answered for the player.
+    if (!answer) throw new Error("no answer");
+    const after = send(committed, answer, tab.ctx);
+    expect(after.state.window?.kind).toBe("choose");
+    const next = legalIntents(after.state, tab.ctx);
+    const asks = sheetFor(after.state, tab.ctx, next, names);
+    if (!asks) throw new Error("expected a sheet");
+    expect(next.every((intent) => intent.type === "Choose")).toBe(true);
+    expect(tableAnswer(after.state, asks, next, tab.ctx, always, true, false, new Set())).toBeNull();
+  });
+});
+
+// A scene in the middle of the encounter phase with an Action ally in play, passed to the step window at `point`.
+async function atPoint(point: string, engaged: boolean) {
+  const base = await starterBase();
+  const tab = buildTable(base, { start: "encounter", ring: "none", heroes: [{ code: "01001", seat: 0 }], allies: [{ code: "01014", seat: 0 }], ...(engaged ? { engaged: [{ code: "141039", seat: 0 }] } : {}) });
+  let run = begin(tab.state);
+  for (let guard = 0; guard < 8 && windowPoint(run.state)?.id !== point; guard += 1) run = send(run, { type: guard === 0 ? "DeclineEngage" : "Pass" }, tab.ctx);
+  const legal = legalIntents(run.state, tab.ctx);
+  const sheet = sheetFor(run.state, tab.ctx, legal, names) ?? windowSheet(run.state, tab.ctx, legal, names);
+  const seen = new Set(usableIds(sheet));
+  return { game: run.state, ctx: tab.ctx, legal, sheet, seen };
+}
+
+describe("the combat windows with no enemy engaged", () => {
+  const settings = (over: Partial<typeof DEFAULT_SETTINGS>) => ({ ...DEFAULT_SETTINGS, ...over });
+
+  it.each(["5.3", "6.2"])("passes %s with Stops on or off once its cards were seen, unless Undo came back or the player made it a stop", async (point) => {
+    const { game, sheet, legal, seen, ctx } = await atPoint(point, false);
+    expect(usableIds(sheet).length).toBeGreaterThan(0);
+    const decide = (over: Partial<typeof DEFAULT_SETTINGS>, held: boolean, known: ReadonlySet<string>, running = false) => stopDecision({ game, sheet, legal, settings: settings(over), running, held, seen: known });
+    expect(decide({ stopsOn: false }, false, seen)).toBe("pass");
+    expect(decide({ stopsOn: true, stops: ["3.3"] }, false, seen)).toBe("pass");
+    // A stop the player made holds only while Stops are on.
+    expect(decide({ stopsOn: true, stops: [point] }, false, seen)).toBe("ask");
+    expect(decide({ stopsOn: false, stops: [point] }, false, seen)).toBe("pass");
+    // Undo came back here, or a usable card is new since the player was asked: ask.
+    expect(decide({ stopsOn: false }, true, seen)).toBe("ask");
+    expect(decide({ stopsOn: false }, false, new Set())).toBe("ask");
+    // The answer is an ordinary Pass.
+    expect(tableAnswer(game, sheet, legal, ctx, settings({ stopsOn: false }), false, false, seen)).toEqual({ type: "Pass" });
+  });
+
+  it.each(["5.3", "6.2"])("still asks at %s with Stops off when an enemy is engaged", async (point) => {
+    const { game, sheet, legal, seen } = await atPoint(point, true);
+    expect(stopDecision({ game, sheet, legal, settings: { ...DEFAULT_SETTINGS, stopsOn: false }, running: false, held: false, seen })).toBe("ask");
   });
 });
 
