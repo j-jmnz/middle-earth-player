@@ -49,7 +49,7 @@ import { useTableTokens } from "../../ui/use-table-tokens";
 import { dockReadout } from "../../play/readouts/readout";
 import { questScaleOf } from "../../play/readouts/quest-scale";
 import { CommandHead } from "../../play/readouts/command-head-view";
-import { HEAD_GAP, NUMBERS_ROW } from "../../play/readouts/command-head";
+import { NUMBERS_ROW } from "../../play/readouts/command-head";
 import type { RowFeet } from "../../play/layout/column-reach";
 import { useDefenseTokens } from "../../play/readouts/fortress";
 import { useScenarioDials, useSeatMarks } from "../../play/readouts/scenario-dials";
@@ -264,7 +264,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
   const nightmareId = useMemo(() => nightmareCardId(game), [game]);
   const questNumbers = choice.readout?.kind === "quest" && choice.readout.stats.length > 0;
   // The plan of the command column's room, the reach of the top rows and the spotlight's screen (use-table-layout.ts).
-  const { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, barTop, barBottom, stageArea, narrow, columnClear } = useTableLayout({
+  const { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, headMode, barTop, barBottom, stageArea, narrow, columnClear } = useTableLayout({
     screen, insets, s, canvasX: size?.x ?? 0, columnHeight, dockHeight, numbersRow, dockHasNumbers, feet, peekWords: peek.words != null, separate: game.separate === true, questNumbers, scaleLive: scale.live,
   });
   // How a card code is shown large, by picture key (src/play/canvas/picture-key.ts): the preview's cards and the advanced stage.
@@ -378,8 +378,6 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
           </View>
           {/* The command column lies over the canvas's right edge, its empty top passing taps to the canvas. It stands on a fade to the night at its foot and right edge, clear (0 alpha) at its left edge and at its top so no straight edge shows (one radial gradient of the column's own width and height from the bottom-right corner), drawn under the canvas (above) so a row that runs on under the column stays clear; the dock has no panel of its own. */}
           <View testID="command" pointerEvents="box-none" className="justify-between px-2" onLayout={(event) => setColumnHeight(Math.round(event.nativeEvent.layout.height))} style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: commandWidth, paddingBottom: footPad }}>
-            {/* Above the dock, from the column's top to the dock's top; it never pushes the dock (command-head.ts). */}
-            <CommandHead scale={scale} room={room} bare={bare} bottom={footPad + dockHeight + HEAD_GAP * s} move={choice.move} moveKey={choice.moveKey} onMeter={() => setReading({ kind: "stagingThreat" })} onMove={() => setReading({ kind: "log", latest: true })} />
             <TableDock
               step={choice.header.step}
               lead={choice.header.lead}
@@ -398,6 +396,8 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
               guide={choice.guide} hidden={advance.shown != null && advance.asks}
               trayOpen={choice.panelOpen}
               count={trayCount(choice.sheet, choice.choice)}
+              // The head, laid out by the dock (table-dock.tsx, `head`).
+              head={<CommandHead scale={scale} mode={headMode} room={room} bare={bare} move={choice.move} moveKey={choice.moveKey} onMeter={() => setReading({ kind: "stagingThreat" })} onMove={() => setReading({ kind: "log", latest: true })} />}
               tray={<ChoiceTray open={choice.panelOpen} sheet={choice.sheet} choice={choice.choice} refusedRows={choice.refusedRows} limitLine={choice.limitLine} picture={pictureOf} dense={isDense(screen.height, s)} onTile={choice.onTile} onRead={onPreview} onStep={choice.onStep} />}
               onTop={setAnchor}
               onHeight={(height, hasNumbers) => {

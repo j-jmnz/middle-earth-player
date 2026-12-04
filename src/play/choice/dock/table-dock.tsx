@@ -87,6 +87,7 @@ export function TableDock({
   hidden = false,
   count = "",
   tray = null,
+  head = null,
   onTop,
   onHeight,
   onNumbers,
@@ -133,6 +134,9 @@ export function TableDock({
   count?: string;
   // The choice's rows, drawn between the words and the buttons.
   tray?: ReactNode;
+  // The command column's head (readouts/command-head-view.tsx), laid out in the room above the dock content. The same layout pass that
+  // grows the dock moves the head's foot, so the head never draws over the dock while the dock's measured height catches up.
+  head?: ReactNode;
   // The screen y of the top of the dock's content: the choice tray's outside-tap layer over the column stops there.
   onTop?: (top: number) => void;
   // The quest advance screen holds a question over the table (quest-advance-view.tsx): it asks the same choice, so the dock stays laid out but is not drawn, heard or touched.
@@ -195,13 +199,17 @@ export function TableDock({
   // A title that opens its card is underlined faintly, so the name reads as a link to the card.
   const titleStyle = onTitle ? { flexShrink: 0, textDecorationLine: "underline" as const, textDecorationColor: withAlphaHex(t.bone, 0.35) } : { flexShrink: 0 };
   return (
-    <View pointerEvents={hidden ? "none" : "box-none"} importantForAccessibility={hidden ? "no-hide-descendants" : "auto"} accessibilityElementsHidden={hidden === true} style={{ flex: 1, minHeight: 0, justifyContent: "flex-end", opacity: hidden ? 0 : 1 }} onLayout={(event) => setRoom((now) => ({ ...now, column: Math.round(event.nativeEvent.layout.height) }))}>
+    <View pointerEvents="box-none" style={{ flex: 1, minHeight: 0, justifyContent: "flex-end" }} onLayout={(event) => setRoom((now) => ({ ...now, column: Math.round(event.nativeEvent.layout.height) }))}>
+      {head}
       {/* No panel: the dock stands on the command column's fade (table/view.tsx). The words, the choice's rows (when it is open) and the
           numbers and buttons are stacked from the foot of the column up. The column's empty top above them passes taps to the canvas. */}
       <View
         ref={root}
         collapsable={false}
         testID="dock"
+        pointerEvents={hidden ? "none" : "auto"}
+        importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
+        accessibilityElementsHidden={hidden === true}
         className="px-3"
         onLayout={(event) => {
           measure();
@@ -211,6 +219,7 @@ export function TableDock({
           paddingTop: (dense ? DENSE_PAD : TOP_PAD) * s,
           paddingBottom: (dense ? DENSE_PAD : FOOT_PAD) * s,
           flexShrink: 1,
+          opacity: hidden ? 0 : 1,
         }}
       >
         {/* The words above the numbers are budgeted to fit (planWords); the guard scrolls only on a taller screen's long lines. The

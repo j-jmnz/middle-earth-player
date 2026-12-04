@@ -3,9 +3,9 @@
 import { useMemo } from "react";
 
 import { PEEK_ROOM, PEEK_TOP } from "../../play/readouts/peek-banner";
-import { dockWithNumbers, HEAD_GAP, headPlan, headRoom } from "../../play/readouts/command-head";
-import { columnReach, coveredTop, type RowFeet } from "../../play/layout/column-reach";
-import { footPadOf } from "../../play/choice/dock/extras";
+import type { HeadMode } from "../../play/readouts/command-head";
+import type { columnReach, RowFeet } from "../../play/layout/column-reach";
+import { columnPlan } from "./column-plan";
 import { barTopOf } from "../../play/chrome/top-bar-layout";
 import type { StageArea } from "../../play/spotlight/stage";
 import { commandWidth as commandWidthOf } from "./command";
@@ -42,6 +42,8 @@ export type TableLayout = {
   room: number;
   bare: number;
   meterShown: boolean;
+  /** What the head draws: the meter's mode in `room` while `meterShown`, else "hidden" (command-head-view.tsx). */
+  headMode: HeadMode;
   barTop: number;
   barBottom: number;
   stageArea: StageArea;
@@ -50,24 +52,11 @@ export type TableLayout = {
 };
 
 export function useTableLayout(input: TableLayoutInput): TableLayout {
-  const { screen, insets, s, canvasX, columnHeight, dockHeight, numbersRow, dockHasNumbers, feet, peekWords, separate, questNumbers, scaleLive } = input;
+  const { screen, insets, s, canvasX, feet } = input;
   const commandWidth = commandWidthOf(screen.width, s);
-  // The head stands in the column's room above the dock (command-head.ts), the quest meter in the Quest phase only; while it shows, the dock keeps only the readout's result line.
-  const footPad = footPadOf(insets.bottom, s);
   // Once stage 2B has split the table a peek shows the other seat's staging row, which the pill would cover: the canvas leaves the pill its room above the row.
-  const peekRoom = peekWords && separate ? (PEEK_ROOM - PEEK_TOP) * s : 0;
-  // The reach (the top rows wholly above the dock, which a crowded row may run on under, column-reach.ts) is planned without the head, against the dock with its
-  // numbers row, the same height whether or not the meter has taken it; the head then gets only the room under the rows the reach covers (no flip between the two).
-  const planDock = dockWithNumbers(dockHeight, numbersRow, questNumbers && !dockHasNumbers);
-  const column = { height: columnHeight, foot: footPad, dock: planDock, margin: 8 * s, top: peekRoom };
-  const reach = columnReach(column, feet);
-  const covered = coveredTop(column, feet, reach);
-  const room = headRoom(columnHeight, footPad, dockHeight, HEAD_GAP * s, covered);
-  // The same room with no row counted: what the last move's line may stand in when the head has none (command-head.ts, movePlan).
-  const bare = headRoom(columnHeight, footPad, dockHeight, HEAD_GAP * s, 0);
-  const planRoom = headRoom(columnHeight, footPad, planDock, HEAD_GAP * s, covered);
-  const headShown = columnHeight > 0 && dockHeight > 0 && headPlan(planRoom, s, scaleLive) !== "hidden";
-  const meterShown = headShown && scaleLive;
+  const peekRoom = input.peekWords && input.separate ? (PEEK_ROOM - PEEK_TOP) * s : 0;
+  const { footPad, reach, room, bare, meterShown, headMode } = columnPlan({ ...input, peekRoom });
   // The screen the combat spotlight fills: its size, where the canvas's corner is on it (under the top bar, after the left inset) and the safe insets (spotlight/stage.ts).
   // The bar's top: under the top inset, and never at the screen's very edge (BAR_TOP).
   const barTop = barTopOf(insets.top, s);
@@ -79,5 +68,5 @@ export function useTableLayout(input: TableLayoutInput): TableLayout {
   const narrow = (screen.width - insets.left - insets.right) / s < 760;
   // A tap on a covered row reaches the canvas, which folds the tray or picks, so the tray's outside layer over the column starts under it.
   const columnClear = reach === 0 || !feet ? 0 : peekRoom + (reach === 2 ? feet.engaged : feet.staging);
-  return { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, barTop, barBottom, stageArea, narrow, columnClear };
+  return { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, headMode, barTop, barBottom, stageArea, narrow, columnClear };
 }
