@@ -45,6 +45,7 @@ import { sailingReadout } from "./sea-readout.ts";
 import type { Sheet, SheetStat } from "../choice/sheet-types.ts";
 import { escapeNumbers } from "../choice/escape-notes.ts";
 import { choiceFor, type Choice } from "../choice/table-choice.ts";
+import { commitOptions } from "../choice/commit-limit.ts";
 import { progressReadout } from "./against-the-shadow/druadan.ts";
 import { questStatNow, questStatWord, type QuestStat } from "../phases/quest-stat.ts";
 
@@ -215,8 +216,7 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
       return { kind: "hide", stats: [WILL(willpower)], result: data ? `Hide ${data.x}: against the threat discarded next` : null };
     }
     // The commit window and its list (List) count the characters picked in them.
-    const commits = (sheet?.kind === "window" && sheet.commit != null) || (sheet?.kind === "multi" && sheet.build.kind === "Commit");
-    const picked = commits ? (choice?.ids ?? []).filter((id) => !game.cards[id]?.committed) : [];
+    const picked = sheet && commitOptions(sheet).length > 0 ? (choice?.ids ?? []).filter((id) => !game.cards[id]?.committed) : [];
     const added = picked.reduce((sum, id) => {
       const card = game.cards[id];
       return sum + (card ? modifiedStat(game, card, questStatOf(game, id, ctx.cards), ctx.cards) : 0);

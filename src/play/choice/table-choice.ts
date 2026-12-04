@@ -20,7 +20,7 @@ import { firstShares, shareOf, sharesReady, tapShare, type Share } from "./pay.t
 import type { LegalIntent } from "../store/store.ts";
 import type { Sheet, SheetNames, SheetStat } from "./sheet-types.ts";
 import { fortitudeCommitCaution } from "../readouts/fortitude.ts";
-import { commitTap } from "./commit-limit.ts";
+import { commitTap, stillOffered } from "./commit-limit.ts";
 
 /** What the player has picked for the open sheet. `key` is the sheet's: a new sheet starts a new choice. */
 export type Choice = { key: string; ids: readonly string[]; shares: readonly Share[] };
@@ -44,24 +44,6 @@ export function startChoice(sheet: Sheet): Choice {
 export function choiceFor(sheet: Sheet, held: Choice | null, only: Choice | null = null): Choice {
   if (held && held.key === sheet.key) return stillOffered(sheet, held);
   return only ?? startChoice(sheet);
-}
-
-// A commit held across a sheet opened over the window (an Action, a card played) keeps only the characters the window
-// still offers: the Action may have exhausted or removed one.
-function stillOffered(sheet: Sheet, held: Choice): Choice {
-  if (sheet.kind !== "window" || held.ids.length === 0) return held;
-  const offered = new Set(sheet.commit?.options.map((item) => item.id) ?? []);
-  return held.ids.every((id) => offered.has(id)) ? held : { ...held, ids: held.ids.filter((id) => offered.has(id)) };
-}
-
-/**
- * The choice a sheet opened over the commit window starts with: the commit list (List) starts from the characters picked on
- * the table; any other sheet starts fresh. The window's own picks are kept aside and come back when the sheet closes.
- */
-export function openedChoice(next: Sheet, kept: Choice | null): Choice | null {
-  if (!kept || kept.ids.length === 0 || next.kind !== "multi" || next.build.kind !== "Commit") return null;
-  const ids = kept.ids.filter((id) => next.options.some((item) => item.id === id));
-  return ids.length > 0 ? { key: next.key, ids, shares: [] } : null;
 }
 
 function poolsOf(sheet: Extract<Sheet, { kind: "distribute" }>) {

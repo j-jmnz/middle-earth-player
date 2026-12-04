@@ -39,8 +39,8 @@ import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState, TableStor
 import type { LayoutOptions } from "../layout/layout.ts";
 import type { ReaderSeed, TableHighlight } from "../canvas/table-canvas-types.ts";
 import type { DockExtra } from "./dock/buttons.tsx";
-import { commitLimitWords } from "./commit-limit.ts";
-import { choiceFor, dockFor, fightPreview, headerOf, onTheTable, onlyAnswer, openedChoice, pickedWords, tap, tappable, type Choice, type Dock, type DockButton, type TapContext } from "./table-choice.ts";
+import { commitLimitWords, dropOnto, keptAside, openedChoice } from "./commit-limit.ts";
+import { choiceFor, dockFor, fightPreview, headerOf, onTheTable, onlyAnswer, pickedWords, tap, tappable, type Choice, type Dock, type DockButton, type TapContext } from "./table-choice.ts";
 
 // A sheet the player opened from the table, for the game it was opened in. `panel` keeps it on paper even when its choices
 // are cards on the table (the Actions list reads the printed lines).
@@ -274,8 +274,8 @@ export function useTableChoice({
       const game = store.getState().game;
       const short = cannotPay(game, ctx, next);
       if (short) return refuse(short);
-      // The window's picks are kept aside (a sheet opened over another sheet keeps what the first one kept aside).
-      const kept = live ? live.kept : held?.key === base.key ? held : null;
+      // The commit window's picks are kept aside; a sheet opened over another sheet keeps what the first one kept aside.
+      const kept = live ? live.kept : keptAside(base, held);
       setOverlay({ sheet: next, game, panel: asPanel, kept });
       setHeld(openedChoice(next, kept));
     },
@@ -383,7 +383,7 @@ export function useTableChoice({
         const opened = playSheet(game, ctx, legal, names, cardId, outcome.hostId);
         if (opened) open(opened);
       } else if (outcome.kind === "commit" || outcome.kind === "choose") {
-        const result = tap(base, live ? live.kept : held, cardId, table);
+        const result = tap(base, dropOnto(base, live, held), cardId, table);
         if (result.kind === "refused") refuse(result.reason);
         else if (result.kind === "choice") {
           setOverlay(null);

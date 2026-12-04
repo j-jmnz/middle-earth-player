@@ -1,6 +1,7 @@
 // Rules: ltp.commit-characters, rr.cannot (data/rules/entries.json); ledger line 04118:B:2.
 // The commit sheet under a table that lets a player commit no more allies than heroes (Out of the Depths): a tap that would break it is refused with the engine's words, the ally rows
 // are listed as refused while no hero picked has room, the note counts what is picked, and unpicking a hero names the allies it puts back. The reducer's own refusal stays the last word.
+// The commit picked on the table is also kept aside while a sheet is opened over the window (keptAside and the helpers by it).
 import { commitCounts, commitLimitReason } from "../../rules/families/play/commit-limit.ts";
 import { characterLimit } from "../../rules/families/nightmare/hobbit.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
@@ -44,10 +45,49 @@ export function commitTap(choice: Choice, id: string, table: TapContext): TapRes
   return { kind: "choice", choice: { ...choice, ids: toggled.ids }, ...(said ? { said } : {}) };
 }
 
-// The rows of a commit the sheet offers: a commit sheet's own, or the commit window's.
-function commitOptions(sheet: Sheet): readonly SheetOption[] {
+/** The rows of a commit the sheet offers: a commit sheet's own (List), or the commit window's. */
+export function commitOptions(sheet: Sheet): readonly SheetOption[] {
   if (sheet.kind === "window") return sheet.commit?.options ?? [];
   return sheet.kind === "multi" && sheet.build.kind === "Commit" ? sheet.options : [];
+}
+
+// The ids of a commit the sheet still offers.
+function offeredIds(sheet: Sheet, ids: readonly string[]): readonly string[] {
+  const offered = new Set(commitOptions(sheet).map((item) => item.id));
+  return ids.filter((id) => offered.has(id));
+}
+
+// The characters picked on the table for the quest commit stay the player's until the commit is sent: a sheet opened over
+// the window (Actions, a hand card, a card ability, List) keeps them aside, and Cancel or a send it makes gives them back
+// (issue #410). Only the commit window's picks are kept: any other sheet's pick ends with the sheet opened over it.
+
+/** A held commit keeps only the characters the window still offers: an Action sent meanwhile may have exhausted one. */
+export function stillOffered(sheet: Sheet, held: Choice): Choice {
+  if (sheet.kind !== "window" || held.ids.length === 0) return held;
+  const ids = offeredIds(sheet, held.ids);
+  return ids.length === held.ids.length ? held : { ...held, ids };
+}
+
+/** The pick a sheet opened over `base` keeps aside: the commit window's picks, or null for any other sheet. */
+export function keptAside(base: Sheet, held: Choice | null): Choice | null {
+  return base.kind === "window" && base.commit != null && held?.key === base.key && held.ids.length > 0 ? held : null;
+}
+
+/** The choice a sheet opened over the commit window starts with: the commit list (List) starts from the picks kept aside; any other sheet starts fresh. */
+export function openedChoice(next: Sheet, kept: Choice | null): Choice | null {
+  if (!kept || next.kind !== "multi" || next.build.kind !== "Commit") return null;
+  const ids = offeredIds(next, kept.ids);
+  return ids.length > 0 ? { key: next.key, ids, shares: [] } : null;
+}
+
+/**
+ * The commit a character dropped on the quest joins: with no sheet open, the window's picks; with the commit list open, the
+ * list's picks; with another sheet open, the picks it kept aside.
+ */
+export function dropOnto(base: Sheet, open: { sheet: Sheet; kept: Choice | null } | null, held: Choice | null): Choice | null {
+  if (!open) return held;
+  const listing = open.sheet.kind === "multi" && open.sheet.build.kind === "Commit" && held?.key === open.sheet.key;
+  return listing ? { key: base.key, ids: held.ids, shares: [] } : open.kept;
 }
 
 const counted = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
