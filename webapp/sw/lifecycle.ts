@@ -1,7 +1,13 @@
-// The service worker's install and activate (docs/architecture.md, Web app). Install keeps every file of the shell in a cache named for the build; a file whose build hash an
-// older shell cache already holds is copied from it, so an update downloads only what changed. An install that fails part way deletes what it wrote and fails, which leaves the
-// old worker in control. Each fetched file is checked against the build's hash before it is kept: a proxy or a host that rewrites a page fails the install, which leaves the old worker
-// in control and is tried again at the next visit, rather than storing a file the build did not make. Activate deletes the shell caches of other builds and the entries of the large-file cache this build no longer has.
+// The service worker's install and activate (docs/architecture.md, Web app). With a page of the site open, install keeps every file of the shell in a cache named for the build;
+// a file whose build hash an older shell cache already holds is copied from it, so an update downloads only what changed. An install that fails part way deletes what it wrote and
+// fails, which leaves the old worker in control. Each fetched file is checked against the build's hash before it is kept: a proxy or a host that rewrites a page fails the install,
+// which leaves the old worker in control and is tried again at the next visit, rather than storing a file the build did not make. A whole shell is marked complete.
+//
+// With no page open, install keeps nothing, so the worker takes over at once. WebKit stops a site's workers 10 s after its last page closes, at once when memory is short, and an
+// installing worker too (SWServer.cpp, terminateServiceWorkersTimer): the whole shell does not install in that time. A worker that breaks the page load (issue #392) then stays in
+// control, since its page never loads to run the update. Such a worker keeps the shell after it takes over (`fillShell`, from its fetch events) and drops the old builds' caches once the
+// shell is complete; until then an unchanged file is copied from them. Activate deletes the shell caches of other builds and the entries of the large-file cache this build no
+// longer has, once its own shell is complete.
 import { HASH_HEADER, stored } from "./answer.ts";
 import type { ShellEntry, SwConfig } from "./config.ts";
 import { keyOf } from "./kinds.ts";
@@ -20,6 +26,11 @@ export function staleFiles(urls: readonly string[], keep: ReadonlySet<string>, o
   return urls.filter((url) => url.startsWith(`${origin}/`) && !keep.has(url.slice(origin.length + 1)));
 }
 
+/** The entry that marks a build's shell cache complete. No request names it: it is not a file of the build. */
+export const SHELL_COMPLETE_KEY = "__mep-shell-complete";
+
+const completeUrl = (deps: WorkerDeps) => `${deps.origin}/${SHELL_COMPLETE_KEY}`;
+
 /** The first 16 hex digits of the SHA-256 of a body: the hash `pnpm webapp build` gives each shell file (`hashOf`, scripts/webapp/worker-file.ts). */
 export async function contentHash(body: Blob): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", await body.arrayBuffer()));
@@ -32,9 +43,23 @@ async function sameHash(cache: { match(request: string): Promise<Response | unde
   return hit && hit.headers.get(HASH_HEADER) === entry.hash ? hit : undefined;
 }
 
-async function keepEntry(entry: ShellEntry, target: Awaited<ReturnType<CachesLike["open"]>>, earlier: Awaited<ReturnType<CachesLike["open"]>>[], deps: WorkerDeps): Promise<void> {
-  const key = keyOf(entry.path) ?? entry.path;
-  const url = `${deps.origin}/${key}`;
+type CacheOf = Awaited<ReturnType<CachesLike["open"]>>;
+
+// The shell files being kept, by URL: a fill and a page's request for the same file share one fetch.
+const keeping = new Map<string, Promise<void>>();
+
+/** Keeps one shell file, or joins the keeping of it already on the way. */
+function keepEntry(entry: ShellEntry, target: CacheOf, earlier: CacheOf[], deps: WorkerDeps): Promise<void> {
+  const url = `${deps.origin}/${keyOf(entry.path) ?? entry.path}`;
+  let work = keeping.get(url);
+  if (!work) {
+    work = keepNew(entry, url, target, earlier, deps).finally(() => keeping.delete(url));
+    keeping.set(url, work);
+  }
+  return work;
+}
+
+async function keepNew(entry: ShellEntry, url: string, target: CacheOf, earlier: CacheOf[], deps: WorkerDeps): Promise<void> {
   if (await sameHash(target, url, entry)) return;
   for (const cache of earlier) {
     const hit = await sameHash(cache, url, entry);
@@ -53,30 +78,97 @@ async function keepEntry(entry: ShellEntry, target: Awaited<ReturnType<CachesLik
   await target.put(url, stored(body, response.headers.get("content-type"), entry.hash));
 }
 
-/** Install: the whole shell, or nothing and a failure. */
-export async function precache(config: SwConfig, deps: WorkerDeps): Promise<void> {
+/** This build's shell cache and the older builds' shell caches, which unchanged files are copied from. */
+async function shellCaches(config: SwConfig, deps: WorkerDeps): Promise<{ target: CacheOf; earlier: CacheOf[] }> {
   const target = await deps.caches.open(config.shellCache);
   const names = staleShellCaches(await deps.caches.keys(), config.shellPrefix, config.shellCache);
-  const earlier = await Promise.all(names.map((name) => deps.caches.open(name)));
+  return { target, earlier: await Promise.all(names.map((name) => deps.caches.open(name))) };
+}
+
+/** Keeps every shell file, INSTALL_PARALLEL at a time, then marks the cache complete. A failure stops the files not started and is thrown once the rest end; what was kept stays. */
+async function keepAll(config: SwConfig, deps: WorkerDeps, target: CacheOf, earlier: CacheOf[]): Promise<void> {
   const queue = [...config.shell];
+  const worker = async (): Promise<void> => {
+    try {
+      for (let entry = queue.shift(); entry; entry = queue.shift()) await keepEntry(entry, target, earlier, deps);
+    } catch (error) {
+      // The other fetches stop at their next file: the keeping has failed.
+      queue.length = 0;
+      throw error;
+    }
+  };
+  // Every fetch on the way ends before the failure is thrown, so nothing is written after it (precache then deletes the cache).
+  const failed = (await Promise.allSettled(Array.from({ length: INSTALL_PARALLEL }, worker))).find((result) => result.status === "rejected");
+  if (failed) throw failed.reason;
+  await target.put(completeUrl(deps), new Response(null));
+}
+
+/** Install with a page open: the whole shell, or nothing and a failure. */
+export async function precache(config: SwConfig, deps: WorkerDeps): Promise<void> {
+  const { target, earlier } = await shellCaches(config, deps);
   try {
-    const worker = async (): Promise<void> => {
-      try {
-        for (let entry = queue.shift(); entry; entry = queue.shift()) await keepEntry(entry, target, earlier, deps);
-      } catch (error) {
-        // The other fetches stop at their next file: the install has failed.
-        queue.length = 0;
-        throw error;
-      }
-    };
-    await Promise.all(Array.from({ length: INSTALL_PARALLEL }, worker));
+    await keepAll(config, deps, target, earlier);
   } catch (error) {
     await deps.caches.delete(config.shellCache);
     throw error;
   }
 }
 
-/** Activate: the other builds' shell caches and the large files this build dropped are deleted. */
+/** Install: the whole shell while a page of the site is open; nothing with none, so the worker takes over before the browser stops it. */
+export async function install(config: SwConfig, deps: WorkerDeps, pageOpen: boolean): Promise<void> {
+  if (pageOpen) await precache(config, deps);
+}
+
+/** Whether this build's shell cache is complete. */
+export async function shellComplete(config: SwConfig, deps: WorkerDeps): Promise<boolean> {
+  return (await (await deps.caches.open(config.shellCache)).match(completeUrl(deps))) !== undefined;
+}
+
+// The fill on the way, and the version whose shell is known complete: a worker asks the cache once, not at each request.
+let filling: Promise<void> | null = null;
+let completeVersion: string | null = null;
+
+/**
+ * Keeps the shell files this build lacks, then drops what is stale (`clean`): the work of an install that ran with no page open. A worker's fetch events call it; a fill that fails
+ * (offline) keeps what it kept, and the next event goes on from there.
+ */
+export function fillShell(config: SwConfig, deps: WorkerDeps): Promise<void> {
+  if (completeVersion === config.version) return Promise.resolve();
+  filling ??= (async () => {
+    // A shell that is already complete was cleaned at activate (or by the fill that completed it), so a worker that starts again does not clean again.
+    if (!(await shellComplete(config, deps))) {
+      const { target, earlier } = await shellCaches(config, deps);
+      await keepAll(config, deps, target, earlier);
+      await clean(config, deps);
+    }
+    completeVersion = config.version;
+  })().finally(() => {
+    filling = null;
+  });
+  return filling;
+}
+
+/** Keeps one shell file of an incomplete shell, for a page's request: copied from an older build's cache when it holds the same file, else fetched and checked. */
+export async function keepShellFile(config: SwConfig, deps: WorkerDeps, key: string): Promise<void> {
+  const entry = config.shell.find((candidate) => (keyOf(candidate.path) ?? candidate.path) === key);
+  if (!entry) return;
+  const { target, earlier } = await shellCaches(config, deps);
+  await keepEntry(entry, target, earlier, deps);
+}
+
+/** Activate: what is stale is dropped when the shell is complete; an incomplete shell keeps the older caches to copy from until `fillShell` completes it. */
+export async function activate(config: SwConfig, deps: WorkerDeps): Promise<void> {
+  if (await shellComplete(config, deps)) await clean(config, deps);
+}
+
+/** Back to a fresh worker, for a test. */
+export function resetFill(): void {
+  filling = null;
+  completeVersion = null;
+  keeping.clear();
+}
+
+/** The other builds' shell caches and the large files this build dropped are deleted. */
 export async function clean(config: SwConfig, deps: WorkerDeps): Promise<void> {
   for (const name of staleShellCaches(await deps.caches.keys(), config.shellPrefix, config.shellCache)) await deps.caches.delete(name);
   const keep = new Set(config.files.split("\n").filter(Boolean).map((path) => keyOf(path) ?? path));

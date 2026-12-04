@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BACKGROUND_FILL_LIMIT, BOOKLET_FILL_LIMIT, fillLimitOf, keepWhole, RETRY_DELAYS_MS, respondTo } from "./fetch-handler.ts";
 import type { CacheLike } from "./store.ts";
-import { config, FakeCaches, network, ORIGIN } from "./test-kit.ts";
+import { config, FakeCaches, hashText, network, ORIGIN, SHELL_BODIES } from "./test-kit.ts";
 import { stored } from "./answer.ts";
+import { precache, resetFill } from "./lifecycle.ts";
 
 const SHELL = "mep-shell-v1";
 const FILES = "mep-files";
@@ -30,6 +31,7 @@ beforeEach(() => {
   caches = new FakeCaches();
   net = network({ [`/${PICTURE}`]: "PICTURE-BYTES", [`/${LOOP}`]: "0123456789" });
   work = [];
+  resetFill();
 });
 
 describe("the worker's answers", () => {
@@ -83,10 +85,29 @@ describe("the worker's answers", () => {
     expect(ask("/assets/assets/scans/unlisted.jpg")).toBeNull();
   });
 
-  it("falls back to the network for a shell file the cache lacks", async () => {
+  it("falls back to the network for a shell file a complete cache lacks", async () => {
+    for (const [path, body] of Object.entries(SHELL_BODIES)) net.files.set(path, body);
+    await precache(config(), { caches, fetch: net.fetch, origin: ORIGIN });
+    await (await caches.open(SHELL)).delete(`${ORIGIN}/_expo/static/js/web/entry-1.js`);
     net.files.set("/_expo/static/js/web/entry-1.js", "from network");
+    net.requests.length = 0;
     expect(await (await ask("/_expo/static/js/web/entry-1.js"))?.text()).toBe("from network");
     expect(net.requests).toHaveLength(1);
+  });
+
+  it("keeps a page of a shell an install with no page open left, then answers it from the cache", async () => {
+    for (const [path, body] of Object.entries(SHELL_BODIES)) net.files.set(path, body);
+    const response = await ask("/", { navigate: true });
+    expect(await response?.text()).toBe("home");
+    expect(response?.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(net.requests.map((request) => new URL(request.url).pathname)).toEqual(["/index.html"]);
+    expect(await (await (await caches.open(SHELL)).match(`${ORIGIN}/index.html`))?.text()).toBe("home");
+  });
+
+  it("answers an unchanged page offline from an older build's cache while the shell is not complete", async () => {
+    await (await caches.open("mep-shell-v0")).put(`${ORIGIN}/index.html`, stored(new Blob(["home"]), "text/html", hashText("home")));
+    net.offline = true;
+    expect(await (await ask("/", { navigate: true }))?.text()).toBe("home");
   });
 });
 

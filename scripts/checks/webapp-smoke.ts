@@ -161,7 +161,8 @@ async function worker(run: Run): Promise<string> {
   const sizes = await cacheSizes(page);
   const shell = Object.keys(sizes).filter((name) => name.startsWith(SHELL_CACHE_PREFIX));
   assert(shell.length === 1 && shell[0] === config.shellCache, `the shell caches are [${shell.join(", ")}], not ${config.shellCache}`);
-  assert(sizes[config.shellCache] === config.shell.length, `the shell cache holds ${sizes[config.shellCache]} files, the worker lists ${config.shell.length}`);
+  // A complete shell holds every file the worker lists and its mark (SHELL_COMPLETE_KEY, webapp/sw/lifecycle.ts).
+  assert(sizes[config.shellCache] === config.shell.length + 1, `the shell cache holds ${sizes[config.shellCache]} entries, the worker lists ${config.shell.length} files and the mark`);
   return `${config.shell.length} shell files kept as ${config.shellCache}`;
 }
 

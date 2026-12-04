@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { stored } from "./answer.ts";
-import { clean, INSTALL_PARALLEL, precache, staleFiles, staleShellCaches } from "./lifecycle.ts";
+import { activate, clean, fillShell, install, INSTALL_PARALLEL, keepShellFile, precache, resetFill, SHELL_COMPLETE_KEY, shellComplete, staleFiles, staleShellCaches } from "./lifecycle.ts";
 import { config, FakeCaches, hashText, network, ORIGIN, SHELL_BODIES } from "./test-kit.ts";
 
 const SITE = SHELL_BODIES;
@@ -13,15 +13,17 @@ const deps = () => ({ caches, fetch: net.fetch, origin: ORIGIN });
 beforeEach(() => {
   caches = new FakeCaches();
   net = network(SITE);
+  resetFill();
 });
+
+const SHELL_KEYS = ["index.html", "settings/index.html", "table/%5BsaveId%5D.html", "%2Bnot-found.html", "_expo/static/js/web/entry-1.js"];
 
 describe("install", () => {
   it("keeps every shell file in a cache named for the build, under its key, with its build hash", async () => {
     await precache(config(), deps());
     const shell = await caches.open("mep-shell-v1");
-    expect([...shell.entries.keys()].sort()).toEqual(
-      ["index.html", "settings/index.html", "table/%5BsaveId%5D.html", "%2Bnot-found.html", "_expo/static/js/web/entry-1.js"].map((key) => `${ORIGIN}/${key}`).sort(),
-    );
+    expect([...shell.entries.keys()].sort()).toEqual([...SHELL_KEYS, SHELL_COMPLETE_KEY].map((key) => `${ORIGIN}/${key}`).sort());
+    expect(await shellComplete(config(), deps())).toBe(true);
     expect(shell.entries.get(`${ORIGIN}/index.html`)?.headers.get("x-mep-hash")).toBe(hashText("home"));
     expect(await shell.entries.get(`${ORIGIN}/index.html`)?.text()).toBe("home");
   });
@@ -75,6 +77,56 @@ describe("install", () => {
 
   it("fetches several files at once", () => {
     expect(INSTALL_PARALLEL).toBeGreaterThan(1);
+  });
+});
+
+describe("an install with no page open (issue #392)", () => {
+  // WebKit stops a site's workers soon after its last page closes, an installing one too; a page the old worker cannot load never runs the update.
+  it("keeps the whole shell while a page is open, and nothing with none, so it ends at once", async () => {
+    await install(config(), deps(), false);
+    expect(net.requests).toEqual([]);
+    expect(await shellComplete(config(), deps())).toBe(false);
+    await install(config(), deps(), true);
+    expect(await shellComplete(config(), deps())).toBe(true);
+  });
+
+  it("keeps the older builds' caches at activate while the shell is not complete", async () => {
+    await caches.open("mep-shell-v0");
+    await install(config(), deps(), false);
+    await activate(config(), deps());
+    expect(await caches.keys()).toContain("mep-shell-v0");
+  });
+
+  it("fills the shell, copying unchanged files from an older build, then marks it complete and drops the older caches", async () => {
+    const old = await caches.open("mep-shell-v0");
+    await old.put(`${ORIGIN}/index.html`, stored(new Blob(["home"]), "text/html", hashText("home")));
+    await fillShell(config(), deps());
+    const asked = net.requests.map((request) => new URL(request.url).pathname);
+    expect(asked).not.toContain("/index.html");
+    expect(asked).toHaveLength(SHELL_KEYS.length - 1);
+    expect(await shellComplete(config(), deps())).toBe(true);
+    expect(await caches.keys()).not.toContain("mep-shell-v0");
+    await fillShell(config(), deps());
+    expect(net.requests).toHaveLength(SHELL_KEYS.length - 1);
+  });
+
+  it("keeps what a failed fill kept, and the next fill fetches only the rest", async () => {
+    await caches.open("mep-shell-v0");
+    net.files.delete("/settings/index.html");
+    await expect(fillShell(config(), deps())).rejects.toThrow("settings/index.html: 404");
+    expect(await caches.keys()).toContain("mep-shell-v0");
+    const kept = [...(await caches.open("mep-shell-v1")).entries.keys()];
+    expect(kept.length).toBeGreaterThan(0);
+    net.files.set("/settings/index.html", "settings");
+    net.requests.length = 0;
+    await fillShell(config(), deps());
+    expect(net.requests).toHaveLength(SHELL_KEYS.length - kept.length);
+    expect(await shellComplete(config(), deps())).toBe(true);
+  });
+
+  it("shares one fetch between a fill and a page's request for the same file", async () => {
+    await Promise.all([fillShell(config(), deps()), keepShellFile(config(), deps(), "index.html")]);
+    expect(net.requests.filter((request) => new URL(request.url).pathname === "/index.html")).toHaveLength(1);
   });
 });
 

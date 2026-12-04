@@ -74,8 +74,9 @@ export async function update(run: UpdateRun): Promise<string> {
   const title = await text(page, "update-ribbon-title");
   assert(title === "A new version is ready", `the ribbon says "${title}"`);
   assert((await page.locator('[data-testid="update-ribbon-reload"]').count()) === 1, "the ribbon has no Reload");
-  assert((await cacheSizes(page))[after.shellCache] === after.shell.length, "the new worker did not keep its shell while it waited");
-  assert((await cacheSizes(page))[before.shellCache] === before.shell.length, "the running version lost its shell while the new worker waited");
+  // A complete shell holds its files and its mark (SHELL_COMPLETE_KEY, webapp/sw/lifecycle.ts).
+  assert((await cacheSizes(page))[after.shellCache] === after.shell.length + 1, "the new worker did not keep its shell while it waited");
+  assert((await cacheSizes(page))[before.shellCache] === before.shell.length + 1, "the running version lost its shell while the new worker waited");
   run.log.debug("the ribbon is up");
   // The page the player sees must be told from the page after the reload: a marker on `window` goes with the page, and the controllerchange events this page gets are counted from outside.
   await page.evaluate(() => {

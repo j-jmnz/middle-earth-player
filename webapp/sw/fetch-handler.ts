@@ -4,6 +4,7 @@
 import { answer, type Body, stored } from "./answer.ts";
 import type { SwConfig } from "./config.ts";
 import { keyOf, kindOf } from "./kinds.ts";
+import { keepShellFile, shellComplete } from "./lifecycle.ts";
 import { NOT_FOUND_KEY, pageFor } from "./pages.ts";
 import type { CacheLike, WorkerDeps } from "./store.ts";
 
@@ -92,11 +93,26 @@ async function networkOrKept(cache: CacheLike, key: string, request: Request, co
   }
 }
 
+/** A shell file this build has not kept yet, kept now (lifecycle.ts, fillShell) and read: null when it cannot be kept (offline, and no older build holds it). */
+async function keptNow(cache: CacheLike, key: string, request: Request, config: SwConfig, deps: WorkerDeps, status: number): Promise<Response | null> {
+  try {
+    if (await shellComplete(config, deps)) return null;
+    await keepShellFile(config, deps, key);
+  } catch {
+    return null;
+  }
+  return (await readKept(cache, key, request, config, deps, "bytes", status)).response;
+}
+
 async function fromShell(key: string, request: Request, config: SwConfig, deps: WorkerDeps, status = 200): Promise<Response> {
   const cache = await deps.caches.open(config.shellCache);
-  // A file the install did not keep (an install of another build, or a cache the browser cleared): the network answers.
   const { response, spent } = await readKept(cache, key, request, config, deps, "bytes", status);
-  return response ?? (await networkOrKept(cache, key, request, config, deps, "bytes", status, spent)).response;
+  if (response) return response;
+  // A shell that an install with no page open left to its fill: the file is kept first, so the page and the fill share one download.
+  const kept = await keptNow(cache, key, request, config, deps, status);
+  if (kept) return kept;
+  // A file the install did not keep (an install of another build, or a cache the browser cleared): the network answers.
+  return (await networkOrKept(cache, key, request, config, deps, "bytes", status, spent)).response;
 }
 
 /** Keeps a whole large file. Nothing is kept for an answer that is not a plain 200 (a 404, a part), and a failed write (no room) is dropped: the file is fetched again next time. */
