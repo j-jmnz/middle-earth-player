@@ -4,6 +4,12 @@
 /** Where `pnpm webapp build` lists the export's dynamic pages (scripts/webapp/build.ts). */
 export const ROUTES_PATH = "/_expo/dynamic-routes.json";
 
+/**
+ * The Cache-Control of a page (`_headers`, scripts/webapp/site.ts, and the Worker's 404 page): asked about on every load, and never changed on the way. Cloudflare changes no HTML that
+ * carries `no-transform`, so it adds no Web Analytics beacon to it (developers.cloudflare.com/web-analytics/faq): the CSP refuses that script, and PRIVACY.md says the site keeps no record of a visit.
+ */
+export const PAGE_CACHE = "no-cache, no-transform";
+
 /** The path's segments, decoded; null when one cannot be decoded. */
 function segmentsOf(pathname: string): string[] | null {
   const out: string[] = [];

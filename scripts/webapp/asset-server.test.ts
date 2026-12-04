@@ -56,13 +56,14 @@ describe("the site on localhost", () => {
     expect(response.status).toBe(200);
     expect(await response.text()).toBe("<table>");
     expect(response.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
-    expect(response.headers.get("cache-control")).toBe("no-cache");
+    expect(response.headers.get("cache-control")).toBe("no-cache, no-transform");
   });
 
   it("answers anything else through the Worker with the not-found page and a 404", async () => {
     const response = await get("/nowhere/at/all");
     expect(response.status).toBe(404);
     expect(await response.text()).toBe("<lost>");
+    expect(response.headers.get("cache-control")).toBe("no-cache, no-transform");
   });
 
   it("gives each file the deploy's headers and type", async () => {

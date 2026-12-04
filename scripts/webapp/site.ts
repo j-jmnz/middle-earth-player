@@ -3,6 +3,7 @@
 import { contentSecurityPolicy } from "../../desktop/serve.ts";
 import { palette } from "../../src/screens/kit/palette.js";
 import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
+import { PAGE_CACHE } from "../../webapp/routes.ts";
 
 /**
  * The web app's CSP: the desktop's directives (one definition, desktop/serve.ts) with the web app's `connect-src`, which names the app's own origin and the RingsDB deck
@@ -55,6 +56,7 @@ export function pagePatterns(files: readonly string[]): string[] {
  * The `_headers` file. Safari has no COEP `credentialless`, so the page is isolated with `require-corp` (expo-sqlite's synchronous calls need SharedArrayBuffer), which
  * every file of the app's own origin passes. The CSP is the desktop's with the web app's `connect-src` (WEBAPP_CSP). The hashed files never change under their name, so a browser keeps
  * them for good; the service worker (it decides what the app runs) and the pages (they name the hashed files) are asked about on every load, never kept without asking.
+ * A page also carries `no-transform` (PAGE_CACHE), so Cloudflare does not add its Web Analytics beacon to it: the CSP refuses that script, and PRIVACY.md says the site keeps no record of a visit.
  * `pages` is the export's HTML files.
  */
 export function headersFile(pages: readonly string[] = []): string {
@@ -63,7 +65,7 @@ export function headersFile(pages: readonly string[] = []): string {
     block("/*", SITE_HEADERS.map(([name, value]) => `${titleCase(name)}: ${value}`)),
     block(`/${WORKER_FILE}`, ["Cache-Control: no-cache"]),
     block(`/${OFFLINE_LIST_FILE}`, ["Cache-Control: no-cache"]),
-    ...pagePatterns(pages).map((pattern) => block(pattern, ["Cache-Control: no-cache"])),
+    ...pagePatterns(pages).map((pattern) => block(pattern, [`Cache-Control: ${PAGE_CACHE}`])),
     block("/_expo/static/*", ["Cache-Control: public, max-age=31536000, immutable"]),
     block("/assets/*", ["Cache-Control: public, max-age=31536000, immutable"]),
   ];

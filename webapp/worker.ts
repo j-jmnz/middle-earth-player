@@ -2,7 +2,7 @@
 // headers of `_headers`, and never runs this code. It runs for the rest: a route with a parameter gets its page, and any other path the app's not-found page.
 // A Worker module exports its handlers and nothing else, so the path is in routes.ts. A file over the asset limit is no asset: its path comes here too, and big-files.ts answers it from R2.
 import { BIG_FILES_PATH, bigFileResponse, findBigFile, parseBigFileList, type BigBucket, type BigFileList } from "./big-files.ts";
-import { assetPath, matchRoute, ROUTES_PATH } from "./routes.ts";
+import { assetPath, matchRoute, PAGE_CACHE, ROUTES_PATH } from "./routes.ts";
 
 export interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -56,8 +56,10 @@ export default {
     // A route's page is answered as the asset server answers it, headers and status: the isolation pair and the CSP of `_headers`, and a 304 when the browser
     // already holds the page (a reload asks with If-None-Match).
     if (page) return env.ASSETS.fetch(new Request(new URL(assetPath(page), url.origin), { method: request.method, headers: request.headers }));
-    // The not-found page is asked for whole, with none of the request's conditions, so its body always goes with the 404.
+    // The not-found page is asked for whole, with none of the request's conditions, so its body always goes with the 404. It is a page, so it carries a page's Cache-Control (PAGE_CACHE).
     const missing = await env.ASSETS.fetch(new Request(new URL(assetPath("+not-found.html"), url.origin), { method: request.method }));
-    return new Response(missing.body, { status: 404, headers: missing.headers });
+    const headers = new Headers(missing.headers);
+    headers.set("cache-control", PAGE_CACHE);
+    return new Response(missing.body, { status: 404, headers });
   },
 };

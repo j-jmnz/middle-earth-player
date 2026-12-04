@@ -54,6 +54,8 @@ describe("the web app's Worker", () => {
     const response = await worker.fetch(new Request("https://app.example/nowhere/at/all", { headers: { "if-none-match": '"page"' } }), env);
     expect(response.status).toBe(404);
     expect(await response.text()).toBe("<html>/%2Bnot-found</html>");
+    // A page's Cache-Control, so Cloudflare adds no beacon to it.
+    expect(response.headers.get("cache-control")).toBe("no-cache, no-transform");
     expect(env.asked.at(-1)).toEqual({ path: "/%2Bnot-found", conditional: false });
   });
 

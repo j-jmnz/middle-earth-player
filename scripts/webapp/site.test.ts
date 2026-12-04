@@ -94,7 +94,9 @@ describe("the headers of the worker and the pages", () => {
   it("asks the browser about the worker and the pages on every load, and lets the hashed files stay", () => {
     const blocks = parseHeadersFile(headersFile(FILES));
     const cache = (path: string) => headersFor(blocks, path).get("cache-control");
-    for (const path of ["/sw.js", "/", "/cards", "/settings/", "/settings/appearance", "/table/abc"]) expect(cache(path), path).toBe("no-cache");
+    expect(cache("/sw.js")).toBe("no-cache");
+    // A page is never changed on the way, so Cloudflare adds no Web Analytics beacon to it.
+    for (const path of ["/", "/cards", "/settings/", "/settings/appearance", "/table/abc"]) expect(cache(path), path).toBe("no-cache, no-transform");
     for (const path of ["/_expo/static/js/web/entry-1.js", "/assets/assets/scans/00001.a.jpg"]) expect(cache(path), path).toContain("immutable");
     expect(cache("/canvaskit.wasm")).toBeNull();
   });
