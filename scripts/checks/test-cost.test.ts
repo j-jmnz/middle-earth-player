@@ -60,7 +60,6 @@ const REGISTRY_IMPORTERS = ["test/harness/golden-registry.test.ts", "src/play/re
 const MOST_INTENTS = 3000;
 const SLACK = 1.1;
 const OVER_INTENTS: Readonly<Record<string, number>> = {
-  "temple-of-the-deceived": 3871,
   "the-city-of-corsairs": 4120,
 };
 
