@@ -19,14 +19,26 @@ export function deckReadyRefusal(
   side: readonly DeckSaveEntry[] | undefined,
 ): DeckSaveRefusal | null {
   const codes = cards.map((card) => card.code);
-  const counted = cards.filter((card) => !isEncounterKeywordCard(effects, card.code));
+  const encounter = encounterKeywordCodes(effects);
+  const counted = cards.filter((card) => !encounter.has(card.code));
   const refusal = deckSaveRefusal(heroes, counted, facts, [], deckRulesOf(effects, codes));
   if (refusal || side === undefined) return refusal;
   const loot = lootRuleOf(effects, codes);
   return loot ? lootRefusal(loot, side, facts) : null;
 }
 
-// Whether the card prints the Encounter keyword (an `EncounterKeyword` constant), as the engine reads it (rules/families/sidequests/encounter.ts).
-function isEncounterKeywordCard(effects: readonly Effect[], code: string): boolean {
-  return effects.some((effect) => effect.cardCode === code && effect.timing === "constant" && effect.instructions.some((instruction) => instruction.verb === "EncounterKeyword"));
+// The cards that print the Encounter keyword (an `EncounterKeyword` constant), as the engine reads it
+// (rules/families/sidequests/encounter.ts). They do not count toward the deck minimum (hrd.encounter-keyword): the ready check
+// and the count the deck screens show both leave them out. Built once per effect list.
+const encounterCodesByEffects = new WeakMap<readonly Effect[], ReadonlySet<string>>();
+
+export function encounterKeywordCodes(effects: readonly Effect[]): ReadonlySet<string> {
+  const known = encounterCodesByEffects.get(effects);
+  if (known) return known;
+  const codes = new Set<string>();
+  for (const effect of effects) {
+    if (effect.timing === "constant" && effect.instructions.some((instruction) => instruction.verb === "EncounterKeyword")) codes.add(effect.cardCode);
+  }
+  encounterCodesByEffects.set(effects, codes);
+  return codes;
 }

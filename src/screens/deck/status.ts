@@ -1,4 +1,4 @@
-import { deckReadyRefusal } from "../../catalog/deck-ready";
+import { deckReadyRefusal, encounterKeywordCodes } from "../../catalog/deck-ready";
 import { formatDeckRefusal, type DeckSaveCard, type DeckSaveRefusal } from "../../catalog/deck-save";
 import { lootCodes, lootRuleOf, lootWords, type LootRule } from "../../catalog/loot";
 import { EFFECTS } from "../../effects";
@@ -37,9 +37,13 @@ export function cardCopies(cards: DeckContent["cards"]): number {
   return cards.reduce((sum, card) => sum + card.count, 0);
 }
 
-/** The deck's cards against its minimum (rr.deckbuilding): a contract is no deck card, so it is not counted (deck-save.ts). */
+/**
+ * The deck's cards against its minimum (rr.deckbuilding), as the ready check counts them: a contract is no deck card (deck-save.ts),
+ * and a card with the Encounter keyword does not count toward the minimum (hrd.encounter-keyword, deck-ready.ts).
+ */
 export function deckCardCount(cards: DeckContent["cards"], faces: CountFaces): number {
-  return cards.reduce((sum, card) => sum + (faces.get(card.code)?.typeCode === "contract" ? 0 : card.count), 0);
+  const encounter = encounterKeywordCodes(EFFECTS);
+  return cards.reduce((sum, card) => sum + (faces.get(card.code)?.typeCode === "contract" || encounter.has(card.code) ? 0 : card.count), 0);
 }
 
 /**
@@ -83,7 +87,7 @@ export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, Deck
   }
   const refusal = deckRefusal(deck, faces);
   if (!refusal) return { ready: true, text: "" };
-  // "At least 50 cards." (100 with A Perilous Voyage): a contract is no deck card, so it is not counted.
+  // "At least 50 cards." (100 with A Perilous Voyage): a contract and an Encounter card are not counted (deckCardCount).
   const short = /^At least (\d+) cards\.$/.exec(refusal.rule);
   if (short) {
     const missing = Number(short[1]) - deckCardCount(deck.cards, faces);

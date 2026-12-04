@@ -33,6 +33,16 @@ describe("deckReadiness", () => {
     expect(deckReadiness({ name: "x", heroes: [], cards: allies }, facts)).toEqual({ ready: false, text: "Needs a hero" });
   });
 
+  it("leaves Encounter cards out of the count it says is missing (hrd.encounter-keyword)", () => {
+    // 48 allies and 3 Ranger of the North (09015, Encounter): the deck has 48 cards that count, so it needs 2 more, not 0.
+    const faces = new Map(facts);
+    faces.set("09015", { ...fact("Ranger of the North", "ally"), sphereCode: "neutral" });
+    const deck = { name: "x", heroes: ["h1"], cards: [...allies.slice(0, 16), { code: "09015", count: 3 }] };
+    expect(deckCardCount(deck.cards, faces)).toBe(48);
+    expect(deckShortLine(deck, faces)).toBe("48 of 50 cards");
+    expect(deckReadiness(deck, faces)).toEqual({ ready: false, text: "Needs 2 more cards" });
+  });
+
   it("names the card and the rule for any other refusal", () => {
     expect(deckReadiness({ name: "x", heroes: ["h1"], cards: [...allies, { code: "zz", count: 1 }] }, facts)).toEqual({ ready: false, text: "zz: Not a deck-legal card." });
   });
