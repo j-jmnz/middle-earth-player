@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 
 import { BaseSequencer, type TestSpecification } from "vitest/node";
@@ -7,9 +8,23 @@ import { BaseSequencer, type TestSpecification } from "vitest/node";
 // an earlier run, runs larger files first, so a fresh clone or a CI runner started the card smoke shards and the goldens last and
 // waited on them. The heavy files are the slow list and every scenario's golden test.
 // - Order: with an earlier run's timings for every file, Vitest's (failed first, then longest first). Otherwise the heavy files
-//   first, each kind in Vitest's order, so the cores share the long games and the short files fill in behind them.
-// - Shards (`--shard=<i>/<n>`): the heavy files dealt in turn to each shard and the rest dealt the same way, so each shard gets a share
-//   of the long games. Every file is in exactly one shard.
+//   first, heaviest first, so the cores share the long games and the short files fill in behind them.
+// - Shards (`--shard=<i>/<n>`): the heavy files dealt by weight, heaviest first, each to the shard with the least weight so far; the
+//   rest dealt in turn in path order. Every shard computes the same deal from the tree, and every file is in exactly one shard.
+// A weight is the estimated seconds of a file, read from the repository (no timing file): a golden test by the intents in the
+// `golden.json` beside it, the card smoke and encounter sweep shards by the kind of file (their shards hold equal shares), any other
+// slow file by a default.
+
+/** Seconds a golden game spends on one intent. */
+export const SECONDS_PER_INTENT = 0.0042;
+/** Seconds of one encounter sweep shard (scripts/card-smoke/encounter-sweep-<n>.test.ts). */
+export const SWEEP_SHARD_SECONDS = 90;
+/** Seconds of one card smoke shard (scripts/card-smoke/suite-<n>.test.ts). */
+export const SMOKE_SHARD_SECONDS = 58;
+/** Seconds of any other slow file. */
+export const DEFAULT_SLOW_SECONDS = 15;
+/** Seconds of a golden test whose golden.json cannot be read. */
+const UNREAD_GOLDEN_SECONDS = 20;
 
 export const GOLDEN_FILES = "src/campaign/scenarios/*/golden.test.ts";
 
@@ -21,25 +36,69 @@ export function heavyIn(root: string, slow: readonly string[]): (spec: TestSpeci
   };
 }
 
+/** The intents in a golden.json's rows, or undefined when it cannot be read. */
+function goldenIntents(file: string): number | undefined {
+  try {
+    const rows: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (!Array.isArray(rows)) return undefined;
+    return rows.reduce((sum: number, row: { intents?: unknown[] }) => sum + (row.intents?.length ?? 0), 0);
+  } catch {
+    return undefined;
+  }
+}
+
+/** A file's estimated seconds, read from the tree. `file` is relative to the root with `/` separators. */
+export function weightOf(root: string, file: string): number {
+  if (path.matchesGlob(file, GOLDEN_FILES)) {
+    const intents = goldenIntents(path.join(root, path.dirname(file), "golden.json"));
+    return intents === undefined ? UNREAD_GOLDEN_SECONDS : intents * SECONDS_PER_INTENT;
+  }
+  if (path.matchesGlob(file, "scripts/card-smoke/encounter-sweep-*.test.ts")) return SWEEP_SHARD_SECONDS;
+  if (path.matchesGlob(file, "scripts/card-smoke/suite-*.test.ts")) return SMOKE_SHARD_SECONDS;
+  return DEFAULT_SLOW_SECONDS;
+}
+
+type Weigh = (file: string) => number;
+
+const byModule = (a: TestSpecification, b: TestSpecification) => (a.moduleId < b.moduleId ? -1 : a.moduleId > b.moduleId ? 1 : 0);
+
+/** The heavy specs, heaviest first, ties by path. */
+function heaviestFirst(root: string, heavySpecs: TestSpecification[], weigh: Weigh): { spec: TestSpecification; weight: number }[] {
+  const weighed = heavySpecs.map((spec) => ({ spec, weight: weigh(path.relative(root, spec.moduleId).split(path.sep).join("/")) }));
+  return weighed.sort((a, b) => b.weight - a.weight || byModule(a.spec, b.spec));
+}
+
+/** The files of shard `index` (1-based) of `count`: heavy files each to the lightest shard so far, the rest in turn by path. */
+export function dealByWeight(root: string, files: TestSpecification[], heavy: (spec: TestSpecification) => boolean, weigh: Weigh, index: number, count: number): TestSpecification[] {
+  const sums = Array.from({ length: count }, () => 0);
+  const mine: TestSpecification[] = [];
+  for (const { spec, weight } of heaviestFirst(root, files.filter(heavy), weigh)) {
+    // The first lightest shard: ties go to the lowest index.
+    const at = sums.indexOf(Math.min(...sums));
+    sums[at] = (sums[at] ?? 0) + weight;
+    if (at === index - 1) mine.push(spec);
+  }
+  const rest = files.filter((spec) => !heavy(spec)).sort(byModule);
+  return [...mine, ...rest.filter((_, at) => at % count === index - 1)];
+}
+
 /** A sequencer class for vitest.config.mts that runs and shards the `slow` files (globs from the root) and the goldens first. */
-export function heavyFirst(slow: readonly string[]): typeof BaseSequencer {
+export function heavyFirst(slow: readonly string[], weigh?: (root: string, file: string) => number): typeof BaseSequencer {
   return class HeavyFirstSequencer extends BaseSequencer {
     override async sort(files: TestSpecification[]): Promise<TestSpecification[]> {
       const sorted = await super.sort(files);
       const timed = files.every((spec) => this.ctx.cache.getTestSpecificationResult(spec) !== undefined);
       if (timed) return sorted;
-      const heavy = heavyIn(this.ctx.config.root, slow);
-      return [...sorted.filter(heavy), ...sorted.filter((spec) => !heavy(spec))];
+      const { root } = this.ctx.config;
+      const heavy = heavyIn(root, slow);
+      const weighed = heaviestFirst(root, sorted.filter(heavy), (file) => (weigh ?? weightOf)(root, file)).map(({ spec }) => spec);
+      return [...weighed, ...sorted.filter((spec) => !heavy(spec))];
     }
 
     override async shard(files: TestSpecification[]): Promise<TestSpecification[]> {
       const { root, shard } = this.ctx.config;
       if (!shard) return files;
-      const heavy = heavyIn(root, slow);
-      const byPath = [...files].sort((a, b) => (a.moduleId < b.moduleId ? -1 : a.moduleId > b.moduleId ? 1 : 0));
-      const dealt = byPath.filter(heavy).filter((_, at) => at % shard.count === shard.index - 1);
-      const rest = byPath.filter((spec) => !heavy(spec));
-      return [...dealt, ...rest.filter((_, at) => at % shard.count === shard.index - 1)];
+      return dealByWeight(root, files, heavyIn(root, slow), (file) => (weigh ?? weightOf)(root, file), shard.index, shard.count);
     }
   };
 }
