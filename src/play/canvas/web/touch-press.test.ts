@@ -66,7 +66,9 @@ describe("touchMarkAfter", () => {
     expect(touchMarkAfter(ev("pointermove", "mouse", 140, 600), mark)).toBeNull();
   });
 
-  it("does not mark the finger down again on its pointerout after the lift", () => {
-    expect(touchMarkAfter(ev("pointerout", "touch", 100, 600), fingerDrag())).toEqual({ x: 100, y: 600, down: false });
+  it("clears a mark left down by a mouse press away from the finger's point", () => {
+    const mark = touchMarkAfter(ev("pointerdown", "touch", 100, 600), null);
+    expect(touchMarkAfter(ev("pointerdown", "mouse", 300, 200), mark)).toBeNull();
+    expect(touchMarkAfter(ev("pointerdown", "mouse", 100, 600), mark)).toBe(mark);
   });
 });

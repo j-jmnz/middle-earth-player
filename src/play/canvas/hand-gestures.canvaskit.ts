@@ -260,9 +260,10 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
       window.removeEventListener("pointerout", leave, true);
       window.removeEventListener("wheel", wheel, true);
       window.removeEventListener("contextmenu", context, true);
+      touch.current = null;
       close();
     };
-  }, [layout, spread, canvasWidth, canvasHeight, live, onTap, onPreview, open, held, pressed, rest, index, raise, lifting, close]);
+  }, [layout, spread, canvasWidth, canvasHeight, live, onTap, onPreview, open, held, pressed, touch, rest, index, raise, lifting, close]);
 }
 
 export function useTableGestures(args: Args) {
