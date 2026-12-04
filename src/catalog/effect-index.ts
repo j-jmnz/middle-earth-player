@@ -7,7 +7,7 @@ import type { Effect } from "./boundary.ts";
 // A test builds a list from another one (the shared list less one line's records, plus a stand-in): `derivedEffects` makes it and records its base,
 // the records it dropped and the ones it added. Every index of such a list is the base's entry with only the card codes that changed built again, so
 // a table of a spec row does not scan the whole list again. A list with no recorded base is indexed by one full scan, as before; the two give the same
-// index (src/catalog/effect-index.test.ts compares them).
+// index (test/harness/effect-index.test.ts compares them).
 
 type Link = {
   base: readonly Effect[];

@@ -2,18 +2,18 @@
 // The seeded games of each scenario on NIGHTMARE_PLAYABLE are the shards of test/shards/nightmare-shards.ts.
 import { describe, expect, it } from "vitest";
 
-import { EFFECTS } from "../../src/effects/index.ts";
-import { expectOk } from "../../src/rules/core/test-fixture.ts";
-import { pushCardEffects } from "../../src/rules/interpret/effect-frames.ts";
-import { settle } from "../../src/rules/engine/machine.ts";
-import { announceStageRevealed } from "../../src/rules/families/nightmare/setup.ts";
-import { reduce, startScenario } from "../../src/rules/engine/reduce.ts";
+import { EFFECTS } from "../effects/index.ts";
+import { expectOk } from "../rules/core/test-fixture.ts";
+import { pushCardEffects } from "../rules/interpret/effect-frames.ts";
+import { settle } from "../rules/engine/machine.ts";
+import { announceStageRevealed } from "../rules/families/nightmare/setup.ts";
+import { reduce, startScenario } from "../rules/engine/reduce.ts";
 import { loadCampaign, loadScenario } from "../../scripts/data/load-scenarios.ts";
 
 import { catalog, seatFor } from "../../test/shards/nightmare-shards.ts";
-import { contextOf } from "../../src/campaign/session.ts";
-import { buildStart } from "../../src/campaign/start.ts";
-import { loadWorld } from "../../src/campaign/world.ts";
+import { contextOf } from "./session.ts";
+import { buildStart } from "./start.ts";
+import { loadWorld } from "./world.ts";
 
 // A record that names a card the recipe replaced reads the dealt card of the same title (twinCode, src/rules/families/nightmare/guards.ts): The
 // Ringwraiths Attack adds Weathertop (141046) to the staging area, which on Nightmare is Nightmare Weathertop (906204), set aside by the piles.
