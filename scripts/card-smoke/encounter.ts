@@ -53,9 +53,9 @@ export function probeTable(world: EncounterWorld): ScenarioState {
 
 /**
  * Plays every encounter-side card of the scenario, and `games` seeded random games (none with 0), numbered from `from` (0 by default). With `until` (a time on the `performance.now()` clock) it plays games from
- * `from` until then instead of `games` of them, and at least one.
+ * `from` until then instead of `games` of them, and at least one. Every game is replayed from its intents and compared with the played state (`replay: "every"`, the default); `replay: "first"` replays the run's first game only.
  */
-export async function smokeScenario(scenarioId: string, options: { games?: number; cards?: boolean; from?: number; until?: number } = {}): Promise<EncounterSummary> {
+export async function smokeScenario(scenarioId: string, options: { games?: number; cards?: boolean; from?: number; until?: number; replay?: "every" | "first" } = {}): Promise<EncounterSummary> {
   const begin = performance.now();
   const world = await encounterWorld(scenarioId);
   const ctx = world.contexts.strong;
@@ -69,7 +69,7 @@ export async function smokeScenario(scenarioId: string, options: { games?: numbe
   const games: GameSummary[] = [];
   const first = options.from ?? 0;
   const more = (played: number): boolean => (options.until === undefined ? played < (options.games ?? GAMES) : played === 0 || performance.now() < options.until);
-  for (let played = 0; more(played); played += 1) games.push(playGame(world, first + played));
+  for (let played = 0; more(played); played += 1) games.push(playGame(world, first + played, { replay: options.replay !== "first" || played === 0 }));
   return { scenario: scenarioId, cards: results, games, ms: performance.now() - begin };
 }
 

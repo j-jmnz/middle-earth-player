@@ -162,9 +162,12 @@ function difference(left: ScenarioState, right: ScenarioState): string {
   return keys.filter((key) => JSON.stringify(left[key]) !== JSON.stringify(right[key])).join(", ") || "none";
 }
 
+/** Whether a game is replayed from its intents and compared with the played state (default: yes; the sweep's later games set it to false, scripts/card-smoke/encounter-sweep.ts). */
+export type GameOptions = { replay?: boolean };
+
 /** Plays one numbered game of the scenario with random legal intents and replays it. */
-export function playGame(world: EncounterWorld, number: number): GameSummary {
-  return recordGame(world, number).summary;
+export function playGame(world: EncounterWorld, number: number, options: GameOptions = {}): GameSummary {
+  return recordGame(world, number, options).summary;
 }
 
 /**
@@ -173,15 +176,15 @@ export function playGame(world: EncounterWorld, number: number): GameSummary {
  */
 export type GameRecord = { summary: GameSummary; start: StartScenario | null; ctx: ReduceContext; intents: PlayerIntent[]; failing: PlayerIntent | null };
 
-export function recordGame(world: EncounterWorld, number: number): GameRecord {
+export function recordGame(world: EncounterWorld, number: number, options: GameOptions = {}): GameRecord {
   const { profile, seats, seed } = gameOf(number);
   const ctx = world.contexts[profile];
   const record: GameRecord = { summary: { game: number, seed, profile, seats, steps: 0, rounds: 0, ended: "problem", lossReason: null, problem: null, idle: [] }, start: null, ctx, intents: [], failing: null };
-  record.summary = runGame(world, number, record);
+  record.summary = runGame(world, number, record, options.replay !== false);
   return record;
 }
 
-function runGame(world: EncounterWorld, number: number, record: GameRecord): GameSummary {
+function runGame(world: EncounterWorld, number: number, record: GameRecord, replayed: boolean): GameSummary {
   const { profile, seats, seed } = gameOf(number);
   const { ctx, summary, intents } = record;
   const roll = dice(seedOf(world.scenario.id, seed * 7919 + number));
@@ -225,16 +228,17 @@ function runGame(world: EncounterWorld, number: number, record: GameRecord): Gam
     summary.rounds = state.round;
     summary.ended = state.lost ? "lost" : "won";
     summary.lossReason = state.lost ? (state.lossReason ?? "no reason recorded") : null;
+    if (!replayed) return summary;
     let active = beginActive(start, HASH);
     for (const sent of intents) active = recordIntent(active, sent);
-    const replayed = replay(JSON.parse(JSON.stringify(active)), start, HASH, ctx);
-    if (!replayed.ok) {
+    const again = replay(JSON.parse(JSON.stringify(active)), start, HASH, ctx);
+    if (!again.ok) {
       summary.ended = "problem";
-      return problem(`The game's intents did not replay (${replayed.reason})`);
+      return problem(`The game's intents did not replay (${again.reason})`);
     }
-    if (JSON.stringify(replayed.state) !== JSON.stringify(state)) {
+    if (JSON.stringify(again.state) !== JSON.stringify(state)) {
       summary.ended = "problem";
-      return problem(`The replay ended in another state (differs in: ${difference(replayed.state, state)})`);
+      return problem(`The replay ended in another state (differs in: ${difference(again.state, state)})`);
     }
     return summary;
   } catch (error) {

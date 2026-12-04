@@ -1,4 +1,6 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+
+import * as replayModule from "../../src/campaign/replay.ts";
 
 import type { Effect, Instruction } from "../../src/catalog/boundary.ts";
 import type { ReduceContext } from "../../src/rules/engine/reduce.ts";
@@ -37,6 +39,20 @@ describe(`encounter smoke: ${SCENARIO}`, () => {
     expect(summary.cards.length).toBeGreaterThan(40);
     expect(summary.cards.map((result) => result.probe)).toEqual(expect.arrayContaining(["reveal", "shadow", "shadow (undefended)", "travel", "setup"]));
     expect(summary.games).toHaveLength(3);
+  }, 60_000);
+
+  it("replays every game by default and only the run's first with replay: first", async () => {
+    // A game that replays to the same state reports nothing either way, so the test counts the calls of the save's replay.
+    const replays = vi.spyOn(replayModule, "replay");
+    try {
+      await smokeScenario(SCENARIO, { games: 3, cards: false });
+      expect(replays).toHaveBeenCalledTimes(3);
+      replays.mockClear();
+      await smokeScenario(SCENARIO, { games: 3, cards: false, replay: "first" });
+      expect(replays).toHaveBeenCalledTimes(1);
+    } finally {
+      replays.mockRestore();
+    }
   }, 60_000);
 
   it("deals every card of the scenario once, its quest cards apart", () => {
