@@ -71,6 +71,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
   },
   test: {
     all: { steps: [{ script: VITEST, args: ["run"] }], about: "vitest run (any arguments go to vitest)" },
+    cost: { steps: [{ script: "tools/test-cost.ts" }], about: "vitest run with the cost reporter: the wall time, the CPU-seconds of each group of files and the 20 slowest files; writes .cache/test-times.json on a run with no filter ([file...] [vitest args])" },
     fast: { steps: [{ script: VITEST, args: ["run"], env: { VITEST_FAST: "1" } }], about: "vitest run without the slow files" },
     changed: { steps: [{ script: VITEST, args: ["run", "--changed"] }], about: "the tests that import a file changed since the last commit" },
     lines: { steps: [{ script: "tools/test-lines.ts" }], about: "only the tests that name the lines of the records that changed since <base-ref>, or of <code,...> (--list shows the choice)" },
