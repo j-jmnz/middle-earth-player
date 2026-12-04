@@ -101,6 +101,12 @@ const WORDS_ROOT = "src/play/words/";
 const WORDS_TEST = `${WORDS_ROOT}scenario-words.test.ts`;
 const ASKS_TEST = `${WORDS_ROOT}asks.test.ts`;
 export const GOLDEN_TESTS = ["src/campaign/fixtures.test.ts"];
+const STANDALONE_FIXTURE_TESTS = /^src\/campaign\/fixtures-standalone-\d+\.test\.ts$/;
+
+/** The files whose tests are titled by scenario and replay the save fixtures: the campaign fixtures and the shards of the standalone ones (test/shards/fixture-shards.ts). */
+export function fixtureTestFiles(tree: readonly string[]): string[] {
+  return tree.filter((file) => GOLDEN_TESTS.includes(file) || STANDALONE_FIXTURE_TESTS.test(file));
+}
 
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -186,7 +192,7 @@ export function selectTests(id: string, changed: readonly string[], tree: readon
   const present = (files: readonly string[]) => files.filter((file) => tree.includes(file));
   const tests = scenarioTests(id, tree, read);
   // Without a title the direct goldens run whole, unless the tests part already holds them (they import the scenario's scene).
-  const goldens = title === null ? present(DIRECT_GOLDENS[id] ?? []).filter((file) => !tests.includes(file)) : present(GOLDEN_TESTS);
+  const goldens = title === null ? present(DIRECT_GOLDENS[id] ?? []).filter((file) => !tests.includes(file)) : fixtureTestFiles(tree);
   const words = tree.filter((file) => file.startsWith(WORDS_ROOT) && file.endsWith(".test.ts") && !tests.includes(file));
   const coverage = [...present(COVERAGE_TESTS), ...words];
   // A file runs once: in the first part that names it.

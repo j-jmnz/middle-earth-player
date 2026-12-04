@@ -103,6 +103,11 @@ describe("selectTests", () => {
     expect(selectTests("the-oath", [], TREE, null, read).goldens.files).toEqual([]);
   });
 
+  it("runs the standalone fixture shards with the title, as it runs the campaign fixtures, so a cycle scenario's fixture is replayed", () => {
+    const tree = [...TREE, "src/campaign/fixtures-standalone-1.test.ts", "src/campaign/fixtures-standalone-2.test.ts"];
+    expect(selectTests("the-hunt-for-gollum", [], tree, "The Hunt for Gollum", read).goldens).toEqual({ files: ["src/campaign/fixtures.test.ts", "src/campaign/fixtures-standalone-1.test.ts", "src/campaign/fixtures-standalone-2.test.ts"], title: "The Hunt for Gollum" });
+  });
+
   it("runs the goldens a-shadow-of-the-past has without a registry entry, whole, once", () => {
     expect(selectTests("a-shadow-of-the-past", [], TREE, null, read).goldens).toEqual({ files: ["src/campaign/causes.test.ts", "src/campaign/replay.test.ts"], title: null });
     const imported = (file: string) => (file.startsWith("src/campaign/") ? 'import { campaign } from "../../test/scenarios/a-shadow-of-the-past/scene.ts";' : "");

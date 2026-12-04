@@ -1,4 +1,4 @@
-import { DIRECT_GOLDENS, GOLDEN_TESTS, changedFamilyTests, registryTitle } from "./test-scenario.ts";
+import { DIRECT_GOLDENS, GOLDEN_TESTS, changedFamilyTests, fixtureTestFiles, registryTitle } from "./test-scenario.ts";
 import { chooseTests, namePattern, type Chosen } from "./test-lines.ts";
 
 // The choice behind `pnpm test reached` (test-reached.ts): from the files a change touched, the records that moved and what the scenarios deal, which tests to run. Pure functions over
@@ -57,8 +57,10 @@ export type ReachedPlan = {
   /** Test files that run with `-t <pattern>`: only the tests that name a moved record or line. */
   titled: Chosen[];
   pattern: string | null;
-  /** Titles of the registry-wide golden test (`fixtures.test.ts`) for the reached scenarios. */
+  /** Titles of the fixture replay tests (`fixtures.test.ts` and the standalone shards) for the reached scenarios. */
   fixtureTitles: string[];
+  /** The fixture test files that run with those titles: the ones that do not already run whole. */
+  fixtureFiles: string[];
   scenarios: { id: string; codes: string[] }[];
   encounter: string[];
   smoke: string[];
@@ -113,7 +115,8 @@ export function planReached(input: ReachInput): ReachedPlan {
   // A titled file that also runs whole is not run twice.
   const titled = chosen.filter((one) => one.titles > 0 && !whole.has(one.file));
   for (const one of chosen.filter((one) => one.titles === 0)) add([one.file], "names a moved record or line, with no test title that holds it");
-  const fixtureTitles = whole.has(GOLDEN_TESTS[0]!) ? [] : scenarios.flatMap((one) => registryTitle(one.id, input.registrySource) ?? []);
+  const fixtureFiles = fixtureTestFiles(tree).filter((file) => !whole.has(file));
+  const fixtureTitles = fixtureFiles.length === 0 ? [] : scenarios.flatMap((one) => registryTitle(one.id, input.registrySource) ?? []);
   const pattern = titled.length > 0 ? namePattern([...ids]) : null;
   return {
     kinds,
@@ -121,6 +124,7 @@ export function planReached(input: ReachInput): ReachedPlan {
     titled,
     pattern,
     fixtureTitles,
+    fixtureFiles: fixtureTitles.length > 0 ? fixtureFiles : [],
     scenarios,
     // The smoke shards that run for games already play every scenario's encounter cards and every player card.
     encounter: games !== null ? [] : scenarios.map((one) => one.id),
@@ -132,9 +136,9 @@ export function planReached(input: ReachInput): ReachedPlan {
   };
 }
 
-/** The test files the plan runs, whole or with `-t` (a fixture title counts the registry-wide golden test once). */
+/** The test files the plan runs, whole or with `-t` (the fixture titles count their test files once). */
 export function plannedFiles(plan: ReachedPlan): Set<string> {
-  return new Set([...plan.whole.keys(), ...plan.titled.map((one) => one.file), ...(plan.fixtureTitles.length > 0 ? GOLDEN_TESTS : [])]);
+  return new Set([...plan.whole.keys(), ...plan.titled.map((one) => one.file), ...plan.fixtureFiles]);
 }
 
 const groupOf = (file: string): string => {

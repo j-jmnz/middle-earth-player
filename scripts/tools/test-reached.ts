@@ -49,7 +49,7 @@ export function planLines(plan: ReachedPlan, base: string, changed: readonly str
   lines.push(`1. tests that import a changed file: ${imports} files`);
   if (moved) lines.push(`2. records that moved: ${moved.records} (${moved.lines} printed lines) -> ${plan.titled.length} files run with -t on their ids, ${[...plan.whole.values()].filter((why) => why.startsWith("names a moved")).length} whole`);
   else lines.push("2. records that moved: no record file changed");
-  if (plan.scenarios.length > 0) lines.push(`3. scenarios that deal them: ${plan.scenarios.length} (${plan.scenarios.map((one) => one.id).join(", ")}) -> their golden tests${plan.fixtureTitles.length > 0 ? `, ${plan.fixtureTitles.length} titles of the registry golden test` : ""} and ${plan.encounter.length} encounter smokes`);
+  if (plan.scenarios.length > 0) lines.push(`3. scenarios that deal them: ${plan.scenarios.length} (${plan.scenarios.map((one) => one.id).join(", ")}) -> their golden tests${plan.fixtureTitles.length > 0 ? `, ${plan.fixtureTitles.length} titles of the fixture replay tests` : ""} and ${plan.encounter.length} encounter smokes`);
   else lines.push("3. scenarios that deal them: none");
   if (plan.smoke.length > 0) lines.push(`   player cards with a card smoke: ${plan.smoke.join(" ")}`);
   if (plan.unplaced.length > 0) lines.push(`   moved cards no playable scenario deals and no card smoke plays: ${plan.unplaced.join(" ")}`);
@@ -100,7 +100,7 @@ async function main(log: Log): Promise<void> {
   const whole = [...plan.whole.keys()];
   if (whole.length > 0) runs.push(run("tests", "pnpm", vitest(whole)));
   if (plan.titled.length > 0) runs.push(run("record tests", "pnpm", vitest(plan.titled.map((one) => one.file), plan.pattern ?? undefined)));
-  if (plan.fixtureTitles.length > 0) runs.push(run("registry goldens", "pnpm", vitest(["src/campaign/fixtures.test.ts"], `(?:${plan.fixtureTitles.map(escapeRegExp).join("|")})`)));
+  if (plan.fixtureTitles.length > 0) runs.push(run("registry goldens", "pnpm", vitest(plan.fixtureFiles, `(?:${plan.fixtureTitles.map(escapeRegExp).join("|")})`)));
   if (plan.encounter.length > 0) runs.push(run("encounter smoke", "node", [...NODE, "scripts/card-smoke/encounter.ts", ...plan.encounter]));
   if (plan.smoke.length > 0) runs.push(run("card smoke", "node", [...NODE, "scripts/card-smoke/run.ts", ...plan.smoke]));
   if (plan.dataCheck) runs.push(run("data check", "node", [...NODE, "scripts/data/check.ts"]));
