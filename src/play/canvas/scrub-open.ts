@@ -47,16 +47,6 @@ export function scrubMoved(next: number, isOpen: boolean, start = false): boolea
   return tick;
 }
 
-/**
- * The web's mouse and keys lift a card with no scrub open (hand-gestures.canvaskit.ts): the canvas draws the lifted copy of card `next` (-1 for none) without Back,
- * Undo or the table's keys treating the hand as a scrub.
- */
-export function setScrubUnder(next: number): void {
-  if (under === next) return;
-  under = next;
-  changed();
-}
-
 /** The canvas: how Back cancels its scrub, or null when it unmounts. */
 export function onScrubCancel(handler: (() => void) | null): void {
   cancel = handler;

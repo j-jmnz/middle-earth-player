@@ -25,9 +25,9 @@ import { GRAB_STEP, grabPoint, hoverCard, stepCard, wheelAdvance } from "./hand-
 import { SCRUB_SLOP } from "./hand-scrub.ts";
 import { useTableGestures as usePhoneGestures, type Scrub } from "./hand-gestures.native";
 import { hitSlot } from "../layout/hits.ts";
-import { setScrubUnder } from "./scrub-open.ts";
 import { arrowLift, registerHand, type HandAct } from "./web/hand-keys.ts";
 import { createGrace, cursorFor, GRACE_MS, hoverAct, holdsHover, liftAfter } from "./web/hand-pointer.ts";
+import { setScrubUnder } from "./web/scrub-under.ts";
 import { menuByTouch, moveByTouch, touchMarkAfter, type TouchMark } from "./web/touch-press.ts";
 import { timing } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";

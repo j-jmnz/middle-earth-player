@@ -21,6 +21,7 @@ const PAIRS: readonly (readonly [phone: string, web: string])[] = [
   ["src/screens/briefing/parts.tsx", "src/screens/briefing/parts.canvaskit.tsx"],
   ["src/play/chrome/use-keep-awake.ts", "src/play/chrome/use-keep-awake.canvaskit.ts"],
   ["src/play/canvas/hand-scrub.ts", "src/play/canvas/hand-scrub.canvaskit.ts"],
+  ["src/play/canvas/scrub-open.ts", "src/play/canvas/scrub-open.canvaskit.ts"],
 ];
 
 function exportedNames(file: string): string[] {
