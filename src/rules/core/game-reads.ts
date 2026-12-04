@@ -65,7 +65,11 @@ function anyPresent(state: ScenarioState, found: ReadonlySet<string>): boolean {
   const present = presentCodes(state);
   const [few, many] = found.size <= present.size ? [found, present] : [present, found];
   let any = false;
-  for (const code of few) if (many.has(code)) any = true;
+  for (const code of few) {
+    if (!many.has(code)) continue;
+    any = true;
+    break;
+  }
   bySet.set(found, any);
   return any;
 }
