@@ -27,15 +27,34 @@ export function shownSide(instance: Pick<CardInstance, "face">): "A" | "B" {
   return instance.face === "B" ? "B" : "A";
 }
 
+// What a record list holds, per list: whether it has records on both sides, and the list kept for each side. A list comes from the effect index and is
+// never changed, so the answer and the filtered lists are kept for it (a card shows the same side for many states, and the scans ask each time).
+type Faces = { both: boolean; A?: readonly Effect[]; B?: readonly Effect[] };
+const FACES = new WeakMap<readonly Effect[], Faces>();
+
+const ONE_SIDE: Faces = { both: false };
+
+function facesOf(records: readonly Effect[]): Faces {
+  // Records on both sides take at least two records.
+  if (records.length < 2) return ONE_SIDE;
+  let faces = FACES.get(records);
+  if (!faces) {
+    faces = { both: records.some((effect) => recordSide(effect) === "A") && records.some((effect) => recordSide(effect) === "B") };
+    FACES.set(records, faces);
+  }
+  return faces;
+}
+
 /** The records of the card that work on the side it shows. A card in a zone that has no sides to choose between keeps every record. */
 export function recordsOfFace(instance: Pick<CardInstance, "face" | "zone">, records: readonly Effect[]): readonly Effect[] {
   if (FACE_FREE.has(instance.zone)) return records;
-  const shown = shownSide(instance);
   // Only a card that has records on both sides is filtered: a card whose records are all on one side keeps them whatever its face (a contract flipped
   // to its side B, whose side-A records carry their own `faceUp` condition).
-  if (!records.some((effect) => recordSide(effect) === "A") || !records.some((effect) => recordSide(effect) === "B")) return records;
-  return records.filter((effect) => {
+  const faces = facesOf(records);
+  if (!faces.both) return records;
+  const shown = shownSide(instance);
+  return (faces[shown] ??= records.filter((effect) => {
     const side = recordSide(effect);
     return side == null || side === shown;
-  });
+  }));
 }

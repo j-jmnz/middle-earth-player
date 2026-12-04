@@ -70,14 +70,31 @@ const CONSTANTS: StateMemo<readonly ConstantInstruction[]> = new WeakMap();
 // conditions hold, oldest card in play first. A stat condition (read when the stat is read) is left on the instruction. Restrictions and modifier records both read this.
 // The list is built once for each state: `settle` and every legality check ask the same question of the same state many times.
 export function constantInstructions(state: ScenarioState, ctx: ReduceContext): readonly ConstantInstruction[] {
-  return memoOf(CONSTANTS, state, ctx, () => Array.from(scanConstants(state, ctx)));
+  return memoOf(CONSTANTS, state, ctx, () => scanConstants(state, ctx));
 }
 
-function* scanConstants(state: ScenarioState, ctx: ReduceContext): Generator<ConstantInstruction> {
-  const sources = Object.values(state.cards)
-    .filter((instance) => inPlay(instance.zone) || instance.zone === "victory")
-    .sort((left, right) => left.enteredPlay - right.enteredPlay || left.id.localeCompare(right.id, undefined, { numeric: true }));
+// The cards in play or in the victory display, oldest card in play first, per cards record. The list reads only each card's zone, its entry into play and
+// its id, all of the record, and many states share one record (a modifier, the stack or a window changes without touching a card), so it is sorted once.
+const SOURCES = new WeakMap<ScenarioState["cards"], readonly CardInstance[]>();
+
+function sourcesOf(state: ScenarioState): readonly CardInstance[] {
+  let sources = SOURCES.get(state.cards);
+  if (!sources) {
+    sources = Object.values(state.cards)
+      .filter((instance) => inPlay(instance.zone) || instance.zone === "victory")
+      .sort((left, right) => left.enteredPlay - right.enteredPlay || left.id.localeCompare(right.id, undefined, { numeric: true }));
+    SOURCES.set(state.cards, sources);
+  }
+  return sources;
+}
+
+function scanConstants(state: ScenarioState, ctx: ReduceContext): readonly ConstantInstruction[] {
+  const found: ConstantInstruction[] = [];
+  // The codes with a constant record: a card of another code that lends nothing (no attachment) has none to read, so the checks below are skipped for it.
+  const constantCodes = codesWhere(ctx.effects, "timing:constant", (effect) => effect.timing === "constant");
+  const sources = sourcesOf(state);
   for (const source of sources) {
+    if (source.attachments.length === 0 && !constantCodes.has(source.code)) continue;
     // A card whose printed text box is blank has no constant abilities (rr.blank).
     if (textBlank(state, source.id, ctx.cards)) continue;
     // A card in the staging area of a parked stage has no player at it (isolated areas): its constants hold for nobody.
@@ -90,8 +107,9 @@ function* scanConstants(state: ScenarioState, ctx: ReduceContext): Generator<Con
       if (effect.condition && !holds(state, effect.condition, scope, ctx)) continue;
       for (const instruction of effect.instructions) {
         if ("when" in instruction && instruction.when && !isStatCondition(instruction.when) && !holds(state, instruction.when, scope, ctx)) continue;
-        yield { source, effect, instruction };
+        found.push({ source, effect, instruction });
       }
     }
   }
+  return found;
 }

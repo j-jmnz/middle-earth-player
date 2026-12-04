@@ -66,9 +66,12 @@ export function effectsByCode(effects: readonly Effect[]): ReadonlyMap<string, r
   return built;
 }
 
+// The records of a card the list has none for: one list, so a caller that keys a cache by a records list sees one key, not a new array each time.
+const NO_RECORDS: readonly Effect[] = [];
+
 /** A card's records in list order, found by card code, not by a scan of the list. */
 export function recordsOf(effects: readonly Effect[], code: string): readonly Effect[] {
-  return effectsByCode(effects).get(code) ?? [];
+  return effectsByCode(effects).get(code) ?? NO_RECORDS;
 }
 
 // The records by id, with whether every id is held by one record: the first record of an id wins (as `find` did), and a list with a repeated id is
