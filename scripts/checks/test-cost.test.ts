@@ -60,7 +60,6 @@ const REGISTRY_IMPORTERS = ["test/harness/golden-registry.test.ts", "src/play/re
 const MOST_INTENTS = 3000;
 const SLACK = 1.1;
 const OVER_INTENTS: Readonly<Record<string, number>> = {
-  "the-city-of-corsairs": 4120,
 };
 
 // The shard helpers that play the games their `-<n>.test.ts` files run (the card smoke's are outside src/ and test/).
