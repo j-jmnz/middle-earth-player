@@ -129,6 +129,13 @@ describe("the worker's answers", () => {
     expect(await (await ask("/_expo/static/js/web/entry-1.js"))?.text()).toBe("entry");
   });
 
+  it("answers from the build that ran last, the oldest older cache, not a later install that did not finish", async () => {
+    await (await caches.open("mep-shell-v0")).put(`${ORIGIN}/index.html`, stored(new Blob(["v0 home"]), "text/html", "h-v0"));
+    await (await caches.open("mep-shell-v0b")).put(`${ORIGIN}/index.html`, stored(new Blob(["v0b home"]), "text/html", "h-v0b"));
+    net.offline = true;
+    expect(await (await ask("/", { navigate: true }))?.text()).toBe("v0 home");
+  });
+
   it("answers this build from the first page load that finds its shell complete, after it deletes the older caches", async () => {
     for (const [path, body] of Object.entries(SHELL_BODIES)) net.files.set(path, body);
     const old = await caches.open("mep-shell-v0");
