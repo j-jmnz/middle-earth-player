@@ -4,7 +4,7 @@
 // that question: its options as tiles and the dock's buttons that answer it (dock/buttons.tsx, the same two taps as the dock). An option
 // that is a card (the encounter cards a stage looks at) shows large in the stage's place once it is picked, so the player reads it before
 // the answer. A tap on the dimmed screen does nothing: the screen holds the moment until Progress, or the answer, sends the player back to the table.
-// A stage whose side A has printed lines opens on side A and turns to side B on a tap, and a switch shows either side (quest-sides.ts).
+// A stage whose side A has printed lines opens on side A and turns to side B on a tap, and a switch shows either side (quest-advance.ts).
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
@@ -28,7 +28,7 @@ import type { TableChoice } from "../choice/use-table-choice.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
-import { openingSide, type Side } from "./quest-sides.ts";
+import { openingSide, type Side } from "./quest-advance.ts";
 
 const SCRIM = 0.9;
 
@@ -57,9 +57,9 @@ export function QuestAdvanceView({
   onProgress,
 }: {
   card: PreviewCard;
-  // The stage's side A when the screen offers it (quest-sides.ts hasSideA): the screen opens on it and turns to `card`, its side B.
+  // The stage's side A when the screen offers it (quest-advance.ts hasSideA): the screen opens on it and turns to `card`, its side B.
   sideA: PreviewCard | null;
-  // What the stage's reveal did that no card shows, a line each (quest-sides.ts revealLines).
+  // What the stage's reveal did that no card shows, a line each (quest-advance.ts revealLines).
   revealed: readonly string[];
   words: { eyebrow: string | null; title: string; detail: string | null; also: readonly string[] };
   // The button back to the table (advanceButton): Begin, Continue or Progress.

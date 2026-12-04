@@ -1,6 +1,6 @@
 // Rules: rr.framework-steps (data/rules/entries.json). The table flags a card sets that change the round's order or a number the player
 // cannot see on a card (a modifier of "table", rules/families/encounter addTableModifier), in the table's words: the quest advance screen lists
-// the ones its stage set as it was revealed (readouts/quest-sides.ts), and the last move's line tells a phase a flag skipped (store/skip-beats.ts).
+// the ones its stage set as it was revealed (readouts/quest-advance.ts), and the last move's line tells a phase a flag skipped (store/skip-beats.ts).
 // Pure: the engine decides each flag; this only names it.
 import type { Modifier } from "../../rules/core/state.ts";
 

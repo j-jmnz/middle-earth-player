@@ -1,4 +1,4 @@
-// Rules: rr.quest-advancement, ltp.quest-advancement, rr.quest-cards-quest-deck (data/rules/entries.json).
+// Rules: rr.quest-advancement, ltp.quest-advancement, rr.quest-cards-quest-deck, rr.reveal (data/rules/entries.json).
 //
 // The quest advance screen (user request, 2026-10-29; quest-advance-view.tsx): when an intent the player sent advanced the quest,
 // the table shows the stage it reached large, on the B side it is played on, like the card preview but with no Details: a Progress
@@ -7,11 +7,13 @@
 // advanced already: the screen holds the moment so the stage is read before the round goes on, and the table answers nothing for
 // the player meanwhile (use-table-choice.ts). The table also opens on it (user request, 2026-10-29): the stage in play when the game is
 // loaded, so a new game shows its first quest card, usually the one whose Setup the game just ran, before the table. Pure, so a test reads it.
+// A stage whose side A has printed lines opens on side A and turns to side B, and a When revealed list says what the reveal did that no card
+// shows (issue #402; docs/design-system-table.md, Quest advance; the sides and the list are at the end of this file).
 import { ARMIES_STAGE_FRAME } from "../../rules/families/armies/stages.ts";
 import { isSeparate, parkedStage, stageOf, stageSeat, viewOf } from "../../rules/families/breaking/areas.ts";
 import { stagePlace } from "../../rules/families/quest/branch.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
-import type { CardFace } from "../../rules/core/state.ts";
+import type { CardFace, Modifier } from "../../rules/core/state.ts";
 import { isOver } from "../../rules/engine/undo.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
@@ -25,12 +27,12 @@ import { STAGE_LOSS } from "../words/scenarios/stormcaller.ts";
 import { stageAdvanceWords } from "./hobbit/roast-mutton.ts";
 import type { TableMoment } from "../store/store.ts";
 import { backDetail, backEyebrow, backFrom } from "./quest-reset.ts";
-import { revealedBy, type Revealed } from "./quest-sides.ts";
+import { flagWords } from "../words/table-flags.ts";
 
 /**
  * The accepted intent (`seq`, its moment) that advanced the quest, and the stage it reached. The table's opening is seq 0. `also`: the other stages the same
  * intent reached, when stages are separate and it advanced more than one seat (stage 2B gives each seat its stage 3A). `back`: the intent took the quest back
- * to an earlier stage from the stage `from` (a reset of the quest deck, readouts/quest-reset.ts). `revealed`: what the stage's reveal did that no card shows (quest-sides.ts).
+ * to an earlier stage from the stage `from` (a reset of the quest deck, readouts/quest-reset.ts). `revealed`: what the stage's reveal did that no card shows (quest-advance.ts, below).
  */
 export type QuestAdvance = { seq: number; stageId: string; also?: readonly string[]; back?: { from: string }; revealed?: Revealed };
 
@@ -235,4 +237,43 @@ export function closeLatch(latch: AdvanceLatch): AdvanceLatch {
 /** The side of the stage the screen shows: the Stormcaller's stage advanced to its C side first (its When Revealed), which the screen tells; every other stage shows the side it is played on. */
 export function advanceFace(game: Pick<ScenarioState, "sea">, card: { id: string; face: CardFace }): CardFace {
   return game.sea?.stormcaller?.stage === card.id ? "up" : card.face;
+}
+
+// The stage's two sides and what its reveal did (rr.reveal; issue #402).
+/** What a stage's reveal did that the table does not show on a card: the table flags it set, in words, and the ids of the cards that left the game. */
+export type Revealed = { flags: readonly string[]; removed: readonly string[] };
+
+/** A side of a quest card. */
+export type Side = "A" | "B";
+
+/** Whether the screen offers side A: the stage is shown on its B side and side A has printed lines. */
+export function hasSideA(face: CardFace, sideAText: string | null): boolean {
+  return face === "B" && sideAText != null;
+}
+
+/** The side the screen opens on: A when it offers side A and motion is on; under reduced motion B, with the side switch to read A. */
+export function openingSide(offersA: boolean, motionScale: number): Side {
+  return offersA && motionScale > 0 ? "A" : "B";
+}
+
+/**
+ * What the intent that advanced to `stageId` did as the stage was revealed, read from its two states: each table flag the stage set
+ * (`sourceId` the stage, no constant; a flag with no words is left out, table-flags.ts) and each card that went out of the game. A card removed in that intent
+ * is listed whatever removed it: the engine keeps no cause on the move, and the reveal is what the intent resolved last. Null when it did neither.
+ */
+export function revealedBy(before: ScenarioState, after: ScenarioState, stageId: string): Revealed | null {
+  // A flag the reveal set: on the table, from the stage, not there before, and not a constant of the stage's side B (`origin`, which syncConstants rebuilds).
+  const key = (modifier: Modifier) => `${modifier.stat}|${modifier.until}|${modifier.amount}`;
+  const had = new Set(before.modifiers.filter((modifier) => modifier.sourceId === stageId).map(key));
+  const set = after.modifiers.filter((modifier) => modifier.instanceId === "table" && modifier.sourceId === stageId && modifier.origin == null && !had.has(key(modifier)));
+  const flags = set.map(flagWords).filter((words) => words != null);
+  const removed = Object.values(after.cards).flatMap((card) => (card.zone === "removed" && before.cards[card.id]?.zone !== "removed" ? [card.id] : []));
+  return flags.length > 0 || removed.length > 0 ? { flags: [...new Set(flags)], removed } : null;
+}
+
+/** The lines the screen lists under "When revealed": the flags, then one line for the cards removed ("Removes Frodo Baggins and The One Ring from the game"). */
+export function revealLines(revealed: Revealed, nameOf: (cardId: string) => string): string[] {
+  const names = revealed.removed.map(nameOf);
+  const removed = names.length === 0 ? [] : [`Removes ${names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`} from the game`];
+  return [...revealed.flags, ...removed];
 }

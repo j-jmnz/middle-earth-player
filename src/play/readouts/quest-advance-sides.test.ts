@@ -1,5 +1,5 @@
 // Rules: rr.quest-cards-quest-deck, rr.reveal, rr.quest-advancement (data/rules/entries.json). The two sides of the stage on the quest advance
-// screen and what its reveal did (quest-sides.ts), on Breaking of the Fellowship's stage 2 (test/scenarios/breaking-of-the-fellowship/scene.ts):
+// screen and what its reveal did (quest-advance.ts), on Breaking of the Fellowship's stage 2 (test/scenarios/breaking-of-the-fellowship/scene.ts):
 // The Company Divided's side A removes the Ring-bearer, sets each engagement cost to 0 and skips the travel phase (142062:A:1; issue #402).
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -11,8 +11,7 @@ import { DIVIDED, GREAT_RIVER, loadBreakingWorld, makeBreaking, type BreakingWor
 
 import { sideText } from "../cards/ledger.ts";
 import { flagWords } from "../words/table-flags.ts";
-import { advancedTo, questView } from "./quest-advance.ts";
-import { hasSideA, openingSide, revealedBy, revealLines } from "./quest-sides.ts";
+import { advancedTo, hasSideA, openingSide, questView, revealedBy, revealLines } from "./quest-advance.ts";
 
 let world: BreakingWorld;
 
