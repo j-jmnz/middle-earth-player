@@ -28,7 +28,7 @@ Find docs with `pnpm doc find "<words>"` (the headings that hold the words, with
 
 Scripts are grouped as `pnpm <group> <command> [args]` (`test`, `data`, `effects`, `scenario`, `assets`, `browser`, `game`, `desktop`, `webapp`, `doc`, `release`, `worktree`); `pnpm <group>` alone lists its commands, except `test` and `assets`, which run everything (`scripts/cli.ts`).
 
-- `pnpm test` runs Vitest and skips the game files whose inputs did not change since a green run (`--all-games` plays them; `docs/architecture.md`, Tests). `pnpm test cost` times the whole suite by group. `pnpm vitest run <file>` runs one file.
+- `pnpm test` runs Vitest; a local run skips the game files whose inputs did not change since a green run, CI never (`--all-games` plays them; `docs/architecture.md`, Tests). `pnpm test cost` times the suite by group. `pnpm vitest run <file>` runs one file.
 - `pnpm test changed` runs the tests that import a file changed since the last commit; `pnpm test fast` runs everything but the slow files (`slowFiles` in `vitest.config.mts`). `.claude/rules/code-standards.md` (Checking a change) says when to run which.
 - `pnpm lint` runs Oxlint (`.oxlintrc.json`): the import boundaries and the React and Expo rules.
 - `pnpm typecheck` type-checks with tsrs (the Rust port of TypeScript 7). The `typescript` package stays for the editor and the tests that parse source.

@@ -27,7 +27,7 @@ const slowFiles = [
 ];
 
 // A plain run leaves out the game files whose inputs did not change since a green run (scripts/tools/test-green.ts): the config is loaded once per run, so the
-// decision is made here and the one line goes to stderr. Watch mode, a file filter, -t and every pnpm test tool that sets TEST_ALL_GAMES play everything.
+// decision is made here and the one line goes to stderr. Watch mode, a file filter, -t, a run with CI set and every pnpm test tool that sets TEST_ALL_GAMES play everything.
 // A shard run excludes nothing: the sequencer deals every file and then drops the skipped ones, so the shards cover the suite whatever each decided.
 const green = plannedSkip(root, { env: process.env, argv: process.argv });
 if (green.line) process.stderr.write(`${green.line}\n`);

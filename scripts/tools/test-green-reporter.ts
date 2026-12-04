@@ -8,7 +8,7 @@ import { computeInputHash, inputHash, isGameFile, nextStamp, readStamp, writeSta
 // stamp under the hash of the inputs the run started with, and a game file that failed leaves it. It writes nothing for a run with a test-name filter (a
 // file that passed with some of its tests left out has not passed), for watch mode, for a run that threw outside a test, when there is no hash, for a run
 // that updates snapshots (-u, or GOLDEN_ACCEPT_MOVE: a golden.json written by the run is not the one the next run reads) and when the inputs changed during
-// the run (the hash at the end differs from the hash at the start).
+// the run (the hash at the end differs from the hash at the start). A CI run writes none: CI plays every game and trusts no stamp.
 // A file passes when Vitest reports it passed: a test the file marks `skip` is the file's own choice and the same on the next run.
 
 type TestCase = { result(): { state: string } };
@@ -25,7 +25,7 @@ export class GreenStampReporter {
     this.ctx = ctx;
     // The hash of the inputs as the run starts; the same value the config used to decide what to skip.
     const writes = ctx.config.snapshotOptions?.updateSnapshot === "all" || flagOn(process.env.GOLDEN_ACCEPT_MOVE);
-    this.hash = ctx.config.watch || ctx.config.testNamePattern || writes ? null : inputHash(ctx.config.root);
+    this.hash = ctx.config.watch || ctx.config.testNamePattern || writes || flagOn(process.env.CI) ? null : inputHash(ctx.config.root);
   }
 
   onTestRunEnd(modules: readonly TestModule[], errors: readonly unknown[], reason: string): void {

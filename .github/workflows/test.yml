@@ -34,38 +34,9 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
 
-  # The one decision about the stamp (scripts/tools/test-green.ts): only a pull request restores it, once, and every shard acts on the outcome, so no shard
-  # decides alone. `under` is the hash of this checkout when a push to main saved a stamp for it (every game file was green under that hash), else empty. The
-  # exact key, no restore-keys: another hash is another set of inputs. A pull request only reads; main saves (the `stamp` job). The install step comes first
-  # because the hash holds the installed lockfile.
-  green:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      under: ${{ steps.restore.outputs.cache-hit == 'true' && steps.hash.outputs.hash || '' }}
-    steps:
-      - if: github.event_name == 'pull_request'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - if: github.event_name == 'pull_request'
-        uses: ./.github/actions/install
-      - id: hash
-        if: github.event_name == 'pull_request'
-        run: echo "hash=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/tools/test-green.ts hash)" >> "$GITHUB_OUTPUT"
-      - id: restore
-        if: github.event_name == 'pull_request'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache/test-green.json
-          key: test-green-${{ steps.hash.outputs.hash }}
-          lookup-only: true
-
   # The full suite split by file across runners (vitest --shard), so its wall time stays flat as scenarios are added. Every shard runs
-  # the same tests a local `pnpm test` does; together they are the whole suite. Only a pull request may leave out the game files whose
-  # inputs match a push to main that played everything: the `green` job's `under` goes to every shard as TEST_GREEN_UNDER, and TEST_SKIP_GREEN_GAMES
-  # lets the config use it. Each shard deals the whole suite and then drops those files, so the shards cover every other file whatever the stamp says.
-  # A push to main or release/** and the release workflow's call (its event is the release's, never pull_request) set TEST_ALL_GAMES and play every game file.
+  # the same tests a local `pnpm test` does; together they are the whole suite.
   shard:
-    needs: green
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -75,11 +46,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/install
+      # CI plays every game: the config skips nothing when CI is set, and TEST_ALL_GAMES says it again for every event.
       - run: pnpm test --shard=${{ matrix.shard }}/8
         env:
-          TEST_SKIP_GREEN_GAMES: ${{ github.event_name == 'pull_request' && '1' || '' }}
-          TEST_GREEN_UNDER: ${{ needs.green.outputs.under }}
-          TEST_ALL_GAMES: ${{ github.event_name == 'pull_request' && '' || '1' }}
+          TEST_ALL_GAMES: "1"
 
   # The release plan as the release workflow's plan job runs it: straight after checkout, with no dependencies installed,
   # so a script change that needs them fails here rather than on the next release. --bump patch plans a version even
@@ -101,39 +71,14 @@ jobs:
   # plan are.
   test:
     if: always()
-    needs: [checks, green, shard, release-plan]
+    needs: [checks, shard, release-plan]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Checks, the stamp decision, every shard and the release plan passed
+      - name: Checks, every shard and the release plan passed
         env:
-          RESULTS: ${{ needs.checks.result }} ${{ needs.green.result }} ${{ needs.shard.result }} ${{ needs.release-plan.result }}
-        run: test "$RESULTS" = "success success success success"
-
-  # After a push to main whose `test` job passed, every shard played every game file (TEST_ALL_GAMES), so the stamp lists them all under the
-  # hash of this commit's inputs. It is saved for the pull requests that start from the same inputs (the cache of main is readable by a pull
-  # request; a pull request never saves one). The install step puts the tree in the state the shards ran on, so the hash is theirs.
-  stamp:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.result == 'success'
-    needs: test
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/install
-      - id: green
-        run: echo "hash=$(node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/tools/test-green.ts stamp)" >> "$GITHUB_OUTPUT"
-      - id: present
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache/test-green.json
-          key: test-green-${{ steps.green.outputs.hash }}
-          lookup-only: true
-      - if: steps.present.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache/test-green.json
-          key: test-green-${{ steps.green.outputs.hash }}
+          RESULTS: ${{ needs.checks.result }} ${{ needs.shard.result }} ${{ needs.release-plan.result }}
+        run: test "$RESULTS" = "success success success"
 
   # The web build audited with axe-core in Chromium (docs/development.md, Commands). Its own job, so `test` stays as fast.
   a11y-web:

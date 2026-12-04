@@ -45,15 +45,15 @@ describe("the decision to skip", () => {
     ["vitest list", { env: {}, argv: ["node", "/repo/node_modules/vitest/vitest.mjs", "list"] }],
     ["vitest related", { env: {}, argv: ["node", "/repo/node_modules/vitest/vitest.mjs", "related", "--run", "x.ts"] }],
     ["a process that is not vitest", { env: {}, argv: ["node", "/repo/script.ts", "run"] }],
-    ["CI without the opt-in", { env: { CI: "true" }, argv: PLAIN.argv }],
-    ["CI with TEST_SKIP_GREEN_GAMES empty", { env: { CI: "true", TEST_SKIP_GREEN_GAMES: "" }, argv: PLAIN.argv }],
-    ["CI that opted in and asked for everything", { env: { CI: "true", TEST_SKIP_GREEN_GAMES: "1", TEST_ALL_GAMES: "1" }, argv: PLAIN.argv }],
+    ["CI", { env: { CI: "true" }, argv: PLAIN.argv }],
+    ["CI that asked for everything", { env: { CI: "true", TEST_ALL_GAMES: "1" }, argv: PLAIN.argv }],
   ] as const)("plays everything for %s", (_name, facts) => {
     expect(skipVerdict(facts).skip).toBe(false);
   });
 
-  it("allows a CI run that opted in, and ignores TEST_ALL_GAMES set to 0 or empty", () => {
-    expect(skipVerdict({ env: { CI: "true", TEST_SKIP_GREEN_GAMES: "1" }, argv: PLAIN.argv })).toEqual({ skip: true });
+  it("ignores TEST_ALL_GAMES set to 0 or empty, and CI set to 0 or empty", () => {
+    expect(skipVerdict({ env: { CI: "" }, argv: PLAIN.argv })).toEqual({ skip: true });
+    expect(skipVerdict({ env: { CI: "false" }, argv: PLAIN.argv })).toEqual({ skip: true });
     expect(skipVerdict({ env: { TEST_ALL_GAMES: "0" }, argv: PLAIN.argv })).toEqual({ skip: true });
     expect(skipVerdict({ env: { TEST_ALL_GAMES: "" }, argv: PLAIN.argv })).toEqual({ skip: true });
   });
@@ -205,19 +205,12 @@ describe("the planned skip", () => {
     expect(plannedSkip(dir, PLAIN)).toEqual({ files: [], line: null });
   });
 
-  it("takes the one decision of the CI job from TEST_GREEN_UNDER: every tracked game file is green under that hash, and another hash skips nothing", () => {
-    put(GAME, "x");
-    put("scripts/card-smoke/suite-1.test.ts", "x");
-    put("src/rules/engine/reduce.test.ts", "x");
-    git("add", "-A");
+  it("skips nothing in CI, even under a stamp of the same hash", () => {
     const hash = computeInputHash(dir);
     if (hash === null) throw new Error("no hash");
-    const ci = (under: string, optIn = "1"): RunFacts => ({ env: { CI: "true", TEST_SKIP_GREEN_GAMES: optIn, TEST_GREEN_UNDER: under }, argv: PLAIN.argv });
-    expect(plannedSkip(dir, ci(hash)).files).toEqual(["scripts/card-smoke/suite-1.test.ts", GAME]);
-    expect(plannedSkip(dir, ci("another")).files).toEqual([]);
-    expect(plannedSkip(dir, ci(hash, "")).files).toEqual([]);
-    // Outside CI the variable is not read.
-    expect(plannedSkip(dir, { env: { TEST_GREEN_UNDER: hash }, argv: PLAIN.argv }).files).toEqual([]);
+    writeStamp(dir, { hash, files: [GAME] });
+    expect(plannedSkip(dir, { env: { CI: "true" }, argv: PLAIN.argv })).toEqual({ files: [], line: null });
+    expect(plannedSkip(dir, { env: {}, argv: PLAIN.argv }).files).toEqual([GAME]);
   });
 
   it("reads a missing or malformed stamp as none", () => {
@@ -239,6 +232,12 @@ describe("the reporter's rule", () => {
   };
   const SUITE = "scripts/card-smoke/suite-1.test.ts";
 
+  // The suite may itself run in CI, where the reporter writes nothing.
+  beforeEach(() => {
+    vi.stubEnv("CI", "");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
   it("writes the game files that passed, and no other file", () => {
     run({}, [module(GAME, "passed", ["passed", "skipped"]), module(SUITE, "passed"), module("src/rules/engine/reduce.test.ts", "passed")]);
     expect(readStamp(dir)?.files).toEqual([SUITE, GAME]);
@@ -254,11 +253,8 @@ describe("the reporter's rule", () => {
     run({ snapshotOptions: { updateSnapshot: "all" } }, [module(GAME, "passed")]);
     expect(readStamp(dir)).toBeNull();
     vi.stubEnv("GOLDEN_ACCEPT_MOVE", "1");
-    try {
-      run({ snapshotOptions: { updateSnapshot: "new" } }, [module(GAME, "passed")]);
-    } finally {
-      vi.unstubAllEnvs();
-    }
+    run({ snapshotOptions: { updateSnapshot: "new" } }, [module(GAME, "passed")]);
+    vi.stubEnv("GOLDEN_ACCEPT_MOVE", "");
     expect(readStamp(dir)).toBeNull();
     run({ snapshotOptions: { updateSnapshot: "new" } }, [module(GAME, "passed")]);
     expect(readStamp(dir)?.files).toEqual([GAME]);
@@ -269,6 +265,12 @@ describe("the reporter's rule", () => {
     reporter.onInit({ config: { root: dir } });
     put("data/a.json", "edited while the games played");
     reporter.onTestRunEnd([module(GAME, "passed")], [], "passed");
+    expect(readStamp(dir)).toBeNull();
+  });
+
+  it("writes no stamp in CI", () => {
+    vi.stubEnv("CI", "true");
+    run({}, [module(GAME, "passed")]);
     expect(readStamp(dir)).toBeNull();
   });
 

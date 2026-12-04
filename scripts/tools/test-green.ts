@@ -2,11 +2,10 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { GOLDEN_FILES } from "./test-sequencer.ts";
 
-// Skipping the game files whose inputs did not change since a green run (docs/architecture.md, Tests). The files that play whole games are most of
+// Skipping the game files whose inputs did not change since a green run, for local runs only: CI plays every game and neither reads nor writes a stamp (docs/architecture.md, Tests). The files that play whole games are most of
 // the suite, and a change to a screen, a doc or a script cannot move them. One hash covers the inputs of every game file, because each of them imports
 // the whole effect list and reads data/: the files under INPUT_ROOTS, the lockfile, the lockfile pnpm installed from (node_modules/.pnpm/lock.yaml), the test
 // configuration and Node's full version. A green run
@@ -84,7 +83,7 @@ export type Verdict = { skip: true } | { skip: false; why: string };
 /** Whether this run may skip the game files a green run covered, as a pure function of the environment and the arguments of the process. When in doubt, no. */
 export function skipVerdict({ env, argv }: RunFacts): Verdict {
   if (flagOn(env.TEST_ALL_GAMES)) return { skip: false, why: "TEST_ALL_GAMES is set (pnpm test --all-games)" };
-  if (flagOn(env.CI) && !flagOn(env.TEST_SKIP_GREEN_GAMES)) return { skip: false, why: "CI run that did not opt in (TEST_SKIP_GREEN_GAMES)" };
+  if (flagOn(env.CI)) return { skip: false, why: "CI plays every game (CI is set)" };
   const [, entry = "", command, ...rest] = argv;
   if (!/(^|[\\/])vitest(\.m?js)?$/.test(entry)) return { skip: false, why: "not started by the vitest command" };
   if (command !== "run") return { skip: false, why: `vitest ${command ?? ""} is not a plain run` };
@@ -199,41 +198,9 @@ export function inputHash(root: string): string | null {
   return memo.get(root) ?? null;
 }
 
-/**
- * The stamp a run reads. A CI run that opted in takes the one decision of the workflow's `green` job from `TEST_GREEN_UNDER` (the hash that job restored a
- * stamp for: every game file was green under it), so every shard acts on the same outcome; any other run reads .cache/test-green.json.
- */
-function stampOf(root: string, { env }: RunFacts): GreenStamp | null {
-  const under = env.TEST_GREEN_UNDER;
-  if (flagOn(env.CI) && flagOn(env.TEST_SKIP_GREEN_GAMES) && under !== undefined && under !== "") return { hash: under, files: trackedGameFiles(root) };
-  return readStamp(root);
-}
-
 /** What vitest.config.mts skips and prints: the stamp's game files when this run may skip, and the line for it. */
 export function plannedSkip(root: string, facts: RunFacts): { files: string[]; line: string | null } {
   if (!skipVerdict(facts).skip) return { files: [], line: null };
-  const files = skippedGames(stampOf(root, facts), inputHash(root));
+  const files = skippedGames(readStamp(root), inputHash(root));
   return { files, line: skipLine(files.length) };
 }
-
-// The CI side (.github/workflows/test.yml): `hash` prints the input hash of the checkout, `stamp` writes a stamp that lists every game file of the checkout
-// under that hash, for the job that saves it after a push to main played everything.
-function trackedGameFiles(root: string): string[] {
-  const listed = git(root, ["ls-files", "-z"]);
-  if (listed === null) throw new Error("git ls-files failed");
-  return listed.split("\0").filter((file) => file !== "" && isGameFile(file));
-}
-
-function main(): void {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-  const [command] = process.argv.slice(2);
-  const hash = computeInputHash(root);
-  if (hash === null) throw new Error("no input hash: git is not available here");
-  if (command === "hash") process.stdout.write(`${hash}\n`);
-  else if (command === "stamp") {
-    writeStamp(root, { hash, files: trackedGameFiles(root).sort() });
-    process.stdout.write(`${hash}\n`);
-  } else throw new Error("usage: node scripts/tools/test-green.ts hash|stamp");
-}
-
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
