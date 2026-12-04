@@ -62,9 +62,8 @@ const SLACK = 1.1;
 const OVER_INTENTS: Readonly<Record<string, number>> = {
 };
 
-// The shard helpers that play the games their `-<n>.test.ts` files run (the card smoke's are outside src/ and test/).
-const SHARD_HELPERS = ["test/shards/nightmare-shards.ts"];
-const isTest = (file: string): boolean => SHARD_HELPERS.includes(file) || (file.endsWith(".test.ts") && (file.startsWith("src/") || file.startsWith("test/")));
+// Every file under test/shards/ is a shard helper: it plays the games its `-<n>.test.ts` files run (the card smoke's are outside src/ and test/).
+const isTest = (file: string): boolean => (file.startsWith("test/shards/") && file.endsWith(".ts")) || (file.endsWith(".test.ts") && (file.startsWith("src/") || file.startsWith("test/")));
 // Every scenario game's exported players (playGolden, playSeed, playSouth, ...), and the harness's.
 const players = new Set([
   ...PLAYERS,
