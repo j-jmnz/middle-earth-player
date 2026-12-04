@@ -106,7 +106,8 @@ export type GundabadLayout = {
   engaged?: readonly (Entry | { code: string; seat: number; damage?: number; resources?: number })[];
   hand?: readonly string[];
   // Cards attached to a hero of the first seat (Wormsbane on the first hero, Broken or Reforged side up).
-  attached?: readonly { code: string; to?: "hero" | "hero2" }[];
+  // `to` names the hero: the first player's first (default) or second hero, or "seat1Hero" (the second player's, with `seats: 2`).
+  attached?: readonly { code: string; to?: "hero" | "hero2" | "seat1Hero" }[];
   // Characters of the first seat committed to the quest: the first hero (and the second).
   committed?: 1 | 2;
   deckOf?: readonly string[];
@@ -150,8 +151,10 @@ export function gundabadTable(world: GundabadWorld, layout: GundabadLayout = {})
     for (const code of layout.deckOf ?? []) state = spawn(state, code, { zone: "deck", seat }, "down").state;
   }
   for (const item of layout.attached ?? []) {
-    const spawned = spawn(state, item.code, { zone: "play", seat: 0 });
-    state = attachTo(spawned.state, spawned.id, item.to === "hero2" ? secondHero.id : first.id);
+    const host = item.to === "seat1Hero" ? seat1Hero : item.to === "hero2" ? secondHero.id : first.id;
+    if (host === null) throw new Error("attached to seat1Hero needs seats: 2");
+    const spawned = spawn(state, item.code, { zone: "play", seat: item.to === "seat1Hero" ? 1 : 0 });
+    state = attachTo(spawned.state, spawned.id, host);
   }
   for (const id of [first.id, secondHero.id].slice(0, layout.committed ?? 0)) state = updateCard(state, id, { committed: true });
   for (const code of layout.play ?? []) state = spawn(state, code, { zone: "play", seat: 0 }).state;

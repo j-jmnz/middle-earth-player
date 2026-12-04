@@ -449,4 +449,19 @@ describe("19143 and 19144 Wormsbane", () => {
     const t = gundabadTable(world, { attached: [{ code: CODES.wormsbane }] });
     expect(settle(placeDamage(t.state, t.hero2, 99, t.ctx.cards, [], "combat", { kind: "rule", rule: "rr.damage" } as never), t.ctx, []).lost).toBeFalsy();
   });
+
+  it("19143:A:3 and 19144:A:3 the second player's hero that carries Wormsbane leaving play loses the game for both players, and the first player's hero leaving play is no loss", () => {
+    for (const code of [CODES.wormsbane, "19144"]) {
+      const t = gundabadTable(world, { seats: 2, attached: [{ code, to: "seat1Hero" }] });
+      expect(t.seat1Hero, code).not.toBeNull();
+      const carrier = t.seat1Hero!;
+      expect(t.state.lost, code).toBeFalsy();
+      const killed = settle(placeDamage(t.state, carrier, 99, t.ctx.cards, [], "combat", { kind: "rule", rule: "rr.damage" } as never), t.ctx, []);
+      expect(killed.lost, code).toBe(true);
+      expect(killed.lossReason, code).toMatch(/left play$/);
+      // The first player's hero is not the carrier.
+      const other = settle(placeDamage(t.state, t.hero, 99, t.ctx.cards, [], "combat", { kind: "rule", rule: "rr.damage" } as never), t.ctx, []);
+      expect(other.lost, code).toBeFalsy();
+    }
+  });
 });
