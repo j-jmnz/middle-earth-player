@@ -75,7 +75,9 @@ function checkDock(state: ScenarioState, sheet: Sheet, held: Choice | null, tabl
     if (!ready || button.action.kind !== "intent") continue;
     expect(accepted(state, button.action.intent), `${sheet.kind} ${button.label} ${JSON.stringify(button.action.intent)}`).toBe(true);
     seen.sent += 1;
-    if (fresh && !single) {
+    // A lone Response starts picked (pay.ts, lonePreselect): its Use is the confirm of a pick, not a send with nothing picked.
+    const picked = sheet.kind === "trigger" && sheet.preselect != null && button === dock.primary;
+    if (fresh && !single && !picked) {
       expect(button.arm, `${sheet.kind} ${button.label} sends an intent with nothing picked`).toBe(true);
       seen.armed += 1;
     }

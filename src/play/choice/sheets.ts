@@ -36,7 +36,7 @@ import { fireRow } from "./aflame-sheets.ts";
 import { committedNote, stormcallerTravel } from "./stormcaller-sheets.ts";
 import { cavesXChoice } from "../words/scenarios/caves.ts";
 import { archerySheet, defenseSheet, extraDefender, playerAttackSheet } from "./combat-sheets.ts";
-import { cancelRequest, cancelSheet, triggerRequest } from "./pay.ts";
+import { cancelRequest, cancelSheet, lonePreselect, triggerRequest } from "./pay.ts";
 import { keepChooseNote } from "../words/keep-or-discard.ts";
 import { frameTitle } from "./frame-title.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
@@ -390,7 +390,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         hide: null,
         options,
         pass: "Pass",
-        ...(passCaution ? { passCaution } : {}),
+        ...(passCaution ? { passCaution } : {}), ...lonePreselect(options, data?.kind === "responses" ? data.offers : [], window.kind === "response" ? window.seat : game.activeSeat),
       };
     }
     case "look":

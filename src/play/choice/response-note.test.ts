@@ -8,6 +8,7 @@ import { begin, buildTable, idsOf, send } from "../../../test/harness/scene.ts";
 
 import type { SheetNames } from "./sheet-types.ts";
 import { sheetFor } from "./sheets.ts";
+import { dockFor, startChoice } from "./table-choice.ts";
 
 const names: SheetNames = { card: (id) => id, line: () => null };
 let base: Awaited<ReturnType<typeof starterBase>>;
@@ -25,5 +26,29 @@ describe("the response window of one commit", () => {
     expect(sheet?.kind === "trigger" ? sheet.note : "").toBe(`A Response may be used now, or passed. Waiting for its cost, and offered once it can be paid: ${aragorn}. Passing gives it up too.`);
     // Aragorn was committed first, but only Théodred's Response is listed: the window is named after Théodred.
     expect(sheet?.kind === "trigger" ? [sheet.title, sheet.sourceId] : []).toEqual([idsOf(tab, "01002"), idsOf(tab, "01002")]);
+  });
+});
+
+describe("the lone Response of a window", () => {
+  const sheetAfterCommit = (heroes: string[]) => {
+    const tab = buildTable(base, { ring: "none", start: "quest", heroes: heroes.map((code) => ({ code, seat: 0 })) });
+    const run = send(begin(tab.state), { type: "Commit", cardIds: heroes.map((code) => idsOf(tab, code)) }, tab.ctx);
+    return { tab, sheet: sheetFor(run.state, tab.ctx, legalIntents(run.state, tab.ctx), names), game: run.state };
+  };
+
+  it("starts picked when it is the only one and costs nothing", () => {
+    const { tab, sheet, game } = sheetAfterCommit(["01002"]);
+    if (sheet?.kind !== "trigger") throw new Error("expected a trigger sheet");
+    expect(sheet.options.map((item) => item.pay)).toEqual([null]);
+    expect(sheet.preselect).toBe(sheet.options[0]?.id);
+    const dock = dockFor(sheet, startChoice(sheet), { game, ctx: tab.ctx, legal: legalIntents(game, tab.ctx), names }, { overlay: false, passLegal: false, surface: "table" });
+    // One press uses it; Pass is the quiet answer under it and still arms.
+    expect([dock.primary?.label, dock.primary?.arm, dock.secondary.map((b) => [b.label, b.arm])]).toEqual(["Use", false, [["Pass", true]]]);
+  });
+
+  it("is not picked while another Response waits for its cost", () => {
+    const { sheet } = sheetAfterCommit(["01001", "01002"]);
+    if (sheet?.kind !== "trigger") throw new Error("expected a trigger sheet");
+    expect(sheet.preselect).toBeUndefined();
   });
 });
