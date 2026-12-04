@@ -13,8 +13,11 @@ const MOST_FILES = 40;
 // Folders that are a list by design: one record file per product pack, named by its pack code; one vocabulary file per mechanic family, named as its folder in src/rules/families; one asks file per scenario, named by its id (scripts/data/effects/asks-barrel.ts).
 const LISTS = new Set(["src/effects/authored/pool", "src/catalog/families", "src/play/words/asks"]);
 
+// scripts/tools/scenario-new.test.ts builds `zz-scaffold-check-<pid>` folders in these trees while it runs and removes them after; a layout test running beside it must not see them.
+const SCRATCH = /^zz-scaffold-check-/;
+
 function folders(dir: string): string[] {
-  return readdirSync(path.join(ROOT, dir)).filter((name) => statSync(path.join(ROOT, dir, name)).isDirectory()).sort();
+  return readdirSync(path.join(ROOT, dir)).filter((name) => !SCRATCH.test(name) && statSync(path.join(ROOT, dir, name)).isDirectory()).sort();
 }
 
 const scenarioIds = new Set(readdirSync(path.join(ROOT, "data/scenarios")).filter((name) => name.endsWith(".json")).map((name) => name.slice(0, -".json".length)));

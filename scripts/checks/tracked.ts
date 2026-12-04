@@ -5,10 +5,10 @@ import path from "node:path";
 export const ROOT = path.resolve(import.meta.dirname, "..", "..");
 
 /** The files under `paths` (src, scripts, test, desktop and discord unless given) that are tracked or new and not ignored (what a commit of the tree would hold), repo-relative with forward
- * slashes. A file that is tracked but deleted in the tree is left out, and so is a link to a folder (a worktree's linked `.cache`): only a regular file is read. */
+ * slashes. The scratch folders of scripts/tools/scenario-new.test.ts (`zz-scaffold-check-*`, deleted when it ends) are left out: a check running beside it must not read them. A file that is tracked but deleted in the tree is left out, and so is a link to a folder (a worktree's linked `.cache`): only a regular file is read. */
 export function tracked(paths: readonly string[] = ["src", "scripts", "test", "desktop", "discord"]): string[] {
   const listed = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", ...paths], { cwd: ROOT, encoding: "utf8" });
-  return [...new Set(listed.split("\0").filter(Boolean))].filter((file) => existsSync(path.join(ROOT, file)) && statSync(path.join(ROOT, file)).isFile());
+  return [...new Set(listed.split("\0").filter(Boolean))].filter((file) => !file.includes("/zz-scaffold-check-") && existsSync(path.join(ROOT, file)) && statSync(path.join(ROOT, file)).isFile());
 }
 
 /** A record id (`01026:action:1`) or a printed line id (`01026:A:1`), as a whole token. */
