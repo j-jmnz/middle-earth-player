@@ -17,7 +17,7 @@ import { cardsWord } from "../groups/card-group";
 import { addingView, browseView } from "./view";
 import { PoolCardCell, PoolCardRow, type PoolRowCard } from "./cards";
 import { LIST_ROW_HEIGHT, gridCardWidth, gridOffset, poolCellHeight, poolColumns, recyclePool } from "./grid";
-import { activeFilterCount, applyTypeRequest, emptyPoolFilter, filterPool, MOTK_TYPE, motkFilter, packGroups, poolCountLine, typeRequestWords, type PoolFilter } from "./filter";
+import { activeFilterCount, applyTypeRequest, emptyPoolFilter, filterPool, heldCodes, MOTK_TYPE, motkFilter, packGroups, poolCountLine, typeRequestWords, type PoolFilter } from "./filter";
 import { unownedCodes } from "../../catalog/collection";
 import { collectionPacks, collectionSets } from "../collection/sets";
 import { useNotOwned } from "../collection/store";
@@ -210,8 +210,11 @@ export function CardPoolBody({
   // The field shows each keystroke at once; the list catches up when React has time, so typing never waits on the grid.
   const query = useDeferredValue(search);
   const [applied, setApplied] = useState<PoolFilter>(() => ({ ...emptyPoolFilter, typeCode: startType }));
+  // While adding, "In deck" narrows the pool to the cards of the pile the steppers change, so the player sees what the deck holds
+  // without going back to the editor. The rest of the filters still apply; a request from the editor's Add turns it off.
+  const [inDeck, setInDeck] = useState(false);
   // The editor's Add asks for a type: the chips follow it (state adjusted while rendering, once per request).
-  // A request also clears the search and the Applied only switch, so nothing hides what it asked to see (applyTypeRequest).
+  // A request also clears the search, the Applied only switch and In deck, so nothing hides what it asked to see (applyTypeRequest).
   const [seenRequest, setSeenRequest] = useState(typeRequest);
   if (typeRequest !== seenRequest) {
     setSeenRequest(typeRequest);
@@ -219,16 +222,18 @@ export function CardPoolBody({
       const next = applyTypeRequest(applied, typeRequest.type);
       setApplied(next.filter);
       setSearch(next.search);
+      setInDeck(false);
     }
   }
   const [draftFilter, setDraftFilter] = useState<PoolFilter>(applied);
+  const held = useMemo(() => (adding && inDeck ? heldCodes(draft) : null), [adding, inDeck, draft]);
   const [open, setOpen] = useState(false);
   // The Messenger of the King's heroes (browse only) are a chip of their own while browsing: picked, the pool lists them in place of the
   // deck-legal cards, searched and narrowed by sphere and the sheet as those are, and each says on its strip which ally it stands for.
   const motkOn = !adding && applied.typeCode === MOTK_TYPE;
   const visible = useMemo(
-    () => (motkOn ? filterPool(motkRows, query, motkFilter(applied), groups, NONE, NONE) : filterPool(rows, query, applied, groups, inactiveCodes, unowned)),
-    [motkOn, motkRows, rows, query, applied, groups, inactiveCodes, unowned],
+    () => (motkOn ? filterPool(motkRows, query, motkFilter(applied), groups, NONE, NONE) : filterPool(rows, query, applied, groups, inactiveCodes, unowned, held)),
+    [motkOn, motkRows, rows, query, applied, groups, inactiveCodes, unowned, held],
   );
   // Browsing, in portrait and landscape alike, the sphere toggles, the type chips and the count fold away as the pool scrolls down
   // and come back as it scrolls up or the list changes; the search row stays. Not with a screen reader on: it would hide them with no
@@ -320,8 +325,11 @@ export function CardPoolBody({
   return (
     <View className="min-h-0 flex-1">
       {adding ? (
-        <View className="mt-3">
-          <Segmented options={PILE_WORDS} value={pileWord(target)} onChange={(word) => setDraftTarget(word === "Side deck" ? "side" : "deck")} testIDPrefix="pool-pile" stretch accessibilityLabel="Add cards to" />
+        <View className="mt-3 flex-row items-center gap-2">
+          <View className="flex-1">
+            <Segmented options={PILE_WORDS} value={pileWord(target)} onChange={(word) => setDraftTarget(word === "Side deck" ? "side" : "deck")} testIDPrefix="pool-pile" stretch accessibilityLabel="Add cards to" />
+          </View>
+          <ToggleChip testID="pool-in-deck" label={target === "side" ? "In side deck" : "In deck"} selected={inDeck} onPress={() => setInDeck(!inDeck)} asSwitch accessibilityLabel={target === "side" ? "Show only the side deck's cards" : "Show only the deck's cards"} />
         </View>
       ) : null}
       <View className="mt-3 flex-row items-center gap-2">
