@@ -370,7 +370,7 @@ export function CardPoolBody({
             ListFooterComponent={<View className={adding ? "h-4" : "pb-safe"} />}
             ListEmptyComponent={
               <BodyText testID="pool-empty" tone="muted" className="mt-6">
-                No cards match.
+                {held && held.size === 0 ? (target === "side" ? "The side deck holds no cards yet." : "The deck holds no cards yet.") : "No cards match."}
               </BodyText>
             }
             renderItem={renderItem}
