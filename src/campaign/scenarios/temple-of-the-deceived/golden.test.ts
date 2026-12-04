@@ -11,7 +11,7 @@ import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 import { emptyLog } from "../../log.ts";
 import { nextStep } from "../../path.ts";
 
-// A permanent golden: whole games of Temple of the Deceived in Campaign Mode played by the auto-player (test/scenarios/temple-of-the-deceived/game.ts), true solo and two-handed, through a win (in Normal and Easy, after the first five
+// A permanent golden: whole games of Temple of the Deceived in Campaign Mode played by the auto-player (test/scenarios/temple-of-the-deceived/game.ts), true solo and two-handed, through a win (in Normal, after the first five
 // parts, with the secrets flipped, with the Hard and the Expert Mode card, with the Black Key and the Gate Key on their Upgraded sides) and through a loss (the threat, Captain Sahír and Na'asiyah destroyed), on fixed
 // seeds. It pins the path from data/ through the Campaign Setup Checklist and buildStart, the scenario's records, the island family (the map, Exploration, the Gate Key, the secrets) and the reducer, so a change that
 // moves a game shows up as a diff here. Update the snapshot only when the change is meant.

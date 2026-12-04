@@ -7,9 +7,9 @@ import { CODES, campaign, rhovanion } from "../../../../test/scenarios/roam-acro
 import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 
 // A permanent golden: whole games of Roam Across Rhovanion in Campaign Mode played by the auto-player (test/scenarios/roam-across-rhovanion/game.ts) on fixed seeds, true solo and two-handed, through a win (in Normal and Easy, from a blank log and after Journey Up the
-// Anduin's, Lost in Mirkwood's, The King's Quest's and The Withered Heath's real Resolutions, the allies in the pool or Turayn's, Melanwar's and Isolde's lines written; the boon-ally search taken or skipped; the trust in Urdug put at every claim, twice or never; each of the six orders
+// Anduin's, Lost in Mirkwood's, The King's Quest's and The Withered Heath's real Resolutions, the allies in the pool or Turayn's, Melanwar's and Isolde's lines written; the boon-ally search taken; the trust in Urdug put at every claim or twice; five of the six orders
 // the three stages 2 can be played in, the guards found and the objectives claimed; stage 3 with Urdug and Tiny on their enemy sides, fought in the staging area until Urdug has no hit points left; Misplaced Trust or Urdug's Cunning for each player; a copy of a location of the
-// staging area for the pool, the first or the last offered) and through each way to lose (heroes too small to quest, heroes too brittle to survive, the threat at a stage 2, Urdug's Gambit holding 5 progress). It pins the path from data/ through the Campaign Setup Checklist and
+// staging area for the pool, the first offered) and through two ways to lose (heroes too small to quest, Urdug's Gambit holding 5 progress). It pins the path from data/ through the Campaign Setup Checklist and
 // buildStart, the stage, objective and Urdug records, the Resolution's pool and log-line effects and the reducer, so a change that moves a game shows up as a diff here. Update the snapshot only when the change is meant.
 const STAGE_TWOS: readonly string[] = [CODES.stage2, CODES.stage3, CODES.stage4];
 const wonGoldens = () => RHOVANION_GOLDENS.filter((golden) => golden.outcome === "won");

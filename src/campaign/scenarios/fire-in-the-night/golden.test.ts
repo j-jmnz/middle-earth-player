@@ -8,8 +8,8 @@ import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 
 // A permanent golden: whole games of Fire in the Night in Campaign Mode played by the auto-player (test/scenarios/fire-in-the-night/game.ts) on fixed seeds, true solo and two-handed, through a win (in Normal and Easy, from a blank log and after Journey Up the Anduin's, Lost in
 // Mirkwood's, The King's Quest's, The Withered Heath's and Roam Across Rhovanion's real Resolutions, with the allies and Misplaced Trust or Urdug's Cunning in the pool or Turayn's, Melanwar's and Isolde's lines written; a side quest made the current quest every round or every other
-// round; the attack on Hrogar's Hill defended or not; the enemies engaged or left in the staging area; Beldis healing; a Response of a defeated side quest used or passed; Beldis in the pool or the line; the treasure of three at 5 or more progress on the Hill, or none; a card of the pool
-// removed or none) and through each way to lose (heroes too small to quest, heroes too brittle to survive, Hrogar's Hill holding 50 damage, heroes destroyed after four side quests). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the side quest, Dagnir and
+// round; the attack on Hrogar's Hill defended; the enemies engaged or left in the staging area; Beldis healing; a Response of a defeated side quest used or passed; Beldis in the pool or the line; the treasure of three at 5 or more progress on the Hill, or none; a card of the pool
+// removed or none) and through two ways to lose (heroes too brittle to survive, Hrogar's Hill holding 50 damage with no side quest made the current quest). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the side quest, Dagnir and
 // campaign card records, the Resolution's Beldis, treasure and pool effects and the reducer, so a change that moves a game shows up as a diff here. Update the snapshot only when the change is meant.
 const wonGoldens = () => NIGHT_GOLDENS.filter((golden) => golden.outcome === "won");
 const dagnirOf = (state: ScenarioState) => Object.values(state.cards).find((card) => card.code === CODES.dagnir)!;

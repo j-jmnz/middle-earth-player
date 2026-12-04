@@ -202,8 +202,7 @@ export const gundabadPlan = (seatCount: 1 | 2, log: CampaignLog = emptyLog(seatC
 export const gundabadStart = (seatCount: 1 | 2, seed: number, difficulty: Difficulty, facts?: Omit<CampaignFacts, "modeCard">, log: CampaignLog = emptyLog(seatCount), modeCard?: ModeCard, choices?: readonly string[]) => game.start(seatCount, seed, difficulty, { facts, log, modeCard, choices });
 
 // The pinned games: wins (true solo and two-handed, Normal and Easy, from a blank log and after the seven earlier parts' real Resolutions with the allies and Misplaced Trust or Urdug's Cunning in the pool, Dragon-sickness shuffled in with 6 or more
-// treasures logged, or the Turayn, Melanwar, Isolde and Beldis lines written; no stage bypassed and several, in several orders of the quest deck; Dagnir hunted and engaged or left to the quest; every win slays Dagnir with the Reforged Wormsbane at the Great Worm) and losses
-// (heroes too small to quest, heroes too brittle to survive, the hero who carries Wormsbane destroyed, the threat of every player at 50), each on a fixed seed.
+// treasures logged, or the Turayn, Melanwar, Isolde and Beldis lines written; no stage bypassed and several, in several orders of the quest deck; Dagnir hunted and engaged or left to the quest; every win slays Dagnir with the Reforged Wormsbane at the Great Worm) and losses (the hero who carries Wormsbane destroyed, the threat of every player at 50, A Growing Threat left in the pool), each on a fixed seed.
 const HUNT = { hunt: true, engage: true } as const;
 const BYPASS = { bypass: "always" } as const;
 export const GUNDABAD_GOLDENS: readonly GundabadGolden[] = [

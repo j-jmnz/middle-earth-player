@@ -182,8 +182,7 @@ export function rawEarlier(seatCount: 1 | 2, variant: FramsburgVariant = "pool")
 export type WilderlandGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: WilderlandDecks; outcome: "won" | "lost"; policy?: Partial<WilderlandPolicy>; after?: boolean; variant?: FramsburgVariant; upgraded?: boolean; mode?: ModeCard; lossReason?: string };
 
 // The pinned games: wins (true solo and two-handed, Normal and Easy, from a blank log and after the eight earlier parts' real Resolutions with the allies and Misplaced Trust or Urdug's Cunning in the pool, the treasures logged and the Turayn, Melanwar, Isolde and Beldis
-// lines written; the Choose windows answered each way; one character questing or the attacks made together) and losses (The Goblins' Assault holding as much progress as the players can bear, from the engaged enemies destroyed too slowly or none engaged at all; heroes too small to
-// quest, heroes too brittle to survive, every seat eliminated), each on a fixed seed. Every win destroys Urdug with his Defense engaged by The Heroes' Defense.
+// lines written; the Choose windows answered each way; one character questing or the attacks made together) and losses (The Goblins' Assault holding as much progress as the players can bear, from the engaged enemies destroyed too slowly or none engaged at all; every seat eliminated), each on a fixed seed. Every win destroys Urdug with his Defense engaged by The Heroes' Defense.
 const TOGETHER = { attack: "together" } as const;
 const PASSIVE = { engage: false } as const;
 export const WILDERLAND_GOLDENS: readonly WilderlandGolden[] = [

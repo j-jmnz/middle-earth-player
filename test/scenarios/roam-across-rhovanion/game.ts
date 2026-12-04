@@ -200,7 +200,7 @@ export const rhovanionPlan = (seatCount: 1 | 2, log: CampaignLog = emptyLog(seat
 export const rhovanionStart = (seatCount: 1 | 2, seed: number, difficulty: Difficulty, facts?: Omit<CampaignFacts, "modeCard">, log: CampaignLog = emptyLog(seatCount), modeCard?: ModeCard, choices?: readonly string[]) => game.start(seatCount, seed, difficulty, { facts, log, modeCard, choices });
 
 // The pinned games: wins (true solo and two-handed, Normal and Easy, from a blank log and after the four earlier parts' real Resolutions with the allies in the pool or the oath, guidance and Isolde lines, the boon-ally search taken or skipped, Misplaced Trust
-// and Urdug's Cunning, each of the six orders of the three stages 2, the first or the last location chosen for the pool) and losses (heroes too small to quest, heroes too brittle to survive, the threat at a stage 2, Urdug's Gambit holding as much progress as it has quest points),
+// and Urdug's Cunning, five of the six orders of the three stages 2, the first location offered for the pool) and losses (heroes too small to quest, Urdug's Gambit holding as much progress as it has quest points),
 // each on a fixed seed. Every win has the stage 3 fight: Urdug's damage as great as his hit points.
 export const RHOVANION_GOLDENS: readonly RhovanionGolden[] = [
   { name: "true solo, won, after the earlier parts, Horn, Tiny, Key", seatCount: 1, seed: 12, difficulty: "Normal", decks: "strong", outcome: "won", after: true },

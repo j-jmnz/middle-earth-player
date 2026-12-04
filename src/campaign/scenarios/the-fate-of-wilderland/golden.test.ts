@@ -9,8 +9,7 @@ import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 
 // A permanent golden: whole games of The Fate of Wilderland in Campaign Mode played by the auto-player (test/scenarios/the-fate-of-wilderland/game.ts) on fixed seeds, true solo and two-handed, through a win (in Normal and Easy, from a blank log and after
 // Journey Up the Anduin's through Mount Gundabad's real Resolutions, with the allies and Misplaced Trust or Urdug's Cunning in the pool, the treasures logged and Turayn's, Melanwar's, Isolde's and Beldis's lines written; the Choose windows answered each way, the attacks
-// made one at a time or together; every win destroys Urdug once The Heroes' Defense holds 5 resources for each player) and through each way to lose (The Goblins' Assault holding 8 plus 8 progress for each player, heroes too small to quest, heroes too brittle to
-// survive, every seat eliminated). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the Setup of the campaign card (a boon or treasure searched into the hand, Turayn's and Beldis's removals), the three stages and the reducer, so a change
+// made one at a time or together; every win destroys Urdug once The Heroes' Defense holds 5 resources for each player) and through two ways to lose (The Goblins' Assault holding 8 plus 8 progress for each player, every seat eliminated). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the Setup of the campaign card (a boon or treasure searched into the hand, Turayn's and Beldis's removals), the three stages and the reducer, so a change
 // that moves a game shows up as a diff here. Update the snapshot only when the change is meant.
 const wonGoldens = () => WILDERLAND_GOLDENS.filter((golden) => golden.outcome === "won");
 const lostGoldens = () => WILDERLAND_GOLDENS.filter((golden) => golden.outcome === "lost");
