@@ -177,6 +177,6 @@ describe("The Ghost of Framsburg in the ered-mithrin campaign", { timeout: 60_00
     for (const item of FRAMSBURG_GOLDENS.filter((entry) => entry.after)) expect(() => framsburgChoices(item), item.name).not.toThrow();
     expect(framsburgChoices(FRAMSBURG_GOLDENS.find((entry) => entry.variant === "oathline")!)).toHaveLength(4);
     // A blank log asks only for the search for a unique boon ally, which the pool does not hold.
-    expect(framsburgChoices(FRAMSBURG_GOLDENS.find((entry) => !entry.after)!)).toEqual([]);
+    expect(framsburgSetupChoices(1, emptyLog(1))).toEqual([]);
   });
 });

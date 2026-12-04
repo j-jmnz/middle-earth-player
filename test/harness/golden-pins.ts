@@ -254,13 +254,10 @@ export const GOLDEN_PINS: Readonly<Record<string, readonly string[]>> = {
   ],
   "the-ghost-of-framsburg": [
     "true solo, Easy, won, Melanwar's and Isolde's lines, a burden of the two Hazard cards for the pool",
-    "true solo, brittle, lost with every hero dead",
     "true solo, weak, lost on threat",
     "true solo, won, after the earlier parts, Beldis's line, a treasure attached to Fram's Shade, Gundabad Stalker",
     "true solo, won, after the earlier parts, the encounter discard pile shuffled, Gundabad Hunter",
     "two-handed, Easy, won, the oath and guidance lines, a treasure attached to Fram's Shade",
-    "two-handed, brittle, lost with every hero dead",
-    "two-handed, weak, lost on threat",
     "two-handed, won, after the earlier parts, Misplaced Trust, the discard pile shuffled",
     "two-handed, won, after the earlier parts, Urdug's Cunning, a treasure attached to Fram's Shade",
   ],

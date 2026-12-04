@@ -67,7 +67,6 @@ const OVER_INTENTS: Readonly<Record<string, number>> = {
   "the-city-of-corsairs": 4120,
   "the-fate-of-numenor": 5541,
   "the-fate-of-wilderland": 5064,
-  "the-ghost-of-framsburg": 11173,
   "the-withered-heath": 8001,
 };
 
