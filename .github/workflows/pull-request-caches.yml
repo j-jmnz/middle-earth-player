@@ -1,10 +1,11 @@
 name: pull request caches
 
 # test.yml's caches for a pull request are saved under refs/pull/<number>/merge and serve only that pull request, so they
-# are deleted when it closes (docs/releasing.md, Caches). pull_request_target gives a token that may delete them for a pull
-# request from a fork too; the job checks out nothing and runs no code from the pull request.
+# are deleted when it closes (docs/releasing.md, Caches). GitHub blocks pull_request_target in a public repository by
+# default, and a pull request from a fork gets a read-only token here, so the job runs only for a branch of this
+# repository; a fork's entries expire after 7 days unused. The job checks out nothing and runs no code from the pull request.
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
 
 permissions:
@@ -12,6 +13,7 @@ permissions:
 
 jobs:
   delete:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Delete the pull request's caches

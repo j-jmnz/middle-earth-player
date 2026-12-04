@@ -75,7 +75,7 @@ The Android build prints ccache's hit rate after it compiles, the iOS build the 
 Stale entries are deleted as they are replaced:
 
 - `release.yml`'s `cleanup` job (`.github/scripts/prune-caches.sh`) deletes, on the run's own branch, every entry of the families above whose key the run did not use, once the key that replaces it exists, and every entry under a name the workflow no longer saves. It lists what it deleted in the run's summary.
-- `.github/workflows/pull-request-caches.yml` deletes a pull request's own entries (`refs/pull/<number>/merge`) when it closes.
+- `.github/workflows/pull-request-caches.yml` deletes a pull request's own entries (`refs/pull/<number>/merge`) when it closes, for a branch of this repository only: a fork's token cannot delete them, so they expire after 7 days unused.
 
 Deleting an entry by hand (Actions, Caches) is safe too: the next run is as slow as one without it and saves it again.
 
