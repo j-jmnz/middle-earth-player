@@ -16,7 +16,7 @@ import { PreviewPicture, type PreviewCard } from "../cards/card-preview.tsx";
 import { DockButtons } from "../choice/dock/buttons.tsx";
 import { springConfig, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
-import { previewSideSize, previewSize } from "../cards/preview-size.ts";
+import { fitCard, previewSideSize, previewSize } from "../cards/preview-size.ts";
 import { PrimaryButton } from "../../ui/buttons.tsx";
 import { Tile } from "../choice/sheet-paper.tsx";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
@@ -30,7 +30,7 @@ import { Text } from "../../ui/text.tsx";
 const SCRIM = 0.9;
 
 // Under options that are cards: a tap picks one and shows it large; a long press opens it in the card preview (Right-click on the web, click-words.ts).
-const READ_HINT = "Tap a card to show it. Hold a card to read it.";
+const READ_HINT = "Tap a card to choose it and see it large. Hold a card to read it.";
 
 // A screen this many points tall or less, at Medium, is short for the question's column.
 const SHORT = 440;
@@ -78,7 +78,9 @@ export function QuestAdvanceView({
   const shown = (pickedId ? pickedCard(pickedId) : null) ?? card;
   const roomW = screen.width - insets.left - insets.right;
   const roomH = screen.height - insets.top - insets.bottom;
-  const size = wide ? previewSideSize(roomW, roomH, shown.landscape ?? false, s) : previewSize(screen.width, roomH, shown.landscape ?? false, s);
+  const size = wide ? previewSideSize(roomW, roomH, card.landscape ?? false, s) : previewSize(screen.width, roomH, card.landscape ?? false, s);
+  // The picked card is fitted inside the stage's box, so the column beside it, the option just tapped and the answer never move.
+  const inner = shown === card ? size : fitCard(size, shown.landscape ?? false);
   useEffect(() => {
     if (scale > 0) progress.set(withSpring(1, springConfig(MOTION.previewIn, scale)));
   }, [progress, scale]);
@@ -105,8 +107,10 @@ export function QuestAdvanceView({
           { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left + 16 * s, paddingRight: insets.right + 16 * s },
         ]}
       >
-        <Animated.View style={[{ width: size.width, height: size.height, borderRadius: shown.source ? 0 : cardCorner(size.width, size.height), overflow: "hidden", backgroundColor: shown.source ? "transparent" : t.paper }, cardStyle]}>
-          <PreviewPicture card={shown} width={size.width} height={size.height} />
+        <Animated.View style={[{ width: size.width, height: size.height, alignItems: "center", justifyContent: "center" }, cardStyle]}>
+          <View style={{ width: inner.width, height: inner.height, borderRadius: shown.source ? 0 : cardCorner(inner.width, inner.height), overflow: "hidden", backgroundColor: shown.source ? "transparent" : t.paper }}>
+            <PreviewPicture card={shown} width={inner.width} height={inner.height} />
+          </View>
         </Animated.View>
         <View style={wide ? { flex: 1, maxWidth: 360 * s, marginLeft: 20 * s, maxHeight: roomH - 16 * s } : { width: size.width, marginTop: 16 * s, flexShrink: 1 }}>
           {/* On a short screen the stage's eyebrow and title share a line, so the rows below keep their room. */}

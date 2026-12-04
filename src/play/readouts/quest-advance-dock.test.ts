@@ -19,17 +19,23 @@ beforeAll(async () => {
   world = await loadCavesWorld();
 });
 
-// The dock's waiting sentence of the question the Surprise Attack advance asks (41005:A:1), worded for the advance screen (surface "panel", as use-table-choice.ts picks while the screen holds the moment).
-function whyOf(shape: (sheet: Sheet) => Sheet): string | null {
+// The state with the Surprise Attack advance's question open (41005:A:1), and its sheet.
+function asked() {
   const made = cavesTable(world, { seats: 2, stage: "41004", progress: 0, setAside: ["41027"], deck: ["41030", "41031"], discard: ["41031"] });
   const steps: EngineStep[] = [];
   const placed = runInstruction({ ...syncConstants(made.state, made.ctx), window: null }, { verb: "ProgressQuest", amount: 8 }, { seat: 0, sourceId: made.state.questStage }, made.ctx, steps);
   const state = settle(syncConstants(placed, made.ctx), made.ctx, steps);
   const legal = legalIntents(state, made.ctx);
-  const found = sheetFor(state, made.ctx, legal, names);
-  if (!found) throw new Error("no sheet");
+  const sheet = sheetFor(state, made.ctx, legal, names);
+  if (!sheet) throw new Error("no sheet");
+  return { state, ctx: made.ctx, legal, sheet };
+}
+
+// The dock's waiting sentence of the question the Surprise Attack advance asks (41005:A:1), worded for the advance screen (surface "panel", as use-table-choice.ts picks while the screen holds the moment).
+function whyOf(shape: (sheet: Sheet) => Sheet): string | null {
+  const { state, ctx, legal, sheet: found } = asked();
   const sheet = shape(found);
-  return dockFor(sheet, { key: sheet.key, ids: [], shares: [] }, { game: state, ctx: made.ctx, legal, names }, { overlay: false, passLegal: false, surface: "panel" }).why;
+  return dockFor(sheet, { key: sheet.key, ids: [], shares: [] }, { game: state, ctx, legal, names }, { overlay: false, passLegal: false, surface: "panel" }).why;
 }
 
 describe("the quest advance question's waiting words", () => {
@@ -41,5 +47,12 @@ describe("the quest advance question's waiting words", () => {
   it("points a multi pick with no empty answer at the options above too", () => {
     const why = whyOf((sheet) => (sheet.kind === "pick" ? { kind: "multi", key: sheet.key, step: sheet.step, title: sheet.title, note: sheet.note, verb: "Search", options: sheet.options, build: { kind: "Commit" }, allowEmpty: false, preselected: [], alternative: null } : sheet));
     expect(why).toBe("Choose at least one above.");
+  });
+});
+
+describe("the card a question is about", () => {
+  it("names the card whose When Revealed asks, so the dock's Read and its title open it", () => {
+    const { state, sheet } = asked();
+    expect(sheet.kind === "pick" ? sheet.about : null).toEqual([state.questStage]);
   });
 });

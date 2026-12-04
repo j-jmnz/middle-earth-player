@@ -25,6 +25,13 @@ export function previewSize(width: number, height: number, landscape: boolean, s
   return { width: Math.round(w * scale), height: Math.round((w / CARD_ASPECT) * scale) };
 }
 
+/** A card fitted inside a box sized for another (the quest advance screen's stage box holding a picked encounter card), so the box never moves. */
+export function fitCard(box: { width: number; height: number }, landscape: boolean): { width: number; height: number } {
+  const aspect = landscape ? 1 / CARD_ASPECT : CARD_ASPECT;
+  const width = Math.min(box.width, box.height * aspect);
+  return { width: Math.round(width), height: Math.round(width / aspect) };
+}
+
 // The tokens line under an upright card (docs/design-system-table.md, Cards): body type on a 20 pt line, about 7.2 pt a character, two lines
 // at the phone's default text size.
 const TOKEN_LINE_PX = 20;

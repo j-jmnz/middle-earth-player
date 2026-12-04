@@ -272,8 +272,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         // Stand Together's further defenders (families/defense/defenders.ts): the sheet names the attack it is about.
         title: frameTitle(data?.effectId) ?? (source ? names.card(source) : defending && game.pendingAttack ? `${names.card(game.pendingAttack.enemyId)} attacks` : "Choose"),
         ...(defending && game.pendingAttack ? { stats: statOf(game, ctx, game.pendingAttack.enemyId, "attack") } : {}),
-        // The card that asks (a revealed encounter card's When Revealed): Read and the title open it large while the tray is up.
-        ...(source && game.cards[source] ? { about: [source] } : {}),
+        ...(source && game.cards[source] ? { about: [source] } : {}), // The card that asks (a When Revealed): Read and the title open it.
         primary: null,
         alternative: null,
       };
