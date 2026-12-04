@@ -8,7 +8,8 @@ import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 
 // A permanent golden: whole games of The Ghost of Framsburg in Campaign Mode played by the auto-player (test/scenarios/the-ghost-of-framsburg/game.ts) on fixed seeds, true solo and two-handed, through a win (in Normal and Easy, from a blank log and after Journey Up the Anduin's, Lost in
 // Mirkwood's, The King's Quest's, The Withered Heath's, Roam Across Rhovanion's and Fire in the Night's real Resolutions, with the allies and Misplaced Trust or Urdug's Cunning in the pool or Turayn's, Melanwar's, Isolde's and Beldis's lines written; the Loot objectives claimed, Crypt Key and Old
-// Lantern used, a treasure attached to Fram's Shade and claimed or none, the Action that shuffles the encounter discard pile used, Gundabad Hunter or Gundabad Stalker for the pool, the Hazard card or a burden of the two discarded) and through a loss (heroes too small to quest). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the Discover and Loot records, the campaign card's Response, Action and Resolution and the reducer, so a change that moves a game shows up as a diff here.
+// Lantern used, a treasure attached to Fram's Shade and claimed or none, the Action that shuffles the encounter discard pile used or not, Gundabad Hunter or Gundabad Stalker for the pool, the Hazard card or a burden of the two discarded) and through each way to lose (heroes too small to quest, heroes
+// too brittle to survive, the threat of every player at 50). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the Discover and Loot records, the campaign card's Response, Action and Resolution and the reducer, so a change that moves a game shows up as a diff here.
 // Update the snapshot only when the change is meant.
 const wonGoldens = () => FRAMSBURG_GOLDENS.filter((golden) => golden.outcome === "won");
 const LOOT: string[] = [CODES.cryptKey, CODES.oldLantern, CODES.scathaSTeeth, CODES.ashenBrazier];
@@ -67,12 +68,12 @@ describe("The Ghost of Framsburg golden", () => {
     },
     checks({ game, world }) {
       it("covers the wins and losses it names: seats, Easy, the earlier parts, every pool and line, the treasure for Fram's Shade and its absence, both burdens, both kinds of Hazard card", () => {
-        expect(wonGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(3);
-        expect(wonGoldens().filter((golden) => golden.seatCount === 2).length).toBeGreaterThanOrEqual(3);
-        expect(wonGoldens().filter((golden) => golden.difficulty === "Easy").length).toBeGreaterThanOrEqual(3);
+        expect(wonGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(7);
+        expect(wonGoldens().filter((golden) => golden.seatCount === 2).length).toBeGreaterThanOrEqual(6);
+        expect(wonGoldens().filter((golden) => golden.difficulty === "Easy").length).toBeGreaterThanOrEqual(5);
         expect(wonGoldens().filter((golden) => golden.after).length).toBeGreaterThanOrEqual(6);
         for (const variant of ["pool", "cunning", "oath", "oathline", "beldis"] as const) expect(wonGoldens().some((golden) => golden.after && golden.variant === variant), variant).toBe(true);
-        expect(FRAMSBURG_GOLDENS.filter((golden) => golden.outcome === "lost").length).toBeGreaterThanOrEqual(1);
+        expect(FRAMSBURG_GOLDENS.filter((golden) => golden.outcome === "lost").length).toBeGreaterThanOrEqual(8);
         const logs = wonGoldens().map((golden) => game(golden).state.resolutionLog);
         expect(logs.some((log) => log.treasures?.length === 1)).toBe(true);
         expect(logs.some((log) => log.treasures == null)).toBe(true);
@@ -102,9 +103,10 @@ describe("The Ghost of Framsburg golden", () => {
         }
       });
 
-      it("loses on threat", () => {
+      it("loses on threat and with every hero destroyed", () => {
         const lost = FRAMSBURG_GOLDENS.filter((golden) => golden.outcome === "lost");
         expect(lost.some((golden) => golden.decks === "weak")).toBe(true);
+        expect(lost.some((golden) => golden.decks === "brittle")).toBe(true);
         for (const golden of lost) expect(game(golden).state.stageCleared, golden.name).toBe(false);
       });
     },

@@ -202,23 +202,44 @@ export const gundabadPlan = (seatCount: 1 | 2, log: CampaignLog = emptyLog(seatC
 export const gundabadStart = (seatCount: 1 | 2, seed: number, difficulty: Difficulty, facts?: Omit<CampaignFacts, "modeCard">, log: CampaignLog = emptyLog(seatCount), modeCard?: ModeCard, choices?: readonly string[]) => game.start(seatCount, seed, difficulty, { facts, log, modeCard, choices });
 
 // The pinned games: wins (true solo and two-handed, Normal and Easy, from a blank log and after the seven earlier parts' real Resolutions with the allies and Misplaced Trust or Urdug's Cunning in the pool, Dragon-sickness shuffled in with 6 or more
-// treasures logged, or the Turayn, Melanwar, Isolde and Beldis lines written; no stage bypassed and several, in several orders of the quest deck; Dagnir hunted and engaged or left to the quest; every win slays Dagnir with the Reforged Wormsbane at the Great Worm) and losses (the hero who carries Wormsbane destroyed, the threat of every player at 50, A Growing Threat left in the pool), each on a fixed seed.
+// treasures logged, or the Turayn, Melanwar, Isolde and Beldis lines written; no stage bypassed and several, in several orders of the quest deck; Dagnir hunted and engaged or left to the quest; every win slays Dagnir with the Reforged Wormsbane at the Great Worm) and losses
+// (heroes too small to quest, heroes too brittle to survive, the hero who carries Wormsbane destroyed, the threat of every player at 50), each on a fixed seed.
 const HUNT = { hunt: true, engage: true } as const;
 const BYPASS = { bypass: "always" } as const;
 export const GUNDABAD_GOLDENS: readonly GundabadGolden[] = [
+  { name: "true solo, won from a blank log, no stage bypassed, the Hoard searched", seatCount: 1, seed: 16, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "true solo, won from a blank log, every stage that outlasts a round bypassed", seatCount: 1, seed: 14, difficulty: "Normal", decks: "strong", outcome: "won", policy: BYPASS },
+  { name: "true solo, Easy, won from a blank log, no stage bypassed", seatCount: 1, seed: 1, difficulty: "Easy", decks: "strong", outcome: "won" },
+  { name: "true solo, Easy, won from a blank log, a stage bypassed, the Hoard searched", seatCount: 1, seed: 1, difficulty: "Easy", decks: "strong", outcome: "won", policy: BYPASS },
+  { name: "true solo, Easy, won from a blank log, Dagnir hunted and engaged", seatCount: 1, seed: 1, difficulty: "Easy", decks: "strong", outcome: "won", policy: HUNT },
   { name: "true solo, won, after the earlier parts, no stage bypassed", seatCount: 1, seed: 13, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "pool" },
+  { name: "true solo, won, after the earlier parts, Dagnir hunted and engaged", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "pool", policy: HUNT },
   { name: "true solo, won, after the earlier parts, Beldis's line, Dagnir hunted and engaged", seatCount: 1, seed: 10, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "beldis", policy: HUNT },
   { name: "true solo, Easy, won, Melanwar's and Isolde's lines, a stage bypassed", seatCount: 1, seed: 4, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oathline", policy: BYPASS },
+  { name: "two-handed, won from a blank log, no stage bypassed, the Hoard searched", seatCount: 2, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "two-handed, won from a blank log, a stage bypassed", seatCount: 2, seed: 2, difficulty: "Normal", decks: "strong", outcome: "won", policy: BYPASS },
+  { name: "two-handed, Easy, won from a blank log, no stage bypassed", seatCount: 2, seed: 2, difficulty: "Easy", decks: "strong", outcome: "won" },
+  { name: "two-handed, Easy, won from a blank log, a stage bypassed", seatCount: 2, seed: 3, difficulty: "Easy", decks: "strong", outcome: "won", policy: BYPASS },
   { name: "two-handed, won, after the earlier parts, Misplaced Trust, no stage bypassed", seatCount: 2, seed: 7, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "pool" },
+  { name: "two-handed, won, after the earlier parts, Misplaced Trust, Dagnir hunted and engaged", seatCount: 2, seed: 5, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "pool", policy: HUNT },
   { name: "two-handed, won, after the earlier parts, Urdug's Cunning, Dragon-sickness in the encounter deck", seatCount: 2, seed: 7, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "cunning" },
   { name: "two-handed, won, after the earlier parts, Urdug's Cunning, Dragon-sickness in the encounter deck, a stage bypassed", seatCount: 2, seed: 6, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "cunning", policy: BYPASS },
   { name: "two-handed, Easy, won, the oath and guidance lines, a stage bypassed", seatCount: 2, seed: 1, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oath", policy: BYPASS },
+  { name: "two-handed, Easy, won, the oath and guidance lines, Dagnir hunted and engaged", seatCount: 2, seed: 1, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oath", policy: HUNT },
   { name: "true solo, won, after the earlier parts, A Growing Threat in the pool removed by the Resolution", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "pool", growing: true },
+  { name: "two-handed, won, after the earlier parts, Misplaced Trust, A Growing Threat in the pool removed by the Resolution", seatCount: 2, seed: 6, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "pool", growing: true },
+  { name: "true solo, weak, lost on threat", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+  { name: "two-handed, weak, lost on threat", seatCount: 2, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+  { name: "true solo, brittle, lost with the hero who carries Wormsbane destroyed", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "q1 left play" },
+  { name: "two-handed, brittle, lost with the hero who carries Wormsbane destroyed", seatCount: 2, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "q1 left play" },
   { name: "true solo, lost with the hero who carries Wormsbane destroyed", seatCount: 1, seed: 15, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "q1 left play" },
   { name: "true solo, lost with the threat at 50", seatCount: 1, seed: 2, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "No seats remain" },
   { name: "two-handed, lost with the threat of every player at 50", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "No seats remain" },
   { name: "true solo, Easy, lost after the earlier parts, Melanwar's and Isolde's lines", seatCount: 1, seed: 2, difficulty: "Easy", decks: "strong", outcome: "lost", after: true, variant: "oathline", lossReason: "No seats remain" },
+  { name: "two-handed, lost after the earlier parts, Urdug's Cunning, Dragon-sickness in the encounter deck", seatCount: 2, seed: 5, difficulty: "Normal", decks: "strong", outcome: "lost", after: true, variant: "cunning", lossReason: "No seats remain" },
+  { name: "two-handed, Easy, lost after the earlier parts, the oath and guidance lines, the hero who carries Wormsbane destroyed", seatCount: 2, seed: 83, difficulty: "Easy", decks: "strong", outcome: "lost", after: true, variant: "oath", lossReason: "q4 left play" },
   { name: "two-handed, lost after the earlier parts, Misplaced Trust, A Growing Threat stays in the pool", seatCount: 2, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", after: true, variant: "pool", growing: true, lossReason: "q1 left play" },
+  { name: "two-handed, lost with a stage bypassed, the threat of every player at 50", seatCount: 2, seed: 5, difficulty: "Easy", decks: "strong", outcome: "lost", policy: BYPASS, lossReason: "No seats remain" },
 ];
 
 /** The log a golden's Resolution is written onto: the earlier parts' real Resolutions, or a blank log. */

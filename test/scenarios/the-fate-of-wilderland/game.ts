@@ -182,16 +182,33 @@ export function rawEarlier(seatCount: 1 | 2, variant: FramsburgVariant = "pool")
 export type WilderlandGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: WilderlandDecks; outcome: "won" | "lost"; policy?: Partial<WilderlandPolicy>; after?: boolean; variant?: FramsburgVariant; upgraded?: boolean; mode?: ModeCard; lossReason?: string };
 
 // The pinned games: wins (true solo and two-handed, Normal and Easy, from a blank log and after the eight earlier parts' real Resolutions with the allies and Misplaced Trust or Urdug's Cunning in the pool, the treasures logged and the Turayn, Melanwar, Isolde and Beldis
-// lines written; the Choose windows answered each way; one character questing or the attacks made together) and losses (The Goblins' Assault holding as much progress as the players can bear, from the engaged enemies destroyed too slowly or none engaged at all; every seat eliminated), each on a fixed seed. Every win destroys Urdug with his Defense engaged by The Heroes' Defense.
+// lines written; the Choose windows answered each way; one character questing or the attacks made together) and losses (The Goblins' Assault holding as much progress as the players can bear, from the engaged enemies destroyed too slowly or none engaged at all; heroes too small to
+// quest, heroes too brittle to survive, every seat eliminated), each on a fixed seed. Every win destroys Urdug with his Defense engaged by The Heroes' Defense.
 const TOGETHER = { attack: "together" } as const;
 const PASSIVE = { engage: false } as const;
 export const WILDERLAND_GOLDENS: readonly WilderlandGolden[] = [
+  { name: "true solo, won from a blank log", seatCount: 1, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "true solo, won from a blank log, the Choose windows spare The Goblins' Assault", seatCount: 1, seed: 11, difficulty: "Normal", decks: "strong", outcome: "won", policy: { choose: "other" } },
+  { name: "true solo, Easy, won from a blank log", seatCount: 1, seed: 1, difficulty: "Easy", decks: "strong", outcome: "won" },
+  { name: "true solo, Easy, won from a blank log, a later seed", seatCount: 1, seed: 3, difficulty: "Easy", decks: "strong", outcome: "won" },
   { name: "true solo, won, after the earlier parts", seatCount: 1, seed: 2, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "pool" },
   { name: "true solo, won, after the earlier parts, Beldis's line, the last option of every Choose window", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "beldis", policy: { choose: "last" } },
   { name: "true solo, Easy, won, Melanwar's and Isolde's lines, the attacks made together", seatCount: 1, seed: 2, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oathline", policy: TOGETHER },
+  { name: "two-handed, won from a blank log", seatCount: 2, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "two-handed, won from a blank log, the Choose windows spare The Goblins' Assault", seatCount: 2, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won", policy: { choose: "other" } },
+  { name: "two-handed, Easy, won from a blank log", seatCount: 2, seed: 7, difficulty: "Easy", decks: "strong", outcome: "won" },
   { name: "two-handed, won, after the earlier parts, Misplaced Trust", seatCount: 2, seed: 16, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "pool" },
   { name: "two-handed, won, after the earlier parts, Urdug's Cunning, the last option of every Choose window", seatCount: 2, seed: 20, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "cunning", policy: { choose: "last" } },
   { name: "two-handed, Easy, won, the oath and guidance lines, the attacks made together", seatCount: 2, seed: 2, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oath", policy: TOGETHER },
+  { name: "true solo, weak, lost on threat", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+  { name: "two-handed, weak, lost on threat", seatCount: 2, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+  { name: "true solo, brittle, lost with every hero destroyed", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
+  { name: "two-handed, brittle, lost with every hero destroyed", seatCount: 2, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
+  { name: "true solo, lost with The Goblins' Assault at 8 plus 8 progress", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "The Goblins' Assault" },
+  { name: "true solo, lost with nobody engaged, the enemies left to the staging area", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", policy: PASSIVE, lossReason: "The Goblins' Assault" },
+  { name: "two-handed, lost with The Goblins' Assault at 8 plus 8 progress", seatCount: 2, seed: 2, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "The Goblins' Assault" },
+  { name: "two-handed, Easy, lost with nobody engaged, the enemies left to the staging area", seatCount: 2, seed: 1, difficulty: "Easy", decks: "strong", outcome: "lost", policy: PASSIVE, lossReason: "The Goblins' Assault" },
+  { name: "two-handed, lost with every seat eliminated", seatCount: 2, seed: 6, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "No seats remain" },
   { name: "true solo, lost after the earlier parts", seatCount: 1, seed: 11, difficulty: "Normal", decks: "strong", outcome: "lost", after: true, variant: "pool", lossReason: "The Goblins' Assault" },
   { name: "true solo, Easy, lost after the earlier parts, Melanwar's and Isolde's lines, every Choose window places progress", seatCount: 1, seed: 2, difficulty: "Easy", decks: "strong", outcome: "lost", after: true, variant: "oathline", policy: { choose: "progress" }, lossReason: "The Goblins' Assault" },
   { name: "two-handed, lost after the earlier parts, Urdug's Cunning", seatCount: 2, seed: 7, difficulty: "Normal", decks: "strong", outcome: "lost", after: true, variant: "cunning", lossReason: "The Goblins' Assault" },

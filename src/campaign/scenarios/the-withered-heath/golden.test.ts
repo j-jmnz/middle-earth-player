@@ -8,7 +8,8 @@ import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 
 // A permanent golden: whole games of The Withered Heath in Campaign Mode played by the auto-player (test/scenarios/the-withered-heath/game.ts) on fixed seeds, true solo and two-handed, through a win (in Normal and Easy, from a blank log and after Journey Up the
 // Anduin's, Lost in Mirkwood's and The King's Quest's real Resolutions, the allies in the pool or Turayn's, Melanwar's and Isolde's lines written; the boon-ally search taken or skipped; each Accolade boon on its stage defeat, Dragon-slayer when Cold-Drake dies; the
-// Dragon Signs found through Deep and Creature Den; Cold-Drake fought in the staging area at stages 2 and 4; the first or the last Song boon, or none; 3 and 4 Dragon Signs in the victory display, the treasure of three chosen in the second case) and through each way to lose (heroes too small to quest, the threat at the last stage). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the stage, Dragon Sign and Cold-Drake records, the Resolution's pool, log line and treasure effects and the reducer,
+// Dragon Signs found through Deep and Creature Den; Cold-Drake fought in the staging area at stages 2 and 4; each Song boon, or none; 3 and 4 Dragon Signs in the victory display, the treasure of three chosen in the second case) and through each way to lose (heroes too small to
+// quest, heroes too brittle to survive, the threat at the last stage). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the stage, Dragon Sign and Cold-Drake records, the Resolution's pool, log line and treasure effects and the reducer,
 // so a change that moves a game shows up as a diff here. Update the snapshot only when the change is meant.
 const SIGNS = (state: { cards: Record<string, { code: string; zone: string }> }): number => Object.values(state.cards).filter((card) => card.code === CODES.dragonSign && card.zone === "victory").length;
 const ACCOLADES: readonly string[] = [CODES.masterOfTheHunt, CODES.unbroken, CODES.theSteadfast, CODES.dragonSlayer];
@@ -84,20 +85,19 @@ describe("The Withered Heath golden", () => {
       void world;
     },
     checks({ game, world, opened }) {
-      it("reaches every Accolade boon, at least three of the four Song boons and none, 3 and 4 Dragon Signs, both treasure picks, Dragon-slayer, and both Easy and Normal, solo and two-handed", () => {
+      it("reaches every Accolade boon, every Song boon and none, 3 and 4 Dragon Signs, both treasure picks, Dragon-slayer, and both Easy and Normal, solo and two-handed", () => {
         const states = wonGoldens().map((golden) => game(golden).state);
         const earned = states.flatMap((state) => state.resolutionLog.earned.map((item) => item.code));
-        for (const code of ACCOLADES) expect(earned, code).toContain(code);
-        expect(SONGS.filter((code) => earned.includes(code)).length).toBeGreaterThanOrEqual(3);
-        expect(states.filter((state) => SIGNS(state) === 4).length).toBeGreaterThanOrEqual(5);
-        expect(states.filter((state) => SIGNS(state) === 3).length).toBeGreaterThanOrEqual(1);
-        expect(states.filter((state) => !state.resolutionLog.earned.some((item) => SONGS.includes(item.code))).length).toBeGreaterThanOrEqual(1);
-        expect(wonGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(4);
+        for (const code of [...ACCOLADES, ...SONGS]) expect(earned, code).toContain(code);
+        expect(states.filter((state) => SIGNS(state) === 4).length).toBeGreaterThanOrEqual(6);
+        expect(states.filter((state) => SIGNS(state) === 3).length).toBeGreaterThanOrEqual(2);
+        expect(states.filter((state) => !state.resolutionLog.earned.some((item) => SONGS.includes(item.code))).length).toBeGreaterThanOrEqual(2);
+        expect(wonGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(5);
         expect(wonGoldens().filter((golden) => golden.seatCount === 2).length).toBeGreaterThanOrEqual(3);
         expect(wonGoldens().filter((golden) => golden.difficulty === "Easy").length).toBeGreaterThanOrEqual(3);
         expect(wonGoldens().filter((golden) => golden.after).length).toBeGreaterThanOrEqual(5);
         expect(wonGoldens().filter((golden) => golden.variant != null && golden.variant !== "pool").length).toBeGreaterThanOrEqual(3);
-        expect(HEATH_GOLDENS.filter((golden) => golden.outcome === "lost").length).toBeGreaterThanOrEqual(2);
+        expect(HEATH_GOLDENS.filter((golden) => golden.outcome === "lost").length).toBeGreaterThanOrEqual(6);
         // The treasure of three: the first and the last of the three offered.
         const picks = wonGoldens().filter((golden, index) => SIGNS(states[index]!) === 4).map((golden) => golden.policy?.treasure ?? "first");
         expect(picks).toContain("first");

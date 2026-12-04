@@ -215,17 +215,36 @@ export const framsburgPlan = (seatCount: 1 | 2, log: CampaignLog = emptyLog(seat
 export const framsburgStart = (seatCount: 1 | 2, seed: number, difficulty: Difficulty, facts?: Omit<CampaignFacts, "modeCard">, log: CampaignLog = emptyLog(seatCount), modeCard?: ModeCard, choices?: readonly string[]) => game.start(seatCount, seed, difficulty, { facts, log, modeCard, choices });
 
 // The pinned games: wins (true solo and two-handed, Normal and Easy, from a blank log and after the six earlier parts' real Resolutions with the allies and Misplaced Trust or Urdug's Cunning in the pool or the Turayn, Melanwar, Isolde and Beldis lines written; the Loot objectives claimed,
-// Crypt Key and Old Lantern used, a treasure attached to Fram's Shade and claimed or none, the Action that shuffles the encounter discard pile used, Gundabad Hunter or Gundabad Stalker for the pool, a Hazard card or a burden among the two discarded) and a loss (heroes too small to quest), each on a fixed seed.
+// Crypt Key and Old Lantern used, a treasure attached to Fram's Shade and claimed or none, the Action that shuffles the encounter discard pile used or not, Gundabad Hunter or Gundabad Stalker for the pool, a Hazard card or a burden among the two discarded) and losses (heroes too small to quest,
+// heroes too brittle to survive, the threat of every player at 50), each on a fixed seed.
 const USE = { use: true, engage: true } as const;
 const SHUFFLE = { ...USE, reshuffle: true } as const;
 export const FRAMSBURG_GOLDENS: readonly FramsburgGolden[] = [
+  { name: "true solo, won from a blank log, Loot claimed, Crypt Key and Old Lantern used, Gundabad Hunter for the pool", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", policy: USE },
+  { name: "true solo, won from a blank log, a treasure attached to Fram's Shade and claimed, Gundabad Hunter for the pool", seatCount: 1, seed: 24, difficulty: "Normal", decks: "strong", outcome: "won", policy: USE },
+  { name: "true solo, won from a blank log, a burden of the two Hazard cards for the pool", seatCount: 1, seed: 10, difficulty: "Normal", decks: "strong", outcome: "won", policy: USE },
+  { name: "true solo, Easy, won from a blank log, the last answers taken, a treasure attached to Fram's Shade", seatCount: 1, seed: 11, difficulty: "Easy", decks: "strong", outcome: "won", policy: { ...USE, choose: "last" } },
+  { name: "true solo, Easy, won from a blank log, the encounter discard pile shuffled, Gundabad Stalker and the last Hazard card", seatCount: 1, seed: 1, difficulty: "Easy", decks: "strong", outcome: "won", policy: { ...SHUFFLE, burden: "stalker", hazard: "last" } },
   { name: "true solo, won, after the earlier parts, the encounter discard pile shuffled, Gundabad Hunter", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "pool", policy: SHUFFLE },
+  { name: "true solo, won, after the earlier parts, Beldis's line, Gundabad Stalker and the last Hazard card", seatCount: 1, seed: 15, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "beldis", policy: { ...SHUFFLE, burden: "stalker", hazard: "last" } },
   { name: "true solo, won, after the earlier parts, Beldis's line, a treasure attached to Fram's Shade, Gundabad Stalker", seatCount: 1, seed: 138, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "beldis", policy: { ...SHUFFLE, burden: "stalker", hazard: "last" } },
+  { name: "true solo, Easy, won, Melanwar's and Isolde's lines, the encounter discard pile shuffled, Gundabad Hunter", seatCount: 1, seed: 2, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oathline", policy: SHUFFLE },
   { name: "true solo, Easy, won, Melanwar's and Isolde's lines, a burden of the two Hazard cards for the pool", seatCount: 1, seed: 7, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oathline", policy: SHUFFLE },
+  { name: "two-handed, won from a blank log, the encounter discard pile shuffled, Gundabad Stalker and the last Hazard card", seatCount: 2, seed: 16, difficulty: "Normal", decks: "strong", outcome: "won", policy: { ...SHUFFLE, burden: "stalker", hazard: "last" } },
+  { name: "two-handed, won from a blank log, a treasure attached to Fram's Shade and claimed, the discard pile shuffled", seatCount: 2, seed: 5, difficulty: "Normal", decks: "strong", outcome: "won", policy: { ...SHUFFLE, burden: "stalker", hazard: "last" } },
+  { name: "two-handed, Easy, won from a blank log, Gundabad Hunter, the Hazard card first", seatCount: 2, seed: 14, difficulty: "Easy", decks: "strong", outcome: "won", policy: USE },
+  { name: "two-handed, Easy, won from a blank log, a burden of the two Hazard cards for the pool", seatCount: 2, seed: 20, difficulty: "Easy", decks: "strong", outcome: "won", policy: USE },
   { name: "two-handed, won, after the earlier parts, Misplaced Trust, the discard pile shuffled", seatCount: 2, seed: 56, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "pool", policy: SHUFFLE },
   { name: "two-handed, won, after the earlier parts, Urdug's Cunning, a treasure attached to Fram's Shade", seatCount: 2, seed: 136, difficulty: "Normal", decks: "strong", outcome: "won", after: true, variant: "cunning", policy: SHUFFLE },
   { name: "two-handed, Easy, won, the oath and guidance lines, a treasure attached to Fram's Shade", seatCount: 2, seed: 1, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oath", policy: SHUFFLE },
+  { name: "true solo, lost with the threat at 50", seatCount: 1, seed: 6, difficulty: "Normal", decks: "strong", outcome: "lost", policy: USE, lossReason: "No seats remain" },
+  { name: "two-handed, lost with the threat of every player at 50", seatCount: 2, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", policy: SHUFFLE, lossReason: "No seats remain" },
   { name: "true solo, weak, lost on threat", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+  { name: "two-handed, weak, lost on threat", seatCount: 2, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+  { name: "true solo, brittle, lost with every hero dead", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
+  { name: "two-handed, brittle, lost with every hero dead", seatCount: 2, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
+  { name: "true solo, Easy, lost after the earlier parts, Melanwar's and Isolde's lines", seatCount: 1, seed: 1, difficulty: "Easy", decks: "strong", outcome: "lost", after: true, variant: "oathline", policy: USE, lossReason: "No seats remain" },
+  { name: "two-handed, lost after the earlier parts, Urdug's Cunning", seatCount: 2, seed: 7, difficulty: "Normal", decks: "strong", outcome: "lost", after: true, variant: "cunning", policy: USE, lossReason: "No seats remain" },
 ];
 
 /** The log a golden's Resolution is written onto: the earlier parts' real Resolutions, or a blank log. */

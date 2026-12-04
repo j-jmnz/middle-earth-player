@@ -13,7 +13,7 @@ import { nextStep } from "../../path.ts";
 
 // A permanent golden: whole games of The City of Corsairs in Campaign Mode played by the auto-player (test/scenarios/the-city-of-corsairs/game.ts), true solo and two-handed, through a win (in Normal and Easy, after the
 // first eight parts with Ominous Fate in the victory display, with the Hard and the Expert Mode card, with Gavin returned and Calaerion, The Black Sword and The Shattered Monument on their Upgraded sides, with the Stormcaller
-// sunk at stage 1, and with the last option of each choice) and through two losses (brittle heroes, the Dream-chaser destroyed), on fixed seeds. It pins the path from data/ through the
+// sunk at stage 1, and with the last option of each choice) and through a loss (the threat, brittle heroes, the Dream-chaser destroyed, Captain Sahír left standing), on fixed seeds. It pins the path from data/ through the
 // Campaign Setup Checklist and buildStart, the scenario's records, the swap to the second encounter deck at stage 2B, The Black Sword's Refresh Action, Captain Sahír made indestructible by the enemies' resources, and the reducer, so
 // a change that moves a game shows up as a diff here. Update the snapshot only when the change is meant.
 const code = (state: ScenarioState, id: string): string => state.cards[id]?.code ?? "";

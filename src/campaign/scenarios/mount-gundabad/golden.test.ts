@@ -8,7 +8,8 @@ import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 
 // A permanent golden: whole games of Mount Gundabad in Campaign Mode played by the auto-player (test/scenarios/mount-gundabad/game.ts) on fixed seeds, true solo and two-handed, through a win (in Normal and Easy, from a blank log and after Journey Up the Anduin's, Lost in
 // Mirkwood's, The King's Quest's, The Withered Heath's, Roam Across Rhovanion's, Fire in the Night's and The Ghost of Framsburg's real Resolutions, with the allies and Misplaced Trust or Urdug's Cunning in the pool, Dragon-sickness shuffled in with 6 or more treasures logged, or Turayn's,
-// Melanwar's, Isolde's and Beldis's lines written; no stage bypassed and several, in several orders of the quest deck, Dagnir hunted and engaged or left to the quest, Dagnir's Hoard, Throat of the Mountain and The First Forge used) and through three ways to lose (the hero who carries Wormsbane destroyed, the threat of every player at 50, A Growing Threat left in the pool). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the quest deck, the Caves deck, Wormsbane, the campaign card's Setup and Resolution and the reducer, so a change that
+// Melanwar's, Isolde's and Beldis's lines written; no stage bypassed and several, in several orders of the quest deck, Dagnir hunted and engaged or left to the quest, Dagnir's Hoard, Throat of the Mountain and The First Forge used) and through each way to lose (heroes too small to quest, heroes
+// too brittle to survive, the hero who carries Wormsbane destroyed, the threat of every player at 50). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the quest deck, the Caves deck, Wormsbane, the campaign card's Setup and Resolution and the reducer, so a change that
 // moves a game shows up as a diff here. Update the snapshot only when the change is meant.
 const wonGoldens = () => GUNDABAD_GOLDENS.filter((golden) => golden.outcome === "won");
 const lostGoldens = () => GUNDABAD_GOLDENS.filter((golden) => golden.outcome === "lost");
@@ -88,16 +89,16 @@ describe("Mount Gundabad golden", () => {
     },
     checks({ game, world, opened }) {
       it("covers the wins and losses it names: seats, Easy, the earlier parts, every pool and line, A Growing Threat, Dragon-sickness", () => {
-        expect(wonGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(4);
-        expect(wonGoldens().filter((golden) => golden.seatCount === 2).length).toBeGreaterThanOrEqual(4);
-        expect(wonGoldens().filter((golden) => golden.difficulty === "Easy").length).toBeGreaterThanOrEqual(2);
+        expect(wonGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(8);
+        expect(wonGoldens().filter((golden) => golden.seatCount === 2).length).toBeGreaterThanOrEqual(8);
+        expect(wonGoldens().filter((golden) => golden.difficulty === "Easy").length).toBeGreaterThanOrEqual(6);
         expect(wonGoldens().filter((golden) => golden.after).length).toBeGreaterThanOrEqual(8);
         for (const variant of ["pool", "cunning", "oath", "oathline", "beldis"] as const) expect(GUNDABAD_GOLDENS.some((golden) => golden.after && golden.variant === variant), variant).toBe(true);
-        expect(lostGoldens().length).toBeGreaterThanOrEqual(5);
-        expect(wonGoldens().filter((golden) => golden.growing).length).toBeGreaterThanOrEqual(1);
+        expect(lostGoldens().length).toBeGreaterThanOrEqual(10);
+        expect(wonGoldens().filter((golden) => golden.growing).length).toBeGreaterThanOrEqual(2);
         // Dragon-sickness is dealt in games after logs of 6 or more treasures, and joins the pool of a win that brings the log to 6.
         const dealt = GUNDABAD_GOLDENS.filter((golden) => treasuresBefore(golden) >= 6);
-        expect(dealt.length).toBeGreaterThanOrEqual(2);
+        expect(dealt.length).toBeGreaterThanOrEqual(3);
         for (const golden of dealt) expect(zoneOf(opened(golden), CODES.dragonSickness), golden.name).toHaveLength(1);
         expect(wonGoldens().some((golden) => game(golden).state.resolutionLog.encounterPool?.[CODES.dragonSickness] === 1)).toBe(true);
         expect(wonGoldens().some((golden) => game(golden).state.resolutionLog.encounterPool?.[CODES.dragonSickness] == null)).toBe(true);
@@ -105,8 +106,8 @@ describe("Mount Gundabad golden", () => {
 
       it("bypasses a stage in some games and none in others, and stays on a stage in some", () => {
         const all = GUNDABAD_GOLDENS.map((golden) => bypassed(game(golden).intents));
-        expect(all.filter((count) => count > 0).length).toBeGreaterThanOrEqual(2);
-        expect(all.filter((count) => count === 0).length).toBeGreaterThanOrEqual(5);
+        expect(all.filter((count) => count > 0).length).toBeGreaterThanOrEqual(6);
+        expect(all.filter((count) => count === 0).length).toBeGreaterThanOrEqual(10);
         expect(GUNDABAD_GOLDENS.some((golden) => game(golden).intents.some((intent) => intent.type === "Choose" && intent.optionId === "stay"))).toBe(true);
         // Only the goldens whose policy bypasses do.
         for (const golden of GUNDABAD_GOLDENS.filter((item) => item.policy?.bypass == null)) expect(bypassed(game(golden).intents), golden.name).toBe(0);
@@ -137,18 +138,22 @@ describe("Mount Gundabad golden", () => {
 
       it("hunts Dagnir in the goldens that say so: she is engaged and attacked", () => {
         const hunting = GUNDABAD_GOLDENS.filter((golden) => golden.policy?.hunt === true);
-        expect(hunting.length).toBeGreaterThanOrEqual(1);
+        expect(hunting.length).toBeGreaterThanOrEqual(3);
         for (const golden of hunting) expect(game(golden).intents.some((intent) => intent.type === "Engage" && game(golden).state.cards[intent.enemyId]?.code === CODES.dagnir), golden.name).toBe(true);
       });
 
-      it("loses on threat and with the hero who carries Wormsbane destroyed", () => {
+      it("loses on threat, with every hero destroyed, and with the hero who carries Wormsbane destroyed", () => {
         const lost = lostGoldens();
-        expect(lost.filter((golden) => game(golden).state.lossReason?.endsWith("left play")).length).toBeGreaterThanOrEqual(2);
+        expect(lost.some((golden) => golden.decks === "weak")).toBe(true);
+        expect(lost.some((golden) => golden.decks === "brittle")).toBe(true);
+        expect(lost.filter((golden) => game(golden).state.lossReason?.endsWith("left play")).length).toBeGreaterThanOrEqual(4);
         // The hero who carries Wormsbane left play: the loss names it, and no seat was left to lose first.
         for (const golden of lost.filter((item) => item.lossReason?.endsWith("left play"))) expect(game(golden).state.cards[game(golden).state.questStage ?? ""]?.code, golden.name).toBeDefined();
         const threat = lost.filter((golden) => golden.lossReason === "No seats remain");
-        expect(threat.length).toBeGreaterThanOrEqual(3);
+        expect(threat.length).toBeGreaterThanOrEqual(5);
         for (const golden of lost) expect(game(golden).state.stageCleared, golden.name).toBe(false);
+        // The weak heroes cannot quest: every seat is eliminated by its threat, none by a hero's death.
+        for (const golden of lost.filter((item) => item.decks === "weak")) expect(game(golden).steps.filter((step) => step.kind === "eliminate"), golden.name).toHaveLength(golden.seatCount);
       });
 
       it("deals every card of the stand-in world: a treasure, a Hazard of the pool, none unknown", () => {

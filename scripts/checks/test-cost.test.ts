@@ -60,6 +60,15 @@ const REGISTRY_IMPORTERS = ["test/harness/golden-registry.test.ts", "src/play/re
 const MOST_INTENTS = 3000;
 const SLACK = 1.1;
 const OVER_INTENTS: Readonly<Record<string, number>> = {
+  "fire-in-the-night": 5195,
+  "mount-gundabad": 9480,
+  "roam-across-rhovanion": 9749,
+  "temple-of-the-deceived": 3871,
+  "the-city-of-corsairs": 4120,
+  "the-fate-of-numenor": 5541,
+  "the-fate-of-wilderland": 5064,
+  "the-ghost-of-framsburg": 11173,
+  "the-withered-heath": 8001,
 };
 
 // Every file under test/shards/ is a shard helper: it plays the games its `-<n>.test.ts` files run (the card smoke's are outside src/ and test/).

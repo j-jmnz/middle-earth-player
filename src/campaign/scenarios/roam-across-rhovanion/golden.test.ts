@@ -7,9 +7,9 @@ import { CODES, campaign, rhovanion } from "../../../../test/scenarios/roam-acro
 import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 
 // A permanent golden: whole games of Roam Across Rhovanion in Campaign Mode played by the auto-player (test/scenarios/roam-across-rhovanion/game.ts) on fixed seeds, true solo and two-handed, through a win (in Normal and Easy, from a blank log and after Journey Up the
-// Anduin's, Lost in Mirkwood's, The King's Quest's and The Withered Heath's real Resolutions, the allies in the pool or Turayn's, Melanwar's and Isolde's lines written; the boon-ally search taken; the trust in Urdug put at every claim or twice; five of the six orders
+// Anduin's, Lost in Mirkwood's, The King's Quest's and The Withered Heath's real Resolutions, the allies in the pool or Turayn's, Melanwar's and Isolde's lines written; the boon-ally search taken or skipped; the trust in Urdug put at every claim, twice or never; each of the six orders
 // the three stages 2 can be played in, the guards found and the objectives claimed; stage 3 with Urdug and Tiny on their enemy sides, fought in the staging area until Urdug has no hit points left; Misplaced Trust or Urdug's Cunning for each player; a copy of a location of the
-// staging area for the pool, the first offered) and through two ways to lose (heroes too small to quest, Urdug's Gambit holding 5 progress). It pins the path from data/ through the Campaign Setup Checklist and
+// staging area for the pool, the first or the last offered) and through each way to lose (heroes too small to quest, heroes too brittle to survive, the threat at a stage 2, Urdug's Gambit holding 5 progress). It pins the path from data/ through the Campaign Setup Checklist and
 // buildStart, the stage, objective and Urdug records, the Resolution's pool and log-line effects and the reducer, so a change that moves a game shows up as a diff here. Update the snapshot only when the change is meant.
 const STAGE_TWOS: readonly string[] = [CODES.stage2, CODES.stage3, CODES.stage4];
 const wonGoldens = () => RHOVANION_GOLDENS.filter((golden) => golden.outcome === "won");
@@ -82,7 +82,7 @@ describe("Roam Across Rhovanion golden", () => {
       if (policy === 2) expect(urdug.resources, golden.name).toBe(2);
     },
     checks({ game, world }) {
-      it("reaches at least five of the six orders of the three stages 2, each stage 2 once and then stage 3, solo and two-handed", () => {
+      it("reaches all six orders of the three stages 2, each stage 2 once and then stage 3, solo and two-handed", () => {
         const orders = new Set<string>();
         for (const golden of wonGoldens()) {
           const { state, steps } = game(golden);
@@ -94,22 +94,28 @@ describe("Roam Across Rhovanion golden", () => {
           const told = advanced.slice(0, 3).map((code) => (code === CODES.stage2 ? "Tiny" : code === CODES.stage3 ? "Horn" : "Key")).join(", ");
           expect(golden.name, golden.name).toContain(told);
         }
-        expect(orders.size).toBeGreaterThanOrEqual(5);
-        expect(wonGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(3);
-        expect(wonGoldens().filter((golden) => golden.seatCount === 2).length).toBeGreaterThanOrEqual(3);
+        expect(orders.size).toBe(6);
+        expect(wonGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(7);
+        expect(wonGoldens().filter((golden) => golden.seatCount === 2).length).toBeGreaterThanOrEqual(5);
         expect(wonGoldens().filter((golden) => golden.difficulty === "Easy").length).toBeGreaterThanOrEqual(3);
         expect(wonGoldens().filter((golden) => golden.after).length).toBeGreaterThanOrEqual(6);
         expect(wonGoldens().filter((golden) => golden.variant != null && golden.variant !== "pool").length).toBeGreaterThanOrEqual(3);
-        expect(RHOVANION_GOLDENS.filter((golden) => golden.outcome === "lost").length).toBeGreaterThanOrEqual(2);
+        expect(RHOVANION_GOLDENS.filter((golden) => golden.outcome === "lost").length).toBeGreaterThanOrEqual(7);
       });
 
-      it("earns both Misplaced Trust and Urdug's Cunning, and takes the first location offered", () => {
+      it("earns both Misplaced Trust and Urdug's Cunning, takes the first and the last location, and searches for a boon ally or skips", () => {
         const states = wonGoldens().map((golden) => game(golden).state);
         const earned = states.flatMap((state) => state.resolutionLog.earned.map((item) => item.code));
         expect(earned).toContain(CODES.misplacedTrust);
         expect(earned).toContain(CODES.urdugSCunning);
         const answers = (golden: RhovanionGolden) => game(golden).state.resolutionLog.poolAnswers ?? [];
+        // The last location offered, and the first: the golden that takes the last of two titles, then the last of the one left.
+        expect(wonGoldens().filter((golden) => golden.policy?.location === "last").every((golden) => answers(golden).length >= 1)).toBe(true);
         expect(wonGoldens().filter((golden) => golden.policy?.location !== "last" && answers(golden).length > 0).length).toBeGreaterThanOrEqual(3);
+        // Two copies of one title are one choice, and both players take it; and a game with no location left asks nobody.
+        expect(wonGoldens().some((golden) => golden.seatCount === 2 && answers(golden).length === 2 && answers(golden)[0]?.option === answers(golden)[1]?.option)).toBe(true);
+        expect(wonGoldens().some((golden) => golden.seatCount === 2 && answers(golden).length === 0)).toBe(true);
+        expect(wonGoldens().some((golden) => golden.ally === "skip")).toBe(true);
         expect(wonGoldens().filter((golden) => golden.after && golden.ally !== "skip" && (golden.variant ?? "pool") === "pool").length).toBeGreaterThanOrEqual(2);
       });
 

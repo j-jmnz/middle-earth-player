@@ -7,7 +7,7 @@ import { FATE_GOLDENS, UPGRADED_CODES, playGolden, fateWorld, type FateDecks, ty
 import { CODES, campaign, fate } from "../../../../test/scenarios/the-fate-of-numenor/scene.ts";
 import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 
-// A permanent golden: whole games of The Fate of Númenor in Campaign Mode played by the auto-player (test/scenarios/the-fate-of-numenor/game.ts), true solo and two-handed, through a win (in Normal, after the
+// A permanent golden: whole games of The Fate of Númenor in Campaign Mode played by the auto-player (test/scenarios/the-fate-of-numenor/game.ts), true solo and two-handed, through a win (in Normal and Easy, after the
 // first part, with damage traded for threat, with the Hard and the Expert Mode card, with Calphon and Spyglass on their Upgraded sides) and through a loss, on fixed seeds. It pins the path from
 // data/ through the Campaign Setup Checklist and buildStart, the scenario's records, the uncharted family (the Uncharted deck, flipping, exploring, the Shrine) and the reducer, so a change that
 // moves a game shows up as a diff here. Update the snapshot only when the change is meant.

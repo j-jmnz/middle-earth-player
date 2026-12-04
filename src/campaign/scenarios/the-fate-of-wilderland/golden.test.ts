@@ -9,7 +9,8 @@ import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 
 // A permanent golden: whole games of The Fate of Wilderland in Campaign Mode played by the auto-player (test/scenarios/the-fate-of-wilderland/game.ts) on fixed seeds, true solo and two-handed, through a win (in Normal and Easy, from a blank log and after
 // Journey Up the Anduin's through Mount Gundabad's real Resolutions, with the allies and Misplaced Trust or Urdug's Cunning in the pool, the treasures logged and Turayn's, Melanwar's, Isolde's and Beldis's lines written; the Choose windows answered each way, the attacks
-// made one at a time or together; every win destroys Urdug once The Heroes' Defense holds 5 resources for each player) and through two ways to lose (The Goblins' Assault holding 8 plus 8 progress for each player, every seat eliminated). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the Setup of the campaign card (a boon or treasure searched into the hand, Turayn's and Beldis's removals), the three stages and the reducer, so a change
+// made one at a time or together; every win destroys Urdug once The Heroes' Defense holds 5 resources for each player) and through each way to lose (The Goblins' Assault holding 8 plus 8 progress for each player, heroes too small to quest, heroes too brittle to
+// survive, every seat eliminated). It pins the path from data/ through the Campaign Setup Checklist and buildStart, the Setup of the campaign card (a boon or treasure searched into the hand, Turayn's and Beldis's removals), the three stages and the reducer, so a change
 // that moves a game shows up as a diff here. Update the snapshot only when the change is meant.
 const wonGoldens = () => WILDERLAND_GOLDENS.filter((golden) => golden.outcome === "won");
 const lostGoldens = () => WILDERLAND_GOLDENS.filter((golden) => golden.outcome === "lost");
@@ -72,14 +73,14 @@ describe("The Fate of Wilderland golden", () => {
     },
     checks({ game, world, opened }) {
       it("covers the wins and losses it names: seats, Easy, the earlier parts, every pool and line, every way to lose", () => {
-        expect(wonGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(3);
-        expect(wonGoldens().filter((golden) => golden.seatCount === 2).length).toBeGreaterThanOrEqual(3);
-        expect(wonGoldens().filter((golden) => golden.difficulty === "Easy").length).toBeGreaterThanOrEqual(2);
+        expect(wonGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(6);
+        expect(wonGoldens().filter((golden) => golden.seatCount === 2).length).toBeGreaterThanOrEqual(6);
+        expect(wonGoldens().filter((golden) => golden.difficulty === "Easy").length).toBeGreaterThanOrEqual(4);
         expect(wonGoldens().filter((golden) => golden.after).length).toBeGreaterThanOrEqual(4);
         for (const variant of ["pool", "cunning", "oath", "oathline", "beldis"] as const) expect(WILDERLAND_GOLDENS.some((golden) => golden.after && golden.variant === variant), variant).toBe(true);
-        expect(lostGoldens().length).toBeGreaterThanOrEqual(5);
-        expect(lostGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(2);
-        expect(lostGoldens().filter((golden) => golden.seatCount === 2).length).toBeGreaterThanOrEqual(3);
+        expect(lostGoldens().length).toBeGreaterThanOrEqual(10);
+        expect(lostGoldens().filter((golden) => golden.seatCount === 1).length).toBeGreaterThanOrEqual(5);
+        expect(lostGoldens().filter((golden) => golden.seatCount === 2).length).toBeGreaterThanOrEqual(5);
       });
 
       it("hands the log of the earlier parts to the game: the treasures, the pool and the lines reach the state", () => {
@@ -101,7 +102,7 @@ describe("The Fate of Wilderland golden", () => {
 
       it("loses on The Goblins' Assault in games where the enemies come too fast, and with nobody engaged", () => {
         const assault = lostGoldens().filter((golden) => golden.lossReason === "The Goblins' Assault");
-        expect(assault.length).toBeGreaterThanOrEqual(4);
+        expect(assault.length).toBeGreaterThanOrEqual(6);
         // The stage 3 loss: The Goblins' Assault holds 8 plus 8 progress for each player.
         for (const golden of assault) {
           expect(game(golden).state.cards[game(golden).state.questStage ?? ""]?.code, golden.name).toBe(CODES.stage3);
@@ -110,10 +111,14 @@ describe("The Fate of Wilderland golden", () => {
         for (const golden of assault.filter((item) => item.policy?.engage === false)) expect(game(golden).intents.some((intent) => intent.type === "Engage"), golden.name).toBe(false);
       });
 
-      it("loses with every seat eliminated", () => {
+      it("loses on threat, with every hero destroyed, and with every seat eliminated", () => {
         const lost = lostGoldens();
-        expect(lost.filter((golden) => golden.lossReason === "No seats remain").length).toBeGreaterThanOrEqual(1);
+        expect(lost.some((golden) => golden.decks === "weak")).toBe(true);
+        expect(lost.some((golden) => golden.decks === "brittle")).toBe(true);
+        expect(lost.filter((golden) => golden.lossReason === "No seats remain").length).toBeGreaterThanOrEqual(5);
         for (const golden of lost) expect(game(golden).state.stageCleared, golden.name).toBe(false);
+        // The weak heroes cannot quest: every seat is eliminated by its threat.
+        for (const golden of lost.filter((item) => item.decks === "weak")) expect(game(golden).steps.filter((step) => step.kind === "eliminate"), golden.name).toHaveLength(golden.seatCount);
       });
 
       it("destroys Urdug only after he resolved an attack, on a stage after the first", () => {

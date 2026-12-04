@@ -202,6 +202,6 @@ describe("Mount Gundabad in the ered-mithrin campaign", { timeout: 60_000 }, () 
     expect(gundabadChoices(GUNDABAD_GOLDENS.find((entry) => entry.variant === "oathline")!).length).toBeGreaterThanOrEqual(3);
     expect(gundabadChoices(GUNDABAD_GOLDENS.find((entry) => entry.variant === "beldis")!).length).toBeGreaterThanOrEqual(3);
     // A blank log asks only for the search for a unique boon ally, which the pool does not hold.
-    expect(gundabadSetupChoices(1, emptyLog(1))).toEqual([]);
+    expect(gundabadChoices(GUNDABAD_GOLDENS.find((entry) => !entry.after)!)).toEqual([]);
   });
 });

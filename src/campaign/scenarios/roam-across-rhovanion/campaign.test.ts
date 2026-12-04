@@ -168,7 +168,7 @@ describe("Roam Across Rhovanion in the ered-mithrin campaign", { timeout: 60_000
 
   it("writes Misplaced Trust or Urdug's Cunning, the copy of a location and the log to the campaign when won, unlocks Fire in the Night (coming soon), and writes nothing when lost", async () => {
     // Two-handed, after the earlier parts, 3 or more resources: a Misplaced Trust for each player joins the pool (after the starting hand), and a copy of each chosen location joins the pool's encounter cards.
-    const win = golden("two-handed, won, after the earlier parts, Tiny, Horn, Key");
+    const win = golden("two-handed, won, after the earlier parts, Horn, Tiny, Key");
     const state = goldenState("roam-across-rhovanion", win.name);
     const before = logBeforeGolden(win);
     const log = applyResolution(before, state.scenarioId, state, cards, NO_COPY_LIMITS);
@@ -211,6 +211,6 @@ describe("Roam Across Rhovanion in the ered-mithrin campaign", { timeout: 60_000
 
   it("the answers the Setup is asked match the goldens' log", () => {
     for (const item of RHOVANION_GOLDENS.filter((entry) => entry.after)) expect(() => rhovanionChoices(item), item.name).not.toThrow();
-    expect(rhovanionChoices({ ...RHOVANION_GOLDENS.find((entry) => entry.after)!, ally: "skip" })[0]).toBe("skip");
+    expect(rhovanionChoices(RHOVANION_GOLDENS.find((entry) => entry.ally === "skip")!)[0]).toBe("skip");
   });
 });
