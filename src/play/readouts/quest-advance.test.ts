@@ -12,9 +12,10 @@ import { reduce } from "../../rules/engine/reduce.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { cavesTable, loadCavesWorld, type CavesLayout, type CavesWorld } from "../../../test/scenarios/the-caves-of-nibin-dum/scene.ts";
 
-import { ledgerLine } from "../cards/ledger.ts";
-import { advancedTo, advanceWords, closeLatch, landedLatch, nextLatch, NO_ADVANCE, openAdvance, openingLatch, questView, stageAsks } from "./quest-advance.ts";
+import { ledgerLine, sideText } from "../cards/ledger.ts";
+import { advancedTo, advanceSides, advanceWords, closeLatch, landedLatch, nextLatch, NO_ADVANCE, openAdvance, openingLatch, questView, stageAsks } from "./quest-advance.ts";
 import type { TableMoment } from "../store/store.ts";
+import { topFrame } from "../../rules/windows/windows.ts";
 
 let world: CavesWorld;
 
@@ -59,6 +60,31 @@ describe("the quest advance screen", () => {
     let current = full.state;
     for (let guard = 0; guard < 12 && current.window?.kind === "choose"; guard += 1) current = expectOk(reduce(current, { type: "Choose", optionId: current.window.options[0] ?? "" }, made.ctx)).state;
     expect(stageAsks(current, stageId)).toBe(false);
+  });
+
+  it("opens on the side whose line asks while the stage's effect asks (41005:A:1), and on side B for a question of side B", () => {
+    const made = make({ seats: 2, stage: "41004", progress: 0, setAside: ["41027"], deck: ["41030", "41031"], discard: ["41031"] });
+    const full = progress(made.state, 8, made.ctx);
+    const advance = { seq: 4, stageId: full.state.questStage ?? "" };
+    expect(advanceSides(full.state, made.ctx, advance, sideText("41005", "A"))).toEqual({ sideA: sideText("41005", "A"), opensOn: "A" });
+    // The same question read as side B's (a stage whose side A holds only its Setup, 41004:B:1): side A must not stand beside it.
+    const frame = topFrame(full.state);
+    const effectId = frame?.data.kind === "effect" ? frame.data.effectId : "";
+    const sideB = { ...made.ctx, effects: made.ctx.effects.map((effect) => (effect.id === effectId ? { ...effect, lines: ["41005:B:1"] } : effect)) };
+    expect(advanceSides(full.state, sideB, advance, sideText("41005", "A")).opensOn).toBe("B");
+  });
+
+  it("opens on side A when its lines resolved in this moment: an advance or a new game, not a resumed table", () => {
+    const made = make({ seats: 1, stage: "41004", progress: 0, setAside: ["41027"], deck: ["41030", "41031"], discard: ["41031"] });
+    const stageId = made.state.questStage ?? "";
+    const text = sideText("41004", "A");
+    expect(text).not.toBeNull();
+    expect(advanceSides(made.state, made.ctx, { seq: 3, stageId }, text).opensOn).toBe("A");
+    expect(advanceSides({ ...made.state, round: 1 }, made.ctx, { seq: 0, stageId }, text).opensOn).toBe("A");
+    expect(advanceSides({ ...made.state, round: 1 }, made.ctx, { seq: 0, stageId }, text, true)).toEqual({ sideA: text, opensOn: "B" });
+    expect(advanceSides({ ...made.state, round: 4 }, made.ctx, { seq: 0, stageId }, text).opensOn).toBe("B");
+    // No side A lines: nothing offered.
+    expect(advanceSides(made.state, made.ctx, { seq: 3, stageId }, null)).toEqual({ sideA: null, opensOn: "B" });
   });
 
   it("names the stage by its place and side, and how it is completed", () => {

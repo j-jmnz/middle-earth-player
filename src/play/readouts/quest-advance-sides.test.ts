@@ -11,7 +11,7 @@ import { DIVIDED, GREAT_RIVER, loadBreakingWorld, makeBreaking, type BreakingWor
 
 import { sideText } from "../cards/ledger.ts";
 import { flagWords } from "../words/table-flags.ts";
-import { advancedTo, hasSideA, openingSide, questView, revealedBy, revealLines } from "./quest-advance.ts";
+import { advancedTo, hasSideA, questView, revealedBy, revealLines } from "./quest-advance.ts";
 
 let world: BreakingWorld;
 
@@ -29,16 +29,11 @@ function advanceToDivided() {
 }
 
 describe("the stage's two sides on the quest advance screen", () => {
-  it("offers side A when the stage lies on side B and side A has printed lines, and opens on it while motion is on", () => {
+  it("offers side A when the stage lies on side B and side A has printed lines", () => {
     expect(hasSideA("B", sideText(DIVIDED, "A"))).toBe(true);
     // A stage shown on side A already (the Stormcaller's C side reads "up"), or a side A with no printed line, offers nothing more.
     expect(hasSideA("up", sideText(DIVIDED, "A"))).toBe(false);
     expect(hasSideA("B", null)).toBe(false);
-    expect(openingSide(true, 1)).toBe("A");
-    expect(openingSide(true, 0.6)).toBe("A");
-    // Under reduced motion the screen opens on side B; the side switch reads side A.
-    expect(openingSide(true, 0)).toBe("B");
-    expect(openingSide(false, 1)).toBe("B");
   });
 
   it("lists what stage 2A's When Revealed did: the flags it set and the cards it removed from the game", () => {
@@ -47,25 +42,30 @@ describe("the stage's two sides on the quest advance screen", () => {
     expect(after.cards[stage]?.code).toBe(DIVIDED);
     const advance = advancedTo({ seq: 7, kind: "sent", before: table.state, after, steps }, questView(after));
     expect(advance?.stageId).toBe(stage);
-    expect(advance?.revealed?.flags).toEqual(expect.arrayContaining(["Skips the travel phase this round", "Sets each enemy's engagement cost to 0"]));
+    expect(advance?.revealed?.flags).toEqual(expect.arrayContaining(["Skip the travel phase this round", "Reduce each enemy's engagement cost to 0"]));
     expect(advance?.revealed?.removed).toEqual(expect.arrayContaining([table.frodo, table.ring]));
     const names: Record<string, string> = { [table.frodo]: "Frodo Baggins", [table.ring ?? ""]: "The One Ring" };
     const lines = revealLines(advance?.revealed ?? { flags: [], removed: [] }, (id) => names[id] ?? id);
     expect(lines.at(-1)).toMatch(/^Removes (Frodo Baggins and The One Ring|The One Ring and Frodo Baggins) from the game$/);
   });
 
-  it("lists nothing for a stage whose reveal set no flag and removed no card", () => {
-    const { table } = advanceToDivided();
-    expect(revealedBy(table.state, table.state, table.state.questStage ?? "")).toBeNull();
+  it("lists nothing when no When Revealed of the stage resolved in the intent", () => {
+    const { table, after, steps } = advanceToDivided();
+    const stage = after.questStage ?? "";
     expect(table.state.cards[table.state.questStage ?? ""]?.code).toBe(GREAT_RIVER);
+    // The same two states with the reveal's own steps left out: the removals and the flags are not told as the reveal's.
+    const unrevealed = steps.filter((step) => !(step.kind === "push" && step.frame === "whenRevealed" && step.cardId === stage));
+    expect(revealedBy(table.state, after, unrevealed, stage)).toBeNull();
+    expect(revealedBy(table.state, after, steps, stage)).not.toBeNull();
   });
 });
 
 describe("the table flags in words", () => {
-  it("names a skipped phase, with this round only when the flag ends with the round", () => {
-    expect(flagWords({ stat: "skipTravel", until: "endOfRound" })).toBe("Skips the travel phase this round");
-    expect(flagWords({ stat: "skipCombat", until: "whileSourceInPlay" })).toBe("Skips the combat phase");
-    expect(flagWords({ stat: "engagementCostZero", until: "endOfRound" })).toBe("Sets each enemy's engagement cost to 0");
+  it("words each flag as the card does, with this round only when a phase skip ends with the round", () => {
+    expect(flagWords({ stat: "skipTravel", until: "endOfRound" })).toBe("Skip the travel phase this round");
+    expect(flagWords({ stat: "skipCombat", until: "whileSourceInPlay" })).toBe("Skip the combat phase");
+    expect(flagWords({ stat: "skipDraw", until: "endOfRound" })).toBe("Skip the draw cards step");
+    expect(flagWords({ stat: "engagementCostZero", until: "endOfRound" })).toBe("Reduce each enemy's engagement cost to 0");
     expect(flagWords({ stat: "archeryBonus", until: "endOfRound" })).toBeNull();
   });
 });

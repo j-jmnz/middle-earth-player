@@ -40,6 +40,7 @@ import { heatVerbWords } from "./scenarios/haradrim/heat.ts";
 import { orcsVerbWords } from "./scenarios/haradrim/orcs-table.ts";
 import { heathWords } from "./scenarios/heath.ts";
 import type { ChoiceNames } from "./choice.ts";
+import { FLAG_PHRASES } from "./table-flags.ts";
 
 export const PICK_NOUNS: Readonly<Record<string, string>> = { hero: "hero", ally: "ally", attachment: "attachment", enemy: "enemy", character: "character", location: "location", player: "player", objective: "objective" };
 
@@ -188,9 +189,9 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
         const until = instruction.until === "endOfPhase" ? " until the end of the phase" : instruction.until === "endOfRound" ? " until the end of the round" : "";
         return `${refWords(instruction.target === "picked" || instruction.target == null ? undefined : instruction.target)} gains a ${capital(icon)} icon${until}`;
       }
-      if (instruction.stat === "skipPlanning") return "skip the planning phase";
-      if (instruction.stat === "noCollect") return "collect no resources this round";
-      if (instruction.stat === "skipDraw") return "skip the draw cards step";
+      // A table flag with words of its own ("skip the planning phase"), shared with the quest advance screen (table-flags.ts).
+      const flagged = FLAG_PHRASES[instruction.stat];
+      if (flagged) return flagged;
       const flag = cavesFlagWords(instruction);
       if (flag) return flag;
       const stat = STAT_WORDS[instruction.stat] ?? instruction.stat;

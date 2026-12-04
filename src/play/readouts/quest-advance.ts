@@ -28,6 +28,9 @@ import { stageAdvanceWords } from "./hobbit/roast-mutton.ts";
 import type { TableMoment } from "../store/store.ts";
 import { backDetail, backEyebrow, backFrom } from "./quest-reset.ts";
 import { flagWords } from "../words/table-flags.ts";
+import { listAnd } from "../words/list.ts";
+import type { EngineStep } from "../../rules/core/intents.ts";
+import { effectById } from "../../rules/windows/listen.ts";
 
 /**
  * The accepted intent (`seq`, its moment) that advanced the quest, and the stage it reached. The table's opening is seq 0. `also`: the other stages the same
@@ -101,7 +104,7 @@ export function advancedTo(moment: TableMoment | null, game: Pick<QuestView, "qu
   // The quest went back to the stage it reached (a reset of the quest deck, readouts/quest-reset.ts).
   const reachedAt = moment.steps.findLastIndex((step) => step.kind === "advance" && step.cardId === reached);
   const from = backFrom(moment.before, moment.after, moment.steps, reachedAt);
-  const revealed = revealedBy(moment.before, moment.after, reached);
+  const revealed = revealedBy(moment.before, moment.after, moment.steps, reached);
   return { seq: moment.seq, stageId: reached, ...(also.length > 0 ? { also } : {}), ...(from != null ? { back: { from } } : {}), ...(revealed ? { revealed } : {}) };
 }
 
@@ -251,17 +254,36 @@ export function hasSideA(face: CardFace, sideAText: string | null): boolean {
   return face === "B" && sideAText != null;
 }
 
-/** The side the screen opens on: A when it offers side A and motion is on; under reduced motion B, with the side switch to read A. */
-export function openingSide(offersA: boolean, motionScale: number): Side {
-  return offersA && motionScale > 0 ? "A" : "B";
+// The side of the card whose effect is asking now (its record's first printed line, "41004:B:1"), or null when no effect of a card asks.
+function askingSide(game: ScenarioState, ctx: Pick<ReduceContext, "effects">): Side | null {
+  const frame = topFrame(game);
+  const effect = frame?.data.kind === "effect" ? effectById(ctx, frame.data.effectId) : undefined;
+  const side = effect?.lines[0]?.split(":")[1];
+  return side === "A" || side === "B" ? side : null;
 }
 
 /**
- * What the intent that advanced to `stageId` did as the stage was revealed, read from its two states: each table flag the stage set
- * (`sourceId` the stage, no constant; a flag with no words is left out, table-flags.ts) and each card that went out of the game. A card removed in that intent
- * is listed whatever removed it: the engine keeps no cause on the move, and the reveal is what the intent resolved last. Null when it did neither.
+ * The stage's sides on the screen: side A's printed lines when side A is offered (`hasSideA`; `sideAText` from the ledger), else null, and the side it opens on. While the stage's own
+ * effect asks, the side whose line asks (a stage 1A's Setup must not stand beside side B's When Revealed question). Otherwise side A when its lines
+ * resolved in this moment: an intent revealed the stage, or a new game opens on its first stage (round 1, nothing played: the Setup just ran); a resumed
+ * table opens on side B, with the switch to read side A. Motion only changes how the card turns, never which side is shown first.
  */
-export function revealedBy(before: ScenarioState, after: ScenarioState, stageId: string): Revealed | null {
+export function advanceSides(game: ScenarioState, ctx: Pick<ReduceContext, "effects">, advance: QuestAdvance, sideAText: string | null, resumed?: boolean): { sideA: string | null; opensOn: Side } {
+  const card = game.cards[advance.stageId];
+  if (card == null || !hasSideA(advanceFace(game, card), sideAText)) return { sideA: null, opensOn: "B" };
+  if (stageAsks(game, advance.stageId)) return { sideA: sideAText, opensOn: askingSide(game, ctx) ?? "B" };
+  const fresh = !isOpening(advance) || (game.round <= 1 && !resumed);
+  return { sideA: sideAText, opensOn: fresh ? "A" : "B" };
+}
+
+/**
+ * What the intent that advanced to `stageId` did as the stage was revealed, read from its two states, when the stage's When Revealed resolved in it (a
+ * `push` step of its frame): each table flag the stage set (`sourceId` the stage, no constant; a flag with no words is left out, table-flags.ts) and each card
+ * that went out of the game. The engine keeps no cause on a card's move, so a card removed in that intent is listed whatever removed it; the reveal is
+ * what the intent resolved last. Null when it did neither.
+ */
+export function revealedBy(before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[], stageId: string): Revealed | null {
+  if (!steps.some((step) => step.kind === "push" && step.frame === "whenRevealed" && step.cardId === stageId)) return null;
   // A flag the reveal set: on the table, from the stage, not there before, and not a constant of the stage's side B (`origin`, which syncConstants rebuilds).
   const key = (modifier: Modifier) => `${modifier.stat}|${modifier.until}|${modifier.amount}`;
   const had = new Set(before.modifiers.filter((modifier) => modifier.sourceId === stageId).map(key));
@@ -273,7 +295,6 @@ export function revealedBy(before: ScenarioState, after: ScenarioState, stageId:
 
 /** The lines the screen lists under "When revealed": the flags, then one line for the cards removed ("Removes Frodo Baggins and The One Ring from the game"). */
 export function revealLines(revealed: Revealed, nameOf: (cardId: string) => string): string[] {
-  const names = revealed.removed.map(nameOf);
-  const removed = names.length === 0 ? [] : [`Removes ${names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`} from the game`];
+  const removed = revealed.removed.length === 0 ? [] : [`Removes ${listAnd(revealed.removed.map(nameOf))} from the game`];
   return [...revealed.flags, ...removed];
 }

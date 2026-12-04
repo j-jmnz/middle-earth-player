@@ -7,7 +7,8 @@
 // A stage whose side A has printed lines opens on side A and turns to side B on a tap, and a switch shows either side (quest-advance.ts).
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CardImage } from "../../ui/card-image.tsx";
@@ -28,12 +29,14 @@ import type { TableChoice } from "../choice/use-table-choice.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
-import { openingSide, type Side } from "./quest-advance.ts";
+import { announce } from "../../ui/announce.ts";
+import type { Side } from "./quest-advance.ts";
 
 const SCRIM = 0.9;
 
 const SIDES: readonly Side[] = ["A", "B"];
 const SIDE_WORDS: Record<Side, string> = { A: "Side A", B: "Side B" };
+const TURN_HINT = "Shows side B, the side the stage is played on";
 
 // Under options that are cards: a tap picks one and shows it large; a long press opens it in the card preview (Right-click on the web, click-words.ts).
 const READ_HINT = "Tap a card to choose it and see it large. Hold a card to read it.";
@@ -46,6 +49,7 @@ const MENU_CLEAR = MENU_BUTTON + 2 * BAR_PAD - 16;
 export function QuestAdvanceView({
   card,
   sideA,
+  opensOn,
   revealed,
   words,
   button,
@@ -59,6 +63,8 @@ export function QuestAdvanceView({
   card: PreviewCard;
   // The stage's side A when the screen offers it (quest-advance.ts hasSideA): the screen opens on it and turns to `card`, its side B.
   sideA: PreviewCard | null;
+  // The side the screen opens on (quest-advance.ts advanceSides): A when side A's lines resolved in this moment or its effect asks.
+  opensOn: Side;
   // What the stage's reveal did that no card shows, a line each (quest-advance.ts revealLines).
   revealed: readonly string[];
   words: { eyebrow: string | null; title: string; detail: string | null; also: readonly string[] };
@@ -80,8 +86,11 @@ export function QuestAdvanceView({
   const t = useTableTokens();
   const s = useUiScale();
   const progress = useSharedValue(scale === 0 ? 1 : 0);
-  // The side on screen, and the turn between the sides: 0 on side A, 1 on side B.
-  const [side, setSide] = useState<Side>(() => openingSide(sideA != null, scale));
+  // The side on screen, and the turn between the sides: 0 on side A, 1 on side B. `turned`: side B has been shown once (Turn to side B is offered
+  // only before); `settled`: the turn has ended, so the primary that replaced Turn to side B does not take a second tap meant for the turn.
+  const [side, setSide] = useState<Side>(sideA != null ? opensOn : "B");
+  const [turned, setTurned] = useState(side === "B");
+  const [settled, setSettled] = useState(true);
   const turn = useSharedValue(side === "A" ? 0 : 1);
   const wide = screen.width > screen.height;
   // On a short wide screen (a phone on its side) the rows are dense (one line each), so four fit with the answer; the question's own sentence stays above them, where the choice is read.
@@ -101,7 +110,15 @@ export function QuestAdvanceView({
   }, [progress, scale]);
   useEffect(() => {
     const to = side === "A" ? 0 : 1;
-    turn.set(scale === 0 ? to : withTiming(to, timing(MOTION.stageTurn, scale)));
+    if (scale === 0) turn.set(to);
+    else {
+      turn.set(
+        withTiming(to, timing(MOTION.stageTurn, scale), (finished) => {
+          if (finished) scheduleOnRN(setSettled, true);
+        }),
+      );
+    }
+    return () => cancelAnimation(turn);
   }, [side, scale, turn]);
   // Side A narrows to nothing over the first half of the turn and side B widens over the second.
   const sideAStyle = useAnimatedStyle(() => {
@@ -112,7 +129,15 @@ export function QuestAdvanceView({
     const across = -Math.cos(Math.PI * turn.get());
     return { opacity: across > 0 ? 1 : 0, transform: [{ scaleX: Math.max(0.001, across) }] };
   });
-  const turning = sideA != null && side === "A" && !asks;
+  // Turn to side B stands in the primary's place until side B was shown once; the side switch only changes the side.
+  const turning = sideA != null && !turned && !asks;
+  const turnOver = () => {
+    setSettled(scale === 0);
+    setSide("B");
+    setTurned(true);
+    announce("Side B");
+  };
+  const ignore = () => undefined;
   // Both sides are drawn while the stage itself is shown (not a picked option's card).
   const sides = sideA != null && shown === card ? sideA : null;
   const corner = cardCorner(inner.width, inner.height);
@@ -144,10 +169,10 @@ export function QuestAdvanceView({
             {sides ? (
               <>
                 {/* Each side is its own card, its paper with it when it has no picture, so the whole card narrows as it turns. */}
-                <Animated.View testID="quest-advance-side-a-card" importantForAccessibility={side === "A" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "A"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: sides.source ? "transparent" : t.paper }, sideAStyle]}>
+                <Animated.View testID="quest-advance-side-a-card" importantForAccessibility={side === "A" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "A"} aria-hidden={side !== "A"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: sides.source ? "transparent" : t.paper }, sideAStyle]}>
                   <PreviewPicture card={sides} width={inner.width} height={inner.height} imageKey={`${sides.code}:A`} />
                 </Animated.View>
-                <Animated.View testID="quest-advance-side-b-card" importantForAccessibility={side === "B" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "B"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: card.source ? "transparent" : t.paper }, sideBStyle]}>
+                <Animated.View testID="quest-advance-side-b-card" importantForAccessibility={side === "B" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "B"} aria-hidden={side !== "B"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: card.source ? "transparent" : t.paper }, sideBStyle]}>
                   <PreviewPicture card={card} width={inner.width} height={inner.height} imageKey={`${card.code}:B`} />
                 </Animated.View>
               </>
@@ -169,7 +194,8 @@ export function QuestAdvanceView({
               {words.title}
             </Text>
           </View>
-          {words.detail && !(asks && short && bare) ? (
+          {/* The detail is side B's rule (its quest points, what holds it), so it waits until side B was shown. */}
+          {words.detail && !(asks && short && bare) && (turned || side === "B") ? (
             <Text testID="quest-advance-detail" className="mt-1 text-label text-muted">
               {words.detail}
             </Text>
@@ -230,11 +256,13 @@ export function QuestAdvanceView({
             </View>
           ) : (
             <View className="mt-4">
-              {turning ? (
-                <PrimaryButton label="Turn to side B" testID="quest-advance-turn" accessibilityHint="Shows side B, the side the stage is played on" onPress={() => setSide("B")} />
-              ) : (
-                <PrimaryButton label={button.label} testID="quest-advance-progress" accessibilityHint={button.hint} onPress={onProgress} />
-              )}
+              {/* One button, so focus stays on it when Turn to side B becomes Begin, Continue or Progress; a tap during the turn does nothing. */}
+              <PrimaryButton
+                label={turning ? "Turn to side B" : button.label}
+                testID={turning ? "quest-advance-turn" : "quest-advance-progress"}
+                accessibilityHint={turning ? TURN_HINT : button.hint}
+                onPress={turning ? turnOver : settled ? onProgress : ignore}
+              />
             </View>
           )}
         </View>

@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import type { EngineStep } from "../../rules/core/intents.ts";
-import type { ScenarioState } from "../../rules/core/state.ts";
+import type { Modifier, ScenarioState } from "../../rules/core/state.ts";
 import { expectOk } from "../../rules/core/test-fixture.ts";
 import { settle } from "../../rules/engine/machine.ts";
 import { reduce } from "../../rules/engine/reduce.ts";
@@ -24,12 +24,13 @@ beforeAll(async () => {
 // Stage 1B filled by questing (stage 2A's When Revealed resolves), then Pass until the quest phase ends: the move that leaves it, and its two states.
 function leaveQuestAtDivided() {
   const table = makeBreaking(world, { stage: 1, progress: 0 });
+  const start = table.state;
   const steps: EngineStep[] = [];
   const placed = runInstruction({ ...table.state, window: null }, { verb: "ProgressQuest", amount: 30 }, { seat: 0, sourceId: table.state.questStage }, table.ctx, steps);
   let before: ScenarioState = settle(syncConstants(placed, table.ctx), table.ctx, steps);
   for (let guard = 0; guard < 12; guard += 1) {
     const result = expectOk(reduce(before, { type: "Pass" }, table.ctx));
-    if (result.state.phase !== "Quest") return { table, before, after: result.state, steps: result.steps };
+    if (result.state.phase !== "Quest") return { table, start, before, after: result.state, steps: result.steps };
     before = result.state;
   }
   throw new Error("The quest phase did not end");
@@ -49,6 +50,12 @@ describe("a phase a card skipped, on the banner", () => {
     expect(lines).toContain("The Company Divided skips it this round");
   });
 
+  it("tells the skip when the same move reveals stage 2A and passes the travel phase, and not the encounter skip of stage 1B, which the move takes away", () => {
+    const { start, after } = leaveQuestAtDivided();
+    expect(start.modifiers.some((modifier) => modifier.stat === "skipTravel")).toBe(false);
+    expect(skippedBy(start, after).map((one) => one.phase)).toEqual(["Travel"]);
+  });
+
   it("tells nothing for a move that stays in its phase or goes back", () => {
     const { before, after } = leaveQuestAtDivided();
     expect(skippedBy(before, before)).toEqual([]);
@@ -57,9 +64,13 @@ describe("a phase a card skipped, on the banner", () => {
 
   it("reads the next round's phases with that round's flags", () => {
     const { before } = leaveQuestAtDivided();
-    // From the refresh phase into the next round's planning phase: the resource phase is not skipped, and the old round's flag says nothing of the new round.
+    const skipPlanning: Modifier = { instanceId: "table", sourceId: "table", stat: "skipPlanning", amount: 1, until: "endOfRound" };
+    // From the refresh phase into the next round's quest phase: the old round's travel skip says nothing of the new round.
     const refresh = { ...before, phase: "Refresh" as const };
-    const planning = { ...before, phase: "Planning" as const, round: before.round + 1, modifiers: [] };
-    expect(skippedBy(refresh, planning)).toEqual([]);
+    const quest = { ...before, phase: "Quest" as const, round: before.round + 1, modifiers: [] };
+    expect(skippedBy(refresh, quest)).toEqual([]);
+    // A planning skip in force in the new round is told, from the state after the move.
+    expect(skippedBy(refresh, { ...quest, modifiers: [skipPlanning] }).map((one) => one.phase)).toEqual(["Planning"]);
+    expect(skipWords(skippedBy(refresh, { ...quest, modifiers: [skipPlanning] })[0]!, (id) => id).line).toBe("A card effect skips it this round");
   });
 });
