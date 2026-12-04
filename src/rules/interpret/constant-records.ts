@@ -4,7 +4,7 @@ import { codesWhere } from "../../catalog/effect-index.ts";
 import { holds } from "./conditions.ts";
 import { textBlank } from "../families/attachments/hold.ts";
 import { sideOf } from "../families/breaking/areas.ts";
-import { effectsOfCard } from "../families/misc/text.ts";
+import { effectsOfCard, mayHaveTiming, timingCodes } from "../families/misc/text.ts";
 import type { ReduceContext } from "./interpret.ts";
 import type { CardInstance, ScenarioState } from "../core/state.ts";
 import { inPlay } from "../core/state.ts";
@@ -90,11 +90,10 @@ function sourcesOf(state: ScenarioState): readonly CardInstance[] {
 
 function scanConstants(state: ScenarioState, ctx: ReduceContext): readonly ConstantInstruction[] {
   const found: ConstantInstruction[] = [];
-  // The codes with a constant record: a card of another code that lends nothing (no attachment) has none to read, so the checks below are skipped for it.
-  const constantCodes = codesWhere(ctx.effects, "timing:constant", (effect) => effect.timing === "constant");
-  const sources = sourcesOf(state);
-  for (const source of sources) {
-    if (source.attachments.length === 0 && !constantCodes.has(source.code)) continue;
+  const constants = timingCodes(ctx, "constant");
+  for (const source of sourcesOf(state)) {
+    // A card with no constant record of its own and no attachment to lend one has none to read, so the checks below are skipped for it.
+    if (!mayHaveTiming(constants, source)) continue;
     // A card whose printed text box is blank has no constant abilities (rr.blank).
     if (textBlank(state, source.id, ctx.cards)) continue;
     // A card in the staging area of a parked stage has no player at it (isolated areas): its constants hold for nobody.

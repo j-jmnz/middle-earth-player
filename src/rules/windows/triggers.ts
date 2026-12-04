@@ -6,7 +6,7 @@ import { timeAtRefreshEnd } from "../families/angmar/time.ts";
 
 import { holds } from "../interpret/conditions.ts";
 import { aboutCard, effectById, hears, hearsFromAnywhere } from "./listen.ts";
-import { effectsOfCard } from "../families/misc/text.ts";
+import { effectsOfCard, mayHaveTiming, timingCodes } from "../families/misc/text.ts";
 import { isPlayerType, printedOf } from "../core/printed.ts";
 import { syncConstants } from "../interpret/constants.ts";
 import { pushDue } from "./delayed.ts";
@@ -41,7 +41,9 @@ function hearsFromSetAside(instance: CardInstance, event: GameEvent): boolean {
 
 function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, timing: "forced" | "triggered"): Found[] {
   const found: Found[] = [];
+  const timed = timingCodes(ctx, timing);
   for (const instance of Object.values(state.cards)) {
+    if (!mayHaveTiming(timed, instance)) continue;
     // "After this location leaves play" (141045:A:2, 141049:A:2) is heard by the card that left: an ability that requires
     // its card to be out of play resolves from there (rr.in-play-and-out-of-play).
     const leftItself = event.trigger === "leftPlay" && event.cardId === instance.id;

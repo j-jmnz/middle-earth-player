@@ -2,7 +2,7 @@ import type { Effect } from "../../catalog/boundary.ts";
 
 import { applyCancel, cancelIntents, cancelReason } from "../windows/cancel.ts";
 import { holds } from "../interpret/conditions.ts";
-import { effectsOfCard } from "../families/misc/text.ts";
+import { effectsOfCard, mayHaveTiming, timingCodes } from "../families/misc/text.ts";
 import { effectCause, inCause } from "../core/cause.ts";
 import { pushEffectFrame } from "../interpret/effect-frames.ts";
 import type { EngineStep, LegalIntent, PlayerIntent } from "../core/intents.ts";
@@ -63,7 +63,9 @@ export function triggerIntents(state: ScenarioState, ctx: ReduceContext): LegalI
   if (state.window?.kind === "response") return responseIntents(state, ctx);
   if (!inTriggerWindow(state)) return [];
   const intents: LegalIntent[] = [];
+  const actions = timingCodes(ctx, "action");
   for (const instance of Object.values(state.cards)) {
+    if (!mayHaveTiming(actions, instance)) continue;
     for (const effect of effectsOfCard(state, ctx, instance)) {
       if (effect.timing !== "action" || actionEffect(state, ctx, instance.id, effect.id) !== effect) continue;
       if (usable(state, effect, instance.id, state.activeSeat, ctx)) intents.push({ type: "Trigger", cardId: instance.id, effectId: effect.id });

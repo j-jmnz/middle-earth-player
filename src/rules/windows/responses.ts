@@ -8,7 +8,7 @@ import { traitUncancelable } from "../families/nightmare/uncancelable.ts";
 import { whenRevealedUncancelable } from "../families/wilderland/heath.ts";
 import { cancelNotAllowed } from "../families/nightmare/index.ts";
 import { aboutCard, answeringController, answeringSeat, effectById, hears, hearsFromAnywhere } from "./listen.ts";
-import { effectsOfCard } from "../families/misc/text.ts";
+import { effectsOfCard, mayHaveTiming, timingCodes } from "../families/misc/text.ts";
 import { playableFromDeck } from "../player/deck-play.ts";
 import { effectCause } from "../core/cause.ts";
 import { withPlayed } from "../core/played.ts";
@@ -75,8 +75,9 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, onl
   const offers: ResponseOffer[] = [];
   const order = livingSeats(state);
   // Only the cards with a Response to this trigger are sorted and looked at.
+  const responders = timingCodes(ctx, "response");
   const cards = Object.values(state.cards)
-    .filter((instance) => effectsOfCard(state, ctx, instance).some((effect) => effect.timing === "response" && triggerHears(effect.trigger, event.trigger)))
+    .filter((instance) => mayHaveTiming(responders, instance) && effectsOfCard(state, ctx, instance).some((effect) => effect.timing === "response" && triggerHears(effect.trigger, event.trigger)))
     .sort((left, right) => left.enteredPlay - right.enteredPlay || left.id.localeCompare(right.id, undefined, { numeric: true }));
   for (const instance of cards) {
     // An event about one card is heard by that card even after it has left play.
