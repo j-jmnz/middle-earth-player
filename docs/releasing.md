@@ -70,6 +70,8 @@ Each build restores what an earlier run built, so most releases compile only wha
 | `pods-` | `ios` | lockfile | The CocoaPods download cache and React Native's prebuilt core, dependencies and Hermes. |
 | `metro-android-`, `metro-ios-` | `android`, `ios` | lockfile, `babel.config.js`, `metro.config.js`, commit | The Metro transforms the last build used. `.github/actions/metro-cache` names the key, restores the entry under the runner's temp folder and sets `EXPO_METRO_CACHE_RESTORE_DIR` and `EXPO_METRO_CACHE_OUTPUT_DIR` (read by `@expo/metro-config`); the job saves the output folder after its bundle. |
 
+`test.yml` keeps one more, outside the release families above: `test-green-<hash>`, a stamp of the game test files that passed with every input they read unchanged (`scripts/tools/test-green.ts`). A push to `main` whose `test` job passed saves it under the hash of that commit; a pull request restores the entry for its own hash, never saves one, and leaves out the game files the stamp lists. Pushes to `main` and `release/**` and the release workflow's call play every game file. `prune-caches.sh` leaves the key alone, and GitHub drops an entry unused for 7 days.
+
 The Android build prints ccache's hit rate after it compiles, the iOS build the size of its compilation cache. A release from `main` reads only `main`'s entries; a dry run from another branch can read them but writes its own. The caches share the repository's 10 GB, and GitHub drops the least recently used entry beyond it, and any entry unused for 7 days.
 
 Stale entries are deleted as they are replaced:
