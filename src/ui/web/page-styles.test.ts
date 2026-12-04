@@ -36,7 +36,7 @@ describe("pageCss", () => {
     expect(view).toContain("zIndex: isFocused ? 0 : -1");
   });
 
-  it("adds the web app's touch rules only for the web app", () => {
+  it("adds the touch rules only when asked (the web app and the desktop)", () => {
     expect(pageCss(1)).not.toContain("overscroll-behavior");
     const css = pageCss(1, true);
     expect(css).toContain("html, body { overscroll-behavior: none; }");

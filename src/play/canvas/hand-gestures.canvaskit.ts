@@ -5,7 +5,8 @@
 //   - a pointer resting over the hand raises and spreads it as the scrub does and lifts the card under it, with no haptic (hand-hover.ts); the hand stays risen only
 //     while the pointer is inside it as drawn, and after a press it does not rise again until the pointer has left the hand (its strip and its cards);
 //   - the wheel over the open hand steps the lifted card (hand-hover.ts);
-//   - a right click opens the preview the hold opens (a pile opens its list, as the hold does); the browser's own menu is off for it;
+//   - a right click opens the preview the hold opens (a pile opens its list, as the hold does); the browser's own menu is off for it, and a finger's long press,
+//     which Chromium also sends as a `contextmenu`, does nothing more than the hold did (web/touch-press.ts);
 //   - the keys (web/hand-keys.ts): Left and Right raise the hand as the hover does and lift the next card along, Enter does what a click on the lifted card does, Up
 //     shows it large, and Down or Escape lowers the hand.
 // They read the page's own pointer events, not a gesture: a gesture composed beside the phone's race would make its drag, scrub, hold and tap run together, and a
@@ -22,6 +23,7 @@ import { SCRUB_SLOP } from "./hand-scrub.ts";
 import { useTableGestures as usePhoneGestures, type Scrub } from "./hand-gestures.native";
 import { hitSlot } from "../layout/hits.ts";
 import { arrowLift, registerHand, type HandAct } from "./web/hand-keys.ts";
+import { menuByTouch } from "./web/touch-press.ts";
 import { timing } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 
@@ -58,6 +60,8 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
   // The hand is open because of a key: Enter, Up, Down and Escape act on it only then (web/hand-keys.ts).
   const keyed = useSharedValue(false);
   const pressed = useRef<Press | null>(null);
+  // The type of the last press on the page, for a `contextmenu` that does not say its own (web/touch-press.ts).
+  const lastPress = useRef("");
   const { width: canvasWidth, height: canvasHeight } = canvas;
 
   // The card under the pointer lifts over the lift token (at once under reduced motion); the one it left settles back over the same.
@@ -168,6 +172,7 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
     // A press on the risen hand is a press on the card drawn under the pointer; any other press closes the hand and goes on to the phone's gesture. A playing
     // spotlight's skip is a press too, so it is left alone.
     const down = (event: PointerEvent) => {
+      if (event.isTrusted) lastPress.current = event.pointerType;
       if (!event.isTrusted || event.button !== 0) return;
       const place = onTable(event, here);
       // A press on the hand (its strip, its cards or the risen hand) holds the hand down until the pointer has left it (a press elsewhere leaves nothing to wait for).
@@ -211,12 +216,13 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
       if (steps !== 0 && next !== index.get()) lifting(next);
     };
     // A right click: the card the open hand has lifted when the pointer is on the risen hand, else what is under the pointer on the table (a face-up, held or dead
-    // card the hold would open; a facedown card under a location opens the location; a pile opens its list). Not while a spotlight plays, whose skip is a left press. The page's own menu is off over the table.
+    // card the hold would open; a facedown card under a location opens the location; a pile opens its list). Not while a spotlight plays, whose skip is a left press, and not
+    // for a finger's long press, whose hold the phone's gesture has already answered. The page's own menu is off over the table.
     const context = (event: MouseEvent) => {
       const at = onTable(event, here);
       if (!at) return;
       event.preventDefault();
-      if (live.get()) return;
+      if (live.get() || menuByTouch(event, lastPress.current)) return;
       const under = open.get() ? spread.ids[hoverCard(spread, layout.slots, at.x, at.y, true, index.get())] : undefined;
       if (under !== undefined) {
         onPreview(under);
