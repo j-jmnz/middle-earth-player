@@ -8,7 +8,7 @@ import { keyAction, type KeyInput } from "../key-shortcuts.ts";
 
 // What a key does to the drawn hand (play/canvas/web/hand-keys.ts runs it).
 export type HandAct = "prev" | "next" | "play" | "look" | "close";
-export type TableKey = { kind: "escape" } | { kind: "undo" } | { kind: "primary" } | { kind: "button"; index: number } | { kind: "help" } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
+export type TableKey = { kind: "escape" } | { kind: "undo" } | { kind: "unlook" } | { kind: "primary" } | { kind: "button"; index: number } | { kind: "help" } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
 
 // While a key holds the hand open: the keys that act on its raised card or lower it.
 const HAND_OPEN: Readonly<Record<string, HandAct>> = { Enter: "play", ArrowUp: "look", ArrowDown: "close", Escape: "close" };
@@ -16,8 +16,11 @@ const HAND_OPEN: Readonly<Record<string, HandAct>> = { Enter: "play", ArrowUp: "
 // The dock has at most this many keyed answers besides the primary: the keys 1 to 9.
 export const BUTTON_KEYS = 9;
 
-/** What a key does at the table: null when it is not a shortcut, is held (a repeat; an arrow may be held to run along the hand), or the shortcuts are off. */
-export function tableKey(event: KeyInput, shortcuts: boolean, handKeyed = false, enterConfirms = false): TableKey | null {
+/**
+ * What a key does at the table: null when it is not a shortcut, is held (a repeat; Left and Right may be held to run along the hand), or the shortcuts are off.
+ * `handKeyed` is a hand a key holds open, `handOpen` a hand open at all (a key or the pointer).
+ */
+export function tableKey(event: KeyInput, shortcuts: boolean, handKeyed = false, enterConfirms = false, handOpen = false): TableKey | null {
   const plain = event.ctrlKey !== true && event.metaKey !== true && event.altKey !== true && event.shiftKey !== true;
   if (shortcuts && plain) {
     if (event.key === "Enter" && enterConfirms && !handKeyed && event.repeat !== true) return { kind: "confirm" };
@@ -25,6 +28,10 @@ export function tableKey(event: KeyInput, shortcuts: boolean, handKeyed = false,
     if (event.key === "ArrowRight") return { kind: "hand", act: "next" };
     const act = handKeyed && (event.repeat !== true || event.key.startsWith("Arrow")) ? HAND_OPEN[event.key] : undefined;
     if (act) return { kind: "hand", act };
+    // A hand the pointer opened takes Up (its lifted card, shown large) and leaves Enter, Down and Escape to the page.
+    if (handOpen && event.key === "ArrowUp" && event.repeat !== true) return { kind: "hand", act: "look" };
+    // Under a card preview an arrow up or down closes it as Escape does (the route decides whether a preview is open).
+    if ((event.key === "ArrowUp" || event.key === "ArrowDown") && event.repeat !== true) return { kind: "unlook" };
   }
   const phone = keyAction(event);
   if (phone === "escape") return { kind: "escape" };
@@ -52,8 +59,8 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { keys: "1 to 9", does: "Presses one of the other buttons of the dock, in order from the left, such as Pass to stop or Cancel.", switchable: true },
   { keys: "Left / Right", does: "Raises the hand and moves along its cards.", switchable: true },
   { keys: "Enter", does: "While the arrows hold the hand up: opens the raised card, as a click does. Press Enter again to play it.", switchable: true },
-  { keys: "Up arrow", does: "Shows the raised card large.", switchable: true },
-  { keys: "Down arrow", does: "Lowers the hand. Escape does it too.", switchable: true },
+  { keys: "Up arrow", does: "Shows the raised card large, also when the mouse raised it. While a card is shown large, closes it.", switchable: true },
+  { keys: "Down arrow", does: "Lowers the hand. Escape does it too. While a card is shown large, closes it.", switchable: true },
   { keys: "Z", does: "Undoes the last move.", switchable: true },
   { keys: "Ctrl+Z or Cmd+Z", does: "Undoes the last move.", switchable: false },
   { keys: "Escape", does: "Closes the top panel, menu or card.", switchable: false },

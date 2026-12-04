@@ -21,6 +21,24 @@ describe("typingIn", () => {
   });
 });
 
+describe("an arrow under a card preview", () => {
+  it("is sent to the root from outside it, as Escape is, and is not taken by the capture listener", () => {
+    for (const key of ["ArrowUp", "ArrowDown"]) {
+      expect(relays(press(key), root)).toBe(true);
+      expect(takes(press(key), root)).toBe(false);
+    }
+    expect(relays(press("ArrowUp", { repeat: true }), root)).toBe(false);
+    expect(relays(press("ArrowDown"), root, false)).toBe(false);
+  });
+
+  it("leaves Up to the open hand, which takes it as a look, and Down to the page", () => {
+    const hand = { ready: true, keyed: false, open: true };
+    expect(takes(press("ArrowUp"), root, true, false, hand)).toBe(true);
+    expect(takes(press("ArrowDown"), root, true, false, hand)).toBe(false);
+    expect(takes(press("ArrowUp"), root, true, false, { ready: true, keyed: false, open: false })).toBe(false);
+  });
+});
+
 describe("relays", () => {
   it("sends Escape and Undo pressed outside the root", () => {
     expect(relays(press("Escape"), root)).toBe(true);

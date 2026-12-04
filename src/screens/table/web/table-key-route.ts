@@ -4,12 +4,12 @@
 // Progress when its stage asks nothing, and the numbers do nothing then) while it is up and no card preview, reading panel or menu stands over it; otherwise the
 // table's while no spotlight, scrub, menu, popover, preview or reading panel is over it (a question open over the table keeps its dock and its Cancel). The hand's
 // keys (play/canvas/web/hand-keys.ts) run on the same terms as the table's dock (`tableOpen`, which is also the hand's gate, so the relay takes no key the
-// hand would not run).
-import { undoAllowed, type BackLayers } from "../../../play/chrome/back.ts";
+// hand would not run). An arrow up or down under a card preview is Escape's Back (`back`), relayed or not.
+import { backStep, undoAllowed, type BackLayers } from "../../../play/chrome/back.ts";
 import type { DockSlot } from "../../../play/choice/dock/web/dock-slots.ts";
 import type { HandAct, TableKey } from "../../../ui/web/table-shortcuts.ts";
 
-export type KeyRoute = { kind: "phone" } | { kind: "help" } | { kind: "progress" } | { kind: "dock"; slot: DockSlot } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
+export type KeyRoute = { kind: "phone" } | { kind: "back" } | { kind: "help" } | { kind: "progress" } | { kind: "dock"; slot: DockSlot } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
 
 export type KeyMoment = {
   // The relay sent this key (table-keys.ts, relayed).
@@ -28,6 +28,8 @@ export function tableOpen(now: Pick<KeyMoment, "advance" | "layers">): boolean {
 export function routeKey(key: TableKey | null, now: KeyMoment): KeyRoute | null {
   if (key == null || now.sheetOpen) return null;
   if (key.kind === "escape" || key.kind === "undo") return { kind: "phone" };
+  // An arrow up or down closes the card preview as Escape does, when the preview is the layer Back would close.
+  if (key.kind === "unlook") return backStep(now.layers) === "closePreview" ? { kind: "back" } : null;
   if (!now.relayed) return null;
   if (key.kind === "help") return { kind: "help" };
   // The hand is the table's: under the quest advance screen or a layer over the table no key reaches it, as no pointer does.

@@ -24,7 +24,8 @@ export function liftedRect(spread: Spread, index: number): Rect | null {
 /**
  * The card a pointer is on in the risen hand as it is drawn, or -1 when the pointer is outside it: on the lifted card's rectangle (the card `lifted`, which
  * stands above the others and keeps the pointer while it is on it), else on the topmost spread card there, a gap's half either side included, down to the foot of
- * the hand's strip, else in a gap's end of the row's span (the nearest center). The hand is closed above its highest card, so it never covers the rows over it.
+ * the hand's strip, else on the strip itself (the resting hand: the nearest center), where the hand opened. The hand is closed above its highest card, so it never
+ * covers the rows over it.
  */
 export function risenCardAt(spread: Spread, x: number, y: number, lifted: number): number {
   const rect = lifted >= 0 ? liftedRect(spread, lifted) : null;
@@ -37,7 +38,7 @@ export function risenCardAt(spread: Spread, x: number, y: number, lifted: number
     const half = Math.max(0, slack);
     if (contains({ x: slot.x - half, y: slot.y, w: slot.w + 2 * half, h: Math.max(slot.h, foot - slot.y) }, x, y)) return index;
   }
-  return -1;
+  return spread.ids.length > 0 && contains(spread.strip, x, y) ? cardAt(spread, x) : -1;
 }
 
 /**

@@ -50,6 +50,17 @@ describe("routeKey", () => {
     expect(routeKey(next, moment({ advance: { shown: true, asks: true } }))).toBeNull();
   });
 
+  it("closes a card preview on an arrow up or down as Escape does, relayed or not, and does nothing with no preview", () => {
+    const unlook = { kind: "unlook" } as const;
+    expect(routeKey(unlook, moment({}, { previewOpen: true }))).toEqual({ kind: "back" });
+    expect(routeKey(unlook, moment({ relayed: false }, { previewOpen: true }))).toEqual({ kind: "back" });
+    expect(routeKey(unlook, moment())).toBeNull();
+    expect(routeKey(unlook, moment({}, { overlayOpen: true }))).toBeNull();
+    // A layer over the preview is what Escape would close first.
+    expect(routeKey(unlook, moment({}, { previewOpen: true, menuOpen: true }))).toBeNull();
+    expect(routeKey(unlook, moment({ sheetOpen: true }, { previewOpen: true }))).toBeNull();
+  });
+
   it("opens the table to its hand's keys only where the route would run them", () => {
     expect(tableOpen(moment())).toBe(true);
     expect(tableOpen(moment({}, { overlayOpen: true }))).toBe(true);

@@ -34,16 +34,16 @@ export function typingIn(target: unknown): boolean {
 
 const inRoot = (target: unknown, root: Root): boolean => typeof target === "object" && target !== null && root.contains(target as never);
 const shortcutsOn = (): boolean => keyPrefs.getState().prefs.shortcuts;
-// A key of the dock or the list, which the capture listener takes; Escape and Undo are the root's own.
-const taken = (key: TableKey | null): boolean => key != null && key.kind !== "escape" && key.kind !== "undo";
+// A key of the dock or the list, which the capture listener takes; Escape, Undo and the arrow that closes a preview are the root's own.
+const taken = (key: TableKey | null): boolean => key != null && key.kind !== "escape" && key.kind !== "undo" && key.kind !== "unlook";
 
 // The drawn hand as the keys see it (web/hand-keys.ts, handState): whether one takes keys, and whether a key holds it open.
-export type HandNow = { ready: boolean; keyed: boolean; confirms?: boolean };
+export type HandNow = { ready: boolean; keyed: boolean; open?: boolean; confirms?: boolean };
 const NO_HAND: HandNow = { ready: false, keyed: false };
 
-/** Whether Escape or Undo is sent to the root: not already handled, not typing, and pressed outside the root. */
+/** Whether Escape, Undo or an arrow up or down (which closes a card preview) is sent to the root: not already handled, not typing, and pressed outside the root. */
 export function relays(event: Pressed, root: Root | null, shortcuts = true, hand: HandNow = NO_HAND): boolean {
-  const key = tableKey(event, shortcuts, hand.keyed, hand.confirms === true);
+  const key = tableKey(event, shortcuts, hand.keyed, hand.confirms === true, hand.open === true);
   if (root === null || event.defaultPrevented === true || key == null || taken(key) || typingIn(event.target)) return false;
   return !inRoot(event.target, root);
 }
@@ -75,7 +75,7 @@ export function movesFocus(key: string): boolean {
  * not Space or Enter on a control the keyboard moved to.
  */
 export function takes(event: Pressed, root: Root | null, shortcuts = true, keyboardMoved = false, hand: HandNow = NO_HAND): boolean {
-  const key = tableKey(event, shortcuts, hand.keyed, hand.confirms === true);
+  const key = tableKey(event, shortcuts, hand.keyed, hand.confirms === true, hand.open === true);
   if (root === null || key == null || event.defaultPrevented === true || !taken(key) || typingIn(event.target)) return false;
   if (key.kind === "hand" && !hand.ready) return false;
   // A slider (a volume row) moves on the arrows itself.

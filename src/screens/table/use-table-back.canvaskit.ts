@@ -34,7 +34,7 @@ function momentOf(a: TableBackArgs): { advance: { shown: boolean; asks: boolean 
 
 function onKey(a: TableBackArgs, event: { nativeEvent: KeyInput }, phone: (event: { nativeEvent: KeyInput }) => void): void {
   const hand = handState();
-  const key = tableKey(event.nativeEvent, keyPrefs.getState().prefs.shortcuts, hand.keyed, hand.confirms);
+  const key = tableKey(event.nativeEvent, keyPrefs.getState().prefs.shortcuts, hand.keyed, hand.confirms, hand.open);
   // Enter's confirm is used once, whether it pressed the primary or found the sheet gone.
   if (key?.kind === "confirm") endConfirm();
   const route = routeKey(key, {
@@ -44,6 +44,7 @@ function onKey(a: TableBackArgs, event: { nativeEvent: KeyInput }, phone: (event
   });
   if (route == null) return;
   if (route.kind === "phone") phone(event);
+  else if (route.kind === "back") phone({ nativeEvent: { key: "Escape" } });
   else if (route.kind === "help") shortcutSheet.getState().set(true);
   else if (route.kind === "progress") a.advance.close();
   else if (route.kind === "hand") runHand(route.act);

@@ -15,6 +15,8 @@ export type HandKeys = {
   ready: () => boolean;
   // Whether the hand is open because of a key (a hand the pointer opened leaves Enter, Up, Down and Escape to the page).
   keyed: () => boolean;
+  // Whether the hand is open at all (a key or the pointer opened it): Up shows its lifted card large then.
+  open: () => boolean;
   run: (act: HandAct) => void;
 };
 
@@ -44,12 +46,12 @@ export function registerHandGate(open: () => boolean): () => void {
 // the next key on the hand.
 let confirming = false;
 
-/** Whether a drawn hand takes keys now, whether a key has opened it (never while it takes none, so Escape then stays the table's Back), and whether Enter confirms. */
-export function handState(): { ready: boolean; keyed: boolean; confirms: boolean } {
+/** Whether a drawn hand takes keys now, whether a key has opened it (never while it takes none, so Escape then stays the table's Back), whether it is open at all, and whether Enter confirms. */
+export function handState(): { ready: boolean; keyed: boolean; open: boolean; confirms: boolean } {
   const hand = hands.at(-1);
   const gate = gates.at(-1);
   const ready = hand != null && gate != null && hand.ready() && gate();
-  return { ready, keyed: ready && hand.keyed(), confirms: confirming };
+  return { ready, keyed: ready && hand.keyed(), open: ready && hand.open(), confirms: confirming };
 }
 
 /** Runs a key's act on the drawn hand, if there is one: Enter's leaves the next Enter to confirm what it opened. */

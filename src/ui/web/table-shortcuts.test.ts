@@ -48,8 +48,23 @@ describe("the hand's keys", () => {
     expect(tableKey(key("ArrowDown"), true, true)).toEqual({ kind: "hand", act: "close" });
     expect(tableKey(key("Escape"), true, true)).toEqual({ kind: "hand", act: "close" });
     expect(tableKey(key("Enter"), true, false)).toBeNull();
-    expect(tableKey(key("ArrowUp"), true, false)).toBeNull();
     expect(tableKey(key("Escape"), true, false)).toEqual({ kind: "escape" });
+  });
+
+  it("shows the lifted card on Up for a hand the pointer opened, and leaves Enter, Down and Escape to the page", () => {
+    expect(tableKey(key("ArrowUp"), true, false, false, true)).toEqual({ kind: "hand", act: "look" });
+    expect(tableKey(key("ArrowUp", { repeat: true }), true, false, false, true)).toBeNull();
+    expect(tableKey(key("Enter"), true, false, false, true)).toBeNull();
+    expect(tableKey(key("Escape"), true, false, false, true)).toEqual({ kind: "escape" });
+    expect(tableKey(key("ArrowDown"), true, false, false, true)).toEqual({ kind: "unlook" });
+  });
+
+  it("maps Up and Down to the preview's close with no hand open, never held and never with the shortcuts off", () => {
+    expect(tableKey(key("ArrowUp"), true)).toEqual({ kind: "unlook" });
+    expect(tableKey(key("ArrowDown"), true)).toEqual({ kind: "unlook" });
+    expect(tableKey(key("ArrowDown", { repeat: true }), true)).toBeNull();
+    expect(tableKey(key("ArrowDown"), false)).toBeNull();
+    expect(tableKey(key("ArrowDown", { shiftKey: true }), true)).toBeNull();
   });
 
   it("plays nothing on a held Enter, a chord, or with the shortcuts off", () => {
