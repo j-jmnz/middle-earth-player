@@ -1,5 +1,6 @@
 // Rules: rr.triggered-ability, rr.in-play-and-out-of-play, rr.triggering-condition (data/rules/entries.json).
 import type { Effect, PickSpec } from "../../catalog/boundary.ts";
+import { effectWithId, recordsOf } from "../../catalog/effect-index.ts";
 
 import { textBlank } from "../families/attachments/hold.ts";
 import { triggerHears } from "../families/play/hooks.ts";
@@ -11,34 +12,15 @@ import { engagedAs } from "../core/engaged.ts";
 import { isPlayerType, printedOf } from "../core/printed.ts";
 import { areaHeadOf, firstOfArea, isolatedAreas } from "../families/breaking/areas.ts";
 
-// Effect records by card code, built once per effect list: the triggers, constants and Actions look a card's records up
-// many times a step, and the list holds every card's.
-const BY_CODE = new WeakMap<readonly Effect[], ReadonlyMap<string, readonly Effect[]>>();
-
+// Effect records by card code and by id, built once per effect list (src/catalog/effect-index.ts): the triggers, constants and Actions look a card's
+// records up many times a step, and the list holds every card's.
 export function effectsOf(ctx: { effects: readonly Effect[] }, code: string): readonly Effect[] {
-  let index = BY_CODE.get(ctx.effects);
-  if (!index) {
-    const built = new Map<string, Effect[]>();
-    for (const effect of ctx.effects) built.set(effect.cardCode, [...(built.get(effect.cardCode) ?? []), effect]);
-    index = built;
-    BY_CODE.set(ctx.effects, index);
-  }
-  return index.get(code) ?? [];
+  return recordsOf(ctx.effects, code);
 }
 
-// Effect records by id, built once per effect list: a Response offer, a sheet or a log line names its record by id.
-const BY_ID = new WeakMap<readonly Effect[], ReadonlyMap<string, Effect>>();
-
+// A Response offer, a sheet or a log line names its record by id.
 export function effectById(ctx: { effects: readonly Effect[] }, id: string): Effect | undefined {
-  let index = BY_ID.get(ctx.effects);
-  if (!index) {
-    const built = new Map<string, Effect>();
-    // The first record wins, as `find` did.
-    for (const effect of ctx.effects) if (!built.has(effect.id)) built.set(effect.id, effect);
-    index = built;
-    BY_ID.set(ctx.effects, index);
-  }
-  return index.get(id);
+  return effectWithId(ctx.effects, id);
 }
 
 // The card an event is about: the one it is limited to, or the one it names.

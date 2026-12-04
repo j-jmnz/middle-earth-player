@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../src/catalog/boundary.ts";
+import { derivedEffects } from "../../src/catalog/effect-index.ts";
 import { EFFECTS } from "../../src/effects/index.ts";
 import type { GameEvent } from "../../src/rules/core/state.ts";
 import type { PlayerIntent } from "../../src/rules/engine/reduce.ts";
@@ -113,9 +114,9 @@ export function rowProblems(scenarioId: string, row: Row, effects: readonly Effe
   }
 }
 
-/** The records without those that implement `line`. A new list: the shared list is never changed. */
+/** The records without those that implement `line`. A new list: the shared list is never changed. It names its base list and the cards it changed, so its indexes are the base's less those cards' (src/catalog/effect-index.ts). */
 export function withoutLine(effects: readonly Effect[], line: string): readonly Effect[] {
-  return effects.filter((effect) => !effect.lines.includes(line));
+  return derivedEffects(effects, (effect) => !effect.lines.includes(line));
 }
 
 /** The records without those that implement any of `lines`. A new list: the shared list is never changed. */

@@ -1,5 +1,6 @@
 import type { Effect, ScenarioDefinition } from "../../src/catalog/boundary.ts";
 import { campaignScenario, scenarioDefinition, stageOf, type AnyScenarioData, type CampaignData } from "../../src/catalog/scenario-data.ts";
+import { derivedEffects } from "../../src/catalog/effect-index.ts";
 import { EFFECTS } from "../../src/effects/index.ts";
 import { isCharacterType, printedFromCard, type PrintedCard } from "../../src/rules/core/printed.ts";
 import { blankScenario, updateCard, withThreat, type Modifier } from "../../src/rules/core/state.ts";
@@ -172,6 +173,36 @@ function loadedWorld(scenarioId: string): Loaded {
   return made;
 }
 
+// The scenario's definition for a list of records, built once for each scenario and list: a spec row builds many tables on the same two lists. The scenario's
+// data and campaign are read once for each id (`loadedWorld`), so the id and the list name everything the definition reads.
+const DEFINITIONS = new WeakMap<readonly Effect[], Map<string, ScenarioDefinition>>();
+
+function definitionOf(scenarioId: string, world: Loaded, effects: readonly Effect[]): ScenarioDefinition {
+  let byScenario = DEFINITIONS.get(effects);
+  if (!byScenario) {
+    byScenario = new Map();
+    DEFINITIONS.set(effects, byScenario);
+  }
+  let definition = byScenario.get(scenarioId);
+  if (!definition) {
+    definition = scenarioDefinition(world.dealt, world.campaign, effects);
+    byScenario.set(scenarioId, definition);
+  }
+  return definition;
+}
+
+// The list a table runs: the records and the do-nothing Action for the filler event, built once for each list (a derived list keeps its base's indexes).
+const WITH_FILLER = new WeakMap<readonly Effect[], readonly Effect[]>();
+
+function withFiller(effects: readonly Effect[]): readonly Effect[] {
+  let list = WITH_FILLER.get(effects);
+  if (!list) {
+    list = derivedEffects(effects, () => true, [fillerRecord("filler")]);
+    WITH_FILLER.set(effects, list);
+  }
+  return list;
+}
+
 /** The printed card of a code the scenario deals, or a stand-in. */
 export function printedIn(scenarioId: string, code: string): PrintedCard | undefined {
   return loadedWorld(scenarioId).cards.get(code);
@@ -186,7 +217,7 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
   const world = loadedWorld(scenarioId);
   const effects = options.effects ?? EFFECTS;
   // A layout that names a Nightmare quest card as its stage (Grimbeorn's Folly) has it after the printed stages, as the Nightmare deal does (src/campaign/start.ts).
-  const printedDefinition = scenarioDefinition(world.dealt, world.campaign, effects);
+  const printedDefinition = definitionOf(scenarioId, world, effects);
   const nightmareStages = world.dealt.nightmare?.questCards ?? [];
   const withNightmare = layout.stage != null && nightmareStages.includes(layout.stage) ? { ...printedDefinition, stages: [...printedDefinition.stages, ...nightmareStages.map((code) => stageOf(code, effects))] } : printedDefinition;
   const definition = layout.stages ? { ...withNightmare, stages: withNightmare.stages.filter((entry) => layout.stages?.includes(entry.code)) } : withNightmare;
@@ -196,7 +227,7 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
     if (!card) throw new Error(`data/cards has no card ${code}`);
     if (!cards.has(code)) cards.set(code, printedFromCard(card));
   }
-  const ctx: ReduceContext = { effects: [...effects, fillerRecord("filler")], cards };
+  const ctx: ReduceContext = { effects: withFiller(effects), cards };
   const stages = definition.stages.map((stage) => stage.code);
   const stage = layout.stage ?? stages[0] ?? "";
   const seats = layout.seats ?? 1;

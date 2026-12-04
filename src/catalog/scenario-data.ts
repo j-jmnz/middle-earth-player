@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { scenarioDefinitionSchema, type Effect, type Instruction, type ScenarioDefinition } from "./boundary.ts";
+import { recordsOf } from "./effect-index.ts";
 import { originSchema } from "./origin.ts";
 import { randomNextOf, type RandomNext } from "./random-next.ts";
 import { ordersStages } from "./stage-order.ts";
@@ -378,13 +379,13 @@ function inPrintedOrder(effects: Effect[]): Effect[] {
 
 // The records of one timing on a card, in printed line order, flattened to their instructions.
 export function recordInstructions(effects: readonly Effect[], code: string, timing: Effect["timing"]): Instruction[] {
-  return inPrintedOrder(effects.filter((effect) => effect.cardCode === code && effect.timing === timing)).flatMap((effect) => effect.instructions);
+  return inPrintedOrder(recordsOf(effects, code).filter((effect) => effect.timing === timing)).flatMap((effect) => effect.instructions);
 }
 
 // The same for one side of a double-sided card whose two sides are both in the game's records but only one is faceup (the Hard/Expert Mode
 // card: side A Hard, side B Expert). A record belongs to a side when every line it implements is a line of that side ("<code>:<side>:<n>").
 export function sideInstructions(effects: readonly Effect[], code: string, side: "A" | "B", timing: Effect["timing"]): Instruction[] {
-  return inPrintedOrder(effects.filter((effect) => effect.cardCode === code && effect.timing === timing && effect.lines.every((line) => line.startsWith(`${code}:${side}:`)))).flatMap((effect) => effect.instructions);
+  return inPrintedOrder(recordsOf(effects, code).filter((effect) => effect.timing === timing && effect.lines.every((line) => line.startsWith(`${code}:${side}:`)))).flatMap((effect) => effect.instructions);
 }
 
 // The Hard/Expert Mode card (collector 217, dcce.hard-expert): put next to the quest deck in a game of a campaign with XP.
@@ -413,15 +414,17 @@ export function campaignScenario<T extends AnyScenarioData>(data: T): T {
 // A stage that names AdvanceIfAttached (50601:B:3) carries the Loot card its branch asks about and the two stages it leads to as its `attachedNext`.
 // A stage that names FlipAtQuestPhase (19135:A:2), or flips with its When Revealed resolving (FlipCurrentQuest `resolve`, 03070:A:1), is a stage of a quest deck (`deck`): it is not flipped when revealed.
 export function stageOf(code: string, effects: readonly Effect[]): { code: string; branch?: string[]; look?: number; lookAny?: true; catchUp?: number; randomNext?: RandomNext; attachedNext?: { code: string; then: string; otherwise: string }; deck?: true; ordered?: true } {
+  const own = recordsOf(effects, code);
+  const instructions = own.flatMap((effect) => effect.instructions);
   const branch = recordInstructions(effects, code, "forced").find((instruction) => instruction.verb === "BranchStage");
-  const look = effects.filter((effect) => effect.cardCode === code).flatMap((effect) => effect.instructions).find((instruction) => instruction.verb === "LookAtStages");
-  const catchUp = effects.filter((effect) => effect.cardCode === code).flatMap((effect) => effect.instructions).find((instruction) => instruction.verb === "CatchUpWins");
-  const random = effects.filter((effect) => effect.cardCode === code).flatMap((effect) => effect.instructions).find((instruction) => instruction.verb === "AdvanceToRandomStage" && instruction.stageSet === true);
-  const owner = random?.verb === "AdvanceToRandomStage" && random.announce === true ? effects.find((effect) => effect.cardCode === code && effect.instructions.includes(random)) : undefined;
+  const look = instructions.find((instruction) => instruction.verb === "LookAtStages");
+  const catchUp = instructions.find((instruction) => instruction.verb === "CatchUpWins");
+  const random = instructions.find((instruction) => instruction.verb === "AdvanceToRandomStage" && instruction.stageSet === true);
+  const owner = random?.verb === "AdvanceToRandomStage" && random.announce === true ? own.find((effect) => effect.instructions.includes(random)) : undefined;
   const randomNext = random?.verb === "AdvanceToRandomStage" ? { ...randomNextOf(random), ...(owner ? { announce: { effect: owner.id, line: owner.lines[0] ?? "" } } : {}) } : undefined;
-  const attached = effects.filter((effect) => effect.cardCode === code).flatMap((effect) => effect.instructions).find((instruction) => instruction.verb === "AdvanceIfAttached");
+  const attached = instructions.find((instruction) => instruction.verb === "AdvanceIfAttached");
   const attachedNext = attached?.verb === "AdvanceIfAttached" ? { code: attached.code, then: attached.then, otherwise: attached.otherwise } : undefined;
-  const deck = effects.filter((effect) => effect.cardCode === code).flatMap((effect) => effect.instructions).some((instruction) => instruction.verb === "FlipAtQuestPhase" || (instruction.verb === "FlipCurrentQuest" && instruction.resolve === true));
+  const deck = instructions.some((instruction) => instruction.verb === "FlipAtQuestPhase" || (instruction.verb === "FlipCurrentQuest" && instruction.resolve === true));
   return { code, ...(randomNext ? { randomNext } : {}), ...(attachedNext ? { attachedNext } : {}), ...(deck ? { deck: true as const } : {}), ...(ordersStages(effects, code) ? { ordered: true as const } : {}), ...(branch?.verb === "BranchStage" ? { branch: branch.codes } : {}), ...(look?.verb === "LookAtStages" ? { look: look.count, ...(look.anyHeading === true ? { lookAny: true as const } : {}) } : {}), ...(catchUp?.verb === "CatchUpWins" ? { catchUp: catchUp.stage } : {}) };
 }
 

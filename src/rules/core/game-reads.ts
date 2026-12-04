@@ -1,10 +1,8 @@
 import type { Effect } from "../../catalog/boundary.ts";
+import { codesWhere } from "../../catalog/effect-index.ts";
 
 import type { ReduceContext } from "../interpret/interpret.ts";
 import type { ScenarioState } from "./state.ts";
-
-// Card codes whose records mention a piece of vocabulary, per effect list.
-const READERS = new WeakMap<readonly Effect[], Map<string, ReadonlySet<string>>>();
 
 // A record's JSON text, and its instructions', per record. A record is never changed, and every list a test builds (the shared list
 // less one line's records) holds the same record objects, so a needle read on a new list stringifies nothing again.
@@ -64,17 +62,7 @@ function anyPresent(state: ScenarioState, found: ReadonlySet<string>): boolean {
 // (resources spent this round, who paid for a card, a successful quest) is kept only in a game that has one, so every other
 // game's state stays as it was.
 export function gameReads(state: ScenarioState, ctx: ReduceContext, needle: string): boolean {
-  let byNeedle = READERS.get(ctx.effects);
-  if (!byNeedle) {
-    byNeedle = new Map();
-    READERS.set(ctx.effects, byNeedle);
-  }
-  let codes = byNeedle.get(needle);
-  if (!codes) {
-    codes = new Set(ctx.effects.filter((effect) => mentions(effect, needle, (record) => textOf(RECORD_TEXT, record, (it) => it).includes(needle))).map((effect) => effect.cardCode));
-    byNeedle.set(needle, codes);
-  }
-  return anyPresent(state, codes);
+  return anyPresent(state, codesWhere(ctx.effects, `reads:${needle}`, (effect) => mentions(effect, needle, (record) => textOf(RECORD_TEXT, record, (it) => it).includes(needle))));
 }
 
 /**
@@ -83,17 +71,7 @@ export function gameReads(state: ScenarioState, ctx: ReduceContext, needle: stri
  */
 export function gameReadsOnTrigger(state: ScenarioState, ctx: ReduceContext, trigger: string, needle: string): boolean {
   const key = `${trigger}\u0000${needle}`;
-  let byNeedle = READERS.get(ctx.effects);
-  if (!byNeedle) {
-    byNeedle = new Map();
-    READERS.set(ctx.effects, byNeedle);
-  }
-  let codes = byNeedle.get(key);
-  if (!codes) {
-    codes = new Set(ctx.effects.filter((effect) => "trigger" in effect && effect.trigger === trigger && mentions(effect, key, (record) => textOf(INSTRUCTIONS_TEXT, record, (it) => it.instructions).includes(needle))).map((effect) => effect.cardCode));
-    byNeedle.set(key, codes);
-  }
-  return anyPresent(state, codes);
+  return anyPresent(state, codesWhere(ctx.effects, `reads:${key}`, (effect) => "trigger" in effect && effect.trigger === trigger && mentions(effect, key, (record) => textOf(INSTRUCTIONS_TEXT, record, (it) => it.instructions).includes(needle))));
 }
 
 /**
@@ -102,17 +80,7 @@ export function gameReadsOnTrigger(state: ScenarioState, ctx: ReduceContext, tri
  */
 export function gameReadsNode(state: ScenarioState, ctx: ReduceContext, key: string, test: (node: Readonly<Record<string, unknown>>) => boolean): boolean {
   const memo = `node\u0000${key}`;
-  let byNeedle = READERS.get(ctx.effects);
-  if (!byNeedle) {
-    byNeedle = new Map();
-    READERS.set(ctx.effects, byNeedle);
-  }
-  let codes = byNeedle.get(memo);
-  if (!codes) {
-    codes = new Set(ctx.effects.filter((effect) => mentions(effect, memo, (record) => holdsNode(record, test))).map((effect) => effect.cardCode));
-    byNeedle.set(memo, codes);
-  }
-  return anyPresent(state, codes);
+  return anyPresent(state, codesWhere(ctx.effects, `reads:${memo}`, (effect) => mentions(effect, memo, (record) => holdsNode(record, test))));
 }
 
 function holdsNode(value: unknown, test: (node: Readonly<Record<string, unknown>>) => boolean): boolean {
