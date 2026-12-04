@@ -446,6 +446,10 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
           choice={choice}
           picture={pictureOf}
           onRead={onPreview}
+          pickedCard={(cardId) => {
+            const picked = game.cards[cardId];
+            return picked ? { code: picked.code, ...describe(picked.code) } : null;
+          }}
           onProgress={advance.close}
         />
       ) : null}
