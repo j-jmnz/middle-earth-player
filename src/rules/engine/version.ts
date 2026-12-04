@@ -232,9 +232,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
     scenarios: ["a-shadow-of-the-past", "a-knife-in-the-dark", "flight-to-the-ford", "the-ring-goes-south", "journey-in-the-dark", "breaking-of-the-fellowship"],
     note: "Gandalf's Delay plays its Fellowship of the Ring Saga Expansion text: each player draws a full starting hand of 6, and no player draws in the resource phase of the first round.",
   },
+  { version: 73, scenarios: "all", note: "The Forced effects and Responses that hear an event read the cards with their constant effects already applied: an enemy you engage has the +10 engagement cost Halbarad gives it for Sam Gamgee and Pippin, Black Key is removed from the game when it leaves play, and an ally that enters play while Waste of Dagorlad is active has no Response." },
 ];
 
-export const ENGINE_VERSION = 72;
+export const ENGINE_VERSION = 73;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

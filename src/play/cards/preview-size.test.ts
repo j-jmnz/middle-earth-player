@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chipRowHeight, inspectSize, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
+import { chipRowHeight, fitCard, inspectSize, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
 
 describe("the long-press preview", () => {
   it("fills a phone's width with a portrait card and leaves room for the buttons", () => {
@@ -79,5 +79,16 @@ describe("the strip under an upright card", () => {
     expect(strip).toBe(44 + 16 + 12 + rows * 20 * 2);
     const room = 667 - strip;
     expect(previewSize(390, room, false).height).toBeLessThan(previewSize(390, 667 - previewStrip({ chips: true, tokenRows: 2 }), false).height);
+  });
+});
+
+describe("fitCard", () => {
+  it("fits an upright card inside a sideways box, full height, and a sideways one inside an upright box, full width", () => {
+    expect(fitCard({ width: 464, height: 327 }, false)).toEqual({ width: 231, height: 327 });
+    expect(fitCard({ width: 250, height: 355 }, true)).toEqual({ width: 250, height: 176 });
+  });
+
+  it("keeps a card of the box's own shape at the box's size", () => {
+    expect(fitCard({ width: 464, height: 327 }, true)).toEqual({ width: 464, height: 327 });
   });
 });

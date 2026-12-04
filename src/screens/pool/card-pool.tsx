@@ -17,7 +17,7 @@ import { cardsWord } from "../groups/card-group";
 import { addingView, browseView } from "./view";
 import { PoolCardCell, PoolCardRow, type PoolRowCard } from "./cards";
 import { LIST_ROW_HEIGHT, gridCardWidth, gridOffset, poolCellHeight, poolColumns, recyclePool } from "./grid";
-import { activeFilterCount, applyTypeRequest, emptyPoolFilter, filterPool, MOTK_TYPE, motkFilter, packGroups, poolCountLine, typeRequestWords, type PoolFilter } from "./filter";
+import { activeFilterCount, applyTypeRequest, emptyPoolFilter, filterPool, heldCodes, MOTK_TYPE, motkFilter, packGroups, poolCountLine, typeRequestWords, type PoolFilter } from "./filter";
 import { unownedCodes } from "../../catalog/collection";
 import { collectionPacks, collectionSets } from "../collection/sets";
 import { useNotOwned } from "../collection/store";
@@ -210,8 +210,11 @@ export function CardPoolBody({
   // The field shows each keystroke at once; the list catches up when React has time, so typing never waits on the grid.
   const query = useDeferredValue(search);
   const [applied, setApplied] = useState<PoolFilter>(() => ({ ...emptyPoolFilter, typeCode: startType }));
+  // While adding, "In deck" narrows the pool to the cards of the pile the steppers change, so the player sees what the deck holds
+  // without going back to the editor. The rest of the filters still apply; a request from the editor's Add turns it off.
+  const [inDeck, setInDeck] = useState(false);
   // The editor's Add asks for a type: the chips follow it (state adjusted while rendering, once per request).
-  // A request also clears the search and the Applied only switch, so nothing hides what it asked to see (applyTypeRequest).
+  // A request also clears the search and the Applied only switch (applyTypeRequest), and turns In deck off, so nothing hides what it asked to see.
   const [seenRequest, setSeenRequest] = useState(typeRequest);
   if (typeRequest !== seenRequest) {
     setSeenRequest(typeRequest);
@@ -219,16 +222,25 @@ export function CardPoolBody({
       const next = applyTypeRequest(applied, typeRequest.type);
       setApplied(next.filter);
       setSearch(next.search);
+      setInDeck(false);
     }
   }
   const [draftFilter, setDraftFilter] = useState<PoolFilter>(applied);
+  // The codes In deck lists: the pile's when the switch went on (or the pile changed), and every card added since. A card taken down
+  // to 0 stays listed with its +, so the row under the thumb never jumps away; it goes when the switch is turned off.
+  const [listed, setListed] = useState<{ target: DraftPile; codes: ReadonlySet<string> } | null>(null);
+  const holding = adding && inDeck ? heldCodes(draft) : null;
+  if (holding && (listed?.target !== target || [...holding].some((code) => !listed.codes.has(code)))) {
+    setListed({ target, codes: listed?.target === target ? new Set([...listed.codes, ...holding]) : holding });
+  }
+  const held = holding && listed?.target === target ? listed.codes : holding;
   const [open, setOpen] = useState(false);
   // The Messenger of the King's heroes (browse only) are a chip of their own while browsing: picked, the pool lists them in place of the
   // deck-legal cards, searched and narrowed by sphere and the sheet as those are, and each says on its strip which ally it stands for.
   const motkOn = !adding && applied.typeCode === MOTK_TYPE;
   const visible = useMemo(
-    () => (motkOn ? filterPool(motkRows, query, motkFilter(applied), groups, NONE, NONE) : filterPool(rows, query, applied, groups, inactiveCodes, unowned)),
-    [motkOn, motkRows, rows, query, applied, groups, inactiveCodes, unowned],
+    () => (motkOn ? filterPool(motkRows, query, motkFilter(applied), groups, NONE, NONE) : filterPool(rows, query, applied, groups, inactiveCodes, unowned, held)),
+    [motkOn, motkRows, rows, query, applied, groups, inactiveCodes, unowned, held],
   );
   // Browsing, in portrait and landscape alike, the sphere toggles, the type chips and the count fold away as the pool scrolls down
   // and come back as it scrolls up or the list changes; the search row stays. Not with a screen reader on: it would hide them with no
@@ -311,7 +323,7 @@ export function CardPoolBody({
         request={typeRequest}
       />
       <View className="mt-1 flex-row items-center justify-between">
-        <Text testID="pool-shown" className="text-label text-muted">{motkOn ? `${cardsWord(visible.length)} · Browse only` : poolCountLine(visible.length, applied.owned, collectionSet, unownedShown)}</Text>
+        <Text testID="pool-shown" className="text-label text-muted">{motkOn ? `${cardsWord(visible.length)} · Browse only` : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown)}</Text>
         <Segmented options={["Grid", "List"] as const} value={view} onChange={viewSetting.set} testIDPrefix="pool-view" compact accessibilityLabel="Card view" />
       </View>
     </>
@@ -320,8 +332,14 @@ export function CardPoolBody({
   return (
     <View className="min-h-0 flex-1">
       {adding ? (
-        <View className="mt-3">
-          <Segmented options={PILE_WORDS} value={pileWord(target)} onChange={(word) => setDraftTarget(word === "Side deck" ? "side" : "deck")} testIDPrefix="pool-pile" stretch accessibilityLabel="Add cards to" />
+        <View className="mt-3 flex-row items-center gap-2">
+          <View className="flex-1">
+            <Segmented options={PILE_WORDS} value={pileWord(target)} onChange={(word) => setDraftTarget(word === "Side deck" ? "side" : "deck")} testIDPrefix="pool-pile" stretch accessibilityLabel="Add cards to" />
+          </View>
+          <ToggleChip testID="pool-in-deck" label="In deck" selected={inDeck} onPress={() => {
+              setInDeck(!inDeck);
+              setListed(null);
+            }} asSwitch accessibilityLabel={target === "side" ? "Show only the side deck's cards" : "Show only the deck's cards"} />
         </View>
       ) : null}
       <View className="mt-3 flex-row items-center gap-2">
@@ -362,7 +380,7 @@ export function CardPoolBody({
             ListFooterComponent={<View className={adding ? "h-4" : "pb-safe"} />}
             ListEmptyComponent={
               <BodyText testID="pool-empty" tone="muted" className="mt-6">
-                No cards match.
+                {emptyWords(held, target)}
               </BodyText>
             }
             renderItem={renderItem}
@@ -385,6 +403,13 @@ function sideDeckLine(count: number, loot: { found: number; size: number } | nul
 
 // The two piles the pool adds to while adding, by name.
 const PILE_WORDS = ["Deck", "Side deck"] as const;
+
+// The pool's empty line: with In deck on it says whether the pile is empty or the other filters hide its cards.
+function emptyWords(held: ReadonlySet<string> | null, target: DraftPile): string {
+  const pile = target === "side" ? "side deck" : "deck";
+  if (!held) return "No cards match.";
+  return held.size === 0 ? `The ${pile} holds no cards yet.` : `None of the ${pile}'s cards match.`;
+}
 
 function pileWord(pile: DraftPile): (typeof PILE_WORDS)[number] {
   return pile === "side" ? "Side deck" : "Deck";

@@ -33,7 +33,7 @@ import { useKeepAwake } from "../../play/chrome/use-keep-awake";
 import { UpdateTableMenu, type TableMenuRow } from "./update-menu";
 import type { GameStateSource } from "./copy-state";
 import type { MenuItemId } from "../../play/chrome/table-menu-items";
-import { previewCards } from "../../play/cards/table-preview";
+import { previewCards, readCode } from "../../play/cards/table-preview";
 import { pictureKey } from "../../play/canvas/picture-key";
 import { advanceButton, advanceFace, advanceWords } from "../../play/readouts/quest-advance";
 import { QuestAdvanceView } from "../../play/readouts/quest-advance-view";
@@ -446,6 +446,10 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
           choice={choice}
           picture={pictureOf}
           onRead={onPreview}
+          pickedCard={(readId) => {
+            const code = readCode(game, ctx.cards, readId);
+            return code ? { code, ...describe(code) } : null;
+          }}
           onProgress={advance.close}
         />
       ) : null}

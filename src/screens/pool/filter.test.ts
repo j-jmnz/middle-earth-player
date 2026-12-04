@@ -6,6 +6,7 @@ import {
   costOptions,
   emptyPoolFilter,
   filterPool,
+  heldCodes,
   sortPool,
   filterSheetAnimation,
   packChooserRows,
@@ -147,6 +148,20 @@ describe("My collection", () => {
     expect(poolCountLine(642, true, true, 0)).toBe("642 cards in your collection");
     expect(poolCountLine(1048, false, true, 406)).toBe("1,048 cards · 406 you don't own");
     expect(poolCountLine(1, false, true, 0)).toBe("1 card");
+  });
+});
+
+describe("In deck", () => {
+  const groups = packGroups(sets, packs);
+  const rows = [card({ code: "a", name: "In the deck" }), card({ code: "b", name: "Not in the deck" }), card({ code: "h", name: "Hero", typeCode: "hero" }), card({ code: "c", name: "Not owned, in the deck" })];
+  const held = heldCodes({ heroes: ["h"], cards: [{ code: "a" }, { code: "c" }] });
+
+  it("keeps only the pile's heroes and cards, owned or not", () => {
+    expect(filterPool(rows, "", emptyPoolFilter, groups, new Set(), new Set(["c"]), held).map((row) => row.code)).toEqual(["a", "h", "c"]);
+  });
+
+  it("still applies the other filters", () => {
+    expect(filterPool(rows, "", { ...emptyPoolFilter, typeCode: "hero" }, groups, new Set(), new Set(), held).map((row) => row.code)).toEqual(["h"]);
   });
 });
 

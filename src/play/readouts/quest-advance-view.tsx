@@ -1,8 +1,9 @@
 // The quest advance screen (quest-advance.ts; user request, 2026-10-29): the stage the quest advanced to, large over the dimmed table
 // like the card preview (card-preview.tsx) but with no Details. Its column names the stage and how it is completed, then holds one of
 // two things: the Progress button, which goes back to the table, or, while the stage's own When Revealed asks the player something,
-// that question: its options as tiles and the dock's buttons that answer it (dock/buttons.tsx, the same two taps as the dock). A tap
-// on the dimmed screen does nothing: the screen holds the moment until Progress, or the answer, sends the player back to the table.
+// that question: its options as tiles and the dock's buttons that answer it (dock/buttons.tsx, the same two taps as the dock). An option
+// that is a card (the encounter cards a stage looks at) shows large in the stage's place once it is picked, so the player reads it before
+// the answer. A tap on the dimmed screen does nothing: the screen holds the moment until Progress, or the answer, sends the player back to the table.
 import { useEffect } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
@@ -15,11 +16,11 @@ import { PreviewPicture, type PreviewCard } from "../cards/card-preview.tsx";
 import { DockButtons } from "../choice/dock/buttons.tsx";
 import { springConfig, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
-import { previewSideSize, previewSize } from "../cards/preview-size.ts";
+import { fitCard, previewSideSize, previewSize } from "../cards/preview-size.ts";
 import { PrimaryButton } from "../../ui/buttons.tsx";
 import { Tile } from "../choice/sheet-paper.tsx";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
-import { trayTiles } from "../choice/tray-logic.ts";
+import { pickedRead, trayTiles } from "../choice/tray-logic.ts";
 import { cardCorner } from "../../ui/card-corner.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import type { TableChoice } from "../choice/use-table-choice.ts";
@@ -27,6 +28,9 @@ import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
 
 const SCRIM = 0.9;
+
+// Under options that are cards: a tap picks one and shows it large; a long press opens it in the card preview (Right-click on the web, click-words.ts).
+const READ_HINT = "Tap a card to choose it and see it large. Hold a card to read it.";
 
 // A screen this many points tall or less, at Medium, is short for the question's column.
 const SHORT = 440;
@@ -41,6 +45,7 @@ export function QuestAdvanceView({
   choice,
   picture,
   onRead,
+  pickedCard,
   onProgress,
 }: {
   card: PreviewCard;
@@ -53,6 +58,8 @@ export function QuestAdvanceView({
   picture: (code: string) => PictureSource | null;
   // A long press on an option shows that card large over this screen (card-preview.tsx).
   onRead: (cardId: string) => void;
+  // The picked option's card as the large card shows it, in the stage's place; null keeps the stage.
+  pickedCard: (cardId: string) => PreviewCard | null;
   onProgress: () => void;
 }) {
   const screen = useWindowDimensions();
@@ -64,9 +71,16 @@ export function QuestAdvanceView({
   const wide = screen.width > screen.height;
   // On a short wide screen (a phone on its side) the rows are dense (one line each), so four fit with the answer; the question's own sentence stays above them, where the choice is read.
   const short = wide && screen.height < SHORT * s;
+  const sheet = choice.sheet;
+  const tiles = asks ? trayTiles(sheet) : [];
+  const marks = new Set(choice.choice.ids);
+  const pickedId = pickedRead(tiles, choice.choice.ids);
+  const shown = (pickedId ? pickedCard(pickedId) : null) ?? card;
   const roomW = screen.width - insets.left - insets.right;
   const roomH = screen.height - insets.top - insets.bottom;
   const size = wide ? previewSideSize(roomW, roomH, card.landscape ?? false, s) : previewSize(screen.width, roomH, card.landscape ?? false, s);
+  // The picked card is fitted inside the stage's box, so the column beside it, the option just tapped and the answer never move.
+  const inner = shown === card ? size : fitCard(size, shown.landscape ?? false);
   useEffect(() => {
     if (scale > 0) progress.set(withSpring(1, springConfig(MOTION.previewIn, scale)));
   }, [progress, scale]);
@@ -75,11 +89,8 @@ export function QuestAdvanceView({
     const p = progress.get();
     return { opacity: Math.min(1, Math.max(0, p * 1.4)), transform: [{ translateY: (1 - p) * 28 * s }, { scale: 0.82 + 0.18 * p }] };
   });
-  const sheet = choice.sheet;
-  const tiles = asks ? trayTiles(sheet) : [];
   // A bare choice (words/asks.ts `bare`) says its sentence alone and the stage sheet carries the printed paragraph, so a short screen drops the stage detail line.
   const bare = sheet.kind === "pick" && sheet.bare === true;
-  const marks = new Set(choice.choice.ids);
   const reads = tiles.some((tile) => tile.readId);
   const note = choice.header.note;
   // The question's own sentence and the card's printed line it ends with: on a short screen the sentence stands above the rows and the printed line below them.
@@ -96,8 +107,10 @@ export function QuestAdvanceView({
           { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left + 16 * s, paddingRight: insets.right + 16 * s },
         ]}
       >
-        <Animated.View style={[{ width: size.width, height: size.height, borderRadius: card.source ? 0 : cardCorner(size.width, size.height), overflow: "hidden", backgroundColor: card.source ? "transparent" : t.paper }, cardStyle]}>
-          <PreviewPicture card={card} width={size.width} height={size.height} />
+        <Animated.View style={[{ width: size.width, height: size.height, alignItems: "center", justifyContent: "center" }, cardStyle]}>
+          <View style={{ width: inner.width, height: inner.height, borderRadius: shown.source ? 0 : cardCorner(inner.width, inner.height), overflow: "hidden", backgroundColor: shown.source ? "transparent" : t.paper }}>
+            <PreviewPicture card={shown} width={inner.width} height={inner.height} />
+          </View>
         </Animated.View>
         <View style={wide ? { flex: 1, maxWidth: 360 * s, marginLeft: 20 * s, maxHeight: roomH - 16 * s } : { width: size.width, marginTop: 16 * s, flexShrink: 1 }}>
           {/* On a short screen the stage's eyebrow and title share a line, so the rows below keep their room. */}
@@ -149,9 +162,9 @@ export function QuestAdvanceView({
                   );
                 })}
                 {splits && short ? <Text testID="quest-advance-printed" className="mt-1 text-label text-muted">{printed}</Text> : null}
-                {short && reads ? <Text className="mt-1 text-label text-muted">Hold a card to read it.</Text> : null}
+                {short && reads ? <Text className="mt-1 text-label text-muted">{READ_HINT}</Text> : null}
               </ScrollView>
-              {!short && reads ? <Text className="mt-1 text-label text-muted">Hold a card to read it.</Text> : null}
+              {!short && reads ? <Text className="mt-1 text-label text-muted">{READ_HINT}</Text> : null}
               <View className="mt-2">
                 <DockButtons key={choice.resetKey} dock={choice.dock} picked={choice.picked} onButton={choice.onButton} />
               </View>

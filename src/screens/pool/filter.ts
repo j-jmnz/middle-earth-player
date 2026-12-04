@@ -89,6 +89,11 @@ function matchesPack(card: PoolCard, filter: PoolFilter, groups: readonly PackGr
   return codes.some((code) => card.packCode === code || card.packCodes.includes(code));
 }
 
+/** The codes of a pile's heroes and cards, for the pool's "In deck" switch. */
+export function heldCodes(picks: { heroes: readonly string[]; cards: readonly { code: string }[] }): Set<string> {
+  return new Set([...picks.heroes, ...picks.cards.map((card) => card.code)]);
+}
+
 /** The cards the search and filter keep. With search text they come best match first, ties in the order given (sortPool). */
 export function filterPool<T extends PoolCard & SearchRow>(
   cards: readonly T[],
@@ -99,6 +104,9 @@ export function filterPool<T extends PoolCard & SearchRow>(
   inactiveCodes: ReadonlySet<string>,
   // Codes of the cards outside the player's collection (unownedCodes in src/catalog/collection.ts); empty while everything is owned.
   unowned: ReadonlySet<string>,
+  // While adding with "In deck" on: the codes of the pile the steppers change. Only those cards stay, owned or not, so a deck
+  // imported with cards outside the collection still lists them.
+  held: ReadonlySet<string> | null = null,
 ): T[] {
   const terms = searchTerms(search);
   const searching = terms.length > 0;
@@ -117,7 +125,8 @@ export function filterPool<T extends PoolCard & SearchRow>(
     if (filter.cost && shownCost(card) !== filter.cost) continue;
     if (filter.unique && !card.isUnique) continue;
     if (filter.activeText && inactiveCodes.has(card.code)) continue;
-    if (filter.owned && unowned.has(card.code)) continue;
+    if (held && !held.has(card.code)) continue;
+    if (filter.owned && !held && unowned.has(card.code)) continue;
     kept.push({ card, score, at });
   }
   if (searching) kept.sort((left, right) => left.score - right.score || left.at - right.at);

@@ -24,6 +24,13 @@ export type TrayTile = {
   look?: number;
 };
 
+/** The card of the option picked last among those that are cards, or null: the quest advance screen shows it large in the stage's place. */
+export function pickedRead(tiles: readonly TrayTile[], picked: readonly string[]): string | null {
+  const reads = new Map(tiles.flatMap((tile) => (tile.readId != null ? [[tile.id, tile.readId] as const] : [])));
+  const last = picked.findLast((id) => reads.has(id));
+  return last != null ? (reads.get(last) ?? null) : null;
+}
+
 /** The tiles of a sheet: each option; a trigger by its ability, with its timing and printed line. */
 export function trayTiles(sheet: Sheet): TrayTile[] {
   // A Sailing test's answer lists the cards it looked at, none of them a choice (sea-sheets.ts).

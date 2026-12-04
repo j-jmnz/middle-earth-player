@@ -7,7 +7,7 @@ import { tableLayout } from "../layout/layout.ts";
 import { TOP_BAR } from "../chrome/top-bar-layout.ts";
 import { UI_SCALES } from "../../ui/ui-scale.ts";
 import { PILES, TABLE_ZONES, type PileView, type ZoneId, type ZoneView } from "../store/selectors.ts";
-import { COLUMN_PAD, listsResponses, outsideLayers, tapAction, tapRoute, TRAY_MAX, trayBox, trayCount, trayOpen, trayTiles } from "./tray-logic.ts";
+import { COLUMN_PAD, listsResponses, outsideLayers, pickedRead, tapAction, tapRoute, TRAY_MAX, trayBox, trayCount, trayOpen, trayTiles } from "./tray-logic.ts";
 
 // The choice tray (docs/design-system-table.md; phase 21): its tiles, its count, what a tap outside it does, and where it sits
 // against the command column and the dock. No rule is implemented here.
@@ -263,5 +263,20 @@ describe("a reader's double tap (screen reader on)", () => {
   it("opens a pile's list and a fold stack's row list, never folding the tray", () => {
     expect(tapAction({ panelOpen: true, reader: true, cardId: "pile:discard", peeking: false, faceDown: false }, () => true)).toBe("pile");
     expect(tapRoute({ panelOpen: true, reader: true, cardId: "fold:staging" })).toBe("pile");
+  });
+});
+
+describe("pickedRead", () => {
+  const tile = (id: string, readId: string | null) => ({ id, label: id, code: readId ? "02016" : null, readId, detail: null, stats: [], mark: null });
+  const tiles = [tile("i10", "i10"), tile("i35", "i35"), tile("main", null)];
+
+  it("names the card of the option picked last, so the quest advance screen shows it large", () => {
+    expect(pickedRead(tiles, [])).toBeNull();
+    expect(pickedRead(tiles, ["i35"])).toBe("i35");
+    expect(pickedRead(tiles, ["i35", "i10"])).toBe("i10");
+  });
+
+  it("keeps the stage for an option that is no card", () => {
+    expect(pickedRead(tiles, ["main"])).toBeNull();
   });
 });

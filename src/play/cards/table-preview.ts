@@ -121,6 +121,11 @@ function earlierStage(game: ScenarioState, ctx: ReduceContext, id: string, descr
   return { code, ...described, ...(place ? { title: `Stage ${place.at}${removed ? "" : "B"}`, detail: described.name } : {}), effects: [], role: removed ? REMOVED_STAGE : EARLIER_STAGE };
 }
 
+/** The printed code a read id names: a card on the table, or a card code itself when the choice's rows are codes (The Three Trials' stages, a boon). */
+export function readCode(game: Pick<ScenarioState, "cards">, cards: ReadonlyMap<string, unknown>, readId: string): string | null {
+  return game.cards[readId]?.code ?? (cards.has(readId) ? readId : null);
+}
+
 /**
  * The cards the preview lists, and which of them it opens on. `extra` adds cards that are not on the table (Look). `line` reads a
  * printed line of the ledger by id, for the quest stage's objective. The quest stage lists the stages defeated before it after its own
@@ -142,7 +147,7 @@ export function previewCards(
 ): { cards: PreviewCard[]; start: number } {
   // A choice whose rows are card codes, not cards on the table (the random undiscovered treasures to choose among, 120165:A:3;
   // a boon of the campaign pool): a long press shows the printed card.
-  if (!game.cards[cardId] && ctx.cards.has(cardId)) return { cards: [{ code: cardId, ...describe(cardId), effects: [] }], start: 0 };
+  if (!game.cards[cardId] && readCode(game, ctx.cards, cardId) != null) return { cards: [{ code: cardId, ...describe(cardId), effects: [] }], start: 0 };
   const earlier = earlierStages(game, ctx, cardId);
   const ids = [...inspectTargets(game, cardId), ...extra.filter((id) => id !== cardId), ...earlier];
   const groups = ids.map((id, index): PreviewCard[] => {
