@@ -47,17 +47,8 @@ const range = (min: unknown, max: unknown): string => {
 // One template per condition kind; a kind with none prints as JSON. A template returns its text and the keys it read.
 type Template = (c: Obj, ctx: Ctx) => { text: string; read: readonly string[] } | null;
 
-export const CONDITION_TEMPLATES: Readonly<Record<string, Template>> = {
-  ...ESCAPE_CONDITIONS,
-  ...BURGLE_CONDITIONS,
-  ...GUARDIAN_CONDITIONS,
-  ...ERECH_CONDITIONS,
-  ...SACK_CONDITIONS,
-  ...FOG_CONDITIONS,
-  ...INVESTIGATION_CONDITIONS,
-  ...LONG_DARK_CONDITIONS,
-  ...SHARED_CONDITIONS,
-  ...FAMILY_CONDITIONS,
+// The templates this file owns; the family templates join them in conditionTemplates.
+const OWN_TEMPLATES: Readonly<Record<string, Template>> = {
   sourceIn: (c) => ({ text: `this card ${ZONE[str(c.zone)] ?? `is in ${str(c.zone)}`}`, read: ["zone"] }),
   less: (c, ctx) => ({ text: `${renderAmount(c.left, ctx, renderPick)} is less than ${renderAmount(c.right, ctx, renderPick)}`, read: ["left", "right"] }),
   subjectExplored: () => ({ text: "the card the event is about had enough progress to be explored", read: [] }),
@@ -144,6 +135,25 @@ export const CONDITION_TEMPLATES: Readonly<Record<string, Template>> = {
   controls: (c) => ({ text: `${c.who === "anyPlayer" ? "a player" : "the actor"} controls the card with code ${str(c.code)}`, read: ["code", "who"] }),
 };
 
+// families.ts and families/mordor.ts import this file back, so a table built at load would read FAMILY_CONDITIONS before it exists whenever families.ts is evaluated first. It is built on first read, when every module is loaded.
+let allTemplates: Readonly<Record<string, Template>> | undefined;
+export function conditionTemplates(): Readonly<Record<string, Template>> {
+  allTemplates ??= {
+    ...ESCAPE_CONDITIONS,
+    ...BURGLE_CONDITIONS,
+    ...GUARDIAN_CONDITIONS,
+    ...ERECH_CONDITIONS,
+    ...SACK_CONDITIONS,
+    ...FOG_CONDITIONS,
+    ...INVESTIGATION_CONDITIONS,
+    ...LONG_DARK_CONDITIONS,
+    ...SHARED_CONDITIONS,
+    ...FAMILY_CONDITIONS,
+    ...OWN_TEMPLATES,
+  };
+  return allTemplates;
+}
+
 export function renderCondition(value: unknown, ctx: Ctx): string {
   if (!isObj(value) || typeof value.kind !== "string") return jsonOf(ctx, "condition", value);
   const kind = value.kind;
@@ -152,7 +162,7 @@ export function renderCondition(value: unknown, ctx: Ctx): string {
     const parts = Array.isArray(value.conditions) ? value.conditions.map((part) => renderCondition(part, ctx)) : [];
     return done(ctx, `${kind === "all" ? "all of" : "any of"}: ${parts.map((part) => `(${part})`).join(kind === "all" ? " and " : " or ")}`, value, ["kind", "conditions"]);
   }
-  const template = CONDITION_TEMPLATES[kind];
+  const template = conditionTemplates()[kind];
   const made = template?.(value, ctx);
   if (!made) return jsonOf(ctx, "condition", value);
   return done(ctx, made.text, value, ["kind", ...made.read]);
