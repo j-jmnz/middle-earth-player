@@ -59,6 +59,23 @@ describe("the worker's answers", () => {
     expect(net.requests).toEqual([]);
   });
 
+  it("answers a page with its bytes, so a stored Blob that is gone after the answer does not fail the page (issue #392)", async () => {
+    // WebKit reads a Blob answer again by its blob URL after respondWith; a Blob whose data is not found then fails the navigation with "WebKitBlobResource error 1".
+    await shellHas("index.html", "home");
+    const shell = await caches.open(SHELL);
+    const gone = new Blob(["home"]);
+    Object.defineProperty(gone, "stream", { value: () => new ReadableStream({ start: (controller) => controller.error(new TypeError("WebKitBlobResource error 1")) }) });
+    const match = shell.match.bind(shell);
+    shell.match = async (request) => {
+      const hit = await match(request);
+      if (hit) Object.defineProperty(hit, "blob", { value: async () => gone });
+      return hit;
+    };
+    const response = await ask("/", { navigate: true });
+    expect(await response?.text()).toBe("home");
+    expect(response?.headers.get("content-type")).toBe("text/html");
+  });
+
   it("leaves another origin, another method and an unknown path to the network", () => {
     expect(respondTo(new Request("https://ringsdb.com/api/public/decklist/1"), config(), { caches, fetch: net.fetch, origin: ORIGIN }, () => undefined)).toBeNull();
     expect(ask("/_expo/static/js/web/entry-1.js", { method: "POST" })).toBeNull();
@@ -165,13 +182,13 @@ describe("the large files", () => {
   });
 });
 
-// A cache whose reads fail the way Safari's did ("Load failed" for a file that was there): the first `failures` reads of the stored body reject, or the first matches throw.
+// A cache whose reads fail the way Safari's did ("Load failed" for a file that was there): the first `failures` reads of the stored body (as a Blob or as bytes) reject, or the first matches throw.
 class FlakyCache {
   matches = 0;
-  blobs = 0;
+  bodyReads = 0;
   readonly inner: CacheLike;
-  readonly how: { matchFails?: number; blobFails?: number; missOnce?: boolean; lateMatchFails?: number; missUntil?: number };
-  constructor(inner: CacheLike, how: { matchFails?: number; blobFails?: number; missOnce?: boolean; lateMatchFails?: number; missUntil?: number }) {
+  readonly how: { matchFails?: number; bodyFails?: number; missOnce?: boolean; lateMatchFails?: number; missUntil?: number };
+  constructor(inner: CacheLike, how: { matchFails?: number; bodyFails?: number; missOnce?: boolean; lateMatchFails?: number; missUntil?: number }) {
     this.inner = inner;
     this.how = how;
   }
@@ -186,11 +203,11 @@ class FlakyCache {
     const flaky = this;
     return new Proxy(hit, {
       get(target, name) {
-        if (name === "blob") {
+        if (name === "blob" || name === "arrayBuffer") {
           return async () => {
-            flaky.blobs += 1;
-            if (flaky.blobs <= (flaky.how.blobFails ?? 0)) throw new TypeError("Load failed");
-            return target.blob();
+            flaky.bodyReads += 1;
+            if (flaky.bodyReads <= (flaky.how.bodyFails ?? 0)) throw new TypeError("Load failed");
+            return name === "blob" ? target.blob() : target.arrayBuffer();
           };
         }
         const value = Reflect.get(target, name, target) as unknown;
@@ -233,9 +250,9 @@ describe("a kept file whose first read fails", () => {
   const TOTAL = RETRY_DELAYS_MS.reduce((sum, ms) => sum + ms, 0);
 
   it("reads the stored body again and answers the file, with the network off", async () => {
-    const { response, cache, took } = await askThrough({ how: { blobFails: 1 } });
+    const { response, cache, took } = await askThrough({ how: { bodyFails: 1 } });
     expect(await response?.text()).toBe("PICTURE-BYTES");
-    expect(cache.blobs).toBe(2);
+    expect(cache.bodyReads).toBe(2);
     expect(net.requests).toEqual([]);
     expect(took).toBe(100);
   });
@@ -286,10 +303,10 @@ describe("a kept file whose first read fails", () => {
   });
 
   it("falls to the network after every read failed, and the network's failure stands offline", async () => {
-    const { failure, cache, took } = await askThrough({ how: { blobFails: 99 } });
+    const { failure, cache, took } = await askThrough({ how: { bodyFails: 99 } });
     expect(failure).toBeInstanceOf(TypeError);
     // Four reads before the network (three pauses), one read after it.
-    expect(cache.blobs).toBe(5);
+    expect(cache.bodyReads).toBe(5);
     expect(net.requests).toHaveLength(1);
     expect(took).toBe(TOTAL);
   });
