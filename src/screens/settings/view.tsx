@@ -46,6 +46,8 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
   const query = search.trim();
   const expanded = size === "expanded";
   const back = category ? "Back to Settings" : fromTable ? "Back to the table" : "Back";
+  // With nothing below (the web opened on a Settings link), a category's Back opens the first page and the first page's opens Campaigns.
+  const fallback = category ? "/settings" : "/";
   // A phone or a medium window pushes the category's page; an expanded window opens it at the right.
   const open = (id: CategoryId) => {
     if (expanded) {
@@ -57,7 +59,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
   const header = (title: string) => {
     const row = (
       <View className="flex-row items-center gap-3 pb-1 pt-2">
-        <IconButton chevron testID="app-settings-back" label={back} onPress={() => goBack(router, "/settings")} />
+        <IconButton chevron testID="app-settings-back" label={back} onPress={() => goBack(router, fallback)} />
         <ScreenTitle>{title}</ScreenTitle>
       </View>
     );
