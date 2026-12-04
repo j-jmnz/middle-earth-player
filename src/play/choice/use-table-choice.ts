@@ -27,6 +27,7 @@ import { readerDock } from "./reader-moment.ts";
 import { useReaderChoice } from "./use-reader-choice.ts";
 import type { Sheet, SheetNames, Unavailable } from "./sheet-types.ts";
 import { dockExtras } from "./dock/extras.ts";
+import { withConfirmTime } from "./dock/one-press.ts";
 import { usePeeking } from "../store/use-peek.ts";
 import { useStable } from "../../ui/use-stable.ts";
 import { boardUnlit, fightOf, highlightKeys, highlightOf, playedCard } from "../canvas/highlight-of.ts";
@@ -143,6 +144,7 @@ export function useTableChoice({
   const stops = useStore(tableSettings, (state) => state.settings.stops);
   const alwaysUse = useStore(tableSettings, (state) => state.settings.alwaysUse);
   const guideOn = useStore(tableSettings, (state) => state.settings.guide);
+  const confirmTime = useStore(tableSettings, (state) => state.settings.confirmTime);
   const guideSeen = useStore(tableSettings, (state) => state.settings.guideSeen);
   const settings = useMemo(() => ({ stopsOn, stops, alwaysUse, guide: guideOn, guideSeen }), [stopsOn, stops, alwaysUse, guideOn, guideSeen]);
   // The last move's line, lean: what the table does not show of the last moment worth one (table-hooks.ts).
@@ -180,7 +182,7 @@ export function useTableChoice({
   const free = useMemo(() => new Set(sheet.kind === "trigger" && game.window?.kind === "response" ? sheet.options.filter((item) => isFreeResponse(effectById(ctx, item.effectId))).map((item) => item.effectId) : []), [sheet, game, ctx]);
   const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, free });
   // No card glows on a reader's table: the sentence under a waiting primary names the list instead (reader-moment.ts, readerDock).
-  const dock = readerDock(plainDock, sheet, readerMode);
+  const dock = readerDock(withConfirmTime(plainDock, confirmTime), sheet, readerMode);
   const readout = useMemo(() => readoutFor(game, ctx, sheet, choice, names.card), [game, ctx, sheet, choice, names]);
   // The canvas's props keep their identity while their contents are the same, so a change elsewhere in the game (a threat)
   // does not draw the table again (docs/architecture.md, State). Card ids carry no commas.

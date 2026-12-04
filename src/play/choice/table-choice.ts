@@ -233,7 +233,8 @@ export type DockAction =
 // button shows under it while armed (what the second tap does). `reach` marks an answer that goes past one window, drawn in gold
 // (docs/design-system-table.md, Two taps): "phase" ends the player's phase (End planning), "run" passes up to the next stop.
 export type DockReach = "phase" | "run";
-export type DockButton = { label: string; action: DockAction; arm: boolean; armed?: string; testID: string; reach?: DockReach };
+// `plain`: the button arms only because nothing is picked, and its armed line names no loss: under the One press setting it sends on the first press (dock/one-press.ts).
+export type DockButton = { label: string; action: DockAction; arm: boolean; armed?: string; testID: string; reach?: DockReach; plain?: true };
 
 export type Dock = {
   // The one filled button, always in the same place: the confirm of what is picked, or (with nothing picked) Pass,
@@ -296,7 +297,7 @@ export function dockFor(
     case "pick": {
       if (sheet.primary) {
         const armed = sheet.caution ?? (sheet.primary.intent.type === "Pass" ? "Tap again to close it" : `Tap again to ${sheet.primary.label.toLowerCase()}`);
-        primary = { label: sheet.primary.label, action: { kind: "intent", intent: sheet.primary.intent }, arm: !sheet.selectionMade || sheet.caution != null, armed, testID: "sheet-primary" };
+        primary = { label: sheet.primary.label, action: { kind: "intent", intent: sheet.primary.intent }, arm: !sheet.selectionMade || sheet.caution != null, armed, testID: "sheet-primary", ...(sheet.caution == null ? { plain: true as const } : {}) };
       } else if (sheet.options.length > 0) {
         const item = sheet.options.find((option) => option.id === choice.ids[0]) ?? null;
         const label = sheet.confirm ?? verbOf(sheet.verb);
@@ -318,7 +319,7 @@ export function dockFor(
       const label = count === 0 && sheet.allowEmpty ? `${sheet.verb} no one` : `${sheet.verb} ${count}`;
       // A Fortitude commit that cannot pass names the failure it makes certain; no one committed is armed either way.
       const failing = sheet.fortitude ? fortitudeCommitCaution(sheet.fortitude, choice.ids) : null;
-      primary = { label, action: { kind: "intent", intent: multiIntent(sheet, choice.ids) }, arm: count === 0 || failing != null, armed: failing ?? "Tap again: nobody is committed", testID: "sheet-primary" };
+      primary = { label, action: { kind: "intent", intent: multiIntent(sheet, choice.ids) }, arm: count === 0 || failing != null, armed: failing ?? "Tap again: nobody is committed", testID: "sheet-primary", ...(failing == null ? { plain: true as const } : {}) };
       if (!sheet.allowEmpty && count === 0) why = sheet.options.length === 0 ? "No character can be chosen." : options.surface === "panel" ? "Choose at least one above." : "Tap at least one glowing card.";
       if (sheet.alternative) secondary.push(alternativeButton(sheet.alternative));
       break;
@@ -365,10 +366,10 @@ export function dockFor(
       } else if (sheet.pass != null && sheet.armed != null) {
         // Nothing picked: Pass is the filled button. In the commit window it sends no one on the quest.
         // In planning it ends the player's phase, so it is the gold End planning.
-        const pass = PASS(sheet.pass, "table-pass", sheet.armed);
+        const pass: DockButton = { ...PASS(sheet.pass, "table-pass", sheet.armed), plain: true };
         primary = sheet.passReach ? { ...pass, reach: sheet.passReach } : pass;
       }
-      if (options.stopPass && count === 0) secondary.push({ label: "Pass to stop", action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run" });
+      if (options.stopPass && count === 0) secondary.push({ label: "Pass to stop", action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
       break;
     }
     case "outcome":
