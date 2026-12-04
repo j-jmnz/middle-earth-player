@@ -95,6 +95,8 @@ export const MOTION = {
   railFlashOut: tween(240, null),
   railFlash: tween(300, null),
   previewIn: spring(280, 0.74),
+  // The quest advance screen's stage turning from side A to side B (quest-advance-view.tsx): scaleX 1 to 0 on side A, then 0 to 1 on side B.
+  stageTurn: tween(420, "inOutSine"),
   previewOut: tween(150, "inQuad"),
   dragLift: tween(90, null),
   dragReturn: tween(160, null),

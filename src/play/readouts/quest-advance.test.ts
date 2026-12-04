@@ -124,7 +124,7 @@ describe("the quest advance screen's latch", () => {
   });
 
   it("also opens on a seat's own stage once stages are separate (Breaking of the Fellowship, 2B on), where no shared stage exists", () => {
-    const moment = (id: string): TableMoment => ({ seq: 3, kind: "sent", before: {} as ScenarioState, after: {} as ScenarioState, steps: [{ kind: "advance", cardId: id } as EngineStep] });
+    const moment = (id: string): TableMoment => ({ seq: 3, kind: "sent", before: { modifiers: [], cards: {} } as unknown as ScenarioState, after: { modifiers: [], cards: {} } as unknown as ScenarioState, steps: [{ kind: "advance", cardId: id } as EngineStep] });
     const view = { questStage: null, seatStages: "stage-a|stage-b" };
     expect(advancedTo(moment("stage-b"), view)).toEqual({ seq: 3, stageId: "stage-b" });
     expect(advancedTo(moment("stage-c"), view)).toBeNull();

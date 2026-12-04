@@ -25,13 +25,14 @@ import { STAGE_LOSS } from "../words/scenarios/stormcaller.ts";
 import { stageAdvanceWords } from "./hobbit/roast-mutton.ts";
 import type { TableMoment } from "../store/store.ts";
 import { backDetail, backEyebrow, backFrom } from "./quest-reset.ts";
+import { revealedBy, type Revealed } from "./quest-sides.ts";
 
 /**
  * The accepted intent (`seq`, its moment) that advanced the quest, and the stage it reached. The table's opening is seq 0. `also`: the other stages the same
  * intent reached, when stages are separate and it advanced more than one seat (stage 2B gives each seat its stage 3A). `back`: the intent took the quest back
- * to an earlier stage from the stage `from` (a reset of the quest deck, readouts/quest-reset.ts).
+ * to an earlier stage from the stage `from` (a reset of the quest deck, readouts/quest-reset.ts). `revealed`: what the stage's reveal did that no card shows (quest-sides.ts).
  */
-export type QuestAdvance = { seq: number; stageId: string; also?: readonly string[]; back?: { from: string } };
+export type QuestAdvance = { seq: number; stageId: string; also?: readonly string[]; back?: { from: string }; revealed?: Revealed };
 
 // The seq of the table's opening: below every moment's (store.ts counts them from 1).
 const OPENING_SEQ = 0;
@@ -98,7 +99,8 @@ export function advancedTo(moment: TableMoment | null, game: Pick<QuestView, "qu
   // The quest went back to the stage it reached (a reset of the quest deck, readouts/quest-reset.ts).
   const reachedAt = moment.steps.findLastIndex((step) => step.kind === "advance" && step.cardId === reached);
   const from = backFrom(moment.before, moment.after, moment.steps, reachedAt);
-  return { seq: moment.seq, stageId: reached, ...(also.length > 0 ? { also } : {}), ...(from != null ? { back: { from } } : {}) };
+  const revealed = revealedBy(moment.before, moment.after, reached);
+  return { seq: moment.seq, stageId: reached, ...(also.length > 0 ? { also } : {}), ...(from != null ? { back: { from } } : {}), ...(revealed ? { revealed } : {}) };
 }
 
 // The windows in which an effect asks its question. The action windows and the Responses to the reveal are the table's.
