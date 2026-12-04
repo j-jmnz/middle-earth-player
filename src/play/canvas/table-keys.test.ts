@@ -1,8 +1,10 @@
 // The table's key relay on the web (table-keys.ts): which keys it sends to the root, and that it lets go.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { closesSheet, movesFocus, relayed, relayKeys, relays, takes, typingIn } from "./table-keys.ts";
+import { closesSheet, closesStops, movesFocus, relayed, relayKeys, relays, stopsKeeps, takes, typingIn } from "./table-keys.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
+import { keyPrefs } from "../../ui/web/key-prefs.ts";
+import { stopsAsk, stopsPanel } from "../../ui/web/stops-store.ts";
 
 const inside = new Set<unknown>();
 const root = { contains: (node: unknown) => inside.has(node) };
@@ -134,6 +136,23 @@ describe("closesSheet", () => {
   });
 });
 
+describe("closesStops and stopsKeeps", () => {
+  it("closes the panel on Escape or S, the question on Escape only, never on a held key or a chord", () => {
+    expect(closesStops({ key: "Escape" }, true)).toBe(true);
+    expect(closesStops({ key: "s" }, true)).toBe(true);
+    expect(closesStops({ key: "S" }, true)).toBe(true);
+    expect(closesStops({ key: "s" }, false)).toBe(false);
+    expect(closesStops({ key: "Escape" }, false)).toBe(true);
+    expect(closesStops({ key: "s", repeat: true }, true)).toBe(false);
+    expect(closesStops({ key: "s", ctrlKey: true }, true)).toBe(false);
+  });
+
+  it("leaves Tab, Enter and Space to the layer's controls", () => {
+    expect(["Tab", "Enter", " "].map((key) => stopsKeeps({ key }))).toEqual([true, true, true]);
+    expect(["s", "z", "1", "ArrowLeft"].map((key) => stopsKeeps({ key }))).toEqual([false, false, false, false]);
+  });
+});
+
 // A page with a table root and a window whose listeners the test calls by hand, a capture listener under its own name.
 function stubPage() {
   const listeners = new Map<string, (event: unknown) => void>();
@@ -221,6 +240,44 @@ describe("relayKeys", () => {
     expect(shortcutSheet.getState().open).toBe(true);
     expect(dispatched).toHaveLength(0);
     shortcutSheet.getState().set(false);
+    unbind();
+  });
+
+  it("closes the open Stops panel on S, keeps Space and Tab for its switches, and stops every other key", () => {
+    const { listeners, dispatched } = stubPage();
+    const unbind = relayKeys();
+    stopsPanel.getState().set(true);
+    const space = event(" ");
+    const tab = event("Tab");
+    const undo = event("z");
+    for (const pressed of [space, tab, undo]) listeners.get("keydown capture")?.(pressed.event);
+    expect(space.stopped.stopped).toBe(false);
+    expect(tab.stopped.stopped).toBe(false);
+    expect(undo.stopped).toEqual({ prevented: true, stopped: true });
+    expect(stopsPanel.getState().open).toBe(true);
+    const s = event("s");
+    listeners.get("keydown capture")?.(s.event);
+    expect(stopsPanel.getState().open).toBe(false);
+    expect(s.stopped.stopped).toBe(true);
+    // A key the panel kept does not reach the table through the bubble listener either.
+    stopsPanel.getState().set(true);
+    listeners.get("keydown")?.(press("Escape"));
+    expect(dispatched).toHaveLength(0);
+    stopsPanel.getState().set(false);
+    unbind();
+  });
+
+  it("closes the first-game question on Escape and marks it asked, and ignores S", () => {
+    const { listeners } = stubPage();
+    const unbind = relayKeys();
+    keyPrefs.getState().hydrate({ shortcuts: true, hints: true, stopsAsked: false });
+    stopsAsk.getState().set(true);
+    const s = event("s");
+    listeners.get("keydown capture")?.(s.event);
+    expect(stopsAsk.getState().open).toBe(true);
+    listeners.get("keydown capture")?.(event("Escape").event);
+    expect(stopsAsk.getState().open).toBe(false);
+    expect(keyPrefs.getState().prefs.stopsAsked).toBe(true);
     unbind();
   });
 });

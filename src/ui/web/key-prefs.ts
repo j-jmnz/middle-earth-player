@@ -4,19 +4,21 @@
 import { createStore } from "zustand/vanilla";
 
 export type KeyPrefs = {
-  // Space, the numbers, Z and ?. Off leaves Escape and Ctrl+Z or Cmd+Z.
+  // Space, the numbers, Z, S, ? and the hand keys. Off leaves Escape and Ctrl+Z or Cmd+Z.
   shortcuts: boolean;
   // A small key label on each dock button that has a key.
   hints: boolean;
+  // The first-game question "How often should the table stop?" was answered or closed (play/chrome/web/stops-ask.tsx); it asks once. Kept here since the phone has no such question.
+  stopsAsked: boolean;
 };
 
-export const DEFAULT_KEY_PREFS: KeyPrefs = { shortcuts: true, hints: true };
+export const DEFAULT_KEY_PREFS: KeyPrefs = { shortcuts: true, hints: true, stopsAsked: false };
 
 /** The stored value, defaulted where a key is missing or not a boolean. */
 export function parseKeyPrefs(value: unknown): KeyPrefs {
   const row = typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
   const flag = (stored: unknown, fallback: boolean) => (typeof stored === "boolean" ? stored : fallback);
-  return { shortcuts: flag(row.shortcuts, DEFAULT_KEY_PREFS.shortcuts), hints: flag(row.hints, DEFAULT_KEY_PREFS.hints) };
+  return { shortcuts: flag(row.shortcuts, DEFAULT_KEY_PREFS.shortcuts), hints: flag(row.hints, DEFAULT_KEY_PREFS.hints), stopsAsked: flag(row.stopsAsked, DEFAULT_KEY_PREFS.stopsAsked) };
 }
 
 export type KeyPrefsState = { prefs: KeyPrefs; update: (change: Partial<KeyPrefs>) => void; hydrate: (prefs: KeyPrefs) => void };

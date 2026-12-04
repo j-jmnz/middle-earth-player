@@ -14,6 +14,16 @@ describe("tableKey", () => {
     expect(tableKey(key("?", { shiftKey: true }), true)).toEqual({ kind: "help" });
   });
 
+  it("maps S to the Stops panel, not held, with no chord, and not with the shortcuts off", () => {
+    expect(tableKey(key("s"), true)).toEqual({ kind: "stops" });
+    expect(tableKey(key("S"), true)).toEqual({ kind: "stops" });
+    expect(tableKey(key("s", { repeat: true }), true)).toBeNull();
+    expect(tableKey(key("s", { ctrlKey: true }), true)).toBeNull();
+    expect(tableKey(key("s", { metaKey: true }), true)).toBeNull();
+    expect(tableKey(key("s", { shiftKey: true }), true)).toBeNull();
+    expect(tableKey(key("s"), false)).toBeNull();
+  });
+
   it("keeps the phone's Escape and Undo", () => {
     expect(tableKey(key("Escape"), true)).toEqual({ kind: "escape" });
     expect(tableKey(key("z"), true)).toEqual({ kind: "undo" });
@@ -85,7 +95,9 @@ describe("the list", () => {
 describe("parseKeyPrefs", () => {
   it("defaults a missing row or a key that is not a boolean, and keeps a stored one", () => {
     expect(parseKeyPrefs(null)).toEqual(DEFAULT_KEY_PREFS);
-    expect(parseKeyPrefs({ shortcuts: "no", hints: false })).toEqual({ shortcuts: true, hints: false });
-    expect(parseKeyPrefs({ shortcuts: false })).toEqual({ shortcuts: false, hints: true });
+    expect(parseKeyPrefs({ shortcuts: "no", hints: false })).toEqual({ shortcuts: true, hints: false, stopsAsked: false });
+    expect(parseKeyPrefs({ shortcuts: false })).toEqual({ shortcuts: false, hints: true, stopsAsked: false });
+    expect(parseKeyPrefs({ stopsAsked: true }).stopsAsked).toBe(true);
+    expect(parseKeyPrefs({ stopsAsked: 1 }).stopsAsked).toBe(false);
   });
 });

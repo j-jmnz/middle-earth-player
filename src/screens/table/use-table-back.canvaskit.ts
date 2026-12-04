@@ -1,7 +1,7 @@
 // The table's keys on the web and the desktop: the phone's use-table-back.ts (metro.config.js serves this file in its place on the web platform only, and it imports the
 // phone's by its own name) with the computer's shortcuts (src/ui/web/table-shortcuts.ts; docs/design-system-table.md, Pointer and keys). Where each key goes is
 // web/table-key-route.ts: Escape and Undo run the phone's handler as they are (Z only while Keyboard shortcuts is on), Space and 1 to 9 press a dock's buttons
-// (play/choice/dock/web/dock-slots.ts) or the quest advance screen's Progress, ? opens the shortcut list, and the arrows, Enter and the others act on the drawn hand
+// (play/choice/dock/web/dock-slots.ts) or the quest advance screen's Progress, ? opens the shortcut list, S the Stops panel, and the arrows, Enter and the others act on the drawn hand
 // (play/canvas/web/hand-keys.ts); the Enter after the hand's Enter presses the sheet it opened. It also gives the web a working Alert.alert (src/ui/web/alert.ts), which the table menu's Resign asks through.
 import { useEffect, useEffectEvent } from "react";
 import { Alert } from "react-native";
@@ -10,6 +10,7 @@ import type { KeyInput } from "../../ui/key-shortcuts";
 import { webAlert } from "../../ui/web/alert";
 import { keyPrefs } from "../../ui/web/key-prefs";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store";
+import { stopsLayerOpen, stopsPanel, tableAdvance } from "../../ui/web/stops-store";
 import { tableKey } from "../../ui/web/table-shortcuts";
 import { playLayers } from "../../play/chrome/back-steps";
 import { coverDocks, pressDock } from "../../play/choice/dock/web/dock-slots";
@@ -39,12 +40,13 @@ function onKey(a: TableBackArgs, event: { nativeEvent: KeyInput }, phone: (event
   if (key?.kind === "confirm") endConfirm();
   const route = routeKey(key, {
     relayed: relayed(event.nativeEvent),
-    sheetOpen: shortcutSheet.getState().open,
+    sheetOpen: shortcutSheet.getState().open || stopsLayerOpen(),
     ...momentOf(a),
   });
   if (route == null) return;
   if (route.kind === "phone") phone(event);
   else if (route.kind === "help") shortcutSheet.getState().set(true);
+  else if (route.kind === "stops") stopsPanel.getState().set(true);
   else if (route.kind === "progress") a.advance.close();
   else if (route.kind === "hand") runHand(route.act);
   else if (route.kind === "confirm") pressDock("primary");
@@ -63,6 +65,12 @@ export function useTableBack(a: TableBackArgs): (event: { nativeEvent: KeyInput 
   useEffect(() => {
     if (!overlay) endConfirm();
   }, [overlay]);
+  // The first-game question about Stops waits for the quest advance screen to go (play/chrome/web/stops-ask.tsx).
+  const advanceUp = a.advance.shown != null;
+  useEffect(() => {
+    tableAdvance.getState().set(advanceUp);
+    return () => tableAdvance.getState().set(null);
+  }, [advanceUp]);
   const covered = a.advance.shown != null && !a.advance.asks;
   useEffect(() => {
     coverDocks(covered);

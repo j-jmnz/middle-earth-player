@@ -23,7 +23,16 @@ describe("routeKey", () => {
     expect(routeKey({ kind: "help" }, moment())).toEqual({ kind: "help" });
   });
 
-  it("runs nothing while the shortcut list is open, Undo included", () => {
+  it("opens the Stops panel on S only as relayed, and on the dock's terms", () => {
+    const stops = { kind: "stops" } as const;
+    expect(routeKey(stops, moment({ relayed: false }))).toBeNull();
+    expect(routeKey(stops, moment())).toEqual({ kind: "stops" });
+    expect(routeKey(stops, moment({ sheetOpen: true }))).toBeNull();
+    expect(routeKey(stops, moment({ advance: { shown: true, asks: false } }))).toBeNull();
+    for (const layer of ["spotlightOpen", "scrubOpen", "menuOpen", "moreOpen", "linesOpen", "previewOpen", "readingOpen"] as const) expect(routeKey(stops, moment({}, { [layer]: true }))).toBeNull();
+  });
+
+  it("runs nothing while the shortcut list or a Stops layer is open, Undo included", () => {
     for (const key of [space, one, { kind: "undo" } as const, { kind: "escape" } as const]) expect(routeKey(key, moment({ sheetOpen: true }))).toBeNull();
   });
 
