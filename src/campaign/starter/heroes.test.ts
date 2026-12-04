@@ -11,6 +11,7 @@ import { definePrinted } from "../../rules/core/printed.ts";
 import { spawn } from "../../rules/core/zones.ts";
 import { CHEAP, DEAR, fund, refusal, starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { begin, buildTable, idsOf, send, type Run, type Scene, type Table } from "../../../test/harness/scene.ts";
+import { loadPrinted } from "../../../test/harness/catalog.ts";
 
 const SAM = "141002";
 const MERRY = "141003";
@@ -24,11 +25,13 @@ const STAFF = "142008";
 const PIPE = "142009";
 const FLAME = "142007";
 const WEAK = "weak";
+const HALBARAD = "145006";
 
 let base: Awaited<ReturnType<typeof starterBase>>;
 
 beforeAll(async () => {
   base = await starterBase();
+  for (const [code, printed] of await loadPrinted([HALBARAD])) base.cards.set(code, printed);
   base.cards.set(WEAK, definePrinted({ code: WEAK, name: "Weak", type: "enemy", threat: 1, engagementCost: 2, attack: 1, defense: 0, health: 1 }));
 });
 
@@ -117,6 +120,16 @@ describe("Sam Gamgee (141002:A:1) and Pippin (141004:A:2)", () => {
     const tab = scene();
     const run = send(begin(tab.state), { type: "Engage", enemyId: idsOf(tab, CHEAP) }, tab.ctx);
     expect(run.state.window?.kind).not.toBe("response");
+  });
+
+  it("reads the engagement cost the enemy has once engaged, with Halbarad's +10 (145006:A:2)", () => {
+    const tab = table({ start: "encounter", heroes: [{ code: SAM, seat: 0 }, { code: PIPPIN, seat: 0 }], allies: [{ code: HALBARAD, seat: 0 }], staging: [CHEAP], playerDeck: [{ code: AXEHAND, seat: 0 }] });
+    const enemy = idsOf(tab, CHEAP);
+    const run = send(begin(tab.state), { type: "Engage", enemyId: enemy }, tab.ctx);
+    expect(modifiedStat(run.state, run.state.cards[enemy] ?? ({} as never), "engagementCost", tab.ctx.cards)).toBeGreaterThan(run.state.seats[0]?.threat ?? Infinity);
+    expect(run.state.window).toEqual({ kind: "response", seat: 0 });
+    const offered = legalIntents(run.state, tab.ctx).flatMap((intent) => (intent.type === "Trigger" ? [intent.effectId] : []));
+    expect(offered.sort()).toEqual(["141002:response:1", "141004:response:1"]);
   });
 
   it("is not offered to a player who did not engage", () => {

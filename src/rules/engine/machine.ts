@@ -29,7 +29,7 @@ import { declineTravel, travelIntent, travelTaken } from "../quest/travel.ts";
 import { advanceFreed, resolutionStep } from "../quest/stage-reveal.ts";
 import { pushDue } from "../windows/delayed.ts";
 import { crossBoundary } from "../windows/triggers.ts";
-import { constantWin, heldStat, NO_COUNTS } from "../interpret/constants.ts";
+import { constantWin, heldStat, NO_COUNTS, syncConstants } from "../interpret/constants.ts";
 import { finishMulliganChoice, finishSetup, mulliganSeat, openMulligan } from "../setup/setup.ts";
 import { attackResumes, discardShadows, resolveAttack, resumeAttack } from "../combat/shadow.ts";
 import { stepWindow, stepWindowResumes } from "./step-window.ts";
@@ -79,7 +79,9 @@ export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineSt
     }
     // An event waits behind the damage it follows while that damage is still being answered (rr.cancel).
     if (current.pendingEvents?.length && !current.lost && !current.stageCleared && !current.failure && canAnnounce(current) && !eventWaits(current)) {
-      const announced = drainEvents(current, ctx, steps);
+      // The constants are read again first, so a Response's condition sees what holds after the event: an enemy just engaged
+      // has the engagement cost "Each enemy engaged with you gets +10 engagement cost" gives it (145006:A:2, rr.response).
+      const announced = drainEvents(syncConstants(current, ctx), ctx, steps);
       if (announced !== current) {
         current = announced;
         continue;
