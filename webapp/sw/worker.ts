@@ -11,7 +11,7 @@ import type { CachesLike, WorkerDeps } from "./store.ts";
 
 // The worker's own scope, typed for what is used: the project's TypeScript has the page's DOM types, not the worker's.
 type WorkerEvent = Event & { waitUntil(work: Promise<unknown>): void };
-type FetchWorkerEvent = WorkerEvent & { request: Request; clientId: string; resultingClientId: string; respondWith(response: Promise<Response>): void };
+type FetchWorkerEvent = WorkerEvent & { request: Request; respondWith(response: Promise<Response>): void };
 type MessageWorkerEvent = WorkerEvent & { data: unknown };
 type WorkerScope = {
   addEventListener(type: "install" | "activate", listener: (event: WorkerEvent) => void): void;
@@ -45,7 +45,7 @@ scope.addEventListener("activate", (event) => {
 scope.addEventListener("fetch", (event) => {
   // A shell that is not complete is kept while the page asks for files; a fill that fails goes on at a later request.
   event.waitUntil(fillShell(config, deps).catch(() => undefined));
-  const answer = respondTo(event.request, config, deps, (work) => event.waitUntil(work), { clientId: event.clientId, resultingClientId: event.resultingClientId });
+  const answer = respondTo(event.request, config, deps, (work) => event.waitUntil(work));
   if (answer) event.respondWith(answer);
 });
 

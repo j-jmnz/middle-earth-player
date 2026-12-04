@@ -6,9 +6,8 @@
 // With no page open, install keeps nothing, so the worker takes over at once. WebKit stops a site's workers 10 s after its last page closes, at once when memory is short, and an
 // installing worker too (SWServer.cpp, terminateServiceWorkersTimer): the whole shell does not install in that time. A worker that breaks the page load (issue #392) then stays in
 // control, since its page never loads to run the update. The new worker keeps the shell after it takes over (`fillShell`, from its fetch events). Until the shell is complete
-// the older builds' caches stay: unchanged files are copied from them, and a page load that cannot get this build's page gets the older build's, with that build's files
-// (older.ts), so the app still opens offline and a page the build did not make is not answered. Activate deletes the entries of the large-file cache this build no longer has,
-// and the older builds' shell caches once this shell is complete.
+// and a page loads, the older build's cache answers first (older.ts), so the older build runs whole and opens offline; unchanged files are copied from it. Activate deletes the
+// entries of the large-file cache this build no longer has, and the older builds' shell caches once this shell is complete.
 import { HASH_HEADER, stored } from "./answer.ts";
 import type { ShellEntry, SwConfig } from "./config.ts";
 import { keyOf } from "./kinds.ts";

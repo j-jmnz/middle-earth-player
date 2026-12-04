@@ -1,7 +1,8 @@
-// The older builds' shell caches while this build's shell is not complete (docs/architecture.md, Web app; lifecycle.ts says when that is). A page load that cannot get this
-// build's page gets the older build's, and the worker records which build each such page is (a record in this build's shell cache under CLIENT_PREFIX and the page's client id,
-// so it outlives the worker), so every file that page asks for comes from the same build, its unhashed files too (canvaskit.wasm, the pdf.js worker, offline-files.json): an
-// older page never runs on files of this build. The older caches and the records are deleted at a page load that gets this build's page from a complete shell.
+// The older builds' shell caches while this build's shell is not complete (docs/architecture.md, Web app; lifecycle.ts says when that is). Until then the older build runs as its
+// own worker ran it: every request the worker answers, but a large file's, is answered first from the newest older build's cache, its pages, its unhashed files (canvaskit.wasm,
+// the pdf.js worker, offline-files.json) and what its own workers ask for (expo-sqlite's) included, so an older page never runs on files of this build and the app opens offline
+// as it did before the update. This build's files are kept in the background meanwhile. The first page load that finds this build's shell complete deletes the older caches
+// before it is answered, and from then on this build answers everything.
 import { answer } from "./answer.ts";
 import type { SwConfig } from "./config.ts";
 import type { CacheLike, WorkerDeps } from "./store.ts";
@@ -11,77 +12,37 @@ export function staleShellCaches(names: readonly string[], prefix: string, curre
   return names.filter((name) => name.startsWith(prefix) && name !== current);
 }
 
-/** The start of the key of a page's record: the page's client id follows, and the record's body names the older build's cache that answers the page. */
-export const CLIENT_PREFIX = "__mep-older-client/";
-
 const urlOf = (deps: WorkerDeps, key: string) => `${deps.origin}/${key}`;
-const recordUrl = (deps: WorkerDeps, clientId: string) => urlOf(deps, `${CLIENT_PREFIX}${encodeURIComponent(clientId)}`);
 
-// Whether an older build's cache may still exist, as this worker life knows it: null until it is read once.
-let olderExist: boolean | null = null;
+// The newest older build's cache as this worker life knows it: undefined until it is read once, null when there is none. Older caches never appear after activation.
+let newest: CacheLike | null | undefined;
 
-/** The older builds' shell caches, newest first, with their names. */
-export async function olderShells(config: SwConfig, deps: WorkerDeps): Promise<{ name: string; cache: CacheLike }[]> {
-  const names = staleShellCaches(await deps.caches.keys(), config.shellPrefix, config.shellCache).reverse();
-  olderExist = names.length > 0;
-  return Promise.all(names.map(async (name) => ({ name, cache: await deps.caches.open(name) })));
-}
-
-/** Deletes the other builds' shell caches and the pages' records. */
-export async function dropOlderShells(config: SwConfig, deps: WorkerDeps): Promise<void> {
-  if (olderExist === false) return;
-  const names = staleShellCaches(await deps.caches.keys(), config.shellPrefix, config.shellCache);
-  for (const name of names) await deps.caches.delete(name);
-  const shell = await deps.caches.open(config.shellCache);
-  for (const request of await shell.keys()) if (request.url.startsWith(urlOf(deps, CLIENT_PREFIX))) await shell.delete(request.url);
-  olderExist = false;
-}
-
-/**
- * The older build's page for a page load, from the newest older cache that holds it, with the record that ties the new page (`clientId`, the event's resultingClientId) to that
- * build; null when no older cache holds it. A read that fails counts as a miss.
- */
-export async function olderPage(key: string, request: Request, config: SwConfig, deps: WorkerDeps, status: number, clientId: string | undefined): Promise<Response | null> {
-  try {
-    for (const { name, cache } of await olderShells(config, deps)) {
-      const hit = await cache.match(urlOf(deps, key));
-      if (!hit) continue;
-      const page = await answer(hit, request, config.headers, "bytes", status);
-      // The record is written before the page is answered, so its first request already finds it.
-      if (clientId) await (await deps.caches.open(config.shellCache)).put(recordUrl(deps, clientId), new Response(name));
-      return page;
-    }
-  } catch {
-    // The network answers.
+async function newestOlder(config: SwConfig, deps: WorkerDeps): Promise<CacheLike | null> {
+  if (newest === undefined) {
+    const name = staleShellCaches(await deps.caches.keys(), config.shellPrefix, config.shellCache).at(-1);
+    newest = name === undefined ? null : await deps.caches.open(name);
   }
-  return null;
+  return newest;
 }
 
-/**
- * The answer to an older page's request: from its build's cache, else the network (never this build's file); null when the request is not an older page's. A worker life reads
- * once whether an older cache exists, so with none a request costs nothing more.
- */
-export async function forOlderPage(key: string, request: Request, config: SwConfig, deps: WorkerDeps, clientId: string): Promise<Response | null> {
-  if (olderExist === null) olderExist = staleShellCaches(await deps.caches.keys(), config.shellPrefix, config.shellCache).length > 0;
-  if (!olderExist) return null;
-  let name: string;
+/** The answer from the newest older build's cache, or null when there is none or it lacks `key` (this build answers). A read that fails counts as a miss. */
+export async function fromOlder(key: string, request: Request, config: SwConfig, deps: WorkerDeps, status = 200): Promise<Response | null> {
   try {
-    const record = await (await deps.caches.open(config.shellCache)).match(recordUrl(deps, clientId));
-    if (!record) return null;
-    name = await record.text();
+    const cache = await newestOlder(config, deps);
+    const hit = cache ? await cache.match(urlOf(deps, key)) : undefined;
+    return hit ? await answer(hit, request, config.headers, "bytes", status) : null;
   } catch {
     return null;
   }
-  try {
-    const hit = (await deps.caches.keys()).includes(name) ? await (await deps.caches.open(name)).match(urlOf(deps, key)) : undefined;
-    if (hit) return await answer(hit, request, config.headers, "bytes");
-  } catch {
-    // The network answers.
-  }
-  return deps.fetch(request);
+}
+
+/** Deletes the other builds' shell caches: from now on this build answers everything. */
+export async function dropOlderShells(config: SwConfig, deps: WorkerDeps): Promise<void> {
+  newest = null;
+  for (const name of staleShellCaches(await deps.caches.keys(), config.shellPrefix, config.shellCache)) await deps.caches.delete(name);
 }
 
 /** Back to a fresh worker, for a test. */
 export function resetOlder(): void {
-  olderExist = null;
+  newest = undefined;
 }

@@ -5,7 +5,7 @@ import { answer, type Body, stored } from "./answer.ts";
 import type { SwConfig } from "./config.ts";
 import { keyOf, kindOf } from "./kinds.ts";
 import { keepShellFile, shellComplete } from "./lifecycle.ts";
-import { dropOlderShells, forOlderPage, olderPage } from "./older.ts";
+import { dropOlderShells, fromOlder } from "./older.ts";
 import { NOT_FOUND_KEY, pageFor } from "./pages.ts";
 import type { CacheLike, WorkerDeps } from "./store.ts";
 
@@ -115,29 +115,9 @@ async function fromShell(key: string, request: Request, config: SwConfig, deps: 
   return (await networkOrKept(cache, key, request, config, deps, "bytes", status, spent)).response;
 }
 
-/**
- * A navigation's page. A complete shell answers it as any shell file, and the older builds' caches are deleted then: the page loaded is this build's. An incomplete shell (an install
- * with no page open) keeps the page first; when it cannot (offline, or bytes that are not the build's), the older build's page answers and every request of that page goes to its
- * build (older.ts), so the app opens as it did before the update and no code of this build has run on the saves.
- */
-async function fromPage(key: string, request: Request, config: SwConfig, deps: WorkerDeps, status: number, waitUntil: (work: Promise<unknown>) => void, clientId: string | undefined): Promise<Response> {
-  if (await shellComplete(config, deps)) {
-    waitUntil(dropOlderShells(config, deps).catch(() => undefined));
-    return fromShell(key, request, config, deps, status);
-  }
-  const cache = await deps.caches.open(config.shellCache);
-  const { response, spent } = await readKept(cache, key, request, config, deps, "bytes", status);
-  if (response) return response;
-  const kept = (await keptNow(cache, key, request, config, deps, status)) ?? (await olderPage(key, request, config, deps, status, clientId));
-  return kept ?? (await networkOrKept(cache, key, request, config, deps, "bytes", status, spent)).response;
-}
-
-// The folders whose files carry their hash in their names (as lifecycle.ts fetches them): a file there that this build lacks is an older build's, which only an older page asks for.
-// The large files' folders are inside `assets/` too, but respondTo answers them first.
+// The folders whose files carry their hash in their names (as lifecycle.ts fetches them): a file there that this build lacks is an older build's, which only an older page asks for
+// (older.ts answers it first). The large files' folders are inside `assets/` too, but ownAnswer answers them first.
 const HASHED = ["_expo/static/", "assets/"];
-
-/** The ids of the page a request comes from (`clientId`) and of the page a navigation makes (`resultingClientId`). */
-export type RequestClients = { clientId?: string; resultingClientId?: string };
 
 /** Keeps a whole large file. Nothing is kept for an answer that is not a plain 200 (a 404, a part), and a failed write (no room) is dropped: the file is fetched again next time. */
 export async function keepWhole(response: Response, key: string, config: SwConfig, deps: WorkerDeps, limit = Infinity): Promise<void> {
@@ -181,30 +161,40 @@ async function fromFiles(key: string, request: Request, config: SwConfig, deps: 
   return network;
 }
 
-/** How this build's rules answer `request` (started only when called), or null when the worker leaves it to the network. */
-function ownAnswer(request: Request, url: URL, key: string, config: SwConfig, deps: WorkerDeps, waitUntil: (work: Promise<unknown>) => void, clients: RequestClients): (() => Promise<Response>) | null {
+/** How this build's rules answer `request`: the key it reads, the status, and the answer (started only when called); null when the worker leaves it to the network. */
+function ownAnswer(request: Request, url: URL, key: string, config: SwConfig, deps: WorkerDeps, waitUntil: (work: Promise<unknown>) => void): { key: string; status: number; run: () => Promise<Response> } | null {
   const index = indexOf(config);
-  if (index.shell.has(key)) return () => fromShell(key, request, config, deps);
-  if (index.files.has(key)) return () => fromFiles(key, request, config, deps, waitUntil);
+  if (index.shell.has(key)) return { key, status: 200, run: () => fromShell(key, request, config, deps) };
+  if (index.files.has(key)) return { key, status: 200, run: () => fromFiles(key, request, config, deps, waitUntil) };
   if (kindOf(key) === "files") return null;
-  if (HASHED.some((folder) => key.startsWith(folder))) return () => deps.fetch(request);
+  if (HASHED.some((folder) => key.startsWith(folder))) return { key, status: 200, run: () => deps.fetch(request) };
   if (request.mode !== "navigate") return null;
   const { page, status } = pageFor(url.pathname, index.pages, config.pages);
   // The not-found page may be missing from a cache that is being replaced; then the network's own 404 stands.
-  return page === NOT_FOUND_KEY && !index.pages.has(page) ? null : () => fromPage(page, request, config, deps, status, waitUntil, clients.resultingClientId);
+  return page === NOT_FOUND_KEY && !index.pages.has(page) ? null : { key: page, status, run: () => fromShell(page, request, config, deps, status) };
 }
 
-/** The answer to `request`, or null when the worker leaves it to the network. A request of an older build's page is answered from that build (older.ts) before this build's rules. */
-export function respondTo(request: Request, config: SwConfig, deps: WorkerDeps, waitUntil: (work: Promise<unknown>) => void, clients: RequestClients = {}): Promise<Response> | null {
+/**
+ * While an older build's cache exists it answers first (older.ts). A page load that finds this build's shell complete deletes the older caches before it is answered, so the page
+ * and every request after it are this build's.
+ */
+async function olderFirst(route: { key: string; status: number; run: () => Promise<Response> }, request: Request, config: SwConfig, deps: WorkerDeps): Promise<Response> {
+  if (request.mode === "navigate" && (await shellComplete(config, deps).catch(() => false))) {
+    await dropOlderShells(config, deps).catch(() => undefined);
+    return route.run();
+  }
+  return (await fromOlder(route.key, request, config, deps, route.status)) ?? route.run();
+}
+
+/** The answer to `request`, or null when the worker leaves it to the network. */
+export function respondTo(request: Request, config: SwConfig, deps: WorkerDeps, waitUntil: (work: Promise<unknown>) => void): Promise<Response> | null {
   if (request.method !== "GET") return null;
   const url = new URL(request.url);
   if (url.origin !== deps.origin) return null;
   const key = keyOf(url.pathname);
   if (key === null) return null;
-  const own = ownAnswer(request, url, key, config, deps, waitUntil, clients);
-  if (own === null) return null;
-  const { clientId } = clients;
-  // Only a page's own request can be an older page's; the large files are the same for every build.
-  if (!clientId || request.mode === "navigate" || kindOf(key) === "files") return own();
-  return forOlderPage(key, request, config, deps, clientId).then((older) => older ?? own());
+  const route = ownAnswer(request, url, key, config, deps, waitUntil);
+  if (route === null) return null;
+  // The large files are the same for every build.
+  return kindOf(route.key) === "files" ? route.run() : olderFirst(route, request, config, deps);
 }
