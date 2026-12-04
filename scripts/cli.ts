@@ -70,14 +70,14 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     measures: { steps: [{ script: "tools/scenario-measures.ts" }], about: "<scenario-id...> reads each scenario's `Pipeline measure:` line from the history and prints the tasks' wait/writing minutes side by side" },
   },
   test: {
-    all: { steps: [{ script: VITEST, args: ["run"] }], about: "vitest run (any arguments go to vitest)" },
-    cost: { steps: [{ script: "tools/test-cost.ts" }], about: "vitest run with the cost reporter: the wall time, the CPU-seconds of each group of files and the 20 slowest files; writes .cache/test-times.json on a run with no filter ([file...] [vitest args])" },
+    all: { steps: [{ script: VITEST, args: ["run"] }], about: "vitest run (any arguments go to vitest; --all-games plays the game files whose inputs did not change since a green run)" },
+    cost: { steps: [{ script: "tools/test-cost.ts", env: { TEST_ALL_GAMES: "1" } }], about: "vitest run with the cost reporter: the wall time, the CPU-seconds of each group of files and the 20 slowest files; writes .cache/test-times.json on a run with no filter ([file...] [vitest args])" },
     fast: { steps: [{ script: VITEST, args: ["run"], env: { VITEST_FAST: "1" } }], about: "vitest run without the slow files" },
     changed: { steps: [{ script: VITEST, args: ["run", "--changed"] }], about: "the tests that import a file changed since the last commit" },
-    lines: { steps: [{ script: "tools/test-lines.ts" }], about: "only the tests that name the lines of the records that changed since <base-ref>, or of <code,...> (--list shows the choice)" },
-    scenario: { steps: [{ script: "tools/test-scenario.ts" }], about: "one scenario's tests, goldens, checks and smokes" },
-    reached: { steps: [{ script: "tools/test-reached.ts", node: ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "--disable-warning=ExperimentalWarning"], env: { VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" } }], about: "what a change can break: the tests that import a changed file or name a moved record, the goldens and smokes of the scenarios that deal its cards, all games for engine code; prints its plan and what it did not run ([<base-ref>] --committed --list)" },
-    pins: { steps: [{ script: "tools/test-pins.ts" }], about: "lists the pins in test/harness/golden-pins.ts that no test or seed finder reads" },
+    lines: { steps: [{ script: "tools/test-lines.ts", env: { TEST_ALL_GAMES: "1" } }], about: "only the tests that name the lines of the records that changed since <base-ref>, or of <code,...> (--list shows the choice)" },
+    scenario: { steps: [{ script: "tools/test-scenario.ts", env: { TEST_ALL_GAMES: "1" } }], about: "one scenario's tests, goldens, checks and smokes" },
+    reached: { steps: [{ script: "tools/test-reached.ts", node: ["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "--disable-warning=ExperimentalWarning"], env: { VITE_CONFIG_NATIVE_IGNORE_WARNING: "true", TEST_ALL_GAMES: "1" } }], about: "what a change can break: the tests that import a changed file or name a moved record, the goldens and smokes of the scenarios that deal its cards, all games for engine code; prints its plan and what it did not run ([<base-ref>] --committed --list)" },
+    pins: { steps: [{ script: "tools/test-pins.ts", env: { TEST_ALL_GAMES: "1" } }], about: "lists the pins in test/harness/golden-pins.ts that no test or seed finder reads" },
     smoke: { steps: [{ script: "card-smoke/run.ts" }], about: "plays seeded games with player cards' records" },
     encounter: { steps: [{ script: "card-smoke/encounter.ts" }], about: "plays a scenario's encounter cards and seeded games" },
     "phone-bundle": { steps: [{ script: "checks/phone-bundle.ts" }], about: "exports the Android and iOS bundles here and at the merge base with origin/main and fails unless each is byte-identical (--base <ref>, --keep, --if-desktop-work)" },
@@ -168,6 +168,12 @@ export function scriptPath(step: Step): string {
   return path.join(ROOT, "scripts", step.script);
 }
 
+/** `pnpm test --all-games`: the flag leaves vitest's arguments and sets TEST_ALL_GAMES, so no game file is skipped (scripts/tools/test-green.ts). */
+export function takeAllGames(group: string, args: readonly string[]): { args: string[]; allGames: boolean } {
+  const allGames = group === "test" && args.includes("--all-games");
+  return { args: allGames ? args.filter((arg) => arg !== "--all-games") : [...args], allGames };
+}
+
 function run(log: Log, steps: readonly Step[], rest: readonly string[]): void {
   for (const step of steps) {
     const file = scriptPath(step);
@@ -181,7 +187,9 @@ function run(log: Log, steps: readonly Step[], rest: readonly string[]): void {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [group = "", ...args] = process.argv.slice(2);
+  const [group = "", ...given] = process.argv.slice(2);
+  const { args, allGames } = takeAllGames(group, given);
+  if (allGames) process.env.TEST_ALL_GAMES = "1";
   void runScript(group || "cli", (log) => {
     const resolved = resolve(group, args);
     if (resolved) return run(log, resolved.command.steps, resolved.rest);

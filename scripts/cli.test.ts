@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GROUPS, resolve, scriptPath } from "./cli.ts";
+import { GROUPS, resolve, scriptPath, takeAllGames } from "./cli.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const scripts = (JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> }).scripts;
@@ -22,6 +22,20 @@ describe("scripts/cli.ts", () => {
     const files = Object.values(GROUPS).flatMap((commands) => Object.values(commands).flatMap((command) => command.steps.map(scriptPath)));
     const missing = files.filter((file) => !existsSync(file));
     expect(missing).toEqual([]);
+  });
+
+  it("turns `pnpm test --all-games` into TEST_ALL_GAMES and keeps it from vitest", () => {
+    expect(takeAllGames("test", ["--all-games", "--shard=1/8"])).toEqual({ args: ["--shard=1/8"], allGames: true });
+    expect(takeAllGames("test", ["fast"])).toEqual({ args: ["fast"], allGames: false });
+    expect(takeAllGames("data", ["--all-games"])).toEqual({ args: ["--all-games"], allGames: false });
+  });
+
+  it("starts every test tool that picks its own files with TEST_ALL_GAMES, so none skips a game file (scripts/tools/test-green.ts)", () => {
+    for (const name of ["cost", "lines", "scenario", "reached", "pins"]) {
+      const steps = resolve("test", [name])?.command.steps ?? [];
+      expect(steps.length, name).toBeGreaterThan(0);
+      for (const step of steps) expect(step.env?.TEST_ALL_GAMES, name).toBe("1");
+    }
   });
 
   it("picks the named command and passes the rest on", () => {

@@ -91,7 +91,7 @@ Scripts are grouped as `pnpm <group> <command> [args]`, and running `pnpm <group
 
 | Command | What it does |
 | --- | --- |
-| `pnpm test` | Runs every Vitest test. |
+| `pnpm test [--all-games]` | Runs every Vitest test, except that a plain run leaves out the game files (goldens, both smokes, the fixtures, the Nightmare games) that passed in an earlier run on the same inputs, and prints one line with their count (`scripts/tools/test-green.ts`; the stamp is `.cache/test-green.json`). `--all-games` plays them. A file filter, `-t`, `--changed`, watch mode and every tool below that picks its own files play everything. |
 | `pnpm test fast` | Runs everything except the slow files (`slowFiles` in `vitest.config.mts`). |
 | `pnpm test cost [<file>...]` | Runs Vitest once with the cost reporter (`scripts/tools/test-cost-reporter.ts`: each file's collect, hooks and tests) and the `dot` reporter, then prints the wall time, the CPU-seconds, file count and share of each group of files (`scripts/tools/test-cost-summary.ts`) and the 20 slowest files. A run with no file filter also writes the times to `.cache/test-times.json`. With filters it measures only those files, so one group is measured alone. A speed-up reports its before and after from this command. |
 | `pnpm test changed` | Runs the tests that import a file changed since the last commit. |

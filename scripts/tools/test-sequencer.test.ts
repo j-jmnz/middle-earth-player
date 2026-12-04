@@ -68,6 +68,15 @@ describe("the test sequencer", () => {
     expect(all.toSorted()).toEqual(FILES.toSorted());
   });
 
+  it("deals every file that is left to exactly one shard when a plain run excluded the heavy files (scripts/tools/test-green.ts)", () => {
+    const heavy = heavyIn(ROOT, SLOW);
+    const left = specs.filter((spec) => !HEAVY.has(fileOf(spec)));
+    for (const count of [1, 3, 8]) {
+      const shards = Array.from({ length: count }, (_, at) => dealByWeight(ROOT, left, heavy, (file) => weigh(ROOT, file), at + 1, count).map(fileOf));
+      expect(shards.flat().toSorted()).toEqual(left.map(fileOf).toSorted());
+    }
+  });
+
   it("makes the same deal on every call and covers the files with more shards than files", () => {
     const heavy = heavyIn(ROOT, SLOW);
     const count = 10;

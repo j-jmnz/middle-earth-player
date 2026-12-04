@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 
 import { configDefaults, defineConfig, type Plugin } from "vitest/config";
 
+import { plannedSkip } from "./scripts/tools/test-green.ts";
+import { greenStamp } from "./scripts/tools/test-green-reporter.ts";
 import { heavyFirst } from "./scripts/tools/test-sequencer.ts";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -24,6 +26,11 @@ const slowFiles = [
   "scripts/checks/caption-fit.test.ts",
 ];
 
+// A plain run leaves out the game files whose inputs did not change since a green run (scripts/tools/test-green.ts): the config is loaded once per run, so the
+// decision is made here and the one line goes to stderr. Watch mode, a file filter, -t and every pnpm test tool that sets TEST_ALL_GAMES play everything.
+const green = plannedSkip(root, { env: process.env, argv: process.argv });
+if (green.line) process.stderr.write(`${green.line}\n`);
+
 function inlineSql(): Plugin {
   return {
     name: "inline-sql",
@@ -37,7 +44,7 @@ function inlineSql(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [inlineSql()],
+  plugins: [inlineSql(), greenStamp()],
   resolve: {
     alias: {
       "@": path.resolve(root, "src"),
@@ -53,7 +60,7 @@ export default defineConfig({
       "webapp/**/*.test.ts",
       "test/**/*.test.ts",
     ],
-    exclude: process.env.VITEST_FAST ? [...configDefaults.exclude, ...slowFiles] : configDefaults.exclude,
+    exclude: [...configDefaults.exclude, ...(process.env.VITEST_FAST ? slowFiles : []), ...green.files],
     passWithNoTests: true,
     // Most files import the effect list and data/; one module cache per worker loads them once instead of once per file.
     // A test that changes module state or the environment puts it back (vi.unstubAllEnvs, afterEach).
