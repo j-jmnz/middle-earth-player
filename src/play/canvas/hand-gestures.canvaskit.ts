@@ -14,7 +14,7 @@
 // mouse out as they do a touch; the spotlight's canvas takes no pointer, so while a spotlight plays each handler checks `live` and does nothing. A press on the risen hand is a press on the card it is drawn on, not on the resting hand under it: the
 // phone's gesture never sees it, a click taps that card, and a move past the slop hands the press to the phone's drag from a point on that card's resting place (a pointer press
 // the gesture reads as its own), so a drag plays what a drag from the hand plays. A press outside the risen hand closes it and goes to the phone's gesture as it
-// is. A touch never opens the hover. Nothing here sends an intent but the tap the press is.
+// is. A touch never opens the hover, nor does the mouse move Windows sends at a finger's point (web/touch-press.ts). Nothing here sends an intent but the tap the press is.
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { cancelAnimation, useSharedValue, withTiming } from "react-native-reanimated";
 
@@ -23,7 +23,7 @@ import { SCRUB_SLOP } from "./hand-scrub.ts";
 import { useTableGestures as usePhoneGestures, type Scrub } from "./hand-gestures.native";
 import { hitSlot } from "../layout/hits.ts";
 import { arrowLift, registerHand, type HandAct } from "./web/hand-keys.ts";
-import { menuByTouch } from "./web/touch-press.ts";
+import { menuByTouch, moveByTouch, touchMarkAfter, type TouchMark } from "./web/touch-press.ts";
 import { timing } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 
@@ -62,6 +62,8 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
   const pressed = useRef<Press | null>(null);
   // The type of the last press on the page, for a `contextmenu` that does not say its own (web/touch-press.ts).
   const lastPress = useRef("");
+  // Where the last finger was, so the hover leaves alone the mouse move Windows sends at a finger's point (web/touch-press.ts).
+  const touch = useRef<TouchMark>(null);
   const { width: canvasWidth, height: canvasHeight } = canvas;
 
   // The card under the pointer lifts over the lift token (at once under reduced motion); the one it left settles back over the same.
@@ -134,6 +136,7 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
     if (typeof window === "undefined") return;
     const here = { width: canvasWidth, height: canvasHeight };
     // The pointer moved with no button down: open the hand on a hand card, follow the pointer while open, close it when the pointer leaves the drawn hand.
+    // A finger's move, and a mouse move Windows sends for a finger, do nothing to the hover: the phone's gesture has the finger.
     const move = (event: PointerEvent) => {
       if (!event.isTrusted) return;
       const press = pressed.current;
@@ -141,7 +144,10 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
         if (!press.drag && Math.hypot(event.clientX - press.x, event.clientY - press.y) > SCRUB_SLOP) startDrag(press, event);
         return;
       }
-      const at = event.pointerType === "touch" || event.buttons !== 0 || live.get() ? null : onTable(event, here);
+      const byTouch = moveByTouch(event, touch.current);
+      touch.current = touchMarkAfter(event, touch.current);
+      if (byTouch) return;
+      const at = event.buttons !== 0 || live.get() ? null : onTable(event, here);
       const next = at ? hoverCard(spread, layout.slots, at.x, at.y, open.get(), index.get()) : -1;
       if (held.get()) {
         if (next >= 0) return;
@@ -173,6 +179,7 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
     // spotlight's skip is a press too, so it is left alone.
     const down = (event: PointerEvent) => {
       if (event.isTrusted) lastPress.current = event.pointerType;
+      if (event.isTrusted) touch.current = touchMarkAfter(event, touch.current);
       if (!event.isTrusted || event.button !== 0) return;
       const place = onTable(event, here);
       // A press on the hand (its strip, its cards or the risen hand) holds the hand down until the pointer has left it (a press elsewhere leaves nothing to wait for).
@@ -190,6 +197,7 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
     };
     // Let go without a move past the slop: a click on that card.
     const up = (event: PointerEvent) => {
+      if (event.isTrusted) touch.current = touchMarkAfter(event, touch.current);
       const press = pressed.current;
       if (!event.isTrusted || !press) return;
       pressed.current = null;
@@ -200,7 +208,9 @@ function useMouse({ layout, canvas, k, live, onTap, onPreview }: Args, scrub: Sc
       }
     };
     const cancel = (event: PointerEvent) => {
-      if (event.isTrusted) pressed.current = null;
+      if (!event.isTrusted) return;
+      pressed.current = null;
+      touch.current = touchMarkAfter(event, touch.current);
     };
     const leave = (event: PointerEvent) => {
       if (event.relatedTarget === null && !pressed.current) close();
