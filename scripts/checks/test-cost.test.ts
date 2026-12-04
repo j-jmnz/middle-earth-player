@@ -61,7 +61,6 @@ const MOST_INTENTS = 3000;
 const SLACK = 1.1;
 const OVER_INTENTS: Readonly<Record<string, number>> = {
   "fire-in-the-night": 5195,
-  "mount-gundabad": 9480,
   "temple-of-the-deceived": 3871,
   "the-city-of-corsairs": 4120,
   "the-fate-of-numenor": 5541,
