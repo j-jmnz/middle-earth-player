@@ -3,10 +3,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GreenStampReporter } from "./test-green-reporter.ts";
-import { computeInputHash, GAME_FILES, isGameFile, nextStamp, plannedSkip, readStamp, skipLine, skippedGames, skipVerdict, STAMP_FILE, writeStamp, type RunFacts } from "./test-green.ts";
+import { computeInputHash, GAME_FILES, INSTALLED_LOCK, isGameFile, nextStamp, plannedSkip, readStamp, skipLine, skippedGames, skipVerdict, STAMP_FILE, writeStamp, type RunFacts } from "./test-green.ts";
 
 // The skip of the game files (scripts/tools/test-green.ts): the hash, the decision, the stamp and the reporter's rule. No game is played.
 
@@ -99,7 +99,9 @@ beforeEach(() => {
   put("data/a.json", "1");
   put("src/rules/b.ts", "2");
   put("src/screens/c.ts", "3");
+  put(".gitignore", "node_modules\n");
   put("notes/d.txt", "4");
+  put(INSTALLED_LOCK, "lock 1");
   git("add", "-A");
   git("commit", "-q", "-m", "x");
 });
@@ -158,6 +160,16 @@ describe("the input hash", () => {
     expect(hash()).toBe(clean);
   });
 
+  it("changes with the lockfile pnpm installed from, and is null before an install (nothing is skipped then)", () => {
+    const clean = hash();
+    put(INSTALLED_LOCK, "lock 2");
+    expect(hash()).not.toBe(clean);
+    put(INSTALLED_LOCK, "lock 1");
+    expect(hash()).toBe(clean);
+    fs.rmSync(path.join(dir, INSTALLED_LOCK));
+    expect(hash()).toBeNull();
+  });
+
   it("depends on the roots it is given", () => {
     expect(computeInputHash(dir, ["data"])).not.toBe(computeInputHash(dir, ["data", "src/rules"]));
   });
@@ -193,6 +205,21 @@ describe("the planned skip", () => {
     expect(plannedSkip(dir, PLAIN)).toEqual({ files: [], line: null });
   });
 
+  it("takes the one decision of the CI job from TEST_GREEN_UNDER: every tracked game file is green under that hash, and another hash skips nothing", () => {
+    put(GAME, "x");
+    put("scripts/card-smoke/suite-1.test.ts", "x");
+    put("src/rules/engine/reduce.test.ts", "x");
+    git("add", "-A");
+    const hash = computeInputHash(dir);
+    if (hash === null) throw new Error("no hash");
+    const ci = (under: string, optIn = "1"): RunFacts => ({ env: { CI: "true", TEST_SKIP_GREEN_GAMES: optIn, TEST_GREEN_UNDER: under }, argv: PLAIN.argv });
+    expect(plannedSkip(dir, ci(hash)).files).toEqual(["scripts/card-smoke/suite-1.test.ts", GAME]);
+    expect(plannedSkip(dir, ci("another")).files).toEqual([]);
+    expect(plannedSkip(dir, ci(hash, "")).files).toEqual([]);
+    // Outside CI the variable is not read.
+    expect(plannedSkip(dir, { env: { TEST_GREEN_UNDER: hash }, argv: PLAIN.argv }).files).toEqual([]);
+  });
+
   it("reads a missing or malformed stamp as none", () => {
     expect(readStamp(dir)).toBeNull();
     put(STAMP_FILE, "{not json");
@@ -221,6 +248,28 @@ describe("the reporter's rule", () => {
     run({}, [module(GAME, "passed")]);
     run({}, [module(GAME, "failed", ["failed"]), module(SUITE, "skipped", ["skipped"]), module("scripts/card-smoke/suite-2.test.ts", "passed", ["passed", "failed"])]);
     expect(readStamp(dir)?.files).toEqual([]);
+  });
+
+  it("writes nothing for a run that updates snapshots, with -u or with GOLDEN_ACCEPT_MOVE: the golden.json it wrote is not the one the next run reads", () => {
+    run({ snapshotOptions: { updateSnapshot: "all" } }, [module(GAME, "passed")]);
+    expect(readStamp(dir)).toBeNull();
+    vi.stubEnv("GOLDEN_ACCEPT_MOVE", "1");
+    try {
+      run({ snapshotOptions: { updateSnapshot: "new" } }, [module(GAME, "passed")]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(readStamp(dir)).toBeNull();
+    run({ snapshotOptions: { updateSnapshot: "new" } }, [module(GAME, "passed")]);
+    expect(readStamp(dir)?.files).toEqual([GAME]);
+  });
+
+  it("writes nothing when an input changed during the run", () => {
+    const reporter = new GreenStampReporter();
+    reporter.onInit({ config: { root: dir } });
+    put("data/a.json", "edited while the games played");
+    reporter.onTestRunEnd([module(GAME, "passed")], [], "passed");
+    expect(readStamp(dir)).toBeNull();
   });
 
   it("writes nothing for a run with a test-name filter, in watch mode, with errors outside a test or when interrupted", () => {

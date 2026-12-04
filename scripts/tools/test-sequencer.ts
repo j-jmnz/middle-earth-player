@@ -11,6 +11,8 @@ import { BaseSequencer, type TestSpecification } from "vitest/node";
 //   first, heaviest first, so the cores share the long games and the short files fill in behind them.
 // - Shards (`--shard=<i>/<n>`): the heavy files dealt by weight, heaviest first, each to the shard with the least weight so far; the
 //   rest dealt in turn in path order. Every shard computes the same deal from the tree, and every file is in exactly one shard.
+//   The deal is always over the full file set. The game files a run skips (scripts/tools/test-green.ts) are dropped after it, so a shard that
+//   holds a green stamp and one that does not still deal every other file the same way.
 // A weight is the estimated seconds of a file, read from the repository (no timing file): a golden test by the intents in the
 // `golden.json` beside it, the card smoke and encounter sweep shards by the kind of file (their shards hold equal shares), any other
 // slow file by a default.
@@ -82,8 +84,19 @@ export function dealByWeight(root: string, files: TestSpecification[], heavy: (s
   return [...mine, ...rest.filter((_, at) => at % count === index - 1)];
 }
 
-/** A sequencer class for vitest.config.mts that runs and shards the `slow` files (globs from the root) and the goldens first. */
-export function heavyFirst(slow: readonly string[], weigh?: (root: string, file: string) => number): typeof BaseSequencer {
+/** The files of shard `index` of `count` that run: the deal over every file, less the specs of the files in `skipped` (repository paths). */
+export function dealAndSkip(root: string, files: TestSpecification[], heavy: (spec: TestSpecification) => boolean, weigh: Weigh, index: number, count: number, skipped: readonly string[]): TestSpecification[] {
+  const dealt = dealByWeight(root, files, heavy, weigh, index, count);
+  if (skipped.length === 0) return dealt;
+  const out = new Set(skipped);
+  return dealt.filter((spec) => !out.has(path.relative(root, spec.moduleId).split(path.sep).join("/")));
+}
+
+/**
+ * A sequencer class for vitest.config.mts that runs and shards the `slow` files (globs from the root) and the goldens first. `skipped` names the game
+ * files a sharded run leaves out; the config does not exclude them for a shard (Vitest would then deal a shorter list).
+ */
+export function heavyFirst(slow: readonly string[], weigh?: (root: string, file: string) => number, skipped?: () => readonly string[]): typeof BaseSequencer {
   return class HeavyFirstSequencer extends BaseSequencer {
     override async sort(files: TestSpecification[]): Promise<TestSpecification[]> {
       const sorted = await super.sort(files);
@@ -98,7 +111,7 @@ export function heavyFirst(slow: readonly string[], weigh?: (root: string, file:
     override async shard(files: TestSpecification[]): Promise<TestSpecification[]> {
       const { root, shard } = this.ctx.config;
       if (!shard) return files;
-      return dealByWeight(root, files, heavyIn(root, slow), (file) => (weigh ?? weightOf)(root, file), shard.index, shard.count);
+      return dealAndSkip(root, files, heavyIn(root, slow), (file) => (weigh ?? weightOf)(root, file), shard.index, shard.count, skipped?.() ?? []);
     }
   };
 }

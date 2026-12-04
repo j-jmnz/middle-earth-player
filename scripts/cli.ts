@@ -179,7 +179,9 @@ function run(log: Log, steps: readonly Step[], rest: readonly string[]): void {
     const file = scriptPath(step);
     const argv = [...(step.node ?? []), file, ...(step.args ?? []), ...rest];
     log.debug(`node ${argv.join(" ")}`);
-    const child = spawnSync(process.execPath, argv, { cwd: ROOT, stdio: "inherit", env: { ...process.env, ...step.env } });
+    // The config imports `.ts` modules that Vite's native loader reads as CommonJS and warns about on every run; the warning says nothing a run can act on.
+    const quiet = step.script === VITEST ? { VITE_CONFIG_NATIVE_IGNORE_WARNING: "true" } : {};
+    const child = spawnSync(process.execPath, argv, { cwd: ROOT, stdio: "inherit", env: { ...process.env, ...quiet, ...step.env } });
     if (child.status === 0) continue;
     process.exitCode = child.status ?? 1;
     return;

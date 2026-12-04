@@ -8,7 +8,8 @@ import { GOLDEN_FILES } from "./test-sequencer.ts";
 
 // Skipping the game files whose inputs did not change since a green run (docs/architecture.md, Tests). The files that play whole games are most of
 // the suite, and a change to a screen, a doc or a script cannot move them. One hash covers the inputs of every game file, because each of them imports
-// the whole effect list and reads data/: the files under INPUT_ROOTS, the lockfile, the test configuration and Node's major version. A green run
+// the whole effect list and reads data/: the files under INPUT_ROOTS, the lockfile, the lockfile pnpm installed from (node_modules/.pnpm/lock.yaml), the test
+// configuration and Node's full version. A green run
 // writes the hash and the game files that passed under it to .cache/test-green.json (scripts/tools/test-green-reporter.ts); a later plain run excludes
 // those files when the hash is the same (vitest.config.mts). `scripts/checks/game-inputs.test.ts` holds the roots to what the game files import and read.
 
@@ -148,11 +149,17 @@ function blobId(file: string): string | null {
   }
 }
 
+/** The lockfile pnpm wrote when it installed, relative to the root: the packages in node_modules, as opposed to the pnpm-lock.yaml a pull brought. */
+export const INSTALLED_LOCK = path.join("node_modules", ".pnpm", "lock.yaml");
+
 /**
  * The hash of everything a game file can read: the path and content of each file under `roots` (the tracked files by git's blob id, the files git
- * shows as changed or untracked and not ignored from the working tree), the roots, and Node's major version. Null without git. About a tenth of a second warm.
+ * shows as changed or untracked and not ignored from the working tree), the roots, the installed lockfile and Node's full version. Null without git and
+ * without an installed lockfile (nothing is skipped before `pnpm install`). About a tenth of a second warm.
  */
 export function computeInputHash(root: string, roots: readonly string[] = INPUT_ROOTS): string | null {
+  const installed = blobId(path.join(root, INSTALLED_LOCK));
+  if (installed === null) return null;
   const listed = git(root, ["ls-files", "-z", "-s", "--", ...roots]);
   const status = git(root, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--", ...roots]);
   if (listed === null || status === null) return null;
@@ -179,7 +186,7 @@ export function computeInputHash(root: string, roots: readonly string[] = INPUT_
     else ids.set(file, id);
   }
   const hash = createHash("sha256");
-  hash.update(`node ${process.versions.node.split(".")[0] ?? ""}\n${roots.join(",")}\n`);
+  hash.update(`node ${process.version}\ninstalled ${installed}\n${roots.join(",")}\n`);
   for (const file of [...ids.keys()].sort()) hash.update(`${file}\0${ids.get(file)}\n`);
   return hash.digest("hex");
 }
@@ -192,10 +199,20 @@ export function inputHash(root: string): string | null {
   return memo.get(root) ?? null;
 }
 
-/** What vitest.config.mts excludes and prints: the stamp's game files when this run may skip, and the line for it. */
+/**
+ * The stamp a run reads. A CI run that opted in takes the one decision of the workflow's `green` job from `TEST_GREEN_UNDER` (the hash that job restored a
+ * stamp for: every game file was green under it), so every shard acts on the same outcome; any other run reads .cache/test-green.json.
+ */
+function stampOf(root: string, { env }: RunFacts): GreenStamp | null {
+  const under = env.TEST_GREEN_UNDER;
+  if (flagOn(env.CI) && flagOn(env.TEST_SKIP_GREEN_GAMES) && under !== undefined && under !== "") return { hash: under, files: trackedGameFiles(root) };
+  return readStamp(root);
+}
+
+/** What vitest.config.mts skips and prints: the stamp's game files when this run may skip, and the line for it. */
 export function plannedSkip(root: string, facts: RunFacts): { files: string[]; line: string | null } {
   if (!skipVerdict(facts).skip) return { files: [], line: null };
-  const files = skippedGames(readStamp(root), inputHash(root));
+  const files = skippedGames(stampOf(root, facts), inputHash(root));
   return { files, line: skipLine(files.length) };
 }
 

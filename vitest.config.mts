@@ -28,8 +28,10 @@ const slowFiles = [
 
 // A plain run leaves out the game files whose inputs did not change since a green run (scripts/tools/test-green.ts): the config is loaded once per run, so the
 // decision is made here and the one line goes to stderr. Watch mode, a file filter, -t and every pnpm test tool that sets TEST_ALL_GAMES play everything.
+// A shard run excludes nothing: the sequencer deals every file and then drops the skipped ones, so the shards cover the suite whatever each decided.
 const green = plannedSkip(root, { env: process.env, argv: process.argv });
 if (green.line) process.stderr.write(`${green.line}\n`);
+const sharded = process.argv.some((arg) => /^--shard(=|$)/.test(arg));
 
 function inlineSql(): Plugin {
   return {
@@ -60,7 +62,7 @@ export default defineConfig({
       "webapp/**/*.test.ts",
       "test/**/*.test.ts",
     ],
-    exclude: [...configDefaults.exclude, ...(process.env.VITEST_FAST ? slowFiles : []), ...green.files],
+    exclude: [...configDefaults.exclude, ...(process.env.VITEST_FAST ? slowFiles : []), ...(sharded ? [] : green.files)],
     passWithNoTests: true,
     // Most files import the effect list and data/; one module cache per worker loads them once instead of once per file.
     // A test that changes module state or the environment puts it back (vi.unstubAllEnvs, afterEach).
@@ -69,6 +71,6 @@ export default defineConfig({
     maxWorkers: "100%",
     // node:sqlite prints an ExperimentalWarning in each worker; it is noise in every agent's test output.
     execArgv: ["--disable-warning=ExperimentalWarning"],
-    sequence: { sequencer: heavyFirst(slowFiles) },
+    sequence: { sequencer: heavyFirst(slowFiles, undefined, () => (sharded ? green.files : [])) },
   },
 });
