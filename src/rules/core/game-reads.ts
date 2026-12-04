@@ -49,20 +49,44 @@ function presentCodes(state: ScenarioState): ReadonlySet<string> {
   return codes;
 }
 
-// Whether a card of one of these codes is in the game, walking the smaller of the two sets.
+// Whether a card of one of these codes is in the game, walking the smaller of the two sets. The answer is kept for the cards record and the set:
+// both are never changed once built, a set is the one `codesWhere` keeps for a list and a question, and many states share one cards record.
+const ANY_PRESENT = new WeakMap<ScenarioState["cards"], WeakMap<ReadonlySet<string>, boolean>>();
+
 function anyPresent(state: ScenarioState, found: ReadonlySet<string>): boolean {
   if (found.size === 0) return false;
+  let bySet = ANY_PRESENT.get(state.cards);
+  if (!bySet) {
+    bySet = new WeakMap();
+    ANY_PRESENT.set(state.cards, bySet);
+  }
+  const known = bySet.get(found);
+  if (known !== undefined) return known;
   const present = presentCodes(state);
   const [few, many] = found.size <= present.size ? [found, present] : [present, found];
-  for (const code of few) if (many.has(code)) return true;
-  return false;
+  let any = false;
+  for (const code of few) if (many.has(code)) any = true;
+  bySet.set(found, any);
+  return any;
 }
+
+// The question a needle asks of `codesWhere`: its key and test are built once per needle (the needles are the engine's own literals), so a read
+// on a list that already holds the answer builds no string and no closure. A needle is looked up by itself, with no joined key.
+type Question = { key: string; matches: (effect: Effect) => boolean };
+const TEXT_QUESTIONS = new Map<string, Question>();
+const TRIGGER_QUESTIONS = new Map<string, Map<string, Question>>();
+const NODE_QUESTIONS = new Map<string, Question>();
 
 // Whether a card in the game has a record that reads this piece of vocabulary. What the engine remembers only for such a card
 // (resources spent this round, who paid for a card, a successful quest) is kept only in a game that has one, so every other
 // game's state stays as it was.
 export function gameReads(state: ScenarioState, ctx: ReduceContext, needle: string): boolean {
-  return anyPresent(state, codesWhere(ctx.effects, `reads:${needle}`, (effect) => mentions(effect, needle, (record) => textOf(RECORD_TEXT, record, (it) => it).includes(needle))));
+  let question = TEXT_QUESTIONS.get(needle);
+  if (!question) {
+    question = { key: `reads:${needle}`, matches: (effect) => mentions(effect, needle, (record) => textOf(RECORD_TEXT, record, (it) => it).includes(needle)) };
+    TEXT_QUESTIONS.set(needle, question);
+  }
+  return anyPresent(state, codesWhere(ctx.effects, question.key, question.matches));
 }
 
 /**
@@ -70,8 +94,18 @@ export function gameReads(state: ScenarioState, ctx: ReduceContext, needle: stri
  * (a failed quest answered with an X amount, "place X progress here"): what the engine stamps on that event only for such a card.
  */
 export function gameReadsOnTrigger(state: ScenarioState, ctx: ReduceContext, trigger: string, needle: string): boolean {
-  const key = `${trigger}\u0000${needle}`;
-  return anyPresent(state, codesWhere(ctx.effects, `reads:${key}`, (effect) => "trigger" in effect && effect.trigger === trigger && mentions(effect, key, (record) => textOf(INSTRUCTIONS_TEXT, record, (it) => it.instructions).includes(needle))));
+  let byNeedle = TRIGGER_QUESTIONS.get(trigger);
+  if (!byNeedle) {
+    byNeedle = new Map();
+    TRIGGER_QUESTIONS.set(trigger, byNeedle);
+  }
+  let question = byNeedle.get(needle);
+  if (!question) {
+    const key = `${trigger}\u0000${needle}`;
+    question = { key: `reads:${key}`, matches: (effect) => "trigger" in effect && effect.trigger === trigger && mentions(effect, key, (record) => textOf(INSTRUCTIONS_TEXT, record, (it) => it.instructions).includes(needle)) };
+    byNeedle.set(needle, question);
+  }
+  return anyPresent(state, codesWhere(ctx.effects, question.key, question.matches));
 }
 
 /**
@@ -79,8 +113,13 @@ export function gameReadsOnTrigger(state: ScenarioState, ctx: ReduceContext, tri
  * text needle names stably: `key` names the test and is the engine's own literal).
  */
 export function gameReadsNode(state: ScenarioState, ctx: ReduceContext, key: string, test: (node: Readonly<Record<string, unknown>>) => boolean): boolean {
-  const memo = `node\u0000${key}`;
-  return anyPresent(state, codesWhere(ctx.effects, `reads:${memo}`, (effect) => mentions(effect, memo, (record) => holdsNode(record, test))));
+  let question = NODE_QUESTIONS.get(key);
+  if (!question) {
+    const memo = `node\u0000${key}`;
+    question = { key: `reads:${memo}`, matches: (effect) => mentions(effect, memo, (record) => holdsNode(record, test)) };
+    NODE_QUESTIONS.set(key, question);
+  }
+  return anyPresent(state, codesWhere(ctx.effects, question.key, question.matches));
 }
 
 function holdsNode(value: unknown, test: (node: Readonly<Record<string, unknown>>) => boolean): boolean {

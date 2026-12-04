@@ -36,7 +36,27 @@ export function memoOf<T>(memo: StateMemo<T>, state: ScenarioState, ctx: ReduceC
 // The codes of the cards with a record of this verb (a keyword marker such as Deep, Loot or ControlWhenFree), found by card code, of one timing or of any when `timing` is left out. Which cards print one depends on the effect list only, which is never changed
 // after the reducer is handed it, so the index is kept for the list (a state-keyed `memoOf` would rebuild it for every state the settle sweeps read it on).
 export function verbCodes(ctx: Pick<ReduceContext, "effects">, verb: Instruction["verb"], timing?: Effect["timing"]): ReadonlySet<string> {
-  return codesWhere(ctx.effects, `verb:${timing ?? "*"}:${verb}`, (effect) => (timing == null || effect.timing === timing) && effect.instructions.some((instruction) => instruction.verb === verb));
+  const question = verbQuestion(verb, timing);
+  return codesWhere(ctx.effects, question.key, question.matches);
+}
+
+// The key and test of one verb and timing, built once: a read on a list that already holds the answer builds no string and no closure.
+type VerbQuestion = { key: string; matches: (effect: Effect) => boolean };
+const VERB_QUESTIONS = new Map<string, Map<string, VerbQuestion>>();
+
+function verbQuestion(verb: Instruction["verb"], timing: Effect["timing"] | undefined): VerbQuestion {
+  let byTiming = VERB_QUESTIONS.get(verb);
+  if (!byTiming) {
+    byTiming = new Map();
+    VERB_QUESTIONS.set(verb, byTiming);
+  }
+  const at = timing ?? "*";
+  let question = byTiming.get(at);
+  if (!question) {
+    question = { key: `verb:${at}:${verb}`, matches: (effect) => (timing == null || effect.timing === timing) && effect.instructions.some((instruction) => instruction.verb === verb) };
+    byTiming.set(at, question);
+  }
+  return question;
 }
 
 // The codes of the cards with a constant record of this verb.
