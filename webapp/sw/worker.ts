@@ -3,7 +3,7 @@
 //
 // There is no skipWaiting on install: a new worker waits until the page asks (config.skipMessage, from the update ribbon's Reload), so a page never changes code under the player.
 // After its first install the worker claims the page, so the files that first session loads are kept too. An install with no page of the site open keeps nothing and the worker
-// takes over at once; its fetch events then keep the shell (lifecycle.ts, fillShell), and a Reload makes a waiting one keep it before it takes over.
+// takes over at once; its fetch events then keep the shell (lifecycle.ts, fillShell).
 import { builtConfig } from "./config.ts";
 import { respondTo } from "./fetch-handler.ts";
 import { activate, fillShell, install } from "./lifecycle.ts";
@@ -11,7 +11,7 @@ import type { CachesLike, WorkerDeps } from "./store.ts";
 
 // The worker's own scope, typed for what is used: the project's TypeScript has the page's DOM types, not the worker's.
 type WorkerEvent = Event & { waitUntil(work: Promise<unknown>): void };
-type FetchWorkerEvent = WorkerEvent & { request: Request; respondWith(response: Promise<Response>): void };
+type FetchWorkerEvent = WorkerEvent & { request: Request; clientId: string; resultingClientId: string; respondWith(response: Promise<Response>): void };
 type MessageWorkerEvent = WorkerEvent & { data: unknown };
 type WorkerScope = {
   addEventListener(type: "install" | "activate", listener: (event: WorkerEvent) => void): void;
@@ -30,16 +30,11 @@ const deps: WorkerDeps = {
   origin: scope.location.origin,
 };
 
-// Whether a page of the site is open. A browser that cannot say counts as one: the install is then the whole shell, as before.
-function pageOpen(): Promise<boolean> {
-  return scope.clients.matchAll({ type: "window", includeUncontrolled: true }).then(
-    (pages) => pages.length > 0,
-    () => true,
-  );
-}
+// The site's open pages: the install keeps the whole shell only while there is one (lifecycle.ts, install).
+const openPages = (): Promise<number> => scope.clients.matchAll({ type: "window", includeUncontrolled: true }).then((pages) => pages.length);
 
 scope.addEventListener("install", (event) => {
-  event.waitUntil(pageOpen().then((open) => install(config, deps, open)));
+  event.waitUntil(install(config, deps, openPages));
 });
 
 scope.addEventListener("activate", (event) => {
@@ -50,12 +45,11 @@ scope.addEventListener("activate", (event) => {
 scope.addEventListener("fetch", (event) => {
   // A shell that is not complete is kept while the page asks for files; a fill that fails goes on at a later request.
   event.waitUntil(fillShell(config, deps).catch(() => undefined));
-  const answer = respondTo(event.request, config, deps, (work) => event.waitUntil(work));
+  const answer = respondTo(event.request, config, deps, (work) => event.waitUntil(work), { clientId: event.clientId, resultingClientId: event.resultingClientId });
   if (answer) event.respondWith(answer);
 });
 
 scope.addEventListener("message", (event) => {
   const data = event.data;
-  // A worker installed with no page open keeps its shell before it takes over, so the page the Reload loads is this build's whole; a fill that fails (offline) leaves it waiting.
-  if (data != null && typeof data === "object" && (data as { type?: unknown }).type === config.skipMessage) event.waitUntil(fillShell(config, deps, true).then(() => scope.skipWaiting()));
+  if (data != null && typeof data === "object" && (data as { type?: unknown }).type === config.skipMessage) event.waitUntil(scope.skipWaiting());
 });

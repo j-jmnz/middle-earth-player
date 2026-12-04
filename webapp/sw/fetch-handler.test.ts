@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BACKGROUND_FILL_LIMIT, BOOKLET_FILL_LIMIT, fillLimitOf, keepWhole, RETRY_DELAYS_MS, respondTo } from "./fetch-handler.ts";
+import { BACKGROUND_FILL_LIMIT, BOOKLET_FILL_LIMIT, fillLimitOf, keepWhole, RETRY_DELAYS_MS, respondTo, type RequestClients } from "./fetch-handler.ts";
 import type { CacheLike } from "./store.ts";
 import { config, FakeCaches, hashText, network, ORIGIN, SHELL_BODIES } from "./test-kit.ts";
 import { stored } from "./answer.ts";
@@ -20,10 +20,10 @@ async function shellHas(path: string, body: string, type = "text/html"): Promise
 }
 
 // A Request cannot be made in navigate mode, so a navigation is a request whose mode is set on the object.
-function ask(path: string, init: RequestInit & { navigate?: boolean } = {}): Promise<Response> | null {
+function ask(path: string, init: RequestInit & { navigate?: boolean } = {}, clients: RequestClients = {}): Promise<Response> | null {
   const request = new Request(`${ORIGIN}${path}`, init);
   if (init.navigate) Object.defineProperty(request, "mode", { value: "navigate" });
-  return respondTo(request, config(), { caches, fetch: net.fetch, origin: ORIGIN }, (promise) => work.push(promise));
+  return respondTo(request, config(), { caches, fetch: net.fetch, origin: ORIGIN }, (promise) => work.push(promise), clients);
 }
 const settled = () => Promise.all(work);
 
@@ -110,15 +110,45 @@ describe("the worker's answers", () => {
     expect(await (await ask("/", { navigate: true }))?.text()).toBe("home");
   });
 
-  it("answers the older build's page and its files offline when the shell is not complete, so the app still opens", async () => {
+  it("answers the older build's page and every file that page asks for from that build offline, so the app still opens", async () => {
     const old = await caches.open("mep-shell-v0");
     await old.put(`${ORIGIN}/index.html`, stored(new Blob(["old home"]), "text/html", "h-old"));
     await old.put(`${ORIGIN}/_expo/static/js/web/entry-0.js`, stored(new Blob(["old entry"]), "text/javascript", "h-old-entry"));
+    // A file whose name holds no hash, which both builds have (canvaskit.wasm in the export): the older page gets its own build's.
+    await old.put(`${ORIGIN}/settings/index.html`, stored(new Blob(["old settings"]), "text/html", "h-old-settings"));
     net.offline = true;
-    const page = await ask("/", { navigate: true });
+    const page = await ask("/", { navigate: true }, { resultingClientId: "page-1" });
     expect(await page?.text()).toBe("old home");
     expect(page?.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
-    expect(await (await ask("/_expo/static/js/web/entry-0.js"))?.text()).toBe("old entry");
+    expect(await (await ask("/_expo/static/js/web/entry-0.js", {}, { clientId: "page-1" }))?.text()).toBe("old entry");
+    expect(await (await ask("/settings/index.html", {}, { clientId: "page-1" }))?.text()).toBe("old settings");
+    // The record outlives the worker.
+    resetShellState();
+    expect(await (await ask("/settings/index.html", {}, { clientId: "page-1" }))?.text()).toBe("old settings");
+  });
+
+  it("never answers an older page with this build's file: a file its build lacks goes to the network", async () => {
+    const old = await caches.open("mep-shell-v0");
+    await old.put(`${ORIGIN}/index.html`, stored(new Blob(["old home"]), "text/html", "h-old"));
+    await shellHas("settings/index.html", "new settings");
+    net.offline = true;
+    await ask("/", { navigate: true }, { resultingClientId: "page-1" });
+    await expect(ask("/settings/index.html", {}, { clientId: "page-1" })).rejects.toThrow();
+    expect(await (await ask("/settings/index.html", {}, { clientId: "page-2" }))?.text()).toBe("new settings");
+  });
+
+  it("forgets the older pages when a page load gets this build's page from a complete shell", async () => {
+    for (const [path, body] of Object.entries(SHELL_BODIES)) net.files.set(path, body);
+    const old = await caches.open("mep-shell-v0");
+    await old.put(`${ORIGIN}/index.html`, stored(new Blob(["old home"]), "text/html", "h-old"));
+    net.offline = true;
+    await ask("/", { navigate: true }, { resultingClientId: "page-1" });
+    net.offline = false;
+    await precache(config(), { caches, fetch: net.fetch, origin: ORIGIN });
+    expect(await (await ask("/", { navigate: true }, { resultingClientId: "page-2" }))?.text()).toBe("home");
+    await settled();
+    expect(await caches.keys()).not.toContain("mep-shell-v0");
+    expect([...(await caches.open(SHELL)).entries.keys()].some((url) => url.includes("__mep-older-client"))).toBe(false);
   });
 
   it("answers the older build's page, not bytes the build did not make, when the page cannot be kept", async () => {
@@ -142,7 +172,7 @@ describe("the worker's answers", () => {
     expect(await caches.keys()).not.toContain("mep-shell-v0");
   });
 
-  it("sends a hashed file no build holds to the network", async () => {
+  it("sends a hashed file this build does not have to the network", async () => {
     net.files.set("/_expo/static/js/web/entry-9.js", "elsewhere");
     expect(await (await ask("/_expo/static/js/web/entry-9.js"))?.text()).toBe("elsewhere");
   });

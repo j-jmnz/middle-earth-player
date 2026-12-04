@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { stored } from "./answer.ts";
-import { activate, dropOlderShells, dropStaleFiles, FILL_RETRY_MS, fillShell, install, INSTALL_PARALLEL, keepShellFile, precache, resetShellState, SHELL_COMPLETE_KEY, shellComplete, staleFiles, staleShellCaches } from "./lifecycle.ts";
+import { activate, dropStaleFiles, FILL_RETRY_MS, fillShell, install, INSTALL_PARALLEL, keepShellFile, precache, resetShellState, SHELL_COMPLETE_KEY, shellComplete, staleFiles } from "./lifecycle.ts";
+import { dropOlderShells, staleShellCaches } from "./older.ts";
 import { config, FakeCaches, hashText, network, ORIGIN, SHELL_BODIES } from "./test-kit.ts";
 
 const SITE = SHELL_BODIES;
@@ -87,16 +88,21 @@ describe("install", () => {
 describe("an install with no page open (issue #392)", () => {
   // WebKit stops a site's workers soon after its last page closes, an installing one too; a page the old worker cannot load never runs the update.
   it("keeps the whole shell while a page is open, and nothing with none, so it ends at once", async () => {
-    await install(config(), deps(), false);
+    await install(config(), deps(), async () => 0);
     expect(net.requests).toEqual([]);
     expect(await shellComplete(config(), deps())).toBe(false);
-    await install(config(), deps(), true);
+    await install(config(), deps(), async () => 1);
+    expect(await shellComplete(config(), deps())).toBe(true);
+  });
+
+  it("keeps the whole shell when the browser cannot say whether a page is open", async () => {
+    await install(config(), deps(), () => Promise.reject(new Error("no clients")));
     expect(await shellComplete(config(), deps())).toBe(true);
   });
 
   it("keeps the older builds' caches at activate while the shell is not complete", async () => {
     await caches.open("mep-shell-v0");
-    await install(config(), deps(), false);
+    await install(config(), deps(), async () => 0);
     await activate(config(), deps());
     expect(await caches.keys()).toContain("mep-shell-v0");
   });
@@ -129,14 +135,6 @@ describe("an install with no page open (issue #392)", () => {
     vi.advanceTimersByTime(FILL_RETRY_MS);
     await fillShell(config(), deps());
     expect(net.requests).toHaveLength(SHELL_KEYS.length - kept.length);
-    expect(await shellComplete(config(), deps())).toBe(true);
-  });
-
-  it("fills at once when asked, whatever failed before: the update ribbon's Reload", async () => {
-    net.offline = true;
-    await expect(fillShell(config(), deps())).rejects.toThrow();
-    net.offline = false;
-    await fillShell(config(), deps(), true);
     expect(await shellComplete(config(), deps())).toBe(true);
   });
 

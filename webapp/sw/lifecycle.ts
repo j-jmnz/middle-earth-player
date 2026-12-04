@@ -5,22 +5,18 @@
 //
 // With no page open, install keeps nothing, so the worker takes over at once. WebKit stops a site's workers 10 s after its last page closes, at once when memory is short, and an
 // installing worker too (SWServer.cpp, terminateServiceWorkersTimer): the whole shell does not install in that time. A worker that breaks the page load (issue #392) then stays in
-// control, since its page never loads to run the update. The new worker keeps the shell after it takes over (`fillShell`, from its fetch events, or at once when the update
-// ribbon's Reload asks it to take over). Until the shell is complete the older builds' caches stay: unchanged files are copied from them, and a page load that cannot get this
-// build's page gets the older build's (fetch-handler.ts), so the app still opens offline and a page the build did not make is not answered. Activate deletes the entries of the
-// large-file cache this build no longer has, and the older builds' shell caches once this shell is complete.
+// control, since its page never loads to run the update. The new worker keeps the shell after it takes over (`fillShell`, from its fetch events). Until the shell is complete
+// the older builds' caches stay: unchanged files are copied from them, and a page load that cannot get this build's page gets the older build's, with that build's files
+// (older.ts), so the app still opens offline and a page the build did not make is not answered. Activate deletes the entries of the large-file cache this build no longer has,
+// and the older builds' shell caches once this shell is complete.
 import { HASH_HEADER, stored } from "./answer.ts";
 import type { ShellEntry, SwConfig } from "./config.ts";
 import { keyOf } from "./kinds.ts";
+import { dropOlderShells, resetOlder, staleShellCaches } from "./older.ts";
 import type { CachesLike, WorkerDeps } from "./store.ts";
 
 /** How many files install fetches at once. */
 export const INSTALL_PARALLEL = 6;
-
-/** The names of the shell caches of other builds, which a new worker deletes. */
-export function staleShellCaches(names: readonly string[], prefix: string, current: string): string[] {
-  return names.filter((name) => name.startsWith(prefix) && name !== current);
-}
 
 /** The large-file entries to delete: the URLs whose key is not in this build's list. `origin` is stripped from each URL. */
 export function staleFiles(urls: readonly string[], keep: ReadonlySet<string>, origin: string): string[] {
@@ -115,9 +111,9 @@ export async function precache(config: SwConfig, deps: WorkerDeps): Promise<void
   }
 }
 
-/** Install: the whole shell while a page of the site is open; nothing with none, so the worker takes over before the browser stops it. */
-export async function install(config: SwConfig, deps: WorkerDeps, pageOpen: boolean): Promise<void> {
-  if (pageOpen) await precache(config, deps);
+/** Install: the whole shell while a page of the site is open (`pages` counts them; a browser that cannot say counts one); nothing with none, so the worker takes over before the browser stops it. */
+export async function install(config: SwConfig, deps: WorkerDeps, pages: () => Promise<number>): Promise<void> {
+  if ((await pages().catch(() => 1)) > 0) await precache(config, deps);
 }
 
 /** How long a worker waits after a failed fill before its fetch events start another: a file that fails (a 404, a rewriting proxy) is not fetched again at each request. */
@@ -138,11 +134,11 @@ export async function shellComplete(config: SwConfig, deps: WorkerDeps): Promise
 
 /**
  * Keeps the shell files this build lacks: the work of an install that ran with no page open. A worker's fetch events call it; a fill that fails (offline) keeps what it kept, and
- * one that starts FILL_RETRY_MS later goes on from there. `now` asks at once, whatever failed before: the update ribbon's Reload (worker.ts).
+ * one that starts FILL_RETRY_MS later goes on from there.
  */
-export function fillShell(config: SwConfig, deps: WorkerDeps, now = false): Promise<void> {
+export function fillShell(config: SwConfig, deps: WorkerDeps): Promise<void> {
   if (completeVersion === config.version) return Promise.resolve();
-  if (!now && Date.now() - failedAt < FILL_RETRY_MS) return Promise.resolve();
+  if (Date.now() - failedAt < FILL_RETRY_MS) return Promise.resolve();
   shellFill ??= (async () => {
     if (await shellComplete(config, deps)) return;
     const { target, earlier } = await shellCaches(config, deps);
@@ -167,17 +163,6 @@ export async function keepShellFile(config: SwConfig, deps: WorkerDeps, key: str
   await keepEntry(entry, target, earlier, deps);
 }
 
-/** The older builds' shell caches, newest first: an incomplete shell answers from them what it cannot answer itself (fetch-handler.ts, fromOlder). */
-export async function olderShells(config: SwConfig, deps: WorkerDeps): Promise<CacheOf[]> {
-  const names = staleShellCaches(await deps.caches.keys(), config.shellPrefix, config.shellCache).reverse();
-  return Promise.all(names.map((name) => deps.caches.open(name)));
-}
-
-/** Deletes the other builds' shell caches. */
-export async function dropOlderShells(config: SwConfig, deps: WorkerDeps): Promise<void> {
-  for (const name of staleShellCaches(await deps.caches.keys(), config.shellPrefix, config.shellCache)) await deps.caches.delete(name);
-}
-
 /** Deletes the large files this build dropped. */
 export async function dropStaleFiles(config: SwConfig, deps: WorkerDeps): Promise<void> {
   const keep = new Set(config.files.split("\n").filter(Boolean).map((path) => keyOf(path) ?? path));
@@ -196,6 +181,7 @@ export async function activate(config: SwConfig, deps: WorkerDeps): Promise<void
 
 /** Back to a fresh worker, for a test. */
 export function resetShellState(): void {
+  resetOlder();
   shellFill = null;
   completeVersion = null;
   failedAt = -Infinity;
