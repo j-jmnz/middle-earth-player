@@ -7,3 +7,14 @@ export function fingerIsMain(): boolean {
   finger ??= process.env.EXPO_PUBLIC_WEBAPP === "1" && typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
   return finger;
 }
+
+let touchScreen: boolean | null = null;
+
+/**
+ * True where the app keeps the phone's Tap words (click-words.ts): the web app whose main pointer is a finger, and the desktop on a computer with a touchscreen (a
+ * handheld such as the Legion Go, whose touchpad makes its main pointer fine). The desktop asks whether any pointer is coarse. Read once, like the main pointer.
+ */
+export function tapWordsStay(): boolean {
+  touchScreen ??= process.env.EXPO_PUBLIC_DESKTOP === "1" && typeof matchMedia === "function" && matchMedia("(any-pointer: coarse)").matches;
+  return fingerIsMain() || touchScreen;
+}

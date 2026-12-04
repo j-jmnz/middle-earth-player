@@ -38,18 +38,19 @@ describe("clickChildren", () => {
   });
 });
 
-describe("clickChildren in the web app on a touch screen", () => {
+describe("clickChildren on a touch screen", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.resetModules();
   });
 
-  const wording = async (webApp: boolean, coarse: boolean) => {
+  const wording = async (webApp: boolean, coarse: boolean, desktop = false, anyCoarse = false) => {
     vi.resetModules();
     vi.unstubAllEnvs();
     if (webApp) vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
-    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)" && coarse }));
+    if (desktop) vi.stubEnv("EXPO_PUBLIC_DESKTOP", "1");
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: (query === "(pointer: coarse)" && coarse) || (query === "(any-pointer: coarse)" && anyCoarse) }));
     return (await import("./click-words.ts")).clickChildren("Tap to skip");
   };
 
@@ -57,5 +58,11 @@ describe("clickChildren in the web app on a touch screen", () => {
     expect(await wording(true, true)).toBe("Tap to skip");
     expect(await wording(true, false)).toBe("Click to skip");
     expect(await wording(false, true)).toBe("Click to skip");
+  });
+
+  it("keeps Tap on the desktop where the computer has a touchscreen, whatever its main pointer", async () => {
+    expect(await wording(false, false, true, true)).toBe("Tap to skip");
+    expect(await wording(false, false, true, false)).toBe("Click to skip");
+    expect(await wording(false, false, false, true)).toBe("Click to skip");
   });
 });
