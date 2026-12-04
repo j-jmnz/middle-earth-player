@@ -214,7 +214,9 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
       const willpower = hideWillpower(game, game.activeSeat, [...(data?.committedIds ?? []), ...(choice?.ids ?? [])], ctx);
       return { kind: "hide", stats: [WILL(willpower)], result: data ? `Hide ${data.x}: against the threat discarded next` : null };
     }
-    const picked = sheet?.kind === "window" && sheet.commit ? (choice?.ids ?? []).filter((id) => !game.cards[id]?.committed) : [];
+    // The commit window and its list (List) count the characters picked in them.
+    const commits = (sheet?.kind === "window" && sheet.commit != null) || (sheet?.kind === "multi" && sheet.build.kind === "Commit");
+    const picked = commits ? (choice?.ids ?? []).filter((id) => !game.cards[id]?.committed) : [];
     const added = picked.reduce((sum, id) => {
       const card = game.cards[id];
       return sum + (card ? modifiedStat(game, card, questStatOf(game, id, ctx.cards), ctx.cards) : 0);

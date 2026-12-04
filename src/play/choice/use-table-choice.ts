@@ -40,12 +40,14 @@ import type { LayoutOptions } from "../layout/layout.ts";
 import type { ReaderSeed, TableHighlight } from "../canvas/table-canvas-types.ts";
 import type { DockExtra } from "./dock/buttons.tsx";
 import { commitLimitWords } from "./commit-limit.ts";
-import { choiceFor, dockFor, fightPreview, headerOf, onTheTable, onlyAnswer, pickedWords, tap, tappable, type Choice, type Dock, type DockButton, type TapContext } from "./table-choice.ts";
+import { choiceFor, dockFor, fightPreview, headerOf, onTheTable, onlyAnswer, openedChoice, pickedWords, tap, tappable, type Choice, type Dock, type DockButton, type TapContext } from "./table-choice.ts";
 
 // A sheet the player opened from the table, for the game it was opened in. `panel` keeps it on paper even when its choices
 // are cards on the table (the Actions list reads the printed lines).
 const NONE: readonly Unavailable[] = [];
-type Overlay = { sheet: Sheet; game: ScenarioState; panel: boolean };
+// `kept`: the window's picks put aside while the sheet is open (a commit begun before Actions was opened), given back when
+// it closes or what it sent is accepted.
+type Overlay = { sheet: Sheet; game: ScenarioState; panel: boolean; kept: Choice | null };
 
 export type TableChoice = {
   sheet: Sheet;
@@ -216,11 +218,15 @@ export function useTableChoice({
     (intent: PlayerIntent, confirm = false) => {
       // The Sent tick plays the moment the reducer accepts the intent, before the next state is built and the save written; a refused intent
       // gets the Refused tick, never both. The moments the table answers after it are answered in the same tap (table-hooks.ts, follow).
+      // The commit picked before a sheet was opened over the window waits for the window to come back (choiceFor drops what
+      // the window no longer offers).
+      const kept = live?.kept ?? null;
       if (store.getState().dispatch(intent, tickSent)) {
         // The player's own send ends the last move's line; the moment this send makes brings its own.
         closeMove();
         if (confirm) playSound("ui.confirm");
         reset();
+        if (kept) setHeld(kept);
         // An accepted send keeps the card the reader last activated, so focus can stay on it in the next moment.
         resetReader("send");
         follow();
@@ -229,11 +235,11 @@ export function useTableChoice({
         if (readerMode) announce(store.getState().refusal ?? "");
       }
     },
-    [store, reset, follow, readerMode, resetReader, closeMove],
+    [store, reset, follow, readerMode, resetReader, closeMove, live],
   );
 
   // A pick being made is put back first; otherwise the last intent is taken back.
-  const picking = held != null && held.key === sheet.key && (held.ids.length > 0 || held.shares.length > 0);
+  const picking = held != null && held.key === sheet.key && (choice.ids.length > 0 || choice.shares.length > 0);
   const undo = useCallback(() => {
     if (picking) {
       setHeld(null);
@@ -268,15 +274,18 @@ export function useTableChoice({
       const game = store.getState().game;
       const short = cannotPay(game, ctx, next);
       if (short) return refuse(short);
-      setOverlay({ sheet: next, game, panel: asPanel });
-      setHeld(null);
+      // The window's picks are kept aside (a sheet opened over another sheet keeps what the first one kept aside).
+      const kept = live ? live.kept : held?.key === base.key ? held : null;
+      setOverlay({ sheet: next, game, panel: asPanel, kept });
+      setHeld(openedChoice(next, kept));
     },
-    [store, ctx, refuse],
+    [store, ctx, refuse, live, held, base],
   );
+  // Cancel gives the window back its picks.
   const closeOverlay = useCallback(() => {
     setOverlay(null);
-    setHeld(null);
-  }, []);
+    setHeld(live?.kept ?? null);
+  }, [live]);
   const onButton = useCallback(
     (button: DockButton) => {
       const action = button.action;
@@ -374,7 +383,7 @@ export function useTableChoice({
         const opened = playSheet(game, ctx, legal, names, cardId, outcome.hostId);
         if (opened) open(opened);
       } else if (outcome.kind === "commit" || outcome.kind === "choose") {
-        const result = tap(base, live ? null : held, cardId, table);
+        const result = tap(base, live ? live.kept : held, cardId, table);
         if (result.kind === "refused") refuse(result.reason);
         else if (result.kind === "choice") {
           setOverlay(null);
