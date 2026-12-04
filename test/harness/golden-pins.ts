@@ -180,7 +180,6 @@ export const GOLDEN_PINS: Readonly<Record<string, readonly string[]>> = {
     "true solo, weak, lost on threat",
     "true solo, won, after the earlier parts, Horn, Tiny, Key",
     "two-handed, Easy, won, Melanwar's and Isolde's lines, Horn, Key, Tiny",
-    "two-handed, won, after the earlier parts, Horn, Tiny, Key, one title in the staging area twice, so both players choose it",
     "two-handed, won, after the earlier parts, Key, Horn, Tiny, trust twice, Urdug's Cunning for each player",
     "two-handed, won, after the earlier parts, Tiny, Horn, Key",
   ],

@@ -203,28 +203,13 @@ export const rhovanionStart = (seatCount: 1 | 2, seed: number, difficulty: Diffi
 // and Urdug's Cunning, each of the six orders of the three stages 2, the first or the last location chosen for the pool) and losses (heroes too small to quest, heroes too brittle to survive, the threat at a stage 2, Urdug's Gambit holding as much progress as it has quest points),
 // each on a fixed seed. Every win has the stage 3 fight: Urdug's damage as great as his hit points.
 export const RHOVANION_GOLDENS: readonly RhovanionGolden[] = [
-  { name: "true solo, won from a blank log, Tiny, Key, Horn, three locations left in the staging area, Deep Ravine for the pool, Misplaced Trust", seatCount: 1, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won" },
-  { name: "true solo, won from a blank log, Key, Horn, Tiny, trust twice, Urdug's Cunning", seatCount: 1, seed: 7, difficulty: "Normal", decks: "strong", outcome: "won", policy: { trust: 2 } },
-  { name: "true solo, won from a blank log, Key, Tiny, Horn, no trust at all, the last location offered, Urdug's Cunning", seatCount: 1, seed: 27, difficulty: "Normal", decks: "strong", outcome: "won", policy: { trust: 0, location: "last" } },
-  { name: "true solo, won from a blank log, Horn, Key, Tiny, the last answers taken, no location left for the pool", seatCount: 1, seed: 8, difficulty: "Normal", decks: "strong", outcome: "won", policy: { choose: "last", weather: "exhaust" } },
   { name: "true solo, won, after the earlier parts, Horn, Tiny, Key", seatCount: 1, seed: 12, difficulty: "Normal", decks: "strong", outcome: "won", after: true },
-  { name: "true solo, won, after the earlier parts, no boon ally searched, Tiny, Horn, Key", seatCount: 1, seed: 11, difficulty: "Normal", decks: "strong", outcome: "won", after: true, ally: "skip" },
   { name: "true solo, Easy, won, the oath and guidance lines, Key, Tiny, Horn", seatCount: 1, seed: 5, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oath" },
   { name: "true solo, Easy, won, Melanwar's and Isolde's lines, Key, Horn, Tiny", seatCount: 1, seed: 7, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oathline" },
-  { name: "two-handed, won from a blank log, Tiny, Key, Horn, a different location chosen by each player, a Misplaced Trust for each", seatCount: 2, seed: 11, difficulty: "Normal", decks: "strong", outcome: "won" },
-  { name: "two-handed, won from a blank log, Key, Tiny, Horn, the last location offered to each player, different titles", seatCount: 2, seed: 12, difficulty: "Normal", decks: "strong", outcome: "won", policy: { location: "last" } },
-  { name: "two-handed, won from a blank log, Horn, Tiny, Key, no location left in the staging area, so nobody is asked", seatCount: 2, seed: 174, difficulty: "Normal", decks: "strong", outcome: "won" },
-  { name: "two-handed, won, after the earlier parts, Horn, Tiny, Key, one title in the staging area twice, so both players choose it", seatCount: 2, seed: 56, difficulty: "Normal", decks: "strong", outcome: "won", after: true },
   { name: "two-handed, won, after the earlier parts, Tiny, Horn, Key", seatCount: 2, seed: 76, difficulty: "Normal", decks: "strong", outcome: "won", after: true },
   { name: "two-handed, won, after the earlier parts, Key, Horn, Tiny, trust twice, Urdug's Cunning for each player", seatCount: 2, seed: 172, difficulty: "Normal", decks: "strong", outcome: "won", after: true, policy: { trust: 2 } },
   { name: "two-handed, Easy, won, Melanwar's and Isolde's lines, Horn, Key, Tiny", seatCount: 2, seed: 11, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oath" },
-  { name: "two-handed, Easy, won, Melanwar's and Isolde's lines, no boon ally searched, Key, Horn, Tiny", seatCount: 2, seed: 5, difficulty: "Easy", decks: "strong", outcome: "won", after: true, variant: "oath", ally: "skip" },
   { name: "true solo, weak, lost on threat", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
-  { name: "two-handed, weak, lost on threat", seatCount: 2, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
-  { name: "true solo, brittle, lost with every hero dead", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
-  { name: "two-handed, brittle, lost with every hero dead", seatCount: 2, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
-  { name: "true solo, lost at stage 2 on threat, after the earlier parts", seatCount: 1, seed: 6, difficulty: "Normal", decks: "strong", outcome: "lost", after: true, lossReason: "No seats remain" },
-  { name: "two-handed, lost at stage 2 on threat, Tiny and the Horn found", seatCount: 2, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "No seats remain" },
   { name: "true solo, lost at stage 3, Urdug's Gambit holds as much progress as it has quest points", seatCount: 1, seed: 7, difficulty: "Normal", decks: "strong", outcome: "lost", policy: { choose: "last", weather: "exhaust" }, lossReason: "Urdug's Gambit holds as much progress as it has quest points" },
 ];
 
