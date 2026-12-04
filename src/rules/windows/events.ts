@@ -4,6 +4,7 @@ import { noteEngaged } from "../families/attack/events.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { offerResponses } from "./responses.ts";
+import { syncConstants } from "../interpret/constants.ts";
 import type { GameEvent, ScenarioState } from "../core/state.ts";
 import { fireForced } from "./triggers.ts";
 import { pushFrame } from "./windows.ts";
@@ -55,10 +56,14 @@ export function drainEvents(state: ScenarioState, ctx: ReduceContext, steps: Eng
   const { pendingEvents: _queued, ...without } = state;
   for (const each of [event, ...together]) noteDetached(each, steps);
   // An engagement is remembered for the round (families/attack/events.ts).
-  const cleared: ScenarioState = [event, ...together].reduce(
+  const noted: ScenarioState = [event, ...together].reduce(
     (current, each) => board(noteEngaged(noteEvent(current, each, ctx), each, ctx), each, ctx, steps),
     rest.length > 0 ? { ...without, pendingEvents: rest } : (without as ScenarioState),
   );
+  // The constants are read again before anything hears the event, so a Forced effect or a Response sees what holds after it: an
+  // enemy just engaged has the engagement cost "Each enemy engaged with you gets +10 engagement cost" gives it (145006:A:2, rr.response).
+  const cleared = syncConstants(noted, ctx);
+  if (cleared.failure) return cleared;
   // The Forced effects go on top of the response frame, the first event's last, so they resolve in the order of the events.
   // The Responses marked `whenFirst` ("When" Responses, rr.response) go on top of the Forced frames, so they resolve before them.
   const events = [event, ...together];

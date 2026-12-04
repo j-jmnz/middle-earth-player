@@ -126,7 +126,9 @@ describe("Sam Gamgee (141002:A:1) and Pippin (141004:A:2)", () => {
     const tab = table({ start: "encounter", heroes: [{ code: SAM, seat: 0 }, { code: PIPPIN, seat: 0 }], allies: [{ code: HALBARAD, seat: 0 }], staging: [CHEAP], playerDeck: [{ code: AXEHAND, seat: 0 }] });
     const enemy = idsOf(tab, CHEAP);
     const run = send(begin(tab.state), { type: "Engage", enemyId: enemy }, tab.ctx);
-    expect(modifiedStat(run.state, run.state.cards[enemy] ?? ({} as never), "engagementCost", tab.ctx.cards)).toBeGreaterThan(run.state.seats[0]?.threat ?? Infinity);
+    const engaged = run.state.cards[enemy];
+    if (!engaged) throw new Error("the enemy is missing");
+    expect(modifiedStat(run.state, engaged, "engagementCost", tab.ctx.cards)).toBeGreaterThan(run.state.seats[0]?.threat ?? Infinity);
     expect(run.state.window).toEqual({ kind: "response", seat: 0 });
     const offered = legalIntents(run.state, tab.ctx).flatMap((intent) => (intent.type === "Trigger" ? [intent.effectId] : []));
     expect(offered.sort()).toEqual(["141002:response:1", "141004:response:1"]);
