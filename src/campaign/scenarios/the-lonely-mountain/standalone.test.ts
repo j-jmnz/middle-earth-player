@@ -11,7 +11,7 @@ const mountain = loadAnyScenario("the-lonely-mountain");
 const pileOf = (code: string): string | undefined => mountain.cards.find((card) => card.code === code)?.pile;
 
 describe("The Lonely Mountain in the the-hobbit cycle", () => {
-  it("has the Nightmare deck 905901, dealt on Nightmare (the Nightmare games test, src/campaign/nightmare-games.test.ts)", () => {
+  it("has the Nightmare deck 905901, dealt on Nightmare (the Nightmare games test, test/shards/nightmare-shards.ts)", () => {
     expect(mountain.nightmare?.setupCard).toBe("905901");
   });
 

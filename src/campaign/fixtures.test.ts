@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { CATALOG_VERSION } from "../catalog/version.ts";
 import { ENGINE_VERSION } from "../rules/engine/version.ts";
 import { loadCampaign } from "../../scripts/data/load-scenarios.ts";
-import { catalog, worldFor, worldForStandalone } from "../../test/harness/fixture-world.ts";
+import { catalog, worldFor } from "../../test/harness/fixture-world.ts";
 import { skippedSetupAnswersOf } from "../../test/harness/setup-answers.ts";
 
 import { cards as cardRows } from "../catalog/schema.ts";
@@ -13,12 +13,11 @@ import { deckSaveRefusal, type DeckSaveCard } from "../catalog/deck-save.ts";
 
 import { briefing } from "./briefing.ts";
 import { emptyLog } from "./log.ts";
-import { fixture, fixtureKindOf, fixtureSave, fixtureStandalone, FIXTURE_NAMES, hasFixture, standaloneFixture, type FixtureName } from "./fixtures.ts";
+import { fixture, fixtureKindOf, fixtureSave, FIXTURE_NAMES, hasFixture, standaloneFixture, type FixtureName } from "./fixtures.ts";
 import { FIXTURE_REGISTRY } from "./fixtures/registry.ts";
 import { campaignPath, nextStep, openNode } from "./path.ts";
 import { choiceSentence, promptSentence, resolutionView, settledSentence } from "./resolution-view.ts";
 import { contextOf, finish, resume } from "./session.ts";
-import { finishStandalone, resumeStandalone, standaloneBriefing } from "./standalone.ts";
 import { lossWithCauses } from "../rules/core/elimination-words.ts";
 import { reduce } from "../rules/engine/reduce.ts";
 import { askingToCommit } from "../rules/families/sea/sailing-legal.ts";
@@ -297,7 +296,7 @@ describe.each(LATER_PARTS)("$scenarioId (Dream-chaser part $part)", ({ scenarioI
   });
 });
 
-// A scenario of a cycle (Shadows of Mirkwood): the fixtures are one open standalone game each, dealt from the cycle's own order with no log and no earlier part.
+// A scenario of a cycle (Shadows of Mirkwood): the fixtures are one open standalone game each, dealt from the cycle's own order with no log and no earlier part. Their replays are the shards of test/shards/fixture-shards.ts.
 describe("standalone fixtures (a cycle's scenarios)", () => {
   it("name only scenarios of a cycle, in the cycle's order", () => {
     for (const entry of STANDALONE_ENTRIES) {
@@ -307,24 +306,6 @@ describe("standalone fixtures (a cycle's scenarios)", () => {
     }
     for (const name of FIXTURE_NAMES.filter((item) => fixtureKindOf(item) === "standalone")) expect(() => fixture(name), name).toThrow();
   });
-
-  it("are loadouts the standalone briefing deals, replayed to their win or loss", () => {
-    for (const name of FIXTURE_NAMES.filter((item) => fixtureKindOf(item) === "standalone" && hasFixture(item))) {
-      const found = standaloneFixture(name);
-      const world = worldForStandalone(name);
-      const plan = standaloneBriefing({ world, seatCount: found.seatCount, seats: found.loadout.seats, ringBearer: found.loadout.ringBearer, difficulty: found.loadout.difficulty });
-      expect(plan.problems, name).toEqual([]);
-      const game = fixtureStandalone(name, "s", CATALOG_VERSION);
-      expect(game.active?.engineVersion, name).toBe(ENGINE_VERSION);
-      const resumed = resumeStandalone(game, world);
-      expect(resumed.ok, `${name}: \`pnpm game show ${name}\` names the intent the replay refuses`).toBe(true);
-      if (!resumed.ok) continue;
-      const ended = finishStandalone(game, world, resumed.state);
-      expect(ended.result?.outcome, name).toBe(name.endsWith("-lost") ? "lost" : "won");
-      expect(ended.active, name).toBeNull();
-    }
-    // Every cycle fixture replays in turn: about 11 s alone, and several times that on a busy run of the whole suite.
-  }, 120_000);
 });
 
 // The cycle a standalone entry belongs to: its fixture's campaign once the file holds one, else the first cycle that lists the scenario.

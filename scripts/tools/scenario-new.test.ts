@@ -1,9 +1,9 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { authoredRelOfScenario } from "../data/effects/authored-paths.ts";
 import { loadCampaignsInOrder } from "../data/load-scenarios.ts";
@@ -56,7 +56,7 @@ function cli(...args: string[]): { status: number | null; output: string } {
   return { status: run.status, output: `${run.stdout}${run.stderr}` };
 }
 
-// Each `cli` call starts node and loads the planner (about 2 s alone, more on a loaded machine) and each skeleton check starts tsrs, so the file runs about 35 s and is a slow file (vitest.config.mts, slowFiles): its tests get a minute, not the default 5 s.
+// Each `cli` call starts node and loads the planner (about 2 s alone, more on a loaded machine) and the skeleton checks start tsrs once, so the file runs about 20 s and is a slow file (vitest.config.mts, slowFiles): its tests get a minute, not the default 5 s.
 describe("pnpm scenario new", { timeout: 60_000 }, () => {
   it("refuses an id that is not in data/scenarios", () => {
     const { plan, problems } = planScenario("the-lost-road", {}, repo, exists);
@@ -273,21 +273,56 @@ describe("pnpm scenario new", { timeout: 60_000 }, () => {
   });
 });
 
-// The type errors of a generated game.ts, written where its relative imports resolve (test/scenarios/<folder>/game.ts) and checked with the project's compiler on that one file; the files are deleted whatever happens.
-function typeErrorsOf(text: string): string[] {
-  const folder = `test/scenarios/zz-scaffold-check-${process.pid}`;
+// The type errors of generated game.ts files, each written where its relative imports resolve (test/scenarios/<folder>/game.ts) and all checked in one run of the project's compiler (it
+// starts once and loads the harness once); the files are deleted whatever happens. An error line belongs to the file its path names, and an indented continuation line to the error above it.
+async function typeErrorsOf(texts: Readonly<Record<string, string>>): Promise<Record<string, string[]>> {
+  const base = `test/scenarios/zz-scaffold-check-${process.pid}`;
   const config = `tsconfig.scaffold-check-${process.pid}.json`;
+  const folders = Object.keys(texts).map((key) => ({ key, folder: `${base}-${key}` }));
+  const errors: Record<string, string[]> = Object.fromEntries(folders.map(({ key }) => [key, []]));
   try {
-    mkdirSync(path.join(ROOT, folder), { recursive: true });
-    writeFileSync(path.join(ROOT, folder, "game.ts"), text);
-    writeFileSync(path.join(ROOT, config), JSON.stringify({ extends: "./tsconfig.json", compilerOptions: { types: ["node"] }, include: [`${folder}/game.ts`, "expo-env.d.ts", "nativewind-env.d.ts"] }));
-    const run = spawnSync(path.join(ROOT, "node_modules", ".bin", "tsrs"), ["-p", config, "--noEmit"], { cwd: ROOT, encoding: "utf8" });
-    return `${run.stdout}${run.stderr}`.split("\n").filter((line) => line.trim() !== "");
+    for (const { key, folder } of folders) {
+      mkdirSync(path.join(ROOT, folder), { recursive: true });
+      writeFileSync(path.join(ROOT, folder, "game.ts"), texts[key] ?? "");
+    }
+    writeFileSync(path.join(ROOT, config), JSON.stringify({ extends: "./tsconfig.json", compilerOptions: { types: ["node"] }, include: [...folders.map(({ folder }) => `${folder}/game.ts`), "expo-env.d.ts", "nativewind-env.d.ts"] }));
+    const output = await new Promise<string>((resolve, reject) => {
+      const child = spawn(path.join(ROOT, "node_modules", ".bin", "tsrs"), ["-p", config, "--noEmit"], { cwd: ROOT });
+      let text = "";
+      child.stdout.on("data", (chunk: Buffer) => (text += chunk.toString()));
+      child.stderr.on("data", (chunk: Buffer) => (text += chunk.toString()));
+      child.on("error", reject);
+      child.on("close", () => resolve(text));
+    });
+    let current: string[] | undefined;
+    for (const line of output.split("\n").filter((item) => item.trim() !== "")) {
+      const own = folders.find(({ folder }) => line.startsWith(`${folder}/`));
+      if (own) current = errors[own.key];
+      else if (!/^\s/.test(line)) current = undefined;
+      // A line that names no skeleton and is not a continuation belongs to none of them; it would be lost, so it fails the first one.
+      if (current) current.push(line);
+      else (errors[folders[0]?.key ?? ""] ?? []).push(line);
+    }
   } finally {
-    rmSync(path.join(ROOT, folder), { recursive: true, force: true });
+    for (const { folder } of folders) rmSync(path.join(ROOT, folder), { recursive: true, force: true });
     rmSync(path.join(ROOT, config), { force: true });
   }
+  return errors;
 }
+
+const skeleton = (id: string): string => {
+  const view = without(id);
+  const { plan } = planScenario(id, {}, view.repo, view.exists);
+  return plan?.files.find((item) => item.file === `test/scenarios/${id}/game.ts`)?.text ?? "";
+};
+// One type check of every skeleton at once: the two good ones and the one that misuses the harness (a call to a method the policy lacks).
+const GOOD = ["the-drowned-ruins", "the-hunt-for-gollum"];
+const BAD = "misuse";
+// The check starts with the file's first test and runs beside the scaffold's CLI tests (the compiler is a child process); the skeleton tests wait for it.
+let typeErrors: Promise<Record<string, string[]>> = Promise.resolve({});
+beforeAll(() => {
+  typeErrors = typeErrorsOf({ ...Object.fromEntries(GOOD.map((id) => [id, skeleton(id)])), [BAD]: skeleton("the-hunt-for-gollum").replace("policy.choose", "policy.chose") });
+});
 
 // The game.ts skeleton of a campaign scenario and of a cycle scenario starts from the play policy kit (test/harness/policy-kit.ts), with a comment that lists the kit's rules.
 describe("the game.ts skeleton", { timeout: 60_000 }, () => {
@@ -295,25 +330,22 @@ describe("the game.ts skeleton", { timeout: 60_000 }, () => {
   const exported = [...kit.matchAll(/^export (?:function|const) (\w+)/gm)].map((found) => found[1] as string).filter((name) => name !== "policyIntent" && name !== "POLICY_KIT_RULES");
 
   // A campaign scenario (the-drowned-ruins) and a cycle scenario (the-hunt-for-gollum).
-  it.each(["the-drowned-ruins", "the-hunt-for-gollum"])("of %s calls the kit, lists its rules and type-checks against the harness", (id) => {
-    const view = without(id);
-    const { plan } = planScenario(id, {}, view.repo, view.exists);
-    const text = plan?.files.find((item) => item.file === `test/scenarios/${id}/game.ts`)?.text ?? "";
+  it.each(["the-drowned-ruins", "the-hunt-for-gollum"])("of %s calls the kit, lists its rules and type-checks against the harness", async (id) => {
+    const text = skeleton(id);
     expect(text).toContain('from "../../harness/policy-kit.ts"');
     expect(text).toContain("policyIntent(rules(policy)");
     expect(text).not.toContain("nextIntent");
     for (const name of exported) expect(text, name).toContain(`//   ${name}`);
     expect(ts.transpileModule(text, { reportDiagnostics: true, compilerOptions: { module: ts.ModuleKind.ESNext } }).diagnostics).toEqual([]);
-    // The type check takes about 3 s a skeleton (tsrs on the one file and what it imports), so it is a unit test, not a step of the scaffold.
-    expect(typeErrorsOf(text)).toEqual([]);
+    // The type check (tsrs on the skeletons and what they import) is a unit test, not a step of the scaffold.
+    expect((await typeErrors)[id]).toEqual([]);
   }, 60_000);
 
-  it("fails the type check on a skeleton that misuses the harness", () => {
-    const view = without("the-hunt-for-gollum");
-    const { plan } = planScenario("the-hunt-for-gollum", {}, view.repo, view.exists);
-    const text = plan?.files.find((item) => item.file === "test/scenarios/the-hunt-for-gollum/game.ts")?.text ?? "";
-    expect(typeErrorsOf(text.replace("policy.choose", "policy.chose")).join("\n")).toContain("TS2551");
-  }, 60_000);
+  it("fails the type check on a skeleton that misuses the harness, and only that one", async () => {
+    const found = await typeErrors;
+    expect((found[BAD] ?? []).join("\n")).toContain("TS2551");
+    for (const id of GOOD) expect(found[id], id).toEqual([]);
+  });
 
   it("lists exactly the rules the kit exports", () => {
     expect(POLICY_KIT_RULES.map(([name]) => /^\w+/.exec(name)?.[0])).toEqual(exported);

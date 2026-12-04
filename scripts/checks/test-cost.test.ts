@@ -20,7 +20,7 @@ const read = (file: string): string => readFileSync(path.join(ROOT, file), "utf8
 const PLAYS: Readonly<Record<string, number>> = {
   "src/campaign/causes.test.ts": 1,
   "src/campaign/full-game.test.ts": 1,
-  "src/campaign/nightmare-games.test.ts": 1,
+  "test/shards/nightmare-shards.ts": 1,
   "src/campaign/replay.test.ts": 2,
   "src/campaign/runs.test.ts": 1,
   "src/campaign/scenarios/a-storm-on-cobas-haven/campaign.test.ts": 1,
@@ -71,7 +71,9 @@ const OVER_INTENTS: Readonly<Record<string, number>> = {
   "the-withered-heath": 8001,
 };
 
-const isTest = (file: string): boolean => file.endsWith(".test.ts") && (file.startsWith("src/") || file.startsWith("test/"));
+// The shard helpers that play the games their `-<n>.test.ts` files run (the card smoke's are outside src/ and test/).
+const SHARD_HELPERS = ["test/shards/nightmare-shards.ts"];
+const isTest = (file: string): boolean => SHARD_HELPERS.includes(file) || (file.endsWith(".test.ts") && (file.startsWith("src/") || file.startsWith("test/")));
 // Every scenario game's exported players (playGolden, playSeed, playSouth, ...), and the harness's.
 const players = new Set([
   ...PLAYERS,

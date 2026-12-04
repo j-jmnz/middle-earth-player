@@ -5,7 +5,7 @@ import { loadAnyScenario, loadCampaign } from "../../../../scripts/data/load-sce
 import { isPlayable } from "../../playable.ts";
 
 // What is The Battle of Five Armies's own in the standalone game. The cycle checks (a part of its cycle, no campaign card, scored and recorded as a standalone run with nothing earned, the loss reasons) are the golden suite's
-// (test/harness/golden-suite.ts, standalone: true). Its Nightmare deck (906001) is dealt by the Nightmare games test (src/campaign/nightmare-games.test.ts).
+// (test/harness/golden-suite.ts, standalone: true). Its Nightmare deck (906001) is dealt by the Nightmare games test (test/shards/nightmare-shards.ts).
 describe("The Battle of Five Armies in the the-hobbit cycle", () => {
   const cycle = loadCampaign("the-hobbit");
   const armies = loadAnyScenario("the-battle-of-five-armies");

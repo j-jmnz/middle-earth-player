@@ -72,9 +72,9 @@ export type ReachedPlan = {
 
 const goldenTestOf = (id: string) => `src/campaign/scenarios/${id}/golden.test.ts`;
 
-/** The test files that play games: every scenario's golden test, the registry-wide golden test, the files that read goldens directly, and every card-smoke shard. */
+/** The test files that play games: every scenario's golden test, the registry-wide golden test and its standalone replay shards, the files that read goldens directly, and every card-smoke shard. */
 export function gameTests(tree: readonly string[]): string[] {
-  return tree.filter((file) => /^src\/campaign\/scenarios\/[^/]+\/golden\.test\.ts$/.test(file) || GOLDEN_TESTS.includes(file) || Object.values(DIRECT_GOLDENS).some((list) => list.includes(file)) || file.startsWith("scripts/card-smoke/"));
+  return tree.filter((file) => /^src\/campaign\/scenarios\/[^/]+\/golden\.test\.ts$/.test(file) || GOLDEN_TESTS.includes(file) || /^src\/campaign\/fixtures-standalone-\d+\.test\.ts$/.test(file) || Object.values(DIRECT_GOLDENS).some((list) => list.includes(file)) || file.startsWith("scripts/card-smoke/"));
 }
 
 export function planReached(input: ReachInput): ReachedPlan {

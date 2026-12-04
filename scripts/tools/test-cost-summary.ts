@@ -10,8 +10,8 @@ export const GROUPS: { name: string; matches: (file: string) => boolean }[] = [
   { name: "Encounter sweep", matches: (file) => /^scripts\/card-smoke\/encounter-sweep-[^/]*\.test\.ts$/.test(file) },
   { name: "Card smoke", matches: (file) => /^scripts\/card-smoke\/suite-[^/]*\.test\.ts$/.test(file) },
   { name: "src/play", matches: (file) => file.startsWith("src/play/") },
-  { name: "Fixtures", matches: (file) => file === "src/campaign/fixtures.test.ts" },
-  { name: "Nightmare games", matches: (file) => file === "src/campaign/nightmare-games.test.ts" },
+  { name: "Fixtures", matches: (file) => /^src\/campaign\/fixtures(?:-standalone-\d+)?\.test\.ts$/.test(file) },
+  { name: "Nightmare games", matches: (file) => /^src\/campaign\/nightmare-games(?:-\d+)?\.test\.ts$/.test(file) },
   { name: "Everything else", matches: () => true },
 ];
 

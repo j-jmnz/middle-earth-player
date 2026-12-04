@@ -11,7 +11,9 @@ describe("the test cost summary", () => {
     expect(groupOf("scripts/card-smoke/suite-2.test.ts")).toBe("Card smoke");
     expect(groupOf("src/play/a/b.test.ts")).toBe("src/play");
     expect(groupOf("src/campaign/fixtures.test.ts")).toBe("Fixtures");
+    expect(groupOf("src/campaign/fixtures-standalone-3.test.ts")).toBe("Fixtures");
     expect(groupOf("src/campaign/nightmare-games.test.ts")).toBe("Nightmare games");
+    expect(groupOf("src/campaign/nightmare-games-2.test.ts")).toBe("Nightmare games");
     expect(groupOf("src/rules/reduce.test.ts")).toBe("Everything else");
   });
 

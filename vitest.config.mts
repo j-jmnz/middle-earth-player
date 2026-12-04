@@ -14,6 +14,9 @@ const slowFiles = [
   "scripts/card-smoke/**",
   "src/play/compiler.test.ts",
   "src/campaign/fixtures.test.ts",
+  // The standalone fixtures' replays and the Nightmare games, each split over shard files that run side by side.
+  "src/campaign/fixtures-standalone-*.test.ts",
+  "src/campaign/nightmare-games-*.test.ts",
   "src/play/choice/*-sheets.test.ts",
   // Spawns the scenario scaffold's CLI and tsrs for each case: about 35 s alone.
   "scripts/tools/scenario-new.test.ts",
