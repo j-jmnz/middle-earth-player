@@ -66,7 +66,6 @@ const OVER_INTENTS: Readonly<Record<string, number>> = {
   "the-city-of-corsairs": 4120,
   "the-fate-of-numenor": 5541,
   "the-fate-of-wilderland": 5064,
-  "the-withered-heath": 8001,
 };
 
 // The shard helpers that play the games their `-<n>.test.ts` files run (the card smoke's are outside src/ and test/).
