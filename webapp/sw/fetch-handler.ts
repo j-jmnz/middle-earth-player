@@ -4,7 +4,7 @@
 import { answer, type Body, stored } from "./answer.ts";
 import type { SwConfig } from "./config.ts";
 import { keyOf, kindOf } from "./kinds.ts";
-import { keepShellFile, shellComplete } from "./lifecycle.ts";
+import { dropOlderShells, keepShellFile, olderShells, shellComplete } from "./lifecycle.ts";
 import { NOT_FOUND_KEY, pageFor } from "./pages.ts";
 import type { CacheLike, WorkerDeps } from "./store.ts";
 
@@ -93,10 +93,9 @@ async function networkOrKept(cache: CacheLike, key: string, request: Request, co
   }
 }
 
-/** A shell file this build has not kept yet, kept now (lifecycle.ts, fillShell) and read: null when it cannot be kept (offline, and no older build holds it). */
+/** A shell file this build has not kept yet, kept now (lifecycle.ts, fillShell) and read: null when it cannot be kept (offline, and no older build holds it, or bytes that are not the build's). */
 async function keptNow(cache: CacheLike, key: string, request: Request, config: SwConfig, deps: WorkerDeps, status: number): Promise<Response | null> {
   try {
-    if (await shellComplete(config, deps)) return null;
     await keepShellFile(config, deps, key);
   } catch {
     return null;
@@ -104,16 +103,53 @@ async function keptNow(cache: CacheLike, key: string, request: Request, config: 
   return (await readKept(cache, key, request, config, deps, "bytes", status)).response;
 }
 
+/** The answer from the newest older build's shell cache that holds `key`, or null. A read that fails counts as a miss. */
+async function fromOlder(key: string, request: Request, config: SwConfig, deps: WorkerDeps, status = 200): Promise<Response | null> {
+  try {
+    for (const cache of await olderShells(config, deps)) {
+      const hit = await cache.match(urlOf(deps, key));
+      if (hit) return await answer(hit, request, config.headers, "bytes", status);
+    }
+  } catch {
+    // The network answers.
+  }
+  return null;
+}
+
 async function fromShell(key: string, request: Request, config: SwConfig, deps: WorkerDeps, status = 200): Promise<Response> {
   const cache = await deps.caches.open(config.shellCache);
   const { response, spent } = await readKept(cache, key, request, config, deps, "bytes", status);
   if (response) return response;
   // A shell that an install with no page open left to its fill: the file is kept first, so the page and the fill share one download.
-  const kept = await keptNow(cache, key, request, config, deps, status);
+  const kept = (await shellComplete(config, deps)) ? null : await keptNow(cache, key, request, config, deps, status);
   if (kept) return kept;
   // A file the install did not keep (an install of another build, or a cache the browser cleared): the network answers.
   return (await networkOrKept(cache, key, request, config, deps, "bytes", status, spent)).response;
 }
+
+/**
+ * A navigation's page. A complete shell answers it as any shell file, and the older builds' caches are deleted then: the page loaded is this build's. An incomplete shell (an install
+ * with no page open) keeps the page first; when it cannot (offline, or bytes that are not the build's), the older build's page answers, with its own files (`fromOlderFile`), so the
+ * app opens as it did before the update and no code of this build has run on the saves.
+ */
+async function fromPage(key: string, request: Request, config: SwConfig, deps: WorkerDeps, status: number, waitUntil: (work: Promise<unknown>) => void): Promise<Response> {
+  if (await shellComplete(config, deps)) {
+    waitUntil(dropOlderShells(config, deps).catch(() => undefined));
+    return fromShell(key, request, config, deps, status);
+  }
+  const cache = await deps.caches.open(config.shellCache);
+  const { response, spent } = await readKept(cache, key, request, config, deps, "bytes", status);
+  if (response) return response;
+  const kept = (await keptNow(cache, key, request, config, deps, status)) ?? (await fromOlder(key, request, config, deps, status));
+  return kept ?? (await networkOrKept(cache, key, request, config, deps, "bytes", status, spent)).response;
+}
+
+/** A file this build does not have under a name that holds its hash: an older build's page asks for it (fromPage). The older build's cache answers it, else the network. */
+async function fromOlderFile(key: string, request: Request, config: SwConfig, deps: WorkerDeps): Promise<Response> {
+  return (await fromOlder(key, request, config, deps)) ?? deps.fetch(request);
+}
+
+const HASHED = ["_expo/static/", "assets/"];
 
 /** Keeps a whole large file. Nothing is kept for an answer that is not a plain 200 (a 404, a part), and a failed write (no room) is dropped: the file is fetched again next time. */
 export async function keepWhole(response: Response, key: string, config: SwConfig, deps: WorkerDeps, limit = Infinity): Promise<void> {
@@ -168,8 +204,9 @@ export function respondTo(request: Request, config: SwConfig, deps: WorkerDeps, 
   if (index.shell.has(key)) return fromShell(key, request, config, deps);
   if (index.files.has(key)) return fromFiles(key, request, config, deps, waitUntil);
   if (kindOf(key) === "files") return null;
+  if (HASHED.some((folder) => key.startsWith(folder))) return fromOlderFile(key, request, config, deps);
   if (request.mode !== "navigate") return null;
   const { page, status } = pageFor(url.pathname, index.pages, config.pages);
   // The not-found page may be missing from a cache that is being replaced; then the network's own 404 stands.
-  return page === NOT_FOUND_KEY && !index.pages.has(page) ? null : fromShell(page, request, config, deps, status);
+  return page === NOT_FOUND_KEY && !index.pages.has(page) ? null : fromPage(page, request, config, deps, status, waitUntil);
 }

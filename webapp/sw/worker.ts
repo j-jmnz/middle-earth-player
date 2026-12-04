@@ -3,7 +3,7 @@
 //
 // There is no skipWaiting on install: a new worker waits until the page asks (config.skipMessage, from the update ribbon's Reload), so a page never changes code under the player.
 // After its first install the worker claims the page, so the files that first session loads are kept too. An install with no page of the site open keeps nothing and the worker
-// takes over at once; its fetch events then keep the shell (lifecycle.ts, fillShell).
+// takes over at once; its fetch events then keep the shell (lifecycle.ts, fillShell), and a Reload makes a waiting one keep it before it takes over.
 import { builtConfig } from "./config.ts";
 import { respondTo } from "./fetch-handler.ts";
 import { activate, fillShell, install } from "./lifecycle.ts";
@@ -56,5 +56,6 @@ scope.addEventListener("fetch", (event) => {
 
 scope.addEventListener("message", (event) => {
   const data = event.data;
-  if (data != null && typeof data === "object" && (data as { type?: unknown }).type === config.skipMessage) event.waitUntil(scope.skipWaiting());
+  // A worker installed with no page open keeps its shell before it takes over, so the page the Reload loads is this build's whole; a fill that fails (offline) leaves it waiting.
+  if (data != null && typeof data === "object" && (data as { type?: unknown }).type === config.skipMessage) event.waitUntil(fillShell(config, deps, true).then(() => scope.skipWaiting()));
 });

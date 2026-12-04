@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { stored } from "./answer.ts";
-import { activate, clean, fillShell, install, INSTALL_PARALLEL, keepShellFile, precache, resetFill, SHELL_COMPLETE_KEY, shellComplete, staleFiles, staleShellCaches } from "./lifecycle.ts";
+import { activate, dropOlderShells, dropStaleFiles, FILL_RETRY_MS, fillShell, install, INSTALL_PARALLEL, keepShellFile, precache, resetShellState, SHELL_COMPLETE_KEY, shellComplete, staleFiles, staleShellCaches } from "./lifecycle.ts";
 import { config, FakeCaches, hashText, network, ORIGIN, SHELL_BODIES } from "./test-kit.ts";
 
 const SITE = SHELL_BODIES;
@@ -13,7 +13,11 @@ const deps = () => ({ caches, fetch: net.fetch, origin: ORIGIN });
 beforeEach(() => {
   caches = new FakeCaches();
   net = network(SITE);
-  resetFill();
+  resetShellState();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const SHELL_KEYS = ["index.html", "settings/index.html", "table/%5BsaveId%5D.html", "%2Bnot-found.html", "_expo/static/js/web/entry-1.js"];
@@ -97,7 +101,7 @@ describe("an install with no page open (issue #392)", () => {
     expect(await caches.keys()).toContain("mep-shell-v0");
   });
 
-  it("fills the shell, copying unchanged files from an older build, then marks it complete and drops the older caches", async () => {
+  it("fills the shell, copying unchanged files from an older build, then marks it complete and keeps the older caches for a page load to drop", async () => {
     const old = await caches.open("mep-shell-v0");
     await old.put(`${ORIGIN}/index.html`, stored(new Blob(["home"]), "text/html", hashText("home")));
     await fillShell(config(), deps());
@@ -105,23 +109,47 @@ describe("an install with no page open (issue #392)", () => {
     expect(asked).not.toContain("/index.html");
     expect(asked).toHaveLength(SHELL_KEYS.length - 1);
     expect(await shellComplete(config(), deps())).toBe(true);
-    expect(await caches.keys()).not.toContain("mep-shell-v0");
+    expect(await caches.keys()).toContain("mep-shell-v0");
     await fillShell(config(), deps());
     expect(net.requests).toHaveLength(SHELL_KEYS.length - 1);
   });
 
-  it("keeps what a failed fill kept, and the next fill fetches only the rest", async () => {
+  it("keeps what a failed fill kept, waits FILL_RETRY_MS before another, and the next fill fetches only the rest", async () => {
+    vi.useFakeTimers();
     await caches.open("mep-shell-v0");
     net.files.delete("/settings/index.html");
     await expect(fillShell(config(), deps())).rejects.toThrow("settings/index.html: 404");
     expect(await caches.keys()).toContain("mep-shell-v0");
     const kept = [...(await caches.open("mep-shell-v1")).entries.keys()];
     expect(kept.length).toBeGreaterThan(0);
-    net.files.set("/settings/index.html", "settings");
     net.requests.length = 0;
+    await fillShell(config(), deps());
+    expect(net.requests).toEqual([]);
+    net.files.set("/settings/index.html", "settings");
+    vi.advanceTimersByTime(FILL_RETRY_MS);
     await fillShell(config(), deps());
     expect(net.requests).toHaveLength(SHELL_KEYS.length - kept.length);
     expect(await shellComplete(config(), deps())).toBe(true);
+  });
+
+  it("fills at once when asked, whatever failed before: the update ribbon's Reload", async () => {
+    net.offline = true;
+    await expect(fillShell(config(), deps())).rejects.toThrow();
+    net.offline = false;
+    await fillShell(config(), deps(), true);
+    expect(await shellComplete(config(), deps())).toBe(true);
+  });
+
+  it("drops the older builds' shell caches at activate when the shell is complete, and the stale large files either way", async () => {
+    const files = await caches.open("mep-files");
+    await files.put(`${ORIGIN}/assets/assets/scans/00002.old.jpg`, stored(new Blob(["x"]), "x"));
+    await caches.open("mep-shell-v0");
+    await activate(config(), deps());
+    expect(await caches.keys()).toContain("mep-shell-v0");
+    expect(files.entries.size).toBe(0);
+    await precache(config(), deps());
+    await activate(config(), deps());
+    expect(await caches.keys()).not.toContain("mep-shell-v0");
   });
 
   it("shares one fetch between a fill and a page's request for the same file", async () => {
@@ -136,14 +164,14 @@ describe("activate", () => {
     await caches.open("mep-shell-v1");
     await caches.open("mep-files");
     await caches.open("other");
-    await clean(config(), deps());
+    await dropOlderShells(config(), deps());
     expect(await caches.keys()).toEqual(["mep-shell-v1", "mep-files", "other"]);
   });
 
   it("drops the large files this build no longer has and keeps the rest", async () => {
     const files = await caches.open("mep-files");
     for (const key of ["assets/assets/scans/00001.aaa.jpg", "assets/assets/scans/00002.old.jpg", "assets/assets/music/menu.bbb.m4a"]) await files.put(`${ORIGIN}/${key}`, stored(new Blob(["x"]), "x"));
-    await clean(config(), deps());
+    await dropStaleFiles(config(), deps());
     expect([...files.entries.keys()].sort()).toEqual([`${ORIGIN}/assets/assets/music/menu.bbb.m4a`, `${ORIGIN}/assets/assets/scans/00001.aaa.jpg`]);
   });
 

@@ -4,7 +4,7 @@ import { BACKGROUND_FILL_LIMIT, BOOKLET_FILL_LIMIT, fillLimitOf, keepWhole, RETR
 import type { CacheLike } from "./store.ts";
 import { config, FakeCaches, hashText, network, ORIGIN, SHELL_BODIES } from "./test-kit.ts";
 import { stored } from "./answer.ts";
-import { precache, resetFill } from "./lifecycle.ts";
+import { precache, resetShellState, shellComplete } from "./lifecycle.ts";
 
 const SHELL = "mep-shell-v1";
 const FILES = "mep-files";
@@ -31,7 +31,7 @@ beforeEach(() => {
   caches = new FakeCaches();
   net = network({ [`/${PICTURE}`]: "PICTURE-BYTES", [`/${LOOP}`]: "0123456789" });
   work = [];
-  resetFill();
+  resetShellState();
 });
 
 describe("the worker's answers", () => {
@@ -108,6 +108,43 @@ describe("the worker's answers", () => {
     await (await caches.open("mep-shell-v0")).put(`${ORIGIN}/index.html`, stored(new Blob(["home"]), "text/html", hashText("home")));
     net.offline = true;
     expect(await (await ask("/", { navigate: true }))?.text()).toBe("home");
+  });
+
+  it("answers the older build's page and its files offline when the shell is not complete, so the app still opens", async () => {
+    const old = await caches.open("mep-shell-v0");
+    await old.put(`${ORIGIN}/index.html`, stored(new Blob(["old home"]), "text/html", "h-old"));
+    await old.put(`${ORIGIN}/_expo/static/js/web/entry-0.js`, stored(new Blob(["old entry"]), "text/javascript", "h-old-entry"));
+    net.offline = true;
+    const page = await ask("/", { navigate: true });
+    expect(await page?.text()).toBe("old home");
+    expect(page?.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(await (await ask("/_expo/static/js/web/entry-0.js"))?.text()).toBe("old entry");
+  });
+
+  it("answers the older build's page, not bytes the build did not make, when the page cannot be kept", async () => {
+    await (await caches.open("mep-shell-v0")).put(`${ORIGIN}/index.html`, stored(new Blob(["old home"]), "text/html", "h-old"));
+    net.files.set("/index.html", "home <script>injected by a proxy</script>");
+    expect(await (await ask("/", { navigate: true }))?.text()).toBe("old home");
+  });
+
+  it("fails an offline page load when the shell is not complete and no older build has the page, as the page would without a worker", async () => {
+    net.offline = true;
+    await expect(ask("/", { navigate: true })).rejects.toThrow();
+  });
+
+  it("drops the older builds' shell caches at a page load once the shell is complete", async () => {
+    for (const [path, body] of Object.entries(SHELL_BODIES)) net.files.set(path, body);
+    await caches.open("mep-shell-v0");
+    await precache(config(), { caches, fetch: net.fetch, origin: ORIGIN });
+    expect(await shellComplete(config(), { caches, fetch: net.fetch, origin: ORIGIN })).toBe(true);
+    expect(await (await ask("/", { navigate: true }))?.text()).toBe("home");
+    await settled();
+    expect(await caches.keys()).not.toContain("mep-shell-v0");
+  });
+
+  it("sends a hashed file no build holds to the network", async () => {
+    net.files.set("/_expo/static/js/web/entry-9.js", "elsewhere");
+    expect(await (await ask("/_expo/static/js/web/entry-9.js"))?.text()).toBe("elsewhere");
   });
 });
 
