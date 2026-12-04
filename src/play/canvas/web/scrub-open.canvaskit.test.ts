@@ -2,8 +2,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { scrubOpen, scrubUnder, subscribeScrub } from "./scrub-open.canvaskit.ts";
-import { scrubMoved, setScrubOpen } from "./scrub-open.ts";
-import { setScrubUnder } from "./web/scrub-under.ts";
+import { scrubMoved, setScrubOpen } from "../scrub-open.ts";
+import { setScrubUnder } from "./scrub-under.ts";
 
 afterEach(() => {
   setScrubOpen(false);

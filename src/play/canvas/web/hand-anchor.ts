@@ -3,8 +3,8 @@
 // middle, so a pointer on a resting card was outside the risen hand and the hand closed under it. The web's spread (hand-scrub.canvaskit.ts, which serves `spreadLayout` on
 // the web platform only) is the same spread moved sideways to stand over the resting hand: centred on its middle and held inside the room the hand has, the hand's zone
 // less the margin a turned card's corner needs (never under the command column, which is outside the layout's width). Pure geometry; nothing here sends an intent.
-import type { SpreadSlot } from "./hand-scrub.ts";
-import type { Rect, TableLayout } from "../layout/layout.ts";
+import type { SpreadSlot } from "../hand-scrub.ts";
+import type { Rect, TableLayout } from "../../layout/layout.ts";
 
 // The spread's fields, so the helper takes the phone's `Spread` without importing the module the web variant replaces.
 type Anchored = { slots: readonly SpreadSlot[]; centers: readonly number[]; left: number; right: number; room: { left: number }; strip: Rect };

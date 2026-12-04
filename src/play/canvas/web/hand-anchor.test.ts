@@ -3,10 +3,10 @@
 import { describe, expect, it } from "vitest";
 
 import { anchorShift, anchorSpread, shiftSpread } from "./hand-anchor.ts";
-import { hoverCard, risenCardAt } from "./hand-hover.ts";
-import { spreadLayout, type Spread } from "./hand-scrub.ts";
-import { restingHand, restingPoints } from "../../../test/harness/hand-layout.ts";
-import type { TableLayout } from "../layout/layout.ts";
+import { hoverCard, risenCardAt } from "../hand-hover.ts";
+import { spreadLayout, type Spread } from "../hand-scrub.ts";
+import { restingHand, restingPoints } from "../../../../test/harness/hand-layout.ts";
+import type { TableLayout } from "../../layout/layout.ts";
 
 const WIDTHS = [844, 1280, 1920, 2560, 3440] as const;
 const COUNTS = [1, 3, 7, 12] as const;

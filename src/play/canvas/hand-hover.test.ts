@@ -2,7 +2,7 @@
 // one layout.ts makes for a hand (test/harness/hand-layout.ts) and the spread the web draws (hand-anchor.ts).
 import { describe, expect, it } from "vitest";
 
-import { anchorSpread } from "./hand-anchor.ts";
+import { anchorSpread } from "./web/hand-anchor.ts";
 import { GRAB_STEP, grabPoint, hoverCard, liftedRect, risenCardAt, stepCard, WHEEL_STEP, wheelAdvance, wheelPixels, wheelSteps } from "./hand-hover.ts";
 import { spreadLayout, type Spread } from "./hand-scrub.ts";
 import { restingHand } from "../../../test/harness/hand-layout.ts";
