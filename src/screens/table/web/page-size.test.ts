@@ -1,7 +1,7 @@
 // The page's root size while the table is shown (page-size.ts): the table's fitted size is the page's only while the table is the focused route, and every other moment the page has the Text size's.
 // A small effect runner stands in for React: each commit runs the changed effects' cleanups and then their bodies, layout effects before passive ones (the order the DOM paints between), and the
 // root layout's own layout effect (src/screens/routes/_layout.tsx: it sets the Text size's rem when the Text size changes) runs after the table's, as a parent's does.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { tableSettings } from "../../../ui/table-settings.ts";
 import { REM_BASE, uiFactor } from "../../../ui/ui-scale.ts";
@@ -63,6 +63,11 @@ beforeEach(() => {
   const style = { setProperty: (_name: string, value: string) => (root.side = value), removeProperty: () => (root.side = null) };
   vi.stubGlobal("document", { documentElement: { style } });
   tableSettings.getState().hydrate({ ...tableSettings.getState().settings, uiScale: "medium" });
+});
+
+// The suite shares one module graph between files (vitest.config.mts, isolate), so the stubbed page goes back after each test.
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe("the page's root size under the table", () => {
