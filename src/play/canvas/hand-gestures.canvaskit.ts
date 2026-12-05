@@ -271,7 +271,8 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview }: Args
 
 export function useTableGestures(args: Args) {
   const phone = usePhoneGestures(args);
-  // The scrub's fail on a press off the hand takes on the web too, before the gesture handler sees a touch (web/touches-fail.ts).
+  // The scrub's fail on a press off the hand takes on the web too (web/touches-fail.ts). In render, not an effect: the GestureDetector is a child, and it attaches the
+  // race's handlers in its own effects, which run before this hook's. A second call on the same race does nothing, so a render the compiler skips loses nothing.
   failOnTouchesDown(phone.gesture);
   const spread = useMouse(args, phone.scrub);
   const scrub = spread === phone.scrub.spread ? phone.scrub : { ...phone.scrub, spread };
