@@ -76,8 +76,11 @@ export async function pictures(run: Run, dir: string | null): Promise<string> {
   const kept = await scanCount(page);
   const settledSecond = await goOffline(run, "briefing after the queue");
   await page.reload();
-  await page.waitForSelector('[data-testid="briefing-scenario-cards"] img', { timeout: 90_000 });
-  assert((await scanSources(page, "briefing-scenario-cards")).includes(shown), "the card's picture is not drawn offline after the queue kept it");
+  // The briefing has two or three thumbnails, and each mounts its picture when it is ready: the check waits for the kept one, not for the first.
+  const drawn = await page
+    .waitForFunction(([id, address]) => [...document.querySelectorAll(`[data-testid="${id}"] img`)].some((image) => (image as HTMLImageElement).src === address), ["briefing-scenario-cards", shown], { timeout: 90_000 })
+    .then(() => true, () => false);
+  assert(drawn, "the card's picture is not drawn offline after the queue kept it");
   await goOnline(run, "briefing after the queue");
   return `drawn as text offline (${line}); the queue kept ${kept} pictures with no reload, and the card shows its picture offline; ${settledFirst}; ${settledSecond}`;
 }
