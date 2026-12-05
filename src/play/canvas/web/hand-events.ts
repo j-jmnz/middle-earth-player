@@ -1,7 +1,7 @@
 // The mouse's page events over the table on the web and the desktop (docs/design-system-table.md, Pointer and keys; hand-gestures.canvaskit.ts binds them): the hover's
-// move, the press on the risen hand, the click, the drag hand-off, the wheel, the right click and the end of a finger's touch, over the phone's scrub values. A plain function, not a hook: the hook
-// passes what the events share (the scrub's values, the refs, the actions that raise, lower and lift the hand) and removes the events when the table goes. Nothing here sends
-// an intent but the tap a press is.
+// move, the press on the risen hand, the click, the drag hand-off, the wheel, the right click and the end of a finger's touch, over the phone's scrub values. A plain
+// function, not a hook: the hook passes what the events share (the scrub's values, the refs, the actions that raise, lower and lift the hand) and removes the events when
+// the table goes. Nothing here sends an intent but the tap a press is.
 import { grabPoint, hoverCard, stepCard, wheelAdvance } from "../hand-hover.ts";
 import { SCRUB_SLOP, type Spread } from "../hand-scrub.ts";
 import { openingAt } from "./hand-open.ts";
@@ -147,13 +147,13 @@ export function bindHandEvents(d: HandEvents): () => void {
     touch.current = touchMarkAfter(event, touch.current);
     paintAt(event);
   };
-  // A finger lifted from the table's canvas: the browser follows the touch with the mouse events it makes for it (mousedown, mouseup, click) at the same point. The
-  // phone's gesture has already answered the touch, and a preview or a sheet it opened would take that click on its backdrop and close at once. Stopping the
-  // touchend's default stops those mouse events; the pointer events, which the gesture and the handlers above read, came before it.
+  // A finger's touch that began on the table's canvas ended: the browser follows the touch with the mouse events it makes for it (mousedown, mouseup, click) where
+  // the finger lifted. The phone's gesture has already answered the touch, and a preview or a sheet it opened would take that click on its backdrop and close at once.
+  // Stopping the touchend's default stops those mouse events; the pointer events, which the gesture and the handlers above read, came before it. A touchend's target
+  // is the element its touchstart hit, wherever the finger lifts, so only the target counts and the point is not read. A touchend that ends a scroll cannot be stopped.
   const touchEnd = (event: TouchEvent) => {
-    const point = event.changedTouches[0];
-    if (!event.isTrusted || !event.cancelable || !point) return;
-    if (onTable(event.target, point.clientX, point.clientY, here)) event.preventDefault();
+    if (!event.isTrusted || !event.cancelable) return;
+    if (onTable(event.target, 0, 0, here)) event.preventDefault();
   };
   // The pointer left the canvas for the window or for what slid over it (a sheet under a stationary pointer): the hand goes down without waiting for a move.
   const leave = (event: PointerEvent) => {
