@@ -180,6 +180,23 @@ describe("Lingering Venom when revealed (01137:A:2: either exhaust each damaged 
     for (const [, card] of allies) expect(card.damage > 0).toBe(card.exhausted);
     expect(Object.values(run.state.cards).filter((card) => card.zone === "heroes" || card.zone === "play").every((card) => card.damage === 0 || card.exhausted)).toBe(true);
   });
+
+  // rr.effects: an option that cannot change the game state is not offered, so the 2 damage is dealt (issue #432).
+  it("does not offer the exhaust option when the player controls no damaged character", () => {
+    const made = make();
+    const { windows, run } = offered(made, "01137", (options) => options[0] ?? "");
+    expect(windows.flat()).not.toContain("exhaust");
+    expect(Object.values(run.state.cards).reduce((sum, card) => sum + card.damage, 0)).toBe(2);
+  });
+
+  it("does not offer the exhaust option when each damaged character the player controls is already exhausted", () => {
+    const made = make({ damage: [["mh1", 1]] });
+    const mine = first(made.state, HERO);
+    const tired = { ...made, state: { ...made.state, cards: { ...made.state.cards, [mine]: { ...made.state.cards[mine]!, exhausted: true } } } };
+    const { windows, run } = offered(tired, "01137", (options) => options[0] ?? "");
+    expect(windows.flat()).not.toContain("exhaust");
+    expect(run.state.cards[mine]?.damage).toBe(3);
+  });
 });
 
 describe("Ungoliant's Swarm engaged (01136:A:1: that player must choose and exhaust 2 characters they control)", () => {
