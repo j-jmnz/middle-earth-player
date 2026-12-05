@@ -2,16 +2,12 @@
 // name and Change over its heroes, on the ground, with the Ring-bearer's rows when it needs one. Shared by the campaign briefing and the standalone briefing.
 import { useRouter } from "expo-router";
 import { useContext, useState } from "react";
-import { Pressable, View, type LayoutChangeEvent } from "react-native";
+import { View, type LayoutChangeEvent } from "react-native";
 
 import { swappedHeroes } from "../../campaign/heroes/hero-swaps";
 import { notAppliedWords } from "../../play/cards/not-applied";
-import { longPressA11y } from "../../ui/long-press-action";
-import { rowSurface } from "../../ui/surfaces";
-import { useTableTokens } from "../../ui/use-table-tokens";
-import { usePalette } from "../kit/palette-hook";
 import { OpenCardContext, type BriefingDecks } from "./parts";
-import { BodyText, Chevron, Label, Section, TextButton } from "../kit/chrome";
+import { BodyText, Label, Section, TextButton } from "../kit/chrome";
 import { editSavedDeck } from "../deck/draft";
 import { emptyDeckListFilter, useDeckListView } from "../deck/list";
 import { FoldHeader, FoldSection, useFolds } from "../kit/fold-section";
@@ -19,7 +15,7 @@ import { DeckListBar } from "../deck/list-bar";
 import { deckCountLine, deckReadiness, deckShortLine, notAppliedCards, notAppliedLine } from "../deck/status";
 import type { SavedDeck } from "../deck/store";
 import { DeckCover, DeckRow, heroFace, type HeroFace } from "../art/hero-tile";
-import { HeroPainting } from "./card-thumb";
+import { HeroRow } from "./hero-row";
 import { PartyHeroes, type SeatSwaps } from "./party-heroes";
 import { fallenWords, seatFolded, seatState } from "./seat-state";
 import { COVER_GAP, coverColumns, coverWidth } from "./layout";
@@ -69,8 +65,6 @@ export function SeatPicker({
   nameOf: (code: string) => string;
 }) {
   const s = useUiScale();
-  const t = useTableTokens();
-  const palette = usePalette();
   const router = useRouter();
   const openCard = useContext(OpenCardContext);
   const view = useDeckListView();
@@ -102,7 +96,7 @@ export function SeatPicker({
   };
   const state = seatState({
     seeded,
-    deck: pickedDeck ? { id: pickedDeck.id, heroes: heroesOf(pickedDeck) } : null,
+    deck: pickedDeck ? { id: pickedDeck.id, heroes } : null,
     fallen,
     nameOf,
     readiness: pickedDeck ? new Map([[pickedDeck.id, readyOf(pickedDeck)]]) : readiness,
@@ -233,6 +227,7 @@ export function SeatPicker({
             <PartyHeroes
               index={index}
               heroes={heroes}
+              deckHeroes={pickedDeck.heroes}
               fallen={fallen}
               campaign={campaign}
               slot={slot}
@@ -261,28 +256,16 @@ export function SeatPicker({
             <Section title="Ring-bearer" />
             <View className="gap-2">
               {candidates.map((candidate) => (
-                <Pressable
+                <HeroRow
                   key={candidate.code}
+                  face={faceOf(candidate.code)}
                   testID={`ringbearer-${candidate.code}`}
-                  collapsable={false}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Choose ${candidate.name}${candidate.packName ? `, ${candidate.packName}` : ""}`}
-                  {...longPressA11y("Show card", () => openCard(candidate.code))}
+                  detail={candidate.packName}
+                  reason={null}
+                  spoken={`Choose ${candidate.name}${candidate.packName ? `, ${candidate.packName}` : ""}`}
                   onPress={() => onRingBearer(candidate.code)}
-                  onLongPress={() => openCard(candidate.code)}
-                  delayLongPress={350}
-                >
-                  {({ pressed }) => (
-                    <View className="min-h-14 flex-row items-center gap-3 rounded-item px-3 py-2" style={rowSurface(pressed, t)}>
-                      <HeroPainting face={faceOf(candidate.code)} />
-                      <View className="flex-1">
-                        <Text className="font-display text-heading text-bone">{candidate.name}</Text>
-                        {candidate.packName ? <Text className="text-label text-muted">{candidate.packName}</Text> : null}
-                      </View>
-                      <Chevron direction="right" color={palette.faint} size={8} />
-                    </View>
-                  )}
-                </Pressable>
+                  onShow={() => openCard(candidate.code)}
+                />
               ))}
             </View>
           </View>

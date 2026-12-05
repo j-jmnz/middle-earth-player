@@ -4,13 +4,19 @@
 import type { Problem } from "../../campaign/briefing";
 import { COUNSEL } from "../../play/words/scenarios/aflame";
 import { ruleSource } from "../rules/glossary";
+import { fallenWords } from "./seat-state";
 
 // The rule name the briefing gives a missing Ring-bearer (src/campaign/briefing.ts, RULE_OF).
 const NO_RING_BEARER = "A Ring-bearer is required";
+// The rule name and sentence of a fallen hero in the loadout (src/campaign/briefing.ts, loadoutProblems): the bar says what to do, as the seat does.
+const FALLEN = "A fallen hero cannot start";
+const FALLEN_NAME = /^(.+) is a fallen hero and cannot start\.$/;
 
 /** A validator sentence as the Deal bar shows it. */
 export function problemWords(problem: Problem): string {
   if (problem.rule === NO_RING_BEARER) return "Seat 1 needs a Ring-bearer.";
+  const fell = problem.rule === FALLEN ? FALLEN_NAME.exec(problem.message) : null;
+  if (fell?.[1]) return `${fallenWords([fell[1]])}.`;
   // A collector code goes; a rule span id ("mec109.the-fellowship-sphere") becomes the book and page a player can open.
   return problem.message.replace(/ \(\d{5,6}[A-Za-z]?\)/g, "").replace(/\(([a-z0-9-]+\.[a-z0-9-]+)\)/g, (whole, id: string) => {
     const source = ruleSource(id);

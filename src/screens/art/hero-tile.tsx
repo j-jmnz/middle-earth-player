@@ -37,6 +37,7 @@ export function HeroTile({
   hero,
   height,
   onRemove,
+  removeLabel,
   onPress,
   onLongPress,
   flush = false,
@@ -51,6 +52,8 @@ export function HeroTile({
   hero: HeroFace;
   height: number;
   onRemove?: () => void;
+  // What a screen reader hears for the ✕, when it does more than remove the hero ("Take back Aragorn: Merry's place opens again").
+  removeLabel?: string;
   // The deck editor opens the hero's card on a tap and previews it on a long press, as it does a card row.
   onPress?: () => void;
   onLongPress?: (source: PictureSource | null) => void;
@@ -179,7 +182,7 @@ export function HeroTile({
           testID={`hero-remove-${hero.code}`}
           collapsable={false}
           accessibilityRole="button"
-          accessibilityLabel={`Remove ${hero.name}`}
+          accessibilityLabel={removeLabel ?? `Remove ${hero.name}`}
           onPress={onRemove}
           className="absolute right-0 top-0 min-h-touch min-w-touch items-center justify-center"
         >
@@ -194,7 +197,8 @@ export function HeroTile({
   );
 }
 
-export function EmptyHeroSlot({ height, label = "Hero", onPress, testID }: { height: number; label?: string; onPress: () => void; testID?: string }) {
+// `lead`: a line in danger over the "+" (a campaign briefing's fallen hero: "Merry fell"), with `action` in place of "Add hero" and `spoken` for a screen reader.
+export function EmptyHeroSlot({ height, label = "Hero", onPress, testID, lead, action, spoken }: { height: number; label?: string; onPress: () => void; testID?: string; lead?: string; action?: string; spoken?: string }) {
   const t = useTableTokens();
   const pressedNight = usePressedNight();
   const frame = { height, ...slateSurface(false, t) };
@@ -203,15 +207,22 @@ export function EmptyHeroSlot({ height, label = "Hero", onPress, testID }: { hei
       testID={testID}
       collapsable={false}
       accessibilityRole="button"
-      accessibilityLabel={`Add ${label.toLowerCase()}`}
+      accessibilityLabel={spoken ?? `Add ${label.toLowerCase()}`}
       onPress={onPress}
       className="w-full overflow-hidden rounded-item"
       style={frame}
     >
       {({ pressed }) => (
-        <View className="flex-1 items-center justify-center" style={pressed ? pressedNight : undefined}>
+        <View className="flex-1 items-center justify-center px-1" style={pressed ? pressedNight : undefined}>
+          {lead ? (
+            <Text className="text-center text-label text-danger" numberOfLines={2}>
+              {lead}
+            </Text>
+          ) : null}
           <Text className="font-display text-title text-accent">+</Text>
-          <Text className="font-display text-label text-accent">{`Add ${label.toLowerCase()}`}</Text>
+          <Text className="text-center font-display text-label text-accent" numberOfLines={2}>
+            {action ?? `Add ${label.toLowerCase()}`}
+          </Text>
         </View>
       )}
     </Pressable>

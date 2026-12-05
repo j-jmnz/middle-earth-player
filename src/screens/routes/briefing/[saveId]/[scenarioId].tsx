@@ -36,6 +36,11 @@ function attempt(run: () => string | null): string | null {
   }
 }
 
+// The hero list's address for a seat (hero-swap/[saveId].tsx): `out` the fallen hero, absent for a trade; `briefing` the scenario Back returns to.
+function heroSwapHref(saveId: string, briefing: string, seat: number, party: readonly string[], others: readonly string[], out: string | null) {
+  return { pathname: "/hero-swap/[saveId]" as const, params: { saveId, scenarioId: briefing, seat: String(seat), party: party.join(","), others: others.join(","), ...(out ? { out } : {}) } };
+}
+
 type Made = { seat: number; option: string; label: string };
 
 // What a scenario the app cannot deal yet says in place of its briefing.
@@ -49,6 +54,7 @@ export default function Briefing() {
   const params = useLocalSearchParams<{ saveId: string; scenarioId: string }>();
   const saveId = routeCode(params.saveId);
   const scenarioId = routeCode(params.scenarioId);
+  const briefingId = params.scenarioId ?? "";
   const { catalog, user } = useDatabases();
   const { save, loaded, update } = useSave(saveId ?? undefined);
 
@@ -62,6 +68,8 @@ export default function Briefing() {
   // The hero swaps the save keeps (src/campaign/heroes/hero-swaps.ts): the heroes each seat plays in place of one its deck holds. The +1 penalty is
   // accepted for one set of swaps, so a swap made or taken back after it asks again.
   const swaps = useMemo(() => save?.log.heroSwaps ?? [], [save]);
+  // The seats whose heroes the log lists: only they may trade one (the first scenario records them).
+  const logged = useMemo(() => (save ? save.log.heroesBySeat.map((heroes) => heroes.length > 0) : []), [save]);
   const swapKey = swaps.map((swap) => `${swap.seat}:${swap.out}:${swap.in}`).join("|");
   const [acceptedFor, setAcceptedFor] = useState<string | null>(null);
   const accepted = acceptedFor === swapKey;
@@ -159,7 +167,7 @@ export default function Briefing() {
     if (!saveId) return;
     const party = seats[seat]?.heroes ?? [];
     const others = seats.filter((_, index) => index !== seat).flatMap((item) => item.heroes);
-    router.push({ pathname: "/hero-swap/[saveId]", params: { saveId, seat: String(seat), party: party.join(","), others: others.join(","), ...(out ? { out } : {}) } });
+    router.push(heroSwapHref(saveId, briefingId, seat, party, others, out));
   }
 
   function onDeal(): void {
@@ -252,6 +260,7 @@ export default function Briefing() {
           fallen={fallen}
           campaign={{
             swaps,
+            canTrade: logged[index] ?? false,
             // The hero list (hero-swap route) writes the swap to the save; the briefing reads it again on focus.
             onReplace: (out) => chooseHero(index, out),
             onTrade: () => chooseHero(index, null),

@@ -1,18 +1,18 @@
 // A picked deck's heroes in a briefing seat (docs/design-system.md, Briefing): a tile for each hero the seat plays, the Ring-bearer as one more,
 // and in a campaign the place of a fallen hero as a slot that chooses a new one. A hero played in place of one the deck holds carries a ✕ that
 // takes the swap back, and a line says whose place it takes. The saved deck is never changed (src/campaign/heroes/hero-swaps.ts).
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { swappedFor, type HeroSwap } from "../../campaign/heroes/hero-swaps";
 import { useUiScale } from "../../ui/ui-scale";
-import { Text } from "../../ui/text";
-import { HeroTile, PARTY_TILE_HEIGHT, type HeroFace } from "../art/hero-tile";
+import { EmptyHeroSlot, HeroTile, PARTY_TILE_HEIGHT, type HeroFace } from "../art/hero-tile";
 import { Label, TextButton } from "../kit/chrome";
-import { usePalette } from "../kit/palette-hook";
 
 // The swaps a campaign seat keeps; a standalone seat has none and offers no slot or trade.
 export type SeatSwaps = {
   swaps: readonly HeroSwap[];
+  // The log lists the seat's heroes, so a trade is a trade (ltp.fellowship-of-heroes): the first scenario records them, and offers none.
+  canTrade: boolean;
   onReplace: (out: string) => void;
   onTrade: () => void;
   onUnswap: (played: string) => void;
@@ -21,6 +21,7 @@ export type SeatSwaps = {
 export function PartyHeroes({
   index,
   heroes,
+  deckHeroes,
   fallen,
   campaign,
   slot,
@@ -33,6 +34,8 @@ export function PartyHeroes({
 }: {
   index: number;
   heroes: readonly string[];
+  // The saved deck's heroes, in the order of `heroes`: the hero each played one stands for.
+  deckHeroes: readonly string[];
   fallen: readonly string[];
   campaign: SeatSwaps | null;
   // The seat carries the Ring-bearer's place (the first seat of a saga whose deck brings none).
@@ -45,29 +48,21 @@ export function PartyHeroes({
   onRingBearer: (code: string | null) => void;
 }) {
   const s = useUiScale();
-  const palette = usePalette();
   const height = PARTY_TILE_HEIGHT * s;
-  // The heroes played in place of one the deck holds, each with the hero it stands for.
-  const played = campaign ? heroes.flatMap((code) => {
-    const out = swappedFor(campaign.swaps, index, code);
-    return out ? [{ code, out }] : [];
+  // The heroes played in place of one the deck holds, each with the deck's hero it stands for (the first of a chain of swaps).
+  const played = campaign ? heroes.flatMap((code, at) => {
+    const out = deckHeroes[at];
+    return out != null && out !== code ? [{ code, out }] : [];
   }) : [];
   return (
     <>
       <View className="mt-3.5 flex-row gap-2">
         {heroes.map((code) =>
           campaign && fallen.includes(code) ? (
-            // A fallen hero cannot start (ltp.fellowship-of-heroes): its place is a slot that opens the hero list.
-            <Pressable key={code} testID={`hero-replace-${index}-${code}`} accessibilityRole="button" accessibilityLabel={`${nameOf(code)} fell. Choose a new hero`} onPress={() => campaign.onReplace(code)} className="flex-1">
-              {({ pressed }) => (
-                <View className="items-center justify-center gap-1 rounded-item px-1.5" style={{ height, borderWidth: 1.5, borderStyle: "dashed", borderColor: palette.accentLine, backgroundColor: pressed ? palette.pressed : "transparent" }}>
-                  <Text className="text-center text-label text-danger" numberOfLines={2}>{`${nameOf(code)} fell`}</Text>
-                  <Text className="text-center text-label font-semibold text-accent" numberOfLines={2}>
-                    Choose a hero
-                  </Text>
-                </View>
-              )}
-            </Pressable>
+            // A fallen hero cannot start (ltp.fellowship-of-heroes): its place is the empty hero slot, which opens the hero list.
+            <View key={code} className="flex-1">
+              <EmptyHeroSlot height={height} testID={`hero-replace-${index}-${code}`} lead={`${nameOf(code)} fell`} action="Choose a hero" spoken={`${nameOf(code)} fell. Choose a new hero`} onPress={() => campaign.onReplace(code)} />
+            </View>
           ) : (
             <HeroTile
               key={code}
@@ -77,7 +72,7 @@ export function PartyHeroes({
               ringBearer={!slot && carries(code)}
               onPress={() => openCard(code)}
               onLongPress={() => openCard(code)}
-              {...(campaign && swappedFor(campaign.swaps, index, code) ? { onRemove: () => campaign.onUnswap(code) } : {})}
+              {...(campaign && swappedFor(campaign.swaps, index, code) ? { onRemove: () => campaign.onUnswap(code), removeLabel: `Take back ${nameOf(code)}: ${nameOf(swappedFor(campaign.swaps, index, code) ?? code)} plays again` } : {})}
             />
           ),
         )}
@@ -93,7 +88,7 @@ export function PartyHeroes({
       {played.map((item) => (
         <Label key={item.code} tone="muted" className="mt-2">{`${nameOf(item.code)} plays for ${nameOf(item.out)} in this campaign. The saved deck is not changed.`}</Label>
       ))}
-      {campaign ? (
+      {campaign?.canTrade ? (
         <View className="-mx-3 mt-1 items-start">
           <TextButton label="Trade a hero" testID={`hero-trade-${index}`} tone="accent" accessibilityLabel={`Trade a hero of seat ${index + 1} for a new one, for a permanent +1 threat penalty`} onPress={campaign.onTrade} />
         </View>

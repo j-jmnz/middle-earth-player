@@ -16,9 +16,15 @@ describe("swappedHeroes", () => {
     expect(swappedHeroes(["a", "b", "c"], swaps, 1)).toEqual(["a", "b", "c"]);
   });
 
-  it("follows a replacement that was replaced in turn, and stops on a loop", () => {
+  it("follows a replacement that was replaced in turn, and ends a chain that comes back on the hero it came back to", () => {
     expect(swappedHeroes(["c"], [{ seat: 0, out: "c", in: "d" }, { seat: 0, out: "d", in: "e" }], 0)).toEqual(["e"]);
-    expect(swappedHeroes(["c"], [{ seat: 0, out: "c", in: "d" }, { seat: 0, out: "d", in: "c" }], 0)).toEqual(["d"]);
+    expect(swappedHeroes(["c"], [{ seat: 0, out: "c", in: "d" }, { seat: 0, out: "d", in: "c" }], 0)).toEqual(["c"]);
+    const traded = withSwap(withSwap(withSwap([], { seat: 0, out: "c", in: "d" }), { seat: 0, out: "d", in: "e" }), { seat: 0, out: "e", in: "c" });
+    expect(swappedHeroes(["c"], traded, 0)).toEqual(["c"]);
+  });
+
+  it("does not swap to a hero the deck already holds", () => {
+    expect(swappedHeroes(["c", "d"], [{ seat: 0, out: "c", in: "d" }], 0)).toEqual(["c", "d"]);
   });
 });
 

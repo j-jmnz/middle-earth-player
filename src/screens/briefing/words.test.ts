@@ -10,6 +10,10 @@ describe("briefing words", () => {
     expect(words).toBe("Seat 1 needs a Ring-bearer.");
   });
 
+  it("words a fallen hero as the seat does: what to do", () => {
+    expect(problemWords({ rule: "A fallen hero cannot start", message: "Merry is a fallen hero and cannot start." })).toBe("Merry fell: choose a new hero.");
+  });
+
   it("drops collector codes from other sentences and keeps the rest", () => {
     expect(problemWords({ rule: "One version of Frodo", message: "Frodo Baggins (142001): only one version of Frodo may start" })).toBe("Frodo Baggins: only one version of Frodo may start");
     // A rule span id becomes the book and page, and an id no book carries is left as it is.

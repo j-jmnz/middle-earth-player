@@ -69,12 +69,13 @@ function nextHero(limit: number): string {
   return `a ${["first", "second", "third", "fourth", "fifth"][limit] ?? `number ${limit + 1}`} hero`;
 }
 
-function isFellowship(card: PrintedCard): boolean {
+// The Fellowship sphere (mec109.the-fellowship-sphere): a saga's Ring-bearer and ☺ heroes. Also read by the hero list's refusals (heroes/hero-swaps.ts).
+export function isFellowship(card: { type: string; sphere: string | null }): boolean {
   return card.type === "hero" && card.sphere === "fellowship";
 }
 
 // The Baggins sphere (hob.bilbo-baggins-ohauh, hob.bilbo-baggins-otd): Bilbo Baggins, the hero of The Hobbit's two boxes.
-function isBagginsHero(card: PrintedCard): boolean {
+export function isBagginsHero(card: { type: string; sphere: string | null }): boolean {
   return card.type === "hero" && card.sphere === "baggins";
 }
 
