@@ -1,4 +1,4 @@
-// The web's and the desktop's own settings (docs/design-system-table.md, Pointer and keys, Wide window): whether the single character shortcuts work (table-shortcuts.ts),
+// The web's and the desktop's own settings, "desktop settings" in the app's words (docs/design-system-table.md, Pointer and keys, Wide window): whether the single character shortcuts work (table-shortcuts.ts),
 // whether the dock's buttons show their keys, and whether the table is fitted to a large window (table-fit.ts). They are not table settings, since the phone has no such keys and its settings stay as they are (docs/architecture.md,
 // Screens): src/screens/settings/store.canvaskit.ts keeps them in user.db's `settings` table under their own key, and the web's Settings page draws their rows.
 import { createStore } from "zustand/vanilla";

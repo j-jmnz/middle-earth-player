@@ -1,14 +1,22 @@
-// The table in a large window on the web and the desktop (docs/design-system-table.md, Wide window; src/ui/web/table-fit.ts): the fitted scale and the block's width give the table the
-// 1280 x 720 table drawn larger, with every card on the canvas and the command column close to the rows, and the fit changes no number at 1280 x 720 or with the switch off.
-import { describe, expect, it } from "vitest";
+// The table in a large window on the web and the desktop (docs/design-system-table.md, Wide window; src/ui/web/table-fit.ts): the fit frame's scale and insets, through the table's own layout
+// (use-table-layout.ts) and the canvas size the view gives the layout (view.tsx), give the 1280 x 720 table drawn larger, with every card on the canvas and the command column close to the rows,
+// and the fit changes no number at 1280 x 720 and below or with the switch off.
+import { describe, expect, it, vi } from "vitest";
 
 import { tableLayout, type LayoutViews, type PileViews } from "../../play/layout/layout.ts";
 import { slotBounds } from "../../play/layout/hits.ts";
 import { PILES, TABLE_ZONES, type PileView, type ZoneEntry, type ZoneId, type ZoneView } from "../../play/store/selectors.ts";
-import { tableFit } from "../../ui/web/table-fit.ts";
+import { fitInsets, tableFit } from "../../ui/web/table-fit.ts";
+import { TEXT_SCALES, WINDOWS } from "../../../test/harness/wide-windows.ts";
 import { commandWidth } from "./command.ts";
-import { TOP_BAR, BAR_TOP } from "../../play/chrome/top-bar-layout.ts";
-import { UI_SCALES } from "../../ui/ui-scale.ts";
+import { useTableLayout, type TableLayoutInput } from "./use-table-layout.ts";
+
+// use-table-layout.ts reads the bar's height from top-bar.tsx, which draws with react-native; its number is the layout module's.
+vi.mock("./top-bar", async () => ({ TOP_BAR: (await import("../../play/chrome/top-bar-layout.ts")).TOP_BAR }));
+// The peek banner is a component; the layout reads two of its numbers, which a table with no peek does not use.
+vi.mock("../../play/readouts/peek-banner", () => ({ PEEK_ROOM: 0, PEEK_TOP: 0 }));
+// useTableLayout is arithmetic over a useMemo; outside a render the memo just calls its function.
+vi.mock("react", async (original) => ({ ...(await original<typeof import("react")>()), useMemo: <T>(make: () => T): T => make() }));
 
 type Card = ZoneEntry["card"];
 const card = (id: string, zone: Card["zone"]): Card => ({ id, code: `c${id}`, zone, exhausted: false, damage: 0, progress: 0, resources: 0, host: null, attachments: [], committed: false, shadowId: null, face: "up", controller: 0, enteredPlay: 0 });
@@ -31,16 +39,32 @@ function table(hand: number): { views: LayoutViews; piles: PileViews } {
   return { views: built, piles };
 }
 
-const WINDOWS: readonly [number, number][] = [[844, 390], [1280, 720], [1366, 768], [1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160], [2560, 1080]];
-const SCALES = [UI_SCALES.small, UI_SCALES.medium, UI_SCALES.large, UI_SCALES.xlarge];
+const SCALES = TEXT_SCALES;
+const INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 
-// What the table view leaves the canvas at a window, a Text size and a fit: the block less the command column wide, the window under the bar and the bar's margin.
-function canvasOf(width: number, height: number, scale: number, on: boolean) {
-  const { factor, side } = tableFit(width, height, on);
-  const s = factor * scale;
-  const block = width - 2 * side;
-  const column = commandWidth(block, s);
-  return { s, factor, side, block, column, width: block - column, height: height - Math.max(0, BAR_TOP * s) - TOP_BAR * s };
+// The hook is plain arithmetic once useMemo is mocked, so the test calls it as a function.
+const layoutOf = useTableLayout;
+
+const layoutInput = (screen: { width: number; height: number }, insets: typeof INSETS, s: number): TableLayoutInput => ({
+  screen, insets, s, canvasX: 0, columnHeight: 0, dockHeight: 0, numbersRow: 0, dockHasNumbers: false, feet: null, peekWords: false, separate: false, questNumbers: false, scaleLive: false,
+});
+
+// What the table view gets at a window, a Text size and a fit: the scale and insets the fit frame hands down (fitInsets, the frame's own function), the layout the view asks for with them
+// (the window's whole size, as the view passes `screen`), and the canvas the view draws from it: the row between the insets, less the command column, under the bar.
+function canvasOf(width: number, height: number, scale: number, on: boolean, insets: typeof INSETS = INSETS) {
+  const fit = tableFit(width, height, on);
+  const s = fit.factor * scale;
+  const seen = fitInsets(insets, fit);
+  const layout = layoutOf(layoutInput({ width, height }, seen, s));
+  return {
+    s,
+    fit,
+    seen,
+    layout,
+    column: layout.commandWidth,
+    width: width - seen.left - seen.right - layout.commandWidth,
+    height: height - layout.barBottom,
+  };
 }
 
 describe("the table in a wide window", () => {
@@ -53,17 +77,45 @@ describe("the table in a wide window", () => {
       }
   });
 
-  it("is the same as today at 1280 x 720 and smaller, and with the fit off", () => {
+  it("is the same as without the fit at 1280 x 720 and smaller, with the switch off and where the factor is 1", () => {
     for (const scale of SCALES)
       for (const [width, height] of WINDOWS) {
-        const today = canvasOf(width, height, scale, false);
-        expect(today.factor).toBe(1);
-        expect(today.side).toBe(0);
-        if (width <= 1280 && height <= 720) expect(canvasOf(width, height, scale, true)).toEqual(today);
-        const plain = { ...today };
-        expect(plain.s).toBe(scale);
-        expect(plain.column).toBe(commandWidth(width, scale));
+        const off = canvasOf(width, height, scale, false);
+        // Off: the Text size alone, the window's own insets, the whole window.
+        expect(off.s).toBe(scale);
+        expect(off.seen).toEqual(INSETS);
+        expect(off.column).toBe(commandWidth(width, scale));
+        expect(off.width).toBe(width - commandWidth(width, scale));
+        const on = canvasOf(width, height, scale, true);
+        if (on.fit.factor === 1) expect(on, `${width}x${height} ${scale}`).toEqual(off);
+        if (width <= 1280 && height <= 720) expect(on.fit.factor).toBe(1);
       }
+  });
+
+  it("uses the whole window of a 1366 x 657 viewport, with no margin, as it does without the fit", () => {
+    const c = canvasOf(1366, 657, 1, true);
+    expect(c.fit).toEqual({ factor: 1, side: 0 });
+    expect(c.seen).toEqual(INSETS);
+    expect(c.width + c.column).toBe(1366);
+  });
+
+  it("adds the block's side margin to the window's insets: the canvas and the command column stand on the block", () => {
+    const insets = { top: 0, right: 6, bottom: 0, left: 10 };
+    const c = canvasOf(3440, 1440, 1, true, insets);
+    expect(c.fit).toEqual({ factor: 2, side: 440 });
+    expect(c.seen).toEqual({ top: 0, right: 446, bottom: 0, left: 450 });
+    // The block is 1280 x 2 wide, less the window's own insets; its column is the 280 pt cap at the fitted scale.
+    expect(c.width + c.column).toBe(2560 - 16);
+    expect(c.column).toBe(560);
+    expect(c.layout.narrow).toBe(false);
+  });
+
+  it("puts the block's right edge where the Text size's own table would put the window's, at the fitted scale", () => {
+    for (const scale of SCALES) {
+      const wide = canvasOf(3440, 1440, scale, true);
+      const base = canvasOf(1280, 720, scale, true);
+      expect((wide.width + wide.column) / wide.s).toBeCloseTo((base.width + base.column) / base.s, 6);
+    }
   });
 
   it("draws the table of the logical window, larger, so every card stands on the canvas and nothing overlaps", () => {
@@ -89,7 +141,7 @@ describe("the table in a wide window", () => {
         // A card is what the 1280 x 720 window gives at this Text size, times the factor (to the point the card's size rounds to).
         const base = canvasOf(1280, 720, scale, true);
         const today = tableLayout(base.width, base.height, views, piles, { scale: base.s, column: base.column });
-        if (width > 1280 || height > 720) expect(layout.card.w, at).toBeGreaterThanOrEqual(Math.floor(today.card.w * c.factor) - 2);
+        if (c.fit.factor > 1) expect(layout.card.w, at).toBeGreaterThanOrEqual(Math.floor(today.card.w * c.fit.factor) - 2);
       }
   });
 
@@ -103,9 +155,9 @@ describe("the table in a wide window", () => {
     };
     for (const scale of SCALES) {
       const today = gap(1280, 720, scale);
-      for (const [width, height] of WINDOWS) if (width > 1280 || height > 720) expect(gap(width, height, scale), `${width}x${height} ${scale}`).toBeLessThanOrEqual(today + 0.35);
+      for (const [width, height] of WINDOWS) if (canvasOf(width, height, scale, true).fit.factor > 1) expect(gap(width, height, scale), `${width}x${height} ${scale}`).toBeLessThanOrEqual(today + 0.35);
     }
     // At Medium the column stands within 1.5 cards of the rows at the sizes a desktop has.
-    for (const [width, height] of WINDOWS.filter(([w]) => w >= 1366)) expect(gap(width, height, 1), `${width}x${height}`).toBeLessThanOrEqual(1.5);
+    for (const [width, height] of WINDOWS.filter(([w, h]) => w >= 1366 && canvasOf(w, h, 1, true).fit.factor > 1)) expect(gap(width, height, 1), `${width}x${height}`).toBeLessThanOrEqual(1.5);
   });
 });
