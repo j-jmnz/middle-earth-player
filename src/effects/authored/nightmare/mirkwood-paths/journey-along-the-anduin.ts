@@ -24,6 +24,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 900204 Brown Water Rats: on stage 3, with only Rats left, each copy is discarded (when the stage is revealed, when another enemy leaves
   // play, and when a copy enters play there), so the players can win.
   {"id":"900204:constant:1","cardCode":"900204","lines":["900204:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotTakeDamage","amount":1,"until":"whileSourceInPlay","target":"self"}]},
+  // The other half of the Forced line: each enemy without the Rat trait holds `leavingAnnounced`, so the engine announces its leaving play and forced:2 hears it.
+  {"id":"900204:constant:2","cardCode":"900204","lines":["900204:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"leavingAnnounced","amount":1,"until":"whileSourceInPlay","holders":{"type":"enemy","control":"any","staging":true,"notTraits":["Rat"]}}]},
   {"id":"900204:forced:1","cardCode":"900204","lines":["900204:A:2"],"timing":"forced","trigger":"stageRevealed","condition":ONLY_RATS_ON_STAGE_3,"instructions":[...DISCARD_SELF]},
   {"id":"900204:forced:2","cardCode":"900204","lines":["900204:A:2"],"timing":"forced","trigger":"leftPlay","subject":{"type":"enemy","control":"any","exceptNames":RATS},"condition":ONLY_RATS_ON_STAGE_3,"instructions":[...DISCARD_SELF]},
   {"id":"900204:forced:3","cardCode":"900204","lines":["900204:A:2"],"timing":"forced","trigger":"encounterEnteredPlay","subject":"self","condition":ONLY_RATS_ON_STAGE_3,"instructions":[...DISCARD_SELF]},
