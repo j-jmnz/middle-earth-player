@@ -317,8 +317,9 @@ export function dockFor(
     case "multi": {
       const count = choice.ids.length;
       const label = count === 0 && sheet.allowEmpty ? `${sheet.verb} no one` : `${sheet.verb} ${count}`;
-      // A Fortitude commit that cannot pass names the failure it makes certain; no one committed is armed either way.
-      const failing = sheet.fortitude ? fortitudeCommitCaution(sheet.fortitude, choice.ids) : null;
+      // A Fortitude commit that cannot pass names the failure it makes certain; no one committed is armed either way. No one committed to a Hide X
+      // or an Escape test fails it for certain too: its armed line names that, and One press does not send it (dock/one-press.ts).
+      const failing = (sheet.fortitude ? fortitudeCommitCaution(sheet.fortitude, choice.ids) : null) ?? (count === 0 ? (sheet.emptyCaution ?? null) : null);
       primary = { label, action: { kind: "intent", intent: multiIntent(sheet, choice.ids) }, arm: count === 0 || failing != null, armed: failing ?? "Tap again: nobody is committed", testID: "sheet-primary", ...(failing == null ? { plain: true as const } : {}) };
       if (!sheet.allowEmpty && count === 0) why = sheet.options.length === 0 ? "No character can be chosen." : options.surface === "panel" ? "Choose at least one above." : "Tap at least one glowing card.";
       if (sheet.alternative) secondary.push(alternativeButton(sheet.alternative));

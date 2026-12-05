@@ -36,7 +36,8 @@ import { fireRow } from "./aflame-sheets.ts";
 import { committedNote, stormcallerTravel } from "./stormcaller-sheets.ts";
 import { cavesXChoice } from "../words/scenarios/caves.ts";
 import { archerySheet, defenseSheet, extraDefender, playerAttackSheet } from "./combat-sheets.ts";
-import { cancelRequest, cancelSheet, lonePreselect, triggerRequest } from "./pay.ts";
+import { cancelRequest, cancelSheet, triggerRequest } from "./pay.ts";
+import { responseSheet } from "./response-sheet.ts";
 import { keepChooseNote } from "../words/keep-or-discard.ts";
 import { frameTitle } from "./frame-title.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
@@ -51,17 +52,17 @@ import { recordsOfFace } from "../../rules/families/dreamchaser/faces.ts";
 import { hideCommitLimit } from "../../rules/families/nightmare/guards.ts";
 import { eyesStat, fortitudeCommitCheck, fortitudeCommitNote, fortitudeCountNote, fortitudePassCaution } from "../readouts/fortitude.ts";
 import { escapeCommitNote, escapeCountNote, escapePassCaution, escapeStat } from "./escape-notes.ts";
+import { escapeNoneCaution } from "../words/scenarios/escape.ts";
 import { sailingSheet, shipRow } from "./sea-sheets.ts";
 import { asksCollection, collectionLabel, collectionOrder } from "./collection-sheets.ts";
-import { answeredCard, chooseEnemyNote, hideCommitNote, hideNumbers, lookNote, optionalEngageNote, responseNote } from "./sheet-notes.ts";
+import { chooseEnemyNote, hideCommitNote, hideNoneCaution, hideNumbers, lookNote, optionalEngageNote } from "./sheet-notes.ts";
 import { orcsLabel } from "./orcs-label.ts";
 import { gainedSentence } from "./gained-line.ts";
 import { captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel, stagedAllyLabel, statOf, statsOf, step, tiedLabel } from "./sheet-parts.ts";
 import { sackStat } from "./sack-rows.ts";
 import { nightActionNote } from "../words/scenarios/night.ts";
 import { framsburgActionCaution, framsburgActionNote } from "../words/scenarios/framsburg.ts";
-import { fatePassCaution } from "../words/scenarios/fate.ts";
-import { gundabadOptionLabel, gundabadPassCaution } from "../words/scenarios/gundabad.ts";
+import { gundabadOptionLabel } from "../words/scenarios/gundabad.ts";
 import { captureRow } from "./capture-sheets.ts";
 import { gundabadRow } from "./gundabad-sheets.ts";
 import { mordorRow } from "./mordor-sheets.ts";
@@ -186,6 +187,8 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         allowEmpty: true,
         preselected: [],
         alternative: null,
+        // The cards are discarded after the commit: with no one committed and a Hide X above 0, any threat they add fails the test.
+        ...(hide && hide.x > 0 ? { emptyCaution: hideNoneCaution() } : {}),
       };
     }
     case "fortitudeCommit": {
@@ -222,6 +225,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         allowEmpty: true,
         preselected: [],
         alternative: null,
+        emptyCaution: escapeNoneCaution(),
       };
     }
     case "frameAction": {
@@ -369,30 +373,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
       };
     }
     case "cancelOffer": return cancelSheet(game, ctx, triggerOptions(game, ctx, legal, names), names);
-    case "response": {
-      const options = triggerOptions(game, ctx, legal, names);
-      const data = frame?.data;
-      const endOfRound = data?.kind === "responses" && data.event.trigger === "endOfRound";
-      // The end of the round has no card it is about: the one card whose Response is offered names the sheet (The Oath's tokens).
-      const sole = endOfRound && options.length > 0 && options.every((item) => item.cardId === options[0]?.cardId) ? (options[0]?.cardId ?? null) : null;
-      const about = sole ?? (data?.kind === "responses" ? answeredCard(data.event, data.offers, options) : (frame?.cardId ?? null));
-      // A Response whose passing leaves the game unwinnable arms the Pass (words/scenarios/gundabad.ts).
-      const passCaution = data?.kind === "responses" ? (gundabadPassCaution(game, ctx, data.event, options.map((item) => item.cardId)) ?? fatePassCaution(game, ctx, data.event, options.map((item) => item.cardId))) : null;
-      return {
-        kind: "trigger",
-        key: `${window.kind}:${frame?.id ?? ""}:${options.length}`,
-        // The end of the round has no framework step of its own to name: the Response window says when it is.
-        step: endOfRound ? "End of round" : step(game),
-        title: about ? names.card(about) : "Response",
-        sourceId: about,
-        timing: "Response",
-        note: responseNote(game, names, data?.kind === "responses" ? data.offers : [], options, ctx, data?.kind === "responses" ? data.event : null),
-        hide: null,
-        options,
-        pass: "Pass",
-        ...(passCaution ? { passCaution } : {}), ...lonePreselect(options, data?.kind === "responses" ? data.offers : [], window.kind === "response" ? window.seat : game.activeSeat),
-      };
-    }
+    case "response": return responseSheet(game, ctx, triggerOptions(game, ctx, legal, names), names);
     case "look":
       return {
         kind: "pick",

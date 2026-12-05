@@ -9,6 +9,7 @@
 // - a free Response (no cost, nothing to choose but a target) the player set to Always is used when it is offered; the engine then asks for the target.
 // Every answer is an ordinary intent in the save: Undo takes it back, and the table then asks at that window.
 import type { Effect, Instruction } from "../../catalog/boundary.ts";
+import { nextEnemyGroup } from "../../rules/combat/combat.ts";
 import { effectById } from "../../rules/windows/listen.ts";
 import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import type { TableStore } from "../store/store.ts";
@@ -49,8 +50,9 @@ export type StopInput = {
 // The windows before the shadow cards are dealt (5.3) and before the enemies attack (6.2): with no enemy engaged there is no combat to prepare for.
 const COMBAT_POINTS: ReadonlySet<string> = new Set(["5.3", "6.2"]);
 
-function noEnemyEngaged(game: ScenarioState): boolean {
-  return !Object.values(game.cards).some((card) => card.zone === "engaged");
+// An enemy in the staging area that counts as engaged with the players (Durin's Bane, the Watcher) attacks too: the rules layer says so (nextEnemyGroup).
+export function noEnemyEngaged(game: ScenarioState): boolean {
+  return !Object.values(game.cards).some((card) => card.zone === "engaged") && nextEnemyGroup(game) == null;
 }
 
 /** "pass" when the table answers this window for the player, "ask" otherwise. */

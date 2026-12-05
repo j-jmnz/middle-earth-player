@@ -54,7 +54,7 @@ export const TABLE_LIST_LINE = Platform.select({
   ios: "Lists the table's cards and choices as text. Follow screen reader does it only while VoiceOver is on; Always does it for Switch Control, Voice Control, or if you prefer it.",
   default: "Lists the table's cards and choices as text. Follow screen reader does it only while TalkBack is on; Always does it for Switch Access, or if you prefer it.",
 });
-export const CONFIRM_TIME_LINE = "How long a button that asks for a second tap waits. Standard is 3 seconds, 10 with a screen reader. No limit waits until you tap again or choose something else. One press sends Pass, Continue, Done, Keep and End planning on the first press; answers that give something up still ask twice.";
+export const CONFIRM_TIME_LINE = "How long a button that asks for a second tap waits. Standard is 3 seconds, 10 with a screen reader. No limit waits until you tap again or choose something else. One press sends plain answers such as Pass, Continue, Done, Keep and End planning on the first press; an answer that gives something up still asks twice.";
 export const NONE_YET = "None yet";
 // The Responses row's detail, empty and not.
 export const ALWAYS_EMPTY_LINE = "Free Responses set to Always use. The game plays them without asking.";

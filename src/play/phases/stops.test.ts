@@ -3,6 +3,7 @@
 // went back; and "Pass to next stop" runs to the next stop. Over whole starter games, the default stops save most passes.
 import { describe, expect, it } from "vitest";
 
+import { nextEnemyGroup } from "../../rules/combat/combat.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { expectOk } from "../../rules/core/test-fixture.ts";
 import { legalIntents, reduce, startScenario, type LegalIntent, type ScenarioState } from "../../rules/engine/reduce.ts";
@@ -16,7 +17,9 @@ import type { SheetNames } from "../choice/sheet-types.ts";
 import { twoHanded } from "../store/seat-fixture.ts";
 import { sheetFor } from "../choice/sheets.ts";
 import { createTableStore } from "../store/store.ts";
-import { followAnswers, isFreeResponse, nextStopTitle, passableWindow, stopDecision, tableAnswer, usableIds } from "./stops.ts";
+import { syncConstants } from "../../rules/interpret/constants.ts";
+import { DOORS, loadSouthWorld, southTable } from "../../../test/scenarios/the-ring-goes-south/scene.ts";
+import { followAnswers, isFreeResponse, noEnemyEngaged, nextStopTitle, passableWindow, stopDecision, tableAnswer, usableIds } from "./stops.ts";
 import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { begin, buildTable, idsOf, send } from "../../../test/harness/scene.ts";
 import { DEFAULT_SETTINGS, parseSettings, STOP_POINTS, toggleAlways, toggleStop } from "../../ui/table-settings.ts";
@@ -100,9 +103,9 @@ describe("free Responses", () => {
 });
 
 // A scene in the middle of the encounter phase with an Action ally in play, passed to the step window at `point`.
-async function atPoint(point: string, engaged: boolean) {
+async function atPoint(point: string, engaged: boolean, staging: readonly string[] = []) {
   const base = await starterBase();
-  const tab = buildTable(base, { start: "encounter", ring: "none", heroes: [{ code: "01001", seat: 0 }], allies: [{ code: "01014", seat: 0 }], ...(engaged ? { engaged: [{ code: "141039", seat: 0 }] } : {}) });
+  const tab = buildTable(base, { start: "encounter", ring: "none", heroes: [{ code: "01001", seat: 0 }], allies: [{ code: "01014", seat: 0 }], ...(engaged ? { engaged: [{ code: "141039", seat: 0 }] } : {}), ...(staging.length > 0 ? { staging } : {}) });
   let run = begin(tab.state);
   for (let guard = 0; guard < 8 && windowPoint(run.state)?.id !== point; guard += 1) run = send(run, { type: guard === 0 ? "DeclineEngage" : "Pass" }, tab.ctx);
   const legal = legalIntents(run.state, tab.ctx);
@@ -133,6 +136,24 @@ describe("the combat windows with no enemy engaged", () => {
   it.each(["5.3", "6.2"])("still asks at %s with Stops off when an enemy is engaged", async (point) => {
     const { game, sheet, legal, seen } = await atPoint(point, true);
     expect(stopDecision({ game, sheet, legal, settings: { ...DEFAULT_SETTINGS, stopsOn: false }, running: false, held: false, seen })).toBe("ask");
+  });
+});
+
+describe("the combat windows with an enemy in the staging area", () => {
+  const off = { ...DEFAULT_SETTINGS, stopsOn: false };
+
+  it("counts a staging enemy engaged with every player (the Watcher attacks from staging) as an enemy that will attack", async () => {
+    const made = southTable(await loadSouthWorld(), { stage: "142023", seats: 2, captive: true, active: DOORS, phase: "Combat" });
+    const state = syncConstants(made.state, made.ctx);
+    expect(Object.values(state.cards).some((card) => card.zone === "engaged")).toBe(false);
+    expect(nextEnemyGroup(state)).not.toBeNull();
+    expect(noEnemyEngaged(state)).toBe(false);
+  });
+
+  it.each(["5.3", "6.2"])("passes %s when the only staging enemy is an ordinary one, and noEnemyEngaged reads true", async (point) => {
+    const { game, sheet, legal, seen } = await atPoint(point, false, ["141039"]);
+    expect(noEnemyEngaged(game)).toBe(true);
+    expect(stopDecision({ game, sheet, legal, settings: off, running: false, held: false, seen })).toBe("pass");
   });
 });
 
