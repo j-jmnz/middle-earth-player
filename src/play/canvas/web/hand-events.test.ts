@@ -261,6 +261,20 @@ describe("a right click", () => {
   });
 });
 
+describe("a finger's touch", () => {
+  // The browser's mouse events for a touch would land on the preview the tap opened and close it at once (issue #436).
+  it("stops the mouse events of a touch that ends on the table, and leaves any other touch alone", () => {
+    const h = rig(layout);
+    const p = onResting(2);
+    const ended = (target: unknown, extra: Record<string, unknown> = {}) => fire("touchend", { target, cancelable: true, changedTouches: [{ clientX: p.x, clientY: p.y }], ...extra });
+    expect(ended(h.canvas).default).toBe(true);
+    expect(ended({}).default).toBe(false);
+    expect(ended(new FakeCanvas({ width: 40, height: 40 })).default).toBe(false);
+    expect(ended(h.canvas, { cancelable: false }).default).toBe(false);
+    h.unbind();
+  });
+});
+
 describe("the cursor and the removal", () => {
   it("gives the cursor back after a drop from grabbing, to what is under the pointer", () => {
     const h = rig(layout);
@@ -276,7 +290,7 @@ describe("the cursor and the removal", () => {
 
   it("removes every listener when the table goes", () => {
     const h = rig(layout);
-    expect([...listeners.values()].reduce((sum, set) => sum + set.size, 0)).toBe(7);
+    expect([...listeners.values()].reduce((sum, set) => sum + set.size, 0)).toBe(8);
     h.unbind();
     expect([...listeners.values()].reduce((sum, set) => sum + set.size, 0)).toBe(0);
     expect(h.events.touch.current).toBeNull();
