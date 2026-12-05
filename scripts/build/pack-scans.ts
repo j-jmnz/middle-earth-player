@@ -20,7 +20,7 @@ const KEEP_BYTES = 400_000;
 
 // What a picture in assets/scans was packed from, so a later pack keeps it while its pin is the same: the pinned file's sha256 and the
 // map entries it gave (the card, and its scene). Raise PACK_VERSION when shrinkToMaxSide or sceneOf changes what a pin packs to.
-const PACK_VERSION = 1;
+const PACK_VERSION = 2;
 const STAMP_FILE = ".packed.json";
 type Stamp = { version: number; entries: Record<string, { pin: string; scans: PackedScan[] }> };
 
@@ -43,7 +43,7 @@ export type PackScansOptions = {
   // The asset mirror, read before a pin's URL (scripts/data/mirror/client.ts, mirrorReader); null on a miss.
   mirror?: (hash: string) => Promise<Uint8Array | null>;
   render?: (pdfFile: string, page: number) => Uint8Array;
-  shrink?: (body: Uint8Array, typeCode: string, side: "A" | "B", code: string) => Promise<Uint8Array>;
+  shrink?: (body: Uint8Array, typeCode: string, side: "A" | "B", code: string, bleed: boolean) => Promise<Uint8Array>;
   // The first quest card of each scenario: its scene is also bundled on its own, at the source's size (`<code>.scene`, sceneOf).
   sceneCodes?: ReadonlySet<string>;
   scene?: (body: Uint8Array, typeCode: string, code: string) => Promise<Uint8Array>;
@@ -150,7 +150,7 @@ export async function packScans(options: PackScansOptions, log: Log): Promise<Pa
         continue;
       }
       const working = performance.now();
-      const shown = await shrink(body, card.type_code, key.endsWith(".B") ? "B" : "A", card.code);
+      const shown = await shrink(body, card.type_code, key.endsWith(".B") ? "B" : "A", card.code, fromDrive(used));
       total += shown.byteLength;
       const scans = [writeScan(key, shown, options.scansDir)];
       if (wantsScene) {
@@ -300,16 +300,47 @@ function layDownTurn(media: { width: number; height: number }, typeCode: string,
   return turn !== 0 && TURNED_THE_OTHER_WAY.has(code) ? (turn + 180) % 360 : turn;
 }
 
-// Scales a picture down to MAX_SIDE on its long side as a JPEG, laying an upright quest picture down first. A JPEG already
-// within MAX_SIDE, the right way round and at most KEEP_BYTES is kept byte for byte; a PNG, or a JPEG saved at a far higher
-// quality than the bundle needs (JvZijp's campaign pages run to 1.2 MB), is encoded again.
-export async function shrinkToMaxSide(body: Uint8Array, typeCode = "", side: "A" | "B" = "A", code = ""): Promise<Uint8Array> {
+// The print proxies on Google Drive (JvZijp's, the Nightmare decks') carry the art past the card's cut edge into a print bleed (user report,
+// issue #414: the pictures showed it). A picture from there is cut back to the card before it is bundled (BLEED); the other sources are
+// scans or renders of the cut card.
+function fromDrive(pin: Pin): boolean {
+  const host = new URL(pin.url).hostname;
+  return host === "drive.usercontent.google.com" || host === "drive.google.com";
+}
+
+// The bleed cut from each edge of a Drive proxy, as a share of the picture's short and long sides: measured against RingsDB's cut scans of five cards (01001, 01002, 01073, 02001, 04030), whose card
+// edge sits 60 to 76 px in from a 1568 px side and 52 to 96 px in from a 2140 px one, and taken a little short of the least so no card
+// is cut. What is left has a printed card's shape, 63 by 88 mm (about 0.71).
+const BLEED = { short: 0.04, long: 0.025 };
+// A proxy with its bleed is about 0.733 as wide as tall (1568 × 2140, 2348 × 3200); a cut card is at most about 0.72. A Drive file of a cut
+// card's shape keeps its edges.
+const BLEED_SHAPE = 0.725;
+
+/** The region of a picture of `media`'s size left once its print bleed is cut, or null for a picture of a cut card's shape. */
+export function bleedCut(media: { width: number; height: number }): { left: number; top: number; width: number; height: number } | null {
+  const short = Math.min(media.width, media.height);
+  const long = Math.max(media.width, media.height);
+  if (short / long < BLEED_SHAPE) return null;
+  const across = Math.round((media.width === short ? BLEED.short : BLEED.long) * media.width);
+  const down = Math.round((media.height === short ? BLEED.short : BLEED.long) * media.height);
+  return { left: across, top: down, width: media.width - 2 * across, height: media.height - 2 * down };
+}
+
+// Scales a picture down to MAX_SIDE on its long side as a JPEG, laying an upright quest picture down first and cutting a Drive proxy's
+// print bleed (`bleed`, bleedCut) before that. A JPEG already within MAX_SIDE, the right way round, with no bleed and at most KEEP_BYTES
+// is kept byte for byte; a PNG, or a JPEG saved at a far higher quality than the bundle needs (JvZijp's campaign pages run to 1.2 MB),
+// is encoded again.
+export async function shrinkToMaxSide(body: Uint8Array, typeCode = "", side: "A" | "B" = "A", code = "", bleed = false): Promise<Uint8Array> {
   const media = sniffImage(body);
   if (!media) throw new Error("Picture is not a JPEG or PNG");
   const sideA = layDownTurn(media, typeCode, code);
   const turn = side === "B" && sideA !== 0 ? (sideA + 180) % 360 : sideA;
-  if (turn === 0 && media.extension === "jpg" && Math.max(media.width, media.height) <= MAX_SIDE && body.byteLength <= KEEP_BYTES) return body;
-  const image = turn === 0 ? sharp(body) : sharp(body).rotate(turn);
+  // sharp turns a picture before it cuts it, so the cut is measured on the laid-down picture; a bleed is the same on opposite edges.
+  const laid = turn % 180 === 0 ? media : { width: media.height, height: media.width };
+  const cut = bleed ? bleedCut(laid) : null;
+  if (turn === 0 && !cut && media.extension === "jpg" && Math.max(media.width, media.height) <= MAX_SIDE && body.byteLength <= KEEP_BYTES) return body;
+  const turned = turn === 0 ? sharp(body) : sharp(body).rotate(turn);
+  const image = cut ? turned.extract(cut) : turned;
   return new Uint8Array(await image.resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85, mozjpeg: true }).toBuffer());
 }
 

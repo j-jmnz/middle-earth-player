@@ -5,8 +5,8 @@ import { lettersOf } from "./names.ts";
 import type { Log } from "../../log.ts";
 
 // JvZijp's enhanced proxies on Google Drive, the pictures the app prefers above every other source (user decision,
-// 2026-10-29): u/LepcisMagna's 600 DPI scans cleaned up, about 1568×2140 with the art carried into a print bleed and a
-// rebuilt footer. The folders are <cycle>/<pack>/Player|Encounter/<set>|Quest; a file is "NNN - Name.jpg", a quest side
+// 2026-10-29): u/LepcisMagna's 600 DPI scans cleaned up, about 1568×2140 with the art carried into a print bleed (the pack cuts
+// it: scripts/build/pack-scans.ts, bleedCut) and a rebuilt footer. The folders are <cycle>/<pack>/Player|Encounter/<set>|Quest; a file is "NNN - Name.jpg", a quest side
 // "NNN - 1A - Name.jpg", and a card with errata has a second file "NNN - Name (errata).jpg". The Revised Core Set's campaign
 // cards are pages of FFG's PDF, "core_set_campaign_cards-<page>.jpg". The set has no Dark of Mirkwood, no MEC109 printing,
 // and none of the campaign expansions' own cards.
