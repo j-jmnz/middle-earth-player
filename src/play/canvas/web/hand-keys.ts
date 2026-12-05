@@ -13,7 +13,7 @@ export type { HandAct };
 export type HandKeys = {
   // The hand has cards and no spotlight plays.
   ready: () => boolean;
-  // Whether the hand is open because of a key (a hand the pointer opened leaves Enter, Up, Down and Escape to the page).
+  // Whether the hand is open because of a key (a hand the pointer opened leaves Enter, Down and Escape to the page, and takes Up through `open`).
   keyed: () => boolean;
   // Whether the hand is open at all (a key or the pointer opened it): Up shows its lifted card large then.
   open: () => boolean;

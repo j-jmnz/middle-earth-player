@@ -1,71 +1,34 @@
-// The mouse's hand decisions (hand-pointer.ts): the move's act, the grace, which press holds the hover, the lift across a change of cards and the cursor.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// The mouse's hand decisions (hand-pointer.ts): the move's act, which press holds the hover, what a click did to the table, the pointer leaving the canvas, the lift across
+// a change of cards and what a right click opens. The layouts are the ones layout.ts makes (test/harness/hand-layout.ts).
+import { describe, expect, it } from "vitest";
 
-import { createGrace, cursorFor, GRACE_MS, holdsHover, hoverAct, liftAfter } from "./hand-pointer.ts";
+import { afterTap, contextTarget, GRACE_MS, holdsHover, hoverAct, leavesCanvas, liftAfter } from "./hand-pointer.ts";
+import { restingHand } from "../../../../test/harness/hand-layout.ts";
+import type { CardSlot } from "../../layout/layout.ts";
 
 describe("hoverAct", () => {
   it("raises the hand for a pointer on it, open or not", () => {
-    expect(hoverAct({ onCanvas: true, next: 2, open: false, instant: false })).toBe("raise");
-    expect(hoverAct({ onCanvas: true, next: 0, open: true, instant: true })).toBe("raise");
+    expect(hoverAct({ onCanvas: true, next: 2, open: false })).toBe("raise");
+    expect(hoverAct({ onCanvas: true, next: 0, open: true })).toBe("raise");
   });
 
-  it("gives an open hand a grace when the pointer slips outside it, and none under reduced motion", () => {
-    expect(hoverAct({ onCanvas: true, next: -1, open: true, instant: false })).toBe("grace");
-    expect(hoverAct({ onCanvas: true, next: -1, open: true, instant: true })).toBe("close");
+  it("gives an open hand a grace when the pointer slips outside it, as the grace is a gesture threshold and stays under reduced motion", () => {
+    expect(hoverAct({ onCanvas: true, next: -1, open: true })).toBe("grace");
+    expect(GRACE_MS).toBeGreaterThan(0);
   });
 
-  it("closes at once when the canvas is not what the pointer is over (a sheet, the command column)", () => {
-    expect(hoverAct({ onCanvas: false, next: -1, open: true, instant: false })).toBe("close");
+  it("closes at once when the canvas is not what the pointer is over: a sheet, the command column, or a spotlight that plays", () => {
+    expect(hoverAct({ onCanvas: false, next: -1, open: true })).toBe("close");
   });
 
   it("does nothing to a hand that is down", () => {
-    expect(hoverAct({ onCanvas: true, next: -1, open: false, instant: false })).toBe("idle");
-    expect(hoverAct({ onCanvas: false, next: -1, open: false, instant: false })).toBe("idle");
-  });
-});
-
-describe("the grace", () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
-
-  it("closes after the grace outside the hand", () => {
-    const grace = createGrace(GRACE_MS);
-    const close = vi.fn();
-    grace.start(close);
-    vi.advanceTimersByTime(GRACE_MS - 1);
-    expect(close).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1);
-    expect(close).toHaveBeenCalledTimes(1);
-  });
-
-  it("is cancelled when the pointer comes back, and a later slip waits the whole grace again", () => {
-    const grace = createGrace(GRACE_MS);
-    const close = vi.fn();
-    grace.start(close);
-    vi.advanceTimersByTime(GRACE_MS - 10);
-    grace.cancel();
-    vi.advanceTimersByTime(100);
-    expect(close).not.toHaveBeenCalled();
-    grace.start(close);
-    vi.advanceTimersByTime(GRACE_MS - 1);
-    expect(close).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1);
-    expect(close).toHaveBeenCalledTimes(1);
-  });
-
-  it("is not pushed back by each move outside the hand", () => {
-    const grace = createGrace(GRACE_MS);
-    const close = vi.fn();
-    for (let i = 0; i < 10; i += 1) {
-      grace.start(close);
-      vi.advanceTimersByTime(GRACE_MS / 10);
-    }
-    expect(close).toHaveBeenCalledTimes(1);
+    expect(hoverAct({ onCanvas: true, next: -1, open: false })).toBe("idle");
+    expect(hoverAct({ onCanvas: false, next: -1, open: false })).toBe("idle");
   });
 });
 
 describe("holdsHover", () => {
-  it("holds nothing for a click on a risen card, so the hand stays risen", () => {
+  it("holds nothing for a click on a risen card, so what the table did with the tap decides", () => {
     expect(holdsHover({ card: 3, open: true, onHand: true })).toBe(false);
   });
 
@@ -79,29 +42,88 @@ describe("holdsHover", () => {
   });
 });
 
-describe("liftAfter", () => {
-  it("keeps the lift on the same card when the hand's cards change", () => {
-    expect(liftAfter(["a", "b", "c", "d"], 2, ["a", "c", "d"])).toBe(1);
-    expect(liftAfter(["a", "b", "c"], 1, ["x", "a", "b", "c"])).toBe(2);
-    expect(liftAfter(["a", "b", "c"], 1, ["a", "b", "c"])).toBe(1);
+describe("afterTap", () => {
+  const before = restingHand(5, 1280).slots;
+  const id = (before.filter((slot) => slot.zone === "hand")[2] as CardSlot).id;
+
+  it("lowers the hand when the table raised the clicked card to be played (a sheet or a question is open)", () => {
+    const after = restingHand(5, 1280, undefined, id).slots;
+    expect(afterTap(before, after, id)).toBe("lowers");
   });
 
-  it("goes to the nearest place when the lifted card left the hand (a card played)", () => {
-    expect(liftAfter(["a", "b", "c"], 1, ["a", "c"])).toBe(1);
-    expect(liftAfter(["a", "b", "c"], 2, ["a", "b"])).toBe(1);
+  it("keeps the hand risen after a pick inside the hand, where the cards stay where they were", () => {
+    expect(afterTap(before, restingHand(5, 1280).slots, id)).toBe("stays");
   });
 
-  it("lifts nothing when nothing was lifted or the hand is empty", () => {
-    expect(liftAfter(["a", "b"], -1, ["a", "b"])).toBe(-1);
-    expect(liftAfter(["a"], 0, [])).toBe(-1);
+  it("keeps the hand risen when the clicked card left the hand, or the table did not answer", () => {
+    expect(afterTap(before, before.filter((slot) => slot.id !== id), id)).toBe("stays");
+    expect(afterTap(before, before, id)).toBe("stays");
+    expect(afterTap([], before, id)).toBe("stays");
+  });
+
+  it("is the same at the widths the web draws", () => {
+    for (const width of [844, 1920, 3440]) {
+      const rest = restingHand(7, width).slots;
+      const card = (rest.filter((slot) => slot.zone === "hand")[3] as CardSlot).id;
+      expect(afterTap(rest, restingHand(7, width, undefined, card).slots, card), `${width}`).toBe("lowers");
+      expect(afterTap(rest, restingHand(7, width).slots, card), `${width}`).toBe("stays");
+    }
   });
 });
 
-describe("cursorFor", () => {
-  it("is a pointer over what a click acts on, grabbing in a drag, else the default", () => {
-    expect(cursorFor(true, false)).toBe("pointer");
-    expect(cursorFor(false, false)).toBe("default");
-    expect(cursorFor(true, true)).toBe("grabbing");
-    expect(cursorFor(false, true)).toBe("grabbing");
+describe("leavesCanvas", () => {
+  const canvas = { canvas: true };
+  const sheet = { canvas: false };
+  const isCanvas = (node: unknown) => (node as { canvas?: boolean } | null)?.canvas === true;
+
+  it("says the pointer left for a sheet that slid over the canvas, the command column or the window", () => {
+    expect(leavesCanvas(canvas, sheet, isCanvas)).toBe(true);
+    expect(leavesCanvas(canvas, null, isCanvas)).toBe(true);
+  });
+
+  it("says nothing for a move between canvases or for an event of another element", () => {
+    expect(leavesCanvas(canvas, canvas, isCanvas)).toBe(false);
+    expect(leavesCanvas(sheet, canvas, isCanvas)).toBe(false);
+    expect(leavesCanvas(sheet, null, isCanvas)).toBe(false);
+  });
+});
+
+describe("liftAfter", () => {
+  it("keeps the lift on the same card when the hand's cards change, and says it is the same card", () => {
+    expect(liftAfter(["a", "b", "c", "d"], 2, ["a", "c", "d"])).toEqual({ index: 1, kept: true });
+    expect(liftAfter(["a", "b", "c"], 1, ["x", "a", "b", "c"])).toEqual({ index: 2, kept: true });
+    expect(liftAfter(["a", "b", "c"], 1, ["a", "b", "c"])).toEqual({ index: 1, kept: true });
+  });
+
+  it("goes to the nearest place when the lifted card left the hand (a card played)", () => {
+    expect(liftAfter(["a", "b", "c"], 1, ["a", "c"])).toEqual({ index: 1, kept: false });
+    expect(liftAfter(["a", "b", "c"], 2, ["a", "b"])).toEqual({ index: 1, kept: false });
+  });
+
+  it("lifts nothing when nothing was lifted or the hand is empty", () => {
+    expect(liftAfter(["a", "b"], -1, ["a", "b"])).toEqual({ index: -1, kept: false });
+    expect(liftAfter(["a"], 0, [])).toEqual({ index: -1, kept: false });
+  });
+});
+
+describe("contextTarget", () => {
+  const slot = (over: Partial<CardSlot>): CardSlot => ({ id: "s", code: "c", zone: "play", kind: "card", exhausted: false, faceDown: false, landscape: false, resources: 0, damage: 0, progress: 0, tilt: 0, count: 0, committed: false, x: 0, y: 0, w: 1, h: 1, ...over });
+
+  it("opens the risen card under the pointer first", () => {
+    expect(contextTarget("r", slot({ id: "t" }))).toEqual({ kind: "preview", id: "r" });
+    expect(contextTarget("r", undefined)).toEqual({ kind: "preview", id: "r" });
+  });
+
+  it("opens a pile's list, a face-up, held or dead card, and the location a facedown card lies under", () => {
+    expect(contextTarget(undefined, slot({ id: "p", kind: "pile" }))).toEqual({ kind: "pile", id: "p" });
+    expect(contextTarget(undefined, slot({ id: "u" }))).toEqual({ kind: "preview", id: "u" });
+    expect(contextTarget(undefined, slot({ id: "h", faceDown: true, held: true }))).toEqual({ kind: "preview", id: "h" });
+    expect(contextTarget(undefined, slot({ id: "d", faceDown: true, dead: true }))).toEqual({ kind: "preview", id: "d" });
+    expect(contextTarget(undefined, slot({ id: "f", faceDown: true, opens: "loc" }))).toEqual({ kind: "preview", id: "loc" });
+  });
+
+  it("opens nothing for an empty point or a plain facedown card", () => {
+    expect(contextTarget(undefined, undefined)).toEqual({ kind: "none" });
+    expect(contextTarget(undefined, slot({ faceDown: true }))).toEqual({ kind: "none" });
   });
 });

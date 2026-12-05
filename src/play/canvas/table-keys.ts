@@ -5,12 +5,13 @@
 // twice (a key pressed inside the root reaches it by itself). Typing in a field is left alone, and so is a table hidden under a pushed screen (Settings, Rules, a card's
 // details), which the web stack keeps mounted: a key there is the other screen's.
 //
-// Space, 1 to 9, ? and the hand's keys (src/ui/web/table-shortcuts.ts; the arrows only while the drawn hand takes keys, Enter, Up, Down and Escape only while a key holds
-// it open) are taken before any control sees them, by a listener in the capture phase, and sent to the root marked as relayed:
+// Space, 1 to 9, ? and the hand's keys (src/ui/web/table-shortcuts.ts; the arrows only while the drawn hand takes keys, Enter, Down and Escape only while a key holds
+// it open, Up while any open hand holds a lifted card) are taken before any control sees them, by a listener in the capture phase, and sent to the root marked as relayed:
 // a click leaves the focus on the button it pressed, and without this the next Space would press that button again (the page's own Space would scroll it, too). A
 // control the keyboard moved to keeps Space and Enter for itself. Which input moved the focus last is tracked here (a press of the pointer, or Tab),
 // since Chrome counts any key press as keyboard focus (`:focus-visible`), the Space itself included. While the shortcut list is open (shortcut-sheet.tsx) Escape, ? and
-// Space close it, Tab and Enter work its controls, and no other key reaches the table.
+// Space close it, Tab and Enter work its controls, and no other key reaches the table. Escape, Undo and the arrows Up and Down, which close a card preview as Escape does,
+// are not taken: the root runs them, and `relays` sends one pressed outside the root to it as the same key.
 import { tableKey, type TableKey } from "../../ui/web/table-shortcuts.ts";
 import type { KeyInput } from "../../ui/key-shortcuts.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";

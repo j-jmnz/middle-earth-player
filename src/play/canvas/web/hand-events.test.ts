@@ -1,0 +1,284 @@
+// The mouse's page events over the table (hand-events.ts), driven with the table's real layout and spread (test/harness/hand-layout.ts) in a node with a fake window and
+// canvas: the hover opens the hand and slides the spread once, the grace and the leaving of the canvas lower it, a click on a risen card taps it and leaves the hand to
+// the table's answer, a press over a row goes to the table, a right click lowers the hand and opens the card, the drop gives the cursor back, and unbinding removes all.
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { anchorSpread, restingStrip, shiftSpread } from "./hand-anchor.ts";
+import { bindHandEvents, type HandEvents } from "./hand-events.ts";
+import type { Press } from "./hand-drag.ts";
+import { GRACE_MS } from "./hand-pointer.ts";
+import { createRig } from "./hand-rig.ts";
+import { spreadLayout, type Spread } from "../hand-scrub.ts";
+import { restingHand, restingPoints } from "../../../../test/harness/hand-layout.ts";
+import type { CardSlot, TableLayout } from "../../layout/layout.ts";
+
+type Listener = (event: unknown) => void;
+
+class FakeCanvas {
+  style = { cursor: "" };
+  sent: { type: string; init: unknown }[] = [];
+  size: { width: number; height: number };
+  constructor(size: { width: number; height: number }) {
+    this.size = size;
+  }
+  getBoundingClientRect() {
+    return { left: 0, top: 0, ...this.size };
+  }
+  dispatchEvent(event: { type: string; init: unknown }) {
+    this.sent.push(event);
+    return true;
+  }
+}
+
+class FakePointerEvent {
+  type: string;
+  init: unknown;
+  constructor(type: string, init: unknown) {
+    this.type = type;
+    this.init = init;
+  }
+}
+
+const listeners = new Map<string, Set<Listener>>();
+const fire = (type: string, event: Record<string, unknown>) => {
+  const prevented = { default: false, stopped: false };
+  const full = { type, isTrusted: true, button: 0, buttons: 0, pointerType: "mouse", pointerId: 1, isPrimary: true, relatedTarget: null, preventDefault: () => (prevented.default = true), stopPropagation: () => (prevented.stopped = true), ...event };
+  listeners.get(type)?.forEach((listener) => listener(full));
+  return prevented;
+};
+
+// The hand as the hook keeps it: the shared values, the refs, and the actions that raise, lower and lift it.
+function rig(layout: TableLayout) {
+  const base: Spread = anchorSpread(spreadLayout(layout, { width: layout.width, height: layout.height, bottom: 0 }), layout);
+  const canvas = new FakeCanvas({ width: layout.width, height: layout.height });
+  const value = <T>(initial: T) => {
+    let now = initial;
+    return { get: () => now, set: (next: T) => void (now = next) };
+  };
+  const state = { live: value(false), open: value(false), index: value(-1), held: value(false), rest: value(0) };
+  const aimed = { current: restingStrip(base, layout) };
+  const slides: number[] = [];
+  const calls = { tap: [] as string[], preview: [] as string[], close: 0 };
+  const events: HandEvents = {
+    layout,
+    base,
+    aimed,
+    here: { width: layout.width, height: layout.height },
+    draggable: [],
+    rig: createRig(GRACE_MS),
+    ...state,
+    pressed: { current: null as Press | null },
+    grab: { current: null },
+    tapped: { current: null },
+    lastPress: { current: "" },
+    touch: { current: null },
+    close: () => {
+      events.rig.grace.cancel();
+      calls.close += 1;
+      state.open.set(false);
+      state.index.set(-1);
+    },
+    raise: () => state.open.set(true),
+    lifting: (next) => state.index.set(next),
+    slideTo: (shift) => {
+      slides.push(shift);
+      aimed.current = restingStrip(shiftSpread(base, shift), layout);
+    },
+    onTap: (id) => void calls.tap.push(id),
+    onPreview: (id) => void calls.preview.push(id),
+  };
+  const unbind = bindHandEvents(events);
+  const at = (x: number, y: number, extra: Record<string, unknown> = {}) => ({ target: canvas, clientX: x, clientY: y, ...extra });
+  return { events, state, canvas, aimed, slides, calls, unbind, at, base };
+}
+
+const layout = restingHand(5, 1280);
+const hand = layout.slots.filter((slot) => slot.zone === "hand" && slot.kind === "card") as CardSlot[];
+const onResting = (index: number) => restingPoints(layout, hand[index] as CardSlot)[0] as { x: number; y: number };
+
+beforeEach(() => {
+  listeners.clear();
+  vi.stubGlobal("HTMLCanvasElement", FakeCanvas);
+  vi.stubGlobal("PointerEvent", FakePointerEvent);
+  vi.stubGlobal("window", {
+    addEventListener: (type: string, listener: Listener) => void (listeners.get(type) ?? listeners.set(type, new Set()).get(type))?.add(listener),
+    removeEventListener: (type: string, listener: Listener) => void listeners.get(type)?.delete(listener),
+  });
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("the hover", () => {
+  it("opens the hand on the resting card under the pointer, slides the spread, and shows the pointer cursor", () => {
+    const h = rig(layout);
+    const p = onResting(3);
+    fire("pointermove", h.at(p.x, p.y));
+    expect(h.state.open.get()).toBe(true);
+    expect(h.state.index.get()).toBeGreaterThanOrEqual(0);
+    expect(h.slides).toHaveLength(1);
+    expect(h.canvas.style.cursor).toBe("pointer");
+    // While it stays open it does not slide again.
+    const q = onResting(1);
+    fire("pointermove", h.at(q.x, q.y));
+    fire("pointermove", h.at(q.x + 3, q.y));
+    expect(h.slides).toHaveLength(1);
+    h.unbind();
+  });
+
+  it("lowers an open hand after the grace when the pointer is over a row above the hand's zone, and not when it comes back", () => {
+    const h = rig(layout);
+    const p = onResting(2);
+    fire("pointermove", h.at(p.x, p.y));
+    const above = layout.zones.hand.y - 30;
+    fire("pointermove", h.at(p.x, above));
+    expect(h.state.open.get()).toBe(true);
+    vi.advanceTimersByTime(GRACE_MS - 1);
+    expect(h.state.open.get()).toBe(true);
+    fire("pointermove", h.at(p.x, p.y));
+    vi.advanceTimersByTime(GRACE_MS * 2);
+    expect(h.state.open.get()).toBe(true);
+    fire("pointermove", h.at(p.x, above));
+    vi.advanceTimersByTime(GRACE_MS);
+    expect(h.state.open.get()).toBe(false);
+    h.unbind();
+  });
+
+  it("lowers the hand at once when the pointer is over something that is not the canvas, or a spotlight plays", () => {
+    const h = rig(layout);
+    const p = onResting(2);
+    fire("pointermove", h.at(p.x, p.y));
+    fire("pointermove", { target: { sheet: true }, clientX: p.x, clientY: p.y });
+    expect(h.state.open.get()).toBe(false);
+    fire("pointermove", h.at(p.x, p.y));
+    expect(h.state.open.get()).toBe(true);
+    h.state.live.set(true);
+    fire("pointermove", h.at(p.x, p.y));
+    expect(h.state.open.get()).toBe(false);
+    h.unbind();
+  });
+
+  it("lowers the hand when a sheet slides over the canvas under a still pointer (the canvas's pointerout to another element), and not for a move between canvases", () => {
+    const h = rig(layout);
+    const p = onResting(2);
+    fire("pointermove", h.at(p.x, p.y));
+    fire("pointerout", { target: h.canvas, relatedTarget: new FakeCanvas({ width: 1, height: 1 }) });
+    expect(h.state.open.get()).toBe(true);
+    fire("pointerout", { target: h.canvas, relatedTarget: { sheet: true } });
+    expect(h.state.open.get()).toBe(false);
+    h.unbind();
+  });
+
+  it("does not open for a finger's move, or while a button is down", () => {
+    const h = rig(layout);
+    const p = onResting(2);
+    fire("pointermove", h.at(p.x, p.y, { pointerType: "touch" }));
+    fire("pointermove", h.at(p.x, p.y, { buttons: 1 }));
+    expect(h.state.open.get()).toBe(false);
+    h.unbind();
+  });
+});
+
+describe("a click and a press", () => {
+  const open = () => {
+    const h = rig(layout);
+    const p = onResting(2);
+    fire("pointermove", h.at(p.x, p.y));
+    const risen = h.aimed.current;
+    const slot = risen.slots[h.state.index.get()] as { x: number; w: number };
+    return { h, point: { x: slot.x + Math.min(slot.w, 20) / 2, y: layout.zones.hand.y + 4 }, id: risen.ids[h.state.index.get()] as string };
+  };
+
+  it("taps the risen card and leaves the hand to what the table answers (an in-hand pick leaves it risen)", () => {
+    const { h, point, id } = open();
+    fire("pointerdown", h.at(point.x, point.y));
+    expect(h.events.pressed.current?.id).toBe(id);
+    fire("pointerup", h.at(point.x, point.y));
+    expect(h.calls.tap).toEqual([id]);
+    expect(h.events.tapped.current?.id).toBe(id);
+    expect(h.state.open.get()).toBe(true);
+    expect(h.state.held.get()).toBe(false);
+    h.unbind();
+  });
+
+  it("hands a press that moves past the slop to the phone's drag, lowers the hand and holds the hover down", () => {
+    const { h, point } = open();
+    fire("pointerdown", h.at(point.x, point.y));
+    fire("pointermove", h.at(point.x + 30, point.y - 30));
+    expect(h.state.open.get()).toBe(false);
+    expect(h.state.held.get()).toBe(true);
+    expect(h.canvas.sent.length).toBe(3);
+    expect(h.canvas.style.cursor).toBe("grabbing");
+    fire("pointerup", h.at(point.x + 30, point.y - 30));
+    expect(h.calls.tap).toEqual([]);
+    expect(h.canvas.style.cursor).not.toBe("grabbing");
+    h.unbind();
+  });
+
+  it("sends a press over a row of the table, above the hand's zone, to the table: the hand closes and no card is tapped", () => {
+    const { h, point } = open();
+    const rect = h.aimed.current.slots[h.state.index.get()] as { x: number; w: number };
+    const above = h.at(rect.x + rect.w / 2, layout.zones.hand.y - 20);
+    const prevented = fire("pointerdown", above);
+    expect(prevented.default).toBe(false);
+    expect(h.events.pressed.current).toBeNull();
+    expect(h.state.open.get()).toBe(false);
+    fire("pointerup", above);
+    expect(h.calls.tap).toEqual([]);
+    expect(point.y).toBeGreaterThan(layout.zones.hand.y);
+    h.unbind();
+  });
+});
+
+describe("a right click", () => {
+  it("lowers the risen hand and opens the card under the pointer", () => {
+    const h = rig(layout);
+    const p = onResting(2);
+    fire("pointermove", h.at(p.x, p.y));
+    const risen = h.aimed.current;
+    const slot = risen.slots[h.state.index.get()] as { x: number; w: number };
+    const id = risen.ids[h.state.index.get()];
+    const prevented = fire("contextmenu", h.at(slot.x + Math.min(slot.w, 20) / 2, layout.zones.hand.y + 4));
+    expect(prevented.default).toBe(true);
+    expect(h.state.open.get()).toBe(false);
+    expect(h.calls.preview).toEqual([id]);
+    h.unbind();
+  });
+
+  it("does nothing for a spotlight's or a finger's menu", () => {
+    const h = rig(layout);
+    const p = onResting(2);
+    fire("pointermove", h.at(p.x, p.y));
+    h.state.live.set(true);
+    fire("contextmenu", h.at(p.x, p.y));
+    expect(h.calls.preview).toEqual([]);
+    h.state.live.set(false);
+    fire("contextmenu", h.at(p.x, p.y, { pointerType: "touch" }));
+    expect(h.calls.preview).toEqual([]);
+    h.unbind();
+  });
+});
+
+describe("the cursor and the removal", () => {
+  it("gives the cursor back after a drop from grabbing, to what is under the pointer", () => {
+    const h = rig(layout);
+    h.events.rig.paint(h.canvas, true, true);
+    fire("pointerup", h.at(5, 5));
+    expect(h.canvas.style.cursor).toBe("default");
+    h.events.rig.paint(h.canvas, true, true);
+    const p = onResting(2);
+    fire("pointercancel", h.at(p.x, p.y));
+    expect(h.canvas.style.cursor).toBe("pointer");
+    h.unbind();
+  });
+
+  it("removes every listener when the table goes", () => {
+    const h = rig(layout);
+    expect([...listeners.values()].reduce((sum, set) => sum + set.size, 0)).toBe(7);
+    h.unbind();
+    expect([...listeners.values()].reduce((sum, set) => sum + set.size, 0)).toBe(0);
+    expect(h.events.touch.current).toBeNull();
+  });
+});

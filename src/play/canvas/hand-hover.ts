@@ -3,7 +3,7 @@
 // (hand-scrub.ts); nothing here sends an intent or plays a haptic.
 import type { CardSlot, Rect } from "../layout/layout.ts";
 import { contains, hitSlot } from "../layout/hits.ts";
-import { cardAt, SCRUB_SLOP, startsScrub, type Spread } from "./hand-scrub.ts";
+import { cardAt, SCRUB_SLOP, type Spread } from "./hand-scrub.ts";
 import { SHAPE } from "../../ui/motion-tokens.ts";
 
 /**
@@ -24,10 +24,12 @@ export function liftedRect(spread: Spread, index: number): Rect | null {
 /**
  * The card a pointer is on in the risen hand as it is drawn, or -1 when the pointer is outside it: on the lifted card's rectangle (the card `lifted`, which
  * stands above the others and keeps the pointer while it is on it), else on the topmost spread card there, a gap's half either side included, down to the foot of
- * the hand's strip, else on the strip itself (the resting hand: the nearest center), where the hand opened. The hand is closed above its highest card, so it never
- * covers the rows over it.
+ * the hand's strip, else on the strip itself (the resting hand: the nearest center), where the hand opened. Above the strip's top, the top of the hand's zone, the
+ * pointer is over a row of the table and outside the hand, on the lifted card too, so the hand never covers the rows over it: only the part of a card in the zone takes
+ * the pointer.
  */
 export function risenCardAt(spread: Spread, x: number, y: number, lifted: number): number {
+  if (y < spread.strip.y) return -1;
   const rect = lifted >= 0 ? liftedRect(spread, lifted) : null;
   if (rect && contains(rect, x, y)) return lifted;
   const slack = ((spread.slots[1]?.x ?? 0) - (spread.slots[0]?.x ?? 0) - (spread.slots[0]?.w ?? 0)) / 2;
@@ -42,14 +44,35 @@ export function risenCardAt(spread: Spread, x: number, y: number, lifted: number
 }
 
 /**
- * The card the pointer lifts, or -1 for none. A hand that is not open opens only for a pointer on a hand card or on the hand strip between cards (the press
- * that starts the scrub, `startsScrub`), on the card the spread will have under that x. An open hand stays open only while the pointer is inside the drawn
- * risen hand (`risenCardAt`): the lifted card keeps the pointer while it is on it, so a few pixels do not pass the lift to a neighbour, and the card under the
- * pointer is lifted once it leaves.
+ * The resting hand card under a pointer, as an index of the spread's cards, or -1: the hand card it is on, else (the strip between cards, cut to the resting
+ * hand's width) the one whose center is nearest. Another zone's card on top of the strip is not the hand.
+ */
+export function restingCardAt(spread: Spread, slots: readonly CardSlot[], x: number, y: number): number {
+  const hit = hitSlot(slots, x, y);
+  const slot = hit >= 0 ? slots[hit] : undefined;
+  if (slot) return slot.zone === "hand" && slot.kind === "card" ? spread.ids.indexOf(slot.id) : -1;
+  if (spread.ids.length === 0 || !contains(spread.strip, x, y)) return -1;
+  let best = -1;
+  let gap = Infinity;
+  for (const card of slots) {
+    if (card.zone !== "hand" || card.kind !== "card") continue;
+    const away = Math.abs(card.x + card.w / 2 - x);
+    if (away < gap) {
+      gap = away;
+      best = spread.ids.indexOf(card.id);
+    }
+  }
+  return best;
+}
+
+/**
+ * The card the pointer lifts, or -1 for none. A hand that is not open opens only for a pointer on a resting hand card or on the strip between cards, and lifts that
+ * resting card (`restingCardAt`). An open hand stays open only while the pointer is inside the drawn risen hand (`risenCardAt`): the lifted card keeps the pointer
+ * while it is on it, so a few pixels do not pass the lift to a neighbour, and the card under the pointer is lifted once it leaves.
  */
 export function hoverCard(spread: Spread, slots: readonly CardSlot[], x: number, y: number, open: boolean, lifted = -1): number {
   if (open) return risenCardAt(spread, x, y, lifted);
-  return startsScrub(spread, slots, x, y, hitSlot(slots, x, y)) ? cardAt(spread, x) : -1;
+  return restingCardAt(spread, slots, x, y);
 }
 
 // Where on a resting hand card a press is sure to land on that card: the top of its visible part, the card's own middle first. A later card of the fan covers

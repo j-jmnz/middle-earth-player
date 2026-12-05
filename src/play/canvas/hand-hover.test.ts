@@ -2,7 +2,7 @@
 // one layout.ts makes for a hand (test/harness/hand-layout.ts) and the spread the web draws (hand-anchor.ts).
 import { describe, expect, it } from "vitest";
 
-import { anchorSpread } from "./web/hand-anchor.ts";
+import { anchorSpread, restingStrip } from "./web/hand-anchor.ts";
 import { GRAB_STEP, grabPoint, hoverCard, liftedRect, risenCardAt, stepCard, WHEEL_STEP, wheelAdvance, wheelPixels, wheelSteps } from "./hand-hover.ts";
 import { spreadLayout, type Spread } from "./hand-scrub.ts";
 import { restingHand } from "../../../test/harness/hand-layout.ts";
@@ -13,7 +13,7 @@ const handLayout = (count: number) => restingHand(count, 1280, 640);
 
 const CANVAS = { width: 1280, height: 640, bottom: 0 };
 const layout = handLayout(5);
-const spread: Spread = anchorSpread(spreadLayout(layout, CANVAS), layout);
+const spread: Spread = restingStrip(anchorSpread(spreadLayout(layout, CANVAS), layout), layout);
 const hand = layout.slots.filter((slot) => slot.zone === "hand" && slot.kind === "card");
 const first = hand[0] as CardSlot;
 const last = hand[4] as CardSlot;
@@ -23,29 +23,40 @@ const topOf = (slot: CardSlot) => ({ x: slot.x + slot.w / 2, y: slot.y + 8 });
 describe("hoverCard", () => {
   it("opens the hand for a pointer on a hand card and lifts that card", () => {
     expect(hoverCard(spread, layout.slots, topOf(first).x, topOf(first).y, false)).toBe(0);
-    expect(hoverCard(spread, layout.slots, topOf(last).x, topOf(last).y, false)).toBeGreaterThanOrEqual(3);
+    expect(hoverCard(spread, layout.slots, topOf(last).x, topOf(last).y, false)).toBe(4);
   });
 
   it("does not open the hand for a pointer over the table", () => {
     expect(hoverCard(spread, layout.slots, CANVAS.width / 2, 40, false)).toBe(-1);
   });
 
-  it("opens on the card the risen spread has under the pointer", () => {
-    const x = (first.x + first.w + (hand[1] as CardSlot).x) / 2;
-    expect(hoverCard(spread, layout.slots, x, first.y + 4, false)).toBe(spread.centers.reduce((best, c, i) => (Math.abs(c - x) < Math.abs((spread.centers[best] as number) - x) ? i : best), 0));
+  it("opens on the resting card under the pointer, and between two cards on the nearest one", () => {
+    const second = hand[1] as CardSlot;
+    const x = (first.x + first.w + second.x) / 2;
+    const nearest = [first, second].reduce((best, card) => (Math.abs(card.x + card.w / 2 - x) < Math.abs(best.x + best.w / 2 - x) ? card : best));
+    expect(hoverCard(spread, layout.slots, x, first.y + 4, false)).toBe(hand.indexOf(nearest));
   });
 
-  it("keeps an open hand open on the lifted card, which stands above the resting hand", () => {
+  it("keeps an open hand open on the lifted card where it stands in the hand's zone", () => {
     const risen = liftedRect(spread, 2) as Rect;
-    expect(hoverCard(spread, layout.slots, risen.x + risen.w / 2, risen.y + 3, true, 2)).toBe(2);
+    const top = spread.strip.y;
+    expect(risen.y + risen.h).toBeGreaterThan(top + 4);
+    expect(hoverCard(spread, layout.slots, risen.x + risen.w / 2, top + 3, true, 2)).toBe(2);
   });
 
   it("keeps the lifted card while the pointer stays on it and lifts the card under the pointer once it leaves", () => {
     const risen = liftedRect(spread, 2) as Rect;
+    const top = spread.strip.y;
     // A few pixels toward the neighbour, still on the lifted card, which is wider than a slot.
     expect(hoverCard(spread, layout.slots, risen.x + risen.w - 2, risen.y + risen.h - 3, true, 2)).toBe(2);
     const next = spread.slots[3] as Rect;
-    expect(hoverCard(spread, layout.slots, next.x + next.w - 1, next.y + next.h - 1, true, 2)).toBe(3);
+    expect(hoverCard(spread, layout.slots, next.x + next.w - 1, Math.max(top + 1, next.y + next.h - 1), true, 2)).toBe(3);
+  });
+
+  it("is outside the hand above the zone's top, the lifted card's rectangle included, so a row of the table is not covered", () => {
+    const risen = liftedRect(spread, 2) as Rect;
+    expect(hoverCard(spread, layout.slots, risen.x + risen.w / 2, risen.y + 3, true, 2)).toBe(-1);
+    expect(hoverCard(spread, layout.slots, risen.x + risen.w / 2, spread.strip.y - 1, true, 2)).toBe(-1);
   });
 
   it("closes an open hand as soon as the pointer is above the spread or past its ends", () => {
@@ -59,7 +70,7 @@ describe("hoverCard", () => {
   it("answers the drawn card under a pointer in the gap between two and the foot of the strip", () => {
     const a = spread.slots[1] as Rect;
     const b = spread.slots[2] as Rect;
-    expect(risenCardAt(spread, (a.x + a.w + b.x) / 2, a.y + a.h / 2, -1)).toBeGreaterThanOrEqual(0);
+    expect(risenCardAt(spread, (a.x + a.w + b.x) / 2, spread.strip.y + 8, -1)).toBeGreaterThanOrEqual(0);
     expect(risenCardAt(spread, a.x + a.w / 2, CANVAS.height - 1, -1)).toBeGreaterThanOrEqual(0);
   });
 });
