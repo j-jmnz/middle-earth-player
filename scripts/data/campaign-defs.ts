@@ -6,6 +6,9 @@
 
 import type { Pile } from "../../src/catalog/scenario-data.ts";
 import { CYCLE_DEFS } from "./cycle-defs.ts";
+import { AACE, DCCE, EMCE, PRODUCTS, productOf } from "./product-defs.ts";
+
+export { PACK_CAMPAIGN, PRODUCT_PACKS, PRODUCTS, REPRINT_PACKS, REPRINTS, productOf, type ProductDef, type ReprintDef } from "./product-defs.ts";
 
 export type ScenarioDef = {
   // The file name: data/scenarios/<id>.json.
@@ -48,191 +51,10 @@ export type ScenarioDef = {
   treasures?: readonly string[];
 };
 
-// A saga box's reprint of RingsDB's adventure packs (MEC109, MEC112, MEC113): Hall of Beorn's card set of it, the catalog pack code its printings carry
-// (Hall of Beorn's slug suffix; the only invented code), and the cardgame.tools product its scans are filed under.
-// `keepsRingsDb`: a deck-legal player card of the twin packs keeps its RingsDB record and takes only the reprint's printing (The Two Towers and The Return of the King: the pool
-// lines and the effect records of the twins' player cards are numbered from that text; the Fellowship's reprint takes Hall of Beorn's facts, as it always has).
-export type ReprintDef = { set: string; pack: string; product: string; keepsRingsDb?: boolean };
 
-const FELLOWSHIP_REPRINT: ReprintDef = { set: "The Fellowship of the Ring", pack: "TFotR", product: "MEC109" };
-const TWO_TOWERS_REPRINT: ReprintDef = { set: "The Two Towers", pack: "TTwT", product: "MEC112", keepsRingsDb: true };
-const RETURN_REPRINT: ReprintDef = { set: "The Return of the King", pack: "TRotK", product: "MEC113", keepsRingsDb: true };
-
-// A Hall of Beorn product (a box) the pipeline builds cards or scenarios from: the one table every other site derives from.
-export type ProductDef = {
-  // The Hall of Beorn product / CardSet name.
-  name: string;
-  // The RingsDB packs the box's cards are printed in: the Fellowship box is the MEC109 printing (TFotR), the others are RingsDB packs.
-  packs: readonly string[];
-  // The campaign whose generated effects file (src/effects/generated/<id>.ts) holds the box's cards: the Oath is in two
-  // campaigns, and its records live once, with the box it is printed in.
-  home: string;
-  // Where a scenario's piles come from. "dragncards": the Q0C load list, with the quest card's Setup text as the check
-  // (phase 8d). "setup": Hall of Beorn's counts lead and the printed Setup text places them (DragnCards has no such deck).
-  load: "dragncards" | "setup";
-  // The Easy Mode sheet (easy-mode.core-set) lists what Easy removes from this box's encounter sets.
-  easySheet: boolean;
-  // The RingsDB twin pack Hall of Beorn's cards are paired with, which is also the pack name DragnCards gives them (the
-  // Fellowship boxes). null: the box's cards come from Hall of Beorn alone, stamped with packs[0].
-  twinPack: string | null;
-  // The saga box that reprints this product's cards as one box (a twin pack's `reprint`): its Hall of Beorn card set and its catalog pack. The
-  // Fellowship box (MEC109) reprints The Black Riders and The Road Darkens, The Two Towers (MEC112) The Treason of Saruman and The Land of Shadow, The Return of
-  // the King (MEC113) The Flame of the West and The Mountain of Fire.
-  // The reprint's card takes its twin's code, and the twins pair within their own reprint set (a title in both boxes must not cross).
-  reprint?: ReprintDef;
-  // The product is a campaign expansion: it prints a campaign's campaign cards, boons and burdens, and no scenario of its own (the
-  // Dream-chaser and Ered Mithrin Campaign Expansions). The scan scope takes every card it prints, and a Hall of Beorn Treasure row of it is a campaign treasure.
-  campaignExpansion?: boolean;
-  // Hall of Beorn lists some keywords of the box's cards as text only, so the keyword sentences that open a line of the scan-read ledger
-  // are keywords the card has (scripts/data/normalize/printed.ts).
-  ledgerKeywords?: boolean;
-  // The cards a scenario's campaign card Resolution names that the campaign deals are its boons, burdens and treasures: any other name in it is a count or a
-  // condition ("If there are 3 or more resources on Urdug", "Hrogar's Hill"). Dream-chaser's Resolution names are cut at its XP list instead.
-  campaignCardRewards?: boolean;
-  // DragnCards files each side of a double-sided card of the box as a row of its own (the Dream-chaser boxes): addDragnBacks and dragnRowOf
-  // read the two rows as one card.
-  sidedDragnRows?: boolean;
-  // Each scenario starts with the first player's saga hero, which the load list names in player 1's play area (The Two Towers and The Return of the King: ☺ Aragorn, or the Ring-bearer
-  // and The One Ring): recorded as ScenarioData.sagaStart. The Fellowship's Ring-bearer attachments are the campaign's `prelude` instead.
-  sagaStart?: boolean;
-  // The product reprints cards of the Adventure Packs with a Campaign Mode only or Upgraded side (the Dream-chaser Campaign Expansion): a campaign
-  // game deals the reprint (scripts/data/normalize/reprints.ts).
-  campaignReprints?: boolean;
-  // The product's name in Hall of Beorn's Scenarios.json where it differs from its card set's name (Angmar Awakened's Treachery of Rhudaur: the card set is "The Treachery of Rhudaur"):
-  // the sync snapshots the scenario files of a campaign's products by it, and the campaign index counts them by it.
-  scenarioProduct?: string;
-  // Hall of Beorn lists more than one scenario under the product (the year 2014 holds The Old Forest and Fog on the Barrow-downs): only the one with this title is the product's.
-  scenarioTitle?: string;
-};
-
-const DCCE = "Dream-chaser Campaign Expansion";
-const EMCE = "Ered Mithrin Campaign Expansion";
-const AACE = "Angmar Awakened Campaign Expansion";
-
-export const PRODUCTS: readonly ProductDef[] = [
-  { name: "The Black Riders", packs: ["TFotR"], home: "fellowship-of-the-ring", load: "dragncards", easySheet: false, twinPack: "TBR", reprint: FELLOWSHIP_REPRINT },
-  { name: "The Road Darkens", packs: ["TFotR"], home: "fellowship-of-the-ring", load: "dragncards", easySheet: false, twinPack: "TRD", reprint: FELLOWSHIP_REPRINT },
-  // The Two Towers: The Treason of Saruman and The Land of Shadow are the base cards (RingsDB 2015), the MEC112 box (2023) their reprint.
-  { name: "The Treason of Saruman", packs: ["TTwT"], home: "the-two-towers", load: "dragncards", easySheet: false, twinPack: "ToS", reprint: TWO_TOWERS_REPRINT, sagaStart: true, campaignCardRewards: true },
-  { name: "The Land of Shadow", packs: ["TTwT"], home: "the-two-towers", load: "dragncards", easySheet: false, twinPack: "LoS", reprint: TWO_TOWERS_REPRINT, sagaStart: true, campaignCardRewards: true },
-  // The Return of the King: The Flame of the West and The Mountain of Fire are the base cards (RingsDB 2015 and 2016), the MEC113 box (2024) their reprint.
-  { name: "The Flame of the West", packs: ["TRotK"], home: "the-return-of-the-king", load: "dragncards", easySheet: false, twinPack: "FotW", reprint: RETURN_REPRINT, sagaStart: true, campaignCardRewards: true },
-  { name: "The Mountain of Fire", packs: ["TRotK"], home: "the-return-of-the-king", load: "dragncards", easySheet: false, twinPack: "MoF", reprint: RETURN_REPRINT, sagaStart: true, campaignCardRewards: true },
-  { name: "Revised Core Set", packs: ["RevCore"], home: "mirkwood-paths", load: "setup", easySheet: true, twinPack: null },
-  // Shadows of Mirkwood: the six Adventure Packs, whose encounter and quest cards are Hall of Beorn's alone (RingsDB carries their player cards).
-  { name: "The Hunt for Gollum", packs: ["HfG"], home: "shadows-of-mirkwood", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Conflict at the Carrock", packs: ["CatC"], home: "shadows-of-mirkwood", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "A Journey to Rhosgobel", packs: ["JtR"], home: "shadows-of-mirkwood", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Hills of Emyn Muil", packs: ["HoEM"], home: "shadows-of-mirkwood", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Dead Marshes", packs: ["TDM"], home: "shadows-of-mirkwood", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Return to Mirkwood", packs: ["RtM"], home: "shadows-of-mirkwood", load: "dragncards", easySheet: false, twinPack: null },
-  // Dwarrowdelf: the Khazad-dûm deluxe expansion (three scenarios) and the six Adventure Packs, whose cards are Hall of Beorn's alone like the first cycle's.
-  { name: "Khazad-dûm", packs: ["KD"], home: "dwarrowdelf", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Redhorn Gate", packs: ["TRG"], home: "dwarrowdelf", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Road to Rivendell", packs: ["RtR"], home: "dwarrowdelf", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Watcher in the Water", packs: ["WitW"], home: "dwarrowdelf", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Long Dark", packs: ["TLD"], home: "dwarrowdelf", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Foundations of Stone", packs: ["FoS"], home: "dwarrowdelf", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Shadow and Flame", packs: ["SaF"], home: "dwarrowdelf", load: "dragncards", easySheet: false, twinPack: null },
-  // The Hobbit: the two saga boxes (RingsDB's cycle 40), three scenarios each. Hall of Beorn names the products "The Hobbit: ..."; the packs are RingsDB's OHaUH and OtD, which carry the player cards, and the encounter and quest cards are Hall of Beorn's.
-  { name: "The Hobbit: Over Hill and Under Hill", packs: ["OHaUH"], home: "the-hobbit", load: "dragncards", easySheet: false, twinPack: null, sagaStart: true },
-  { name: "The Hobbit: On the Doorstep", packs: ["OtD"], home: "the-hobbit", load: "dragncards", easySheet: false, twinPack: null, sagaStart: true },
-  // Against the Shadow: the Heirs of Númenor deluxe expansion (three scenarios) and the six Adventure Packs, whose scenario and encounter cards are Hall of Beorn's like the earlier cycles'.
-  { name: "Heirs of Númenor", packs: ["HoN"], home: "against-the-shadow", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Steward's Fear", packs: ["TSF"], home: "against-the-shadow", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Drúadan Forest", packs: ["TDF"], home: "against-the-shadow", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Encounter at Amon Dîn", packs: ["EaAD"], home: "against-the-shadow", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Assault on Osgiliath", packs: ["AoO"], home: "against-the-shadow", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Blood of Gondor", packs: ["BoG"], home: "against-the-shadow", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Morgul Vale", packs: ["TMV"], home: "against-the-shadow", load: "dragncards", easySheet: false, twinPack: null },
-  // The Ring-maker: the Voice of Isengard deluxe expansion (three scenarios) and the six Adventure Packs, whose scenario and encounter cards are Hall of Beorn's like the earlier cycles'.
-  { name: "The Voice of Isengard", packs: ["VoI"], home: "the-ring-maker", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Dunland Trap", packs: ["TDT"], home: "the-ring-maker", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Three Trials", packs: ["TTT"], home: "the-ring-maker", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Trouble in Tharbad", packs: ["TiT"], home: "the-ring-maker", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Nîn-in-Eilph", packs: ["NiE"], home: "the-ring-maker", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Celebrimbor's Secret", packs: ["CS"], home: "the-ring-maker", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Antlered Crown", packs: ["TAC"], home: "the-ring-maker", load: "dragncards", easySheet: false, twinPack: null },
-  // Haradrim (The Sands of Harad and its six Adventure Packs) and Vengeance of Mordor (A Shadow in the East and its six Adventure Packs): Hall of Beorn's scenario and encounter cards, like the earlier cycles'.
-  { name: "The Sands of Harad", packs: ["TSoH"], home: "haradrim", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Mûmakil", packs: ["M"], home: "haradrim", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Race Across Harad", packs: ["RAH"], home: "haradrim", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Beneath the Sands", packs: ["BtS"], home: "haradrim", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Black Serpent", packs: ["TBS"], home: "haradrim", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Dungeons of Cirith Gurat", packs: ["DoCG"], home: "haradrim", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Crossings of Poros", packs: ["CoP"], home: "haradrim", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "A Shadow in the East", packs: ["ASitE"], home: "vengeance-of-mordor", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Wrath and Ruin", packs: ["WaR"], home: "vengeance-of-mordor", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The City of Ulfast", packs: ["TCoU"], home: "vengeance-of-mordor", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Challenge of the Wainriders", packs: ["CotW"], home: "vengeance-of-mordor", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Under the Ash Mountains", packs: ["UtAM"], home: "vengeance-of-mordor", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Land of Sorrow", packs: ["TLoS"], home: "vengeance-of-mordor", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Fortress of Nurn", packs: ["TFoN"], home: "vengeance-of-mordor", load: "dragncards", easySheet: false, twinPack: null },
-  // Standalone scenarios: each official scenario printed on its own, Hall of Beorn's cards of it alone. Hall of Beorn lists the event scenarios of 2011 to 2017 under the year (`scenarioProduct`).
-  { name: "The Massing at Osgiliath", packs: ["TMaO"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, scenarioProduct: "2011" },
-  { name: "The Battle of Lake-town", packs: ["TBoLT"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, scenarioProduct: "2012" },
-  { name: "The Stone of Erech", packs: ["TSoE"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, scenarioProduct: "2013" },
-  { name: "The Old Forest", packs: ["TOF"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, scenarioProduct: "2014", scenarioTitle: "The Old Forest" },
-  { name: "Fog on the Barrow-downs", packs: ["FotBd"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, scenarioProduct: "2014", scenarioTitle: "Fog on the Barrow-downs" },
-  { name: "The Ruins of Belegost", packs: ["TRoB"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, scenarioProduct: "2015", scenarioTitle: "The Ruins of Belegost" },
-  { name: "Murder at the Prancing Pony", packs: ["MatPP"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, scenarioProduct: "2015", scenarioTitle: "Murder at the Prancing Pony" },
-  { name: "The Siege of Annúminas", packs: ["TSoA"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, scenarioProduct: "2016", scenarioTitle: "The Siege of Annúminas" },
-  { name: "Attack on Dol Guldur", packs: ["AoDG"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, scenarioProduct: "2017", scenarioTitle: "Attack on Dol Guldur" },
-  { name: "The Wizard's Quest", packs: ["TWQ"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Woodland Realm", packs: ["TWR"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Mines of Moria", packs: ["TMoM"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "Escape from Khazad-dûm", packs: ["EfKD"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null },
-  { name: "The Hunt for the Dreadnaught", packs: ["THftD"], home: "standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
-  { name: "The Dark of Mirkwood", packs: ["TDoM"], home: "the-dark-of-mirkwood", load: "setup", easySheet: false, twinPack: null },
-  // Dream-chaser: The Grey Havens and the six Adventure Packs are the base cards, the Campaign Expansion (MEC111, 2023) the campaign.
-  { name: "The Grey Havens", packs: ["TGH"], home: "dream-chaser", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
-  { name: "Flight of the Stormcaller", packs: ["FotS"], home: "dream-chaser", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
-  { name: "The Thing in the Depths", packs: ["TitD"], home: "dream-chaser", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
-  { name: "Temple of the Deceived", packs: ["TotD"], home: "dream-chaser", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
-  { name: "The Drowned Ruins", packs: ["DR"], home: "dream-chaser", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
-  { name: "A Storm on Cobas Haven", packs: ["SoCH"], home: "dream-chaser", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
-  { name: "The City of Corsairs", packs: ["CoC"], home: "dream-chaser", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sidedDragnRows: true },
-  { name: DCCE, packs: ["DCCE"], home: "dream-chaser", load: "dragncards", easySheet: false, twinPack: null, campaignExpansion: true, ledgerKeywords: true, sidedDragnRows: true, campaignReprints: true },
-  // Ered Mithrin: The Wilds of Rhovanion and the six Adventure Packs are the base cards, the Campaign Expansion (MEC115, 2024) the campaign.
-  { name: "The Wilds of Rhovanion", packs: ["TWoR"], home: "ered-mithrin", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "The Withered Heath", packs: ["TWH"], home: "ered-mithrin", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "Roam Across Rhovanion", packs: ["RAR"], home: "ered-mithrin", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "Fire in the Night", packs: ["FitN"], home: "ered-mithrin", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "The Ghost of Framsburg", packs: ["TGoF"], home: "ered-mithrin", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "Mount Gundabad", packs: ["MG"], home: "ered-mithrin", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "The Fate of Wilderland", packs: ["TFoW"], home: "ered-mithrin", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: EMCE, packs: ["EMCE"], home: "ered-mithrin", load: "dragncards", easySheet: false, twinPack: null, campaignExpansion: true, campaignCardRewards: true, ledgerKeywords: true },
-  // Angmar Awakened: The Lost Realm and the six Adventure Packs of the cycle are the base cards, the Campaign Expansion (MEC108) the campaign.
-  { name: "The Lost Realm", packs: ["TLR"], home: "angmar-awakened", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "The Wastes of Eriador", packs: ["WoE"], home: "angmar-awakened", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "Escape from Mount Gram", packs: ["EfMG"], home: "angmar-awakened", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "Across the Ettenmoors", packs: ["AtE"], home: "angmar-awakened", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "The Treachery of Rhudaur", packs: ["ToR"], home: "angmar-awakened", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, scenarioProduct: "Treachery of Rhudaur" },
-  { name: "The Battle of Carn Dûm", packs: ["BoCD"], home: "angmar-awakened", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: "The Dread Realm", packs: ["TDR"], home: "angmar-awakened", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
-  { name: AACE, packs: ["AACE"], home: "angmar-awakened", load: "dragncards", easySheet: false, twinPack: null, campaignExpansion: true, campaignCardRewards: true, ledgerKeywords: true },
-];
-
-// Every saga box's reprint, once each, in campaign order.
-export const REPRINTS: readonly ReprintDef[] = [...new Map(PRODUCTS.flatMap((product) => (product.reprint ? [[product.reprint.set, product.reprint] as const] : []))).values()];
-// The catalog pack codes of the reprints (TFotR, TTwT): printings that are not RingsDB packs.
-export const REPRINT_PACKS: ReadonlySet<string> = new Set(REPRINTS.map((reprint) => reprint.pack));
-
-// The catalog's `cards.campaign_id`: the campaign a pack's cards belong to. A product with a twin pack (the Fellowship boxes, whose
-// MEC109 printing is not a catalog pack) is tagged through that pack; the others through their own packs. Derived from PRODUCTS.
-export const PACK_CAMPAIGN: ReadonlyMap<string, string> = new Map(
-  PRODUCTS.flatMap((product) => (product.twinPack ? [product.twinPack] : product.packs).map((pack): [string, string] => [pack, product.home])),
-);
-
-// A product the table does not hold is a build error, never an empty default.
-export function productOf(name: string): ProductDef {
-  const product = PRODUCTS.find((item) => item.name === name);
-  if (!product) throw new Error(`campaign-defs: no product "${name}" in PRODUCTS (scripts/data/campaign-defs.ts)`);
-  return product;
-}
-
-// The packs of every product: the printings whose boons and burdens a built campaign deals.
-export const PRODUCT_PACKS: ReadonlySet<string> = new Set(PRODUCTS.flatMap((product) => product.packs));
+// The groups the hubs list, in their order (user report, issue #414).
+export const CAMPAIGN_GROUPS = ["cycle", "saga", "standalone"] as const;
+export type CampaignGroup = (typeof CAMPAIGN_GROUPS)[number];
 
 type CampaignBase = {
   id: string;
@@ -243,9 +65,12 @@ type CampaignBase = {
   scenarios: readonly ScenarioDef[];
   // A saga campaign carries the Ring-bearer and the Fellowship rules (the three saga boxes).
   saga: boolean;
-  // The US release of the product that starts the campaign (hallofgondor.com/release-dates): the hubs list campaigns in this order
-  // (a saga box at the Fellowship's, LORD_OF_THE_RINGS_SAGA).
+  // The US release of the product that first printed the campaign's scenarios (hallofgondor.com/release-dates), not of the RCO box that
+  // reprints them: the hubs list each group in this order (a saga box at the Fellowship's, LORD_OF_THE_RINGS_SAGA; user report, issue #414).
   released: string;
+  // The Scenarios tab's group (src/screens/data/campaign-data.ts, BOXES): the core set, the cycles and their campaign expansions; the
+  // Hobbit and Lord of the Rings sagas; the standalone scenario packs. The hubs list the groups in this order (CAMPAIGN_GROUPS).
+  group: CampaignGroup;
   // A campaign whose campaign cards award XP, which the players spend on the log's scalable and upgradable cards (Dream-chaser only).
   xp?: boolean;
   // Where the scan-read ledger for this campaign lives (data/printed/<ledger>.json).
@@ -301,7 +126,8 @@ export const CAMPAIGNS: readonly CampaignDef[] = [
   {
     id: "fellowship-of-the-ring",
     name: "Fellowship of the Ring",
-    released: "2022-10-14",
+    released: "2013-09-20",
+    group: "saga",
     products: ["The Black Riders", "The Road Darkens"],
     scenarios: [
       { id: "a-shadow-of-the-past", product: "The Black Riders", setupSpan: "mec109.setup-a-shadow-of-the-past" },
@@ -320,7 +146,8 @@ export const CAMPAIGNS: readonly CampaignDef[] = [
   {
     id: "mirkwood-paths",
     name: "Mirkwood Paths",
-    released: "2022-01-28",
+    released: "2011-04-20",
+    group: "cycle",
     products: ["Revised Core Set", "The Dark of Mirkwood"],
     scenarios: [
       { id: "passage-through-mirkwood", product: "Revised Core Set", setupSpan: "ltp.setup-passage-through-mirkwood", crossCheck: { normal: "Q01.1", easy: "E01.1" } },
@@ -337,7 +164,8 @@ export const CAMPAIGNS: readonly CampaignDef[] = [
   {
     id: "the-dark-of-mirkwood",
     name: "The Dark of Mirkwood",
-    released: "2022-02-25",
+    released: "2018-08-28",
+    group: "standalone",
     products: ["The Dark of Mirkwood"],
     scenarios: [
       OATH,
@@ -351,7 +179,8 @@ export const CAMPAIGNS: readonly CampaignDef[] = [
   {
     id: "dream-chaser",
     name: "Dream-chaser",
-    released: "2023-07-07",
+    released: "2016-02-11",
+    group: "cycle",
     products: ["The Grey Havens", "Flight of the Stormcaller", "The Thing in the Depths", "Temple of the Deceived", "The Drowned Ruins", "A Storm on Cobas Haven", "The City of Corsairs", DCCE],
     scenarios: [
       dreamChaser(1, "voyage-across-belegaer", "The Grey Havens", { sharedEncounterDeck2: "corsairDeck" }),
@@ -373,7 +202,8 @@ export const CAMPAIGNS: readonly CampaignDef[] = [
   {
     id: "ered-mithrin",
     name: "Ered Mithrin",
-    released: "2024-06-28",
+    released: "2018-06-14",
+    group: "cycle",
     products: ["The Wilds of Rhovanion", "The Withered Heath", "Roam Across Rhovanion", "Fire in the Night", "The Ghost of Framsburg", "Mount Gundabad", "The Fate of Wilderland", EMCE],
     scenarios: [
       eredMithrin(1, "journey-up-the-anduin", "The Wilds of Rhovanion", { sharedEncounterDeck2: "evilCreaturesDeck" }),
@@ -394,7 +224,8 @@ export const CAMPAIGNS: readonly CampaignDef[] = [
   {
     id: "angmar-awakened",
     name: "Angmar Awakened",
-    released: "2022-08-19",
+    released: "2015-04-03",
+    group: "cycle",
     products: ["The Lost Realm", "The Wastes of Eriador", "Escape from Mount Gram", "Across the Ettenmoors", "The Treachery of Rhudaur", "The Battle of Carn Dûm", "The Dread Realm", AACE],
     scenarios: [
       angmarAwakened(1, "intruders-in-chetwood", "The Lost Realm", { player1Play1: "setAside" }),
@@ -415,7 +246,8 @@ export const CAMPAIGNS: readonly CampaignDef[] = [
   {
     id: "the-two-towers",
     name: "The Two Towers",
-    released: "2023-10-06",
+    released: "2015-04-23",
+    group: "saga",
     products: ["The Treason of Saruman", "The Land of Shadow"],
     scenarios: [
       twoTowers("the-uruk-hai", "The Treason of Saruman"),
@@ -434,7 +266,8 @@ export const CAMPAIGNS: readonly CampaignDef[] = [
   {
     id: "the-return-of-the-king",
     name: "The Return of the King",
-    released: "2024-10-10",
+    released: "2016-08-04",
+    group: "saga",
     products: ["The Flame of the West", "The Mountain of Fire"],
     scenarios: [
       returnOfTheKing("the-passing-of-the-grey-company", "The Flame of the West"),

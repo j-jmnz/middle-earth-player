@@ -5,9 +5,9 @@ import { View } from "react-native";
 
 import { isPlayable } from "../../../campaign/playable";
 import { isOpenStatus, standaloneStatus, type ListedStandalone } from "../../../campaign/standalone";
-import { BOXES, boxOf, scenarioName, scenarioOf } from "../../data/campaign-data";
+import { BOX_GROUPS, BOXES, boxOf, scenarioName, scenarioOf } from "../../data/campaign-data";
 import { campaignListQueries } from "../../campaign/list";
-import { BodyText, PillButton, PrimaryButton, SearchField, TextButton } from "../../kit/chrome";
+import { BodyText, Eyebrow, PillButton, PrimaryButton, SearchField, TextButton } from "../../kit/chrome";
 import { deckFaces } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
@@ -30,7 +30,7 @@ import { useSizeClass } from "../../../ui/use-size-class";
 
 // Standalone play (mec109.campaign-mode: "players can still play the scenarios as standalone adventures"). The Scenarios hub
 // (docs/design-system.md, Scenarios): the game in progress dealt last as the hero over its scenario's scene, the
-// other games in progress as rows, the search of the catalog, one fold per box holding the scenarios it can deal, then Coming later; the boxes and Coming later
+// other games in progress as rows, the search of the catalog, a heading per group, one fold per box holding the scenarios it can deal, then Coming later; the boxes and Coming later
 // are the items of one FlashList under the head (HubListPage). Finished and archived games
 // are in History. Reads the scenario files, user.db and the campaigns and heroes the catalog names.
 export default function Scenarios() {
@@ -132,7 +132,7 @@ export default function Scenarios() {
   const list = useRef<FlashListRef<HubItem>>(null);
   const toSearch = () => void list.current?.scrollToIndex({ index: 0, animated: true, viewOffset: -8 * s });
   // The catalog is the list's items (hub-items.ts): a folded box mounts its header alone.
-  const items = hubItems({ boxes: found.boxes, waiting: found.waiting.length, posters, folded: (id) => folds.folded(id, false), searching: found.searching });
+  const items = hubItems({ boxes: found.boxes, groups: BOX_GROUPS, waiting: found.waiting.length, posters, folded: (id) => folds.folded(id, false), searching: found.searching });
   // The scenarios list's folds, each box and Coming later: Collapse all folds every one while any is open, else Expand all opens them.
   const listFolds = [...boxes.map(({ box }) => ({ id: boxFoldId(box.id), defaultFolded: false })), ...(waiting.length > 0 ? [{ id: "scenarios-coming", defaultFolded: false }] : [])];
   const offer = foldAllOffer(listFolds.map(({ id, defaultFolded }) => folds.folded(id, defaultFolded)));
@@ -172,6 +172,15 @@ export default function Scenarios() {
               accessibilityHint={offer.folds ? "Folds every box and Coming later" : "Opens every box and Coming later"}
               onPress={() => folds.setAll(listFolds, offer.folds)}
             />
+          </View>
+        );
+      case "group":
+        // The group's heading over its boxes (Cycles, Sagas, Standalone), a little more space above it than a box has.
+        return (
+          <View testID={item.id} style={{ paddingTop: 28 * s }}>
+            <Eyebrow rule header>
+              {item.title}
+            </Eyebrow>
           </View>
         );
       case "box":

@@ -46,8 +46,8 @@ describe("splitRuns", () => {
 
 describe("comingScenarios", () => {
   const boxes: Box[] = [
-    { id: "one", name: "Box One", campaignId: "one", scenarios: ["a", "b", "c"] },
-    { id: "two", name: "Box Two", campaignId: "two", scenarios: ["d", "e"] },
+    { id: "one", group: "cycle", name: "Box One", campaignId: "one", scenarios: ["a", "b", "c"] },
+    { id: "two", group: "cycle", name: "Box Two", campaignId: "two", scenarios: ["d", "e"] },
   ];
   const nameOf = (id: string) => `Name of ${id}`;
 
@@ -95,9 +95,9 @@ describe("nextLabel", () => {
 
 describe("comingLater", () => {
   const boxes: Box[] = [
-    { id: "saga-1", name: "Saga One", campaignId: "one", scenarios: ["a"] },
-    { id: "saga-2", name: "Saga Two Expansion", campaignId: "two", scenarios: ["b", "c"] },
-    { id: "loose", name: "Loose", campaignId: "none", scenarios: ["d"] },
+    { id: "saga-1", group: "cycle", name: "Saga One", campaignId: "one", scenarios: ["a"] },
+    { id: "saga-2", group: "cycle", name: "Saga Two Expansion", campaignId: "two", scenarios: ["b", "c"] },
+    { id: "loose", group: "cycle", name: "Loose", campaignId: "none", scenarios: ["d"] },
   ];
   const row = (id: string, playable: boolean, kind: CampaignRow["kind"] = "campaign", box: string | null = null): CampaignRow => ({ id, name: `Name ${id}`, scenarioCount: 3, playable, kind, box });
   const rows = [row("cycle", false, "cycle"), row("one", true), row("two", true), row("three", false, "campaign", "Saga Three Expansion"), row("later", false, "cycle")];
@@ -110,13 +110,13 @@ describe("comingLater", () => {
   });
 
   it("lists a cycle's scenarios not built yet after its built ones, numbered on in its box's order", () => {
-    const cycle: Box[] = [{ id: "cyc", name: "Cycle Box", campaignId: "cyc", scenarios: ["built"], later: ["Next One", "After That"] }];
+    const cycle: Box[] = [{ id: "cyc", group: "cycle", name: "Cycle Box", campaignId: "cyc", scenarios: ["built"], later: ["Next One", "After That"] }];
     const tiles = comingLater(cycle, [row("cyc", true, "cycle")], (id) => id === "built", (id) => id);
     expect(tiles.map((tile) => [tile.name, tile.caption])).toEqual([["Next One", "Coming soon · Cycle Box · 2"], ["After That", "Coming soon · Cycle Box · 3"]]);
   });
 
   it("gives a locked campaign whose box is listed one tile named by the box, not a tile for each scenario", () => {
-    const listed: Box[] = [{ id: "awake", name: "Awakened Campaign Expansion", campaignId: "awake", scenarios: ["x", "y", "z"] }];
+    const listed: Box[] = [{ id: "awake", group: "cycle", name: "Awakened Campaign Expansion", campaignId: "awake", scenarios: ["x", "y", "z"] }];
     const tiles = comingLater(listed, [row("awake", false, "campaign", null), row("one", true)], () => false, (id) => `Scenario ${id}`);
     expect(tiles).toEqual([{ id: "awake", name: "Awakened Campaign Expansion", caption: "3 scenarios \u00b7 Coming soon" }]);
   });

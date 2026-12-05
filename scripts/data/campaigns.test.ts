@@ -30,26 +30,27 @@ describe("data/campaigns/index.json", () => {
     expect(index.filter((entry) => !entry.playable && entry.kind === "campaign")).toEqual([]);
   });
 
-  it("orders every campaign and cycle by release, the Lord of the Rings saga boxes together at the Fellowship's release", () => {
-    const byPosition = [...index].sort((left, right) => left.position - right.position).map((entry) => `${entry.released} ${entry.id}`);
+  it("orders the campaigns and cycles by group, then by the release that first printed them, the Lord of the Rings saga boxes together at the Fellowship's", () => {
+    const byPosition = [...index].sort((left, right) => left.position - right.position).map((entry) => `${entry.group} ${entry.released} ${entry.id}`);
     expect(index.map((entry) => entry.position).sort((a, b) => a - b)).toEqual(index.map((_, at) => at + 1));
+    // Issue #414: the core set and the cycles, then the sagas, then the standalone packs, each by its first printing, not its RCO reprint.
     expect(byPosition).toEqual([
-      "2011-07-22 shadows-of-mirkwood",
-      "2011-09-21 standalone-scenarios",
-      "2012-01-06 dwarrowdelf",
-      "2012-08-17 the-hobbit",
-      "2012-11-26 against-the-shadow",
-      "2014-02-21 the-ring-maker",
-      "2016-11-23 haradrim",
-      "2019-08-02 vengeance-of-mordor",
-      "2022-01-28 mirkwood-paths",
-      "2022-02-25 the-dark-of-mirkwood",
-      "2022-08-19 angmar-awakened",
-      "2022-10-14 fellowship-of-the-ring",
-      "2023-10-06 the-two-towers",
-      "2024-10-10 the-return-of-the-king",
-      "2023-07-07 dream-chaser",
-      "2024-06-28 ered-mithrin",
+      "cycle 2011-04-20 mirkwood-paths",
+      "cycle 2011-07-22 shadows-of-mirkwood",
+      "cycle 2012-01-06 dwarrowdelf",
+      "cycle 2012-11-26 against-the-shadow",
+      "cycle 2014-02-21 the-ring-maker",
+      "cycle 2015-04-03 angmar-awakened",
+      "cycle 2016-02-11 dream-chaser",
+      "cycle 2016-11-23 haradrim",
+      "cycle 2018-06-14 ered-mithrin",
+      "cycle 2019-08-02 vengeance-of-mordor",
+      "saga 2012-08-17 the-hobbit",
+      "saga 2013-09-20 fellowship-of-the-ring",
+      "saga 2015-04-23 the-two-towers",
+      "saga 2016-08-04 the-return-of-the-king",
+      "standalone 2011-09-21 standalone-scenarios",
+      "standalone 2018-08-28 the-dark-of-mirkwood",
     ]);
   });
 
@@ -151,7 +152,7 @@ describe("data/campaigns/index.json", () => {
 
   it("refuses an override whose packs Hall of Beorn lists no scenario for", () => {
     const campaign = loadCampaign();
-    const entry = { id: "x", name: "X", kind: "cycle" as const, released: "2011-01-01", products: ["Some Pack", "No Such Pack"], reason: "r", source: "s" };
+    const entry = { id: "x", name: "X", kind: "cycle" as const, group: "cycle" as const, released: "2011-01-01", products: ["Some Pack", "No Such Pack"], reason: "r", source: "s" };
     const scenarioIndex = [
       ...campaign.scenarios.map((id, at) => ({ Title: id, Slug: id, Product: at < 3 ? "The Black Riders" : "The Road Darkens", Number: at + 1 })),
       { Title: "Some Scenario", Slug: "Some-Scenario", Product: "Some Pack", Number: 1 },
@@ -165,8 +166,8 @@ describe("data/campaigns/index.json", () => {
       ...campaign.scenarios.map((id, at) => ({ Title: id, Slug: id, Product: at < 3 ? "The Black Riders" : "The Road Darkens", Number: at + 1 })),
       { Title: "Some Scenario", Slug: "Some-Scenario", Product: "Some Pack", Number: 1 },
     ];
-    const box = { id: "x", name: "X", kind: "cycle" as const, released: "2011-01-01", products: ["Some Pack"], reason: "r", source: "s" };
-    expect(buildCampaignIndex({ scenarioIndex }, { campaigns: [box] }, campaign).at(-1)).toEqual({ id: "x", name: "X", scenarioCount: 1, playable: false, kind: "cycle", box: null, released: "2011-01-01", position: 1 });
+    const box = { id: "x", name: "X", kind: "cycle" as const, group: "cycle" as const, released: "2011-01-01", products: ["Some Pack"], reason: "r", source: "s" };
+    expect(buildCampaignIndex({ scenarioIndex }, { campaigns: [box] }, campaign).at(-1)).toEqual({ id: "x", name: "X", scenarioCount: 1, playable: false, kind: "cycle", box: null, group: "cycle", released: "2011-01-01", position: 1 });
     expect(buildCampaignIndex({ scenarioIndex }, { campaigns: [{ ...box, kind: "campaign", box: "X Saga Expansion" }] }, campaign).at(-1)).toMatchObject({ kind: "campaign", box: "X Saga Expansion" });
     expect(() => buildCampaignIndex({ scenarioIndex }, { campaigns: [{ ...box, kind: "campaign" }] }, campaign)).toThrow("a campaign names its box");
     expect(() => buildCampaignIndex({ scenarioIndex }, { campaigns: [{ ...box, products: ["The Black Riders"] }] }, campaign)).toThrow("x and fellowship-of-the-ring both name the product The Black Riders");

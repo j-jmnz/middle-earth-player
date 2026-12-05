@@ -27,6 +27,7 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     name: "Shadows of Mirkwood",
     kind: "cycle",
     released: "2011-07-22",
+    group: "cycle",
     products: ["The Hunt for Gollum", "Conflict at the Carrock", "A Journey to Rhosgobel", "The Hills of Emyn Muil", "The Dead Marshes", "Return to Mirkwood"],
     scenarios: [
       shadowsOfMirkwood(1, "the-hunt-for-gollum", "The Hunt for Gollum", { setupSpan: "sotm.setup-the-hunt-for-gollum" }),
@@ -45,6 +46,7 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     name: "Dwarrowdelf",
     kind: "cycle",
     released: "2012-01-06",
+    group: "cycle",
     products: ["Khazad-dûm", "The Redhorn Gate", "Road to Rivendell", "The Watcher in the Water", "The Long Dark", "Foundations of Stone", "Shadow and Flame"],
     scenarios: [
       dwarrowdelf(1, "into-the-pit", "Khazad-dûm"),
@@ -67,6 +69,7 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     name: "The Hobbit",
     kind: "cycle",
     released: "2012-08-17",
+    group: "saga",
     products: ["The Hobbit: Over Hill and Under Hill", "The Hobbit: On the Doorstep"],
     scenarios: [
       // DragnCards loads Bilbo Baggins in player 1's play area (the first player takes control of him at the start of every game, hob.bilbo-baggins-ohauh) and the seven Sack cards in its second shared deck.
@@ -87,6 +90,7 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     name: "Against the Shadow",
     kind: "cycle",
     released: "2012-11-26",
+    group: "cycle",
     products: ["Heirs of Númenor", "The Steward's Fear", "The Drúadan Forest", "Encounter at Amon Dîn", "Assault on Osgiliath", "The Blood of Gondor", "The Morgul Vale"],
     scenarios: [
       againstTheShadow(1, "peril-in-pelargir", "Heirs of Númenor", { setupSpan: "ats.setup-peril-in-pelargir", deck: { normal: "Q03.1", easy: "E03.1", label: "Peril In Pelargir" } }),
@@ -112,6 +116,7 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     name: "The Ring-maker",
     kind: "cycle",
     released: "2014-02-21",
+    group: "cycle",
     products: ["The Voice of Isengard", "The Dunland Trap", "The Three Trials", "Trouble in Tharbad", "The Nîn-in-Eilph", "Celebrimbor's Secret", "The Antlered Crown"],
     scenarios: [
       ringMaker(1, "the-fords-of-isen", "The Voice of Isengard", { setupSpan: "rm.setup-the-fords-of-isen", deck: { normal: "Q04.1", easy: "E04.1", label: "Fords of Isen" } }),
@@ -136,6 +141,7 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     name: "Haradrim",
     kind: "cycle",
     released: "2016-11-23",
+    group: "cycle",
     products: ["The Sands of Harad", "The Mûmakil", "Race Across Harad", "Beneath the Sands", "The Black Serpent", "The Dungeons of Cirith Gurat", "The Crossings of Poros"],
     scenarios: [
       haradrim(1, "escape-from-umbar", "The Sands of Harad", { setupSpan: "hrd.setup-escape-from-umbar" }),
@@ -159,6 +165,7 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     name: "Vengeance of Mordor",
     kind: "cycle",
     released: "2019-08-02",
+    group: "cycle",
     products: ["A Shadow in the East", "Wrath and Ruin", "The City of Ulfast", "Challenge of the Wainriders", "Under the Ash Mountains", "The Land of Sorrow", "The Fortress of Nurn"],
     scenarios: [
       vengeanceOfMordor(1, "the-river-running", "A Shadow in the East", { setupSpan: "vom.setup-the-river-running" }),
@@ -183,6 +190,7 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     name: "Standalone scenarios",
     kind: "cycle",
     released: "2011-09-21",
+    group: "standalone",
     products: ["The Massing at Osgiliath", "The Battle of Lake-town", "The Stone of Erech", "The Old Forest", "Fog on the Barrow-downs", "The Ruins of Belegost", "Murder at the Prancing Pony", "The Siege of Annúminas", "Attack on Dol Guldur", "The Wizard's Quest", "The Woodland Realm", "The Mines of Moria", "Escape from Khazad-dûm", "The Hunt for the Dreadnaught"],
     scenarios: [
       // DragnCards' deck Q99.01 has no Easy twin: Hall of Beorn's Easy counts equal the Normal ones, so Easy loads the same deck.

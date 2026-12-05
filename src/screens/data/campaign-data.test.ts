@@ -54,10 +54,12 @@ describe("the registry", () => {
   });
 
   it("splits the scenarios into the boxes, each scenario in one, each box inside its own campaign", () => {
-    expect(BOXES.map((box) => box.name)).toEqual(["Shadows of Mirkwood", "Standalone scenarios", "Dwarrowdelf", "The Hobbit", "Against the Shadow", "The Ring-maker", "Haradrim", "Vengeance of Mordor", "Revised Core Set", "The Dark of Mirkwood", "Angmar Awakened Campaign Expansion", "The Fellowship of the Ring Saga Expansion", "The Two Towers Saga Expansion", "The Return of the King Saga Expansion", "Dream-chaser Campaign Expansion", "Ered Mithrin Campaign Expansion"]);
-    // The boxes are in the campaigns table's order (`position`): by release, the saga boxes together at the Fellowship's.
+    expect(BOXES.map((box) => box.name)).toEqual(["Revised Core Set", "Shadows of Mirkwood", "Dwarrowdelf", "Against the Shadow", "The Ring-maker", "Angmar Awakened Campaign Expansion", "Dream-chaser Campaign Expansion", "Haradrim", "Ered Mithrin Campaign Expansion", "Vengeance of Mordor", "The Hobbit", "The Fellowship of the Ring Saga Expansion", "The Two Towers Saga Expansion", "The Return of the King Saga Expansion", "Standalone scenarios", "The Dark of Mirkwood"]);
+    // The boxes are in the campaigns table's order (`position`): by group, then by first printing, the saga boxes together at the
+    // Fellowship's; each box's group is its campaign's (issue #414).
     const positions = BOXES.map((box) => index.find((entry) => entry.id === box.campaignId)?.position ?? 0);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    for (const box of BOXES) expect(box.group, box.id).toBe(index.find((entry) => entry.id === box.campaignId)?.group);
     const listed = BOXES.flatMap((box) => box.scenarios);
     expect(new Set(listed).size).toBe(listed.length);
     const every = new Set(campaignIds().flatMap((id) => campaignOf(id)?.scenarios ?? []));
@@ -139,7 +141,7 @@ describe("the registry", () => {
       expect(campaignOfScenario(id)?.id, id).toBe("shadows-of-mirkwood");
       expect(bookletOf("shadows-of-mirkwood", id), id).toBeNull();
     }
-    expect(BOXES[0]?.scenarios).toEqual(cycle?.scenarios);
+    expect(BOXES.find((box) => box.id === "shadows-of-mirkwood")?.scenarios).toEqual(cycle?.scenarios);
     expect(scenarioName("the-hunt-for-gollum")).toBe("The Hunt for Gollum");
     // A campaign still opens its booklet.
     expect(bookletOf("the-two-towers", "the-passage-of-the-marshes")).toEqual({ id: "the-two-towers", page: "9" });

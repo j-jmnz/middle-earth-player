@@ -1,5 +1,6 @@
 // The Scenarios hub's catalog as the flat items of one FlashList (docs/design-system.md, Scenarios; Performance: a list is a FlashList):
-// the search field, Collapse all, each box's fold header and the rows of its tiles, then Coming later's header and its locked tiles. A folded box adds
+// the search field, Collapse all, a heading over each group's first box (Cycles, Sagas, Standalone), each box's fold header and the rows of
+// its tiles, then Coming later's header and its locked tiles. A folded box adds
 // its header alone, so its tiles are never mounted. A row holds one tile on a phone (`posters` 0) and `posters` tiles across on a
 // tablet. A search (`searchHub`) keeps the boxes, scenarios and locked tiles whose words loosely hold every word typed, opens every
 // fold and leaves Collapse all out; when it keeps nothing the list says so. Pure, so a test reads it in Node.
@@ -12,13 +13,16 @@ export type HubItem =
   | { type: "search"; id: "scenarios-search" }
   | { type: "empty"; id: "scenarios-empty" }
   | { type: "fold-all"; id: "scenarios-fold-all" }
+  | { type: "group"; id: string; title: string }
   | { type: "box"; id: string; boxId: string; name: string; count: number; folded: boolean }
   | { type: "tiles"; id: string; boxId: string; entries: readonly HubEntry[]; first: boolean }
   | { type: "coming"; id: "scenarios-coming"; count: number; folded: boolean }
   | { type: "locked"; id: "locked-scenarios" };
 
 export type HubItemsInput = {
-  boxes: readonly { box: { id: string; name: string }; playable: readonly HubEntry[] }[];
+  boxes: readonly { box: { id: string; name: string; group?: string }; playable: readonly HubEntry[] }[];
+  // The groups' headings by group id, in no order: a box's group heads the list before its first box (BOX_GROUPS). A box with none is not headed.
+  groups?: readonly { id: string; title: string }[];
   // How many scenarios wait under Coming later (0 leaves the fold out).
   waiting: number;
   // Poster tiles across a row; 0 for a phone's rows, one tile each.
@@ -51,13 +55,18 @@ export function searchHub<B extends HubBox, W extends { name: string; find?: str
 /** The fold id of a box (`settings.sections`). */
 export const boxFoldId = (boxId: string) => `box-${boxId}`;
 
-export function hubItems({ boxes, waiting, posters, folded, searching = false }: HubItemsInput): HubItem[] {
+export function hubItems({ boxes, waiting, posters, folded, groups = [], searching = false }: HubItemsInput): HubItem[] {
   const across = Math.max(1, posters);
   const folds = boxes.length + (waiting > 0 ? 1 : 0);
   const items: HubItem[] = [{ type: "search", id: "scenarios-search" }];
   if (folds === 0 && searching) items.push({ type: "empty", id: "scenarios-empty" });
   if (folds > 1 && !searching) items.push({ type: "fold-all", id: "scenarios-fold-all" });
+  let group: string | undefined;
   for (const { box, playable } of boxes) {
+    // The boxes come grouped (the campaigns table's order), so a group's heading goes before its first box, a search's kept ones included.
+    const heading = box.group !== group ? groups.find((entry) => entry.id === box.group) : undefined;
+    group = box.group;
+    if (heading) items.push({ type: "group", id: `group-${heading.id}`, title: heading.title });
     const id = boxFoldId(box.id);
     const shut = !searching && folded(id);
     items.push({ type: "box", id, boxId: box.id, name: box.name, count: playable.length, folded: shut });

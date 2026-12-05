@@ -153,45 +153,55 @@ export function campaignIds(): readonly string[] {
   return Object.keys(RAW_CAMPAIGNS);
 }
 
+/** The Scenarios tab's groups in their order, each with its heading: the core set and the cycles, the sagas, the standalone packs. */
+export const BOX_GROUPS = [
+  { id: "cycle", title: "Cycles" },
+  { id: "saga", title: "Sagas" },
+  { id: "standalone", title: "Standalone" },
+] as const;
+export type BoxGroup = (typeof BOX_GROUPS)[number]["id"];
+
 /**
  * A box: the scenarios one product prints, as the Scenarios tab lists them and standalone play deals them. `campaignId` is the
  * campaign whose flags (saga, booklet) the box's standalone games follow. The Oath and The Caves of Nibin-Dûm are in two campaigns
  * but one box, The Dark of Mirkwood. `name` is the printed product.
  */
-export type Box = { id: string; name: string; campaignId: string; scenarios: readonly string[]; /** Titles of the cycle's scenarios not built yet, in release order (the campaign file's `later`); each waits under Coming later. */ later?: readonly string[] };
+export type Box = { id: string; group: BoxGroup; name: string; campaignId: string; scenarios: readonly string[]; /** Titles of the cycle's scenarios not built yet, in release order (the campaign file's `later`); each waits under Coming later. */ later?: readonly string[] };
 
 export const BOXES: readonly Box[] = [
-  // In the campaigns table's order (`position`): by release, the Lord of the Rings saga boxes together at the Fellowship's.
+  // In the campaigns table's order (`position`): by group (the core set and the cycles, the sagas, the standalone packs), then by the release
+  // that first printed the scenarios, the Lord of the Rings saga boxes together at the Fellowship's (user report, issue #414). `group` is the
+  // campaign's in data/campaigns/index.json; the Scenarios tab heads each group (src/screens/campaign/hub-items.ts).
+  { id: "revised-core", group: "cycle", name: "Revised Core Set", campaignId: "mirkwood-paths", scenarios: ["passage-through-mirkwood", "journey-along-the-anduin", "escape-from-dol-guldur"] },
   // Shadows of Mirkwood is a cycle, not a campaign: its six Adventure Packs have no Campaign Mode and are played standalone only (docs/scenarios/shadows-of-mirkwood.md, Shadows of Mirkwood).
-  { id: "shadows-of-mirkwood", name: "Shadows of Mirkwood", campaignId: "shadows-of-mirkwood", scenarios: ["the-hunt-for-gollum", "conflict-at-the-carrock", "a-journey-to-rhosgobel", "the-hills-of-emyn-muil", "the-dead-marshes", "return-to-mirkwood"] },
-  // The Standalone scenarios cycle likewise, one box in release order; its scenarios not built yet wait under Coming later (docs/scenarios/standalone-scenarios.md, Standalone scenarios).
-  { id: "standalone-scenarios", name: "Standalone scenarios", campaignId: "standalone-scenarios", scenarios: ["the-massing-at-osgiliath", "the-battle-of-lake-town", "the-stone-of-erech", "the-old-forest", "fog-on-the-barrow-downs", "the-ruins-of-belegost", "murder-at-the-prancing-pony", "the-siege-of-annuminas", "attack-on-dol-guldur", "the-wizards-quest", "the-woodland-realm", "the-mines-of-moria", "escape-from-khazad-dum", "the-hunt-for-the-dreadnaught"] },
+  { id: "shadows-of-mirkwood", group: "cycle", name: "Shadows of Mirkwood", campaignId: "shadows-of-mirkwood", scenarios: ["the-hunt-for-gollum", "conflict-at-the-carrock", "a-journey-to-rhosgobel", "the-hills-of-emyn-muil", "the-dead-marshes", "return-to-mirkwood"] },
   // Dwarrowdelf is the second cycle (docs/scenarios/dwarrowdelf.md, Dwarrowdelf): the Khazad-dûm expansion and six Adventure Packs, standalone only.
-  { id: "dwarrowdelf", name: "Dwarrowdelf", campaignId: "dwarrowdelf", scenarios: ["into-the-pit", "the-seventh-level", "flight-from-moria", "the-redhorn-gate", "road-to-rivendell", "the-watcher-in-the-water", "the-long-dark", "foundations-of-stone", "shadow-and-flame"] },
-  // The Hobbit is the cycle of the two saga boxes (docs/scenarios/the-hobbit.md, The Hobbit): standalone only, one box in release order.
-  { id: "the-hobbit", name: "The Hobbit", campaignId: "the-hobbit", scenarios: ["we-must-away-ere-break-of-day", "over-the-misty-mountains-grim", "dungeons-deep-and-caverns-dim", "flies-and-spiders", "the-lonely-mountain", "the-battle-of-five-armies"] },
+  { id: "dwarrowdelf", group: "cycle", name: "Dwarrowdelf", campaignId: "dwarrowdelf", scenarios: ["into-the-pit", "the-seventh-level", "flight-from-moria", "the-redhorn-gate", "road-to-rivendell", "the-watcher-in-the-water", "the-long-dark", "foundations-of-stone", "shadow-and-flame"] },
   // Against the Shadow is the cycle of the Heirs of Númenor box and its six Adventure Packs: standalone only, one box in release order.
-  { id: "against-the-shadow", name: "Against the Shadow", campaignId: "against-the-shadow", scenarios: ["peril-in-pelargir", "into-ithilien", "the-siege-of-cair-andros", "the-stewards-fear", "the-druadan-forest", "encounter-at-amon-din", "assault-on-osgiliath", "the-blood-of-gondor", "the-morgul-vale"] },
+  { id: "against-the-shadow", group: "cycle", name: "Against the Shadow", campaignId: "against-the-shadow", scenarios: ["peril-in-pelargir", "into-ithilien", "the-siege-of-cair-andros", "the-stewards-fear", "the-druadan-forest", "encounter-at-amon-din", "assault-on-osgiliath", "the-blood-of-gondor", "the-morgul-vale"] },
   // The Ring-maker is the cycle of The Voice of Isengard box and its six Adventure Packs: standalone only, one box in release order.
-  { id: "the-ring-maker", name: "The Ring-maker", campaignId: "the-ring-maker", scenarios: ["the-fords-of-isen", "to-catch-an-orc", "into-fangorn", "the-dunland-trap", "the-three-trials", "trouble-in-tharbad", "the-nin-in-eilph", "celebrimbors-secret", "the-antlered-crown"] },
-  // Haradrim is the cycle of The Sands of Harad box and its six Adventure Packs: standalone only, one box in release order.
-  { id: "haradrim", name: "Haradrim", campaignId: "haradrim", scenarios: ["escape-from-umbar", "desert-crossing", "the-long-arm-of-mordor", "the-mumakil", "race-across-harad", "beneath-the-sands", "the-black-serpent", "the-dungeons-of-cirith-gurat", "the-crossings-of-poros"] },
-  // Vengeance of Mordor is the cycle of A Shadow in the East box and its six Adventure Packs: standalone only, one box in release order.
-  { id: "vengeance-of-mordor", name: "Vengeance of Mordor", campaignId: "vengeance-of-mordor", scenarios: ["the-river-running", "danger-in-dorwinion", "the-temple-of-doom", "wrath-and-ruin", "the-city-of-ulfast", "challenge-of-the-wainriders", "under-the-ash-mountains", "the-land-of-sorrow", "the-fortress-of-nurn"] },
-  { id: "revised-core", name: "Revised Core Set", campaignId: "mirkwood-paths", scenarios: ["passage-through-mirkwood", "journey-along-the-anduin", "escape-from-dol-guldur"] },
-  { id: "the-dark-of-mirkwood", name: "The Dark of Mirkwood", campaignId: "the-dark-of-mirkwood", scenarios: ["the-oath", "the-caves-of-nibin-dum"] },
+  { id: "the-ring-maker", group: "cycle", name: "The Ring-maker", campaignId: "the-ring-maker", scenarios: ["the-fords-of-isen", "to-catch-an-orc", "into-fangorn", "the-dunland-trap", "the-three-trials", "trouble-in-tharbad", "the-nin-in-eilph", "celebrimbors-secret", "the-antlered-crown"] },
   // The Lost Realm and the six Adventure Packs are one box with the Campaign Expansion on the Scenarios tab, as the other campaign expansions' are.
-  { id: "angmar-awakened", name: "Angmar Awakened Campaign Expansion", campaignId: "angmar-awakened", scenarios: ["intruders-in-chetwood", "the-weather-hills", "deadmens-dike", "the-wastes-of-eriador", "escape-from-mount-gram", "across-the-ettenmoors", "the-treachery-of-rhudaur", "the-battle-of-carn-dum", "the-dread-realm"] },
-  { id: "fellowship-of-the-ring", name: "The Fellowship of the Ring Saga Expansion", campaignId: "fellowship-of-the-ring", scenarios: ["a-shadow-of-the-past", "a-knife-in-the-dark", "flight-to-the-ford", "the-ring-goes-south", "journey-in-the-dark", "breaking-of-the-fellowship"] },
-  // The Treason of Saruman and The Land of Shadow are the second saga box (MEC112); its standalone games follow its campaign's saga flag and the per-scenario saga start.
-  { id: "the-two-towers", name: "The Two Towers Saga Expansion", campaignId: "the-two-towers", scenarios: ["the-uruk-hai", "helms-deep", "the-road-to-isengard", "the-passage-of-the-marshes", "journey-to-the-cross-roads", "shelobs-lair"] },
-  // The Flame of the West and The Mountain of Fire are the third saga box (MEC113), played after The Two Towers.
-  { id: "the-return-of-the-king", name: "The Return of the King Saga Expansion", campaignId: "the-return-of-the-king", scenarios: ["the-passing-of-the-grey-company", "the-siege-of-gondor", "the-battle-of-the-pelennor-fields", "the-tower-of-cirith-ungol", "the-black-gate-opens", "mount-doom"] },
+  { id: "angmar-awakened", group: "cycle", name: "Angmar Awakened Campaign Expansion", campaignId: "angmar-awakened", scenarios: ["intruders-in-chetwood", "the-weather-hills", "deadmens-dike", "the-wastes-of-eriador", "escape-from-mount-gram", "across-the-ettenmoors", "the-treachery-of-rhudaur", "the-battle-of-carn-dum", "the-dread-realm"] },
   // The Grey Havens, the six Adventure Packs and the Campaign Expansion are one box on the Scenarios tab (user decision, 2026-10-30),
   // named by the RCO product that prints its nine scenarios.
-  { id: "dream-chaser", name: "Dream-chaser Campaign Expansion", campaignId: "dream-chaser", scenarios: ["voyage-across-belegaer", "the-fate-of-numenor", "raid-on-the-grey-havens", "flight-of-the-stormcaller", "the-thing-in-the-depths", "temple-of-the-deceived", "the-drowned-ruins", "a-storm-on-cobas-haven", "the-city-of-corsairs"] },
+  { id: "dream-chaser", group: "cycle", name: "Dream-chaser Campaign Expansion", campaignId: "dream-chaser", scenarios: ["voyage-across-belegaer", "the-fate-of-numenor", "raid-on-the-grey-havens", "flight-of-the-stormcaller", "the-thing-in-the-depths", "temple-of-the-deceived", "the-drowned-ruins", "a-storm-on-cobas-haven", "the-city-of-corsairs"] },
+  // Haradrim is the cycle of The Sands of Harad box and its six Adventure Packs: standalone only, one box in release order.
+  { id: "haradrim", group: "cycle", name: "Haradrim", campaignId: "haradrim", scenarios: ["escape-from-umbar", "desert-crossing", "the-long-arm-of-mordor", "the-mumakil", "race-across-harad", "beneath-the-sands", "the-black-serpent", "the-dungeons-of-cirith-gurat", "the-crossings-of-poros"] },
   // The Wilds of Rhovanion and the six Adventure Packs are one box with the Campaign Expansion on the Scenarios tab, as Dream-chaser's are.
-  { id: "ered-mithrin", name: "Ered Mithrin Campaign Expansion", campaignId: "ered-mithrin", scenarios: ["journey-up-the-anduin", "lost-in-mirkwood", "the-kings-quest", "the-withered-heath", "roam-across-rhovanion", "fire-in-the-night", "the-ghost-of-framsburg", "mount-gundabad", "the-fate-of-wilderland"] },
+  { id: "ered-mithrin", group: "cycle", name: "Ered Mithrin Campaign Expansion", campaignId: "ered-mithrin", scenarios: ["journey-up-the-anduin", "lost-in-mirkwood", "the-kings-quest", "the-withered-heath", "roam-across-rhovanion", "fire-in-the-night", "the-ghost-of-framsburg", "mount-gundabad", "the-fate-of-wilderland"] },
+  // Vengeance of Mordor is the cycle of A Shadow in the East box and its six Adventure Packs: standalone only, one box in release order.
+  { id: "vengeance-of-mordor", group: "cycle", name: "Vengeance of Mordor", campaignId: "vengeance-of-mordor", scenarios: ["the-river-running", "danger-in-dorwinion", "the-temple-of-doom", "wrath-and-ruin", "the-city-of-ulfast", "challenge-of-the-wainriders", "under-the-ash-mountains", "the-land-of-sorrow", "the-fortress-of-nurn"] },
+  // The Hobbit is the cycle of the two saga boxes (docs/scenarios/the-hobbit.md, The Hobbit): standalone only, one box in release order.
+  { id: "the-hobbit", group: "saga", name: "The Hobbit", campaignId: "the-hobbit", scenarios: ["we-must-away-ere-break-of-day", "over-the-misty-mountains-grim", "dungeons-deep-and-caverns-dim", "flies-and-spiders", "the-lonely-mountain", "the-battle-of-five-armies"] },
+  { id: "fellowship-of-the-ring", group: "saga", name: "The Fellowship of the Ring Saga Expansion", campaignId: "fellowship-of-the-ring", scenarios: ["a-shadow-of-the-past", "a-knife-in-the-dark", "flight-to-the-ford", "the-ring-goes-south", "journey-in-the-dark", "breaking-of-the-fellowship"] },
+  // The Treason of Saruman and The Land of Shadow are the second saga box (MEC112); its standalone games follow its campaign's saga flag and the per-scenario saga start.
+  { id: "the-two-towers", group: "saga", name: "The Two Towers Saga Expansion", campaignId: "the-two-towers", scenarios: ["the-uruk-hai", "helms-deep", "the-road-to-isengard", "the-passage-of-the-marshes", "journey-to-the-cross-roads", "shelobs-lair"] },
+  // The Flame of the West and The Mountain of Fire are the third saga box (MEC113), played after The Two Towers.
+  { id: "the-return-of-the-king", group: "saga", name: "The Return of the King Saga Expansion", campaignId: "the-return-of-the-king", scenarios: ["the-passing-of-the-grey-company", "the-siege-of-gondor", "the-battle-of-the-pelennor-fields", "the-tower-of-cirith-ungol", "the-black-gate-opens", "mount-doom"] },
+  // The Standalone scenarios cycle likewise, one box in release order; its scenarios not built yet wait under Coming later (docs/scenarios/standalone-scenarios.md, Standalone scenarios).
+  { id: "standalone-scenarios", group: "standalone", name: "Standalone scenarios", campaignId: "standalone-scenarios", scenarios: ["the-massing-at-osgiliath", "the-battle-of-lake-town", "the-stone-of-erech", "the-old-forest", "fog-on-the-barrow-downs", "the-ruins-of-belegost", "murder-at-the-prancing-pony", "the-siege-of-annuminas", "attack-on-dol-guldur", "the-wizards-quest", "the-woodland-realm", "the-mines-of-moria", "escape-from-khazad-dum", "the-hunt-for-the-dreadnaught"] },
+  { id: "the-dark-of-mirkwood", group: "standalone", name: "The Dark of Mirkwood", campaignId: "the-dark-of-mirkwood", scenarios: ["the-oath", "the-caves-of-nibin-dum"] },
 ];
 
 /** The box a scenario is printed in, or null for an id no box lists. */

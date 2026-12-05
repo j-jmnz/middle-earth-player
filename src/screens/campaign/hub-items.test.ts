@@ -40,6 +40,22 @@ describe("hubItems", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it("heads each group before its first box, also when a search keeps only some of its boxes (issue #414)", () => {
+    const groups = [
+      { id: "cycle", title: "Cycles" },
+      { id: "saga", title: "Sagas" },
+    ];
+    const boxes = [
+      { box: { id: "core", name: "Core", group: "cycle" }, playable: entries(["a"]) },
+      { box: { id: "mirkwood", name: "Mirkwood", group: "cycle" }, playable: entries(["b"]) },
+      { box: { id: "hobbit", name: "Hobbit", group: "saga" }, playable: entries(["c"]) },
+    ];
+    const items = hubItems(input({ boxes, groups, waiting: 0 }));
+    expect(shape(items)).toEqual(["search", "fold-all", "group", "box", "tiles:a", "box", "tiles:b", "group", "box", "tiles:c"]);
+    expect(items.flatMap((item) => (item.type === "group" ? [`${item.id} ${item.title}`] : []))).toEqual(["group-cycle Cycles", "group-saga Sagas"]);
+    expect(shape(hubItems(input({ boxes: boxes.slice(1), groups, waiting: 0, searching: true })))).toEqual(["search", "group", "box", "tiles:b", "group", "box", "tiles:c"]);
+  });
+
   it("offers Collapse all only with two folds or more", () => {
     expect(shape(hubItems(input({ boxes: input().boxes.slice(0, 1), waiting: 0 })))).toEqual(["search", "box", "tiles:a", "tiles:b", "tiles:c"]);
   });
