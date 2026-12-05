@@ -24,7 +24,7 @@ export function openDataDatabase(dataDir = DATA_DIR): DatabaseSync {
       imagesrc text, deckLegal integer, printings text);
     create table scenario_cards (scenario text, code text, pile text, normal integer, easy integer);
     create table rules (id text primary key, doc text, page integer, title text, text text, terms text);
-    create table rulings (id text, date text, code text, text text);
+    create table rulings (id text, date text, code text, text text, reading text);
   `);
   const json = (value: unknown) => (value == null ? null : JSON.stringify(value));
   const insertCard = db.prepare(`insert into cards values (${Array.from({ length: 31 }, () => "?").join(",")})`);
@@ -36,8 +36,9 @@ export function openDataDatabase(dataDir = DATA_DIR): DatabaseSync {
   const insertRule = db.prepare("insert into rules values (?,?,?,?,?,?)");
   for (const entry of JSON.parse(readFileSync(path.join(dataDir, "rules", "entries.json"), "utf8")) as RuleEntry[]) insertRule.run(entry.id, entry.doc, entry.page, entry.title, entry.text, json(entry.terms));
   // One row for each card an item names (code null for an item that names none); text is null until `pnpm data sync rulings` cached it.
-  const insertRuling = db.prepare("insert into rulings values (?,?,?,?)");
-  for (const ruling of loadRulings(dataDir)) for (const code of ruling.cards.length > 0 ? ruling.cards : [null]) insertRuling.run(ruling.id, ruling.date, code, ruling.text);
+  // `reading` is the item's row of the rulings ledger (agrees, not-applicable), null while it is unread (docs/agents/card-audit.md, Rulings ledger).
+  const insertRuling = db.prepare("insert into rulings values (?,?,?,?,?)");
+  for (const ruling of loadRulings(dataDir)) for (const code of ruling.cards.length > 0 ? ruling.cards : [null]) insertRuling.run(ruling.id, ruling.date, code, ruling.text, ruling.reading?.status ?? null);
   return db;
 }
 

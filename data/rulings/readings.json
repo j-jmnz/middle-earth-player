@@ -1,0 +1,14 @@
+[
+ {
+  "id": "3.296",
+  "sha256": "4913e8d7c7445f166042a3661ea0ba853d08bffe9dbe411804e6711ab05a8188",
+  "status": "agrees",
+  "test": "src/campaign/player-cards/the-mumakil-attachments.test.ts"
+ },
+ {
+  "id": "3.372",
+  "sha256": "5497dcfda9da8c60d6e06a4b92aa360417a8274eb07f096c50eb0d4b1cbfd43b",
+  "status": "agrees",
+  "test": "src/campaign/scenarios/passage-through-mirkwood/encounter.test.ts"
+ }
+]
