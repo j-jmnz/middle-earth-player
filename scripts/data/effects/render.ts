@@ -20,7 +20,7 @@ import { loadRenderEnv, renderCodes, renderScenario, type Rendered } from "./ren
 // how a diff of a shared-template change is read: the committed snapshots under scripts/data/effects/render/snapshots/ are compared by render/snapshots.test.ts, and
 // `pnpm effects render --all --out scripts/data/effects/render/snapshots` refreshes them (review the diff, then commit).
 
-const USAGE = "Usage: effects render <scenario-id | code,code,... | code code ...> [--out <file>] [--all-dealt] [--checks] [--rulings]  |  effects render --all [--out <dir>] [--checks]";
+const USAGE = "Usage: effects render <scenario-id | code,code,... | code code ...> [--out <file>] [--all-dealt] [--checks] [--rulings]  |  effects render --all [--out <dir>] [--checks] [--rulings]";
 
 async function main(log: Log): Promise<void> {
   const parsed = parseArgs(process.argv.slice(2), USAGE, { flags: ["all", "all-dealt", "checks", "rulings"], spaced: ["out"] });

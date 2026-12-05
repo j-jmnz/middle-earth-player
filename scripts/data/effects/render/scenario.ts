@@ -1,6 +1,5 @@
 // What `pnpm effects render` prints: a list of cards (or a scenario's cards) as each card's printed ledger lines with the records that name them rendered as plain English, and the snapshot test that
 // compares every playable scenario's text (render/snapshots.test.ts) reads through the same functions.
-import { rulingLines, type Ruling } from "../../rulings/store.ts";
 import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,6 +16,7 @@ import { keyOf, lineId, loadLedger } from "../../printed/ledger.ts";
 import { withPool } from "../../printed/pool.ts";
 import { authoredRelOfScenario } from "../authored-paths.ts";
 import { segmentsOf } from "../generate.ts";
+import { rulingLines, type Ruling } from "../../rulings/store.ts";
 import { renderCard } from "./cards.ts";
 import type { Tally } from "./kit.ts";
 

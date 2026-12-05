@@ -51,7 +51,8 @@ export function parseRulings(html: string): RulingItem[] {
     const heading = text.indexOf(HEADING, begin);
     const raw = text.slice(begin, heading >= 0 && heading < next ? heading : next);
     const lines = raw.split("\n").map((line) => line.replace(/\s+/g, " ").trim()).filter((line) => line !== "");
-    const dated = /^(\d{1,2}) ([A-Za-z]+) (\d{4})\s*[–-]\s*Source #(\d+)/.exec(lines[0] ?? "");
+    // "05 May 2022 – Source #4"; a range ("28 to 29 August 2012", "10-11 August 2015") takes its first day, and the month is the word before the year.
+    const dated = /^(\d{1,2})(?:\s*(?:-|–|to)\s*\d{1,2})?(?: [A-Za-z]+)*? ([A-Za-z]+) (\d{4})\s*[–-]\s*Source #(\d+)/.exec(lines[0] ?? "");
     const body = lines.join("\n");
     items.push({ id, date: dated ? isoDate(dated[1] ?? "", dated[2] ?? "", dated[3] ?? "") : null, source: dated ? Number(dated[4]) : null, text: body, sha256: sha256(body) });
   }

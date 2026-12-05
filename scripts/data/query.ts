@@ -52,6 +52,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.met
     if (sql === "") throw new Error('Usage: pnpm data query "select code, name from cards where encounterSet = \'Hunted\'"\nTables: cards, scenario_cards, rules, rulings');
     const begin = performance.now();
     const db = openDataDatabase();
+    // The rulings' text is a cache, not committed: a search of it with none finds nothing, so say why.
+    if (/\brulings\b/i.test(sql) && loadRulings().every((ruling) => ruling.text == null)) log.warn("the rulings table has no text (no .cache/rulings): run pnpm data sync rulings, then query again; id, date and code are still there");
     log.debug(`loaded data/ into memory in ${duration(performance.now() - begin)}; sql: ${sql}`);
     let rows: unknown[];
     try {

@@ -50,6 +50,11 @@ describe("the rulings page parser", () => {
     expect(items[1]?.text).toContain("see item (1.50) too");
   });
 
+  it("reads the first day of a date range", () => {
+    const ranged = parseRulings(`<p><strong>(3.030) </strong>28 to 29 August 2012 &#8211; Source #1</p><p><strong>(3.190) </strong>10-11 August 2015 &#8211; Source #3</p><p><strong>(3.355) </strong>12 May April 2020 &#8211; Source #5</p>`);
+    expect(ranged.map((item) => [item.date, item.source])).toEqual([["2012-08-28", 1], ["2015-08-10", 3], ["2020-04-12", 5]]);
+  });
+
   it("pins each item by the sha256 of its text", () => {
     expect(new Set(items.map((item) => item.sha256)).size).toBe(3);
     expect(parseRulings(PAGE.replace("I believe you are correct", "No"))[2]?.sha256).not.toBe(items[2]?.sha256);
@@ -72,6 +77,27 @@ describe("the rulings card resolver", () => {
     expect(resolved.get("1.50")).toEqual({ cards: ["01034", "04150"], unresolved: [] });
     expect(resolved.get("3.296")).toEqual({ cards: ["17007"], unresolved: [] });
     expect(resolved.get("3.372")).toEqual({ cards: ["01135", "01137"], unresolved: [] });
+  });
+
+  it("takes the card of the pack its abbreviation names when several cards share the title and the number", () => {
+    const cards = [...CARDS, card("09001", "Aragorn", ["TLR", 1]), card("01001", "Aragorn", ["Core", 1], ["RevCore", 1]), card("09002", "Halbarad", ["TLR", 2])];
+    // Feint and Lingering Venom teach that CORE names Core and RevCore, Halbarad that TLR names TLR.
+    const page = `<p><strong>(3.910) </strong>Feint [CORE 34], Lingering Venom [CORE 137], Halbarad [TLR 2] and Aragorn [CORE 1].</p><p><strong>(3.911) </strong>Tactics Aragorn [TLR 1].</p>`;
+    const resolved = resolveItems(parseRulings(page), cards);
+    expect(resolved.get("3.910")?.cards).toEqual(["01001", "01034", "01137", "09002"]);
+    expect(resolved.get("3.911")?.cards).toEqual(["09001"]);
+  });
+
+  it("takes the titled card when the page prints a number of another card", () => {
+    // The page's "CORE 135" is Mendor's number: the title before the bracket decides.
+    const page = `${PAGE}<p><strong>(3.912) </strong>Does Feint [CORE 135] work? And Rider of the Mendor's [CORE 34]?</p>`;
+    expect(resolveItems(parseRulings(page), CARDS).get("3.912")).toEqual({ cards: ["01034", "01135"], unresolved: [] });
+  });
+
+  it("links no card on a number alone", () => {
+    // "Hasty Council" is no card here, and the card numbered 34 in the pack shares no word with it.
+    const page = `${PAGE}<p><strong>(3.913) </strong>The quest card Hasty Council [CORE 34].</p>`;
+    expect(resolveItems(parseRulings(page), CARDS).get("3.913")).toEqual({ cards: [], unresolved: ["CORE 34"] });
   });
 
   it("keeps a reference it cannot place", () => {

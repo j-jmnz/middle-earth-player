@@ -1,4 +1,4 @@
-// The designer rulings by card. data/rulings/index.json is committed: each numbered item of the rulings page with its date, the
+// The rulings read online, by card (FFG's clarifications, its Q&A and the designer's answers). data/rulings/index.json is committed: each numbered item of the rulings page with its date, the
 // cards it names and the sha256 of its text. The text itself stays in .cache/rulings (as the rule PDFs stay in .cache/pdf) and is
 // written by `pnpm data sync rulings`; with no cache an item is still listed by number, with the page to read.
 import { existsSync, readFileSync } from "node:fs";
@@ -46,7 +46,7 @@ export function rulingsByCard(rulings: readonly Ruling[]): Map<string, Ruling[]>
  */
 export function rulingLines(rulings: readonly Ruling[]): string[] {
   if (rulings.length === 0) return [];
-  const lines = [`Designer rulings that name this card (${RULINGS_URL}; read the whole answer before a fix, and cite the item):`];
+  const lines = [`Rulings that name this card (${RULINGS_URL}: 1.xx FFG's clarifications, 2.xx its Q&A, 3.xxx the designer's answers; read the whole item before a fix, and cite it):`];
   for (const ruling of rulings) {
     lines.push(`  item ${ruling.id}${ruling.date ? ` (${ruling.date})` : ""}${ruling.text == null ? ": text not cached, run `pnpm data sync rulings` or read the page" : ""}`);
     for (const line of ruling.text?.split("\n") ?? []) lines.push(`    ${line}`);

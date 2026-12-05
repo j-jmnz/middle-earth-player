@@ -257,7 +257,7 @@ async function main(log: Log): Promise<void> {
       [card.text, card.back?.text && `Side B: ${card.back.text}`, card.shadowText].filter(Boolean).join("\n"),
       "```",
       ``,
-      ...(rulings.has(code) ? [`## Designer rulings`, ...rulingLines(rulings.get(code) ?? []), ``] : []),
+      ...(rulings.has(code) ? [`## Rulings`, ...rulingLines(rulings.get(code) ?? []), ``] : []),
       `## DragnCards automation`,
       guid && automation.has(guid) ? ["```json", JSON.stringify(automation.get(guid), null, 2), "```"].join("\n") : "None.",
       ``,

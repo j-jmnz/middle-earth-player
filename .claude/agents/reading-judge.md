@@ -14,7 +14,7 @@ The caller gives you the render (`pnpm effects render <scenario-id | codes> --ch
 1. The render, line by line. Each ledger line is followed by the records that name it, in English; a line with no record says so, and a piece the renderer has no template for is `[json ...]` or `[also {...}]`. Under a line, each `CHECK <tag>: <question>` is a fault kind of the next item that applies to it by its words or its record: answer every one.
 2. `docs/agents/effect-authoring.md`, section "Readings the review catches" (`pnpm doc section docs/agents/effect-authoring.md "Readings the review catches"`). Check every line against each reading it lists, and every optional ability (Response, Action) against the one on a barred effect: read the render's `note:` line on it, and call the line `wrong` when the note says the record is offered while its whole effect is barred.
 3. The rule spans the records cite: the rule ids in the authored file's header and in the lines you judge, read with `pnpm data query "select id, title, text from rules where id like '<id>%'"`. Rule wording is taken from there, never from memory. The ledger line wins over any source's transcription (`.claude/rules/authority.md`). A card with no ledger entry is judged against its text in `data/cards` (`pnpm data query`), and its rows say so. Where the record follows a reading the hand-off note marks `researched` or `recommended`, judge it against that reading's source in the order `.claude/rules/authority.md` (Open points) gives; a reading you think a source of higher authority overturns is `ambiguous`, with that source.
-4. The designer rulings the render prints under a card (`Designer rulings that name this card`, with `--checks`). Read each item whole, question and answer. A ruling settles a reading the card and the spans leave open, never against the card (`.claude/rules/authority.md`).
+4. The rulings the render prints under a card (`Rulings that name this card`, with `--checks`: FFG's clarifications and the designer's answers). Read each item whole, question and answer. A ruling settles a reading the card and the spans leave open, never against the card (`.claude/rules/authority.md`).
 
 ## What you judge
 
@@ -22,7 +22,7 @@ For each ledger line, read the printed words first, then the English, and compar
 
 - `ok`: every clause of the printed line is in the English and nothing is added.
 - `wrong`: a clause is missing, extra, reversed or mis-scoped. Name the clause and what it should say.
-- `wrong` too when the English goes against a designer ruling printed under the card on a point the card leaves open: name the item and the sentence of its answer.
+- `wrong` too when the English goes against a ruling printed under the card on a point the card leaves open: name the item and the sentence of its answer.
 - `ambiguous`: the printed words, or a rule they lean on, allow two readings and the English picks one. A line with no record, or with `[json ...]` you cannot read, is `ambiguous` unless the ledger marks it inert.
 - `render-gap`: the record may be right, but the English cannot show whether a clause holds (a stat's engine name, a flag, a field the template leaves out). Name the clause. It is not `ambiguous`, which is two readings of the card: the orchestrator files it (`docs/agents/agent-brief.md`, Scenario procedure, Judge).
 
