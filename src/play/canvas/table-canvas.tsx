@@ -46,7 +46,7 @@ function TableKeys({ store }: { store: TableStore }) {
     <>
       <ShortcutSheet />
       <StopsPanel store={store} />
-      <StopsAsk />
+      <StopsAsk store={store} />
     </>
   );
 }

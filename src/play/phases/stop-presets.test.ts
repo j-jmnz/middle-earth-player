@@ -1,8 +1,8 @@
 // The Stops presets (stop-presets.ts): what each writes, which one a pair of settings matches, and Custom for the rest.
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_SETTINGS, STOP_POINTS, toggleStop } from "../../ui/table-settings.ts";
-import { PRESET_WORDS, presetChange, presetOf, presetStops, STOP_PRESETS } from "./stop-presets.ts";
+import { DEFAULT_SETTINGS, DEFAULT_STOPS, STOP_POINTS, toggleStop } from "../../ui/table-settings.ts";
+import { PRESET_NOTES, PRESET_WORDS, presetChange, presetOf, presetStops, STOP_PRESETS } from "./stop-presets.ts";
 
 describe("stop presets", () => {
   it("writes each preset's own pair, and every one reads back as itself", () => {
@@ -35,6 +35,11 @@ describe("stop presets", () => {
 
   it("matches a list whatever order it was stored in", () => {
     expect(presetOf({ stopsOn: true, stops: ["shadow", "3.3"] })).toBe("key");
+  });
+
+  it("sets the Key moments list to the default stops, and gives each preset a one-line result", () => {
+    expect(presetStops("key")).toEqual(DEFAULT_STOPS);
+    for (const preset of STOP_PRESETS) expect(PRESET_NOTES[preset]).toMatch(/^The table stops .+\.$/);
   });
 
   it("names the four presets", () => {

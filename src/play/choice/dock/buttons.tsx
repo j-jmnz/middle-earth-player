@@ -9,7 +9,7 @@ import { useWindowDimensions, View } from "react-native";
 import { useStore } from "zustand";
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { armedRoom, armedSaid, armMs, BAR_DENSE_PX, BAR_PX, dockArmedLines, LINE_PX, ONLY } from "./armed-room.ts";
+import { armedRoom, armedSaid, armedText, armMs, BAR_DENSE_PX, BAR_PX, dockArmedLines, LINE_PX, ONLY } from "./armed-room.ts";
 import { MORE_ID } from "./extras.ts";
 import { pausedFor } from "./phase-pause.ts";
 import { RING_OFFSET, RING_WIDTH } from "../../../ui/focus-ring-style.ts";
@@ -105,7 +105,7 @@ export function DockButtons({
       tickArmed();
       playSound("ui.select");
       // A screen reader hears what the second tap does, the loss a caution names included.
-      announce(button.armed ?? `Tap again: ${button.label}`);
+      announce(armedText(button, dock));
       return;
     }
     setArmed(null);
@@ -127,7 +127,7 @@ export function DockButtons({
   const hints = [picked ? `Picked: ${picked}` : null, primary?.arm ? HINT : dock.single ? ONLY_HINT : null].filter(Boolean).join(". ");
   const primaryHint = hints === "" ? undefined : hints;
   const armedButton = [primary, ...dock.secondary].find((button) => button?.testID === armed) ?? null;
-  const line = armedButton ? armedSaid(armedButton, dense, chars) : (dock.why ?? (dock.single ? ONLY : null));
+  const line = armedButton ? armedSaid(armedButton, dock, dense, chars) : (dock.why ?? (dock.single ? ONLY : null));
   // An armed answer that reaches past one window says so in gold, its line and its bar alike.
   const armedGold = armedButton?.reach != null;
   const armedColor = armedGold ? t.phase : t.accent;
@@ -156,7 +156,7 @@ export function DockButtons({
         {/* A fixed slot: the armed line keeps the lines this moment's longest caution takes (numberOfLines {lines}), each as tall as the phone's text size makes it. */}
         <View style={{ height: lines * LINE_PX * s * text, justifyContent: "flex-end" }}>
           {line ? (
-            <Text testID={armedButton ? `${armedButton.testID}-armed` : dock.why ? "sheet-why" : "dock-only"} numberOfLines={lines} accessibilityLabel={armedButton ? (armedButton.armed ?? `Tap again: ${armedButton.label}`) : undefined} className={`text-center text-label ${armedButton ? "text-accent" : "text-muted"}`} style={armedGold ? { color: armedColor } : undefined}>
+            <Text testID={armedButton ? `${armedButton.testID}-armed` : dock.why ? "sheet-why" : "dock-only"} numberOfLines={lines} accessibilityLabel={armedButton ? armedText(armedButton, dock) : undefined} className={`text-center text-label ${armedButton ? "text-accent" : "text-muted"}`} style={armedGold ? { color: armedColor } : undefined}>
               {line}
             </Text>
           ) : null}

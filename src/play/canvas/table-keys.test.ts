@@ -1,7 +1,7 @@
 // The table's key relay on the web (table-keys.ts): which keys it sends to the root, and that it lets go.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { closesSheet, closesStops, movesFocus, relayed, relayKeys, relays, stopsKeeps, takes, typingIn } from "./table-keys.ts";
+import { askKeeps, closesSheet, closesStops, movesFocus, relayed, relayKeys, relays, stopsKeeps, takes, typingIn } from "./table-keys.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
 import { stopsAsk, stopsPanel } from "../../ui/web/stops-store.ts";
@@ -147,9 +147,22 @@ describe("closesStops and stopsKeeps", () => {
     expect(closesStops({ key: "s", ctrlKey: true }, true)).toBe(false);
   });
 
-  it("leaves Tab, Enter and Space to the layer's controls", () => {
-    expect(["Tab", "Enter", " "].map((key) => stopsKeeps({ key }))).toEqual([true, true, true]);
-    expect(["s", "z", "1", "ArrowLeft"].map((key) => stopsKeeps({ key }))).toEqual([false, false, false, false]);
+  it("leaves Tab, Enter, Space and the preset group's arrows to the panel's controls", () => {
+    expect(["Tab", "Enter", " ", "ArrowLeft", "ArrowDown", "Home", "End"].map((key) => stopsKeeps({ key }))).toEqual([true, true, true, true, true, true, true]);
+    expect(["s", "z", "1", "PageDown"].map((key) => stopsKeeps({ key }))).toEqual([false, false, false, false]);
+  });
+
+  // A target that is a control of the first-game question's sheet, one on its scrim, and the sheet's title.
+  const node = (control: boolean, sheet: boolean) => ({ matches: () => control, closest: () => (sheet ? {} : null) });
+  it("lets Enter and Space through in the question only from one of its own controls", () => {
+    expect(askKeeps({ key: " ", target: node(true, true) })).toBe(true);
+    expect(askKeeps({ key: "Enter", target: node(true, true) })).toBe(true);
+    // The scrim is a control, but not the sheet's; the title is in the sheet, but no control.
+    expect(askKeeps({ key: " ", target: node(true, false) })).toBe(false);
+    expect(askKeeps({ key: "Enter", target: node(false, true) })).toBe(false);
+    expect(askKeeps({ key: " ", target: { tagName: "BODY" } })).toBe(false);
+    expect(askKeeps({ key: "Tab", target: { tagName: "BODY" } })).toBe(true);
+    expect(["ArrowDown", "s", "z"].map((key) => askKeeps({ key, target: node(true, true) }))).toEqual([false, false, false]);
   });
 });
 
@@ -278,6 +291,29 @@ describe("relayKeys", () => {
     listeners.get("keydown capture")?.(event("Escape").event);
     expect(stopsAsk.getState().open).toBe(false);
     expect(keyPrefs.getState().prefs.stopsAsked).toBe(true);
+    unbind();
+  });
+
+  it("keeps the first-game question open on Space and Enter while the focus is on its scrim or title, and on an answer lets them through", () => {
+    const { listeners } = stubPage();
+    const unbind = relayKeys();
+    keyPrefs.getState().hydrate({ shortcuts: true, hints: true, stopsAsked: false });
+    stopsAsk.getState().set(true);
+    const onScrim = { ...event(" ").event, target: { matches: () => true, closest: () => null } };
+    const onTitle = { ...event("Enter").event, target: { matches: () => false, closest: () => ({}) } };
+    const onAnswer = { ...event(" ").event, target: { matches: () => true, closest: () => ({}) } };
+    let stopped = 0;
+    for (const pressed of [onScrim, onTitle, onAnswer]) {
+      pressed.stopPropagation = () => {
+        stopped += 1;
+        return true;
+      };
+      listeners.get("keydown capture")?.(pressed);
+    }
+    expect(stopped).toBe(2);
+    expect(stopsAsk.getState().open).toBe(true);
+    expect(keyPrefs.getState().prefs.stopsAsked).toBe(false);
+    stopsAsk.getState().set(false);
     unbind();
   });
 });

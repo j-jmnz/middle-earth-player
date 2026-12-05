@@ -44,7 +44,11 @@ export const MUSIC_LINE = "The film score: one piece for the menus, and a calm p
 export const STOP_OTHER_AUDIO_LINE = "Stops the music or the podcast of another app when this app opens. Off: the sounds play over it, and the music waits for it.";
 export const MUSIC_VOLUME_LINE = "How loud the music plays.";
 export const GUIDE_LINE = "A hint under the step title, the first two times each step comes up.";
-export const STOPS_LINE = "Pauses where a card can be played. Choose the steps on the table's rail.";
+// The web and the desktop have no rail to choose on: the Stops panel (S, or Stops in the table menu) holds the windows.
+export const STOPS_LINE = Platform.select({
+  web: "Pauses where a card can be played. Choose the windows in the Stops panel: press S at the table, or choose Stops in its menu.",
+  default: "Pauses where a card can be played. Choose the steps on the table's rail.",
+});
 export const TIMING_TIPS_LINE = "On the table, a card's large view adds a chip for each timing word (When Revealed, Shadow, Forced, Response, Action, Travel, Setup, Valour). Tap one for its rule.";
 export const DEBUG_LABEL = "Debug tools";
 export const DEBUG_LINE = "Adds Copy game state to the table menu. It copies the whole game as text, hidden cards and deck order included, to paste into a bug report.";

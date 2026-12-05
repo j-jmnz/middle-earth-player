@@ -19,7 +19,7 @@ import { sheetFor } from "../choice/sheets.ts";
 import { createTableStore } from "../store/store.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { DOORS, loadSouthWorld, southTable } from "../../../test/scenarios/the-ring-goes-south/scene.ts";
-import { followAnswers, isFreeResponse, noEnemyEngaged, nextStopTitle, passableWindow, stopDecision, tableAnswer, usableIds } from "./stops.ts";
+import { followAnswers, isFreeResponse, noEnemyEngaged, plainMoment, nextStopTitle, passableWindow, stopDecision, tableAnswer, usableIds } from "./stops.ts";
 import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { begin, buildTable, idsOf, send } from "../../../test/harness/scene.ts";
 import { DEFAULT_SETTINGS, parseSettings, STOP_POINTS, toggleAlways, toggleStop } from "../../ui/table-settings.ts";
@@ -154,6 +154,17 @@ describe("the combat windows with an enemy in the staging area", () => {
     const { game, sheet, legal, seen } = await atPoint(point, false, ["141039"]);
     expect(noEnemyEngaged(game)).toBe(true);
     expect(stopDecision({ game, sheet, legal, settings: off, running: false, held: false, seen })).toBe("pass");
+  });
+});
+
+describe("a plain moment", () => {
+  it("is a step action window, and not planning, a Response or a choice", async () => {
+    expect(plainMoment((await atPoint("5.3", false)).game)).toBe(true);
+    const tab = buildTable(await starterBase(), { start: "planning", ring: "none", heroes: [{ code: "01001", seat: 0 }] });
+    expect(plainMoment(begin(tab.state).state)).toBe(false);
+    const { game } = await atPoint("5.3", false);
+    expect(plainMoment({ ...game, window: { kind: "response", seat: 0 } })).toBe(false);
+    expect(plainMoment({ ...game, lost: true })).toBe(false);
   });
 });
 

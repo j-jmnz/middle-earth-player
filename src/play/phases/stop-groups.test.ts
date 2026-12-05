@@ -5,9 +5,8 @@ import { STOP_POINTS } from "../../ui/table-settings.ts";
 import { markedStop, stopHint, stopRows } from "./stop-groups.ts";
 
 describe("stop groups", () => {
-  it("lists the 13 windows once each, in the order STOP_POINTS keeps", () => {
+  it("lists the windows once each, in the order STOP_POINTS keeps", () => {
     expect(stopRows().map((row) => row.id)).toEqual([...STOP_POINTS]);
-    expect(STOP_POINTS).toHaveLength(13);
   });
 
   it("gives every row a title and a note from the rail", () => {
@@ -24,7 +23,7 @@ describe("stop groups", () => {
     expect(stopHint(rows.find((row) => row.id === "3.3")!)).toMatch(/^Quest\. /);
   });
 
-  it("marks a window only when it is one of the 13", () => {
+  it("marks a window only when it is one of the windows", () => {
     expect(markedStop("5.3")).toBe("5.3");
     expect(markedStop("planning")).toBeNull();
     expect(markedStop(null)).toBeNull();

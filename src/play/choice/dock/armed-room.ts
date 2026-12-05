@@ -51,14 +51,24 @@ export function armedRoom(lines: number, dense = false, scale = 1, text = 1): nu
 // The line above the buttons in a moment with one legal answer.
 export const ONLY = "The only choice now: one tap sends it";
 
-/** What an armed button's line says: its caution or "Tap again: <label>", the lead-in dropped on a dense dock when that saves a line. */
-export function armedSaid(button: DockButton, dense: boolean, chars: number = CHARS_PER_LINE): string {
-  return armedWords(button.armed ?? `${LEAD}${button.label}`, dense, chars);
+/**
+ * The words of an armed button's line before any trimming: its caution or "Tap again: <label>". A button that is not the primary names itself when the primary sends on
+ * its first press ("Tap Pass again: pass without it"), so a player who reads "again" does not press the filled button that is not armed (a lone Response picked: Use).
+ */
+export function armedText(button: DockButton, dock: Dock): string {
+  const named = dock.primary != null && dock.primary !== button && !dock.primary.arm;
+  if (!named) return button.armed ?? `${LEAD}${button.label}`;
+  return button.armed?.startsWith(LEAD) ? `Tap ${button.label} again: ${button.armed.slice(LEAD.length)}` : (button.armed ?? `Tap ${button.label} again`);
+}
+
+/** What an armed button's line says (`armedText`), the lead-in dropped on a dense dock when that saves a line. */
+export function armedSaid(button: DockButton, dock: Dock, dense: boolean, chars: number = CHARS_PER_LINE): string {
+  return armedWords(armedText(button, dock), dense, chars);
 }
 
 /** The lines the dock's armed room holds for this moment: the longest thing its buttons can say when armed, the why line or the only-choice line. */
 export function dockArmedLines(dock: Dock, dense: boolean, chars: number = CHARS_PER_LINE): number {
-  const armed = [dock.primary, ...dock.secondary].map((button) => (button?.arm ? armedSaid(button, dense, chars) : null));
+  const armed = [dock.primary, ...dock.secondary].map((button) => (button?.arm ? armedSaid(button, dock, dense, chars) : null));
   return armedLines([...armed, dock.why, dock.single ? ONLY : null], chars);
 }
 

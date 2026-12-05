@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { ARM_LONG_MS, ARM_MS, armMs, armedLines, armedRoom, armedWords, CHARS_PER_LINE, lineCount, MAX_LINES, MIN_LINES } from "./armed-room.ts";
+import type { Dock, DockButton } from "../table-choice.ts";
+import { ARM_LONG_MS, ARM_MS, armMs, armedLines, armedRoom, armedSaid, armedText, armedWords, CHARS_PER_LINE, dockArmedLines, lineCount, MAX_LINES, MIN_LINES } from "./armed-room.ts";
 
 // The armed line holds a caution in full at the narrowest dock (phase 22 ux fix): its room is sized to the longest words a dock
 // button can say when armed, and is the same before and after arming.
@@ -69,5 +70,33 @@ describe("the armed wait", () => {
   it("has no limit on No limit", () => {
     expect(armMs("none", false)).toBeNull();
     expect(armMs("none", true)).toBeNull();
+  });
+});
+
+describe("the armed line of a button that is not the primary", () => {
+  const button = (label: string, arm: boolean, armed?: string): DockButton => ({ label, arm, testID: label, action: { kind: "passToStop" }, ...(armed ? { armed } : {}) });
+  const dockOf = (primary: DockButton, ...secondary: DockButton[]): Dock => ({ primary, secondary, why: null, single: false });
+
+  it("names itself when the primary sends on its first press (a lone Response picked: Use)", () => {
+    const pass = button("Pass", true, "Tap again: pass without it");
+    const dock = dockOf(button("Use", false), pass);
+    expect(armedText(pass, dock)).toBe("Tap Pass again: pass without it");
+    expect(armedText(button("Always use", true), dockOf(button("Use", false)))).toBe("Tap Always use again");
+  });
+
+  it("keeps the usual words when the primary is the armed one, arms itself, or there is none", () => {
+    const pass = button("Pass", true, "Tap again: pass without it");
+    expect(armedText(pass, dockOf(button("Use", true), pass))).toBe("Tap again: pass without it");
+    expect(armedText(pass, { primary: null, secondary: [pass], why: null, single: false })).toBe("Tap again: pass without it");
+    const primary = button("Pass", true, "Tap again: planning ends");
+    expect(armedText(primary, dockOf(primary))).toBe("Tap again: planning ends");
+    expect(armedText(button("Keep", true), dockOf(button("Keep", true)))).toBe("Tap again: Keep");
+  });
+
+  it("holds the longer named line in the room, so arming moves nothing", () => {
+    const pass = button("Pass", true, "Tap again: pass without it");
+    const dock = dockOf(button("Use", false), pass);
+    expect(armedSaid(pass, dock, false)).toBe("Tap Pass again: pass without it");
+    expect(dockArmedLines(dock, false, 20)).toBe(lineCount("Tap Pass again: pass without it", 20));
   });
 });

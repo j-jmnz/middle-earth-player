@@ -11,7 +11,7 @@
 // control the keyboard moved to keeps Space and Enter for itself. Which input moved the focus last is tracked here (a press of the pointer, or Tab),
 // since Chrome counts any key press as keyboard focus (`:focus-visible`), the Space itself included. While the shortcut list is open (shortcut-sheet.tsx) Escape, ? and
 // Space close it, Tab and Enter work its controls, and no other key reaches the table. While the Stops panel is open (stops-panel.tsx) Escape and S close it and Tab, Enter and
-// Space work its switches; the first-game question (stops-ask.tsx) closes on Escape and keeps the same three; no other key reaches the table.
+// Space work its switches and the arrows its presets; the first-game question (stops-ask.tsx) closes on Escape, keeps Tab, and lets Enter and Space through only on one of its own controls; no other key reaches the table.
 import { tableKey, type TableKey } from "../../ui/web/table-shortcuts.ts";
 import type { KeyInput } from "../../ui/key-shortcuts.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
@@ -112,9 +112,30 @@ export function closesStops(event: KeyInput, panel: boolean): boolean {
   return panel && plain && (event.key === "s" || event.key === "S");
 }
 
-/** Whether a key is an open Stops layer's own: Tab moves between its controls, Enter and Space press the focused one. Every other key is stopped. */
+const RADIO_KEYS: ReadonlySet<string> = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"]);
+
+/**
+ * Whether a key is the open Stops panel's own: Tab moves between its controls, Enter and Space press the focused one, and the arrows, Home and End move
+ * the preset group's choice. Every other key is stopped.
+ */
 export function stopsKeeps(event: KeyInput): boolean {
-  return event.key === "Tab" || event.key === "Enter" || event.key === " ";
+  return event.key === "Tab" || event.key === "Enter" || event.key === " " || RADIO_KEYS.has(event.key);
+}
+
+// The first-game question's sheet: its controls are the only ones Enter and Space reach.
+const ASK_SHEET = '[data-testid="stops-ask"]';
+
+/**
+ * Whether a key is the open first-game question's own. Tab moves focus to an answer; Enter and Space press a control only when focus is on one of the sheet's controls, so
+ * a key typed while the focus is on the sheet's title or the scrim answers nothing and the question stays open. Every other key is stopped.
+ */
+export function askKeeps(event: Pressed): boolean {
+  if (event.key === "Tab") return true;
+  if (event.key !== "Enter" && event.key !== " ") return false;
+  const { target } = event;
+  if (typeof target !== "object" || target === null) return false;
+  const { matches, closest } = target as Target & { closest?: (selector: string) => unknown };
+  return typeof matches === "function" && matches.call(target, CONTROL) && typeof closest === "function" && closest.call(target, ASK_SHEET) != null;
 }
 
 function send(root: Element, event: KeyboardEvent): void {
@@ -154,10 +175,10 @@ export function relayKeys(): () => void {
     }
     if (stopsLayerOpen()) {
       if (movesFocus(event.key)) keyboardMoved = true;
-      if (stopsKeeps(event)) return;
+      const panel = stopsPanel.getState().open;
+      if (panel ? stopsKeeps(event) : askKeeps(event)) return;
       event.preventDefault();
       event.stopPropagation();
-      const panel = stopsPanel.getState().open;
       if (closesStops(event, panel)) {
         if (panel) stopsPanel.getState().set(false);
         else closeStopsAsk();

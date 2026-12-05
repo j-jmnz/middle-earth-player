@@ -7,6 +7,7 @@ import type { ComponentProps } from "react";
 import { useStore } from "zustand";
 
 import { TextButton } from "../../ui/buttons.tsx";
+import { presetOf, presetWord } from "../phases/stop-presets.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { MenuButton as PhoneMenuButton, TableMenu as PhoneTableMenu } from "./table-menu";
 import { KEYS_ROW_ID, STOPS_ROW_ID } from "./table-menu-items.canvaskit.ts";
@@ -21,6 +22,8 @@ export const STOPS_BUTTON_WIDTH = 1100;
 export function MenuButton(props: ComponentProps<typeof PhoneMenuButton>) {
   const { width } = useWindowDimensions();
   const stopsOn = useStore(tableSettings, (state) => state.settings.stopsOn);
+  // The preset's name carries the state, so the button never says it by its colour alone.
+  const preset = useStore(tableSettings, (state) => presetWord(presetOf(state.settings)));
   const open = useStore(stopsPanel, (state) => state.open);
   if (width < STOPS_BUTTON_WIDTH) return <PhoneMenuButton {...props} />;
   return (
@@ -28,11 +31,11 @@ export function MenuButton(props: ComponentProps<typeof PhoneMenuButton>) {
       <TextButton
         small
         testID="stops-button"
-        label="Stops"
+        label={`Stops: ${preset}`}
         tone={stopsOn ? "accent" : "bone"}
         expanded={open}
-        accessibilityLabel="Stops"
-        accessibilityHint={`Opens the panel where you choose the windows the table stops at. Stops are ${stopsOn ? "on" : "off"}`}
+        accessibilityLabel={`Stops: ${preset}`}
+        accessibilityHint="Opens the panel where you choose the windows the table stops at"
         onPress={() => stopsPanel.getState().set(true)}
       />
       <PhoneMenuButton {...props} />

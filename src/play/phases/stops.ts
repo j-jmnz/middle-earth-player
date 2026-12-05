@@ -55,6 +55,15 @@ export function noEnemyEngaged(game: ScenarioState): boolean {
   return !Object.values(game.cards).some((card) => card.zone === "engaged") && nextEnemyGroup(game) == null;
 }
 
+/**
+ * An ordinary step action window with nothing open inside it: no Response, choice or Hide, Fortitude or escape test, no planning and no end of the game. The first-game
+ * question about Stops waits for such a moment (play/chrome/web/stops-ask.tsx), so it never opens over a decision.
+ */
+export function plainMoment(game: ScenarioState): boolean {
+  if (game.lost || game.stageCleared || game.mode === "planning" || game.stack.length > 0) return false;
+  return (game.window == null || game.window.kind === "frameAction") && windowPoint(game) != null;
+}
+
 /** "pass" when the table answers this window for the player, "ask" otherwise. */
 export function stopDecision(input: StopInput): "pass" | "ask" {
   const { game, sheet, legal, settings, running, held, seen } = input;

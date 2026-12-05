@@ -66,7 +66,8 @@ export function useTableBack(a: TableBackArgs): (event: { nativeEvent: KeyInput 
     if (!overlay) endConfirm();
   }, [overlay]);
   // The first-game question about Stops waits for the quest advance screen to go (play/chrome/web/stops-ask.tsx).
-  const advanceUp = a.advance.shown != null;
+  // `held` covers the moments a spotlight holds an arriving advance, when `shown` is still null.
+  const advanceUp = a.advance.shown != null || a.advance.held;
   useEffect(() => {
     tableAdvance.getState().set(advanceUp);
     return () => tableAdvance.getState().set(null);
