@@ -46,4 +46,4 @@ The engine or the record does not do what the line prints. The writer does not f
 - A fix run never works in a tree beside test writers, and a commit holds only files that pass on the committed code: a test file committed while another agent's engine change is uncommitted breaks CI.
 - On a machine with four cores: four test writers at one time, one fix run alone, one full suite at a time. A soak uses every core, so nothing else runs beside it.
 - The main session commits each writer's batch when its report arrives and its files pass. A report is a claim: run the files.
-- Research the open points in one batch at the end, by an agent that changes no file. The designer's collected answers are the quickest official source after the FAQ in `data/rules/`; cite the item and its URL.
+- Research the open points in one batch at the end, by an agent that changes no file. The designer's collected answers are the quickest official source after the FAQ in `data/rules/`, and are indexed by card (`pnpm data query "select id, date, text from rulings where code = '<code>'"`); read the whole item, and cite it with its URL.

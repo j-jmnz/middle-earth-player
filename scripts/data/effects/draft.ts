@@ -22,6 +22,7 @@ import { DATA_DIR, RAW_DIR, ROOT } from "../paths.ts";
 import type { RuleEntry } from "../rules/spans.ts";
 import { generateEffects, segmentsOf, selfNamed, type Segment, type Unmatched } from "./generate.ts";
 import { parseOverrides } from "../normalize/overrides.ts";
+import { loadRulings, rulingLines, rulingsByCard } from "../rulings/store.ts";
 import { splitCarried } from "./setup-carried.ts";
 import { vocabulary, vocabularyMarkdown } from "./vocabulary.ts";
 
@@ -233,6 +234,8 @@ async function main(log: Log): Promise<void> {
   for (const name of stale) rmSync(path.join(out, name));
   log.debug(`removed ${stale.length} stale draft${stale.length === 1 ? "" : "s"} from .agent/drafts`);
   writeFileSync(path.join(out, "vocabulary.md"), vocabularyMarkdown(vocab));
+  // The designer rulings that name each card (scripts/data/rulings/store.ts): the author reads them before the record.
+  const rulings = rulingsByCard(loadRulings());
   for (const [code, lines] of byCard) {
     const card = byCode.get(code) as Card;
     const guid = card.printings.find((printing) => printing.octgnGuid)?.octgnGuid;
@@ -254,6 +257,7 @@ async function main(log: Log): Promise<void> {
       [card.text, card.back?.text && `Side B: ${card.back.text}`, card.shadowText].filter(Boolean).join("\n"),
       "```",
       ``,
+      ...(rulings.has(code) ? [`## Designer rulings`, ...rulingLines(rulings.get(code) ?? []), ``] : []),
       `## DragnCards automation`,
       guid && automation.has(guid) ? ["```json", JSON.stringify(automation.get(guid), null, 2), "```"].join("\n") : "None.",
       ``,
