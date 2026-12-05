@@ -112,7 +112,7 @@ export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
   guide: "tutorial help hint learn new beginner",
   stops: "pause stop step skip pass auto",
   tableList: "screen reader voiceover talkback blind switch keyboard text",
-  confirmTime: "double tap second tap confirm time motor",
+  confirmTime: "double tap second tap confirm time motor one press single click space",
   timingTips: "rules keyword help chip tooltip",
   awake: "sleep lock screen dim",
   always: "response auto automatic ask again sam pippin",

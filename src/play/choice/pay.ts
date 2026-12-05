@@ -216,3 +216,13 @@ export function cancelSheet(game: ScenarioState, ctx: ReduceContext, options: re
   };
 }
 
+// A lone Response starts picked (docs/design-system-table.md, Two taps; rr.response).
+/**
+ * The `preselect` of a Response sheet: the one option's id when it is the only one, has no cost, and no other Response of the seat
+ * waits for a cost (`offers` holds those too), else nothing.
+ */
+export function lonePreselect(options: readonly TriggerOption[], offers: readonly { cardId: string; effectId: string; seat: number }[], seat: number): { preselect: string } | Record<string, never> {
+  const [only] = options;
+  const waiting = offers.some((offer) => offer.seat === seat && !options.some((item) => item.cardId === offer.cardId && item.effectId === offer.effectId));
+  return options.length === 1 && only && !only.pay && !waiting ? { preselect: only.id } : {};
+}

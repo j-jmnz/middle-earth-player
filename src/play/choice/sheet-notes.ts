@@ -94,3 +94,6 @@ export function hideCommitNote(limit: number | null): string {
   const base = "Commit characters to the Hide test. Their willpower is compared with the threat of the cards discarded.";
   return limit == null ? base : `${base} No more than ${limit} can commit.`;
 }
+
+/** The armed confirm of no one committed to a Hide X test (X above 0): the test fails when the cards discarded add any threat. */
+export const hideNoneCaution = (): string => "Tap again: no one is committed, so the Hide test fails if the cards discarded add any threat";

@@ -100,6 +100,8 @@ export type MultiSheet = {
   alternative: Alternative | null;
   // A Fortitude commit: the confirm arms, naming the failure, while the heroes picked cannot pass (table-choice.ts).
   fortitude?: CommitCheck;
+  // A Hide X test (X above 0) or an Escape test: the confirm of no one committed arms, naming the failure that makes certain (table-choice.ts).
+  emptyCaution?: string;
 };
 
 export type DistributePurpose =
