@@ -1,9 +1,9 @@
 // The table layout with only a hand, made by layout.ts as the table makes it (the pointer and geometry tests of the hand read it, not a layout drawn by hand).
-import { tableFromLayout } from "./scene-kit.ts";
-import { hitSlot } from "../../src/play/layout/hits.ts";
-import { tableLayout, type CardSlot, type TableLayout } from "../../src/play/layout/layout.ts";
-import { fixtureViews } from "../../src/play/store/fixture-views.ts";
-import { zoneFactsOf } from "../../src/play/store/zone-facts.ts";
+import { tableFromLayout } from "../scene-kit.ts";
+import { hitSlot } from "../../../src/play/layout/hits.ts";
+import { tableLayout, type CardSlot, type TableLayout } from "../../../src/play/layout/layout.ts";
+import { fixtureViews } from "../../../src/play/store/fixture-views.ts";
+import { zoneFactsOf } from "../../../src/play/store/zone-facts.ts";
 
 /** The table's layout for a canvas `width` pt wide (height 0.56 of it, at most 1440) with `count` cards in the hand; `raised` is the id of the hand card the table has raised to be played. */
 export function restingHand(count: number, width: number, height = Math.min(1440, Math.round(width * 0.56)), raised: string | null = null): TableLayout {

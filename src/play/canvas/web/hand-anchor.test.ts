@@ -9,7 +9,7 @@ import { anchorShift, anchorSpread, restingStrip, shiftSpread, slideShift } from
 import { openingAt } from "./hand-open.ts";
 import { hoverCard, liftedRect, restingCardAt, risenCardAt } from "../hand-hover.ts";
 import { spreadLayout, type Spread } from "../hand-scrub.ts";
-import { restingHand, restingPoints } from "../../../../test/harness/hand-layout.ts";
+import { restingHand, restingPoints } from "../../../../test/harness/web/hand-layout.ts";
 import type { TableLayout } from "../../layout/layout.ts";
 
 const WIDTHS = [844, 1280, 1920, 2560, 3440] as const;

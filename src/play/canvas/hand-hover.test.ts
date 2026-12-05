@@ -1,11 +1,11 @@
 // The mouse over the hand and the wheel (docs/design-system-table.md, Pointer and keys): which card the pointer lifts, and how far the wheel steps it. The layout is the
-// one layout.ts makes for a hand (test/harness/hand-layout.ts) and the spread the web draws (hand-anchor.ts).
+// one layout.ts makes for a hand (test/harness/web/hand-layout.ts) and the spread the web draws (hand-anchor.ts).
 import { describe, expect, it } from "vitest";
 
 import { anchorSpread, restingStrip } from "./web/hand-anchor.ts";
 import { GRAB_STEP, grabPoint, hoverCard, liftedRect, risenCardAt, stepCard, WHEEL_STEP, wheelAdvance, wheelPixels, wheelSteps } from "./hand-hover.ts";
 import { spreadLayout, type Spread } from "./hand-scrub.ts";
-import { restingHand } from "../../../test/harness/hand-layout.ts";
+import { restingHand } from "../../../test/harness/web/hand-layout.ts";
 import { hitSlot } from "../layout/hits.ts";
 import type { CardSlot, Rect } from "../layout/layout.ts";
 

@@ -1,4 +1,4 @@
-// The mouse's page events over the table (hand-events.ts), driven with the table's real layout and spread (test/harness/hand-layout.ts) in a node with a fake window and
+// The mouse's page events over the table (hand-events.ts), driven with the table's real layout and spread (test/harness/web/hand-layout.ts) in a node with a fake window and
 // canvas: the hover opens the hand and slides the spread once, the grace and the leaving of the canvas lower it, a click on a risen card taps it and leaves the hand to
 // the table's answer, a press over a row goes to the table, a right click lowers the hand and opens the card, the drop gives the cursor back, and unbinding removes all.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +9,7 @@ import type { Press } from "./hand-drag.ts";
 import { GRACE_MS } from "./hand-pointer.ts";
 import { createRig } from "./hand-rig.ts";
 import { spreadLayout, type Spread } from "../hand-scrub.ts";
-import { restingHand, restingPoints } from "../../../../test/harness/hand-layout.ts";
+import { restingHand, restingPoints } from "../../../../test/harness/web/hand-layout.ts";
 import type { CardSlot, TableLayout } from "../../layout/layout.ts";
 
 type Listener = (event: unknown) => void;

@@ -1,9 +1,9 @@
 // The mouse's hand decisions (hand-pointer.ts): the move's act, which press holds the hover, what a click did to the table, the pointer leaving the canvas, the lift across
-// a change of cards and what a right click opens. The layouts are the ones layout.ts makes (test/harness/hand-layout.ts).
+// a change of cards and what a right click opens. The layouts are the ones layout.ts makes (test/harness/web/hand-layout.ts).
 import { describe, expect, it } from "vitest";
 
 import { afterTap, contextTarget, GRACE_MS, holdsHover, hoverAct, leavesCanvas, liftAfter } from "./hand-pointer.ts";
-import { restingHand } from "../../../../test/harness/hand-layout.ts";
+import { restingHand } from "../../../../test/harness/web/hand-layout.ts";
 import type { CardSlot } from "../../layout/layout.ts";
 
 describe("hoverAct", () => {
