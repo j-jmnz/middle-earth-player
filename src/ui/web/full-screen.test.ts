@@ -1,8 +1,8 @@
 // The desktop window's full screen as the page reads it (full-screen.ts): from the preload's object when the shell is there, nothing without it.
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DESKTOP_API } from "../../../desktop/identity.ts";
-import { fullScreenOffered, isFullScreen, setFullScreen, subscribeFullScreen } from "./full-screen.ts";
+import { fullScreenOffered, fullScreenSearched, isFullScreen, REQUEST_SHOWN_MS, setFullScreen, subscribeFullScreen } from "./full-screen.ts";
 
 // A stand-in for desktop/preload.ts: the window's state, the requests the page sent, and the listeners it holds.
 function shell() {
@@ -26,17 +26,15 @@ function shell() {
 
 afterEach(() => {
   delete (globalThis as Record<string, unknown>)[DESKTOP_API];
+  vi.useRealTimers();
 });
 
 describe("the desktop window's full screen", () => {
-  it("reads the object the preload exposes", () => {
-    expect(DESKTOP_API).toBe("middleEarthDesktop");
-  });
-
   it("is not offered in a browser, and asks nothing", () => {
     expect(fullScreenOffered()).toBe(false);
     expect(isFullScreen()).toBe(false);
     expect(() => setFullScreen(true)).not.toThrow();
+    expect(isFullScreen()).toBe(false);
     expect(() => subscribeFullScreen(() => undefined)()).not.toThrow();
   });
 
@@ -45,19 +43,39 @@ describe("the desktop window's full screen", () => {
     expect(fullScreenOffered()).toBe(false);
   });
 
-  it("reads the window's state, asks the shell to change it, and hears every change until stopped", () => {
+  it("shows a request at once, then the window's state, and hears every change until stopped", () => {
+    vi.useFakeTimers();
     const { window, listeners, change } = shell();
     expect(fullScreenOffered()).toBe(true);
     let heard = 0;
     const stop = subscribeFullScreen(() => heard++);
     setFullScreen(true);
-    expect(window.asked).toEqual([true]);
+    expect([window.asked, isFullScreen(), heard]).toEqual([[true], true, 1]);
     change(true);
-    expect([isFullScreen(), heard]).toEqual([true, 1]);
+    expect([isFullScreen(), heard]).toEqual([true, 2]);
     // F11 or the menu leaves it: the switch hears that too.
     change(false);
-    expect([isFullScreen(), heard]).toEqual([false, 2]);
+    expect([isFullScreen(), heard]).toEqual([false, 3]);
     stop();
     expect(listeners.size).toBe(0);
+  });
+
+  it("goes back to the window's state when the window does not change", () => {
+    vi.useFakeTimers();
+    shell();
+    let heard = 0;
+    const stop = subscribeFullScreen(() => heard++);
+    setFullScreen(true);
+    expect(isFullScreen()).toBe(true);
+    vi.advanceTimersByTime(REQUEST_SHOWN_MS);
+    expect([isFullScreen(), heard]).toEqual([false, 2]);
+    stop();
+  });
+
+  it("is found by the words a player stuck in full screen types, at the start of a word, in the desktop app only", () => {
+    expect(fullScreenSearched("full screen")).toBe(false);
+    shell();
+    for (const query of ["full screen", "Fullscreen", "windowed", "F11", "menu bar", "exit", "leave full"]) expect(fullScreenSearched(query), query).toBe(true);
+    for (const query of ["", "in", "ee", "full fog"]) expect(fullScreenSearched(query), query).toBe(false);
   });
 });

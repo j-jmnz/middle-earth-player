@@ -16,7 +16,7 @@ export const APP_ID = "com.middleearth.player";
 export const MIN_WIDTH = 844;
 export const MIN_HEIGHT = 390;
 
-/** The name of the object the preload puts on `window`; src/ui/web/accessibility.canvaskit.ts reads it. */
+/** The name of the object the preload puts on `window`; src/ui/web/desktop-api.ts reads it for the page. */
 export const DESKTOP_API = "middleEarthDesktop";
 /** The channels between the preload and the main process: the screen-reader flag, and the window's full screen (read, set, and told when it changes). */
 export const CHANNEL_GET = "desktop:accessibility-support";

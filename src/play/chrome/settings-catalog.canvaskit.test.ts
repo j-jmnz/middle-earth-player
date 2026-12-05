@@ -50,8 +50,8 @@ describe("the settings search on the web", () => {
     const look = { kind: "category", id: "look" };
     expect(searchSettings("full screen", COMPUTER)).not.toContainEqual(look);
     vi.stubGlobal("middleEarthDesktop", { fullScreen: () => false, setFullScreen: () => undefined, onFullScreenChanged: () => () => undefined });
-    for (const query of ["full screen", "Fullscreen", "windowed", "F11"]) expect(searchSettings(query, COMPUTER), query).toContainEqual(look);
-    expect(searchSettings("full screen fog", COMPUTER)).not.toContainEqual(look);
+    for (const query of ["full screen", "Fullscreen", "windowed", "F11", "menu bar", "exit"]) expect(searchSettings(query, COMPUTER), query).toContainEqual(look);
+    for (const query of ["full screen fog", "ee"]) expect(searchSettings(query, COMPUTER), query).not.toContainEqual(look);
     vi.unstubAllGlobals();
   });
 

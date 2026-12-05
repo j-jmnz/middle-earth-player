@@ -33,10 +33,6 @@ afterEach(() => {
 });
 
 describe("accessibility on the web", () => {
-  it("is the desktop shell's object name", () => {
-    expect(DESKTOP_API).toBe("middleEarthDesktop");
-  });
-
   it("is the phone's store, the same object, in a browser with no shell", () => {
     expect(accessibility()).toBe(base.state);
     const stop = subscribeAccessibility(() => undefined);

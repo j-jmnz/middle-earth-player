@@ -2,7 +2,7 @@
 // is in the pure modules beside it (serve, policy, bounds, identity). Dev mode (`pnpm desktop dev`, MIDDLE_EARTH_PLAYER_DEV=1, never in a packaged app) loads the Metro server instead.
 import path from "node:path";
 
-import { app, BrowserWindow, ipcMain, screen, session, shell } from "electron";
+import { app, BrowserWindow, ipcMain, screen, session, shell, type IpcMainEvent } from "electron";
 
 import { registerAppScheme, serveApp } from "./app-protocol.ts";
 import { APP_NAME, APP_URL, CHANNEL_CHANGED, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
@@ -92,11 +92,14 @@ function applySessionPolicy(): void {
   });
 }
 
+// Every IPC channel answers the app's own page only.
+function fromAppPage(event: IpcMainEvent): boolean {
+  return allowNavigation(event.senderFrame?.url ?? "", dev);
+}
+
 function wireAccessibility(): void {
-  // Only the app's own page may ask.
   ipcMain.on(CHANNEL_GET, (event) => {
-    const asker = event.senderFrame?.url ?? "";
-    event.returnValue = allowNavigation(asker, dev) ? app.isAccessibilitySupportEnabled() : false;
+    event.returnValue = fromAppPage(event) ? app.isAccessibilitySupportEnabled() : false;
   });
   app.on("accessibility-support-changed", (_event, enabled) => window?.webContents.send(CHANNEL_CHANGED, enabled));
 }
@@ -104,12 +107,10 @@ function wireAccessibility(): void {
 // The window's full screen, read and set by Settings, Look: in full screen the menu bar is hidden on Linux and Windows, and a Steam Deck has no F11 key to leave it.
 function wireFullScreen(): void {
   ipcMain.on(CHANNEL_FULL_SCREEN_GET, (event) => {
-    const asker = event.senderFrame?.url ?? "";
-    event.returnValue = allowNavigation(asker, dev) && window !== null ? window.isFullScreen() : false;
+    event.returnValue = fromAppPage(event) && window !== null ? window.isFullScreen() : false;
   });
   ipcMain.on(CHANNEL_FULL_SCREEN_SET, (event, on: unknown) => {
-    const asker = event.senderFrame?.url ?? "";
-    if (allowNavigation(asker, dev) && typeof on === "boolean") window?.setFullScreen(on);
+    if (fromAppPage(event) && typeof on === "boolean") window?.setFullScreen(on);
   });
 }
 

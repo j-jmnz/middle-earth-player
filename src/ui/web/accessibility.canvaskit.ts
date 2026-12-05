@@ -5,17 +5,15 @@
 // preload puts that on `window` (desktop/preload.ts). With it on, "Follow screen reader" turns the table into a list. Without the shell (a browser) the state is the phone's
 // own, the same object, with the flag off.
 import { accessibility as storeState, subscribeAccessibility as storeSubscribe, type Accessibility } from "../accessibility";
+import { desktopApi } from "./desktop-api";
 
 export type { Accessibility };
-
-// The name desktop/identity.ts gives the preload's object (src/ui/web/accessibility.canvaskit.test.ts pins the two together).
-const DESKTOP_API = "middleEarthDesktop";
 
 type Desktop = { accessibilitySupportEnabled: () => boolean; onAccessibilitySupportChanged: (listener: (enabled: boolean) => void) => () => void };
 
 function desktop(): Desktop | null {
-  const api = (globalThis as Record<string, unknown>)[DESKTOP_API];
-  if (typeof api !== "object" || api === null) return null;
+  const api = desktopApi();
+  if (api === null) return null;
   const { accessibilitySupportEnabled, onAccessibilitySupportChanged } = api as Partial<Desktop>;
   return typeof accessibilitySupportEnabled === "function" && typeof onAccessibilitySupportChanged === "function" ? { accessibilitySupportEnabled, onAccessibilitySupportChanged } : null;
 }
