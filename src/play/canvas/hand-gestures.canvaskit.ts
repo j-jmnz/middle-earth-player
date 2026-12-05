@@ -18,7 +18,8 @@
 // on the card it is drawn on, not on the resting hand under it: the phone's gesture never sees it, and a move past the slop hands the press to the phone's drag from a
 // point on that card's resting place (web/hand-drag.ts, a pointer press the gesture reads as its own), so a drag plays what a drag from the hand plays. A press outside the
 // risen hand closes it and goes to the phone's gesture as it is. A touch never opens the hover, nor does the mouse move Windows sends at a finger's point
-// (web/touch-press.ts). Nothing here sends an intent but the tap the press is.
+// (web/touch-press.ts). Nothing here sends an intent but the tap the press is. The scrub's fail on a press off the hand is made to take on the web
+// (web/touches-fail.ts), where the gesture handler reports a touch before the scrub has begun.
 // Holding Alt (Option) over a card a right click would open shows it large beside it, across the middle of the table (web/alt-look-events.ts); it is its own layer and sends no intent.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cancelAnimation, useAnimatedReaction, useSharedValue, withTiming } from "react-native-reanimated";
@@ -35,6 +36,7 @@ import { altLookStore, type AltLookRequest } from "./web/alt-look-store.ts";
 import { afterTap, GRACE_MS, liftAfter } from "./web/hand-pointer.ts";
 import { createRig } from "./web/hand-rig.ts";
 import { setScrubUnder } from "./web/scrub-under.ts";
+import { failOnTouchesDown } from "./web/touches-fail.ts";
 import type { TouchMark } from "./web/touch-press.ts";
 import type { CardSlot } from "../layout/layout.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
@@ -269,6 +271,8 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview }: Args
 
 export function useTableGestures(args: Args) {
   const phone = usePhoneGestures(args);
+  // The scrub's fail on a press off the hand takes on the web too, before the gesture handler sees a touch (web/touches-fail.ts).
+  failOnTouchesDown(phone.gesture);
   const spread = useMouse(args, phone.scrub);
   const scrub = spread === phone.scrub.spread ? phone.scrub : { ...phone.scrub, spread };
   return scrub === phone.scrub ? phone : { ...phone, scrub };
