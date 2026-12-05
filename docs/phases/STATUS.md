@@ -40,7 +40,7 @@ Open work that users filed is tracked as GitHub issues. Read the issue of the ar
 - The victory display is a fanned pile at staging's right end, shown only while a card is in it; card lists (piles, rows, the choice's rows) show each card's picture on night (user, 2026-11-03).
 - The combat spotlight stage is always dark, a lone attack runs about 2.2 s, and a destroyed target burns (user, 2026-10-29).
 - Page art has no hard edges: it fades to black or into the fog; framed tiles and panels keep theirs (user, 2026-10-30).
-- The screen reader path is independent of ordinary play: with no phone screen reader on, nothing drawn, touched, heard or timed changes, the web build included; new reader behaviour is gated on `useReaderMode()`, which the Table as a list setting set to Always also turns on (user, 2026-11-05, 2026-11-07).
+- The screen reader path is independent of ordinary play: with no phone screen reader on, nothing drawn, touched, heard or timed changes, the web build included; new reader behaviour is gated on `useReaderMode()`, which the Show the table as a list setting set to On also turns on (user, 2026-11-05, 2026-11-07).
 - The Black Gate Opens ends when the last player is eliminated, and that end runs 146074's Resolution and unlocks Mount Doom; every other scenario's loss writes nothing (user, 2026-11-12).
 - A rule reading no official ruling, rule span or agreed community answer settles takes the agent's recommendation, recorded in its box's file in `docs/scenarios/` (or `docs/brief.md`) as "agent recommendation (no ruling found)"; it is not an open item (user, 2026-11-12).
 - One scenario pipeline; no more A/B tests (user decision, 2026-11-08). The procedure is in `docs/agents/agent-brief.md` (Scenario procedure).

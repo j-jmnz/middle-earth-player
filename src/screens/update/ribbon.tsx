@@ -1,6 +1,6 @@
 // The update ribbon (docs/design-system.md, Update ribbon; user request, 2026-11-17): a floating strip at the top of every screen but the table while a
 // later release is offered (src/ui/update/offer.ts). It sits above the root stack, in the top safe-area inset, so the screen under it starts below it
-// and no Back, gear or title is covered: the screens below hear a top inset of 0 and keep their own TOP_ROOM (src/screens/nav/top-inset.ts). Get it
+// and no Back, gear or title is covered: the screens below hear a top inset of 0 and keep their own TOP_ROOM (src/screens/nav/top-inset.ts). Download
 // opens the release page in the browser; the ✕ closes it until a later version. Settings, About and the table menu still say the offer.
 import { usePathname } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
@@ -65,7 +65,7 @@ function UpdateRibbon({ version, top, left, right, onLayout }: { version: string
           </Text>
           <Text className="text-label text-muted">{offerDetail(APP_VERSION)}</Text>
         </View>
-        <TextButton label="Get it" tone="accent" testID="update-ribbon-get" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />
+        <TextButton label="Download" tone="accent" testID="update-ribbon-get" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />
         <GlassIconButton label="Close until the next version" testID="update-ribbon-close" mark={(color) => <CrossMark color={color} />} onPress={() => dismissUpdate(version)} />
       </View>
     </View>
