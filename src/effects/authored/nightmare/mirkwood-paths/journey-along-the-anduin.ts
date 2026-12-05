@@ -7,8 +7,10 @@ const UNDEFENDED = { kind: "undefended" } as const;
 const NOT_UNDEFENDED = { kind: "not", condition: UNDEFENDED } as const;
 const HILL_TROLL: PickSpec = { type: "enemy", control: "any", names: ["Hill Troll"] };
 const RATS = ["Brown Water Rats"];
+// Each enemy in play without the Rat trait.
+const NOT_RATS: PickSpec = { type: "enemy", control: "any", staging: true, notTraits: ["Rat"] };
 // On stage 3 with no enemy in play but ones with the Rat trait.
-const ONLY_RATS_ON_STAGE_3: Condition = { kind: "all", conditions: [{ kind: "onStage", stage: 3 }, { kind: "count", pick: { type: "enemy", control: "any", staging: true, notTraits: ["Rat"] }, max: 0 }, { kind: "sourceIn", zone: "play" }] };
+const ONLY_RATS_ON_STAGE_3: Condition = { kind: "all", conditions: [{ kind: "onStage", stage: 3 }, { kind: "count", pick: NOT_RATS, max: 0 }, { kind: "sourceIn", zone: "play" }] };
 const DISCARD_SELF = [{ verb: "Discard", target: { kind: "self" } }] as const;
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
@@ -25,7 +27,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // play, and when a copy enters play there), so the players can win.
   {"id":"900204:constant:1","cardCode":"900204","lines":["900204:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotTakeDamage","amount":1,"until":"whileSourceInPlay","target":"self"}]},
   // The other half of the Forced line: each enemy without the Rat trait holds `leavingAnnounced`, so the engine announces its leaving play and forced:2 hears it.
-  {"id":"900204:constant:2","cardCode":"900204","lines":["900204:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"leavingAnnounced","amount":1,"until":"whileSourceInPlay","holders":{"type":"enemy","control":"any","staging":true,"notTraits":["Rat"]}}]},
+  {"id":"900204:constant:2","cardCode":"900204","lines":["900204:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"leavingAnnounced","amount":1,"until":"whileSourceInPlay","holders":NOT_RATS}]},
   {"id":"900204:forced:1","cardCode":"900204","lines":["900204:A:2"],"timing":"forced","trigger":"stageRevealed","condition":ONLY_RATS_ON_STAGE_3,"instructions":[...DISCARD_SELF]},
   {"id":"900204:forced:2","cardCode":"900204","lines":["900204:A:2"],"timing":"forced","trigger":"leftPlay","subject":{"type":"enemy","control":"any","exceptNames":RATS},"condition":ONLY_RATS_ON_STAGE_3,"instructions":[...DISCARD_SELF]},
   {"id":"900204:forced:3","cardCode":"900204","lines":["900204:A:2"],"timing":"forced","trigger":"encounterEnteredPlay","subject":"self","condition":ONLY_RATS_ON_STAGE_3,"instructions":[...DISCARD_SELF]},

@@ -4,6 +4,7 @@
 // Encounter cards that player card effects look at and move: the top of the encounter deck, its discard pile, the staging
 // area, the active location.
 import { announceLooked } from "./looked.ts";
+import { moveAnnouncesLeaving } from "./leaving.ts";
 import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
@@ -19,7 +20,7 @@ import { travelBlocked } from "../../interpret/restrictions.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import { fireForced } from "../../windows/triggers.ts";
 import type { EffectData, ScenarioState } from "../../core/state.ts";
-import { flagged, heldHero, inPlay, updateCard } from "../../core/state.ts";
+import { inPlay, updateCard } from "../../core/state.ts";
 import { travelNow } from "../../quest/travel.ts";
 import { shuffleEncounterDeck, shuffleIntoEncounterDeck } from "../../interpret/verbs.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
@@ -70,11 +71,9 @@ export function leavePlay(state: ScenarioState, id: string, ctx: ReduceContext, 
   const card = state.cards[id];
   if (!card || !inPlay(card.zone)) return state;
   const left = updateCard(releaseAttachments(state, id, ctx.cards, steps), id, { damage: 0, progress: 0, resources: 0, exhausted: false });
-  // The card is announced to the abilities that hear it leave play ("After this location leaves play", 141049:A:2). moveCard announces a card that leaves a
-  // player's area, an attachment, an ally a guard holds in the staging area and an enemy that guards a hero; an explored location is announced where it is explored
-  // (quest/stage-reveal.ts).
-  const guardedAlly = card.zone === "staging" && state.modifiers.length > 0 && flagged(state, id, "guardedAlly");
-  const announcedElsewhere = card.zone === "play" || card.zone === "heroes" || card.zone === "attached" || guardedAlly || Object.values(state.cards).some((other) => heldHero(other) && other.host === id);
+  // The card is announced to the abilities that hear it leave play ("After this location leaves play", 141049:A:2), unless moveCard announces it (leaving.ts); an explored
+  // location is announced where it is explored (quest/stage-reveal.ts).
+  const announcedElsewhere = moveAnnouncesLeaving(state, id);
   return announcedElsewhere ? left : queueEvent(left, { trigger: "leftPlay", seat: null, cardId: id });
 }
 
