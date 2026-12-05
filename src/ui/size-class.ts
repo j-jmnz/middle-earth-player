@@ -26,6 +26,15 @@ export const SHEET_MAX = 560;
 /** Under this height a window is short: a phone on its side. */
 export const SHORT_WINDOW = 480;
 
+/**
+ * The width a layout event leaves a measured view with. A screen under the one on top is hidden (React Activity,
+ * docs/architecture.md, Screens) and its views then report 0: the last measured width stays, so the view keeps its children, and
+ * with them the state the player set (a pool's filters, a list's place).
+ */
+export function measuredWidth(current: number, next: number): number {
+  return next > 0 ? next : current;
+}
+
 /** The gap between two panes, in logical points. */
 export const PANE_GAP = 24;
 

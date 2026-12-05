@@ -27,7 +27,7 @@ import { FilterButton } from "./sheet-parts";
 import { nameSort, sortCards, sortedStat, type PoolSort } from "./stats";
 import { FilterFold, useFilterFold } from "./filter-fold";
 import { ToastView } from "../kit/toast-view";
-import { gutter } from "../../ui/size-class";
+import { gutter, measuredWidth } from "../../ui/size-class";
 import { GameIcon } from "../../ui/game-icon";
 import { SPHERE_TINT } from "../../ui/icon-map";
 import { chipSurface } from "../../ui/surfaces";
@@ -361,8 +361,9 @@ export function CardPoolBody({
       <View
         className={`${fold.enabled ? "" : "mt-2 "}min-h-0 flex-1`}
         onLayout={(event) => {
+          // A hidden screen reports 0: the width stays, so the list is not keyed again and keeps its place.
           const next = Math.floor(event.nativeEvent.layout.width);
-          setListWidth((current) => (current === next ? current : next));
+          setListWidth((current) => measuredWidth(current, next));
         }}
       >
         {/* Before the list, so a keyboard reaches the filters first; drawn over it by its zIndex. */}

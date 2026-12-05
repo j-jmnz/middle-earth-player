@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 
-import { capWidth, paneWidths, type PaneKind } from "../../ui/size-class";
+import { capWidth, measuredWidth, paneWidths, type PaneKind } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";
 
 /** A column centred in the screen, no wider than a reading column (640) or a wide one (1040) at the scale; the full width in compact. */
@@ -21,7 +21,8 @@ export function Column({ children, max = "readable", testID }: { children: React
 /**
  * Two panes side by side, measured: `side` names the fixed one ("start" for a list or a briefing's scene, "end" for a path's
  * supporting column) and its width comes from `paneWidths` (the kind's range, or `range` in Medium's points); the other takes the rest after a 24 pt gap. Each pane is `position:
- * relative`, so a NavBar, a shade or an ActionBar can be scoped to its pane. Nothing draws until the width is measured.
+ * relative`, so a NavBar, a shade or an ActionBar can be scoped to its pane. Nothing draws until the width is measured; a hidden
+ * screen's 0 keeps the measured width, so the panes stay mounted with their state.
  */
 export function TwoPane({ kind, start, end, side = "start", range, testID }: { kind: PaneKind; start: ReactNode; end: ReactNode; side?: "start" | "end"; range?: { min: number; max: number }; testID?: string }) {
   const { s } = useSizeClass();
@@ -30,7 +31,10 @@ export function TwoPane({ kind, start, end, side = "start", range, testID }: { k
   const fixed = { width: panes?.side, position: "relative" as const, minHeight: 0 };
   const rest = { flex: 1, position: "relative" as const, minHeight: 0 };
   return (
-    <View testID={testID} className="min-h-0 flex-1 flex-row" style={{ gap: panes?.gap }} onLayout={(event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width)}>
+    <View testID={testID} className="min-h-0 flex-1 flex-row" style={{ gap: panes?.gap }} onLayout={(event: LayoutChangeEvent) => {
+      const next = event.nativeEvent.layout.width;
+      setWidth((current) => measuredWidth(current, next));
+    }}>
       {panes ? (
         <>
           <View style={side === "start" ? fixed : rest}>{start}</View>
