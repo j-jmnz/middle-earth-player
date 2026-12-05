@@ -1,4 +1,4 @@
-// Rules: rr.step-2-2, rr.resource-match, rr.unique-cards, rr.triggered-ability, rr.action-windows (data/rules/entries.json).
+// Rules: rr.step-2-2, rr.resource-match, mec109.the-fellowship-sphere, rr.unique-cards, rr.triggered-ability, rr.action-windows (data/rules/entries.json).
 //
 // Why a card in the hand does not glow, in one line for its preview: the engine's own refusal in the player's words, or that
 // its heroes cannot pay for it yet. Read only when the player taps a card a moment does not ask about; nothing here decides
@@ -18,6 +18,18 @@ import type { Sheet } from "./sheet-types.ts";
 const SPHERE_WORD: Readonly<Record<string, string>> = { leadership: "Leadership", tactics: "Tactics", spirit: "Spirit", lore: "Lore", fellowship: "Fellowship", baggins: "Baggins", neutral: "Neutral" };
 // The plural a card type is named by in the planning-phase refusals.
 const PLANNING_PLAYED: Readonly<Record<string, string>> = { ally: "Allies", attachment: "Attachments", treasure: "Treasures" };
+
+// A Fellowship-sphere card is paid only by a Fellowship hero, and such a hero is used only in the saga scenarios
+// (mec109.the-fellowship-sphere), where the first player always has one. With none at the table the card can never be paid
+// for in this game, so the note says why instead of only that no hero matches (a saga deck dealt in another scenario).
+const FELLOWSHIP_OUTSIDE_SAGA = "Only a Fellowship hero can pay for it. Fellowship heroes play only in the Lord of the Rings saga scenarios.";
+
+function fellowshipHeroInPlay(game: ScenarioState, ctx: ReduceContext): boolean {
+  return game.seats.some((seat) => seat.heroes.some((id) => {
+    const hero = game.cards[id];
+    return hero != null && printedOf(ctx.cards, hero.code).sphere === "fellowship";
+  }));
+}
 
 /** Why the hand card cannot be played now, or null when it can (or is not in the hand). */
 export function whyNotPlayable(game: ScenarioState, ctx: ReduceContext, cardId: string, cardName: (id: string) => string): string | null {
@@ -44,7 +56,7 @@ export function whyNotPlayable(game: ScenarioState, ctx: ReduceContext, cardId: 
       case "A second copy of that unique card cannot enter play":
         return `${cardName(cardId)} is unique and a copy is already in play.`;
       case "No hero matches that card's sphere":
-        return `No ${sphere} hero is in play to pay for it.`;
+        return printed.sphere === "fellowship" && !fellowshipHeroInPlay(game, ctx) ? FELLOWSHIP_OUTSIDE_SAGA : `No ${sphere} hero is in play to pay for it.`;
       case "That card cannot be played":
         return printed.type === "event" ? "It is played as a Response, when its moment comes." : "It cannot be played.";
       case "That card is not in hand":
