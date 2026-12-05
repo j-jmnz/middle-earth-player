@@ -55,6 +55,10 @@ export type TableState = {
   // The combat spotlight of the moment in `shown`: the attacks it resolved, and whether the canvas is still playing them
   // (spotlight/gate.ts). The banner, the settle after a new moment and the card motions wait for it; it holds no rule.
   spotlight: SpotlightGate;
+  // Whether an intent revealed cards that the canvas has not finished showing, one after the other (motion/reveal.ts). The last move's line
+  // and the Quest advance screen wait for it (motion/reveal-hold.ts). An accepted intent with a `reveal` step sets it; the canvas clears it
+  // when the run ends, a touch finishes it or the state shows none, and the reader table clears it at once. It holds no rule and gates no intent.
+  revealing: boolean;
   // The seat the player is peeking at in two-handed play (peek.ts), or null: UI-only, never the engine's and never in the save. It is
   // null when the table opens and returns to null with every new state (a new moment, so also a new sheet key or acting seat).
   viewedSeat: number | null;
@@ -87,6 +91,8 @@ export type TableActions = {
   endSpotlight: (how?: "done" | "skipped", seq?: number) => void;
   // The last attack of the spotlight has begun to go back.
   leaveSpotlight: (seq?: number) => void;
+  // The table shows the revealed cards in turn (`true`, the canvas as its clock starts), or has finished or shows none.
+  setRevealing: (on: boolean) => void;
 };
 
 export type TableStore = StoreApi<TableState & TableActions>;
@@ -170,9 +176,13 @@ export function createTableStore(input: TableInput): TableStore {
     history: input.history ?? [],
     destroyedHeroes: input.destroyedHeroes ?? new Set(),
     spotlight: NO_SPOTLIGHT,
+    revealing: false,
     viewedSeat: null,
     rowFolds: NO_ROW_FOLDS,
     resumed: (input.roundSteps?.length ?? 0) > 0 || (input.history?.length ?? 0) > 0,
+    setRevealing: (on) => {
+      if (get().revealing !== on) set({ revealing: on });
+    },
     setRowFolds: (folds) => {
       const now = get().rowFolds;
       const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, at) => id === b[at]);
@@ -204,6 +214,8 @@ export function createTableStore(input: TableInput): TableStore {
         // The attacks this moment resolved play on the canvas before its banner; a pass that shows nothing, or a moment with no attacks
         // while the last one's still wait to play, leaves the last gate be (gate.ts, nextGate).
         spotlight: shows ? nextGate(get().spotlight, moment.seq, clashesOf(before, result.state, steps, ctx.cards), before, result.state) : get().spotlight,
+        // The moments the table answers after it in the same tap leave it be.
+        revealing: get().revealing || steps.some((step) => step.kind === "reveal"),
       });
       input.onCommit?.(intent, result.state);
       return true;
@@ -222,6 +234,7 @@ export function createTableStore(input: TableInput): TableStore {
         shown: undone,
         // Undo takes the attack back: nothing is replayed, and one still playing ends.
         spotlight: endGate(get().spotlight, "skipped"),
+        revealing: false,
       });
       input.onUndo?.(last.before, game);
       return true;

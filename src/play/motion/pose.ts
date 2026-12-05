@@ -36,8 +36,11 @@ export function poseAt(m: Motion, now: number, k: number): Pose {
   "worklet";
   const t = now - m.delay * k;
   const startScale = m.scale;
-  // Waiting its turn (a drawn card behind the one before it): not there yet.
-  if (t < 0) return { dx: m.dx, dy: m.dy, scale: startScale, rot: m.fromRot, opacity: 0, flipX: 1, back: m.flip };
+  // Waiting its turn: a card that is new on the table (a drawn card behind the one before it, a revealed card whose large copy is still
+  // shown) is not there yet; one that was on the table stays as it was until the revealed card that moves it has had its turn.
+  if (t < 0) return { dx: m.dx, dy: m.dy, scale: startScale, rot: m.fromRot, opacity: m.fromOpacity < 1 || m.land === "appear" ? 0 : 1, flipX: 1, back: m.flip };
+  // A revealed card stands in its slot from the moment its large copy arrives.
+  if (m.land === "appear") return { dx: 0, dy: 0, scale: 1, rot: m.toRot, opacity: 1, flipX: 1, back: false };
 
   if (m.land === "squash") {
     // A played card: lifts where it lies, glides to its slot, and lands squashed, springing back.
@@ -108,6 +111,9 @@ export type GhostPose = { dx: number; dy: number; scale: number; opacity: number
 /** The pose of a card that left, `now` ms after the state was drawn, as an offset from where it stood. */
 export function ghostPoseAt(g: Ghost, now: number, k: number): GhostPose {
   "worklet";
+  const wait = (g.delay ?? 0) * k;
+  if (now < wait) return { dx: 0, dy: 0, scale: 1, opacity: 1 };
+  now -= wait;
   const shake = g.leave === "shake" ? length(MOTION.shakeStep, k) * SHAPE.shakeCount : 0;
   if (now < shake) return { dx: shakeAt(now, k), dy: 0, scale: 1, opacity: 1 };
   const run = g.leave === "shake" ? length(MOTION.cardLeave, k) : length(MOTION.cardDepart, k);
@@ -121,6 +127,7 @@ export function ghostPoseAt(g: Ghost, now: number, k: number): GhostPose {
 /** How long a motion runs from the start of the state, unscaled, its wait included. */
 export function motionEnd(m: Motion): number {
   const wait = m.delay;
+  if (m.land === "appear") return wait;
   if (m.land === "squash") return wait + MOTION.lift.ms + MOTION.glide.ms + MOTION.land.ms;
   if (turnOnly(m)) return wait + MOTION.exhaust.ms;
   const arrive = MOTION.cardArrive.ms;
@@ -131,9 +138,9 @@ export function motionEnd(m: Motion): number {
   return wait + arrive;
 }
 
-/** How long a ghost runs, unscaled. */
+/** How long a ghost runs, unscaled, its wait included. */
 export function ghostEnd(g: Ghost): number {
-  return g.leave === "shake" ? MOTION.shakeStep.ms * SHAPE.shakeCount + MOTION.cardLeave.ms : MOTION.cardDepart.ms;
+  return (g.delay ?? 0) + (g.leave === "shake" ? MOTION.shakeStep.ms * SHAPE.shakeCount + MOTION.cardLeave.ms : MOTION.cardDepart.ms);
 }
 
 /** How long every motion of a state takes together, unscaled: the clock runs this long, then stops. */

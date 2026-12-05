@@ -10,6 +10,7 @@ import { AskInPlace } from "../kit/ask-in-place";
 import { CATALOG_VERSION } from "../../catalog/version";
 import { SettingRow } from "../../play/chrome/setting-row";
 import { CREDITS } from "../../play/chrome/settings-words";
+import { deviceUiScale } from "./device-scale";
 import { restoreDefaults, tableSettings, type TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
 import { CHECK_NOW_HINT, CHECK_NOW_LABEL, checksFor, manualLine, offerLinkLabel, offerOf, OFFER_LINK_HINT, offerTitle, releasedLine, updateStore } from "../../ui/update/offer";
@@ -82,7 +83,8 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
             testID: "app-settings-restore-confirm",
             accessibilityLabel: "Restore every setting to its default",
             onPress: () => {
-              tableSettings.getState().hydrate(restoreDefaults(tableSettings.getState().settings));
+              // The interface size goes back to the one this screen starts at (device-scale.ts): Small on a phone.
+              tableSettings.getState().hydrate({ ...restoreDefaults(tableSettings.getState().settings), uiScale: deviceUiScale() });
               setConfirming(false);
             },
           }}

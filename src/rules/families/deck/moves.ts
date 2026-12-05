@@ -13,15 +13,15 @@ import { releaseAttachments } from "../../core/keywords.ts";
 import { matchesPick } from "../../interpret/pick.ts";
 import { lastPicked, pickedList, putOnDeck, seatOf } from "../../interpret/player-verbs.ts";
 import { isPlayerType, printedOf } from "../../core/printed.ts";
-import { queueEvent } from "../../windows/queue.ts";
 import { announceAllyLeft } from "../../core/ally-left.ts";
 import { discardLockedFor } from "../angmar/lock.ts";
 import { heroLockedInDiscard } from "../nightmare/pick.ts";
 import { eventShuffleBarred } from "../mordor/event-shuffle.ts";
 import { announceTopDiscard } from "./pressure.ts";
+import { beginDeckDiscard, discardTopCard, discardsOneAtATime } from "./one-at-a-time.ts";
 import { markShort } from "../../interpret/effect-verbs.ts";
 import { shuffleIds } from "../../core/seed.ts";
-import type { CardInstance, EffectData, ScenarioState } from "../../core/state.ts";
+import type { CardInstance, DeckDiscard, EffectData, ScenarioState } from "../../core/state.ts";
 import { inPlay, updateCard, withSeat } from "../../core/state.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 import { moveCard } from "../../core/zones.ts";
@@ -162,21 +162,34 @@ export function shuffleHandIn(state: ScenarioState, focus: Focus, keepPicked = f
 }
 
 // DiscardFromDeck: the top cards of the actor's deck go to the discard pile, announced; they are the cards the effect looked
-// at, and `count` sets X to how many of them match and picks the first one that does.
+// at, and `count` sets X to how many of them match and picks the first one that does. While a card in the game hears a card
+// discarded from a deck, they go one card at a time and the count waits for the last (one-at-a-time.ts).
 export function discardFromDeck(state: ScenarioState, instruction: Verb<"DiscardFromDeck">, focus: Focus, ctx: ReduceContext, steps?: EngineStep[]): ScenarioState {
   const scope = frameScope(state, focus.seat, focus.sourceId);
   const amount = resolveAmount(state, instruction.amount, scope, ctx);
-  const floor = instruction.costAtLeast == null ? null : resolveAmount(state, instruction.costAtLeast, scope, ctx);
   let next = instruction.shuffle ? shuffleSeatDeck(state, focus.seat) : state;
   const top = (next.seats[focus.seat]?.deck ?? []).slice(0, Math.max(0, amount));
   if (instruction.announce === true && steps && top.length > 0) steps.push({ kind: "deckDiscard", seat: focus.seat, count: top.length, cause: currentCause(steps, UNATTRIBUTED) });
-  for (const id of top) next = queueEvent(moveCard(next, id, { zone: "discard", seat: focus.seat }), { trigger: "discardedFromDeck", seat: focus.seat, cardId: id });
-  next = announceTopDiscard(patchData(next, { looked: top, discardedFromDecks: [...(effectData(next)?.discardedFromDecks ?? []), ...top] }), focus.seat, top.length, ctx);
+  if (discardsOneAtATime(next, focus.seat, amount, focus.sourceId, ctx)) return beginDeckDiscard(next, focus.seat, amount, { under: next.stack.at(-1)?.id ?? null, finish: { instruction, sourceId: focus.sourceId, amount } });
+  for (let at = 0; at < top.length; at += 1) next = discardTopCard(next, focus.seat).state;
+  return finishDeckDiscard(next, { seat: focus.seat, left: 0, ids: top, finish: { instruction, sourceId: focus.sourceId, amount } }, ctx);
+}
+
+// The end of a DiscardFromDeck, with every card discarded: the cards are the ones the effect looked at, and the count is read.
+export function finishDeckDiscard(state: ScenarioState, pending: DeckDiscard, ctx: ReduceContext): ScenarioState {
+  const finish = pending.finish;
+  if (!finish) return state;
+  const { instruction, sourceId, amount } = finish;
+  // A card discarded twice (put back on the bottom of a deck the same discard then emptied) is one of "those cards" once.
+  const [seat, top] = [pending.seat, [...new Set(pending.ids)]];
+  const scope = frameScope(state, seat, sourceId);
+  const floor = instruction.costAtLeast == null ? null : resolveAmount(state, instruction.costAtLeast, scope, ctx);
+  let next = announceTopDiscard(patchData(state, { looked: top, discardedFromDecks: [...(effectData(state)?.discardedFromDecks ?? []), ...top] }), seat, top.length, ctx);
   // A deck of fewer cards than the discard names stops it short, so the text after "then" is not attempted (the `thenResolves` condition, rr.then).
   if (top.length < amount) next = markShort(next, ctx);
   const count = instruction.count;
   if (!count) return next;
-  const at = { seat: focus.seat, sourceId: focus.sourceId, counting: true, ...(scope.x != null ? { x: scope.x } : {}) };
+  const at = { seat, sourceId, counting: true, ...(scope.x != null ? { x: scope.x } : {}) };
   const matching = top.filter((id) => {
     const card = next.cards[id];
     if (!card || !matchesPick(next, id, count, at, ctx)) return false;

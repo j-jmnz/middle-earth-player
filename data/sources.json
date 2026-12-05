@@ -31840,6 +31840,23 @@
         }
       ]
     },
+    "rulings": {
+      "id": "rulings",
+      "site": "https://alongextendedparty.com/semi-official-errata-faq-1-10/",
+      "pin": {
+        "kind": "sha256",
+        "value": "333240c8f00b4965d2890b6535c5a6475e78d83e9ec5c5a69d88e7e56f19c8d1"
+      },
+      "fetchedAt": "2026-12-05T20:25:16.115Z",
+      "files": [
+        {
+          "path": "rulings/alep-faq.json",
+          "url": "https://alongextendedparty.com/semi-official-errata-faq-1-10/",
+          "sha256": "7a8b8f0b1d7499718e0307ef89b08ab98973ef4f1c0f3fa0b6e215a8b9ce9ba8",
+          "bytes": 506171
+        }
+      ]
+    },
     "scans": {
       "id": "scans",
       "site": "https://hallofbeorn.com",

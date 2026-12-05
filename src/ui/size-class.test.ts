@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { EXPANDED_MIN, MEDIUM_MIN, READABLE, WIDE, capWidth, columnsFor, gutter, isShortWindow, isTabletScreen, paneWidths, showsRail, sizeClass } from "./size-class.ts";
+import { EXPANDED_MIN, MEDIUM_MIN, READABLE, WIDE, capWidth, columnsFor, gutter, isShortWindow, isTabletScreen, measuredWidth, paneWidths, showsRail, sizeClass } from "./size-class.ts";
 
 describe("size class", () => {
   it("tells a tablet by its shorter side", () => {
@@ -119,5 +119,18 @@ describe("size class", () => {
     expect(columnsFor(1000, 166, 10)).toBe(5);
     expect(columnsFor(1000, 166, 10, 1.15)).toBe(4);
     expect(columnsFor(50, 300, 12)).toBe(1);
+  });
+});
+
+describe("measured width", () => {
+  it("takes each measured width", () => {
+    expect(measuredWidth(0, 1280)).toBe(1280);
+    expect(measuredWidth(1280, 844)).toBe(844);
+  });
+
+  // A screen under the one on top is hidden and reports 0: its panes stay mounted, so a pool keeps its filters (TwoPane).
+  it("keeps the last width when a hidden screen reports 0", () => {
+    expect(measuredWidth(1280, 0)).toBe(1280);
+    expect(measuredWidth(0, 0)).toBe(0);
   });
 });

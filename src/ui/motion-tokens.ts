@@ -3,7 +3,7 @@
 // (motion/curves.ts draws a curve from a name; src/ui/motion-run.ts hands the same names to Reanimated).
 //
 // Every duration passes through `motionScale(speed, reduced)`: 1 for Normal, 0.6 for Quick, 1.5 for Slow, 0 under reduced motion (then
-// everything snaps). Each token is at most 500 ms; the sweep, the spotlight's hold and its whole run (phase 24), and the lives
+// everything snaps). Each token is at most 500 ms; the sweep, a revealed card's hold, the spotlight's hold and its whole run (phase 24), and the lives
 // of its ash are the exceptions.
 // What is not motion stays out of the scale: a gate or a timer (the top bar's 400 ms measure fallback, the dock's second-tap
 // window, the look strip's hold, the 350 ms settle after a new moment) is not a token.
@@ -73,6 +73,12 @@ export const MOTION = {
   exhaust: spring(350, 0.6),
   shakeStep: tween(50, "linear"),
   cardLeave: tween(420, "inCubic"),
+  // A revealed encounter card's turn, large, over the table (docs/design-system-table.md, Motion, Reveal): it comes off its deck to the
+  // centre and turns over (show), stays there with its line (hold), goes to its place (place), and the next card waits a beat (gap).
+  revealShow: tween(380, "outCubic"),
+  revealHold: tween(1200, null),
+  revealPlace: tween(400, "inOutSine"),
+  revealGap: tween(120, null),
   // Tokens on cards.
   tokenPopRise: tween(80, "outCubic"),
   tokenPopSettle: spring(220, 0.5),
@@ -186,7 +192,7 @@ export const SPOTLIGHT_AGAIN_BEATS = ["spotlightSwap", "spotlightReadAgain", "sp
 export const SPOTLIGHT_AGAIN = 2350;
 
 /** The tokens that may pass 500 ms (a title sweep across the canvas, the combat spotlight's hold, its count and its whole run, phase 24, the life of its ash, and half of the splash ring's breath, which loops and holds nothing up). */
-export const LONG_TOKENS: readonly string[] = ["sweep", "spotlight", "spotlightHold", "spotlightCount", "spotlightAsh", "splashBreath"];
+export const LONG_TOKENS: readonly string[] = ["sweep", "revealHold", "spotlight", "spotlightHold", "spotlightCount", "spotlightAsh", "splashBreath"];
 
 /** The longest a token runs, apart from LONG_TOKENS. */
 export const MAX_TOKEN_MS = 500;
@@ -202,6 +208,12 @@ export const SHAPE = {
   squash: 0.96,
   // A revealed card pops to this.
   popScale: 1.12,
+  // A revealed card is shown this tall and at most this wide, as shares of the table's height and width, its centre this far down the
+  // table; the table under it carries a night veil of this opacity.
+  revealHeight: 0.6,
+  revealWidth: 0.42,
+  revealCentre: 0.44,
+  revealVeil: 0.4,
   // A destroyed or discarded card shakes this many times, this far.
   shakeCount: 3,
   shakeAmplitude: 4,

@@ -22,6 +22,8 @@ import { gameReads } from "../core/game-reads.ts";
 import { playSweep } from "../families/play/sweep.ts";
 import { syncDire } from "../families/black-gate/dire.ts";
 import { afterPaying } from "../families/deck/play.ts";
+import { continueDeckDiscard } from "../families/deck/one-at-a-time.ts";
+import { finishDeckDiscard } from "../families/deck/moves.ts";
 import { doRefresh } from "./refresh.ts";
 import { askReadyPayments } from "../families/attachments/ready.ts";
 import { engagementStep, engageEnemy, optionalEnemies } from "../quest/quest.ts";
@@ -74,6 +76,14 @@ export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineSt
       const asking = openResolution(current, ctx);
       if (asking !== current) {
         current = asking;
+        continue;
+      }
+    }
+    // A discard from the top of a deck that goes one card at a time discards its next card once the card before it is answered.
+    if (current.deckDiscard && !current.lost && !current.stageCleared && !current.failure) {
+      const discarded = continueDeckDiscard(current, ctx, (state, pending) => finishDeckDiscard(state, pending, ctx));
+      if (discarded !== current) {
+        current = discarded;
         continue;
       }
     }

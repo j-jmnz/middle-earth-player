@@ -17,12 +17,14 @@ import { runScript, type Log } from "../log.ts";
 // No rule is disabled: every rule axe runs applies to react-native-web's output, which is plain HTML.
 //
 // Findings still open, as the most elements one screen may show (the larger of its light and dark counts). A count above it fails the run, and so
-// does a count below it, so the number is lowered as a screen is fixed. Label in Name (WCAG 2.5.3): each remaining element's accessible name starts
-// with its visible words ("Scenario 1, A Shadow of the Past, 3 quest stages", "Threat 20, P1, acting"), but axe joins the visible text of sibling
-// blocks with no space on react-native-web ("1A Shadow of the Past3 quest stages", "20P1") and finds no such run in the name. They are axe's text
-// join on react-native-web's output, not wording; VoiceOver and TalkBack read the names as written.
+// does a count below it, so the number is lowered as a screen is fixed. Label in Name (WCAG 2.5.3): each remaining element's accessible name holds
+// its visible words in order ("Scenario 1, A Shadow of the Past, 3 quest stages", "New playthrough of Mirkwood Paths, 5 scenarios", "Threat 20, P1,
+// acting"), but axe joins the visible text of sibling blocks with no space on react-native-web ("1A Shadow of the Past3 quest stages", "Mirkwood
+// Paths5 scenarios", "20P1") and finds no such run in the name. They are axe's text join on react-native-web's output, not wording; VoiceOver and
+// TalkBack read the names as written. Axe counts only the rows in view, and the counts are those of a phone's screen at its first interface size,
+// Small (src/screens/settings/default-scale.ts), which shows more rows than Medium did.
 const OPEN: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  "label-content-name-mismatch": { Scenarios: 6, History: 1, Decks: 2 },
+  "label-content-name-mismatch": { Campaigns: 2, Scenarios: 7, History: 1, Decks: 2 },
 };
 
 // Only these fail the run; minor and moderate findings are listed.

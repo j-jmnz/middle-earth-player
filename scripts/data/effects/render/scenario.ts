@@ -16,6 +16,7 @@ import { keyOf, lineId, loadLedger } from "../../printed/ledger.ts";
 import { withPool } from "../../printed/pool.ts";
 import { authoredRelOfScenario } from "../authored-paths.ts";
 import { segmentsOf } from "../generate.ts";
+import { rulingLines, type Ruling } from "../../rulings/store.ts";
 import { renderCard } from "./cards.ts";
 import type { Tally } from "./kit.ts";
 
@@ -24,6 +25,8 @@ export type RenderEnv = {
   byCode: ReadonlyMap<string, Card>;
   ledger: ReturnType<typeof withPool>;
   inertIds: ReadonlySet<string>;
+  // The designer rulings that name each card (scripts/data/rulings/store.ts), printed under the card when set: `--checks` and `--rulings`.
+  rulings?: ReadonlyMap<string, readonly Ruling[]>;
 };
 
 export const NIGHTMARE_HEADING = "=== Nightmare deck (the cards the scenario's Nightmare deck adds) ===";
@@ -90,7 +93,8 @@ export function renderCodes(env: RenderEnv, codes: readonly string[], piles: Rea
     const rendered = renderCard(card, segmentsOf(card, env.ledger), EFFECTS, env.inertIds, { nameOf: (named: string) => env.byCode.get(named)?.name, ...(rawLines.length > 0 ? { rawLines } : {}), ...(piles.has(code) ? { pile: piles.get(code) } : {}), ...(perPlayer.has(code) ? { perPlayer: perPlayer.get(code) } : {}), ...(finalStageCodes().has(code) ? { finalStage: true } : {}), ...(checks ? { checks: true } : {}) });
     total.template += rendered.tally.template;
     total.json += rendered.tally.json;
-    sections.push(rendered.text);
+    const rulings = rulingLines(env.rulings?.get(code) ?? []);
+    sections.push(rulings.length > 0 ? `${rendered.text.trimEnd()}\n\n${rulings.join("\n")}` : rendered.text);
   }
   return { text: `${sections.join("\n\n")}\n\n(rendered pieces: ${total.template} by template, ${total.json} as JSON)\n`, tally: total };
 }

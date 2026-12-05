@@ -2,12 +2,16 @@
 // that cannot be read neither stops the app nor swallows the next change.
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import migrations from "../../../drizzle/migrations";
 import { DEFAULT_SETTINGS, restoreDefaults, tableSettings } from "../../ui/table-settings";
 import { bindTableSettings } from "../settings/store";
 import { bindCollection, collectionStore, readCollection } from "./store";
+
+// react-native does not load in Node. The settings store reads the screen from it for a profile with no stored interface size (settings/device-scale.ts):
+// a computer's here, as in store.canvaskit.test.ts, so every file of a worker gives the same one.
+vi.mock("react-native", () => ({ Dimensions: { get: () => ({ width: 1920, height: 1080 }) } }));
 
 function openUser() {
   const sqlite = new Database(":memory:");

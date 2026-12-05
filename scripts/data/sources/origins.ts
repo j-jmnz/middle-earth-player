@@ -6,7 +6,7 @@ import type { SourceRecord } from "./fetch.ts";
 export const FAN_MADE_PUBLISHERS = {
   // User statement, 2026-11-23: A Long-extended Party gave written permission for this app, no commercial use. No ALeP card, scenario or picture is in
   // the repository yet; the entry exists so that later content has its licence. The Semi-official Errata & FAQ page that data/printed cites is a place
-  // official rulings were read, not a content source.
+  // official rulings were read, not a content source (sources/rulings.ts indexes it by card).
   alep: {
     name: "A Long-extended Party",
     licence: "written permission from the publisher for this app, no commercial use",

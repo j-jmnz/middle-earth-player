@@ -46,4 +46,15 @@ The engine or the record does not do what the line prints. The writer does not f
 - A fix run never works in a tree beside test writers, and a commit holds only files that pass on the committed code: a test file committed while another agent's engine change is uncommitted breaks CI.
 - On a machine with four cores: four test writers at one time, one fix run alone, one full suite at a time. A soak uses every core, so nothing else runs beside it.
 - The main session commits each writer's batch when its report arrives and its files pass. A report is a claim: run the files.
-- Research the open points in one batch at the end, by an agent that changes no file. The designer's collected answers are the quickest official source after the FAQ in `data/rules/`; cite the item and its URL.
+- Research the open points in one batch at the end, by an agent that changes no file. The designer's collected answers are the quickest official source after the FAQ in `data/rules/`, and are indexed by card (`pnpm data query "select id, date, text from rulings where code = '<code>'"`); read the whole item, and cite it with its URL.
+
+## Rulings ledger
+
+Each item of the rulings index (`data/rulings/index.json`) that names a card with an effect record is read against the game once, and the reading is a row of `data/rulings/readings.json`. `scripts/data/rulings/readings.test.ts` holds it.
+
+- Read the item whole, question and answer (`pnpm effects render <codes> --rulings`; `pnpm data query "select id, code from rulings where reading is null and code = '<code>'"` lists a card's unread items). Play the ruled case with the scene kit.
+- The game agrees: the row is `{ "id", "sha256", "status": "agrees", "test" }`, where `test` is the test file that plays the ruled case and names the item's number beside it, and `sha256` is the item's in the index. A reading with no test is not a row.
+- The game does not agree: it is a fault (A fault, above). Fix it in the same pull request, with the reading in the scenario's file as `.claude/rules/authority.md` (Open points) says, then add the `agrees` row.
+- No test can hold it (a ruling a later item replaced, a card the game does not build, a point of table play the app has no part in): `"status": "not-applicable"` with its `reason`. A ruling that goes against the printed card or a span that wins over it is not applicable, and the reason names the card line or the span.
+- `data/rulings/backlog.json` lists the items not read yet. Delete an id from it when its row is written; never add one (the test compares the list with the merge base with `origin/main`). An item that a new card's records or a new `pnpm data sync rulings` brings is read in the pull request that brings it: the test stays red from the commit that writes the records until the row is written, which for a scenario is its Tests step.
+- An item whose text changed on the page fails the test by its `sha256`: read it again.

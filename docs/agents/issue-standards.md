@@ -22,6 +22,7 @@ Every agent that works on a GitHub issue follows these, in this order (user inst
 ## Find the cause
 
 - Reproduce the fault before the fix: `pnpm browser shot` or `pnpm browser run` for a screen, `pnpm game show` for a rule or a card, or a test that fails. When the web build cannot show it (a phone-only fault), find the cause in the code and say in the comment and the pull request that no phone checked it.
+- For a rule or a card, read the designer rulings that name each card the fix touches before the cause comment: `pnpm effects render <codes> --rulings`, or `pnpm data query "select id, date, text from rulings where code = '<code>'"`. Read each item whole, question and answer: the reading is what the full answer says, not its first sentence. The cause comment cites the item, or says that no ruling names the card. An item the fix reads gets its row in the rulings ledger (`docs/agents/card-audit.md`, Rulings ledger). A ruling that names no card is found by its words (`where text like '%<words>%'`); the text is a cache, so run `pnpm data sync rulings` when the query warns that it has none.
 - The fix comes with a test that fails without it, where a test can hold it (`.github/PULL_REQUEST_TEMPLATE.md`, Checks).
 
 ## Progress comments

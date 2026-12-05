@@ -1,6 +1,6 @@
 // A category's page of Settings on the web and the desktop: the phone's page.tsx (metro.config.js serves this file in its place on the web platform only, and it imports
-// the phone's by its own name), with two additions kept in the desktop settings (src/ui/web/key-prefs.ts): the Fit the table to the window row at the foot of Look (src/ui/web/table-fit.ts), on every web
-// client, and a Keyboard section at the foot of Playing, unless the web app's main pointer is a finger: Keyboard shortcuts, Key labels and the list of the table's keys (play/chrome/web/shortcut-list.tsx;
+// the phone's by its own name), with these additions: at the foot of Look, Full screen in the desktop app (web/full-screen-row.tsx) and the Fit the table
+// to the window row (src/ui/web/table-fit.ts, kept in the desktop settings, src/ui/web/key-prefs.ts) on every web client, and a Keyboard section at the foot of Playing, unless the web app's main pointer is a finger: Keyboard shortcuts, Key labels and the list of the table's keys (play/chrome/web/shortcut-list.tsx;
 // docs/design-system-table.md, Pointer and keys). The phone has no keys to set (web/page-extras.ts says which category gets which).
 import type { ComponentProps } from "react";
 import { View } from "react-native";
@@ -13,6 +13,7 @@ import { keyPrefs, type KeyPrefs } from "../../ui/web/key-prefs";
 import { SettingSwitch } from "../../ui/setting-switch";
 import { useUiScale } from "../../ui/ui-scale";
 import { CategoryPage as PhoneCategoryPage } from "./page.tsx";
+import { FULL_SCREEN, FullScreenRow } from "./web/full-screen-row";
 import { pageExtra } from "./web/page-extras";
 
 export const SHORTCUTS_LINE = "Space presses the main button. 1 to 9 press the other buttons. The arrows and Enter play from the hand. Z undoes and ? shows the list. When off, only Escape and Ctrl+Z or Cmd+Z work.";
@@ -54,6 +55,7 @@ export function CategoryPage(props: ComponentProps<typeof PhoneCategoryPage>) {
   return (
     <View>
       <PhoneCategoryPage {...props} />
+      {extra === "fit" && FULL_SCREEN ? <FullScreenRow /> : null}
       {extra === "fit" ? <FitRow /> : <KeyboardSection />}
     </View>
   );

@@ -42,9 +42,11 @@ export function useTableFonts(scale = 1, plain = false): Fonts {
   const systemNames = useMemo(() => matchFont({ fontFamily: family, fontSize: 11 * scale }), [family, scale]);
   const systemSmall = useMemo(() => matchFont({ fontFamily: family, fontSize: 10 * scale, fontWeight: "bold" }), [family, scale]);
   const systemBadge = useMemo(() => matchFont({ fontFamily: family, fontSize: 11 * scale, fontWeight: "bold" }), [family, scale]);
+  const systemLabel = useMemo(() => matchFont({ fontFamily: family, fontSize: 14 * scale }), [family, scale]);
   const names = useSharedFont(BARLOW, 12 * scale);
+  const label = useSharedFont(BARLOW, 15 * scale);
   const small = useSharedFont(BARLOW_BOLD, 11 * scale);
   const badge = useSharedFont(BARLOW_BOLD, 12 * scale);
   const marcellus = useSharedFont(titleFile(plain), 12 * scale);
-  return { names: names ?? systemNames, numbers: marcellus ?? systemNames, small: small ?? systemSmall, badge: badge ?? systemBadge };
+  return { names: names ?? systemNames, numbers: marcellus ?? systemNames, small: small ?? systemSmall, badge: badge ?? systemBadge, label: label ?? systemLabel };
 }

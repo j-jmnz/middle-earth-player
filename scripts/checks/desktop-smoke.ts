@@ -1,10 +1,11 @@
 // `pnpm desktop smoke`: the desktop app launched through Playwright's `_electron` and checked end to end (docs/architecture.md, Desktop). It exports the web build with the
 // e2e seed (EXPO_PUBLIC_E2E_SEED=1, so the fixture route writes saves) and EXPO_PUBLIC_DESKTOP=1 into desktop/build/web-e2e, bundles the shell, and opens the app on a fresh
 // profile. Each check prints ok, FAIL with its message, or skipped; the run fails if any failed:
-//   - the page is cross-origin isolated (expo-sqlite's synchronous calls need SharedArrayBuffer), and the preload exposes only the accessibility flag;
+//   - the page is cross-origin isolated (expo-sqlite's synchronous calls need SharedArrayBuffer), and the preload exposes only the accessibility flag and the window's full screen;
 //   - /e2e/duo seeds a save and /table/save-e2e-duo draws the table on a canvas (a pixel read of a screenshot, not the reader table);
 //   - a card picture loads from the bundle, and a booklet page renders (skipped when the export carries no pictures or no booklets: the release job packs them);
 //   - a Blob download (the Settings backup) is offered through a save dialog with its name;
+//   - the page puts the window in full screen (Settings, Look), and hears the window leave it by the shell's own means (F11, the menu);
 //   - no request left app:// but a packed release build's update check (every request the window made is counted), no CSP violation or page error came up, and then a navigation away and a request to another host are refused;
 //   - after closing and opening the app again on the same profile, the campaign list still shows the seeded save.
 // Flags (scripts/desktop/smoke-args.ts): --skip-build reuses the last export and bundle; --app <path> launches a packed app (an installer's unpacked app or an AppImage)
@@ -98,7 +99,7 @@ async function isolation(session: Session): Promise<string> {
   assert(await page.evaluate(() => crossOriginIsolated), "crossOriginIsolated is false: expo-sqlite's synchronous calls would not work");
   assert(await page.evaluate(() => isSecureContext), "the page is not a secure context (crypto.subtle and OPFS need one)");
   const api = await page.evaluate((name) => Object.keys((window as unknown as Record<string, object>)[name] ?? {}).sort(), DESKTOP_API);
-  assert(api.join() === "accessibilitySupportEnabled,onAccessibilitySupportChanged", `the preload exposes ${api.join() || "nothing"}`);
+  assert(api.join() === "accessibilitySupportEnabled,fullScreen,onAccessibilitySupportChanged,onFullScreenChanged,setFullScreen", `the preload exposes ${api.join() || "nothing"}`);
   // The bundle defines a `process` of its own (process.env), so the sign of Node is its version and `require`.
   const node = await page.evaluate(() => [typeof require, typeof module, String((globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node)].join());
   assert(node === "undefined,undefined,undefined", `Node is visible to the page (${node})`);
@@ -183,6 +184,21 @@ async function refusals(session: Session): Promise<string> {
   await page.waitForTimeout(800);
   assert(page.url().startsWith(`${APP_ORIGIN}/`), `the window navigated to ${page.url()}`);
   return "a fetch and a navigation to another site were refused";
+}
+
+// Settings, Look's Full screen switch through the preload: the page's request reaches the window, and a change the page did not ask for (F11, the View menu) reaches the page.
+async function fullScreen(session: Session): Promise<string> {
+  const { app, page } = session;
+  if (app === null) throw new Error("no main process to ask");
+  const windowOn = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.isFullScreen() ?? false);
+  const pageOn = () => page.evaluate((name) => (window as unknown as Record<string, { fullScreen: () => boolean }>)[name]?.fullScreen() ?? false, DESKTOP_API);
+  assert(!(await windowOn()) && !(await pageOn()), "the window opened in full screen");
+  await page.evaluate((name) => (window as unknown as Record<string, { setFullScreen: (on: boolean) => void }>)[name]?.setFullScreen(true), DESKTOP_API);
+  await page.waitForFunction((name) => (window as unknown as Record<string, { fullScreen: () => boolean }>)[name]?.fullScreen() === true, DESKTOP_API, { timeout: 10_000 });
+  assert(await windowOn(), "the page heard full screen, but the window is not in it");
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setFullScreen(false));
+  await page.waitForFunction((name) => (window as unknown as Record<string, { fullScreen: () => boolean }>)[name]?.fullScreen() === false, DESKTOP_API, { timeout: 10_000 });
+  return "on from the page, off from the shell, and the page heard both";
 }
 
 // The Settings backup is a Blob download (`<a download>`): the shell must turn it into a save dialog offering the file's name, not save it unasked. The listener cancels the
@@ -290,6 +306,8 @@ async function main(log: Log): Promise<void> {
     });
     if (packed === null) await check(results, log, "a Blob download opens a save dialog", () => download(first));
     else skip(results, log, "a Blob download opens a save dialog", "the packed app has no main process to listen on; the checkout's run covers it");
+    if (packed === null) await check(results, log, "full screen from the page", () => fullScreen(first));
+    else skip(results, log, "full screen from the page", "the packed app has no main process to ask; the checkout's run covers it");
     await check(results, log, "refuses what is not the app", () => refusals(first));
     await first.close();
     session = null;

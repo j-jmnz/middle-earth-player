@@ -18,7 +18,7 @@ import { printedOf, type Sphere } from "../core/printed.ts";
 import type { CardInstance, GameEvent, ScenarioState } from "../core/state.ts";
 import { flagged, inPlay, livingSeats, updateCard } from "../core/state.ts";
 import { moveCard } from "../core/zones.ts";
-import { queueEvent } from "../windows/queue.ts";
+import { beginDeckDiscard, discardTopCard, discardsOneAtATime } from "../families/deck/one-at-a-time.ts";
 import { exhaustAnnounced } from "../windows/exhaust.ts";
 import { announceTopDiscard } from "../families/deck/pressure.ts";
 import { currentCause, effectCause } from "../core/cause.ts";
@@ -249,8 +249,13 @@ export function payUsage(
       case "discardDeckTop": {
         // Each card is announced ("After ~ is discarded from your deck", families/deck/moves.ts).
         // The deck is the one being paid from (`next`), read before the cards move.
+        // While a card in the game hears a card discarded from a deck, they go one card at a time (families/deck/one-at-a-time.ts).
+        if (discardsOneAtATime(next, seat, cost.amount, sourceId, ctx)) {
+          next = beginDeckDiscard(next, seat, cost.amount, {});
+          break;
+        }
         const top = (next.seats[seat]?.deck ?? []).slice(0, cost.amount);
-        for (const id of top) next = queueEvent(moveCard(next, id, { zone: "discard", seat }), { trigger: "discardedFromDeck", seat, cardId: id });
+        for (let at = 0; at < top.length; at += 1) next = discardTopCard(next, seat).state;
         next = announceTopDiscard(next, seat, top.length, ctx);
         break;
       }

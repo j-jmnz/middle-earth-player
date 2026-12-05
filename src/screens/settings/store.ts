@@ -3,6 +3,8 @@
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
+import { hasStoredScale, screenUiScale, type ScreenSize } from "./default-scale";
+import { deviceScreen } from "./device-scale";
 import { parseSettings, tableSettings, type TableSettings } from "../../ui/table-settings";
 import { settings, type StoredJson } from "../data/user-schema";
 
@@ -10,10 +12,16 @@ type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
 const TABLE_KEY = "table";
 
-/** The stored table settings, defaulted where a key is missing or the row is absent. */
-export function readTableSettings<TRun>(user: Db<TRun>): TableSettings {
+/**
+ * The stored table settings, defaulted where a key is missing or the row is absent. A profile that has stored no interface size starts at the one the
+ * `screen` suits (default-scale.ts: Small on a phone, Medium on any other); the next change of any setting stores it. The screen is this device's
+ * (device-scale.ts) unless a test passes another.
+ */
+export function readTableSettings<TRun>(user: Db<TRun>, screen: ScreenSize = deviceScreen()): TableSettings {
   const row = user.select({ value: settings.value }).from(settings).where(eq(settings.key, TABLE_KEY)).get();
-  return parseSettings(row?.value ?? null);
+  const read = parseSettings(row?.value ?? null);
+  if (hasStoredScale(row?.value ?? null)) return read;
+  return { ...read, uiScale: screenUiScale(screen.width, screen.height) };
 }
 
 export function writeTableSettings<TRun>(user: Db<TRun>, value: TableSettings): void {
@@ -26,9 +34,9 @@ export function writeTableSettings<TRun>(user: Db<TRun>, value: TableSettings): 
  * cannot be read leaves the defaults in place and is still written over by the next change, so a change is never lost
  * quietly; `warn` hears each failure.
  */
-export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) => void): () => void {
+export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) => void, screen: ScreenSize = deviceScreen()): () => void {
   try {
-    tableSettings.getState().hydrate(readTableSettings(user));
+    tableSettings.getState().hydrate(readTableSettings(user, screen));
   } catch (error: unknown) {
     warn(`Table settings did not load (${error instanceof Error ? error.message : "unknown error"}); the defaults are used and the next change is saved over them`);
   }

@@ -5,7 +5,7 @@ import { createTableStore } from "../store/store.ts";
 import { UpdateLog } from "./update-log.ts";
 
 // Which update of the store moved a layout (phase 26): each is used once, by the first layout after it.
-const { state, ctx } = twoHanded();
+const { state, ctx, staging } = twoHanded();
 
 function logged() {
   const store = createTableStore({ ctx, game: state });
@@ -62,5 +62,22 @@ describe("UpdateLog", () => {
     expect(update?.prev).toBe(state);
     expect(update?.next).not.toBe(state);
     expect(store.getState().viewedSeat).toBeNull();
+  });
+
+  it("keeps the cards the intents revealed since the last layout, in order, and an Undo drops them", () => {
+    const log = new UpdateLog(state);
+    const moved = { ...state };
+    const revealed = (cardId: string) => ({ kind: "sent" as const, before: state, after: moved, steps: [{ kind: "reveal" as const, seat: 0, cardId, cause: { rule: "mec109.saga-staging-rules" } }] });
+    const first = { game: moved, viewedSeat: null, moment: revealed(staging[0] ?? "") };
+    log.note(first, { game: state, viewedSeat: null, moment: null });
+    // The table answers a window in the same tap: the reveal is still told to the layout that follows.
+    const second = { game: { ...moved }, viewedSeat: null, moment: { kind: "sent" as const, before: moved, after: moved, steps: [] } };
+    log.note(second, first);
+    expect(log.reveals().map((reveal) => reveal.cardId)).toEqual([staging[0]]);
+    log.consume();
+    expect(log.reveals()).toEqual([]);
+    log.note(first, { game: state, viewedSeat: null, moment: null });
+    log.note({ game: state, viewedSeat: null, moment: { kind: "undone" as const, after: state, steps: [] } }, first);
+    expect(log.reveals()).toEqual([]);
   });
 });

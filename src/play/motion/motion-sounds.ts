@@ -47,7 +47,9 @@ export function motionCues(motions: ReadonlyMap<string, Motion>, ghosts: readonl
     const cue = cueOf(byId.get(id), motion, !was.has(id));
     if (cue) cues.push(cue);
   }
-  if (!killed && ghosts.some((ghost) => ghost.leave === "shake")) cues.push({ at: 0, slot: "card.discard" });
+  // The first card to shake away, when it starts: one that waits for a revealed card (motion/reveal.ts) sounds as it goes, not before.
+  const shaken = ghosts.filter((ghost) => ghost.leave === "shake");
+  if (!killed && shaken.length > 0) cues.push({ at: Math.min(...shaken.map((ghost) => ghost.delay ?? 0)), slot: "card.discard" });
   return firstOfEach(cues);
 }
 
