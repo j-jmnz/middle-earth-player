@@ -51,6 +51,9 @@ export type CardRow = {
   text: string | null;
   errata: string | null;
   imagesrc: string | null;
+  // Side B's picture to download and its own title, where it has them (card-back.ts).
+  backImagesrc: string | null;
+  backName: string | null;
 };
 
 /** The catalog's row for a card, or undefined when the catalog lacks it. */
@@ -79,6 +82,8 @@ export function useCardRow(code: string | null): CardRow | undefined {
         text: cards.text,
         errata: cards.errata,
         imagesrc: cards.imagesrc,
+        backImagesrc: cards.backImagesrc,
+        backName: cards.backName,
       })
       .from(cards)
       .where(eq(cards.code, code))
@@ -204,9 +209,12 @@ export function CardName({ row, size = 28 }: { row: CardRow; size?: number }) {
   );
 }
 
-/** The row of stats and the card's text, with the lines no effect record reads and what the card still does without them. */
-export function CardFacts({ row }: { row: CardRow }) {
-  const unapplied: NotApplied | null = notApplied(row.code, row.typeCode, row.errata ?? row.text);
+/**
+ * The row of stats and the card's text, with the lines no effect record reads and what the card still does without them. `noteUnapplied`
+ * false leaves that note out: the card screen's side B, whose lines are not the ones the note reads.
+ */
+export function CardFacts({ row, noteUnapplied = true }: { row: CardRow; noteUnapplied?: boolean }) {
+  const unapplied: NotApplied | null = noteUnapplied ? notApplied(row.code, row.typeCode, row.errata ?? row.text) : null;
   const cost = costOrThreat(row);
   const stats: { label: string; value: string; icon: IconName }[] = [
     ...(cost ? [{ label: cost.label, value: cost.value, icon: cost.label === "Cost" ? ("cost" as const) : ("threat" as const) }] : []),

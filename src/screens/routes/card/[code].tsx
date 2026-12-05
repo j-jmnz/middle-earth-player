@@ -7,9 +7,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { BodyText, Chip, Eyebrow, NavBar, Screen, ScreenScroll, ScreenTitle, TwoPane } from "../../kit/chrome";
+import { BodyText, Chip, Eyebrow, NavBar, Screen, ScreenScroll, ScreenTitle, Segmented, TwoPane } from "../../kit/chrome";
 import { CardFacts, CardName, CardPicture, DeckUse, useCardPicture, useCardRow } from "../../pool/card-detail";
 import { useListPreview } from "../../pool/list-preview";
+import { hasSideB, sideBText } from "../../pool/card-back";
 import { pictureMaxWidth, type PicturePane } from "../../pool/card-picture";
 import { DECORATIVE_ALT } from "../../../ui/decorative";
 import { cachePolicyFor } from "../../../ui/image-cache";
@@ -22,6 +23,10 @@ import { useArtGround } from "../../art/art";
 import { goBack } from "../../nav/go-back";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
+
+// A two-sided card's switch (issue #414): side A, the card as it is listed, or side B.
+const SIDES = ["A", "B"] as const;
+const SIDE_WORDS = { A: "Side A", B: "Side B" } as const;
 
 function clampPan(value: number, size: number, nextScale: number): number {
   "worklet";
@@ -101,9 +106,14 @@ export default function CardScreen() {
   // Expanded: the picture has a pane of its own, measured, and is sized by its height.
   const [pane, setPane] = useState<PicturePane | null>(null);
   const row = useCardRow(code);
-  // A tap on the picture opens it large, as a long press does in a list; Details is left out, since this is the card's screen.
+  // A two-sided card (a quest stage, a campaign card, a contract: card-back.ts) shows one side at a time, side A first; side B has its own
+  // picture (`<code>.B`), its title where it prints one, and its own lines.
+  const [side, setSide] = useState<(typeof SIDES)[number]>("A");
+  const twoSided = row != null && hasSideB(row);
+  const back = twoSided && side === "B";
+  // A tap on the picture opens it large, as a long press does in a list, with side B in its strip; Details is left out, since this is the card's screen.
   const preview = useListPreview({ details: false });
-  const { preview: previewSource, intrinsic } = useCardPicture(code, row?.imagesrc ?? null);
+  const { preview: previewSource, intrinsic } = useCardPicture(code && back ? `${code}.B` : code, (back ? row?.backImagesrc : row?.imagesrc) ?? null);
   // A quest card is printed sideways.
   const maxWidth = pictureMaxWidth(size, windowWidth, s, pane, intrinsic != null && intrinsic.height < intrinsic.width);
 
@@ -118,11 +128,17 @@ export default function CardScreen() {
         )}
       />
     ) : null;
-  const details = row ? (
+  const shown = row && back ? { ...row, name: row.backName ?? row.name, text: sideBText(row), errata: null } : row;
+  const details = row && shown ? (
     <>
-      <CardName row={row} />
-      <CardFacts row={row} />
-      {upgraded ? (
+      {twoSided ? (
+        <View className="mb-5 flex-row justify-center">
+          <Segmented options={SIDES} value={side} onChange={setSide} words={SIDE_WORDS} testIDPrefix="card-side" accessibilityLabel="Card side" />
+        </View>
+      ) : null}
+      <CardName row={shown} />
+      <CardFacts row={shown} noteUnapplied={!back} />
+      {upgraded && !back ? (
         <View testID="card-upgraded-side" className="mt-5">
           <Eyebrow tone="accent" header>Upgraded side</Eyebrow>
           <View className="mt-2">

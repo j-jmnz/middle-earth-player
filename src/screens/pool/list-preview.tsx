@@ -2,7 +2,8 @@
 // picture it already shows, and the screen draws the preview over everything as its last child. A screen that names cards in its
 // text (the campaign log, the path's pool) hands over only the code (`openCode`): the name and the picture are looked up on the tap.
 // `openSides` opens several card sides in one preview, the first large and the rest in its strip (the briefing's quest cards). A two-sided
-// contract always opens on side A with side B in its strip, each with its own lines (contract-sides.ts).
+// card (a quest stage, a campaign card, a contract: card-back.ts) always opens on side A with side B in its strip, each with its own lines
+// (contract-sides.ts; issue #414).
 import { eq, inArray } from "drizzle-orm";
 import { useRouter } from "expo-router";
 import { useCallback, useState } from "react";
@@ -10,9 +11,9 @@ import { useCallback, useState } from "react";
 import { cards } from "../../catalog/schema";
 import { CardPreview, type PreviewCard } from "../../play/cards/card-preview";
 import { contractSides } from "../../play/cards/contract-sides";
-import { sideText } from "../../play/cards/ledger";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { useDatabases } from "../data/databases";
+import { hasSideB, sideBText } from "./card-back";
 
 import { shownCardImage } from "../images/policy";
 import { remotePictureUrl } from "../images/remote";
@@ -44,16 +45,17 @@ function previewSides(catalog: ReturnType<typeof useDatabases>["catalog"], sides
     const back = entry.side === "B";
     const source = back ? pictureNow(`${entry.code}.B`, row.backImagesrc) : pictureNow(entry.code, row.imagesrc);
     const contract = contractSides(row.typeCode, row.text);
-    const text = (contract ? contract[entry.side] : null) ?? (back ? sideText(entry.code, "B") : null) ?? row.text ?? null;
-    const role = entry.label ?? (back || contract ? `Side ${entry.side}` : null);
+    // Side B shows its own lines or none, never side A's.
+    const text = back ? sideBText(row) : (contract?.A ?? row.text ?? null);
+    const role = entry.label ?? (back || hasSideB(row) ? `Side ${entry.side}` : null);
     return [{ code: entry.code, name: row.name, source, landscape: row.typeCode === "quest", text, ...(role ? { role } : {}) }];
   });
 }
 
-// The sides a card's preview opens on: a two-sided contract's two, else its side A alone.
+// The sides a card's preview opens on: a two-sided card's two (card-back.ts), else its side A alone.
 function sidesOf(catalog: ReturnType<typeof useDatabases>["catalog"], code: string): CardSide[] {
-  const row = catalog.select({ typeCode: cards.typeCode, text: cards.text }).from(cards).where(eq(cards.code, code)).get();
-  return contractSides(row?.typeCode, row?.text) ? [{ code, side: "A" }, { code, side: "B" }] : [{ code, side: "A" }];
+  const row = catalog.select({ code: cards.code, typeCode: cards.typeCode, text: cards.text, backImagesrc: cards.backImagesrc }).from(cards).where(eq(cards.code, code)).get();
+  return row && hasSideB(row) ? [{ code, side: "A" }, { code, side: "B" }] : [{ code, side: "A" }];
 }
 
 // `details: false` leaves out the Details button: the card screen opens its own card's preview, and Details would push the same screen.
@@ -66,11 +68,12 @@ export function useListPreview(options?: { details?: boolean }) {
   const [related, setRelated] = useState<readonly PreviewCard[]>([]);
   const open = useCallback(
     (code: string, name: string, source: PictureSource | null) => {
-      const row = catalog.select({ typeCode: cards.typeCode, text: cards.text }).from(cards).where(eq(cards.code, code)).get();
+      const row = catalog.select({ code: cards.code, typeCode: cards.typeCode, text: cards.text, backImagesrc: cards.backImagesrc }).from(cards).where(eq(cards.code, code)).get();
       const contract = contractSides(row?.typeCode, row?.text);
-      // A contract keeps the picture its row already shows on side A, and reads side B on the tap.
-      setCard({ code, name, source, landscape: row?.typeCode === "quest", text: contract?.A ?? row?.text ?? null, ...(contract ? { role: "Side A" } : {}) });
-      setRelated(contract ? previewSides(catalog, [{ code, side: "B" }]) : []);
+      const twoSided = row != null && hasSideB(row);
+      // A two-sided card keeps the picture its row already shows on side A, and reads side B on the tap.
+      setCard({ code, name, source, landscape: row?.typeCode === "quest", text: contract?.A ?? row?.text ?? null, ...(twoSided ? { role: "Side A" } : {}) });
+      setRelated(twoSided ? previewSides(catalog, [{ code, side: "B" }]) : []);
     },
     [catalog],
   );
