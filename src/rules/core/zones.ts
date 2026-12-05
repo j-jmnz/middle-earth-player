@@ -1,6 +1,7 @@
 // Rules: rr.in-play-and-out-of-play, rr.discard-pile-and-victory-display (data/rules/entries.json).
 import { queueEvent } from "../windows/queue.ts";
 import { leaveWith } from "../families/play/zones.ts";
+import { announcesLeaving } from "../families/encounter/leaving.ts";
 import { keptInPlay } from "../families/pelargir/vale/cannot-leave.ts";
 import { handDiscardBarred, heldInHand } from "../families/ring-maker/hand.ts";
 import { endLastingOn } from "./lasting.ts";
@@ -17,7 +18,7 @@ import { joinOrcsArea } from "../families/haradrim/orcs-zone.ts";
 import { joinUnchartedDeck, shuffleUnchartedDeck, unchartedRoute, unchartedWon } from "../families/uncharted/zone.ts";
 import { deckRoute, isDeckZone, joinPile, leavePile, shufflePile, type PileZone } from "./piles.ts";
 import { isReanimatedCode, ORC_GUARD_CODE, reanimatedBase } from "./printed.ts";
-import { flagged, heldHero, hostsCaptives, inPlay, updateCard, updateCards, withSeat, type CardFace, type CardInstance, type ScenarioState, type ZoneName } from "./state.ts";
+import { flagged, hostsCaptives, inPlay, updateCard, updateCards, withSeat, type CardFace, type CardInstance, type ScenarioState, type ZoneName } from "./state.ts";
 import { cannotLeaveStaging } from "./staging-bar.ts";
 
 export type Destination =
@@ -411,11 +412,7 @@ function moveCardTo(state: ScenarioState, id: string, requested: Destination, op
   if ((current.zone === "play" || current.zone === "heroes" || current.zone === "attached" || (current.zone === "staging" && state.modifiers.length > 0 && flagged(state, id, "guardedAlly"))) && !inPlay(dest.zone)) moved = queueEvent(moved, { trigger: "leftPlay", seat: current.controller, cardId: id });
   // A card that holds the sponge (Forbidden Descent, 10101:A:2) leaves play from the staging area: announced to its own Forced effect, whether it was explored there by progress or discarded.
   if (current.zone === "staging" && !inPlay(dest.zone) && flagged(state, id, "progressSponge")) moved = queueEvent(moved, { trigger: "leftStagingArea", seat: null, cardId: id });
-  // An enemy or location that holds a hero or ally (Carried Away, 18074:B:2; the captives of Cirith Gurat) is announced when it leaves play in any way; only a game that holds such a captive asks.
-  const holdsCaptive = hostsCaptives(current.zone) && !inPlay(dest.zone) && Object.values(moved.cards).some((card) => heldHero(card) && card.host === id);
-  // So is an enemy that holds `leavingAnnounced`, for a Forced effect that reads the enemies left in play (Brown Water Rats, 900204:A:2).
-  const announced = (current.zone === "engaged" || current.zone === "staging") && !inPlay(dest.zone) && state.modifiers.length > 0 && flagged(state, id, "leavingAnnounced");
-  if (holdsCaptive || announced) moved = queueEvent(moved, { trigger: "leftPlay", seat: null, cardId: id });
+  if (hostsCaptives(current.zone) && !inPlay(dest.zone) && announcesLeaving(state, moved, id)) moved = queueEvent(moved, { trigger: "leftPlay", seat: null, cardId: id }); // A captive's host, or an enemy a Forced effect counts, left play in any way (families/encounter/leaving.ts).
   // A card a player card put out of play under itself "while ~ is in play" comes back to the staging area when it leaves (07003:A:3).
   if ((current.zone === "play" || current.zone === "heroes") && !inPlay(dest.zone)) for (const under of cardsUnder(moved, id)) moved = updateCard(moveCard(moved, under, { zone: "staging" }), under, { face: "up" });
   // An enemy that leaves play takes its dealt shadow cards to the encounter discard (Learn to Play p16).

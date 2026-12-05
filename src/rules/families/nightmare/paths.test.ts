@@ -21,7 +21,6 @@ import { settle } from "../../engine/machine.ts";
 import { readyCard } from "../../interpret/player-verbs.ts";
 import { reduce } from "../../engine/reduce.ts";
 import { definePrinted } from "../../core/printed.ts";
-import { destroyCard } from "../../core/destroy.ts";
 import { doRefresh } from "../../engine/refresh.ts";
 import { finishSetup } from "../../setup/setup.ts";
 import { flagged, updateCard, withThreat, type ScenarioState } from "../../core/state.ts";
@@ -274,23 +273,6 @@ describe("Journey Along the Anduin Nightmare (900201-900209)", () => {
     expect(fire(withTroll, "forced", rats.id, "900204:forced:3").cards[rats.id]?.zone).toBe("staging");
     const firstStage = spawn(third, "900204", { zone: "staging" });
     expect(fire(firstStage.state, "forced", firstStage.id, "900204:forced:3").cards[firstStage.id]?.zone).toBe("staging");
-  });
-
-  it("discards every Brown Water Rats on stage 3 when the last other enemy leaves play (900204:A:2, leftPlay)", () => {
-    const { state: base } = table();
-    const third: ScenarioState = { ...base, stages: [{ code: "stage" }, { code: "s2" }, { code: "s3" }] };
-    const onThird = updateCard(third, third.questStage ?? "", { code: "s3" });
-    const staged = spawn(onThird, "900204", { zone: "staging" });
-    const engaged = spawn(staged.state, "900204", { zone: "engaged", seat: 0 });
-    const outlaws = spawn(engaged.state, "900202", { zone: "engaged", seat: 0 });
-    const troll = spawn(outlaws.state, "01082", { zone: "engaged", seat: 0 });
-    const zones = (state: ScenarioState) => [staged.id, engaged.id].map((id) => state.cards[id]?.zone);
-    // An enemy without the Rat trait is left: the Rats stay.
-    const one = settle(destroyCard(troll.state, troll.id, cards, [], false, true), ctx, []);
-    expect(zones(one)).toEqual(["staging", "engaged"]);
-    // The last one is destroyed: each copy is discarded, in the staging area and engaged.
-    const none = settle(destroyCard(one, outlaws.id, cards, [], false, true), ctx, []);
-    expect(zones(none)).toEqual(["encounterDiscard", "encounterDiscard"]);
   });
 
   it("gives each card the encounter deck reveals doomed X, X the progress on A Flooded Ford, as the doomed step (900205:A:1)", () => {

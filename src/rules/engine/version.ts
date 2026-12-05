@@ -239,9 +239,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
     scenarios: ["journey-along-the-anduin", "escape-from-dol-guldur", "the-oath", "the-caves-of-nibin-dum"],
     note: "Lingering Venom lets you choose to exhaust each damaged character you control only when at least one of them is ready and none is already exhausted; otherwise your most damaged hero takes the 2 damage.",
   },
+  { version: 76, scenarios: ["journey-along-the-anduin"], note: "In Nightmare mode, each Brown Water Rats is discarded on stage 3 when the last enemy without the Rat trait leaves play, so the stage can be won." },
 ];
 
-export const ENGINE_VERSION = 75;
+export const ENGINE_VERSION = 76;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
