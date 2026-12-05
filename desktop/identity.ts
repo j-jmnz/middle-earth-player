@@ -18,6 +18,9 @@ export const MIN_HEIGHT = 390;
 
 /** The name of the object the preload puts on `window`; src/ui/web/accessibility.canvaskit.ts reads it. */
 export const DESKTOP_API = "middleEarthDesktop";
-/** The two channels between the preload and the main process. */
+/** The channels between the preload and the main process: the screen-reader flag, and the window's full screen (read, set, and told when it changes). */
 export const CHANNEL_GET = "desktop:accessibility-support";
 export const CHANNEL_CHANGED = "desktop:accessibility-support-changed";
+export const CHANNEL_FULL_SCREEN_GET = "desktop:full-screen";
+export const CHANNEL_FULL_SCREEN_SET = "desktop:full-screen-set";
+export const CHANNEL_FULL_SCREEN_CHANGED = "desktop:full-screen-changed";

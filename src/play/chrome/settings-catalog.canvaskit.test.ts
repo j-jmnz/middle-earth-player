@@ -46,6 +46,15 @@ describe("the settings search on the web", () => {
     expect(searchSettings("pictures fog", COMPUTER)).not.toContainEqual(saves);
   });
 
+  it("finds Look by the full screen words in the desktop app only", () => {
+    const look = { kind: "category", id: "look" };
+    expect(searchSettings("full screen", COMPUTER)).not.toContainEqual(look);
+    vi.stubGlobal("middleEarthDesktop", { fullScreen: () => false, setFullScreen: () => undefined, onFullScreenChanged: () => () => undefined });
+    for (const query of ["full screen", "Fullscreen", "windowed", "F11"]) expect(searchSettings(query, COMPUTER), query).toContainEqual(look);
+    expect(searchSettings("full screen fog", COMPUTER)).not.toContainEqual(look);
+    vi.unstubAllGlobals();
+  });
+
   it("draws no Check for new versions row in the web app, and no Keep screen awake row without the Screen Wake Lock", () => {
     expect(web.rowsFor(["checkUpdates", "awake"], COMPUTER)).toEqual(["checkUpdates", "awake"]);
     vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");

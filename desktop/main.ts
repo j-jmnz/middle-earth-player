@@ -5,7 +5,7 @@ import path from "node:path";
 import { app, BrowserWindow, ipcMain, screen, session, shell } from "electron";
 
 import { registerAppScheme, serveApp } from "./app-protocol.ts";
-import { APP_NAME, APP_URL, CHANNEL_CHANGED, CHANNEL_GET, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
+import { APP_NAME, APP_URL, CHANNEL_CHANGED, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
 import { installMenu } from "./menu.ts";
 import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN } from "./policy.ts";
 import { loadWindowState, saveWindowState } from "./window-state.ts";
@@ -56,6 +56,9 @@ function createWindow(): BrowserWindow {
     const bounds = created.getNormalBounds();
     saveWindowState(userData, { ...bounds, maximized: created.isMaximized() });
   });
+  // Settings, Look draws the window's full screen as a switch (src/ui/web/full-screen.ts): F11 or the menu may change it too, so the page is told each time.
+  created.on("enter-full-screen", () => created.webContents.send(CHANNEL_FULL_SCREEN_CHANGED, true));
+  created.on("leave-full-screen", () => created.webContents.send(CHANNEL_FULL_SCREEN_CHANGED, false));
   created.on("closed", () => {
     if (window === created) window = null;
   });
@@ -98,6 +101,18 @@ function wireAccessibility(): void {
   app.on("accessibility-support-changed", (_event, enabled) => window?.webContents.send(CHANNEL_CHANGED, enabled));
 }
 
+// The window's full screen, read and set by Settings, Look: in full screen the menu bar is hidden on Linux and Windows, and a Steam Deck has no F11 key to leave it.
+function wireFullScreen(): void {
+  ipcMain.on(CHANNEL_FULL_SCREEN_GET, (event) => {
+    const asker = event.senderFrame?.url ?? "";
+    event.returnValue = allowNavigation(asker, dev) && window !== null ? window.isFullScreen() : false;
+  });
+  ipcMain.on(CHANNEL_FULL_SCREEN_SET, (event, on: unknown) => {
+    const asker = event.senderFrame?.url ?? "";
+    if (allowNavigation(asker, dev) && typeof on === "boolean") window?.setFullScreen(on);
+  });
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -111,6 +126,7 @@ if (!app.requestSingleInstanceLock()) {
     if (!dev) serveApp(webRoot);
     applySessionPolicy();
     wireAccessibility();
+    wireFullScreen();
     installMenu(process.platform, app.getVersion(), () => window);
     window = createWindow();
   });

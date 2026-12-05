@@ -1,14 +1,15 @@
 // A category's page of Settings on the web and the desktop: the phone's page.tsx (metro.config.js serves this file in its place on the web platform only, and it imports
-// the phone's by its own name), with two additions kept in the desktop settings (src/ui/web/key-prefs.ts): the Fit the table to the window row at the foot of Look (src/ui/web/table-fit.ts), on every web
-// client, and a Keyboard section at the foot of Playing, unless the web app's main pointer is a finger: Keyboard shortcuts, Key labels and the list of the table's keys (play/chrome/web/shortcut-list.tsx;
+// the phone's by its own name), with these additions: at the foot of Look, Full screen in the desktop app (the window's own state, src/ui/web/full-screen.ts) and the Fit the table
+// to the window row (src/ui/web/table-fit.ts, kept in the desktop settings, src/ui/web/key-prefs.ts) on every web client, and a Keyboard section at the foot of Playing, unless the web app's main pointer is a finger: Keyboard shortcuts, Key labels and the list of the table's keys (play/chrome/web/shortcut-list.tsx;
 // docs/design-system-table.md, Pointer and keys). The phone has no keys to set (web/page-extras.ts says which category gets which).
-import type { ComponentProps } from "react";
+import { useSyncExternalStore, type ComponentProps } from "react";
 import { View } from "react-native";
 import { useStore } from "zustand";
 
 import { Section } from "../kit/chrome";
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
 import { ShortcutList } from "../../play/chrome/web/shortcut-list";
+import { fullScreenOffered, isFullScreen, setFullScreen, subscribeFullScreen } from "../../ui/web/full-screen";
 import { keyPrefs, type KeyPrefs } from "../../ui/web/key-prefs";
 import { SettingSwitch } from "../../ui/setting-switch";
 import { useUiScale } from "../../ui/ui-scale";
@@ -17,7 +18,11 @@ import { pageExtra } from "./web/page-extras";
 
 export const SHORTCUTS_LINE = "Space presses the main button. 1 to 9 press the other buttons. The arrows and Enter play from the hand. Z undoes and ? shows the list. When off, only Escape and Ctrl+Z or Cmd+Z work.";
 export const FIT_LINE = "Draws the table larger in a big window and keeps it in one block in the middle. Off draws it across the whole window at the Text size.";
+export const FULL_SCREEN_LINE = "Fills the whole screen with the app. The menu bar is hidden while it is on.";
 export const KEY_LABELS_LINE = "Shows each dock button's key on the button.";
+
+// The desktop shell's preload runs before the page, so whether it offers full screen is known once.
+const FULL_SCREEN = fullScreenOffered();
 
 // A change from a row: the store's own update, read when the row is pressed, not during the render.
 const setKeyPrefs = (change: Partial<KeyPrefs>) => keyPrefs.getState().update(change);
@@ -33,6 +38,17 @@ function KeyboardSection() {
       <View style={{ marginTop: 8 * s }}>
         <ShortcutList testID="app-settings-shortcut-list" />
       </View>
+    </View>
+  );
+}
+
+// The desktop window's full screen: the switch follows the window, so F11 or the View menu moves it too. It is drawn only in the desktop app (FULL_SCREEN).
+function FullScreenRow() {
+  const s = useUiScale();
+  const on = useSyncExternalStore(subscribeFullScreen, isFullScreen);
+  return (
+    <View style={{ marginTop: 8 * s }}>
+      <SettingSwitch roomy label="Full screen" detail={FULL_SCREEN_LINE} value={on} onChange={setFullScreen} testID="app-settings-full-screen" />
     </View>
   );
 }
@@ -54,6 +70,7 @@ export function CategoryPage(props: ComponentProps<typeof PhoneCategoryPage>) {
   return (
     <View>
       <PhoneCategoryPage {...props} />
+      {extra === "fit" && FULL_SCREEN ? <FullScreenRow /> : null}
       {extra === "fit" ? <FitRow /> : <KeyboardSection />}
     </View>
   );

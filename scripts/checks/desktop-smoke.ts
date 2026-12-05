@@ -1,7 +1,7 @@
 // `pnpm desktop smoke`: the desktop app launched through Playwright's `_electron` and checked end to end (docs/architecture.md, Desktop). It exports the web build with the
 // e2e seed (EXPO_PUBLIC_E2E_SEED=1, so the fixture route writes saves) and EXPO_PUBLIC_DESKTOP=1 into desktop/build/web-e2e, bundles the shell, and opens the app on a fresh
 // profile. Each check prints ok, FAIL with its message, or skipped; the run fails if any failed:
-//   - the page is cross-origin isolated (expo-sqlite's synchronous calls need SharedArrayBuffer), and the preload exposes only the accessibility flag;
+//   - the page is cross-origin isolated (expo-sqlite's synchronous calls need SharedArrayBuffer), and the preload exposes only the accessibility flag and the window's full screen;
 //   - /e2e/duo seeds a save and /table/save-e2e-duo draws the table on a canvas (a pixel read of a screenshot, not the reader table);
 //   - a card picture loads from the bundle, and a booklet page renders (skipped when the export carries no pictures or no booklets: the release job packs them);
 //   - a Blob download (the Settings backup) is offered through a save dialog with its name;
@@ -98,7 +98,7 @@ async function isolation(session: Session): Promise<string> {
   assert(await page.evaluate(() => crossOriginIsolated), "crossOriginIsolated is false: expo-sqlite's synchronous calls would not work");
   assert(await page.evaluate(() => isSecureContext), "the page is not a secure context (crypto.subtle and OPFS need one)");
   const api = await page.evaluate((name) => Object.keys((window as unknown as Record<string, object>)[name] ?? {}).sort(), DESKTOP_API);
-  assert(api.join() === "accessibilitySupportEnabled,onAccessibilitySupportChanged", `the preload exposes ${api.join() || "nothing"}`);
+  assert(api.join() === "accessibilitySupportEnabled,fullScreen,onAccessibilitySupportChanged,onFullScreenChanged,setFullScreen", `the preload exposes ${api.join() || "nothing"}`);
   // The bundle defines a `process` of its own (process.env), so the sign of Node is its version and `require`.
   const node = await page.evaluate(() => [typeof require, typeof module, String((globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node)].join());
   assert(node === "undefined,undefined,undefined", `Node is visible to the page (${node})`);
