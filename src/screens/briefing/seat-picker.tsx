@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useContext, useState } from "react";
 import { Pressable, View, type LayoutChangeEvent } from "react-native";
 
+import { swappedHeroes } from "../../campaign/heroes/hero-swaps";
 import { notAppliedWords } from "../../play/cards/not-applied";
 import { longPressA11y } from "../../ui/long-press-action";
 import { rowSurface } from "../../ui/surfaces";
@@ -15,10 +16,12 @@ import { editSavedDeck } from "../deck/draft";
 import { emptyDeckListFilter, useDeckListView } from "../deck/list";
 import { FoldHeader, FoldSection, useFolds } from "../kit/fold-section";
 import { DeckListBar } from "../deck/list-bar";
-import { deckCountLine, deckShortLine, notAppliedCards, notAppliedLine } from "../deck/status";
-import { DeckCover, DeckRow, HeroTile, heroFace, PARTY_TILE_HEIGHT, type HeroFace } from "../art/hero-tile";
+import { deckCountLine, deckReadiness, deckShortLine, notAppliedCards, notAppliedLine } from "../deck/status";
+import type { SavedDeck } from "../deck/store";
+import { DeckCover, DeckRow, heroFace, type HeroFace } from "../art/hero-tile";
 import { HeroPainting } from "./card-thumb";
-import { seatFolded, seatState } from "./seat-state";
+import { PartyHeroes, type SeatSwaps } from "./party-heroes";
+import { fallenWords, seatFolded, seatState } from "./seat-state";
 import { COVER_GAP, coverColumns, coverWidth } from "./layout";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
@@ -28,9 +31,10 @@ const COVER_HEIGHT = 112;
 
 /**
  * One seat's fellowship. Until a deck is picked, and while it is being changed, the seat lists the saved decks with the Decks
- * tab's search and chips under a Decks fold of their own, each a radio (a deck with a fallen hero, or one not ready to play, is shown and cannot be picked; the
- * seat's picked deck stays listed whatever the filter). Picked, it folds to the deck's name with Change, its heroes as pictures
- * under them and, once picked, the Ring-bearer as one more. For the first seat the Ring-bearer's rows show when the deck brings none.
+ * tab's search and chips under a Decks fold of their own, each a radio (one not ready to play is shown and cannot be picked; one with a fallen hero
+ * is picked and then asks for a hero in its place; the seat's picked deck stays listed whatever the filter). Picked, it folds to the deck's name with
+ * Change, its heroes as pictures under them (party-heroes.tsx) and, once picked, the Ring-bearer as one more. For the first seat the Ring-bearer's
+ * rows show when the deck brings none. In a campaign the seat's hero swaps (src/campaign/heroes/hero-swaps.ts) are applied to every deck it lists.
  */
 export function SeatPicker({
   index,
@@ -39,6 +43,7 @@ export function SeatPicker({
   picked,
   heroes,
   fallen,
+  campaign = null,
   needsRingBearer,
   saga,
   ringBearer,
@@ -53,6 +58,8 @@ export function SeatPicker({
   heroes: readonly string[];
   // Heroes the campaign log lists as fallen; none in a standalone game.
   fallen: readonly string[];
+  // The campaign's hero swaps and what changes them; null in a standalone game.
+  campaign?: SeatSwaps | null;
   needsRingBearer: boolean;
   // The campaign is a saga: its party is "your fellowship". Outside one there is no Ring-bearer slot (needsRingBearer is false).
   saga: boolean;
@@ -77,7 +84,6 @@ export function SeatPicker({
   const listed = kept && !shown.includes(kept) ? [kept, ...shown] : shown;
   const wide = size === "expanded" && view !== "List" && listed.length > 0 && listWidth > 0 && coverColumns(listWidth, s) === 2;
   const faceOf = (code: string): HeroFace => heroFace(faces, code, nameOf(code));
-  const heroNames = (codes: readonly string[]) => codes.map(nameOf).join(", ");
   const slot = index === 0 && needsRingBearer;
   const choosing = !pickedDeck || changing;
   const short = pickedDeck ? deckShortLine(pickedDeck, faces) : null;
@@ -87,7 +93,22 @@ export function SeatPicker({
   // stored per seat index in `sections`, like every FoldSection (fold-section.tsx); a seat that needs the player opens anyway (seat-state.ts).
   const folds = useFolds();
   const foldId = `briefing-seat-${index}`;
-  const state = seatState({ seeded, deck: pickedDeck, fallen, nameOf, readiness, short, missingRingBearer: slot && !ringBearer });
+  // The heroes the seat would play from a deck, and that deck's readiness with them: a swap can change what its rules allow (a contract's spheres).
+  const heroesOf = (deck: SavedDeck): readonly string[] => (campaign ? swappedHeroes(deck.heroes, campaign.swaps, index) : deck.heroes);
+  const readyOf = (deck: SavedDeck): { ready: boolean; text: string } => {
+    const played = heroesOf(deck);
+    if (played.every((code, at) => code === deck.heroes[at])) return readiness.get(deck.id) ?? { ready: false, text: "Not read yet" };
+    return deckReadiness({ ...deck, heroes: [...played] }, faces, saga);
+  };
+  const state = seatState({
+    seeded,
+    deck: pickedDeck ? { id: pickedDeck.id, heroes: heroesOf(pickedDeck) } : null,
+    fallen,
+    nameOf,
+    readiness: pickedDeck ? new Map([[pickedDeck.id, readyOf(pickedDeck)]]) : readiness,
+    short,
+    missingRingBearer: slot && !ringBearer,
+  });
   const folded = seatFolded(folds.folded(foldId), state);
   // The deck list's own fold, stored per seat index like the seat's.
   const decksFoldId = `briefing-decks-${index}`;
@@ -142,23 +163,25 @@ export function SeatPicker({
               onLayout={size === "expanded" ? (event: LayoutChangeEvent) => setListWidth(event.nativeEvent.layout.width) : undefined}
             >
               {listed.map((deck) => {
-                const fell = deck.heroes.filter((code) => fallen.includes(code));
-                const ready = readiness.get(deck.id) ?? { ready: false, text: "Not read yet" };
+                const played = heroesOf(deck);
+                const fell = played.filter((code) => fallen.includes(code));
+                const ready = readyOf(deck);
+                // A fallen hero does not keep the deck from being picked: the party then asks for a hero in its place.
                 const summary = {
                   testID: `deck-pick-${index}-${deck.id}`,
                   name: deck.name,
-                  heroes: deck.heroes.map(faceOf),
+                  heroes: played.map(faceOf),
                   detail: deckCountLine(deck, faces),
                   short: deckShortLine(deck, faces),
-                  status: fell.length > 0 ? { ready: false, text: `${heroNames(fell)} fell and cannot be picked` } : ready,
+                  status: fell.length > 0 && ready.ready ? { ready: false, text: fallenWords(fell.map(nameOf)) } : ready,
                   note: notAppliedLine(deck, inactive),
                   onPress: () => choose(deck.id),
                   selected: picked === deck.id,
-                  disabled: fell.length > 0 || !ready.ready,
+                  disabled: !ready.ready,
                 };
                 // A deck that is not ready to play cannot be picked; this opens it to be finished.
                 const open =
-                  !ready.ready && fell.length === 0 ? (
+                  !ready.ready ? (
                     <View className="items-start px-1">
                       <TextButton
                         label="Open in Decks"
@@ -207,19 +230,19 @@ export function SeatPicker({
               <TextButton label="Change" testID={`deck-change-${index}`} tone="accent" accessibilityLabel={`Change the deck of ${title.toLowerCase()}, now ${pickedDeck.name}`} onPress={() => setChanging(true)} />
             </View>
             {short ? <Label>{short}</Label> : null}
-            <View className="mt-3.5 flex-row gap-2">
-              {heroes.map((code) => (
-                <HeroTile key={code} hero={faceOf(code)} height={PARTY_TILE_HEIGHT * s} dense ringBearer={!slot && carries(code)} onPress={() => openCard(code)} onLongPress={() => openCard(code)} />
-              ))}
-              {slot ? (
-                ringBearer ? (
-                  <HeroTile hero={faceOf(ringBearer)} height={PARTY_TILE_HEIGHT * s} dense ringBearer onPress={() => openCard(ringBearer)} onLongPress={() => openCard(ringBearer)} onRemove={() => onRingBearer(null)} />
-                ) : (
-                  // The fourth place stays as room, so the tiles keep their width when the Ring-bearer is picked.
-                  <View className="flex-1" />
-                )
-              ) : null}
-            </View>
+            <PartyHeroes
+              index={index}
+              heroes={heroes}
+              fallen={fallen}
+              campaign={campaign}
+              slot={slot}
+              ringBearer={ringBearer}
+              carries={carries}
+              faceOf={faceOf}
+              nameOf={nameOf}
+              openCard={openCard}
+              onRingBearer={onRingBearer}
+            />
             {/* The picked deck names each card whose text the app does not apply, and what that costs: say it before the deal. */}
             {notAppliedCards(pickedDeck, inactive).length > 0 ? (
               <View testID={`briefing-not-applied-${index}`} className="mt-3">

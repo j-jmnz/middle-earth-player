@@ -4,6 +4,7 @@ import { View } from "react-native";
 
 import { dealtCodes } from "../../../groups/scenario-sets";
 import { briefing, scenarioFacts, type BriefingInput, type BriefingSeat } from "../../../../campaign/briefing";
+import { swappedHeroes, withoutSwap } from "../../../../campaign/heroes/hero-swaps";
 import { deal } from "../../../../campaign/session";
 import { isNightmarePlayable, isPlayable } from "../../../../campaign/playable";
 import { printedScenarioName } from "../../../../campaign/printed-name";
@@ -49,7 +50,7 @@ export default function Briefing() {
   const saveId = routeCode(params.saveId);
   const scenarioId = routeCode(params.scenarioId);
   const { catalog, user } = useDatabases();
-  const { save, loaded } = useSave(saveId ?? undefined);
+  const { save, loaded, update } = useSave(saveId ?? undefined);
 
   const [difficulty, setDifficulty] = useState<Difficulty>("Normal");
   const [picked, setPicked] = useState<readonly (string | null)[]>([null, null]);
@@ -58,7 +59,12 @@ export default function Briefing() {
   // seat keeps, with Change). The checklist reads the options alone.
   const [made, setMade] = useState<readonly Made[]>([]);
   const choices = useMemo(() => made.map((answer) => answer.option), [made]);
-  const [accepted, setAccepted] = useState(false);
+  // The hero swaps the save keeps (src/campaign/heroes/hero-swaps.ts): the heroes each seat plays in place of one its deck holds. The +1 penalty is
+  // accepted for one set of swaps, so a swap made or taken back after it asks again.
+  const swaps = useMemo(() => save?.log.heroSwaps ?? [], [save]);
+  const swapKey = swaps.map((swap) => `${swap.seat}:${swap.out}:${swap.in}`).join("|");
+  const [acceptedFor, setAcceptedFor] = useState<string | null>(null);
+  const accepted = acceptedFor === swapKey;
   const [dealError, setDealError] = useState<string | null>(null);
   // The Hard/Expert Mode card (a campaign with XP, dcce.hard-expert): until the players change it, the one the campaign setup offered.
   const [pickedMode, setPickedMode] = useState<ModeCard | null | undefined>(undefined);
@@ -69,7 +75,7 @@ export default function Briefing() {
   const nightmare = scenarioId != null && isNightmarePlayable(scenarioId);
   // A scenario the app cannot deal yet opens no briefing, whoever types its address (user decision, 2026-11-01).
   const soon = scenarioId != null && !isPlayable(scenarioId) ? comingSoonLine(scenarioId) : null;
-  const briefingDecks = useBriefingDecks(campaign?.saga ?? false);
+  const briefingDecks = useBriefingDecks(campaign?.saga ?? false, swaps.map((swap) => swap.in));
   const { savedDecks, candidates } = briefingDecks;
 
   const seatCount = save?.seatCount ?? 1;
@@ -78,15 +84,15 @@ export default function Briefing() {
       Array.from({ length: seatCount }, (_, index) => {
         const deck = savedDecks.find((item) => item.id === picked[index]);
         // The side deck goes with every new deal, empty or not (BriefingSeat).
-        return { deckId: deck?.id ?? null, heroes: deck?.heroes ?? [], deck: expand(deck?.cards), side: expand(deck?.side) };
+        return { deckId: deck?.id ?? null, heroes: swappedHeroes(deck?.heroes ?? [], swaps, index), deck: expand(deck?.cards), side: expand(deck?.side) };
       }),
-    [seatCount, savedDecks, picked],
+    [seatCount, savedDecks, picked, swaps],
   );
 
   // The world is built from the scenario and these codes (the log's cards, the Ring-bearers, every saved deck's heroes, the picked decks'
   // cards), as one string: a deck list read again on focus, or a pick of the same cards, keeps the world instead of loading it again.
   const hasSave = save != null;
-  const codeKey = hasSave ? [...new Set([...logCodes(save.log), ...candidates.map((card) => card.code), ...savedDecks.flatMap((deck) => deck.heroes), ...seats.flatMap((seat) => [...seat.deck, ...(seat.side ?? [])])])].sort().join("\0") : "";
+  const codeKey = hasSave ? [...new Set([...logCodes(save.log), ...candidates.map((card) => card.code), ...savedDecks.flatMap((deck) => deck.heroes), ...seats.flatMap((seat) => [...seat.heroes, ...seat.deck, ...(seat.side ?? [])])])].sort().join("\0") : "";
   const world = useMemo(() => {
     if (!hasSave || !campaign || !scenario) return null;
     return loadWorld(catalog, campaign, scenario, EFFECTS, codeKey === "" ? [] : codeKey.split("\0"));
@@ -144,8 +150,16 @@ export default function Briefing() {
 
   function pick(seat: number, deckId: string): void {
     setPicked((current) => current.map((item, index) => (index === seat ? deckId : item)));
-    setAccepted(false);
+    setAcceptedFor(null);
     setMade([]);
+  }
+
+  // Opens the hero list for a seat: in place of `out`, or, for a trade, after the player names the hero to trade.
+  function chooseHero(seat: number, out: string | null): void {
+    if (!saveId) return;
+    const party = seats[seat]?.heroes ?? [];
+    const others = seats.filter((_, index) => index !== seat).flatMap((item) => item.heroes);
+    router.push({ pathname: "/hero-swap/[saveId]", params: { saveId, seat: String(seat), party: party.join(","), others: others.join(","), ...(out ? { out } : {}) } });
   }
 
   function onDeal(): void {
@@ -183,7 +197,7 @@ export default function Briefing() {
         <DealBar problems={result.problems} dealError={dealError} dropsOpen={save.loadout != null} dealable={result.dealable} waiting={asked?.waiting ?? null} onDeal={onDeal}>
           {result.penaltyAdded > 0 && !accepted ? (
             <View className="items-start">
-              <TextButton label={`Accept +${result.penaltyAdded} threat for the campaign`} testID="accept-penalty" tone="accent" onPress={() => setAccepted(true)} />
+              <TextButton label={`Accept +${result.penaltyAdded} threat for the campaign`} testID="accept-penalty" tone="accent" onPress={() => setAcceptedFor(swapKey)} />
             </View>
           ) : null}
         </DealBar>
@@ -236,6 +250,13 @@ export default function Briefing() {
           picked={seat.deckId}
           heroes={seat.heroes}
           fallen={fallen}
+          campaign={{
+            swaps,
+            // The hero list (hero-swap route) writes the swap to the save; the briefing reads it again on focus.
+            onReplace: (out) => chooseHero(index, out),
+            onTrade: () => chooseHero(index, null),
+            onUnswap: (played) => update({ ...save, log: { ...save.log, heroSwaps: withoutSwap(swaps, index, played) } }),
+          }}
           needsRingBearer={result.needsRingBearer}
           saga={campaign?.saga ?? false}
           ringBearer={ringBearer}

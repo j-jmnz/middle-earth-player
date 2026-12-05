@@ -184,6 +184,12 @@ No. The seat count is set when a playthrough starts.
 
 </details>
 <details>
+<summary>A hero fell. Do I need a new deck?</summary>
+
+No. Pick the deck in the briefing as before. The fallen hero's place shows Choose a hero: tap it and choose a new hero. Your saved deck does not change, and later briefings of that campaign play the new hero again. Trade a hero, under the heroes, changes a living hero the same way. Each change adds a permanent +1 threat for every player, as the rules say.
+
+</details>
+<details>
 <summary>Can I carry cards from one campaign into the next?</summary>
 
 Yes. When a finished playthrough holds cards for a new campaign, its setup offers the carry-over. Carry nothing over is chosen by default.

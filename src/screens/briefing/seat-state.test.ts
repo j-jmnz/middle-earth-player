@@ -15,8 +15,8 @@ describe("a briefing seat's folded state", () => {
     expect(seatState({ ...base, deck: null })).toEqual({ text: "No deck yet", attention: true });
     expect(seatState({ ...base, readiness: new Map([["d1", { ready: false, text: "Needs a hero" }]]) })).toEqual({ text: "Needs a hero", attention: true });
     expect(seatState({ ...base, readiness: new Map() })).toEqual({ text: "Not ready", attention: true });
-    expect(seatState({ ...base, fallen: ["h2"] })).toEqual({ text: "Hero h2 fell and cannot be played", attention: true });
-    expect(seatState({ ...base, fallen: ["h1", "h3"] }).text).toBe("Hero h1, Hero h3 fell and cannot be played");
+    expect(seatState({ ...base, fallen: ["h2"] })).toEqual({ text: "Hero h2 fell: choose a new hero", attention: true });
+    expect(seatState({ ...base, fallen: ["h1", "h3"] }).text).toBe("Hero h1, Hero h3 fell: choose new heroes");
     expect(seatState({ ...base, missingRingBearer: true })).toEqual({ text: "Needs a Ring-bearer", attention: true });
   });
 

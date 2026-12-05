@@ -12,6 +12,7 @@ import { loadPrinted } from "../../test/harness/catalog.ts";
 import { begin, buildTable, FRODO, idsOf, SAM, sceneCards, send, type Table } from "../../test/harness/scene.ts";
 
 import { checklist, type ChecklistInput } from "./checklist.ts";
+import { swappedHeroes } from "./heroes/hero-swaps.ts";
 import { applyResolution, emptyLog, type CampaignLog } from "./log.ts";
 import { campaignPath } from "./path.ts";
 import { buildStart } from "./start.ts";
@@ -162,6 +163,24 @@ describe("two scenarios of the campaign", () => {
     const done = checklist({ ...input, choices: [`142015>${SAM}`] });
     expect(done.ok).toBe(true);
     if (done.ok) expect(done.seats[0]?.attachments).toContainEqual({ host: SAM, code: "142015" });
+  });
+
+  // The briefing plays a seat's hero swaps (hero-swaps.ts) in place of its saved deck's heroes: the checklist sees the new hero as a change.
+  it("a deck whose hero fell plays the hero swapped in for it, for the +1, and the log keeps the swap", () => {
+    const { log } = wonWith("141078", "141017");
+    const heroSwaps = [{ seat: 0, out: MERRY, in: PIPPIN }];
+    const logged = { ...log, heroesBySeat: [[FRODO, SAM, MERRY]], fallenHeroesBySeat: [[MERRY]], heroSwaps };
+    const result = plan(logged, swappedHeroes([FRODO, SAM, MERRY], heroSwaps, 0));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.threatModifier).toBe(1);
+    expect(result.log.heroesBySeat).toEqual([[FRODO, SAM, PIPPIN]]);
+    expect(result.log.heroSwaps).toEqual(heroSwaps);
+    // A trade of a living hero is a swap too, and a second one in the same briefing is refused.
+    const traded = plan({ ...log, heroesBySeat: [[FRODO, SAM]] }, swappedHeroes([FRODO, SAM], [{ seat: 0, out: SAM, in: MERRY }], 0));
+    expect(traded.ok && traded.threatModifier).toBe(1);
+    const twice = plan({ ...log, heroesBySeat: [[FRODO, SAM]] }, swappedHeroes([FRODO, SAM], [{ seat: 0, out: SAM, in: MERRY }, { seat: 0, out: FRODO, in: PIPPIN }], 0));
+    expect(twice.ok).toBe(false);
   });
 
   it("a fallen hero cannot start", () => {
