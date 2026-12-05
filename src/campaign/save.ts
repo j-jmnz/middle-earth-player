@@ -72,6 +72,8 @@ export const campaignLogSchema = z.strictObject({
   heroDamage: z.record(z.string(), z.number().int().positive()).default({}),
   determined: z.array(z.string()).default([]),
   stolenCards: seatLists.default([]),
+  // The heroes each seat plays in place of one its saved deck holds (hero-swaps.ts). Absent for none.
+  heroSwaps: z.array(z.strictObject({ seat: z.number().int().min(0), out: z.string(), in: z.string() })).optional(),
 });
 
 // The intents are checked by the reducer when they are replayed: one it does not know is refused, and the open

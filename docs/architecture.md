@@ -351,7 +351,8 @@ Expo Router. The app opens on the campaign list. Its dock (`(tabs)`) is Campaign
 | Standalone outcome | the replayed game, or the stored result of a game already finished | the result (score or loss reason) when the screen is left (Done, Play again, Back, a back gesture), with the game's run dated to the move that ended it; before that the game stays open and over, and Undo takes the move back |
 | Campaign path | save, pool | nothing until a scenario ends |
 | Log | save | notes |
-| Briefing | save, deck, catalog, scenario definition | the loadout, then the opening `ScenarioState` from the reducer |
+| Briefing | save, deck, catalog, scenario definition | the loadout, then the opening `ScenarioState` from the reducer; the save's `log.heroSwaps` when a ✕ takes a hero swap back |
+| Hero choice (`hero-swap/[saveId]`) | save (its log's fallen heroes and hero swaps), the card pool's heroes, the collection | the save's `log.heroSwaps`, as the briefing's ✕ does (`src/campaign/heroes/hero-swaps.ts`) |
 | Table | game slice (a Zustand store of the reducer result, rebuilt by replaying the save once on open, in an effect after the first paint, under the table's own loading frame, or at once from the cache; a save already replayed as it stands is not replayed again, see below), card pictures, `EFFECTS` from `src/effects` | each accepted intent, appended to `saves.activeScenario` |
 | Resolution | the campaign card's Resolution options the reducer lists, one group and one seat at a time | each chosen `ChooseResolution` intent, then the log on Confirm; a loss drops the open scenario and writes no log field |
 | Card | its bundled picture, catalog text | nothing |

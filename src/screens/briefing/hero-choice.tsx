@@ -1,0 +1,157 @@
+// The hero list a campaign briefing opens for a seat (docs/design-system.md, Briefing): a fallen hero's place, or a trade of a living hero, filled
+// for this campaign only. The choice is a hero swap in the save's log (src/campaign/heroes/hero-swaps.ts); the saved deck is never changed, and the
+// briefing's checklist counts the change and its +1 penalty (ltp.fellowship-of-heroes).
+import { FlashList } from "@shopify/flash-list";
+import { useRouter } from "expo-router";
+import { useDeferredValue, useState } from "react";
+import { View } from "react-native";
+
+import { swapBar, withSwap } from "../../campaign/heroes/hero-swaps";
+import { unownedCodes } from "../../catalog/collection";
+import { Text } from "../../ui/text";
+import { collectionPacks } from "../collection/sets";
+import { useNotOwned } from "../collection/store";
+import { useDatabases } from "../data/databases";
+import { useSave } from "../data/use-save";
+import { BodyText, NavBar, Screen, ScreenTitle, SearchField, Section, ToggleChip, sphereWord } from "../kit/chrome";
+import { RadioTile } from "../kit/radio-tile";
+import { goBack } from "../nav/go-back";
+import { useListGutter } from "../nav/list-gutter";
+import { poolOf, type PoolEntry } from "../pool/cache";
+import { matchCard, searchIndexOf, searchTerms } from "../pool/card-search";
+import { HeroPainting } from "./card-thumb";
+import { HeroRow } from "./hero-row";
+
+type Shown = { hero: PoolEntry; bar: string | null };
+
+const FALLEN_WORDS = "The new hero plays in this campaign, and the saved deck is not changed.";
+const TRADE_WORDS = "A player may trade 1 hero for a hero with a different name between scenarios. The saved deck is not changed.";
+const PENALTY_WORDS = "Each player takes a permanent +1 starting threat penalty, unless the campaign card waives it.";
+// The saga spheres have places of their own (the Ring-bearer, the Hobbit box's Bilbo), never this list's: their heroes are not listed.
+const SAGA_SPHERES = new Set(["fellowship", "baggins"]);
+
+export function HeroChoice({
+  saveId,
+  scenarioId,
+  seat,
+  out,
+  party,
+  others,
+}: {
+  saveId: string;
+  // The briefing Back returns to when there is no history (a reload on the web).
+  scenarioId: string | null;
+  seat: number;
+  out: string | null;
+  party: readonly string[];
+  others: readonly string[];
+}) {
+  const router = useRouter();
+  const list = useListGutter("readable", 0);
+  const pad = list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, 24) } : undefined;
+  const { catalog } = useDatabases();
+  const { save, loaded, update } = useSave(saveId);
+  // The React Compiler memoizes these on their inputs (the pool's rows are the same objects for a catalog's life).
+  const { rows, byCode, packs } = poolOf(catalog);
+  const heroes = rows.filter((row) => row.typeCode === "hero" && !SAGA_SPHERES.has(row.sphereCode ?? ""));
+  const packNames = new Map(packs.map((pack) => [pack.code, pack.name]));
+  const notOwnedList = useNotOwned();
+  const unowned = unownedCodes(heroes, collectionPacks(), new Set(notOwnedList));
+  // My collection is on while the collection leaves a hero out, as on the pool; the chip is gone while everything is owned.
+  const collectionSet = unowned.size > 0;
+  const [owned, setOwned] = useState(true);
+  const [search, setSearch] = useState("");
+  const query = useDeferredValue(search);
+  const fallen = save?.log.fallenHeroesBySeat.flat() ?? [];
+  // A trade names the hero it gives up first: one the seat plays that has not fallen.
+  const [traded, setTraded] = useState<string | null>(null);
+  const replaced = out ?? traded;
+  const tradable = party.filter((code) => !fallen.includes(code));
+  const nameOf = (code: string): string => byCode.get(code)?.name ?? code;
+  const faceOf = (code: string) => byCode.get(code) ?? { code, name: code, sphereCode: null, sphereName: null, imagesrc: null };
+  const detailOf = (code: string): string => {
+    const row = byCode.get(code);
+    return row ? [sphereWord(row.sphereName), packNames.get(row.packCode) ?? ""].filter((word) => word !== "").join(", ") : "";
+  };
+  const terms = searchTerms(query);
+  const parties = seat === 0 ? [party, others] : [others, party];
+  // The heroes that can be chosen first, then the ones that cannot, each in name order.
+  const matched: Shown[] = heroes
+    .filter((hero) => !(owned && collectionSet && unowned.has(hero.code)))
+    .filter((hero) => terms.length === 0 || matchCard(searchIndexOf(hero), terms) != null)
+    .map((hero) => ({ hero, bar: replaced ? swapBar(hero, { out: replaced, parties, seat, fallen, nameOf }) : null }));
+  const shown = [...matched.filter((item) => item.bar == null), ...matched.filter((item) => item.bar != null)];
+  const back = () => goBack(router, scenarioId ? { pathname: "/briefing/[saveId]/[scenarioId]", params: { saveId, scenarioId } } : { pathname: "/path/[saveId]", params: { saveId } });
+  const openCard = (code: string) => router.push({ pathname: "/card/[code]", params: { code } });
+
+  function choose(code: string): void {
+    if (!save || !replaced) return;
+    update({ ...save, log: { ...save.log, heroSwaps: withSwap(save.log.heroSwaps, { seat, out: replaced, in: code }) } });
+    back();
+  }
+
+  function renderRow({ item }: { item: Shown }) {
+    const { hero, bar } = item;
+    // Until a trade names its hero, every row waits on it.
+    const reason = bar ?? (replaced ? null : "Pick the hero to trade first");
+    return (
+      <View className="px-6 pb-2" style={pad}>
+        <HeroRow face={hero} testID={`hero-choice-${hero.code}`} detail={detailOf(hero.code)} reason={reason} spoken={`Choose ${hero.name}, ${detailOf(hero.code)}`} onPress={() => choose(hero.code)} onShow={() => openCard(hero.code)} />
+      </View>
+    );
+  }
+
+  const nav = <NavBar backLabel="Briefing" backTestID="hero-choice-back" title="Choose a hero" subtitle={`Seat ${seat + 1}`} onBack={back} />;
+  if (loaded && !save) {
+    return (
+      <Screen scene="calm">
+        {nav}
+        <BodyText tone="danger" className="mt-4" testID="hero-choice-missing">
+          That campaign is not on this device.
+        </BodyText>
+      </Screen>
+    );
+  }
+
+  const head = (
+    <View className="px-6 pb-2" style={pad}>
+      <ScreenTitle>{out ? `In place of ${nameOf(out)}` : "Trade a hero"}</ScreenTitle>
+      <BodyText tone="muted" className="mt-1">
+        {`${out ? `${nameOf(out)} fell. ${FALLEN_WORDS}` : TRADE_WORDS} ${PENALTY_WORDS}`}
+      </BodyText>
+      {out ? null : (
+        <View testID="hero-trade-out" className="mt-4 gap-2" accessibilityRole="radiogroup" accessibilityLabel="Hero to trade">
+          <Section title="Hero to trade" />
+          {tradable.map((code) => (
+            <RadioTile key={code} selected={traded === code} testID={`hero-trade-out-${code}`} label={`${nameOf(code)}, ${detailOf(code)}`} onPress={() => setTraded(code)} className="min-h-14 flex-row items-center gap-3 px-3 py-2">
+              <HeroPainting face={faceOf(code)} />
+              <View className="min-w-0 flex-1">
+                <Text className="font-display text-heading text-bone">{nameOf(code)}</Text>
+                <Text className="text-label text-muted">{detailOf(code)}</Text>
+              </View>
+              {traded === code ? <Text className="text-label font-semibold text-accent">Selected</Text> : null}
+            </RadioTile>
+          ))}
+        </View>
+      )}
+      <View className="mt-4 flex-row flex-wrap items-center gap-2">
+        <SearchField value={search} onChangeText={setSearch} placeholder="Search heroes" testID="hero-choice-search" accessibilityLabel="Search heroes" accessibilityHint="Name, trait or sphere" minWidth={200} />
+        {collectionSet ? <ToggleChip label="My collection" selected={owned} asSwitch testID="hero-choice-owned" onPress={() => setOwned(!owned)} /> : null}
+      </View>
+      {shown.length === 0 ? (
+        <BodyText tone="muted" className="mt-3" testID="hero-choice-none">
+          No heroes match.
+        </BodyText>
+      ) : null}
+    </View>
+  );
+
+  return (
+    <Screen scene="calm" inset={false}>
+      <View className="px-6">{nav}</View>
+      <View className="min-h-0 flex-1" onLayout={list.onLayout}>
+        <FlashList data={shown} keyExtractor={(item) => item.hero.code} renderItem={renderRow} ListHeaderComponent={head} ListFooterComponent={<View className="pb-safe" />} extraData={replaced} style={{ flex: 1 }} />
+      </View>
+    </Screen>
+  );
+}

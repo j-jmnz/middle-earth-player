@@ -50,6 +50,9 @@ describe("the pool holds several copies of one code", () => {
     expect(resolutionResult(state)?.earned.map((item) => [item.code, item.seat])).toEqual([[SUPPORT, 0], [SUPPORT, 1]]);
     const log = applyResolution(emptyLog(2), SCENARIO, state, cards, NO_COPY_LIMITS);
     expect(copies(log, SUPPORT).map((card) => card.seat)).toEqual([0, 1]);
+    // The hero swaps a seat plays (heroes/hero-swaps.ts) outlast the Resolution, so the next briefing plays them again.
+    const heroSwaps = [{ seat: 1, out: "141003", in: "141004" }];
+    expect(applyResolution({ ...emptyLog(2), heroSwaps }, SCENARIO, state, cards, NO_COPY_LIMITS).heroSwaps).toEqual(heroSwaps);
   });
 
   it("an Earn without eachPlayer is still one copy, however often it is listed (the Fellowship's behavior)", () => {

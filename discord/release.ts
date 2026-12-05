@@ -1,6 +1,6 @@
 // The release announcement in the releases channel: the published release's notes (scripts/release/notes.ts) cut down
-// to what a player reads, as one Discord embed. The player sections stay (Before you update, New, Fixes, Look and feel);
-// the developer sections are counted in one line; the install steps, checksums and issue numbers stay on GitHub
+// to what a player reads, as one Discord embed. The player sections stay (Before you update, Highlights, New, Fixes, Look
+// and feel); the contributor sections, which the notes keep in a closed block under their own headings, are counted in one line; the install steps, checksums and issue numbers stay on GitHub
 // (docs/discord-issues.md, Release announcements).
 import { discord, type Env } from "./env.ts";
 
@@ -16,13 +16,15 @@ export interface Release {
 // The sections a player reads, in the notes' order, with the heading the announcement gives each one.
 const SHOWN: Record<string, string> = {
   "Before you update": "⚠️ Before you update",
+  Highlights: "🌟 Highlights",
   New: "✨ New",
   Fixes: "🛠️ Fixes",
   "Look and feel": "🎨 Look and feel",
 };
-// Sections that are counted, not listed: work players do not see. Install and anything after it is left to GitHub.
+// Sections that are counted, not listed: work players do not see. How to update (Install in older notes) and anything after
+// it is left to GitHub.
 const COUNTED = new Set(["Under the hood", "Project (docs, tests, tooling, data refreshes)"]);
-const STOP = "Install";
+const STOP = new Set(["How to update", "Install"]);
 // An embed description holds at most 4096 characters; a section past this many lines points to GitHub for the rest.
 const DESCRIPTION_MAX = 4096;
 const LINES_MAX = 12;
@@ -43,7 +45,7 @@ export function sectionsOf(notes: string): { title: string; lines: string[] }[] 
   for (const line of notes.split("\n")) {
     const heading = /^## (.+)$/.exec(line);
     if (heading) {
-      if (heading[1] === STOP) break;
+      if (STOP.has(heading[1]!.trim())) break;
       sections.push({ title: heading[1]!.trim(), lines: [] });
     } else if (line.startsWith("- ") && sections.length > 0) {
       sections.at(-1)!.lines.push(plainLine(line));

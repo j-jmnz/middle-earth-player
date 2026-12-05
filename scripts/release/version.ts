@@ -13,14 +13,27 @@ export type CommitType = (typeof COMMIT_TYPES)[number];
  * One commit since the last release: its type (undefined for a subject from before the commit standards), its summary, its
  * `Breaking:` lines, and the issues its body names: `closes` from a `Settles` line, which the release closes (or a `Closes`,
  * `Fixes` or `Resolves` line from before that rule, which GitHub closed at the merge), `refs` from a `Refs` line (the docs/agents/issue-standards.md,
- * Finish).
+ * Finish). `notes` is the body's `Notes:` line, the change in a player's words, which the release notes show in place of the
+ * summary, and `highlights` its `Highlight:` lines (docs/agents/release-standards.md, Release notes).
  */
-export type Change = { type: CommitType | undefined; summary: string; breaking: string[]; closes: number[]; refs: number[] };
+export type Change = {
+  type: CommitType | undefined;
+  summary: string;
+  breaking: string[];
+  closes: number[];
+  refs: number[];
+  notes?: string;
+  highlights?: string[];
+};
 
 export const BUMP_REQUESTS: readonly BumpRequest[] = ["auto", "patch", "minor", "major"];
 const TAG = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const TYPED = new RegExp(`^(${COMMIT_TYPES.join("|")}): (.+)$`);
 const BREAKING = /^Breaking: *(.+)$/gm;
+const NOTES = /^Notes: *(.+)$/m;
+const HIGHLIGHT = /^Highlight: *(.+)$/gm;
+// The pull request number GitHub's squash puts at the end of a subject.
+const PULL_REQUEST = / \(#(\d+)\)$/;
 // A line that names issues: `Settles #12`, `Settles: #12, #13`, `Refs #14`, and GitHub's closing keywords of older commits.
 const ISSUES = /^(settle[sd]?|close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\b:? *(#\d+(?:(?:, *| +and +| +)#\d+)*)/gim;
 // The branches a release may be cut from (release-standards.md, Branches).
@@ -60,8 +73,21 @@ export function parseCommit(subject: string, body: string): Change {
   const match = TYPED.exec(subject.trim());
   const breaking = [...body.matchAll(BREAKING)].map((line) => line[1].trim());
   const issues = issuesOf(body);
-  if (!match) return { type: undefined, summary: subject.trim(), breaking, ...issues };
-  return { type: match[1] as CommitType, summary: match[2], breaking, ...issues };
+  const notes = NOTES.exec(body)?.[1]?.trim();
+  const highlights = [...body.matchAll(HIGHLIGHT)].map((line) => line[1].trim());
+  const words = { ...(notes ? { notes } : {}), ...(highlights.length > 0 ? { highlights } : {}) };
+  if (!match) return { type: undefined, summary: subject.trim(), breaking, ...issues, ...words };
+  return { type: match[1] as CommitType, summary: match[2], breaking, ...issues, ...words };
+}
+
+/**
+ * A change as a player reads it: its `Notes:` line, or else its summary, with a capital first letter, and apart from it the
+ * pull request number the squash put at the end of the subject (the notes link it after the issues).
+ */
+export function wordsOf(change: Change): { text: string; pullRequest: number | undefined } {
+  const pr = PULL_REQUEST.exec(change.summary);
+  const text = (change.notes ?? change.summary.replace(PULL_REQUEST, "")).trim();
+  return { text: text.charAt(0).toUpperCase() + text.slice(1), pullRequest: pr ? Number(pr[1]) : undefined };
 }
 
 /** The bump the commits call for: a `Breaking:` line is major, a feat minor, a fix, style or refactor patch; repo alone none. */

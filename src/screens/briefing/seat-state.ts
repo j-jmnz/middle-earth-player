@@ -4,7 +4,7 @@ import type { StarterSeed } from "../deck/starter-decks";
 
 export type SeatStateInput = {
   seeded: StarterSeed;
-  // The picked deck, or null; `heroes` are its hero codes.
+  // The picked deck, or null; `heroes` are the heroes the seat plays from it (a campaign's hero swaps applied, src/campaign/heroes/hero-swaps.ts).
   deck: { id: string; heroes: readonly string[] } | null;
   fallen: readonly string[];
   // A hero's name by code, for the words about a fallen hero.
@@ -30,12 +30,17 @@ export function seatState(input: SeatStateInput): SeatState {
   const { seeded, deck, fallen, readiness, short, missingRingBearer, nameOf } = input;
   if (seeded === "pending") return { text: "Loading", attention: false };
   if (!deck) return { text: "No deck yet", attention: true };
-  // A picked deck whose hero fell in the campaign cannot be dealt, whatever its readiness says; the picker words it the same way.
+  // A picked deck whose hero fell in the campaign cannot be dealt until the seat chooses a hero in its place, whatever its readiness says; the picker words it the same way.
   const fell = deck.heroes.filter((code) => fallen.includes(code));
-  if (fell.length > 0) return { text: `${fell.map(nameOf).join(", ")} fell and cannot be played`, attention: true };
+  if (fell.length > 0) return { text: fallenWords(fell.map(nameOf)), attention: true };
   if (!pickedReady(input)) return { text: readiness.get(deck.id)?.text ?? "Not ready", attention: true };
   if (missingRingBearer) return { text: "Needs a Ring-bearer", attention: true };
   return { text: short ?? "Ready", attention: false };
+}
+
+/** What a seat or a deck in its list says while a hero it would play fell: "Háma fell: choose a new hero". */
+export function fallenWords(names: readonly string[]): string {
+  return `${names.join(", ")} fell: choose ${names.length === 1 ? "a new hero" : "new heroes"}`;
 }
 
 /** Whether the seat's body shows: a seat that needs the player opens whatever it was folded to. */

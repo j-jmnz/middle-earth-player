@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderNotes } from "../scripts/release/notes.ts";
 import type { Change } from "../scripts/release/version.ts";
 import type { Env } from "./env.ts";
+import { closedBy } from "./github.ts";
 import { announcement, announceRelease, sectionsOf } from "./release.ts";
 
 const change = (type: Change["type"], summary: string, extra: Partial<Change> = {}): Change => ({ type, summary, breaking: [], closes: [], refs: [], ...extra });
@@ -17,7 +18,7 @@ const notes = renderNotes({
   reach: { all: false, names: [] },
   changes: [
     change("feat", "Add the Hunt for Gollum scenario"),
-    change("fix", "Give Thurindir the Dúnedain trait", { closes: [121], refs: [99] }),
+    change("fix", "Give Thurindir the Dúnedain trait (#130)", { closes: [121], refs: [99] }),
     change("style", "Show each spotlight attack as a matchup"),
     change("refactor", "Split the combat module"),
     change("repo", "Add a Discord bot that files GitHub issues", { breaking: [] }),
@@ -30,8 +31,17 @@ const release = { tag_name: "v0.4.0", html_url: "https://github.com/owner/repo/r
 afterEach(() => vi.unstubAllGlobals());
 
 describe("release announcement", () => {
-  it("reads the notes' sections up to Install", () => {
+  it("reads the notes' sections up to How to update, the contributor ones in their closed block too", () => {
     expect(sectionsOf(notes).map((section) => section.title)).toEqual(["New", "Fixes", "Look and feel", "Under the hood", "Project (docs, tests, tooling, data refreshes)"]);
+    expect(sectionsOf("## Fixes\n\n- A (#1) · closes #2\n\n## Install\n\n- Android\n")).toEqual([{ title: "Fixes", lines: ["- A"] }]);
+    expect(sectionsOf(notes)[1]?.lines).toEqual(["- Give Thurindir the Dúnedain trait"]);
+    // The issue posts (github.ts) read the same notes: the pull request number after the issues is not one they close.
+    expect(closedBy(notes)).toEqual([121]);
+  });
+
+  it("shows the highlights", () => {
+    const body = renderNotes({ tag: "v1.0.0", previousTag: "v0.4.0", repository: "owner/repo", catalogVersion: 3, engineVersion: 9, reach: undefined, changes: [change("feat", "Add Nightmare scenarios", { highlights: ["Every scenario has its Nightmare version."] })] });
+    expect(announcement({ ...release, body }, "App").description.startsWith("**🌟 Highlights**\n- Every scenario has its Nightmare version.\n\n**✨ New**")).toBe(true);
   });
 
   it("keeps what players read, counts the rest and drops issue numbers", () => {

@@ -77,7 +77,8 @@ export type BriefingDecks = {
  * The saved decks in the Decks tab's order (read again on focus, so a deck finished through Open in Decks comes back
  * ready, and once the starter decks are inserted), the Ring-bearer candidates, the hero faces, readiness and the filter.
  */
-export function useBriefingDecks(saga: boolean): BriefingDecks {
+// `extraHeroes`: heroes outside every saved deck whose faces the seats show (a campaign's hero swaps, src/campaign/heroes/hero-swaps.ts).
+export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[]): BriefingDecks {
   const { catalog, user } = useDatabases();
   // The starter decks are inserted just after launch; read the list again when that finishes.
   const seeded = useSyncExternalStore(subscribeStarterSeed, starterSeedStatus, () => "pending" as const);
@@ -102,9 +103,16 @@ export function useBriefingDecks(saga: boolean): BriefingDecks {
         .all(),
     [catalog, saga],
   );
+  // One string, so a new array of the same heroes keeps the faces.
+  const extraKey = (extraHeroes ?? []).join(",");
   const faces = useMemo(
-    () => deckFaces(catalog, [...candidates.map((card) => card.code), ...savedDecks.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)])]),
-    [catalog, candidates, savedDecks],
+    () =>
+      deckFaces(catalog, [
+        ...candidates.map((card) => card.code),
+        ...(extraKey === "" ? [] : extraKey.split(",")),
+        ...savedDecks.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)]),
+      ]),
+    [catalog, candidates, savedDecks, extraKey],
   );
   const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga)])), [savedDecks, faces, saga]);
   const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);

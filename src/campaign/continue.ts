@@ -53,6 +53,8 @@ export function continuedLog(from: Pick<Save, "id" | "campaignId" | "seatCount" 
     scoreBaseCampaigns: [...log.scoreBaseCampaigns, from.campaignId],
     score: log.score,
     continuedFrom: from.id,
+    // The heroes the seats played in place of their decks' carry on with the heroes and the fallen list.
+    ...(log.heroSwaps ? { heroSwaps: log.heroSwaps } : {}),
   };
 }
 

@@ -948,8 +948,9 @@ jobs:
           gem install "$RUNNER_TEMP/fastlane-$FASTLANE_VERSION.gem" --no-document --install-dir "$GEM_HOME"
           fastlane() { "$GEM_HOME/bin/fastlane" "$@"; }
           node -e 'const fs = require("node:fs"); fs.writeFileSync(process.argv[1], JSON.stringify({ key_id: process.env.ASC_KEY_ID, issuer_id: process.env.ASC_ISSUER_ID, key: Buffer.from(process.env.ASC_KEY, "base64").toString("utf8"), in_house: false }))' "$RUNNER_TEMP/asc-key.json"
-          # What to Test holds at most 4000 characters.
-          export PILOT_CHANGELOG="$(head -c 3900 "$RUNNER_TEMP/notes.md")"
+          # What to Test is the notes' player part (scripts/release/player-notes.ts: up to the first closed block or How to
+          # update) and holds at most 4000 characters.
+          export PILOT_CHANGELOG="$(awk '/^<details>$/ || /^## How to update$/ { exit } { print }' "$RUNNER_TEMP/notes.md" | head -c 3900)"
           fastlane pilot upload --api_key_path "$RUNNER_TEMP/asc-key.json" --ipa "$(ls "$RUNNER_TEMP"/ios/*.ipa)"
           rm -f "$RUNNER_TEMP/asc-key.json"
 

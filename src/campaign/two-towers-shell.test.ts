@@ -361,6 +361,9 @@ describe("continuing the saga (docs/scenarios/the-two-towers.md, The Two Towers)
     expect(JSON.stringify(done)).toBe(before);
     expect(continuedLog(done).continuedFrom).toBe("a");
     expect(continuedLog(done).carriedFrom).toBeUndefined();
+    // The hero swaps carry on with the heroes and the fallen list (heroes/hero-swaps.ts).
+    const heroSwaps = [{ seat: 0, out: "141003", in: "141004" }];
+    expect(continuedLog({ ...done, log: { ...done.log, heroSwaps } }).heroSwaps).toEqual(heroSwaps);
   });
 
   it("takes a continue and a carry-over together, each once, and offers neither again", () => {

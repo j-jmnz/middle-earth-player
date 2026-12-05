@@ -8,6 +8,7 @@ import { reanimatedHeroes } from "../rules/families/angmar/reanimate/standing.ts
 
 import type { AllyLine } from "../catalog/ally-lines.ts";
 
+import type { HeroSwap } from "./heroes/hero-swaps.ts";
 import { scoreOf, type ScenarioScore } from "./score.ts";
 import { marshesAfter, penaltiesAfter, revisedFallen, revisedHeroes } from "./log-two-towers.ts";
 import { stolenAfter } from "./log-angmar-awakened.ts";
@@ -99,6 +100,9 @@ export type CampaignLog = {
   determined: readonly string[];
   // The unique cards each seat lost to the Goblins in Escape from Mount Gram: still in the captured deck and out of play at the end, never in that player's deck again.
   stolenCards: readonly (readonly string[])[];
+  // The app's memory, not a line of the paper log: the heroes each seat plays in place of one its saved deck holds (a fallen hero replaced, or the
+  // trade of a living one), so the next briefing plays them again without the deck being changed (hero-swaps.ts). Absent for none.
+  heroSwaps?: readonly HeroSwap[];
 };
 
 export const MARSHES_CHOICES = ["penalty", "searchingEye"] as const;
@@ -218,5 +222,6 @@ export function applyResolution(log: CampaignLog, scenarioId: string, state: Sce
     heroDamage: result.damageNotes?.heroes ?? log.heroDamage,
     determined: [...new Set([...log.determined, ...(result.determined ?? [])])],
     stolenCards: stolenAfter(log.stolenCards, result.stolen),
+    ...(log.heroSwaps ? { heroSwaps: log.heroSwaps } : {}),
   };
 }
