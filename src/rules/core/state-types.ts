@@ -387,6 +387,9 @@ export type ScenarioState = {
   pendingStrike: PendingStrike | null;
   // The seats whose threat was below 1 when the combat phase began, kept only in a game with an enemy that is considered engaged by threat (Durin's Bane, families/south/watcher.ts noteBelowThreat): an attack by it on such a seat is dealt no shadow card.
   belowThreat?: readonly number[];
+  // A discard of several cards from the top of a deck that goes on one card at a time: each card's Responses are answered before the
+  // next card is discarded (families/deck/one-at-a-time.ts). Kept only while a card in the game hears a card discarded from a deck.
+  deckDiscard?: DeckDiscard;
   // Events raised by code that cannot offer responses itself. settle announces them when no window is open.
   pendingEvents?: readonly GameEvent[];
   // The cards in play that hear their own leaving by any route (`exitedPlay`); settle announces one once it is out of play (families/island/hand.ts). Kept only in a game with such a card.
@@ -476,3 +479,9 @@ export type ScenarioState = {
   heroBoons?: readonly (readonly [string, string])[];
   undo: UndoLog;
 };
+
+// The rest of a discard from the top of a deck (ScenarioState.deckDiscard): `left` cards are still to be discarded once the frame
+// `under` is on top of the stack again (null: an empty stack; not yet read for a cost, paid before its effect's frame is pushed),
+// `ids` are the cards discarded so far, and `finish` is the instruction whose count and X are read once the last card is
+// discarded (none for a cost).
+export type DeckDiscard = { seat: number; left: number; under?: string | null; ids: readonly string[]; finish?: { instruction: Extract<Instruction, { verb: "DiscardFromDeck" }>; sourceId: string | null; amount: number } };

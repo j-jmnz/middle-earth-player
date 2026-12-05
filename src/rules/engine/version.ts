@@ -239,9 +239,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
     scenarios: ["journey-along-the-anduin", "escape-from-dol-guldur", "the-oath", "the-caves-of-nibin-dum"],
     note: "Lingering Venom lets you choose to exhaust each damaged character you control only when at least one of them is ready and none is already exhausted; otherwise your most damaged hero takes the 2 damage.",
   },
+  { version: 76, scenarios: "all", note: "A player card that discards several cards from the top of your deck discards them one at a time while you have a card that answers such a discard: Dwarf Pipe, Hidden Cache and Ered Luin Miner are used right after their card, before you see the next one." },
 ];
 
-export const ENGINE_VERSION = 75;
+export const ENGINE_VERSION = 76;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

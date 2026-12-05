@@ -9,11 +9,12 @@ import type { Effect } from "../../catalog/boundary.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
 import { updateCard } from "../../rules/core/state.ts";
+import { discardFromDeck } from "../../rules/families/deck/moves.ts";
 import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, idsOf, type Table } from "../../../test/harness/scene.ts";
-import { discarded, enter, hosts, play, playerTableFor, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
+import { choices, discarded, enter, hosts, play, playerTableFor, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
 
 const KAHLIEL = "17001";
 const PIPE = "17007";
@@ -22,6 +23,14 @@ const HEADDRESS = "17010";
 const INITIATIVE = "04002";
 // Well-Equipped (Heirs of Númenor): "Action: Discard the top 2 cards of your deck. ...", a Spirit event of cost 1.
 const WELL_EQUIPPED = "06116";
+// Soldier of Erebor (The Ghost of Framsburg): "Action: Discard the top 3 cards from your deck to ready Soldier of Erebor."
+const SOLDIER = "19085";
+// Erebor Guard (The Sands of Harad), a Tactics ally of cost 4.
+const GUARD = "16004";
+// A stand-in encounter card, the source of an encounter effect that discards from a player's deck.
+const MILL = "mill";
+// Dwarven Axe (Core Set): "Attach to a hero. Restricted.", an attachment for Well-Equipped to discard.
+const AXE = "01041";
 // Cards with no text: Harad allies (Tactics and Lore), a Harad hero, Spirit Dwarf heroes and a Dwarf ally.
 const HARAD = "harad";
 const SCOUT = "harad-scout";
@@ -38,13 +47,14 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([KAHLIEL, PIPE, HEADDRESS, INITIATIVE, WELL_EQUIPPED]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([KAHLIEL, PIPE, HEADDRESS, INITIATIVE, WELL_EQUIPPED, SOLDIER, AXE, GUARD]))]);
   cards.set(HARAD, definePrinted({ code: HARAD, name: "Harad", type: "ally", sphere: "tactics", cost: 2, willpower: 1, attack: 1, defense: 1, health: 2, traits: ["Harad"] }));
   cards.set(SCOUT, definePrinted({ code: SCOUT, name: "Harad Scout", type: "ally", sphere: "lore", cost: 2, willpower: 1, attack: 1, defense: 1, health: 2, traits: ["Harad"] }));
   cards.set(HARAD_HERO, definePrinted({ code: HARAD_HERO, name: "Harad Hero", type: "hero", sphere: "tactics", threat: 8, willpower: 1, attack: 1, defense: 1, health: 4, traits: ["Harad"], isUnique: true }));
   cards.set(DWARF_HERO, definePrinted({ code: DWARF_HERO, name: "Dwarf Hero", type: "hero", sphere: "spirit", threat: 9, willpower: 1, attack: 1, defense: 1, health: 4, traits: ["Dwarf"], isUnique: true }));
   cards.set(DWARF_LORD, definePrinted({ code: DWARF_LORD, name: "Dwarf Lord", type: "hero", sphere: "spirit", threat: 9, willpower: 1, attack: 1, defense: 1, health: 4, traits: ["Dwarf"], isUnique: true }));
   cards.set(DWARF, definePrinted({ code: DWARF, name: "Dwarf", type: "ally", sphere: "spirit", cost: 1, willpower: 1, attack: 1, defense: 1, health: 2, traits: ["Dwarf"] }));
+  cards.set(MILL, definePrinted({ code: MILL, name: "Mill", type: "treachery" }));
   base = { ...starter, cards };
 });
 
@@ -80,20 +90,103 @@ describe("Dwarf Pipe (17007:A:1, A:2)", () => {
     expect(triggers(run.state, tab)).not.toContain("17007:response:1");
   });
 
-  // One effect discards 2 cards: the Pipe is offered for each card in its own window, one card at a time (ALeP 3.296;
-  // docs/scenarios/haradrim/the-mumakil.md, Readings), the last card discarded first. Passing on that card keeps it for the other.
-  it("17007:A:2 Dwarf Pipe: passing on one card discarded offers it for the other", () => {
+  // One effect discards 2 cards, one card at a time (ALeP 3.296; docs/scenarios/haradrim/the-mumakil.md, Readings): the Pipe is offered right
+  // after the first card, while the second is still in the deck. Passing on it discards the second card and offers the Pipe for that one.
+  it("17007:A:2 Dwarf Pipe: offered after each card discarded, before the next card is discarded", () => {
     const tab = table(EFFECTS, { heroes: [{ code: DWARF_HERO, seat: 0 }, { code: KAHLIEL, seat: 0 }], attached: [{ code: PIPE, host: DWARF_HERO }], hand: [{ code: WELL_EQUIPPED, seat: 0 }], playerDeck: [{ code: "card", seat: 0 }, { code: ALLY, seat: 0 }, { code: ALLY, seat: 0 }] });
     const pipe = idsOf(tab, PIPE);
     const [first, second] = begin(tab.state).state.seats[0]?.deck ?? [];
+    const zones = (state: typeof tab.state) => [state.cards[first ?? ""]?.zone, state.cards[second ?? ""]?.zone];
     let run = play(begin(tab.state), tab, idsOf(tab, WELL_EQUIPPED));
-    expect([run.state.cards[first ?? ""]?.zone, run.state.cards[second ?? ""]?.zone]).toEqual(["discard", "discard"]);
+    expect(zones(run.state)).toEqual(["discard", "deck"]);
     expect(triggers(run.state, tab)).toEqual(["17007:response:1"]);
+    expect(run.state.deckDiscard?.left).toBe(1);
     run = sendUnledgered(run, { type: "Pass" }, tab.ctx);
+    expect(zones(run.state)).toEqual(["discard", "discard"]);
     expect(triggers(run.state, tab)).toEqual(["17007:response:1"]);
+    expect(run.state.deckDiscard?.left).toBe(0);
     run = sendUnledgered(run, { type: "Trigger", cardId: pipe, effectId: "17007:response:1" }, tab.ctx);
+    expect(run.state.seats[0]?.deck.at(-1)).toBe(second);
+    expect(run.state.cards[first ?? ""]?.zone).toBe("discard");
+    expect(run.state.deckDiscard).toBeUndefined();
+  });
+
+  // Used on the first card, the Pipe is exhausted: the second card is discarded with no offer.
+  it("17007:A:2 Dwarf Pipe: used on the first card, the next card is still discarded", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: DWARF_HERO, seat: 0 }, { code: KAHLIEL, seat: 0 }], attached: [{ code: PIPE, host: DWARF_HERO }], hand: [{ code: WELL_EQUIPPED, seat: 0 }], playerDeck: [{ code: "card", seat: 0 }, { code: ALLY, seat: 0 }, { code: ALLY, seat: 0 }] });
+    const [first, second] = begin(tab.state).state.seats[0]?.deck ?? [];
+    let run = play(begin(tab.state), tab, idsOf(tab, WELL_EQUIPPED));
+    run = sendUnledgered(run, { type: "Trigger", cardId: idsOf(tab, PIPE), effectId: "17007:response:1" }, tab.ctx);
     expect(run.state.seats[0]?.deck.at(-1)).toBe(first);
     expect(run.state.cards[second ?? ""]?.zone).toBe("discard");
+    expect(triggers(run.state, tab)).not.toContain("17007:response:1");
+    expect(run.state.deckDiscard).toBeUndefined();
+  });
+
+  // The effect goes on after the last card: Well-Equipped's "You may attach 1 attachment card discarded by this effect" offers the
+  // Dwarven Axe it discarded, as it does with no Pipe in play.
+  it("17007:A:2 Dwarf Pipe: the effect reads the cards it discarded once the last one is discarded", () => {
+    const scene = (withPipe: boolean) => table(EFFECTS, { heroes: [{ code: DWARF_HERO, seat: 0 }, { code: KAHLIEL, seat: 0 }], attached: withPipe ? [{ code: PIPE, host: DWARF_HERO }] : [], hand: [{ code: WELL_EQUIPPED, seat: 0 }], playerDeck: [{ code: AXE, seat: 0 }, { code: ALLY, seat: 0 }, { code: ALLY, seat: 0 }] });
+    const plain = scene(false);
+    const expected = choices(play(begin(plain.state), plain, idsOf(plain, WELL_EQUIPPED)).state, plain);
+    expect(expected.length).toBeGreaterThan(0);
+    const tab = scene(true);
+    let run = play(begin(tab.state), tab, idsOf(tab, WELL_EQUIPPED));
+    expect(choices(run.state, tab)).toEqual([]);
+    run = sendUnledgered(run, { type: "Pass" }, tab.ctx);
+    run = sendUnledgered(run, { type: "Pass" }, tab.ctx);
+    expect(choices(run.state, tab)).toEqual(expected);
+  });
+
+  // A cost that discards 3 cards (Soldier of Erebor, 19085:A:1) goes one card at a time too, and its effect waits for the last card:
+  // the Soldier readies only then.
+  it("17007:A:2 Dwarf Pipe: offered after each card a cost discards, and the effect resolves after the last", () => {
+    const made = table(EFFECTS, { heroes: [{ code: DWARF_HERO, seat: 0 }, { code: KAHLIEL, seat: 0 }], attached: [{ code: PIPE, host: DWARF_HERO }], allies: [{ code: SOLDIER, seat: 0 }], playerDeck: [{ code: "card", seat: 0 }, { code: ALLY, seat: 0 }, { code: ALLY, seat: 0 }, { code: ALLY, seat: 0 }] });
+    const soldier = idsOf(made, SOLDIER);
+    const tab = { ...made, state: updateCard(made.state, soldier, { exhausted: true }) };
+    const deck = begin(tab.state).state.seats[0]?.deck ?? [];
+    const inDiscard = (state: typeof tab.state) => deck.filter((id) => state.cards[id]?.zone === "discard").length;
+    let run = sendUnledgered(begin(tab.state), { type: "Trigger", cardId: soldier, effectId: "19085:action:1" }, tab.ctx);
+    expect(inDiscard(run.state)).toBe(1);
+    expect(triggers(run.state, tab)).toEqual(["17007:response:1"]);
+    expect(run.state.cards[soldier]?.exhausted).toBe(true);
+    run = sendUnledgered(run, { type: "Pass" }, tab.ctx);
+    expect(inDiscard(run.state)).toBe(2);
+    expect(run.state.cards[soldier]?.exhausted).toBe(true);
+    run = sendUnledgered(run, { type: "Trigger", cardId: idsOf(tab, PIPE), effectId: "17007:response:1" }, tab.ctx);
+    expect(run.state.seats[0]?.deck.at(-1)).toBe(deck[1]);
+    expect(run.state.cards[deck[2] ?? ""]?.zone).toBe("discard");
+    expect(run.state.cards[deck[3] ?? ""]?.zone).toBe("deck");
+    expect(run.state.cards[soldier]?.exhausted).toBe(false);
+    expect(run.state.deckDiscard).toBeUndefined();
+  });
+
+  // A cost paid as a card is played pushes no frame (Erebor Guard, 16004:A:2, "discard the top 2 cards of your deck to reduce its
+  // cost by 2"): the second card is still discarded after the first card's window.
+  it("17007:A:2 Dwarf Pipe: offered after each card Erebor Guard's cost discards", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: DWARF_HERO, seat: 0 }, { code: KAHLIEL, seat: 0 }], attached: [{ code: PIPE, host: DWARF_HERO }], hand: [{ code: GUARD, seat: 0 }], playerDeck: [{ code: "card", seat: 0 }, { code: ALLY, seat: 0 }, { code: ALLY, seat: 0 }] }, 2);
+    const [first, second, third] = begin(tab.state).state.seats[0]?.deck ?? [];
+    const zones = (state: typeof tab.state) => [first, second, third].map((id) => state.cards[id ?? ""]?.zone);
+    let run = sendUnledgered(begin(tab.state), { type: "PlayCard", cardId: idsOf(tab, GUARD), payments: [{ heroId: idsOf(tab, DWARF_HERO), amount: 2 }] }, tab.ctx);
+    expect(zones(run.state)).toEqual(["discard", "deck", "deck"]);
+    expect(triggers(run.state, tab)).toEqual(["17007:response:1"]);
+    run = sendUnledgered(run, { type: "Pass" }, tab.ctx);
+    expect(zones(run.state)).toEqual(["discard", "discard", "deck"]);
+    expect(triggers(run.state, tab)).toEqual(["17007:response:1"]);
+    run = sendUnledgered(run, { type: "Pass" }, tab.ctx);
+    expect(run.state.cards[idsOf(tab, GUARD)]?.zone).toBe("play");
+    expect(run.state.deckDiscard).toBeUndefined();
+  });
+
+  // An encounter card's discard from a player's deck goes at once (docs/scenarios/haradrim/the-mumakil.md, Readings): both cards
+  // are in the discard pile before either is announced.
+  it("17007:A:2 Dwarf Pipe: an encounter card's discard of several cards goes at once", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: DWARF_HERO, seat: 0 }, { code: KAHLIEL, seat: 0 }], attached: [{ code: PIPE, host: DWARF_HERO }], staging: [MILL], playerDeck: [{ code: "card", seat: 0 }, { code: ALLY, seat: 0 }, { code: ALLY, seat: 0 }] });
+    const [first, second] = begin(tab.state).state.seats[0]?.deck ?? [];
+    const state = discardFromDeck(tab.state, { verb: "DiscardFromDeck", amount: 2 }, { seat: 0, sourceId: idsOf(tab, MILL) }, tab.ctx);
+    expect([state.cards[first ?? ""]?.zone, state.cards[second ?? ""]?.zone]).toEqual(["discard", "discard"]);
+    expect(state.deckDiscard).toBeUndefined();
+    expect(state.pendingEvents?.map((event) => event.cardId)).toEqual([first, second]);
   });
 
   // An exhausted Pipe cannot pay its cost: the Response is not offered.

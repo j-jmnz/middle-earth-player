@@ -57,10 +57,11 @@ describe("the lone Response of a window", () => {
   });
 });
 
-// Dwarf Pipe (17007:A:2) is offered right after each card one effect discards from the deck, one window a card (ALeP 3.296;
-// docs/scenarios/haradrim/the-mumakil.md, Readings): the window names the other card, whose window comes next.
+// Dwarf Pipe (17007:A:2) is offered right after each card one effect discards from the deck, before the next card is discarded
+// (ALeP 3.296; docs/scenarios/haradrim/the-mumakil.md, Readings): the window is named after its card and says how many cards
+// follow, without their names.
 describe("the response window of one card discarded among several", () => {
-  it("names the other cards discarded whose window offers the Response next", async () => {
+  it("says how many cards are still to be discarded", async () => {
     const cards = new Map([...base.cards, ...(await loadPrinted(["17007", "06116"]))]);
     cards.set("dwarf-hero", definePrinted({ code: "dwarf-hero", name: "Dwarf Hero", type: "hero", sphere: "spirit", threat: 9, willpower: 1, attack: 1, defense: 1, health: 4, traits: ["Dwarf"], isUnique: true }));
     const tab = playerTableFor(() => ({ ...base, cards }))(EFFECTS, { heroes: [{ code: "dwarf-hero", seat: 0 }], attached: [{ code: "17007", host: "dwarf-hero" }], hand: [{ code: "06116", seat: 0 }], playerDeck: [{ code: "card", seat: 0 }, { code: "ally", seat: 0 }, { code: "ally", seat: 0 }] });
@@ -70,8 +71,9 @@ describe("the response window of one card discarded among several", () => {
       const sheet = sheetFor(state, tab.ctx, legalIntents(state, tab.ctx), names);
       return sheet?.kind === "trigger" ? [sheet.title, sheet.note] : [];
     };
-    expect(note(run.state)).toEqual([second, `A Response may be used now, or passed. Passing keeps it for the other card discarded: ${first}.`]);
+    expect(note(run.state)).toEqual([first, "A Response may be used now, or passed. 1 more card will be discarded from this deck after it."]);
+    expect(note(run.state).join(" ")).not.toContain(second);
     run = sendUnledgered(run, { type: "Pass" }, tab.ctx);
-    expect(note(run.state)).toEqual([first, "A Response may be used now, or passed."]);
+    expect(note(run.state)).toEqual([second, "A Response may be used now, or passed."]);
   });
 });
