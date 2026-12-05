@@ -70,6 +70,15 @@ describe("routeKey", () => {
     expect(routeKey(unlook, moment({ sheetOpen: true }, { previewOpen: true }))).toBeNull();
   });
 
+  it("runs a hand's look (Up on a hovered card) over the table, and nothing under a Stops layer or a preview", () => {
+    const look = { kind: "hand", act: "look" } as const;
+    expect(routeKey(look, moment())).toEqual({ kind: "hand", act: "look" });
+    expect(routeKey(look, moment({ sheetOpen: true }))).toBeNull();
+    expect(routeKey(look, moment({}, { previewOpen: true }))).toBeNull();
+    expect(routeKey({ kind: "unlook" }, moment({ sheetOpen: true }))).toBeNull();
+    expect(routeKey({ kind: "stops" }, moment({}, { previewOpen: true }))).toBeNull();
+  });
+
   it("opens the table to its hand's keys only where the route would run them", () => {
     expect(tableOpen(moment())).toBe(true);
     expect(tableOpen(moment({}, { overlayOpen: true }))).toBe(true);

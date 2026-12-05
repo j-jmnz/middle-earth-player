@@ -41,6 +41,16 @@ describe("an arrow under a card preview", () => {
   });
 });
 
+describe("S and the arrows with a hand open", () => {
+  it("takes S for the Stops panel with the hand open, and Up for the hand's look, while only a preview takes Up when no hand is open", () => {
+    const hand = { ready: true, keyed: false, open: true };
+    expect(takes(press("s"), root, true, false, hand)).toBe(true);
+    expect(takes(press("ArrowUp"), root, true, false, hand)).toBe(true);
+    expect(relays(press("ArrowUp"), root, true, hand)).toBe(false);
+    expect(relays(press("ArrowUp"), root, true, { ready: true, keyed: false, open: false })).toBe(true);
+  });
+});
+
 describe("relays", () => {
   it("sends Escape and Undo pressed outside the root", () => {
     expect(relays(press("Escape"), root)).toBe(true);
@@ -271,6 +281,26 @@ describe("relayKeys", () => {
     expect(shortcutSheet.getState().open).toBe(true);
     expect(dispatched).toHaveLength(0);
     shortcutSheet.getState().set(false);
+    unbind();
+  });
+
+  it("sends no arrow to the hand or a preview under the Stops panel or its question, and leaves the panel's arrows to its presets", () => {
+    const { listeners, dispatched } = stubPage();
+    const unbind = relayKeys();
+    stopsPanel.getState().set(true);
+    const up = event("ArrowUp");
+    listeners.get("keydown capture")?.(up.event);
+    listeners.get("keydown")?.(press("ArrowUp"));
+    expect(up.stopped.stopped).toBe(false);
+    stopsPanel.getState().set(false);
+    keyPrefs.getState().hydrate({ shortcuts: true, hints: true, stopsAsked: false, fit: true });
+    stopsAsk.getState().set(true);
+    const down = event("ArrowDown");
+    listeners.get("keydown capture")?.(down.event);
+    listeners.get("keydown")?.(press("ArrowDown"));
+    expect(down.stopped).toEqual({ prevented: true, stopped: true });
+    expect(dispatched).toHaveLength(0);
+    stopsAsk.getState().set(false);
     unbind();
   });
 
