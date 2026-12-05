@@ -22,7 +22,7 @@ import { closeStopsAsk, stopsAsk, stopsPanel, tableAdvance } from "../../../ui/w
 import { Text } from "../../../ui/text.tsx";
 import { useSpotlightHold } from "../../spotlight/use-spotlight.ts";
 import { PRESET_NOTES, presetChange, type StopPreset } from "../../phases/stop-presets.ts";
-import { plainMoment } from "../../phases/stops.ts";
+import { plainMoment } from "./plain-moment.ts";
 import { SheetFrame } from "../../choice/sheet-paper.tsx";
 import type { TableStore } from "../../store/store.ts";
 

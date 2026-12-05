@@ -4,15 +4,16 @@
 // as before, with no time limit on its second press (armed-room.ts, armMs). Pure, so a table test reads it.
 import type { ConfirmTimeOption } from "../../../ui/table-settings.ts";
 import type { Dock, DockButton } from "../table-choice.ts";
+import { nameArmed } from "./armed-room.ts";
 
 /** True when a press on `button` only arms it under this setting: it arms by itself, and One press does not spare it. */
 export function armsFirst(button: Pick<DockButton, "arm" | "plain">, option: ConfirmTimeOption): boolean {
   return button.arm && !(option === "once" && button.plain === true);
 }
 
-/** The dock as this setting presents it: the buttons that send on the first press no longer arm, so the hint, the armed line's room and the press agree. */
+/** The dock as this setting presents it: the buttons that send on the first press no longer arm, so the hint, the armed line's room and the press agree. A button beside a primary that sends on its first press names itself (`nameArmed`). */
 export function withConfirmTime(dock: Dock, option: ConfirmTimeOption): Dock {
-  if (option !== "once") return dock;
+  if (option !== "once") return nameArmed(dock);
   const sends = (button: DockButton): DockButton => (armsFirst(button, option) ? button : { ...button, arm: false });
-  return { ...dock, primary: dock.primary ? sends(dock.primary) : null, secondary: dock.secondary.map(sends) };
+  return nameArmed({ ...dock, primary: dock.primary ? sends(dock.primary) : null, secondary: dock.secondary.map(sends) });
 }

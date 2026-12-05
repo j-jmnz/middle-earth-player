@@ -6,10 +6,15 @@ import type { ComponentProps } from "react";
 
 import { SettingRow as PhoneSettingRow } from "./setting-row";
 import { releaseChecksOffered } from "../../ui/web/release-checks.ts";
+import { SettingSwitch } from "../../ui/setting-switch.tsx";
+import { SETTING_TITLES } from "./settings-catalog.ts";
+import { WEB_STOPS_LINE } from "./web/stops-words.ts";
 
 export { ChoiceRow, SettingChoice, SettingRows } from "./setting-row";
 
 export function SettingRow(props: ComponentProps<typeof PhoneSettingRow>) {
   if (props.id === "checkUpdates" && !releaseChecksOffered()) return null;
+  // The web has no rail to choose stops on: the row says where the Stops panel is.
+  if (props.id === "stops") return <SettingSwitch roomy label={SETTING_TITLES.stops} detail={WEB_STOPS_LINE} value={props.settings.stopsOn} onChange={(stopsOn) => props.onChange({ stopsOn })} testID={`${props.testPrefix}-stops`} />;
   return <PhoneSettingRow {...props} />;
 }
