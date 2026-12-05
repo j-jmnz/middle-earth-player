@@ -1,7 +1,7 @@
-// The desktop's first-launch interface size (default-scale.ts).
+// The interface size a profile with none stored starts at (default-scale.ts): by the screen, and on the desktop by the window.
 import { describe, expect, it } from "vitest";
 
-import { defaultUiScale, hasStoredScale } from "./default-scale.ts";
+import { defaultUiScale, hasStoredScale, screenUiScale } from "./default-scale.ts";
 
 describe("defaultUiScale", () => {
   it("starts a large window at Large and a very large one at Extra large", () => {
@@ -16,6 +16,16 @@ describe("defaultUiScale", () => {
   it("needs both sides, so a wide, short window stays smaller", () => {
     expect(defaultUiScale(2560, 800)).toBe("medium");
     expect(defaultUiScale(3000, 1000)).toBe("large");
+  });
+});
+
+describe("screenUiScale", () => {
+  it("starts a phone at Small, whichever way it is held, and a tablet or a computer at Medium", () => {
+    expect(screenUiScale(390, 844)).toBe("small");
+    expect(screenUiScale(932, 430)).toBe("small");
+    expect(screenUiScale(600, 960)).toBe("medium");
+    expect(screenUiScale(1180, 820)).toBe("medium");
+    expect(screenUiScale(1920, 1080)).toBe("medium");
   });
 });
 

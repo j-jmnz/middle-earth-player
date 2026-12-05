@@ -12,6 +12,7 @@ import { useStore } from "zustand";
 
 import { DatabaseBoundary, DatabaseError } from "../data/database-error";
 import { DatabaseProvider } from "../data/databases";
+import { deviceScreen } from "../settings/device-scale";
 import { bindTableSettings, readTableSettings } from "../settings/store";
 import { bindCollection } from "../collection/store";
 import { startImageDownloads } from "../images/queue";
@@ -67,7 +68,7 @@ async function openApp(cancelled: () => boolean, onOpen: (opened: AppDatabases) 
     // The stored settings are read before the first screen mounts, so the first frame already has the chosen scale and theme.
     // A row that cannot be read leaves the defaults; the binding below reads again and warns too.
     try {
-      tableSettings.getState().hydrate(readTableSettings(opened.user));
+      tableSettings.getState().hydrate(readTableSettings(opened.user, deviceScreen()));
     } catch (error: unknown) {
       console.warn(`Table settings did not load (${error instanceof Error ? error.message : "unknown error"}); the defaults are used`);
     }
@@ -161,7 +162,7 @@ export default function RootLayout() {
   // The table's settings (stops, free Responses always used, readability, the guide): loaded once, every change written back.
   useEffect(() => {
     if (!databases) return;
-    return bindTableSettings(databases.user, (message) => console.warn(message));
+    return bindTableSettings(databases.user, (message) => console.warn(message), deviceScreen());
   }, [databases]);
 
   // The player's collection (the packs they have switched off): loaded once, every change written back.

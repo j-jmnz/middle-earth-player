@@ -8,6 +8,8 @@ import migrations from "../../../drizzle/migrations";
 import { DEFAULT_SETTINGS, parseSettings, restoreDefaults, tableSettings } from "../../ui/table-settings";
 import { bindTableSettings, readTableSettings } from "./store.ts";
 
+const PHONE = { width: 390, height: 844 };
+
 function openUser() {
   const sqlite = new Database(":memory:");
   for (const entry of migrations.journal.entries) {
@@ -18,6 +20,29 @@ function openUser() {
 }
 
 afterEach(() => tableSettings.getState().hydrate(DEFAULT_SETTINGS));
+
+describe("the interface size of a profile that has stored none", () => {
+  it("is Small on a phone, upright or on its side, and Medium on a tablet, a computer or with no screen given", () => {
+    const { user } = openUser();
+    expect(readTableSettings(user, PHONE).uiScale).toBe("small");
+    expect(readTableSettings(user, { width: 844, height: 390 }).uiScale).toBe("small");
+    expect(readTableSettings(user, { width: 820, height: 1180 }).uiScale).toBe("medium");
+    expect(readTableSettings(user, { width: 1920, height: 1080 }).uiScale).toBe("medium");
+    expect(readTableSettings(user).uiScale).toBe("medium");
+  });
+
+  it("is stored with the next change, and a stored size is kept on a phone", () => {
+    const { sqlite, user } = openUser();
+    sqlite.exec(`INSERT INTO settings (key, value) VALUES ('table', '{"stopsOn":true}')`);
+    const stop = bindTableSettings(user, () => undefined, PHONE);
+    expect(tableSettings.getState().settings.uiScale).toBe("small");
+    tableSettings.getState().update({ haptics: false });
+    stop();
+    expect(readTableSettings(user, { width: 1920, height: 1080 }).uiScale).toBe("small");
+    sqlite.exec(`UPDATE settings SET value = '{"uiScale":"medium"}' WHERE key = 'table'`);
+    expect(readTableSettings(user, PHONE).uiScale).toBe("medium");
+  });
+});
 
 describe("table settings in user.db", () => {
   it("loads the stored row and writes each change back", () => {
