@@ -11,7 +11,7 @@ import { tableSettings } from "./table-settings.ts";
 const android = Platform.OS === "android";
 
 function quietly(tick: () => Promise<void>): void {
-  // The Haptics switch (user request, 2026-10-28).
+  // The Vibration switch (user request, 2026-10-28).
   if (!tableSettings.getState().settings.haptics) return;
   try {
     tick().catch(() => undefined);

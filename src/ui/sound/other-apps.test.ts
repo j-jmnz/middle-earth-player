@@ -1,4 +1,4 @@
-// The Stop other audio rule (other-apps.ts): the audio of other apps is claimed as the rule starts, as the app comes back to the
+// The Pause other apps' audio rule (other-apps.ts): the audio of other apps is claimed as the rule starts, as the app comes back to the
 // front and as the setting changes, and at no other moment.
 import { afterEach, describe, expect, it, vi } from "vitest";
 

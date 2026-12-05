@@ -36,7 +36,7 @@ export function Segmented<T extends string>({
   stretch?: boolean;
   // A 36 pt track in label type: a view switch beside a count.
   compact?: boolean;
-  // What each option says when its stored word is not the word to read ("system" says "Follow system"); the test id keeps the option.
+  // What each option says when its stored word is not the word to read ("system" says "Auto"); the test id keeps the option.
   words?: Partial<Record<T, string>>;
   // An icon before an option's word (the Eye of Sauron before Nightmare on the briefing): threat red on the selected option, muted
   // otherwise, so the option not picked never outshouts the one that is. The word stays, so it reads.
@@ -101,7 +101,7 @@ function SegmentOption({ testID, label, word, icon, selected, stretch, compact, 
       onPress={onPress}
       hitSlop={{ top: slop, bottom: slop }}
       // Stretched, each option grows from its own width (a word with an icon needs more than a third of a 320 pt phone's track),
-      // with tighter padding; a word never breaks, and a stretched track's option may take a second line (numberOfLines 2, centred) where a phrase such as Follow screen reader is wider than its share.
+      // with tighter padding; a word never breaks, and a stretched track's option may take a second line (numberOfLines 2, centred) where a phrase such as Auto is wider than its share.
       style={stretch ? { flexGrow: 1, flexBasis: "auto" } : undefined}
     >
       {/* The thumb and its pressed fill are on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}

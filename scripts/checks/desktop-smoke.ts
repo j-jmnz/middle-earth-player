@@ -5,7 +5,7 @@
 //   - /e2e/duo seeds a save and /table/save-e2e-duo draws the table on a canvas (a pixel read of a screenshot, not the reader table);
 //   - a card picture loads from the bundle, and a booklet page renders (skipped when the export carries no pictures or no booklets: the release job packs them);
 //   - a Blob download (the Settings backup) is offered through a save dialog with its name;
-//   - the page puts the window in full screen (Settings, Look), and hears the window leave it by the shell's own means (F11, the menu);
+//   - the page puts the window in full screen (Settings, Appearance), and hears the window leave it by the shell's own means (F11, the menu);
 //   - no request left app:// but a packed release build's update check (every request the window made is counted), no CSP violation or page error came up, and then a navigation away and a request to another host are refused;
 //   - after closing and opening the app again on the same profile, the campaign list still shows the seeded save.
 // Flags (scripts/desktop/smoke-args.ts): --skip-build reuses the last export and bundle; --app <path> launches a packed app (an installer's unpacked app or an AppImage)
@@ -106,7 +106,7 @@ async function isolation(session: Session): Promise<string> {
   return `${APP_ORIGIN}, preload: ${api.length} members`;
 }
 
-/** What the page shows, for a failure message: its path, its canvases, whether the machine gives a WebGL 2 context (the canvas table needs one), whether CanvasKit loaded, the desktop screen-reader flag alone (the Table as a list setting also gives the list), what CanvasKit logged and the start of its text. */
+/** What the page shows, for a failure message: its path, its canvases, whether the machine gives a WebGL 2 context (the canvas table needs one), whether CanvasKit loaded, the desktop screen-reader flag alone (the Show the table as a list setting also gives the list), what CanvasKit logged and the start of its text. */
 async function pageState(session: Session): Promise<string> {
   const state = await session.page.evaluate(() => {
     const canvases = [...document.querySelectorAll("canvas")].map((canvas) => `${canvas.clientWidth}x${canvas.clientHeight}`);
@@ -116,7 +116,7 @@ async function pageState(session: Session): Promise<string> {
     const reader = desktop?.accessibilitySupportEnabled?.() === true;
     const kit = (globalThis as { CanvasKit?: unknown }).CanvasKit !== undefined;
     const text = (document.body.innerText || "").replace(/\s+/g, " ").slice(0, 300);
-    return `path ${location.pathname}; canvases [${canvases.join(", ")}]; WebGL 2 ${webgl2 ? "available" : "NOT available"}; CanvasKit ${kit ? "loaded" : "NOT loaded"}; desktop screen reader flag ${reader ? "ON" : "off"} (the Table as a list setting is not shown); test ids [${ids.join(", ")}]; text "${text}"`;
+    return `path ${location.pathname}; canvases [${canvases.join(", ")}]; WebGL 2 ${webgl2 ? "available" : "NOT available"}; CanvasKit ${kit ? "loaded" : "NOT loaded"}; desktop screen reader flag ${reader ? "ON" : "off"} (the Show the table as a list setting is not shown); test ids [${ids.join(", ")}]; text "${text}"`;
   });
   const last = session.requests.slice(-8).map((url) => url.replace(APP_ORIGIN, "").slice(0, 70));
   const wasm = session.requests.filter((url) => url.endsWith("/canvaskit.wasm")).length;
@@ -186,7 +186,7 @@ async function refusals(session: Session): Promise<string> {
   return "a fetch and a navigation to another site were refused";
 }
 
-// Settings, Look's Full screen switch through the preload: the page's request reaches the window, and a change the page did not ask for (F11, the View menu) reaches the page.
+// Settings, Appearance's Full screen switch through the preload: the page's request reaches the window, and a change the page did not ask for (F11, the View menu) reaches the page.
 async function fullScreen(session: Session): Promise<string> {
   const { app, page } = session;
   if (app === null) throw new Error("no main process to ask");

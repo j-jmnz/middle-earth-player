@@ -1,4 +1,4 @@
-// Rules: mec109.hide-tests (data/rules/entries.json); ledger line 141035:A:3. A commit of no one to a test it fails for certain arms under One press too.
+// Rules: mec109.hide-tests (data/rules/entries.json); ledger line 141035:A:3. A commit of no one to a test it fails for certain arms under One tap too.
 import { describe, expect, it } from "vitest";
 
 import type { EngineStep } from "../../rules/core/intents.ts";
@@ -25,13 +25,13 @@ function hideDock(deck: string[]) {
 }
 
 describe("a commit of no one to a test it fails for certain", () => {
-  it("arms a Hide X test, naming the failure, under One press", () => {
+  it("arms a Hide X test, naming the failure, under One tap", () => {
     const { sheet, dock } = hideDock(["f3", "f3", "f3", "f0"]);
     expect(sheet.emptyCaution).toMatch(/Hide test fails/);
     expect([dock.primary?.label, dock.primary?.arm, dock.primary?.plain, dock.primary?.armed]).toEqual(["Commit no one", true, undefined, sheet.emptyCaution]);
   });
 
-  it("arms an Escape test's empty commit under One press, with the escape caution", () => {
+  it("arms an Escape test's empty commit under One tap, with the escape caution", () => {
     const made = tableFromLayout("the-dead-marshes", { stage: "02105", staging: [{ code: "02107" }], deck: ["f0", "f0", "f0"] });
     const state = revealFromTop(made.state, made.ctx, "02109", [] as EngineStep[]).state;
     const legal = legalIntents(state, made.ctx);

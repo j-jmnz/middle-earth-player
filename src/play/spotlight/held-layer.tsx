@@ -1,7 +1,7 @@
 // The web's spotlight layer once CanvasKit is loaded (spotlight/layer.tsx imports it): spotlight/layer.native.tsx's layer with one difference. A web
 // canvas compiles a pipeline the first time it draws with it, and a new canvas would compile them all again at every spotlight, so here the canvas
 // stays mounted, transparent and idle between spotlights, and once the table has settled it draws a warm plan through it (warm-spotlight.tsx), so
-// even the first spotlight finds them built. It stays only while a spotlight can play (not with the Combat spotlight off, reduced motion or a
+// even the first spotlight finds them built. It stays only while a spotlight can play (not with Attack replays off, reduced motion or a
 // screen reader on). The canvas ignores touches, clicks and hover and is invisible while nothing plays. The phone's file is not edited for the web: change the two
 // together where they share a line (what the layer holds, and the dark tokens).
 import { Canvas } from "@shopify/react-native-skia";

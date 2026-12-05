@@ -68,7 +68,7 @@ export function redecode(held: Box | undefined, wanted: Box, slack: number): boo
 
 /**
  * What the table asks `boxes` (points) to be decoded at, as a string: each code with its box rounded to whole points, and the
- * `ratio` the copies are kept at, so a change of the Card pictures setting is a change of key and a fraction of a point is not.
+ * `ratio` the copies are kept at, so a change of the Card picture quality setting is a change of key and a fraction of a point is not.
  */
 export function boxesKey(boxes: ReadonlyMap<string, Box>, ratio: number): string {
   return `${ratio}|${[...boxes].map(([code, box]) => `${code}:${Math.round(box.w)}x${Math.round(box.h)}`).join(",")}`;

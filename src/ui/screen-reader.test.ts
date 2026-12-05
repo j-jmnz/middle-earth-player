@@ -31,8 +31,8 @@ beforeEach(() => {
   tableSettings.getState().hydrate(DEFAULT_SETTINGS);
 });
 
-describe("useReaderMode with Table as a list", () => {
-  it("is true on a phone with no reader on when the setting is Always, and the real reader still says no", () => {
+describe("useReaderMode with Show the table as a list", () => {
+  it("is true on a phone with no reader on when the setting is On, and the real reader still says no", () => {
     tableSettings.getState().update({ tableAsList: "always" });
     expect(useReaderMode()).toBe(true);
     phone.os = "android";

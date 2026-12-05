@@ -1,7 +1,7 @@
 // How Settings is laid out (docs/design-system.md, Settings; user decision, 2026-11-21): the settings by id, the categories that hold
-// them, the rows the table's settings panel keeps, the search over names, details and the words players use, and the quick setups
+// them, the groups of rows the table's settings panel keeps, the search over names, details and the words players use, and the quick presets
 // that change several settings at once. Pure, so a test reads it; the rows themselves are drawn by setting-row.tsx.
-import { EFFECTS_VOLUME_LINE, MUSIC_LINE, MUSIC_VOLUME_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, CONTRAST_LINE, CONFIRM_TIME_LINE, FOG_LINE, GUIDE_LINE, HAPTICS_LINE, PERFORMANCE_LINE, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TABLE_LIST_LINE, TABLE_LIST_WORDS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, TITLE_FACE_LINE, TITLE_FACE_WORDS, ALWAYS_EMPTY_LINE, AWAKE_LINE, DEBUG_LABEL, DEBUG_LINE } from "./settings-words.ts";
+import { MUSIC_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, CONTRAST_LINE, CONFIRM_TIME_LINE, FOG_LINE, GUIDE_LINE, HAPTICS_LINE, PERFORMANCE_LINE, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TABLE_LIST_LINE, TABLE_LIST_WORDS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, TITLE_FACE_LINE, TITLE_FACE_WORDS, ALWAYS_EMPTY_LINE, AWAKE_LINE, DEBUG_LABEL, DEBUG_LINE } from "./settings-words.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { CHECK_LABEL, CHECK_LINE } from "../../ui/update/offer.ts";
 import { volumeWords } from "../../ui/sound/volume.ts";
@@ -34,34 +34,34 @@ export type SettingId =
 
 export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibility" | "performance" | "saves" | "about";
 
-// What a platform draws: the phone has haptics and leaves Table as a list out of a web build that has no canvas; the sound effects and the
+// What a platform draws: the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
 // music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is the web's and the desktop's (settings-platform.ts).
 export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; computer: boolean; sounds: boolean; music: boolean };
 
 // The name of each setting and what the search reads besides its detail: the words a player may type for it.
 export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
   theme: "Theme",
-  scale: "UI scale",
+  scale: "Text and button size",
   contrast: "Strong outlines",
-  titleFace: "Title face",
-  quality: "Card pictures",
+  titleFace: "Title style",
+  quality: "Card picture quality",
   fog: "Moving fog",
   speed: "Animation speed",
   reduceMotion: "Reduce motion",
-  spotlight: "Combat spotlight",
-  haptics: "Haptics",
+  spotlight: "Attack replays",
+  haptics: "Vibration",
   sounds: "Sound effects",
-  soundVolume: "Effects volume",
+  soundVolume: "Sound effects volume",
   music: "Music",
   musicVolume: "Music volume",
-  stopOtherAudio: "Stop other audio",
-  guide: "First-game guide",
-  stops: "Stops on",
-  tableList: "Table as a list",
-  confirmTime: "Confirm time",
-  timingTips: "Explain timing words",
-  awake: "Keep screen awake",
-  always: "Responses used every time",
+  stopOtherAudio: "Pause other apps' audio",
+  guide: "Beginner hints",
+  stops: "Pause to play cards",
+  tableList: "Show the table as a list",
+  confirmTime: "Confirming choices",
+  timingTips: "Keyword help",
+  awake: "Keep screen on",
+  always: "Automatic Responses",
   checkUpdates: CHECK_LABEL,
   debugTools: DEBUG_LABEL,
 };
@@ -78,9 +78,9 @@ const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
   spotlight: SPOTLIGHT_LINE,
   haptics: HAPTICS_LINE,
   sounds: SOUNDS_LINE,
-  soundVolume: EFFECTS_VOLUME_LINE,
+  soundVolume: "",
   music: MUSIC_LINE,
-  musicVolume: MUSIC_VOLUME_LINE,
+  musicVolume: "",
   stopOtherAudio: STOP_OTHER_AUDIO_LINE,
   guide: GUIDE_LINE,
   stops: STOPS_LINE,
@@ -95,29 +95,29 @@ const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
 
 export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
   theme: "dark light night mode colour color appearance",
-  scale: "text size font big bigger larger small zoom",
+  scale: "ui scale interface text size font big bigger larger small zoom",
   contrast: "contrast outline border see visibility",
-  titleFace: "font typeface letters readable dyslexia",
-  quality: "graphics resolution memory sharp blurry lag slow stutter",
+  titleFace: "title face font typeface letters readable dyslexia",
+  quality: "card pictures graphics resolution memory sharp blurry lag slow stutter",
   fog: "background animation mist lag stutter",
   speed: "animation fast faster quick slow slower",
   reduceMotion: "animation motion sickness still",
-  spotlight: "combat attack damage replay animation",
-  haptics: "vibrate vibration buzz rumble feedback",
+  spotlight: "combat spotlight attack damage replay animation",
+  haptics: "haptics vibrate vibration buzz rumble feedback",
   sounds: "audio sfx click noise mute quiet",
-  soundVolume: "audio sfx loud quiet louder softer",
+  soundVolume: "effects volume audio sfx loud quiet louder softer",
   music: "audio soundtrack score song film mute quiet",
   musicVolume: "audio soundtrack score loud quiet louder softer",
-  stopOtherAudio: "audio music podcast spotify apps background mix pause interrupt",
-  guide: "tutorial help hint learn new beginner",
-  stops: "pause stop step skip pass auto",
-  tableList: "screen reader voiceover talkback blind switch keyboard text",
-  confirmTime: "double tap second tap confirm time motor one press single click space",
-  timingTips: "rules keyword help chip tooltip",
-  awake: "sleep lock screen dim",
-  always: "response auto automatic ask again sam pippin",
-  checkUpdates: "update version release new github",
-  debugTools: "bug report developer copy game state",
+  stopOtherAudio: "stop other audio music podcast spotify apps background mix pause interrupt",
+  guide: "first-game first game guide tutorial help hint learn new beginner",
+  stops: "stops on pause stop step skip pass auto",
+  tableList: "table as a list screen reader voiceover talkback blind switch keyboard text",
+  confirmTime: "confirm time double tap second tap motor one press one tap single click space",
+  timingTips: "explain timing words rules keyword help chip label tooltip",
+  awake: "keep screen awake sleep lock dim",
+  always: "responses used every time always use response auto automatic ask again sam pippin",
+  checkUpdates: "check for new versions update version release github",
+  debugTools: "debug tools bug report developer copy game state",
 };
 
 export type Category = {
@@ -130,22 +130,32 @@ export type Category = {
   words: string;
 };
 
-export const ACCESSIBILITY_LINE = "Every setting that helps with sight, touch or motion. Some are also in another category.";
+export const ACCESSIBILITY_LINE = "Settings that help with seeing, tapping and motion. Some also appear in other categories.";
 
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly Category[] = [
-  { id: "look", title: "Look", rows: ["theme", "scale", "titleFace", "contrast"], words: "display appearance" },
-  { id: "motion", title: "Motion", rows: ["speed", "reduceMotion", "spotlight", "haptics"], words: "animation feel" },
+  { id: "look", title: "Appearance", rows: ["theme", "scale", "titleFace", "contrast"], words: "look display" },
+  { id: "motion", title: "Animation and feedback", rows: ["speed", "reduceMotion", "spotlight", "haptics"], words: "motion feel" },
   { id: "sound", title: "Sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "stopOtherAudio"], words: "audio volume" },
-  { id: "playing", title: "Playing", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "always"], words: "game table play" },
+  { id: "playing", title: "Gameplay", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "always"], words: "playing game table play" },
   { id: "accessibility", title: "Accessibility", note: ACCESSIBILITY_LINE, rows: ["tableList", "scale", "contrast", "reduceMotion", "confirmTime"], words: "a11y access" },
   { id: "performance", title: "Performance", note: PERFORMANCE_LINE, rows: ["quality", "fog"], words: "battery speed slow lag stutter hot" },
   { id: "saves", title: "Saves", rows: [], words: "backup back up restore export import file" },
   { id: "about", title: "About", rows: ["checkUpdates", "debugTools"], words: "version update privacy support credits licence license restore defaults reset" },
 ];
 
-// The rows the table's settings panel keeps: what a player changes during a game. The rest is one tap away in All settings.
-export const PANEL_ROWS: readonly SettingId[] = ["speed", "spotlight", "haptics", "sounds", "soundVolume", "music", "musicVolume", "timingTips", "always"];
+export type PanelGroup = { id: "pace" | "sound" | "help" | "display" | "performance"; title: string; rows: readonly SettingId[] };
+
+// The rows the table's settings panel keeps, in groups with a heading each: the settings whose need a player notices during a game and whose
+// result the table shows at once. The rest is one tap away in All settings; the table's own rail and Stops panel hold the pauses.
+export const PANEL_GROUPS: readonly PanelGroup[] = [
+  { id: "pace", title: "Pace", rows: ["speed", "spotlight", "confirmTime"] },
+  { id: "sound", title: "Sound and feedback", rows: ["sounds", "soundVolume", "music", "musicVolume", "haptics"] },
+  { id: "help", title: "Help", rows: ["guide", "timingTips", "always"] },
+  { id: "display", title: "Display", rows: ["scale"] },
+  { id: "performance", title: "Performance", rows: ["quality", "fog"] },
+];
+export const PANEL_ROWS: readonly SettingId[] = PANEL_GROUPS.flatMap((group) => group.rows);
 
 export function categoryOf(id: CategoryId): Category {
   const category = CATEGORIES.find((each) => each.id === id);
@@ -183,16 +193,25 @@ export function rowsFor(rows: readonly SettingId[], platform: SettingsPlatform):
   return rows.filter((id) => shown(id, platform));
 }
 
+/**
+ * The panel's groups as the platform draws them: Automatic Responses only while a Response is set to Always use (an empty list gives the
+ * player nothing to do at the table; its Settings page still draws it), and no group whose rows are all left out. `draws` is the
+ * platform's rowsFor (the web's leaves more out).
+ */
+export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean, draws: (rows: readonly SettingId[], platform: SettingsPlatform) => SettingId[] = rowsFor): PanelGroup[] {
+  return PANEL_GROUPS.map((group) => ({ ...group, rows: draws(group.rows, platform).filter((id) => id !== "always" || hasAlways) })).filter((group) => group.rows.length > 0);
+}
+
 const onOff = (value: boolean): string => (value ? "on" : "off");
 
 /** The line under a category's name in the list: what it is set to now. About's line is the screen's (it reads the version). */
 export function categorySummary(id: CategoryId, settings: TableSettings, platform: SettingsPlatform): string {
   switch (id) {
     case "look":
-      return `${THEME_WORDS[settings.theme]} · ${SCALE_WORDS[settings.uiScale]} · ${TITLE_FACE_WORDS[settings.titleFace]} titles`;
+      return `${THEME_WORDS[settings.theme]} · ${SCALE_WORDS[settings.uiScale]} text · ${TITLE_FACE_WORDS[settings.titleFace]} titles`;
     case "motion": {
-      const parts = [`${SPEED_WORDS[settings.animationSpeed]} speed`, `Spotlight ${onOff(settings.spotlight)}`];
-      if (platform.haptics) parts.push(`Haptics ${onOff(settings.haptics)}`);
+      const parts = [`${SPEED_WORDS[settings.animationSpeed]} speed`, `Replays ${onOff(settings.spotlight)}`];
+      if (platform.haptics) parts.push(`Vibration ${onOff(settings.haptics)}`);
       return parts.join(" · ");
     }
     case "sound": {
@@ -202,14 +221,14 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
       return parts.join(" · ");
     }
     case "playing":
-      return `Guide ${onOff(settings.guide)} · Stops ${onOff(settings.stopsOn)} · Timing words ${onOff(settings.timingTips)}`;
+      return `Hints ${onOff(settings.guide)} · Pauses ${onOff(settings.stopsOn)} · Keyword help ${onOff(settings.timingTips)}`;
     case "accessibility": {
       const parts = platform.tableList ? [`List: ${TABLE_LIST_WORDS[settings.tableAsList]}`] : [`Reduce motion: ${REDUCE_MOTION_WORDS[settings.reduceMotion]}`];
       parts.push(`Outlines: ${STRONG_OUTLINES_WORDS[settings.highContrast]}`);
       return parts.join(" · ");
     }
     case "performance":
-      return `Card pictures ${QUALITY_WORDS[settings.cardQuality]} · Fog ${settings.fogDrift ? "moving" : "still"}`;
+      return `${QUALITY_WORDS[settings.cardQuality]} quality · Fog ${onOff(settings.fogDrift)}`;
     case "saves":
       return "Back up and restore";
     case "about":
@@ -255,21 +274,21 @@ export function searchSettings(query: string, platform: SettingsPlatform): Searc
 export type QuickSetup = { id: "read" | "calm" | "light"; title: string; line: string; change: Partial<TableSettings> };
 
 /**
- * The quick setups: each changes several settings at once, and every setting stays its own after. A computer has no battery, so its
- * third setup eases a slow computer and leaves Keep screen awake alone.
+ * The quick presets: each changes several settings at once, and every setting stays its own after. A computer has no battery, so its
+ * third preset eases a slow computer and leaves Keep screen on alone.
  */
 export function quickSetups(platform: SettingsPlatform): readonly QuickSetup[] {
   const light: QuickSetup = platform.computer
-    ? { id: "light", title: "Lighter load", line: "Card pictures Low and the fog still, for a slow computer.", change: { cardQuality: "low", fogDrift: false } }
-    : { id: "light", title: "Save battery", line: "Card pictures Low, the fog still, and the screen may sleep during a game.", change: { cardQuality: "low", fogDrift: false, keepAwake: false } };
+    ? { id: "light", title: "Run smoother", line: "Lower picture quality and no moving fog, for a slow computer.", change: { cardQuality: "low", fogDrift: false } }
+    : { id: "light", title: "Save battery", line: "Lower picture quality, no moving fog, and the screen can turn off.", change: { cardQuality: "low", fogDrift: false, keepAwake: false } };
   return [
-    { id: "read", title: "Easier to read", line: "UI scale Large, plain titles and strong outlines.", change: { uiScale: "large", titleFace: "plain", highContrast: "always" } },
-    { id: "calm", title: "Calm table", line: "Reduce motion, no combat spotlight and a long confirm time.", change: { reduceMotion: "always", spotlight: false, confirmTime: "long" } },
+    { id: "read", title: "Easier to read", line: "Larger text, plain titles and stronger outlines.", change: { uiScale: "large", titleFace: "plain", highContrast: "always" } },
+    { id: "calm", title: "Calm table", line: "Less animation, no attack replays and more time to confirm.", change: { reduceMotion: "always", spotlight: false, confirmTime: "long" } },
     light,
   ];
 }
 
-/** Whether every setting a quick setup changes already has its value. */
+/** Whether every setting a quick preset changes already has its value. */
 export function setupInUse(settings: TableSettings, setup: QuickSetup): boolean {
   return Object.entries(setup.change).every(([key, value]) => settings[key as keyof TableSettings] === value);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CATEGORIES, categoriesFor, categorySummary, homeOf, isCategoryId, PANEL_ROWS, quickSetups, rowsFor, searchSettings, SETTING_TITLES, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
+import { CATEGORIES, categoriesFor, categorySummary, homeOf, isCategoryId, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, SETTING_TITLES, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
 import { DEFAULT_SETTINGS, restoreDefaults } from "../../ui/table-settings.ts";
 // The lines that name the phone's own setting follow the platform; the tests read the iOS one.
 vi.mock("react-native", () => ({ Platform: { OS: "ios", select: (choices: { ios?: string; default?: string }) => choices.ios ?? choices.default } }));
@@ -10,7 +10,7 @@ const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: tru
 const ids = (query: string, platform = PHONE) => searchSettings(query, platform).map((hit) => `${hit.kind}:${hit.id}`);
 
 describe("the categories", () => {
-  it("hold every setting, each with one home outside Accessibility but Table as a list", () => {
+  it("hold every setting, each with one home outside Accessibility but Show the table as a list", () => {
     const all = Object.keys(SETTING_TITLES) as SettingId[];
     const homes = CATEGORIES.filter((each) => each.id !== "accessibility").flatMap((each) => each.rows);
     expect(new Set(homes).size).toBe(homes.length);
@@ -20,12 +20,12 @@ describe("the categories", () => {
     expect(homeOf("tableList")).toBe("accessibility");
   });
 
-  it("keep Performance to the two settings that ease the device, and Keep screen awake in Playing", () => {
+  it("keep Performance to the two settings that ease the device, and Keep screen on in Gameplay", () => {
     expect(CATEGORIES.find((each) => each.id === "performance")?.rows).toEqual(["quality", "fog"]);
     expect(homeOf("awake")).toBe("playing");
   });
 
-  it("show Saves where the app backs up its saves, which every client does, and Haptics only on a phone", () => {
+  it("show Saves where the app backs up its saves, which every client does, and Vibration only on a phone", () => {
     expect(categoriesFor(PHONE).map((each) => each.id)).toContain("saves");
     expect(categoriesFor(COMPUTER).map((each) => each.id)).toContain("saves");
     expect(categoriesFor({ ...PHONE, saves: false }).map((each) => each.id)).not.toContain("saves");
@@ -42,7 +42,7 @@ describe("the categories", () => {
     expect(ids("soundtrack", COMPUTER)).toEqual([]);
   });
 
-  it("show Stop other audio on a phone that plays something, and never on a computer", () => {
+  it("show Pause other apps' audio on a phone that plays something, and never on a computer", () => {
     const rows = ["music", "stopOtherAudio"] as const;
     expect(rowsFor(rows, PHONE)).toEqual(["music", "stopOtherAudio"]);
     expect(rowsFor(rows, { ...PHONE, sounds: false, music: false })).toEqual([]);
@@ -52,16 +52,38 @@ describe("the categories", () => {
   it("say what each is set to now", () => {
     expect(categorySummary("sound", DEFAULT_SETTINGS, PHONE)).toBe("Effects 80% · Music 50%");
     expect(categorySummary("sound", { ...DEFAULT_SETTINGS, music: false }, { ...PHONE, sounds: false })).toBe("Music off");
-    expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).toBe("Ringwraith · Medium · Carved titles");
-    expect(categorySummary("motion", DEFAULT_SETTINGS, PHONE)).toBe("Normal speed · Spotlight on · Haptics on");
-    expect(categorySummary("motion", DEFAULT_SETTINGS, COMPUTER)).toBe("Normal speed · Spotlight on");
-    expect(categorySummary("performance", { ...DEFAULT_SETTINGS, fogDrift: false }, PHONE)).toBe("Card pictures High · Fog still");
+    expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).toBe("Ringwraith · Medium text · Carved titles");
+    expect(categorySummary("motion", DEFAULT_SETTINGS, PHONE)).toBe("Normal speed · Replays on · Vibration on");
+    expect(categorySummary("motion", DEFAULT_SETTINGS, COMPUTER)).toBe("Normal speed · Replays on");
+    expect(categorySummary("performance", { ...DEFAULT_SETTINGS, fogDrift: false }, PHONE)).toBe("High quality · Fog off");
+    expect(categorySummary("playing", DEFAULT_SETTINGS, PHONE)).toBe("Hints on · Pauses off · Keyword help off");
   });
 });
 
 describe("the table's panel", () => {
-  it("keeps the settings a player changes during a game", () => {
-    expect(PANEL_ROWS).toEqual(["speed", "spotlight", "haptics", "sounds", "soundVolume", "music", "musicVolume", "timingTips", "always"]);
+  it("keeps the settings a player changes during a game, in five groups", () => {
+    expect(PANEL_GROUPS.map((group) => [group.title, ...group.rows])).toEqual([
+      ["Pace", "speed", "spotlight", "confirmTime"],
+      ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
+      ["Help", "guide", "timingTips", "always"],
+      ["Display", "scale"],
+      ["Performance", "quality", "fog"],
+    ]);
+    expect(PANEL_ROWS).toEqual(PANEL_GROUPS.flatMap((group) => group.rows));
+    expect(PANEL_ROWS).not.toContain("stops");
+  });
+
+  it("draws Automatic Responses only while its list has an entry", () => {
+    const help = (hasAlways: boolean) => panelGroupsFor(PHONE, hasAlways).find((group) => group.id === "help")?.rows;
+    expect(help(false)).toEqual(["guide", "timingTips"]);
+    expect(help(true)).toEqual(["guide", "timingTips", "always"]);
+  });
+
+  it("shows no heading for a group none of whose rows the platform draws", () => {
+    // A computer with neither the sounds nor the music packed, which never vibrates: Sound and feedback has no row.
+    expect(panelGroupsFor(COMPUTER, false).map((group) => group.id)).toEqual(["pace", "help", "display", "performance"]);
+    expect(panelGroupsFor(PHONE, false).map((group) => group.id)).toEqual(["pace", "sound", "help", "display", "performance"]);
+    expect(panelGroupsFor(PHONE, true, () => [])).toEqual([]);
   });
 });
 
@@ -86,15 +108,41 @@ describe("the search", () => {
     expect(ids("privacy")).toEqual(["category:about"]);
   });
 
+  it("finds a renamed setting or category by its old name", () => {
+    const old: Readonly<Record<string, string>> = {
+      haptics: "setting:haptics",
+      "ui scale": "setting:scale",
+      "combat spotlight": "setting:spotlight",
+      "stops on": "setting:stops",
+      "confirm time": "setting:confirmTime",
+      "first-game guide": "setting:guide",
+      "explain timing words": "setting:timingTips",
+      "debug tools": "setting:debugTools",
+      "check for new versions": "setting:checkUpdates",
+      "title face": "setting:titleFace",
+      "card pictures": "setting:quality",
+      "effects volume": "setting:soundVolume",
+      "stop other audio": "setting:stopOtherAudio",
+      "keep screen awake": "setting:awake",
+      "responses used every time": "setting:always",
+      "table as a list": "setting:tableList",
+      "restore defaults": "category:about",
+      look: "category:look",
+      motion: "category:motion",
+      playing: "category:playing",
+    };
+    for (const [query, hit] of Object.entries(old)) expect(ids(query), query).toContain(hit);
+  });
+
   it("needs every word of the query", () => {
     expect(ids("screen awake")).toEqual(["setting:awake"]);
   });
 });
 
-describe("the quick setups", () => {
-  it("are in use only while every setting has its value, and Restore defaults ends them", () => {
+describe("the quick presets", () => {
+  it("are in use only while every setting has its value, and Reset all settings ends them", () => {
     const [read] = quickSetups(PHONE);
-    if (!read) throw new Error("no setup");
+    if (!read) throw new Error("no preset");
     expect(setupInUse(DEFAULT_SETTINGS, read)).toBe(false);
     const used = { ...DEFAULT_SETTINGS, ...read.change };
     expect(setupInUse(used, read)).toBe(true);
@@ -102,10 +150,10 @@ describe("the quick setups", () => {
     expect(setupInUse(restoreDefaults(used), read)).toBe(false);
   });
 
-  it("ease a computer without touching Keep screen awake", () => {
+  it("ease a computer without touching Keep screen on", () => {
     expect(quickSetups(PHONE).map((each) => each.title)).toEqual(["Easier to read", "Calm table", "Save battery"]);
     const light = quickSetups(COMPUTER)[2];
-    expect(light?.title).toBe("Lighter load");
+    expect(light?.title).toBe("Run smoother");
     expect(light?.change).not.toHaveProperty("keepAwake");
   });
 });

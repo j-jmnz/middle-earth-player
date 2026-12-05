@@ -1,4 +1,4 @@
-// The game as a debug snapshot (docs/design-system-table.md, Table menu): what the Copy game state row puts on the clipboard while Debug tools is on.
+// The game as a debug snapshot (docs/design-system-table.md, Table menu): what the Copy game state row puts on the clipboard while Bug report tools is on.
 // Pure: it reads a state the reducer returned and writes plain JSON values, so a bug report holds the whole table (each seat's cards, the decks in
 // order, the quest, the staging area, the phase and the open window), the engine's lists, and the seed and intents that replay the same game.
 // It shows what the table hides (deck order, facedown cards): the setting is the player's own choice to see it. `state.undo` is left out: it holds

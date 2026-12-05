@@ -1,4 +1,4 @@
-// Copy game state (docs/design-system-table.md, Table menu): the table menu's debug row, shown while Debug tools is on. It reads the game the store holds
+// Copy game state (docs/design-system-table.md, Table menu): the table menu's debug row, shown while Bug report tools is on. It reads the game the store holds
 // and the intents the session has saved when the row is tapped, writes them as text (src/play/store/debug-snapshot.ts) and puts the text on the
 // clipboard (clipboard.ts on the web and desktop, clipboard.native.ts on a phone), then says whether it did. Nothing is sent anywhere: the player
 // pastes it where they choose (PRIVACY.md).

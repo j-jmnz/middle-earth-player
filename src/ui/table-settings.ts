@@ -19,7 +19,7 @@ export type TableSettings = {
   stops: readonly string[];
   // Effect ids of Responses with no cost and no choice that the player always uses (Sam Gamgee's ready, Pippin's draw).
   alwaysUse: readonly string[];
-  // Strong outlines: effect pills and token counts drawn with stronger outlines. Follow system turns them on with the phone's Increase Contrast
+  // Strong outlines: effect pills and token counts drawn with stronger outlines. Auto turns them on with the phone's Increase Contrast
   // (iOS) or High contrast text (Android); Always and Off decide it. The key keeps its first name, when it was a switch (parseSettings).
   highContrast: StrongOutlinesOption;
   // The first-game guide: a line under the dock's title the first two times each step comes up.
@@ -55,18 +55,18 @@ export type TableSettings = {
   cardQuality: CardQualityOption;
   // Whether the fog behind every screen drifts. Off holds it still (src/screens/art/backdrop-drift.ts).
   fogDrift: boolean;
-  // Table as a list: the reader table (the tray as the default path, the reader notes) follows the phone's screen reader, or is always on, for a
+  // Show the table as a list: the reader table (the tray as the default path, the reader notes) follows the phone's screen reader, or is always on, for a
   // player whose Switch Control, Voice Control or Switch Access cannot reach a card drawn on the canvas. Native only (screen-reader.ts, useReaderMode).
   tableAsList: TableListOption;
-  // Confirm time: how long an armed two-tap button waits for its second tap (dock/armed-room.ts, armMs).
+  // Confirming choices: how long an armed two-tap button waits for its second tap (dock/armed-room.ts, armMs).
   confirmTime: ConfirmTimeOption;
-  // Title face: Carved is Marcellus SC (small capitals) for every `font-display` text and the canvas's numbers; Plain is Barlow Semi Condensed semibold.
+  // Title style: Carved is Marcellus SC (small capitals) for every `font-display` text and the canvas's numbers; Plain is Barlow Semi Condensed semibold.
   titleFace: TitleFaceOption;
-  // Explain timing words: the table's card preview also draws a chip for each timing word the card's text opens a line with (When Revealed, Shadow, Forced, ...).
+  // Keyword help: the table's card preview also draws a chip for each timing word the card's text opens a line with (When Revealed, Shadow, Forced, ...).
   timingTips: boolean;
-  // Check for new versions: once a day the app asks GitHub for its latest release and offers a later one (src/ui/update/offer.ts). On by default (user decision, 2026-11-17).
+  // Check for updates: once a day the app asks GitHub for its latest release and offers a later one (src/ui/update/offer.ts). On by default (user decision, 2026-11-17).
   checkUpdates: boolean;
-  // Debug tools: the table menu gains Copy game state, which copies the whole game, hidden cards included, as text for a bug report
+  // Bug report tools: the table menu gains Copy game state, which copies the whole game, hidden cards included, as text for a bug report
   // (src/play/store/debug-snapshot.ts). Off by default.
   debugTools: boolean;
 };
@@ -88,7 +88,7 @@ export type TitleFaceOption = (typeof TITLE_FACE_OPTIONS)[number];
 export const CARD_QUALITY_OPTIONS = ["high", "low"] as const;
 export type CardQualityOption = (typeof CARD_QUALITY_OPTIONS)[number];
 
-/** Whether Strong outlines is in effect: Always and Off decide it; Follow system is on while the phone's Increase Contrast or High contrast text is. */
+/** Whether Strong outlines is in effect: On and Off decide it; Auto is on while the phone's Increase Contrast or High contrast text is. */
 export function strongOutlines(option: StrongOutlinesOption, increaseContrast: boolean): boolean {
   if (option === "always") return true;
   return option === "system" && increaseContrast;
@@ -112,7 +112,7 @@ export function parseSettings(raw: unknown): TableSettings {
     stopsOn: flag(value.stopsOn, DEFAULT_SETTINGS.stopsOn),
     stops: strings(value.stops, DEFAULT_SETTINGS.stops).filter((stop) => (STOP_POINTS as readonly string[]).includes(stop)),
     alwaysUse: strings(value.alwaysUse, []),
-    // An older build stored a switch: on is Always, off is Follow system.
+    // An older build stored a switch: on is On, off is Auto.
     highContrast: value.highContrast === true ? "always" : (STRONG_OUTLINES_OPTIONS.find((option) => option === value.highContrast) ?? DEFAULT_SETTINGS.highContrast),
     guide: flag(value.guide, true),
     guideSeen: seen,

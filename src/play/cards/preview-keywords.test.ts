@@ -13,7 +13,7 @@ const chips: PreviewKeyword[] = [
 ];
 
 describe("drawnKeywords", () => {
-  it("drops the timing chips while Explain timing words is off", () => {
+  it("drops the timing chips while Keyword help is off", () => {
     expect(drawnKeywords(chips, false).map((chip) => chip.word)).toEqual(["Archery 2", "Doomed"]);
     expect(drawnKeywords([chips[1]!], false)).toEqual([]);
     expect(drawnKeywords(undefined, false)).toEqual([]);

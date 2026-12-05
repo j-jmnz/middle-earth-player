@@ -8,7 +8,7 @@ Start with the Local setup section of [CONTRIBUTING.md](../CONTRIBUTING.md), whi
 pnpm web
 ```
 
-This builds the catalog and opens the app through Metro. Narrow the window to phone width. The browser build draws the table on CanvasKit, reads the booklets with pdf.js and runs SQLite on browser storage; its card pictures come from the network unless `pnpm assets scans` has packed them (`pnpm assets booklets` does the same for the books), and Settings can back up and restore the saves. Until CanvasKit has loaded, and with Table as a list on Always, the table is the list.
+This builds the catalog and opens the app through Metro. Narrow the window to phone width. The browser build draws the table on CanvasKit, reads the booklets with pdf.js and runs SQLite on browser storage; its card pictures come from the network unless `pnpm assets scans` has packed them (`pnpm assets booklets` does the same for the books), and Settings can back up and restore the saves. Until CanvasKit has loaded, and with Show the table as a list set to On, the table is the list.
 
 There's also a Codespaces devcontainer (`.devcontainer/devcontainer.json`) that installs the dependencies and builds the catalog. Run `pnpm web` there and open port 8081.
 

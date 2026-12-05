@@ -1,5 +1,5 @@
 // The in-place ask before a change that cannot be taken back (docs/design-system.md, Components): a danger sentence naming what is
-// lost, then the danger button beside Keep. History's Delete, a deck's Delete or Reset and Settings' Restore defaults use it.
+// lost, then the danger button beside Keep. History's Delete, a deck's Delete or Reset and Settings' Reset all settings use it.
 import { View } from "react-native";
 
 import { BodyText, TextButton } from "./chrome";

@@ -1,7 +1,7 @@
 // The app's Text and TextInput (docs/design-system.md, Type): React Native's, with the body face, Barlow Semi Condensed, under every
 // text that does not ask for the display face (`font-display`, Marcellus SC). React Native has no default font family, so every screen
 // and the table's chrome import these instead of react-native's. A weight class (font-semibold, font-bold) or `italic` picks the
-// family's file on both platforms (app.json registers it as one family). Bold Text and the Title face change the class (faces.ts).
+// family's file on both platforms (app.json registers it as one family). Bold Text and the Title style change the class (faces.ts).
 import { useSyncExternalStore, type ComponentProps } from "react";
 import { Text as NativeText, TextInput as NativeTextInput, type TextInputProps, type TextProps } from "react-native";
 
@@ -9,7 +9,7 @@ import { accessibility, subscribeAccessibility } from "./accessibility.ts";
 import { off, usePlainTitles } from "./display-prefs.ts";
 import { faceClass } from "./faces.ts";
 
-// Bold Text (the phone's, read from the one accessibility store) and the Title face setting decide the face (faces.ts). Each is one boolean
+// Bold Text (the phone's, read from the one accessibility store) and the Title style setting decide the face (faces.ts). Each is one boolean
 // snapshot, so a text re-renders only when its own answer changes.
 const boldOn = () => accessibility().boldText;
 

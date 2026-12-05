@@ -25,7 +25,7 @@ import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { Text } from "../../../ui/text.tsx";
 import { announce } from "../../../ui/announce.ts";
 
-// How long an armed button waits for its second tap is the Confirm time setting (armed-room.ts, armMs): Standard is longer while a screen
+// How long an armed button waits for its second tap is the Confirming choices setting (armed-room.ts, armMs): Standard is longer while a screen
 // reader speaks, and No limit waits for another button, a new pick or a new moment, the bar drawn full and still. That is a timer, not a
 // motion token: the bar only shows it running out, on the linear curve of src/ui/motion-tokens.ts, and does not run under reduced motion
 // (the line says it). Quick does not shorten it: the second tap's window stays the same.
@@ -80,7 +80,7 @@ export function DockButtons({
   }, []);
   const left = useSharedValue(1);
   const animates = useMotionScale() > 0;
-  // The wait follows the real reader (it speaks the line), not the Table as a list setting.
+  // The wait follows the real reader (it speaks the line), not the Show the table as a list setting.
   const reader = useScreenReader();
   const confirmTime = useStore(tableSettings, (state) => state.settings.confirmTime);
   // The arm timer and the bar running down stop with the dock.

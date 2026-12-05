@@ -9,7 +9,7 @@ import { off, usePlainTitles } from "../display-prefs.ts";
 import { faceClass } from "../faces.ts";
 import { clickChildren } from "./click-words.ts";
 
-// Bold Text (the phone's, read from the one accessibility store) and the Title face setting decide the face (faces.ts). Each is one boolean
+// Bold Text (the phone's, read from the one accessibility store) and the Title style setting decide the face (faces.ts). Each is one boolean
 // snapshot, so a text re-renders only when its own answer changes.
 const boldOn = () => accessibility().boldText;
 

@@ -1,12 +1,12 @@
 // The settings catalog on the web and the desktop: the phone's settings-catalog.ts (metro.config.js serves this file in its place on the web platform only, and it imports the
-// phone's by its own name), except that a search never finds Check for new versions in the web app, which draws no such row, nor Keep screen awake in a browser without the Screen Wake Lock, which the pages and the table's panel do not draw either (rowsFor; setting-row.canvaskit.tsx for About's own row), and that a
-// search for full screen finds Look in the desktop app, whose page has that row near its foot (src/screens/settings/web/full-screen-row.tsx). Every other export is the
+// phone's by its own name), except that a search never finds Check for updates in the web app, which draws no such row, nor Keep screen on in a browser without the Screen Wake Lock, which the pages and the table's panel do not draw either (rowsFor; setting-row.canvaskit.tsx for About's own row), and that a
+// search for full screen finds Appearance in the desktop app, whose page has that row near its foot (src/screens/settings/web/full-screen-row.tsx). Every other export is the
 // phone's own, listed here (settings-catalog.canvaskit.test.ts fails when the phone's file gains one this file lacks).
 import { fullScreenSearched } from "../../ui/web/full-screen.ts";
 import { releaseChecksOffered } from "../../ui/web/release-checks.ts";
 import { wakeLockOffered } from "../../ui/web/wake-lock.ts";
 import { SAVES_SEARCH_WORDS } from "./web/saves-words.ts";
-import { searchSettings as phoneSearchSettings, shown as phoneShown, type SearchHit, type SettingId, type SettingsPlatform } from "./settings-catalog";
+import { panelGroupsFor as phonePanelGroupsFor, searchSettings as phoneSearchSettings, shown as phoneShown, type PanelGroup, type SearchHit, type SettingId, type SettingsPlatform } from "./settings-catalog";
 
 export {
   ACCESSIBILITY_LINE,
@@ -16,21 +16,26 @@ export {
   categorySummary,
   homeOf,
   isCategoryId,
+  PANEL_GROUPS,
   PANEL_ROWS,
   quickSetups,
   SETTING_KEYWORDS,
   SETTING_TITLES,
   setupInUse,
 } from "./settings-catalog";
-export type { Category, CategoryId, QuickSetup, SearchHit, SettingId, SettingsPlatform } from "./settings-catalog";
+export type { Category, CategoryId, PanelGroup, QuickSetup, SearchHit, SettingId, SettingsPlatform } from "./settings-catalog";
 
-/** A page cannot stop or hear another app's audio, so no web build draws Stop other audio, a phone's or a tablet's included (the phone's file hides it for a computer only). */
+/** A page cannot stop or hear another app's audio, so no web build draws Pause other apps' audio, a phone's or a tablet's included (the phone's file hides it for a computer only). */
 export function shown(id: SettingId, platform: SettingsPlatform): boolean {
   return id !== "stopOtherAudio" && phoneShown(id, platform);
 }
 
 export function rowsFor(rows: readonly SettingId[], platform: SettingsPlatform): SettingId[] {
   return rows.filter((id) => shown(id, platform) && (id !== "checkUpdates" || releaseChecksOffered()) && (id !== "awake" || wakeLockOffered()));
+}
+
+export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean): PanelGroup[] {
+  return phonePanelGroupsFor(platform, hasAlways, rowsFor);
 }
 
 export function searchSettings(query: string, platform: SettingsPlatform): SearchHit[] {
@@ -47,7 +52,7 @@ function withPageWords(query: string, hits: SearchHit[], id: "saves", pageWords:
   return asked.length > 0 && asked.every((word) => pageWords.includes(word)) ? withPage(hits, id) : hits;
 }
 
-// A page found by rows the catalog does not list (Saves above; the desktop's Look, whose Full screen row the results also draw: src/screens/settings/home.canvaskit.tsx), after the settings.
+// A page found by rows the catalog does not list (Saves above; the desktop's Appearance, whose Full screen row the results also draw: src/screens/settings/home.canvaskit.tsx), after the settings.
 function withPage(hits: SearchHit[], id: "saves" | "look"): SearchHit[] {
   return hits.some((hit) => hit.kind === "category" && hit.id === id) ? hits : [...hits, { kind: "category", id }];
 }

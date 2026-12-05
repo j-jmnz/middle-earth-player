@@ -1,5 +1,5 @@
 // The first page of Settings (docs/design-system.md, Settings; user decision, 2026-11-21): the categories, each with what it is set to now,
-// the quick setups, and the search's results in their place while a query is typed. The categories, the search and the setups are
+// the quick presets, and the search's results in their place while a query is typed. The categories, the search and the presets are
 // settings-catalog.ts; the rows are setting-row.tsx.
 import { View } from "react-native";
 
@@ -62,11 +62,11 @@ function SetupRow({ setup, settings, onChange }: { setup: QuickSetup; settings: 
   );
 }
 
-/** The quick setups: each changes several settings at once and says In use while all of them have its values. */
+/** The quick presets: each changes several settings at once and says In use while all of them have its values. */
 export function QuickSetups({ settings, onChange }: { settings: TableSettings; onChange: (change: Change) => void }) {
   return (
     <View testID="app-settings-setups" className="mt-4">
-      <Section title="Quick setups" />
+      <Section title="Quick presets" />
       <Label className="pb-1">Each changes several settings at once. You can still change each one after.</Label>
       {quickSetups(SETTINGS_PLATFORM).map((setup) => (
         <SetupRow key={setup.id} setup={setup} settings={settings} onChange={onChange} />

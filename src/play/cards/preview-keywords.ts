@@ -59,7 +59,7 @@ export function previewKeywords(game: ScenarioState, ctx: ReduceContext, cardId:
   return out;
 }
 
-/** The chips the preview draws: every keyword, and the timing words only while Explain timing words (`timingTips`) is on. */
+/** The chips the preview draws: every keyword, and the timing words only while Keyword help (`timingTips`) is on. */
 export function drawnKeywords(keywords: readonly PreviewKeyword[] | undefined, timingTips: boolean): readonly PreviewKeyword[] {
   return timingTips ? (keywords ?? []) : (keywords ?? []).filter((chip) => chip.timing !== true);
 }

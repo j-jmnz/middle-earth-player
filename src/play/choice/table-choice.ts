@@ -233,7 +233,7 @@ export type DockAction =
 // button shows under it while armed (what the second tap does). `reach` marks an answer that goes past one window, drawn in gold
 // (docs/design-system-table.md, Two taps): "phase" ends the player's phase (End planning), "run" passes up to the next stop.
 export type DockReach = "phase" | "run";
-// `plain`: the button arms only because nothing is picked, and its armed line names no loss: under the One press setting it sends on the first press (dock/one-press.ts).
+// `plain`: the button arms only because nothing is picked, and its armed line names no loss: under the One tap setting it sends on the first press (dock/one-press.ts).
 export type DockButton = { label: string; action: DockAction; arm: boolean; armed?: string; testID: string; reach?: DockReach; plain?: true };
 
 export type Dock = {
@@ -318,7 +318,7 @@ export function dockFor(
       const count = choice.ids.length;
       const label = count === 0 && sheet.allowEmpty ? `${sheet.verb} no one` : `${sheet.verb} ${count}`;
       // A Fortitude commit that cannot pass names the failure it makes certain; no one committed is armed either way. No one committed to a Hide X
-      // or an Escape test fails it for certain too: its armed line names that, and One press does not send it (dock/one-press.ts).
+      // or an Escape test fails it for certain too: its armed line names that, and One tap does not send it (dock/one-press.ts).
       const failing = (sheet.fortitude ? fortitudeCommitCaution(sheet.fortitude, choice.ids) : null) ?? (count === 0 ? (sheet.emptyCaution ?? null) : null);
       primary = { label, action: { kind: "intent", intent: multiIntent(sheet, choice.ids) }, arm: count === 0 || failing != null, armed: failing ?? "Tap again: nobody is committed", testID: "sheet-primary", ...(failing == null ? { plain: true as const } : {}) };
       if (!sheet.allowEmpty && count === 0) why = sheet.options.length === 0 ? "No character can be chosen." : options.surface === "panel" ? "Choose at least one above." : "Tap at least one glowing card.";

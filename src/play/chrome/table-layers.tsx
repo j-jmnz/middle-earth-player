@@ -235,7 +235,7 @@ export function TableLayers({
   // The settings panel and the strip's Stops switches read the settings themselves; no state of the game renders this view (the panels that
   // read the game below subscribe to it on their own, and only while they are open).
   const settings = useStore(tableSettings, (state) => state.settings);
-  // The tray stays open for a reader and for the list table (Table as a list): neither has a canvas to fold it onto.
+  // The tray stays open for a reader and for the list table (Show the table as a list): neither has a canvas to fold it onto.
   const readerMode = useReaderMode();
   const reader = useScreenReader() || readerMode;
   // The discard pile list is the shown seat's; the banner over the canvas says when that is not the acting seat's (peek.ts).

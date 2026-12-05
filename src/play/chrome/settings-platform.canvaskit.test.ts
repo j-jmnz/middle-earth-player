@@ -1,24 +1,27 @@
 // The web's and the desktop's settings lines (settings-platform.canvaskit.ts): a computer drops the battery clauses and the Music line's
-// promise to wait for other audio, which it cannot hear, and keeps each line a whole sentence.
+// promise to pause for other audio, which it cannot hear, and keeps each line a whole sentence.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../ui/sound/sound.ts", () => ({ SOUNDS_BUNDLED: true }));
 vi.mock("../../ui/sound/music.ts", () => ({ MUSIC_BUNDLED: true }));
 
 // The lines as settings-words.ts holds them; that file reads react-native when it loads, which a test here does not load (vitest.config.mts, isolate).
-const MUSIC_LINE = "The film score: one piece for the menus, and a calm piece and a fight piece for each scenario. It waits while other audio plays.";
-const AWAKE_LINE = "Keeps the screen on during a game. Uses more battery.";
+const MUSIC_LINE = "Background music for the menus and each scenario. It pauses while another app plays audio.";
+const AWAKE_LINE = "Stops the screen from turning off during a game. Uses more battery.";
+
+const FOG_LINE = "Drifting fog in the background. Turn it off to save battery.";
 
 const { platformLine, SETTINGS_PLATFORM } = await import("./settings-platform.canvaskit.ts");
 
 describe("the web's settings lines", () => {
-  it("drops the Music line's wait for other audio", () => {
-    expect(platformLine(MUSIC_LINE)).toBe("The film score: one piece for the menus, and a calm piece and a fight piece for each scenario.");
+  it("drops the Music line's pause for other audio", () => {
+    expect(platformLine(MUSIC_LINE)).toBe("Background music for the menus and each scenario.");
   });
 
   it("drops a battery clause and leaves other lines as they are", () => {
-    expect(platformLine(AWAKE_LINE)).not.toMatch(/battery/);
-    expect(platformLine("How loud the music plays.")).toBe("How loud the music plays.");
+    expect(platformLine(AWAKE_LINE)).toBe("Stops the screen from turning off during a game.");
+    expect(platformLine(FOG_LINE)).toBe("Drifting fog in the background.");
+    expect(platformLine("Short sounds when something important happens.")).toBe("Short sounds when something important happens.");
   });
 
   it("shows Sound when the export carries the sounds and the music", () => {
@@ -52,6 +55,6 @@ describe("the web app by its main pointer", () => {
     expect(touch.SETTINGS_PLATFORM.computer).toBe(false);
     expect(touch.platformLine(AWAKE_LINE)).toBe(AWAKE_LINE);
     // A page still cannot hear another app's audio.
-    expect(touch.platformLine(MUSIC_LINE)).not.toMatch(/other audio/);
+    expect(touch.platformLine(MUSIC_LINE)).not.toMatch(/another app/);
   });
 });
