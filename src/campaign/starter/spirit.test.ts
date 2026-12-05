@@ -29,12 +29,14 @@ const LURE = "141076";
 const BAG_END = "141031";
 const STOCK_BROOK = "141033";
 const AXEHAND = "01028";
+const QUICK_STRIKE = "01035";
+const THALIN = "01006";
 
 let base: Awaited<ReturnType<typeof starterBase>>;
 
 beforeAll(async () => {
   const starter = await starterBase();
-  base = { ...starter, cards: new Map([...starter.cards, ...(await loadPrinted([ELEANOR, DUNHERE, GUIDE, STRENGTH, WILL, LIGHT, FORTUNE, FAVOR, EARTH]))]) };
+  base = { ...starter, cards: new Map([...starter.cards, ...(await loadPrinted([QUICK_STRIKE, THALIN, ELEANOR, DUNHERE, GUIDE, STRENGTH, WILL, LIGHT, FORTUNE, FAVOR, EARTH]))]) };
 });
 
 function table(scene: Scene = {}, resources = 6): Table {
@@ -93,6 +95,17 @@ describe("Dúnhere (01009:A:1)", () => {
     // Attack 2 + 1 against Defense 1.
     expect(run.state.cards[enemy]?.damage).toBe(2);
     expect(run.state.cards[enemy]?.zone).toBe("staging");
+  });
+  it("is declared alone by Quick Strike against an enemy in the staging area, and damages it (01035:A:1)", () => {
+    // Thalin pays for the Tactics event; he is exhausted, so Dúnhere is the one character that can attack.
+    const set = table({ heroes: [{ code: DUNHERE, seat: 0 }, { code: THALIN, seat: 0 }], staging: ["f3"], hand: [{ code: QUICK_STRIKE, seat: 0 }] });
+    const tab = { ...set, state: updateCard(set.state, idsOf(set, THALIN), { exhausted: true }) };
+    const dunhere = idsOf(tab, DUNHERE);
+    const enemy = idsOf(tab, "f3");
+    const run = play(tab, QUICK_STRIKE);
+    expect(run.state.cards[dunhere]?.exhausted).toBe(true);
+    // Attack 2 + 1 against Defense 1.
+    expect(run.state.cards[enemy]?.damage).toBe(2);
   });
 });
 
