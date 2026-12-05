@@ -1,9 +1,10 @@
 import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import { cards } from "../../catalog/schema";
+import { cards, packs } from "../../catalog/schema";
 import { notAppliedCodes } from "../../play/cards/not-applied";
 import { deckOfRow } from "./row";
+import type { ExportFace } from "./export-text";
 import type { DeckFace } from "./status";
 import { STEALTH_ID, WISDOM_ID, starterDeck } from "./starter-decks";
 import { decks, type DeckCard } from "../data/user-schema";
@@ -143,4 +144,17 @@ export function deckFaces<TRun>(catalog: Db<TRun>, codes: Iterable<string>): Map
 /** The codes among these faces with a printed line the app does not apply (src/play/cards/not-applied.ts). */
 export function notAppliedIn(faces: ReadonlyMap<string, DeckFace>): ReadonlySet<string> {
   return notAppliedCodes([...faces.values()].map((face) => [face.code, face.text ?? null] as const));
+}
+
+/** The text export's facts for these codes (export-text.ts): the card's first printing's pack, as RingsDB's `card.pack`. */
+export function exportFaces<TRun>(catalog: Db<TRun>, codes: Iterable<string>): Map<string, ExportFace> {
+  const unique = [...new Set(codes)];
+  if (unique.length === 0) return new Map();
+  const rows = catalog
+    .select({ code: cards.code, name: cards.name, typeCode: cards.typeCode, quantity: cards.quantity, packName: packs.name, cycle: packs.cyclePosition, position: packs.position })
+    .from(cards)
+    .innerJoin(packs, eq(packs.code, cards.packCode))
+    .where(inArray(cards.code, unique))
+    .all();
+  return new Map(rows.map((row) => [row.code, { name: row.name, typeCode: row.typeCode, packName: row.packName, packOrder: [row.cycle, row.position] as const, quantity: row.quantity }]));
 }

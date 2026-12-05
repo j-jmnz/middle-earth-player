@@ -6,8 +6,8 @@ import { View } from "react-native";
 import { BodyText, HubHeader, IconButton, PillButton, Screen, TextButton } from "../../kit/chrome";
 import { editSavedDeck, startNewDeck } from "../../deck/draft";
 import { copyDeckName, deckCountLine, deckReadiness, deckShortLine, newDeckName, notAppliedLine } from "../../deck/status";
-import { deckExportText, exportFaces } from "../../deck/export-text";
-import { deckFaces, deleteDeck, duplicateDeck, isStarterDeck, listDecks, notAppliedIn, resetStarterDeck, writeDeckOrder, type SavedDeck } from "../../deck/store";
+import { deckExportText } from "../../deck/export-text";
+import { deckFaces, deleteDeck, exportFaces, duplicateDeck, isStarterDeck, listDecks, notAppliedIn, resetStarterDeck, writeDeckOrder, type SavedDeck } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
 import { COVER_GAP, deckListFiltered, deckListLayout, deckListSpheres, emptyDeckListFilter, filterDecks, useDeckListView, type DeckListFilter } from "../../deck/list";
@@ -216,7 +216,7 @@ export default function Decks() {
     const codes = [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)];
     const copied = await copyText(deckExportText(deck, exportFaces(catalog, codes)));
     if (copied) showToast(`Copied ${deck.name} as text. Paste it into RingsDB's Import.`);
-    else showToast("Could not copy the deck. The device refused the write to its clipboard.", { tone: "danger" });
+    else showToast("Could not copy the deck. This device has no clipboard the app can write to.", { tone: "danger" });
   }
 
   function remove(deck: SavedDeck): void {

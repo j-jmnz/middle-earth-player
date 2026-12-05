@@ -3,15 +3,16 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { describe, expect, it } from "vitest";
 
 import { temporaryCatalog } from "../../../test/harness/temp-catalog";
-import { deckExportText, exportFaces, type ExportFace } from "./export-text.ts";
+import { deckExportText, type ExportFace } from "./export-text.ts";
+import { exportFaces } from "./store.ts";
 import { starterDeck, WISDOM_ID } from "./starter-decks.ts";
 
 function face(name: string, typeCode: string, packName = "Core Set", packOrder: [number, number] = [1, 1], quantity = 3): ExportFace {
   return { name, typeCode, packName, packOrder, quantity };
 }
 
-// RingsDB's text import (DeckImporter, parseTextImport): a line's count, then its name and pack. A line whose name and pack name no
-// card is skipped, and "Sideboard" alone starts the side deck. The test reads the export back the same way.
+// RingsDB's text import (DeckImporter, parseTextImport): a line's count, then its name and pack. A line whose name and pack match
+// no card is skipped, and "Sideboard" alone starts the side deck. The test reads the export back the same way.
 function ringsDbImport(text: string, faces: ReadonlyMap<string, ExportFace>): { main: Record<string, number>; side: Record<string, number> } {
   const content = { main: {} as Record<string, number>, side: {} as Record<string, number> };
   let side = false;
@@ -63,7 +64,7 @@ describe("deckExportText", () => {
   it("writes RingsDB's layout: the name, the packs, each type's titles and the side deck", () => {
     expect(deckExportText(deck, faces)).toBe(
       [
-        "Hobbit Lore",
+        "Deck: Hobbit Lore",
         "",
         "Packs: From Core Set (2) to The Land of Sorrow",
         "",
@@ -102,8 +103,13 @@ describe("deckExportText", () => {
     expect(ringsDbImport(text, faces)).toEqual({ main: { h1: 1, h2: 1, a1: 3, t1: 2, e1: 3, c1: 1 }, side: { s1: 2 } });
   });
 
+  it("keeps a deck named after a card, or with a count in its name, from reading back as a card", () => {
+    expect(ringsDbImport(deckExportText({ name: "Glorfindel", heroes: ["h1"], cards: [] }, faces), faces).main).toEqual({ h1: 1 });
+    expect(ringsDbImport(deckExportText({ name: "Gandalf 2x", heroes: ["h1"], cards: [] }, faces), faces).main).toEqual({ h1: 1 });
+  });
+
   it("names one pack alone, and keeps the four type headings of an empty deck", () => {
-    expect(deckExportText({ name: "Solo", heroes: ["h2"], cards: [] }, faces)).toBe("Solo\n\nPacks: Core Set\n\n\nHeroes (1)\n\n1x Glorfindel (Core Set)\n\nAllies (0)\n\n\nAttachments (0)\n\n\nEvents (0)\n");
+    expect(deckExportText({ name: "Solo", heroes: ["h2"], cards: [] }, faces)).toBe("Deck: Solo\n\nPacks: Core Set\n\n\nHeroes (1)\n\n1x Glorfindel (Core Set)\n\nAllies (0)\n\n\nAttachments (0)\n\n\nEvents (0)\n");
   });
 
   it("names each starter card with its RingsDB pack, and reads back whole", () => {
