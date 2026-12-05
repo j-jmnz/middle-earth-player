@@ -14,10 +14,12 @@
 //     the hub in front unpainted, though they still took clicks (user report, 2026-11-29). `visibility: hidden` keeps the hub's layout and its state and paints nothing.
 //   - The touch rules (TOUCH_CSS, the web app and the desktop builds; a touchscreen PC such as a handheld runs the desktop app): no double-tap zoom anywhere, no pinch zoom of the page and no long-press callout or text selection on the table, and no rubber-band
 //     scroll of the page behind the canvas. A screen keeps its own scroll and its own pinch (the card's picture zooms by pinch); only the page itself and the table are held still.
-// One stylesheet, written once and rewritten when the UI scale changes.
-import { RING_OFFSET, RING_WIDTH, ringRoom } from "../focus-ring-style.ts";
-import { tableSettings, type UiScaleOption } from "../table-settings.ts";
-import { touchSlop, uiFactor } from "../ui-scale.ts";
+//   - The command column's fade into the wide window's side margin (Wide window in docs/design-system-table.md): the fade the column stands on (table/view.tsx) ends on the block's right edge, and a margin
+//     of fog beside it would show that edge as a straight line top to bottom. A pseudo-element of the fade carries the same fade, with the same stops, on into the margin, itself fading out to nothing.
+// One stylesheet, written once. Every size in it is in rem, which the root layout keeps at 14 pt times the UI scale (and the table's fit frame at the fitted scale while the table is shown), so the sizes follow the scale in force
+// and no rule is rewritten when it changes.
+import { RING_OFFSET, RING_WIDTH } from "../focus-ring-style.ts";
+import { REM_BASE, TOUCH_FLOOR } from "../ui-scale.ts";
 import { startTouchGuards, TABLE } from "./touch-guards.ts";
 
 const STYLE_ID = "page-styles";
@@ -31,7 +33,14 @@ export const HIDDEN_HUB = '[style*="z-index: -1"] > [inert]';
 // The dock's "i" pill is 26 pt at Medium (table-dock.tsx, PILL).
 const PILL = 26;
 
-const px = (value: number): string => `${Math.round(value * 100) / 100}px`;
+// A size drawn at Medium, in pt, as the rem that is that many points at the scale in force.
+const rem = (value: number): string => `${Math.round((value / REM_BASE) * 1e5) / 1e5}rem`;
+
+// The custom property the fit frame sets on the page while the table shows a side margin (table/web/fit-frame.tsx).
+export const SIDE_VAR = "--fit-side";
+
+// The column's fade (table/view.tsx): its inline style names this gradient, and nothing else on the table uses it.
+const COLUMN_FADE = '[style*="radial-gradient(100% 100% at 100% 100%"]';
 
 // What the web app and the desktop add. `manipulation` leaves pan and pinch to the app and takes away the double-tap zoom. On the table, `pan-x pan-y` also takes away the pinch zoom of the page (a gesture of
 // the table itself, set by its own handlers, is not touched: the effective touch-action is the one every ancestor allows). `overscroll-behavior: none` stops the page bouncing behind the canvas;
@@ -42,16 +51,22 @@ export const TOUCH_CSS: readonly string[] = [
   `${TABLE} { touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }`,
 ];
 
-/** The stylesheet's text for a UI scale; with `touch`, the touch rules too. */
-export function pageCss(scale: number, touch = false): string {
-  const tall = px(touchSlop(scale, PILL * scale));
+// The fade's vertical profile at the column's right edge: the radial gradient's own stops along its bottom-right corner's edge (table/view.tsx).
+const EDGE_FADE_STOPS = "rgb(var(--night)) 0%, rgb(var(--night) / 0.92) 35%, rgb(var(--night) / 0) 100%";
+const MARGIN_FADE = "linear-gradient(to right, #000 0%, rgba(0, 0, 0, 0.55) 40%, transparent 100%)";
+
+/** The stylesheet's text; with `touch`, the touch rules too. */
+export function pageCss(touch = false): string {
+  // The hit slop that lifts the 26 pt pill to a 44 pt target (`touchSlop`): half of what the target has over the pill, none when the pill is already as tall.
+  const tall = `max(0px, calc((max(${TOUCH_FLOOR}px, ${rem(TOUCH_FLOOR)}) - ${rem(PILL)}) / 2))`;
   return [
-    `${FOCUSED} { outline: ${px(RING_WIDTH * scale)} solid rgb(var(--accentHigh)); outline-offset: ${px(RING_OFFSET * scale)}; }`,
-    `[role="button"][data-testid^="section-"]:focus-visible { position: relative; z-index: 1; border-radius: ${px(12 * scale)}; }`,
-    `:has(> [data-testid="booklet-close"]) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + ${px(ringRoom(scale))}); }`,
+    `${FOCUSED} { outline: ${rem(RING_WIDTH)} solid rgb(var(--accentHigh)); outline-offset: ${rem(RING_OFFSET)}; }`,
+    `[role="button"][data-testid^="section-"]:focus-visible { position: relative; z-index: 1; border-radius: ${rem(12)}; }`,
+    `:has(> [data-testid="booklet-close"]) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + ${rem(RING_WIDTH + RING_OFFSET)}); }`,
     `${HIDDEN_HUB} { visibility: hidden; }`,
     `[data-testid="dock-more"] { position: relative; }`,
-    `[data-testid="dock-more"]::after { content: ""; position: absolute; top: -${tall}; bottom: -${tall}; left: -${px(6 * scale)}; right: -${px(12 * scale)}; }`,
+    `[data-testid="dock-more"]::after { content: ""; position: absolute; top: calc(-1 * ${tall}); bottom: calc(-1 * ${tall}); left: -${rem(6)}; right: -${rem(12)}; }`,
+    `${COLUMN_FADE}::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: var(${SIDE_VAR}, 0px); background-image: linear-gradient(to top, ${EDGE_FADE_STOPS}); -webkit-mask-image: ${MARGIN_FADE}; mask-image: ${MARGIN_FADE}; pointer-events: none; }`,
     ...(touch ? TOUCH_CSS : []),
   ].join("\n");
 }
@@ -70,17 +85,13 @@ let started = false;
 
 /**
  * Starts the stylesheet: once for the life of the page, like CanvasKit's load. The ring's colour is the theme's own variable (`--accentHigh`, which the root layout sets for
- * the theme in force), so a theme change needs nothing; the sizes follow the UI scale setting, read from the settings store.
+ * the theme in force), so a theme change needs nothing; the sizes are in rem and follow the UI scale in force.
  */
 export function startPageStyles(): void {
   if (started || typeof document === "undefined") return;
   started = true;
   // The plain web build (`pnpm web`, a developer's) keeps the browser's own touch behaviour.
   const touch = process.env.EXPO_PUBLIC_WEBAPP === "1" || process.env.EXPO_PUBLIC_DESKTOP === "1";
-  const write = (option: UiScaleOption) => writeStyle(pageCss(uiFactor(option), touch));
   if (touch) startTouchGuards(document);
-  write(tableSettings.getState().settings.uiScale);
-  tableSettings.subscribe((state, previous) => {
-    if (state.settings.uiScale !== previous.settings.uiScale) write(state.settings.uiScale);
-  });
+  writeStyle(pageCss(touch));
 }

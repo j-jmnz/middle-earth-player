@@ -1,6 +1,6 @@
 // The table settings' store on the web and the desktop (store.ts is the phone's, unchanged; metro.config.js serves this file in its place on the web platform only, and it
 // imports the phone's without the file extension). The desktop build starts a profile that has stored no interface size at the step its window suits (default-scale.ts)
-// and stores that step once, so later launches open at it whatever their window; every other read, and the write, are the phone's. The keyboard's settings, which the
+// and stores that step once, so later launches open at it whatever their window; every other read, and the write, are the phone's. The desktop settings (the keyboard's and the fit's), which the
 // phone has none of, are bound beside them (web/key-prefs-store.ts), and the web app's picture queue starts with them (images/web/controller.ts), as does its own row (browser/prefs.ts).
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
@@ -43,7 +43,7 @@ export function readTableSettings<TRun>(user: Db<TRun>): TableSettings {
 
 /**
  * The phone's binding (store.ts: load, then write every change back), and on the desktop's first launch the window's interface size, set through the store so the
- * binding stores it; the keyboard's settings are bound the same way. Returns the unsubscribe.
+ * binding stores it; the desktop settings are bound the same way. Returns the unsubscribe.
  */
 export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) => void): () => void {
   const unbind = bindPhoneSettings(user, warn);

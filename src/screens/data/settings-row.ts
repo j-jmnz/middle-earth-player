@@ -21,7 +21,7 @@ export type SettingsRow<TState, TValue> = {
   key: string;
   parse(value: unknown): TValue;
   store: RowStore<TState, TValue>;
-  /** The start of each warning: "Keyboard settings did not load" and "Keyboard settings were not saved" are `${noun} did not load` and `${noun} were not saved`. */
+  /** The start of each warning: "Desktop settings did not load" and "Desktop settings were not saved" are `${noun} did not load` and `${noun} were not saved`. */
   noun: string;
 };
 

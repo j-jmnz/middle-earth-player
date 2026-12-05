@@ -63,7 +63,7 @@ describe("Fellowship (21074)", () => {
     expect(played.cards[contract.id]?.face).toBe("B");
   });
 
-  it("side B: allies cannot be played, each character gets +1 Willpower, Attack and Defense (21074:B:1)", () => {
+  it("side B: allies cannot be played, each character gets +1 Willpower, Attack and Defense (21074:B:1, 21074:B:2)", () => {
     const { contract, state } = table();
     const hero = state.seats[0].heroes[0] ?? "";
     const before = ["willpower", "attack", "defense"].map((stat) => modifiedStat(state, state.cards[hero]!, stat as "willpower", ctx.cards));
@@ -74,7 +74,7 @@ describe("Fellowship (21074)", () => {
     expect(playable(brok.state, brok.id)).toBe(false);
   });
 
-  it("flips back to side A when a character leaves play (21074:B:2)", () => {
+  it("flips back to side A when a character leaves play (21074:B:3)", () => {
     const { contract, state } = table();
     const ally = put(state, "01019", "play");
     const onB = { ...ally.state, cards: { ...ally.state.cards, [contract.id]: { ...ally.state.cards[contract.id]!, face: "B" as const } } };
@@ -84,6 +84,11 @@ describe("Fellowship (21074)", () => {
     const second = put(gone, "02053", "play");
     const again = run(moveCard(second.state, second.id, { zone: "discard", seat: 0 }), ctx);
     expect(again.cards[contract.id]?.face).toBe("A");
+  });
+
+  it("names each printed line of side B with the record that applies it, so the card shows no line as not applied", () => {
+    const owners = (line: string): string[] => RECORDS.filter((record) => record.lines.includes(line)).map((record) => record.id);
+    expect(["21074:B:1", "21074:B:2", "21074:B:3"].map(owners)).toEqual([["21074:constant:2"], ["21074:constant:2"], ["21074:forced:3"]]);
   });
 });
 

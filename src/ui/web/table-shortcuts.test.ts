@@ -95,8 +95,8 @@ describe("the list", () => {
 describe("parseKeyPrefs", () => {
   it("defaults a missing row or a key that is not a boolean, and keeps a stored one", () => {
     expect(parseKeyPrefs(null)).toEqual(DEFAULT_KEY_PREFS);
-    expect(parseKeyPrefs({ shortcuts: "no", hints: false })).toEqual({ shortcuts: true, hints: false, stopsAsked: false });
-    expect(parseKeyPrefs({ shortcuts: false })).toEqual({ shortcuts: false, hints: true, stopsAsked: false });
+    expect(parseKeyPrefs({ shortcuts: "no", hints: false })).toEqual({ shortcuts: true, hints: false, stopsAsked: false, fit: true });
+    expect(parseKeyPrefs({ shortcuts: false })).toEqual({ shortcuts: false, hints: true, stopsAsked: false, fit: true });
     expect(parseKeyPrefs({ stopsAsked: true }).stopsAsked).toBe(true);
     expect(parseKeyPrefs({ stopsAsked: 1 }).stopsAsked).toBe(false);
   });

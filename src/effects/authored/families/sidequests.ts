@@ -469,8 +469,8 @@ export const RECORDS: readonly Effect[] = [
     instructions: [{ verb: "AddSourceToVictory" }, { verb: "ShuffleSetAsideIntoEncounterDeck", code: "22010" }],
   },
   // Fellowship (contract). Side A: "You cannot play non-unique allies or put non-unique allies into play." "Forced: When you control
-  // exactly 9 unique characters, flip this card over." Side B: "You cannot play allies or put allies into play. Each character you
-  // control gets +1 Willpower, +1 Attack, +1 Defense." "Forced: After a character you control leaves play, flip this card over."
+  // exactly 9 unique characters, flip this card over." Side B: "You cannot play allies or put allies into play." "Each character you
+  // control gets +1 Willpower, +1 Attack, and +1 Defense." "Forced: After a character you control leaves play, flip this card over."
   {
     id: "21074:constant:1",
     cardCode: "21074",
@@ -494,7 +494,7 @@ export const RECORDS: readonly Effect[] = [
   {
     id: "21074:constant:2",
     cardCode: "21074",
-    lines: ["21074:B:1"],
+    lines: ["21074:B:1", "21074:B:2"],
     timing: "constant",
     condition: SIDE_B,
     instructions: [
@@ -505,7 +505,7 @@ export const RECORDS: readonly Effect[] = [
   {
     id: "21074:forced:3",
     cardCode: "21074",
-    lines: ["21074:B:2"],
+    lines: ["21074:B:3"],
     timing: "forced",
     trigger: "leftPlay",
     subject: { type: "character", control: "you" },
