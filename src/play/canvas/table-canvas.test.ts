@@ -25,6 +25,7 @@ describe("TableCanvas gate", () => {
     vi.doMock("./row-feet-probe.tsx", () => ({ RowFeetProbe: () => null }));
     vi.doMock("./table-keys.ts", () => ({ relayKeys: () => () => undefined }));
     vi.doMock("../chrome/web/shortcut-sheet.tsx", () => ({ ShortcutSheet: () => null }));
+    vi.doMock("./web/peek-layer.tsx", () => ({ PeekLayer: () => null }));
     vi.doMock("./table-canvas.native.tsx", () => ({ TableCanvas: () => null }));
     const kit = await import("../../ui/skia/skia-web.ts");
     const { TableCanvas } = await import("./table-canvas.tsx");
