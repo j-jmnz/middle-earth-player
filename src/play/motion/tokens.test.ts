@@ -44,9 +44,9 @@ describe("the tokens", () => {
     expect(MOTION.sweep.ms).toBe(900);
   });
 
-  it("let only the sweep, the whole spotlight run, its count and hold, the life of its ash and the splash breath pass 500 ms", () => {
-    expect(entries.filter(([, token]) => token.ms > MAX_TOKEN_MS).map(([name]) => name).sort()).toEqual(["splashBreath", "spotlight", "spotlightAsh", "spotlightCount", "spotlightHold", "sweep"]);
-    expect([...LONG_TOKENS].sort()).toEqual(["splashBreath", "spotlight", "spotlightAsh", "spotlightCount", "spotlightHold", "sweep"]);
+  it("let only the sweep, a revealed card's hold, the whole spotlight run, its count and hold, the life of its ash and the splash breath pass 500 ms", () => {
+    expect(entries.filter(([, token]) => token.ms > MAX_TOKEN_MS).map(([name]) => name).sort()).toEqual(["revealHold", "splashBreath", "spotlight", "spotlightAsh", "spotlightCount", "spotlightHold", "sweep"]);
+    expect([...LONG_TOKENS].sort()).toEqual(["revealHold", "splashBreath", "spotlight", "spotlightAsh", "spotlightCount", "spotlightHold", "sweep"]);
   });
 
   it("make a spotlight of 3200 ms at Normal and 1920 at Quick, each beat at most 500 ms apart from the count and the hold", () => {

@@ -22,14 +22,15 @@ import { ghostPoseAt, landAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
 import { kindMoves, motionKind } from "./kind.ts";
 import { UpdateLog } from "./update-log.ts";
 import { motionsBetween, slotRotation, still, turnedFrom, type Ghost, type Motion } from "./motion.ts";
+import { revealPlan, visitsEnd, type Visit } from "./reveal.ts";
 import type { TableStore } from "../store/store.ts";
 import { fxPlan, fxSpan, type Fx } from "./token-fx.ts";
 import { tokenDeltas } from "./token-deltas.ts";
 import { fxCues, motionCues, type SoundCue } from "./motion-sounds.ts";
 import { useSpotlightHold } from "../spotlight/use-spotlight.ts";
 
-/** What one state's motion is: the cards' motions, the cards that left, the token changes, and which state it is (`at`). */
-export type Moves = { motions: ReadonlyMap<string, Motion>; ghosts: readonly Ghost[]; fx: readonly Fx[]; at: number };
+/** What one state's motion is: the cards' motions, the cards that left, the revealed cards shown large in turn (motion/reveal.ts), the token changes, and which state it is (`at`). */
+export type Moves = { motions: ReadonlyMap<string, Motion>; ghosts: readonly Ghost[]; visits: readonly Visit[]; fx: readonly Fx[]; at: number };
 
 /**
  * One state's clock. `progress` runs 0 to 1 over `span` ms (already scaled), `epoch` is the state the UI thread has caught up with
@@ -64,7 +65,11 @@ function nextTrack(track: Track, layout: TableLayout, seat: number, acting: numb
   const from = kind === "ordinary" && track.seat !== seat ? track.actingLayout : track.layout;
   const sameSize = from.width === layout.width && from.height === layout.height;
   const animate = k > 0 && sameSize && kindMoves(kind);
-  const between = animate ? motionsBetween(from, layout, zoneNow, { zoneWas: (cardId) => prevGame.cards[cardId]?.zone ?? null, grappledFrom: (cardId) => (prevGame.cards[cardId]?.zone === "grappled" ? (prevGame.cards[cardId]?.host ?? null) : null), turnedFrom: (cardId) => turnedFrom(prevGame, game, cardId) }) : motionsBetween(null, layout, zoneNow);
+  const diffed = animate ? motionsBetween(from, layout, zoneNow, { zoneWas: (cardId) => prevGame.cards[cardId]?.zone ?? null, grappledFrom: (cardId) => (prevGame.cards[cardId]?.zone === "grappled" ? (prevGame.cards[cardId]?.host ?? null) : null), turnedFrom: (cardId) => turnedFrom(prevGame, game, cardId) }) : motionsBetween(null, layout, zoneNow);
+  // The cards the tap revealed are shown large, one after the other, and what each one's effect moved waits for it (motion/reveal.ts). A seat
+  // handoff, drawn at rest, still shows them: the staging area and the encounter deck are every seat's.
+  const reveals = k > 0 && sameSize && (animate || kind === "handoff") ? log.reveals() : [];
+  const between = revealPlan(diffed, from, layout, reveals);
   // A token pops once its card has arrived; a card off the table shows none. The damage a spotlight's attacks placed pops in the
   // spotlight, at the end of its burst, so the state's own pop leaves out that much of the change (archery or an effect's damage on
   // the same card keeps its pop and its number).
@@ -78,13 +83,16 @@ function nextTrack(track: Track, layout: TableLayout, seat: number, acting: numb
     ? fxPlan(deltas, (cardId) => {
         const slot = layout.slots.find((candidate) => candidate.id === cardId && candidate.kind !== "pile");
         const motion = slot ? between.motions.get(slot.id) : undefined;
-        return slot ? (motion && !still(motion) ? motionEnd(motion) : 0) : null;
+        return slot ? Math.max(motion && !still(motion) ? motionEnd(motion) : 0, between.waitOf(cardId)) : null;
       })
     : [];
   // A state held for a spotlight that destroyed a target: the spotlight plays the kill and the death, so the shake makes no discard sound.
   const killed = held && clashes.some((clash) => clash.destroyed);
-  const cues = animate ? motionCues(between.motions, between.ghosts, layout.slots, new Set(from.slots.map((slot) => slot.id)), killed) : [];
-  return { layout, actingLayout: seat === acting ? layout : track.actingLayout, seat, acting, moves: { ...between, fx, at: track.moves.at + 1 }, span: animate ? motionSpan(between) : 0, fxSpan: animate ? fxSpan(fx) : 0, cues, pops: fxCues(fx) };
+  // Each revealed card turns over with the flip's sound as its turn begins.
+  const turns = between.visits.map((visit): SoundCue => ({ at: visit.start, slot: "card.flip" }));
+  const cues = [...(animate ? motionCues(between.motions, between.ghosts, layout.slots, new Set(from.slots.map((slot) => slot.id)), killed) : []), ...turns].sort((a, b) => a.at - b.at);
+  const span = Math.max(animate ? motionSpan(between) : 0, visitsEnd(between.visits));
+  return { layout, actingLayout: seat === acting ? layout : track.actingLayout, seat, acting, moves: { motions: between.motions, ghosts: between.ghosts, visits: between.visits, fx, at: track.moves.at + 1 }, span, fxSpan: animate ? fxSpan(fx) : 0, cues, pops: fxCues(fx) };
 }
 
 const NO_TIMES: readonly number[] = [];
@@ -126,7 +134,7 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   // The state and the attacks a new layout is drawn from, taken from the store here so the compiler sees them as dependencies.
   const game = useStore(store, (state) => state.game);
   const clashes = useStore(store, (state) => state.spotlight.clashes);
-  const [track, setTrack] = useState<Track>(() => ({ layout, actingLayout: layout, seat, acting, moves: { ...motionsBetween(null, layout, () => null), fx: [], at: 1 }, span: 0, fxSpan: 0, cues: [], pops: [] }));
+  const [track, setTrack] = useState<Track>(() => ({ layout, actingLayout: layout, seat, acting, moves: { ...motionsBetween(null, layout, () => null), visits: [], fx: [], at: 1 }, span: 0, fxSpan: 0, cues: [], pops: [] }));
   // What moved this layout: each update of the store is used by the first new layout after it (update-log.ts).
   const [log] = useState(() => new UpdateLog(store.getState().game));
   useEffect(() => store.subscribe((state, before) => log.note(state, before)), [store, log]);
@@ -138,9 +146,17 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   const scaled = Math.ceil(span * k);
   const fxScaled = Math.ceil(track.fxSpan * k);
   // A touch: a spotlight that is playing is skipped (the clock jumping to its end drops the landing tick, below).
+  // The state whose revealed cards are being shown in turn (or wait for a spotlight to end), if any: what waits for them waits until this
+  // is cleared (store.ts, `revealing`; motion/reveal-hold.ts).
+  const showingFor = useRef<number | null>(null);
+  const shownAll = useCallback(() => {
+    showingFor.current = null;
+    store.getState().setRevealing(false);
+  }, [store]);
   const clear = useCallback(() => {
     store.getState().endSpotlight("skipped");
-  }, [store]);
+    shownAll();
+  }, [store, shownAll]);
   // The state a spotlight is holding: its clocks wait at 0, so its cards stand where they were.
   const waiting = useRef<number | null>(null);
   // The clocks' lengths, read when a new state starts; a change of either alone does not start the effect.
@@ -149,6 +165,7 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   // play the last state again. A state held for a spotlight starts when the spotlight ends; a skipped one lands at once.
   useLayoutEffect(() => {
     const { scaled, fxScaled } = speed();
+    const showing = moves.visits.length > 0;
     log.consume();
     epoch.set(moves.at);
     cancelAnimation(progress);
@@ -157,10 +174,15 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
       waiting.current = moves.at;
       progress.set(0);
       fxProgress.set(0);
-      return;
+      // Its revealed cards have their turns once the spotlight ends.
+      showingFor.current = showing ? moves.at : null;
+      if (!showing) store.getState().setRevealing(false);
+      return shownAll;
     }
     const landed = waiting.current === moves.at && store.getState().spotlight.ended === "skipped";
     waiting.current = null;
+    // A state that shows no revealed card large (none was revealed, a skipped spotlight landed it, nothing moves) ends the wait.
+    if (landed || scaled === 0 || !showing) shownAll();
     if (landed) {
       progress.set(1);
       fxProgress.set(1);
@@ -173,8 +195,24 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
       return;
     }
     progress.set(0);
-    progress.set(withTiming(1, { duration: scaled, easing: easingOf("linear") }));
-  }, [moves, held, progress, fxProgress, epoch, log, store]);
+    if (showing) {
+      showingFor.current = moves.at;
+      store.getState().setRevealing(true);
+    }
+    progress.set(
+      withTiming(1, { duration: scaled, easing: easingOf("linear") }, (finished) => {
+        "worklet";
+        if (finished && showing) scheduleOnRN(shownAll);
+      }),
+    );
+    // A table that leaves (the screen is hidden, the canvas unmounts) or a new state ends the run.
+    return shownAll;
+  }, [moves, held, progress, fxProgress, epoch, log, store, shownAll]);
+  // An intent that revealed cards and brought no new layout has nothing to show: its wait ends here, after the effect above had its say.
+  const momentSeq = useStore(store, (state) => state.moment?.seq ?? 0);
+  useLayoutEffect(() => {
+    if (showingFor.current == null) store.getState().setRevealing(false);
+  }, [momentSeq, store]);
   // The tick of a played card's landing, as the clock passes it (the same moment the squash begins): `landing` ms after the state was
   // drawn at the motion scale, if the state plays and a card played from the hand lands in it. None when the state snaps (reduced motion:
   // `scaled` is 0), or waits for a spotlight (the clock stays at 0 until it ends), or the clock is set past the landing (a touch's hurry or

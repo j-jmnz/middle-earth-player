@@ -29,6 +29,7 @@ import { bannerLabel, bannerSpeech } from "../readouts/banner-speech.ts";
 import { announce } from "../../ui/announce.ts";
 import { useReaderMode } from "../../ui/screen-reader.ts";
 import { useSpotlightHold, useSpotlightScale } from "../spotlight/use-spotlight.ts";
+import { useRevealHold } from "../motion/reveal-hold.ts";
 import { reportsResult } from "../chrome/moment-sounds.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 
@@ -42,6 +43,8 @@ import { playSound } from "../../ui/sound/sound.ts";
 export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetNames, beats: BeatStore): { move: Moment | null; moveKey: string; close: () => void } {
   const shown = useStore(store, (state) => state.shown);
   const playing = useSpotlightHold(store);
+  // The canvas is showing the cards the intent revealed, one after the other: the line follows the last one (motion/reveal-hold.ts).
+  const revealing = useRevealHold(store);
   // Whether a spotlight is drawn at all (not under reduced motion, with the setting off, or for a reader): the lean telling leaves the attacks one
   // played to its end to it. A phone reader's table plays none.
   const reader = useReaderMode();
@@ -117,7 +120,7 @@ export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetN
       }),
     [store],
   );
-  const told = shown != null && !playing;
+  const told = shown != null && !playing && !revealing;
   const seq = shown?.seq ?? 0;
   // As the moments are told: the line (last-move-time.ts, heldLine), the notice sound of a result (the quest, a test, an elimination), once, and the
   // announcements. Each moment is taken off the list, so an effect Activity runs again tells nothing twice.

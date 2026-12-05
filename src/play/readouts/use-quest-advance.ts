@@ -10,6 +10,7 @@ import { isOver } from "../../rules/engine/undo.ts";
 import { advancedTo, askingStage, callerLastStage, stagesKey, closeLatch, landedLatch, nextLatch, openAdvance, questStageOf, type QuestAdvance, type QuestView } from "./quest-advance.ts";
 import type { TableStore } from "../store/store.ts";
 import { useSpotlightHold } from "../spotlight/use-spotlight.ts";
+import { useRevealHold } from "../motion/reveal-hold.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 
 export type QuestAdvanceState = {
@@ -34,7 +35,10 @@ export function useQuestAdvance(store: TableStore): QuestAdvanceState {
   // The Stormcaller's stage once it is at its last: its advance there is told on the screen too (quest-advance.ts).
   const callerStage = useStore(store, (state) => callerLastStage(state.game));
   const view = useMemo((): QuestView => ({ questStage, asking, over, seatStages, callerStage }), [questStage, asking, over, seatStages, callerStage]);
-  const spotlit = useSpotlightHold(store);
+  // The screen waits for a spotlight, and for the cards the intent revealed to have their turns (motion/reveal-hold.ts): it would cover them.
+  const spotlight = useSpotlightHold(store);
+  const revealing = useRevealHold(store);
+  const spotlit = spotlight || revealing;
   // The table that opens on an Undo a result screen made opens on the table, not on the quest screen (store.ts, `landed`).
   const [latch, setLatch] = useState(() => landedLatch(view, landed));
   // Set during render (the derived-state pattern): React renders again before it commits, so no effect sees the old latch.

@@ -14,6 +14,7 @@ import { lookIdsOf, lookWordOf } from "../words/look-strip.ts";
 import { beatIds } from "../store/beat-store.ts";
 import { NO_HIGHLIGHT } from "../store/peek.ts";
 import { useReaderGateEnd } from "../spotlight/reader-gate.ts";
+import { useReaderRevealEnd } from "../motion/reveal-hold.ts";
 import { tableVisibility } from "../choice/panel-visibility.ts";
 import { useReaderPanelOpen } from "../choice/reader-panel.ts";
 import { hidesFace, isDead, shownSeat } from "../store/selectors.ts";
@@ -132,6 +133,8 @@ export function ReaderTable({ store, width, height, bottomInset, nameOf, inactiv
   const s = useUiScale();
   // No canvas plays the spotlight here, so the gate of an attack ends at once.
   useReaderGateEnd(store);
+  // Nor does one show the revealed cards in turn (motion/reveal-hold.ts).
+  useReaderRevealEnd(store);
   // A reading panel over the table is modal on iOS; Android hides the table from TalkBack while it is open (reader-panel.ts).
   const panelOpen = useReaderPanelOpen();
   const seat = useStore(store, (state) => shownSeat(state.game, state.viewedSeat));

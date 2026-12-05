@@ -15,7 +15,8 @@ import { isDiscardPile, type PileId } from "../store/selectors.ts";
 //   flip: it starts face down and turns to its face at the midpoint (a drawn card, a revealed encounter card);
 //   delay: ms it waits before it starts, so cards drawn together leave one after another;
 //   arc: points it rises at mid-path;
-//   land: how it lands: "squash" (a card played from the hand), "pop" (a revealed card), or not at all.
+//   land: how it lands: "squash" (a card played from the hand), "pop" (a revealed card), "appear" (a revealed card whose large
+//     copy was shown first: it is not drawn until its wait ends, then stands in its slot; motion/reveal.ts), or not at all.
 export type Motion = {
   dx: number;
   dy: number;
@@ -26,7 +27,7 @@ export type Motion = {
   flip: boolean;
   delay: number;
   arc: number;
-  land: "squash" | "pop" | null;
+  land: "squash" | "pop" | "appear" | null;
   // A card turned over in place to the other face of its double-sided card (Beneath the Sands' Search objective, Day and Night, a Grotto, a Gundabad stage): the picture it showed, which the turn shows until its midpoint.
   fromPicture?: string;
 };
@@ -40,7 +41,8 @@ const REFILLED = [["corsairDeck", "corsairDiscard"], ["evilCreaturesDeck", "evil
 export type Leave = "shake" | "glide" | "fade";
 
 // A card that left the table: drawn where it was, moving toward its pile (or fading where it stood).
-export type Ghost = { slot: CardSlot; dx: number; dy: number; scale: number; rot: number; leave: Leave };
+// `delay`: ms it stays where it stood before it goes (it waits for the revealed card that sent it away, motion/reveal.ts).
+export type Ghost = { slot: CardSlot; dx: number; dy: number; scale: number; rot: number; leave: Leave; delay?: number };
 
 /**
  * What `motionsBetween` can be told. A peek or a seat handoff has no motion: card-motion.native.tsx draws its layout at rest.

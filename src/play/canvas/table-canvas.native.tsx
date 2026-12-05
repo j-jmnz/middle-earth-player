@@ -43,6 +43,9 @@ import { useTableImages } from "./table-images.native.ts";
 import { pictureBoxes, pictureRatio } from "./table-pictures.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { TokenFx } from "../motion/token-fx.native.tsx";
+import { showPlace } from "../motion/reveal.ts";
+import { Visiting } from "../motion/reveal-visit.native.tsx";
+import { revealCaption, revealLines } from "../store/reveal-words.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { useSpotlight } from "../spotlight/use-spotlight.ts";
 import { drawBody, TablePiece } from "./table-piece.native.tsx";
@@ -132,7 +135,8 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   const { swallow, live } = spot;
 
   // Each face-up code at the largest size it is drawn: a hand card at the scrub's lifted size (table-pictures.ts).
-  const boxes = useMemo(() => pictureBoxes([...layout.slots, ...moves.ghosts.map((ghost) => ghost.slot)], layout.card), [layout, moves]);
+  // A revealed card shown large is decoded at that size (motion/reveal.ts).
+  const boxes = useMemo(() => pictureBoxes([...layout.slots, ...moves.ghosts.map((ghost) => ghost.slot), ...moves.visits.map((visit) => ({ ...visit.slot, w: visit.slot.w * visit.show.scale, h: visit.slot.h * visit.show.scale }))], layout.card), [layout, moves]);
   const quality = useStore(tableSettings, (state) => state.settings.cardQuality);
   const images = useTableImages(boxes, picture, pictureRevision, pictureRatio(PixelRatio.get(), quality));
   // The showcase build waits while a face-up card with a picture is still drawn as its name (ui/showcase/picture-loads.ts).
@@ -166,6 +170,14 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   // The lifted copy draws the same picture, name and sphere as its card on the table.
   const lift = lifted ? bodyProps(lifted, ctx) : null;
   const piece = (slot: CardSlot) => <TablePiece key={`${slot.kind}:${slot.id}`} {...pieceProps(slot, ctx)} />;
+  // Each revealed card's line, under the place it is shown at: which card of the tap's reveals it is and what it did (store/reveal-words.ts).
+  const shownAt = showPlace(layout);
+  const captionAt = { x: shownAt.x, y: shownAt.y + shownAt.h / 2 + 10 * s };
+  const captions = useMemo(() => {
+    const card = (cardId: string) => nameOf(game.cards[cardId]?.code ?? "");
+    const fits = (text: string) => fonts.names.getTextWidth(text) <= layout.width * 0.9 - 24 * s;
+    return moves.visits.map((visit) => revealCaption(visit.index, visit.count, revealLines(visit.reveal, card), fits));
+  }, [moves, game, nameOf, fonts, layout.width, s]);
   const attackerSlot = layout.attacker ? (layout.slots.find((slot) => slot.id === layout.attacker && slot.kind === "card") ?? null) : null;
   const emptyWords: [Rect, string, number?][] = [
     ...(views.staging.entries.length === 0 ? [[layout.zones.staging, stagingWord(game, seat)] as [Rect, string]] : []),
@@ -204,6 +216,11 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
           <HandScrub slots={layout.slots.filter((slot) => slot.zone === "hand")} scrub={scrub} width={drawnWidth} height={height} t={t} piece={piece} />
           <TokenFx fx={moves.fx} layout={layout} clock={fxClock} images={tokens} fonts={fonts} t={t} s={s} ringOf={(code) => sphereRing(sphereOf(code), t)} stripOf={(slot) => stripText(slot, info(game, seat, slot.id).questPoints, slot.zone === "questStage" ? owner : null, info(game, seat, slot.id).stageLoses)} contrast={contrast} />
           {attackerSlot ? <AttackerMark rect={slotBounds(attackerSlot)} t={t} s={s} /> : null}
+          {moves.visits.map((visit, index) => (
+            <Visiting key={`visit:${visit.slot.id}:${moves.at}`} visit={visit} clock={clock} width={drawnWidth} height={height} caption={captions[index] ?? ""} at={captionAt} font={fonts.names} t={t} s={s} back={drawBody(bodyProps(visit.slot, ctx), { ...visit.slot, zone: "staging", faceDown: true }, false)}>
+              {drawBody(bodyProps(visit.slot, ctx), visit.slot, false)}
+            </Visiting>
+          ))}
           {layout.marks.map((mark) => (
             <CombatMarkView key={`mark:${mark.enemyId}`} mark={mark} t={t} s={s} />
           ))}
