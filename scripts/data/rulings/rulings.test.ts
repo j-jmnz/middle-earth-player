@@ -126,6 +126,7 @@ describe("data/rulings/index.json", () => {
     const item = { id: "3.372", date: "2022-05-05", source: 4, sha256: "", cards: ["01137"], unresolved: [] };
     expect(rulingLines([{ ...item, text: "Q: one\nA: two" }]).slice(1)).toEqual(["  item 3.372 (2022-05-05) [unread]", "    Q: one", "    A: two"]);
     expect(rulingLines([{ ...item, text: "Q", reading: { id: "3.372", sha256: "", status: "agrees", test: "a.test.ts" } }])[1]).toBe("  item 3.372 (2022-05-05) [agrees: a.test.ts]");
+    expect(rulingLines([{ ...item, text: "Q", reading: { id: "3.372", sha256: "", status: "not-applicable", reason: "a later item replaced it" } }])[1]).toBe("  item 3.372 (2022-05-05) [not applicable: a later item replaced it]");
     expect(rulingLines([{ ...item, text: null }])[1]).toContain("pnpm data sync rulings");
     expect(rulingLines([])).toEqual([]);
   });
