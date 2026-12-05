@@ -9,7 +9,7 @@ import { copyDeckName, deckCountLine, deckReadiness, deckShortLine, newDeckName,
 import { deckFaces, deleteDeck, duplicateDeck, isStarterDeck, listDecks, notAppliedIn, resetStarterDeck, writeDeckOrder, type SavedDeck } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
-import { COVER_GAP, deckListFiltered, deckListLayout, deckListSpheres, emptyDeckListFilter, filterDecks, useDeckListView, type DeckListFilter } from "../../deck/list";
+import { COVER_GAP, deckListFiltered, deckListLayout, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, useDeckListView, type DeckListFilter } from "../../deck/list";
 import { DeckListBar } from "../../deck/list-bar";
 import { moveChoices, moveItem } from "../../deck/order";
 import { DeckCell, LiftedRowProvider, ReorderItem, useDeckReorder } from "../../deck/reorder";
@@ -151,7 +151,9 @@ export default function Decks() {
   // The cards whose text the app does not apply: each deck says how many it holds (docs/brief.md, Three layers).
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
   const spheres = useMemo(() => deckListSpheres(saved, faces), [saved, faces]);
-  const shown = useMemo(() => filterDecks(saved, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false), [saved, filter, faces, readiness]);
+  const threats = useMemo(() => deckListThreats(saved, faces), [saved, faces]);
+  const traits = useMemo(() => deckListTraits(saved, faces), [saved, faces]);
+  const shown = useMemo(() => filterDecks(saved, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [saved, filter, faces, readiness, inactive]);
   const rows = useMemo(() => listRows(shown, saved.length, seed), [shown, saved.length, seed]);
   // The decks can be dragged into a new order while the whole list shows; a filtered list is only part of it.
   const ids = useMemo(() => shown.map((deck) => deck.id), [shown]);
@@ -316,7 +318,7 @@ export default function Decks() {
   }
 
   const filters =
-    saved.length > 0 ? <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} shown={shown.length} total={saved.length} /> : null;
+    saved.length > 0 ? <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={saved.length} /> : null;
 
   // The title with the list's own actions beside it: Import and Manage (glass capsules) and New deck (+, a round glass button), so the decks start high.
   const header = (

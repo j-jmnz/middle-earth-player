@@ -1,7 +1,12 @@
 import { columnsFor, gutter, type SizeClass } from "../../ui/size-class";
+import { traitTokens } from "../../catalog/deck-save";
 import { sessionSetting } from "../data/session-setting.ts";
+import type { StatRange } from "../pool/stats";
+import { startingThreat } from "./status";
 
-// The deck list's filter and view. Filtering runs in memory on the decks the list already read.
+// The deck list's filter and view. Filtering runs in memory on the decks the list already read. The chips hold the status and the
+// sphere; the Filter sheet (deck/filter-sheet.tsx) holds what describes a deck as a whole: its starting threat, a trait its heroes
+// share and whether the app applies every card in it. A card's own cost or stats are the card pool's, not a deck's.
 
 export type DeckListStatus = "all" | "ready" | "unready";
 
@@ -10,15 +15,33 @@ export type DeckListFilter = {
   status: DeckListStatus;
   // A deck matches when one of its heroes is of this sphere.
   sphere: string | null;
+  // The heroes' threat added up (startingThreat) is in this range; a deck with no heroes has none and is left out while it is set.
+  threat: StatRange;
+  // A deck matches when one of its heroes has this trait.
+  trait: string | null;
+  // Only the decks with no hero or card whose text the app does not apply.
+  applied: boolean;
 };
 
-export const emptyDeckListFilter: DeckListFilter = { query: "", status: "all", sphere: null };
+export const emptyDeckListFilter: DeckListFilter = { query: "", status: "all", sphere: null, threat: { min: null, max: null }, trait: null, applied: false };
 
-type ListedDeck = { id: string; name: string; heroes: readonly string[] };
-type HeroFacts = ReadonlyMap<string, { name: string; sphereCode: string | null; sphereName?: string | null }>;
+type ListedDeck = { id: string; name: string; heroes: readonly string[]; cards?: readonly { code: string }[] };
+type HeroFacts = ReadonlyMap<string, { name: string; sphereCode: string | null; sphereName?: string | null; threat?: number | null; traits?: string | null }>;
 
-/** The decks that match: the search names the deck or one of its heroes; status and sphere narrow it. Order is kept. */
-export function filterDecks<T extends ListedDeck>(decks: readonly T[], filter: DeckListFilter, heroes: HeroFacts, ready: (deck: T) => boolean): T[] {
+const NONE: ReadonlySet<string> = new Set();
+
+function inThreat(deck: ListedDeck, range: StatRange, heroes: HeroFacts): boolean {
+  if (range.min == null && range.max == null) return true;
+  const threat = startingThreat(deck.heroes, heroes);
+  if (threat == null) return false;
+  return (range.min == null || threat >= range.min) && (range.max == null || threat <= range.max);
+}
+
+/**
+ * The decks that match: the search names the deck or one of its heroes; status, sphere and the sheet's fields narrow it. Order is
+ * kept. `inactive` is the codes whose text the app does not apply (notAppliedIn), read by Applied only.
+ */
+export function filterDecks<T extends ListedDeck>(decks: readonly T[], filter: DeckListFilter, heroes: HeroFacts, ready: (deck: T) => boolean, inactive: ReadonlySet<string> = NONE): T[] {
   const query = filter.query.trim().toLowerCase();
   return decks.filter((deck) => {
     if (query.length > 0) {
@@ -28,8 +51,34 @@ export function filterDecks<T extends ListedDeck>(decks: readonly T[], filter: D
     if (filter.status === "ready" && !ready(deck)) return false;
     if (filter.status === "unready" && ready(deck)) return false;
     if (filter.sphere && !deck.heroes.some((code) => heroes.get(code)?.sphereCode === filter.sphere)) return false;
+    if (!inThreat(deck, filter.threat, heroes)) return false;
+    const trait = filter.trait;
+    if (trait && !deck.heroes.some((code) => traitTokens(heroes.get(code)?.traits ?? null).includes(trait))) return false;
+    if (filter.applied && [...deck.heroes, ...(deck.cards ?? []).map((card) => card.code)].some((code) => inactive.has(code))) return false;
     return true;
   });
+}
+
+/** The traits of the heroes in these decks, A to Z: the sheet's Hero trait chips. */
+export function deckListTraits(decks: readonly ListedDeck[], heroes: HeroFacts): string[] {
+  const traits = new Set<string>();
+  for (const deck of decks) for (const code of deck.heroes) for (const trait of traitTokens(heroes.get(code)?.traits ?? null)) traits.add(trait);
+  return [...traits].sort((left, right) => left.localeCompare(right));
+}
+
+/** The starting threats of these decks, low to high: the sheet's threat chips. */
+export function deckListThreats(decks: readonly ListedDeck[], heroes: HeroFacts): number[] {
+  const threats = new Set<number>();
+  for (const deck of decks) {
+    const threat = startingThreat(deck.heroes, heroes);
+    if (threat != null) threats.add(threat);
+  }
+  return [...threats].sort((left, right) => left - right);
+}
+
+/** How many of the sheet's fields are set, for the Filter button's badge. */
+export function deckFilterCount(filter: DeckListFilter): number {
+  return (filter.threat.min != null || filter.threat.max != null ? 1 : 0) + (filter.trait ? 1 : 0) + (filter.applied ? 1 : 0);
 }
 
 const SPHERE_ORDER = ["leadership", "tactics", "spirit", "lore", "fellowship", "baggins", "neutral"];
@@ -53,7 +102,7 @@ export function deckListSpheres(decks: readonly ListedDeck[], heroes: HeroFacts)
 }
 
 export function deckListFiltered(filter: DeckListFilter): boolean {
-  return filter.query.trim().length > 0 || filter.status !== "all" || filter.sphere !== null;
+  return filter.query.trim().length > 0 || filter.status !== "all" || filter.sphere !== null || deckFilterCount(filter) > 0;
 }
 
 // Cards: the hero pictures above each deck. List: one compact row per deck. Kept while the app is open.

@@ -19,8 +19,8 @@ import { useUiScale } from "../../ui/ui-scale";
 import { poolDetail, type PoolCard } from "./filter";
 import { NOT_OWNED } from "../collection/view";
 import { CARD_RATIO } from "./grid";
-import { GameIcon } from "../../ui/game-icon";
-import { POOL_STATS, sortLabel, type PoolSortKey } from "./stats";
+import { sortLabel, type PoolSortKey } from "./stats";
+import { StatMark } from "./sheet-parts";
 import { Text } from "../../ui/text";
 
 export type PoolRowCard = PoolCard & {
@@ -47,10 +47,9 @@ function rowDetail(detail: string, loss: string | null, unowned: boolean, stat: 
 function StatPill({ stat, statKey }: { stat: string; statKey: PoolSortKey }) {
   const palette = usePalette();
   const s = useUiScale();
-  const icon = POOL_STATS.find((entry) => entry.key === statKey)?.icon ?? null;
   return (
     <View pointerEvents="none" className="absolute left-1 top-1 flex-row items-center rounded-control px-1.5 py-0.5" style={{ gap: 3 * s, backgroundColor: withAlphaHex(palette.night, 0.82) }}>
-      {icon ? <GameIcon name={icon} size={12 * s} tint="bone" /> : <Text className="text-micro text-muted">HP</Text>}
+      {statKey === "name" ? null : <StatMark stat={statKey} size={12} tint="bone" />}
       <Text className="font-display text-label text-bone">{stat}</Text>
     </View>
   );
@@ -179,7 +178,7 @@ export const PoolCardCell = memo(function PoolCardCell({
         testID={`card-${item.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`${item.name}, ${poolDetail(item)}${stat != null ? `, ${sortLabel(statKey)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${unowned ? `, ${NOT_OWNED.toLowerCase()}` : ""}${adding && count > 0 ? `, ${count} in the ${side ? "side deck" : "deck"}` : ""}`}
+        accessibilityLabel={`${item.name}, ${poolDetail(item)}${stat != null && statKey !== "cost" && statKey !== "threat" ? `, ${sortLabel(statKey)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${unowned ? `, ${NOT_OWNED.toLowerCase()}` : ""}${adding && count > 0 ? `, ${count} in the ${side ? "side deck" : "deck"}` : ""}`}
         {...longPressA11y("Show card", () => onPreview(item.code, item.name, picture))}
         accessibilityHint="Opens the card. Hold to show it large"
         onPress={() => onOpen(item.code)}

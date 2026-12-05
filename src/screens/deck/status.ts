@@ -125,7 +125,7 @@ export function deckContentsPhrase(deck: Pick<DeckContent, "heroes" | "cards">):
 }
 
 /** The heroes' printed threat added up: the starting threat before any campaign penalty (rr.initial-threat-level). */
-export function startingThreat(heroes: readonly string[], faces: ReadonlyMap<string, Pick<DeckFace, "threat">>): number | null {
+export function startingThreat(heroes: readonly string[], faces: ReadonlyMap<string, { threat?: number | null }>): number | null {
   if (heroes.length === 0) return null;
   let total = 0;
   for (const code of heroes) {

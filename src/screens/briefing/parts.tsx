@@ -22,7 +22,7 @@ import { setKeyFor } from "../groups/scenario-sets";
 import { useListPreview } from "../pool/list-preview";
 import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, ListRow, NavBar, PrimaryButton, Screen, Section, Segmented, TwoPane, useTitleShadow } from "../kit/chrome";
 import { BRIEFING_SCENE_RANGE } from "./layout";
-import { deckListSpheres, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
+import { deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
 import { deckReadiness, type DeckFace, type DeckReadiness } from "../deck/status";
 import { deckFaces, listDecks, notAppliedIn, type SavedDeck } from "../deck/store";
 import { useDatabases } from "../data/databases";
@@ -67,6 +67,8 @@ export type BriefingDecks = {
   filter: DeckListFilter;
   setFilter: (next: DeckListFilter) => void;
   spheres: { code: string; name: string }[];
+  threats: number[];
+  traits: string[];
   shown: SavedDeck[];
   // The codes whose printed text the app does not apply (src/play/cards/not-applied.ts), and each card's type for its loss words.
   inactive: ReadonlySet<string>;
@@ -117,10 +119,12 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[])
   const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga)])), [savedDecks, faces, saga]);
   const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);
   const spheres = useMemo(() => deckListSpheres(savedDecks, faces), [savedDecks, faces]);
-  const shown = useMemo(() => filterDecks(savedDecks, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false), [savedDecks, filter, faces, readiness]);
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
+  const threats = useMemo(() => deckListThreats(savedDecks, faces), [savedDecks, faces]);
+  const traits = useMemo(() => deckListTraits(savedDecks, faces), [savedDecks, faces]);
+  const shown = useMemo(() => filterDecks(savedDecks, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [savedDecks, filter, faces, readiness, inactive]);
   const typeOf = useCallback((code: string) => faces.get(code)?.typeCode ?? null, [faces]);
-  return { savedDecks, seeded, seedReason, candidates, faces, readiness, filter, setFilter, spheres, shown, inactive, typeOf };
+  return { savedDecks, seeded, seedReason, candidates, faces, readiness, filter, setFilter, spheres, threats, traits, shown, inactive, typeOf };
 }
 
 /** Opens a card large over the briefing (a hero, a Ring-bearer candidate): the briefing screen owns the preview, a seat picker inside it asks by code. */

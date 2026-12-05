@@ -15,6 +15,11 @@ export const POOL_STATS: readonly { key: PoolStat; label: string; icon: IconName
   { key: "health", label: "Hit points", icon: null },
 ];
 
+/** The stat's entry: its label and icon. */
+export function poolStat(key: PoolStat): (typeof POOL_STATS)[number] {
+  return POOL_STATS.find((entry) => entry.key === key) ?? POOL_STATS[0];
+}
+
 /** The stats a pool row carries; a row without one (a test row) has none of it. */
 export type StatCard = {
   cost: string | null;
@@ -104,7 +109,7 @@ export function sortBy(key: PoolSortKey): PoolSort {
 
 /** The sort's label: "Name", "Attack". */
 export function sortLabel(key: PoolSortKey): string {
-  return SORT_KEYS.find((entry) => entry.key === key)?.label ?? "Name";
+  return key === "name" ? "Name" : poolStat(key).label;
 }
 
 /** What a screen reader hears on the Sort button: "Sort, by attack, high first", or "Sort, by name". */
@@ -122,8 +127,12 @@ export function sortCards<T extends StatCard>(cards: readonly T[], sort: PoolSor
   if (key === "name") return cards;
   const keyed = cards.map((card, at) => ({ card, at, value: statOf(card, key) }));
   keyed.sort((left, right) => {
-    if (left.value == null || right.value == null) return (left.value == null ? 1 : 0) - (right.value == null ? 1 : 0) || left.at - right.at;
-    return (sort.desc ? right.value - left.value : left.value - right.value) || left.at - right.at;
+    // A card without the stat goes after one with it; two without keep the order given.
+    if (left.value == null && right.value == null) return left.at - right.at;
+    if (left.value == null) return 1;
+    if (right.value == null) return -1;
+    const byValue = sort.desc ? right.value - left.value : left.value - right.value;
+    return byValue !== 0 ? byValue : left.at - right.at;
   });
   return keyed.map((entry) => entry.card);
 }

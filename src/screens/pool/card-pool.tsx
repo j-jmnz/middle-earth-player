@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
-import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, Segmented, SecondaryButton, ToggleChip, sphereWord } from "../kit/chrome";
+import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, Segmented, ToggleChip, sphereWord } from "../kit/chrome";
 import { draftAddRefused, draftCopyCount, setDraftTarget, targetPicks, useDeckDraft, type DraftPile, type TitleLookup } from "../deck/draft";
 import { cardCopies, deckCardCount, deckCountLine, deckLootRule, DECK_MINIMUM } from "../deck/status";
 import { lootCodes } from "../../catalog/loot";
@@ -23,6 +23,7 @@ import { collectionPacks, collectionSets } from "../collection/sets";
 import { useNotOwned } from "../collection/store";
 import { PoolFilterSheet, typeChoices } from "./filter-sheet";
 import { PoolSortSheet, SortButton } from "./sort-sheet";
+import { FilterButton } from "./sheet-parts";
 import { nameSort, sortCards, sortedStat, type PoolSort } from "./stats";
 import { FilterFold, useFilterFold } from "./filter-fold";
 import { ToastView } from "../kit/toast-view";
@@ -354,7 +355,7 @@ export function CardPoolBody({
       <View className="mt-3 flex-row items-center gap-2">
         <SearchField testID="pool-search" value={search} onChangeText={setSearch} placeholder="Search cards" accessibilityLabel="Search cards" accessibilityHint="Searches card name, traits, type, sphere and text" />
         <SortButton sort={sort} onPress={() => setSorting(true)} />
-        <FilterButton count={filters} onPress={openSheet} />
+        <FilterButton testID="pool-filter" count={filters} onPress={openSheet} />
       </View>
       {fold.enabled ? null : filterRows}
       <View
@@ -424,21 +425,6 @@ function emptyWords(held: ReadonlySet<string> | null, target: DraftPile): string
 
 function pileWord(pile: DraftPile): (typeof PILE_WORDS)[number] {
   return pile === "side" ? "Side deck" : "Deck";
-}
-
-/** Filter, with a round count of the filters on beside the word. */
-function FilterButton({ count, onPress }: { count: number; onPress: () => void }) {
-  const palette = usePalette();
-  const s = useUiScale();
-  const badge =
-    count > 0 ? (
-      <View className="items-center justify-center rounded-control" style={{ minWidth: 20 * s, height: 20 * s, paddingHorizontal: 5 * s, backgroundColor: palette.accent }}>
-        <Text className="font-display" style={{ fontSize: 12 * s, lineHeight: 15 * s, color: palette.onAccent }}>
-          {String(count)}
-        </Text>
-      </View>
-    ) : null;
-  return <SecondaryButton testID="pool-filter" label="Filter" accessibilityLabel={count > 0 ? `Filter, ${count} on` : "Filter"} trailing={badge} onPress={onPress} />;
 }
 
 // The pool on its own route: the Cards tab, or the pool the deck editor pushes on a phone. `header` is the screen's top: the tab's

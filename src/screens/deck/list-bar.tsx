@@ -1,11 +1,15 @@
+import { useState } from "react";
 import { ScrollView, View } from "react-native";
 
 import { SearchField, Segmented, SphereMark, ToggleChip, markedSphere, sphereWord } from "../kit/chrome";
-import { deckListFiltered, setDeckListView, useDeckListView, type DeckListFilter, type DeckListStatus } from "./list";
+import { FilterButton } from "../pool/sheet-parts";
+import { DeckFilterSheet } from "./filter-sheet";
+import { deckFilterCount, deckListFiltered, setDeckListView, useDeckListView, type DeckListFilter, type DeckListStatus } from "./list";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 
-// The deck list's search, Cards / List switch and filter chips, shared by the Decks tab and the briefing's deck picker.
+// The deck list's search, Filter (the sheet of starting threat, hero trait and Applied only), Cards / List switch and filter chips,
+// shared by the Decks tab and the briefing's deck picker.
 
 const VIEWS = ["Cards", "List"] as const;
 const STATUSES: { key: DeckListStatus; label: string }[] = [
@@ -24,6 +28,8 @@ export function DeckListBar({
   filter,
   onFilter,
   spheres,
+  threats,
+  traits,
   shown,
   total,
   testIDPrefix = "decks",
@@ -31,6 +37,9 @@ export function DeckListBar({
   filter: DeckListFilter;
   onFilter: (next: DeckListFilter) => void;
   spheres: { code: string; name: string }[];
+  // The listed decks' starting threats and hero traits: the Filter sheet's chips (deckListThreats, deckListTraits).
+  threats: readonly number[];
+  traits: readonly string[];
   // How many decks the filter keeps, of how many: "1 of 2 decks" while a filter is on.
   shown: number;
   total: number;
@@ -38,10 +47,12 @@ export function DeckListBar({
 }) {
   const view = useDeckListView();
   const s = useUiScale();
+  const [open, setOpen] = useState(false);
   return (
     <View className="mt-2">
       <View className="flex-row flex-wrap items-center gap-2">
         <SearchField testID={`${testIDPrefix}-search`} value={filter.query} onChangeText={(query) => onFilter({ ...filter, query })} placeholder="Search" accessibilityLabel="Search decks or heroes" minWidth={160 * s} />
+        <FilterButton testID={`${testIDPrefix}-filter`} count={deckFilterCount(filter)} onPress={() => setOpen(true)} />
         <Segmented options={VIEWS} value={view} onChange={setDeckListView} testIDPrefix={`${testIDPrefix}-view`} accessibilityLabel="Deck view" />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-2 grow-0" contentContainerClassName="gap-1.5 px-6">
@@ -65,6 +76,7 @@ export function DeckListBar({
           />
         ))}
       </ScrollView>
+      <DeckFilterSheet open={open} filter={filter} threats={threats} traits={traits} onFilter={onFilter} onDismiss={() => setOpen(false)} testIDPrefix={testIDPrefix} />
       {deckListFiltered(filter) ? <Text testID={`${testIDPrefix}-count`} className="mt-2 text-label text-muted">{`${shown} of ${total} decks`}</Text> : null}
     </View>
   );

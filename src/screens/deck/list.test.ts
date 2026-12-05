@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { deckListFiltered, deckListSpheres, emptyDeckListFilter, filterDecks, deckListLayout, getDeckListView, setDeckListView } from "./list.ts";
+import { deckFilterCount, deckListFiltered, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, deckListLayout, getDeckListView, setDeckListView } from "./list.ts";
 
 const heroes = new Map([
   ["sam", { name: "Sam Gamgee", sphereCode: "leadership", sphereName: "Leadership" }],
@@ -31,6 +31,45 @@ describe("filterDecks", () => {
     expect(filterDecks(decks, { ...emptyDeckListFilter, status: "unready" }, heroes, ready).map((deck) => deck.id)).toEqual(["b", "c"]);
     expect(filterDecks(decks, { ...emptyDeckListFilter, sphere: "spirit" }, heroes, ready).map((deck) => deck.id)).toEqual(["b"]);
     expect(deckListFiltered({ ...emptyDeckListFilter, sphere: "spirit" })).toBe(true);
+  });
+});
+
+describe("the deck Filter sheet", () => {
+  const faces = new Map([
+    ["sam", { name: "Sam Gamgee", sphereCode: "leadership", threat: 8, traits: "Hobbit." }],
+    ["merry", { name: "Merry", sphereCode: "tactics", threat: 6, traits: "Hobbit." }],
+    ["gimli", { name: "Gimli", sphereCode: "tactics", threat: 11, traits: "Dwarf. Noble. Warrior." }],
+    ["thorin", { name: "Thorin", sphereCode: "leadership", threat: 12, traits: "Dwarf. Noble." }],
+  ]);
+  const list = [
+    { id: "hobbits", name: "Hobbits", heroes: ["sam", "merry"], cards: [{ code: "stew" }] },
+    { id: "dwarves", name: "Dwarves", heroes: ["gimli", "thorin"], cards: [{ code: "axe" }] },
+    { id: "empty", name: "Empty", heroes: [] },
+  ];
+  const ids = (filter: Partial<typeof emptyDeckListFilter>, inactive: ReadonlySet<string> = new Set()) =>
+    filterDecks(list, { ...emptyDeckListFilter, ...filter }, faces, () => true, inactive).map((deck) => deck.id);
+
+  it("narrows by starting threat, leaving out a deck with no heroes", () => {
+    expect(ids({ threat: { min: null, max: 20 } })).toEqual(["hobbits"]);
+    expect(ids({ threat: { min: 20, max: null } })).toEqual(["dwarves"]);
+  });
+
+  it("narrows by a trait one of the heroes has", () => {
+    expect(ids({ trait: "Dwarf" })).toEqual(["dwarves"]);
+    expect(ids({ trait: "Warrior" })).toEqual(["dwarves"]);
+  });
+
+  it("keeps with Applied only the decks with no hero or card the app does not apply", () => {
+    expect(ids({ applied: true }, new Set(["axe"]))).toEqual(["hobbits", "empty"]);
+    expect(ids({ applied: true }, new Set(["merry"]))).toEqual(["dwarves", "empty"]);
+  });
+
+  it("lists the choices, and counts the sheet's fields on the Filter button", () => {
+    expect(deckListThreats(list, faces)).toEqual([14, 23]);
+    expect(deckListTraits(list, faces)).toEqual(["Dwarf", "Hobbit", "Noble", "Warrior"]);
+    expect(deckFilterCount({ ...emptyDeckListFilter, sphere: "lore" })).toBe(0);
+    expect(deckFilterCount({ ...emptyDeckListFilter, threat: { min: null, max: 30 }, trait: "Dwarf", applied: true })).toBe(3);
+    expect(deckListFiltered({ ...emptyDeckListFilter, applied: true })).toBe(true);
   });
 });
 
