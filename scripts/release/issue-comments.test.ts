@@ -28,4 +28,9 @@ describe("release issue comments (docs/releasing.md, Issue comments)", () => {
     expect(comments).toHaveLength(1);
     expect(comments[0].body).toContain(`Fixed in ${LINK}:\n\n- Keep the log on Undo (#120)\n\nWork on this issue in the same release:\n\n- Split the log store (#122)\n`);
   });
+
+  it("gives a change's Notes line in place of its subject", () => {
+    const [comment] = issueComments([parseCommit("fix: Answer the pages with their bytes for Safari (#395)", "Notes: The web app opens again in Safari.\nSettles #392")], "v0.3.1", REPO);
+    expect(comment?.body).toContain(`Fixed in ${LINK}:\n\n- The web app opens again in Safari. (#395)\n`);
+  });
 });

@@ -25,4 +25,10 @@ describe("the SideStore and AltStore source (docs/releasing.md, Jobs)", () => {
     expect(sourceUrl("j-jmnz/middle-earth-player")).toBe("https://github.com/j-jmnz/middle-earth-player/releases/latest/download/source.json");
     expect(() => sourceOf({ ...input, tag: "0.2.1" })).toThrow();
   });
+
+  it("describes the version with the notes' player part only, not the install steps or checksums", () => {
+    const notes = "This update brings 1 fix.\n\n## Fixes\n\n- Fix it (#1)\n\n## How to update\n\n- Android: Obtainium\n";
+    const source = sourceOf({ ...input, notes }) as { apps: { versions: { localizedDescription: string }[] }[] };
+    expect(source.apps[0]?.versions[0]?.localizedDescription).toBe("This update brings 1 fix.\n\n## Fixes\n\n- Fix it (#1)\n");
+  });
 });

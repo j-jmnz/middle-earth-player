@@ -38,9 +38,9 @@ The issue is public. The reporter's Discord display name and text go into it. Sa
 
 When the release workflow publishes a release, the bot posts an announcement to the releases channel: one embed titled "Middle-Earth Player v0.4.0 is out!" that links to the release page. The bot builds it from the release notes:
 
-- It keeps the sections that players read: **Before you update**, **New**, **Fixes** and **Look and feel**, each with at most 12 lines and "…and N more on GitHub" for the rest.
-- It counts **Under the hood** and **Project** in one line ("Plus 3 behind-the-scenes changes…").
-- It drops issue numbers, install steps and checksums, and ends with a short **How to update** part. The release page keeps all of it.
+- It keeps the sections that players read: **Before you update**, **Highlights**, **New**, **Fixes** and **Look and feel**, each with at most 12 lines and "…and N more on GitHub" for the rest.
+- It counts **Under the hood** and **Project**, which the notes keep in a closed block under their own headings, in one line ("Plus 3 behind-the-scenes changes…").
+- It stops at **How to update** (**Install** in older notes) and drops issue numbers, install steps and checksums, and ends with a short **How to update** part. The release page keeps all of it.
 
 A prerelease is not announced. If you set a role, the announcement mentions it, so players who want a ping can take that role. `discord/release.ts` builds the announcement, and `discord/release.test.ts` tests it against notes that `scripts/release/notes.ts` writes.
 

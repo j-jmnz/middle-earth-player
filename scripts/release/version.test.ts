@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { branchProblem, bumpOf, isHighestRelease, nextVersion, parseCommit, parseTag, tagOf, type Change } from "./version.ts";
+import { branchProblem, bumpOf, isHighestRelease, nextVersion, parseCommit, parseTag, tagOf, wordsOf, type Change } from "./version.ts";
 
 const change = (subject: string, body = ""): Change => parseCommit(subject, body);
 
@@ -70,5 +70,18 @@ describe("the public site takes the highest release only (docs/releasing.md, Web
   it("accepts the only release, and refuses a name that is no release tag", () => {
     expect(isHighestRelease("v0.1.0", ["v0.1.0"])).toBe(true);
     expect(isHighestRelease("main", tags)).toBe(false);
+  });
+});
+
+describe("a change in a player's words (docs/agents/release-standards.md, Release notes)", () => {
+  it("reads the Notes and Highlight lines, and keeps the pull request apart from the words", () => {
+    const withNotes = parseCommit("fix: Answer the pages with their bytes for Safari (#395)", "Why.\n\nNotes: The web app opens again in Safari.\nHighlight: Safari works.\nHighlight: So does Firefox.");
+    expect(withNotes).toMatchObject({ notes: "The web app opens again in Safari.", highlights: ["Safari works.", "So does Firefox."] });
+    expect(wordsOf(withNotes)).toEqual({ text: "The web app opens again in Safari.", pullRequest: 395 });
+    const plain = parseCommit("feat: add Nightmare scenarios (#372)", "Release notes: none here");
+    expect(plain.notes).toBeUndefined();
+    expect(plain.highlights).toBeUndefined();
+    expect(wordsOf(plain)).toEqual({ text: "Add Nightmare scenarios", pullRequest: 372 });
+    expect(wordsOf(parseCommit("Add open-source community files", ""))).toEqual({ text: "Add open-source community files", pullRequest: undefined });
   });
 });

@@ -5,12 +5,13 @@ import { fileURLToPath } from "node:url";
 
 import { requiredFlag as flag } from "../args.ts";
 import { runScript, type Log } from "../log.ts";
+import { playerNotes } from "./player-notes.ts";
 import { parseTag } from "./version.ts";
 
 // The SideStore and AltStore source (docs/releasing.md, Jobs): a JSON file, in AltStore's source format that SideStore reads
 // too, attached to every release as `source.json`. A player adds its "latest" URL once, and the app offers each new release
 // as an update. It lists only the release it is attached to; the tag's version is its version and app.config.js's build
-// number its buildVersion, as in the IPA.
+// number its buildVersion, as in the IPA. Its description is the notes' player part (player-notes.ts).
 // Usage: pnpm release source --tag v0.2.0 --ipa <file> --notes <notes.md> --out <source.json>
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -56,7 +57,7 @@ export function sourceOf(input: SourceInput): Record<string, unknown> {
             version,
             buildVersion: String(versionCodeOf(version)),
             date: input.date,
-            localizedDescription: input.notes,
+            localizedDescription: playerNotes(input.notes),
             downloadURL: `${site}/releases/download/${input.tag}/${input.ipaName}`,
             size: input.ipaBytes,
             minOSVersion: MIN_IOS,
