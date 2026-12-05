@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   activeFilterCount,
   applyTypeRequest,
-  costOptions,
   emptyPoolFilter,
   filterPool,
   heldCodes,
@@ -17,6 +16,7 @@ import {
   traitChooserRows,
   typeRequestWords,
   type PoolCard,
+  type PoolFilter,
   type PoolPack,
 } from "./filter.ts";
 
@@ -100,13 +100,18 @@ describe("filterPool", () => {
     ).toEqual(["01057"]);
   });
 
-  it("matches the number shown on the row, including a hero threat when cost is empty", () => {
+  it("shows the cost on the row, or a hero's threat when cost is empty", () => {
     expect(shownCost({ cost: null, threat: 5 })).toBe("5");
     expect(shownCost({ cost: "3", threat: 5 })).toBe("3");
-    expect(
-      filterPool(rows, "", { ...emptyPoolFilter, cost: "5" }, groups, new Set(), new Set()).map((row) => row.code),
-    ).toEqual(["01057", "04101"]);
-    expect(costOptions(rows)).toEqual(["2", "3", "5"]);
+  });
+
+  it("keeps the cards inside each stat range, and none without the stat", () => {
+    const codes = (stats: PoolFilter["stats"]) => filterPool(rows, "", { ...emptyPoolFilter, stats }, groups, new Set(), new Set()).map((row) => row.code);
+    expect(codes({ cost: { min: 3, max: null } })).toEqual(["01057", "priced"]);
+    expect(codes({ cost: { min: null, max: 2 } })).toEqual(["01073", "141002"]);
+    expect(codes({ threat: { min: 5, max: 5 } })).toEqual(["04101", "priced"]);
+    expect(codes({ cost: { min: 3, max: null }, threat: { min: 5, max: null } })).toEqual(["priced"]);
+    expect(codes({ cost: { min: null, max: null } })).toHaveLength(rows.length);
   });
 });
 
@@ -187,5 +192,6 @@ describe("activeFilterCount", () => {
     expect(activeFilterCount(emptyPoolFilter)).toBe(0);
     expect(activeFilterCount({ ...emptyPoolFilter, typeCode: "hero" })).toBe(0);
     expect(activeFilterCount({ ...emptyPoolFilter, typeCode: "hero", unique: true, pack: { kind: "pack", code: "Core" } })).toBe(2);
+    expect(activeFilterCount({ ...emptyPoolFilter, stats: { attack: { min: 2, max: null }, cost: { min: null, max: null } } })).toBe(1);
   });
 });

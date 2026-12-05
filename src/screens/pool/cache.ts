@@ -26,6 +26,11 @@ const columns = {
   traits: cards.traits,
   cost: cards.cost,
   threat: cards.threat,
+  // The printed stats the Filter sheet's ranges and the Sort sheet read (pool/stats.ts).
+  willpower: cards.willpower,
+  attack: cards.attack,
+  defense: cards.defense,
+  health: cards.health,
   isUnique: cards.isUnique,
   deckLimit: cards.deckLimit,
   deckLegal: cards.deckLegal,

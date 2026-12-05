@@ -19,6 +19,8 @@ import { useUiScale } from "../../ui/ui-scale";
 import { poolDetail, type PoolCard } from "./filter";
 import { NOT_OWNED } from "../collection/view";
 import { CARD_RATIO } from "./grid";
+import { GameIcon } from "../../ui/game-icon";
+import { POOL_STATS, sortLabel, type PoolSortKey } from "./stats";
 import { Text } from "../../ui/text";
 
 export type PoolRowCard = PoolCard & {
@@ -34,9 +36,24 @@ const thumb = { width: 32, height: 44 };
 // A card outside the collection is drawn at this opacity, always with the words "Not owned", so the dimming is never the only cue.
 const UNOWNED_OPACITY = 0.5;
 
-// A row's line: "Ally · Spirit · 2", then what the app does not apply and "Not owned" when they hold.
-function rowDetail(detail: string, loss: string | null, unowned: boolean): string {
-  return [detail, loss, unowned ? NOT_OWNED : null].filter((part) => part != null).join(" · ");
+// A row's line: "Ally · Spirit · 2", the sorted stat ("Attack 3") unless it is the cost or threat the line already ends in, then what
+// the app does not apply and "Not owned" when they hold.
+function rowDetail(detail: string, loss: string | null, unowned: boolean, stat: string | null, statKey: PoolSortKey): string {
+  const sorted = stat != null && statKey !== "cost" && statKey !== "threat" ? `${sortLabel(statKey)} ${stat}` : null;
+  return [detail, sorted, loss, unowned ? NOT_OWNED : null].filter((part) => part != null).join(" · ");
+}
+
+// The sorted stat on a grid card's top corner: its printed icon (HP for Hit points) and the number, on night.
+function StatPill({ stat, statKey }: { stat: string; statKey: PoolSortKey }) {
+  const palette = usePalette();
+  const s = useUiScale();
+  const icon = POOL_STATS.find((entry) => entry.key === statKey)?.icon ?? null;
+  return (
+    <View pointerEvents="none" className="absolute left-1 top-1 flex-row items-center rounded-control px-1.5 py-0.5" style={{ gap: 3 * s, backgroundColor: withAlphaHex(palette.night, 0.82) }}>
+      {icon ? <GameIcon name={icon} size={12 * s} tint="bone" /> : <Text className="text-micro text-muted">HP</Text>}
+      <Text className="font-display text-label text-bone">{stat}</Text>
+    </View>
+  );
 }
 
 // The sphere's printed icon before the row's words ("Ally · Spirit · 2").
@@ -56,9 +73,14 @@ export const PoolCardRow = memo(function PoolCardRow({
   loss = null,
   unowned = false,
   side = false,
+  stat = null,
+  statKey = "name",
 }: {
   item: PoolRowCard;
   adding: boolean;
+  // While the pool is sorted by a stat: the card's number for it, and the stat.
+  stat?: string | null;
+  statKey?: PoolSortKey;
   // Adding to the side deck: the count and the stepper are the side deck's.
   side?: boolean;
   // What the app does not apply of this card, in a few words ("Ability not applied"), or null.
@@ -79,7 +101,7 @@ export const PoolCardRow = memo(function PoolCardRow({
     <ListRow
       testID={`card-${item.code}`}
       label={item.name}
-      detail={rowDetail(poolDetail(item), loss, unowned)}
+      detail={rowDetail(poolDetail(item), loss, unowned, stat, statKey)}
       detailIcons={<RowIcons sphere={item.sphereCode} />}
       leading={
         <View style={unowned ? { opacity: UNOWNED_OPACITY } : undefined}>
@@ -123,9 +145,14 @@ export const PoolCardCell = memo(function PoolCardCell({
   unowned = false,
   selected = false,
   side = false,
+  stat = null,
+  statKey = "name",
 }: {
   item: PoolRowCard;
   width: number;
+  // While the pool is sorted by a stat: the card's number for it on the picture's corner, and the stat.
+  stat?: string | null;
+  statKey?: PoolSortKey;
   offset: number;
   // The card whose detail is open beside the grid (the Cards hub on a tablet in landscape): the silver ring.
   selected?: boolean;
@@ -152,7 +179,7 @@ export const PoolCardCell = memo(function PoolCardCell({
         testID={`card-${item.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`${item.name}, ${poolDetail(item)}${loss ? `, ${loss}` : ""}${unowned ? `, ${NOT_OWNED.toLowerCase()}` : ""}${adding && count > 0 ? `, ${count} in the ${side ? "side deck" : "deck"}` : ""}`}
+        accessibilityLabel={`${item.name}, ${poolDetail(item)}${stat != null ? `, ${sortLabel(statKey)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${unowned ? `, ${NOT_OWNED.toLowerCase()}` : ""}${adding && count > 0 ? `, ${count} in the ${side ? "side deck" : "deck"}` : ""}`}
         {...longPressA11y("Show card", () => onPreview(item.code, item.name, picture))}
         accessibilityHint="Opens the card. Hold to show it large"
         onPress={() => onOpen(item.code)}
@@ -180,6 +207,7 @@ export const PoolCardCell = memo(function PoolCardCell({
                 </View>
               </View>
             )}
+            {stat != null ? <StatPill stat={stat} statKey={statKey} /> : null}
             {loss || unowned ? (
               <View className="absolute bottom-1 left-1 right-1 rounded-control px-1 py-0.5" style={{ backgroundColor: withAlphaHex(palette.night, 0.82) }}>
                 {/* Not owned first: it is what the player is choosing by; a card can be both. */}

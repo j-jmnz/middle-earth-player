@@ -22,6 +22,8 @@ import { unownedCodes } from "../../catalog/collection";
 import { collectionPacks, collectionSets } from "../collection/sets";
 import { useNotOwned } from "../collection/store";
 import { PoolFilterSheet, typeChoices } from "./filter-sheet";
+import { PoolSortSheet, SortButton } from "./sort-sheet";
+import { nameSort, sortCards, sortedStat, type PoolSort } from "./stats";
 import { FilterFold, useFilterFold } from "./filter-fold";
 import { ToastView } from "../kit/toast-view";
 import { gutter } from "../../ui/size-class";
@@ -235,12 +237,15 @@ export function CardPoolBody({
   }
   const held = holding && listed?.target === target ? listed.codes : holding;
   const [open, setOpen] = useState(false);
+  // The order the kept cards show in (Sort, pool/stats.ts), and whether its sheet is open.
+  const [sort, setSort] = useState<PoolSort>(nameSort);
+  const [sorting, setSorting] = useState(false);
   // The Messenger of the King's heroes (browse only) are a chip of their own while browsing: picked, the pool lists them in place of the
   // deck-legal cards, searched and narrowed by sphere and the sheet as those are, and each says on its strip which ally it stands for.
   const motkOn = !adding && applied.typeCode === MOTK_TYPE;
   const visible = useMemo(
-    () => (motkOn ? filterPool(motkRows, query, motkFilter(applied), groups, NONE, NONE) : filterPool(rows, query, applied, groups, inactiveCodes, unowned, held)),
-    [motkOn, motkRows, rows, query, applied, groups, inactiveCodes, unowned, held],
+    () => sortCards(motkOn ? filterPool(motkRows, query, motkFilter(applied), groups, NONE, NONE) : filterPool(rows, query, applied, groups, inactiveCodes, unowned, held), sort),
+    [motkOn, motkRows, rows, query, applied, groups, inactiveCodes, unowned, held, sort],
   );
   // Browsing, in portrait and landscape alike, the sphere toggles, the type chips and the count fold away as the pool scrolls down
   // and come back as it scrolls up or the list changes; the search row stays. Not with a screen reader on: it would hide them with no
@@ -274,8 +279,10 @@ export function CardPoolBody({
       // A hero or a contract has no stepper while adding to the side deck: it never goes there.
       const offSide = side && (item.typeCode === "hero" || item.typeCode === "contract");
       const stepper = adding && !offSide;
+      // While sorted by a stat, each card shows its number for it.
+      const stat = sortedStat(item, sort);
       if (!grid) {
-        return <PoolCardRow item={item} adding={stepper} side={side} loss={loss} unowned={out} count={count} full={full} lookup={lookup} onOpen={openCard} onPreview={previewCard} />;
+        return <PoolCardRow item={item} adding={stepper} side={side} loss={loss} unowned={out} count={count} full={full} lookup={lookup} onOpen={openCard} onPreview={previewCard} stat={stat} statKey={sort.key} />;
       }
       return (
         <PoolCardCell
@@ -292,10 +299,12 @@ export function CardPoolBody({
           onOpen={openCard}
           onPreview={previewCard}
           selected={selected === item.code}
+          stat={stat}
+          statKey={sort.key}
         />
       );
     },
-    [grid, cellWidth, columns, scale, adding, allyNotes, inactiveCodes, unowned, draft, target, lookup, openCard, previewCard, selected],
+    [grid, cellWidth, columns, scale, adding, allyNotes, inactiveCodes, unowned, draft, target, lookup, openCard, previewCard, selected, sort],
   );
 
   function openSheet(): void {
@@ -343,7 +352,8 @@ export function CardPoolBody({
         </View>
       ) : null}
       <View className="mt-3 flex-row items-center gap-2">
-        <SearchField testID="pool-search" value={search} onChangeText={setSearch} placeholder="Search name, trait or text" accessibilityLabel="Search cards" accessibilityHint="Searches card name, traits, type, sphere and text" />
+        <SearchField testID="pool-search" value={search} onChangeText={setSearch} placeholder="Search cards" accessibilityLabel="Search cards" accessibilityHint="Searches card name, traits, type, sphere and text" />
+        <SortButton sort={sort} onPress={() => setSorting(true)} />
         <FilterButton count={filters} onPress={openSheet} />
       </View>
       {fold.enabled ? null : filterRows}
@@ -389,6 +399,7 @@ export function CardPoolBody({
         ) : null}
       </View>
       <PoolFilterSheet open={open} rows={rows} groups={groups} notOwned={draftFilter.owned && collectionSet ? notOwned : null} collection={collectionSet} heroes={motkOn} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
+      <PoolSortSheet open={sorting} sort={sort} onChange={setSort} onDismiss={() => setSorting(false)} />
     </View>
   );
 }

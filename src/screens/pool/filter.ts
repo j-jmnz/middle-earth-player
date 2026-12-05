@@ -2,6 +2,7 @@ import { traitTokens } from "../../catalog/deck-save";
 import { matchCard, searchIndexOf, searchTerms, type SearchRow } from "./card-search";
 import { untagged } from "../groups/motk";
 import { sphereWord } from "../kit/sphere-mark";
+import { inRanges, rangeCount, type PoolStat, type StatRange, type StatRanges } from "./stats";
 
 export type PoolPack = {
   code: string;
@@ -27,6 +28,11 @@ export type PoolCard = {
   traits: string | null;
   cost: string | null;
   threat: number | null;
+  // The printed stats the Filter sheet's ranges and the Sort sheet read (pool/stats.ts); a row without one has none of it.
+  willpower?: number | null;
+  attack?: number | null;
+  defense?: number | null;
+  health?: number | null;
   isUnique: boolean;
 };
 
@@ -35,7 +41,8 @@ export type PoolFilter = {
   typeCode: string | null;
   pack: { kind: "set"; id: string } | { kind: "pack"; code: string } | null;
   trait: string | null;
-  cost: string | null;
+  // A range for each printed stat the sheet narrows (Cost, Threat, Willpower, Attack, Defense, Hit points).
+  stats: StatRanges;
   unique: boolean;
   activeText: boolean;
   // "My collection": only the cards the player owns. On whenever the pool opens; it hides nothing while everything is owned.
@@ -55,7 +62,7 @@ export const emptyPoolFilter: PoolFilter = {
   typeCode: null,
   pack: null,
   trait: null,
-  cost: null,
+  stats: {},
   unique: false,
   activeText: false,
   owned: true,
@@ -122,7 +129,7 @@ export function filterPool<T extends PoolCard & SearchRow>(
     if (filter.typeCode && card.typeCode !== filter.typeCode) continue;
     if (!matchesPack(card, filter, groups)) continue;
     if (filter.trait && !traitTokens(card.traits).includes(filter.trait)) continue;
-    if (filter.cost && shownCost(card) !== filter.cost) continue;
+    if (!inRanges(card, filter.stats)) continue;
     if (filter.unique && !card.isUnique) continue;
     if (filter.activeText && inactiveCodes.has(card.code)) continue;
     if (held && !held.has(card.code)) continue;
@@ -219,26 +226,22 @@ export function traitChooserRows(traits: readonly string[]): TraitChooserRow[] {
   ];
 }
 
-export function costOptions(rows: readonly { cost: string | null; threat: number | null }[]): string[] {
-  const costs = new Set<string>();
-  for (const row of rows) {
-    const shown = shownCost(row);
-    if (shown !== "—") costs.add(shown);
-  }
-  return [...costs].sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
-}
-
 export function filterSheetAnimation(reduceMotion: boolean): "none" | "fade" {
   return reduceMotion ? "none" : "fade";
 }
 
-/** How many fields the filter sheet sets, for the Filter button ("Filter · 2"). The type is the chip row's, in plain sight. */
+/** The filter with one stat's range replaced (the sheet's stat chooser). */
+export function withStatRange(filter: PoolFilter, stat: PoolStat, range: StatRange): PoolFilter {
+  return { ...filter, stats: { ...filter.stats, [stat]: range } };
+}
+
+/** How many fields the filter sheet sets, for the Filter button ("Filter · 2"), each stat range one. The type is the chip row's, in plain sight. */
 export function activeFilterCount(filter: PoolFilter): number {
   let count = 0;
   if (filter.sphere) count += 1;
   if (filter.pack) count += 1;
   if (filter.trait) count += 1;
-  if (filter.cost) count += 1;
+  count += rangeCount(filter.stats);
   if (filter.unique) count += 1;
   if (filter.activeText) count += 1;
   return count;
