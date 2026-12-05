@@ -1,6 +1,7 @@
 import type { Card } from "../../../src/catalog/card-facts.ts";
 import type { CampaignData, AnyScenarioData } from "../../../src/catalog/scenario-data.ts";
-import { CAMPAIGN_SUFFIX, PRODUCTS, type CampaignDef } from "../campaign-defs.ts";
+import { CAMPAIGN_SUFFIX, type CampaignDef } from "../campaign-defs.ts";
+import { PRODUCTS } from "../product-defs.ts";
 
 // The RingsDB twin packs (PRODUCTS): DragnCards names the Fellowship boxes by product, RingsDB by these pack codes.
 const TWIN_PACKS: ReadonlySet<string> = new Set(PRODUCTS.flatMap((product) => (product.twinPack ? [product.twinPack] : [])));

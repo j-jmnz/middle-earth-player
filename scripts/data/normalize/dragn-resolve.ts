@@ -1,5 +1,6 @@
 import type { Card } from "../../../src/catalog/card-facts.ts";
-import { PRODUCTS, scenarioSlug } from "../campaign-defs.ts";
+import { scenarioSlug } from "../campaign-defs.ts";
+import { PRODUCTS } from "../product-defs.ts";
 import type { Overrides } from "./cards.ts";
 import type { RawData } from "./load-raw.ts";
 import { sameName } from "./names.ts";

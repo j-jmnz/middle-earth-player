@@ -1,8 +1,9 @@
 // Rules: rr.campaign-mode, mec109.campaign-mode, tdom.campaign-mode (data/rules/entries.json).
+import { CAMPAIGN_GROUPS } from "../../../src/catalog/campaign-groups.ts";
 import type { CampaignData, CampaignIndexEntry } from "../../../src/catalog/scenario-data.ts";
 import { PLAYABLE_SCENARIOS } from "../../../src/campaign/playable.ts";
 
-import { CAMPAIGN_GROUPS, CAMPAIGNS, LORD_OF_THE_RINGS_SAGA, productListsScenario } from "../campaign-defs.ts";
+import { CAMPAIGNS, LORD_OF_THE_RINGS_SAGA, productListsScenario } from "../campaign-defs.ts";
 import type { Overrides } from "./cards.ts";
 import type { RawData } from "./load-raw.ts";
 

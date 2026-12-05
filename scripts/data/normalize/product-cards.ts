@@ -1,5 +1,6 @@
 import type { Card } from "../../../src/catalog/card-facts.ts";
-import { CAMPAIGN_SUFFIX, PRODUCTS } from "../campaign-defs.ts";
+import { CAMPAIGN_SUFFIX } from "../campaign-defs.ts";
+import { PRODUCTS } from "../product-defs.ts";
 import { NIGHTMARE_PACK, NIGHTMARE_SETS, nightmareCode } from "../nightmare-defs.ts";
 import type { HobCard } from "../sources/hallofbeorn.ts";
 import type { Overrides } from "./cards.ts";

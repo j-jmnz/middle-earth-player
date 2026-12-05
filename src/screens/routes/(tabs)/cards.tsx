@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 
-import { CardDetailPane } from "../../pool/card-detail";
+import { CardDetailPane } from "../../pool/card-detail-pane";
 import { CardPool, CardPoolBody } from "../../pool/card-pool";
 import { cardsWord } from "../../groups/card-group";
 import { CardGroupBody, useCardGroup } from "../../groups/group-body";
@@ -105,7 +105,7 @@ export default function Cards() {
         <View style={{ width: DETAIL * s }}>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 12 * s, paddingBottom: 32 * s }}>
             {picked ? (
-              <CardDetailPane code={picked} width={DETAIL * s} />
+              <CardDetailPane key={picked} code={picked} width={DETAIL * s} />
             ) : (
               <BodyText tone="muted" className="mt-6 text-center">
                 Tap a card to read it here.

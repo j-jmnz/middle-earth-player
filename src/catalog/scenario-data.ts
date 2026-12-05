@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { scenarioDefinitionSchema, type Effect, type Instruction, type ScenarioDefinition } from "./boundary.ts";
+import { CAMPAIGN_GROUPS } from "./campaign-groups.ts";
 import { recordsOf } from "./effect-index.ts";
 import { originSchema } from "./origin.ts";
 import { randomNextOf, type RandomNext } from "./random-next.ts";
@@ -194,12 +195,11 @@ export const campaignIndexSchema = z.array(
     // The RCO product a locked campaign is printed in ("The Return of the King Saga Expansion"), the name the Scenarios tab gives
     // its tile; null for a built campaign (the Scenarios tab names its boxes, src/screens/data/campaign-data.ts) and for a cycle.
     box: z.string().min(1).nullable(),
-    // The Scenarios tab's group: the core set and the cycles, the sagas, or the standalone packs (scripts/data/campaign-defs.ts, CAMPAIGN_GROUPS).
-    group: z.enum(["cycle", "saga", "standalone"]),
+    // The Scenarios tab's group: the core set and the cycles, the sagas, or the standalone packs (CAMPAIGN_GROUPS).
+    group: z.enum(CAMPAIGN_GROUPS),
     // The US release of the product that first printed its scenarios (YYYY-MM-DD).
     released: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    // The order every list shows the entries in, from 1: by group, then by release, the three Lord of the Rings saga boxes together in
-    // book order at the Fellowship's release (scripts/data/normalize/campaigns.ts).
+    // The order every list shows the entries in, from 1: by group, then by release (scripts/data/normalize/campaigns.ts, withPositions).
     position: z.number().int().positive(),
   }),
 );

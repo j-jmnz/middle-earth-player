@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { CAMPAIGN_GROUPS } from "../../../src/catalog/campaign-groups.ts";
 import { PILES } from "../../../src/catalog/scenario-data.ts";
 
 // data/overrides.json: every place a source was wrong or silent, each with its reason and source.
@@ -112,8 +113,8 @@ const overridesSchema = z.object({
         name: z.string().min(1),
         kind: z.enum(["campaign", "cycle"]),
         box: z.string().min(1).optional(),
-        // The hubs' group (scripts/data/campaign-defs.ts, CAMPAIGN_GROUPS).
-        group: z.enum(["cycle", "saga", "standalone"]),
+        // The hubs' group (src/catalog/campaign-groups.ts).
+        group: z.enum(CAMPAIGN_GROUPS),
         // The US release of the product that first printed its scenarios (hallofgondor.com/release-dates), the order the hubs list it in.
         released: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
         products: z.array(z.string().min(1)).min(1),

@@ -9,7 +9,8 @@ import {
   type Placement,
   type AnyScenarioData,
 } from "../../../src/catalog/scenario-data.ts";
-import { CAMPAIGNS, CAMPAIGN_SUFFIX, productOf, scenarioDefs, scenarioSlug, type CampaignDef } from "../campaign-defs.ts";
+import { CAMPAIGNS, CAMPAIGN_SUFFIX, scenarioDefs, scenarioSlug, type CampaignDef } from "../campaign-defs.ts";
+import { productOf } from "../product-defs.ts";
 import { PLAYER_TYPES, type Overrides } from "./cards.ts";
 import { clausesOf, codesOf, nameIndex, parseSetup, type ParsedSetup } from "./setup-text.ts";
 import { dealtSide, loggedHarad, pileAccepts, questFacts, stagedPerPlayer } from "./scenario-piles.ts";

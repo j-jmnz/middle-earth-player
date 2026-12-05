@@ -5,7 +5,7 @@ import path from "node:path";
 
 import Database from "better-sqlite3";
 
-import { REPRINTS } from "../campaign-defs.ts";
+import { REPRINTS } from "../product-defs.ts";
 import { loadCards } from "../load-cards.ts";
 import { RINGSDB_ORIGIN } from "../../../src/screens/images/policy.ts";
 import type { Card } from "../../../src/catalog/card-facts.ts";

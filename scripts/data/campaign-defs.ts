@@ -4,11 +4,11 @@
 // A scenario file belongs to the scenario, not to a campaign: The Oath and The Caves of Nibin-Dûm are in both
 // `mirkwood-paths` (parts 4 and 5, tdom.mirkwood-paths) and `the-dark-of-mirkwood` (parts 1 and 2, tdom.mini-campaign).
 
+import type { CampaignGroup } from "../../src/catalog/campaign-groups.ts";
 import type { Pile } from "../../src/catalog/scenario-data.ts";
 import { CYCLE_DEFS } from "./cycle-defs.ts";
 import { AACE, DCCE, EMCE, PRODUCTS, productOf } from "./product-defs.ts";
 
-export { PACK_CAMPAIGN, PRODUCT_PACKS, PRODUCTS, REPRINT_PACKS, REPRINTS, productOf, type ProductDef, type ReprintDef } from "./product-defs.ts";
 
 export type ScenarioDef = {
   // The file name: data/scenarios/<id>.json.
@@ -51,10 +51,6 @@ export type ScenarioDef = {
   treasures?: readonly string[];
 };
 
-
-// The groups the hubs list, in their order (user report, issue #414).
-export const CAMPAIGN_GROUPS = ["cycle", "saga", "standalone"] as const;
-export type CampaignGroup = (typeof CAMPAIGN_GROUPS)[number];
 
 type CampaignBase = {
   id: string;

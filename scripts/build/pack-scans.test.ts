@@ -304,22 +304,22 @@ describe("pack scans", () => {
   });
 
   it("cuts a Drive proxy's print bleed back to a printed card's shape, and leaves a cut card's shape alone (issue #414)", async () => {
-    // JvZijp's 1568 × 2140: 4% off each short-side edge, 2.5% off each long-side edge.
-    expect(bleedCut({ width: 1568, height: 2140 })).toEqual({ left: 63, top: 54, width: 1442, height: 2032 });
+    // JvZijp's 1568 × 2140: 3.8% off each short-side edge, 2.4% off each long-side edge.
+    expect(bleedCut({ width: 1568, height: 2140 })).toEqual({ left: 60, top: 51, width: 1448, height: 2038 });
     // The same cut on a quest laid down: its long side is its width.
-    expect(bleedCut({ width: 2140, height: 1568 })).toEqual({ left: 54, top: 63, width: 2032, height: 1442 });
+    expect(bleedCut({ width: 2140, height: 1568 })).toEqual({ left: 51, top: 60, width: 2038, height: 1448 });
     // cardgame.tools' cut scans (1480 × 2100) and a Hall of Beorn render (429 × 600) have no bleed.
     expect(bleedCut({ width: 1480, height: 2100 })).toBeNull();
     expect(bleedCut({ width: 429, height: 600 })).toBeNull();
     const proxy = new Uint8Array(await sharp({ create: { width: 1568, height: 2140, channels: 3, background: "#406080" } }).jpeg().toBuffer());
     const cut = await sharp(Buffer.from(await shrinkToMaxSide(proxy, "hero", "A", "x", true))).metadata();
-    expect([cut.width, cut.height]).toEqual([Math.round((1442 * MAX_SIDE) / 2032), MAX_SIDE]);
+    expect([cut.width, cut.height]).toEqual([Math.round((1448 * MAX_SIDE) / 2038), MAX_SIDE]);
     // An upright quest proxy is laid down, then cut.
     const quest = new Uint8Array(await sharp({ create: { width: 1412, height: 1927, channels: 3, background: "#406080" } }).jpeg().toBuffer());
     const laid = await sharp(Buffer.from(await shrinkToMaxSide(quest, "quest", "A", "x", true))).metadata();
     const laidCut = bleedCut({ width: 1927, height: 1412 });
-    expect(laidCut).toEqual({ left: 48, top: 56, width: 1831, height: 1300 });
-    expect([laid.width, laid.height]).toEqual([MAX_SIDE, Math.round((1300 * MAX_SIDE) / 1831)]);
+    expect(laidCut).toEqual({ left: 46, top: 54, width: 1835, height: 1304 });
+    expect([laid.width, laid.height]).toEqual([MAX_SIDE, Math.round((1304 * MAX_SIDE) / 1835)]);
   });
 
   it("asks for the bleed cut only for a picture from Google Drive", async () => {

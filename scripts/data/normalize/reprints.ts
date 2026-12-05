@@ -1,5 +1,5 @@
 import type { Card } from "../../../src/catalog/card-facts.ts";
-import { PRODUCTS } from "../campaign-defs.ts";
+import { PRODUCTS } from "../product-defs.ts";
 import { titleKey } from "./names.ts";
 
 // The Dream-chaser Campaign Expansion reprints some cards of the Adventure Packs with a "Campaign Mode only" or "Upgraded" side (the

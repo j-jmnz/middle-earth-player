@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import type { Card } from "../../../src/catalog/card-facts.ts";
-import { PRODUCT_PACKS, PRODUCTS, REPRINT_PACKS, REPRINTS } from "../campaign-defs.ts";
+import { PRODUCT_PACKS, PRODUCTS, REPRINT_PACKS, REPRINTS } from "../product-defs.ts";
 
 import { loadCards } from "../load-cards.ts";
 import { dealtCodes, loadCampaign, loadCampaigns, loadScenarios } from "../load-scenarios.ts";

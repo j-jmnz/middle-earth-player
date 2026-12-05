@@ -5,7 +5,7 @@ import type { PrintedKeywords, RingsDbCard, RingsDbPack } from "../../../src/cat
 import { claimedPacks, collectionSchema } from "../../../src/catalog/collection.ts";
 import { cardSchema, type Card, type Printing } from "../../../src/catalog/card-facts.ts";
 import { deckLegal } from "../../../src/catalog/deck-legal.ts";
-import { PRODUCTS, REPRINTS } from "../campaign-defs.ts";
+import { PRODUCTS, REPRINTS } from "../product-defs.ts";
 import { DATA_DIR } from "../paths.ts";
 import type { HobCard } from "../sources/hallofbeorn.ts";
 import { parseKeywordTokens } from "./keywords.ts";

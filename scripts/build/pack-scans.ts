@@ -309,9 +309,9 @@ function fromDrive(pin: Pin): boolean {
 }
 
 // The bleed cut from each edge of a Drive proxy, as a share of the picture's short and long sides: measured against RingsDB's cut scans of five cards (01001, 01002, 01073, 02001, 04030), whose card
-// edge sits 60 to 76 px in from a 1568 px side and 52 to 96 px in from a 2140 px one, and taken a little short of the least so no card
-// is cut. What is left has a printed card's shape, 63 by 88 mm (about 0.71).
-const BLEED = { short: 0.04, long: 0.025 };
+// edge sits 60 to 76 px in from a 1568 px side and 52 to 96 px in from a 2140 px one, and taken short of the least (60 and 51 px) so no
+// card is cut. What is left has a printed card's shape, 63 by 88 mm (about 0.71).
+const BLEED = { short: 0.038, long: 0.024 };
 // A proxy with its bleed is about 0.733 as wide as tall (1568 × 2140, 2348 × 3200); a cut card is at most about 0.72. A Drive file of a cut
 // card's shape keeps its edges.
 const BLEED_SHAPE = 0.725;
@@ -352,7 +352,8 @@ const HALFTONE_BLUR = 1.2;
 
 /**
  * A scenario's scene from its first quest card's picture, laid down: the SCENE_PICTURE region at the source's own size, unscaled, so the
- * scene a page draws large is never a crop of the shrunk card. A print scan is softened (PRINT_SCAN_WIDTH).
+ * scene a page draws large is never a crop of the shrunk card. A print scan is softened (PRINT_SCAN_WIDTH). The region is measured on the
+ * picture as it is filed, a Drive proxy's bleed kept (bleedCut is for the card picture only), so the scenes stay as they were.
  */
 export async function sceneOf(body: Uint8Array, typeCode = "quest", code = ""): Promise<Uint8Array> {
   const media = sniffImage(body);

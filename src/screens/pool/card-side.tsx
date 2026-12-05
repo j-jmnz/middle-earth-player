@@ -1,0 +1,32 @@
+// The side of a card the card screen and the Cards tab's detail pane show (docs/design-system.md, Card; user report, issue #414): a
+// two-sided card (card-back.ts) shows one side at a time, with a Side A / Side B switch; side B has its own picture (`<code>.B`), its
+// title where it prints one, and its own lines.
+import { useState } from "react";
+import { View } from "react-native";
+
+import { Segmented } from "../kit/chrome";
+import { hasSideB, sideBRow } from "./card-back";
+import { useCardPicture, type CardRow } from "./card-detail";
+
+export const CARD_SIDES = ["A", "B"] as const;
+export type CardSide = (typeof CARD_SIDES)[number];
+const SIDE_WORDS = { A: "Side A", B: "Side B" } as const;
+
+/** The side shown, the row as that side (sideBRow on side B) and its picture. `first` is the side the card opens on. */
+export function useCardSide(row: CardRow | undefined, first: CardSide) {
+  const [side, setSide] = useState<CardSide>(first);
+  const twoSided = row != null && hasSideB(row);
+  const back = twoSided && side === "B";
+  const shown = row && back ? sideBRow(row) : row;
+  const picture = useCardPicture(row ? (back ? `${row.code}.B` : row.code) : null, (back ? row?.backImagesrc : row?.imagesrc) ?? null);
+  return { twoSided, side: back ? ("B" as const) : ("A" as const), setSide, shown, picture };
+}
+
+/** The Side A / Side B switch, centred. */
+export function CardSideSwitch({ side, onSide }: { side: CardSide; onSide: (next: CardSide) => void }) {
+  return (
+    <View className="mb-5 flex-row justify-center">
+      <Segmented options={CARD_SIDES} value={side} onChange={onSide} words={SIDE_WORDS} testIDPrefix="card-side" accessibilityLabel="Card side" />
+    </View>
+  );
+}

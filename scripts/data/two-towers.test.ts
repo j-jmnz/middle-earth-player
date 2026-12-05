@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import { encounterCodes } from "../../src/catalog/scenario-data.ts";
 
-import { REPRINT_PACKS, REPRINTS } from "./campaign-defs.ts";
+import { REPRINT_PACKS, REPRINTS } from "./product-defs.ts";
 import { loadCards } from "./load-cards.ts";
 import { loadCampaign, loadScenario, loadScenarioDefinitions } from "./load-scenarios.ts";
 import { DATA_DIR } from "./paths.ts";

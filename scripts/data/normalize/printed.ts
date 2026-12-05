@@ -1,6 +1,6 @@
 import type { Card } from "../../../src/catalog/card-facts.ts";
 import type { PrintedKeywords } from "../../../src/catalog/boundary.ts";
-import { PRODUCTS, REPRINTS, REPRINT_PACKS } from "../campaign-defs.ts";
+import { PRODUCTS, REPRINTS, REPRINT_PACKS } from "../product-defs.ts";
 import { isKeywordLine, parseKeywordTokens } from "./keywords.ts";
 import { timingLabels } from "./timings.ts";
 import type { Ledger, LedgerEntry } from "../printed/ledger.ts";

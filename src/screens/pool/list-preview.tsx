@@ -34,7 +34,7 @@ function pictureNow(code: string, imagesrc: string | null): PictureSource | null
 // The preview's cards for these sides, read from the catalog in one query; a code the catalog lacks is left out.
 function previewSides(catalog: ReturnType<typeof useDatabases>["catalog"], sides: readonly CardSide[]): PreviewCard[] {
   const rows = catalog
-    .select({ code: cards.code, name: cards.name, imagesrc: cards.imagesrc, backImagesrc: cards.backImagesrc, typeCode: cards.typeCode, text: cards.text })
+    .select({ code: cards.code, name: cards.name, backName: cards.backName, imagesrc: cards.imagesrc, backImagesrc: cards.backImagesrc, typeCode: cards.typeCode, text: cards.text })
     .from(cards)
     .where(inArray(cards.code, [...new Set(sides.map((entry) => entry.code))]))
     .all();
@@ -48,7 +48,8 @@ function previewSides(catalog: ReturnType<typeof useDatabases>["catalog"], sides
     // Side B shows its own lines or none, never side A's.
     const text = back ? sideBText(row) : (contract?.A ?? row.text ?? null);
     const role = entry.label ?? (back || hasSideB(row) ? `Side ${entry.side}` : null);
-    return [{ code: entry.code, name: row.name, source, landscape: row.typeCode === "quest", text, ...(role ? { role } : {}) }];
+    // Side B takes the title it prints where it has its own (the Storm the Castle stages).
+    return [{ code: entry.code, name: (back ? row.backName : null) ?? row.name, source, landscape: row.typeCode === "quest", text, ...(role ? { role } : {}) }];
   });
 }
 

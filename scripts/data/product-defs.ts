@@ -1,5 +1,6 @@
 // The Hall of Beorn products (boxes) the pipeline builds cards or scenarios from, and what derives from them: the saga reprints, the
-// packs' campaigns. Split from campaign-defs.ts, which defines the campaigns and re-exports these.
+// packs' campaigns. The campaigns that use them are in campaign-defs.ts.
+
 // A saga box's reprint of RingsDB's adventure packs (MEC109, MEC112, MEC113): Hall of Beorn's card set of it, the catalog pack code its printings carry
 // (Hall of Beorn's slug suffix; the only invented code), and the cardgame.tools product its scans are filed under.
 // `keepsRingsDb`: a deck-legal player card of the twin packs keeps its RingsDB record and takes only the reprint's printing (The Two Towers and The Return of the King: the pool

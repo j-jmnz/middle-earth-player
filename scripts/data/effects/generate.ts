@@ -4,7 +4,8 @@ import type { AnyScenarioData, CampaignData } from "../../../src/catalog/scenari
 import { selfNamed as selfNamedBy } from "../../../src/catalog/self-named.ts";
 import { stripKeywords } from "../normalize/keywords.ts";
 import { sameName } from "../normalize/names.ts";
-import { CAMPAIGNS, productOf, scenarioDefs } from "../campaign-defs.ts";
+import { CAMPAIGNS, scenarioDefs } from "../campaign-defs.ts";
+import { productOf } from "../product-defs.ts";
 import { isNightmareCard } from "../nightmare-defs.ts";
 import { dealtCodes, gameCodes, starterCodes } from "../load-scenarios.ts";
 import { keyOf, lineId, type Ledger } from "../printed/ledger.ts";

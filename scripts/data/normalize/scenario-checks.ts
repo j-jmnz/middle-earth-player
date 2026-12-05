@@ -1,6 +1,7 @@
 import type { Card } from "../../../src/catalog/card-facts.ts";
 import type { Placement } from "../../../src/catalog/scenario-data.ts";
-import type { ProductDef, ScenarioDef } from "../campaign-defs.ts";
+import type { ScenarioDef } from "../campaign-defs.ts";
+import type { ProductDef } from "../product-defs.ts";
 import type { RawData } from "./load-raw.ts";
 import { sameName, titleKey } from "./names.ts";
 import { clausesOf, type ParsedSetup } from "./setup-text.ts";

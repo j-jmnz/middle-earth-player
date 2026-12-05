@@ -25,7 +25,7 @@ export const campaigns = sqliteTable("campaigns", {
   box: text("box"),
   // The US release of the product that starts it (YYYY-MM-DD).
   released: text("released").notNull(),
-  // The order the hubs list the rows in: by release, the Lord of the Rings saga boxes together at the Fellowship's.
+  // The order the hubs list the rows in: by group, then by the release that first printed the scenarios, the Lord of the Rings saga boxes together at the Fellowship's.
   position: integer("position").notNull(),
 });
 

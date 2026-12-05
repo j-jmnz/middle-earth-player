@@ -1,6 +1,6 @@
 import type { RingsDbCard } from "../../../src/catalog/boundary.ts";
 import { deckLegal } from "../../../src/catalog/deck-legal.ts";
-import { PRODUCTS, type ReprintDef } from "../campaign-defs.ts";
+import { PRODUCTS, type ReprintDef } from "../product-defs.ts";
 import type { HobCard } from "../sources/hallofbeorn.ts";
 import { titleKey } from "./names.ts";
 

@@ -13,7 +13,7 @@ import { contentVersion } from "../../src/catalog/content-hash.ts";
 import { writeCatalogVersion } from "./catalog-version.ts";
 import { catalogStamp } from "../../src/catalog/version.ts";
 import { bytes, createLog, runScript } from "../log.ts";
-import { PACK_CAMPAIGN, REPRINT_PACKS } from "../data/campaign-defs.ts";
+import { PACK_CAMPAIGN, REPRINT_PACKS } from "../data/product-defs.ts";
 import { loadCards } from "../data/load-cards.ts";
 import { DATA_DIR } from "../data/paths.ts";
 import { parseLedger } from "../data/printed/ledger.ts";

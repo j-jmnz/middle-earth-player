@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { parseKeywordTokens } from "../../src/catalog/keyword-line.ts";
 import type { Card } from "../../src/catalog/card-facts.ts";
-import { PRODUCTS } from "./campaign-defs.ts";
+import { PRODUCTS } from "./product-defs.ts";
 import { loadCards } from "./load-cards.ts";
 import { NIGHTMARE_PACK } from "./nightmare-defs.ts";
 import { LEDGER_KEYWORD_PACKS } from "./normalize/printed.ts";
