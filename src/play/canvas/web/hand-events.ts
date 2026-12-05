@@ -6,7 +6,7 @@ import { grabPoint, hoverCard, stepCard, wheelAdvance } from "../hand-hover.ts";
 import { SCRUB_SLOP, type Spread } from "../hand-scrub.ts";
 import { openingAt } from "./hand-open.ts";
 import { handToDrag, type Press } from "./hand-drag.ts";
-import { contextTarget, hoverAct, holdsHover, leavesCanvas } from "./hand-pointer.ts";
+import { hoverAct, holdsHover, leavesCanvas, underPointer } from "./hand-pointer.ts";
 import type { Rig } from "./hand-rig.ts";
 import { onTable } from "./on-table.ts";
 import { menuByTouch, moveByTouch, touchMarkAfter, type TouchMark } from "./touch-press.ts";
@@ -162,16 +162,15 @@ export function bindHandEvents(d: HandEvents): () => void {
     if (steps !== 0 && next !== index.get()) lifting(next);
   };
   // A right click lowers the hand and opens the card the open hand had lifted under the pointer, else what is under the pointer on the table (web/hand-pointer.ts,
-  // `contextTarget`). Not while a spotlight plays, whose skip is a left press, and not for a finger's long press, whose hold the phone's gesture has already answered.
+  // `underPointer`). Not while a spotlight plays, whose skip is a left press, and not for a finger's long press, whose hold the phone's gesture has already answered.
   // The page's own menu is off over the table.
   const context = (event: MouseEvent) => {
     const at = onTable(event.target, event.clientX, event.clientY, here);
     if (!at) return;
     event.preventDefault();
     if (live.get() || menuByTouch(event, lastPress.current)) return;
-    const risen = open.get() ? aimed.current.ids[hoverCard(aimed.current, layout.slots, at.x, at.y, true, index.get())] : undefined;
+    const { target } = underPointer(aimed.current, layout.slots, at.x, at.y, open.get(), index.get());
     close();
-    const target = contextTarget(risen, layout.slots[hitSlot(layout.slots, at.x, at.y)]);
     if (target.kind === "pile") onTap(target.id);
     else if (target.kind === "preview") onPreview(target.id);
   };

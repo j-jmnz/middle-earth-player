@@ -1,11 +1,11 @@
-// The Alt look's page events (peek-events.ts), driven with the table's real hand layout plus table cards in a node with a fake window and canvas, as hand-events.test.ts is:
+// The Alt look's page events (web/alt-look-events.ts), driven with the table's real hand layout plus table cards in a node with a fake window and canvas, as hand-events.test.ts is:
 // Alt down before or after the pointer reaches a card, a move across cards and off them, a risen hand card, every ending (Alt up, blur, the page hiding, the pointer leaving
-// the canvas, a press, a right click, a spotlight, the shortcuts off, a finger), and the removal of every listener.
+// the canvas, a press, a right click, a spotlight, the shortcuts off, a finger), the bounds less the command column, the gap between two cards, a rebind after a press, and the removal of every listener.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { anchorSpread, restingStrip } from "./hand-anchor.ts";
-import { bindPeekEvents, endPeek, newPeekState, type PeekEvents } from "./peek-events.ts";
-import { samePeek, type PeekRequest } from "./peek-store.ts";
+import { bindAltLookEvents, boundsOf, endAltLook, GAP_MS, newAltLookState, type AltLookEvents } from "./alt-look-events.ts";
+import { sameAltLook, type AltLookRequest } from "./alt-look-store.ts";
 import { spreadLayout, type Spread } from "../hand-scrub.ts";
 import { restingHand, restingPoints } from "../../../../test/harness/web/hand-layout.ts";
 import type { CardSlot, TableLayout } from "../../layout/layout.ts";
@@ -43,14 +43,14 @@ const table: CardSlot[] = [
 const layout: TableLayout = { ...base, slots: [...base.slots, ...table] };
 const hand = layout.slots.filter((candidate) => candidate.zone === "hand" && candidate.kind === "card") as CardSlot[];
 
-function rig(over: Partial<PeekEvents> = {}) {
+function rig(over: Partial<AltLookEvents> = {}) {
   const spread: Spread = anchorSpread(spreadLayout(layout, { width: layout.width, height: layout.height, bottom: 0 }), layout);
   const canvas = new FakeCanvas({ width: layout.width, height: layout.height });
   const aimed = { current: restingStrip(spread, layout) };
-  const shown: (PeekRequest | null)[] = [];
+  const shown: (AltLookRequest | null)[] = [];
   const flags = { open: false, index: -1, live: false, shortcuts: true };
-  const state = newPeekState();
-  const events: PeekEvents = {
+  const state = newAltLookState();
+  const events: AltLookEvents = {
     layout,
     aimed,
     here: { width: layout.width, height: layout.height },
@@ -63,15 +63,17 @@ function rig(over: Partial<PeekEvents> = {}) {
     show: (request) => void shown.push(request),
     elementAt: () => canvas,
     viewport: () => ({ width: 2000, height: 1000 }),
+    commandLeft: () => null,
     ...over,
   };
-  const unbind = bindPeekEvents(events);
+  const unbind = bindAltLookEvents(events);
   const now = () => shown.at(-1) ?? null;
   const at = (x: number, y: number, extra: Record<string, unknown> = {}) => ({ target: canvas, clientX: x + 100, clientY: y + 50, ...extra });
   return { events, canvas, aimed, flags, shown, state, unbind, now, at };
 }
 
 beforeEach(() => {
+  vi.useFakeTimers();
   listeners.clear();
   vi.stubGlobal("HTMLCanvasElement", FakeCanvas);
   vi.stubGlobal("document", { hidden: false });
@@ -80,7 +82,10 @@ beforeEach(() => {
     removeEventListener: (type: string, listener: Listener) => void listeners.get(type)?.delete(listener),
   });
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 const onHero1 = { x: 340, y: 160 };
 const onHero2 = { x: 540, y: 160 };
@@ -108,11 +113,21 @@ describe("holding Alt", () => {
     h.unbind();
   });
 
-  it("puts the anchor in the page's points, the block as the canvas's box cut to the window, and the pointer", () => {
+  it("puts the anchor in the page's points, the bounds as the canvas's box cut to the window, and the pointer", () => {
     const h = rig({ viewport: () => ({ width: 1200, height: 1000 }) });
     fire("pointermove", h.at(onHero1.x, onHero1.y, { altKey: true }));
     expect(h.now()).toMatchObject({ anchor: { x: 400, y: 150, w: 90, h: 126 }, bounds: { x: 100, y: 50, w: 1100, h: layout.height }, pointer: { x: 440, y: 210 } });
     h.unbind();
+  });
+
+  it("keeps the bounds to the left of the command column, which draws over the canvas's right edge", () => {
+    const h = rig({ commandLeft: () => 900 });
+    fire("pointermove", h.at(onHero1.x, onHero1.y, { altKey: true }));
+    expect(h.now()?.bounds).toMatchObject({ x: 100, y: 50, w: 800 });
+    h.unbind();
+    expect(boundsOf({ left: 100, top: 50, width: 1000, height: 500 }, { width: 1200, height: 400 }, 700)).toEqual({ x: 100, y: 50, w: 600, h: 350 });
+    expect(boundsOf({ left: -20, top: 0, width: 300, height: 100 }, { width: 1200, height: 400 }, 50)).toEqual({ x: 0, y: 0, w: 50, h: 100 });
+    expect(boundsOf({ left: 0, top: 0, width: 300, height: 100 }, { width: 1200, height: 400 }, null).w).toBe(300);
   });
 
   it("follows the pointer to another card, shows a sideways card as one and the picture a card lies on, and hides it off every card", () => {
@@ -124,8 +139,44 @@ describe("holding Alt", () => {
     fire("pointermove", h.at(150, 340, { altKey: true }));
     expect(h.now()).toMatchObject({ id: "quest", landscape: true });
     fire("pointermove", h.at(620, 40, { altKey: true }));
+    vi.advanceTimersByTime(GAP_MS);
     expect(h.now()).toBeNull();
     h.unbind();
+  });
+
+  it("keeps the last card through the gap between two cards for a short grace, and goes after it", () => {
+    const h = rig();
+    fire("keydown", { key: "Alt", altKey: true });
+    fire("pointermove", h.at(onHero1.x, onHero1.y, { altKey: true }));
+    const shownBefore = h.shown.length;
+    fire("pointermove", h.at(495, 160, { altKey: true }));
+    vi.advanceTimersByTime(GAP_MS - 1);
+    expect(h.now()?.id).toBe("hero1");
+    // The next card comes in time: it replaces the first at once and nothing is put back between.
+    fire("pointermove", h.at(onHero2.x, onHero2.y, { altKey: true }));
+    vi.advanceTimersByTime(GAP_MS * 2);
+    expect(h.now()?.id).toBe("hero2");
+    expect(h.shown.slice(shownBefore).every((request) => request !== null)).toBe(true);
+    fire("pointermove", h.at(495, 160, { altKey: true }));
+    vi.advanceTimersByTime(GAP_MS);
+    expect(h.now()).toBeNull();
+    h.unbind();
+  });
+
+  it("puts the look back at once for a true ending while a gap waits, and cancels the gap on a rebind", () => {
+    const h = rig();
+    fire("keydown", { key: "Alt", altKey: true });
+    fire("pointermove", h.at(onHero1.x, onHero1.y, { altKey: true }));
+    fire("pointermove", h.at(495, 160, { altKey: true }));
+    fire("keyup", { key: "Alt" });
+    expect(h.now()).toBeNull();
+    fire("keydown", { key: "Alt", altKey: true });
+    fire("pointermove", h.at(onHero1.x, onHero1.y, { altKey: true }));
+    fire("pointermove", h.at(495, 160, { altKey: true }));
+    h.unbind();
+    const count = h.shown.length;
+    vi.advanceTimersByTime(GAP_MS * 2);
+    expect(h.shown.length).toBe(count);
   });
 
   it("shows nothing over a pile or a facedown card, and nothing over a hero without Alt", () => {
@@ -214,6 +265,7 @@ describe("what ends it", () => {
     for (const type of ["pointerdown", "contextmenu"]) {
       fire("keydown", { key: "Alt", altKey: true });
       fire("pointermove", h.at(onHero1.x, onHero1.y, { altKey: true }));
+      expect(h.now()?.id).toBe("hero1");
       fire(type, { ...h.at(onHero1.x, onHero1.y, { altKey: true }), button: type === "pointerdown" ? 2 : 0, preventDefault: () => (stopped = true), stopPropagation: () => (stopped = true) });
       expect(h.now()).toBeNull();
     }
@@ -221,6 +273,23 @@ describe("what ends it", () => {
     fire("pointermove", h.at(onHero2.x, onHero2.y, { altKey: true }));
     expect(h.now()?.id).toBe("hero2");
     h.unbind();
+  });
+
+  it("stays off after a press when the layout rebinds under a held Alt, until a pointer move or a new Alt press", () => {
+    const h = holding();
+    fire("pointerdown", { ...h.at(onHero1.x, onHero1.y, { altKey: true }), button: 0 });
+    expect(h.now()).toBeNull();
+    h.unbind();
+    const again = rig({ state: h.state });
+    expect(again.now()).toBeNull();
+    fire("wheel", {});
+    expect(again.now()).toBeNull();
+    fire("pointermove", again.at(onHero1.x, onHero1.y, { altKey: true }));
+    expect(again.now()?.id).toBe("hero1");
+    fire("pointerdown", { ...again.at(onHero1.x, onHero1.y, { altKey: true }), button: 0 });
+    fire("keydown", { key: "Alt", altKey: true });
+    expect(again.now()?.id).toBe("hero1");
+    again.unbind();
   });
 
   it("ends and stays off while a spotlight plays, or the shortcuts are off, and never opens for a finger or with a button down", () => {
@@ -242,8 +311,19 @@ describe("what ends it", () => {
     h.unbind();
   });
 
-  it("ends when Alt is held with Ctrl, Cmd or Shift, and for a key event that says Alt is up", () => {
+  it("ends at once when Shift, Ctrl or Cmd goes down while the look shows, and for a key event that says Alt is up", () => {
     const h = holding();
+    for (const key of ["Shift", "Control", "Meta"]) {
+      fire("keydown", { key: "Alt", altKey: true });
+      fire("pointermove", h.at(onHero1.x, onHero1.y, { altKey: true }));
+      expect(h.now()?.id).toBe("hero1");
+      fire("keydown", { key, altKey: true, shiftKey: key === "Shift", ctrlKey: key === "Control", metaKey: key === "Meta" });
+      expect(h.now()).toBeNull();
+      expect(h.state.held).toBe(false);
+    }
+    fire("keydown", { key: "Alt", altKey: true });
+    fire("pointermove", h.at(onHero1.x, onHero1.y, { altKey: true, shiftKey: true }));
+    expect(h.now()).toBeNull();
     fire("keydown", { key: "Alt", altKey: true, ctrlKey: true });
     expect(h.now()).toBeNull();
     fire("keydown", { key: "Alt", altKey: true });
@@ -263,14 +343,14 @@ describe("what ends it", () => {
 });
 
 describe("the removal", () => {
-  it("removes every listener when the table goes, and endPeek puts the look back and forgets Alt", () => {
+  it("removes every listener when the table goes, and endAltLook puts the look back and forgets Alt", () => {
     const h = holding();
     expect(count()).toBeGreaterThan(0);
     h.unbind();
     expect(count()).toBe(0);
-    endPeek(h.state, h.events.show);
+    endAltLook(h.state, h.events.show);
     expect(h.now()).toBeNull();
-    expect(h.state).toEqual({ held: false, last: null });
+    expect(h.state).toEqual({ held: false, last: null, pressed: false });
   });
 });
 
@@ -281,14 +361,16 @@ function holding() {
   return h;
 }
 
-describe("samePeek", () => {
+describe("sameAltLook", () => {
   it("is true for the same request, and false for another card, rectangle or pointer", () => {
-    const a: PeekRequest = { id: "a", picture: "a", landscape: false, anchor: { x: 1, y: 2, w: 3, h: 4 }, bounds: { x: 0, y: 0, w: 9, h: 9 }, pointer: { x: 1, y: 1 } };
-    expect(samePeek(a, { ...a, anchor: { ...a.anchor } })).toBe(true);
-    expect(samePeek(a, null)).toBe(false);
-    expect(samePeek(null, null)).toBe(true);
-    expect(samePeek(a, { ...a, id: "b" })).toBe(false);
-    expect(samePeek(a, { ...a, pointer: { x: 2, y: 1 } })).toBe(false);
-    expect(samePeek(a, { ...a, bounds: { ...a.bounds, w: 8 } })).toBe(false);
+    const a: AltLookRequest = { id: "a", picture: "a", landscape: false, anchor: { x: 1, y: 2, w: 3, h: 4 }, bounds: { x: 0, y: 0, w: 9, h: 9 }, pointer: { x: 1, y: 1 } };
+    expect(sameAltLook(a, { ...a, anchor: { ...a.anchor } })).toBe(true);
+    expect(sameAltLook(a, null)).toBe(false);
+    expect(sameAltLook(null, null)).toBe(true);
+    expect(sameAltLook(a, { ...a, id: "b" })).toBe(false);
+    // The pointer counts by its half of the bounds only (the place reads nothing else of it).
+    expect(sameAltLook(a, { ...a, pointer: { x: 2, y: 5 } })).toBe(true);
+    expect(sameAltLook(a, { ...a, pointer: { x: 6, y: 1 } })).toBe(false);
+    expect(sameAltLook(a, { ...a, bounds: { ...a.bounds, w: 8 } })).toBe(false);
   });
 });

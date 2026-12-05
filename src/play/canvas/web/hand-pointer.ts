@@ -1,6 +1,9 @@
 // The mouse's hand decisions on the web and the desktop, pure so a test reads each one (docs/design-system-table.md, Pointer and keys; hand-gestures.canvaskit.ts runs them):
 // what a pointer move does to the hand, which press holds the hover down, what a tap on a risen card did to the table, when the pointer has left the canvas, where the
 // lift goes when the hand's cards change, and what a right click opens. Nothing here sends an intent.
+import { hoverCard } from "../hand-hover.ts";
+import type { Spread } from "../hand-scrub.ts";
+import { hitSlot } from "../../layout/hits.ts";
 import type { CardSlot } from "../../layout/layout.ts";
 
 /** How long a pointer may stay outside the risen hand before it settles, in ms: a gesture threshold, not motion, so it stays out of motionScale (as SCRUB_HOLD_MS) and holds under reduced motion. */
@@ -70,4 +73,17 @@ export function contextTarget(risen: string | undefined, slot: CardSlot | undefi
   if (slot.faceDown && slot.opens !== undefined) return { kind: "preview", id: slot.opens };
   if (!slot.faceDown || slot.held || slot.dead) return { kind: "preview", id: slot.id };
   return { kind: "none" };
+}
+
+/** What is under the pointer at a table point, as a right click reads it: the risen card's index (-1 for none), the table slot under it and `contextTarget` of the two. */
+export type Under = { risen: number; slot: CardSlot | undefined; target: Context };
+
+/**
+ * The one place that answers "which card would a right click open here": the risen hand card under the pointer when the hand is `open` (lifted card `index`), else the
+ * table's slot. The right click (web/hand-events.ts) and the Alt look (web/alt-look-events.ts) both read it.
+ */
+export function underPointer(spread: Spread, slots: readonly CardSlot[], x: number, y: number, open: boolean, index: number): Under {
+  const risen = open ? hoverCard(spread, slots, x, y, true, index) : -1;
+  const slot = slots[hitSlot(slots, x, y)];
+  return { risen, slot, target: contextTarget(risen >= 0 ? spread.ids[risen] : undefined, slot) };
 }

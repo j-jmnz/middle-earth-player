@@ -46,9 +46,14 @@ export function tableKey(event: KeyInput, shortcuts: boolean, handKeyed = false,
   return digit > 0 ? { kind: "button", index: digit - 1 } : null;
 }
 
+/** Whether Ctrl, Cmd and Shift are all up: the modifiers that turn an Alt into a chord, so the Alt look has nothing to do (`bareAlt` for a key; the pointer's move reads it too). */
+export function altAlone(event: Pick<KeyInput, "ctrlKey" | "metaKey" | "shiftKey">): boolean {
+  return event.ctrlKey !== true && event.metaKey !== true && event.shiftKey !== true;
+}
+
 /** Whether a key event is Alt (Option on a Mac) pressed or let go alone: the key of the Alt look, with no Ctrl, Cmd or Shift beside it. */
 export function bareAlt(event: KeyInput): boolean {
-  return event.key === "Alt" && event.ctrlKey !== true && event.metaKey !== true && event.shiftKey !== true;
+  return event.key === "Alt" && altAlone(event);
 }
 
 /** The key that presses the dock's answer at `index` among its other answers, or null past the ninth. */
@@ -66,7 +71,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { keys: "Enter", does: "While the arrows hold the hand up: opens the raised card, as a click does. Press Enter again to play it.", switchable: true },
   { keys: "Up arrow", does: "Shows the raised card large, also when the mouse raised it. While a card is shown large, closes it.", switchable: true },
   { keys: "Down arrow", does: "Lowers the hand. Escape does it too. While a card is shown large, closes it.", switchable: true },
-  { keys: "Hold Alt (Option on a Mac)", does: "Shows the card under the pointer large. Let go of the key to put it back.", switchable: true },
+  { keys: "Hold Alt (Option on a Mac)", does: "Shows the card under the pointer large. Let go to put it back.", switchable: true },
   { keys: "Z", does: "Undoes the last move.", switchable: true },
   { keys: "Ctrl+Z or Cmd+Z", does: "Undoes the last move.", switchable: false },
   { keys: "Escape", does: "Closes the top panel, menu or card.", switchable: false },

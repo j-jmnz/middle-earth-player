@@ -137,7 +137,7 @@ export function relayKeys(): () => void {
     const root = shownRoot();
     if (root && relays(event, root, shortcutsOn(), handState())) send(root, event);
   };
-  // A bare Alt's press and release have their default stopped, so the desktop's menu bar keeps its focus; nothing else is done with it (the look reads it, peek-events.ts).
+  // A bare Alt's press and release have their default stopped, so the desktop's menu bar keeps its focus; nothing else is done with it (the look reads it, web/alt-look-events.ts).
   const takeAlt = (event: KeyboardEvent) => {
     if (altTaken(event, shownRoot(), shortcutsOn())) event.preventDefault();
   };
