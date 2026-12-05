@@ -64,6 +64,16 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     ],
   },
   {
+    // The seat dials capped at Large, then grown by the fit factor (the header of top-bar.canvaskit.tsx).
+    phone: "src/screens/table/top-bar.tsx",
+    web: "src/screens/table/top-bar.canvaskit.tsx",
+    edits: [
+      ['import { UiScaleContext, useUiScale } from "../../ui/ui-scale";\n', 'import { UiScaleContext, useUiScale } from "../../ui/ui-scale";\nimport { useFitFactor } from "../../ui/web/fit-factor";\n'],
+      ["  const s = useUiScale();\n  const screen = useWindowDimensions();", "  const s = useUiScale();\n  // The cap on the seat dials is on the Text size; the fit factor multiplies what is left.\n  const fitFactor = useFitFactor();\n  const screen = useWindowDimensions();"],
+      ["value={dialScale(s)}", "value={dialScale(s / fitFactor) * fitFactor}"],
+    ],
+  },
+  {
     phone: "src/screens/data/database-error.tsx",
     web: "src/screens/data/database-error.canvaskit.tsx",
     from: "export class DatabaseBoundary",
