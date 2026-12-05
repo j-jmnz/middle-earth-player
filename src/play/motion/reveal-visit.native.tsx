@@ -11,6 +11,9 @@ import { SHAPE } from "../../ui/motion-tokens.ts";
 import type { Clock } from "./card-motion.native.tsx";
 import { visitPoseAt, type Visit } from "./reveal.ts";
 
+/** The height of the line's pill, in Medium's points. */
+export const CAPTION_H = 32;
+
 /** The line's box under the shown card: centred on `x`, its top at `y`. */
 export type CaptionPlace = { x: number; y: number };
 
@@ -28,7 +31,7 @@ export function Visiting({ visit, clock, width, height, caption, at, font, t, s,
   const veil = useDerivedValue(() => pose.get().veil * SHAPE.revealVeil);
   const said = useDerivedValue(() => pose.get().veil);
   const padX = 12 * s;
-  const boxH = 28 * s;
+  const boxH = CAPTION_H * s;
   const boxW = font.getTextWidth(caption) + padX * 2;
   return (
     <Group>
@@ -40,8 +43,8 @@ export function Visiting({ visit, clock, width, height, caption, at, font, t, s,
         </Group>
       </Group>
       <Group opacity={said}>
-        <RoundedRect x={at.x - boxW / 2} y={at.y} width={boxW} height={boxH} r={boxH / 2} color={t.raised} />
-        <RoundedRect x={at.x - boxW / 2} y={at.y} width={boxW} height={boxH} r={boxH / 2} color={t.hairline} style="stroke" strokeWidth={1} />
+        <RoundedRect x={at.x - boxW / 2} y={at.y} width={boxW} height={boxH} r={boxH / 2} color={t.raisedTop} />
+        <RoundedRect x={at.x - boxW / 2} y={at.y} width={boxW} height={boxH} r={boxH / 2} color={t.hairline} style="stroke" strokeWidth={1 * s} />
         <Text x={at.x - boxW / 2 + padX} y={at.y + boxH / 2 + font.getSize() * 0.35} text={caption} font={font} color={t.bone} />
       </Group>
     </Group>

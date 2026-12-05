@@ -44,7 +44,7 @@ import { pictureBoxes, pictureRatio } from "./table-pictures.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { TokenFx } from "../motion/token-fx.native.tsx";
 import { showPlace } from "../motion/reveal.ts";
-import { Visiting } from "../motion/reveal-visit.native.tsx";
+import { CAPTION_H, Visiting } from "../motion/reveal-visit.native.tsx";
 import { revealCaption, revealLines } from "../store/reveal-words.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { useSpotlight } from "../spotlight/use-spotlight.ts";
@@ -172,10 +172,11 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   const piece = (slot: CardSlot) => <TablePiece key={`${slot.kind}:${slot.id}`} {...pieceProps(slot, ctx)} />;
   // Each revealed card's line, under the place it is shown at: which card of the tap's reveals it is and what it did (store/reveal-words.ts).
   const shownAt = showPlace(layout);
-  const captionAt = { x: shownAt.x, y: shownAt.y + shownAt.h / 2 + 10 * s };
+  // The line stays clear of the hand, which the player may need while the cards have their turns.
+  const captionAt = { x: shownAt.x, y: Math.min(shownAt.y + shownAt.h / 2 + 10 * s, layout.zones.hand.y - (CAPTION_H + 4) * s) };
   const captions = useMemo(() => {
     const card = (cardId: string) => nameOf(game.cards[cardId]?.code ?? "");
-    const fits = (text: string) => fonts.names.getTextWidth(text) <= layout.width * 0.9 - 24 * s;
+    const fits = (text: string) => fonts.label.getTextWidth(text) <= layout.width * 0.9 - 24 * s;
     return moves.visits.map((visit) => revealCaption(visit.index, visit.count, revealLines(visit.reveal, card), fits));
   }, [moves, game, nameOf, fonts, layout.width, s]);
   const attackerSlot = layout.attacker ? (layout.slots.find((slot) => slot.id === layout.attacker && slot.kind === "card") ?? null) : null;
@@ -217,7 +218,7 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
           <TokenFx fx={moves.fx} layout={layout} clock={fxClock} images={tokens} fonts={fonts} t={t} s={s} ringOf={(code) => sphereRing(sphereOf(code), t)} stripOf={(slot) => stripText(slot, info(game, seat, slot.id).questPoints, slot.zone === "questStage" ? owner : null, info(game, seat, slot.id).stageLoses)} contrast={contrast} />
           {attackerSlot ? <AttackerMark rect={slotBounds(attackerSlot)} t={t} s={s} /> : null}
           {moves.visits.map((visit, index) => (
-            <Visiting key={`visit:${visit.slot.id}:${moves.at}`} visit={visit} clock={clock} width={drawnWidth} height={height} caption={captions[index] ?? ""} at={captionAt} font={fonts.names} t={t} s={s} back={drawBody(bodyProps(visit.slot, ctx), { ...visit.slot, zone: "staging", faceDown: true }, false)}>
+            <Visiting key={`visit:${visit.slot.id}:${moves.at}`} visit={visit} clock={clock} width={drawnWidth} height={height} caption={captions[index] ?? ""} at={captionAt} font={fonts.label} t={t} s={s} back={drawBody(bodyProps(visit.slot, ctx), { ...visit.slot, zone: "staging", faceDown: true }, false)}>
               {drawBody(bodyProps(visit.slot, ctx), visit.slot, false)}
             </Visiting>
           ))}
