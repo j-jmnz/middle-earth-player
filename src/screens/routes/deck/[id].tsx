@@ -13,6 +13,8 @@ import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSec
 import { deckFaces, isStarterDeck, listDecks, notAppliedIn, readDeck, writeDeck } from "../../deck/store";
 import { notAppliedWords } from "../../../play/cards/not-applied";
 import { STARTER_NOTE } from "../../deck/starter-decks";
+import { deckExportText, exportFaces } from "../../deck/export-text";
+import { copyDeckText, sayOutcome, shareDeckText } from "../../deck/send-text";
 import { useDatabases } from "../../data/databases";
 import { enqueueImageDownloads } from "../../images/queue";
 import { useListPreview } from "../../pool/list-preview";
@@ -169,6 +171,15 @@ export default function DeckEditor() {
     showToast(`Saved ${name}`, { carry: true });
   }
 
+  // The deck as it stands, saved or not, as RingsDB's text export: through the share sheet, or onto the clipboard.
+  async function sendDeck(how: "share" | "copy"): Promise<void> {
+    const current = getDeckDraft();
+    const name = current.name.trim() || "New deck";
+    const codes = [...current.heroes, ...current.cards.map((card) => card.code), ...current.side.map((card) => card.code)];
+    const text = deckExportText({ ...current, name }, exportFaces(catalog, codes));
+    sayOutcome(name, how === "share" ? await shareDeckText(name, text) : await copyDeckText(text));
+  }
+
   // Save is disabled while there is nothing to save: a saved deck as user.db has it, or a new deck with no hero or card.
   function onSave(): void {
     if (!dirty) return;
@@ -244,6 +255,8 @@ export default function DeckEditor() {
       starterNote={isStarterDeck(draft.id) ? STARTER_NOTE : null}
       notOwnedNote={notOwnedWords}
       onEditCollection={() => router.push("/collection")}
+      onShare={() => void sendDeck("share")}
+      onCopy={() => void sendDeck("copy")}
       jumps={expanded ? [] : jumps}
       onJump={jumpTo}
       top={top}

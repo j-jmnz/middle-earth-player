@@ -8,7 +8,7 @@ import { dropShadowOf } from "../../ui/surfaces";
 import { withAlphaHex } from "../../ui/tokens";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { SPHERE_TINT } from "../../ui/icon-map";
-import { BodyText, Label, markedSphere, SphereMark, sphereWord, TextButton, useTitleShadow } from "../kit/chrome";
+import { BodyText, Label, markedSphere, PillButton, SphereMark, sphereWord, TextButton, useTitleShadow } from "../kit/chrome";
 import { CardThumb, useCardPreview } from "../images/picture";
 import { longPressA11y } from "../../ui/long-press-action";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
@@ -209,6 +209,8 @@ export function DeckGlance({
   starterNote,
   notOwnedNote,
   onEditCollection,
+  onShare,
+  onCopy,
   jumps,
   onJump,
   top,
@@ -231,6 +233,9 @@ export function DeckGlance({
   // The cards outside the player's collection, named (notOwnedNote in src/screens/collection/view.ts), and Edit collection's tap.
   notOwnedNote: string | null;
   onEditCollection: () => void;
+  // Share as text and Copy text: the deck as RingsDB's text export (export-text.ts, send-text.ts).
+  onShare: () => void;
+  onCopy: () => void;
   jumps: readonly Jump[];
   onJump: (jump: Jump) => void;
   // The top inset (useTopInset), and the page's side padding.
@@ -273,6 +278,19 @@ export function DeckGlance({
             {`Threat ${threat}`}
           </Text>
         )}
+        {/* The deck as RingsDB's text: shared through the system sheet, or copied, for RingsDB's Import or a post. A deck with no
+            hero and no card has nothing to send. */}
+        {heroes.length > 0 || cards.length > 0 ? (
+          <>
+            <View className="mt-3 flex-row flex-wrap justify-center gap-2">
+              <PillButton testID="deck-share-text" label="Share as text" accessibilityHint="Shares the deck in RingsDB's text layout" onPress={onShare} />
+              <PillButton testID="deck-copy-text" label="Copy text" accessibilityHint="Copies the deck in RingsDB's text layout" onPress={onCopy} />
+            </View>
+            <Label tone="muted" className="mt-1 text-center">
+              {"RingsDB's text layout. Paste it into RingsDB's Import."}
+            </Label>
+          </>
+        ) : null}
         {/* A tablet in portrait keeps the analytics to a reading width, so its bars and words stay in proportion. */}
         <View className="mt-3" style={{ width: "100%", maxWidth: 560 * s, alignSelf: "center" }}>
           <DeckAnalytics cards={cards} faces={faces} ready={ready} countLine={countLine} />

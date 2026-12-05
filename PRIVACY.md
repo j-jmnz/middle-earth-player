@@ -30,7 +30,7 @@ On Android the app asks for `INTERNET`, for deck import and the update check, `V
 
 With Debug tools switched on in Settings (it is off by default), the table menu has Copy game state. Tapping it puts the open game on your clipboard as text. The app sends that text nowhere; it goes only where you paste it.
 
-On the Decks tab, Manage has Copy text on each deck. Tapping it puts the deck's card list on your clipboard as text, in the form RingsDB exports. The app sends that text nowhere; it goes only where you paste it.
+On the Decks tab, Manage has Copy text on each deck, and the deck editor has Copy text and Share as text. Copy text puts the deck's card list on your clipboard as text, in the form RingsDB exports. Share as text hands the same text to your device's share sheet, and only the app you pick there receives it. The app itself sends that text nowhere.
 
 ## Installing
 

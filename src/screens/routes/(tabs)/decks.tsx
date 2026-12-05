@@ -7,6 +7,7 @@ import { BodyText, HubHeader, IconButton, PillButton, Screen, TextButton } from 
 import { editSavedDeck, startNewDeck } from "../../deck/draft";
 import { copyDeckName, deckCountLine, deckReadiness, deckShortLine, newDeckName, notAppliedLine } from "../../deck/status";
 import { deckExportText, exportFaces } from "../../deck/export-text";
+import { copyDeckText, sayOutcome } from "../../deck/send-text";
 import { deckFaces, deleteDeck, duplicateDeck, isStarterDeck, listDecks, notAppliedIn, resetStarterDeck, writeDeckOrder, type SavedDeck } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
@@ -22,7 +23,6 @@ import {
   type StarterSeed,
 } from "../../deck/starter-decks";
 import { showToast } from "../../kit/toast";
-import { copyText } from "../../table/clipboard";
 import { ToastView } from "../../kit/toast-view";
 import { AskInPlace } from "../../kit/ask-in-place";
 import { useUiScale } from "../../../ui/ui-scale";
@@ -214,9 +214,7 @@ export default function Decks() {
   // The deck as RingsDB's text export, on the clipboard, for RingsDB's Import or a forum post (src/screens/deck/export-text.ts).
   async function copyDeck(deck: SavedDeck): Promise<void> {
     const codes = [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)];
-    const copied = await copyText(deckExportText(deck, exportFaces(catalog, codes)));
-    if (copied) showToast(`Copied ${deck.name} as text. Paste it into RingsDB's Import.`);
-    else showToast("Could not copy the deck. This device has no clipboard the app can write to.", { tone: "danger" });
+    sayOutcome(deck.name, await copyDeckText(deckExportText(deck, exportFaces(catalog, codes))));
   }
 
   function remove(deck: SavedDeck): void {
