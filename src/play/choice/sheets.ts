@@ -37,7 +37,7 @@ import { committedNote, stormcallerTravel } from "./stormcaller-sheets.ts";
 import { cavesXChoice } from "../words/scenarios/caves.ts";
 import { archerySheet, defenseSheet, extraDefender, playerAttackSheet } from "./combat-sheets.ts";
 import { cancelRequest, cancelSheet, triggerRequest } from "./pay.ts";
-import { responseSheet } from "./response-sheet.ts";
+import { responseSheet } from "./bar-sheets.ts";
 import { keepChooseNote } from "../words/keep-or-discard.ts";
 import { frameTitle } from "./frame-title.ts";
 import { pictureKey } from "../canvas/picture-key.ts";

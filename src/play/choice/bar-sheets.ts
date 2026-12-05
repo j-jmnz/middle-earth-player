@@ -13,7 +13,11 @@ import { legalTargets } from "../../rules/engine/reduce.ts";
 import { checkFor, playCaution } from "../cards/not-applied.ts";
 import { hostName, playWords } from "../cards/host-words.ts";
 import { playIntoRule } from "../../rules/families/attachments/play.ts";
-import { playRequest, type PayRequest, type Share } from "./pay.ts";
+import { lonePreselect, playRequest, type PayRequest, type Share } from "./pay.ts";
+import { fatePassCaution } from "../words/scenarios/fate.ts";
+import { gundabadPassCaution } from "../words/scenarios/gundabad.ts";
+import { topFrame } from "../../rules/windows/windows.ts";
+import { answeredCard, responseNote } from "./sheet-notes.ts";
 import { STEP_WORDS, windowPoint } from "../phases/rail.ts";
 import type { DistributePurpose, DistributeSheet, MultiSheet, PickSheet, Sheet, SheetNames, TriggerOption, TriggerSheet, WindowSheet } from "./sheet-types.ts";
 import { option, statOf, step } from "./sheet-parts.ts";
@@ -310,4 +314,35 @@ export function sheetSendsPass(sheet: Sheet): boolean {
     case "distribute":
       return false;
   }
+}
+
+// Rules: rr.response, rr.triggering-condition (data/rules/entries.json).
+/** The sheet of the open Response window, `options` being the Responses `triggerOptions` lists. */
+export function responseSheet(game: ScenarioState, ctx: ReduceContext, options: readonly TriggerOption[], names: SheetNames): Sheet {
+  const frame = topFrame(game);
+  const data = frame?.data;
+  const responses = data?.kind === "responses" ? data : null;
+  const endOfRound = responses?.event.trigger === "endOfRound";
+  // The end of the round has no card it is about: the one card whose Response is offered names the sheet (The Oath's tokens).
+  const sole = endOfRound && options.length > 0 && options.every((item) => item.cardId === options[0]?.cardId) ? (options[0]?.cardId ?? null) : null;
+  const about = sole ?? (responses ? answeredCard(responses.event, responses.offers, options) : (frame?.cardId ?? null));
+  // A Response whose passing leaves the game unwinnable arms the Pass (words/scenarios/gundabad.ts).
+  const cards = options.map((item) => item.cardId);
+  const passCaution = responses ? (gundabadPassCaution(game, ctx, responses.event, cards) ?? fatePassCaution(game, ctx, responses.event, cards)) : null;
+  const seat = game.window?.kind === "response" ? game.window.seat : game.activeSeat;
+  return {
+    kind: "trigger",
+    key: `response:${frame?.id ?? ""}:${options.length}`,
+    // The end of the round has no framework step of its own to name: the Response window says when it is.
+    step: endOfRound ? "End of round" : step(game),
+    title: about ? names.card(about) : "Response",
+    sourceId: about,
+    timing: "Response",
+    note: responseNote(game, names, responses?.offers ?? [], options, ctx, responses?.event ?? null),
+    hide: null,
+    options: [...options],
+    pass: "Pass",
+    ...(passCaution ? { passCaution } : {}),
+    ...lonePreselect(options, responses?.offers ?? [], seat),
+  };
 }
