@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { hasStoredScale, screenUiScale, type ScreenSize } from "./default-scale";
+import { deviceScreen } from "./device-scale";
 import { parseSettings, tableSettings, type TableSettings } from "../../ui/table-settings";
 import { settings, type StoredJson } from "../data/user-schema";
 
@@ -13,12 +14,13 @@ const TABLE_KEY = "table";
 
 /**
  * The stored table settings, defaulted where a key is missing or the row is absent. A profile that has stored no interface size starts at the one the
- * `screen` suits (default-scale.ts: Small on a phone, Medium on any other, and with no screen given); the next change of any setting stores it.
+ * `screen` suits (default-scale.ts: Small on a phone, Medium on any other); the next change of any setting stores it. The screen is this device's
+ * (device-scale.ts) unless a test passes another.
  */
-export function readTableSettings<TRun>(user: Db<TRun>, screen?: ScreenSize): TableSettings {
+export function readTableSettings<TRun>(user: Db<TRun>, screen: ScreenSize = deviceScreen()): TableSettings {
   const row = user.select({ value: settings.value }).from(settings).where(eq(settings.key, TABLE_KEY)).get();
   const read = parseSettings(row?.value ?? null);
-  if (!screen || hasStoredScale(row?.value ?? null)) return read;
+  if (hasStoredScale(row?.value ?? null)) return read;
   return { ...read, uiScale: screenUiScale(screen.width, screen.height) };
 }
 
@@ -32,7 +34,7 @@ export function writeTableSettings<TRun>(user: Db<TRun>, value: TableSettings): 
  * cannot be read leaves the defaults in place and is still written over by the next change, so a change is never lost
  * quietly; `warn` hears each failure.
  */
-export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) => void, screen?: ScreenSize): () => void {
+export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) => void, screen: ScreenSize = deviceScreen()): () => void {
   try {
     tableSettings.getState().hydrate(readTableSettings(user, screen));
   } catch (error: unknown) {

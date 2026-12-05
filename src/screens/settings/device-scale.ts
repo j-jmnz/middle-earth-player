@@ -1,5 +1,5 @@
 // This device's screen and the interface size it starts at (default-scale.ts, `screenUiScale`): the screen, not the window, so Split View or a small
-// browser window on a computer does not count as a phone. The root layout hands the screen to the settings store, which stays free of react-native.
+// browser window on a computer does not count as a phone.
 import { Dimensions } from "react-native";
 
 import { screenUiScale, type ScreenSize } from "./default-scale";

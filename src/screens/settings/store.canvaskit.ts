@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { Dimensions } from "react-native";
 
-import { defaultUiScale, hasStoredScale, type ScreenSize } from "./default-scale";
+import { defaultUiScale, hasStoredScale } from "./default-scale";
 import { bindTableSettings as bindPhoneSettings, readTableSettings as readPhoneSettings, writeTableSettings } from "./store";
 import { parseSettings, tableSettings, type TableSettings, type UiScaleOption } from "../../ui/table-settings";
 import { settings } from "../data/user-schema";
@@ -33,9 +33,9 @@ function firstLaunchScale<TRun>(user: Db<TRun>): UiScaleOption | null {
   return defaultUiScale(width, height);
 }
 
-/** The stored table settings, defaulted where a key is missing or the row is absent; the interface size by the window where none is stored (the desktop build), by the `screen` in any other. */
-export function readTableSettings<TRun>(user: Db<TRun>, screen?: ScreenSize): TableSettings {
-  if (!desktopBuild()) return readPhoneSettings(user, screen);
+/** The stored table settings, defaulted where a key is missing or the row is absent; the interface size by the window where none is stored (the desktop build). */
+export function readTableSettings<TRun>(user: Db<TRun>): TableSettings {
+  if (!desktopBuild()) return readPhoneSettings(user);
   const read = parseSettings(storedRow(user));
   const scale = firstLaunchScale(user);
   return scale ? { ...read, uiScale: scale } : read;
@@ -45,9 +45,8 @@ export function readTableSettings<TRun>(user: Db<TRun>, screen?: ScreenSize): Ta
  * The phone's binding (store.ts: load, then write every change back), and on the desktop's first launch the window's interface size, set through the store so the
  * binding stores it; the desktop settings are bound the same way. Returns the unsubscribe.
  */
-export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) => void, screen?: ScreenSize): () => void {
-  // The desktop build goes by its window (below), so the phone's binding gets no screen there.
-  const unbind = bindPhoneSettings(user, warn, desktopBuild() ? undefined : screen);
+export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) => void): () => void {
+  const unbind = bindPhoneSettings(user, warn);
   const unbindKeys = bindKeyPrefs(user, warn);
   // The web app's picture settings are read and its queue starts here: the root layout starts no downloads on the web (it does so for the phone's own queue only).
   if (webAppBuild()) startPictures(user);
