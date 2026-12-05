@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { BodyText, HubHeader, IconButton, PillButton, Screen, TextButton } from "../../kit/chrome";
 import { editSavedDeck, startNewDeck } from "../../deck/draft";
 import { copyDeckName, deckCountLine, deckReadiness, deckShortLine, newDeckName, notAppliedLine } from "../../deck/status";
+import { deckExportText, exportFaces } from "../../deck/export-text";
 import { deckFaces, deleteDeck, duplicateDeck, isStarterDeck, listDecks, notAppliedIn, resetStarterDeck, writeDeckOrder, type SavedDeck } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
@@ -21,6 +22,7 @@ import {
   type StarterSeed,
 } from "../../deck/starter-decks";
 import { showToast } from "../../kit/toast";
+import { copyText } from "../../table/clipboard";
 import { ToastView } from "../../kit/toast-view";
 import { AskInPlace } from "../../kit/ask-in-place";
 import { useUiScale } from "../../../ui/ui-scale";
@@ -66,6 +68,7 @@ function DeckActions({
   canMove,
   onMove,
   onDuplicate,
+  onCopy,
   onDelete,
   onReset,
 }: {
@@ -78,6 +81,7 @@ function DeckActions({
   canMove?: { up: boolean; down: boolean };
   onMove?: (direction: "up" | "down") => void;
   onDuplicate: () => void;
+  onCopy: () => void;
   onDelete: () => void;
   onReset: () => void;
 }) {
@@ -101,6 +105,7 @@ function DeckActions({
   return (
     <View className="flex-row flex-wrap">
       <TextButton label="Duplicate" testID={`deck-duplicate-${deck.id}`} tone="accent" accessibilityLabel={`Duplicate ${deck.name}`} onPress={onDuplicate} />
+      <TextButton label="Copy text" testID={`deck-copy-${deck.id}`} tone="accent" accessibilityLabel={`Copy ${deck.name} as text for RingsDB`} onPress={onCopy} />
       {starter ? (
         <TextButton label="Reset" testID={`deck-reset-${deck.id}`} accessibilityLabel={`Reset ${deck.name} to the printed list`} onPress={() => onAsk("reset")} />
       ) : (
@@ -206,6 +211,14 @@ export default function Decks() {
     });
   }
 
+  // The deck as RingsDB's text export, on the clipboard, for RingsDB's Import or a forum post (src/screens/deck/export-text.ts).
+  async function copyDeck(deck: SavedDeck): Promise<void> {
+    const codes = [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)];
+    const copied = await copyText(deckExportText(deck, exportFaces(catalog, codes)));
+    if (copied) showToast(`Copied ${deck.name} as text. Paste it into RingsDB's Import.`);
+    else showToast("Could not copy the deck. The device refused the write to its clipboard.", { tone: "danger" });
+  }
+
   function remove(deck: SavedDeck): void {
     deleteDeck(user, deck.id);
     refresh();
@@ -288,6 +301,7 @@ export default function Decks() {
         canMove={summary.canMove}
         onMove={summary.onMove}
         onDuplicate={() => duplicate(deck)}
+        onCopy={() => void copyDeck(deck)}
         onDelete={() => remove(deck)}
         onReset={() => reset(deck)}
       />

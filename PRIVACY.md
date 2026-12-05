@@ -30,6 +30,8 @@ On Android the app asks for `INTERNET`, for deck import and the update check, `V
 
 With Debug tools switched on in Settings (it is off by default), the table menu has Copy game state. Tapping it puts the open game on your clipboard as text. The app sends that text nowhere; it goes only where you paste it.
 
+On the Decks tab, Manage has Copy text on each deck. Tapping it puts the deck's card list on your clipboard as text, in the form RingsDB exports. The app sends that text nowhere; it goes only where you paste it.
+
 ## Installing
 
 Opening the web app, or adding it to your Home Screen or installing it from your browser's menu, sends this project nothing; the site's host sees the requests above. Installing the APK, or installing the iOS app through SideStore or AltStore, sends this project nothing. SideStore and AltStore sign the app with your Apple ID on your own device, under their own privacy policies, and your Apple ID never reaches this project.
