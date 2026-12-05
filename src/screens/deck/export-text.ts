@@ -1,3 +1,7 @@
+import { eq, inArray } from "drizzle-orm";
+import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
+
+import { cards, packs } from "../../catalog/schema";
 import type { DeckContent } from "./status";
 
 // A deck as RingsDB's own text export writes it (Download, Text file; the name line gains "Deck: "), so the player can paste it
@@ -17,6 +21,22 @@ export type ExportFace = {
   // Copies of the card in one pack, for the Packs line's "(2)" when a deck needs two of a pack.
   quantity: number;
 };
+
+type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
+
+// Here, not in store.ts beside deckFaces: store.ts has a web variant (store.canvaskit.ts) that must re-export every name it has.
+/** The export facts for these codes, from the catalog: the card's first printing's pack (RingsDB's `card.pack`). */
+export function exportFaces<TRun>(catalog: Db<TRun>, codes: Iterable<string>): Map<string, ExportFace> {
+  const unique = [...new Set(codes)];
+  if (unique.length === 0) return new Map();
+  const rows = catalog
+    .select({ code: cards.code, name: cards.name, typeCode: cards.typeCode, quantity: cards.quantity, packName: packs.name, cycle: packs.cyclePosition, position: packs.position })
+    .from(cards)
+    .innerJoin(packs, eq(packs.code, cards.packCode))
+    .where(inArray(cards.code, unique))
+    .all();
+  return new Map(rows.map((row) => [row.code, { name: row.name, typeCode: row.typeCode, packName: row.packName, packOrder: [row.cycle, row.position] as const, quantity: row.quantity }]));
+}
 
 // RingsDB's sections in its order, with their headings. The last four are written only when the deck holds one.
 const SECTIONS: readonly { type: string; title: string; always: boolean }[] = [

@@ -3,8 +3,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { describe, expect, it } from "vitest";
 
 import { temporaryCatalog } from "../../../test/harness/temp-catalog";
-import { deckExportText, type ExportFace } from "./export-text.ts";
-import { exportFaces } from "./store.ts";
+import { deckExportText, exportFaces, type ExportFace } from "./export-text.ts";
 import { starterDeck, WISDOM_ID } from "./starter-decks.ts";
 
 function face(name: string, typeCode: string, packName = "Core Set", packOrder: [number, number] = [1, 1], quantity = 3): ExportFace {
