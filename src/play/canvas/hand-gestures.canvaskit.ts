@@ -19,6 +19,7 @@
 // point on that card's resting place (web/hand-drag.ts, a pointer press the gesture reads as its own), so a drag plays what a drag from the hand plays. A press outside the
 // risen hand closes it and goes to the phone's gesture as it is. A touch never opens the hover, nor does the mouse move Windows sends at a finger's point
 // (web/touch-press.ts). Nothing here sends an intent but the tap the press is.
+// Holding Alt (Option) over a card a right click would open shows it large beside the pointer (web/peek-events.ts); it is its own layer and sends no intent.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cancelAnimation, useAnimatedReaction, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
@@ -29,11 +30,14 @@ import { restingStrip, shiftSpread } from "./web/hand-anchor.ts";
 import type { Press } from "./web/hand-drag.ts";
 import { arrowLift, registerHand, type HandAct } from "./web/hand-keys.ts";
 import { bindHandEvents } from "./web/hand-events.ts";
+import { bindPeekEvents, endPeek, newPeekState } from "./web/peek-events.ts";
+import { peekStore } from "./web/peek-store.ts";
 import { afterTap, GRACE_MS, liftAfter } from "./web/hand-pointer.ts";
 import { createRig } from "./web/hand-rig.ts";
 import { setScrubUnder } from "./web/scrub-under.ts";
 import type { TouchMark } from "./web/touch-press.ts";
 import type { CardSlot } from "../layout/layout.ts";
+import { keyPrefs } from "../../ui/web/key-prefs.ts";
 import { timing } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 
@@ -78,6 +82,8 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview }: Args
   const lastPress = useRef("");
   // Where the last finger was, so the hover leaves alone the mouse move Windows sends at a finger's point (web/touch-press.ts).
   const touch = useRef<TouchMark>(null);
+  // The Alt look's held Alt and last pointer point, kept across the rebinds of the events below (web/peek-events.ts).
+  const peeking = useRef(newPeekState());
   const { width: canvasWidth, height: canvasHeight } = canvas;
   const { grace } = rig;
 
@@ -201,14 +207,23 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview }: Args
       close();
     }
   }, [layout, open, held, close]);
-  // A spotlight that starts lowers the hand, the pointer moving or not.
+  // A spotlight that starts lowers the hand and puts the Alt look back, the pointer moving or not.
+  const unpeek = useCallback(() => peekStore.getState().set(null), []);
   useAnimatedReaction(
     () => live.get(),
     (now) => {
-      if (now) scheduleOnRN(close);
+      if (now) {
+        scheduleOnRN(close);
+        scheduleOnRN(unpeek);
+      }
     },
-    [live, close],
+    [live, close, unpeek],
   );
+  // The Alt look is put back, and Alt forgotten, when the table goes (an Activity hides it, an unmount).
+  useEffect(() => {
+    const state = peeking.current;
+    return () => endPeek(state, (request) => peekStore.getState().set(request));
+  }, []);
   // The hand goes down when the table goes (an Activity hides it) or the motion scale changes, not when a layout change binds the events again below.
   useEffect(() => close, [close]);
   // The grace timer is cleared and the cursor goes back to the browser's own when the table goes.
@@ -217,7 +232,27 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview }: Args
   // The page's own events. Removed when the table goes, and bound again when it shows (an Activity) and when the layout changes.
   useEffect(() => {
     if (typeof window === "undefined") return;
-    return bindHandEvents({ layout, base, aimed, here: { width: canvasWidth, height: canvasHeight }, draggable, rig, live, open, index, held, rest, pressed, grab, tapped, lastPress, touch, close, raise, lifting, slideTo, onTap, onPreview });
+    const here = { width: canvasWidth, height: canvasHeight };
+    const unbindHand = bindHandEvents({ layout, base, aimed, here, draggable, rig, live, open, index, held, rest, pressed, grab, tapped, lastPress, touch, close, raise, lifting, slideTo, onTap, onPreview });
+    // After the hand's events, so the hand has answered a move when the look reads where it stands.
+    const unbindPeek = bindPeekEvents({
+      layout,
+      aimed,
+      here,
+      open: () => open.get(),
+      index: () => index.get(),
+      live: () => live.get(),
+      touch,
+      shortcuts: () => keyPrefs.getState().prefs.shortcuts,
+      state: peeking.current,
+      show: (request) => peekStore.getState().set(request),
+      elementAt: (x, y) => document.elementFromPoint(x, y),
+      viewport: () => ({ width: window.innerWidth, height: window.innerHeight }),
+    });
+    return () => {
+      unbindPeek();
+      unbindHand();
+    };
   }, [layout, base, canvasWidth, canvasHeight, live, draggable, onTap, onPreview, open, held, pressed, touch, rest, index, rig, raise, lifting, close, slideTo]);
   return shown;
 }

@@ -11,8 +11,8 @@
 // control the keyboard moved to keeps Space and Enter for itself. Which input moved the focus last is tracked here (a press of the pointer, or Tab),
 // since Chrome counts any key press as keyboard focus (`:focus-visible`), the Space itself included. While the shortcut list is open (shortcut-sheet.tsx) Escape, ? and
 // Space close it, Tab and Enter work its controls, and no other key reaches the table. Escape, Undo and the arrows Up and Down, which close a card preview as Escape does,
-// are not taken: the root runs them, and `relays` sends one pressed outside the root to it as the same key.
-import { tableKey, type TableKey } from "../../ui/web/table-shortcuts.ts";
+// are not taken: the root runs them, and `relays` sends one pressed outside the root to it as the same key. A bare Alt is taken too, for the desktop's menu bar (`altTaken`).
+import { bareAlt, tableKey, type TableKey } from "../../ui/web/table-shortcuts.ts";
 import type { KeyInput } from "../../ui/key-shortcuts.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
@@ -85,6 +85,15 @@ export function takes(event: Pressed, root: Root | null, shortcuts = true, keybo
   return !(pressKey && keyboardControl(event.target, keyboardMoved));
 }
 
+/**
+ * Whether a bare Alt, pressed or let go, is taken: the table is shown, Keyboard shortcuts is on and it is not typed in a field. The listener stops its default, so the
+ * desktop shell's menu bar does not take the focus on the release of Alt alone (Electron hands the menu a key event the page did not handle). Alt with another key,
+ * Alt+F4 and Alt+Tab included, is no bare Alt: it is the system's.
+ */
+export function altTaken(event: Pressed, root: Root | null, shortcuts = true): boolean {
+  return root !== null && shortcuts && bareAlt(event) && !typingIn(event.target);
+}
+
 // The events this file sent to the root, so the root runs Space, a number or ? only from here and never a second time from a control's own key.
 const sent = new WeakSet<object>();
 
@@ -128,9 +137,14 @@ export function relayKeys(): () => void {
     const root = shownRoot();
     if (root && relays(event, root, shortcutsOn(), handState())) send(root, event);
   };
+  // A bare Alt's press and release have their default stopped, so the desktop's menu bar keeps its focus; nothing else is done with it (the look reads it, peek-events.ts).
+  const takeAlt = (event: KeyboardEvent) => {
+    if (altTaken(event, shownRoot(), shortcutsOn())) event.preventDefault();
+  };
   const capture = (event: KeyboardEvent) => {
     // The copy this listener sent passes it on the way to the root.
     if (relayed(event)) return;
+    takeAlt(event);
     if (shortcutSheet.getState().open) {
       if (sheetKeeps(event)) return;
       event.preventDefault();
@@ -147,10 +161,12 @@ export function relayKeys(): () => void {
   };
   window.addEventListener("keydown", listener);
   window.addEventListener("keydown", capture, true);
+  window.addEventListener("keyup", takeAlt, true);
   window.addEventListener("pointerdown", pointer, true);
   return () => {
     window.removeEventListener("keydown", listener);
     window.removeEventListener("keydown", capture, true);
+    window.removeEventListener("keyup", takeAlt, true);
     window.removeEventListener("pointerdown", pointer, true);
   };
 }
