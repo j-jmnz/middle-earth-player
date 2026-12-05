@@ -197,6 +197,24 @@ describe("Lingering Venom when revealed (01137:A:2: either exhaust each damaged 
     expect(windows.flat()).not.toContain("exhaust");
     expect(run.state.cards[mine]?.damage).toBe(3);
   });
+
+  // One ready and one exhausted damaged character: "exhaust each damaged character" cannot be done in full, so the 2 damage resolves
+  // (ALeP 3.372; docs/scenarios/mirkwood-paths/passage-through-mirkwood.md).
+  it("does not offer the exhaust option when one damaged character is ready and another is already exhausted", () => {
+    const made = make({ damage: [["mh1", 2], ["mh2", 1]] });
+    const [mine, other] = [first(made.state, HERO), first(made.state, HERO2)];
+    const tired = { ...made, state: { ...made.state, cards: { ...made.state.cards, [other]: { ...made.state.cards[other]!, exhausted: true } } } };
+    const { windows, run } = offered(tired, "01137", (options) => options[0] ?? "");
+    expect(windows.flat()).not.toContain("exhaust");
+    expect(run.state.cards[mine]?.exhausted).toBe(false);
+    expect(run.state.cards[mine]?.damage).toBe(4);
+  });
+
+  it("offers the exhaust option when each damaged character the player controls is ready", () => {
+    const made = make({ damage: [["mh1", 2], ["mh2", 1]] });
+    const { windows } = offered(made, "01137", (options) => options[0] ?? "");
+    expect(windows.flat()).toContain("exhaust");
+  });
 });
 
 describe("Ungoliant's Swarm engaged (01136:A:1: that player must choose and exhaust 2 characters they control)", () => {
