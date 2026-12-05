@@ -1,11 +1,11 @@
-// The line under a revealed card while it is shown large (docs/design-system-table.md, Motion, Reveal; issue #448): which card of the tap's
+// The line under a revealed card while it is shown large (docs/design-system-table.md, Motion, Reveal): which card of the tap's
 // reveals it is, and what its own steps did, in the words the last move's line and the log use (outcome.ts). Pure, so a test reads it.
 import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 
 import { momentOf } from "./outcome.ts";
 
-/** What the line reads of a reveal (motion/reveal.ts, Reveal): the card, the state it was revealed in, the state the intent left and its own steps. */
+/** What the line reads of a reveal (motion/reveal.ts, Reveal): the card, the state before the intent that revealed it, the state that intent left and its own steps. */
 export type Revealed = { cardId: string; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[] };
 
 // Where the card is once the intent is resolved, for a reveal whose steps have no words of their own.
@@ -28,15 +28,10 @@ function placeWords(reveal: Revealed): string {
   }
 }
 
-// The telling of the reveal's own steps. Both states are the one the card was revealed in, so no fact the telling reads from the
-// change of state (a skipped phase, a quest that went back: state-beats.ts) is told under each card.
+// The telling of the reveal's own steps. Both states are the one before the intent, so no fact the telling reads from the change of
+// state (a skipped phase, a quest that went back: state-beats.ts) is told under each card; the log holds the whole intent's telling.
 function tellOwn(reveal: Revealed, card: (cardId: string) => string): string[] {
-  try {
-    return (momentOf(reveal.before, reveal.before, reveal.steps, { card })?.lines ?? []).map((line) => line.text);
-  } catch {
-    // The telling met steps it reads only with the whole intent: the card keeps the words of its place.
-    return [];
-  }
+  return (momentOf(reveal.before, reveal.before, reveal.steps, { card })?.lines ?? []).map((line) => line.text);
 }
 
 /** What a revealed card did, one sentence a step: the telling of its own steps, or where it went when they have none. */

@@ -56,7 +56,10 @@ type Track = { layout: TableLayout; actingLayout: TableLayout; seat: number; act
 
 // The track for a new layout: how its cards move, and the token changes. `log` is read here, not in the hook, because what it holds changes
 // without a render; every call is for a layout no call has seen, so the compiler's cache never answers with a stale update.
-function nextTrack(track: Track, layout: TableLayout, seat: number, acting: number, k: number, held: boolean, game: ScenarioState, clashes: readonly Clash[], log: UpdateLog): Track {
+function nextTrack(track: Track, layout: TableLayout, seat: number, acting: number, k: number, held: boolean, game: ScenarioState, clashes: readonly Clash[], log: UpdateLog, revealing: boolean): Track {
+  // A layout that no update of the store moved (the rings of the last move's line going, the rows' reach measured) while the revealed cards
+  // have their turns keeps the state's motions and its clock: the run goes on over the new layout.
+  if (revealing && track.moves.visits.length > 0 && log.pending() == null) return { ...track, layout, actingLayout: seat === acting ? layout : track.actingLayout, seat, acting };
   const prevGame = log.pending()?.prev ?? game;
   const zoneNow = (cardId: string) => game.cards[cardId]?.zone ?? null;
   // The state's own motions, or a peek or a seat handoff, which are drawn at rest (motion/kind.ts). A peek that ends with a new state is
@@ -138,25 +141,39 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   // What moved this layout: each update of the store is used by the first new layout after it (update-log.ts).
   const [log] = useState(() => new UpdateLog(store.getState().game));
   useEffect(() => store.subscribe((state, before) => log.note(state, before)), [store, log]);
-  if (track.layout !== layout) setTrack(nextTrack(track, layout, seat, acting, k, held, game, clashes, log));
+  // Whether an intent's revealed cards still wait to be shown or are being shown (store.ts, `revealing`).
+  const revealing = useStore(store, (state) => state.revealing);
+  if (track.layout !== layout) setTrack(nextTrack(track, layout, seat, acting, k, held, game, clashes, log, revealing));
   const { moves, span } = track;
   const progress = useSharedValue(1);
   const fxProgress = useSharedValue(1);
   const epoch = useSharedValue(0);
   const scaled = Math.ceil(span * k);
   const fxScaled = Math.ceil(track.fxSpan * k);
-  // A touch: a spotlight that is playing is skipped (the clock jumping to its end drops the landing tick, below).
   // The state whose revealed cards are being shown in turn (or wait for a spotlight to end), if any: what waits for them waits until this
-  // is cleared (store.ts, `revealing`; motion/reveal-hold.ts).
+  // is cleared (store.ts, `revealing`; motion/reveal-hold.ts). `at` names the state a run belongs to, so the end of an earlier run never
+  // clears the mark of the one that replaced it.
   const showingFor = useRef<number | null>(null);
-  const shownAll = useCallback(() => {
-    showingFor.current = null;
-    store.getState().setRevealing(false);
-  }, [store]);
+  const shownAll = useCallback(
+    (at?: number) => {
+      if (at != null && showingFor.current !== at) return;
+      showingFor.current = null;
+      store.getState().setRevealing(false);
+    },
+    [store],
+  );
+  // A touch: a spotlight that is playing is skipped (the clock jumping to its end drops the landing tick, below), and the token pops that
+  // waited for a revealed card end with the run.
   const clear = useCallback(() => {
     store.getState().endSpotlight("skipped");
+    if (showingFor.current != null) {
+      cancelAnimation(fxProgress);
+      fxProgress.set(1);
+    }
     shownAll();
-  }, [store, shownAll]);
+  }, [store, shownAll, fxProgress]);
+  // The state whose clock was started here: Activity runs the effect again when the table shows again, and the state does not play twice.
+  const ranFor = useRef<number | null>(null);
   // The state a spotlight is holding: its clocks wait at 0, so its cards stand where they were.
   const waiting = useRef<number | null>(null);
   // The clocks' lengths, read when a new state starts; a change of either alone does not start the effect.
@@ -166,6 +183,8 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   useLayoutEffect(() => {
     const { scaled, fxScaled } = speed();
     const showing = moves.visits.length > 0;
+    const at = moves.at;
+    const end = () => shownAll(at);
     log.consume();
     epoch.set(moves.at);
     cancelAnimation(progress);
@@ -174,16 +193,20 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
       waiting.current = moves.at;
       progress.set(0);
       fxProgress.set(0);
-      // Its revealed cards have their turns once the spotlight ends.
-      showingFor.current = showing ? moves.at : null;
-      if (!showing) store.getState().setRevealing(false);
-      return shownAll;
+      // Its revealed cards have their turns once the spotlight ends: what waits for them goes on waiting.
+      if (showing) {
+        showingFor.current = at;
+        store.getState().setRevealing(true);
+      } else shownAll();
+      return end;
     }
     const landed = waiting.current === moves.at && store.getState().spotlight.ended === "skipped";
     waiting.current = null;
-    // A state that shows no revealed card large (none was revealed, a skipped spotlight landed it, nothing moves) ends the wait.
-    if (landed || scaled === 0 || !showing) shownAll();
-    if (landed) {
+    const again = ranFor.current === at;
+    ranFor.current = at;
+    // A state that shows no revealed card large (none was revealed, a skipped spotlight landed it, it played already, nothing moves) ends the wait.
+    if (landed || again || scaled === 0 || !showing) shownAll();
+    if (landed || again) {
       progress.set(1);
       fxProgress.set(1);
       return;
@@ -196,23 +219,25 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
     }
     progress.set(0);
     if (showing) {
-      showingFor.current = moves.at;
+      showingFor.current = at;
       store.getState().setRevealing(true);
     }
     progress.set(
       withTiming(1, { duration: scaled, easing: easingOf("linear") }, (finished) => {
         "worklet";
-        if (finished && showing) scheduleOnRN(shownAll);
+        if (finished && showing) scheduleOnRN(shownAll, at);
       }),
     );
     // A table that leaves (the screen is hidden, the canvas unmounts) or a new state ends the run.
-    return shownAll;
+    return end;
   }, [moves, held, progress, fxProgress, epoch, log, store, shownAll]);
   // An intent that revealed cards and brought no new layout has nothing to show: its wait ends here, after the effect above had its say.
   const momentSeq = useStore(store, (state) => state.moment?.seq ?? 0);
   useLayoutEffect(() => {
-    if (showingFor.current == null) store.getState().setRevealing(false);
-  }, [momentSeq, store]);
+    if (showingFor.current != null) return;
+    store.getState().setRevealing(false);
+    log.dropReveals();
+  }, [momentSeq, store, log]);
   // The tick of a played card's landing, as the clock passes it (the same moment the squash begins): `landing` ms after the state was
   // drawn at the motion scale, if the state plays and a card played from the hand lands in it. None when the state snaps (reduced motion:
   // `scaled` is 0), or waits for a spotlight (the clock stays at 0 until it ends), or the clock is set past the landing (a touch's hurry or

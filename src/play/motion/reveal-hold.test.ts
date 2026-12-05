@@ -40,6 +40,7 @@ describe("the store's mark", () => {
     const store = createTableStore({ ctx, game: state });
     store.getState().dispatch({ type: "Pass" });
     store.getState().setRevealing(true);
-    if (store.getState().undo()) expect(store.getState().revealing).toBe(false);
+    expect(store.getState().undo()).toBe(true);
+    expect(store.getState().revealing).toBe(false);
   });
 });

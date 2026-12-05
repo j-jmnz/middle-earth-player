@@ -1,4 +1,4 @@
-// A revealed encounter card's turn (docs/design-system-table.md, Motion, Reveal; issue #448): the cards a tap revealed are shown one after
+// A revealed encounter card's turn (docs/design-system-table.md, Motion, Reveal): the cards a tap revealed are shown one after
 // the other, each large over the table with the line that says what it did, and then go to their places: the staging area, an engagement
 // area, or a pile for a card that left the table (a treachery). Whatever a card's effect moved waits for that card, and the rest of the
 // state waits for the last one. Pure: the engine steps say which cards were revealed and what each touched, this file says when each
@@ -13,8 +13,11 @@ import type { PileId } from "../store/selectors.ts";
 import { clamp01, ease, length } from "./curves.ts";
 import { slotRotation, still, type Ghost, type Motion } from "./motion.ts";
 
-/** One card an intent revealed: where it was, the steps its reveal ran before the next card's (or its own end) and the cards those name. */
-export type Reveal = { cardId: string; from: ZoneName | null; touched: ReadonlySet<string>; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[] };
+/**
+ * One card an intent revealed: where it was, the steps its reveal ran before the next card's (or its own end) and the cards those name.
+ * `ahead`: the cards the intent's steps named before its first reveal (a choice answered, an event played): they wait for no card.
+ */
+export type Reveal = { cardId: string; from: ZoneName | null; touched: ReadonlySet<string>; ahead: ReadonlySet<string>; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[] };
 
 // The card ids a step names in its own fields (a target, a character, the cards a test discarded); a cause names the revealed card itself.
 function namedBy(step: EngineStep, known: (id: string) => boolean, into: Set<string>): void {
@@ -28,6 +31,9 @@ function namedBy(step: EngineStep, known: (id: string) => boolean, into: Set<str
 export function revealsOf(before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[]): Reveal[] {
   const known = (id: string) => before.cards[id] != null || after.cards[id] != null;
   const out: Reveal[] = [];
+  const ahead = new Set<string>();
+  const first = steps.findIndex((step) => step.kind === "reveal");
+  for (const step of steps.slice(0, Math.max(first, 0))) if (step.kind !== "push" && step.kind !== "pop") namedBy(step, known, ahead);
   steps.forEach((step, at) => {
     if (step.kind !== "reveal" || out.some((reveal) => reveal.cardId === step.cardId)) return;
     const rest = steps.slice(at + 1);
@@ -36,7 +42,7 @@ export function revealsOf(before: ScenarioState, after: ScenarioState, steps: re
     const touched = new Set<string>();
     for (const later of own) if (later.kind !== "push" && later.kind !== "pop") namedBy(later, known, touched);
     touched.delete(step.cardId);
-    out.push({ cardId: step.cardId, from: before.cards[step.cardId]?.zone ?? null, touched, before, after, steps: own });
+    out.push({ cardId: step.cardId, from: before.cards[step.cardId]?.zone ?? null, touched, ahead, before, after, steps: own });
   });
   return out;
 }
@@ -98,7 +104,8 @@ export type RevealPlan = {
  * The state's motions with its reveals played in turn. `between` is what motion.ts worked out (every slot at rest for a seat handoff, which
  * still shows the reveals: the staging area and the encounter deck are every seat's). A reveal is shown when its card was on no slot of
  * `prev` and is not face down, a shadow card or a card of a look strip now. Its slot appears as its copy arrives; a card its steps named
- * waits for the end of its hold; a card that only shifts along its row moves at once, so the row has made room; everything else waits for the run.
+ * waits for the end of its hold; a card the intent named before its first reveal, or one that only shifts along its row (so the row has made
+ * room), moves at once; everything else waits for the run.
  */
 export function revealPlan(between: { motions: ReadonlyMap<string, Motion>; ghosts: readonly Ghost[] }, prev: TableLayout, next: TableLayout, reveals: readonly Reveal[]): RevealPlan {
   const was = new Map(prev.slots.filter((slot) => slot.kind !== "pile").map((slot) => [slot.id, slot]));
@@ -126,7 +133,8 @@ export function revealPlan(between: { motions: ReadonlyMap<string, Motion>; ghos
   const runEnd = (shown.length - 1) * REVEAL_TURN + PLACE_END;
   const waitOf = (cardId: string): number => {
     const turn = shown.findIndex((reveal) => reveal.touched.has(cardId));
-    return turn < 0 ? runEnd : turn * REVEAL_TURN + HOLD_END;
+    if (turn >= 0) return turn * REVEAL_TURN + HOLD_END;
+    return shown.some((reveal) => reveal.ahead.has(cardId)) ? 0 : runEnd;
   };
   for (const [id, motion] of between.motions) {
     if (still(motion) || shown.some((reveal) => reveal.cardId === id)) continue;

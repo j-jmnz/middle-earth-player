@@ -13,7 +13,7 @@ import { revealsOf, type Reveal } from "./reveal.ts";
 export type StoreUpdate = { n: number; prev: ScenarioState; next: ScenarioState };
 
 /** What the log reads of the table store: the game, the seat peeked at and the last moment (store.ts, TableMoment). */
-export type Noted = { game: ScenarioState; viewedSeat: number | null; moment?: { seq: number; kind: "sent" | "undone"; after: ScenarioState; steps: readonly EngineStep[]; before?: ScenarioState } | null };
+export type Noted = { game: ScenarioState; viewedSeat: number | null; moment?: { kind: "sent" | "undone"; after: ScenarioState; steps: readonly EngineStep[]; before?: ScenarioState } | null };
 
 const NO_REVEALS: readonly Reveal[] = [];
 
@@ -31,7 +31,7 @@ export class UpdateLog {
   note(now: Noted, before: Noted): void {
     // A new moment: an accepted intent adds the cards it revealed; an Undo drops them, since the table went back.
     const moment = now.moment;
-    if (moment && moment !== before.moment) this.shown = moment.kind === "sent" && moment.before ? [...this.shown, ...revealsOf(moment.before, moment.after, moment.steps)] : NO_REVEALS;
+    if (moment && moment !== before.moment) this.shown = moment.kind === "sent" && moment.before ? [...this.shown, ...revealsOf(moment.before, moment.after, moment.steps).filter((reveal) => !this.shown.some((held) => held.cardId === reveal.cardId))] : NO_REVEALS;
     if (now.game === before.game && now.viewedSeat === before.viewedSeat) return;
     this.latest = { n: this.latest.n + 1, prev: before.game, next: now.game };
   }
@@ -44,6 +44,11 @@ export class UpdateLog {
   /** The cards revealed since the last layout was drawn, in order. */
   reveals(): readonly Reveal[] {
     return this.shown;
+  }
+
+  /** The intent that revealed them brought no layout: no later layout shows them. */
+  dropReveals(): void {
+    this.shown = NO_REVEALS;
   }
 
   /** A new layout was drawn: the pending update and the reveals are used. */

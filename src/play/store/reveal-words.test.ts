@@ -1,4 +1,4 @@
-// The line under a revealed card (docs/design-system-table.md, Motion, Reveal; issue #448): its own steps in the log's words, where it went
+// The line under a revealed card (docs/design-system-table.md, Motion, Reveal): its own steps in the log's words, where it went
 // when they have none, and how much of it fits.
 import { describe, expect, it } from "vitest";
 

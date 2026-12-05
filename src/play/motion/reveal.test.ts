@@ -1,4 +1,4 @@
-// A revealed card's turn (docs/design-system-table.md, Motion, Reveal; issue #448): which cards an intent revealed and what each touched,
+// A revealed card's turn (docs/design-system-table.md, Motion, Reveal): which cards an intent revealed and what each touched,
 // when each large copy starts and where it goes, what waits for it, and the copy's pose over its turn. The pure half only.
 import { describe, expect, it } from "vitest";
 
@@ -83,6 +83,13 @@ describe("revealsOf", () => {
     const [first, second] = revealsOf(before, after, nested);
     expect([...(first?.touched ?? [])]).toEqual(["aragorn"]);
     expect([...(second?.touched ?? [])]).toEqual(["eowyn"]);
+  });
+
+  it("names apart the cards the intent's steps named before its first reveal: they wait for no card", () => {
+    const answered: EngineStep[] = [{ kind: "damage", targetId: "aragorn", amount: 2, cause: effect }, ...steps.slice(7)];
+    const plan = revealPlan({ motions: new Map(), ghosts: [] }, layout([]), layout([slot("spider", "staging", at(130, 10))]), revealsOf(before, after, answered));
+    expect(plan.waitOf("aragorn")).toBe(0);
+    expect(plan.waitOf("stage")).toBe(PLACE_END);
   });
 
   it("has none for an intent that revealed nothing", () => {
