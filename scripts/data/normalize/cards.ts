@@ -321,7 +321,7 @@ export function buildCards(raw: RawData, overrides: Overrides): { cards: Card[];
         number: card.position,
         ...(hob && pack.code === primary.pack.code && hob.OctgnGuid ? { octgnGuid: hob.OctgnGuid } : {}),
         ...(hob && pack.code === primary.pack.code ? { hobSlug: hob.Slug } : {}),
-        // A two-sided contract's Hall of Beorn front (`-SideA.jpg`): the catalog finds its side B picture beside it (catalog.ts, backPictureOf).
+        // A two-sided contract's Hall of Beorn front (`-SideA.jpg`): the catalog finds its side B picture beside it (scripts/data/back-picture.ts, backPictureOf).
         ...(hob && pack.code === primary.pack.code && isTwoSidedContract(hob) && hob.Front.ImagePath ? { imageUrls: [hob.Front.ImagePath] } : {}),
       })),
     });

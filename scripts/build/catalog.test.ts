@@ -6,7 +6,8 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { Card } from "../../src/catalog/card-facts.ts";
-import { backPictureOf, buildCatalog, pictureOf, scansOfEntries, type BuildCatalogOptions } from "./catalog.ts";
+import { backPictureOf } from "../data/back-picture.ts";
+import { buildCatalog, pictureOf, scansOfEntries, type BuildCatalogOptions } from "./catalog.ts";
 import { catalogStamp } from "../../src/catalog/version.ts";
 
 const databases: DatabaseSync[] = [];

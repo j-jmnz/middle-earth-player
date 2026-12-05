@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest";
 
 import { DATA_DIR } from "../paths.ts";
 import { MEC108_CHANGED, MEC109_CHANGED, MEC112_CHANGED, MEC113_CHANGED } from "../printed/scope.ts";
-import { cardgameToolsFile, fallbackUrls, lettersOf, PDF_PAGES, productsOfPacks } from "./pictures.ts";
+import type { Card } from "../../../src/catalog/card-facts.ts";
+import { backPictureOf } from "../back-picture.ts";
+import { loadCards } from "../load-cards.ts";
+import { cardgameToolsFile, fallbackUrls, lettersOf, PDF_PAGES, pictureTargets, productsOfPacks } from "./pictures.ts";
 
 describe("pictures", () => {
   it("files a printing under the cardgame.tools product of its pack", () => {
@@ -47,15 +50,46 @@ describe("pictures", () => {
     expect(cardgameToolsFile(rows, products, { name: "The Caves of Nibin-Dûm", printings: [printing("DoM", 51)] }, "B")).toBe("back.jpg");
     expect(lettersOf("\u201cNo Time to Waste!\u201d")).toBe("notimetowaste");
     expect(
-      fallbackUrls({
-        imagesrc: "/bundles/cards/9901014.png",
-        printings: [{ pack: "MotKA", number: 1, imageUrls: ["https://dragncards-lotrlcg.s3.amazonaws.com/cards/English/x.jpg", "https://s3.amazonaws.com/hallofbeorn-resources/x.jpg"] }],
-      }),
+      fallbackUrls(
+        {
+          code: "9901014",
+          type: "hero",
+          back: null,
+          imagesrc: "/bundles/cards/9901014.png",
+          printings: [{ pack: "MotKA", number: 1, imageUrls: ["https://dragncards-lotrlcg.s3.amazonaws.com/cards/English/x.jpg", "https://s3.amazonaws.com/hallofbeorn-resources/x.jpg"] }],
+        },
+        "A",
+      ),
     ).toEqual([
       "https://ringsdb.com/bundles/cards/9901014.png",
       "https://s3.amazonaws.com/hallofbeorn-resources/x.jpg",
       "https://dragncards-lotrlcg.s3.amazonaws.com/cards/English/x.jpg",
     ]);
+  });
+
+  // A two-sided card outside the scan scope had no side B picture, so the Cards tab's Side B showed only its text (user report on A
+  // Perilous Voyage, issue #414).
+  it("pictures side B of a card whose side B the scan scope does not read, and keeps only the cards `--codes` names", () => {
+    const hob = "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Hunt-for-the-Dreadnaught/A-Perilous-Voyage";
+    const voyage = { code: "40047", type: "contract", back: { name: null, text: "x", questPoints: null, stage: null }, imagesrc: null, printings: [{ pack: "THftD", number: 47, imageUrls: [`${hob}-SideA.jpg`] }] } as unknown as Card;
+    const hero = { code: "01001", type: "hero", back: null, imagesrc: null, printings: [{ pack: "Core", number: 1 }] } as unknown as Card;
+    const cards = new Map([voyage, hero].map((card) => [card.code, card]));
+    const keys = (codes: string[]) => pictureTargets(cards, [{ code: "01001", side: "A" }], codes).map((target) => `${target.code}.${target.side}${target.scoped ? " scoped" : ""}`);
+    expect(keys([])).toEqual(["01001.A scoped", "40047.A", "40047.B"]);
+    expect(keys(["40047"])).toEqual(["40047.A", "40047.B"]);
+    expect(fallbackUrls(voyage, "B")).toEqual([`${hob}-SideB.jpg`]);
+    expect(fallbackUrls(hero, "B")).toEqual([]);
+  });
+
+  // The pack bundles a side B only from a pin, and a release build fetches no picture: a card the catalog gives a side B picture with no
+  // pin shows its side B as text alone.
+  it("pins a side B picture for every card that has one", () => {
+    const { sources } = JSON.parse(readFileSync(path.join(DATA_DIR, "sources.json"), "utf8")) as { sources: Record<string, { files: { path: string }[] } | undefined> };
+    const pinned = new Set(["pictures", "scans", "nightmare"].flatMap((id) => sources[id]?.files ?? []).map((file) => /^(?:pictures|scans)\/(\w+)\.B\./.exec(file.path)?.[1]).filter((code) => code != null));
+    // The Thing in the Depths (12049): its DragnCards `.B.jpg` answers 403, and Hall of Beorn lists no back for it.
+    const unpictured = new Set(["12049"]);
+    const missing = loadCards().filter((card) => backPictureOf(card, new Map()) !== null && !pinned.has(card.code) && !unpictured.has(card.code)).map((card) => card.code);
+    expect(missing, "Run pnpm data sync pictures --codes <codes>").toEqual([]);
   });
 
   it("takes a double-sided card's back image for the card named by the slug's second title", () => {

@@ -5,6 +5,7 @@ import path from "node:path";
 
 import Database from "better-sqlite3";
 
+import { backPictureOf } from "../back-picture.ts";
 import { REPRINTS } from "../product-defs.ts";
 import { loadCards } from "../load-cards.ts";
 import { RINGSDB_ORIGIN } from "../../../src/screens/images/policy.ts";
@@ -16,18 +17,19 @@ import { combinedPin, fetchBytes, sha256, type SourceFile, type SourceRecord } f
 import { driveFileUrl, JVZIJP_FOLDER, JVZIJP_SITE, isDriveRefusal, jvzijpFile, jvzijpPictures, listDriveTree, NotAnImageError, onDriveRefusal } from "./jvzijp.ts";
 import { lettersOf } from "./names.ts";
 import { isNightmareCard } from "../nightmare-defs.ts";
-import { extensionOf, widthOf } from "./scans.ts";
+import { codesArg, extensionOf, mergePins, widthOf } from "./scans.ts";
 
 export { lettersOf };
 
 // The pictures the app bundles, every card's, so it needs no network (user decisions, 2026-10-29). The `scans` source stays
-// what the printed-text ledger was read from; a picture is only shown. Each side of the scan scope and side A of every other
-// card gets one, pinned by sha256, from the first of these that has it:
+// what the printed-text ledger was read from; a picture is only shown. Each side of the scan scope, and side A of every other
+// card with its side B where the card has a side B picture (pictureTargets), gets one, pinned by sha256, from the first of these
+// that has it:
 // - JvZijp's enhanced proxies on Google Drive, the user's first choice (jvzijp.ts), except for a page of FFG's PDFs;
 // - FFG's print-and-play PDFs of the campaign, boon and burden cards, the only digital originals (InDesign, vector text over
 //   300 ppi art), rendered at 600 DPI;
 // - else the 600 DPI scan lotr.cardgame.tools hosts (u/LepcisMagna's, about 1480×2100), found through its card database;
-// - else, for a card outside the scan scope, the RingsDB picture, then the Hall of Beorn or DragnCards one;
+// - else, for a card outside the scan scope, the RingsDB picture, then the Hall of Beorn or DragnCards one (fallbackUrls);
 // - else none: a card of the scan scope keeps its scan.
 
 export const CARDGAME_TOOLS_DB = "https://lotr.cardgame.tools/lotr_lcg.db";
@@ -135,10 +137,32 @@ export function cardgameToolsFile(
   return null;
 }
 
-// A card outside the scan scope that cardgame.tools lacks: its RingsDB picture, then its Hall of Beorn or DragnCards one.
-export function fallbackUrls(card: Pick<Card, "imagesrc" | "printings">): string[] {
+// A card outside the scan scope that cardgame.tools lacks: its RingsDB picture, then its Hall of Beorn or DragnCards one. Side B has
+// only the side B picture the catalog names (back-picture.ts).
+export function fallbackUrls(card: Pick<Card, "code" | "type" | "back" | "imagesrc" | "printings">, side: ScanSide): string[] {
+  if (side === "B") {
+    const back = backPictureOf(card, new Map());
+    return back ? [back] : [];
+  }
   const others = card.printings.flatMap((printing) => printing.imageUrls ?? []);
   return [...(card.imagesrc ? [`${RINGSDB_ORIGIN}${card.imagesrc}`] : []), ...others.filter((url) => !url.includes("dragncards")), ...others.filter((url) => url.includes("dragncards"))];
+}
+
+export type PictureTarget = { code: string; side: ScanSide; scoped: boolean };
+
+// The sides this source pictures: each side of the scan scope, side A of every other card, and side B of any card with a side B picture
+// (back-picture.ts: a two-sided contract such as A Perilous Voyage, a quest stage, a DragnCards back such as Hunting the Orcs' Savage
+// Counter-attack) whose side B the scope does not read, so the card screen's Side B shows it (user report, issue #414). Such a side B takes
+// the fallback sources too (fallbackUrls). `codes`, when not empty, keeps only those cards' sides.
+export function pictureTargets(cards: ReadonlyMap<string, Card>, scoped: readonly { code: string; side: ScanSide }[], codes: readonly string[]): PictureTarget[] {
+  const scopedKeys = new Set(scoped.map((target) => `${target.code}.${target.side}`));
+  const others = [...cards.values()].flatMap((card) => [
+    ...(scopedKeys.has(`${card.code}.A`) ? [] : [{ code: card.code, side: "A" as const, scoped: false }]),
+    ...(!scopedKeys.has(`${card.code}.B`) && backPictureOf(card, new Map()) ? [{ code: card.code, side: "B" as const, scoped: false }] : []),
+  ]);
+  const all = [...scoped.map((target) => ({ code: target.code, side: target.side, scoped: true })), ...others];
+  const wanted = new Set(codes);
+  return wanted.size > 0 ? all.filter((target) => wanted.has(target.code)) : all;
 }
 
 export function cardgameTools(file: string): { rows: Map<string, CardgameToolsRow>; products: Product[] } {
@@ -238,11 +262,10 @@ export async function syncPictures(log: Log = createLog("pictures")): Promise<So
   const cards = new Map(all.filter((card) => !isNightmareCard(card)).map((card) => [card.code, card]));
   // The scan scope holds the Nightmare cards too; their pictures are the `nightmare` source's, so this source skips them.
   const nightmare = new Set(all.filter(isNightmareCard).map((card) => card.code));
-  const scoped = scanTargets()
-    .filter((target) => !nightmare.has(target.code))
-    .map((target) => ({ code: target.code, side: target.side, scoped: true }));
-  const scopedCodes = new Set(scoped.map((target) => target.code));
-  const targets = [...scoped, ...[...cards.keys()].filter((code) => !scopedCodes.has(code)).map((code) => ({ code, side: "A" as const, scoped: false }))];
+  // `--codes <code,...>` fetches only those cards' sides and keeps every other pin (as `data sync scans --codes` does), so a fix to a few
+  // cards does not download every picture again.
+  const codes = codesArg(process.argv.slice(2));
+  const targets = pictureTargets(cards, scanTargets().filter((target) => !nightmare.has(target.code)), codes);
   const tick = log.progress(targets.length, "picture");
   const kept: string[] = [];
   const from = { jvzijp: 0, pdf: 0, cardgameTools: 0, other: 0 };
@@ -276,7 +299,7 @@ export async function syncPictures(log: Log = createLog("pictures")): Promise<So
       }
       const file = cardgameToolsFile(rows, productOfPack, card, target.side);
       if (file) sources.push({ from: "cardgameTools", url: `${CARDGAME_TOOLS_IMAGES}${file}`, load: () => fetchBytes(`${CARDGAME_TOOLS_IMAGES}${file}`, 120_000, log) });
-      if (!target.scoped) for (const url of fallbackUrls(card)) sources.push({ from: "other", url, load: () => fetchBytes(url, 120_000, log) });
+      if (!target.scoped) for (const url of fallbackUrls(card, target.side)) sources.push({ from: "other", url, load: () => fetchBytes(url, 120_000, log) });
       // A page of FFG's PDFs comes before JvZijp's copy of it, a smaller render of the same page (816×1110 against 1477×2097;
       // user decision, 2026-10-29). JvZijp's stays next in line.
       if (page) sources.sort((left, right) => Number(right.from === "pdf") - Number(left.from === "pdf"));
@@ -321,6 +344,8 @@ export async function syncPictures(log: Log = createLog("pictures")): Promise<So
   if (refused.length > 0) {
     throw new Error(`Google Drive refused ${refused.length} picture download${refused.length === 1 ? "" : "s"} (its quota page, not an image), so the sync wrote no pins: run pnpm data sync pictures again after the quota resets (about a day)`);
   }
-  files.sort((left, right) => left.path.localeCompare(right.path));
-  return { id: "pictures", site: JVZIJP_SITE, pin: { kind: "sha256", value: combinedPin(files) }, fetchedAt: new Date().toISOString(), files };
+  // With `--codes`, the other cards keep their pins; a side fetched again drops its old pin, whatever its extension was.
+  const fetched = new Set(targets.map((target) => `${target.code}.${target.side}`));
+  const pins = codes.length > 0 ? mergePins([...previous].filter(([key]) => !fetched.has(key)).map(([, file]) => file), files) : files.sort((left, right) => left.path.localeCompare(right.path));
+  return { id: "pictures", site: JVZIJP_SITE, pin: { kind: "sha256", value: combinedPin(pins) }, fetchedAt: new Date().toISOString(), files: pins };
 }

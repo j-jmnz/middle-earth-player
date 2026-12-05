@@ -5964,9 +5964,9 @@
       "site": "https://drive.google.com/drive/folders/1jEy_yvRaPXGylPfilxhweQjffo9AZQsQ",
       "pin": {
         "kind": "sha256",
-        "value": "46aa37a954d3c33c4ce8277a3a9aab97bd51d1dd075d2ac2434e0a38bd7f5d19"
+        "value": "aef725bd5289d19dd8c2259d5820e8632802f4fe42b1233d92842e2a02b34ab2"
       },
-      "fetchedAt": "2026-11-27T23:06:11.912Z",
+      "fetchedAt": "2026-12-05T10:37:52.941Z",
       "files": [
         {
           "path": "pdf/core_set_campaign_cards.pdf",
@@ -13109,6 +13109,12 @@
           "bytes": 4743546
         },
         {
+          "path": "pictures/09071.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC38-72-back-Objective-Hunting_the_Orcs-The_Weather_Hills.jpg",
+          "sha256": "653795aa751ac99b57ab2f96f807319087808c1a3b99ece2eb335f8c1a954ce6",
+          "bytes": 976776
+        },
+        {
           "path": "pictures/09072.A.jpg",
           "url": "https://drive.usercontent.google.com/download?id=19App2gEsG0FyuDhSF-jKkN86svLZG3x-&export=download&confirm=t",
           "sha256": "41e8876e05708666f527c36cbdf8ac2b5777932d257ed35f98fcd58feaffaf40",
@@ -13203,6 +13209,12 @@
           "url": "https://drive.usercontent.google.com/download?id=1DfneG3TkkHQcuvTNCt01yUTj42DHXs3i&export=download&confirm=t",
           "sha256": "a1da0dfe2c43c892c7677a711a9bca22759ab521abf3c1841e441370453d22fa",
           "bytes": 4660679
+        },
+        {
+          "path": "pictures/10011.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC39-12-back-Objective-Daybreak-The_Wastes_of_Eriador.jpg",
+          "sha256": "958d764259170cb1b9e479a0b1c5c9e54233b484ebde3896e95b7857490cdb6d",
+          "bytes": 974111
         },
         {
           "path": "pictures/10012.A.jpg",
@@ -13865,6 +13877,12 @@
           "bytes": 3472474
         },
         {
+          "path": "pictures/10109.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC42-110-back-EncounterSideQuest-Quiet_the_Spirits-The_Treachery_of_Rhudaur.jpg",
+          "sha256": "be12abfce2cbff41456b1c4fca84211883e01ea34a9a1f109e9d97f536d0bd0d",
+          "bytes": 963103
+        },
+        {
           "path": "pictures/10110.A.jpg",
           "url": "https://drive.usercontent.google.com/download?id=1JUKFi_SGvI4TvfCgE-N2rfuYbIKoDIrf&export=download&confirm=t",
           "sha256": "9ad8a8dcfd56a290ce2a619ef56fad60d1dbc618e1c0ac6294f6dcbd09eb8c94",
@@ -13887,6 +13905,12 @@
           "url": "https://drive.usercontent.google.com/download?id=1JlQdqWehSj3NzBM_eVthXd0grx_XpWZv&export=download&confirm=t",
           "sha256": "2648b38bb5a9cac173c8609526ad1ff474c0af92d47bbbc1f03965ffa0f25005",
           "bytes": 3406518
+        },
+        {
+          "path": "pictures/10113.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC42-114-back-EncounterSideQuest-Decipher_Ancient_Texts-The_Treachery_of_Rhudaur.jpg",
+          "sha256": "f0e81364d8511413106b7665c8c82fcbc6b973e19c8b29d8e18cf032254e029b",
+          "bytes": 1015227
         },
         {
           "path": "pictures/10114.A.jpg",
@@ -16367,10 +16391,22 @@
           "bytes": 4968585
         },
         {
+          "path": "pictures/12098.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC51-102-back-Location-Undersea_Grotto-Twisting_Hollow-The_Drowned_Ruins.jpg",
+          "sha256": "9690da01c96bfdb9161f3622b8916c89869dfbe0c8ddc81b52e840e5fcf72880",
+          "bytes": 965525
+        },
+        {
           "path": "pictures/12099.A.jpg",
           "url": "https://drive.usercontent.google.com/download?id=1ZxvXDcs7GxcavAH-JONKlnXADMZtF-DP&export=download&confirm=t",
           "sha256": "b27bdefeece52f62dd891c1b08eeeec70d3684c8c0dffd9bb435c60c0c001bba",
           "bytes": 5125449
+        },
+        {
+          "path": "pictures/12099.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC51-102-back-Location-Cursed_Caverns-Twisting_Hollow-The_Drowned_Ruins.jpg",
+          "sha256": "9690da01c96bfdb9161f3622b8916c89869dfbe0c8ddc81b52e840e5fcf72880",
+          "bytes": 965525
         },
         {
           "path": "pictures/12100.A.jpg",
@@ -20171,6 +20207,12 @@
           "bytes": 4827647
         },
         {
+          "path": "pictures/144075.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC46-76-back-Enemy-Gollum-Gollum.jpg",
+          "sha256": "aee937fd838e2fff8f36c49b29246303d00a11bfc352d91033549847d1b725d6",
+          "bytes": 989390
+        },
+        {
           "path": "pictures/144076.A.jpg",
           "url": "https://drive.usercontent.google.com/download?id=1DqTvt8PTU8PII49CiZjLYe08gQIYCHiq&export=download&confirm=t",
           "sha256": "b9230f9d5d1cee4f8b6360d9231d5860f633944ba68fd785dc7617c737561fe1",
@@ -20985,6 +21027,12 @@
           "url": "https://drive.usercontent.google.com/download?id=1TV6YPq1-cNd806g3KnHe4zOxobhuLpLK&export=download&confirm=t",
           "sha256": "c119e6b06e496def8aa7831c9414e343f1fe735d3c6eec8fcddd17726c166201",
           "bytes": 5004249
+        },
+        {
+          "path": "pictures/146043.B.jpg",
+          "url": "https://dragncards-lotrlcg.s3.amazonaws.com/cards/English/271fa771-d678-461e-b5c6-483117059ed1.B.jpg",
+          "sha256": "252f795ffcbb23f18cc4ed339cf59137f125ac3f0984ba8d515ea5aed53ef812",
+          "bytes": 78431
         },
         {
           "path": "pictures/146044.A.jpg",
@@ -22695,6 +22743,12 @@
           "url": "https://drive.usercontent.google.com/download?id=1oxwJabPMVd7YcWe92Hf7eb5Ft1jqri1i&export=download&confirm=t",
           "sha256": "364a126f9d974d84a3dadc4b5389f17b99364c01cab14f59c200d4d2e33e4273",
           "bytes": 4763997
+        },
+        {
+          "path": "pictures/17080.B.jpg",
+          "url": "https://dragncards-lotrlcg.s3.amazonaws.com/cards/English/05738935-2cd4-4ce3-a977-9e4f59689a32.B.jpg",
+          "sha256": "2728f421a8efd3194c6da98005a4b65166c120d83af8498c2b0da02a2ac7d41f",
+          "bytes": 53340
         },
         {
           "path": "pictures/17081.A.jpg",
@@ -25151,10 +25205,22 @@
           "bytes": 977746
         },
         {
+          "path": "pictures/20095.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC73-95-back-Quest-After_the_Raid-A-The_Oath.jpg",
+          "sha256": "a896adac5bb4bc1f78bd3d1d03a7cfdf03763795b83f7fd9fce9bce6e3bb2cb6",
+          "bytes": 979450
+        },
+        {
           "path": "pictures/20096.A.jpg",
           "url": "https://images.cardgame.tools/lotr/MEC73-96-front-Quest-Mirkwood_Forest-A-The_Oath.jpg",
           "sha256": "51af9b85de6cd7801be01b8defbdcf8ac2f5ed1f4697e8a0db27863f50f725f3",
           "bytes": 953627
+        },
+        {
+          "path": "pictures/20096.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC73-96-back-Quest-Mirkwood_Forest-A-The_Oath.jpg",
+          "sha256": "cd879cb079e0e252ad60cc51fe43ecb0dc758205ef66c757d2edc5da3d1de261",
+          "bytes": 968229
         },
         {
           "path": "pictures/20097.A.jpg",
@@ -25163,10 +25229,22 @@
           "bytes": 964417
         },
         {
+          "path": "pictures/20097.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC73-97-back-Quest-The_Rearguard-A-The_Oath.jpg",
+          "sha256": "1f3b012dfecae3870be53fd4388a2e2fed849a7909c91579fa20183ebb0d748a",
+          "bytes": 961913
+        },
+        {
           "path": "pictures/20098.A.jpg",
           "url": "https://images.cardgame.tools/lotr/MEC73-98-front-Quest-The_Dark_of_Nibin_Dum-A-The_Caves_of_Nibin_Dum.jpg",
           "sha256": "41dd4c4163c18d34e399d462f5e18e96902c97e5044bd489e35ef9250af6d40e",
           "bytes": 942658
+        },
+        {
+          "path": "pictures/20098.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC73-98-back-Quest-The_Dark_of_Nibin_Dum-A-The_Caves_of_Nibin_Dum.jpg",
+          "sha256": "11f80fe65b3986e526c21d0642f95579bfa99d79027d4ba35170f6829f25c0ab",
+          "bytes": 929138
         },
         {
           "path": "pictures/20099.A.jpg",
@@ -25175,16 +25253,34 @@
           "bytes": 963721
         },
         {
+          "path": "pictures/20099.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC73-99-back-Quest-Surprise_Attack-A-The_Caves_of_Nibin_Dum.jpg",
+          "sha256": "ae4b6f9ee7d25a09c8e67dd76f74cc664960a346022d9d79d54cafced40c02fb",
+          "bytes": 978241
+        },
+        {
           "path": "pictures/20100.A.jpg",
           "url": "https://images.cardgame.tools/lotr/MEC73-100-front-Quest-The_Chasm-A-The_Caves_of_Nibin_Dum.jpg",
           "sha256": "90918128a376d860aaaaf1c0661c7bbb7d7fd64456008c2c8ceae4256489e965",
           "bytes": 999436
         },
         {
+          "path": "pictures/20100.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC73-100-back-Quest-The_Chasm-A-The_Caves_of_Nibin_Dum.jpg",
+          "sha256": "f6c467a10a3982be3729ee5af29c6e656f03d9aa69f79e859cc2ba6b3b9cfa08",
+          "bytes": 977673
+        },
+        {
           "path": "pictures/20101.A.jpg",
           "url": "https://images.cardgame.tools/lotr/MEC73-101-front-Quest-Oathkeepers-A-The_Caves_of_Nibin_Dum.jpg",
           "sha256": "61f753d3ecc2ad88f78393d07ac1d3815ececb28072fd56c3ec37430c7c8e22f",
           "bytes": 960499
+        },
+        {
+          "path": "pictures/20101.B.jpg",
+          "url": "https://images.cardgame.tools/lotr/MEC73-101-back-Quest-Oathkeepers-A-The_Caves_of_Nibin_Dum.jpg",
+          "sha256": "cf2c0e236777b6a33a91d964f1dee5043eb0588e64684bcba8fe8109828e0a19",
+          "bytes": 950967
         },
         {
           "path": "pictures/21001.A.jpg",
@@ -27189,6 +27285,12 @@
           "url": "https://drive.usercontent.google.com/download?id=1twP9Mb70vZC6PCn_5DUXzj2QgimWrCed&export=download&confirm=t",
           "sha256": "03d24c38fd49c05af99e74f527c324b2dbe849adf8443325a77f836033310068",
           "bytes": 3521702
+        },
+        {
+          "path": "pictures/40047.B.jpg",
+          "url": "https://drive.usercontent.google.com/download?id=1tpEHltFogPA2FCmQoySQFB4grZ-HEQCM&export=download&confirm=t",
+          "sha256": "41081aa0162748ac1309cd152677d66860952b6cbece104ab8eb0124486c0e62",
+          "bytes": 3621588
         },
         {
           "path": "pictures/41001.A.jpg",
