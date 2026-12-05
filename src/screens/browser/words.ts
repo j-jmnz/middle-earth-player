@@ -16,7 +16,7 @@ export const INSTALL_STEPS: readonly string[] = [
 export function installWarning(safari: boolean): string {
   return `${safari ? "Safari" : "This browser"} deletes the games you play in this tab after a week away. The app on your Home Screen does not have the games you play in this tab.`;
 }
-export const INSTALL_CONTINUE = "To continue them in the app, use Back up saves in Settings here, then Restore in the app.";
+export const INSTALL_CONTINUE = "To continue them in the app, use Back up in Settings, Saves here, then Restore in the app.";
 export const NOT_NOW = "Not now";
 
 // --- Settings, Saves: where the steps and the Install button are found again ---
@@ -53,7 +53,7 @@ export const ANDROID_ROW_ACTION = "Download";
 // --- The backup line of the Saves page ---
 export const NO_BACKUP = "No backup yet";
 
-/** The Saves page's line about the last backup: the day and the time, or "No backup yet". */
+/** The line about the last backup: on the Saves page the day and the time, under Saves on the first page of Settings the day, or "No backup yet". */
 export function backupLine(at: number | null, format: (at: number) => string): string {
   return at === null ? NO_BACKUP : `Last backup: ${format(at)}`;
 }
@@ -61,6 +61,11 @@ export function backupLine(at: number | null, format: (at: number) => string): s
 /** The day and the time as this browser's own locale writes them. */
 export function localTime(at: number): string {
   return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(at));
+}
+
+/** The day alone ("2 December"), for the line under Saves on the first page of Settings. */
+export function localDay(at: number): string {
+  return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "long" }).format(new Date(at));
 }
 
 // --- The screens that replace the app ---

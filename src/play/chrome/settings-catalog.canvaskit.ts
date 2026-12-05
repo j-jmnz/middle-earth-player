@@ -46,7 +46,7 @@ export function searchSettings(query: string, platform: SettingsPlatform): Searc
   return fullScreenSearched(query) ? withPage(withSaves, "look") : withSaves;
 }
 
-// The web app's Saves page holds the install row, the backup and the pictures: a query made of the words that name them (play/chrome/web/saves-words.ts) finds it, after the settings.
+// The web app's Saves page holds the install row beside the backup: a query made of the words that name it (play/chrome/web/saves-words.ts) finds the page, after the settings.
 function withPageWords(query: string, hits: SearchHit[], id: "saves", pageWords: string): SearchHit[] {
   const asked = query.toLowerCase().split(/\s+/).filter(Boolean);
   return asked.length > 0 && asked.every((word) => pageWords.includes(word)) ? withPage(hits, id) : hits;

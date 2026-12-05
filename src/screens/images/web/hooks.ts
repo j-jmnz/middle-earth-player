@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { useStore } from "zustand";
 
 import { scenarioPictureCodes } from "./codes";
-import { campaignKeys, countHeld, entryKeys, everythingKeys, hasPicture, heldBytes, sizeOfKeys } from "./controller";
+import { campaignKeys, countHeld, entryKeys, everythingKeys, hasPicture, sizeOfKeys } from "./controller";
 import { heldKeys, isOnline, subscribeVersion } from "./here";
 import { offlineBriefingLine, setupWords, statusWords, type Progress } from "./plan";
 import { picturesStore, type Entry, type PicturePrefs } from "./state";
@@ -87,41 +87,6 @@ export function useEverything(): Everything {
   const held = useSyncExternalStore(subscribeVersion, read, () => 0);
   const bytes = useMemo(() => sizeOfKeys(keys), [keys]);
   return { progress: progressFrom(keys.length, held), bytes, listed };
-}
-
-export type StorageRow = { id: string; held: number; total: number; bytes: number };
-
-// One string for the rows: a snapshot a store can compare, read back by `parseRows`.
-function rowsSignature(campaigns: readonly string[], entries: readonly Entry[]): string {
-  const lines: string[] = [];
-  const row = (id: string, keys: readonly string[]) => {
-    const mine = keys.filter((key) => countHeld([key]) === 1);
-    lines.push(`${id}\t${mine.length}\t${keys.length}\t${sizeOfKeys(mine)}`);
-  };
-  for (const id of campaigns) {
-    // Every campaign is a row, one nothing of was asked for too (the page says "Not downloaded yet." and offers Download).
-    row(id, campaignKeys(id));
-  }
-  const decks = entries.filter((entry) => entry.id.startsWith("deck:"));
-  if (decks.length > 0) row("decks", [...new Set(decks.flatMap(entryKeys))]);
-  lines.push(`all\t0\t0\t${heldBytes()}`);
-  return lines.join("\n");
-}
-
-export function parseRows(signature: string): { rows: StorageRow[]; decks: StorageRow | null; all: number } {
-  const parsed = signature.split("\n").map((line) => {
-    const [id = "", held = "0", total = "0", bytes = "0"] = line.split("\t");
-    return { id, held: Number(held), total: Number(total), bytes: Number(bytes) };
-  });
-  return { rows: parsed.filter((row) => row.id !== "decks" && row.id !== "all"), decks: parsed.find((row) => row.id === "decks") ?? null, all: parsed.find((row) => row.id === "all")?.bytes ?? 0 };
-}
-
-/** The rows of the Pictures page: every campaign, the decks when a deck is kept, and the whole cache. */
-export function useStorageRows(campaigns: readonly string[]): { rows: StorageRow[]; decks: StorageRow | null; all: number } {
-  const prefs = usePicturePrefs();
-  const read = useCallback(() => rowsSignature(campaigns, prefs.entries), [campaigns, prefs.entries]);
-  const signature = useSyncExternalStore(subscribeVersion, read, () => "all\t0\t0\t0");
-  return useMemo(() => parseRows(signature), [signature]);
 }
 
 /** The briefing's line when the page is offline: how many of the scenario's cards will be drawn as text. Empty online, and when every picture is here. */

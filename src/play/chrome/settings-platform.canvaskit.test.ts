@@ -50,6 +50,12 @@ describe("the web app by its main pointer", () => {
     expect((await load(false, true)).SETTINGS_PLATFORM.computer).toBe(true);
   });
 
+  it("shows Storage in the web app's build only, where the files are downloaded", async () => {
+    expect((await load(true, false)).SETTINGS_PLATFORM.storage).toBe(true);
+    expect((await load(true, true)).SETTINGS_PLATFORM.storage).toBe(true);
+    expect((await load(false, false)).SETTINGS_PLATFORM.storage).toBe(false);
+  });
+
   it("is not a computer on a touch screen: Save battery and the battery clause stay", async () => {
     const touch = await load(true, true);
     expect(touch.SETTINGS_PLATFORM.computer).toBe(false);

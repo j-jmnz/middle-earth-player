@@ -1,7 +1,7 @@
 // A category's page of Settings on the web and the desktop: the phone's page.tsx (metro.config.js serves this file in its place on the web platform only, and it imports
 // the phone's by its own name), with these additions: at the foot of Look, Full screen in the desktop app (web/full-screen-row.tsx) and the Fit the table
 // to the window row (src/ui/web/table-fit.ts, kept in the desktop settings, src/ui/web/key-prefs.ts) on every web client, and a Keyboard section at the foot of Playing, unless the web app's main pointer is a finger: Keyboard shortcuts, Key labels and the list of the table's keys (play/chrome/web/shortcut-list.tsx;
-// docs/design-system-table.md, Pointer and keys). The phone has no keys to set (web/page-extras.ts says which category gets which).
+// docs/design-system-table.md, Pointer and keys). The phone has no keys to set (web/page-extras.ts says which category gets which). Storage, which only the web app's build lists, is its own page (web/storage-page.tsx).
 import type { ComponentProps } from "react";
 import { View } from "react-native";
 import { useStore } from "zustand";
@@ -15,6 +15,7 @@ import { useUiScale } from "../../ui/ui-scale";
 import { CategoryPage as PhoneCategoryPage } from "./page.tsx";
 import { FULL_SCREEN, FullScreenRow } from "./web/full-screen-row";
 import { pageExtra } from "./web/page-extras";
+import { StoragePage } from "./web/storage-page";
 
 export const SHORTCUTS_LINE = "Space presses the main button. 1 to 9 press the other buttons. The arrows and Enter play from the hand. Z undoes and ? shows the list. When off, only Escape and Ctrl+Z or Cmd+Z work.";
 export const FIT_LINE = "Draws the table larger in a big window and keeps it in one block in the middle. Off draws it across the whole window at the Text size.";
@@ -51,6 +52,7 @@ function FitRow() {
 export function CategoryPage(props: ComponentProps<typeof PhoneCategoryPage>) {
   // A phone or a tablet has no keys to set (SETTINGS_PLATFORM.computer follows the main pointer in the web app), and has the fit row all the same.
   const extra = pageExtra(props.id, SETTINGS_PLATFORM.computer);
+  if (props.id === "storage") return SETTINGS_PLATFORM.storage ? <StoragePage /> : null;
   if (extra === null) return <PhoneCategoryPage {...props} />;
   return (
     <View>

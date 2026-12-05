@@ -26,17 +26,18 @@ const scanCount = async (page: Page): Promise<number> => (await scanUrls(page)).
 const scanSources = (page: Page, scope: string): Promise<string[]> =>
   page.evaluate(([id, folder]) => [...document.querySelectorAll(`[data-testid="${id}"] img`)].map((image) => (image as HTMLImageElement).src).filter((src) => new URL(src).pathname.startsWith(folder as string)), [scope, SCANS]);
 
-/** How many pictures a Pictures row says the device holds ("7 of 206 pictures"), 0 for "Not downloaded yet.", null for a row that is whole ("Ready offline") or missing. */
+/** The megabytes a Storage row says the device holds ("7 of 52 MB"), 0 for a row with nothing here ("52 MB to download"), null for a row that is whole ("Ready offline") or missing. */
 async function heldOn(page: Page, id: string): Promise<number | null> {
-  const row = await text(page, `pictures-row-${id}`);
-  if (row.includes("Not downloaded yet.")) return 0;
-  const said = /(\d+) of \d+ pictures/.exec(row);
+  if ((await page.locator(`[data-testid="pictures-size-${id}"]`).count()) === 0) return null;
+  const size = await text(page, `pictures-size-${id}`);
+  if (size.endsWith("to download")) return 0;
+  const said = /^(\d+) of \d+ MB/.exec(size);
   return said ? Number(said[1]) : null;
 }
 
 const waitHeld = (page: Page, id: string, least: number): Promise<unknown> =>
   page.waitForFunction(([row, count]) => {
-    const said = /(\d+) of \d+ pictures/.exec((document.querySelector(`[data-testid="pictures-row-${row}"]`) as HTMLElement | null)?.innerText ?? "");
+    const said = /^(\d+) of \d+ MB/.exec((document.querySelector(`[data-testid="pictures-size-${row}"]`) as HTMLElement | null)?.innerText ?? "");
     return said !== null && Number(said[1]) >= (count as number);
   }, [id, least], { timeout: 30_000 });
 
@@ -85,19 +86,21 @@ export async function pictures(run: Run, dir: string | null): Promise<string> {
   return `drawn as text offline (${line}); the queue kept ${kept} pictures with no reload, and the card shows its picture offline; ${settledFirst}; ${settledSecond}`;
 }
 
-// Remove deletes the pictures of the campaign it names while the queue is still working, keeps the pictures of another kept group, and touches no save. The Pictures rows count what each
-// group holds, from the cache itself, so the check reads them before and after and compares them with the cache.
+// Remove deletes the pictures of the campaign it names while the queue is still working, keeps the pictures of another kept group, and touches no save. The Storage rows say what each
+// group holds in megabytes, from the cache itself, so the check reads them before and after and counts the cache's pictures beside them.
 export async function removePictures(run: Run, dir: string | null): Promise<string> {
   const { page, base } = run;
   assertBundled(dir);
-  await open(page, base, "/settings/saves", "app-settings-pictures");
+  await open(page, base, "/settings/storage", "app-settings-storage");
   await page.waitForSelector(`[data-testid="pictures-row-${CAMPAIGN}"]`, { timeout: 10_000 });
-  // The briefing check left the campaign's queue running with some pictures kept. A second group gets a few pictures and is stopped, so what it holds stays put while Remove runs.
+  // The briefing check left the campaign's queue running with some pictures kept. A second group gets a megabyte of pictures and is paused, so what it holds stays put while Remove runs.
   await waitHeld(page, CAMPAIGN, 1);
   await page.locator(`[data-testid="pictures-start-${OTHER}"]`).click();
-  await waitHeld(page, OTHER, 3);
+  await waitHeld(page, OTHER, 1);
   await page.locator(`[data-testid="pictures-stop-${OTHER}"]`).click();
+  // Paused, the row's button is Resume, which starts it again.
   await page.waitForSelector(`[data-testid="pictures-start-${OTHER}"]`, { timeout: 10_000 });
+  assert((await text(page, `pictures-state-${OTHER}`)) === "Paused", `the paused group says "${await text(page, `pictures-state-${OTHER}`)}"`);
   // A fetch of that group already on the way may still land: its count is final when two reads agree.
   let kept = (await heldOn(page, OTHER)) ?? -1;
   for (let again = -1; kept !== again; kept = (await heldOn(page, OTHER)) ?? -1) {
@@ -105,12 +108,15 @@ export async function removePictures(run: Run, dir: string | null): Promise<stri
     await page.waitForTimeout(500);
   }
   const removed = await heldOn(page, CAMPAIGN);
-  assert(removed !== null && removed > 0, `the campaign to remove holds ${removed} pictures`);
+  assert(removed !== null && removed > 0, `the campaign to remove holds ${removed} MB`);
   assert(kept > 0, "the group to keep holds no picture");
   const before = new Set(await scanUrls(page));
   await page.locator(`[data-testid="pictures-remove-${CAMPAIGN}"]`).click();
+  const asked = await text(page, `pictures-ask-${CAMPAIGN}`);
+  assert(/^Remove the pictures of .+\? This frees (\d+ MB|Under 1 MB|\d+\.\d GB)\. Your games and decks stay\./.test(asked), `the Remove question says "${asked}"`);
   await page.locator(`[data-testid="pictures-confirm-${CAMPAIGN}"]`).click();
-  await page.waitForFunction((row) => ((document.querySelector(`[data-testid="pictures-row-${row}"]`) as HTMLElement | null)?.innerText ?? "").includes("Not downloaded yet."), CAMPAIGN, { timeout: 20_000 });
+  await page.waitForFunction((row) => ((document.querySelector(`[data-testid="pictures-size-${row}"]`) as HTMLElement | null)?.innerText ?? "").endsWith("to download"), CAMPAIGN, { timeout: 20_000 });
+  assert((await text(page, `pictures-state-${CAMPAIGN}`)) === "Not downloaded", `the removed campaign says "${await text(page, `pictures-state-${CAMPAIGN}`)}"`);
   // The queue has nothing left (the other group is stopped, the removed one is gone): the cache is final when two counts agree. A picture of the removed group that came back would show here.
   let after = await scanCount(page);
   for (let last = -1; after !== last; after = await scanCount(page)) {
@@ -118,11 +124,12 @@ export async function removePictures(run: Run, dir: string | null): Promise<stri
     await page.waitForTimeout(700);
   }
   assert((await heldOn(page, CAMPAIGN)) === 0, "a picture of the removed campaign came back");
-  assert((await heldOn(page, OTHER)) === kept, `the pictures of the other group went from ${kept} to ${await heldOn(page, OTHER)}`);
+  assert((await heldOn(page, OTHER)) === kept, `the pictures of the other group went from ${kept} MB to ${await heldOn(page, OTHER)} MB`);
   // Other screens ask for pictures of their own (a scene, a card in view), so the cache may hold more than the two groups; what Remove must do is take the campaign's out of it.
   const left = new Set(await scanUrls(page));
   const gone = [...before].filter((url) => !left.has(url)).length;
-  assert(gone >= removed, `the campaign held ${removed} pictures and Remove took ${gone} out of the cache`);
+  // A megabyte is at least one picture: a row that held megabytes and a cache that lost no picture do not agree.
+  assert(gone >= removed, `the campaign held ${removed} MB and Remove took ${gone} pictures out of the cache`);
   await open(page, base, `/path/${SAVE}`, "campaign-path");
-  return `Remove took ${gone} pictures out of the cache (the campaign held ${removed}), and the ${kept} of the other group stayed; the save is still there`;
+  return `Remove took ${gone} pictures out of the cache (the campaign held ${removed} MB), and the ${kept} MB of the other group stayed; the save is still there`;
 }

@@ -9,7 +9,7 @@ import type { SettingsPlatform } from "./settings-catalog.ts";
 // The lines that name the phone's own setting follow the platform (settings-catalog.test.ts).
 vi.mock("react-native", () => ({ Platform: { OS: "ios", select: (choices: { ios?: string; default?: string }) => choices.ios ?? choices.default } }));
 
-const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: true, computer: true, sounds: false, music: false };
+const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: true, storage: false, computer: true, sounds: false, music: false };
 
 describe("the settings search on the web", () => {
   afterEach(() => {
@@ -37,13 +37,24 @@ describe("the settings search on the web", () => {
     vi.unstubAllGlobals();
   });
 
-  it("finds the Saves page by the pictures, install and storage words in the web app only", () => {
+  it("finds the Saves page by the install words in the web app only, and by its backup words everywhere", () => {
     const saves = { kind: "category", id: "saves" };
-    expect(searchSettings("storage", COMPUTER)).toEqual([]);
-    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
-    for (const query of ["pictures", "download", "offline", "storage", "install", "home screen", "Home Screen"]) expect(searchSettings(query, COMPUTER), query).toContainEqual(saves);
+    expect(searchSettings("install", COMPUTER)).toEqual([]);
     expect(searchSettings("backup", COMPUTER)).toContainEqual(saves);
-    expect(searchSettings("pictures fog", COMPUTER)).not.toContainEqual(saves);
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+    for (const query of ["install", "home screen", "Home Screen", "backup", "restore"]) expect(searchSettings(query, COMPUTER), query).toContainEqual(saves);
+    for (const query of ["pictures", "download", "offline", "storage", "install fog"]) expect(searchSettings(query, COMPUTER), query).not.toContainEqual(saves);
+  });
+
+  it("finds Storage by the download words where the platform shows it, and never Saves by them", () => {
+    const storage = { kind: "category", id: "storage" };
+    const webApp: SettingsPlatform = { ...COMPUTER, storage: true };
+    for (const query of ["pictures", "download", "offline", "storage", "music", "booklets", "space"]) {
+      expect(searchSettings(query, webApp), query).toContainEqual(storage);
+      expect(searchSettings(query, COMPUTER), query).not.toContainEqual(storage);
+    }
+    expect(searchSettings("backup", webApp)).not.toContainEqual(storage);
+    expect(searchSettings("pictures", webApp)).not.toContainEqual({ kind: "category", id: "saves" });
   });
 
   it("finds Appearance by the full screen words in the desktop app only", () => {

@@ -5,8 +5,8 @@ import { DEFAULT_SETTINGS, restoreDefaults } from "../../ui/table-settings.ts";
 // The lines that name the phone's own setting follow the platform; the tests read the iOS one.
 vi.mock("react-native", () => ({ Platform: { OS: "ios", select: (choices: { ios?: string; default?: string }) => choices.ios ?? choices.default } }));
 
-const PHONE: SettingsPlatform = { haptics: true, tableList: true, saves: true, computer: false, sounds: true, music: true };
-const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: true, computer: true, sounds: false, music: false };
+const PHONE: SettingsPlatform = { haptics: true, tableList: true, saves: true, storage: false, computer: false, sounds: true, music: true };
+const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: true, storage: false, computer: true, sounds: false, music: false };
 const ids = (query: string, platform = PHONE) => searchSettings(query, platform).map((hit) => `${hit.kind}:${hit.id}`);
 
 describe("the categories", () => {
@@ -23,6 +23,15 @@ describe("the categories", () => {
   it("keep Performance to the two settings that ease the device, and Keep screen on in Gameplay", () => {
     expect(CATEGORIES.find((each) => each.id === "performance")?.rows).toEqual(["quality", "fog"]);
     expect(homeOf("awake")).toBe("playing");
+  });
+
+  it("show Storage after Saves, only where the app downloads its files", () => {
+    expect(categoriesFor(PHONE).map((each) => each.id)).not.toContain("storage");
+    expect(categoriesFor(COMPUTER).map((each) => each.id)).not.toContain("storage");
+    const ids = categoriesFor({ ...COMPUTER, storage: true }).map((each) => each.id);
+    expect(ids.slice(ids.indexOf("saves"), ids.indexOf("saves") + 3)).toEqual(["saves", "storage", "about"]);
+    expect(searchSettings("pictures download", { ...COMPUTER, storage: true })).toContainEqual({ kind: "category", id: "storage" });
+    expect(searchSettings("booklets", PHONE)).toEqual([]);
   });
 
   it("show Saves where the app backs up its saves, which every client does, and Vibration only on a phone", () => {

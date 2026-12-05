@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bytesOf, keysOfCode, keysOfCodes, missingOf, offlineBriefingLine, progressOf, removableKeys, roomFor, ROOM_MARGIN, scenarioCodes, setupWords, sizeWords, statusWords } from "./plan";
+import { BOOKLETS_GROUP, bytesOf, campaignGroup, deckGroup, groupKind, groupName, MUSIC_GROUP, keysOfCode, keysOfCodes, missingOf, offlineBriefingLine, progressOf, removableKeys, roomFor, ROOM_MARGIN, scenarioCodes, setupWords, sizeWords, statusWords } from "./plan";
 
 const MAP = new Set(["a", "a.B", "a.scene", "b", "c"]);
 const has = (key: string) => MAP.has(key);
@@ -19,6 +19,17 @@ describe("what a scenario, a campaign and a deck fetch", () => {
   it("reads a scenario's stages, campaign card, encounter cards with their backs and Nightmare cards", () => {
     const codes = scenarioCodes({ stages: ["s1", "s2"], campaignCard: "cc", cards: [{ code: "e1", back: "e1b" }, { code: "e2" }], nightmare: { cards: [{ code: "n1" }], questCards: ["q1"] } });
     expect(codes).toEqual(["s1", "s2", "cc", "e1", "e1b", "e2", "n1", "q1"]);
+  });
+});
+
+describe("the groups", () => {
+  it("names a campaign's and a deck's by id, and the music's and the booklets' by their kind", () => {
+    expect(groupKind(campaignGroup("c"))).toBe("campaign");
+    expect(groupKind(deckGroup("7"))).toBe("deck");
+    expect(groupName(deckGroup("7"))).toBe("7");
+    expect(groupKind(MUSIC_GROUP)).toBe("music");
+    expect(groupKind(BOOKLETS_GROUP)).toBe("booklets");
+    expect(groupKind("musical")).toBeNull();
   });
 });
 

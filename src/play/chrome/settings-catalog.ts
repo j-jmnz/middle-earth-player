@@ -32,11 +32,12 @@ export type SettingId =
   | "checkUpdates"
   | "debugTools";
 
-export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibility" | "performance" | "saves" | "about";
+export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibility" | "performance" | "saves" | "storage" | "about";
 
 // What a platform draws: the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
-// music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is the web's and the desktop's (settings-platform.ts).
-export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; computer: boolean; sounds: boolean; music: boolean };
+// music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is where the app backs up its own saves; Storage is where the app downloads its
+// files, the web app (settings-platform.ts).
+export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean };
 
 // The name of each setting and what the search reads besides its detail: the words a player may type for it.
 export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
@@ -141,6 +142,7 @@ export const CATEGORIES: readonly Category[] = [
   { id: "accessibility", title: "Accessibility", note: ACCESSIBILITY_LINE, rows: ["tableList", "scale", "contrast", "reduceMotion", "confirmTime"], words: "a11y access" },
   { id: "performance", title: "Performance", note: PERFORMANCE_LINE, rows: ["quality", "fog"], words: "battery speed slow lag stutter hot" },
   { id: "saves", title: "Saves", rows: [], words: "backup back up restore export import file" },
+  { id: "storage", title: "Storage", rows: [], words: "pictures download offline storage music booklets space" },
   { id: "about", title: "About", rows: ["checkUpdates", "debugTools"], words: "version update privacy support credits licence license restore defaults reset" },
 ];
 
@@ -183,9 +185,9 @@ export function shown(id: SettingId, platform: SettingsPlatform): boolean {
   return true;
 }
 
-/** The categories the platform shows: Saves only where the app backs up its own saves, Sound only in a bundle with sounds or music. */
+/** The categories the platform shows: Saves only where the app backs up its own saves, Storage only where it downloads its files, Sound only in a bundle with sounds or music. */
 export function categoriesFor(platform: SettingsPlatform): readonly Category[] {
-  return CATEGORIES.filter((each) => (each.id !== "saves" || platform.saves) && (each.id !== "sound" || platform.sounds || platform.music));
+  return CATEGORIES.filter((each) => (each.id !== "saves" || platform.saves) && (each.id !== "storage" || platform.storage) && (each.id !== "sound" || platform.sounds || platform.music));
 }
 
 /** The rows of a category, or of the panel, that the platform draws. */
@@ -231,6 +233,8 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
       return `${QUALITY_WORDS[settings.cardQuality]} quality · Fog ${onOff(settings.fogDrift)}`;
     case "saves":
       return "Back up and restore";
+    case "storage":
+      return "Card pictures, music and booklets";
     case "about":
       return "Version, updates, credits";
   }

@@ -112,8 +112,8 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     from: "export function CategoryList(",
     to: "  );\n}\n",
     edits: [
-      ["  return (\n    <View testID=\"app-settings-categories\">", "  const steps = useStepsNeeded();\n  const prompt = useInstallPrompt();\n  const installShows = steps || prompt !== null;\n  return (\n    <View testID=\"app-settings-categories\">"],
-      ["detail={category.id === \"about\" ? aboutLine : categorySummary(category.id, settings, SETTINGS_PLATFORM)}", "detail={category.id === \"about\" ? aboutLine : category.id === \"saves\" && webAppBuild() ? savesSummary(installShows) : categorySummary(category.id, settings, SETTINGS_PLATFORM)}"],
+      ["  return (\n    <View testID=\"app-settings-categories\">", "  const backedUpAt = useBackedUpAt();\n  return (\n    <View testID=\"app-settings-categories\">"],
+      ["detail={category.id === \"about\" ? aboutLine : categorySummary(category.id, settings, SETTINGS_PLATFORM)}", "detail={category.id === \"about\" ? aboutLine : category.id === \"saves\" && webAppBuild() ? backupLine(backedUpAt, localDay) : categorySummary(category.id, settings, SETTINGS_PLATFORM)}"],
     ],
   },
   {
