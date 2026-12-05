@@ -51,6 +51,21 @@ export function armedRoom(lines: number, dense = false, scale = 1, text = 1): nu
 // The line above the buttons in a moment with one legal answer.
 export const ONLY = "The only choice now: one tap sends it";
 
+/**
+ * The dock with each button that is not the primary naming itself in its armed line when the primary sends on its first press ("Tap Pass again: pass without it"),
+ * so a player who reads "again" does not press the filled button that is not armed (a lone Response picked: Use). The room (`dockArmedLines`) then holds the longer words.
+ */
+export function nameArmed(dock: Dock): Dock {
+  const { primary } = dock;
+  if (primary == null || primary.arm) return dock;
+  const named = (button: DockButton): DockButton => {
+    if (!button.arm) return button;
+    const said = button.armed;
+    return { ...button, armed: said?.startsWith(LEAD) ? `Tap ${button.label} again: ${said.slice(LEAD.length)}` : (said ?? `Tap ${button.label} again`) };
+  };
+  return { ...dock, secondary: dock.secondary.map(named) };
+}
+
 /** What an armed button's line says: its caution or "Tap again: <label>", the lead-in dropped on a dense dock when that saves a line. */
 export function armedSaid(button: DockButton, dense: boolean, chars: number = CHARS_PER_LINE): string {
   return armedWords(button.armed ?? `${LEAD}${button.label}`, dense, chars);
@@ -77,13 +92,14 @@ export function armedWords(text: string, dense: boolean, chars: number = CHARS_P
 }
 
 // How long an armed button waits for its second tap, by the Confirm time setting (table-settings.ts): Standard is 3 s, 10 s while a screen
-// reader speaks; Long is 10 s; No limit waits until another button, a new pick or a new moment puts it back. A timer, not a motion token.
+// reader speaks; Long is 10 s; No limit waits until another button, a new pick or a new moment puts it back; One press sends the plain answers
+// at once (one-press.ts) and gives the rest, which name a loss, no limit. A timer, not a motion token.
 export const ARM_MS = 3000;
 export const ARM_LONG_MS = 10000;
 
 /** The armed wait in milliseconds, or null for no limit. */
 export function armMs(option: ConfirmTimeOption, reader: boolean): number | null {
-  if (option === "none") return null;
+  if (option === "none" || option === "once") return null;
   if (option === "long") return ARM_LONG_MS;
   return reader ? ARM_LONG_MS : ARM_MS;
 }
