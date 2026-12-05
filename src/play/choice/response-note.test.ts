@@ -5,6 +5,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { legalIntents } from "../../rules/engine/reduce.ts";
 import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { begin, buildTable, idsOf, send } from "../../../test/harness/scene.ts";
+import { loadPrinted } from "../../../test/harness/catalog.ts";
+import { play, playerTableFor, sendUnledgered } from "../../../test/harness/player-table.ts";
+import { definePrinted } from "../../rules/core/printed.ts";
+import { EFFECTS } from "../../effects/index.ts";
 
 import type { SheetNames } from "./sheet-types.ts";
 import { sheetFor } from "./sheets.ts";
@@ -50,5 +54,24 @@ describe("the lone Response of a window", () => {
     const { sheet } = sheetAfterCommit(["01001", "01002"]);
     if (sheet?.kind !== "trigger") throw new Error("expected a trigger sheet");
     expect(sheet.preselect).toBeUndefined();
+  });
+});
+
+// Dwarf Pipe (17007:A:2) is offered right after each card one effect discards from the deck, one window a card (ALeP 3.296;
+// docs/scenarios/haradrim/the-mumakil.md, Readings): the window names the other card, whose window comes next.
+describe("the response window of one card discarded among several", () => {
+  it("names the other cards discarded whose window offers the Response next", async () => {
+    const cards = new Map([...base.cards, ...(await loadPrinted(["17007", "06116"]))]);
+    cards.set("dwarf-hero", definePrinted({ code: "dwarf-hero", name: "Dwarf Hero", type: "hero", sphere: "spirit", threat: 9, willpower: 1, attack: 1, defense: 1, health: 4, traits: ["Dwarf"], isUnique: true }));
+    const tab = playerTableFor(() => ({ ...base, cards }))(EFFECTS, { heroes: [{ code: "dwarf-hero", seat: 0 }], attached: [{ code: "17007", host: "dwarf-hero" }], hand: [{ code: "06116", seat: 0 }], playerDeck: [{ code: "card", seat: 0 }, { code: "ally", seat: 0 }, { code: "ally", seat: 0 }] });
+    const [first, second] = tab.state.seats[0]?.deck ?? [];
+    let run = play(begin(tab.state), tab, idsOf(tab, "06116"));
+    const note = (state: typeof run.state) => {
+      const sheet = sheetFor(state, tab.ctx, legalIntents(state, tab.ctx), names);
+      return sheet?.kind === "trigger" ? [sheet.title, sheet.note] : [];
+    };
+    expect(note(run.state)).toEqual([second, `A Response may be used now, or passed. Passing keeps it for the other card discarded: ${first}.`]);
+    run = sendUnledgered(run, { type: "Pass" }, tab.ctx);
+    expect(note(run.state)).toEqual([first, "A Response may be used now, or passed."]);
   });
 });

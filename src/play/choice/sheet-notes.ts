@@ -33,6 +33,21 @@ export function answeredCard(event: GameEvent, offers: readonly ResponseOffer[],
   return cards.size === 1 ? ([...cards][0] ?? null) : null;
 }
 
+// The other cards one effect discarded from the same deck, each with its own response window waiting under this one: a Response
+// such as Dwarf Pipe is triggered right after the card it is for, one card at a time (docs/scenarios/haradrim/the-mumakil.md,
+// Readings), so passing keeps it for one of them. Only the windows that offer one of the listed Responses again are named.
+function discardedNext(game: ScenarioState, names: SheetNames, event: GameEvent | null, listed: readonly TriggerOption[]): string[] {
+  if (event?.trigger !== "discardedFromDeck") return [];
+  const cards: string[] = [];
+  for (let index = game.stack.length - 2; index >= 0; index -= 1) {
+    const data = game.stack[index]?.data;
+    if (data?.kind !== "responses" || data.event.trigger !== "discardedFromDeck" || data.event.seat !== event.seat) break;
+    const again = data.offers.some((offer) => listed.some((item) => item.cardId === offer.cardId && item.effectId === offer.effectId));
+    if (again && data.event.cardId != null) cards.push(names.card(data.event.cardId));
+  }
+  return cards.length === 0 ? [] : [`Passing keeps it for ${cards.length === 1 ? "the other card" : "one of the other cards"} discarded: ${cards.join(", ")}.`];
+}
+
 // A response window's sentence, naming the Responses of this occurrence that wait for a cost another one may pay
 // (rr.triggering-condition: Aragorn's ready waits for Théodred's resource).
 export function responseNote(game: ScenarioState, names: SheetNames, offers: readonly { cardId: string; effectId: string; seat: number }[], listed: readonly TriggerOption[], ctx: ReduceContext, event: GameEvent | null): string {
@@ -41,7 +56,7 @@ export function responseNote(game: ScenarioState, names: SheetNames, offers: rea
   // At the end of the round, a card that counts tokens says what the count leads to (41050:B:1).
   const leads = event?.trigger === "endOfRound" ? offers.flatMap((offer) => tokenOutcome(ctx, game.cards[offer.cardId]?.code ?? "")).slice(0, 1) : [];
   const night = nightResponseNote(game, names, event, listed.map((item) => item.cardId)) ?? framsburgResponseNote(game, ctx, names, event, listed.map((item) => item.cardId)) ?? gundabadResponseNote(game, ctx, names, event, listed.map((item) => item.cardId)) ?? fateResponseNote(game, ctx, names, event, listed.map((item) => item.cardId)) ?? villagerResponseNote(game, names.card, event);
-  const base = night ?? ["A Response may be used now, or passed.", ...leads].join(" ");
+  const base = night ?? ["A Response may be used now, or passed.", ...leads, ...discardedNext(game, names, event, listed)].join(" ");
   if (waiting.length === 0) return base;
   // The side quest's sentence already says that passing gives it up.
   return `${base} Waiting for its cost, and offered once it can be paid: ${waiting.map((offer) => names.card(offer.cardId)).join(", ")}.${night ? "" : " Passing gives it up too."}`;

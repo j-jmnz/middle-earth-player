@@ -20,6 +20,8 @@ const PIPE = "17007";
 const HEADDRESS = "17010";
 // Taking Initiative (The Redhorn Gate): "Action: Discard the top card of your deck. ...", a Leadership event of cost 0.
 const INITIATIVE = "04002";
+// Well-Equipped (Heirs of Númenor): "Action: Discard the top 2 cards of your deck. ...", a Spirit event of cost 1.
+const WELL_EQUIPPED = "06116";
 // Cards with no text: Harad allies (Tactics and Lore), a Harad hero, Spirit Dwarf heroes and a Dwarf ally.
 const HARAD = "harad";
 const SCOUT = "harad-scout";
@@ -36,7 +38,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([KAHLIEL, PIPE, HEADDRESS, INITIATIVE]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([KAHLIEL, PIPE, HEADDRESS, INITIATIVE, WELL_EQUIPPED]))]);
   cards.set(HARAD, definePrinted({ code: HARAD, name: "Harad", type: "ally", sphere: "tactics", cost: 2, willpower: 1, attack: 1, defense: 1, health: 2, traits: ["Harad"] }));
   cards.set(SCOUT, definePrinted({ code: SCOUT, name: "Harad Scout", type: "ally", sphere: "lore", cost: 2, willpower: 1, attack: 1, defense: 1, health: 2, traits: ["Harad"] }));
   cards.set(HARAD_HERO, definePrinted({ code: HARAD_HERO, name: "Harad Hero", type: "hero", sphere: "tactics", threat: 8, willpower: 1, attack: 1, defense: 1, health: 4, traits: ["Harad"], isUnique: true }));
@@ -76,6 +78,22 @@ describe("Dwarf Pipe (17007:A:1, A:2)", () => {
     const run = sendUnledgered(begin({ ...tab.state, activeSeat: 1 }), { type: "PlayCard", cardId: idsOf(tab, INITIATIVE), payments: [] }, tab.ctx);
     expect(run.state.cards[idsOf(tab, "card")]?.zone).toBe("discard");
     expect(triggers(run.state, tab)).not.toContain("17007:response:1");
+  });
+
+  // One effect discards 2 cards: the Pipe is offered for each card in its own window, one card at a time (ALeP 3.296;
+  // docs/scenarios/haradrim/the-mumakil.md, Readings), the last card discarded first. Passing on that card keeps it for the other.
+  it("17007:A:2 Dwarf Pipe: passing on one card discarded offers it for the other", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: DWARF_HERO, seat: 0 }, { code: KAHLIEL, seat: 0 }], attached: [{ code: PIPE, host: DWARF_HERO }], hand: [{ code: WELL_EQUIPPED, seat: 0 }], playerDeck: [{ code: "card", seat: 0 }, { code: ALLY, seat: 0 }, { code: ALLY, seat: 0 }] });
+    const pipe = idsOf(tab, PIPE);
+    const [first, second] = begin(tab.state).state.seats[0]?.deck ?? [];
+    let run = play(begin(tab.state), tab, idsOf(tab, WELL_EQUIPPED));
+    expect([run.state.cards[first ?? ""]?.zone, run.state.cards[second ?? ""]?.zone]).toEqual(["discard", "discard"]);
+    expect(triggers(run.state, tab)).toEqual(["17007:response:1"]);
+    run = sendUnledgered(run, { type: "Pass" }, tab.ctx);
+    expect(triggers(run.state, tab)).toEqual(["17007:response:1"]);
+    run = sendUnledgered(run, { type: "Trigger", cardId: pipe, effectId: "17007:response:1" }, tab.ctx);
+    expect(run.state.seats[0]?.deck.at(-1)).toBe(first);
+    expect(run.state.cards[second ?? ""]?.zone).toBe("discard");
   });
 
   // An exhausted Pipe cannot pay its cost: the Response is not offered.
