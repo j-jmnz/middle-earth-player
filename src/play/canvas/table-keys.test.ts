@@ -283,7 +283,7 @@ describe("relayKeys", () => {
   it("closes the first-game question on Escape and marks it asked, and ignores S", () => {
     const { listeners } = stubPage();
     const unbind = relayKeys();
-    keyPrefs.getState().hydrate({ shortcuts: true, hints: true, stopsAsked: false });
+    keyPrefs.getState().hydrate({ shortcuts: true, hints: true, stopsAsked: false, fit: true });
     stopsAsk.getState().set(true);
     const s = event("s");
     listeners.get("keydown capture")?.(s.event);
@@ -297,7 +297,7 @@ describe("relayKeys", () => {
   it("keeps the first-game question open on Space and Enter while the focus is on its scrim or title, and on an answer lets them through", () => {
     const { listeners } = stubPage();
     const unbind = relayKeys();
-    keyPrefs.getState().hydrate({ shortcuts: true, hints: true, stopsAsked: false });
+    keyPrefs.getState().hydrate({ shortcuts: true, hints: true, stopsAsked: false, fit: true });
     stopsAsk.getState().set(true);
     const onScrim = { ...event(" ").event, target: { matches: () => true, closest: () => null } };
     const onTitle = { ...event("Enter").event, target: { matches: () => false, closest: () => ({}) } };

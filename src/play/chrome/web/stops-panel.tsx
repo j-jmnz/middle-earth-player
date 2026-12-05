@@ -1,12 +1,13 @@
 // The Stops panel the S key, the table menu's Stops row and the Stops button open over the table on the web and the desktop (docs/design-system-table.md, Stops and
 // Always use): the four presets as one radio group (play/phases/stop-presets.ts) over the round's action windows (STOP_POINTS) in round order under their phases, each a switch
 // that writes the same `stops` setting as the phase carousel's; under Every window the list gives way to one paragraph, since every window asks and a switch would do nothing.
-// On a wide window it stands at the left edge over a light scrim so the dock and the rows beside it stay visible; on a narrow one it is centred over the usual one. It is no taller
+// On a wide window it stands at the table block's left edge over a light scrim so the dock and the rows beside it stay visible; on a narrow one it is centred over the usual one. It is no taller
 // than the window less 16 pt each side: the list scrolls under the title. The scrim is not a tab stop (Close is the one); Escape, S, the scrim and Close shut it; Tab, the arrows,
 // Enter and Space work its controls, and no other key reaches the table (play/canvas/table-keys.ts). It reads the game only while open, and only the window the game is at. The
 // phone has no such panel: its carousel keeps its own switches.
 import { Fragment } from "react";
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStore } from "zustand";
 
 import { CloseButton } from "../../../ui/buttons.tsx";
@@ -25,7 +26,7 @@ import { PresetRadios } from "./preset-radios.tsx";
 import { settingsPanelWidth } from "../settings-panel-width.ts";
 import type { TableStore } from "../../store/store.ts";
 
-// From this window width the panel stands at the right edge and lets the table show; under it the panel is centred.
+// From this block width the panel stands at the left edge and lets the table show; under it the panel is centred.
 export const STOPS_WIDE = 1000;
 export const PLANNING_LINE = "Planning, the quest commit, Responses and target choices always ask.";
 export const CUSTOM_LINE = "Custom: your own windows, set below.";
@@ -92,7 +93,10 @@ function useNowStop(store: TableStore): string | null {
 function StopsSheet({ store }: { store: TableStore }) {
   const t = useTableTokens();
   const s = useUiScale();
-  const { width, height } = useWindowDimensions();
+  const { width: screen, height } = useWindowDimensions();
+  // The panel stands on the table's block (docs/design-system-table.md, Wide window): the fit frame's side insets are the margin beside it.
+  const insets = useSafeAreaInsets();
+  const width = screen - insets.left - insets.right;
   const stopsOn = useStore(tableSettings, (state) => state.settings.stopsOn);
   const stops = useStore(tableSettings, (state) => state.settings.stops);
   const now = useNowStop(store);
@@ -102,7 +106,7 @@ function StopsSheet({ store }: { store: TableStore }) {
   const quiet = { color: t.muted };
   return (
     <Modal visible transparent animationType="fade" onRequestClose={close}>
-      <View className="flex-1 justify-center" style={{ padding: 16 * s, alignItems: wide ? "flex-start" : "center" }}>
+      <View className="flex-1 justify-center" style={{ padding: 16 * s, paddingLeft: insets.left + 16 * s, paddingRight: insets.right + 16 * s, alignItems: wide ? "flex-start" : "center" }}>
         <Pressable testID="stops-scrim" focusable={false} accessibilityRole="button" accessibilityLabel="Close the Stops panel" onPress={close} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: t.night, opacity: wide ? 0.4 : 0.72 }} />
         <View
           testID="stops-panel"
