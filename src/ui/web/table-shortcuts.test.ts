@@ -1,7 +1,7 @@
 // The table's keys on the web and the desktop (table-shortcuts.ts): what each key does, and what the Keyboard shortcuts setting turns off.
 import { describe, expect, it } from "vitest";
 
-import { buttonKey, SHORTCUTS, tableKey } from "./table-shortcuts.ts";
+import { bareAlt, buttonKey, SHORTCUTS, tableKey } from "./table-shortcuts.ts";
 import { DEFAULT_KEY_PREFS, parseKeyPrefs } from "./key-prefs.ts";
 
 const key = (k: string, extra: Record<string, boolean> = {}) => ({ key: k, ...extra });
@@ -114,5 +114,20 @@ describe("parseKeyPrefs", () => {
     expect(parseKeyPrefs({ shortcuts: false })).toEqual({ shortcuts: false, hints: true, stopsAsked: false, fit: true });
     expect(parseKeyPrefs({ stopsAsked: true }).stopsAsked).toBe(true);
     expect(parseKeyPrefs({ stopsAsked: 1 }).stopsAsked).toBe(false);
+  });
+});
+
+describe("the Alt look", () => {
+  it("is Alt alone: no Ctrl, Cmd or Shift beside it, and no other key", () => {
+    expect(bareAlt(key("Alt", { altKey: true }))).toBe(true);
+    expect(bareAlt(key("Alt"))).toBe(true);
+    for (const extra of ["ctrlKey", "metaKey", "shiftKey"]) expect(bareAlt(key("Alt", { [extra]: true }))).toBe(false);
+    expect(bareAlt(key("AltGraph"))).toBe(false);
+    expect(bareAlt(key("a", { altKey: true }))).toBe(false);
+  });
+
+  it("maps no table key for Alt, and is a row of the list the setting turns off", () => {
+    expect(tableKey(key("Alt", { altKey: true }), true)).toBeNull();
+    expect(SHORTCUTS.find((row) => row.keys.startsWith("Hold Alt"))).toMatchObject({ keys: "Hold Alt (Option on a Mac)", switchable: true });
   });
 });

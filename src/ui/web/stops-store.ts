@@ -22,3 +22,16 @@ export function closeStopsAsk(): void {
 export function stopsLayerOpen(): boolean {
   return stopsPanel.getState().open || stopsAsk.getState().open;
 }
+
+/** Calls `fn` each time a Stops layer opens over the table; returns its removal. The Alt look ends on it (play/canvas/table-canvas.tsx): an open cover shows no look. */
+export function onStopsLayerOpen(fn: () => void): () => void {
+  const watch = (state: Flag, before: Flag) => {
+    if (state.open && !before.open) fn();
+  };
+  const unwatchPanel = stopsPanel.subscribe(watch);
+  const unwatchAsk = stopsAsk.subscribe(watch);
+  return () => {
+    unwatchPanel();
+    unwatchAsk();
+  };
+}

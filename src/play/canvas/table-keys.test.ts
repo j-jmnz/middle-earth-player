@@ -1,9 +1,9 @@
 // The table's key relay on the web (table-keys.ts): which keys it sends to the root, and that it lets go.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { askKeeps, closesSheet, closesStops, movesFocus, relayed, relayKeys, relays, stopsKeeps, takes, typingIn } from "./table-keys.ts";
-import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
+import { altTaken, askKeeps, closesSheet, closesStops, movesFocus, relayed, relayKeys, relays, stopsKeeps, takes, typingIn } from "./table-keys.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
+import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
 import { stopsAsk, stopsPanel } from "../../ui/web/stops-store.ts";
 
 const inside = new Set<unknown>();
@@ -363,5 +363,47 @@ describe("relayKeys", () => {
     expect(keyPrefs.getState().prefs.stopsAsked).toBe(false);
     stopsAsk.getState().set(false);
     unbind();
+  });
+});
+
+describe("a bare Alt", () => {
+  it("is taken on the shown table with the shortcuts on, in a field it is not, and Alt with another key is the system's", () => {
+    expect(altTaken(press("Alt", { altKey: true }), root)).toBe(true);
+    expect(altTaken(press("Alt"), root)).toBe(true);
+    expect(altTaken(press("Alt"), null)).toBe(false);
+    expect(altTaken(press("Alt"), root, false)).toBe(false);
+    expect(altTaken({ ...press("Alt"), target: { tagName: "INPUT" } }, root)).toBe(false);
+    for (const extra of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }]) expect(altTaken(press("Alt", extra), root)).toBe(false);
+    for (const other of ["F4", "Tab", "ArrowLeft", "z"]) expect(altTaken(press(other, { altKey: true }), root)).toBe(false);
+  });
+
+  it("has its press and release stopped by the relay, only while the table is shown and the shortcuts are on, and nothing else of it", () => {
+    const { listeners, dispatched, page } = stubPage();
+    const unbind = relayKeys();
+    const down = event("Alt");
+    listeners.get("keydown capture")?.(down.event);
+    expect(down.stopped).toEqual({ prevented: true, stopped: false });
+    const up = event("Alt");
+    listeners.get("keyup capture")?.(up.event);
+    expect(up.stopped).toEqual({ prevented: true, stopped: false });
+    const f4 = event("F4");
+    listeners.get("keydown capture")?.({ ...f4.event, altKey: true });
+    expect(f4.stopped.prevented).toBe(false);
+    const chord = event("Alt");
+    listeners.get("keydown capture")?.({ ...chord.event, ctrlKey: true });
+    expect(chord.stopped.prevented).toBe(false);
+    page.visible = false;
+    const hidden = event("Alt");
+    listeners.get("keyup capture")?.(hidden.event);
+    expect(hidden.stopped.prevented).toBe(false);
+    page.visible = true;
+    keyPrefs.getState().update({ shortcuts: false });
+    const off = event("Alt");
+    listeners.get("keydown capture")?.(off.event);
+    expect(off.stopped.prevented).toBe(false);
+    keyPrefs.getState().update({ shortcuts: true });
+    expect(dispatched).toHaveLength(0);
+    unbind();
+    expect(listeners.size).toBe(0);
   });
 });

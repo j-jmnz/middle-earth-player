@@ -9,11 +9,13 @@ import { ReaderTable } from "./reader-table.tsx";
 import { RowFeetProbe } from "./row-feet-probe.tsx";
 import type { TableCanvasProps } from "./table-canvas-types.ts";
 import { relayKeys } from "./table-keys.ts";
+import { AltLookLayer } from "./web/alt-look-layer.tsx";
+import { altLookStore } from "./web/alt-look-store.ts";
 import { ShortcutSheet } from "../chrome/web/shortcut-sheet.tsx";
 import { StopsAsk } from "../chrome/web/stops-ask.tsx";
 import { StopsPanel } from "../chrome/web/stops-panel.tsx";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
-import { stopsAsk, stopsPanel } from "../../ui/web/stops-store.ts";
+import { onStopsLayerOpen, stopsAsk, stopsPanel } from "../../ui/web/stops-store.ts";
 import type { TableStore } from "../store/store.ts";
 
 const Drawn = lazy(() => import("./table-canvas.native.tsx").then((module) => ({ default: module.TableCanvas })));
@@ -34,8 +36,11 @@ function ListTable(props: TableCanvasProps) {
 function TableKeys({ store }: { store: TableStore }) {
   useEffect(() => {
     const unbind = relayKeys();
+    // A Stops layer opening over the table puts the Alt look back: an open cover shows no look.
+    const unwatch = onStopsLayerOpen(() => altLookStore.getState().set(null));
     return () => {
       unbind();
+      unwatch();
       // A list left open does not open again over the next table.
       shortcutSheet.getState().set(false);
       stopsPanel.getState().set(false);
@@ -60,6 +65,7 @@ function TableOrList(props: TableCanvasProps) {
   return (
     <>
       <TableKeys store={props.store} />
+      <AltLookLayer picture={props.picture} nameOf={props.nameOf} revision={props.pictureRevision} />
       {status !== "ready" ? (
         <ListTable {...props} />
       ) : (

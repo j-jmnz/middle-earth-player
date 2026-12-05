@@ -13,8 +13,8 @@
 // Space close it, Tab and Enter work its controls, and no other key reaches the table. While the Stops panel is open (stops-panel.tsx) Escape and S close it and Tab, Enter and
 // Space work its switches and the arrows its presets; the first-game question (stops-ask.tsx) closes on Escape, keeps Tab, and lets Enter and Space through only on one of its own controls; no other key reaches the table
 // (so no arrow reaches the hand or a preview under a Stops layer). Escape, Undo and the arrows Up and Down, which close a card preview as Escape does, are not taken outside those layers:
-// the root runs them, and `relays` sends one pressed outside the root to it as the same key.
-import { tableKey, type TableKey } from "../../ui/web/table-shortcuts.ts";
+// the root runs them, and `relays` sends one pressed outside the root to it as the same key. A bare Alt is taken too, for the desktop's menu bar (`altTaken`).
+import { bareAlt, tableKey, type TableKey } from "../../ui/web/table-shortcuts.ts";
 import type { KeyInput } from "../../ui/key-shortcuts.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
@@ -86,6 +86,15 @@ export function takes(event: Pressed, root: Root | null, shortcuts = true, keybo
   if (key.kind === "hand" && (key.act === "prev" || key.act === "next") && isSlider(event.target)) return false;
   const pressKey = key.kind === "primary" || key.kind === "confirm" || (key.kind === "hand" && key.act === "play");
   return !(pressKey && keyboardControl(event.target, keyboardMoved));
+}
+
+/**
+ * Whether a bare Alt, pressed or let go, is taken: the table is shown, Keyboard shortcuts is on and it is not typed in a field. The listener stops its default, so the
+ * desktop shell's menu bar does not take the focus on the release of Alt alone (Electron hands the menu a key event the page did not handle). Alt with another key,
+ * Alt+F4 and Alt+Tab included, is no bare Alt: it is the system's.
+ */
+export function altTaken(event: Pressed, root: Root | null, shortcuts = true): boolean {
+  return root !== null && shortcuts && bareAlt(event) && !typingIn(event.target);
 }
 
 // The events this file sent to the root, so the root runs Space, a number or ? only from here and never a second time from a control's own key.
@@ -165,9 +174,14 @@ export function relayKeys(): () => void {
     const root = shownRoot();
     if (root && relays(event, root, shortcutsOn(), handState())) send(root, event);
   };
+  // A bare Alt's press and release have their default stopped, so the desktop's menu bar keeps its focus; nothing else is done with it (the look reads it, web/alt-look-events.ts).
+  const takeAlt = (event: KeyboardEvent) => {
+    if (altTaken(event, shownRoot(), shortcutsOn())) event.preventDefault();
+  };
   const capture = (event: KeyboardEvent) => {
     // The copy this listener sent passes it on the way to the root.
     if (relayed(event)) return;
+    takeAlt(event);
     if (shortcutSheet.getState().open) {
       if (sheetKeeps(event)) return;
       event.preventDefault();
@@ -196,10 +210,12 @@ export function relayKeys(): () => void {
   };
   window.addEventListener("keydown", listener);
   window.addEventListener("keydown", capture, true);
+  window.addEventListener("keyup", takeAlt, true);
   window.addEventListener("pointerdown", pointer, true);
   return () => {
     window.removeEventListener("keydown", listener);
     window.removeEventListener("keydown", capture, true);
+    window.removeEventListener("keyup", takeAlt, true);
     window.removeEventListener("pointerdown", pointer, true);
   };
 }
