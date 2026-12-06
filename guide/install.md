@@ -72,7 +72,7 @@ The desktop apps aren't signed by Microsoft or Apple, so the first launch shows 
 - **macOS:** open `middle-earth-player-mac-universal.dmg` and drag the app to Applications. The first time, right-click it and choose Open twice. On macOS 15 or later, try to open it once, then choose Open Anyway in System Settings, Privacy & Security.
 - **Linux:** run `chmod +x` on `middle-earth-player-linux-x64.AppImage`, then run it. Or install the `.deb`, for example `sudo apt install ./middle-earth-player-linux-x64.deb`.
 
-Saves stay on that computer ([PRIVACY.md](../PRIVACY.md) says where). To update, install the new release over the old one. To move or copy your campaigns, use Settings, Back up saves, then Restore from a backup on the other computer. The app never updates itself.
+Saves stay on that computer ([PRIVACY.md](../PRIVACY.md) says where). To update, install the new release over the old one. To move or copy your campaigns, use Settings, Saves, Back up, then Restore on the other computer. The app never updates itself.
 
 </details>
 
@@ -82,13 +82,13 @@ Saves stay on that computer ([PRIVACY.md](../PRIVACY.md) says where). To update,
 
 Open [ringsplayer.app](https://ringsplayer.app). Nothing is downloaded from the Releases page. The first time, the app asks how card pictures should come: as you play, all now (a large download, so use Wi-Fi), or only when you ask. After the first open it works with no network. Your campaigns stay in that browser on that device.
 
-- **iPhone and iPad:** open the address in Safari, tap Share, then Add to Home Screen, then Add. Play from the new icon. Safari deletes the data of a site used in a tab after a week away, and the installed app does not have the games you play in the tab. To continue them in the app, tap Settings, Saves, Back up saves, then open the installed app and use Restore from a backup. Removing the icon deletes the app's saves, so back up first.
-- **Android:** the Android app plays faster and feels better than the web app, so use it if you can. It comes as a [file](#android), not from the Play Store. The Android app does not have the games you play in the web app. To continue them in the app, tap Settings, Saves, Back up saves in the web app, then Restore from a backup in the app. The web app shows this notice at each launch until you answer it (Stay in the web app, Close, or a tap outside).
+- **iPhone and iPad:** open the address in Safari, tap Share, then Add to Home Screen, then Add. Play from the new icon. Safari deletes the data of a site used in a tab after a week away, and the installed app does not have the games you play in the tab. To continue them in the app, tap Settings, Saves, Back up, then open the installed app and use Restore. Removing the icon deletes the app's saves, so back up first.
+- **Android:** the Android app plays faster and feels better than the web app, so use it if you can. It comes as a [file](#android), not from the Play Store. The Android app does not have the games you play in the web app. To continue them in the app, tap Settings, Saves, Back up in the web app, then Restore in the app. The web app shows this notice at each launch until you answer it (Stay in the web app, Close, or a tap outside).
 - **Chrome and Edge:** on a computer, tap the install icon in the address bar, or open Settings, Saves, then Install. On Android, use the browser menu and Install app.
 - **Firefox:** it stays a browser tab, with no install. Firefox asks for permission to keep storage; allow it, so Firefox does not delete your games when the device runs low on room. Your games stay in Firefox on that device.
 - **Browsers inside other apps:** a link opened inside Discord, Facebook or Instagram shows a screen with Open in Safari or Open in Chrome. Use it. The app saves nothing in that window.
 
-Each browser keeps its own saves. To move a game to another browser or device, use Back up saves there and Restore from a backup in the other one. Back up saves is the only copy. The app updates itself: when a new version is ready, a ribbon offers Reload. The web app has no haptics, and sound starts after your first tap.
+Each browser keeps its own saves. To move a game to another browser or device, use Back up there and Restore in the other one. A backup file is the only copy. The app updates itself: when a new version is ready, a ribbon offers Reload. The web app has no haptics, and sound starts after your first tap.
 
 </details>
 

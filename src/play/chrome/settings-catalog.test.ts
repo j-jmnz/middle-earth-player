@@ -129,6 +129,8 @@ describe("the search", () => {
       "debug tools": "setting:debugTools",
       "check for new versions": "setting:checkUpdates",
       "title face": "setting:titleFace",
+      "title style": "setting:titleFace",
+      "title font": "setting:titleFace",
       "card pictures": "setting:quality",
       "effects volume": "setting:soundVolume",
       "stop other audio": "setting:stopOtherAudio",

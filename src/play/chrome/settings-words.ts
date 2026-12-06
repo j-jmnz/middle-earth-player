@@ -33,7 +33,7 @@ export const FOG_LINE = "Drifting fog in the background. Turn it off to save bat
 // What the Moving fog row says on Rivendell, whose fog is the table's only, and when Reduce motion already holds it still (the switch still
 // saves its value).
 export const FOG_LIGHT_LINE = "Drifting fog behind the table. Turn it off to save battery.";
-export const FOG_REDUCED_LINE = "Already off, because Reduce motion is on.";
+export const FOG_REDUCED_LINE = "No effect now: Reduce motion stops the fog.";
 export const SPEED_LINE = "How fast cards and effects move. Quick also skips the phase titles.";
 export const REDUCE_MOTION_LINE = "Turns off most animation, the moving fog and attack replays. Auto matches your device.";
 export const SPOTLIGHT_LINE = "Shows a short replay of each attack that deals or blocks damage. Tap to skip it.";

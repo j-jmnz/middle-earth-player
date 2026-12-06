@@ -60,7 +60,7 @@ export type TableSettings = {
   tableAsList: TableListOption;
   // Confirming choices: how long an armed two-tap button waits for its second tap (dock/armed-room.ts, armMs).
   confirmTime: ConfirmTimeOption;
-  // Title style: Carved is Marcellus SC (small capitals) for every `font-display` text and the canvas's numbers; Plain is Barlow Semi Condensed semibold.
+  // Title font: Carved is Marcellus SC (small capitals) for every `font-display` text and the canvas's numbers; Plain is Barlow Semi Condensed semibold.
   titleFace: TitleFaceOption;
   // Keyword help: the table's card preview also draws a chip for each timing word the card's text opens a line with (When Revealed, Shadow, Forced, ...).
   timingTips: boolean;

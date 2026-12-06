@@ -44,7 +44,7 @@ export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
   theme: "Theme",
   scale: "Text and button size",
   contrast: "Strong outlines",
-  titleFace: "Title style",
+  titleFace: "Title font",
   quality: "Card picture quality",
   fog: "Moving fog",
   speed: "Animation speed",
@@ -98,7 +98,7 @@ export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
   theme: "dark light night mode colour color appearance",
   scale: "ui scale interface text size font big bigger larger small zoom",
   contrast: "contrast outline border see visibility",
-  titleFace: "title face font typeface letters readable dyslexia",
+  titleFace: "title face title style font typeface letters readable dyslexia",
   quality: "card pictures graphics resolution memory sharp blurry lag slow stutter",
   fog: "background animation mist lag stutter",
   speed: "animation fast faster quick slow slower",
@@ -286,7 +286,7 @@ export function quickSetups(platform: SettingsPlatform): readonly QuickSetup[] {
     ? { id: "light", title: "Run smoother", line: "Lower picture quality and no moving fog, for a slow computer.", change: { cardQuality: "low", fogDrift: false } }
     : { id: "light", title: "Save battery", line: "Lower picture quality, no moving fog, and the screen can turn off.", change: { cardQuality: "low", fogDrift: false, keepAwake: false } };
   return [
-    { id: "read", title: "Easier to read", line: "Larger text, plain titles and stronger outlines.", change: { uiScale: "large", titleFace: "plain", highContrast: "always" } },
+    { id: "read", title: "Easier to read", line: "Large text, plain titles and stronger outlines.", change: { uiScale: "large", titleFace: "plain", highContrast: "always" } },
     { id: "calm", title: "Calm table", line: "Less animation, no attack replays and more time to confirm.", change: { reduceMotion: "always", spotlight: false, confirmTime: "long" } },
     light,
   ];

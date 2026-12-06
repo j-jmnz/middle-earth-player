@@ -33,7 +33,7 @@ export function useReduceTransparency(): boolean {
   return useSyncExternalStore(subscribeAccessibility, reduceTransparencyOn, off);
 }
 
-/** The Title style setting is Plain: titles and the canvas's numbers are Barlow semibold, not Marcellus SC. */
+/** The Title font setting is Plain: titles and the canvas's numbers are Barlow semibold, not Marcellus SC. */
 export function usePlainTitles(): boolean {
   return useSyncExternalStore(subscribeSettings, plainTitlesOn, off);
 }
