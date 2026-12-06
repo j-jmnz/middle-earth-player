@@ -59,6 +59,7 @@ desktop/out/
 # the web app's export for Cloudflare (pnpm webapp build) and wrangler's local state
 webapp/build/
 webapp/.wrangler/
+webapp/wrangler.deploy.toml
 
 # CanvasKit's wasm, copied by pnpm assets canvaskit
 public/canvaskit.wasm

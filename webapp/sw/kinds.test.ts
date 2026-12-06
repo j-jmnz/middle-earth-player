@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isHeld, keyOf, kindOf } from "./kinds.ts";
+import { FAN_MADE_FOLDER, isFanMadeKey, isHeld, keyOf, kindOf } from "./kinds.ts";
 
 describe("which cache holds a file", () => {
   it("keeps what the app needs to open and play in the shell", () => {
@@ -13,6 +13,13 @@ describe("which cache holds a file", () => {
     for (const path of ["assets/assets/scans/00001.1.jpg", "assets/assets/music/menu.1.m4a", "assets/assets/booklets/learn-to-play.1.pdf", "pdfjs/cmaps/Adobe-Japan1-1.bcmap", "pdfjs/standard_fonts/FoxitSans.pfb", "pdfjs/wasm/openjpeg.wasm", "pdfjs/iccs/CGATS001Compat-v2-micro.icc"]) {
       expect(kindOf(path), path).toBe("files");
     }
+  });
+
+  it("keeps a fan-made picture in the large-file cache, by its SHA-256 alone", () => {
+    const key = `${FAN_MADE_FOLDER}${"0123456789abcdef".repeat(4)}`;
+    expect(kindOf(key)).toBe("files");
+    expect(isFanMadeKey(key)).toBe(true);
+    for (const other of [FAN_MADE_FOLDER, `${FAN_MADE_FOLDER}ABC`, `${key}/x`, `x/${key}`, `${key}.png`]) expect(isFanMadeKey(other), other).toBe(false);
   });
 
   it("does not hold the worker or what Cloudflare reads", () => {

@@ -1,9 +1,13 @@
 // The words of the web app's picture screens (docs/design-system.md, Pictures on this device). Short and plain; the three modes are the three answers to the first-launch question.
-import type { Mode } from "./state";
+import { FAN_MADE_PUBLISHERS, isPublisherId } from "../../../catalog/publishers";
 import { sizeWords } from "./plan";
+import type { Mode, Which } from "./state";
+import { groupOffered } from "./which";
 
 export const ASK_TITLE = "Pictures for offline play";
-export const ASK_SENTENCE = "Card pictures stay on this device, so the app works with no network. How should they come? You can change this in Settings, Storage.";
+export const ASK_SENTENCE = "Card pictures stay on this device, so the app works with no network. You can change this in Settings, Storage.";
+/** The line just above Download as I play. */
+export const ASK_QUESTION = "How should they come?";
 
 /** The three answers as the first-launch sheet's buttons say them. */
 export const MODE_LABEL: Record<Mode, string> = {
@@ -27,6 +31,34 @@ export function modeNote(mode: Mode, bytes: number | null): string {
   return "Uses the least data. A card without a picture shows as text.";
 }
 
+// --- Which pictures (the first-launch sheet and Settings, Storage): official, both, or fan-made ---
+export const WHICH_TITLE = "Which pictures";
+/** The three answers, the same on the sheet and under Storage's Which pictures. */
+export const WHICH_SHORT: Record<Which, string> = { official: "Official", both: "Both", "fan-made": "Fan-made" };
+
+/** The names of fan-made publishers by id; an id no publisher declares is left out. */
+export const publisherNames = (ids: readonly string[]): string[] => ids.flatMap((id) => (isPublisherId(id) ? [FAN_MADE_PUBLISHERS[id].name] : []));
+
+/** A list of names as a sentence reads it: "A", "A and B", "A, B and C". */
+export function namesWords(names: readonly string[]): string {
+  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/** The note under the three answers, which changes with the pick (the sheet and Storage say it alike). `names` are the publishers the build lists pictures of and `bytes` what their pictures weigh (0 while the sizes are not loaded). */
+export function whichNote(which: Which, names: readonly string[], bytes: number): string {
+  if (which === "official") return "Official campaigns, cycles and player cards. No fan-made pictures.";
+  if (which === "both") return `Official pictures and ${namesWords(names.map((name) => `${name}'s`))}${bytes > 0 ? `: ${sizeWords(bytes)} more` : ""}.`;
+  return "Fan-made pictures. Of the official cards, only those a fan-made scenario or your deck uses.";
+}
+
+/** Why a campaign row has no Download, said in its size line; null while it has one (which.ts, `groupOffered`). A set that is off in the Collection is the last case. */
+export function noDownloadLine(origin: string | null, which: Which, on: ReadonlySet<string>): string | null {
+  if (groupOffered(origin, which, on)) return null;
+  if (origin === null) return "Only the cards a fan-made scenario or your deck uses.";
+  if (which === "official") return "Not in Official. Change Which pictures to get these.";
+  return "Turned off in the Collection";
+}
+
 export const NO_ROOM_LINE = "There is not enough room on this device for these pictures. Remove some, or free space, and try again.";
 
 // --- Storage (settings/web/storage-page.tsx) ---
@@ -36,17 +68,24 @@ export const DECKS_NOTE = "Pictures of the cards in your decks";
 export const MUSIC_NAME = "Music";
 export const BOOKLETS_NAME = "Rules booklets";
 export const REMOVE_ALL = "Remove all downloads";
+export const GROUP_NAME = { official: "Official", "fan-made": "Fan-made" } as const;
+/** A group's button, named for the group so it is not mistaken for Remove all downloads (removeLabels says the rest to a screen reader). */
+export const GROUP_REMOVE = { official: "Remove official", "fan-made": "Remove fan-made" } as const;
+
+/** A group's heading says what it holds on this device. */
+export const groupSizeLine = (bytes: number): string => (bytes === 0 ? "None downloaded" : `${sizeWords(bytes)} on this device`);
 
 export function removeAllLine(bytes: number): string {
   return bytes === 0 ? "Nothing is downloaded on this device." : `Frees ${sizeWords(bytes)}. Your games, decks and settings stay.`;
 }
 
 /** What a Remove takes away, as its question and its buttons name it. */
-export type Removed = { kind: "campaign"; name: string } | { kind: "decks" | "music" | "booklets" | "all" };
+export type Removed = { kind: "campaign"; name: string } | { kind: "group"; name: "official" | "fan-made" } | { kind: "decks" | "music" | "booklets" | "all" };
 
 // The thing removed, and the noun the last sentence downloads again.
 function removedWords(what: Removed): [thing: string, again: string] {
   if (what.kind === "campaign") return [`the pictures of ${what.name}`, "the pictures"];
+  if (what.kind === "group") return [`the ${what.name} pictures`, "the pictures"];
   if (what.kind === "decks") return ["the pictures of your deck cards", "the pictures"];
   if (what.kind === "music") return ["the music", "the music"];
   if (what.kind === "booklets") return ["the rules booklets", "the booklets"];

@@ -24,8 +24,12 @@ export const OFFLINE_LIST_FILE = "offline-files.json";
 /** The kinds of large file the list groups: the card pictures, the music loops, and the booklets with what only a booklet reads. */
 export type OfflineKind = "pictures" | "music" | "booklets";
 
-/** One folder's files: the file's path is the folder plus the name, and `files` maps the name to its size in bytes. */
-export type OfflineFolder = { folder: string; files: Record<string, number> };
+/**
+ * One folder's files: the file's path is the folder plus the name, and `files` maps the name to its size in bytes. `origin` is the id of the fan-made publisher whose pictures the folder holds; absent on official ones.
+ * `pictures` is on a fan-made folder only: the build bundles none of its pictures, so it names each one's key (a card's code, `<code>.B` for side B), file name in `files`, width and height, which the page builds its
+ * scan map entry from (src/screens/images/web/files.ts).
+ */
+export type OfflineFolder = { folder: string; files: Record<string, number>; origin?: string; pictures?: Record<string, [file: string, width: number, height: number]> };
 
-/** The list `offline-files.json` holds. */
-export type OfflineList = { version: 1; kinds: Record<OfflineKind, OfflineFolder[]> };
+/** The list `offline-files.json` holds. `campaigns` maps the id of each fan-made campaign the build packs pictures of to its publisher's id; absent while the build has none. */
+export type OfflineList = { version: 1; kinds: Record<OfflineKind, OfflineFolder[]>; campaigns?: Record<string, string> };

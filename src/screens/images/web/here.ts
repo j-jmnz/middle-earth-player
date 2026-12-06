@@ -114,6 +114,11 @@ export function setOnline(next: boolean): void {
   if (online === next) return;
   online = next;
   if (next) failed.clear();
+  announceAll();
+}
+
+/** Every picture may now be shown or not (the network changed, or the map gained entries): every screen and the table are told. */
+export function announceAll(): void {
   epochDirty = true;
   versionDirty = true;
   for (const listeners of keyListeners.values()) for (const listener of listeners) listener();

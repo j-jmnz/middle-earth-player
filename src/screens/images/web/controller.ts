@@ -10,18 +10,19 @@ import { OFFLINE_LIST_FILE } from "../../../ui/web/offline-cache";
 import { campaignIds } from "../../data/campaign-data";
 
 import { campaignOfBriefing, campaignPictureCodes, nextScenario, scenarioPictureCodes } from "./codes";
+import { picturesFixture } from "./e2e-fixture";
 import { buildFiles, parseOfflineList } from "./files";
-import { heldKeys, isOnline, markHeld, setOnline } from "./here";
-import { getPacked } from "./packed";
+import { announceAll, heldKeys, isOnline, markHeld, setOnline } from "./here";
+import { getPacked, setFanMade } from "./packed";
 import { bytesOf, deckGroup, groupKind, keysOfCodes, missingOf, roomFor } from "./plan";
 import { bindPicturePrefs } from "./prefs-store";
 import { createRunner, type CacheStore } from "./runner";
-import { entryKeys, estimate, everythingKeys, openFiles, resolveAsset, session, state, tell } from "./session";
-import { withEntry, withoutEntry, withScenarios, type Entry, type Mode } from "./state";
+import { entryKeys, estimate, everythingKeys, openFiles, permitted, resolveAsset, session, state, tell } from "./session";
+import { withEntry, withoutEntry, withScenarios, type Entry, type Mode, type Which } from "./state";
 import { askPersist, listenToPage } from "./window";
 
 export { campaignKeys, entryKeys, everythingKeys, fileKeys } from "./session";
-export { freedBy, freedByAll, removeEverything, removeGroup, removeGroups } from "./remove";
+export { freedBy, freedByAll, removeEverything, removeFanMade, removeGroup, removeGroups } from "./remove";
 
 type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
@@ -38,8 +39,11 @@ async function loadList(): Promise<void> {
   } catch {
     list = null;
   }
-  session.files = buildFiles(getPacked(), resolveAsset, list, location.origin);
-  state().setRuntime({ listed: list !== null });
+  const fixture = picturesFixture();
+  session.files = fixture ? buildFiles(fixture.packed, resolveAsset, fixture.list, location.origin) : buildFiles(getPacked(), resolveAsset, list, location.origin);
+  setFanMade(session.files.fanAssets);
+  if (Object.keys(session.files.fanAssets).length > 0) announceAll();
+  state().setRuntime({ listed: fixture !== null || list !== null, listDone: true });
 }
 
 async function loadHeld(): Promise<void> {
@@ -63,6 +67,26 @@ export function countHeld(keys: readonly string[]): number {
   return have;
 }
 
+/** `origins` maps a fan-made campaign's id to its publisher's id. */
+export type FanMade = { ids: readonly string[]; bytes: number; origins: Readonly<Record<string, string>> };
+
+let fanMade: { of: unknown; value: FanMade } | null = null;
+
+/** The publishers the build lists fan-made pictures of, what those pictures weigh and the fan-made campaigns it packs with their publishers: the same object for one file list. */
+export function fanMadeOf(): FanMade {
+  if (fanMade?.of !== session.files) {
+    const ids = session.files.publishers;
+    const origins: Record<string, string> = {};
+    for (const id of session.files.fanMadeCampaigns) {
+      const publisher = session.files.campaignOrigin(id);
+      if (publisher !== null) origins[id] = publisher;
+    }
+    const bytes = ids.reduce((sum, id) => sum + session.files.publisherBytes(id), 0);
+    fanMade = { of: session.files, value: { ids, bytes, origins } };
+  }
+  return fanMade.value;
+}
+
 export function sizeOfKeys(keys: readonly string[]): number {
   return bytesOf(keys, session.files.sizeOf);
 }
@@ -80,7 +104,7 @@ function afterReady(work: () => void): void {
 }
 
 async function fetchKeys(keys: readonly string[], front: boolean): Promise<void> {
-  const missing = missingOf(keys, heldKeys()).filter((key) => session.files.urlOf(key) != null);
+  const missing = missingOf(permitted(keys), heldKeys()).filter((key) => session.files.urlOf(key) != null);
   if (missing.length === 0 || !session.runner) return;
   const room = roomFor(bytesOf(missing, session.files.sizeOf, USUAL_PICTURE), await estimate());
   if (!room.fits) {
@@ -189,6 +213,28 @@ export function setMode(mode: Mode): void {
     resumeEntries();
     tell();
   }
+}
+
+// What the setting or the Collection no longer allows leaves the line; what it allows now is asked for again (a picture already on the device stays).
+function reconcile(): void {
+  if (!session.started) return;
+  if (session.runner) session.runner.cancel(new Set(session.files.pictureKeys.filter((key) => !permitted([key]).length)));
+  if (state().prefs.mode === "everything") void fetchKeys(everythingKeys(), false);
+  else resumeEntries();
+  tell();
+}
+
+/** Which pictures download: Official, Both or Fan-made (which.ts). Narrowing leaves the queue's fan-made line; widening asks for what is now allowed. Pictures on the device stay. */
+export function setWhich(which: Which): void {
+  if (!session.started) return;
+  state().update({ which });
+  reconcile();
+}
+
+/** The publishers whose sets are on in the Collection. The Collection screen feeds this once it keeps fan-made packs; until then none is on, so no fan-made picture downloads. */
+export function setFanMadeOn(on: ReadonlySet<string>): void {
+  state().setRuntime({ fanMadeOn: on });
+  reconcile();
 }
 
 function storeOf(cache: Cache): CacheStore {

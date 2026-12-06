@@ -6,7 +6,7 @@ import { campaignKeys, entryKeys, fileKeys, heldOf, sizeOfKeys } from "./control
 import { heldKeys, subscribeVersion } from "./here";
 import { usePicturePrefs } from "./hooks";
 import { BOOKLETS_GROUP, campaignGroup, groupKind, groupName, MUSIC_GROUP } from "./plan";
-import { DECKS_ROW, decodeCounted, encodeCounted, NOTHING_COUNTED, type Counted, type RowCount, type Shares } from "./rows";
+import { DECKS_ROW, decodeCounted, encodeCounted, NOTHING_COUNTED, OFFICIAL_GROUP, type Counted, type RowCount, type Shares } from "./rows";
 import { session } from "./session";
 import type { Entry } from "./state";
 
@@ -58,7 +58,20 @@ function counted(campaigns: readonly string[], entries: readonly Entry[]): strin
   for (const id of [MUSIC_GROUP, BOOKLETS_GROUP] as const) if (fileKeys(id).length > 0) rows.push(count(id, fileKeys(id), asked(id), true));
   const shares: Shares = { pictures: 0, music: sizeOfKeys(heldOf(fileKeys(MUSIC_GROUP))), booklets: sizeOfKeys(heldOf(fileKeys(BOOKLETS_GROUP))) };
   shares.pictures = sizeOfKeys([...heldKeys()]) - shares.music - shares.booklets;
-  return encodeCounted(rows, shares);
+  return encodeCounted(rows, shares, groupBytes(campaigns));
+}
+
+// What each group of campaigns holds on the device: the files of its campaigns, each counted once, though two campaigns share a card. Nothing while the build lists no fan-made campaign.
+function groupBytes(campaigns: readonly string[]): Record<string, number> {
+  if (session.files.fanMadeCampaigns.length === 0) return {};
+  const keysOf = new Map<string, Set<string>>();
+  for (const id of campaigns) {
+    const group = session.files.campaignOrigin(id) ?? OFFICIAL_GROUP;
+    const keys = keysOf.get(group) ?? new Set<string>();
+    for (const key of heldOf(campaignKeys(id))) keys.add(key);
+    keysOf.set(group, keys);
+  }
+  return Object.fromEntries([...keysOf].map(([group, keys]) => [group, sizeOfKeys([...keys])]));
 }
 
 /** The rows of the Storage page (every campaign, the decks when a deck is kept, the music, the rules booklets) and what the device holds by kind. */

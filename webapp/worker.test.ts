@@ -8,12 +8,23 @@ import worker, { type Env } from "./worker.ts";
 const BOOK = { path: "assets/assets/booklets/dream-chaser.x.pdf", size: 10, sha256: "a".repeat(64), type: "application/pdf" };
 const LIST: BigFileList = { version: 1, headers: [["cross-origin-embedder-policy", "require-corp"]], files: [BOOK] };
 
-function assets(): Env & { asked: { path: string; conditional: boolean }[]; read: string[] } {
+const PICTURE = "a9".repeat(32);
+const PICTURE_BYTES = "PNG-BYTES";
+
+function assets(): Env & { asked: { path: string; conditional: boolean }[]; read: string[]; pictures: string[] } {
+  const pictures: string[] = [];
   const asked: { path: string; conditional: boolean }[] = [];
   const read: string[] = [];
   return {
     asked,
     read,
+    pictures,
+    FAN_MADE: {
+      get: async (key) => {
+        pictures.push(key);
+        return key === PICTURE ? { body: new Response(PICTURE_BYTES).body as ReadableStream, httpMetadata: { contentType: "image/png" } } : null;
+      },
+    },
     BIG_FILES: {
       get: async (key, options) => {
         read.push(`${key}${options ? ` ${options.range.offset}+${options.range.length}` : ""}`);
@@ -84,6 +95,52 @@ describe("the web app's Worker", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("content-length")).toBe("10");
     expect(env.read).toEqual([]);
+  });
+
+  it("answers a fan-made picture by its SHA-256 from its own bucket, with the site's headers and a cache that never expires", async () => {
+    const env = assets();
+    const response = await worker.fetch(new Request(`https://app.example/fan-made/${PICTURE}`), env);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(PICTURE_BYTES);
+    expect(response.headers.get("content-type")).toBe("image/png");
+    expect(response.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(response.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+    expect(response.headers.get("etag")).toBe(`"${PICTURE}"`);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(env.pictures).toEqual([PICTURE]);
+    expect(env.read).toEqual([]);
+  });
+
+  it("answers a 404 for a hash the bucket lacks and the not-found page's 404 for a path that is no hash", async () => {
+    const env = assets();
+    const missing = await worker.fetch(new Request(`https://app.example/fan-made/${"8".repeat(64)}`), env);
+    expect(missing.status).toBe(404);
+    expect(missing.headers.get("cache-control")).toBe("no-store");
+    expect(missing.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    for (const path of ["/fan-made/short", `/fan-made/${PICTURE.toUpperCase()}`, `/fan-made/${PICTURE}/x`, "/fan-made/"]) {
+      const response = await worker.fetch(new Request(`https://app.example${path}`), env);
+      expect(response.status, path).toBe(404);
+    }
+    expect(env.pictures).toEqual(["8".repeat(64)]);
+  });
+
+  it("answers a 404 with no store for any hash while the deploy binds no fan-made bucket, and serves everything else as before", async () => {
+    const { FAN_MADE: _unbound, ...env } = assets();
+    const response = await worker.fetch(new Request(`https://app.example/fan-made/${PICTURE}`, { headers: { "if-none-match": `"${PICTURE}"` } }), env);
+    expect(response.status).toBe(404);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect((await worker.fetch(new Request(`https://app.example/${BOOK.path}`), env)).status).toBe(200);
+  });
+
+  it("answers a browser that holds the picture with a 304 and no read of the bucket, and a HEAD with no body", async () => {
+    const env = assets();
+    const held = await worker.fetch(new Request(`https://app.example/fan-made/${PICTURE}`, { headers: { "if-none-match": `"${PICTURE}"` } }), env);
+    expect(held.status).toBe(304);
+    expect(env.pictures).toEqual([]);
+    const head = await worker.fetch(new Request(`https://app.example/fan-made/${PICTURE}`, { method: "HEAD" }), env);
+    expect(head.status).toBe(200);
+    expect(await head.text()).toBe("");
   });
 
   it("refuses a method that changes something", async () => {

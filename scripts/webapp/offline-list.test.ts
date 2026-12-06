@@ -19,6 +19,24 @@ describe("offlineList", () => {
     expect(JSON.stringify(list)).not.toContain("index.html");
   });
 
+  it("is the same list when nothing is fan-made, with no folder, no origin and no campaigns", () => {
+    expect(offlineList(files, { pictures: [], shared: [], campaigns: {} })).toEqual(offlineList(files));
+    expect(Object.keys(offlineList(files, { pictures: [], shared: [], campaigns: {} }))).toEqual(["version", "kinds"]);
+  });
+
+  it("adds a folder of fan-made pictures for each publisher, each file by its hash and size, and the fan-made campaigns", () => {
+    const picture = (key: string, sha: string, size: number) => ({ key, publisher: "alep", sha256: sha, size, width: 420, height: 600, type: "image/png", file: `${key}.png` });
+    const list = offlineList(files, { pictures: [picture("800001", "b".repeat(64), 30), picture("800001.B", "a".repeat(64), 20)], shared: [], campaigns: { "alep-one": "alep" } });
+    expect(list.kinds.pictures.at(-1)).toEqual({
+      folder: "fan-made/",
+      origin: "alep",
+      files: { ["a".repeat(64)]: 20, ["b".repeat(64)]: 30 },
+      pictures: { "800001": ["b".repeat(64), 420, 600], "800001.B": ["a".repeat(64), 420, 600] },
+    });
+    expect(list.kinds.pictures[0]?.origin).toBeUndefined();
+    expect(list.campaigns).toEqual({ "alep-one": "alep" });
+  });
+
   it("names only folders the worker keeps as large files", () => {
     expect(unkeptFolders()).toEqual([]);
   });
