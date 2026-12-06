@@ -25,21 +25,76 @@ const FILES: readonly { from: string; to: string; jsonc?: boolean }[] = [
   { from: "jsons/questAutomation.json", to: "questAutomation.json", jsonc: true },
 ];
 
-function headSha(): string {
+/** The commit `ref` (`HEAD`, `refs/heads/alep`) of the plugin repository points to. */
+function commitOf(ref: string): string {
   let out: string;
   try {
-    out = execFileSync("git", ["ls-remote", REPO, "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    out = execFileSync("git", ["ls-remote", REPO, ref], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   } catch (error) {
     const stderr = (error as { stderr?: string }).stderr?.trim();
-    throw new Error(`git ls-remote ${REPO} failed${stderr ? `: ${stderr}` : ""}`, { cause: error });
+    throw new Error(`git ls-remote ${REPO} ${ref} failed${stderr ? `: ${stderr}` : ""}`, { cause: error });
   }
   const sha = out.split(/\s/)[0];
-  if (!sha || !/^[0-9a-f]{40}$/.test(sha)) throw new Error(`Could not read the HEAD of ${REPO}`);
+  if (!sha || !/^[0-9a-f]{40}$/.test(sha)) throw new Error(`Could not read ${ref} of ${REPO}`);
   return sha;
 }
 
-export async function syncDragnCards(log: Log = createLog("dragncards")): Promise<SourceRecord> {
-  const sha = headSha();
+// The plugin's `alep` branch holds A Long-extended Party's sets: one table for each set (`tsvs/<setUuid>.tsv`, the columns of cardDb.tsv without `tags`, whose
+// `packName` is "ALeP - <Set>") and the load lists and menus (`jsons/*ALeP*.json`, a deck keyed `QA1.1`, `EA1.1`, `Q99.16`). The branch is pinned by its commit like
+// the main one, and its files are kept under data/raw/dragncards/alep, each with the URL at that commit. The record's pin stays the main commit.
+export const ALEP_BRANCH = "alep";
+const ALEP_RAW = "raw/dragncards/alep/";
+const FLAT = "https://data.jsdelivr.com/v1/package/gh/seastan/dragncards-lotrlcg-plugin";
+const ALEP_PACK = /^ALeP - /;
+
+/** The paths of a branch commit's `tsvs/` and `jsons/` files, from jsDelivr's listing (the GitHub API is not used). */
+async function listAtCommit(sha: string, log: Log): Promise<string[]> {
+  const body = JSON.parse(await fetchText(`${FLAT}@${sha}/flat`, undefined, log)) as { files?: { name?: unknown }[] };
+  const names = (body.files ?? []).flatMap((file) => (typeof file.name === "string" ? [file.name.replace(/^\//, "")] : []));
+  if (names.length === 0) throw new Error(`jsDelivr lists no file of ${REPO}@${sha}`);
+  return names.sort();
+}
+
+/** The pack names a tsv table holds (its `packName` column), or an error when the table has none. */
+export function packNamesOf(table: string): Set<string> {
+  const [header = "", ...rows] = table.split(/\r?\n/);
+  const at = header.split("\t").indexOf("packName");
+  if (at < 0) throw new Error("a DragnCards table has no packName column");
+  return new Set(rows.filter((row) => row !== "").map((row) => row.split("\t")[at] ?? ""));
+}
+
+/** The alep branch's files: every set table whose pack is an ALeP one, and every load list and menu named for ALeP. */
+async function syncAlepBranch(log: Log): Promise<{ files: SourceFile[]; sha: string }> {
+  const sha = commitOf(`refs/heads/${ALEP_BRANCH}`);
+  log.info(`plugin ${ALEP_BRANCH} branch ${sha.slice(0, 12)}`);
+  const names = await listAtCommit(sha, log);
+  const wanted = names.filter((name) => /^tsvs\/[0-9a-f-]{36}\.tsv$/.test(name) || (/^jsons\/[^/]+\.json$/.test(name) && name.includes("ALeP")));
+  const files: SourceFile[] = [];
+  const tick = log.progress(wanted.length, "file");
+  for (const name of wanted) {
+    const url = `${RAW}/${sha}/${name.split("/").map(encodeURIComponent).join("/")}`;
+    const body = await fetchText(url, undefined, log);
+    if (name.endsWith(".tsv")) {
+      const packs = [...packNamesOf(body)];
+      // A table of another pack (the plugin's scratch set) is not ALeP's.
+      if (!packs.some((pack) => ALEP_PACK.test(pack))) {
+        tick(`${name} is not an ALeP table (${packs.join(", ")})`);
+        continue;
+      }
+    } else {
+      const errors: ParseError[] = [];
+      parseJsonc(body, errors);
+      if (errors.length > 0) throw new Error(`${name} is not valid JSON with comments (${errors.length} error${errors.length === 1 ? "" : "s"}, first at offset ${errors[0]?.offset})`);
+    }
+    files.push(writeRaw(`dragncards/${ALEP_BRANCH}/${name}`, url, body));
+    tick(`${name}, ${bytes(body.length)}`);
+  }
+  if (!files.some((file) => file.path.endsWith(".tsv"))) throw new Error(`The ${ALEP_BRANCH} branch of ${REPO} holds no ALeP table`);
+  return { files, sha };
+}
+
+async function syncMainBranch(log: Log): Promise<{ files: SourceFile[]; sha: string }> {
+  const sha = commitOf("HEAD");
   log.info(`plugin HEAD ${sha.slice(0, 12)}`);
   const files: SourceFile[] = [];
   const tick = log.progress(FILES.length, "file");
@@ -60,5 +115,24 @@ export async function syncDragnCards(log: Log = createLog("dragncards")): Promis
     files.push(writeRaw(`dragncards/${file.to}`, url, body));
     tick(`${file.from}, ${bytes(body.length)}`);
   }
-  return { id: "dragncards", site: REPO, pin: { kind: "git", value: sha }, fetchedAt: new Date().toISOString(), files };
+  return { files, sha };
+}
+
+/**
+ * The main branch and the alep branch. `branch: "alep"` pins only the alep branch: the main files and the main pin of `previous` stay as they are, so
+ * a new branch of the plugin does not move every official pin with it. A bare run pins both.
+ */
+export async function syncDragnCards(log: Log = createLog("dragncards"), run: { previous?: SourceRecord | undefined; branch?: string | null } = {}): Promise<SourceRecord> {
+  const site = REPO;
+  if (run.branch !== undefined && run.branch !== null && run.branch !== ALEP_BRANCH) throw new Error(`--branch names ${run.branch}; the only branch besides the main one is ${ALEP_BRANCH}`);
+  if (run.branch === ALEP_BRANCH) {
+    const { previous } = run;
+    if (!previous) throw new Error(`data/sources.json has no dragncards record to add the ${ALEP_BRANCH} branch to: run pnpm data sync dragncards first`);
+    const alep = await syncAlepBranch(log);
+    const kept = previous.files.filter((file) => !file.path.startsWith(ALEP_RAW));
+    return { id: "dragncards", site, pin: previous.pin, fetchedAt: previous.fetchedAt, files: [...kept, ...alep.files] };
+  }
+  const main = await syncMainBranch(log);
+  const alep = await syncAlepBranch(log);
+  return { id: "dragncards", site, pin: { kind: "git", value: main.sha }, fetchedAt: new Date().toISOString(), files: [...main.files, ...alep.files] };
 }

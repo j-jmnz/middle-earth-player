@@ -5,6 +5,7 @@ import { duration, runScript, type Log } from "../log.ts";
 import { packBookletsHere } from "../build/pack-booklets.ts";
 import { DATA_DIR } from "./paths.ts";
 import { SYNC_USAGE, syncArguments } from "./sync-args.ts";
+import { syncAlep } from "./sources/alep.ts";
 import { syncDragnCards } from "./sources/dragncards.ts";
 import { recordChanges, type SourceRecord } from "./sources/fetch.ts";
 import { syncHallOfBeorn } from "./sources/hallofbeorn.ts";
@@ -18,16 +19,18 @@ import { declaredOrigin } from "./sources/origins.ts";
 import { syncScans } from "./sources/scans.ts";
 
 // The only network command. Refreshes data/raw and .cache/pdf, then records every pin in data/sources.json.
-// Usage: pnpm data sync [ringsdb|hallofbeorn|dragncards|rules|scans|pictures|nightmare|icons|rulings]... [--verbose]
+// Usage: pnpm data sync [ringsdb|hallofbeorn|dragncards|rules|scans|pictures|nightmare|alep|icons|rulings]... [--verbose]
 // `scans --pack <id>` and `--codes <code,...>` pin only that pack's or those player cards (sources/scans.ts). --verbose logs every request with its status, size and time.
-const ADAPTERS: Record<string, (log: Log) => Promise<SourceRecord>> = {
+type Run = { previous: SourceRecord | undefined; branch: string | null };
+const ADAPTERS: Record<string, (log: Log, run: Run) => Promise<SourceRecord>> = {
   ringsdb: syncRingsDb,
   hallofbeorn: syncHallOfBeorn,
-  dragncards: syncDragnCards,
+  dragncards: (log, run) => syncDragnCards(log, run),
   rules: syncRules,
   scans: syncScans,
   pictures: syncPictures,
   nightmare: syncNightmare,
+  alep: syncAlep,
   icons: syncIcons,
   rulings: syncRulings,
 };
@@ -44,7 +47,7 @@ function readSources(file: string, log: Log): Record<string, SourceRecord> {
 }
 
 void runScript("data:sync", async (log) => {
-  const { wanted, help } = syncArguments(process.argv.slice(2));
+  const { wanted, help, branch } = syncArguments(process.argv.slice(2));
   if (help) {
     log.info(SYNC_USAGE);
     return;
@@ -52,10 +55,10 @@ void runScript("data:sync", async (log) => {
   const unknown = wanted.filter((id) => !ADAPTERS[id]);
   if (unknown.length > 0) throw new Error(`Unknown source ${unknown.join(", ")}. Sources: ${Object.keys(ADAPTERS).join(", ")}`);
   const ids = wanted.length > 0 ? wanted : Object.keys(ADAPTERS);
-  // scans, pictures and nightmare read data/cards, so they run after a build; a bare `data sync` leaves them to the explicit command.
+  // scans, pictures and nightmare read data/cards, so they run after a build; alep downloads the publisher's whole English picture set. A bare `data sync` leaves them to the explicit command.
   if (wanted.length === 0) {
-    for (const id of ["scans", "pictures", "nightmare", "rulings"]) ids.splice(ids.indexOf(id), 1);
-    log.info("scans, pictures, nightmare and rulings are skipped without naming them (they read data/cards: run pnpm data build, then pnpm data sync scans pictures nightmare rulings)");
+    for (const id of ["scans", "pictures", "nightmare", "alep", "rulings"]) ids.splice(ids.indexOf(id), 1);
+    log.info("scans, pictures, nightmare, alep and rulings are skipped without naming them (scans, pictures, nightmare and rulings read data/cards: run pnpm data build, then pnpm data sync scans pictures nightmare rulings)");
   }
   log.info(`sources: ${ids.join(", ")}`);
   const file = path.join(DATA_DIR, "sources.json");
@@ -69,7 +72,7 @@ void runScript("data:sync", async (log) => {
     const begin = performance.now();
     sourceLog.info("start");
     try {
-      records[id] = { ...(await adapter(sourceLog)), ...declaredOrigin(id) };
+      records[id] = { ...(await adapter(sourceLog, { previous: previous[id], branch })), ...declaredOrigin(id) };
     } catch (error) {
       // The raw files of the sources that finished are on disk, but their pins are not: say so before the error ends the run.
       if (done.length > 0) log.warn(`data/raw was refreshed for ${done.join(", ")}, but sources.json is not written: rerun those sources or restore data/raw with git`);

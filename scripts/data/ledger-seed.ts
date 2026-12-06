@@ -9,6 +9,7 @@ import { isNightmareCard, nightmareDeckOf, nightmareDeckOfCode } from "./nightma
 import { dealtCodes, loadAnyScenario, loadCampaigns } from "./load-scenarios.ts";
 import { DATA_DIR } from "./paths.ts";
 import { keyOf, ledgerSchema, loadLedger, type Ledger, type LedgerEntry } from "./printed/ledger.ts";
+import { pinsByCode, publisherPins } from "./printed/fan-made-pins.ts";
 import { playerScopeCodes, scanTargets, type ScanTarget } from "./printed/scope.ts";
 import { FAN_MADE_PUBLISHERS } from "./sources/origins.ts";
 import { codesArg, packsArg } from "./sources/scans.ts";
@@ -50,11 +51,13 @@ export function seedEntry(card: Card, target: ScanTarget, scan: { url: string; s
 type Pins = ReadonlyMap<string, { url: string; sha256: string }>;
 
 /** data/sources.json's pinned scans by "<code>.<side>". */
-export function pinnedScans(sourcesFile = path.join(DATA_DIR, "sources.json"), { nightmare = false }: { nightmare?: boolean } = {}): Pins {
+// With `publisher` (a fan-made set's entries) the pictures that publisher's source pins are added, keyed by the code of the card whose printing names the picture's uuid: `cards` are the built cards.
+export function pinnedScans(sourcesFile = path.join(DATA_DIR, "sources.json"), { nightmare = false, publisher, cards = [] }: { nightmare?: boolean; publisher?: string; cards?: readonly Card[] } = {}): Pins {
   const sources = JSON.parse(readFileSync(sourcesFile, "utf8")) as { sources: Record<string, { files: { path: string; url: string; sha256: string }[] }> };
   const keyed = (kind: string) => (sources.sources[kind]?.files ?? []).map((file) => [file.path.replace(/^[a-z]+\//, "").replace(/\.(jpg|png)$/, ""), { url: file.url, sha256: file.sha256 }] as const);
   // A Nightmare card's proxy picture is pinned by the `nightmare` source (sources/nightmare.ts), as its scan; the scans' own pin, once synced, wins.
-  return new Map([...(nightmare ? keyed("nightmare") : []), ...keyed("scans")]);
+  const fanMade = publisher === undefined ? [] : [...pinsByCode(publisherPins(sources.sources, publisher), cards)].map(([key, file]) => [key, { url: file.url, sha256: file.sha256 }] as const);
+  return new Map([...(nightmare ? keyed("nightmare") : []), ...keyed("scans"), ...fanMade]);
 }
 
 /** The codes of a scenario's Nightmare deck: its setup card and its cards. */
@@ -105,7 +108,7 @@ export function originArgs(argv: readonly string[]): { publisher: string; versio
   const version = value("--version");
   if (publisher === undefined && version === undefined) return undefined;
   if (publisher === undefined || version === undefined) throw new Error(`--publisher and --version go together. ${LEDGER_SEED_USAGE}`);
-  if (!(publisher in FAN_MADE_PUBLISHERS)) throw new Error(`The publisher ${publisher} is not declared in scripts/data/sources/origins.ts`);
+  if (!(publisher in FAN_MADE_PUBLISHERS)) throw new Error(`The publisher ${publisher} is not declared in src/catalog/publishers.ts`);
   return { publisher, version };
 }
 
@@ -135,7 +138,8 @@ function main(log: Log): void {
   const raw = existsSync(file) ? readFileSync(file, "utf8") : null;
   const existing = raw === null ? null : (JSON.parse(raw) as unknown);
   const codes = player ? new Set(playerScopeCodes(packs, listed, cards)) : nightmare ? nightmareDeckCodes(id as string, cards) : dealtCodes(campaign as NonNullable<typeof campaign>, [loadAnyScenario(id as string)], { nightmare: false });
-  const { entries, unpinned } = seedEntries(codes, loadLedger(), cards, pinnedScans(undefined, { nightmare }), originArgs(args));
+  const origin = originArgs(args);
+  const { entries, unpinned } = seedEntries(codes, loadLedger(), cards, pinnedScans(undefined, { nightmare, cards, ...(origin ? { publisher: origin.publisher } : {}) }), origin);
   for (const key of unpinned) log.warn(`${key} has no pinned scan: run pnpm data sync ${nightmare ? "nightmare" : player ? `scans${packs.map((pack) => ` --pack ${pack}`).join("")}${listed.length > 0 ? ` --codes ${listed.join(",")}` : ""}` : "scans"}`);
   const next = withSeeded(existing, ledgerId, entries);
   writeFileSync(file, `${JSON.stringify(next, null, indentOf(raw))}\n`);

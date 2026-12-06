@@ -88,12 +88,27 @@ export function parseColumns(json: string): ColumnsFile {
   return JSON.parse(json) as ColumnsFile;
 }
 
+/** A rules document: its id (the `doc` of its spans), its file in .cache/pdf and the source that pins it (`pnpm data sync <source>` fetches it). */
+export type RulesPdf = { doc: string; file: string; source: string };
+
+export const OFFICIAL_PDFS: readonly RulesPdf[] = RULE_PDFS.map((pdf) => ({ doc: pdf.doc, file: pdf.file, source: "rules" }));
+
+/**
+ * The documents a fan-made publisher's sources pin: each PDF of a record that has an origin, its document id the file's name (`alep-children-of-eorl`). An
+ * official source is never read this way, so a PDF an official source gains is not a document until RULE_PDFS names it.
+ */
+export function publisherPdfs(sources: Readonly<Record<string, { origin?: string | undefined; files: readonly { path: string }[] } | undefined>>): RulesPdf[] {
+  return Object.entries(sources).flatMap(([source, record]) =>
+    record?.origin === "fan-made" ? record.files.filter((file) => file.path.startsWith("pdf/")).map((file) => ({ doc: path.basename(file.path, ".pdf"), file: path.basename(file.path), source })) : [],
+  );
+}
+
 // Extracts every cached PDF whose sha256 or column boxes differ from the committed markdown. Returns the docs,
 // extracted or read back. Without the PDFs (a clean clone, CI) the committed markdown is the source.
-export function extractAll(outDir: string, pinned: ReadonlyMap<string, string>, columnsFile: ColumnsFile): ExtractedDoc[] {
+export function extractAll(outDir: string, pinned: ReadonlyMap<string, string>, columnsFile: ColumnsFile, pdfs: readonly RulesPdf[] = OFFICIAL_PDFS): ExtractedDoc[] {
   mkdirSync(path.join(outDir, "rules"), { recursive: true });
   const docs: ExtractedDoc[] = [];
-  for (const pdf of RULE_PDFS) {
+  for (const pdf of pdfs) {
     const target = path.join(outDir, "rules", `${pdf.doc}.md`);
     const cached = path.join(PDF_CACHE_DIR, pdf.file);
     const wanted = pinned.get(`pdf/${pdf.file}`);
@@ -112,7 +127,7 @@ export function extractAll(outDir: string, pinned: ReadonlyMap<string, string>, 
       writeFileSync(target, renderDoc(extracted));
       docs.push(extracted);
     } else {
-      throw new Error(`data/rules/${pdf.doc}.md is stale or missing and ${pdf.file} is not cached. Run pnpm data sync rules.`);
+      throw new Error(`data/rules/${pdf.doc}.md is stale or missing and ${pdf.file} is not cached. Run pnpm data sync ${pdf.source}.`);
     }
   }
   return docs;
