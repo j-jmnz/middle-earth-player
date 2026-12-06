@@ -1,8 +1,11 @@
 import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
+import path from "node:path";
 
 import { parse as parseJsonc, type ParseError } from "jsonc-parser";
 
 import { bytes, createLog, type Log } from "../../log.ts";
+import { RAW_DIR } from "../paths.ts";
 import { fetchText, writeRaw, type SourceFile, type SourceRecord } from "./fetch.ts";
 
 const REPO = "https://github.com/seastan/dragncards-lotrlcg-plugin";
@@ -118,6 +121,33 @@ async function syncMainBranch(log: Log): Promise<{ files: SourceFile[]; sha: str
   return { files, sha };
 }
 
+/** The record after a `--branch alep` run: the previous record's files without the old alep ones, plus the branch's new files; its pin and `fetchedAt` stay. */
+export function mergeAlepBranch(previous: SourceRecord, alepFiles: readonly SourceFile[]): SourceRecord {
+  return { ...previous, files: [...previous.files.filter((file) => !file.path.startsWith(ALEP_RAW)), ...alepFiles] };
+}
+
+/** Deletes the files under `<rawDir>/dragncards/alep` that `kept` (the record's files) no longer lists, and returns their paths relative to `rawDir`. */
+export function removeStaleBranchFiles(kept: readonly SourceFile[], rawDir: string = RAW_DIR): string[] {
+  const listed = new Set(kept.map((file) => file.path));
+  const removed: string[] = [];
+  const walk = (dir: string): void => {
+    if (!existsSync(dir)) return;
+    for (const name of readdirSync(dir)) {
+      const full = path.join(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else {
+        const relative = `raw/${path.relative(rawDir, full).split(path.sep).join("/")}`;
+        if (!listed.has(relative)) {
+          rmSync(full);
+          removed.push(relative);
+        }
+      }
+    }
+  };
+  walk(path.join(rawDir, "dragncards", ALEP_BRANCH));
+  return removed;
+}
+
 /**
  * The main branch and the alep branch. `branch: "alep"` pins only the alep branch: the main files and the main pin of `previous` stay as they are, so
  * a new branch of the plugin does not move every official pin with it. A bare run pins both.
@@ -129,10 +159,13 @@ export async function syncDragnCards(log: Log = createLog("dragncards"), run: { 
     const { previous } = run;
     if (!previous) throw new Error(`data/sources.json has no dragncards record to add the ${ALEP_BRANCH} branch to: run pnpm data sync dragncards first`);
     const alep = await syncAlepBranch(log);
-    const kept = previous.files.filter((file) => !file.path.startsWith(ALEP_RAW));
-    return { id: "dragncards", site, pin: previous.pin, fetchedAt: previous.fetchedAt, files: [...kept, ...alep.files] };
+    const merged = mergeAlepBranch(previous, alep.files);
+    for (const gone of removeStaleBranchFiles(merged.files)) log.info(`${gone} is no longer on the ${ALEP_BRANCH} branch: removed`);
+    return merged;
   }
   const main = await syncMainBranch(log);
   const alep = await syncAlepBranch(log);
-  return { id: "dragncards", site, pin: { kind: "git", value: main.sha }, fetchedAt: new Date().toISOString(), files: [...main.files, ...alep.files] };
+  const record: SourceRecord = { id: "dragncards", site, pin: { kind: "git", value: main.sha }, fetchedAt: new Date().toISOString(), files: [...main.files, ...alep.files] };
+  for (const removed of removeStaleBranchFiles(record.files)) log.info(`${removed} is no longer on the ${ALEP_BRANCH} branch: removed`);
+  return record;
 }

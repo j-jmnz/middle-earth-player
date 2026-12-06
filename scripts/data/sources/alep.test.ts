@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { alepKey, englishPictures, englishRules, setOfFolder, slugOfSet } from "./alep.ts";
+import { alepKey, englishPictures, englishRules, reusablePin, setOfFolder, slugOfSet } from "./alep.ts";
 
 const uuid = "c2411ac7-6958-4fa5-9713-02db5792c387";
 const file = (path: string) => ({ path, id: path });
@@ -41,5 +41,16 @@ describe("A Long-extended Party's Drive", () => {
       file("ALeP - Children of Eorl.English/Other.pdf"),
     ]);
     expect(rules.map((item) => [item.set, item.doc, item.file])).toEqual([["Children of Eorl", "alep-children-of-eorl", "alep-children-of-eorl.pdf"]]);
+  });
+
+  it("reuses an earlier pin only at the path the file now gets", () => {
+    const picture = { uuid: "c2411ac7-0000-4000-8000-000000000001", side: "A" as const };
+    const pin = (path: string) => ({ path, url: "u", sha256: "1".repeat(64), bytes: 1 });
+    expect(reusablePin(pin(`pictures/${alepKey(picture)}.png`), picture)).toBeDefined();
+    expect(reusablePin(pin(`pictures/${alepKey(picture)}.jpg`), picture)).toBeDefined();
+    expect(reusablePin(pin(`pictures/${picture.uuid}.B.png`), picture)).toBeUndefined();
+    expect(reusablePin(pin("pictures/c2411ac7-0000-4000-8000-000000000002.A.png"), picture)).toBeUndefined();
+    expect(reusablePin(pin(`pdf/${alepKey(picture)}.png`), picture)).toBeUndefined();
+    expect(reusablePin(undefined, picture)).toBeUndefined();
   });
 });

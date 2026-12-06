@@ -91,6 +91,16 @@ export function englishRules(listing: readonly DriveFile[]): AlepRules[] {
 
 const SYNC_CONCURRENCY = 6;
 
+/**
+ * The earlier pin of `picture` that a sync may reuse, or undefined. The pin must be the one this listing gives the file now: the same URL and the path
+ * `pictures/<uuid>.<side>.<ext>`, so a Drive file that moved to another card or side is fetched again. The Drive folder view lists a file's name and id only (no
+ * checksum, size or modified time, and no other API is used), so a file replaced in place under the same id is not seen until its cached picture is deleted; the
+ * sha256 check on the cached file guards the cache against damage, not the listing against a change.
+ */
+export function reusablePin(kept: SourceFile | undefined, picture: Pick<AlepPicture, "uuid" | "side">): SourceFile | undefined {
+  return kept !== undefined && [`pictures/${alepKey(picture)}.png`, `pictures/${alepKey(picture)}.jpg`].includes(kept.path) ? kept : undefined;
+}
+
 /** The pins of the record in data/sources.json (empty on a first sync), so a picture whose cached file is still at its pin is not fetched again. */
 function previousPins(file: string = path.join(DATA_DIR, "sources.json")): Map<string, SourceFile> {
   if (!existsSync(file)) return new Map();
@@ -139,7 +149,7 @@ export async function syncAlep(log: Log = createLog("alep")): Promise<SourceReco
   const tick = log.progress(pictures.length, "picture");
   await eachAtOnce(pictures, async (picture) => {
     const url = driveFileUrl(picture.file.id);
-    const kept = previous.get(url);
+    const kept = reusablePin(previous.get(url), picture);
     const cached = kept ? path.join(PICTURE_CACHE_DIR, path.basename(kept.path)) : null;
     if (kept && cached && existsSync(cached) && sha256(readFileSync(cached)) === kept.sha256) {
       pinnedPictures.push(kept);
