@@ -32,7 +32,7 @@ describe("the smoke's backup file", () => {
     expect(save).toMatchObject(fixtureSave(FIXTURE, SAVE, CATALOG_VERSION));
     expect(save?.active?.intents.length).toBeGreaterThan(0);
     const rows = client.raw.prepare("SELECT key, value FROM settings").all() as { key: string; value: string }[];
-    expect(rows.map((row) => [row.key, JSON.parse(row.value)])).toEqual([["pictures", { mode: "play", asked: true, entries: [] }]]);
+    expect(rows.map((row) => [row.key, JSON.parse(row.value)])).toEqual([["pictures", { mode: "play", which: "official", asked: true, entries: [] }]]);
     expect(BACKUP_NAME).toMatch(/\.backup$/);
     await deserializeDatabaseAsync(smokeBackup()).then((copy) => copy.closeAsync());
   });
