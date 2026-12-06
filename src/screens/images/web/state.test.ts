@@ -14,7 +14,15 @@ describe("the picture settings", () => {
       asked: true,
       entries: [{ id: "campaign:x", on: false, scenarios: ["s1"] }, { id: "deck:d", codes: ["c1", "c2"] }, { id: "other:z" }, { id: "deck:e", codes: [1] }, 5],
     });
-    expect(read).toEqual({ mode: "ask", asked: true, entries: [{ id: "campaign:x", on: false, scenarios: ["s1"] }, { id: "deck:d", on: true, codes: ["c1", "c2"] }, { id: "deck:e", on: true }] });
+    expect(read).toEqual({ mode: "ask", which: "official", asked: true, entries: [{ id: "campaign:x", on: false, scenarios: ["s1"] }, { id: "deck:d", on: true, codes: ["c1", "c2"] }, { id: "deck:e", on: true }] });
+  });
+
+  it("reads Which pictures, and an old row or a word it does not know says Official", () => {
+    expect(parsePicturePrefs({ mode: "play", asked: true, entries: [] }).which).toBe("official");
+    expect(parsePicturePrefs({ which: "both" }).which).toBe("both");
+    expect(parsePicturePrefs({ which: "fan-made" }).which).toBe("fan-made");
+    expect(parsePicturePrefs({ which: "all" }).which).toBe("official");
+    expect(parsePicturePrefs({ which: 3 }).which).toBe("official");
   });
 
   it("reads the music's and the booklets' groups, and no other bare id", () => {

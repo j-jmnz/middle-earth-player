@@ -84,14 +84,28 @@ Exit: `pnpm browser shot` of each screen with the Children of Eorl data, both th
 
 ## 5. Storage
 
-The Storage page of Settings and the first-launch question (`docs/design-system.md`, Pictures on this device) gain the choice of which pictures download.
+The Storage page of Settings and the first-launch question (`docs/design-system.md`, Pictures on this device) gain the choice of which pictures download (plan accepted by the user, 2026-12-06). No client bundles a fan-made picture. Nothing fan-made downloads until the player chooses Both or Fan-made; after that the download mode (As I play, Everything now, Only when I ask) applies to fan-made pictures as to official ones.
 
-- A setting, Which pictures: Official, Both, Fan-made. Official is the default. The first-launch sheet asks it above how pictures come.
+### 5.1 The setting and the page, web app
+
+- A setting, Which pictures: Official, Both, Fan-made, in the `pictures` settings row. Official is the default. The first-launch sheet asks it above how pictures come.
 - The Storage page splits its campaign rows into an Official group and a Fan-made group by publisher, each with its size and its own Remove all.
-- The download plan (`src/screens/images/web/`) reads each picture's origin and the Collection: a fan-made set that is off downloads nothing, and Fan-made still keeps the official cards a fan-made scenario or a kept deck uses.
-- The phone and desktop builds bundle no fan-made picture (`scripts/build/pack-scans.ts` skips a card with an origin) and download them by the same plan. That is a new request on those builds: `PRIVACY.md` changes in the same change, and the phone-change note of the phone checks is declared.
+- The download plan (`src/screens/images/web/`) reads each picture's origin and the Collection: a fan-made set that is off downloads nothing, Fan-made still keeps the official cards a fan-made scenario or a kept deck uses, and Download everything follows the setting. Until section 4 gives the Collection its switch, every publisher the build lists counts as on.
+- While the build lists no fan-made picture, the page and the sheet show no new control. The tests use a fixture with an origin.
 
-Exit: the web app smoke downloads and removes one fan-made group; a build with Official chosen holds no fan-made picture.
+Exit: `pnpm browser shot` of the Storage page and the sheet with a fixture fan-made group, both themes; `ux` reports no block.
+
+### 5.2 The pack and the hosting
+
+- The pack (`scripts/build/pack-scans.ts`) writes each picture's origin in the web app's list of files and bundles no picture of a card with an origin, in any build. A test holds it.
+- Fan-made pictures live in their own Cloudflare R2 buckets (`ringsplayer-fan-made`, `ringsplayer-fan-made-test`), apart from the site's static files, the big-files buckets and the asset mirror, so a publisher's change or a withdrawn permission needs no release. The Worker (`webapp/worker.ts`) answers them on the site's own address by sha256, as it answers the big files. A named command fills the bucket from the pinned files; the asset mirror keeps skipping them.
+- `PRIVACY.md` says the site also serves fan-made pictures.
+
+Exit: the web app smoke downloads and removes one fixture fan-made group; a build holds no fan-made picture.
+
+### 5.3 The phone and the desktop
+
+Not built. It runs after the Children of Eorl data. Both apps get a download queue, a Storage page and one permitted request to the site for fan-made pictures; `PRIVACY.md` changes in the same change, and the phone-change note of the phone checks is declared. Until it lands, fan-made content stays off in those two apps.
 
 ## 6. Credits and procedure docs
 
@@ -106,4 +120,5 @@ Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario throug
 ## Open for the user
 
 - Whether Oaths of the Rohirrim has a Campaign Mode. The sources checked show one campaign card, The Scouring of the Shire's. The cycle is planned as `kind: "cycle"` until its rules sheet, read in section 2, says otherwise.
-- The written note to ALeP about the donation links.
+- ALeP's answer to the notice the user sent on 2026-12-06. It says that the app adds ALeP's sets, hosts its pictures on Cloudflare in a bucket of their own and links to its site and its support page. Until ALeP answers, no agreement is on record.
+- The first `pnpm webapp fan-made push`, before the first deploy of a build that lists a fan-made picture. The two fan-made buckets exist (user, 2026-12-06). Until then a deploy carries no `FAN_MADE` binding; the deploy script stops with a message when it lists one and the push has not run.

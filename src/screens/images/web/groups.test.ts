@@ -1,6 +1,6 @@
 // A row's Download and Resume over the controller (controller.ts: startGroup, resumeGroup) with a real runner that never starts a fetch, so its line shows what was asked for: Download takes
 // the whole campaign, and Resume goes on with the kept entry as it is, a campaign kept for some of its scenarios included.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resumeGroup, startGroup, stopGroup } from "./controller";
 import { buildFiles } from "./files";
@@ -53,6 +53,14 @@ beforeEach(() => {
   });
   session.runner = runner;
   state().hydrate(DEFAULT_PICTURE_PREFS);
+});
+
+// The file runs in a worker that other files share (isolate is off): the modules it loaded with its mocks must not be the ones the next file gets.
+afterAll(() => {
+  vi.doUnmock("./codes");
+  vi.doUnmock("../../data/campaign-data");
+  vi.doUnmock("../scan-map");
+  vi.resetModules();
 });
 
 afterEach(() => {

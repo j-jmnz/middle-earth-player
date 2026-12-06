@@ -46,11 +46,16 @@ export function partWords(part: number, whole: number): string {
   return `${(part / (1024 * MB)).toFixed(1)} of ${(whole / (1024 * MB)).toFixed(1)} GB`;
 }
 
-/** The size line: the size when ready, "171 MB to download" when nothing is here, else the part that is here. Empty while the sizes are not known. */
-export function sizeLine(row: RowCount, state: RowState): string {
+/**
+ * The size line: the size when ready, "171 MB to download" when nothing is here, else the part that is here. A row with no Download (`why`, words.ts `noDownloadLine`) says why in place of
+ * "to download", and after the part that is here. Empty while the sizes are not known.
+ */
+export function sizeLine(row: RowCount, state: RowState, why?: string | null): string {
   if (row.totalBytes === 0) return "";
   if (state === "ready") return sizeWords(row.totalBytes);
-  return row.held === 0 ? `${sizeWords(row.totalBytes)} to download` : partWords(row.heldBytes, row.totalBytes);
+  if (row.held === 0) return why ?? `${sizeWords(row.totalBytes)} to download`;
+  const part = partWords(row.heldBytes, row.totalBytes);
+  return why ? `${part} · ${why}` : part;
 }
 
 /** A bar shows on a row that is started and not complete. */
@@ -63,10 +68,10 @@ export type MainAction = { label: "Download" | "Pause" | "Resume"; does: "start"
 /**
  * The row's one main button, named for its state: Download, Pause, Resume. Download takes the whole group; Resume goes on with the group as it is kept, so a campaign kept for its first scenarios
  * resumes those (controller.ts: startGroup, resumeGroup). None on a row that is ready, and none while Download everything is on: that download is the mode's, and a row cannot be paused apart
- * from it.
+ * from it. `offered` is false for a campaign the setting or the Collection does not let download (which.ts, `groupOffered`): it has no Download.
  */
-export function mainAction(state: RowState, everything: boolean): MainAction | null {
-  if (state === "ready" || everything) return null;
+export function mainAction(state: RowState, everything: boolean, offered = true): MainAction | null {
+  if (state === "ready" || everything || !offered) return null;
   if (state === "downloading") return { label: "Pause", does: "stop" };
   return state === "paused" ? { label: "Resume", does: "resume" } : { label: "Download", does: "start" };
 }
@@ -113,21 +118,55 @@ export function keepOf(id: string, entries: readonly Kept[]): Keep {
   return mine.some((entry) => entry.on) ? "kept" : "stopped";
 }
 
+/** The id of the official group among the groups' sizes; a fan-made group's is its publisher's id. */
+export const OFFICIAL_GROUP = "official";
+
+export type CampaignGroups = { official: RowCount[]; fanMade: { publisher: string; rows: RowCount[] }[] };
+
+// The publisher's group in `fanMade`, added at the end the first time one of its campaigns comes.
+function publisherGroup(fanMade: CampaignGroups["fanMade"], publisher: string): RowCount[] {
+  const found = fanMade.find((each) => each.publisher === publisher);
+  if (found) return found.rows;
+  const added = { publisher, rows: [] };
+  fanMade.push(added);
+  return added.rows;
+}
+
+/** The campaign rows split into the Official group and a Fan-made group for each publisher, in the order the rows come. `originOf` gives a campaign's publisher id, null when it is official. */
+export function groupCampaigns(rows: readonly RowCount[], originOf: (campaignId: string) => string | null): CampaignGroups {
+  const groups: CampaignGroups = { official: [], fanMade: [] };
+  for (const row of rows) {
+    const publisher = originOf(row.id);
+    (publisher === null ? groups.official : publisherGroup(groups.fanMade, publisher)).push(row);
+  }
+  return groups;
+}
+
 // --- The hook's snapshot: one string a store can compare, so a tick that changes nothing renders nothing ---
-export type Counted = { rows: RowCount[]; shares: Shares };
+/** `groups` is what each group of campaigns holds on the device, in bytes, by `OFFICIAL_GROUP` or a publisher's id; empty while the build lists no fan-made campaign. */
+export type Counted = { rows: RowCount[]; shares: Shares; groups: Record<string, number> };
 
 export const NOTHING_COUNTED = "\n0\t0\t0";
 
-export function encodeCounted(rows: readonly RowCount[], shares: Shares): string {
-  return `${rows.map((row) => [row.id, row.held, row.total, row.heldBytes, row.totalBytes, row.wanted].join("\t")).join("\n")}\n${shares.pictures}\t${shares.music}\t${shares.booklets}`;
+// A group's line starts with "#", which no campaign's id does.
+export function encodeCounted(rows: readonly RowCount[], shares: Shares, groups: Readonly<Record<string, number>> = {}): string {
+  const lines = [...rows.map((row) => [row.id, row.held, row.total, row.heldBytes, row.totalBytes, row.wanted].join("\t")), ...Object.entries(groups).map(([id, bytes]) => `#${id}\t${bytes}`)];
+  return `${lines.join("\n")}\n${shares.pictures}\t${shares.music}\t${shares.booklets}`;
 }
 
 export function decodeCounted(text: string): Counted {
   const lines = text.split("\n");
   const [pictures = 0, music = 0, booklets = 0] = (lines.pop() ?? "").split("\t").map(Number);
-  const rows = lines.filter(Boolean).map((line) => {
+  const groups: Record<string, number> = {};
+  const rows: RowCount[] = [];
+  for (const line of lines.filter(Boolean)) {
+    if (line.startsWith("#")) {
+      const [id = "", bytes = "0"] = line.slice(1).split("\t");
+      groups[id] = Number(bytes);
+      continue;
+    }
     const [id = "", held = "0", total = "0", heldBytes = "0", totalBytes = "0", wanted = "0"] = line.split("\t");
-    return { id, held: Number(held), total: Number(total), heldBytes: Number(heldBytes), totalBytes: Number(totalBytes), wanted: Number(wanted) };
-  });
-  return { rows, shares: { pictures, music, booklets } };
+    rows.push({ id, held: Number(held), total: Number(total), heldBytes: Number(heldBytes), totalBytes: Number(totalBytes), wanted: Number(wanted) });
+  }
+  return { rows, shares: { pictures, music, booklets }, groups };
 }

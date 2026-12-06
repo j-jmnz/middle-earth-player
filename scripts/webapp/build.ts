@@ -15,6 +15,7 @@ import { ROUTES_PATH } from "../../webapp/routes.ts";
 import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 import { BIG_FILES_FILE, bigFileList, bigFilesText } from "./big-files.ts";
 import { filesIn } from "./export-files.ts";
+import { loadFanMade } from "./fan-made-data.ts";
 import { offlineList } from "./offline-list.ts";
 import { removeStandIns, writeStandIns } from "./stand-in-audio.ts";
 import { writeServiceWorker } from "./worker-file.ts";
@@ -72,7 +73,10 @@ async function main(log: Log): Promise<void> {
   const large = oversize(files);
   writeFileSync(path.join(dir, BIG_FILES_FILE), bigFilesText(await bigFileList(dir, large)));
   // The sizes of the large files the page downloads (the picture queue), the oversize ones too. A shell file: the worker keeps it at install.
-  writeFileSync(path.join(dir, OFFLINE_LIST_FILE), `${JSON.stringify(offlineList(files))}\n`);
+  // A fan-made picture is in no bundle and no file of the export: the list names it by its hash, with the size of its pinned file in `.cache/pictures` (the build fails, naming the sync command, when it is not there).
+  const fanMade = loadFanMade();
+  if (fanMade.shared.length > 0) log.warn(`${fanMade.shared.length} fan-made pictures have the same bytes as another one's, which holds their file: ${fanMade.shared.join(", ")} draw as text`);
+  writeFileSync(path.join(dir, OFFLINE_LIST_FILE), `${JSON.stringify(offlineList(files, fanMade))}\n`);
   for (const file of large) log.notice(`${file.path} is ${bytes(file.size)}, over Cloudflare's 25 MiB for a static asset: it is served from R2`);
   // The worker holds the export as it is now: the written files (the manifest, the icons, the page list) are in it, so it is written last.
   const { config, size } = await writeServiceWorker(dir, filesIn(dir).filter((file) => file.path !== WORKER_FILE), pages);

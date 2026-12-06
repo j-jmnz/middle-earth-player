@@ -8,7 +8,8 @@ import { buildFiles, type Files } from "./files";
 import { campaignPictureCodes } from "./codes";
 import { campaignGroup, groupKind, groupName, keysOfCodes } from "./plan";
 import type { Runner } from "./runner";
-import { picturesStore, type Entry } from "./state";
+import { picturesStore, type Entry, type PicturePrefs, type Which } from "./state";
+import { permittedKeys, whichOf, type Allow } from "./which";
 
 type Estimate = { usage?: number | undefined; quota?: number | undefined } | null;
 
@@ -80,22 +81,75 @@ export function groupKeys(id: string): string[] {
   return entryKeys(state().prefs.entries.find((entry) => entry.id === id) ?? { id });
 }
 
-const wholeCampaigns = new Map<string, string[]>();
+let wholeCampaigns: { of: Files; keys: Map<string, string[]> } | null = null;
 
-/** The keys of a whole campaign, kept or not: what the hub's tile and the Pictures page count. Worked out once for each campaign. */
+/** The keys of a whole campaign, kept or not: what the hub's tile and the Pictures page count. Worked out once for each campaign and each file list (a fan-made campaign's keys come with the list). */
 export function campaignKeys(campaignId: string): string[] {
-  const kept = wholeCampaigns.get(campaignId);
+  if (wholeCampaigns?.of !== session.files) wholeCampaigns = { of: session.files, keys: new Map() };
+  const kept = wholeCampaigns.keys.get(campaignId);
   if (kept) return kept;
   const keys = entryKeys({ id: campaignGroup(campaignId) });
   // Before the controller has started the map is not read yet and every campaign would be empty.
-  if (session.started) wholeCampaigns.set(campaignId, keys);
+  if (session.started) wholeCampaigns.keys.set(campaignId, keys);
   return keys;
 }
 
-let everything: { of: Files; keys: string[] } | null = null;
+let everyPublisher: { of: Files; set: ReadonlySet<string> } | null = null;
 
-/** Every picture key and every extra file key: what "Download everything" fetches. The same array until the file list loads. */
+/**
+ * The fan-made publishers whose sets count as on. The Collection keeps no switch yet, so every publisher the build lists counts as on; plan section 4 of docs/plans/fan-made-content.md replaces this
+ * with the save's field (`setFanMadeOn`, controller.ts, sets it). The same set for one file list.
+ */
+export function publishersOn(): ReadonlySet<string> {
+  const set = state().fanMadeOn;
+  if (set) return set;
+  if (everyPublisher?.of !== session.files) everyPublisher = { of: session.files, set: new Set(session.files.publishers) };
+  return everyPublisher.set;
+}
+
+/** Which pictures the queue follows: the saved setting, or Official while the build lists no fan-made picture (which.ts, `whichOf`). */
+export function whichNow(): Which {
+  return whichOf(state().prefs.which, session.files.publishers.length > 0);
+}
+
+let shared: { of: Files; on: ReadonlySet<string>; entries: PicturePrefs["entries"]; keys: ReadonlySet<string> } | null = null;
+
+/** The official keys a fan-made campaign that is on deals, and the keys of every kept deck: what the setting Fan-made still fetches. The same set until a file list, the Collection or the kept groups change. */
+function sharedKeys(): ReadonlySet<string> {
+  const entries = state().prefs.entries;
+  if (shared?.of === session.files && shared.on === publishersOn() && shared.entries === entries) return shared.keys;
+  const keys = new Set<string>();
+  for (const entry of entries) if (groupKind(entry.id) === "deck") for (const key of entryKeys(entry)) keys.add(key);
+  for (const id of session.files.fanMadeCampaigns) {
+    const publisher = session.files.campaignOrigin(id);
+    if (publisher !== null && publishersOn().has(publisher)) for (const key of campaignKeys(id)) if (session.files.originOf(key) === null) keys.add(key);
+  }
+  shared = { of: session.files, on: publishersOn(), entries, keys };
+  return keys;
+}
+
+/** What the queue may fetch now (which.ts). */
+export function allowNow(): Allow {
+  const which = whichNow();
+  return { which, originOf: session.files.originOf, on: publishersOn(), shared: which === "fan-made" ? sharedKeys() : new Set() };
+}
+
+/** The keys the setting and the Collection let the queue fetch. A build that lists no fan-made picture lets every key through, as the same array. */
+export function permitted(keys: readonly string[]): readonly string[] {
+  return session.files.publishers.length === 0 ? keys : permittedKeys(keys, allowNow());
+}
+
+let everything: { of: Files; which: string; on: ReadonlySet<string> | null; entries: PicturePrefs["entries"] | null; keys: string[] } | null = null;
+
+/** Every picture key and every extra file key the setting allows: what "Download everything" fetches. The same array until the file list loads, or, in a build with fan-made pictures, until the setting, the Collection or the kept groups change. */
 export function everythingKeys(): string[] {
-  if (everything?.of !== session.files) everything = { of: session.files, keys: [...session.files.pictureKeys, ...session.files.extra.map((file) => file.key)] };
+  const fan = session.files.publishers.length > 0;
+  const which = whichNow();
+  const { entries } = state().prefs;
+  const at = { which: fan ? which : "", on: fan ? publishersOn() : null, entries: fan && which === "fan-made" ? entries : null };
+  if (everything?.of !== session.files || everything.which !== at.which || everything.on !== at.on || everything.entries !== at.entries) {
+    const pictures = fan ? permittedKeys(session.files.pictureKeys, allowNow()) : session.files.pictureKeys;
+    everything = { of: session.files, ...at, keys: [...pictures, ...session.files.extra.map((file) => file.key)] };
+  }
   return everything.keys;
 }

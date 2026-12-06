@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { sniffImage } from "../../src/screens/images/policy.ts";
 import { sha256 } from "../data/sources/fetch.ts";
 import { createLog } from "../log.ts";
+import { bundledRows, isBundled } from "./pack-origin.ts";
 import { MAX_SIDE, bleedCut, packScans, sceneOf, shrinkToMaxSide } from "./pack-scans.ts";
 import { SCENE_PICTURE } from "../../src/screens/art/crop.ts";
 import sharp from "sharp";
@@ -45,7 +46,7 @@ function stage() {
   mkdirSync(cache, { recursive: true });
   const catalog = path.join(root, "catalog.db");
   const database = new Database(catalog);
-  database.exec("create table cards (code text primary key, name text not null, imagesrc text, type_code text not null default 'ally')");
+  database.exec("create table cards (code text primary key, name text not null, imagesrc text, type_code text not null default 'ally', origin text)");
   const insert = database.prepare("insert into cards (code, name, imagesrc) values (?, ?, ?)");
   insert.run("141031", "Bag End", null);
   insert.run("141001", "Frodo Baggins", "/bundles/cards/141001.png");
@@ -358,5 +359,32 @@ describe("pack scans", () => {
     expect(await darkTop(await shrinkToMaxSide(upright, "quest", "B", "40005"))).toBe(true);
     const png = await shrinkToMaxSide(upright, "ally");
     expect(await sharp(Buffer.from(png)).metadata()).toMatchObject({ format: "jpeg", width: 700, height: 1000 });
+  });
+});
+
+describe("a fan-made card", () => {
+  it("is never bundled, read from the cache, the mirror or its URL, even when a source pins it", async () => {
+    const staged = stage();
+    const database = new Database(staged.options.catalogDb);
+    database.prepare("insert into cards (code, name, imagesrc, origin) values (?, ?, ?, ?)").run("800001", "A fan-made ally", null, "alep");
+    database.close();
+    const pinned = jpeg(600);
+    const record = JSON.parse(readFileSync(staged.sources, "utf8")) as { sources: { scans: { files: unknown[] } } };
+    record.sources.scans.files.push(staged.pin("800001", "https://example.invalid/fan-made.jpg", pinned));
+    writeFileSync(staged.sources, JSON.stringify(record));
+    writeFileSync(path.join(staged.cache, "800001.A.jpg"), pinned);
+    const asked: string[] = [];
+    const packed = await packScans({ ...staged.options, mirror: (hash) => (asked.push(hash), Promise.resolve(null)), fetch: (url) => (asked.push(url), Promise.resolve(new Uint8Array(jpeg(560)))) }, log);
+    expect(packed.map((entry) => entry.code)).not.toContain("800001");
+    expect(readdirSync(staged.options.scansDir)).not.toContain("800001.jpg");
+    expect(readFileSync(staged.options.mapPath, "utf8")).not.toContain("800001");
+    expect(asked).not.toContain(sha256(pinned));
+    expect(asked).not.toContain("https://example.invalid/fan-made.jpg");
+  });
+
+  it("is told from an official card by its origin alone", () => {
+    expect(isBundled({ origin: null })).toBe(true);
+    expect(isBundled({ origin: "alep" })).toBe(false);
+    expect(bundledRows([{ code: "a", origin: null }, { code: "b", origin: "alep" }])).toEqual({ rows: [{ code: "a", origin: null }], left: 1 });
   });
 });

@@ -9,10 +9,11 @@ import path from "node:path";
 
 import { contentType } from "../../desktop/serve.ts";
 import { BIG_FILES_PATH, parseBigFileList, type BigBucket } from "../../webapp/big-files.ts";
+import type { FanBucket } from "../../webapp/fan-made.ts";
 import { parseRange } from "../../webapp/sw/range.ts";
 import worker from "../../webapp/worker.ts";
 import { headersFor, parseHeadersFile } from "./headers-file.ts";
-import { standInBucket } from "./stand-in-bucket.ts";
+import { standInBucket, standInFanMade } from "./stand-in-bucket.ts";
 
 /** Files to serve in place of, or beside, the export's: by path in the export, with no leading slash. */
 export type Bytes = Uint8Array<ArrayBuffer>;
@@ -37,6 +38,9 @@ export function candidatesFor(pathname: string): string[] | null {
   return pathname.endsWith("/") ? [`${base}/index.html`, `${base}.html`] : [base, `${base}.html`, `${base}/index.html`];
 }
 
+/** Where the stand-in for the fan-made bucket reads the pictures it holds, by SHA-256: a file of the export's folder or of the overlay, which `_headers` and `.assetsignore` never name. */
+export const FAN_MADE_STAND_IN = ".fan-made/";
+
 /** The static asset server and the Worker over the export in `dir`. */
 export function createSite(dir: string, overlay: Overlay = new Map()): Site {
   const read = (file: string): Bytes | null => {
@@ -60,6 +64,7 @@ export function createSite(dir: string, overlay: Overlay = new Map()): Site {
     }
     return bucket.bucket;
   }
+  const fanMade: FanBucket = standInFanMade((key) => read(`${FAN_MADE_STAND_IN}${key}`));
   const assets = { fetch: (request: Request) => asset(request) };
 
   async function asset(request: Request): Promise<Response> {
@@ -88,7 +93,7 @@ export function createSite(dir: string, overlay: Overlay = new Map()): Site {
     async fetch(request) {
       const direct = await asset(request);
       if (direct.status !== 404) return direct;
-      return worker.fetch(request, { ASSETS: assets, BIG_FILES: bigFiles() });
+      return worker.fetch(request, { ASSETS: assets, BIG_FILES: bigFiles(), FAN_MADE: fanMade });
     },
   };
 }

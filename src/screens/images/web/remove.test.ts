@@ -1,13 +1,15 @@
 // Remove over the page's session (remove.ts) with a stand-in for the browser's cache: a group's files that no other kept group uses are deleted and the space the question names is theirs,
 // the music and the rules booklets are groups like a deck, the decks' row removes every deck at once, and nothing but the settings row's groups and mode is written. Under Download everything
 // a Remove empties that mode's line (a real runner that never starts a fetch holds it) and the groups still kept go on.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { OfflineList } from "../../../ui/web/offline-cache";
+import { campaignIds } from "../../data/campaign-data";
+import { campaignPictureCodes } from "./codes";
 import { buildFiles, fileKey } from "./files";
 import { heldKeys, markHeld, resetHere } from "./here";
 import { BOOKLETS_GROUP, MUSIC_GROUP } from "./plan";
-import { freedBy, freedByAll, removeEverything, removeGroups } from "./remove";
+import { freedBy, freedByAll, removeEverything, removeFanMade, removeGroups } from "./remove";
 import { createRunner } from "./runner";
 import { entryKeys, fileKeys, session, state } from "./session";
 import { DEFAULT_PICTURE_PREFS, parsePicturePrefs } from "./state";
@@ -33,17 +35,28 @@ const MUSIC = [fileKey("assets/assets/music/menu.mp3"), fileKey("assets/assets/m
 const BOOKLETS = [fileKey("assets/assets/booklets/rules.pdf"), fileKey("pdfjs/cmaps/x.bcmap")];
 
 let deleted: string[] = [];
+// The paths the stand-in cache lists besides the ones a test deletes by key.
+let cached: string[] = [];
 let discarded: string[][] = [];
 
 beforeEach(() => {
   deleted = [];
+  cached = [];
   discarded = [];
   resetHere();
+  state().setRuntime({ listed: true });
   session.files = buildFiles(packed, (id) => (typeof id === "number" ? null : id.uri), list, ORIGIN);
   session.started = true;
   session.runner = { add: () => undefined, cancel: () => undefined, discard: async (keys: ReadonlySet<string>) => void discarded.push([...keys]), load: () => 0 } as unknown as typeof session.runner;
   state().hydrate(DEFAULT_PICTURE_PREFS);
-  vi.stubGlobal("caches", { open: async () => ({ delete: async (url: string) => (deleted.push(new URL(url).pathname.slice(1)), true) }) });
+  vi.stubGlobal("caches", {
+    open: async () => ({ keys: async () => cached.map((path) => ({ url: `${ORIGIN}/${path}` })), delete: async (url: string) => (deleted.push(new URL(url).pathname.slice(1)), true) }),
+  });
+});
+
+// The file runs in a worker that other files share (isolate is off) and loaded the real scenario codes: a file that mocks them must not get these modules.
+afterAll(() => {
+  vi.resetModules();
 });
 
 afterEach(() => {
@@ -168,5 +181,51 @@ describe("Remove under Download everything stops that download", () => {
     // a was the removed deck's alone; b is the second deck's too, so its fetch stays in the line.
     expect(runner.load()).toBe(2);
     expect(state().prefs.mode).toBe("play");
+  });
+});
+
+// A fan-made group: a real campaign stands in as the fan-made one, its first card a picture of publisher alep in the publisher's folder under its hash. A path of the same shape the list does not
+// name is a stale one.
+const CAMPAIGN = campaignIds()[0] ?? "";
+const DEALT = campaignPictureCodes(CAMPAIGN)[0] ?? "";
+const HASH = "a".repeat(64);
+const STALE = `fan-made/${"b".repeat(64)}`;
+const fanList: OfflineList = {
+  version: 1,
+  kinds: { pictures: [...list.kinds.pictures, { folder: "fan-made/", files: { [HASH]: 300 }, origin: "alep", pictures: { [DEALT]: [HASH, 1, 1] } }], music: [], booklets: [] },
+  campaigns: { [CAMPAIGN]: "alep" },
+};
+
+describe("Remove of the Fan-made group", () => {
+  beforeEach(() => {
+    session.files = buildFiles(packed, (id) => (typeof id === "number" ? null : id.uri), fanList, ORIGIN);
+  });
+
+  it("deletes the group's pictures and the fan-made ones in the cache the list does not name, and leaves an official picture", async () => {
+    keep([{ id: `campaign:${CAMPAIGN}` }]);
+    markHeld([DEALT, "a"]);
+    cached = ["fan-made/" + HASH, STALE, `${SCANS}a.jpg`];
+    await removeFanMade([`campaign:${CAMPAIGN}`]);
+    expect(deleted.sort()).toEqual([`fan-made/${HASH}`, STALE].sort());
+    expect([...heldKeys()]).toEqual(["a"]);
+    expect(state().prefs.entries).toEqual([]);
+  });
+
+  it("deletes a stale fan-made picture on Remove all downloads too, and none while the file list did not load", async () => {
+    cached = [STALE];
+    state().setRuntime({ listed: false });
+    await removeEverything();
+    expect(deleted).toEqual([]);
+    state().setRuntime({ listed: true });
+    await removeEverything();
+    expect(deleted).toEqual([STALE]);
+  });
+
+  it("leaves a stale fan-made picture alone when an official group is removed", async () => {
+    keep([{ id: "deck:1", codes: ["a"] }]);
+    markHeld(["a"]);
+    cached = [STALE];
+    await removeGroups(["deck:1"]);
+    expect(deleted).toEqual([`${SCANS}a.jpg`]);
   });
 });

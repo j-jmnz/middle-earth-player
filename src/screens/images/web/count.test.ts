@@ -1,7 +1,7 @@
 // What the Storage page counts (count.ts) over a stand-in for the page's session: the file list with its sizes and the keys on the device. A campaign's row counts the whole campaign and
 // wants what its kept entry asked for; the decks' row is the union of the decks' pictures; the music and the booklets are rows only where the list names their files; the shares are the
 // bytes on the device by kind; and the first page's line is their sum.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { OfflineList } from "../../../ui/web/offline-cache";
 import { counted, heldBytes, storageLine } from "./count";
@@ -51,6 +51,12 @@ beforeEach(() => {
   resetHere();
   session.started = true;
   use(full);
+});
+
+// The file runs in a worker that other files share (isolate is off): the modules it loaded with its mocks must not be the ones the next file gets.
+afterAll(() => {
+  vi.doUnmock("./codes");
+  vi.resetModules();
 });
 
 afterEach(() => {

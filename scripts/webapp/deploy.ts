@@ -4,36 +4,32 @@
 //   2. `wrangler deploy` uploads the static assets (Wrangler sends only the files whose content changed) and the Worker. The test site is the default environment, a `workers.dev` name
 //      with its own bucket; production is `--env production`, the permanent origin.
 //   3. It waits until the site's home page names the export's scripts and they load (deployed.ts): the edge can answer the old page for a while after Wrangler returns.
+// The fan-made bucket's binding is added to the configuration only when the build lists a fan-made picture (deploy-config.ts), and the deploy stops first when the bucket lacks one.
 // The bucket comes before the Worker, so a Worker never runs for a file the bucket lacks. `--dry-run` reads the list and runs Wrangler's own dry run (it builds the Worker and checks
 // `wrangler.toml`), and stores and deploys nothing. `--dir` names the export (webapp/build/web). The address of the deployed Worker goes to GITHUB_OUTPUT as `url`. Wrangler reads
 // CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from the environment; no other command here takes a credential.
-import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { OFFLINE_LIST_FILE } from "../../src/ui/web/offline-cache.ts";
 import { flagValue } from "../args.ts";
-import { pnpmCommand } from "../desktop/shell.ts";
 import { bytes, runScript, type Log } from "../log.ts";
 import { pageScripts, waitForBuild } from "./deployed.ts";
 import { standInFilesIn } from "./stand-in-audio.ts";
 import { BIG_FILES_PATH, bigKey, parseBigFileList } from "../../webapp/big-files.ts";
-import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs, wranglerCommand } from "./wrangler.ts";
+import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS } from "./deploy-config.ts";
+import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs } from "./wrangler.ts";
+import { wrangler } from "./wrangler-run.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const WEBAPP = path.join(ROOT, "webapp");
+/** The configuration a deploy that binds the fan-made bucket passes to Wrangler: beside `wrangler.toml`, so its relative paths mean the same. Removed after the deploy. */
+const DEPLOY_CONFIG = "wrangler.deploy.toml";
 
 /** How long the deploy waits for the site to serve the new build (step 3). */
 const SERVED_TIMEOUT_MS = 5 * 60_000;
-
-type Run = { status: number | null; error?: Error };
-
-// Wrangler through pnpm. It sends no usage data (docs/releasing.md, Web app); `stdout` "drop" keeps a downloaded object out of the log.
-function wrangler(args: readonly string[], env: NodeJS.ProcessEnv, stdout: "inherit" | "drop"): Run {
-  const pnpm = pnpmCommand(wranglerCommand(args));
-  return spawnSync(pnpm.command, pnpm.args, { cwd: WEBAPP, shell: pnpm.shell, stdio: ["ignore", stdout === "drop" ? "ignore" : "inherit", "inherit"], env });
-}
 
 async function main(log: Log): Promise<void> {
   const args = process.argv.slice(2);
@@ -67,11 +63,22 @@ async function main(log: Log): Promise<void> {
     if (bucket && wrangler(putArgs(bucket, bigKey(file), path.join(dir, file.path), file.type), env, "inherit").status !== 0) throw new Error(`wrangler could not store ${file.path} in ${bucket}`);
   }
 
+  // A build that lists no fan-made picture deploys the committed configuration as it is.
+  const listFile = path.join(dir, OFFLINE_LIST_FILE);
+  const hashes = fanMadeHashes(existsSync(listFile) ? JSON.parse(readFileSync(listFile, "utf8")) : null);
+  const first = hashes[0];
+  if (first !== undefined) {
+    log.notice(`the build lists ${hashes.length} fan-made pictures: binding ${FAN_MADE_BUCKETS[target]}`);
+    if (!dryRun && wrangler(existsArgs(FAN_MADE_BUCKETS[target], first), env, "drop").status !== 0) throw new Error(fanMadeMissing(target, first));
+  }
+  const config = first === undefined ? undefined : DEPLOY_CONFIG;
+  const configPath = path.join(WEBAPP, DEPLOY_CONFIG);
+  if (config) writeFileSync(configPath, deployConfig(readFileSync(path.join(WEBAPP, "wrangler.toml"), "utf8"), target, hashes));
   const output = mkdtempSync(path.join(tmpdir(), "wrangler-output-"));
   try {
     const outputFile = path.join(output, "events.ndjson");
-    log.notice(`wrangler ${deployArgs(target, dryRun).join(" ")}`);
-    if (wrangler(deployArgs(target, dryRun), { ...env, WRANGLER_OUTPUT_FILE_PATH: outputFile }, "inherit").status !== 0) throw new Error("wrangler deploy failed");
+    log.notice(`wrangler ${deployArgs(target, dryRun, config).join(" ")}`);
+    if (wrangler(deployArgs(target, dryRun, config), { ...env, WRANGLER_OUTPUT_FILE_PATH: outputFile }, "inherit").status !== 0) throw new Error("wrangler deploy failed");
     const url = dryRun ? null : deployedUrl(existsSync(outputFile) ? readFileSync(outputFile, "utf8") : "");
     if (!dryRun && !url) throw new Error("wrangler deployed but its output names no address");
     if (url) {
@@ -83,6 +90,7 @@ async function main(log: Log): Promise<void> {
     }
   } finally {
     rmSync(output, { recursive: true, force: true });
+    rmSync(configPath, { force: true });
   }
 }
 

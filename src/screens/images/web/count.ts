@@ -2,7 +2,7 @@
 // the hook compares (rows.ts, encodeCounted). It reads the page's session (the file list, the keys on the device), so the hook that calls it (storage-hooks.ts) says when either changed.
 import { heldKeys, version } from "./here";
 import { BOOKLETS_GROUP, bytesOf, campaignGroup, groupKind, groupName, missingOf, MUSIC_GROUP, sizeWords } from "./plan";
-import { DECKS_ROW, encodeCounted, type RowCount, type Shares } from "./rows";
+import { DECKS_ROW, encodeCounted, OFFICIAL_GROUP, type RowCount, type Shares } from "./rows";
 import { campaignKeys, entryKeys, fileKeys, session } from "./session";
 import type { Entry } from "./state";
 
@@ -62,7 +62,20 @@ export function counted(campaigns: readonly string[], entries: readonly Entry[])
   const music = here(MUSIC_GROUP);
   const booklets = here(BOOKLETS_GROUP);
   const shares: Shares = { pictures: sizeOfKeys([...held]) - music - booklets, music, booklets };
-  return encodeCounted(rows, shares);
+  return encodeCounted(rows, shares, groupBytes(campaigns, held));
+}
+
+// What each group of campaigns holds on the device: the files of its campaigns, each counted once, though two campaigns share a card. Nothing while the build lists no fan-made campaign.
+function groupBytes(campaigns: readonly string[], held: ReadonlySet<string>): Record<string, number> {
+  if (session.files.fanMadeCampaigns.length === 0) return {};
+  const keysOf = new Map<string, Set<string>>();
+  for (const id of campaigns) {
+    const group = session.files.campaignOrigin(id) ?? OFFICIAL_GROUP;
+    const keys = keysOf.get(group) ?? new Set<string>();
+    for (const key of campaignKeys(id)) if (held.has(key)) keys.add(key);
+    keysOf.set(group, keys);
+  }
+  return Object.fromEntries([...keysOf].map(([group, keys]) => [group, sizeOfKeys([...keys])]));
 }
 
 // The bytes on the device, worked out once for each announced change of the held keys and each file list: Settings' first page asks on every render.

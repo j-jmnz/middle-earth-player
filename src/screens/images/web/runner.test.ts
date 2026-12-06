@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { buildFiles } from "./files";
 import { AT_ONCE, createRunner, isQuotaError, type CacheStore, type Job, type RunnerDeps } from "./runner";
 
 const jobs = (...keys: string[]): Job[] => keys.map((key) => ({ key, url: `/p/${key}.jpg` }));
@@ -269,5 +270,33 @@ describe("isQuotaError", () => {
     expect(isQuotaError({ code: 22 })).toBe(true);
     expect(isQuotaError(new TypeError("x"))).toBe(false);
     expect(isQuotaError(null)).toBe(false);
+  });
+});
+
+describe("a fan-made picture in the queue", () => {
+  const here = "ab".repeat(32);
+  const gone = "cd".repeat(32);
+  const files = buildFiles(
+    {},
+    () => null,
+    { version: 1, kinds: { pictures: [{ folder: "fan-made/", origin: "alep", files: { [here]: 10, [gone]: 10 }, pictures: { "800001": [here, 420, 600], "800002": [gone, 420, 600] } }], music: [], booklets: [] } },
+    "https://app.test",
+  );
+
+  it("is fetched at its hash path on the site's origin and kept under that URL, which names its key again; a picture the bucket no longer has fails and is not kept", async () => {
+    const asked: string[] = [];
+    const { runner, stored, landed, failed } = kit({
+      fetch: async (url) => {
+        asked.push(url);
+        return new Response("x", { status: url.endsWith(gone) ? 404 : 200 });
+      },
+    });
+    runner.add(["800001", "800002"].flatMap((key) => (files.urlOf(key) ? [{ key, url: files.urlOf(key) as string }] : [])));
+    await settle();
+    expect(asked.sort()).toEqual([`https://app.test/fan-made/${here}`, `https://app.test/fan-made/${gone}`]);
+    expect(landed).toEqual(["800001"]);
+    expect(failed).toEqual(["800002"]);
+    expect([...stored]).toEqual([`https://app.test/fan-made/${here}`]);
+    expect(files.keyOfUrl([...stored][0] ?? "")).toBe("800001");
   });
 });

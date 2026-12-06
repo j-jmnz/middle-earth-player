@@ -20,6 +20,20 @@ async function deleteKeys(keys: readonly string[]): Promise<void> {
   if (state().noRoom) state().setRuntime({ noRoom: null });
 }
 
+// A fan-made picture's path (webapp/sw/kinds.ts, `isFanMadeKey`): the worker keeps every such path in the file cache, though no list names it.
+const FAN_MADE_PATH = /^\/fan-made\/[0-9a-f]{64}$/;
+
+// Deletes the fan-made pictures in the cache that the current file list does not name (the publisher changed them): no group counts them, so only this removes them. A list that did not load names
+// none, so it removes nothing. Their size is not counted in a size line or a Remove question: the cache does not say it without reading each body.
+async function deleteStaleFanMade(): Promise<void> {
+  if (!state().listed) return;
+  const cache = await openFiles();
+  if (!cache) return;
+  for (const request of await cache.keys()) {
+    if (FAN_MADE_PATH.test(new URL(request.url).pathname) && session.files.keyOfUrl(request.url) === null) await cache.delete(request.url);
+  }
+}
+
 // A campaign's Remove covers the whole campaign, whatever part of it the queue asked for; a deck's covers its cards; the music's and the booklets' cover every file of their kind.
 function wholeOf(id: string): string[] {
   return groupKind(id) === "campaign" ? campaignKeys(groupName(id)) : groupKeys(id);
@@ -58,11 +72,18 @@ export async function removeGroups(ids: readonly string[]): Promise<void> {
   tell();
 }
 
+/** The Fan-made group's Remove all: its campaigns' groups, and every fan-made picture in the cache that the file list no longer names. */
+export async function removeFanMade(ids: readonly string[]): Promise<void> {
+  await removeGroups(ids);
+  await deleteStaleFanMade();
+}
+
 /** Remove all: every file the page kept, pictures, booklets and music. The saves, the decks and the settings stay. */
 export async function removeEverything(): Promise<void> {
   if (!session.started) return;
   state().update({ entries: [], mode: state().prefs.mode === "everything" ? "play" : state().prefs.mode });
   await session.runner?.discard(new Set(everythingKeys()));
   await deleteKeys([...heldKeys()]);
+  await deleteStaleFanMade();
   tell();
 }
