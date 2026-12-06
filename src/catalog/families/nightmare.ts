@@ -265,6 +265,9 @@ const FLAGS = [
   "cannotAdvanceToStage3",
   // On "table" until the end of the round: no progress is placed on the current quest, whichever card it is as it changes (a side quest too), and the active location takes none of that progress first ("no progress can be placed on the current quest this round", 906007:A:1; faq.lasting-effects). Read by placeQuestProgress and putOnStage (rules/quest/quest.ts).
   "noProgressOnCurrentQuest",
+  // On an enemy, held by a constant record of a card whose Forced effect hears an enemy leave play ("If ... all remaining enemies have the printed Rat trait, discard Brown Water Rats from play", 900204:A:2): its leaving play, from the staging area or
+  // an engaged row and by any exit, is announced as `leftPlay` (core/zones.ts).
+  "leavingAnnounced",
 ] as const;
 
 export const manifest = { name: "nightmare", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

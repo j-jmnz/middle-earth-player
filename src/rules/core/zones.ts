@@ -1,6 +1,7 @@
 // Rules: rr.in-play-and-out-of-play, rr.discard-pile-and-victory-display (data/rules/entries.json).
 import { queueEvent } from "../windows/queue.ts";
 import { leaveWith } from "../families/play/zones.ts";
+import { announceLeaving } from "../families/encounter/leaving.ts";
 import { keptInPlay } from "../families/pelargir/vale/cannot-leave.ts";
 import { handDiscardBarred, heldInHand } from "../families/ring-maker/hand.ts";
 import { endLastingOn } from "./lasting.ts";
@@ -17,7 +18,7 @@ import { joinOrcsArea } from "../families/haradrim/orcs-zone.ts";
 import { joinUnchartedDeck, shuffleUnchartedDeck, unchartedRoute, unchartedWon } from "../families/uncharted/zone.ts";
 import { deckRoute, isDeckZone, joinPile, leavePile, shufflePile, type PileZone } from "./piles.ts";
 import { isReanimatedCode, ORC_GUARD_CODE, reanimatedBase } from "./printed.ts";
-import { flagged, heldHero, hostsCaptives, inPlay, updateCard, updateCards, withSeat, type CardFace, type CardInstance, type ScenarioState, type ZoneName } from "./state.ts";
+import { flagged, inPlay, updateCard, updateCards, withSeat, type CardFace, type CardInstance, type ScenarioState, type ZoneName } from "./state.ts";
 import { cannotLeaveStaging } from "./staging-bar.ts";
 
 export type Destination =
@@ -404,15 +405,8 @@ function moveCardTo(state: ScenarioState, id: string, requested: Destination, op
   if (inPlay(current.zone) && !inPlay(dest.zone)) moved = leaveWith(moved, current, released);
   // An Orc Guard that leaves play takes the deck card it is made of to its owner's discard pile and leaves the game (families/dungeon/guard.ts).
   if (current.code === ORC_GUARD_CODE && inPlay(current.zone) && !inPlay(dest.zone)) moved = releaseOrcGuard(moved, id);
-  // A player card that leaves play is announced to the abilities that hear it ("After ~ leaves play", "After a character
-  // leaves play"). An encounter card's leaving is announced where it happens (stage-reveal.ts).
-  // An ally a guard holds in the staging area (Arwen under Goblin Gate, `guardedAlly`) leaves play the same way.
-  // An attachment announces it like any card in play (rr.in-play-and-out-of-play): Fallen into Evil, discarded while a hero is fallen, returns the hero ("If Fallen into Evil is discarded, return attached hero to its owner's control", 142083:A:1).
-  if ((current.zone === "play" || current.zone === "heroes" || current.zone === "attached" || (current.zone === "staging" && state.modifiers.length > 0 && flagged(state, id, "guardedAlly"))) && !inPlay(dest.zone)) moved = queueEvent(moved, { trigger: "leftPlay", seat: current.controller, cardId: id });
-  // A card that holds the sponge (Forbidden Descent, 10101:A:2) leaves play from the staging area: announced to its own Forced effect, whether it was explored there by progress or discarded.
-  if (current.zone === "staging" && !inPlay(dest.zone) && flagged(state, id, "progressSponge")) moved = queueEvent(moved, { trigger: "leftStagingArea", seat: null, cardId: id });
-  // An enemy or location that holds a hero or ally (Carried Away, 18074:B:2; the captives of Cirith Gurat) is announced when it leaves play in any way; only a game that holds such a captive asks.
-  if (hostsCaptives(current.zone) && !inPlay(dest.zone) && Object.values(moved.cards).some((card) => heldHero(card) && card.host === id)) moved = queueEvent(moved, { trigger: "leftPlay", seat: null, cardId: id });
+  // A card that leaves play is announced to the abilities that hear it: a player card, a captive's host, an enemy a Forced effect counts (families/encounter/leaving.ts).
+  if (!inPlay(dest.zone)) moved = announceLeaving(state, moved, current);
   // A card a player card put out of play under itself "while ~ is in play" comes back to the staging area when it leaves (07003:A:3).
   if ((current.zone === "play" || current.zone === "heroes") && !inPlay(dest.zone)) for (const under of cardsUnder(moved, id)) moved = updateCard(moveCard(moved, under, { zone: "staging" }), under, { face: "up" });
   // An enemy that leaves play takes its dealt shadow cards to the encounter discard (Learn to Play p16).

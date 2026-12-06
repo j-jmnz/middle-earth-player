@@ -24,7 +24,7 @@ import { SheetModal } from "../../kit/sheet-modal";
 import { showToast } from "../../kit/toast";
 import { ToastView } from "../../kit/toast-view";
 import { goBack } from "../../nav/go-back";
-import { MEDIUM_ACTION_GROUP } from "../../../ui/size-class";
+import { MEDIUM_ACTION_GROUP, measuredWidth } from "../../../ui/size-class";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
@@ -399,7 +399,7 @@ export default function DeckEditor() {
                 className="mt-2 min-h-0 flex-1"
                 onLayout={(event) => {
                   const next = Math.floor(event.nativeEvent.layout.width);
-                  setGridWidth((current) => (current === next ? current : next));
+                  setGridWidth((current) => measuredWidth(current, next));
                 }}
               >
                 {adding ? <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} onPreview={preview.open} /> : gridWidth > 0 ? deckList(false, { paddingLeft: 0, paddingRight: 0 }) : null}
