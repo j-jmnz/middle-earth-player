@@ -14,23 +14,32 @@ export type Target = "test" | "production";
 /** The table of `wrangler.toml` that holds a target's R2 bindings: bindings are not inherited by an environment, so each has its own. */
 const BUCKET_TABLE: Record<Target, string> = { test: "r2_buckets", production: "env.production.r2_buckets" };
 
-/** The name of the bucket the target's `BIG_FILES` binding names in `wrangler.toml`, or null when the target has none. */
-export function bucketOf(toml: string, target: Target): string | null {
+/** The name of the bucket the target's R2 binding `binding` (BIG_FILES unless given) names in `wrangler.toml`, or null when the target has none. */
+export function bucketOf(toml: string, target: Target, binding: string = BIG_FILES_BINDING): string | null {
   let table: string | null = null;
-  let binding: string | null = null;
+  let found: string | null = null;
+  let boundTo: string | null = null;
   let bucket: string | null = null;
+  // Each `[[r2_buckets]]` table is one binding: its two keys are read together, and the bucket of the one that names `binding` is the answer.
+  const close = () => {
+    if (boundTo === binding && bucket !== null) found = bucket;
+    boundTo = null;
+    bucket = null;
+  };
   for (const line of toml.split("\n")) {
     const header = /^\s*\[\[?\s*([^\]\s]+)\s*\]\]?\s*(#.*)?$/.exec(line);
     if (header) {
+      close();
       table = header[1] ?? null;
       continue;
     }
     if (table !== BUCKET_TABLE[target]) continue;
     const value = /^\s*(binding|bucket_name)\s*=\s*"([^"]*)"/.exec(line);
-    if (value?.[1] === "binding") binding = value[2] ?? null;
+    if (value?.[1] === "binding") boundTo = value[2] ?? null;
     if (value?.[1] === "bucket_name") bucket = value[2] ?? null;
   }
-  return binding === BIG_FILES_BINDING ? bucket : null;
+  close();
+  return found;
 }
 
 /** The arguments of `pnpm` that run Wrangler (`dlx`), then Wrangler's own. */

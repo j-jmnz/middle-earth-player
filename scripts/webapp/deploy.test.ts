@@ -24,6 +24,13 @@ describe("the buckets in wrangler.toml", () => {
     for (const target of ["test", "production"] as const) expect(bucketOf(TOML, target)).not.toMatch(/mirror/);
   });
 
+  it("names a fan-made bucket for each target, other than the big files' and the other target's", () => {
+    const test = bucketOf(TOML, "test", "FAN_MADE");
+    const production = bucketOf(TOML, "production", "FAN_MADE");
+    expect([test, production]).toEqual(["ringsplayer-fan-made-test", "ringsplayer-fan-made"]);
+    for (const target of ["test", "production"] as const) expect(bucketOf(TOML, target, "FAN_MADE")).not.toBe(bucketOf(TOML, target));
+  });
+
   it("reads the table of its own target and only a BIG_FILES binding", () => {
     const toml = [
       "[[r2_buckets]]", 'binding = "BIG_FILES"', 'bucket_name = "t"', "",
@@ -32,8 +39,11 @@ describe("the buckets in wrangler.toml", () => {
       "[[env.production.r2_buckets]]", 'binding = "OTHER"', 'bucket_name = "o"',
     ].join("\n");
     expect(bucketOf(toml, "test")).toBe("t");
-    expect(bucketOf(toml, "production")).toBeNull();
-    expect(bucketOf(toml.replace('binding = "OTHER"', 'binding = "X"'), "production")).toBeNull();
+    // Each binding's own table, whichever comes first: the last table does not hide the earlier one.
+    expect(bucketOf(toml, "production")).toBe("p");
+    expect(bucketOf(toml, "production", "OTHER")).toBe("o");
+    expect(bucketOf(toml, "test", "OTHER")).toBeNull();
+    expect(bucketOf(toml.replace('binding = "BIG_FILES"\nbucket_name = "p"', 'binding = "X"\nbucket_name = "p"'), "production")).toBeNull();
     expect(bucketOf("[assets]\ndirectory = \"x\"\n", "test")).toBeNull();
   });
 });

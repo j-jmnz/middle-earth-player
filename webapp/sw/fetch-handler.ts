@@ -3,7 +3,7 @@
 // is not a GET and a path the build does not know pass to the network untouched: `respondTo` returns null for them.
 import { answer, type Body, stored } from "./answer.ts";
 import type { SwConfig } from "./config.ts";
-import { keyOf, kindOf } from "./kinds.ts";
+import { isFanMadeKey, keyOf, kindOf } from "./kinds.ts";
 import { keepShellFile, shellComplete } from "./lifecycle.ts";
 import { dropOlderShells, fromOlder } from "./older.ts";
 import { NOT_FOUND_KEY, pageFor } from "./pages.ts";
@@ -165,7 +165,8 @@ async function fromFiles(key: string, request: Request, config: SwConfig, deps: 
 function ownAnswer(request: Request, url: URL, key: string, config: SwConfig, deps: WorkerDeps, waitUntil: (work: Promise<unknown>) => void): { key: string; status: number; run: () => Promise<Response> } | null {
   const index = indexOf(config);
   if (index.shell.has(key)) return { key, status: 200, run: () => fromShell(key, request, config, deps) };
-  if (index.files.has(key)) return { key, status: 200, run: () => fromFiles(key, request, config, deps, waitUntil) };
+  // A fan-made picture is in no list of the build (the publisher's bucket changes without a release): its path, a SHA-256, is its whole name, and a large file like the rest.
+  if (index.files.has(key) || isFanMadeKey(key)) return { key, status: 200, run: () => fromFiles(key, request, config, deps, waitUntil) };
   if (kindOf(key) === "files") return null;
   if (HASHED.some((folder) => key.startsWith(folder))) return { key, status: 200, run: () => deps.fetch(request) };
   if (request.mode !== "navigate") return null;

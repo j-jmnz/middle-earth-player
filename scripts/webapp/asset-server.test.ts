@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { candidatesFor, createSite, type Site } from "./asset-server.ts";
+import { candidatesFor, createSite, FAN_MADE_STAND_IN, type Site } from "./asset-server.ts";
 import { BIG_FILES_FILE, bigFileList, bigFilesText } from "./big-files.ts";
 import { assetsIgnore, headersFile } from "./site.ts";
 
@@ -95,6 +95,19 @@ describe("the site on localhost", () => {
     const head = await site.fetch(new Request(`http://localhost/${BOOK}`, { method: "HEAD" }));
     expect(head.status).toBe(200);
     expect(head.headers.get("content-length")).toBe("15");
+  });
+
+  it("answers a fan-made picture through the Worker from the stand-in bucket, and a hash it lacks with a 404", async () => {
+    const sha = "d".repeat(64);
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+    const fan = createSite(dir, new Map([[`${FAN_MADE_STAND_IN}${sha}`, png as Uint8Array<ArrayBuffer>]]));
+    const found = await fan.fetch(new Request(`http://localhost/fan-made/${sha}`));
+    expect(found.status).toBe(200);
+    expect(found.headers.get("content-type")).toBe("image/png");
+    expect(found.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(new Uint8Array(await found.arrayBuffer())).toEqual(png);
+    expect((await fan.fetch(new Request(`http://localhost/fan-made/${"e".repeat(64)}`))).status).toBe(404);
+    expect((await get(`/fan-made/${sha}`)).status).toBe(404);
   });
 
   it("serves an overlay file in place of the export's", async () => {

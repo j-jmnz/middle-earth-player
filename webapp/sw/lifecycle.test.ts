@@ -173,6 +173,14 @@ describe("activate", () => {
     expect([...files.entries.keys()].sort()).toEqual([`${ORIGIN}/assets/assets/music/menu.bbb.m4a`, `${ORIGIN}/assets/assets/scans/00001.aaa.jpg`]);
   });
 
+  it("keeps a fan-made picture, which no build's list names", async () => {
+    const files = await caches.open("mep-files");
+    const kept = `fan-made/${"a".repeat(64)}`;
+    for (const key of [kept, "fan-made/not-a-hash", "assets/assets/scans/00002.old.jpg"]) await files.put(`${ORIGIN}/${key}`, stored(new Blob(["x"]), "x"));
+    await dropStaleFiles(config(), deps());
+    expect([...files.entries.keys()]).toEqual([`${ORIGIN}/${kept}`]);
+  });
+
   it("names what is stale", () => {
     expect(staleShellCaches(["mep-shell-a", "mep-shell-b", "mep-files", "x"], "mep-shell-", "mep-shell-b")).toEqual(["mep-shell-a"]);
     expect(staleFiles([`${ORIGIN}/a`, `${ORIGIN}/b`, "https://other/c"], new Set(["a"]), ORIGIN)).toEqual([`${ORIGIN}/b`]);

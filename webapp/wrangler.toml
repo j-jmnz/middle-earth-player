@@ -19,6 +19,12 @@ not_found_handling = "none"
 binding = "BIG_FILES"
 bucket_name = "ringsplayer-files-test"
 
+# The fan-made pictures, by SHA-256, apart from the site's static files, the big files and the asset mirror, so a publisher's change or a withdrawn permission needs no release. worker.ts answers
+# them at /fan-made/<sha256> on the same origin; `pnpm webapp fan-made push --target test|production` fills the bucket from the pinned files. Create both buckets before the first deploy that lists a picture.
+[[r2_buckets]]
+binding = "FAN_MADE"
+bucket_name = "ringsplayer-fan-made-test"
+
 # No request logs: PRIVACY.md says the project keeps no record of who asked for what, and Workers Logs would hold each request's address and headers. `wrangler tail` still shows a live request.
 [observability]
 enabled = false
@@ -33,3 +39,7 @@ routes = [{ pattern = "ringsplayer.app", custom_domain = true }]
 [[env.production.r2_buckets]]
 binding = "BIG_FILES"
 bucket_name = "ringsplayer-files"
+
+[[env.production.r2_buckets]]
+binding = "FAN_MADE"
+bucket_name = "ringsplayer-fan-made"

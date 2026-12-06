@@ -61,8 +61,8 @@ export function cacheControlOf(path: string): string {
 
 const etagOf = (file: BigFile) => `"${file.sha256}"`;
 
-// Whether an If-None-Match header names this ETag (a weak form counts, as the comparison for a GET does) or is `*`.
-function matches(header: string | null, etag: string): boolean {
+/** Whether an If-None-Match header names this ETag (a weak form counts, as the comparison for a GET does) or is `*`. */
+export function etagMatches(header: string | null, etag: string): boolean {
   if (header === null) return false;
   return header.split(",").some((entry) => {
     const tag = entry.trim().replace(/^W\//, "");
@@ -78,7 +78,7 @@ export async function bigFileResponse(request: Request, file: BigFile, list: Big
   headers.set("accept-ranges", "bytes");
   headers.set("etag", etagOf(file));
   headers.set("cache-control", cacheControlOf(file.path));
-  if (matches(request.headers.get("if-none-match"), etagOf(file))) return new Response(null, { status: 304, headers });
+  if (etagMatches(request.headers.get("if-none-match"), etagOf(file))) return new Response(null, { status: 304, headers });
   // A range is honoured only when the browser's copy is the one asked about (If-Range names an ETag): otherwise it wants the whole file.
   const ifRange = request.headers.get("if-range");
   const range = ifRange !== null && ifRange !== etagOf(file) ? null : parseRange(request.headers.get("range"), file.size);

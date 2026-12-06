@@ -4,6 +4,12 @@
 
 export type Kind = "shell" | "files";
 
+/** The folder of the fan-made pictures: `fan-made/<sha256>`, which the Worker answers from the publisher's bucket (webapp/fan-made.ts). The build's list names none of them, so the worker keeps one by its path alone. */
+export const FAN_MADE_FOLDER = "fan-made/";
+
+/** Whether `key` (keyOf's spelling) names a fan-made picture: the folder and a SHA-256 in lower-case hex. */
+export const isFanMadeKey = (key: string): boolean => /^fan-made\/[0-9a-f]{64}$/.test(key);
+
 /** The folders of the large files. A file is large when its path starts with one of these. */
 export const FILES_FOLDERS: readonly string[] = [
   "assets/assets/scans/",
@@ -13,6 +19,7 @@ export const FILES_FOLDERS: readonly string[] = [
   "pdfjs/iccs/",
   "pdfjs/standard_fonts/",
   "pdfjs/wasm/",
+  FAN_MADE_FOLDER,
 ];
 
 /** What `pnpm webapp build` writes for Cloudflare and never serves: the worker does not know them. */

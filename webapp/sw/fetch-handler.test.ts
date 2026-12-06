@@ -186,6 +186,25 @@ describe("the large files", () => {
     expect(net.requests).toEqual([]);
   });
 
+  it("fetches, keeps and answers a fan-made picture that no list of the build names, and answers it offline from the cache", async () => {
+    const path = `fan-made/${"c".repeat(64)}`;
+    net.files.set(`/${path}`, "FAN-BYTES");
+    expect(await (await ask(`/${path}`))?.text()).toBe("FAN-BYTES");
+    await settled();
+    expect(await (await (await caches.open(FILES)).match(`${ORIGIN}/${path}`))?.text()).toBe("FAN-BYTES");
+    net.requests.length = 0;
+    net.offline = true;
+    const kept = await ask(`/${path}`);
+    expect(await kept?.text()).toBe("FAN-BYTES");
+    expect(kept?.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(net.requests).toEqual([]);
+  });
+
+  it("leaves a path under the fan-made folder that is no SHA-256 to the network", () => {
+    expect(ask("/fan-made/not-a-hash")).toBeNull();
+    expect(ask(`/fan-made/${"c".repeat(63)}`)).toBeNull();
+  });
+
   it("keeps nothing for a file the network does not have", async () => {
     net.files.delete(`/${PICTURE}`);
     expect((await ask(`/${PICTURE}`))?.status).toBe(404);
