@@ -10,6 +10,7 @@ import { OFFLINE_LIST_FILE } from "../../../ui/web/offline-cache";
 import { campaignIds } from "../../data/campaign-data";
 
 import { campaignOfBriefing, campaignPictureCodes, nextScenario, scenarioPictureCodes } from "./codes";
+import { picturesFixture } from "./e2e-fixture";
 import { buildFiles, parseOfflineList } from "./files";
 import { heldKeys, isOnline, markHeld, setOnline } from "./here";
 import { getPacked } from "./packed";
@@ -38,8 +39,9 @@ async function loadList(): Promise<void> {
   } catch {
     list = null;
   }
-  session.files = buildFiles(getPacked(), resolveAsset, list, location.origin);
-  state().setRuntime({ listed: list !== null });
+  const fixture = picturesFixture();
+  session.files = fixture ? buildFiles(fixture.packed, resolveAsset, fixture.list, location.origin) : buildFiles(getPacked(), resolveAsset, list, location.origin);
+  state().setRuntime({ listed: fixture !== null || list !== null });
 }
 
 async function loadHeld(): Promise<void> {

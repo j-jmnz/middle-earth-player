@@ -45,7 +45,8 @@ function walk(file: string, out: string[], root: string): void {
 
 /** The stamp of the export's inputs as they are now. */
 export function inputsStamp(root: string = ROOT): string {
-  const lines: string[] = [JSON.stringify(ENV)];
+  // EXPO_PUBLIC_WEBAPP=1 in the caller's environment makes the web app's build (its Storage page and picture queue), so it is part of what the export is made from.
+  const lines: string[] = [JSON.stringify({ ...ENV, EXPO_PUBLIC_WEBAPP: process.env.EXPO_PUBLIC_WEBAPP ?? "" })];
   for (const input of INPUTS) walk(path.join(root, input), lines, root);
   return createHash("sha256").update(lines.join("\n")).digest("hex");
 }
