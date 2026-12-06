@@ -56,9 +56,9 @@ export const existsArgs = (bucket: string, key: string): string[] => ["r2", "obj
 /** The arguments after `wrangler` that store `file` under `key`. */
 export const putArgs = (bucket: string, key: string, file: string, type: string): string[] => ["r2", "object", "put", objectPath(bucket, key), "--file", file, "--content-type", type, "--remote"];
 
-/** The arguments after `wrangler` that deploy the Worker: the test site has no environment. A dry run builds and checks the configuration and deploys nothing. */
-export function deployArgs(target: Target, dryRun: boolean): string[] {
-  return ["deploy", ...(target === "production" ? ["--env", "production"] : []), ...(dryRun ? ["--dry-run"] : [])];
+/** The arguments after `wrangler` that deploy the Worker: the test site has no environment. A dry run builds and checks the configuration and deploys nothing. `config` names a configuration file other than `wrangler.toml`. */
+export function deployArgs(target: Target, dryRun: boolean, config?: string): string[] {
+  return ["deploy", ...(config ? ["--config", config] : []), ...(target === "production" ? ["--env", "production"] : []), ...(dryRun ? ["--dry-run"] : [])];
 }
 
 /**

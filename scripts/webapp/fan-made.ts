@@ -1,4 +1,4 @@
-// `pnpm webapp fan-made push --target test|production [--dry-run]`: fills the target's fan-made bucket (`ringsplayer-fan-made-test`, `ringsplayer-fan-made`, the FAN_MADE binding of webapp/wrangler.toml)
+// `pnpm webapp fan-made push --target test|production [--dry-run]`: fills the target's fan-made bucket (`FAN_MADE_BUCKETS`, deploy-config.ts: `ringsplayer-fan-made-test` and `ringsplayer-fan-made`, which must exist first)
 // from the pinned files in `.cache/pictures` (docs/releasing.md, Web app). Each picture of a card with an origin goes in under its SHA-256, which is the path the Worker answers it at (webapp/fan-made.ts),
 // unless the bucket has it already; each body is hashed against its pin just before it is stored. The bucket is the publisher's own and apart from the site: a picture added or taken out of it
 // is live at once, with no release, so run this before the deploy that lists the picture (`pnpm webapp build` lists it). `--dry-run` stores nothing: it lists what it would store, and asks the bucket
@@ -11,10 +11,9 @@ import { PICTURE_CACHE_DIR } from "../data/paths.ts";
 import { bytes, runScript, type Log } from "../log.ts";
 import { loadFanMade } from "./fan-made-data.ts";
 import { checkedBody, pushPlan } from "./fan-made-push.ts";
-import { bucketOf, existsArgs, putArgs } from "./wrangler.ts";
+import { existsArgs, putArgs } from "./wrangler.ts";
+import { FAN_MADE_BUCKETS } from "./deploy-config.ts";
 import { wrangler } from "./wrangler-run.ts";
-
-const WEBAPP = path.resolve(import.meta.dirname, "..", "..", "webapp");
 
 async function main(log: Log): Promise<void> {
   const args = process.argv.slice(2);
@@ -25,8 +24,7 @@ async function main(log: Log): Promise<void> {
   const env: NodeJS.ProcessEnv = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" };
   const signedIn = Boolean(env["CLOUDFLARE_API_TOKEN"] && env["CLOUDFLARE_ACCOUNT_ID"]);
   if (!dryRun && !signedIn) throw new Error("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set (docs/releasing.md, Web app)");
-  const bucket = bucketOf(readFileSync(path.join(WEBAPP, "wrangler.toml"), "utf8"), target, "FAN_MADE");
-  if (!bucket) throw new Error(`webapp/wrangler.toml has no FAN_MADE bucket for the ${target} target`);
+  const bucket = FAN_MADE_BUCKETS[target];
 
   const plan = loadFanMade();
   if (plan.pictures.length === 0) {

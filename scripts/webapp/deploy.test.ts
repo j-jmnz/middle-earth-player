@@ -7,6 +7,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { standIn } from "./stand-in-audio.ts";
+import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS } from "./deploy-config.ts";
 import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs, WRANGLER_VERSION, wranglerCommand } from "./wrangler.ts";
 
 const TOML = readFileSync(path.join(import.meta.dirname, "..", "..", "webapp", "wrangler.toml"), "utf8");
@@ -24,11 +25,14 @@ describe("the buckets in wrangler.toml", () => {
     for (const target of ["test", "production"] as const) expect(bucketOf(TOML, target)).not.toMatch(/mirror/);
   });
 
+  it("binds no fan-made bucket: Cloudflare refuses a deploy bound to a bucket that does not exist, so the deploy adds it", () => {
+    for (const target of ["test", "production"] as const) expect(bucketOf(TOML, target, "FAN_MADE")).toBeNull();
+    expect(TOML).not.toMatch(/binding\s*=\s*"FAN_MADE"/);
+  });
+
   it("names a fan-made bucket for each target, other than the big files' and the other target's", () => {
-    const test = bucketOf(TOML, "test", "FAN_MADE");
-    const production = bucketOf(TOML, "production", "FAN_MADE");
-    expect([test, production]).toEqual(["ringsplayer-fan-made-test", "ringsplayer-fan-made"]);
-    for (const target of ["test", "production"] as const) expect(bucketOf(TOML, target, "FAN_MADE")).not.toBe(bucketOf(TOML, target));
+    expect(FAN_MADE_BUCKETS).toEqual({ test: "ringsplayer-fan-made-test", production: "ringsplayer-fan-made" });
+    for (const target of ["test", "production"] as const) expect(FAN_MADE_BUCKETS[target]).not.toBe(bucketOf(TOML, target));
   });
 
   it("reads the table of its own target and only a BIG_FILES binding", () => {
@@ -63,6 +67,40 @@ describe("the Wrangler commands", () => {
     expect(deployArgs("test", false)).toEqual(["deploy"]);
     expect(deployArgs("production", false)).toEqual(["deploy", "--env", "production"]);
     expect(deployArgs("production", true)).toEqual(["deploy", "--env", "production", "--dry-run"]);
+  });
+});
+
+describe("the fan-made bucket's binding", () => {
+  const folder = (origin: string | undefined, names: string[]) => ({ folder: "fan-made/", files: Object.fromEntries(names.map((name) => [name, 1])), ...(origin ? { origin } : {}) });
+  const list = (...pictures: unknown[]) => ({ version: 1, kinds: { pictures: [{ folder: "scans/", files: { "a.jpg": 1 } }, ...pictures], music: [], booklets: [] } });
+
+  it("reads the fan-made pictures a build lists: those of a folder with an origin", () => {
+    expect(fanMadeHashes(list())).toEqual([]);
+    expect(fanMadeHashes(list(folder("alep", ["h1", "h2"]), folder(undefined, ["x"])))).toEqual(["h1", "h2"]);
+    for (const bad of [null, {}, { kinds: {} }, { kinds: { pictures: "x" } }, { kinds: { pictures: [null, { origin: "alep" }] } }]) expect(fanMadeHashes(bad)).toEqual([]);
+  });
+
+  it("leaves the configuration as it is while the build lists no fan-made picture", () => {
+    for (const target of ["test", "production"] as const) expect(deployConfig(TOML, target, [])).toBe(TOML);
+  });
+
+  it("adds the target's binding when the build lists one, to the table of its own target and nothing else", () => {
+    const test = deployConfig(TOML, "test", ["h1"]);
+    const production = deployConfig(TOML, "production", ["h1"]);
+    expect(bucketOf(test, "test", "FAN_MADE")).toBe("ringsplayer-fan-made-test");
+    expect(bucketOf(test, "production", "FAN_MADE")).toBeNull();
+    expect(bucketOf(production, "production", "FAN_MADE")).toBe("ringsplayer-fan-made");
+    expect(bucketOf(production, "test", "FAN_MADE")).toBeNull();
+    for (const config of [test, production]) for (const target of ["test", "production"] as const) expect(bucketOf(config, target)).toBe(bucketOf(TOML, target));
+  });
+
+  it("passes the configuration file to a deploy that needs it, before the environment", () => {
+    expect(deployArgs("production", false, "wrangler.deploy.toml")).toEqual(["deploy", "--config", "wrangler.deploy.toml", "--env", "production"]);
+    expect(deployArgs("test", true, "c.toml")).toEqual(["deploy", "--config", "c.toml", "--dry-run"]);
+  });
+
+  it("says what to do when the bucket lacks a picture the build lists", () => {
+    expect(fanMadeMissing("test", "h1")).toMatch(/ringsplayer-fan-made-test has no object h1.*create the bucket.*pnpm webapp fan-made push --target test/);
   });
 });
 

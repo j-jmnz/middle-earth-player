@@ -22,13 +22,20 @@ export function fanMadeHash(pathname: string): string | null {
 /** A picture never changes under its hash, so a browser keeps it for good; a miss is asked about again, so a picture added to the bucket later is found. */
 export const FAN_MADE_CACHE = "public, max-age=31536000, immutable";
 
+function notFound(headers: Headers): Response {
+  headers.set("cache-control", "no-store");
+  return new Response("Not found", { status: 404, headers });
+}
+
 /**
  * The answer to a GET or HEAD for the picture `sha256`: the bucket's object with the site's headers (`siteHeaders`, the list of big files carries them), an ETag that is the hash and a 304 for
- * a browser that holds it; a 404 with the site's headers and no stored copy when the bucket has no such object (a withdrawn picture, or one not pushed yet). Nothing is logged.
+ * a browser that holds it; a 404 with the site's headers and no stored copy when the bucket has no such object (a withdrawn picture, or one not pushed yet) or no bucket is bound. Nothing is logged.
  */
-export async function fanMadeResponse(request: Request, sha256: string, siteHeaders: readonly (readonly [string, string])[], bucket: FanBucket): Promise<Response> {
+export async function fanMadeResponse(request: Request, sha256: string, siteHeaders: readonly (readonly [string, string])[], bucket: FanBucket | undefined): Promise<Response> {
   const headers = new Headers();
   for (const [name, value] of siteHeaders) headers.set(name, value);
+  // A deploy whose build lists no fan-made picture has no bucket bound: every hash is a miss.
+  if (!bucket) return notFound(headers);
   const etag = `"${sha256}"`;
   if (etagMatches(request.headers.get("if-none-match"), etag)) {
     headers.set("etag", etag);
@@ -36,10 +43,7 @@ export async function fanMadeResponse(request: Request, sha256: string, siteHead
     return new Response(null, { status: 304, headers });
   }
   const object = await bucket.get(sha256);
-  if (!object) {
-    headers.set("cache-control", "no-store");
-    return new Response("Not found", { status: 404, headers });
-  }
+  if (!object) return notFound(headers);
   headers.set("content-type", object.httpMetadata?.contentType ?? "application/octet-stream");
   headers.set("etag", etag);
   headers.set("cache-control", FAN_MADE_CACHE);

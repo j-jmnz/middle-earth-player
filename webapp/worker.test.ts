@@ -124,6 +124,15 @@ describe("the web app's Worker", () => {
     expect(env.pictures).toEqual(["8".repeat(64)]);
   });
 
+  it("answers a 404 with no store for any hash while the deploy binds no fan-made bucket, and serves everything else as before", async () => {
+    const { FAN_MADE: _unbound, ...env } = assets();
+    const response = await worker.fetch(new Request(`https://app.example/fan-made/${PICTURE}`, { headers: { "if-none-match": `"${PICTURE}"` } }), env);
+    expect(response.status).toBe(404);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect((await worker.fetch(new Request(`https://app.example/${BOOK.path}`), env)).status).toBe(200);
+  });
+
   it("answers a browser that holds the picture with a 304 and no read of the bucket, and a HEAD with no body", async () => {
     const env = assets();
     const held = await worker.fetch(new Request(`https://app.example/fan-made/${PICTURE}`, { headers: { "if-none-match": `"${PICTURE}"` } }), env);

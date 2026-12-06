@@ -9,8 +9,8 @@ export interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   /** The site's R2 bucket of the files over the asset limit (webapp/wrangler.toml, `r2_buckets`). */
   BIG_FILES: BigBucket;
-  /** The R2 bucket of the fan-made pictures, by SHA-256 (webapp/fan-made.ts). Its name is FAN_MADE_BINDING (webapp/fan-made.ts). */
-  FAN_MADE: FanBucket;
+  /** The R2 bucket of the fan-made pictures, by SHA-256 (webapp/fan-made.ts). Its name is FAN_MADE_BINDING (webapp/fan-made.ts). Absent from a deploy whose build lists no fan-made picture (scripts/webapp/deploy-config.ts): the route then answers 404. */
+  FAN_MADE?: FanBucket;
 }
 
 // One read of each list for each isolate (a deploy starts new isolates, so a list is never older than the assets beside it), kept for the assets binding it was read through. A read
