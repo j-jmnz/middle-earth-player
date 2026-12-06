@@ -70,11 +70,13 @@ export type PicturesState = {
   noRoom: { needed: number; free: number } | null;
   /** The list of file sizes is loaded (everything's size is known). */
   listed: boolean;
+  /** The list of files was asked for and has answered or failed: the first-launch sheet waits for it, so it does not grow after it opens. */
+  listDone: boolean;
   /** The settings are read: until then the first-launch question must not show. */
   loaded: boolean;
   /** The fan-made publishers whose sets are on in the Collection (which.ts); null until the Collection keeps the switch, which `session.ts` `publishersOn` reads as every listed publisher. `setFanMadeOn` (controller.ts) takes it. */
   fanMadeOn: ReadonlySet<string> | null;
-  setRuntime: (change: Partial<Pick<PicturesState, "busy" | "noRoom" | "listed" | "loaded" | "fanMadeOn">>) => void;
+  setRuntime: (change: Partial<Pick<PicturesState, "busy" | "noRoom" | "listed" | "listDone" | "loaded" | "fanMadeOn">>) => void;
 };
 
 export const picturesStore = createStore<PicturesState>()((set, get) => ({
@@ -84,6 +86,7 @@ export const picturesStore = createStore<PicturesState>()((set, get) => ({
   busy: false,
   noRoom: null,
   listed: false,
+  listDone: false,
   loaded: false,
   fanMadeOn: null,
   setRuntime: (change) => set(change),

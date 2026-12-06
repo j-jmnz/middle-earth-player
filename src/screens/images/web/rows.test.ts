@@ -50,6 +50,10 @@ describe("a row's words", () => {
     expect(sizeLine(row(0, 171), "none")).toBe("171 MB to download");
     expect(sizeLine(row(61, 156), "downloading")).toBe("61 of 156 MB");
     expect(sizeLine({ ...row(1, 4), heldBytes: 0, totalBytes: 0 }, "none")).toBe("");
+    // A row with no Download says why in place of "to download", and after the part that is here.
+    expect(sizeLine(row(0, 171), "none", "Not in Official. Change Which pictures to get these.")).toBe("Not in Official. Change Which pictures to get these.");
+    expect(sizeLine(row(61, 156), "paused", "Turned off in the Collection")).toBe("61 of 156 MB · Turned off in the Collection");
+    expect(sizeLine(row(148, 148), "ready", "Turned off in the Collection")).toBe("148 MB");
   });
 
   it("says a part with its unit once", () => {

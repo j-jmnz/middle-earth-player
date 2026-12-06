@@ -15,7 +15,7 @@ import { DECKS_ROW, groupCampaigns, groupsOf, keepOf, OFFICIAL_GROUP, shareTotal
 import { WHICH, type Mode } from "../../images/web/state";
 import { useCounted } from "../../images/web/storage-hooks";
 import { groupOffered } from "../../images/web/which";
-import { BOOKLETS_NAME, DECKS_NAME, DECKS_NOTE, GROUP_NAME, MODE_LINE, MODE_SHORT, MODE_TITLE, modeNote, MUSIC_NAME, NO_ROOM_LINE, publisherNames, REMOVE_ALL, removeAllLine, removeLabels, WHICH_NOTE, WHICH_SHORT, WHICH_TITLE, type Removed } from "../../images/web/words";
+import { BOOKLETS_NAME, DECKS_NAME, DECKS_NOTE, GROUP_NAME, MODE_LINE, MODE_SHORT, MODE_TITLE, modeNote, MUSIC_NAME, noDownloadLine, NO_ROOM_LINE, publisherNames, REMOVE_ALL, removeAllLine, removeLabels, WHICH_SHORT, WHICH_TITLE, whichNote, type Removed } from "../../images/web/words";
 import { Label, ProgressBar, Section, TextButton } from "../../kit/chrome";
 import { StorageGroup } from "./storage-group";
 import { RemoveAsk, StorageRow } from "./storage-row";
@@ -53,8 +53,9 @@ export function StoragePage() {
   // A campaign's row is named by the campaign's id and its group by `campaign:<id>`; every other row's id is its group's, or the decks' groups.
   const row = (count: RowCount, name: string, what: Removed, note?: string) => {
     const group = campaigns.includes(count.id) ? campaignGroup(count.id) : count.id;
-    // A fan-made campaign downloads only where the setting and the Collection allow it; every other row always does.
-    const offered = groupOffered(fanMade.origins[count.id] ?? null, which, fanMadeOn);
+    // A campaign downloads only where the setting and the Collection allow it; the decks, the music and the booklets always do (the setting is about card pictures of campaigns).
+    const origin = fanMade.origins[count.id] ?? null;
+    const offered = !campaigns.includes(count.id) || groupOffered(origin, which, fanMadeOn);
     const groups = () => groupsOf(group, prefs.entries);
     return (
       <StorageRow
@@ -67,6 +68,7 @@ export function StoragePage() {
         busy={busy}
         everything={on && offered}
         offered={offered}
+        why={noDownloadLine(origin, which, fanMadeOn)}
         asking={asking?.id === count.id ? asking.bytes : null}
         onStart={() => groups().forEach(startGroup)}
         onStop={() => groups().forEach(stopGroup)}
@@ -118,7 +120,7 @@ export function StoragePage() {
         split.fanMade.flatMap((each) => each.rows),
         fanMadeBytes,
         split.fanMade.map((each) => (
-          <View key={each.publisher}>
+          <View key={each.publisher} style={{ gap: 4 * s }}>
             <Label testID={`pictures-publisher-${each.publisher}`}>{publisherNames([each.publisher])[0] ?? each.publisher}</Label>
             {each.rows.map(campaignRow)}
           </View>
@@ -148,7 +150,7 @@ export function StoragePage() {
       {fanMade.ids.length > 0 ? (
         <SettingChoice title={WHICH_TITLE} testID="app-settings-pictures-which">
           <Segmented options={WHICH} value={which} onChange={setWhich} words={WHICH_SHORT} testIDPrefix="pictures-which" accessibilityLabel={WHICH_TITLE} stretch />
-          <Label testID="pictures-which-note">{WHICH_NOTE}</Label>
+          <Label testID="pictures-which-note">{whichNote(which, publisherNames(fanMade.ids), fanMade.bytes)}</Label>
         </SettingChoice>
       ) : null}
       {noRoom ? (

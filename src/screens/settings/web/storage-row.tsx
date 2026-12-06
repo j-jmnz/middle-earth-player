@@ -35,6 +35,7 @@ export function StorageRow({
   busy,
   everything,
   offered = true,
+  why,
   asking,
   onStart,
   onStop,
@@ -53,6 +54,8 @@ export function StorageRow({
   everything: boolean;
   // The setting and the Collection let this row download (which.ts, `groupOffered`); false takes its Download away.
   offered?: boolean;
+  // Why the row has no Download (words.ts, `noDownloadLine`), said in its size line.
+  why?: string | null;
   // The bytes the open Remove question says it frees, or null while the row is not asking.
   asking: number | null;
   onStart: () => void;
@@ -64,7 +67,7 @@ export function StorageRow({
   const s = useUiScale();
   const state = rowState(row, { busy, everything, keep });
   const action = mainAction(state, everything, offered);
-  const size = sizeLine(row, state);
+  const size = sizeLine(row, state, why);
   const sizes = [size, note ?? ""].filter(Boolean).join(" · ");
   // Something of the row is on the device, or its group is kept: Remove takes both away.
   const removable = row.held > 0 || keep !== "none";

@@ -43,7 +43,7 @@ async function loadList(): Promise<void> {
   session.files = fixture ? buildFiles(fixture.packed, resolveAsset, fixture.list, location.origin) : buildFiles(getPacked(), resolveAsset, list, location.origin);
   setFanMade(session.files.fanAssets);
   if (Object.keys(session.files.fanAssets).length > 0) announceAll();
-  state().setRuntime({ listed: fixture !== null || list !== null });
+  state().setRuntime({ listed: fixture !== null || list !== null, listDone: true });
 }
 
 async function loadHeld(): Promise<void> {

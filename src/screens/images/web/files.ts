@@ -52,6 +52,15 @@ export type Files = {
   publisherBytes(publisher: string): number;
 };
 
+// A fan-made folder's entry of a picture: `[file name, width, height]`, the name one of the folder's files. Its path and size, or null for an entry that is not of that shape.
+function fanPictureOf(entry: unknown, folder: string, files: Readonly<Record<string, number>>): { path: string; width: number; height: number } | null {
+  if (!Array.isArray(entry)) return null;
+  const [name, width, height] = entry;
+  if (typeof name !== "string" || !(name in files) || typeof width !== "number" || typeof height !== "number") return null;
+  const path = normalizePath(`${folder}${name}`);
+  return path === null ? null : { path, width, height };
+}
+
 /**
  * The picture and file index of this build. `resolve` turns a map entry's module into the picture's URL (Asset.fromModule on the web); `list` is the build's list of large files, null while it is not
  * loaded (the sizes are then unknown and the extra files are none).
@@ -88,11 +97,11 @@ export function buildFiles(packed: Readonly<Record<string, PackedAsset>>, resolv
       // The pictures of a fan-made folder are in no bundle: each key's entry comes from the list, at a path of its own on this origin, and that path is the picture's one name.
       if (kind === "pictures" && origin !== undefined && isPublisherId(origin)) {
         for (const [key, entry] of Object.entries(pictures ?? {})) {
-          const path = Array.isArray(entry) && typeof entry[0] === "string" && entry[0] in files ? normalizePath(`${folder}${entry[0]}`) : null;
-          if (!path || !Array.isArray(entry) || typeof entry[1] !== "number" || typeof entry[2] !== "number" || paths.has(key) || keyOfPath.has(path)) continue;
-          paths.set(key, path);
-          keyOfPath.set(path, key);
-          fanAssets[key] = { moduleId: { uri: `/${path}` }, width: entry[1], height: entry[2] };
+          const picture = fanPictureOf(entry, folder, files);
+          if (!picture || paths.has(key) || keyOfPath.has(picture.path)) continue;
+          paths.set(key, picture.path);
+          keyOfPath.set(picture.path, key);
+          fanAssets[key] = { moduleId: { uri: `/${picture.path}` }, width: picture.width, height: picture.height };
         }
       }
     }

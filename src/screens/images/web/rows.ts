@@ -46,11 +46,16 @@ export function partWords(part: number, whole: number): string {
   return `${(part / (1024 * MB)).toFixed(1)} of ${(whole / (1024 * MB)).toFixed(1)} GB`;
 }
 
-/** The size line: the size when ready, "171 MB to download" when nothing is here, else the part that is here. Empty while the sizes are not known. */
-export function sizeLine(row: RowCount, state: RowState): string {
+/**
+ * The size line: the size when ready, "171 MB to download" when nothing is here, else the part that is here. A row with no Download (`why`, words.ts `noDownloadLine`) says why in place of
+ * "to download", and after the part that is here. Empty while the sizes are not known.
+ */
+export function sizeLine(row: RowCount, state: RowState, why?: string | null): string {
   if (row.totalBytes === 0) return "";
   if (state === "ready") return sizeWords(row.totalBytes);
-  return row.held === 0 ? `${sizeWords(row.totalBytes)} to download` : partWords(row.heldBytes, row.totalBytes);
+  if (row.held === 0) return why ?? `${sizeWords(row.totalBytes)} to download`;
+  const part = partWords(row.heldBytes, row.totalBytes);
+  return why ? `${part} · ${why}` : part;
 }
 
 /** A bar shows on a row that is started and not complete. */
@@ -108,13 +113,21 @@ export const OFFICIAL_GROUP = "official";
 
 export type CampaignGroups = { official: RowCount[]; fanMade: { publisher: string; rows: RowCount[] }[] };
 
+// The publisher's group in `fanMade`, added at the end the first time one of its campaigns comes.
+function publisherGroup(fanMade: CampaignGroups["fanMade"], publisher: string): RowCount[] {
+  const found = fanMade.find((each) => each.publisher === publisher);
+  if (found) return found.rows;
+  const added = { publisher, rows: [] };
+  fanMade.push(added);
+  return added.rows;
+}
+
 /** The campaign rows split into the Official group and a Fan-made group for each publisher, in the order the rows come. `originOf` gives a campaign's publisher id, null when it is official. */
 export function groupCampaigns(rows: readonly RowCount[], originOf: (campaignId: string) => string | null): CampaignGroups {
   const groups: CampaignGroups = { official: [], fanMade: [] };
   for (const row of rows) {
     const publisher = originOf(row.id);
-    if (publisher === null) groups.official.push(row);
-    else (groups.fanMade.find((each) => each.publisher === publisher) ?? groups.fanMade[groups.fanMade.push({ publisher, rows: [] }) - 1])?.rows.push(row);
+    (publisher === null ? groups.official : publisherGroup(groups.fanMade, publisher)).push(row);
   }
   return groups;
 }

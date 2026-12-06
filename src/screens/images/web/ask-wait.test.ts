@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { picturesAskShows, type AskFacts } from "./ask-wait";
 
-const READY: AskFacts = { loaded: true, asked: false, inTab: false, androidPending: false, onTable: false };
+const READY: AskFacts = { loaded: true, asked: false, inTab: false, androidPending: false, onTable: false, listDone: true };
 
 describe("picturesAskShows", () => {
   it("shows once the settings are read and nothing else is waiting", () => {
@@ -14,6 +14,12 @@ describe("picturesAskShows", () => {
     expect(picturesAskShows({ ...READY, loaded: false })).toBe(false);
     expect(picturesAskShows({ ...READY, asked: true })).toBe(false);
     expect(picturesAskShows({ ...READY, onTable: true })).toBe(false);
+  });
+
+  it("waits for the list of files to be read or to fail, so the sheet does not grow after it opens", () => {
+    expect(picturesAskShows({ ...READY, listDone: false })).toBe(false);
+    // A failed list still counts as done: the sheet shows, without the Which pictures block.
+    expect(picturesAskShows(READY)).toBe(true);
   });
 
   it("waits for the install steps and for the Android notice", () => {
