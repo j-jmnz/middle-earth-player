@@ -45,6 +45,7 @@ import { tableSettings } from "../../ui/table-settings.ts";
 import { TokenFx } from "../motion/token-fx.native.tsx";
 import { showPlace } from "../motion/reveal.ts";
 import { CAPTION_H, Visiting } from "../motion/reveal-visit.native.tsx";
+import { CONTINUE_H, RevealContinue } from "../motion/reveal-continue.tsx";
 import { revealCaption, revealLines } from "../store/reveal-words.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { useSpotlight } from "../spotlight/use-spotlight.ts";
@@ -128,7 +129,7 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   }, [store, foldedKey, layout]);
 
   // Each new layout: where every card comes from, which tokens changed, and the clock that runs them (card-motion.native.tsx).
-  const { moves, clock, fxClock, k, hurry } = useCardMotion(store, layout, seat, acting);
+  const { moves, clock, fxClock, k, hurry, step } = useCardMotion(store, layout, seat, acting);
   // The attacks the state resolved are planned and clocked here, and drawn by the full-screen layer over the whole table
   // (spotlight/layer.native.tsx); the touch that skips them does nothing else.
   const spot = useSpotlight(store, layout, stageArea, k);
@@ -172,8 +173,11 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   const piece = (slot: CardSlot) => <TablePiece key={`${slot.kind}:${slot.id}`} {...pieceProps(slot, ctx)} />;
   // Each revealed card's line, under the place it is shown at: which card of the tap's reveals it is and what it did (store/reveal-words.ts).
   const shownAt = showPlace(layout);
-  // The line stays clear of the hand, which the player may need while the cards have their turns.
-  const captionAt = { x: shownAt.x, y: Math.min(shownAt.y + shownAt.h / 2 + 10 * s, layout.zones.hand.y - (CAPTION_H + 4) * s) };
+  // The line stays clear of the hand, which the player may need while the cards have their turns; a run that waits for taps keeps room
+  // under it for its Continue (motion/reveal-continue.tsx).
+  const taps = moves.visits.some((visit) => visit.pace.tap);
+  const under = taps ? CAPTION_H + 8 + CONTINUE_H + 4 : CAPTION_H + 4;
+  const captionAt = { x: shownAt.x, y: Math.min(shownAt.y + shownAt.h / 2 + 10 * s, layout.zones.hand.y - under * s) };
   const captions = useMemo(() => {
     const card = (cardId: string) => nameOf(game.cards[cardId]?.code ?? "");
     const fits = (text: string) => fonts.label.getTextWidth(text) <= layout.width * 0.9 - 24 * s;
@@ -233,6 +237,7 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
           ) : null}
         </Canvas>
       </GestureDetector>
+      {step.waiting ? <RevealContinue wait={step.waiting} x={captionAt.x} top={captionAt.y + (CAPTION_H + 8) * s} onPress={step.next} /> : null}
     </>
   );
 }

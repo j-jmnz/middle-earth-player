@@ -14,7 +14,7 @@ import { Gesture } from "react-native-gesture-handler";
 import { cancelAnimation, useDerivedValue, useSharedValue, withDelay, withSequence, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { finishMotions } from "../motion/card-motion.native.tsx";
+import { finishMotions, type Hurry } from "../motion/card-motion.native.tsx";
 import { NO_SPREAD, pick, pushed, pushing, pushMove, SCRUB_HOLD_MS, SCRUB_SLOP, spreadLayout, startCard, startsScrub, type Push, type Spread } from "./hand-scrub.ts";
 import { tickArmed } from "../../ui/haptics.ts";
 import { refusedFeedback } from "../../ui/sound/feedback.ts";
@@ -39,7 +39,7 @@ type Args = {
   targets: readonly DropTarget[];
   // The motion scale (0 under reduced motion).
   k: number;
-  hurry: { progress: SharedValue<number>; clear: () => void };
+  hurry: Hurry;
   // The spotlight's: playing now, and the touch that skipped it.
   live: SharedValue<boolean>;
   swallow: SharedValue<boolean>;
@@ -57,7 +57,7 @@ function pickedFeedback(): void {
 }
 
 export function useTableGestures({ layout, canvas, draggable, targets, k, hurry, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop }: Args) {
-  const { progress: hurryProgress, clear: hurryClear } = hurry;
+  const { progress: hurryProgress, stepping: hurryStepping, clear: hurryClear } = hurry;
   const liftTiming = useMemo(() => timing(MOTION.dragLift, k), [k]);
   const returnTiming = useMemo(() => timing(MOTION.dragReturn, k), [k]);
   const riseTiming = useMemo(() => timing(MOTION.scrubRise, k), [k]);
@@ -214,7 +214,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
         cancelAnimation(dx);
         cancelAnimation(dy);
         cancelAnimation(lift);
-        finishMotions(hurryProgress, hurryClear);
+        finishMotions(hurryProgress, hurryStepping, hurryClear);
         swallow.set(live.get());
         dx.set(0);
         dy.set(0);
@@ -349,7 +349,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
       });
 
     return Gesture.Race(pan, scrub, hold, tap);
-  }, [slots, lifts, spreadNow, push, carrying, grabX, grabY, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryClear, swallow, live, settle, lifting, release, select, onTap, onEmptyTap, onPreview, onScrub]);
+  }, [slots, lifts, spreadNow, push, carrying, grabX, grabY, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryStepping, hurryClear, swallow, live, settle, lifting, release, select, onTap, onEmptyTap, onPreview, onScrub]);
 
   const scrub: Scrub = useMemo(() => ({ rise, apart, lift: scrubLift, index, left, drop, spread }), [rise, apart, scrubLift, index, left, drop, spread]);
   return { gesture, liftTransform, scrub };

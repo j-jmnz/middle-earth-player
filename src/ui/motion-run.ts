@@ -70,6 +70,13 @@ export function useMotionScale(): number {
   return motionScale(speed, reduced);
 }
 
+/** The scale of a revealed encounter card's turn (src/play/motion/reveal.ts): the Encounter reveal speed setting and reduced motion read together. */
+export function useRevealScale(): number {
+  const speed = useStore(tableSettings, (state) => state.settings.revealSpeed);
+  const reduced = useReduceMotion();
+  return motionScale(speed, reduced);
+}
+
 /**
  * The 0..1 progress of something that opens and closes (the tray, the menu, the carousel): up over `enter`, down over `leave`,
  * decelerating in and accelerating out. `leaving` holds it mounted while it runs down. With the scale at 0 it snaps and is never

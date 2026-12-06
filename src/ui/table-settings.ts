@@ -27,7 +27,13 @@ export type TableSettings = {
   // How many times the guide has explained each step.
   guideSeen: Readonly<Record<string, number>>;
   // Animation speed (src/ui/motion-tokens.ts, motionScale): Normal, Quick at 0.6 of every length or Slow at 1.5. Reduced motion snaps all three.
+  // It moves every card, token and attack replay but a revealed encounter card's turn, which has its own speed (user request, 2026-12-06).
   animationSpeed: Speed;
+  // Encounter reveal speed: the same three scales for a revealed encounter card's turn, large over the table (src/play/motion/reveal.ts).
+  revealSpeed: Speed;
+  // After each reveal: Continue moves on to the next revealed card by itself; Wait for a tap holds each one large until the player taps
+  // Continue (src/play/motion/reveal-steps.ts; user request, 2026-12-06).
+  revealWait: RevealWaitOption;
   // The combat spotlight (phase 24): when an attack deals or blocks damage the table plays it large. Off plays none, as reduced motion does.
   spotlight: boolean;
   // How large the whole UI draws: Small, Medium, Large or Extra large (ui-scale.ts holds the factors).
@@ -85,6 +91,8 @@ export const STRONG_OUTLINES_OPTIONS = ["system", "always", "off"] as const;
 export type StrongOutlinesOption = (typeof STRONG_OUTLINES_OPTIONS)[number];
 export const TITLE_FACE_OPTIONS = ["carved", "plain"] as const;
 export type TitleFaceOption = (typeof TITLE_FACE_OPTIONS)[number];
+export const REVEAL_WAIT_OPTIONS = ["auto", "tap"] as const;
+export type RevealWaitOption = (typeof REVEAL_WAIT_OPTIONS)[number];
 export const CARD_QUALITY_OPTIONS = ["high", "low"] as const;
 export type CardQualityOption = (typeof CARD_QUALITY_OPTIONS)[number];
 
@@ -97,7 +105,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false };
 
 /** Settings read back from storage: unknown keys dropped, missing ones defaulted, wrong types replaced. */
 export function parseSettings(raw: unknown): TableSettings {
@@ -117,6 +125,9 @@ export function parseSettings(raw: unknown): TableSettings {
     guide: flag(value.guide, true),
     guideSeen: seen,
     animationSpeed: SPEEDS.find((speed) => speed === value.animationSpeed) ?? DEFAULT_SETTINGS.animationSpeed,
+    // Saved before the reveals had a speed of their own: they keep the Animation speed they played at.
+    revealSpeed: SPEEDS.find((speed) => speed === value.revealSpeed) ?? SPEEDS.find((speed) => speed === value.animationSpeed) ?? DEFAULT_SETTINGS.revealSpeed,
+    revealWait: REVEAL_WAIT_OPTIONS.find((option) => option === value.revealWait) ?? DEFAULT_SETTINGS.revealWait,
     spotlight: flag(value.spotlight, true),
     uiScale: UI_SCALE_OPTIONS.find((option) => option === value.uiScale) ?? DEFAULT_SETTINGS.uiScale,
     haptics: flag(value.haptics, DEFAULT_SETTINGS.haptics),

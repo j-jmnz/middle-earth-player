@@ -60,8 +60,8 @@ describe("the categories", () => {
     expect(categorySummary("sound", DEFAULT_SETTINGS, PHONE)).toBe("Effects 80% · Music 50%");
     expect(categorySummary("sound", { ...DEFAULT_SETTINGS, music: false }, { ...PHONE, sounds: false })).toBe("Music off");
     expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).toBe("Ringwraith · Medium text · Carved titles");
-    expect(categorySummary("motion", DEFAULT_SETTINGS, PHONE)).toBe("Normal speed · Replays on · Vibration on");
-    expect(categorySummary("motion", DEFAULT_SETTINGS, COMPUTER)).toBe("Normal speed · Replays on");
+    expect(categorySummary("motion", DEFAULT_SETTINGS, PHONE)).toBe("Normal speed · Normal reveals · Replays on · Vibration on");
+    expect(categorySummary("motion", DEFAULT_SETTINGS, COMPUTER)).toBe("Normal speed · Normal reveals · Replays on");
     expect(categorySummary("performance", { ...DEFAULT_SETTINGS, fogDrift: false }, PHONE)).toBe("High quality · Fog off");
     expect(categorySummary("playing", DEFAULT_SETTINGS, PHONE)).toBe("Hints on · Pauses off · Keyword help off");
   });
@@ -70,7 +70,7 @@ describe("the categories", () => {
 describe("the table's panel", () => {
   it("keeps the settings a player changes during a game, in four groups", () => {
     expect(PANEL_GROUPS.map((group) => [group.title, ...group.rows])).toEqual([
-      ["Pace", "speed", "spotlight", "confirmTime"],
+      ["Pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
       ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
       ["Help", "guide", "timingTips", "always"],
       ["Display and performance", "scale", "quality", "fog"],
@@ -103,7 +103,7 @@ describe("the table's panel", () => {
   });
 
   it("draws no line under the rows whose name says what they do, and keeps it where the name does not", () => {
-    expect(PANEL_BARE_ROWS).toEqual(["speed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality"]);
+    expect(PANEL_BARE_ROWS).toEqual(["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality"]);
     expect(PANEL_BARE_ROWS.every((id) => PANEL_ROWS.includes(id))).toBe(true);
     for (const id of ["confirmTime", "timingTips", "fog", "always"] as const) expect(PANEL_BARE_ROWS).not.toContain(id);
   });

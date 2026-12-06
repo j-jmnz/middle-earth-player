@@ -9,7 +9,7 @@ import type { CardSlot, Rect, SlotZone, TableLayout } from "../layout/layout.ts"
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
 import { motionsBetween, still } from "./motion.ts";
 import { ghostEnd, ghostPoseAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
-import { REVEAL_TURN, revealPlan, revealsOf, showPlace, visitPoseAt, visitsEnd } from "./reveal.ts";
+import { AUTO_PACE, REVEAL_TURN, revealPace, revealPlan, revealsOf, showPlace, visitPoseAt, visitsEnd, visitStops } from "./reveal.ts";
 
 const CARD = { w: 50, h: 70 };
 const piles = {
@@ -245,5 +245,47 @@ describe("visitPoseAt", () => {
     // At Quick the hold ends at 0.6 of its time: the card is on its way just after.
     expect(visitPoseAt(reach, HOLD_END * 0.6 + 60, 0.6).veil).toBeLessThan(1);
     expect(visitPoseAt(reach, HOLD_END * 0.6 - 1, 0.6).veil).toBe(1);
+  });
+});
+
+describe("a reveal's own pace", () => {
+  const prev = layout([]);
+  const next = layout([slot("spider", "staging", at(130, 10))]);
+  const reveals = revealsOf(before, after, steps);
+  const between = motionsBetween(prev, next, () => null);
+
+  it("runs at the Encounter reveal speed on a clock that runs at the Animation speed", () => {
+    // Quick table motion, Slow reveals: each turn is 2.5 times as long on the clock, so 3.15 s once the clock's 0.6 scales it.
+    const pace = revealPace(0.6, 1.5, false);
+    expect(pace).toEqual({ stretch: 2.5, tap: false });
+    const plan = revealPlan(between, prev, next, reveals, pace);
+    const [reach, spider] = plan.visits;
+    if (!reach || !spider) throw new Error("two visits");
+    expect(spider.start * 0.6).toBeCloseTo(3150);
+    expect(visitsEnd(plan.visits) * 0.6).toBeCloseTo(3150 + PLACE_END * 1.5);
+    // The hold ends where it would at Slow on its own.
+    expect(visitPoseAt(reach, HOLD_END * 1.5 - 1, 0.6).veil).toBe(1);
+    expect(visitPoseAt(reach, HOLD_END * 1.5 + 60, 0.6).veil).toBeLessThan(1);
+    expect(plan.waitOf("stage")).toBeCloseTo((REVEAL_TURN + PLACE_END) * 2.5);
+  });
+
+  it("is the Animation speed's when the two are the same, and shows nothing under reduced motion", () => {
+    expect(revealPace(1.5, 1.5, false)).toEqual(AUTO_PACE);
+    expect(revealPace(0, 0, true)).toEqual({ stretch: 1, tap: true });
+  });
+
+  it("has no timed hold when each card waits for a tap, and stops as each card stands at full size", () => {
+    const plan = revealPlan(between, prev, next, reveals, revealPace(1, 1, true));
+    const [reach, spider] = plan.visits;
+    if (!reach || !spider) throw new Error("two visits");
+    const turn = REVEAL_TURN - MOTION.revealHold.ms;
+    expect(spider.start).toBe(turn);
+    expect(visitStops(plan.visits)).toEqual([MOTION.revealShow.ms, turn + MOTION.revealShow.ms]);
+    // At its stop the card is large and face up under the full veil; just after, it is on its way.
+    expect(visitPoseAt(spider, turn + MOTION.revealShow.ms, 1)).toMatchObject({ opacity: 1, flipX: 1, back: false, veil: 1 });
+    expect(visitPoseAt(spider, turn + MOTION.revealShow.ms + 60, 1).veil).toBeLessThan(1);
+    // What the first card's effect moved starts as the clock leaves its stop.
+    expect(plan.waitOf("aragorn")).toBe(MOTION.revealShow.ms);
+    expect(visitStops(revealPlan(between, prev, next, reveals).visits)).toEqual([]);
   });
 });
