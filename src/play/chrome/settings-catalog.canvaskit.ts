@@ -15,6 +15,7 @@ export {
   categoryOf,
   categorySummary,
   homeOf,
+  PANEL_BARE_ROWS,
   PANEL_GROUPS,
   PANEL_ROWS,
   quickSetups,

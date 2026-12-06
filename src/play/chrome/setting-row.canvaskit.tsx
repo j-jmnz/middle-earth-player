@@ -15,11 +15,11 @@ export { ChoiceRow, SettingChoice } from "./setting-row";
 type RowProps = ComponentProps<typeof PhoneSettingRow>;
 
 /** The rows `rows` names, each as this file draws it, so a page and the table's panel say the web's own lines too. */
-export function SettingRows({ rows, ...props }: Omit<RowProps, "id"> & { rows: readonly RowProps["id"][] }) {
+export function SettingRows({ rows, bare, ...props }: Omit<RowProps, "id" | "bare"> & { rows: readonly RowProps["id"][]; bare?: readonly RowProps["id"][] }) {
   return (
     <>
       {rows.map((id) => (
-        <SettingRow key={id} id={id} {...props} />
+        <SettingRow key={id} id={id} bare={bare?.includes(id) === true} {...props} />
       ))}
     </>
   );

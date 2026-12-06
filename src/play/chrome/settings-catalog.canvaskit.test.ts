@@ -81,9 +81,10 @@ describe("the settings search on the web", () => {
       ["pace", "speed", "spotlight", "confirmTime"],
       ["sound", "music", "musicVolume"],
       ["help", "guide", "timingTips"],
-      ["display", "scale"],
-      ["performance", "quality", "fog"],
+      ["display", "scale", "quality", "fog"],
     ]);
+    // The web draws no Vibration row, so the group is headed Sound.
+    expect(web.panelGroupsFor({ ...COMPUTER, music: true }, false).find((group) => group.id === "sound")?.title).toBe("Sound");
   });
 
   it("never lists Pause other apps' audio, whatever the pointer", () => {

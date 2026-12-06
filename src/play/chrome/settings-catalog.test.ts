@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CATEGORIES, categoriesFor, categorySummary, homeOf, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, SETTING_TITLES, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
+import { CATEGORIES, categoriesFor, categorySummary, homeOf, PANEL_BARE_ROWS, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, SETTING_TITLES, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
 import { DEFAULT_SETTINGS, restoreDefaults } from "../../ui/table-settings.ts";
 // The lines that name the phone's own setting follow the platform; the tests read the iOS one.
 vi.mock("react-native", () => ({ Platform: { OS: "ios", select: (choices: { ios?: string; default?: string }) => choices.ios ?? choices.default } }));
@@ -68,13 +68,12 @@ describe("the categories", () => {
 });
 
 describe("the table's panel", () => {
-  it("keeps the settings a player changes during a game, in five groups", () => {
+  it("keeps the settings a player changes during a game, in four groups", () => {
     expect(PANEL_GROUPS.map((group) => [group.title, ...group.rows])).toEqual([
       ["Pace", "speed", "spotlight", "confirmTime"],
       ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
       ["Help", "guide", "timingTips", "always"],
-      ["Display", "scale"],
-      ["Performance", "quality", "fog"],
+      ["Display and performance", "scale", "quality", "fog"],
     ]);
     expect(PANEL_ROWS).toEqual(PANEL_GROUPS.flatMap((group) => group.rows));
     expect(PANEL_ROWS).not.toContain("stops");
@@ -88,9 +87,25 @@ describe("the table's panel", () => {
 
   it("shows no heading for a group none of whose rows the platform draws", () => {
     // A computer with neither the sounds nor the music packed, which never vibrates: Sound and feedback has no row.
-    expect(panelGroupsFor(COMPUTER, false).map((group) => group.id)).toEqual(["pace", "help", "display", "performance"]);
-    expect(panelGroupsFor(PHONE, false).map((group) => group.id)).toEqual(["pace", "sound", "help", "display", "performance"]);
+    expect(panelGroupsFor(COMPUTER, false).map((group) => group.id)).toEqual(["pace", "help", "display"]);
+    expect(panelGroupsFor(PHONE, false).map((group) => group.id)).toEqual(["pace", "sound", "help", "display"]);
     expect(panelGroupsFor(PHONE, true, () => [])).toEqual([]);
+  });
+
+  it("heads the sound group by what the platform draws under it", () => {
+    const title = (platform: SettingsPlatform) => panelGroupsFor(platform, false).find((group) => group.id === "sound")?.title;
+    // A phone vibrates: the group holds the sounds and the feedback.
+    expect(title(PHONE)).toBe("Sound and feedback");
+    // No Vibration row on the web and the desktop: the heading says Sound.
+    expect(title({ ...COMPUTER, sounds: true, music: true })).toBe("Sound");
+    // A phone packed with neither the sounds nor the music has the vibration alone.
+    expect(title({ ...PHONE, sounds: false, music: false })).toBe("Feedback");
+  });
+
+  it("draws no line under the rows whose name says what they do, and keeps it where the name does not", () => {
+    expect(PANEL_BARE_ROWS).toEqual(["speed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality"]);
+    expect(PANEL_BARE_ROWS.every((id) => PANEL_ROWS.includes(id))).toBe(true);
+    for (const id of ["confirmTime", "timingTips", "fog", "always"] as const) expect(PANEL_BARE_ROWS).not.toContain(id);
   });
 });
 

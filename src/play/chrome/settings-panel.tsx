@@ -1,0 +1,87 @@
+// The table's settings, a night side panel from the menu's Table settings (docs/design-system-table.md, Reading panels): the settings a player changes during a game
+// (settings-catalog.ts, PANEL_GROUPS), the Settings pages' own rows (setting-row.tsx) in groups with a section heading each. It opens in the reading panels' frame (reading-panels.tsx).
+import { ScrollView, View } from "react-native";
+
+import { TextButton } from "../../ui/buttons.tsx";
+import { SectionHeading } from "../../ui/section-heading.tsx";
+import type { TableSettings } from "../../ui/table-settings.ts";
+import { Text } from "../../ui/text.tsx";
+import { useUiScale } from "../../ui/ui-scale.ts";
+import { CLOSE_CLEAR, PanelClose } from "./reading-panels.tsx";
+import { SettingRow } from "./setting-row.tsx";
+import { PANEL_BARE_ROWS, panelGroupsFor } from "./settings-catalog.ts";
+import { SETTINGS_PLATFORM } from "./settings-platform.ts";
+import { useKeepRow } from "./use-keep-row.ts";
+import { usePanelFocus } from "./use-panel-focus.ts";
+
+/**
+ * Under a left-aligned title, with All settings beside it (it opens Settings; the game is saved), so no player scrolls the rows to reach it; it moves under the title where the two do
+ * not fit on one line. The rows whose name says what they do draw no line under it (PANEL_BARE_ROWS). Automatic Responses shows only while its list has an entry, and a group with no
+ * row shows no heading (panelGroupsFor). A new Text and button size resizes every row, so the scroll keeps that row where it was (use-keep-row.ts). The round ✕ closes the panel. Text
+ * and switches only; nothing here sends an intent.
+ */
+export function SettingsPanel({
+  settings,
+  always,
+  onChange,
+  onAllSettings,
+  onClose,
+}: {
+  settings: TableSettings;
+  // The free Responses set to Always, by name: tap to have the table ask again.
+  always: readonly { effectId: string; label: string }[];
+  onChange: (change: Partial<TableSettings>) => void;
+  onAllSettings: () => void;
+  onClose: () => void;
+}) {
+  const s = useUiScale();
+  const focus = usePanelFocus();
+  const { panel, scroll, hold, onScroll, onPanelLayout, onViewLayout, onContentSize, onGroupLayout, onRowLayout } = useKeepRow();
+  const change = (next: Partial<TableSettings>) => {
+    if (next.uiScale !== undefined && next.uiScale !== settings.uiScale) hold();
+    onChange(next);
+  };
+  return (
+    <View ref={panel} testID="settings-panel" collapsable={false} style={{ flexShrink: 1 }} onLayout={onPanelLayout}>
+      <View className="flex-row flex-wrap items-center justify-between" style={{ paddingRight: CLOSE_CLEAR * s, columnGap: 8 * s }}>
+        <Text ref={focus} accessibilityRole="header" className="font-display text-title text-bone">
+          Table settings
+        </Text>
+        {/* The word lines up with the title's left edge when it wraps under it: a text button pads its own target, and its right pad keeps the word clear of the ✕. */}
+        <View className="-ml-3">
+          <TextButton tone="accent" label="All settings" accessibilityLabel="All settings. Opens Settings and leaves the table" testID="settings-all" onPress={onAllSettings} />
+        </View>
+      </View>
+      <PanelClose testID="settings-close" onPress={onClose} paper={false} />
+      <ScrollView
+        ref={scroll}
+        style={{ flexGrow: 0, flexShrink: 1 }}
+        showsVerticalScrollIndicator
+        persistentScrollbar
+        scrollEventThrottle={16}
+        onScroll={onScroll}
+        onLayout={onViewLayout}
+        onContentSizeChange={onContentSize}
+      >
+        <View style={{ gap: 4 * s }} testID="settings-rows">
+          {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0).map((group) => (
+            <View key={group.id} testID={`settings-group-${group.id}`} onLayout={group.rows.includes("scale") ? onGroupLayout : undefined}>
+              <SectionHeading title={group.title} />
+              {group.rows.map((id) => {
+                const row = <SettingRow key={id} id={id} bare={PANEL_BARE_ROWS.includes(id)} settings={settings} onChange={change} always={always} testPrefix="settings" />;
+                // The size row tells the scroll where it is, so a new size leaves it under the player's finger.
+                return id === "scale" ? (
+                  <View key={id} onLayout={onRowLayout}>
+                    {row}
+                  </View>
+                ) : (
+                  row
+                );
+              })}
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}

@@ -146,7 +146,7 @@ export const CATEGORIES: readonly Category[] = [
   { id: "about", title: "About", rows: ["checkUpdates", "debugTools"], words: "version update privacy support credits licence license restore defaults reset" },
 ];
 
-export type PanelGroup = { id: "pace" | "sound" | "help" | "display" | "performance"; title: string; rows: readonly SettingId[] };
+export type PanelGroup = { id: "pace" | "sound" | "help" | "display"; title: string; rows: readonly SettingId[] };
 
 // The rows the table's settings panel keeps, in groups with a heading each: the settings whose need a player notices during a game and whose
 // result the table shows at once. The rest is one tap away in All settings; the table's own rail and Stops panel hold the pauses.
@@ -154,9 +154,21 @@ export const PANEL_GROUPS: readonly PanelGroup[] = [
   { id: "pace", title: "Pace", rows: ["speed", "spotlight", "confirmTime"] },
   { id: "sound", title: "Sound and feedback", rows: ["sounds", "soundVolume", "music", "musicVolume", "haptics"] },
   { id: "help", title: "Help", rows: ["guide", "timingTips", "always"] },
-  { id: "display", title: "Display", rows: ["scale"] },
-  { id: "performance", title: "Performance", rows: ["quality", "fog"] },
+  { id: "display", title: "Display and performance", rows: ["scale", "quality", "fog"] },
 ];
+
+/**
+ * The panel's rows whose name says what they do: there they draw no line under the name, which keeps the panel short on a phone held sideways. The Settings pages still say every line.
+ * Confirming choices, Keyword help, Moving fog and Automatic Responses keep theirs: the name alone does not say what changes.
+ */
+export const PANEL_BARE_ROWS: readonly SettingId[] = ["speed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality"];
+
+// The sound group's heading names what the platform draws under it: the sounds, the vibration (a phone's), or both.
+function soundTitle(rows: readonly SettingId[]): string {
+  const feedback = rows.includes("haptics");
+  if (!feedback) return "Sound";
+  return rows.length > 1 ? "Sound and feedback" : "Feedback";
+}
 export const PANEL_ROWS: readonly SettingId[] = PANEL_GROUPS.flatMap((group) => group.rows);
 
 export function categoryOf(id: CategoryId): Category {
@@ -193,11 +205,14 @@ export function rowsFor(rows: readonly SettingId[], platform: SettingsPlatform):
 
 /**
  * The panel's groups as the platform draws them: Automatic Responses only while a Response is set to Always use (an empty list gives the
- * player nothing to do at the table; its Settings page still draws it), and no group whose rows are all left out. `draws` is the
+ * player nothing to do at the table; its Settings page still draws it), and no group whose rows are all left out; the sound group is headed by what is left of it. `draws` is the
  * platform's rowsFor (the web's leaves more out).
  */
 export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean, draws: (rows: readonly SettingId[], platform: SettingsPlatform) => SettingId[] = rowsFor): PanelGroup[] {
-  return PANEL_GROUPS.map((group) => ({ ...group, rows: draws(group.rows, platform).filter((id) => id !== "always" || hasAlways) })).filter((group) => group.rows.length > 0);
+  return PANEL_GROUPS.map((group) => {
+    const rows = draws(group.rows, platform).filter((id) => id !== "always" || hasAlways);
+    return { ...group, rows, title: group.id === "sound" ? soundTitle(rows) : group.title };
+  }).filter((group) => group.rows.length > 0);
 }
 
 const onOff = (value: boolean): string => (value ? "on" : "off");

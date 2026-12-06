@@ -1,5 +1,5 @@
 // The reading panels (docs/design-system-table.md, Reading panels; phase 21): a discard pile's cards or the victory display's, a row's
-// folded cards, the set-aside cards from the menu, the cards that make up the staging threat from the quest meter, this round's log, the threat panel from a dial and the table settings from the menu. They open in one place, the same tray
+// folded cards, the set-aside cards from the menu, the cards that make up the staging threat from the quest meter, this round's log and the threat panel from a dial (the table settings from the menu are settings-panel.tsx, on the same frame). They open in one place, the same tray
 // frame (tray-frame.tsx), one at a time: a new one replaces the last (reading.ts). Each has a round ✕ labelled "Close" at its top right and
 // closes on a tap outside. The card lists stand on night, each card as the table draws it; the log and the threat panel stay on paper:
 // they are what gets read and recorded; the settings panel is on night like the Settings tab. Nothing here sends an intent but a playable
@@ -17,25 +17,20 @@ import type { PictureSource } from "../canvas/table-canvas-types.ts";
 import { withAlphaHex } from "../../ui/tokens.ts";
 
 import { logLineSpeech, type LogLine } from "../store/log.ts";
-import { CloseButton, TextButton } from "../../ui/buttons.tsx";
+import { CloseButton } from "../../ui/buttons.tsx";
 import { LineMark } from "./table-chrome.tsx";
-import { SettingRows } from "./setting-row.tsx";
-import { panelGroupsFor } from "./settings-catalog.ts";
-import { SETTINGS_PLATFORM } from "./settings-platform.ts";
 import { ELIMINATION_THREAT } from "../readouts/threat-level.ts";
 import type { DialList } from "../readouts/dials.ts";
-import type { TableSettings } from "../../ui/table-settings.ts";
 import { capLines, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
-import { SectionHeading } from "../../ui/section-heading.tsx";
 import { Text } from "../../ui/text.tsx";
 import { usePanelFocus } from "./use-panel-focus.ts";
 
 // The round ✕ at a panel's top right, level with its title: a 44 pt target that sits in the frame's padding. The header keeps this much
 // clear at each side so a long title never runs under it.
-const CLOSE_CLEAR = 44;
+export const CLOSE_CLEAR = 44;
 
-function PanelClose({ testID, onPress, paper = true }: { testID: string; onPress: () => void; paper?: boolean }) {
+export function PanelClose({ testID, onPress, paper = true }: { testID: string; onPress: () => void; paper?: boolean }) {
   const s = useUiScale();
   return (
     <View style={{ position: "absolute", top: -6 * s, right: -6 * s }}>
@@ -362,54 +357,6 @@ export function ThreatPanel({
           </View>
         ))}
         <Text className="mt-2 text-label text-inkMuted">The refresh phase raises your threat by 1 at the end of the round; a failed quest raises it by what it falls short.</Text>
-      </ScrollView>
-    </View>
-  );
-}
-
-/**
- * The table's settings, a night side panel from the menu's Table settings: the settings a player changes during a game (settings-catalog.ts,
- * PANEL_GROUPS), the Settings pages' own rows (setting-row.tsx) in groups with a section heading each, under a left-aligned title. Automatic
- * Responses shows only while its list has an entry, and a group with no row shows no heading (panelGroupsFor). At the end of the rows,
- * All settings opens Settings (the game is saved); the round ✕ closes the panel. Text and switches only; nothing here sends an intent.
- */
-export function SettingsPanel({
-  settings,
-  always,
-  onChange,
-  onAllSettings,
-  onClose,
-}: {
-  settings: TableSettings;
-  // The free Responses set to Always, by name: tap to have the table ask again.
-  always: readonly { effectId: string; label: string }[];
-  onChange: (change: Partial<TableSettings>) => void;
-  onAllSettings: () => void;
-  onClose: () => void;
-}) {
-  const s = useUiScale();
-  const focus = usePanelFocus();
-  return (
-    <View testID="settings-panel" collapsable={false} style={{ flexShrink: 1 }}>
-      <View style={{ paddingRight: CLOSE_CLEAR * s }}>
-        <Text ref={focus} accessibilityRole="header" className="font-display text-title text-bone">
-          Table settings
-        </Text>
-      </View>
-      <PanelClose testID="settings-close" onPress={onClose} paper={false} />
-      <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} showsVerticalScrollIndicator persistentScrollbar>
-        <View style={{ gap: 4 * s }} testID="settings-rows">
-          {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0).map((group) => (
-            <View key={group.id} testID={`settings-group-${group.id}`}>
-              <SectionHeading title={group.title} />
-              <SettingRows rows={group.rows} settings={settings} onChange={onChange} always={always} testPrefix="settings" />
-            </View>
-          ))}
-        </View>
-        {/* The last item of the scroll content, not a pinned footer: at Extra large on a short phone the rows take the room. */}
-        <View className="-ml-3 items-start pt-2">
-          <TextButton tone="accent" label="All settings" accessibilityLabel="All settings. Opens Settings and leaves the table" testID="settings-all" onPress={onAllSettings} />
-        </View>
       </ScrollView>
     </View>
   );
