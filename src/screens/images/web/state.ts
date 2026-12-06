@@ -12,11 +12,15 @@ export type Mode = "play" | "everything" | "ask";
  */
 export type Entry = { id: string; on: boolean; scenarios?: readonly string[]; codes?: readonly string[] };
 
-export type PicturePrefs = { mode: Mode; asked: boolean; entries: readonly Entry[] };
+/** Which pictures download: the official ones, both kinds, or the fan-made ones (with the official cards a fan-made scenario or a kept deck uses). */
+export type Which = "official" | "both" | "fan-made";
 
-export const DEFAULT_PICTURE_PREFS: PicturePrefs = { mode: "play", asked: false, entries: [] };
+export type PicturePrefs = { mode: Mode; which: Which; asked: boolean; entries: readonly Entry[] };
+
+export const DEFAULT_PICTURE_PREFS: PicturePrefs = { mode: "play", which: "official", asked: false, entries: [] };
 
 const MODES: readonly Mode[] = ["play", "everything", "ask"];
+export const WHICH: readonly Which[] = ["official", "both", "fan-made"];
 
 const strings = (value: unknown): string[] | undefined => (Array.isArray(value) && value.every((item) => typeof item === "string") ? (value as string[]) : undefined);
 
@@ -33,8 +37,9 @@ function parseEntry(value: unknown): Entry | null {
 export function parsePicturePrefs(value: unknown): PicturePrefs {
   const row = typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
   const mode = MODES.find((each) => each === row.mode) ?? DEFAULT_PICTURE_PREFS.mode;
+  const which = WHICH.find((each) => each === row.which) ?? DEFAULT_PICTURE_PREFS.which;
   const entries = Array.isArray(row.entries) ? row.entries.flatMap((entry) => parseEntry(entry) ?? []) : [];
-  return { mode, asked: row.asked === true, entries };
+  return { mode, which, asked: row.asked === true, entries };
 }
 
 /** The entries with `entry` added or replaced by id. */
@@ -67,7 +72,9 @@ export type PicturesState = {
   listed: boolean;
   /** The settings are read: until then the first-launch question must not show. */
   loaded: boolean;
-  setRuntime: (change: Partial<Pick<PicturesState, "busy" | "noRoom" | "listed" | "loaded">>) => void;
+  /** The fan-made publishers whose sets are on in the Collection (which.ts). The Collection keeps no such switch yet, so none is on; `setFanMadeOn` (controller.ts) takes it. */
+  fanMadeOn: ReadonlySet<string>;
+  setRuntime: (change: Partial<Pick<PicturesState, "busy" | "noRoom" | "listed" | "loaded" | "fanMadeOn">>) => void;
 };
 
 export const picturesStore = createStore<PicturesState>()((set, get) => ({
@@ -78,5 +85,6 @@ export const picturesStore = createStore<PicturesState>()((set, get) => ({
   noRoom: null,
   listed: false,
   loaded: false,
+  fanMadeOn: new Set(),
   setRuntime: (change) => set(change),
 }));

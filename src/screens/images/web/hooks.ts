@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { useStore } from "zustand";
 
 import { scenarioPictureCodes } from "./codes";
-import { campaignKeys, countHeld, entryKeys, everythingKeys, hasPicture, sizeOfKeys } from "./controller";
+import { campaignKeys, countHeld, entryKeys, everythingKeys, fanMadeOf, hasPicture, sizeOfKeys, type FanMade } from "./controller";
 import { heldKeys, isOnline, subscribeVersion } from "./here";
 import { offlineBriefingLine, setupWords, statusWords, type Progress } from "./plan";
 import { picturesStore, type Entry, type PicturePrefs } from "./state";
@@ -26,6 +26,7 @@ export function useNoRoomNow(): boolean {
 }
 
 const NONE: string[] = [];
+const NO_FAN_MADE: FanMade = { ids: [], bytes: 0, origins: {} };
 
 function progressFrom(total: number, held: number): Progress {
   return { total, held, percent: total === 0 ? 100 : Math.floor((held * 100) / total) };
@@ -93,4 +94,14 @@ export function useEverything(): Everything {
 export function useOfflineLine(scenarioId: string | null): string {
   const read = useCallback(() => (scenarioId && !isOnline() ? offlineBriefingLine(scenarioPictureCodes(scenarioId), hasPicture, heldKeys()) : ""), [scenarioId]);
   return useSyncExternalStore(subscribeVersion, read, () => "");
+}
+
+/** The fan-made publishers the build lists pictures of and what their pictures weigh; `none` while it lists none (the screens then show no new control). The same object until the file list changes. */
+export function useFanMade(): FanMade {
+  return useSyncExternalStore(picturesStore.subscribe, fanMadeOf, () => NO_FAN_MADE);
+}
+
+/** The fan-made publishers whose sets are on in the Collection. */
+export function useFanMadeOn(): ReadonlySet<string> {
+  return useStore(picturesStore, (state) => state.fanMadeOn);
 }

@@ -20,7 +20,7 @@ const MIGRATIONS = path.resolve(import.meta.dirname, "..", "..", "drizzle");
 
 // Fixed, so two runs make the same file.
 const WRITTEN_AT = 1_700_000_000_000;
-const PICTURES: PicturePrefs = { mode: "play", asked: true, entries: [] };
+const PICTURES: PicturePrefs = { mode: "play", which: "official", asked: true, entries: [] };
 
 /** The backup's bytes: user.db with `SAVE` and the picture settings. */
 export function smokeBackup(): Uint8Array {

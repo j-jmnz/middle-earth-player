@@ -1,7 +1,7 @@
 // The Storage page's rows (rows.ts): the state a row shows, its words, its one main button, the split of the total, and the snapshot the hook compares.
 import { describe, expect, it } from "vitest";
 
-import { barShows, DECKS_ROW, decodeCounted, encodeCounted, groupsOf, keepOf, mainAction, NOTHING_COUNTED, partWords, rowPercent, rowState, shareWidths, sizeLine, stateLabel, type RowCount } from "./rows";
+import { barShows, DECKS_ROW, decodeCounted, encodeCounted, groupCampaigns, groupsOf, keepOf, mainAction, NOTHING_COUNTED, partWords, rowPercent, rowState, shareWidths, sizeLine, stateLabel, type RowCount } from "./rows";
 
 const MB = 1024 * 1024;
 const row = (held: number, total: number, wanted = 0): RowCount => ({ id: "x", held, total, heldBytes: held * MB, totalBytes: total * MB, wanted });
@@ -108,7 +108,29 @@ describe("the total", () => {
   it("reads back the snapshot it wrote", () => {
     const rows = [row(1, 2, 1), { ...row(3, 3), id: "decks" }];
     const shares = { pictures: 10, music: 20, booklets: 30 };
-    expect(decodeCounted(encodeCounted(rows, shares))).toEqual({ rows, shares });
-    expect(decodeCounted(NOTHING_COUNTED)).toEqual({ rows: [], shares: { pictures: 0, music: 0, booklets: 0 } });
+    expect(decodeCounted(encodeCounted(rows, shares))).toEqual({ rows, shares, groups: {} });
+    expect(decodeCounted(NOTHING_COUNTED)).toEqual({ rows: [], shares: { pictures: 0, music: 0, booklets: 0 }, groups: {} });
+    expect(decodeCounted(encodeCounted(rows, shares, { official: 5, alep: 7 })).groups).toEqual({ official: 5, alep: 7 });
+  });
+});
+
+describe("the campaign groups", () => {
+  const named = (id: string): RowCount => ({ ...row(1, 2), id });
+  const origins: Record<string, string> = { fan1: "alep", fan2: "alep", fan3: "other" };
+
+  it("splits official campaigns from each publisher's, keeping each group's order", () => {
+    const groups = groupCampaigns([named("core"), named("fan1"), named("rd"), named("fan3"), named("fan2")], (id) => origins[id] ?? null);
+    expect(groups.official.map((each) => each.id)).toEqual(["core", "rd"]);
+    expect(groups.fanMade.map((each) => [each.publisher, each.rows.map((one) => one.id)])).toEqual([["alep", ["fan1", "fan2"]], ["other", ["fan3"]]]);
+  });
+
+  it("has no fan-made group while no campaign has a publisher", () => {
+    expect(groupCampaigns([named("core")], () => null)).toEqual({ official: [named("core")], fanMade: [] });
+  });
+
+  it("takes a campaign's Download away while it is not offered", () => {
+    expect(mainAction("none", false, false)).toBeNull();
+    expect(mainAction("paused", false, false)).toBeNull();
+    expect(mainAction("none", false)).toEqual({ label: "Download", does: "start" });
   });
 });

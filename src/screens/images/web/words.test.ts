@@ -1,7 +1,7 @@
 // The words of the web app's picture screens (words.ts): the modes as the first-launch sheet and Storage say them, and the Remove question, which names what goes and the space it frees.
 import { describe, expect, it } from "vitest";
 
-import { actionLabel, ASK_SENTENCE, MODE_LABEL, MODE_SHORT, modeNote, removeAllLine, removeAsk, removeLabels } from "./words";
+import { actionLabel, ASK_SENTENCE, groupSizeLine, MODE_LABEL, MODE_SHORT, modeNote, namesWords, publisherNames, removeAllLine, removeAsk, removeLabels, WHICH_LABEL, WHICH_SHORT, whichLine } from "./words";
 
 const MB = 1024 * 1024;
 
@@ -44,5 +44,34 @@ describe("the picture words", () => {
     expect(actionLabel("Pause", { kind: "music" })).toBe("Pause the download of the music");
     expect(actionLabel("Resume", { kind: "booklets" })).toBe("Resume the download of the rules booklets");
     expect(removeLabels({ kind: "decks" })).toEqual({ confirm: "Remove the pictures of your deck cards from this device", keep: "Keep the pictures of your deck cards" });
+  });
+});
+
+describe("Which pictures", () => {
+  it("names the three answers short under Which pictures and long on the sheet", () => {
+    expect(WHICH_SHORT).toEqual({ official: "Official", both: "Both", "fan-made": "Fan-made" });
+    expect(WHICH_LABEL).toEqual({ official: "Official only", both: "Official and fan-made", "fan-made": "Fan-made only" });
+  });
+
+  it("says each answer's line, with the publisher's name and the size from the data", () => {
+    const names = publisherNames(["alep"]);
+    expect(names).toEqual(["A Long-extended Party"]);
+    expect(whichLine("official", names, 0)).toBe("The default. The official campaigns, cycles and player cards.");
+    expect(whichLine("both", names, 120 * MB)).toBe("Adds the pictures of A Long-extended Party: 120 MB more.");
+    expect(whichLine("both", names, 0)).toBe("Adds the pictures of A Long-extended Party.");
+    expect(whichLine("fan-made", names, 0)).toBe("An official card a fan-made scenario or your deck uses is still downloaded.");
+  });
+
+  it("joins several names, and leaves out an id no publisher declares", () => {
+    expect(namesWords(["A", "B", "C"])).toBe("A, B and C");
+    expect(namesWords(["A", "B"])).toBe("A and B");
+    expect(publisherNames(["alep", "nobody"])).toEqual(["A Long-extended Party"]);
+  });
+
+  it("says a group's size on this device, and names what its Remove all takes away", () => {
+    expect(groupSizeLine(148 * MB)).toBe("148 MB on this device");
+    expect(groupSizeLine(0)).toBe("None on this device");
+    expect(removeAsk({ kind: "group", name: "fan-made" }, 61 * MB, false)).toBe("Remove the fan-made pictures? This frees 61 MB. Your games and decks stay. You can download the pictures again.");
+    expect(removeLabels({ kind: "group", name: "official" }).confirm).toBe("Remove the official pictures from this device");
   });
 });

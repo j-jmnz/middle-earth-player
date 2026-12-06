@@ -1,6 +1,7 @@
 // Where each picture and each large file is, and how big (docs/architecture.md, Web app). The pictures' URLs come from the app's own scan map (the bundled file's URL, as the screens resolve it), their
 // sizes from the export's list of large files (`offline-files.json`, scripts/webapp/offline-list.ts); the booklets, the music and what a booklet reads come from that list alone. Pure over its
 // arguments, so files.test.ts runs it.
+import { isPublisherId } from "../../../catalog/publishers";
 import type { OfflineList } from "../../../ui/web/offline-cache";
 import type { PackedAsset } from "./packed";
 
@@ -34,6 +35,16 @@ export type Files = {
   keyOfUrl(url: string): string | null;
   /** Whether the map has a picture under this key. */
   has(key: string): boolean;
+  /**
+   * Where the pictures come from, read from one place, the list of files (`origin` on a folder, `campaigns` on the list; pnpm webapp build writes them): the publisher id of a picture key or a
+   * campaign, null on an official one. The ids of the publishers the build packs pictures of, and the bytes of each one's pictures.
+   */
+  originOf(key: string): string | null;
+  campaignOrigin(campaignId: string): string | null;
+  /** The ids of the fan-made campaigns the build packs pictures of. */
+  fanMadeCampaigns: readonly string[];
+  publishers: readonly string[];
+  publisherBytes(publisher: string): number;
 };
 
 /**
@@ -44,6 +55,7 @@ export function buildFiles(packed: Readonly<Record<string, PackedAsset>>, resolv
   const paths = new Map<string, string>();
   const keyOfPath = new Map<string, string>();
   const sizes = new Map<string, number>();
+  const pathOrigin = new Map<string, string>();
   for (const [key, asset] of Object.entries(packed)) {
     const uri = resolve(asset.moduleId);
     const path = uri ? normalizePath(new URL(uri, origin).pathname) : null;
@@ -53,12 +65,15 @@ export function buildFiles(packed: Readonly<Record<string, PackedAsset>>, resolv
   }
   const extra: ExtraFile[] = [];
   for (const kind of ["pictures", "music", "booklets"] as const) {
-    for (const { folder, files } of list?.kinds[kind] ?? []) {
+    for (const { folder, files, origin } of list?.kinds[kind] ?? []) {
       for (const [name, size] of Object.entries(files)) {
         const path = normalizePath(`${folder}${name}`);
         if (!path) continue;
         sizes.set(path, size);
-        if (kind === "pictures") continue;
+        if (kind === "pictures") {
+          if (origin !== undefined && isPublisherId(origin)) pathOrigin.set(path, origin);
+          continue;
+        }
         const key = fileKey(path);
         paths.set(key, path);
         keyOfPath.set(path, key);
@@ -66,8 +81,20 @@ export function buildFiles(packed: Readonly<Record<string, PackedAsset>>, resolv
       }
     }
   }
+  const pictureKeys = Object.keys(packed).filter((key) => paths.has(key));
+  const originOf = (key: string): string | null => pathOrigin.get(paths.get(key) ?? "") ?? null;
+  const bytes = new Map<string, number>();
+  for (const key of pictureKeys) {
+    const publisher = originOf(key);
+    if (publisher !== null) bytes.set(publisher, (bytes.get(publisher) ?? 0) + (sizes.get(paths.get(key) ?? "") ?? 0));
+  }
   return {
-    pictureKeys: Object.keys(packed).filter((key) => paths.has(key)),
+    pictureKeys,
+    originOf,
+    campaignOrigin: (campaignId) => list?.campaigns?.[campaignId] ?? null,
+    fanMadeCampaigns: Object.keys(list?.campaigns ?? {}),
+    publishers: [...bytes.keys()],
+    publisherBytes: (publisher) => bytes.get(publisher) ?? 0,
     extra,
     urlOf: (key) => (paths.has(key) ? `${origin}/${paths.get(key)}` : null),
     sizeOf: (key) => sizes.get(paths.get(key) ?? "") ?? null,
@@ -88,9 +115,10 @@ export function buildFiles(packed: Readonly<Record<string, PackedAsset>>, resolv
 /** The list of large files as the page reads it, or null when it is not a list of this version. */
 export function parseOfflineList(value: unknown): OfflineList | null {
   if (typeof value !== "object" || value === null) return null;
-  const row = value as { version?: unknown; kinds?: unknown };
+  const row = value as { version?: unknown; kinds?: unknown; campaigns?: unknown };
   if (row.version !== 1 || typeof row.kinds !== "object" || row.kinds === null) return null;
   const kinds = row.kinds as Record<string, unknown>;
   const folders = (kind: string) => (Array.isArray(kinds[kind]) ? (kinds[kind] as OfflineList["kinds"]["pictures"]) : []);
-  return { version: 1, kinds: { pictures: folders("pictures"), music: folders("music"), booklets: folders("booklets") } };
+  const campaigns = typeof row.campaigns === "object" && row.campaigns !== null ? Object.entries(row.campaigns).filter(([, publisher]) => typeof publisher === "string" && isPublisherId(publisher)) : [];
+  return { version: 1, kinds: { pictures: folders("pictures"), music: folders("music"), booklets: folders("booklets") }, ...(campaigns.length > 0 ? { campaigns: Object.fromEntries(campaigns) as Record<string, string> } : {}) };
 }

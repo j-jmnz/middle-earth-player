@@ -13,7 +13,8 @@ import { useAndroidPending, useStepsNeeded } from "../../browser/hooks";
 import { isTableRoute } from "../../update/ribbon-place";
 import { picturesAskShows } from "./ask-wait";
 import { setMode } from "./controller";
-import { useEverything } from "./hooks";
+import { AskWhich } from "./ask-which";
+import { useEverything, useFanMade } from "./hooks";
 import { picturesStore } from "./state";
 import { ASK_SENTENCE, ASK_TITLE, MODE_LABEL, modeNote } from "./words";
 
@@ -22,6 +23,7 @@ export function PicturesAsk() {
   const loaded = useStore(picturesStore, (state) => state.loaded);
   const asked = useStore(picturesStore, (state) => state.prefs.asked);
   const { bytes, listed } = useEverything();
+  const fanMade = useFanMade();
   // A browser tab on iOS (browser/install-sheet.tsx) keeps its storage apart from the Home Screen app: the answer would be lost, so it is asked in the installed app, and the default applies here.
   const inTab = useStepsNeeded();
   // The Android app notice (browser/android-sheet.tsx) is answered first: a player who goes to the app is not asked to download pictures here.
@@ -47,6 +49,7 @@ export function PicturesAsk() {
         <Text testID="pictures-ask-sentence" className="text-body text-ink">
           {ASK_SENTENCE}
         </Text>
+        {fanMade.ids.length > 0 ? <AskWhich fanMade={fanMade} /> : null}
       </PaperSheet>
     </SheetModal>
   );

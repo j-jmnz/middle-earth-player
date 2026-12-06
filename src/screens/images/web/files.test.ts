@@ -77,3 +77,46 @@ describe("normalizePath and the worker's keyOf", () => {
     expect(normalizePath(path)).toBe(keyOf(path));
   });
 });
+
+describe("where the pictures come from", () => {
+  const fanList: OfflineList = {
+    version: 1,
+    kinds: {
+      pictures: [
+        { folder: "assets/assets/scans/", files: { "00001.aa.jpg": 100 } },
+        { folder: "assets/assets/scans/", files: { "00002.bb.jpg": 300 }, origin: "alep" },
+      ],
+      music: [],
+      booklets: [],
+    },
+    campaigns: { "alep-one": "alep" },
+  };
+
+  it("is official everywhere while the list names no origin", () => {
+    const files = buildFiles(packed, resolve, list, ORIGIN);
+    expect(files.originOf("01001")).toBeNull();
+    expect(files.publishers).toEqual([]);
+    expect(files.fanMadeCampaigns).toEqual([]);
+    expect(files.campaignOrigin("anything")).toBeNull();
+  });
+
+  it("reads a picture's publisher from its folder and a campaign's from the list, and sums each publisher's bytes", () => {
+    const files = buildFiles(packed, resolve, fanList, ORIGIN);
+    expect(files.originOf("01001")).toBeNull();
+    expect(files.originOf("01001.B")).toBe("alep");
+    expect(files.publishers).toEqual(["alep"]);
+    expect(files.publisherBytes("alep")).toBe(300);
+    expect(files.campaignOrigin("alep-one")).toBe("alep");
+    expect(files.fanMadeCampaigns).toEqual(["alep-one"]);
+  });
+
+  it("ignores an origin that no publisher declares", () => {
+    const files = buildFiles(packed, resolve, { ...fanList, kinds: { ...fanList.kinds, pictures: [{ folder: "assets/assets/scans/", files: { "00002.bb.jpg": 5 }, origin: "nobody" }] } }, ORIGIN);
+    expect(files.publishers).toEqual([]);
+  });
+
+  it("parses the list's campaigns and keeps only declared publishers", () => {
+    expect(parseOfflineList({ version: 1, kinds: {}, campaigns: { a: "alep", b: "nobody", c: 3 } })?.campaigns).toEqual({ a: "alep" });
+    expect(parseOfflineList({ version: 1, kinds: {} })?.campaigns).toBeUndefined();
+  });
+});
