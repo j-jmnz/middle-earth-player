@@ -23,7 +23,7 @@ function subscribeBoth(onChange: () => void): () => void {
   };
 }
 
-/** Strong outlines in effect now (Follow system reads the phone). */
+/** Strong outlines in effect now (Auto reads the phone). */
 export function useStrongOutlines(): boolean {
   return useSyncExternalStore(subscribeBoth, strongOn, off);
 }
@@ -33,12 +33,12 @@ export function useReduceTransparency(): boolean {
   return useSyncExternalStore(subscribeAccessibility, reduceTransparencyOn, off);
 }
 
-/** The Title face setting is Plain: titles and the canvas's numbers are Barlow semibold, not Marcellus SC. */
+/** The Title font setting is Plain: titles and the canvas's numbers are Barlow semibold, not Marcellus SC. */
 export function usePlainTitles(): boolean {
   return useSyncExternalStore(subscribeSettings, plainTitlesOn, off);
 }
 
-/** The table's look (Strong outlines in effect, the phone's Increase Contrast under Follow system), one object until it changes. */
+/** The table's look (Strong outlines in effect, the phone's Increase Contrast under Auto), one object until it changes. */
 export function useLook(): { contrast: boolean } {
   const contrast = useStrongOutlines();
   return useMemo(() => ({ contrast }), [contrast]);

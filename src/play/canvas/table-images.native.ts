@@ -1,6 +1,6 @@
 // Card pictures for the table canvas. Skia decodes the cached file and the table keeps a copy drawn at the largest size the canvas
 // draws that card (table-pictures.ts: a hand card at the scrub's lifted size, any other at its slot's) in pixels at the ratio the
-// Card pictures setting gives (the phone's on High, half of it on Low; the spotlight keeps the phone's), downscaled with linear
+// Card picture quality setting gives (the phone's on High, half of it on Low; the spotlight keeps the phone's), downscaled with linear
 // filtering in halving steps so a 1200 px scan becomes a small card without aliasing; the full decode is released at once. A copy
 // is decoded again only when it is too small for where its card now is, or far larger than it needs. An image whose card leaves the
 // table is released too, except the PARKED codes it stopped drawing last, so a seat the table turns back to (two-handed play, a peek)

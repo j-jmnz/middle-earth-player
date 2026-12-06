@@ -56,7 +56,7 @@ function createWindow(): BrowserWindow {
     const bounds = created.getNormalBounds();
     saveWindowState(userData, { ...bounds, maximized: created.isMaximized() });
   });
-  // Settings, Look draws the window's full screen as a switch (src/ui/web/full-screen.ts): F11 or the menu may change it too, so the page is told each time.
+  // Settings, Appearance draws the window's full screen as a switch (src/ui/web/full-screen.ts): F11 or the menu may change it too, so the page is told each time.
   created.on("enter-full-screen", () => created.webContents.send(CHANNEL_FULL_SCREEN_CHANGED, true));
   created.on("leave-full-screen", () => created.webContents.send(CHANNEL_FULL_SCREEN_CHANGED, false));
   created.on("closed", () => {
@@ -104,7 +104,7 @@ function wireAccessibility(): void {
   app.on("accessibility-support-changed", (_event, enabled) => window?.webContents.send(CHANNEL_CHANGED, enabled));
 }
 
-// The window's full screen, read and set by Settings, Look: in full screen the menu bar is hidden on Linux and Windows, and a Steam Deck has no F11 key to leave it.
+// The window's full screen, read and set by Settings, Appearance: in full screen the menu bar is hidden on Linux and Windows, and a Steam Deck has no F11 key to leave it.
 function wireFullScreen(): void {
   ipcMain.on(CHANNEL_FULL_SCREEN_GET, (event) => {
     event.returnValue = fromAppPage(event) && window !== null ? window.isFullScreen() : false;

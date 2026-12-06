@@ -1,4 +1,4 @@
-// The Haptics setting (user request, 2026-10-28): with it off no tick reaches the module.
+// The Vibration setting (user request, 2026-10-28): with it off no tick reaches the module.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { tickArmed, tickImpact, tickLand, tickRefused, tickSent } from "./haptics.ts";
@@ -29,12 +29,12 @@ afterEach(() => {
 });
 
 describe("haptics setting", () => {
-  it("ticks while Haptics is on", () => {
+  it("ticks while Vibration is on", () => {
     for (const tick of [tickArmed, tickSent, tickRefused, tickLand, tickImpact]) tick();
     expect(calls.n).toBe(5);
   });
 
-  it("is silent while Haptics is off", () => {
+  it("is silent while Vibration is off", () => {
     tableSettings.getState().update({ haptics: false });
     for (const tick of [tickArmed, tickSent, tickRefused, tickLand, tickImpact]) tick();
     expect(calls.n).toBe(0);

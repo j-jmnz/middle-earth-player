@@ -1,6 +1,6 @@
 // The update ribbon on the web and the desktop (docs/design-system.md, Update ribbon; ribbon.tsx is the phone's, unchanged: metro.config.js serves this file in its place on the web platform
 // only). It is that ribbon, and in the web app's build it also offers a newer service worker (worker-offer.ts, null in every other build): the same strip, room and motion, "A new version is
-// ready" over "Your saves stay.", and Reload in place of Get it, which makes the waiting worker take over; the page reloads when it has (src/ui/web/worker-updates.ts). The web app's frame also holds its install steps and the first-launch question about pictures. The web app asks GitHub
+// ready" over "Your saves are kept.", and Reload in place of Download, which makes the waiting worker take over; the page reloads when it has (src/ui/web/worker-updates.ts). The web app's frame also holds its install steps and the first-launch question about pictures. The web app asks GitHub
 // for no release, so only the worker's offer shows there; the desktop and the browser dev build show the release offer as the phone does. Held to the phone's file by
 // scripts/checks/web-copies.test.ts: change the two together.
 import { usePathname, useRootNavigationState } from "expo-router";
@@ -77,7 +77,7 @@ function UpdateRibbon({ version, top, left, right, onLayout }: { version: string
         {version === WORKER_OFFER ? (
           <TextButton label={WORKER_ACTION} tone="accent" testID="update-ribbon-reload" accessibilityHint={WORKER_ACTION_HINT} onPress={applyWorkerUpdate} />
         ) : (
-          <TextButton label="Get it" tone="accent" testID="update-ribbon-get" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />
+          <TextButton label="Download" tone="accent" testID="update-ribbon-get" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />
         )}
         <GlassIconButton
           label={version === WORKER_OFFER ? "Close for now" : "Close until the next version"}

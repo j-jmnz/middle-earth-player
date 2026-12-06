@@ -1,6 +1,6 @@
 // The face a text is drawn in (docs/design-system.md, Type): the body face, Barlow Semi Condensed, unless the class asks for the display face
 // (`font-display`, Marcellus SC), and the two things that change it. iOS Bold Text draws the body face one Barlow weight heavier (400 to 600,
-// 600 to 700, 700 stays: React Native does not bold a custom font by itself). The Title face setting draws every `font-display` text in Barlow
+// 600 to 700, 700 stays: React Native does not bold a custom font by itself). The Title font setting draws every `font-display` text in Barlow
 // semibold (Plain) instead of Marcellus SC (Carved). Pure, so a test reads it; text.tsx applies it.
 
 export type FaceOptions = { bold: boolean; plain: boolean };

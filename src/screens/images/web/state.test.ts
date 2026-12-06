@@ -17,6 +17,11 @@ describe("the picture settings", () => {
     expect(read).toEqual({ mode: "ask", asked: true, entries: [{ id: "campaign:x", on: false, scenarios: ["s1"] }, { id: "deck:d", on: true, codes: ["c1", "c2"] }, { id: "deck:e", on: true }] });
   });
 
+  it("reads the music's and the booklets' groups, and no other bare id", () => {
+    const read = parsePicturePrefs({ entries: [{ id: "music", on: false }, { id: "booklets" }, { id: "musical" }, { id: "campaign:" }] });
+    expect(read.entries).toEqual([{ id: "music", on: false }, { id: "booklets", on: true }]);
+  });
+
   it("adds, replaces and removes a group by id", () => {
     const one = withEntry([], { id: "deck:a", on: true, codes: ["1"] });
     const two = withEntry(one, { id: "deck:a", on: false, codes: ["1", "2"] });

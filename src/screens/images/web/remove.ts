@@ -1,10 +1,10 @@
-// Remove, on the web app's Pictures page (docs/architecture.md, Web app; docs/design-system.md, Pictures on this device): a group's pictures that no other kept group holds, or every file the page kept,
-// are deleted from the large-file cache, and nothing else is written: no save and no deck is touched. A Remove against work in flight settles in the runner (`discard`): a picture whose fetch
-// was on the way is not kept and is not counted as landed, so a removed picture does not come back.
+// Remove, on the web app's Storage page (docs/architecture.md, Web app; docs/design-system.md, Pictures on this device): a group's files that no other kept group holds, or every file the page kept,
+// are deleted from the large-file cache, and nothing else is written: no save and no deck is touched. A Remove against work in flight settles in the runner (`discard`): a file whose fetch
+// was on the way is not kept and is not counted as landed, so a removed file does not come back.
 import { heldKeys, isHeld, markDropped } from "./here";
-import { removableKeys, groupKind, groupName } from "./plan";
+import { bytesOf, removableKeys, groupKind, groupName } from "./plan";
 import { campaignKeys, entryKeys, everythingKeys, openFiles, session, state, tell } from "./session";
-import { withoutEntry, type Mode } from "./state";
+import type { Mode } from "./state";
 
 async function deleteKeys(keys: readonly string[]): Promise<void> {
   const cache = await openFiles();
@@ -19,17 +19,43 @@ async function deleteKeys(keys: readonly string[]): Promise<void> {
   if (state().noRoom) state().setRuntime({ noRoom: null });
 }
 
-/** Remove: the group's pictures no other kept group uses are deleted, the group goes, and no save and no deck is touched (the settings row is the only data written). */
-export async function removeGroup(id: string): Promise<void> {
+// A campaign's Remove covers the whole campaign, whatever part of it the queue asked for; a deck's covers its cards; the music's and the booklets' cover every file of their kind.
+function wholeOf(id: string): string[] {
+  return groupKind(id) === "campaign" ? campaignKeys(groupName(id)) : entryKeys(state().prefs.entries.find((entry) => entry.id === id) ?? { id });
+}
+
+// The keys of the groups `ids`, each once, and of them the ones no other kept group uses.
+function removableOf(ids: readonly string[]): { whole: string[]; removable: string[] } {
+  const going = new Set(ids);
+  const others = state().prefs.entries.filter((entry) => !going.has(entry.id)).map(entryKeys);
+  const whole = [...new Set(ids.flatMap(wholeOf))];
+  return { whole, removable: removableKeys(whole, others) };
+}
+
+/** The bytes a Remove of these groups frees now: their files on the device that no other kept group uses. The Remove question says it. */
+export function freedBy(ids: readonly string[]): number {
+  return bytesOf(removableOf(ids).removable.filter(isHeld), session.files.sizeOf);
+}
+
+/** The bytes Remove all frees: every file the page kept. */
+export function freedByAll(): number {
+  return bytesOf([...heldKeys()], session.files.sizeOf);
+}
+
+/** Remove: the groups' files no other kept group uses are deleted, the groups go, and no save and no deck is touched (the settings row is the only data written). The decks' row removes every deck's group at once. */
+export async function removeGroups(ids: readonly string[]): Promise<void> {
   if (!session.started) return;
-  const others = state().prefs.entries.filter((entry) => entry.id !== id).map(entryKeys);
-  // A campaign's Remove covers the whole campaign, whatever part of it the queue asked for; a deck's covers its cards.
-  const whole = groupKind(id) === "campaign" ? campaignKeys(groupName(id)) : entryKeys(state().prefs.entries.find((entry) => entry.id === id) ?? { id });
-  state().update({ entries: withoutEntry(state().prefs.entries, id), ...(state().prefs.mode === "everything" ? { mode: "play" as Mode } : {}) });
+  const { whole, removable } = removableOf(ids);
+  const going = new Set(ids);
+  state().update({ entries: state().prefs.entries.filter((entry) => !going.has(entry.id)), ...(state().prefs.mode === "everything" ? { mode: "play" as Mode } : {}) });
   // The fetches on the way are thrown away before the cache is read, so what they bring cannot come back after the delete.
   await session.runner?.discard(new Set(whole));
-  await deleteKeys(removableKeys(whole, others).filter((key) => isHeld(key)));
+  await deleteKeys(removable.filter((key) => isHeld(key)));
   tell();
+}
+
+export function removeGroup(id: string): Promise<void> {
+  return removeGroups([id]);
 }
 
 /** Remove all: every file the page kept, pictures, booklets and music. The saves, the decks and the settings stay. */

@@ -3,7 +3,8 @@
 // environment, once in a temporary worktree at the merge base and once here, and fails, naming the first modules that differ, unless the bundles of both platforms match (an iOS export needs no Xcode). Both exports use this checkout's installed node_modules (the worktree symlinks them), so it proves the phone's source identical, not a dependency change: a pnpm-lock.yaml change touching a phone dependency is reviewed by hand.
 //   --base <ref>  compare against that commit instead of the merge base (`--base HEAD` compares the last commit with the working tree)
 //   --keep        keep the worktree and both exports, and print where they are
-//   --if-desktop-work  do nothing unless the diff from the base touches desktop work (phone-files.ts, isDesktopWork), as the pull request job runs it
+//   --if-desktop-work  do nothing unless the diff from the base touches desktop work (phone-files.ts, isDesktopWork), as the pull request job runs it; and do nothing,
+//                      with one line that says so, when a commit since the base declares the change in its body: `Phone-change: <reason>` (user instruction, 2026-12-06)
 // The worktree shares this checkout's node_modules by a symlink and gets copies of the ignored inputs the export reads: the catalog (`pnpm assets catalog` first), the packed
 // booklets and the packed scans with their map. The booklets are copied rather than left out, so both sides carry them or neither does. Skipped, with a message, where git or
 // the merge base is missing (a shallow clone, no origin/main).
@@ -14,7 +15,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { bytes, duration, runScript, type Log } from "../log.ts";
-import { isDesktopWork } from "./phone-files.ts";
+import { isDesktopWork, phoneChangeDeclared } from "./phone-files.ts";
 import { ROOT } from "./tracked.ts";
 
 // Ignored or generated files a checkout of the base lacks and the export reads (paths from the repository root).
@@ -135,6 +136,13 @@ async function main(log: Log): Promise<void> {
   if (process.argv.includes("--if-desktop-work") && !git(["diff", "--name-only", base.sha]).out.split("\n").some(isDesktopWork)) {
     log.info(`skipped: nothing in the diff from ${base.sha.slice(0, 9)} is desktop work`);
     return;
+  }
+  if (process.argv.includes("--if-desktop-work")) {
+    const reason = phoneChangeDeclared(git(["log", "--format=%B", `${base.sha}..HEAD`]).out);
+    if (reason !== null) {
+      log.notice(`skipped: a commit since ${base.sha.slice(0, 9)} declares a phone change (Phone-change: ${reason})`);
+      return;
+    }
   }
   if (!existsSync(path.join(ROOT, "assets/catalog.db"))) throw new Error("assets/catalog.db is missing: run pnpm assets catalog first");
 

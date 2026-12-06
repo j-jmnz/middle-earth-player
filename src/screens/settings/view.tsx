@@ -1,5 +1,5 @@
 // The Settings screens (docs/design-system.md, Settings; user decision, 2026-11-21): a first page of categories, each with what it is set to
-// now, a search over every setting and the quick setups; a category opens its own page. In an expanded window the categories stay at the
+// now, a search over every setting and the quick presets; a category opens its own page. In an expanded window the categories stay at the
 // left and the open category, or the search's results, fill the right. Every change applies at once and is saved by bindTableSettings; the
 // page itself reflows when the scale or the theme changes, which is the feedback.
 import { useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
@@ -74,7 +74,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
   const results = <SearchResults query={query} settings={settings} always={always} onChange={changeSettings} onOpen={open} />;
 
   if (expanded) {
-    // The list and the setups at the left; the picked category, or the search's results, at the right in a reading column.
+    // The list and the presets at the left; the picked category, or the search's results, at the right in a reading column.
     return (
       <Screen scene="calm" testID="app-settings">
         {header("Settings")}

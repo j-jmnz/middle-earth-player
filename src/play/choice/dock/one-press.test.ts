@@ -1,4 +1,4 @@
-// The Confirm time setting's One press (one-press.ts): the plain answers send on the first press, every answer that names a loss still arms.
+// The Confirming choices setting's One tap (one-press.ts): the plain answers send on the first press, every answer that names a loss still arms.
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { legalIntents } from "../../../rules/engine/reduce.ts";

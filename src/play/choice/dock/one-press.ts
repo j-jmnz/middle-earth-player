@@ -1,4 +1,4 @@
-// Rules: none (a table setting). The Confirm time setting's "One press" (docs/design-system-table.md, Two taps): a button that arms only
+// Rules: none (a table setting). The Confirming choices setting's "One tap" (docs/design-system-table.md, Two taps): a button that arms only
 // because nothing is picked (Pass, End planning, Continue, Done, Keep, Commit no one, Pass to stop) sends on its first press or first Space.
 // A button whose armed line names a loss or gives something up (a caution, Leave undefended, a Response window's Pass, Always use) arms
 // as before, with no time limit on its second press (armed-room.ts, armMs). Pure, so a table test reads it.
@@ -6,7 +6,7 @@ import type { ConfirmTimeOption } from "../../../ui/table-settings.ts";
 import type { Dock, DockButton } from "../table-choice.ts";
 import { nameArmed } from "./armed-room.ts";
 
-/** True when a press on `button` only arms it under this setting: it arms by itself, and One press does not spare it. */
+/** True when a press on `button` only arms it under this setting: it arms by itself, and One tap does not spare it. */
 export function armsFirst(button: Pick<DockButton, "arm" | "plain">, option: ConfirmTimeOption): boolean {
   return button.arm && !(option === "once" && button.plain === true);
 }

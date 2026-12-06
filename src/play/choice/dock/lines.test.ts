@@ -21,7 +21,7 @@ describe("dockLines", () => {
   it("shows the guide first, then folds the note and each refusal in order", () => {
     const lines = dockLines({ guide: "Tap a hero.", note: "Pick a defender.", unavailable: [refused("a", "exhausted"), refused("b", "dead")] });
     expect(lines.first?.testID).toBe("dock-guide");
-    expect(lines.first?.text).toBe("Guide: Tap a hero.");
+    expect(lines.first?.text).toBe("Hint: Tap a hero.");
     expect(lines.rest.map((line) => line.testID)).toEqual(["sheet-note", "sheet-unavailable-a", "sheet-unavailable-b"]);
   });
 
@@ -32,7 +32,7 @@ describe("dockLines", () => {
 
   it("keeps every sentence in what a screen reader hears", () => {
     const lines = dockLines({ guide: "G", note: "N", unavailable: [refused("a", "why")] });
-    expect(lines.spoken).toBe("Guide: G N a: why");
+    expect(lines.spoken).toBe("Hint: G N a: why");
   });
 
   it("offers the pill when lines are folded, or when the one line is longer than the folded line holds", () => {

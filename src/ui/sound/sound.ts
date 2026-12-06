@@ -55,7 +55,7 @@ const pools = new Map<SoundSlot, Voice[]>();
 let quietUntil = 0;
 const lastPlayed = new Map<SoundSlot, number>();
 
-// With Debug tools on, each play is logged, so a sound that is lost on one phone can be traced from its log.
+// With Bug report tools on, each play is logged, so a sound that is lost on one phone can be traced from its log.
 function trace(message: string): void {
   if (tableSettings.getState().settings.debugTools) console.log(`[sound] ${message}`);
 }

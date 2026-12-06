@@ -39,7 +39,7 @@ export function parseLatestRelease(body: unknown): Release | null {
   return { version: version.join("."), publishedAt: typeof value.published_at === "string" ? value.published_at : null };
 }
 
-/** The release page a Get it opens: built from the repository and the version, never from a URL in the answer, so the app opens only its own GitHub. */
+/** The release page Download and the ribbon's Download open: built from the repository and the version, never from a URL in the answer, so the app opens only its own GitHub. */
 export function releasePageUrl(version: string): string {
   return `https://github.com/${RELEASE_REPOSITORY}/releases/tag/v${version}`;
 }
@@ -87,13 +87,13 @@ export function ribbonShows(offer: string | null, dismissed: string | null): boo
 }
 
 /** The words the ribbon, the table menu and Settings say. */
-export const offerTitle = (version: string) => `Version ${version} is out`;
-export const offerDetail = (current: string) => `You have ${current}. Your saves stay.`;
+export const offerTitle = (version: string) => `Version ${version} is available`;
+export const offerDetail = (current: string) => `You have ${current}. Your saves are kept.`;
 export const OFFER_LINK_HINT = "Opens the release page in your browser";
-/** What a screen reader hears for Get it, and for the table menu's row. */
-export const offerLinkLabel = (version: string) => `Get version ${version}`;
-export const CHECK_LABEL = "Check for new versions";
-export const CHECK_LINE = "Once a day, asks GitHub for the latest release. Check now asks at once. Nothing about you or your games is sent.";
+/** What a screen reader hears for Download, and for the table menu's row. */
+export const offerLinkLabel = (version: string) => `Download version ${version}`;
+export const CHECK_LABEL = "Check for updates";
+export const CHECK_LINE = "Looks for a new version once a day. Nothing about you or your games is sent.";
 
 /** The release date as Settings says it ("Released 15 November 2026"), or null without one. */
 export function releasedLine(publishedAt: string | null): string | null {

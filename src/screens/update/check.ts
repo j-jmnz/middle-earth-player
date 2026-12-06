@@ -1,4 +1,4 @@
-// The update check (docs/architecture.md, Update check; user request, 2026-11-17): once a day, while Check for new versions is on and the build is a
+// The update check (docs/architecture.md, Update check; user request, 2026-11-17): once a day, while Check for updates is on and the build is a
 // release, one GET of GitHub's latest-release endpoint, with no header, cookie or identifier of the app's own. The answer's version and date are kept
 // in user.db (`settings`, key "update") with the time of the answer and the version whose ribbon was closed; the offer itself is src/ui/update/offer.ts.
 // It runs a few seconds after the app opens and again when the app comes back to the foreground, each time only when a check is due, and at once when
@@ -91,7 +91,7 @@ export function checkNow(): void {
 
 /**
  * Loads the stored row into the update store, writes each later change back, and checks whenever one is due: a few seconds after this call, when the
- * app comes back to the foreground and when Check for new versions is turned on. Returns the stop, which also drops a request in flight.
+ * app comes back to the foreground and when Check for updates is turned on. Returns the stop, which also drops a request in flight.
  */
 export function startUpdateChecks<TRun>(user: Db<TRun>, options: UpdateCheckOptions): () => void {
   const fetcher = options.fetch ?? defaultFetch;

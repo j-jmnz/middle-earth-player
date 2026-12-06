@@ -1,4 +1,4 @@
-// The web variant of the settings catalog (settings-catalog.canvaskit.ts): a search finds Check for new versions everywhere but in the web app.
+// The web variant of the settings catalog (settings-catalog.canvaskit.ts): a search finds Check for updates everywhere but in the web app.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import * as phone from "./settings-catalog.ts";
@@ -9,7 +9,7 @@ import type { SettingsPlatform } from "./settings-catalog.ts";
 // The lines that name the phone's own setting follow the platform (settings-catalog.test.ts).
 vi.mock("react-native", () => ({ Platform: { OS: "ios", select: (choices: { ios?: string; default?: string }) => choices.ios ?? choices.default } }));
 
-const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: true, computer: true, sounds: false, music: false };
+const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: true, storage: false, computer: true, sounds: false, music: false };
 
 describe("the settings search on the web", () => {
   afterEach(() => {
@@ -27,7 +27,7 @@ describe("the settings search on the web", () => {
     expect(searchSettings("debug", COMPUTER).some((hit) => hit.kind === "setting" && hit.id === "debugTools")).toBe(true);
   });
 
-  it("finds Keep screen awake, and not in a web app whose browser has no Screen Wake Lock", () => {
+  it("finds Keep screen on, and not in a web app whose browser has no Screen Wake Lock", () => {
     expect(searchSettings("sleep lock", COMPUTER).some((hit) => hit.kind === "setting" && hit.id === "awake")).toBe(true);
     vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
     vi.stubGlobal("navigator", {});
@@ -37,16 +37,27 @@ describe("the settings search on the web", () => {
     vi.unstubAllGlobals();
   });
 
-  it("finds the Saves page by the pictures, install and storage words in the web app only", () => {
+  it("finds the Saves page by the install words in the web app only, and by its backup words everywhere", () => {
     const saves = { kind: "category", id: "saves" };
-    expect(searchSettings("storage", COMPUTER)).toEqual([]);
-    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
-    for (const query of ["pictures", "download", "offline", "storage", "install", "home screen", "Home Screen"]) expect(searchSettings(query, COMPUTER), query).toContainEqual(saves);
+    expect(searchSettings("install", COMPUTER)).toEqual([]);
     expect(searchSettings("backup", COMPUTER)).toContainEqual(saves);
-    expect(searchSettings("pictures fog", COMPUTER)).not.toContainEqual(saves);
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+    for (const query of ["install", "home screen", "Home Screen", "backup", "restore"]) expect(searchSettings(query, COMPUTER), query).toContainEqual(saves);
+    for (const query of ["pictures", "download", "offline", "storage", "install fog"]) expect(searchSettings(query, COMPUTER), query).not.toContainEqual(saves);
   });
 
-  it("finds Look by the full screen words in the desktop app only", () => {
+  it("finds Storage by the download words where the platform shows it, and never Saves by them", () => {
+    const storage = { kind: "category", id: "storage" };
+    const webApp: SettingsPlatform = { ...COMPUTER, storage: true };
+    for (const query of ["pictures", "download", "offline", "storage", "music", "booklets", "space"]) {
+      expect(searchSettings(query, webApp), query).toContainEqual(storage);
+      expect(searchSettings(query, COMPUTER), query).not.toContainEqual(storage);
+    }
+    expect(searchSettings("backup", webApp)).not.toContainEqual(storage);
+    expect(searchSettings("pictures", webApp)).not.toContainEqual({ kind: "category", id: "saves" });
+  });
+
+  it("finds Appearance by the full screen words in the desktop app only", () => {
     const look = { kind: "category", id: "look" };
     expect(searchSettings("full screen", COMPUTER)).not.toContainEqual(look);
     vi.stubGlobal("middleEarthDesktop", { fullScreen: () => false, setFullScreen: () => undefined, onFullScreenChanged: () => () => undefined });
@@ -55,7 +66,7 @@ describe("the settings search on the web", () => {
     vi.unstubAllGlobals();
   });
 
-  it("draws no Check for new versions row in the web app, and no Keep screen awake row without the Screen Wake Lock", () => {
+  it("draws no Check for updates row in the web app, and no Keep screen on row without the Screen Wake Lock", () => {
     expect(web.rowsFor(["checkUpdates", "awake"], COMPUTER)).toEqual(["checkUpdates", "awake"]);
     vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
     vi.stubGlobal("navigator", {});
@@ -65,7 +76,17 @@ describe("the settings search on the web", () => {
     vi.unstubAllGlobals();
   });
 
-  it("never lists Stop other audio, whatever the pointer", () => {
+  it("groups the table's panel with its own rowsFor", () => {
+    expect(web.panelGroupsFor({ ...COMPUTER, music: true }, false).map((group) => [group.id, ...group.rows])).toEqual([
+      ["pace", "speed", "spotlight", "confirmTime"],
+      ["sound", "music", "musicVolume"],
+      ["help", "guide", "timingTips"],
+      ["display", "scale"],
+      ["performance", "quality", "fog"],
+    ]);
+  });
+
+  it("never lists Pause other apps' audio, whatever the pointer", () => {
     const phoneLike: SettingsPlatform = { ...COMPUTER, computer: false, sounds: true, music: true };
     expect(web.shown("stopOtherAudio", phoneLike)).toBe(false);
     expect(web.rowsFor(["music", "stopOtherAudio"], phoneLike)).toEqual(["music"]);

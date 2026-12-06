@@ -1,6 +1,6 @@
 // The hand by key on the web and the desktop (docs/design-system-table.md, Pointer and keys): the drawn table's mouse hook (hand-gestures.canvaskit.ts) registers what
 // the arrows, Enter and the others do to its hand here, on the same raise, spread and lift the hover uses, and the table's key route (screens/table/web/table-key-route.ts)
-// runs them. No hand is registered while the table is a list (Table as a list, or CanvasKit not loaded yet), so the keys then do what the page does with them.
+// runs them. No hand is registered while the table is a list (Show the table as a list, or CanvasKit not loaded yet), so the keys then do what the page does with them.
 //
 // A hand takes keys only while the key would run on it: it has cards and no spotlight plays (the hook's `ready`), and the table screen's gate says nothing stands over
 // the table (use-table-back.canvaskit.ts registers it). Otherwise the relay leaves every key to the page: Escape goes to the table's Back, and the arrows to a volume
