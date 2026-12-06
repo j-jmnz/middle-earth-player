@@ -76,8 +76,7 @@ export const scenarioDataSchema = z
   .strictObject({
     id: z.string().min(1),
     name: z.string().min(1),
-    // Absent on an official scenario; a fan-made one names its publisher (src/catalog/origin.ts).
-    origin: originSchema.optional(),
+    origin: originSchema.optional(), // Absent on an official scenario; a fan-made one names its publisher by id (src/catalog/origin.ts).
     number: z.number().int().positive(),
     stages: z.array(z.string().min(1)).min(1),
     // The booklet's encounter sets, in booklet order, with the Normal count of cards each contributes.
@@ -155,6 +154,7 @@ export type StarterDeckData = z.infer<typeof starterDeckSchema>;
 export const campaignDataSchema = z.strictObject({
   id: z.string().min(1),
   name: z.string().min(1),
+  origin: originSchema.optional(), // Absent on an official campaign; a fan-made one names its publisher's id (src/catalog/origin.ts).
   scenarios: z.array(z.string().min(1)),
   // "cycle": scenarios that belong to no campaign (Shadows of Mirkwood), played standalone only. Absent in a campaign's file.
   kind: z.literal("cycle").optional(),
@@ -181,16 +181,15 @@ export const campaignDataSchema = z.strictObject({
 });
 export type CampaignData = z.infer<typeof campaignDataSchema>;
 
-// data/campaigns/index.json: every campaign the list may name. A campaign without scenario files is listed locked, with
-// the name and scenario count the sources give (scripts/data/normalize/campaigns.ts).
+// data/campaigns/index.json: every campaign the list may name. A campaign without scenario files is listed locked, with the name and scenario count the sources give (scripts/data/normalize/campaigns.ts).
 export const campaignIndexSchema = z.array(
   z.strictObject({
     id: z.string().min(1),
     name: z.string().min(1),
+    origin: originSchema.optional(), // Absent on an official campaign (src/catalog/origin.ts).
     scenarioCount: z.number().int().positive(),
     playable: z.boolean(),
-    // "campaign": played in Campaign Mode, listed on the Campaigns tab. "cycle": a grouping of scenarios that is part of no
-    // campaign, listed only on the Scenarios tab.
+    // "campaign": played in Campaign Mode, listed on the Campaigns tab. "cycle": a grouping of scenarios that is part of no campaign, listed only on the Scenarios tab.
     kind: z.enum(["campaign", "cycle"]),
     // The RCO product a locked campaign is printed in ("The Return of the King Saga Expansion"), the name the Scenarios tab gives
     // its tile; null for a built campaign (the Scenarios tab names its boxes, src/screens/data/campaign-data.ts) and for a cycle.

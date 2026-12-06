@@ -142,6 +142,20 @@ function upgradedOf(card: Card): string | null {
   return JSON.stringify({ ...(back.willpower != null ? { willpower: back.willpower } : {}), ...(back.threat != null ? { threat: back.threat } : {}), ...(back.engagementCost != null ? { engagementCost: back.engagementCost } : {}), attack: back.attack, defense: back.defense, health: back.health, ...(back.victory != null ? { victory: back.victory } : {}) });
 }
 
+/** The publisher id of each pack whose cards are fan-made, from the cards' printings: a pack that holds a fan-made and an official card, or two publishers', fails. */
+export function packOriginsOf(allCards: readonly Pick<Card, "code" | "origin" | "printings">[]): Map<string, string> {
+  const origins = new Map<string, string | null>();
+  for (const card of allCards) {
+    const publisher = card.origin?.publisher ?? null;
+    for (const printing of card.printings) {
+      const seen = origins.get(printing.pack);
+      if (seen !== undefined && seen !== publisher) throw new Error(`Pack ${printing.pack} holds cards of different origins (${seen ?? "official"} and ${publisher ?? "official"}, at ${card.code})`);
+      origins.set(printing.pack, publisher);
+    }
+  }
+  return new Map([...origins].flatMap(([pack, publisher]) => (publisher === null ? [] : [[pack, publisher] as const])));
+}
+
 function cardRow(card: Card, knownPacks: ReadonlySet<string>, scans: { fronts: ReadonlyMap<string, string>; backs: ReadonlyMap<string, string> }): Row {
   const primary = card.printings[0];
   if (!primary) throw new Error(`Card ${card.code} has no printing`);
@@ -185,6 +199,7 @@ function cardRow(card: Card, knownPacks: ReadonlySet<string>, scans: { fronts: R
     back_name: card.back?.name ?? null,
     deck_legal: bit(card.deckLegal),
     campaign_id: campaignOfPacks(packCodes),
+    origin: card.origin?.publisher ?? null,
   });
 }
 
@@ -296,6 +311,7 @@ export function buildCatalog(options: BuildCatalogOptions = {}): BuildCatalogRes
   if (unlisted.length > 0) log.debug(`printings in packs RingsDB does not list (kept on the card, not as catalog packs): ${unlisted.join(", ")}`);
 
 
+  const packOrigins = packOriginsOf(allCards);
   const packRows = [...included]
     .sort(comparePacks)
     .map((pack) =>
@@ -305,6 +321,7 @@ export function buildCatalog(options: BuildCatalogOptions = {}): BuildCatalogRes
         position: pack.position,
         cycle_position: pack.cycle_position,
         available: availableFlag(pack.available),
+        origin: packOrigins.get(pack.code) ?? null,
       }),
     );
   const scans = ledgerScans(dataDir);
@@ -313,7 +330,7 @@ export function buildCatalog(options: BuildCatalogOptions = {}): BuildCatalogRes
   const metaRows = included.map((pack) => rowFrom(meta, { pack_code: pack.code, fetched_at: day }));
   const campaignRows = campaignIndexSchema
     .parse(JSON.parse(readFileSync(path.join(dataDir, "campaigns", "index.json"), "utf8")) as unknown)
-    .map((entry) => rowFrom(campaigns, { id: entry.id, name: entry.name, scenario_count: entry.scenarioCount, playable: bit(entry.playable), kind: entry.kind, box: entry.box, released: entry.released, position: entry.position }));
+    .map((entry) => rowFrom(campaigns, { id: entry.id, name: entry.name, scenario_count: entry.scenarioCount, playable: bit(entry.playable), kind: entry.kind, box: entry.box, released: entry.released, position: entry.position, origin: entry.origin?.publisher ?? null }));
 
   const version = contentVersion([packRows, cardRows, campaignRows]);
   const before = existsSync(versionPath) ? /CATALOG_VERSION = (\d+);/.exec(readFileSync(versionPath, "utf8"))?.[1] : undefined;

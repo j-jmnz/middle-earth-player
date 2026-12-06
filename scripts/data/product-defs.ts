@@ -1,3 +1,5 @@
+import type { PublisherId } from "../../src/catalog/publishers.ts";
+
 // The Hall of Beorn products (boxes) the pipeline builds cards or scenarios from, and what derives from them: the saga reprints, the
 // packs' campaigns. The campaigns that use them are in campaign-defs.ts.
 
@@ -15,6 +17,9 @@ const RETURN_REPRINT: ReprintDef = { set: "The Return of the King", pack: "TRotK
 export type ProductDef = {
   // The Hall of Beorn product / CardSet name.
   name: string;
+  // A fan-made product names its publisher's id (a key of FAN_MADE_PUBLISHERS, src/catalog/publishers.ts); the build writes it as `origin` on the box's cards and scenarios
+  // (normalize/origin.ts). Absent on an official product.
+  publisher?: PublisherId;
   // The RingsDB packs the box's cards are printed in: the Fellowship box is the MEC109 printing (TFotR), the others are RingsDB packs.
   packs: readonly string[];
   // The campaign whose generated effects file (src/effects/generated/<id>.ts) holds the box's cards: the Oath is in two
