@@ -7,33 +7,24 @@
 // The bucket comes before the Worker, so a Worker never runs for a file the bucket lacks. `--dry-run` reads the list and runs Wrangler's own dry run (it builds the Worker and checks
 // `wrangler.toml`), and stores and deploys nothing. `--dir` names the export (webapp/build/web). The address of the deployed Worker goes to GITHUB_OUTPUT as `url`. Wrangler reads
 // CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from the environment; no other command here takes a credential.
-import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { flagValue } from "../args.ts";
-import { pnpmCommand } from "../desktop/shell.ts";
 import { bytes, runScript, type Log } from "../log.ts";
 import { pageScripts, waitForBuild } from "./deployed.ts";
 import { standInFilesIn } from "./stand-in-audio.ts";
 import { BIG_FILES_PATH, bigKey, parseBigFileList } from "../../webapp/big-files.ts";
-import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs, wranglerCommand } from "./wrangler.ts";
+import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs } from "./wrangler.ts";
+import { wrangler } from "./wrangler-run.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const WEBAPP = path.join(ROOT, "webapp");
 
 /** How long the deploy waits for the site to serve the new build (step 3). */
 const SERVED_TIMEOUT_MS = 5 * 60_000;
-
-type Run = { status: number | null; error?: Error };
-
-// Wrangler through pnpm. It sends no usage data (docs/releasing.md, Web app); `stdout` "drop" keeps a downloaded object out of the log.
-function wrangler(args: readonly string[], env: NodeJS.ProcessEnv, stdout: "inherit" | "drop"): Run {
-  const pnpm = pnpmCommand(wranglerCommand(args));
-  return spawnSync(pnpm.command, pnpm.args, { cwd: WEBAPP, shell: pnpm.shell, stdio: ["ignore", stdout === "drop" ? "ignore" : "inherit", "inherit"], env });
-}
 
 async function main(log: Log): Promise<void> {
   const args = process.argv.slice(2);
