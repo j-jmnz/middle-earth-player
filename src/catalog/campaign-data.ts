@@ -3,8 +3,7 @@ import { z } from "zod";
 import { CAMPAIGN_GROUPS } from "./campaign-groups.ts";
 import { originSchema } from "./origin.ts";
 
-// The campaign's data files: data/campaigns/<id>.json, its starter decks and data/campaigns/index.json. The scenario files are in scenario-data.ts, which
-// re-exports these so the catalog's callers import from one place.
+// The campaign files, their starter decks and the campaign index; scenario-data.ts re-exports them.
 
 // One printed row of a starter decklist: the card's name as the booklet prints it, its collector number, its type,
 // how many copies, and the catalog code chosen for it.

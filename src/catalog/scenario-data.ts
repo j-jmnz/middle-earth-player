@@ -133,7 +133,6 @@ export type CycleScenarioData = Omit<ParsedScenario, "campaignCard"> & { campaig
 export type AnyScenarioData = ScenarioData | CycleScenarioData;
 export type Placement = z.infer<typeof placementSchema>;
 
-// The campaign and index schemas live in campaign-data.ts; callers import them from here as before.
 export { campaignDataSchema, campaignIndexSchema, starterDeckSchema, starterRowSchema, type CampaignData, type CampaignIndexEntry, type StarterDeckData, type StarterRow } from "./campaign-data.ts";
 
 // A campaign scenario: a file with no campaign card is a cycle's (`parseAnyScenarioData`) and is no campaign's.
