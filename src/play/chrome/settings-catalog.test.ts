@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CATEGORIES, categoriesFor, categorySummary, homeOf, isCategoryId, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, SETTING_TITLES, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
+import { CATEGORIES, categoriesFor, categorySummary, homeOf, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, SETTING_TITLES, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
 import { DEFAULT_SETTINGS, restoreDefaults } from "../../ui/table-settings.ts";
 // The lines that name the phone's own setting follow the platform; the tests read the iOS one.
 vi.mock("react-native", () => ({ Platform: { OS: "ios", select: (choices: { ios?: string; default?: string }) => choices.ios ?? choices.default } }));
@@ -40,8 +40,6 @@ describe("the categories", () => {
     expect(categoriesFor({ ...PHONE, saves: false }).map((each) => each.id)).not.toContain("saves");
     expect(rowsFor(PANEL_ROWS, COMPUTER)).not.toContain("haptics");
     expect(rowsFor(PANEL_ROWS, PHONE)).toContain("haptics");
-    expect(isCategoryId("performance")).toBe(true);
-    expect(isCategoryId("device")).toBe(false);
   });
 
   it("show Sound only in a bundle packed with the sounds or the music, and only the rows it has files for", () => {

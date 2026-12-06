@@ -8,21 +8,20 @@ import { groupKind, sizeWords, type Keep } from "./plan";
  */
 export type RowCount = { id: string; held: number; total: number; heldBytes: number; totalBytes: number; wanted: number };
 
-export const NO_ROW: RowCount = { id: "", held: 0, total: 0, heldBytes: 0, totalBytes: 0, wanted: 0 };
-
-export type RowState = "ready" | "downloading" | "paused" | "none";
+export type RowState = "ready" | "downloading" | "paused" | "partly" | "none";
 
 /**
  * A row's state. Ready when every file is here. Downloading while the queue works and this row is wanted: Download everything is on, or its kept group still lacks files. Paused when the player
- * stopped it, or when it is wanted and the queue is not working (no network, no room). Otherwise Not downloaded, which a row holding the first scenarios of a campaign also says: its size line
- * and its bar show the part that is here.
+ * stopped it, or when it is wanted and the queue is not working (no network, no room). Otherwise Partly downloaded while some of its files are here (the first scenarios of a campaign, the
+ * pictures another download shares with it), with its size line and its bar showing the part, and Not downloaded when none is.
  */
 export function rowState(row: RowCount, at: { busy: boolean; everything: boolean; keep: Keep }): RowState {
   if (row.total === 0) return "none";
   if (row.held === row.total) return "ready";
   const wanted = at.everything || (at.keep === "kept" && row.wanted > 0);
   if (wanted) return at.busy ? "downloading" : "paused";
-  return at.keep === "stopped" ? "paused" : "none";
+  if (at.keep === "stopped") return "paused";
+  return row.held > 0 ? "partly" : "none";
 }
 
 /** The share on the device as a whole percent: by size where the sizes are known, else by the count of files. */
@@ -34,7 +33,8 @@ export function rowPercent(row: RowCount): number {
 export function stateLabel(state: RowState, percent: number): string {
   if (state === "ready") return "Ready offline";
   if (state === "downloading") return `Downloading ${percent}%`;
-  return state === "paused" ? "Paused" : "Not downloaded";
+  if (state === "paused") return "Paused";
+  return state === "partly" ? "Partly downloaded" : "Not downloaded";
 }
 
 const MB = 1024 * 1024;
@@ -58,16 +58,17 @@ export function barShows(row: RowCount, state: RowState): boolean {
   return state !== "ready" && (row.held > 0 || state === "downloading");
 }
 
-export type MainAction = { label: "Download" | "Pause" | "Resume"; does: "start" | "stop" };
+export type MainAction = { label: "Download" | "Pause" | "Resume"; does: "start" | "stop" | "resume" };
 
 /**
- * The row's one main button, named for its state: Download, Pause, Resume. None on a row that is ready, and none while Download everything is on: that download is the mode's, and a row cannot
- * be paused apart from it.
+ * The row's one main button, named for its state: Download, Pause, Resume. Download takes the whole group; Resume goes on with the group as it is kept, so a campaign kept for its first scenarios
+ * resumes those (controller.ts: startGroup, resumeGroup). None on a row that is ready, and none while Download everything is on: that download is the mode's, and a row cannot be paused apart
+ * from it.
  */
 export function mainAction(state: RowState, everything: boolean): MainAction | null {
   if (state === "ready" || everything) return null;
   if (state === "downloading") return { label: "Pause", does: "stop" };
-  return state === "paused" ? { label: "Resume", does: "start" } : { label: "Download", does: "start" };
+  return state === "paused" ? { label: "Resume", does: "resume" } : { label: "Download", does: "start" };
 }
 
 /** What the device holds, by kind, in bytes. */
@@ -75,14 +76,23 @@ export type Shares = { pictures: number; music: number; booklets: number };
 
 export const shareTotal = (shares: Shares): number => shares.pictures + shares.music + shares.booklets;
 
+const KINDS = ["pictures", "music", "booklets"] as const;
+
 /** The widths of the total's bar, in whole percents that add to 100 (0 each when nothing is here); a kind that is here is never drawn narrower than 1. */
 export function shareWidths(shares: Shares): Shares {
   const total = shareTotal(shares);
-  if (total === 0) return { pictures: 0, music: 0, booklets: 0 };
-  const width = (bytes: number) => (bytes === 0 ? 0 : Math.max(1, Math.round((bytes * 100) / total)));
-  const music = width(shares.music);
-  const booklets = width(shares.booklets);
-  return { pictures: shares.pictures === 0 ? 0 : Math.max(1, 100 - music - booklets), music, booklets };
+  const widths: Shares = { pictures: 0, music: 0, booklets: 0 };
+  if (total === 0) return widths;
+  let widest: (typeof KINDS)[number] = "pictures";
+  let sum = 0;
+  for (const kind of KINDS) {
+    widths[kind] = shares[kind] === 0 ? 0 : Math.max(1, Math.round((shares[kind] * 100) / total));
+    sum += widths[kind];
+    if (shares[kind] > shares[widest]) widest = kind;
+  }
+  // The rounding and the floor of 1 can leave the sum a point or two off 100: the widest kind takes the difference, which it can spare.
+  widths[widest] += 100 - sum;
+  return widths;
 }
 
 /** The id of the decks' row: every kept deck's group, as one. */

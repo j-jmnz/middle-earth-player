@@ -6,7 +6,7 @@ import { View } from "react-native";
 import { SettingChoice } from "../../play/chrome/setting-row";
 import { useDatabases } from "../data/databases";
 import { AskInPlace } from "../kit/ask-in-place";
-import { Label, TextButton } from "../kit/chrome";
+import { Label, SecondaryButton, TextButton } from "../kit/chrome";
 // A phone-only file with no web sibling, so it is named whole.
 import { PHONE_IO } from "./phone-backup-io.native";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./phone-backup-run";
@@ -45,8 +45,9 @@ export function PhoneSaves() {
   return (
     <View testID="app-settings-saves">
       <SettingChoice title="Back up" detail={BACKUP_LINE} testID="app-settings-backup">
-        <View className="-mx-3 items-start">
-          <TextButton label="Make a backup" tone="accent" testID="app-settings-backup-make" accessibilityHint="Makes a backup file and asks where to put it" disabled={busy} onPress={onBackUp} />
+        {/* Make a backup is the page's main action, so it is the kit's secondary button; Choose a backup file stays a quiet text button. */}
+        <View className="items-start">
+          <SecondaryButton label="Make a backup" testID="app-settings-backup-make" accessibilityHint="Makes a backup file and asks where to put it" disabled={busy} onPress={onBackUp} />
         </View>
       </SettingChoice>
       <SettingChoice title="Restore" detail={RESTORE_LINE} testID="app-settings-backup-restore-row">

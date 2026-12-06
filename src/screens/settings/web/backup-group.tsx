@@ -5,7 +5,7 @@ import { View } from "react-native";
 
 import { SettingChoice } from "../../../play/chrome/setting-row";
 import { AskInPlace } from "../../kit/ask-in-place";
-import { Label, TextButton } from "../../kit/chrome";
+import { Label, SecondaryButton, TextButton } from "../../kit/chrome";
 import { useDatabases } from "../../data/databases";
 import { savedToStorage } from "../../data/web/saved";
 import { useBackedUpAt } from "../../browser/hooks";
@@ -72,10 +72,9 @@ export function BackupGroup() {
     <View testID="app-settings-saves">
       <SettingChoice title="Back up" detail={BACKUP_LINE} testID="app-settings-backup">
         {/* The last backup's time stands beside the button, where the app stores one: the web app's build (browser/prefs.ts). */}
-        <View className="flex-row flex-wrap items-center">
-          <View className="-ml-3">
-            <TextButton label="Make a backup" tone="accent" testID="app-settings-backup-make" accessibilityHint="Downloads a backup file" disabled={busy} onPress={onBackUp} />
-          </View>
+        {/* Make a backup is the page's main action, so it is the kit's secondary button; Choose a backup file stays a quiet text button. */}
+        <View className="flex-row flex-wrap items-center gap-3">
+          <SecondaryButton label="Make a backup" testID="app-settings-backup-make" accessibilityHint="Downloads a backup file" disabled={busy} onPress={onBackUp} />
           {webAppBuild() ? <Label testID="app-settings-backup-time">{backupLine(backedUpAt, localTime)}</Label> : null}
         </View>
       </SettingChoice>

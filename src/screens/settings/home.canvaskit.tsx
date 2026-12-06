@@ -1,6 +1,7 @@
 // The first page of Settings on the web and the desktop (home.tsx is the phone's, unchanged; metro.config.js serves this file in its place on the web platform only, and it imports the phone's by its own name).
 // Everything is the phone's but two things. The category list: in the web app's build, which stores when the last backup was made (browser/prefs.ts), the line under Saves is that day or
-// "No backup yet" (browser/words.ts); a hook reads it. CategoryList repeats the phone's; scripts/checks/web-copies.test.ts holds it to it. And the search's
+// "No backup yet" (browser/words.ts), and the line under Storage is what the downloads weigh on this device ("412 MB on this device", "Nothing downloaded"; images/web/storage-hooks.ts: one
+// number, worked out once for each change, and the catalog's line until the sizes are known); a hook reads each. CategoryList repeats the phone's; scripts/checks/web-copies.test.ts holds it to it. And the search's
 // results: in the desktop app a search for full screen draws the Full screen row itself, under "In Appearance", over the phone's results (web/full-screen-row.tsx), since it is not a catalog row.
 import type { ComponentProps } from "react";
 import { View } from "react-native";
@@ -13,6 +14,7 @@ import { useUiScale } from "../../ui/ui-scale";
 import { fullScreenSearched } from "../../ui/web/full-screen";
 import { useBackedUpAt } from "../browser/hooks";
 import { backupLine, localDay } from "../browser/words";
+import { useStorageLine } from "../images/web/storage-hooks";
 import { webAppBuild } from "../nav/webapp";
 import { SearchResults as PhoneSearchResults } from "./home.tsx";
 import { FULL_SCREEN, FullScreenRow } from "./web/full-screen-row";
@@ -35,6 +37,13 @@ export function SearchResults(props: ComponentProps<typeof PhoneSearchResults>) 
 
 export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings: TableSettings; aboutLine: string; picked?: CategoryId | null; onOpen: (id: CategoryId) => void }) {
   const backedUpAt = useBackedUpAt();
+  const storageLine = useStorageLine();
+  // The lines the web app's build says in place of the catalog's: the last backup's day under Saves, and the size on this device under Storage once it is known.
+  const webLine = (id: CategoryId): string | null => {
+    if (!webAppBuild()) return null;
+    if (id === "saves") return backupLine(backedUpAt, localDay);
+    return id === "storage" && storageLine !== "" ? storageLine : null;
+  };
   return (
     <View testID="app-settings-categories">
       {categoriesFor(SETTINGS_PLATFORM).map((category) => (
@@ -42,7 +51,7 @@ export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings
           key={category.id}
           testID={`app-settings-open-${category.id}`}
           label={category.title}
-          detail={category.id === "about" ? aboutLine : category.id === "saves" && webAppBuild() ? backupLine(backedUpAt, localDay) : categorySummary(category.id, settings, SETTINGS_PLATFORM)}
+          detail={category.id === "about" ? aboutLine : (webLine(category.id) ?? categorySummary(category.id, settings, SETTINGS_PLATFORM))}
           selected={picked === undefined ? undefined : picked === category.id}
           onPress={() => onOpen(category.id)}
         />

@@ -6,7 +6,8 @@ import { useStore } from "zustand";
 import { scenarioPictureCodes } from "./codes";
 import { campaignKeys, countHeld, entryKeys, everythingKeys, hasPicture, sizeOfKeys } from "./controller";
 import { heldKeys, isOnline, subscribeVersion } from "./here";
-import { offlineBriefingLine, setupWords, statusWords, type Progress } from "./plan";
+import { campaignGroup, offlineBriefingLine, setupWords, statusWords, type Progress } from "./plan";
+import { keepOf } from "./rows";
 import { picturesStore, type Entry, type PicturePrefs } from "./state";
 
 export function useOnline(): boolean {
@@ -53,7 +54,7 @@ export function useCampaignStatus(campaignId: string): GroupStatus {
   // What the queue asked for: the scenarios of a briefing or of the chosen campaign, or the whole of it.
   const [asked, setAsked] = useState<readonly string[]>([]);
   const loaded = useStore(picturesStore, (state) => state.loaded);
-  const entry = prefs.entries.find((each) => each.id === `campaign:${campaignId}`);
+  const entry = prefs.entries.find((each) => each.id === campaignGroup(campaignId));
   useEffect(
     () =>
       loaded
@@ -71,7 +72,7 @@ export function useCampaignStatus(campaignId: string): GroupStatus {
   const online = useOnline();
   const progress = progressFrom(keys.length, held);
   const running = busy && held < keys.length && (prefs.mode === "everything" || entry?.on === true);
-  const keep = entry === undefined ? "none" : entry.on ? "kept" : "stopped";
+  const keep = keepOf(campaignGroup(campaignId), prefs.entries);
   const askedReady = asked.length > 0 && heldAsked === asked.length;
   return { progress, running, words: statusWords(progress, running, noRoom, keep), setup: setupWords(progress, askedReady, running, online, keep), online, entry };
 }

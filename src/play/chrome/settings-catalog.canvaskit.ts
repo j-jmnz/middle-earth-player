@@ -15,7 +15,6 @@ export {
   categoryOf,
   categorySummary,
   homeOf,
-  isCategoryId,
   PANEL_GROUPS,
   PANEL_ROWS,
   quickSetups,

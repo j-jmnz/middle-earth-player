@@ -1,6 +1,7 @@
 // The head of the web app's Storage page (docs/design-system.md, Pictures on this device): how much the downloads weigh on this device, one bar split by kind, a legend that says each kind's
-// size in words, and the sentence that the games and the decks are not here. The three tones are existing tokens: accent for the card pictures, moon for the music, faint for the booklets; the
-// legend names each, so colour is never the only signal.
+// size in words, and the sentence that the games and the decks are not here. The three tones are steps of lightness from existing tokens, which hold on both themes: accent for the card
+// pictures, accent at 55% for the music, faint for the booklets, with a 2 pt gap of the track between two segments; the legend's dots are the same tones and it names each, so colour is never
+// the only signal.
 import { View } from "react-native";
 
 import { Text } from "../../../ui/text";
@@ -18,10 +19,14 @@ const KINDS = [
   { id: "booklets", name: "Booklets" },
 ] as const;
 
+// The music's tone is the accent at this alpha over the page, and the gap between two segments shows the track.
+const MUSIC_ALPHA = 0.55;
+const SEGMENT_GAP = 2;
+
 export function StorageTotal({ shares }: { shares: Shares }) {
   const s = useUiScale();
   const palette = usePalette();
-  const tone = { pictures: palette.accent, music: palette.moon, booklets: palette.faint };
+  const tone = { pictures: palette.accent, music: withAlphaHex(palette.accent, MUSIC_ALPHA), booklets: palette.faint };
   const widths = shareWidths(shares);
   const total = shareTotal(shares);
   return (
@@ -32,8 +37,9 @@ export function StorageTotal({ shares }: { shares: Shares }) {
         </Text>
         <Label>on this device</Label>
       </View>
-      <View className="flex-row overflow-hidden rounded-control" style={{ height: 6, backgroundColor: withAlphaHex(palette.bone, 0.08) }} importantForAccessibility="no-hide-descendants">
-        {KINDS.map((kind) => (widths[kind.id] > 0 ? <View key={kind.id} style={{ height: 6, width: `${widths[kind.id]}%`, backgroundColor: tone[kind.id] }} /> : null))}
+      <View className="flex-row overflow-hidden rounded-control" style={{ height: 6, gap: SEGMENT_GAP, backgroundColor: withAlphaHex(palette.bone, 0.08) }} importantForAccessibility="no-hide-descendants">
+        {/* Each segment grows by its whole percent (they add to 100), so the gaps between them take no share from any. */}
+        {KINDS.map((kind) => (widths[kind.id] > 0 ? <View key={kind.id} style={{ height: 6, flexGrow: widths[kind.id], flexBasis: 0, backgroundColor: tone[kind.id] }} /> : null))}
       </View>
       <View testID="storage-total-legend" className="flex-row flex-wrap" style={{ columnGap: 16 * s, rowGap: 2 * s }}>
         {KINDS.map((kind) => (

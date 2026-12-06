@@ -75,6 +75,11 @@ export function entryKeys(entry: Pick<Entry, "id" | "scenarios" | "codes">): str
   return kind === null ? [] : fileKeys(kind);
 }
 
+/** The keys of the group `id` as the settings keep it: its entry's, or the whole group's where no entry is kept. */
+export function groupKeys(id: string): string[] {
+  return entryKeys(state().prefs.entries.find((entry) => entry.id === id) ?? { id });
+}
+
 const wholeCampaigns = new Map<string, string[]>();
 
 /** The keys of a whole campaign, kept or not: what the hub's tile and the Pictures page count. Worked out once for each campaign. */

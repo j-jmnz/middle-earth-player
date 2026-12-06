@@ -1,25 +1,26 @@
 // One row of the web app's Storage page (docs/design-system.md, Pictures on this device): a campaign, the deck cards, the music or the rules booklets. Its name with its state as a label, a bar
-// while it is started and not complete, its size, one main button named for the state (Download, Pause, Resume) and a quiet Remove, which asks in place and says the space it frees.
+// while it is started and not complete, its size, one main button named for the state (Download, Pause, Resume; the kit's secondary button, so it reads as the row's action) and a quiet
+// Remove (a muted text button), which asks in place and says the space it frees.
 import { View } from "react-native";
 
 import { Text } from "../../../ui/text";
 import { useUiScale } from "../../../ui/ui-scale";
 import type { Keep } from "../../images/web/plan";
 import { barShows, mainAction, rowPercent, rowState, sizeLine, stateLabel, type RowCount, type RowState } from "../../images/web/rows";
-import { actionLabel, removeAsk, removeLabels, type Removed } from "../../images/web/words";
+import { actionLabel, removeAsk, removeLabels, type Freed, type Removed } from "../../images/web/words";
 import { AskInPlace } from "../../kit/ask-in-place";
-import { Label, ProgressBar, TextButton } from "../../kit/chrome";
+import { Label, ProgressBar, SecondaryButton, TextButton } from "../../kit/chrome";
 
-// Ready is said in the main text tone and the rest quieter: the tones the labels already have.
-const STATE_TONE: Record<RowState, "bone" | "muted" | "faint"> = { ready: "bone", downloading: "muted", paused: "muted", none: "faint" };
+// Ready is said in the main text tone and the rest in muted, which holds its contrast on both themes where faint does not at this size.
+const STATE_TONE: Record<RowState, "bone" | "muted"> = { ready: "bone", downloading: "muted", paused: "muted", partly: "muted", none: "muted" };
 
 /** The Remove question in place, for a row or for Remove all. */
-export function RemoveAsk({ id, what, bytes, stops, onConfirm, onKeep }: { id: string; what: Removed; bytes: number; stops: boolean; onConfirm: () => void; onKeep: () => void }) {
+export function RemoveAsk({ id, what, freed, stops, onConfirm, onKeep }: { id: string; what: Removed; freed: Freed; stops: boolean; onConfirm: () => void; onKeep: () => void }) {
   const labels = removeLabels(what);
   return (
     <AskInPlace
       testID={`pictures-ask-${id}`}
-      sentence={removeAsk(what, bytes, stops)}
+      sentence={removeAsk(what, freed, stops)}
       confirm={{ label: "Remove", testID: `pictures-confirm-${id}`, accessibilityLabel: labels.confirm, onPress: onConfirm }}
       keep={{ testID: `pictures-keep-${id}`, accessibilityLabel: labels.keep, onPress: onKeep }}
     />
@@ -36,6 +37,7 @@ export function StorageRow({
   everything,
   asking,
   onStart,
+  onResume,
   onStop,
   onAsk,
   onConfirm,
@@ -50,9 +52,11 @@ export function StorageRow({
   busy: boolean;
   // Download everything is on: the rows show its progress, and the Remove question says it stops.
   everything: boolean;
-  // The bytes the open Remove question says it frees, or null while the row is not asking.
-  asking: number | null;
+  // What the open Remove question says it frees, or null while the row is not asking.
+  asking: Freed | null;
+  // Download takes the whole group; Resume goes on with the group as it is kept.
   onStart: () => void;
+  onResume: () => void;
   onStop: () => void;
   onAsk: () => void;
   onConfirm: () => void;
@@ -65,6 +69,7 @@ export function StorageRow({
   const sizes = [size, note ?? ""].filter(Boolean).join(" · ");
   // Something of the row is on the device, or its group is kept: Remove takes both away.
   const removable = row.held > 0 || keep !== "none";
+  const press = action?.does === "stop" ? onStop : action?.does === "resume" ? onResume : onStart;
   return (
     <View testID={`pictures-row-${row.id}`} className="min-h-touch" style={{ paddingVertical: 6 * s, gap: 4 * s }}>
       <View className="flex-row flex-wrap items-center justify-between" style={{ columnGap: 12 * s }}>
@@ -76,21 +81,18 @@ export function StorageRow({
       {barShows(row, state) ? <ProgressBar value={row.totalBytes > 0 ? row.heldBytes : row.held} max={row.totalBytes > 0 ? row.totalBytes : row.total} /> : null}
       <View className="flex-row flex-wrap items-center justify-between" style={{ columnGap: 12 * s }}>
         {sizes ? <Label testID={`pictures-size-${row.id}`}>{sizes}</Label> : <View />}
-        {/* The buttons' words line up with the row's right edge: a text button pads its own target. */}
-        <View className="-mx-3 flex-row">
-          {action ? (
-            <TextButton
-              label={action.label}
-              tone="accent"
-              testID={`pictures-${action.does}-${row.id}`}
-              accessibilityLabel={actionLabel(action.label, what)}
-              onPress={action.does === "start" ? onStart : onStop}
-            />
+        <View className="flex-row items-center">
+          {/* Download and Resume share the id `start`: both start the row's download. */}
+          {action ? <SecondaryButton label={action.label} testID={`pictures-${action.does === "stop" ? "stop" : "start"}-${row.id}`} accessibilityLabel={actionLabel(action.label, what)} onPress={press} /> : null}
+          {/* Remove's word lines up with the row's right edge: a text button pads its own target. */}
+          {removable ? (
+            <View className="-mr-3">
+              <TextButton label="Remove" tone="muted" testID={`pictures-remove-${row.id}`} accessibilityLabel={removeLabels(what).confirm} onPress={onAsk} />
+            </View>
           ) : null}
-          {removable ? <TextButton label="Remove" tone="muted" testID={`pictures-remove-${row.id}`} accessibilityLabel={removeLabels(what).confirm} onPress={onAsk} /> : null}
         </View>
       </View>
-      {asking === null ? null : <RemoveAsk id={row.id} what={what} bytes={asking} stops={everything} onConfirm={onConfirm} onKeep={onKeep} />}
+      {asking === null ? null : <RemoveAsk id={row.id} what={what} freed={asking} stops={everything} onConfirm={onConfirm} onKeep={onKeep} />}
     </View>
   );
 }

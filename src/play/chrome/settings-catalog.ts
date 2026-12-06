@@ -165,10 +165,6 @@ export function categoryOf(id: CategoryId): Category {
   return category;
 }
 
-export function isCategoryId(value: unknown): value is CategoryId {
-  return CATEGORIES.some((each) => each.id === value);
-}
-
 /** The first category that lists a setting: where the search says it lives. */
 export function homeOf(id: SettingId): CategoryId {
   return (CATEGORIES.find((each) => each.rows.includes(id)) ?? categoryOf("about")).id;

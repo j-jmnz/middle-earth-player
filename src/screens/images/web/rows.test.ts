@@ -20,8 +20,14 @@ describe("a row's state", () => {
   });
 
   it("is not downloading for another group's work: a campaign whose first scenarios are here waits for Download", () => {
-    expect(rowState(row(20, 156, 0), { busy: true, everything: false, keep: "kept" })).toBe("none");
-    expect(rowState(row(20, 156), { busy: true, everything: false, keep: "none" })).toBe("none");
+    expect(rowState(row(20, 156, 0), { busy: true, everything: false, keep: "kept" })).toBe("partly");
+    expect(rowState(row(20, 156), { busy: true, everything: false, keep: "none" })).toBe("partly");
+  });
+
+  it("is partly downloaded while some files are here and nothing more is wanted, and not downloaded only when none is", () => {
+    expect(rowState(row(1, 156), idle)).toBe("partly");
+    expect(rowState(row(0, 156), idle)).toBe("none");
+    expect(rowState(row(0, 156, 0), { busy: false, everything: false, keep: "kept" })).toBe("none");
   });
 
   it("is paused when the player stopped it, or when it is wanted and the queue is not working", () => {
@@ -32,10 +38,11 @@ describe("a row's state", () => {
 });
 
 describe("a row's words", () => {
-  it("labels the four states", () => {
+  it("labels the five states", () => {
     expect(stateLabel("ready", 100)).toBe("Ready offline");
     expect(stateLabel("downloading", 39)).toBe("Downloading 39%");
     expect(stateLabel("paused", 39)).toBe("Paused");
+    expect(stateLabel("partly", 12)).toBe("Partly downloaded");
     expect(stateLabel("none", 0)).toBe("Not downloaded");
   });
 
@@ -61,6 +68,7 @@ describe("a row's words", () => {
   it("shows a bar on a row that is started and not complete", () => {
     expect(barShows(row(61, 156), "paused")).toBe(true);
     expect(barShows(row(0, 156), "downloading")).toBe(true);
+    expect(barShows(row(20, 156), "partly")).toBe(true);
     expect(barShows(row(0, 156), "none")).toBe(false);
     expect(barShows(row(156, 156), "ready")).toBe(false);
   });
@@ -70,7 +78,8 @@ describe("a row's main button", () => {
   it("is named for the state", () => {
     expect(mainAction("none", false)).toEqual({ label: "Download", does: "start" });
     expect(mainAction("downloading", false)).toEqual({ label: "Pause", does: "stop" });
-    expect(mainAction("paused", false)).toEqual({ label: "Resume", does: "start" });
+    expect(mainAction("partly", false)).toEqual({ label: "Download", does: "start" });
+    expect(mainAction("paused", false)).toEqual({ label: "Resume", does: "resume" });
     expect(mainAction("ready", false)).toBeNull();
   });
 
@@ -103,6 +112,19 @@ describe("the total", () => {
     expect(shareWidths({ pictures: 100000, music: 1, booklets: 0 })).toEqual({ pictures: 99, music: 1, booklets: 0 });
     expect(shareWidths({ pictures: 0, music: 0, booklets: 0 })).toEqual({ pictures: 0, music: 0, booklets: 0 });
     expect(shareWidths({ pictures: 0, music: 5, booklets: 0 })).toEqual({ pictures: 0, music: 100, booklets: 0 });
+  });
+
+  it("gives a tiny share its 1 and takes it from the widest kind, so the widths still add to 100", () => {
+    // A few pictures beside the music: the pictures keep a point the music gives up.
+    expect(shareWidths({ pictures: 1, music: 100000, booklets: 0 })).toEqual({ pictures: 1, music: 99, booklets: 0 });
+    expect(shareWidths({ pictures: 1, music: 100000, booklets: 1 })).toEqual({ pictures: 1, music: 98, booklets: 1 });
+    // Two halves that both round up.
+    expect(shareWidths({ pictures: 0, music: 1, booklets: 199 })).toEqual({ pictures: 0, music: 1, booklets: 99 });
+    expect(shareWidths({ pictures: 1, music: 1, booklets: 1 })).toEqual({ pictures: 34, music: 33, booklets: 33 });
+    for (const shares of [{ pictures: 7, music: 13, booklets: 977 }, { pictures: 333, music: 333, booklets: 334 }, { pictures: 5, music: 995, booklets: 0 }]) {
+      const widths = shareWidths(shares);
+      expect(widths.pictures + widths.music + widths.booklets).toBe(100);
+    }
   });
 
   it("reads back the snapshot it wrote", () => {

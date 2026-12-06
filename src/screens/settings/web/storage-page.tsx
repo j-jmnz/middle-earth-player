@@ -8,13 +8,13 @@ import { Segmented } from "../../../ui/segmented";
 import { useUiScale } from "../../../ui/ui-scale";
 import { SettingChoice } from "../../../play/chrome/setting-row";
 import { campaignOf } from "../../data/campaign-data";
-import { campaignsToList, freedBy, freedByAll, removeEverything, removeGroups, setMode, startGroup, stopGroup } from "../../images/web/controller";
+import { campaignsToList, freedBy, freedByAll, removeEverything, removeGroups, resumeGroup, setMode, startGroup, stopGroup } from "../../images/web/controller";
 import { useBusyNow, useEverything, useNoRoomNow, usePicturePrefs } from "../../images/web/hooks";
 import { BOOKLETS_GROUP, campaignGroup, MUSIC_GROUP, sizeWords } from "../../images/web/plan";
 import { DECKS_ROW, groupsOf, keepOf, shareTotal, type RowCount } from "../../images/web/rows";
 import type { Mode } from "../../images/web/state";
 import { useCounted } from "../../images/web/storage-hooks";
-import { BOOKLETS_NAME, DECKS_NAME, DECKS_NOTE, MODE_LINE, MODE_SHORT, MODE_TITLE, modeNote, MUSIC_NAME, NO_ROOM_LINE, REMOVE_ALL, removeAllLine, removeLabels, type Removed } from "../../images/web/words";
+import { BOOKLETS_NAME, DECKS_NAME, DECKS_NOTE, MODE_LINE, MODE_SHORT, MODE_TITLE, modeNote, MUSIC_NAME, NO_ROOM_LINE, REMOVE_ALL, removeAllLine, removeLabels, type Freed, type Removed } from "../../images/web/words";
 import { Label, ProgressBar, Section, TextButton } from "../../kit/chrome";
 import { RemoveAsk, StorageRow } from "./storage-row";
 import { StorageTotal } from "./storage-total";
@@ -37,12 +37,15 @@ export function StoragePage() {
   const noRoom = useNoRoomNow();
   const campaigns = campaignsToList();
   const { rows, shares } = useCounted(campaigns);
-  // The row whose Remove question is open, with the bytes the question says it frees (worked out when it opens).
-  const [asking, setAsking] = useState<{ id: string; bytes: number } | null>(null);
+  // The row whose Remove question is open, with what the question says it frees (worked out when it opens).
+  const [asking, setAsking] = useState<{ id: string; freed: Freed } | null>(null);
   const on = prefs.mode === "everything";
   const progress = everything.progress;
   const downloading = on && progress.held < progress.total;
   const total = shareTotal(shares);
+  // Download everything's share is counted by size, as the rows' are: what the device holds of what everything weighs. By files while the sizes are not known.
+  const sized = everything.bytes > 0;
+  const percent = sized ? Math.min(100, Math.floor((total * 100) / everything.bytes)) : progress.percent;
 
   // A campaign's row is named by the campaign's id and its group by `campaign:<id>`; every other row's id is its group's, or the decks' groups.
   const row = (count: RowCount, name: string, what: Removed, note?: string) => {
@@ -58,10 +61,11 @@ export function StoragePage() {
         keep={keepOf(group, prefs.entries)}
         busy={busy}
         everything={on}
-        asking={asking?.id === count.id ? asking.bytes : null}
+        asking={asking?.id === count.id ? asking.freed : null}
         onStart={() => groups().forEach(startGroup)}
+        onResume={() => groups().forEach(resumeGroup)}
         onStop={() => groups().forEach(stopGroup)}
-        onAsk={() => setAsking({ id: count.id, bytes: freedBy(groups()) })}
+        onAsk={() => setAsking({ id: count.id, freed: { bytes: freedBy(groups()), held: count.held > 0 } })}
         onConfirm={() => {
           setAsking(null);
           void removeGroups(groups());
@@ -87,8 +91,8 @@ export function StoragePage() {
       </SettingChoice>
       {on ? (
         <View testID="pictures-everything" className="gap-1" style={{ paddingVertical: 6 * s }}>
-          <Label>{downloading ? `Downloading everything: ${progress.percent}%, ${sizeWords(everything.bytes)} in all` : `Everything is on this device: ${sizeWords(everything.bytes)}`}</Label>
-          <ProgressBar value={progress.held} max={progress.total} />
+          <Label>{downloading ? `Downloading everything: ${percent}%, ${sizeWords(everything.bytes)} in all` : `Everything is on this device: ${sizeWords(everything.bytes)}`}</Label>
+          <ProgressBar value={sized ? total : progress.held} max={sized ? everything.bytes : progress.total} />
         </View>
       ) : null}
       {noRoom ? (
@@ -108,14 +112,14 @@ export function StoragePage() {
       {others}
       <View testID={`pictures-row-${ALL}`} className="min-h-touch" style={{ paddingVertical: 6 * s, marginTop: 12 * s, gap: 4 * s }}>
         <View className="-mx-3 items-start">
-          <TextButton label={REMOVE_ALL} tone="muted" testID="pictures-remove-all" accessibilityLabel={removeLabels({ kind: "all" }).confirm} disabled={total === 0} onPress={() => setAsking({ id: ALL, bytes: freedByAll() })} />
+          <TextButton label={REMOVE_ALL} tone="muted" testID="pictures-remove-all" accessibilityLabel={removeLabels({ kind: "all" }).confirm} disabled={total === 0} onPress={() => setAsking({ id: ALL, freed: { bytes: freedByAll(), held: total > 0 } })} />
         </View>
         <Label testID="pictures-all-line">{removeAllLine(total)}</Label>
         {asking?.id === ALL ? (
           <RemoveAsk
             id={ALL}
             what={{ kind: "all" }}
-            bytes={asking.bytes}
+            freed={asking.freed}
             stops={on}
             onConfirm={() => {
               setAsking(null);

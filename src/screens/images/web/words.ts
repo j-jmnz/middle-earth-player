@@ -12,9 +12,9 @@ export const MODE_LABEL: Record<Mode, string> = {
   ask: "Only download when I ask",
 };
 
-/** The same three as Storage's Download card pictures says them: the title carries the verb. */
-export const MODE_TITLE = "Download card pictures";
-export const MODE_LINE = "Pictures are stored on this device, so you can play offline.";
+/** The same three as Storage's What to download says them: the row is the pictures', the music's and the booklets'. */
+export const MODE_TITLE = "What to download";
+export const MODE_LINE = "Files are stored on this device, so you can play offline.";
 export const MODE_SHORT: Record<Mode, string> = {
   play: "As I play",
   everything: "Everything now",
@@ -62,12 +62,34 @@ export function actionLabel(label: "Download" | "Pause" | "Resume", what: Remove
 /** Added to the Remove question while Download everything is on: the Remove turns it off (controller: `removeGroups`, `removeEverything`). */
 export const REMOVE_STOPS_EVERYTHING = "This also stops Download everything.";
 
-/** The Remove question: what goes, the space it frees, what stays, and that it can come back. `stops` adds that the Remove turns Download everything off. */
-export function removeAsk(what: Removed, bytes: number, stops: boolean): string {
+/** What a Remove frees: the bytes of the files it deletes, and whether the device holds files of the group at all (then a Remove that frees nothing leaves them for the downloads that share them). */
+export type Freed = { bytes: number; held: boolean };
+
+// Where the removed files come back from. A deck has no Download of its own: its pictures come when the deck is saved again or its cards are shown (controller.ts: requestDeck,
+// requestFromScreens), unless the mode is Only when I ask, where a card without a picture shows as text.
+function againWords(what: Removed, again: string): string {
+  if (what.kind === "decks") return "The pictures download again when you open or save a deck, unless you chose Only when I ask.";
+  return `You can download ${again} again.`;
+}
+
+/**
+ * The Remove question: what goes, the space it frees, what stays, and how it comes back. A Remove that deletes no file says why and what it still does: the group is no longer kept, so its
+ * download stops. `stops` adds that the Remove turns Download everything off.
+ */
+export function removeAsk(what: Removed, freed: Freed, stops: boolean): string {
   const [thing, again] = removedWords(what);
   const stay = what.kind === "all" ? "Your games, decks and settings stay." : "Your games and decks stay.";
-  const said = `Remove ${thing}? This frees ${sizeWords(bytes)}. ${stay} You can download ${again} again.`;
+  let said: string;
+  if (freed.bytes > 0) said = `Remove ${thing}? This frees ${freedWords(freed.bytes)}. ${stay} ${againWords(what, again)}`;
+  else if (freed.held) said = `Remove ${thing}? Other downloads use these files, so they stay and no space is freed. Remove only stops this download. ${stay}`;
+  else said = `Remove ${thing}? None of these files is on this device, so no space is freed. Remove only stops this download. ${stay}`;
   return stops ? `${said} ${REMOVE_STOPS_EVERYTHING}` : said;
+}
+
+// A size inside a sentence: "under 1 MB", not the label's "Under 1 MB".
+function freedWords(bytes: number): string {
+  const words = sizeWords(bytes);
+  return words.startsWith("Under") ? `under${words.slice(5)}` : words;
 }
 
 /** What a screen reader hears for the question's two buttons. */

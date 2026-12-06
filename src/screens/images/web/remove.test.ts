@@ -1,12 +1,14 @@
 // Remove over the page's session (remove.ts) with a stand-in for the browser's cache: a group's files that no other kept group uses are deleted and the space the question names is theirs,
-// the music and the rules booklets are groups like a deck, the decks' row removes every deck at once, and nothing but the settings row's groups and mode is written.
+// the music and the rules booklets are groups like a deck, the decks' row removes every deck at once, and nothing but the settings row's groups and mode is written. Under Download everything
+// a Remove empties that mode's line (a real runner that never starts a fetch holds it) and the groups still kept go on.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { OfflineList } from "../../../ui/web/offline-cache";
 import { buildFiles, fileKey } from "./files";
 import { heldKeys, markHeld, resetHere } from "./here";
 import { BOOKLETS_GROUP, MUSIC_GROUP } from "./plan";
-import { freedBy, freedByAll, removeEverything, removeGroup, removeGroups } from "./remove";
+import { freedBy, freedByAll, removeEverything, removeGroups } from "./remove";
+import { createRunner } from "./runner";
 import { entryKeys, fileKeys, session, state } from "./session";
 import { DEFAULT_PICTURE_PREFS, parsePicturePrefs } from "./state";
 
@@ -67,7 +69,7 @@ describe("the music and the rules booklets as groups", () => {
     keep([{ id: MUSIC_GROUP }, { id: BOOKLETS_GROUP }, { id: "deck:1", codes: ["a"] }]);
     markHeld([...MUSIC, ...BOOKLETS, "a"]);
     expect(freedBy([MUSIC_GROUP])).toBe(12000);
-    await removeGroup(MUSIC_GROUP);
+    await removeGroups([MUSIC_GROUP]);
     expect(deleted.sort()).toEqual(["assets/assets/music/battle.mp3", "assets/assets/music/menu.mp3"]);
     expect(discarded).toEqual([MUSIC]);
     expect([...heldKeys()].sort()).toEqual([...BOOKLETS, "a"].sort());
@@ -90,7 +92,7 @@ describe("Remove deletes only what no other kept group uses", () => {
     keep([{ id: "deck:1", codes: ["a", "b"] }, { id: "deck:2", codes: ["b", "c"] }]);
     markHeld(["a", "b", "c"]);
     expect(freedBy(["deck:1"])).toBe(100);
-    await removeGroup("deck:1");
+    await removeGroups(["deck:1"]);
     expect(deleted).toEqual([`${SCANS}a.jpg`]);
     expect([...heldKeys()].sort()).toEqual(["b", "c"]);
   });
@@ -113,5 +115,58 @@ describe("Remove deletes only what no other kept group uses", () => {
     expect(deleted).toHaveLength(4);
     expect(heldKeys().size).toBe(0);
     expect(state().prefs).toMatchObject({ mode: "ask", entries: [] });
+  });
+});
+
+describe("Remove under Download everything stops that download", () => {
+  // A real runner that is never ready: what is asked for stays in its line, where `load` counts it.
+  const queue = () => {
+    const runner = createRunner({
+      fetch: async () => new Response(""),
+      cache: async () => ({ has: async () => false, put: async () => undefined, delete: async () => true }),
+      wait: async () => undefined,
+      ready: () => false,
+      landed: () => undefined,
+      failed: () => undefined,
+      noRoom: () => undefined,
+    });
+    session.runner = runner;
+    return runner;
+  };
+  const everything = () => [...session.files.pictureKeys, ...session.files.extra.map((file) => file.key)].map((key) => ({ key, url: session.files.urlOf(key) ?? "" }));
+
+  it("empties the line of what only everything wanted, and the deck still kept goes on", async () => {
+    keep([{ id: "deck:1", codes: ["a", "b"] }, { id: MUSIC_GROUP }], "everything");
+    markHeld(["a", ...MUSIC]);
+    const runner = queue();
+    runner.add(everything());
+    // Four pictures, two music loops and two booklet files.
+    expect(runner.load()).toBe(8);
+    await removeGroups([MUSIC_GROUP]);
+    expect(state().prefs.mode).toBe("play");
+    // The deck's missing picture is asked for again; nothing else is, the removed music included.
+    await vi.waitFor(() => expect(runner.load()).toBe(1));
+    runner.cancel(new Set(["b"]));
+    expect(runner.load()).toBe(0);
+    expect(deleted.sort()).toEqual(["assets/assets/music/battle.mp3", "assets/assets/music/menu.mp3"]);
+  });
+
+  it("leaves a line with nothing in it when no group is kept", async () => {
+    keep([], "everything");
+    const runner = queue();
+    runner.add(everything());
+    await removeGroups([BOOKLETS_GROUP]);
+    expect(runner.load()).toBe(0);
+    expect(state().prefs).toMatchObject({ mode: "play", entries: [] });
+  });
+
+  it("does not touch another mode's line beyond the removed group's own files", async () => {
+    keep([{ id: "deck:1", codes: ["a", "b"] }, { id: "deck:2", codes: ["b", "c"] }], "play");
+    const runner = queue();
+    runner.add(everything().filter((job) => ["a", "b", "c"].includes(job.key)));
+    await removeGroups(["deck:1"]);
+    // a was the removed deck's alone; b is the second deck's too, so its fetch stays in the line.
+    expect(runner.load()).toBe(2);
+    expect(state().prefs.mode).toBe("play");
   });
 });
