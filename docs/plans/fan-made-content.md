@@ -1,0 +1,109 @@
+# Plan: fan-made content, A Long-extended Party first
+
+The official campaigns and cycles are built. This plan adds the fan-made scenarios and cards of A Long-extended Party (ALeP) through the same sources, build, ledger and scenario procedure as an official cycle. The rules for fan-made content are in `docs/brief.md` (Fan-made content); this plan is the work that makes them real. The order of the sets is in `guide/roadmap.md`.
+
+Sections 1 to 6 are run by `orchestrator` in order. Section 7 is one cycle run each, by `docs/agents/cycle-procedure.md`.
+
+## Decisions
+
+- **Assets come from alongextendedparty.com** (user instruction, 2026-12-02): the card pictures, the rules PDFs and the errata page. The other sources give candidate text and load lists only.
+- **The screens keep official and fan-made content apart** (user instruction, 2026-12-02), and **a player chooses which pictures download: official, fan-made or both** (user instruction, 2026-12-02), on the Storage page of Settings.
+- The rest are the agent's recommendations of 2026-12-02, which the user asked for in place of answers:
+  - **Set version.** The date of the Drive listing, with each picture's sha256 pin.
+  - **Build path.** `load: "dragncards"`, from the DragnCards plugin's `alep` branch.
+  - **Origin on a card and a scenario.** The publisher id (`alep`); the name comes from `FAN_MADE_PUBLISHERS`.
+  - **ALeP's standalone "The Hobbit".** Its scenario id is `alep-the-hobbit`; the official cycle keeps `the-hobbit`.
+  - **Scope.** The Mirror of Galadriel Set 2 joins the roadmap. The First Age sets in Hall of Beorn's export are another publisher's, with no permission on record, and are dropped.
+  - **The switch.** Official and Fan-made, on Scenarios, Campaigns and Collection. Campaigns shows it only when a fan-made campaign exists.
+  - **Fan-made player cards** are off in the Collection until the player turns them on.
+  - **Pictures.** No build bundles a fan-made picture; they download. "Fan-made only" still downloads the official cards a fan-made scenario or a kept deck uses. A fan-made set that is off in the Collection downloads nothing.
+  - **Donations.** The links stay. The README and the About page say that fan-made content is free and that no donation pays for it. The user tells ALeP in writing that the project has donation links.
+
+## Sources
+
+What each source holds was checked online on 2026-12-02.
+
+| Need | Source |
+| --- | --- |
+| Card pictures: the printed text of each card | ALeP's Individual Images folder on Google Drive, linked from its Printing Guides and Downloads page. A file name holds the card's UUID; `-2` is side B. `listDriveTree` (`scripts/data/sources/jvzijp.ts`) lists it. |
+| Rules sheets | ALeP's Card-size Rules PDFs folder: one PDF for each product and language. |
+| Errata and rulings | `alongextendedparty.com/alep-errata-faq/`. |
+| Typed card rows and the normal and easy load lists | The DragnCards plugin, branch `alep`: one table for each set with the columns of `cardDb.tsv`, and a load list for each scenario. |
+| Counts for each difficulty, the quest cards, the encounter sets | Hall of Beorn's scenario export, which holds ALeP's scenarios. Its three bulk card exports hold no ALeP card. |
+| Player cards | RingsDB's `ALeP - ` packs. |
+
+The card's UUID joins them: the Drive file name, DragnCards' `databaseId` and RingsDB's `octgnid`.
+
+Not in a source: Hall of Beorn has neither The Mirror of Galadriel nor The Brandywine Pursuit, and DragnCards has no easy list for The Shire's Reckoning. Those scenarios take their counts from the DragnCards list and the printed Setup, with an override that says so.
+
+## 1. Sources and origin
+
+- An `alep` source adapter: the Drive listing, the pictures pinned by sha256 under their own source id (as the `nightmare` source does), the English rules PDFs, and the errata page. `SOURCE_PUBLISHERS` names it, so `data/sources.json` records its origin, publisher and licence.
+- The DragnCards adapter also pins the `alep` branch. The RingsDB adapter takes the ALeP packs this plan names instead of skipping every one. The Hall of Beorn adapter needs no change: it fetches a scenario once its product is in `CAMPAIGNS`.
+- The ledger and `pnpm data ledger-seed` accept a scan pin from the `alep` source. The rule-span id pattern (`scripts/data/rules/spans.ts`) accepts `alep.*` and `alep.errata.*`, and the rules build reads the publisher's PDFs from a record that has an origin.
+- The build writes `origin` on each fan-made card, scenario and campaign, and the catalog database gets an origin column for packs, cards and campaigns.
+- The tests that hold "no fan-made content" change to hold the rule instead: a fan-made card, scenario and source each name a declared publisher, and no official one carries an origin (`src/catalog/origin.test.ts`, `scripts/data/sources/origins.test.ts`, `scripts/build/catalog-exit.test.ts`, the `fanMade` list of `scripts/data/campaigns.test.ts`).
+
+Exit: `pnpm data sync alep` pins the pictures and PDFs; `pnpm data check` and the full suite are green with no ALeP card built yet.
+
+## 2. Children of Eorl data
+
+The first box, as the data step of `docs/agents/cycle-procedure.md` (Data, once for the cycle).
+
+- Products and a cycle entry for Oaths of the Rohirrim in `scripts/data/campaign-defs.ts` and `cycle-defs.ts`, with a publisher on the product. The build throws unless every scenario Hall of Beorn lists under a product is built, so the box's three scenarios land together.
+- Encounter and quest card rows come from the DragnCards `alep` tables, since Hall of Beorn's bulk exports have none. Each product gets a code prefix in `overrides.productCodes`: a card with no code is dropped without a message today, and the build must fail on it for a fan-made product.
+- A Setup reader for the cycle, and an encounter-set reader for ALeP's rules-sheet wording.
+- The rules sheet as `alep.*` spans, the errata as `alep.errata.<code>` spans (`scripts/data/errata.test.ts`), and the FAQ's answers as items of the rulings index, read as `docs/agents/card-audit.md` (Rulings ledger) says.
+- `pnpm data ledger-seed <scenario-id> --publisher alep --version <date>` for each scenario and for the box's player cards, then every line read against its picture.
+- No Nightmare deck names a fan-made scenario, so none gets a Nightmare block.
+
+Exit: the three scenarios are in `data/scenarios` with their cross-checks green, and every ledger line has `readBy`.
+
+## 3. Vocabulary
+
+Each is added where the first set that prints it is built, by the recipe the racing mark and Pillage used (schema, parser or ledger field, `printedFromCard`, a family runner, a catalog version).
+
+- Keywords the parser does not know: Devoted (player cards, from Children of Eorl), Looter and Vast (Children of Eorl), Steeds (Fire on the Eastemnet), Frostbite (The Gap of Rohan).
+- Card types the engine does not know: Cave (The Glittering Caves), Region (The Nine are Abroad), Player Objective (The Shire's Reckoning).
+
+A keyword or type that only a fan-made set prints never changes how an official card plays (`docs/brief.md`, Fan-made content).
+
+## 4. Screens
+
+The proposal is drawn as a design canvas the user holds. `designer` owns the tokens for the fan-made mark; `ux` reviews.
+
+- **Scenarios and Campaigns tabs.** A segmented control, Official and Fan-made, above the list. Origin is a second axis beside the groups of `src/catalog/campaign-groups.ts`: the Fan-made side lists each publisher under a panel with its name and one line that says it is not an official product, then that publisher's boxes in the same groups. Campaigns shows the control only when a fan-made campaign exists.
+- **Briefing.** A Fan-made mark, the publisher, the set version and a link to its rules sheet.
+- **Cards tab and the pool.** A Source filter (Official, Fan-made) beside the existing filters, and the mark on a fan-made card.
+- **Card screen.** The mark, the publisher with the set and its version, and a line that its rulings come from the publisher's own errata and FAQ.
+- **Collection.** The same segmented control. Fan-made sets are listed by publisher and start off: the save keeps the fan-made packs switched on, where it keeps the official packs switched off.
+- **Decks.** Filters Official only and With fan-made; a deck with fan-made cards shows how many, and the deck editor lists them under their publisher. History rows carry the mark.
+- **Registries.** The boxes, campaigns and scenarios of `src/screens/data/campaign-data.ts`, `src/effects/index.ts` and `src/catalog/printed-ledger.ts` get their fan-made entries as each set is built.
+
+Exit: `pnpm browser shot` of each screen with the Children of Eorl data, both themes; `ux` reports no block.
+
+## 5. Storage
+
+The Storage page of Settings and the first-launch question (`docs/design-system.md`, Pictures on this device) gain the choice of which pictures download.
+
+- A setting, Which pictures: Official, Both, Fan-made. Official is the default. The first-launch sheet asks it above how pictures come.
+- The Storage page splits its campaign rows into an Official group and a Fan-made group by publisher, each with its size and its own Remove all.
+- The download plan (`src/screens/images/web/`) reads each picture's origin and the Collection: a fan-made set that is off downloads nothing, and Fan-made still keeps the official cards a fan-made scenario or a kept deck uses.
+- The phone and desktop builds bundle no fan-made picture (`scripts/build/pack-scans.ts` skips a card with an origin) and download them by the same plan. That is a new request on those builds: `PRIVACY.md` changes in the same change, and the phone-change note of the phone checks is declared.
+
+Exit: the web app smoke downloads and removes one fan-made group; a build with Official chosen holds no fan-made picture.
+
+## 6. Credits and procedure docs
+
+- The About page's credits split into official content and fan-made content, with ALeP's name, its site and the permission. The same credit goes in `guide/attribution.md`, `THIRD_PARTY_NOTICES.md` and the README, with the donation sentence of the Decisions.
+- `docs/agents/agent-brief.md` (Scenario procedure) and `docs/agents/cycle-procedure.md` name the publisher's spans and rulings beside `faq.*` for a fan-made scenario, and say that `pnpm effects draft` has DragnCards' hints only where the `alep` branch has them.
+- `guide/roadmap.md` lists The Mirror of Galadriel Set 2.
+
+## 7. The sets
+
+Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario through `docs/agents/agent-brief.md` (Scenario procedure), in the roadmap's order: Oaths of the Rohirrim (Children of Eorl, then its six Adventure Packs), the standalone scenarios, then Fell Summer as ALeP releases it. A set's player cards are automated with the set, since every deck-legal card has effect records.
+
+## Open for the user
+
+- Whether Oaths of the Rohirrim has a Campaign Mode. The sources checked show one campaign card, The Scouring of the Shire's. The cycle is planned as `kind: "cycle"` until its rules sheet, read in section 2, says otherwise.
+- The written note to ALeP about the donation links.
