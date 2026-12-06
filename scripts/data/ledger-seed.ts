@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import type { Card } from "../../src/catalog/card-facts.ts";
+import { isPublisherId } from "../../src/catalog/publishers.ts";
 import { runScript, type Log } from "../log.ts";
 import { loadCards } from "./load-cards.ts";
 import { isNightmareCard, nightmareDeckOf, nightmareDeckOfCode } from "./nightmare-defs.ts";
@@ -11,7 +12,6 @@ import { DATA_DIR } from "./paths.ts";
 import { keyOf, ledgerSchema, loadLedger, type Ledger, type LedgerEntry } from "./printed/ledger.ts";
 import { pinsByCode, publisherPins } from "./printed/fan-made-pins.ts";
 import { playerScopeCodes, scanTargets, type ScanTarget } from "./printed/scope.ts";
-import { FAN_MADE_PUBLISHERS } from "./sources/origins.ts";
 import { codesArg, packsArg } from "./sources/scans.ts";
 import { parseArgs } from "../cli-args.ts";
 
@@ -108,7 +108,7 @@ export function originArgs(argv: readonly string[]): { publisher: string; versio
   const version = value("--version");
   if (publisher === undefined && version === undefined) return undefined;
   if (publisher === undefined || version === undefined) throw new Error(`--publisher and --version go together. ${LEDGER_SEED_USAGE}`);
-  if (!(publisher in FAN_MADE_PUBLISHERS)) throw new Error(`The publisher ${publisher} is not declared in src/catalog/publishers.ts`);
+  if (!isPublisherId(publisher)) throw new Error(`The publisher ${publisher} is not declared in src/catalog/publishers.ts`);
   return { publisher, version };
 }
 

@@ -5,7 +5,7 @@ import { combinedPin, fetchText, writeRaw, type SourceFile, type SourceRecord } 
 
 const PACKS_URL = "https://ringsdb.com/api/public/packs/";
 // RingsDB lists A Long-extended Party's packs as "ALeP - <Set>", fan-made and not official printings. Only the packs named here are synced (each as its set is
-// built, docs/plans/fan-made-content.md); the rest stay out, as do ALePMotKA's Messenger of the King stand-ins. Codes, not names: a pack's name can change.
+// built, docs/brief.md, Fan-made content); the rest stay out, as do ALePMotKA's Messenger of the King stand-ins. Codes, not names: a pack's name can change.
 const ALEP_PREFIX = "ALeP -";
 export const ALEP_PACKS: readonly string[] = [];
 

@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Card } from "../../../src/catalog/card-facts.ts";
 import { loadCards } from "../load-cards.ts";
-import { packOriginsOf } from "../../build/catalog.ts";
-import { publisherOfProduct, publisherProblems, stampCardOrigins } from "./origin.ts";
+import { publisherByPack, publisherOfProduct, publisherProblems, stampCardOrigins, unpublishedPackProblems } from "./origin.ts";
 
 const base = loadCards()[0] as Card;
 const card = (code: string, ...packs: string[]): Card => ({ ...base, code, printings: packs.map((pack, number) => ({ pack, number })) });
@@ -23,14 +22,19 @@ describe("origin on a built card", () => {
   it("fails a card printed in a fan-made and an official pack, and a ledger entry that disagrees with the pack", () => {
     const none = { byKey: new Map() } as never;
     expect(() => stampCardOrigins([card("1", "FAN", "OFF")], none, products)).toThrow("different origins");
-    expect(() => stampCardOrigins([card("1", "OFF")], { byKey: new Map([["1.A", entry("alep", "1")]]) } as never, products)).toThrow("ledger entry names the publisher alep");
+    expect(() => stampCardOrigins([card("1", "OFF")], { byKey: new Map([["1.A", entry("alep", "1")]]) } as never, products)).toThrow("entry for side A names the publisher alep");
     expect(() => stampCardOrigins([card("1", "FAN")], { byKey: new Map([["1.A", entry(undefined)]]) } as never, products)).toThrow("ledger entry");
   });
 
-  it("carries a pack's origin to the catalog and fails a pack of two origins", () => {
-    const made = { ...card("1", "FAN"), origin: { publisher: "alep" as const } };
-    expect([...packOriginsOf([made, card("4", "OFF")])]).toEqual([["FAN", "alep"]]);
-    expect(() => packOriginsOf([made, card("5", "FAN")])).toThrow("different origins");
+  it("fails an official card whose side B ledger entry names a publisher, and a fan-made card whose side B entry names none", () => {
+    const side = (key: string, publisher: string | undefined) => ({ byKey: new Map([[key, entry(publisher, "1")]]) }) as never;
+    expect(() => stampCardOrigins([card("1", "OFF")], side("1.B", "alep"), products)).toThrow("entry for side B names the publisher alep");
+    expect(() => stampCardOrigins([card("1", "FAN")], side("1.B", undefined), products)).toThrow("entry for side B");
+    expect(stampCardOrigins([card("1", "FAN")], side("1.B", "alep"), products)[0]?.origin).toEqual({ publisher: "alep", version: "1" });
+  });
+
+  it("names the publisher of each fan-made pack, the one rule the stamp and the catalog's pack rows share", () => {
+    expect([...publisherByPack(products)]).toEqual([["FAN", "alep"]]);
   });
 });
 
@@ -47,5 +51,12 @@ describe("publisher declarations", () => {
     expect(publisherProblems([{ id: "m", publisher: "alep", products: ["Fan Box", "Official Box"], scenarios: [] }], products)).toEqual([expect.stringContaining("its product Official Box is official")]);
     expect(publisherProblems([{ id: "m", products: ["Fan Box"], scenarios: [] }], products)).toEqual([expect.stringContaining("is official and its product Fan Box is alep")]);
     expect(publisherProblems([], [{ name: "X", packs: [], publisher: "nobody" as "alep" }])).toEqual([expect.stringContaining("not declared")]);
+  });
+
+  it("fails an ALeP pack that no product with a publisher prints", () => {
+    const packs = [{ code: "FAN", name: "ALeP - Fan" }, { code: "NEW", name: "ALeP - New" }, { code: "LISTED", name: "Other" }, { code: "OFF", name: "Official" }];
+    expect(unpublishedPackProblems(packs, ["LISTED"], products)).toEqual([expect.stringContaining("NEW"), expect.stringContaining("LISTED")]);
+    expect(unpublishedPackProblems(packs, [], [...products, { name: "New Box", packs: ["NEW"] }])).toEqual([expect.stringContaining("NEW")]);
+    expect(unpublishedPackProblems([packs[0] as never, packs[3] as never], [], products)).toEqual([]);
   });
 });

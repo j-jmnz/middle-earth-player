@@ -3,10 +3,12 @@ import path from "node:path";
 
 import { z } from "zod";
 
+import type { Card } from "../../../src/catalog/card-facts.ts";
+import { isPublisherId } from "../../../src/catalog/publishers.ts";
+
 import { DATA_DIR, PICTURE_CACHE_DIR, SCAN_CACHE_DIR } from "../paths.ts";
 import { sha256 } from "../sources/fetch.ts";
-import { FAN_MADE_PUBLISHERS } from "../sources/origins.ts";
-import { publisherPins, type PinnedFile } from "./fan-made-pins.ts";
+import { pinsByCode, publisherPins, type PinnedFile } from "./fan-made-pins.ts";
 
 // The printed-text ledger: what is printed on a card, read from its scan by an agent. data/printed/<campaign>.json.
 // A line has the id "<code>:<side>:<n>", n counting from 1 in the entry's `lines`.
@@ -71,7 +73,7 @@ export function parseLedger(raw: unknown): Ledger {
     for (const mark of [...entry.inert, ...entry.misprints]) {
       if (mark.line > entry.lines.length) throw new Error(`Ledger ${key}: line ${mark.line} does not exist`);
     }
-    if (entry.publisher !== undefined && !(entry.publisher in FAN_MADE_PUBLISHERS)) throw new Error(`Ledger ${key}: the publisher ${entry.publisher} is not declared in src/catalog/publishers.ts`);
+    if (entry.publisher !== undefined && !isPublisherId(entry.publisher)) throw new Error(`Ledger ${key}: the publisher ${entry.publisher} is not declared in src/catalog/publishers.ts`);
     if ((entry.publisher === undefined) !== (entry.version === undefined)) throw new Error(`Ledger ${key}: a fan-made entry names both its publisher and its version of the set, an official one neither`);
     if (entry.confirmedBy === "sources" && (entry.basis?.length ?? 0) === 0) throw new Error(`Ledger ${key}: confirmed by sources without a basis`);
     byKey.set(key, entry);
@@ -110,16 +112,17 @@ type Pinned = PinnedFile;
 
 // The build fails when a ledgered scan is no longer the one pinned in data/sources.json, and, when the scan
 // is cached, when the cached file no longer hashes to it. An official entry's scan is a `scans` pin by its code and side; a fan-made entry's (it names
-// its publisher) is a picture of the publisher's own source, matched by url and sha256 (printed/fan-made-pins.ts).
-export function verifyScans(ledger: Ledger, sourcesFile = path.join(DATA_DIR, "sources.json")): string[] {
+// its publisher) is the picture its own card and side have in the publisher's source, found through the card's octgnGuid in `cards` (printed/fan-made-pins.ts).
+export function verifyScans(ledger: Ledger, sourcesFile = path.join(DATA_DIR, "sources.json"), cards: readonly Pick<Card, "code" | "printings">[] = []): string[] {
   const sources = JSON.parse(readFileSync(sourcesFile, "utf8")) as { sources: Record<string, { files: Pinned[] } | undefined> };
   const pinned = new Map((sources.sources.scans?.files ?? []).map((file) => [file.path.replace(/^scans\//, "").replace(/\.(jpg|png)$/, ""), file]));
   const problems: string[] = [];
   for (const entry of ledger.entries) {
     const key = keyOf(entry.code, entry.side);
     if (entry.publisher !== undefined) {
-      const pin = [...publisherPins(sources.sources, entry.publisher).values()].find((file) => file.sha256 === entry.scan.sha256 && file.url === entry.scan.url);
-      if (!pin) problems.push(`${key} is ledgered with a ${entry.publisher} picture that data/sources.json does not pin`);
+      const pin = pinsByCode(publisherPins(sources.sources, entry.publisher), cards).get(key);
+      if (!pin) problems.push(`${key} is ledgered as ${entry.publisher}'s but data/sources.json pins no ${entry.publisher} picture for its card and side`);
+      else if (pin.sha256 !== entry.scan.sha256 || pin.url !== entry.scan.url) problems.push(`${key}: the ledger names a different picture than data/sources.json pins for the card and side`);
       else {
         const cached = path.join(PICTURE_CACHE_DIR, path.basename(pin.path));
         if (existsSync(cached) && sha256(readFileSync(cached)) !== entry.scan.sha256) problems.push(`${key}: the cached picture no longer matches the ledger sha256`);

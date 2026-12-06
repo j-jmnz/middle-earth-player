@@ -14,7 +14,8 @@ import { authoredFileNames, authoredOrder, renderAuthoredBarrel } from "./effect
 import { boxCodes, boxOwners, generateEffects, renderGenerated } from "./effects/generate.ts";
 import { applyPrinted, immuneFromText } from "./normalize/printed.ts";
 import { buildCampaignIndex } from "./normalize/campaigns.ts";
-import { publisherProblems, stampCardOrigins } from "./normalize/origin.ts";
+import { publisherProblems, stampCardOrigins, unpublishedPackProblems } from "./normalize/origin.ts";
+import { ALEP_PACKS } from "./sources/ringsdb.ts";
 import { CAMPAIGNS } from "./campaign-defs.ts";
 import { buildScenarios } from "./normalize/scenarios.ts";
 import { loadPrebuiltDecks } from "./prebuilt-decks.ts";
@@ -53,10 +54,10 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   const sourceCards = log.step("normalize cards", () => buildCards(raw, overrides));
   const report = sourceCards.report;
   const ledger = loadLedger();
-  const scanProblems = verifyScans(ledger);
+  const scanProblems = verifyScans(ledger, undefined, sourceCards.cards);
   if (scanProblems.length > 0) throw new Error(`printed-text ledger: ${scanProblems.join("; ")}`);
   const printed = applyPrinted(sourceCards.cards, ledger);
-  const publisherMistakes = publisherProblems(CAMPAIGNS);
+  const publisherMistakes = [...publisherProblems(CAMPAIGNS), ...unpublishedPackProblems(raw.packs, ALEP_PACKS)];
   if (publisherMistakes.length > 0) throw new Error(`fan-made publishers: ${publisherMistakes.join("; ")}`);
   const cards = stampCardOrigins(immuneFromText(printed.cards), ledger);
   log.info(`printed: ${ledger.entries.length} ledger entries; ${printed.differences.length} differ from the source text${printed.differences.length > 0 && !verbose() ? " (--verbose lists them)" : ""}`);

@@ -16,6 +16,7 @@ import { bytes, createLog, runScript } from "../log.ts";
 import { PACK_CAMPAIGN, REPRINT_PACKS } from "../data/product-defs.ts";
 import { backPictureOf } from "../data/back-picture.ts";
 import { loadCards } from "../data/load-cards.ts";
+import { publisherByPack } from "../data/normalize/origin.ts";
 import { DATA_DIR } from "../data/paths.ts";
 import { parseLedger } from "../data/printed/ledger.ts";
 import { cardImageUrl } from "../../src/screens/images/policy.ts";
@@ -140,20 +141,6 @@ function upgradedOf(card: Card): string | null {
   if (back?.threat != null && back.attack == null && back.defense == null && back.health == null) return JSON.stringify({ threat: back.threat, attack: 0, defense: 0, health: 0 });
   if (back?.attack == null || back.defense == null || back.health == null) return null;
   return JSON.stringify({ ...(back.willpower != null ? { willpower: back.willpower } : {}), ...(back.threat != null ? { threat: back.threat } : {}), ...(back.engagementCost != null ? { engagementCost: back.engagementCost } : {}), attack: back.attack, defense: back.defense, health: back.health, ...(back.victory != null ? { victory: back.victory } : {}) });
-}
-
-/** The publisher id of each pack whose cards are fan-made, from the cards' printings: a pack that holds a fan-made and an official card, or two publishers', fails. */
-export function packOriginsOf(allCards: readonly Pick<Card, "code" | "origin" | "printings">[]): Map<string, string> {
-  const origins = new Map<string, string | null>();
-  for (const card of allCards) {
-    const publisher = card.origin?.publisher ?? null;
-    for (const printing of card.printings) {
-      const seen = origins.get(printing.pack);
-      if (seen !== undefined && seen !== publisher) throw new Error(`Pack ${printing.pack} holds cards of different origins (${seen ?? "official"} and ${publisher ?? "official"}, at ${card.code})`);
-      origins.set(printing.pack, publisher);
-    }
-  }
-  return new Map([...origins].flatMap(([pack, publisher]) => (publisher === null ? [] : [[pack, publisher] as const])));
 }
 
 function cardRow(card: Card, knownPacks: ReadonlySet<string>, scans: { fronts: ReadonlyMap<string, string>; backs: ReadonlyMap<string, string> }): Row {
@@ -311,7 +298,7 @@ export function buildCatalog(options: BuildCatalogOptions = {}): BuildCatalogRes
   if (unlisted.length > 0) log.debug(`printings in packs RingsDB does not list (kept on the card, not as catalog packs): ${unlisted.join(", ")}`);
 
 
-  const packOrigins = packOriginsOf(allCards);
+  const packOrigins = publisherByPack();
   const packRows = [...included]
     .sort(comparePacks)
     .map((pack) =>
