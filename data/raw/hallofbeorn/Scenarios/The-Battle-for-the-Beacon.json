@@ -1,0 +1,351 @@
+{
+  "Title": "The Battle for the Beacon",
+  "Slug": "The-Battle-for-the-Beacon",
+  "Product": "Children of Eorl",
+  "Number": 2,
+  "QuestCards": [
+    {
+      "Title": "Battle for the Hill",
+      "Slug": "Battle-for-the-Hill-CoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/Battle-for-the-Hill-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Set Host of Rohan aside, out of play. Add Erelas Beacon and 1Per Player Enraged Dunlendings to the staging area. Add the double-sided side quest to the staging area, Reclaim the Beacon side faceup. Search the encounter deck for 1 copy of Surrounding Grassland and make it the active location. Shuffle the encounter deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Dunlendings and traitorous Rohirrim have captured the beacon at Erelas. Reclaim the hill at any cost!"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/Battle-for-the-Hill-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "12"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Forced: After placing any amount of progress on this stage, each player must choose: either exhaust a character you control or deal 1 damage to Erelas Beacon.\nThis stage cannot be completed while the Dunlendings control the beacon.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Children of Eorl",
+      "EncounterInfo": {
+        "EncounterSet": "The Battle for the Beacon",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Dunlending Warriors",
+          "Faithless Rohirrim"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 88,
+      "Quantity": 1,
+      "Artist": "Wenjun Lin",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Hold the Hilltop",
+      "Slug": "Hold-the-Hilltop-CoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/Hold-the-Hilltop-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [
+          "Time 3."
+        ],
+        "Text": [
+          "When Revealed: Place progress on Defend the Beacon (bypassing the active location) until it has X progress on it, where X is equal to 2, plus 1Per Player. Shuffle the encounter discard pile into the encounter deck. Each player discards cards from the top of the encounter deck until an enemy is discarded and adds that enemy to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "As your foes gather for another assault on the beacon, you can spot the torchlights of G\u00E1lm\u00F3d\u2019s troops massing amid the hills below."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/Hold-the-Hilltop-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Time 3.\nForced: At the end of the round, deal 1 damage to Erelas Beacon (2 damage instead if there are 3 or more players in the game). Then, if there are no time counters on this stage, immediately advance to stage 3.\nForced: After Defend the Beacon is chosen as the current quest, reveal an encounter card.\nIf the Dunlendings control the beacon, the players lose the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Children of Eorl",
+      "EncounterInfo": {
+        "EncounterSet": "The Battle for the Beacon",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Dunlending Warriors",
+          "Faithless Rohirrim"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 89,
+      "Quantity": 1,
+      "Artist": "Da YU",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Last Push",
+      "Slug": "The-Last-Push-CoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/The-Last-Push-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Remove all progress from Defend the Beacon and flip it over. Put Host of Rohan into play under the first player\u2019s control. Shuffle the encounter discard pile into the encounter deck. Each player discards cards from the encounter deck until an enemy is discarded and adds that enemy to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "As G\u00E1lm\u00F3d\u2019s forces ride to flank the enemy, you must steel yourselves for one final melee."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/The-Last-Push-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Add 2 to the total Threat in the staging area for each damage on Erelas Beacon.\nForced: At the beginning of the combat phase, each engaged enemy makes an immediate attack.\nForced: After a character leaves play, deal 1 damage to Erelas Beacon.\nAt the end of the round, if the Dunlendings control the beacon, the players lose the game, and if the players control the beacon, they win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Children of Eorl",
+      "EncounterInfo": {
+        "EncounterSet": "The Battle for the Beacon",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Dunlending Warriors",
+          "Faithless Rohirrim"
+        ],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 90,
+      "Quantity": 1,
+      "Artist": "FeriAnimations",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "A History of Strife",
+      "Slug": "A-History-of-Strife-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Dunland Chieftain",
+      "Slug": "Dunland-Chieftain-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Dunlending Berserker",
+      "Slug": "Dunlending-Berserker-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Hillman Scout",
+      "Slug": "Hillman-Scout-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Surprise Attack",
+      "Slug": "Surprise-Attack-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Wild Ravager",
+      "Slug": "Wild-Ravager-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Faithless Rohirrim",
+      "Title": "Deadly Defector",
+      "Slug": "Deadly-Defector-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Faithless Rohirrim",
+      "Title": "Recreant Rider",
+      "Slug": "Recreant-Rider-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Another Wave",
+      "Slug": "Another-Wave-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Assault Upon Erelas",
+      "Slug": "Assault-Upon-Erelas-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Bald Hill",
+      "Slug": "Bald-Hill-CoE",
+      "NormalQuantity": 4,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 4
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Defend the Beacon",
+      "Slug": "Defend-the-Beacon-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Enraged Dunlending",
+      "Slug": "Enraged-Dunlending-CoE",
+      "NormalQuantity": 4,
+      "EasyQuantity": 4,
+      "NightmareQuantity": 4
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Erelas Beacon",
+      "Slug": "Erelas-Beacon-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "From All Sides",
+      "Slug": "From-All-Sides-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Host of Rohan",
+      "Slug": "Host-of-Rohan-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Narrow Stair",
+      "Slug": "Narrow-Stair-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Reclaim the Beacon",
+      "Slug": "Reclaim-the-Beacon-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Rocky Slope",
+      "Slug": "Rocky-Slope-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Surrounding Grassland",
+      "Slug": "Surrounding-Grassland-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Battle for the Beacon",
+      "Title": "Wooden Barricade",
+      "Slug": "Wooden-Barricade-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    }
+  ]
+}

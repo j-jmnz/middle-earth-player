@@ -11,6 +11,7 @@ import type { HobCard } from "../sources/hallofbeorn.ts";
 import { parseKeywordTokens } from "./keywords.ts";
 import type { RawData } from "./load-raw.ts";
 import { titleKey } from "./names.ts";
+import { alepCards } from "./alep-cards.ts";
 import { pairTwins, sameCard, twinSetsOf } from "./card-twins.ts";
 import { addBrowseCards, addDragnBacks, addNightmareCards, addProductCards, dragnOnlyCards, dragnRowOf, fillShipSets, fillSideQuestSets, foldTwoSided, productCodeOf, setName } from "./product-cards.ts";
 import type { Overrides } from "./overrides.ts";
@@ -18,6 +19,8 @@ import { timingLabels } from "./timings.ts";
 
 // Hall of Beorn card sets whose twin codes are RingsDB codes, with the RingsDB pack of each (PRODUCTS, in campaign order).
 const TWIN_SETS: ReadonlyMap<string, string> = new Map(PRODUCTS.flatMap((product) => (product.twinPack ? [[product.name, product.twinPack] as const] : [])));
+// The card sets of the products a fan-made publisher prints (ProductDef.publisher).
+const FAN_MADE_SETS: ReadonlySet<string> = new Set(PRODUCTS.filter((product) => product.publisher !== undefined).map((product) => product.name));
 // Sets Hall of Beorn numbers from 00001 with no RingsDB code of their own: each saga box's reprint set (PRODUCTS, `reprint`).
 const UNCODED_SETS = new Set(REPRINTS.map((reprint) => reprint.set));
 
@@ -264,10 +267,12 @@ export function buildCards(raw: RawData, overrides: Overrides): { cards: Card[];
   const hobCode = productCodeOf(overrides);
   const folded = foldTwoSided(raw.hob).cards;
   // A twin card whose Hall of Beorn RingsDbCardId is another card's takes the code RingsDB gives it (overrides.hobRingsDbCodes).
-  const hobCards = [...folded, ...dragnOnlyCards(raw, folded)].map((card) => {
+  const hobCards = [...folded, ...dragnOnlyCards(raw, folded), ...alepCards(raw)].map((card) => {
     const fixed = overrides.hobRingsDbCodes.find((rule) => rule.set === card.CardSet && rule.number === card.Number && (rule.title === undefined || rule.title === card.Title));
     return fixed ? { ...card, RingsDbCardId: fixed.code } : card;
   });
+  // A card of a fan-made product that gets no code would be dropped without a message (addProductCards skips it): the build stops instead.
+  for (const card of hobCards) if (FAN_MADE_SETS.has(card.CardSet) && !hobCode(card)) throw new Error(`${card.CardSet} ${card.Title} (#${card.Number}) has no code: add a productCodes rule for the set to data/overrides.json`);
   const hobByCode = new Map<string, HobCard[]>();
   const hobByTitle = new Map<string, HobCard[]>();
   for (const card of hobCards) {
@@ -331,6 +336,8 @@ export function buildCards(raw: RawData, overrides: Overrides): { cards: Card[];
   const claimed = new Set<HobCard>();
 
   const dragnImageOf = (card: HobCard): string | null => {
+    // A fan-made card has no DragnCards picture address: its picture is the publisher's pinned file (printed/fan-made-pins.ts).
+    if (FAN_MADE_SETS.has(card.CardSet)) return null;
     const file = raw.dragn.get(card.OctgnGuid ?? "")?.imageUrl;
     return file ? `${raw.dragnImagePrefix}${file}` : null;
   };

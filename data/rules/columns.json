@@ -70,5 +70,7 @@
   "cotw": {"default": [], "handRead": "by eye from the rendered pages of MEC80: the PDF is a scan with a faulty text layer"},
   "utam": {"default": [], "handRead": "by eye from the rendered pages of MEC81: the PDF is a scan with a faulty text layer"},
   "tlos": {"default": [], "handRead": "by eye from the rendered pages of MEC82: the PDF is a scan with a faulty text layer"},
-  "tfon": {"default": [], "handRead": "by eye from the rendered pages of MEC83: the PDF is a scan with a faulty text layer"}
+  "tfon": {"default": [], "handRead": "by eye from the rendered pages of MEC83: the PDF is a scan with a faulty text layer"},
+  "alep-errata": {"default": [], "handRead": "by eye from the snapshot of A Long-extended Party's errata page: a web page with no PDF, its colours (red strikethrough, green) read as old and new text"},
+  "alep-children-of-eorl": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's Children of Eorl rules sheet: the PDF is a picture with no text layer"}
 }

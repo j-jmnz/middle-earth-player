@@ -1,0 +1,112 @@
+import { PRODUCTS, type ProductDef } from "../product-defs.ts";
+import type { HobCard } from "../sources/hallofbeorn.ts";
+import { titleKey } from "./names.ts";
+import type { RawData } from "./load-raw.ts";
+
+// A Long-extended Party's cards (docs/brief.md, Fan-made content): Hall of Beorn's bulk exports hold none of them, so each one is read from the DragnCards `alep` set table of its box as a Hall of Beorn card
+// and goes through the same build as every other box. The quest cards are Hall of Beorn's own (its scenario files list them, with their stage numbers, quest points and stage keywords); every other
+// card, player cards included, is the DragnCards row (and its other side's row). The text is a candidate only: the printed-text ledger replaces it from the publisher's picture (data/printed).
+//
+// A card's uuid (DragnCards' `databaseId`, RingsDB's `octgnid`, the Drive picture's file name) is its OctgnGuid; its code is the collector number under the product's prefix
+// (overrides.productCodes), the code RingsDB gives the player cards.
+type DragnRow = Record<string, string>;
+type Raw = Pick<RawData, "dragnSides" | "scenarios">;
+
+// The type a DragnCards row of the cycle names, as Hall of Beorn names it. A row of another type (a card the sets do not print yet) stops the build instead of being dropped.
+const HOB_TYPE: Readonly<Record<string, string>> = {
+  Hero: "Hero",
+  Ally: "Ally",
+  Attachment: "Attachment",
+  Event: "Event",
+  Contract: "Contract",
+  Enemy: "Enemy",
+  Location: "Location",
+  Treachery: "Treachery",
+  Objective: "Objective",
+  "Objective Ally": "Objective_Ally",
+  Quest: "Quest",
+  // DragnCards' "Side Quest" is the encounter deck's (the player side quests of a later set are typed in their own table, Player Side Quest).
+  "Side Quest": "Encounter_Side_Quest",
+};
+
+// The numeric cell of a row ("" and "-" are no value).
+const cell = (row: DragnRow, key: string): string | null => (/^\d+$/.test(row[key] ?? "") ? (row[key] as string) : null);
+
+// DragnCards separates the lines of a text box with two spaces.
+const linesOf = (text: string | undefined): string => (text ?? "").split(/\s{2,}/).join("\n");
+
+function sideOf(row: DragnRow): HobCard["Front"] {
+  const stats: Record<string, string | null> = {};
+  for (const [stat, key] of [["EngagementCost", "engagementCost"], ["Threat", "threat"], ["Willpower", "willpower"], ["Attack", "attack"], ["Defense", "defense"], ["HitPoints", "hitPoints"], ["QuestPoints", "questPoints"]] as const) {
+    const value = cell(row, key);
+    if (value !== null) stats[stat] = value;
+  }
+  const victory = cell(row, "victoryPoints");
+  const keywords = [...(row.keywords ?? "").split(/(?<=\.)\s+/).filter((token) => token !== ""), ...(victory ? [`Victory ${victory}.`] : [])];
+  return {
+    Stats: stats,
+    Traits: (row.traits ?? "").split(/(?<=\.)\s+/).filter((token) => token !== ""),
+    Keywords: keywords,
+    Text: [linesOf(row.text)],
+    Shadow: row.shadow ? linesOf(row.shadow) : null,
+    // No picture address: a fan-made picture is the publisher's pinned file, found through the uuid (printed/fan-made-pins.ts), never a URL of an official source.
+    ImagePath: null,
+  };
+}
+
+// The slug Hall of Beorn gives a card in its scenario files (`Crossroads-CoE`), by title, where a scenario of the product lists it.
+function slugsOf(raw: Pick<RawData, "scenarios">, product: ProductDef): Map<string, { slug: string; set: string | null }> {
+  const slugs = new Map<string, { slug: string; set: string | null }>();
+  for (const scenario of raw.scenarios) {
+    if (scenario.Product !== product.name) continue;
+    for (const item of scenario.ScenarioCards) slugs.set(titleKey(item.Title), { slug: item.Slug, set: item.EncounterSet });
+  }
+  return slugs;
+}
+
+/** The Hall of Beorn card of each non-rules card of every fan-made product whose table is in the DragnCards `alep` branch. */
+export function alepCards(raw: Raw): HobCard[] {
+  const cards: HobCard[] = [];
+  for (const product of PRODUCTS.filter((item) => item.publisher !== undefined && item.load === "dragncards")) {
+    const slugs = slugsOf(raw, product);
+    const quests = raw.scenarios.filter((scenario) => scenario.Product === product.name).flatMap((scenario) => scenario.QuestCards);
+    for (const [id, sides] of raw.dragnSides) {
+      const front = sides.a;
+      if (!front || front.packName !== `ALeP - ${product.name}` || front.type === "Rules") continue;
+      const type = HOB_TYPE[front.type ?? ""];
+      if (!type) throw new Error(`${product.name} ${front.name}: the DragnCards type ${front.type} has no Hall of Beorn type (scripts/data/normalize/alep-cards.ts)`);
+      const number = Number(front.numberInPack);
+      if (!Number.isInteger(number) || number < 1) throw new Error(`${product.name} ${front.name}: no collector number (${front.numberInPack})`);
+      const base = {
+        IsUnique: front.unique === "1",
+        CardSubType: null,
+        Sphere: front.sphere ? front.sphere : null,
+        CardSet: product.name,
+        Number: number,
+        Quantity: Number(front.deckbuilderQuantity) || 1,
+        HasErrata: false,
+        OctgnGuid: id,
+        RingsDbCardId: null,
+      };
+      if (type === "Quest") {
+        // The quest card of the scenario file whose number is the table's (86 to 93): both sides come from it, the uuid from the table.
+        const quest = quests.find((item) => item.Number === number);
+        if (!quest) throw new Error(`${product.name} ${front.name} (#${number}): no scenario file of Hall of Beorn lists the quest card`);
+        cards.push({ ...quest, OctgnGuid: id, Front: { ...quest.Front, ImagePath: null }, Back: quest.Back ? { ...quest.Back, ImagePath: null } : null });
+        continue;
+      }
+      const listed = slugs.get(titleKey(front.name ?? ""));
+      const set = front.encounterSet ? front.encounterSet : (listed?.set ?? null);
+      cards.push({
+        ...base,
+        Title: front.name ?? id,
+        Slug: listed?.slug ?? `${titleKey(front.name ?? id).replaceAll(" ", "-")}-${product.packs[0] ?? ""}`,
+        CardType: type,
+        Front: sideOf(front),
+        Back: sides.b ? sideOf(sides.b) : null,
+        EncounterInfo: set === null ? null : { EncounterSet: set, EasyModeQuantity: null, IncludedEncounterSets: [], StageNumber: null, StageLetter: null },
+      });
+    }
+  }
+  return cards;
+}

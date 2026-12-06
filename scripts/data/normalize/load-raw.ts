@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { z } from "zod";
@@ -20,24 +20,39 @@ export type RawData = {
   // id (picture `<id>.B.jpg`), and `dragn` keeps the last row of an id, so the Dream-chaser build reads the sides from here.
   dragnSides: Map<string, { a?: Record<string, string>; b?: Record<string, string> }>;
   // The DragnCards JSON-with-comments files as fetched; the scenario builder parses them.
-  dragnRaw: { preBuiltDecks: string };
+  dragnRaw: { preBuiltDecks: string; alepDecks: string[] };
   // Where DragnCards keeps card pictures, for example https://dragncards-lotrlcg.s3.amazonaws.com/cards/English/.
   dragnImagePrefix: string;
 };
 
+// The DragnCards plugin's `alep` branch (scripts/data/sources/dragncards.ts): one table for each A Long-extended Party set and the load lists, which join the main branch's below.
+const ALEP_DRAGN_DIR = path.join(RAW_DIR, "dragncards", "alep");
+
+function alepFiles(kind: "tsvs" | "jsons", ending: string): string[] {
+  const dir = path.join(ALEP_DRAGN_DIR, kind);
+  return existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(ending) && !name.endsWith(".menu.json")).sort().map((name) => path.join(dir, name)) : [];
+}
+
 function readDragnCards(): Pick<RawData, "dragn" | "dragnSides"> {
-  const lines = readFileSync(path.join(RAW_DIR, "dragncards", "cardDb.tsv"), "utf8").split("\n");
-  const header = (lines[0] ?? "").split("\t");
   const rows = new Map<string, Record<string, string>>();
   const sides = new Map<string, { a?: Record<string, string>; b?: Record<string, string> }>();
-  for (const line of lines.slice(1)) {
-    if (line === "") continue;
-    const cells = line.split("\t");
-    const row = Object.fromEntries(header.map((key, index) => [key, cells[index] ?? ""]));
-    if (!row.databaseId) continue;
-    rows.set(row.databaseId, row);
-    const have = sides.get(row.databaseId) ?? {};
-    sides.set(row.databaseId, /\.B\.[a-z]+$/.test(row.imageUrl ?? "") ? { ...have, b: row } : { ...have, a: row });
+  // A fan-made table's id may not be an official card's: the two branches share the databaseId space, and a clash would let one card shadow the other.
+  const main = new Set<string>();
+  for (const file of [path.join(RAW_DIR, "dragncards", "cardDb.tsv"), ...alepFiles("tsvs", ".tsv")]) {
+    const lines = readFileSync(file, "utf8").split("\n");
+    const header = (lines[0] ?? "").split("\t");
+    const fanMade = file !== path.join(RAW_DIR, "dragncards", "cardDb.tsv");
+    for (const line of lines.slice(1)) {
+      if (line === "") continue;
+      const cells = line.split("\t");
+      const row = Object.fromEntries(header.map((key, index) => [key, cells[index] ?? ""]));
+      if (!row.databaseId) continue;
+      if (fanMade && main.has(row.databaseId)) throw new Error(`${path.relative(RAW_DIR, file)}: the card id ${row.databaseId} (${row.name}) is also a main-branch card`);
+      if (!fanMade) main.add(row.databaseId);
+      rows.set(row.databaseId, row);
+      const have = sides.get(row.databaseId) ?? {};
+      sides.set(row.databaseId, /\.B\.[a-z]+$/.test(row.imageUrl ?? "") ? { ...have, b: row } : { ...have, a: row });
+    }
   }
   return { dragn: rows, dragnSides: sides };
 }
@@ -59,5 +74,5 @@ export function loadRaw(): RawData {
   const scenarios = readdirSync(path.join(RAW_DIR, "hallofbeorn", "Scenarios"))
     .sort()
     .map((file) => hobScenarioSchema.parse(readJson("hallofbeorn", "Scenarios", file)));
-  return { packs: packs.filter((pack) => ringsdb.has(pack.code)), ringsdb, hob, scenarios, scenarioIndex: hobScenarioIndexSchema.parse(readJson("hallofbeorn", "Scenarios.json")), ...readDragnCards(), dragnImagePrefix: (readJson("dragncards", "imageUrlPrefix.json") as { imageUrlPrefix: { English: string } }).imageUrlPrefix.English, dragnRaw: { preBuiltDecks: readFileSync(path.join(RAW_DIR, "dragncards", "preBuiltDecks.json"), "utf8") } };
+  return { packs: packs.filter((pack) => ringsdb.has(pack.code)), ringsdb, hob, scenarios, scenarioIndex: hobScenarioIndexSchema.parse(readJson("hallofbeorn", "Scenarios.json")), ...readDragnCards(), dragnImagePrefix: (readJson("dragncards", "imageUrlPrefix.json") as { imageUrlPrefix: { English: string } }).imageUrlPrefix.English, dragnRaw: { preBuiltDecks: readFileSync(path.join(RAW_DIR, "dragncards", "preBuiltDecks.json"), "utf8"), alepDecks: alepFiles("jsons", ".json").map((file) => readFileSync(file, "utf8")) } };
 }

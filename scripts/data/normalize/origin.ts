@@ -38,7 +38,8 @@ export function stampCardOrigins(cards: readonly Card[], ledger: Pick<Ledger, "b
     }
     if (first === undefined) return card;
     const version = entries.find(({ entry }) => entry.version !== undefined)?.entry.version;
-    return { ...card, origin: version === undefined ? { publisher: first } : { publisher: first, version } };
+    // RingsDB's picture path of a fan-made card is no source for it: the picture is the publisher's pinned file, found through the uuid (printed/fan-made-pins.ts).
+    return { ...card, imagesrc: null, origin: version === undefined ? { publisher: first } : { publisher: first, version } };
   });
 }
 

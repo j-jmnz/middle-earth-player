@@ -5,7 +5,7 @@ export type Publisher = { name: string; licence: string; statedBy: string; site:
 export const FAN_MADE_PUBLISHERS = {
   // User statement, 2026-11-23: A Long-extended Party gave written permission for this app, no commercial use. The Semi-official Errata & FAQ page that
   // data/printed cites is a place official rulings were read, not a content source (scripts/data/sources/rulings.ts indexes it by card); the `alep` source
-  // (scripts/data/sources/alep.ts) pins the publisher's own pictures, rules sheets and errata page. `site` and `supportUrl` are the links the credits show
+  // (the `alep` source adapter in scripts/data/sources) pins the publisher's own pictures, rules sheets and errata page. `site` and `supportUrl` are the links the credits show
   // (docs/plans/fan-made-content.md, Credits and procedure docs): the publisher's home page and the page where its players may support it.
   alep: {
     name: "A Long-extended Party",

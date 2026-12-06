@@ -88,8 +88,8 @@ export function parseColumns(json: string): ColumnsFile {
   return JSON.parse(json) as ColumnsFile;
 }
 
-/** A rules document: its id (the `doc` of its spans), its file in .cache/pdf and the source that pins it (`pnpm data sync <source>` fetches it). */
-export type RulesPdf = { doc: string; file: string; source: string };
+/** A rules document: its id (the `doc` of its spans), its file in .cache/pdf and the source that pins it (`pnpm data sync <source>` fetches it). `pinned` is the path of its pin in the source's record when that is not `pdf/<file>` (a publisher's errata page, read by hand from the snapshot in data/raw). */
+export type RulesPdf = { doc: string; file: string; source: string; pinned?: string };
 
 export const OFFICIAL_PDFS: readonly RulesPdf[] = RULE_PDFS.map((pdf) => ({ doc: pdf.doc, file: pdf.file, source: "rules" }));
 
@@ -98,8 +98,14 @@ export const OFFICIAL_PDFS: readonly RulesPdf[] = RULE_PDFS.map((pdf) => ({ doc:
  * official source is never read this way, so a PDF an official source gains is not a document until RULE_PDFS names it.
  */
 export function publisherPdfs(sources: Readonly<Record<string, { origin?: string | undefined; files: readonly { path: string }[] } | undefined>>): RulesPdf[] {
-  return Object.entries(sources).flatMap(([source, record]) =>
-    record?.origin === "fan-made" ? record.files.filter((file) => file.path.startsWith("pdf/")).map((file) => ({ doc: path.basename(file.path, ".pdf"), file: path.basename(file.path), source })) : [],
+  return Object.entries(sources).flatMap(([source, record]): RulesPdf[] =>
+    record?.origin === "fan-made"
+      ? [
+          ...record.files.filter((file) => file.path.startsWith("pdf/")).map((file) => ({ doc: path.basename(file.path, ".pdf"), file: path.basename(file.path), source })),
+          // The publisher's errata page (`<source>-errata`): a web page, so only a hand-read document (data/rules/columns.json, `handRead`) can stand for it.
+          ...record.files.filter((file) => /^raw\/[^/]+\/errata-faq\.html$/.test(file.path)).map((file) => ({ doc: `${source}-errata`, file: path.basename(file.path), source, pinned: file.path })),
+        ]
+      : [],
   );
 }
 
@@ -111,7 +117,7 @@ export function extractAll(outDir: string, pinned: ReadonlyMap<string, string>, 
   for (const pdf of pdfs) {
     const target = path.join(outDir, "rules", `${pdf.doc}.md`);
     const cached = path.join(PDF_CACHE_DIR, pdf.file);
-    const wanted = pinned.get(`pdf/${pdf.file}`);
+    const wanted = pinned.get(pdf.pinned ?? `pdf/${pdf.file}`);
     const columns = columnsFile[pdf.doc];
     if (!columns) throw new Error(`data/rules/columns.json has no boxes for ${pdf.doc}`);
     const committed = existsSync(target) ? parseDoc(readFileSync(target, "utf8")) : null;

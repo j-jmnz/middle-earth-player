@@ -175,6 +175,8 @@ export type SetupStep =
   | "buildRavenDeck" // The Antlered Crown, "Create the Raven deck (see insert) and set it next to the quest deck": `codes` the enemies of Dunland Warriors and Dunland Raiders (rm.raven-deck)
   | "eachPlayerChoosesRavenEnemy" // The Antlered Crown, "Each player chooses 1 different enemy from the Raven deck and adds it to the staging area"
   | "shuffleRavenDeck" // The Antlered Crown, "Shuffle the encounter deck and Raven deck"
+  // Oaths of the Rohirrim (scripts/data/normalize/setup-oaths-of-the-rohirrim.ts).
+  | "eachPlayerAddsEnemy" // Ambush at Erelas, "Each player searches the encounter deck for a different enemy and adds it to the staging area"
   // The Haradrim cycle (scripts/data/normalize/setup-haradrim.ts).
   | "putCopyEngagedEachPlayer" // Escape from Umbar, "Each player adds 1 different location ... and puts 1 copy of Umbar Sentry into play engaged with him": `codes` the enemy, `count` the copies
   | "setTemperature" // Desert Crossing, "Place the heat tracker next to the quest deck and set the temperature to 10": `count` the temperature (hrd.heat-tracker)

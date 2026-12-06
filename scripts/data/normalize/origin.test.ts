@@ -19,6 +19,12 @@ describe("origin on a built card", () => {
     expect(out.map((one) => one.origin)).toEqual([{ publisher: "alep", version: "2026-12-06" }, { publisher: "alep" }, { publisher: "alep" }, undefined]);
   });
 
+  it("drops RingsDB's picture path from a fan-made card and keeps an official card's", () => {
+    const withPath = (code: string, pack: string): Card => ({ ...card(code, pack), imagesrc: `/bundles/cards/${code}.png` });
+    const out = stampCardOrigins([withPath("1", "FAN"), withPath("4", "OFF")], { byKey: new Map() } as never, products);
+    expect(out.map((one) => one.imagesrc)).toEqual([null, "/bundles/cards/4.png"]);
+  });
+
   it("fails a card printed in a fan-made and an official pack, and a ledger entry that disagrees with the pack", () => {
     const none = { byKey: new Map() } as never;
     expect(() => stampCardOrigins([card("1", "FAN", "OFF")], none, products)).toThrow("different origins");

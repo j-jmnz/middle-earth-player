@@ -8,7 +8,7 @@
     "box": null,
     "group": "saga",
     "released": "2013-09-20",
-    "position": 12
+    "position": 13
   },
   {
     "id": "mirkwood-paths",
@@ -30,7 +30,7 @@
     "box": null,
     "group": "standalone",
     "released": "2018-08-28",
-    "position": 16
+    "position": 17
   },
   {
     "id": "dream-chaser",
@@ -74,7 +74,7 @@
     "box": null,
     "group": "saga",
     "released": "2015-04-23",
-    "position": 13
+    "position": 14
   },
   {
     "id": "the-return-of-the-king",
@@ -85,7 +85,7 @@
     "box": null,
     "group": "saga",
     "released": "2016-08-04",
-    "position": 14
+    "position": 15
   },
   {
     "id": "shadows-of-mirkwood",
@@ -118,7 +118,7 @@
     "box": null,
     "group": "saga",
     "released": "2012-08-17",
-    "position": 11
+    "position": 12
   },
   {
     "id": "against-the-shadow",
@@ -165,6 +165,20 @@
     "position": 10
   },
   {
+    "id": "oaths-of-the-rohirrim",
+    "name": "Oaths of the Rohirrim",
+    "origin": {
+      "publisher": "alep"
+    },
+    "scenarioCount": 3,
+    "playable": false,
+    "kind": "cycle",
+    "box": null,
+    "group": "cycle",
+    "released": "2021-03-22",
+    "position": 11
+  },
+  {
     "id": "standalone-scenarios",
     "name": "Standalone scenarios",
     "scenarioCount": 14,
@@ -173,6 +187,6 @@
     "box": null,
     "group": "standalone",
     "released": "2011-09-21",
-    "position": 15
+    "position": 16
   }
 ]

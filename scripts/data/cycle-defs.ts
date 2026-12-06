@@ -19,6 +19,8 @@ const againstTheShadow = (n: number, id: string, product: string, extra: Partial
 const ringMaker = (n: number, id: string, product: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => cycleScenario("04", n, id, product, extra);
 const haradrim = (n: number, id: string, product: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => cycleScenario("07", n, id, product, extra);
 const vengeanceOfMordor = (n: number, id: string, product: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => cycleScenario("09", n, id, product, extra);
+// An ALeP scenario of Oaths of the Rohirrim: the DragnCards `alep` decks QA1.<n> and EA1.<n>, labelled "ALeP <title>" (the Easy deck "ALeP <title> (Easy)").
+const alep = (n: number, id: string, product: string, title: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => ({ id, product, deck: { normal: `QA1.${n}`, easy: `EA1.${n}`, label: `ALeP ${title}` }, ...extra });
 const hobbit = (n: number, id: string, product: string, extra: Partial<ScenarioDef> = {}): ScenarioDef => cycleScenario("0A", n, id, product, extra);
 
 export const CYCLE_DEFS: readonly CampaignDef[] = [
@@ -183,6 +185,28 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     ],
     saga: false,
     ledger: "vengeance-of-mordor",
+  },
+  // A Long-extended Party's fan-made cycle (docs/brief.md, Fan-made content): the Children of Eorl box and, as they are built, its six Adventure Packs. No source names the cycle; RingsDB lists the packs as
+  // cycle 30 and 31. The Children of Eorl rules sheet prints no Campaign Mode and no Easy Mode, so the cycle is played as scenarios. DragnCards' `alep` branch numbers the decks QA1.n / EA1.n. released is
+  // RingsDB's date for the ALeP - Children of Eorl pack.
+  {
+    id: "oaths-of-the-rohirrim",
+    name: "Oaths of the Rohirrim",
+    publisher: "alep",
+    kind: "cycle",
+    released: "2021-03-22",
+    group: "cycle",
+    products: ["Children of Eorl"],
+    scenarios: [
+      // The load lists are labelled "ALeP <title>" and the rules sheet's Setup paragraphs are its encounter sets (alep.setup-<id>, read by hand: the sheet is a picture).
+      alep(1, "ambush-at-erelas", "Children of Eorl", "Ambush at Erelas", { setupSpan: "alep.setup-ambush-at-erelas" }),
+      alep(2, "the-battle-for-the-beacon", "Children of Eorl", "The Battle for the Beacon", { setupSpan: "alep.setup-the-battle-for-the-beacon" }),
+      alep(3, "the-horse-lords-ire", "Children of Eorl", "The Horse Lord’s Ire", { setupSpan: "alep.setup-the-horse-lords-ire", groups: { sharedEncounterDeck2: "encounterDeck2" } }),
+    ],
+    // The cycle's Adventure Packs, in release order (Hall of Beorn's products of the same names).
+    later: ["The Aldburg Plot", "Fire on the Eastemnet", "The Gap of Rohan", "The Glittering Caves", "Mustering of the Rohirrim", "Blood in the Isen"],
+    saga: false,
+    ledger: "oaths-of-the-rohirrim",
   },
   {
     // The scenarios printed on their own (RingsDB's cycle 50 packs that are not A Long-extended Party's): one product line each as it is built. The index counts the built ones.

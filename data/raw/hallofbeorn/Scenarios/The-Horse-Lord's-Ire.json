@@ -1,0 +1,389 @@
+{
+  "Title": "The Horse Lord\u0027s Ire",
+  "Slug": "The-Horse-Lord\u0027s-Ire",
+  "Product": "Children of Eorl",
+  "Number": 3,
+  "QuestCards": [
+    {
+      "Title": "Thieves and Coursers",
+      "Slug": "Thieves-and-Coursers-CoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/Thieves-and-Coursers-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Add Stolen Steeds to the staging area. Set Thruk, the Mount objectives, and the 8 enemies from the Orc-host encounter set aside, out of play. Shuffle the encounter deck. The first player reveals Flinthoof and Brightmane and adds them to the staging area. Then, each other player discards cards from the encounter deck until a location or enemy is discarded and adds it to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Orcs have invaded the Eastfold, rampaging across the land and capturing King Thengel\u2019s prized warhorses."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/Thieves-and-Coursers-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "6"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "This stage cannot be defeated unless the players control 2 Mount objectives.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "If you can recover Flinthoof and Brightmane, you may be able to stop the main Orc-host before they reach Aldburg."
+      },
+      "CardSet": "Children of Eorl",
+      "EncounterInfo": {
+        "EncounterSet": "The Horse Lord\u0027s Ire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Orc-host",
+          "Rohan Lands"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 91,
+      "Quantity": 1,
+      "Artist": "James Wolf Stehle",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The King\u2019s Stallion",
+      "Slug": "The-King\u0027s-Stallion-CoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/The-King\u0027s-Stallion-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: If it is the combat phase, end the phase. Shuffle the encounter discard pile into the encounter deck. The first player adds Thruk to the staging area, guarding Felar\u00F3f. Each other player discards cards from the encounter deck until an enemy is discarded and puts that enemy into play engaged with them.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "The warchief Thruk has arrived at the battle, riding the mighty horse Felar\u00F3f and bellowing orders at his hordelings. \u201CRally!\u201D he cries. \u201CTonight we feast on horse-flesh!\u201D"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/The-King\u0027s-Stallion-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "8"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Thruk cannot take damage unless there are at least 4 progress tokens on this stage.\nThis stage cannot be defeated unless the players control 3 Mount objectives.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Children of Eorl",
+      "EncounterInfo": {
+        "EncounterSet": "The Horse Lord\u0027s Ire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Orc-host",
+          "Rohan Lands"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 92,
+      "Quantity": 1,
+      "Artist": "Anastasia Bulgakova",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Sweeping Tide",
+      "Slug": "The-Sweeping-Tide-CoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/The-Sweeping-Tide-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: If it is the combat phase, end the phase. Shuffle the encounter discard pile into the encounter deck. Search the victory display for Thruk and add him to the staging area. Each player chooses 2 enemies from the set-aside Orc-host encounter cards and puts those enemies into play engaged with them. One of the enemies put into play this way must be Orc Battalion.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "The full might of the Orc-host has answered Thruk\u2019s rallying cry. You must unite yourselves for a final charge to scatter them into the hills."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/The-Sweeping-Tide-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Skip the staging step. If the encounter deck is ever empty, shuffle the encounter discard pile into the encounter deck.\nForced: When an enemy makes an attack, deal it an additional shadow card.\nIf a Mount objective is attached to an enemy, the players lose the game. If there are no enemies in play, the players win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Children of Eorl",
+      "EncounterInfo": {
+        "EncounterSet": "The Horse Lord\u0027s Ire",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Orc-host",
+          "Rohan Lands"
+        ],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 93,
+      "Quantity": 1,
+      "Artist": "Jon Hodgson",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "Black Land Scouts",
+      "Slug": "Black-Land-Scouts-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "Crimson Banner",
+      "Slug": "Crimson-Banner-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "Orc Battalion",
+      "Slug": "Orc-Battalion-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "Orcish Horse-butcher",
+      "Slug": "Orcish-Horse-butcher-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "Servant of the Eye",
+      "Slug": "Servant-of-the-Eye-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "White Mountain Reinforcements",
+      "Slug": "White-Mountain-Reinforcements-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "Endless Grasslands",
+      "Slug": "Endless-Grasslands-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "Humpbacked Downs",
+      "Slug": "Humpbacked-Downs-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "Ride Through the Night",
+      "Slug": "Ride-Through-the-Night-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "The Green Sea",
+      "Slug": "The-Green-Sea-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "Wild Country",
+      "Slug": "Wild-Country-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "Windworn Villages",
+      "Slug": "Windworn-Villages-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Bridle-biter",
+      "Slug": "Bridle-biter-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Brightmane",
+      "Slug": "Brightmane-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Felar\u00F3f",
+      "Slug": "Felarof-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Flinthoof",
+      "Slug": "Flinthoof-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Horse Lord\u0027s Lodge",
+      "Slug": "Horse-Lord\u0027s-Lodge-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Horse Thieves\u0027 Hovel",
+      "Slug": "Horse-Thieves\u0027-Hovel-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Overburdened",
+      "Slug": "Overburdened-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Pommel-pouncer",
+      "Slug": "Pommel-pouncer-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Rein-ripper",
+      "Slug": "Rein-ripper-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Saddle-slasher",
+      "Slug": "Saddle-slasher-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Spoiled Pasture",
+      "Slug": "Spoiled-Pasture-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Stolen Steeds",
+      "Slug": "Stolen-Steeds-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Thirst for Horse Blood",
+      "Slug": "Thirst-for-Horse-Blood-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Horse Lord\u0027s Ire",
+      "Title": "Thruk",
+      "Slug": "Thruk-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    }
+  ]
+}

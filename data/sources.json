@@ -8478,7 +8478,7 @@
       "site": "https://hallofbeorn.com",
       "pin": {
         "kind": "sha256",
-        "value": "a7ced12ac4e4561d2d905bdb7450c2359911b09d553c42a3cf1abc6b28cf2daf"
+        "value": "30155157bac3e92e15178e11f7a8c5e33bfbff43857958be74d62b8136b35869"
       },
       "fetchedAt": "2026-11-27T21:37:55.289Z",
       "files": [
@@ -9231,6 +9231,24 @@
           "url": "https://hallofbeorn.com/Export/Scenarios/The-Fortress-of-Nurn",
           "sha256": "732b39cca0bec5f4c192dc8bfbfc098bad063e3dccb43a5eed4c90a831062d43",
           "bytes": 11005
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Ambush-at-Erelas.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Ambush-at-Erelas",
+          "sha256": "4eec5a2a68e17c8760ae4674a9b256332cf37031c3efb6e1cadef5b1569ea6be",
+          "bytes": 8428
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/The-Battle-for-the-Beacon.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/The-Battle-for-the-Beacon",
+          "sha256": "491b30b3fd68fa98f11d9e6c014de07f262d4c34c47c087f1da4c675a88101da",
+          "bytes": 11609
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/The-Horse-Lord's-Ire.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/The-Horse-Lord's-Ire",
+          "sha256": "fb8949de63f9a8fa2a8eb346185cc0b25143f2ec159ee49ad209e77dc7c70aaf",
+          "bytes": 12433
         }
       ]
     },
@@ -39181,15 +39199,15 @@
       "site": "https://ringsdb.com",
       "pin": {
         "kind": "sha256",
-        "value": "eaa62e9f90c92b568289e94462827c53e0bd8bb25754cc3d00d79deaa833df89"
+        "value": "dfdbabe45ec93404e71c0745f5811a92d3528c970c682861e5760de689e69c30"
       },
-      "fetchedAt": "2026-11-22T14:58:17.458Z",
+      "fetchedAt": "2026-12-06T22:48:16.943Z",
       "files": [
         {
           "path": "raw/ringsdb/packs.json",
           "url": "https://ringsdb.com/api/public/packs/",
-          "sha256": "bea5e2778feaab161f9844ab35720d51fdcc4874ecb696a25b6ca96a33f88832",
-          "bytes": 19796
+          "sha256": "ebe4cb22120623aac4c5637239bbfb226fe716b10c493f23a70097e4d6e8d97e",
+          "bytes": 19985
         },
         {
           "path": "raw/ringsdb/cards/Core.json",
@@ -39724,6 +39742,12 @@
           "url": "https://ringsdb.com/api/public/cards/THftD.json",
           "sha256": "746c7008f56b288b6bc26f1155c17fac02527e0ff1b702bc884da91874061ebc",
           "bytes": 1516
+        },
+        {
+          "path": "raw/ringsdb/cards/CoE.json",
+          "url": "https://ringsdb.com/api/public/cards/CoE.json",
+          "sha256": "433e5f6562feae8414e3371b316add9a88e8485d5af5228b6088e6d91da1c5d6",
+          "bytes": 23635
         },
         {
           "path": "raw/ringsdb/cards/RevCore.json",

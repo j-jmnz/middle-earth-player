@@ -129,4 +129,5 @@ export const POOL_GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"22115:constant:1","cardCode":"22115","lines":["22115:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"character"}}]},
   {"id":"22138:constant:1","cardCode":"22138","lines":["22138:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero","trait":"Noble"},"limitPerHost":true}]},
   {"id":"22143:constant:1","cardCode":"22143","lines":["22143:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"character","trait":"Warrior"}}]},
+  {"id":"300016:constant:1","cardCode":"300016","lines":["300016:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero","trait":"Rohan"}}]},
 ];

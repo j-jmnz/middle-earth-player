@@ -1,0 +1,268 @@
+{
+  "Title": "Ambush at Erelas",
+  "Slug": "Ambush-at-Erelas",
+  "Product": "Children of Eorl",
+  "Number": 1,
+  "QuestCards": [
+    {
+      "Title": "Drive them Away",
+      "Slug": "Drive-them-Away-CoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/Drive-them-Away-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Set Brigand Ringleader aside, out of play. Add Plundered Goods to the staging area. Each player searches the encounter deck for a different enemy and adds it to the staging area. Shuffle the encounter deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Along the Great West Road, you come upon a Rohirrim camp in the shadow of the green, bald beacon hill of Erelas. But the quiet of your journey is interrupted by a sudden attack from the shadows! The clash of steel and the cries of men soon reach your ears. You must drive them away and free the camp from further destruction!"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/Drive-them-Away-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Forced: After an enemy is destroyed, place 1 resource token here.\nEncounter Action: Remove 5 progress from this stage to choose a card in a loot pile and discard it. Limit once per round per player.\nThe players cannot advance unless there are X resource tokens on this stage, where X is equal to 1, plus 2Per Player (2 per player).\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Children of Eorl",
+      "EncounterInfo": {
+        "EncounterSet": "Ambush at Erelas",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Rohan Encampment",
+          "Rohan Weather"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 86,
+      "Quantity": 1,
+      "Artist": "Grafit Studio",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Ambush!",
+      "Slug": "Ambush-CoE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/Ambush-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: End the current phase. Add Brigand Ringleader to the staging area. Each player not engaged with an enemy searches the encounter deck and discard pile for an enemy to put into play and engages it. Shuffle the encounter deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "You have battled into the heart of the encampment, but the brigands rally about their leader and launch a vicious attack."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Children-of-Eorl/Ambush-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Forced: After an enemy enters play, it makes engagement checks.\nPlanning Action: Remove 5 progress from this stage to choose a card in a loot pile. The owner of that card may either discard it or play it for no cost. Limit four times per round for the group.\nWhen Brigand Ringleader is defeated, the players win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Children of Eorl",
+      "EncounterInfo": {
+        "EncounterSet": "Ambush at Erelas",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Rohan Encampment",
+          "Rohan Weather"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 87,
+      "Quantity": 1,
+      "Artist": "Rodrigo Ramos",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Brigand Ringleader",
+      "Slug": "Brigand-Ringleader-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Chaos in the Hills",
+      "Slug": "Chaos-in-the-Hills-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Crossroads",
+      "Slug": "Crossroads-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Erelas Gates",
+      "Slug": "Erelas-Gates-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Erelas Stables",
+      "Slug": "Erelas-Stables-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Grasping Slaver",
+      "Slug": "Grasping-Slaver-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Looted Weapons",
+      "Slug": "Looted-Weapons-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Pillaging Swordsman",
+      "Slug": "Pillaging-Swordsman-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Plundered Goods",
+      "Slug": "Plundered-Goods-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Sneaky Thief",
+      "Slug": "Sneaky-Thief-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Stockpile Barricade",
+      "Slug": "Stockpile-Barricade-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Ambush at Erelas",
+      "Title": "Vengeful Bowman",
+      "Slug": "Vengeful-Bowman-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Encampment",
+      "Title": "Abandoned Mill",
+      "Slug": "Abandoned-Mill-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Encampment",
+      "Title": "Old Farmhouse",
+      "Slug": "Old-Farmhouse-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Rohan Weather",
+      "Title": "Cold from the Mountains",
+      "Slug": "Cold-from-the-Mountains-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Weather",
+      "Title": "Exhausting Winds",
+      "Slug": "Exhausting-Winds-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Weather",
+      "Title": "Exposed to the Elements",
+      "Slug": "Exposed-to-the-Elements-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Rohan Weather",
+      "Title": "Tired and Hungry",
+      "Slug": "Tired-and-Hungry-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    }
+  ]
+}

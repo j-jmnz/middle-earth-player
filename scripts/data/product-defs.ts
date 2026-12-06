@@ -170,6 +170,9 @@ export const PRODUCTS: readonly ProductDef[] = [
   { name: "The Battle of Carn Dûm", packs: ["BoCD"], home: "angmar-awakened", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
   { name: "The Dread Realm", packs: ["TDR"], home: "angmar-awakened", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
   { name: AACE, packs: ["AACE"], home: "angmar-awakened", load: "dragncards", easySheet: false, twinPack: null, campaignExpansion: true, campaignCardRewards: true, ledgerKeywords: true },
+  // Oaths of the Rohirrim (A Long-extended Party, fan-made): Children of Eorl is the first box, three scenarios. Hall of Beorn's bulk exports hold none of its cards; the player cards are RingsDB's pack CoE and the
+  // encounter and quest cards come from the DragnCards `alep` set table (scripts/data/normalize/alep-cards.ts). The cycle's Adventure Packs are added as they are built.
+  { name: "Children of Eorl", publisher: "alep", packs: ["CoE"], home: "oaths-of-the-rohirrim", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
 ];
 
 // Every saga box's reprint, once each, in campaign order.
