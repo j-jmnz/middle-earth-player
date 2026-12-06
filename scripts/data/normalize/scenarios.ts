@@ -472,6 +472,7 @@ export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: 
       parseAnyScenarioData({
         id,
         name: hob.Title,
+        ...(product.publisher !== undefined ? { origin: { publisher: product.publisher } } : {}),
         number: hob.Number,
         stages,
         encounterSets,

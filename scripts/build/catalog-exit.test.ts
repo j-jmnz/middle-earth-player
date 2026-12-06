@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 
 import { normalCopiesByCode, scenarioCards } from "../../src/catalog/scenario-data.ts";
+import { isPublisherId } from "../../src/catalog/publishers.ts";
 import { CATALOG_VERSION } from "../../src/catalog/version.ts";
 import { cardImageUrl } from "../../src/screens/images/policy.ts";
 import { loadCampaign, loadAnyScenario, loadScenario } from "../data/load-scenarios.ts";
@@ -162,7 +163,14 @@ describe("built catalog", () => {
 
       const fetched = database.prepare("select fetched_at from meta where pack_code = ?").get("TBR");
       expect(fetched?.fetched_at).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(database.prepare("select count(*) as n from packs where name like 'ALeP -%'").get()?.n).toBe(0);
+      // Origin: an ALeP pack, and only a pack of a fan-made set, names its publisher; an official pack, card and campaign carries none (docs/brief.md, Data sources, Fan-made content).
+      expect(database.prepare("select count(*) as n from packs where name like 'ALeP -%' and origin is not 'alep'").get()?.n).toBe(0);
+      for (const table of ["packs", "cards", "campaigns"]) {
+        const origins = database.prepare(`select distinct origin from ${table} where origin is not null`).all().map((row) => String(row.origin));
+        expect(origins.filter((origin) => !isPublisherId(origin)), table).toEqual([]);
+      }
+      expect(database.prepare("select count(*) as n from cards where origin is not null and pack_code not in (select code from packs where origin is not null)").get()?.n).toBe(0);
+      expect(database.prepare("select count(*) as n from cards where origin is null and pack_code in (select code from packs where origin is not null)").get()?.n).toBe(0);
       expect(Number(database.prepare("select count(*) as n from cards").get()?.n)).toBeGreaterThan(0);
     } finally {
       database.close();

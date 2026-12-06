@@ -16,6 +16,7 @@ import { bytes, createLog, runScript } from "../log.ts";
 import { PACK_CAMPAIGN, REPRINT_PACKS } from "../data/product-defs.ts";
 import { backPictureOf } from "../data/back-picture.ts";
 import { loadCards } from "../data/load-cards.ts";
+import { publisherByPack } from "../data/normalize/origin.ts";
 import { DATA_DIR } from "../data/paths.ts";
 import { parseLedger } from "../data/printed/ledger.ts";
 import { cardImageUrl } from "../../src/screens/images/policy.ts";
@@ -185,6 +186,7 @@ function cardRow(card: Card, knownPacks: ReadonlySet<string>, scans: { fronts: R
     back_name: card.back?.name ?? null,
     deck_legal: bit(card.deckLegal),
     campaign_id: campaignOfPacks(packCodes),
+    origin: card.origin?.publisher ?? null,
   });
 }
 
@@ -296,6 +298,7 @@ export function buildCatalog(options: BuildCatalogOptions = {}): BuildCatalogRes
   if (unlisted.length > 0) log.debug(`printings in packs RingsDB does not list (kept on the card, not as catalog packs): ${unlisted.join(", ")}`);
 
 
+  const packOrigins = publisherByPack();
   const packRows = [...included]
     .sort(comparePacks)
     .map((pack) =>
@@ -305,6 +308,7 @@ export function buildCatalog(options: BuildCatalogOptions = {}): BuildCatalogRes
         position: pack.position,
         cycle_position: pack.cycle_position,
         available: availableFlag(pack.available),
+        origin: packOrigins.get(pack.code) ?? null,
       }),
     );
   const scans = ledgerScans(dataDir);
@@ -313,7 +317,7 @@ export function buildCatalog(options: BuildCatalogOptions = {}): BuildCatalogRes
   const metaRows = included.map((pack) => rowFrom(meta, { pack_code: pack.code, fetched_at: day }));
   const campaignRows = campaignIndexSchema
     .parse(JSON.parse(readFileSync(path.join(dataDir, "campaigns", "index.json"), "utf8")) as unknown)
-    .map((entry) => rowFrom(campaigns, { id: entry.id, name: entry.name, scenario_count: entry.scenarioCount, playable: bit(entry.playable), kind: entry.kind, box: entry.box, released: entry.released, position: entry.position }));
+    .map((entry) => rowFrom(campaigns, { id: entry.id, name: entry.name, scenario_count: entry.scenarioCount, playable: bit(entry.playable), kind: entry.kind, box: entry.box, released: entry.released, position: entry.position, origin: entry.origin?.publisher ?? null }));
 
   const version = contentVersion([packRows, cardRows, campaignRows]);
   const before = existsSync(versionPath) ? /CATALOG_VERSION = (\d+);/.exec(readFileSync(versionPath, "utf8"))?.[1] : undefined;

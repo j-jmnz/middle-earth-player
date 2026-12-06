@@ -5,15 +5,24 @@ import { describe, expect, it } from "vitest";
 
 import { DATA_DIR } from "../paths.ts";
 import { parseLedger } from "../printed/ledger.ts";
-import { declaredOrigin, FAN_MADE_PUBLISHERS, SOURCE_PUBLISHERS, sourceOriginProblems } from "./origins.ts";
+import { FAN_MADE_PUBLISHERS, isPublisherId } from "../../../src/catalog/publishers.ts";
+import { declaredOrigin, SOURCE_PUBLISHERS, sourceOriginProblems } from "./origins.ts";
 
 const sources = (JSON.parse(readFileSync(path.join(DATA_DIR, "sources.json"), "utf8")) as { sources: Record<string, Parameters<typeof sourceOriginProblems>[0][string]> }).sources;
 
 describe("source origins", () => {
-  it("records no origin on a source today: every source is official, and the licence gate passes", () => {
-    expect(Object.values(sources).filter((record) => record.origin !== undefined)).toEqual([]);
+  it("records an origin on exactly the sources SOURCE_PUBLISHERS names, each with its declared publisher and licence, and none on an official source", () => {
+    expect(Object.entries(sources).filter(([, record]) => record.origin !== undefined).map(([id]) => id)).toEqual(Object.keys(SOURCE_PUBLISHERS).sort());
+    for (const [id, publisherId] of Object.entries(SOURCE_PUBLISHERS)) {
+      expect(isPublisherId(publisherId), `${id} names the undeclared publisher ${publisherId}`).toBe(true);
+      expect(sources[id], id).toMatchObject(declaredOrigin(id));
+    }
     expect(sourceOriginProblems(sources)).toEqual([]);
-    expect(SOURCE_PUBLISHERS).toEqual({});
+  });
+
+  it("makes the alep source ALeP's: the publisher's name and licence in its record", () => {
+    expect(SOURCE_PUBLISHERS).toEqual({ alep: "alep" });
+    expect(sources.alep).toMatchObject({ origin: "fan-made", publisher: "A Long-extended Party", licence: FAN_MADE_PUBLISHERS.alep.licence });
   });
 
   it("fails a fan-made source with no licence, no publisher, or an unknown origin", () => {

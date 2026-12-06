@@ -14,13 +14,16 @@ import { authoredFileNames, authoredOrder, renderAuthoredBarrel } from "./effect
 import { boxCodes, boxOwners, generateEffects, renderGenerated } from "./effects/generate.ts";
 import { applyPrinted, immuneFromText } from "./normalize/printed.ts";
 import { buildCampaignIndex } from "./normalize/campaigns.ts";
+import { publisherProblems, stampCardOrigins, unpublishedPackProblems } from "./normalize/origin.ts";
+import { ALEP_PACKS } from "./sources/ringsdb.ts";
+import { CAMPAIGNS } from "./campaign-defs.ts";
 import { buildScenarios } from "./normalize/scenarios.ts";
 import { loadPrebuiltDecks } from "./prebuilt-decks.ts";
 import { loadTestDecks } from "./test-decks.ts";
 import { loadStarterDecks } from "./starter-decks.ts";
 import { loadLedger, verifyScans } from "./printed/ledger.ts";
 import { withPool } from "./printed/pool.ts";
-import { extractAll, parseColumns } from "./rules/extract.ts";
+import { extractAll, OFFICIAL_PDFS, parseColumns, publisherPdfs } from "./rules/extract.ts";
 import { buildSteps } from "./rules/steps.ts";
 import { buildEntries, indexSchema } from "./rules/spans.ts";
 
@@ -51,10 +54,12 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   const sourceCards = log.step("normalize cards", () => buildCards(raw, overrides));
   const report = sourceCards.report;
   const ledger = loadLedger();
-  const scanProblems = verifyScans(ledger);
+  const scanProblems = verifyScans(ledger, undefined, sourceCards.cards);
   if (scanProblems.length > 0) throw new Error(`printed-text ledger: ${scanProblems.join("; ")}`);
   const printed = applyPrinted(sourceCards.cards, ledger);
-  const cards = immuneFromText(printed.cards);
+  const publisherMistakes = [...publisherProblems(CAMPAIGNS), ...unpublishedPackProblems(raw.packs, ALEP_PACKS)];
+  if (publisherMistakes.length > 0) throw new Error(`fan-made publishers: ${publisherMistakes.join("; ")}`);
+  const cards = stampCardOrigins(immuneFromText(printed.cards), ledger);
   log.info(`printed: ${ledger.entries.length} ledger entries; ${printed.differences.length} differ from the source text${printed.differences.length > 0 && !verbose() ? " (--verbose lists them)" : ""}`);
   for (const difference of printed.differences) log.debug(`  ${difference.key}: ledger ${JSON.stringify(difference.ledger)} | source ${JSON.stringify(difference.source)}`);
   const byPack = new Map<string, Card[]>();
@@ -69,9 +74,12 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   const sources = JSON.parse(readFileSync(path.join(DATA_DIR, "sources.json"), "utf8")) as { sources: Record<string, Pick<SourceRecord, "origin" | "publisher" | "licence"> & { files: { path: string; sha256: string }[] }> };
   const originProblems = sourceOriginProblems(sources.sources);
   if (originProblems.length > 0) throw new Error(`data/sources.json: ${originProblems.join("; ")}`);
-  const pinned = new Map((sources.sources.rules?.files ?? []).map((file) => [file.path, file.sha256]));
+  // The documents are the official rules PDFs and the PDFs of a source that has an origin (the publisher's rules sheets), the last only once data/rules/columns.json has boxes for them.
+  const columns = parseColumns(readFileSync(path.join(DATA_DIR, "rules", "columns.json"), "utf8"));
+  const publisherDocs = publisherPdfs(sources.sources).filter((pdf) => columns[pdf.doc] !== undefined);
+  const pinned = new Map([...(sources.sources.rules?.files ?? []), ...publisherDocs.flatMap((pdf) => sources.sources[pdf.source]?.files ?? [])].map((file) => [file.path, file.sha256]));
   const { entries, steps } = log.step("rules", () => {
-    const docs = extractAll(outDir, pinned, parseColumns(readFileSync(path.join(DATA_DIR, "rules", "columns.json"), "utf8")));
+    const docs = extractAll(outDir, pinned, columns, [...OFFICIAL_PDFS, ...publisherDocs]);
     const ruleEntries = buildEntries(indexSchema.parse(JSON.parse(readFileSync(path.join(DATA_DIR, "rules", "index.json"), "utf8"))), docs);
     writeFileSync(path.join(outDir, "rules", "entries.json"), `[\n${ruleEntries.map((entry) => `  ${JSON.stringify(entry)}`).join(",\n")}\n]\n`);
     const ruleSteps = buildSteps(readFileSync(path.join(DATA_DIR, "raw", "dragncards", "steps.json"), "utf8"), ruleEntries);
@@ -93,6 +101,7 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
     campaigns: buildResult.campaigns.map(({ data: campaign, def }) => ({
       id: campaign.id,
       name: campaign.name,
+      ...(def.publisher !== undefined ? { origin: { publisher: def.publisher } } : {}),
       scenarios: campaign.scenarios,
       ...(def.kind === "cycle" ? { kind: "cycle" as const } : {}),
       ...(campaign.later !== undefined ? { later: campaign.later } : {}),
