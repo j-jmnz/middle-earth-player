@@ -4,7 +4,6 @@ import { CAMPAIGN_GROUPS } from "./campaign-groups.ts";
 import { originSchema } from "./origin.ts";
 
 // The campaign files, their starter decks and the campaign index; scenario-data.ts re-exports them.
-
 // One printed row of a starter decklist: the card's name as the booklet prints it, its collector number, its type,
 // how many copies, and the catalog code chosen for it.
 export const starterRowSchema = z.strictObject({
