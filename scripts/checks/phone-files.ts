@@ -18,3 +18,15 @@ export function phoneFilesTouchedByDesktop(changed: readonly string[]): string[]
   if (!changed.some(isDesktopWork)) return [];
   return changed.filter(isPhoneOnly);
 }
+
+/**
+ * The reason a branch gives for changing the phone on purpose: the first `Phone-change: <reason>` line in its commit messages (`git log --format=%B <merge-base>..HEAD`), or
+ * null when no commit declares one. A branch that declares it is not held by the two phone checks (docs/architecture.md, Screens; user instruction, 2026-12-06).
+ */
+export function phoneChangeDeclared(messages: string): string | null {
+  for (const line of messages.split(/\r?\n/)) {
+    const found = /^Phone-change:\s*(\S.*)$/.exec(line);
+    if (found?.[1] !== undefined) return found[1].trim();
+  }
+  return null;
+}
