@@ -61,6 +61,23 @@ describe("asset mirror commands", () => {
     expect(() => cachedPins(SOURCES, ["nope"], at)).toThrow(/no source nope/);
   });
 
+  it("leaves out the pins of a source that has an origin, named or not, on push and pull alike", async () => {
+    const at = dirs();
+    const alep = { ...record("alep", [file("pictures/u.A.png", "fan picture"), file("pdf/alep-x.pdf", "fan pdf")]), origin: "fan-made" as const, publisher: "A Long-extended Party", licence: "permission" };
+    const sources = { ...SOURCES, alep };
+    expect(cachedPins(sources, [], at)).toHaveLength(4);
+    expect(cachedPins(sources, ["alep"], at)).toEqual([]);
+    mkdirSync(at.pictures, { recursive: true });
+    writeFileSync(path.join(at.pictures, "u.A.png"), "fan picture");
+    const mirror = memoryMirror();
+    await pushPins(mirror, cachedPins(sources, [], at), log, { waits: [] });
+    expect([...mirror.objects.keys()]).not.toContain(sha256(bytesOf("fan picture")));
+    mirror.objects.set(sha256(bytesOf("fan pdf")), bytesOf("fan pdf"));
+    const fresh = dirs();
+    await pullPins(mirror, cachedPins(sources, [], fresh), log);
+    expect(() => readFileSync(path.join(fresh.pdf, "alep-x.pdf"))).toThrow();
+  });
+
   it("caches a sound beside the others, and never fetches one from its URL, which only names the bank it was cut from", async () => {
     const at = dirs();
     const sound = { ...file("sounds/ui.tab.m4a", "tab"), url: "ui.bank#ui_shared_tab" };
