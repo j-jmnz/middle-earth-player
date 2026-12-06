@@ -8,6 +8,7 @@ import { DATA_DIR } from "./paths.ts";
 import { loadCampaign } from "./load-scenarios.ts";
 import { CAMPAIGNS, scenarioProductOf } from "./campaign-defs.ts";
 import { buildCampaignIndex } from "./normalize/campaigns.ts";
+import { publisherOfProduct, publisherProblems } from "./normalize/origin.ts";
 import { parseOverrides } from "./normalize/overrides.ts";
 import { hobScenarioIndexSchema } from "./sources/hallofbeorn.ts";
 
@@ -61,8 +62,9 @@ describe("data/campaigns/index.json", () => {
     const listed = new Set([...CAMPAIGNS.flatMap((campaign) => campaign.products.map(scenarioProductOf)), ...overrides.campaigns.flatMap((campaign) => campaign.products)]);
     // The 2011 Core Set and the Two-Player Limited Edition Starter print the scenarios the Revised Core Set and The Dark of Mirkwood reprint.
     const reprinted = ["Core Set", "Two-Player Limited Edition Starter"];
-    // Fan-made: A Long-extended Party's packs (RingsDB names them "ALeP - ..."), then First Age with its Doom Mastered cycle and
-    // Legacy of Fëanor, which RingsDB lists no pack for. The roadmap takes them after the official content (guide/roadmap.md, Roadmap).
+    // Fan-made, not built yet: A Long-extended Party's packs (RingsDB names them "ALeP - ..."), then First Age with its Doom Mastered cycle and
+    // Legacy of Fëanor, which RingsDB lists no pack for. The roadmap takes them after the official content (guide/roadmap.md, Roadmap). A name leaves this
+    // list when its product is built, and the product then names its publisher (below).
     const fanMade = [
       "Children of Eorl", "The Aldburg Plot", "Fire on the Eastemnet", "The Gap of Rohan", "The Glittering Caves", "Mustering of the Rohirrim", "Blood in the Isen",
       "The Scouring of the Shire", "The Nine are Abroad", "The Siege of Erebor", "The Shire's Reckoning", "The Hobbit", "Strange News in Bree", "Fangs in the Dark",
@@ -74,7 +76,12 @@ describe("data/campaigns/index.json", () => {
     expect(unaccounted).toEqual([]);
     // Each name above is a product Hall of Beorn lists, so a rename upstream fails here rather than hiding a product.
     expect([...reprinted, ...fanMade, ...standaloneToBuild].filter((product) => !products.has(product) && !titles.has(product))).toEqual([]);
-    expect([...reprinted, ...fanMade, ...standaloneToBuild].filter((product) => listed.has(product))).toEqual([]);
+    expect([...reprinted, ...standaloneToBuild].filter((product) => listed.has(product))).toEqual([]);
+    // A fan-made name is either not built, or built as a product that names its publisher (ProductDef.publisher); no official product is listed here.
+    expect(fanMade.filter((product) => listed.has(product) && publisherOfProduct(product) === undefined)).toEqual([]);
+    // The campaign index carries an origin on exactly the campaigns whose definition names a publisher (an official campaign has none), and the definitions agree with their products.
+    expect(campaignIndexSchema.parse(JSON.parse(readFileSync(path.join(DATA_DIR, "campaigns", "index.json"), "utf8"))).map((entry) => [entry.id, entry.origin?.publisher]).filter(([, publisher]) => publisher !== undefined)).toEqual(CAMPAIGNS.filter((def) => def.publisher !== undefined).map((def) => [def.id, def.publisher]));
+    expect(publisherProblems(CAMPAIGNS)).toEqual([]);
   });
 
   it("lists The Two Towers, built from six scenario files, as a playable campaign of six scenarios after Ered Mithrin", () => {

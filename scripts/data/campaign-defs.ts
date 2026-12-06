@@ -5,6 +5,7 @@
 // `mirkwood-paths` (parts 4 and 5, tdom.mirkwood-paths) and `the-dark-of-mirkwood` (parts 1 and 2, tdom.mini-campaign).
 
 import type { CampaignGroup } from "../../src/catalog/campaign-groups.ts";
+import type { PublisherId } from "../../src/catalog/publishers.ts";
 import type { Pile } from "../../src/catalog/scenario-data.ts";
 import { CYCLE_DEFS } from "./cycle-defs.ts";
 import { AACE, DCCE, EMCE, PRODUCTS, productOf } from "./product-defs.ts";
@@ -55,6 +56,9 @@ export type ScenarioDef = {
 type CampaignBase = {
   id: string;
   name: string;
+  // A fan-made campaign or cycle names its publisher's id (src/catalog/publishers.ts); the build writes it as `origin` on the campaign, and every product it uses
+  // names the same one (normalize/origin.ts, publisherProblems). Absent on an official campaign.
+  publisher?: PublisherId;
   // Hall of Beorn products the campaign's cards (campaign cards, boons, burdens) are looked up in.
   products: readonly string[];
   // In play order. A scenario another campaign also lists is built once.

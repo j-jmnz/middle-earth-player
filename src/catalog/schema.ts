@@ -11,6 +11,8 @@ export const packs = sqliteTable("packs", {
   position: integer("position").notNull(),
   cyclePosition: integer("cycle_position").notNull(),
   available: integer("available", { mode: "boolean" }).notNull(),
+  // The id of the fan-made publisher whose sets the pack holds (src/catalog/publishers.ts); null for an official pack. The same column is on `cards` and `campaigns`.
+  origin: text("origin"),
 });
 
 export const campaigns = sqliteTable("campaigns", {
@@ -27,6 +29,7 @@ export const campaigns = sqliteTable("campaigns", {
   released: text("released").notNull(),
   // The order the hubs list the rows in: by group, then by the release that first printed the scenarios, the Lord of the Rings saga boxes together at the Fellowship's.
   position: integer("position").notNull(),
+  origin: text("origin"),
 });
 
 export const cards = sqliteTable("cards", {
@@ -75,6 +78,7 @@ export const cards = sqliteTable("cards", {
   backName: text("back_name"),
   deckLegal: integer("deck_legal", { mode: "boolean" }).notNull(),
   campaignId: text("campaign_id").references(() => campaigns.id),
+  origin: text("origin"),
 });
 
 export const meta = sqliteTable("meta", {

@@ -21,13 +21,17 @@ export function cachePathOf(file: SourceFile, dirs: CacheDirs): string | null {
   return folder ? path.join(dirs[folder], path.basename(file.path)) : null;
 }
 
-/** The cached pins of the named sources (every source when none is named), one per hash. */
+/**
+ * The cached pins of the named sources (every source when none is named), one per hash. A source with an origin (a fan-made one) is left out, named or not: the
+ * mirror holds official files only, until the plan for fan-made content (docs/brief.md, Fan-made content) decides where a fan-made picture is downloaded from.
+ */
 export function cachedPins(sources: Partial<Record<string, SourceRecord>>, wanted: readonly string[], dirs: CacheDirs): { file: SourceFile; cached: string }[] {
   const unknown = wanted.filter((id) => !sources[id]);
   if (unknown.length > 0) throw new Error(`data/sources.json has no source ${unknown.join(", ")}; it has ${Object.keys(sources).join(", ")}`);
   const byHash = new Map<string, { file: SourceFile; cached: string }>();
   for (const [id, record] of Object.entries(sources)) {
     if (wanted.length > 0 && !wanted.includes(id)) continue;
+    if (record?.origin !== undefined) continue;
     for (const file of record?.files ?? []) {
       const cached = cachePathOf(file, dirs);
       if (cached && !byHash.has(file.sha256)) byHash.set(file.sha256, { file, cached });

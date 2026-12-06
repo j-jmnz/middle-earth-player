@@ -4,8 +4,17 @@ import { bytes, createLog, type Log } from "../../log.ts";
 import { combinedPin, fetchText, writeRaw, type SourceFile, type SourceRecord } from "./fetch.ts";
 
 const PACKS_URL = "https://ringsdb.com/api/public/packs/";
-// Fan-made Alep packs are not official printings.
+// RingsDB lists A Long-extended Party's packs as "ALeP - <Set>", fan-made and not official printings. Only the packs named here are synced (each as its set is
+// built, docs/brief.md, Fan-made content); the rest stay out, as do ALePMotKA's Messenger of the King stand-ins. Codes, not names: a pack's name can change.
 const ALEP_PREFIX = "ALeP -";
+export const ALEP_PACKS: readonly string[] = [];
+
+/** The packs to snapshot: every official pack, and the ALeP packs `wanted` names (none of the others). */
+export function syncedPacks<Pack extends { code: string; name: string }>(all: readonly Pack[], wanted: readonly string[] = ALEP_PACKS): Pack[] {
+  const unknown = wanted.filter((code) => !all.some((pack) => pack.code === code && pack.name.startsWith(ALEP_PREFIX)));
+  if (unknown.length > 0) throw new Error(`RingsDB lists no ALeP pack with the code ${unknown.join(", ")}`);
+  return all.filter((pack) => !pack.name.startsWith(ALEP_PREFIX) || wanted.includes(pack.code));
+}
 
 // The test decks (data/decks/test-decks.json): RingsDB decklists the fixture games play, by decklist id.
 export const TEST_DECKLISTS: readonly number[] = [41298, 53651, 53652];
@@ -23,7 +32,7 @@ export async function syncRingsDb(log: Log = createLog("ringsdb")): Promise<Sour
   const packsBody = await fetchText(PACKS_URL, undefined, log);
   files.push(writeRaw("ringsdb/packs.json", PACKS_URL, packsBody));
   const all = parseRingsDbPacks(JSON.parse(packsBody) as unknown);
-  const packs = all.filter((pack) => !pack.name.startsWith(ALEP_PREFIX));
+  const packs = syncedPacks(all);
   log.info(`${packs.length} packs (${all.length - packs.length} ALeP packs skipped)`);
   const tick = log.progress(packs.length, "pack");
   for (const pack of packs) {
