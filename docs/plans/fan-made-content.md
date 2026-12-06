@@ -90,7 +90,7 @@ The Storage page of Settings and the first-launch question (`docs/design-system.
 
 - A setting, Which pictures: Official, Both, Fan-made, in the `pictures` settings row. Official is the default. The first-launch sheet asks it above how pictures come.
 - The Storage page splits its campaign rows into an Official group and a Fan-made group by publisher, each with its size and its own Remove all.
-- The download plan (`src/screens/images/web/`) reads each picture's origin and the Collection: a fan-made set that is off downloads nothing, Fan-made still keeps the official cards a fan-made scenario or a kept deck uses, and Download everything follows the setting.
+- The download plan (`src/screens/images/web/`) reads each picture's origin and the Collection: a fan-made set that is off downloads nothing, Fan-made still keeps the official cards a fan-made scenario or a kept deck uses, and Download everything follows the setting. Until section 4 gives the Collection its switch, every publisher the build lists counts as on.
 - While the build lists no fan-made picture, the page and the sheet show no new control. The tests use a fixture with an origin.
 
 Exit: `pnpm browser shot` of the Storage page and the sheet with a fixture fan-made group, both themes; `ux` reports no block.
