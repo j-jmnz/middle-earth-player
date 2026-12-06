@@ -120,3 +120,46 @@ describe("where the pictures come from", () => {
     expect(parseOfflineList({ version: 1, kinds: {} })?.campaigns).toBeUndefined();
   });
 });
+
+describe("the fan-made pictures no bundle holds", () => {
+  const sha = "ab".repeat(32);
+  const other = "cd".repeat(32);
+  const fanList: OfflineList = {
+    version: 1,
+    kinds: {
+      pictures: [
+        { folder: "assets/assets/scans/", files: { "00001.aa.jpg": 100 } },
+        { folder: "fan-made/", origin: "alep", files: { [sha]: 300, [other]: 400 }, pictures: { "800001": [sha, 420, 600], "800001.B": [other, 600, 420] } },
+      ],
+      music: [],
+      booklets: [],
+    },
+    campaigns: { "alep-one": "alep" },
+  };
+  const files = buildFiles(packed, resolve, fanList, ORIGIN);
+
+  it("lists each as a picture key with a scan map entry at its own path, the size the list gives", () => {
+    expect(files.pictureKeys).toEqual(["01001", "01001.B", "800001", "800001.B"]);
+    expect(files.fanAssets["800001"]).toEqual({ moduleId: { uri: `/fan-made/${sha}` }, width: 420, height: 600 });
+    expect(files.urlOf("800001.B")).toBe(`${ORIGIN}/fan-made/${other}`);
+    expect(files.sizeOf("800001")).toBe(300);
+    expect(files.has("800001")).toBe(true);
+    expect(files.has("800002")).toBe(false);
+  });
+
+  it("knows the publisher, the bytes and the key of a cached request by the path alone", () => {
+    expect(files.originOf("800001.B")).toBe("alep");
+    expect(files.publishers).toEqual(["alep"]);
+    expect(files.publisherBytes("alep")).toBe(700);
+    expect(files.keyOfUrl(`${ORIGIN}/fan-made/${sha}`)).toBe("800001");
+    expect(files.extra).toEqual([]);
+  });
+
+  it("has no fan-made entry for an official list, a folder with no declared publisher or a picture the folder lacks", () => {
+    expect(buildFiles(packed, resolve, list, ORIGIN).fanAssets).toEqual({});
+    const bad = { ...fanList, kinds: { ...fanList.kinds, pictures: [{ folder: "fan-made/", origin: "nobody", files: { [sha]: 1 }, pictures: { "800001": [sha, 1, 1] as [string, number, number] } }] } };
+    expect(buildFiles(packed, resolve, bad, ORIGIN).fanAssets).toEqual({});
+    const lacking = { ...fanList, kinds: { ...fanList.kinds, pictures: [{ folder: "fan-made/", origin: "alep", files: {}, pictures: { "800001": [sha, 1, 1] as [string, number, number] } }] } };
+    expect(buildFiles(packed, resolve, lacking, ORIGIN).fanAssets).toEqual({});
+  });
+});

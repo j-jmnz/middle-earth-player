@@ -11,3 +11,14 @@ export function setPacked(map: Readonly<Record<string, PackedAsset>>): void {
 export function getPacked(): Readonly<Record<string, PackedAsset>> {
   return packed;
 }
+
+// The fan-made pictures the build's list names (files.ts, `fanAssets`): no bundle holds them, so the scan map adds them once the list is read.
+let fanMade: Readonly<Record<string, PackedAsset>> = {};
+
+export function setFanMade(map: Readonly<Record<string, PackedAsset>>): void {
+  fanMade = map;
+}
+
+export function getFanMade(): Readonly<Record<string, PackedAsset>> {
+  return fanMade;
+}

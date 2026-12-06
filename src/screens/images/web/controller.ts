@@ -12,8 +12,8 @@ import { campaignIds } from "../../data/campaign-data";
 import { campaignOfBriefing, campaignPictureCodes, nextScenario, scenarioPictureCodes } from "./codes";
 import { picturesFixture } from "./e2e-fixture";
 import { buildFiles, parseOfflineList } from "./files";
-import { heldKeys, isOnline, markHeld, setOnline } from "./here";
-import { getPacked } from "./packed";
+import { announceAll, heldKeys, isOnline, markHeld, setOnline } from "./here";
+import { getPacked, setFanMade } from "./packed";
 import { bytesOf, deckGroup, groupKind, keysOfCodes, missingOf, roomFor } from "./plan";
 import { bindPicturePrefs } from "./prefs-store";
 import { createRunner, type CacheStore } from "./runner";
@@ -41,6 +41,8 @@ async function loadList(): Promise<void> {
   }
   const fixture = picturesFixture();
   session.files = fixture ? buildFiles(fixture.packed, resolveAsset, fixture.list, location.origin) : buildFiles(getPacked(), resolveAsset, list, location.origin);
+  setFanMade(session.files.fanAssets);
+  if (Object.keys(session.files.fanAssets).length > 0) announceAll();
   state().setRuntime({ listed: fixture !== null || list !== null });
 }
 

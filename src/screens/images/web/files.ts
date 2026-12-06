@@ -25,8 +25,10 @@ export const fileKey = (path: string): string => `file:${path}`;
 export type ExtraFile = { key: string; path: string; size: number; kind: "booklets" | "music" };
 
 export type Files = {
-  /** The picture keys, in the map's order. */
+  /** The picture keys, in the map's order: the bundled ones, then the fan-made ones the list names. */
   pictureKeys: readonly string[];
+  /** The fan-made pictures no bundle holds, as scan map entries (a URL on the site's own origin, the size the list gives): what `scan-map.canvaskit.ts` adds to the map. Empty while the list names none. */
+  fanAssets: Readonly<Record<string, PackedAsset>>;
   /** The booklets, the music and the files a booklet reads. */
   extra: readonly ExtraFile[];
   urlOf(key: string): string | null;
@@ -56,6 +58,7 @@ export function buildFiles(packed: Readonly<Record<string, PackedAsset>>, resolv
   const keyOfPath = new Map<string, string>();
   const sizes = new Map<string, number>();
   const pathOrigin = new Map<string, string>();
+  const fanAssets: Record<string, PackedAsset> = {};
   for (const [key, asset] of Object.entries(packed)) {
     const uri = resolve(asset.moduleId);
     const path = uri ? normalizePath(new URL(uri, origin).pathname) : null;
@@ -65,7 +68,7 @@ export function buildFiles(packed: Readonly<Record<string, PackedAsset>>, resolv
   }
   const extra: ExtraFile[] = [];
   for (const kind of ["pictures", "music", "booklets"] as const) {
-    for (const { folder, files, origin } of list?.kinds[kind] ?? []) {
+    for (const { folder, files, origin, pictures } of list?.kinds[kind] ?? []) {
       for (const [name, size] of Object.entries(files)) {
         const path = normalizePath(`${folder}${name}`);
         if (!path) continue;
@@ -79,9 +82,19 @@ export function buildFiles(packed: Readonly<Record<string, PackedAsset>>, resolv
         keyOfPath.set(path, key);
         extra.push({ key, path, size, kind });
       }
+      // The pictures of a fan-made folder are in no bundle: each key's entry comes from the list, at a path of its own on this origin, and that path is the picture's one name.
+      if (kind === "pictures" && origin !== undefined && isPublisherId(origin)) {
+        for (const [key, entry] of Object.entries(pictures ?? {})) {
+          const path = Array.isArray(entry) && typeof entry[0] === "string" && entry[0] in files ? normalizePath(`${folder}${entry[0]}`) : null;
+          if (!path || !Array.isArray(entry) || typeof entry[1] !== "number" || typeof entry[2] !== "number" || paths.has(key) || keyOfPath.has(path)) continue;
+          paths.set(key, path);
+          keyOfPath.set(path, key);
+          fanAssets[key] = { moduleId: { uri: `/${path}` }, width: entry[1], height: entry[2] };
+        }
+      }
     }
   }
-  const pictureKeys = Object.keys(packed).filter((key) => paths.has(key));
+  const pictureKeys = [...Object.keys(packed).filter((key) => paths.has(key)), ...Object.keys(fanAssets)];
   const originOf = (key: string): string | null => pathOrigin.get(paths.get(key) ?? "") ?? null;
   const bytes = new Map<string, number>();
   for (const key of pictureKeys) {
@@ -90,6 +103,7 @@ export function buildFiles(packed: Readonly<Record<string, PackedAsset>>, resolv
   }
   return {
     pictureKeys,
+    fanAssets,
     originOf,
     campaignOrigin: (campaignId) => list?.campaigns?.[campaignId] ?? null,
     fanMadeCampaigns: Object.keys(list?.campaigns ?? {}),
@@ -108,7 +122,7 @@ export function buildFiles(packed: Readonly<Record<string, PackedAsset>>, resolv
       const path = normalizePath(pathname);
       return path === null ? null : (keyOfPath.get(path) ?? null);
     },
-    has: (key) => key in packed && paths.has(key),
+    has: (key) => (key in packed && paths.has(key)) || key in fanAssets,
   };
 }
 
