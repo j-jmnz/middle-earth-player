@@ -11,6 +11,7 @@ import { DATA_DIR, PDF_CACHE_DIR, PICTURE_CACHE_DIR, SCAN_CACHE_DIR } from "../d
 import { fetchAtPin, fetchBytesRetrying, sha256, type SourceFile, type SourceRecord } from "../data/sources/fetch.ts";
 import { mirrorFromEnv, mirrorReader } from "../data/mirror/client.ts";
 import { renderPdfPage } from "../data/sources/pictures.ts";
+import { bundledRows } from "./pack-origin.ts";
 import { bytes, duration, isDirectRun, runPack, type Log } from "../log.ts";
 
 // A bundled picture is at most this many pixels on its long side: about twice the 600 of a Hall of Beorn scan, which is
@@ -62,7 +63,7 @@ type Pin = SourceFile & { cacheDir: string };
  * card's `pictures` file of data/sources.json when it has one, else its `scans` file: the cached copy is used when its
  * hash matches the pin; otherwise the asset mirror's copy, then the pinned URL (a release machine has no cache), and a PDF
  * page the mirror does not hold is rendered from the pinned PDF. Bytes that do not match the pin are fetched again (fetchAtPin), then fail the build: run `pnpm data sync scans pictures` to move the pins.
- * A picture larger than MAX_SIDE is scaled down to it. A card with neither is drawn as its text.
+ * A picture larger than MAX_SIDE is scaled down to it. A card with neither is drawn as its text. A card with an origin (a fan-made one) is left out whole (pack-origin.ts).
  */
 export async function packScans(options: PackScansOptions, log: Log): Promise<PackedScan[]> {
   const begin = performance.now();
@@ -75,13 +76,15 @@ export async function packScans(options: PackScansOptions, log: Log): Promise<Pa
   const context: LoadContext = { ...options, fetchScan: options.fetch ?? ((url: string) => fetchBytesRetrying(url, 120_000, log)), pdfPins, notes };
   const shrink = options.shrink ?? shrinkToMaxSide;
   const database = new Database(options.catalogDb, { readonly: true });
-  let cards: { code: string; name: string; type_code: string }[];
+  let rows: { code: string; name: string; type_code: string; origin: string | null }[];
   try {
-    cards = database.prepare("select code, name, type_code from cards order by code").all() as { code: string; name: string; type_code: string }[];
+    rows = database.prepare("select code, name, type_code, origin from cards order by code").all() as { code: string; name: string; type_code: string; origin: string | null }[];
   } finally {
     database.close();
   }
-  log.info(`${cards.length} cards in the catalog`);
+  // A fan-made card is never bundled and none of its pins is read, from the cache, the mirror or a URL (pack-origin.ts).
+  const { rows: cards, left } = bundledRows(rows);
+  log.info(`${rows.length} cards in the catalog${left > 0 ? `, ${left} fan-made left out` : ""}`);
   // Side A of every card, and side B of a card with a pin for it; a card with no side B pin has none to show.
   const jobs = cards.flatMap((card) => {
     const back = `${card.code}.B`;
