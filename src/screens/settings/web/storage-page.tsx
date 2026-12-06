@@ -8,7 +8,7 @@ import { Segmented } from "../../../ui/segmented";
 import { useUiScale } from "../../../ui/ui-scale";
 import { SettingChoice } from "../../../play/chrome/setting-row";
 import { campaignOf } from "../../data/campaign-data";
-import { campaignsToList, freedBy, freedByAll, removeEverything, removeGroups, setMode, setWhich, startGroup, stopGroup } from "../../images/web/controller";
+import { campaignsToList, freedBy, freedByAll, removeEverything, removeFanMade, removeGroups, setMode, setWhich, startGroup, stopGroup } from "../../images/web/controller";
 import { useBusyNow, useEverything, useFanMade, useFanMadeOn, useNoRoomNow, usePicturePrefs, useWhich } from "../../images/web/hooks";
 import { BOOKLETS_GROUP, campaignGroup, MUSIC_GROUP, sizeWords } from "../../images/web/plan";
 import { DECKS_ROW, groupCampaigns, groupsOf, keepOf, OFFICIAL_GROUP, shareTotal, type RowCount } from "../../images/web/rows";
@@ -85,7 +85,7 @@ export function StoragePage() {
   const split = fanMade.ids.length > 0 && Object.keys(fanMade.origins).length > 0 ? groupCampaigns(campaignCounts, (id) => fanMade.origins[id] ?? null) : null;
   const campaignRows = campaignCounts.map(campaignRow);
   // A group's Remove all takes the groups of its campaigns; the question counts what that frees now.
-  const groupOf = (id: "official" | "fan-made", counts: readonly RowCount[], bytes: number, children: ReactNode) => {
+  const groupOf = (id: "official" | "fan-made", remove: (ids: readonly string[]) => Promise<void>, counts: readonly RowCount[], bytes: number, children: ReactNode) => {
     const ids = counts.map((each) => campaignGroup(each.id));
     return (
       <StorageGroup
@@ -100,7 +100,7 @@ export function StoragePage() {
         onAsk={() => setAsking({ id, bytes: freedBy(ids) })}
         onConfirm={() => {
           setAsking(null);
-          void removeGroups(ids);
+          void remove(ids);
         }}
         onKeep={() => setAsking(null)}
       >
@@ -111,9 +111,10 @@ export function StoragePage() {
   const fanMadeBytes = split ? split.fanMade.reduce((sum, each) => sum + (groups[each.publisher] ?? 0), 0) : 0;
   const groupRows = split ? (
     <>
-      {groupOf("official", split.official, groups[OFFICIAL_GROUP] ?? 0, split.official.map(campaignRow))}
+      {groupOf("official", removeGroups, split.official, groups[OFFICIAL_GROUP] ?? 0, split.official.map(campaignRow))}
       {groupOf(
         "fan-made",
+        removeFanMade,
         split.fanMade.flatMap((each) => each.rows),
         fanMadeBytes,
         split.fanMade.map((each) => (

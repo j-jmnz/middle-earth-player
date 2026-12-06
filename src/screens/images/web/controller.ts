@@ -22,7 +22,7 @@ import { withEntry, withoutEntry, withScenarios, type Entry, type Mode, type Whi
 import { askPersist, listenToPage } from "./window";
 
 export { campaignKeys, entryKeys, everythingKeys, fileKeys } from "./session";
-export { freedBy, freedByAll, removeEverything, removeGroup, removeGroups } from "./remove";
+export { freedBy, freedByAll, removeEverything, removeFanMade, removeGroup, removeGroups } from "./remove";
 
 type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
