@@ -1,6 +1,6 @@
 // The head of the web app's Storage page (docs/design-system.md, Pictures on this device): how much the downloads weigh on this device, one bar split by kind, a legend that says each kind's
-// size in words, and the sentence that the games and the decks are not here. The three tones are steps of lightness from existing tokens, which hold on both themes: accent for the card
-// pictures, accent at 55% for the music, faint for the booklets, with a 2 pt gap of the track between two segments; the legend's dots are the same tones and it names each, so colour is never
+// size in words, and the sentence that the games and the decks are not here. The three tones are steps of one token, so their order of weight holds on both themes (faint is as dark as
+// the accent on the light one): the accent for the card pictures, at 55% for the music and at 30% for the booklets, with a 2 pt gap of the track between two segments; the legend's dots are the same tones and it names each, so colour is never
 // the only signal.
 import { View } from "react-native";
 
@@ -19,14 +19,15 @@ const KINDS = [
   { id: "booklets", name: "Booklets" },
 ] as const;
 
-// The music's tone is the accent at this alpha over the page, and the gap between two segments shows the track.
+// The music's and the booklets' tones are the accent at these alphas over the page, and the gap between two segments shows the track.
 const MUSIC_ALPHA = 0.55;
+const BOOKLETS_ALPHA = 0.3;
 const SEGMENT_GAP = 2;
 
 export function StorageTotal({ shares }: { shares: Shares }) {
   const s = useUiScale();
   const palette = usePalette();
-  const tone = { pictures: palette.accent, music: withAlphaHex(palette.accent, MUSIC_ALPHA), booklets: palette.faint };
+  const tone = { pictures: palette.accent, music: withAlphaHex(palette.accent, MUSIC_ALPHA), booklets: withAlphaHex(palette.accent, BOOKLETS_ALPHA) };
   const widths = shareWidths(shares);
   const total = shareTotal(shares);
   return (
