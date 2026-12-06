@@ -1,4 +1,4 @@
-// The desktop window's Full screen switch (src/ui/web/full-screen.ts), at the foot of Settings, Look (page.canvaskit.tsx) and in a search's results (home.canvaskit.tsx). It follows
+// The desktop window's Full screen switch (src/ui/web/full-screen.ts), at the foot of Settings, Appearance (page.canvaskit.tsx) and in a search's results (home.canvaskit.tsx). It follows
 // the window, so F11 or the View menu moves it too, and shows a tap at once. Drawn only in the desktop app (FULL_SCREEN).
 import { useSyncExternalStore } from "react";
 import { View } from "react-native";

@@ -1,5 +1,5 @@
 // The audio session's mode on each phone (docs/design-system-table.md, Sound): iOS follows the silent switch, Android the media
-// volume; with Stop other audio on, the app stops the audio of other apps, and with it off it mixes with it.
+// volume; with Pause other apps' audio on, the app stops the audio of other apps, and with it off it mixes with it.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const platform = vi.hoisted(() => ({ OS: "ios" }));
@@ -12,7 +12,7 @@ vi.mock("./other-audio", () => ({ stopOtherAudio: () => void (other.stopped += 1
 type Session = typeof import("./session.ts");
 type Settings = typeof import("../table-settings.ts");
 
-// A fresh session.ts on a platform, with the Stop other audio setting as given. The settings come from the same fresh load.
+// A fresh session.ts on a platform, with the Pause other apps' audio setting as given. The settings come from the same fresh load.
 async function load(os: string, stopOtherAudio: boolean): Promise<Session & Pick<Settings, "tableSettings">> {
   platform.OS = os;
   vi.resetModules();
@@ -38,13 +38,13 @@ describe("startAudioSession", () => {
     expect(modes()).toMatchObject([{ playsInSilentMode: true, interruptionMode: "mixWithOthers" }]);
   });
 
-  it("follows the silent switch on iOS, with a session that does not mix while Stop other audio is on", async () => {
+  it("follows the silent switch on iOS, with a session that does not mix while Pause other apps' audio is on", async () => {
     const { startAudioSession } = await load("ios", true);
     startAudioSession();
     expect(modes()).toMatchObject([{ playsInSilentMode: false, interruptionMode: "doNotMix" }]);
   });
 
-  it("mixes with other audio on iOS while Stop other audio is off", async () => {
+  it("mixes with other audio on iOS while Pause other apps' audio is off", async () => {
     const { startAudioSession } = await load("ios", false);
     startAudioSession();
     expect(modes()).toMatchObject([{ playsInSilentMode: false, interruptionMode: "mixWithOthers" }]);

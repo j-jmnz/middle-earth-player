@@ -1,4 +1,4 @@
-// The desktop window's full screen, as Settings, Look draws it (src/screens/settings/web/full-screen-row.tsx): the shell's preload puts it on `window` (desktop/preload.ts), so the
+// The desktop window's full screen, as Settings, Appearance draws it (src/screens/settings/web/full-screen-row.tsx): the shell's preload puts it on `window` (desktop/preload.ts), so the
 // switch reads the window's state, sets it and hears F11 or the menu change it. In full screen the menu bar is hidden on Linux and Windows, and a Steam Deck has no F11 key,
 // so the switch is the way out that needs no key. A browser has no shell: `fullScreenOffered` is false and the row is not drawn (a browser leaves its own full screen by Escape).
 // Web only: the phone's files never read it.

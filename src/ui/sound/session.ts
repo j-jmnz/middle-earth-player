@@ -1,6 +1,6 @@
 // The app's one audio session, shared by the sound effects and the music (docs/design-system-table.md, Sound): on iOS it follows the
 // silent switch; on Android the media volume sets it, so a phone on silent or vibrate still plays it. It stops with the app. With
-// Stop other audio on (the default; user decision, 2026-11-25), a phone stops the audio of other apps as the app opens and as it
+// Pause other apps' audio on (the default; user decision, 2026-11-25), a phone stops the audio of other apps as the app opens and as it
 // comes back to the front; with it off, the app mixes with that audio and never ducks or stops it. A failed call is asked again
 // next time.
 import { Platform } from "react-native";
@@ -9,7 +9,7 @@ import { setAudioModeAsync } from "./audio-player";
 import { tableSettings } from "../table-settings.ts";
 import { allowOtherAudio, stopOtherAudio } from "./other-audio";
 
-// The Stop other audio setting the session's mode was last set for; null before the first call and after a failed one.
+// The Pause other apps' audio setting the session's mode was last set for; null before the first call and after a failed one.
 let moded: boolean | null = null;
 
 /** A failed sound or music call: a development build logs it; the player never sees it. */
@@ -17,12 +17,12 @@ export function audioFailed(error: unknown): void {
   if (typeof __DEV__ !== "undefined" && __DEV__) console.warn("audio failed", error);
 }
 
-/** Whether the app stops the audio of other apps (the Stop other audio setting). Only a phone can. */
+/** Whether the app stops the audio of other apps (the Pause other apps' audio setting). Only a phone can. */
 export function stopsOtherAudio(): boolean {
   return tableSettings.getState().settings.stopOtherAudio;
 }
 
-/** Sets the session's mode for the Stop other audio setting as it is now, once for each value of it. */
+/** Sets the session's mode for the Pause other apps' audio setting as it is now, once for each value of it. */
 export function startAudioSession(): void {
   const stop = stopsOtherAudio();
   if (moded === stop) return;

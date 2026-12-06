@@ -6,64 +6,62 @@ import type { CardQualityOption, ConfirmTimeOption, ReduceMotionOption, StrongOu
 import type { Speed } from "../../ui/motion-tokens.ts";
 
 // The themes go by Middle-earth names: Ringwraith is the dark theme, Rivendell the light. A screen reader hears which is which (THEME_LABELS).
-export const THEME_WORDS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith", light: "Rivendell", system: "System" };
-export const THEME_LABELS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith, dark", light: "Rivendell, light", system: "System" };
-export const REDUCE_MOTION_WORDS: Readonly<Record<ReduceMotionOption, string>> = { system: "Follow system", always: "Always" };
+export const THEME_WORDS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith", light: "Rivendell", system: "Auto" };
+export const THEME_LABELS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith, dark", light: "Rivendell, light", system: "Auto, matches your device" };
+export const REDUCE_MOTION_WORDS: Readonly<Record<ReduceMotionOption, string>> = { system: "Auto", always: "On" };
 export const SPEED_WORDS: Readonly<Record<Speed, string>> = { normal: "Normal", quick: "Quick", slow: "Slow" };
 export const SCALE_WORDS: Readonly<Record<UiScaleOption, string>> = { small: "Small", medium: "Medium", large: "Large", xlarge: "Extra large" };
-export const TABLE_LIST_WORDS: Readonly<Record<TableListOption, string>> = { system: "Follow screen reader", always: "Always" };
-export const CONFIRM_TIME_WORDS: Readonly<Record<ConfirmTimeOption, string>> = { standard: "Standard", long: "Long", none: "No limit", once: "One press" };
-export const STRONG_OUTLINES_WORDS: Readonly<Record<StrongOutlinesOption, string>> = { system: "Follow system", always: "Always", off: "Off" };
+export const TABLE_LIST_WORDS: Readonly<Record<TableListOption, string>> = { system: "Auto", always: "On" };
+export const CONFIRM_TIME_WORDS: Readonly<Record<ConfirmTimeOption, string>> = { standard: "Standard", long: "Long", none: "No limit", once: "One tap" };
+export const STRONG_OUTLINES_WORDS: Readonly<Record<StrongOutlinesOption, string>> = { system: "Auto", always: "On", off: "Off" };
 export const TITLE_FACE_WORDS: Readonly<Record<TitleFaceOption, string>> = { carved: "Carved", plain: "Plain" };
 export const QUALITY_WORDS: Readonly<Record<CardQualityOption, string>> = { high: "High", low: "Low" };
 
-// Each row's detail states what the setting changes. The settings that exist to lighten the load on the device sit in the Performance
-// category (settings-catalog.ts); Reduce motion and Keep screen awake, which also affect it, say so in their detail.
-export const THEME_LINE = "Ringwraith is dark, Rivendell is light. System follows the device's setting.";
-export const SCALE_LINE = "Size of text, buttons and cards, the table included.";
-// What the phone calls the setting Follow system reads: iOS Increase Contrast, Android High contrast text.
+// Each row's detail states what the setting changes, in the player's words. The settings that make the game run smoother sit in the
+// Performance category (settings-catalog.ts). The two volume rows have no detail: the name and the slider say it.
+export const THEME_LINE = "Ringwraith is dark. Rivendell is light. Auto matches your device.";
+export const SCALE_LINE = "Makes text, buttons and cards bigger or smaller, on every screen.";
+// What the phone calls the setting Auto reads: iOS Increase Contrast, Android High contrast text.
 export const CONTRAST_LINE = Platform.select({
-  ios: "Thicker outlines on effect marks and token counts. Follow system turns them on while Increase Contrast is on.",
-  default: "Thicker outlines on effect marks and token counts. Follow system turns them on while High contrast text is on.",
+  ios: "Thicker outlines on icons and counters, so they are easier to see. Auto follows Increase Contrast on your device.",
+  default: "Thicker outlines on icons and counters, so they are easier to see. Auto follows High contrast text on your device.",
 });
-export const TITLE_FACE_LINE = "Carved draws titles and the table's numbers in carved small capitals. Plain draws them in the text's face, in semibold, for easier reading.";
-export const PERFORMANCE_LINE = "Lower these if the table stutters or the device runs hot. Gameplay is unchanged.";
-export const QUALITY_LINE = "Low draws table cards at a lower resolution and uses less memory. Previews stay sharp.";
-export const FOG_LINE = "Animated fog behind every screen. Off saves battery.";
+export const TITLE_FACE_LINE = "Carved is decorative. Plain is easier to read.";
+export const PERFORMANCE_LINE = "Turn these down if the game stutters or your device gets hot. The game plays the same.";
+export const QUALITY_LINE = "Low can make the table smoother on an older device. Enlarged cards stay sharp.";
+export const FOG_LINE = "Drifting fog in the background. Turn it off to save battery.";
 // What the Moving fog row says on Rivendell, whose fog is the table's only, and when Reduce motion already holds it still (the switch still
 // saves its value).
-export const FOG_LIGHT_LINE = "Animated fog behind the table. Off saves battery.";
-export const FOG_REDUCED_LINE = "No effect: Reduce motion already stops the fog.";
-export const SPEED_LINE = "Quick shortens animations and skips the phase title. Slow makes animations one and a half times as long.";
-export const REDUCE_MOTION_LINE = "Always turns off most animation, the fog and the combat replay, which lowers the load on the device. Follow system uses the device's setting.";
-export const SPOTLIGHT_LINE = "A replay of each attack that deals or blocks damage. Tap to skip.";
-export const HAPTICS_LINE = "Vibration at key moments.";
-export const SOUNDS_LINE = "Short sounds at key moments.";
-export const EFFECTS_VOLUME_LINE = "How loud the sound effects play.";
-export const MUSIC_LINE = "The film score: one piece for the menus, and a calm piece and a fight piece for each scenario. It waits while other audio plays.";
-export const STOP_OTHER_AUDIO_LINE = "Stops the music or the podcast of another app when this app opens. Off: the sounds play over it, and the music waits for it.";
-export const MUSIC_VOLUME_LINE = "How loud the music plays.";
-export const GUIDE_LINE = "A hint under the step title, the first two times each step comes up.";
-export const STOPS_LINE = "Pauses where a card can be played. Choose the steps on the table's rail.";
-export const TIMING_TIPS_LINE = "On the table, a card's large view adds a chip for each timing word (When Revealed, Shadow, Forced, Response, Action, Travel, Setup, Valour). Tap one for its rule.";
-export const DEBUG_LABEL = "Debug tools";
-export const DEBUG_LINE = "Adds Copy game state to the table menu. It copies the whole game as text, hidden cards and deck order included, to paste into a bug report.";
-export const AWAKE_LINE = "Keeps the screen on during a game. Uses more battery.";
+export const FOG_LIGHT_LINE = "Drifting fog behind the table. Turn it off to save battery.";
+export const FOG_REDUCED_LINE = "No effect now: Reduce motion stops the fog.";
+export const SPEED_LINE = "How fast cards and effects move. Quick also skips the phase titles.";
+export const REDUCE_MOTION_LINE = "Turns off most animation, the moving fog and attack replays. Auto matches your device.";
+export const SPOTLIGHT_LINE = "Shows a short replay of each attack that deals or blocks damage. Tap to skip it.";
+export const HAPTICS_LINE = "A short buzz when something important happens.";
+export const SOUNDS_LINE = "Short sounds when something important happens.";
+export const MUSIC_LINE = "Background music for the menus and each scenario. It pauses while another app plays audio.";
+export const STOP_OTHER_AUDIO_LINE = "On: your music or podcast stops when the game opens. Off: it keeps playing, and the game's sounds play over it.";
+export const GUIDE_LINE = "Shows a short hint the first two times you reach each step of a round.";
+export const STOPS_LINE = "The game pauses at the steps where you can play a card. Choose the steps on the side rail of the table.";
+export const TIMING_TIPS_LINE = "When you enlarge a card, words such as Response, Shadow and Forced get a label. Tap a label to read its rule.";
+export const DEBUG_LABEL = "Bug report tools";
+export const DEBUG_LINE = "Adds Copy game state to the table menu, so you can paste a game into a bug report. The copy shows hidden cards and the deck order.";
+export const AWAKE_LINE = "Stops the screen from turning off during a game. Uses more battery.";
 // The assistive technology each platform names for the way in: VoiceOver and Switch Control and Voice Control, or TalkBack and Switch Access.
 export const TABLE_LIST_LINE = Platform.select({
-  ios: "Lists the table's cards and choices as text. Follow screen reader does it only while VoiceOver is on; Always does it for Switch Control, Voice Control, or if you prefer it.",
-  default: "Lists the table's cards and choices as text. Follow screen reader does it only while TalkBack is on; Always does it for Switch Access, or if you prefer it.",
+  ios: "Shows cards and choices as a text list. Auto turns it on with VoiceOver. Choose On for Switch Control or Voice Control.",
+  default: "Shows cards and choices as a text list. Auto turns it on with TalkBack. Choose On for Switch Access.",
 });
-export const CONFIRM_TIME_LINE = "How long a button that asks for a second tap waits. Standard is 3 seconds, 10 with a screen reader. No limit waits until you tap again or choose something else. One press sends plain answers such as Pass, Continue, Done, Keep and End planning on the first press; an answer that gives something up still asks twice.";
+export const CONFIRM_TIME_LINE = "Buttons such as Pass and Done ask for a second tap. Choose how long they wait for it. One tap skips the second tap, but a choice that gives something up still asks twice.";
 export const NONE_YET = "None yet";
-// The Responses row's detail, empty and not.
-export const ALWAYS_EMPTY_LINE = "Free Responses set to Always use. The game plays them without asking.";
-export const ALWAYS_LINE = "Played without asking. Tap one to be asked again.";
+// The Automatic Responses row's detail, empty and not.
+export const ALWAYS_EMPTY_LINE = "When you choose Always use for a free Response, it appears here and plays without asking.";
+export const ALWAYS_LINE = "These play without asking. Tap one to be asked again.";
 
 export const CREDITS =
   "Card data comes from RingsDB, Hall of Beorn and DragnCards. The type is Marcellus SC and Barlow Semi Condensed, under the SIL Open Font License. This is a fan-made, unofficial app, not made, endorsed or sponsored by Fantasy Flight Games or Asmodee.";
 
-/** The Moving fog row's detail: why the fog is already still (Reduce motion holds it), else what the switch does, on Rivendell for the table's fog alone. */
+/** The Moving fog row's detail: why the fog is already off (Reduce motion holds it), else what the switch does, on Rivendell for the table's fog alone. */
 export function fogLine(light: boolean, reduced: boolean): string {
   if (reduced) return FOG_REDUCED_LINE;
   return light ? FOG_LIGHT_LINE : FOG_LINE;

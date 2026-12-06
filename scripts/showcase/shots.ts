@@ -30,7 +30,7 @@ export const SHOTS: readonly Shot[] = [
   { id: "cards", devices: BOTH, caption: "Card pool", alt: "The Cards tab: the player card pool as a grid of card pictures." },
   { id: "card", devices: BOTH, caption: "Card", alt: "The card screen of Aragorn: the card's picture and its text." },
   { id: "rules", devices: BOTH, caption: "Rules", alt: "The rules reference, with the booklets and the glossary." },
-  { id: "settings", devices: BOTH, caption: "Settings", alt: "Settings: the Theme, UI scale and table choices." },
+  { id: "settings", devices: BOTH, caption: "Settings", alt: "Settings: the Theme, Text and button size and table choices." },
 ];
 
 /** How a shot stands on a device: the table always lies landscape, and the iPad lies landscape for every screen. */

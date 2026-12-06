@@ -165,7 +165,7 @@ describe("restoreDefaults", () => {
 });
 
 describe("parseSettings strong outlines and title face", () => {
-  it("reads an older build's switch: on is Always, off is Follow system", () => {
+  it("reads an older build's switch: on is On, off is Auto", () => {
     expect(parseSettings({ highContrast: true }).highContrast).toBe("always");
     expect(parseSettings({ highContrast: false }).highContrast).toBe("system");
     expect(parseSettings({}).highContrast).toBe("system");

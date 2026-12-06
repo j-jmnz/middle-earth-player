@@ -1,5 +1,5 @@
 // The sound of each attack (docs/design-system-table.md, Sound; played by strike-play.ts): at its hit stop while the spotlight plays it,
-// or, for the attacks a skip jumped past (a tap, Back, or a spotlight that never played: the Combat spotlight off, reduced motion, a screen reader), the
+// or, for the attacks a skip jumped past (a tap, Back, or a spotlight that never played: Attack replays off, reduced motion, a screen reader), the
 // strongest of their sounds once as the gate ends, so a fight is never silent. When no damage got through, a block for an enemy's attack and a miss for the players' attack; the kill sting when
 // the target was destroyed, with the enemy's death at the same moment when the players destroyed an enemy, and a weapon's strike otherwise.
 import type { SoundSlot } from "../../ui/sound/slots.ts";

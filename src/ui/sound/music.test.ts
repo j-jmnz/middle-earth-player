@@ -19,7 +19,7 @@ vi.mock("react-native", () => ({
 vi.mock("./other-audio", () => ({ otherAudioPlaying: () => audio.other }));
 // Mocked whole: loaded here with the mocked react-native, it would stay in the shared module cache (vitest.config.mts, isolate).
 vi.mock("../accessibility.ts", () => ({ accessibility: () => ({ screenReader: audio.reader }) }));
-// `stops`: the Stop other audio setting as the session reads it. Off here but in its own test, so the music waits for other audio.
+// `stops`: the Pause other apps' audio setting as the session reads it. Off here but in its own test, so the music waits for other audio.
 vi.mock("./session.ts", () => ({ startAudioSession: () => undefined, audioFailed: () => undefined, stopsOtherAudio: () => audio.stops }));
 vi.mock("./bundled", () => ({ bundledSounds: {}, bundledMusic: { menu: 1, shire: 2, nazgul: 3 } }));
 vi.mock("./audio-player", () => ({
@@ -154,7 +154,7 @@ describe("music", () => {
     expect(playing().map((player) => player.source)).toEqual([1]);
   });
 
-  it("does not wait for another app's audio while Stop other audio is on", () => {
+  it("does not wait for another app's audio while Pause other apps' audio is on", () => {
     setTableMusic(null);
     stop();
     audio.players.length = 0;

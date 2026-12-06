@@ -1,5 +1,5 @@
 // user.db `settings`, key "collection": the packs the player has switched off, as `{ notOwned: [...] }` (src/catalog/collection.ts).
-// No row is everything owned. Read once when the databases open and written on each change; Restore defaults never touches it,
+// No row is everything owned. Read once when the databases open and written on each change; Reset all settings never touches it,
 // since it is the player's, like their decks.
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";

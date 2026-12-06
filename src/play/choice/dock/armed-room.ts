@@ -91,8 +91,8 @@ export function armedWords(text: string, dense: boolean, chars: number = CHARS_P
   return CONSEQUENCE.test(short) && lineCount(short, chars) < lineCount(text, chars) ? short : text;
 }
 
-// How long an armed button waits for its second tap, by the Confirm time setting (table-settings.ts): Standard is 3 s, 10 s while a screen
-// reader speaks; Long is 10 s; No limit waits until another button, a new pick or a new moment puts it back; One press sends the plain answers
+// How long an armed button waits for its second tap, by the Confirming choices setting (table-settings.ts): Standard is 3 s, 10 s while a screen
+// reader speaks; Long is 10 s; No limit waits until another button, a new pick or a new moment puts it back; One tap sends the plain answers
 // at once (one-press.ts) and gives the rest, which name a loss, no limit. A timer, not a motion token.
 export const ARM_MS = 3000;
 export const ARM_LONG_MS = 10000;

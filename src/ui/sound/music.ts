@@ -3,7 +3,7 @@
 // the music before the loop's start, the next copy is loaded a few seconds early, and as one copy reaches its last MUSIC_LEAD_SECONDS
 // the next starts at the matching point and the two crossfade, landing on the loop's start (a platform's own repeat can leave a gap).
 // A new loop crossfades in over the same time; a loop left mid-piece is paused where it was and goes on from there when it comes back.
-// The fades are equal-power. With Stop other audio off, the music does not start while another app's audio plays (other-audio.native.ts); it pauses while the app is not in
+// The fades are equal-power. With Pause other apps' audio off, the music does not start while another app's audio plays (other-audio.native.ts); it pauses while the app is not in
 // front. The Music setting and its volume apply at once; a screen reader halves the volume. A bundle packed without the loops plays
 // none; the web and the desktop play the same loops (bundled.canvaskit.ts), and the desktop app starts them before a click (desktop/main.ts).
 import { createAudioPlayer, type AudioPlayer } from "./audio-player";
@@ -43,7 +43,7 @@ let foreground = true;
 let otherAudio = false;
 let started = false;
 
-// Whether another app's audio keeps the music silent. With Stop other audio on, the app stops that audio (other-apps.ts), so the
+// Whether another app's audio keeps the music silent. With Pause other apps' audio on, the app stops that audio (other-apps.ts), so the
 // music does not wait for it: the phone can still say it plays for a moment after it was told to stop.
 function otherAudioNow(): boolean {
   return !stopsOtherAudio() && otherAudioPlaying();

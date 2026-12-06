@@ -22,12 +22,12 @@ function forced(): boolean {
   return typeof __DEV__ !== "undefined" && __DEV__ && process.env.EXPO_PUBLIC_FORCE_READER === "1";
 }
 
-// The Table as a list setting (table-settings.ts): Always puts the phone on the reader table with no reader on.
+// The Show the table as a list setting (table-settings.ts): On puts the phone on the reader table with no reader on.
 const listAlways = () => tableSettings.getState().settings.tableAsList === "always";
 
 /**
  * The gate for everything that exists only for a screen reader on the phone (user instruction, 2026-11-05): the reader table, the
- * announcements of the table's moments, the notes that name what a tap does. True too when Table as a list is Always (a switch or voice
+ * announcements of the table's moments, the notes that name what a tap does. True too when Show the table as a list is On (a switch or voice
  * player's way in, with no reader on). False on the web (where `useScreenReader` is always true) and, with the setting at its default, with
  * no reader on, so the ordinary app is exactly what it was. What a reader's speech alone needs (a toast's or an armed button's wait, the
  * spotlight's mute) reads `useScreenReader`.

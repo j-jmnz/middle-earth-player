@@ -108,7 +108,7 @@ The First-game guide (on by default) adds a hint under the step title the first 
 <details>
 <summary>What if the table stutters or the device runs hot?</summary>
 
-Under Performance, set Card pictures to Low and switch off Moving fog. Neither changes the game. Reduce motion set to Always also lowers the load.
+Under Performance, set Card picture quality to Low and switch off Moving fog. Neither changes the game. Reduce motion set to Always also lowers the load.
 
 </details>
 <details>
@@ -216,7 +216,7 @@ From the campaign path, between scenarios, tap Spend XP. Nothing is spent until 
 <details>
 <summary>How do I back up my saves?</summary>
 
-In Settings, Back up saves writes one file, on a phone, a tablet or a computer. Restore from a backup replaces every campaign, game, deck and setting with the file's, and a file from one device restores on another. A phone's saves are also in its own system backup.
+In Settings, Saves, Back up writes one file, on a phone, a tablet or a computer. Restore replaces every campaign, game, deck and setting with the file's, and a file from one device restores on another. A phone's saves are also in its own system backup.
 
 </details>
 <details>

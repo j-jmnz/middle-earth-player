@@ -7,7 +7,7 @@ import { strongOutlines } from "./table-settings.ts";
 import { fillAlpha, tokensFor } from "./tokens.ts";
 
 describe("strongOutlines", () => {
-  it("follows the phone under Follow system, and Always and Off decide it", () => {
+  it("follows the phone under Auto, and On and Off decide it", () => {
     expect(strongOutlines("system", false)).toBe(false);
     expect(strongOutlines("system", true)).toBe(true);
     expect(strongOutlines("always", false)).toBe(true);

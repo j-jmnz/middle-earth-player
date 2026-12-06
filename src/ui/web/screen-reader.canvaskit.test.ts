@@ -1,4 +1,4 @@
-// The web's reader gate (screen-reader.canvaskit.ts): a screen reader the desktop shell reports, Table as a list on Always, or a development build forcing it; never with none.
+// The web's reader gate (screen-reader.canvaskit.ts): a screen reader the desktop shell reports, Show the table as a list set to On, or a development build forcing it; never with none.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_SETTINGS, tableSettings } from "../table-settings.ts";
@@ -32,7 +32,7 @@ describe("useReaderMode on the web", () => {
     expect(useReaderMode()).toBe(false);
   });
 
-  it("is true when Table as a list is Always, and the real reader still says no", () => {
+  it("is true when Show the table as a list is On, and the real reader still says no", () => {
     tableSettings.getState().update({ tableAsList: "always" });
     expect(useReaderMode()).toBe(true);
     expect(useScreenReader()).toBe(false);

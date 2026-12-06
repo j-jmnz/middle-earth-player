@@ -80,7 +80,7 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     edits: [],
   },
   {
-    // The web variants' ribbon: a waiting service worker beside the release offer, Reload for Get it (the header of ribbon.canvaskit.tsx).
+    // The web variants' ribbon: a waiting service worker beside the release offer, Reload for Download (the header of ribbon.canvaskit.tsx).
     phone: "src/screens/update/ribbon.tsx",
     web: "src/screens/update/ribbon.canvaskit.tsx",
     edits: [
@@ -89,7 +89,7 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
       ["import { ribbonFits } from \"./ribbon-place\";\n", "import { draftIsDirty, useDeckDraft } from \"../deck/draft\";\nimport { ribbonFits } from \"./ribbon-place\";\nimport { tableInStack } from \"./table-stack\";\nimport { useWorkerOffer } from \"./worker-offer\";\n"],
       ["  announce(offerTitle(version));\n", "  announce(version === WORKER_OFFER ? WORKER_TITLE : offerTitle(version));\n"],
       ["            {offerTitle(version)}\n          </Text>\n          <Text className=\"text-label text-muted\">{offerDetail(APP_VERSION)}</Text>\n", "            {version === WORKER_OFFER ? WORKER_TITLE : offerTitle(version)}\n          </Text>\n          <Text className=\"text-label text-muted\">{version === WORKER_OFFER ? WORKER_DETAIL : offerDetail(APP_VERSION)}</Text>\n"],
-      ["        <TextButton label=\"Get it\" tone=\"accent\" testID=\"update-ribbon-get\" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />\n", "        {version === WORKER_OFFER ? (\n          <TextButton label={WORKER_ACTION} tone=\"accent\" testID=\"update-ribbon-reload\" accessibilityHint={WORKER_ACTION_HINT} onPress={applyWorkerUpdate} />\n        ) : (\n          <TextButton label=\"Get it\" tone=\"accent\" testID=\"update-ribbon-get\" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />\n        )}\n"],
+      ["        <TextButton label=\"Download\" tone=\"accent\" testID=\"update-ribbon-get\" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />\n", "        {version === WORKER_OFFER ? (\n          <TextButton label={WORKER_ACTION} tone=\"accent\" testID=\"update-ribbon-reload\" accessibilityHint={WORKER_ACTION_HINT} onPress={applyWorkerUpdate} />\n        ) : (\n          <TextButton label=\"Download\" tone=\"accent\" testID=\"update-ribbon-get\" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />\n        )}\n"],
       ["<GlassIconButton label=\"Close until the next version\" testID=\"update-ribbon-close\" mark={(color) => <CrossMark color={color} />} onPress={() => dismissUpdate(version)} />", "<GlassIconButton\n          label={version === WORKER_OFFER ? \"Close for now\" : \"Close until the next version\"}\n          testID=\"update-ribbon-close\"\n          mark={(color) => <CrossMark color={color} />}\n          onPress={() => (version === WORKER_OFFER ? closeWorkerOffer() : dismissUpdate(version))}\n        />"],
       ["  const offer = useUpdateOffer();\n", "  const released = useUpdateOffer();\n  // The web app's waiting service worker comes first; in every other build it is null and the release offer stands.\n  // A reload drops the whole stack, so the offer waits while a game is anywhere in it (Rules or a card opened from the table) and while the deck editor holds changes it has not saved.\n  const gameInStack = tableInStack(useRootNavigationState()?.routes);\n  const unsavedDeck = useDeckDraft(draftIsDirty);\n  const offer = useWorkerOffer(gameInStack || unsavedDeck) ?? released;\n"],
       ["import { useTableTokens } from \"../../ui/use-table-tokens\";\n", "import { useTableTokens } from \"../../ui/use-table-tokens\";\nimport { webAppBuild } from \"../nav/webapp\";\nimport { AndroidSheet } from \"../browser/android-sheet\";\nimport { InstallSheet } from \"../browser/install-sheet\";\nimport { PicturesAsk } from \"../images/web/ask-sheet\";\n"],
@@ -112,8 +112,8 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     from: "export function CategoryList(",
     to: "  );\n}\n",
     edits: [
-      ["  return (\n    <View testID=\"app-settings-categories\">", "  const steps = useStepsNeeded();\n  const prompt = useInstallPrompt();\n  const installShows = steps || prompt !== null;\n  return (\n    <View testID=\"app-settings-categories\">"],
-      ["detail={category.id === \"about\" ? aboutLine : categorySummary(category.id, settings, SETTINGS_PLATFORM)}", "detail={category.id === \"about\" ? aboutLine : category.id === \"saves\" && webAppBuild() ? savesSummary(installShows) : categorySummary(category.id, settings, SETTINGS_PLATFORM)}"],
+      ["  return (\n    <View testID=\"app-settings-categories\">", "  const backedUpAt = useBackedUpAt();\n  return (\n    <View testID=\"app-settings-categories\">"],
+      ["detail={category.id === \"about\" ? aboutLine : categorySummary(category.id, settings, SETTINGS_PLATFORM)}", "detail={category.id === \"about\" ? aboutLine : category.id === \"saves\" && webAppBuild() ? backupLine(backedUpAt, localDay) : categorySummary(category.id, settings, SETTINGS_PLATFORM)}"],
     ],
   },
   {

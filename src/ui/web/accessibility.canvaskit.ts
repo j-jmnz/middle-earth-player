@@ -1,8 +1,8 @@
 // The accessibility store on the web and the desktop: the phone's (accessibility.ts), unchanged, with the screen-reader flag decided here. metro.config.js serves this file in
 // place of accessibility.ts on the web platform only, and it imports the store without the file extension (Metro keeps one answer for a specifier a folder asks twice), so the
 // phone's bundle never sees it. react-native-web answers yes to the screen-reader question whatever is running and a browser cannot tell one, so the flag is off here whatever the
-// store holds (the web table is drawn, and Table as a list is the way to the list). The desktop shell can ask the platform (Electron's accessibilitySupportEnabled), and its
-// preload puts that on `window` (desktop/preload.ts). With it on, "Follow screen reader" turns the table into a list. Without the shell (a browser) the state is the phone's
+// store holds (the web table is drawn, and Show the table as a list is the way to the list). The desktop shell can ask the platform (Electron's accessibilitySupportEnabled), and its
+// preload puts that on `window` (desktop/preload.ts). With it on, "Auto" turns the table into a list. Without the shell (a browser) the state is the phone's
 // own, the same object, with the flag off.
 import { accessibility as storeState, subscribeAccessibility as storeSubscribe, type Accessibility } from "../accessibility";
 import { desktopApi } from "./desktop-api";

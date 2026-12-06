@@ -3,21 +3,75 @@ import type { Mode } from "./state";
 import { sizeWords } from "./plan";
 
 export const ASK_TITLE = "Pictures for offline play";
-export const ASK_SENTENCE = "Card pictures stay on this device, so the app works with no network. How should they come? You can change this in Settings, Saves.";
+export const ASK_SENTENCE = "Card pictures stay on this device, so the app works with no network. How should they come? You can change this in Settings, Storage.";
 
+/** The three answers as the first-launch sheet's buttons say them. */
 export const MODE_LABEL: Record<Mode, string> = {
   play: "Download as I play",
   everything: "Download everything now",
   ask: "Only download when I ask",
 };
 
+/** The same three as Storage's Download card pictures says them: the title carries the verb. */
+export const MODE_TITLE = "Download card pictures";
+export const MODE_LINE = "Pictures are stored on this device, so you can play offline.";
+export const MODE_SHORT: Record<Mode, string> = {
+  play: "As I play",
+  everything: "Everything now",
+  ask: "Only when I ask",
+};
+
 export function modeNote(mode: Mode, bytes: number | null): string {
-  if (mode === "play") return "The default. The pictures of a scenario come when you open its briefing.";
-  if (mode === "everything") return `Every picture, the booklets and the music${bytes ? `: ${sizeWords(bytes)}` : ""}. Uses a lot of data.`;
-  return "Uses less data. A card with no picture on this device is drawn as text.";
+  if (mode === "play") return "Recommended. A scenario's pictures download when you open it.";
+  if (mode === "everything") return `All pictures, booklets and music${bytes ? `: ${sizeWords(bytes)}` : ""}. Uses a lot of data.`;
+  return "Uses the least data. A card without a picture shows as text.";
 }
 
 export const NO_ROOM_LINE = "There is not enough room on this device for these pictures. Remove some, or free space, and try again.";
-export const REMOVE_ASK = "This removes the pictures from this device. Your saves and decks stay. You can download them again.";
-/** Added to the Remove question while Download everything is on: the Remove turns it off (controller: `removeGroup`, `removeEverything`). */
+
+// --- Storage (settings/web/storage-page.tsx) ---
+export const NOT_HERE_LINE = "Your games and decks are not here. Nothing on this page removes them. To back them up, go to Saves.";
+export const DECKS_NAME = "Deck cards";
+export const DECKS_NOTE = "Pictures of the cards in your decks";
+export const MUSIC_NAME = "Music";
+export const BOOKLETS_NAME = "Rules booklets";
+export const REMOVE_ALL = "Remove all downloads";
+
+export function removeAllLine(bytes: number): string {
+  return bytes === 0 ? "Nothing is downloaded on this device." : `Frees ${sizeWords(bytes)}. Your games, decks and settings stay.`;
+}
+
+/** What a Remove takes away, as its question and its buttons name it. */
+export type Removed = { kind: "campaign"; name: string } | { kind: "decks" | "music" | "booklets" | "all" };
+
+// The thing removed, and the noun the last sentence downloads again.
+function removedWords(what: Removed): [thing: string, again: string] {
+  if (what.kind === "campaign") return [`the pictures of ${what.name}`, "the pictures"];
+  if (what.kind === "decks") return ["the pictures of your deck cards", "the pictures"];
+  if (what.kind === "music") return ["the music", "the music"];
+  if (what.kind === "booklets") return ["the rules booklets", "the booklets"];
+  return ["all downloads", "them"];
+}
+
+/** What a screen reader hears for a row's main button: the button's word alone does not say what it downloads. */
+export function actionLabel(label: "Download" | "Pause" | "Resume", what: Removed): string {
+  const [thing] = removedWords(what);
+  return label === "Download" ? `Download ${thing}` : `${label} the download of ${thing}`;
+}
+
+/** Added to the Remove question while Download everything is on: the Remove turns it off (controller: `removeGroups`, `removeEverything`). */
 export const REMOVE_STOPS_EVERYTHING = "This also stops Download everything.";
+
+/** The Remove question: what goes, the space it frees, what stays, and that it can come back. `stops` adds that the Remove turns Download everything off. */
+export function removeAsk(what: Removed, bytes: number, stops: boolean): string {
+  const [thing, again] = removedWords(what);
+  const stay = what.kind === "all" ? "Your games, decks and settings stay." : "Your games and decks stay.";
+  const said = `Remove ${thing}? This frees ${sizeWords(bytes)}. ${stay} You can download ${again} again.`;
+  return stops ? `${said} ${REMOVE_STOPS_EVERYTHING}` : said;
+}
+
+/** What a screen reader hears for the question's two buttons. */
+export function removeLabels(what: Removed): { confirm: string; keep: string } {
+  const [thing] = removedWords(what);
+  return { confirm: `Remove ${thing} from this device`, keep: `Keep ${thing}` };
+}

@@ -56,12 +56,23 @@ export function tell(): void {
   if (state().busy !== busy) state().setRuntime({ busy });
 }
 
-/** The keys a kept entry covers. A whole campaign has every scenario's; a deck has its cards'. */
+let byKind: { of: Files; music: string[]; booklets: string[] } | null = null;
+
+/** The keys of the build's music loops, or of its rules booklets and the files a booklet reads. None until the file list loads. The same array for one file list. */
+export function fileKeys(kind: "music" | "booklets"): string[] {
+  if (byKind?.of !== session.files) {
+    const of = session.files;
+    byKind = { of, music: of.extra.filter((file) => file.kind === "music").map((file) => file.key), booklets: of.extra.filter((file) => file.kind === "booklets").map((file) => file.key) };
+  }
+  return byKind[kind];
+}
+
+/** The keys a kept entry covers. A whole campaign has every scenario's; a deck has its cards'; the music and the booklets have every file of their kind. */
 export function entryKeys(entry: Pick<Entry, "id" | "scenarios" | "codes">): string[] {
   const kind = groupKind(entry.id);
   if (kind === "campaign") return keysOfCodes(campaignPictureCodes(groupName(entry.id), entry.scenarios), session.files.has);
   if (kind === "deck") return keysOfCodes(entry.codes ?? [], session.files.has);
-  return [];
+  return kind === null ? [] : fileKeys(kind);
 }
 
 const wholeCampaigns = new Map<string, string[]>();

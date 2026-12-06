@@ -1,5 +1,5 @@
-// The Saves page of Settings on the web and the desktop (docs/brief.md, Screens, Settings): Back up saves and Restore from a backup. A phone's saves are in the system's own backup,
-// so the phone's Settings has no such page. Restore asks in place before it replaces anything (ask-in-place.tsx) and refuses a file with a sentence.
+// The Saves page of Settings on the web and the desktop (docs/brief.md, Screens, Settings): Back up and Restore, and nothing else (the web app's downloads are Storage's, storage-page.tsx).
+// The phone's page is phone-saves.native.tsx. Restore asks in place before it replaces anything (ask-in-place.tsx) and refuses a file with a sentence that says why (backup-file.ts, REFUSALS).
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 
@@ -16,8 +16,8 @@ import { clearRestored, peekRestored, restoredLine } from "./backup-note";
 import { THIS_PLACE } from "./where";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./backup-run";
 
-const BACKUP_LINE = `Saves every campaign, game, deck and run on ${THIS_PLACE} to a file. It is made only when you ask, and it stays where you save it.`;
-const RESTORE_LINE = `Replaces the campaigns, games, decks, runs and settings on ${THIS_PLACE} with the ones in a backup file. A file this version of the app cannot read is refused.`;
+const BACKUP_LINE = "Saves all your campaigns, games, decks and runs to one file. You choose where the file goes.";
+const RESTORE_LINE = `Replaces everything on ${THIS_PLACE}, settings included, with the contents of a backup file.`;
 
 // The web app keeps its saves in memory and copies them to storage (src/screens/data/web/memory-databases.ts), so the restored rows are in storage before the page goes.
 function reloadPage(): void {
@@ -70,23 +70,26 @@ export function BackupGroup() {
 
   return (
     <View testID="app-settings-saves">
-      <SettingChoice title="Back up saves" detail={BACKUP_LINE} testID="app-settings-backup">
-        <View className="-mx-3 items-start">
-          <TextButton label="Back up" tone="accent" testID="app-settings-backup-make" accessibilityHint="Downloads a backup file" disabled={busy} onPress={onBackUp} />
+      <SettingChoice title="Back up" detail={BACKUP_LINE} testID="app-settings-backup">
+        {/* The last backup's time stands beside the button, where the app stores one: the web app's build (browser/prefs.ts). */}
+        <View className="flex-row flex-wrap items-center">
+          <View className="-ml-3">
+            <TextButton label="Make a backup" tone="accent" testID="app-settings-backup-make" accessibilityHint="Downloads a backup file" disabled={busy} onPress={onBackUp} />
+          </View>
+          {webAppBuild() ? <Label testID="app-settings-backup-time">{backupLine(backedUpAt, localTime)}</Label> : null}
         </View>
-        {webAppBuild() ? <Label testID="app-settings-backup-time">{backupLine(backedUpAt, localTime)}</Label> : null}
       </SettingChoice>
-      <SettingChoice title="Restore from a backup" detail={RESTORE_LINE} testID="app-settings-backup-restore-row">
+      <SettingChoice title="Restore" detail={RESTORE_LINE} testID="app-settings-backup-restore-row">
         {picked ? (
           <AskInPlace
             testID="app-settings-backup-ask"
-            sentence={`This replaces every campaign, game, deck, run and setting on ${THIS_PLACE} with the ones in ${picked.name}.`}
+            sentence={`Replace everything on ${THIS_PLACE} with ${picked.name}?`}
             confirm={{ label: "Replace", testID: "app-settings-backup-confirm", accessibilityLabel: `Replace everything on ${THIS_PLACE} with ${picked.name}`, onPress: onRestore }}
             keep={{ testID: "app-settings-backup-keep", accessibilityLabel: `Keep what is on ${THIS_PLACE}`, onPress: () => setPicked(null) }}
           />
         ) : (
           <View className="-mx-3 items-start">
-            <TextButton label="Choose a backup" tone="accent" testID="app-settings-backup-choose" accessibilityHint="Opens your file picker" disabled={busy} onPress={onPick} />
+            <TextButton label="Choose a backup file" tone="accent" testID="app-settings-backup-choose" accessibilityHint="Opens your file picker" disabled={busy} onPress={onPick} />
           </View>
         )}
       </SettingChoice>

@@ -53,7 +53,7 @@ describe("sound effects with a sample pool", () => {
     expect(calls.played).toEqual([]);
   });
 
-  it("plays every tap at the Effects volume, and one for a tap counted twice", () => {
+  it("plays every tap at the Sound effects volume, and one for a tap counted twice", () => {
     tableSettings.getState().update({ soundVolume: 0.4 });
     playSound("ui.tab");
     playSound("ui.tab");

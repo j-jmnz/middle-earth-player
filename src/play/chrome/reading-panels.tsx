@@ -20,13 +20,14 @@ import { logLineSpeech, type LogLine } from "../store/log.ts";
 import { CloseButton, TextButton } from "../../ui/buttons.tsx";
 import { LineMark } from "./table-chrome.tsx";
 import { SettingRows } from "./setting-row.tsx";
-import { PANEL_ROWS, rowsFor } from "./settings-catalog.ts";
+import { panelGroupsFor } from "./settings-catalog.ts";
 import { SETTINGS_PLATFORM } from "./settings-platform.ts";
 import { ELIMINATION_THREAT } from "../readouts/threat-level.ts";
 import type { DialList } from "../readouts/dials.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { capLines, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
+import { SectionHeading } from "../../ui/section-heading.tsx";
 import { Text } from "../../ui/text.tsx";
 import { usePanelFocus } from "./use-panel-focus.ts";
 
@@ -368,7 +369,8 @@ export function ThreatPanel({
 
 /**
  * The table's settings, a night side panel from the menu's Table settings: the settings a player changes during a game (settings-catalog.ts,
- * PANEL_ROWS; user decision, 2026-11-21), the Settings pages' own rows (setting-row.tsx) under a left-aligned title. At the end of the rows,
+ * PANEL_GROUPS), the Settings pages' own rows (setting-row.tsx) in groups with a section heading each, under a left-aligned title. Automatic
+ * Responses shows only while its list has an entry, and a group with no row shows no heading (panelGroupsFor). At the end of the rows,
  * All settings opens Settings (the game is saved); the round ✕ closes the panel. Text and switches only; nothing here sends an intent.
  */
 export function SettingsPanel({
@@ -397,7 +399,12 @@ export function SettingsPanel({
       <PanelClose testID="settings-close" onPress={onClose} paper={false} />
       <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} showsVerticalScrollIndicator persistentScrollbar>
         <View style={{ gap: 4 * s }} testID="settings-rows">
-          <SettingRows rows={rowsFor(PANEL_ROWS, SETTINGS_PLATFORM)} settings={settings} onChange={onChange} always={always} testPrefix="settings" />
+          {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0).map((group) => (
+            <View key={group.id} testID={`settings-group-${group.id}`}>
+              <SectionHeading title={group.title} />
+              <SettingRows rows={group.rows} settings={settings} onChange={onChange} always={always} testPrefix="settings" />
+            </View>
+          ))}
         </View>
         {/* The last item of the scroll content, not a pinned footer: at Extra large on a short phone the rows take the room. */}
         <View className="-ml-3 items-start pt-2">

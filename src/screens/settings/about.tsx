@@ -1,5 +1,5 @@
-// Settings' About page (docs/design-system.md, Settings): the app and card data versions, a later release while one is offered, Check for new
-// versions with Check now, Debug tools, the credits, Privacy policy, Support, and Restore defaults, which asks twice, in place, as Delete does
+// Settings' About page (docs/design-system.md, Settings): the app and card data versions, a later release while one is offered, Check for
+// updates with Check now, Bug report tools, the credits, Privacy policy, Support, and Reset all settings, which asks twice, in place, as Delete does
 // (ask-in-place.tsx). The question is the last thing on the page, so the page's scroll moves fully above the dock while it asks.
 import { useEffect, useState, type ComponentRef, type RefObject } from "react";
 import { ScrollView, View } from "react-native";
@@ -20,6 +20,9 @@ import { openPrivacyPolicy, openReleasePage, openSupport } from "./links";
 
 type Change = Partial<TableSettings>;
 
+// What the offer says under its title, after the release date when GitHub gave one.
+const INSTALL_LINE = "Install it over this version. Your saves are kept.";
+
 /** The later release Check now or the daily check found, or null: the line under About in the category list says it too. */
 export function useShownOffer() {
   // The offer stays here after the ribbon is closed (src/ui/update/offer.ts). Check now's answer shows its offer even with the switch off: the player asked.
@@ -30,7 +33,7 @@ export function useShownOffer() {
 export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSettings; onChange: (change: Change) => void; scrollRef: RefObject<ComponentRef<typeof ScrollView> | null> }) {
   const s = useUiScale();
   const [confirming, setConfirming] = useState(false);
-  // Asking is the last thing on the page: scroll it fully above the dock, where Restore and Keep can be reached.
+  // Asking is the last thing on the page: scroll it fully above the dock, where Reset and Keep can be reached.
   useEffect(() => {
     if (!confirming) return;
     const id = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: false }), 50);
@@ -49,9 +52,9 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
       {offer ? (
         <View testID="app-settings-update" style={{ paddingVertical: 6 * s }}>
           <BodyText>{offerTitle(offer)}</BodyText>
-          <Label>{released ? `${released}. Install it over this one; your saves stay.` : "Install it over this one; your saves stay."}</Label>
+          <Label>{released ? `${released}. ${INSTALL_LINE}` : INSTALL_LINE}</Label>
           <View className="-mx-3 items-start">
-            <TextButton label="Get it" tone="accent" testID="app-settings-update-get" accessibilityLabel={offerLinkLabel(offer)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(offer)} />
+            <TextButton label="Download" tone="accent" testID="app-settings-update-get" accessibilityLabel={offerLinkLabel(offer)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(offer)} />
           </View>
         </View>
       ) : null}
@@ -77,11 +80,11 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
       {confirming ? (
         <AskInPlace
           testID="app-settings-restore-ask"
-          sentence="Put every setting back to its default? Your games, decks and collection are not touched."
+          sentence="Reset every setting? Your games, decks and collection are kept."
           confirm={{
-            label: "Restore",
+            label: "Reset",
             testID: "app-settings-restore-confirm",
-            accessibilityLabel: "Restore every setting to its default",
+            accessibilityLabel: "Reset every setting to its default",
             onPress: () => {
               // The interface size goes back to the one this screen starts at (device-scale.ts): Small on a phone.
               tableSettings.getState().hydrate({ ...restoreDefaults(tableSettings.getState().settings), uiScale: deviceUiScale() });
@@ -92,7 +95,7 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
         />
       ) : (
         <View className="-mx-3 items-start">
-          <TextButton label="Restore defaults" tone="muted" testID="app-settings-restore" onPress={() => setConfirming(true)} />
+          <TextButton label="Reset all settings" tone="muted" testID="app-settings-restore" onPress={() => setConfirming(true)} />
         </View>
       )}
     </View>

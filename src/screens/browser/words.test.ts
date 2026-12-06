@@ -66,7 +66,7 @@ describe("the Android notice", () => {
     expect(ANDROID_SENTENCE).toBe("The Android app plays faster and feels better than the web app.");
     expect(ANDROID_FILE).toBe("It comes as a file, not from the Play Store. Android asks you to allow the install.");
     expect(ANDROID_NO_GAMES).toBe("The Android app does not have the games you play here.");
-    expect(INSTALL_CONTINUE).toBe("To continue them in the app, use Back up saves in Settings here, then Restore in the app.");
+    expect(INSTALL_CONTINUE).toBe("To continue them in the app, use Back up in Settings, Saves here, then Restore in the app.");
   });
 
   it("builds the Settings row from the sheet's sentences", () => {

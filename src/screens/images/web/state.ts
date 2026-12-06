@@ -7,8 +7,8 @@ import { createStore } from "zustand/vanilla";
 export type Mode = "play" | "everything" | "ask";
 
 /**
- * A kept group of pictures. A campaign's entry holds `scenarios` while only some of its scenarios were queued (a briefing opened), and none when the whole campaign was asked for; a deck's entry holds
- * the deck's card `codes`. `on` is false while its download is stopped: what it already holds stays.
+ * A kept group of files. A campaign's entry holds `scenarios` while only some of its scenarios were queued (a briefing opened), and none when the whole campaign was asked for; a deck's entry holds
+ * the deck's card `codes`; the music's and the booklets' (ids "music" and "booklets") hold neither. `on` is false while its download is stopped: what it already holds stays.
  */
 export type Entry = { id: string; on: boolean; scenarios?: readonly string[]; codes?: readonly string[] };
 
@@ -23,7 +23,7 @@ const strings = (value: unknown): string[] | undefined => (Array.isArray(value) 
 function parseEntry(value: unknown): Entry | null {
   if (typeof value !== "object" || value === null) return null;
   const row = value as Record<string, unknown>;
-  if (typeof row.id !== "string" || !/^(campaign|deck):.+/.test(row.id)) return null;
+  if (typeof row.id !== "string" || !/^((campaign|deck):.+|music|booklets)$/.test(row.id)) return null;
   const scenarios = strings(row.scenarios);
   const codes = strings(row.codes);
   return { id: row.id, on: row.on !== false, ...(scenarios ? { scenarios } : {}), ...(codes ? { codes } : {}) };

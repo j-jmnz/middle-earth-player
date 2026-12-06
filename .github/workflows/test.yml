@@ -113,7 +113,8 @@ jobs:
       - run: pnpm desktop smoke
 
   # The Android and iOS bundles of a pull request with desktop work against main's (docs/architecture.md, Screens): each exported with --no-bytecode, and the job fails
-  # unless each pair is byte-identical. The full history gives it the merge base; the script does nothing for a diff with no desktop work. Its own job, like a11y-web, and not
+  # unless each pair is byte-identical. The full history gives it the merge base; the script does nothing for a diff with no desktop work, or
+  # for a branch that changes the phone on purpose and says so in a commit body line `Phone-change: <reason>` (user instruction, 2026-12-06). Its own job, like a11y-web, and not
   # waited on by `test`, which stays as fast.
   phone-bundle:
     if: github.event_name == 'pull_request'

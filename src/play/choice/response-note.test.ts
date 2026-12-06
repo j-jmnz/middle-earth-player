@@ -46,7 +46,7 @@ describe("the lone Response of a window", () => {
     expect(sheet.options.map((item) => item.pay)).toEqual([null]);
     expect(sheet.preselect).toBe(sheet.options[0]?.id);
     const dock = dockFor(sheet, startChoice(sheet), { game, ctx: tab.ctx, legal: legalIntents(game, tab.ctx), names }, { overlay: false, passLegal: false, surface: "table" });
-    // One press uses it; Pass is the quiet answer under it and still arms.
+    // One tap uses it; Pass is the quiet answer under it and still arms.
     expect([dock.primary?.label, dock.primary?.arm, dock.secondary.map((b) => [b.label, b.arm])]).toEqual(["Use", false, [["Pass", true]]]);
   });
 

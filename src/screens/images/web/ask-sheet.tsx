@@ -1,7 +1,7 @@
 // The one question at the web app's first launch (docs/architecture.md, Web app): how the card pictures come. A paper sheet on the stale sheet's frame
 // (docs/design-system.md, Table opens stale): Download as I play is the primary, the other two answers are text buttons, and the scrim answers with the default. It shows once the
 // settings are read, after the Android app notice is answered (browser/android-sheet.tsx), never on the table, and never in an iPhone's or iPad's browser tab (the tab's storage does not move to the Home Screen app, so the app asks once it is installed; until then
-// the default, Download as I play, applies quietly), and Settings (settings/web/pictures-group.tsx) changes the answer.
+// the default, Download as I play, applies quietly), and Settings, Storage (settings/web/storage-page.tsx) changes the answer.
 import { usePathname } from "expo-router";
 import { View } from "react-native";
 import { useStore } from "zustand";

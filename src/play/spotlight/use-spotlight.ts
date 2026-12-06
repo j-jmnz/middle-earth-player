@@ -29,7 +29,7 @@ const CANVAS = Platform.OS !== "web";
 
 /**
  * The motion scale the spotlight plays at: the table's scale (1 Normal, 0.6 Quick), or 0, which plays none, when the player turned the
- * Combat spotlight off in the table settings, when reduced motion is on, or when a screen reader is (the banner carries the attack).
+ * Attack replays off in the table settings, when reduced motion is on, or when a screen reader is (the banner carries the attack).
  */
 export function useSpotlightScale(): number {
   const on = useStore(tableSettings, (state) => state.settings.spotlight);

@@ -10,7 +10,7 @@ export type KeyPrefs = {
   hints: boolean;
   // The first-game question "How often should the table stop?" was answered or closed (play/chrome/web/stops-ask.tsx); it asks once. Kept here since the phone has no such question.
   stopsAsked: boolean;
-  // The table drawn to the window's size, as one centred block (table-fit.ts; Settings, Look).
+  // The table drawn to the window's size, as one centred block (table-fit.ts; Settings, Appearance).
   fit: boolean;
 };
 

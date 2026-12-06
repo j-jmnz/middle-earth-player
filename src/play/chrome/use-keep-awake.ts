@@ -1,4 +1,4 @@
-// Keeps the screen awake while a table is open and the Keep screen awake setting is on (user request, 2026-10-28). Each hold has
+// Keeps the screen awake while a table is open and the Keep screen on setting is on (user request, 2026-10-28). Each hold has
 // its own tag, so a request that settles after its release (a fast off and on) only ever releases its own lock; it is released
 // when the setting turns off and when the table unmounts. A platform without the module (the web) refuses the promise, and
 // that is not an error the player should see.

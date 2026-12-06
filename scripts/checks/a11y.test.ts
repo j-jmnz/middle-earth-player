@@ -16,7 +16,7 @@ const EXCEPTIONS: readonly Exception[] = [
     file: "src/play/canvas/table-canvas.native.tsx",
     rule: "picture-label",
     tag: "Canvas",
-    reason: "The table's Skia canvas is the sighted drawing. With a reader on, or Table as a list on Always, ReaderTable replaces it (reader-table.tsx), so the canvas is never what a reader reaches.",
+    reason: "The table's Skia canvas is the sighted drawing. With a reader on, or Show the table as a list set to On, ReaderTable replaces it (reader-table.tsx), so the canvas is never what a reader reaches.",
   },
 ];
 

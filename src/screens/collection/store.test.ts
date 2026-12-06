@@ -61,7 +61,7 @@ describe("collection in user.db", () => {
     expect(warnings).toHaveLength(1);
   });
 
-  it("is left alone by Restore defaults", () => {
+  it("is left alone by Reset all settings", () => {
     const { user } = openUser();
     const stopCollection = bindCollection(user, () => {});
     const stopSettings = bindTableSettings(user, () => {});

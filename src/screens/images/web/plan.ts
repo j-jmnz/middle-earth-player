@@ -32,10 +32,16 @@ export function scenarioCodes(scenario: ScenarioCards): string[] {
 /** The id of a campaign's group and of a deck's. */
 export const campaignGroup = (campaignId: string): string => `campaign:${campaignId}`;
 export const deckGroup = (deckId: string): string => `deck:${deckId}`;
+/** The two groups of large files that are not card pictures: the music loops, and the rules booklets with the files a booklet reads. Each id is also its kind in the build's list of files (files.ts). */
+export const MUSIC_GROUP = "music";
+export const BOOKLETS_GROUP = "booklets";
 
-export function groupKind(id: string): "campaign" | "deck" | null {
+export type GroupKind = "campaign" | "deck" | "music" | "booklets";
+
+export function groupKind(id: string): GroupKind | null {
   if (id.startsWith("campaign:")) return "campaign";
   if (id.startsWith("deck:")) return "deck";
+  if (id === MUSIC_GROUP || id === BOOKLETS_GROUP) return id;
   return null;
 }
 

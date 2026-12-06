@@ -9,7 +9,7 @@
 //   - the first launch asks how pictures come, once;
 //   - offline, a briefing whose pictures are not on the device draws those cards as text, says how many, and shows no error; online, the queue fills the cache for the scenario with no reload,
 //     and the same card shows its picture offline;
-//   - Remove on the Pictures page deletes pictures and no save;
+//   - Remove on the Storage page deletes pictures and no save;
 //   - a rebuilt worker with one changed shell file shows the update ribbon, and Reload moves the page to the new version;
 //   - a browser inside another app (a Discord user agent) shows "Open in Chrome" and saves nothing; a page served without isolation shows "This browser cannot run the app" and no error;
 //     Safari on an iPhone in a tab shows the install steps before the pictures question, Not now reaches the app, stays gone after a reload, and Settings shows the steps again;

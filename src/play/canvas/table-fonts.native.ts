@@ -1,5 +1,5 @@
 // The faces the table canvas draws with (docs/design-system.md, Type): names and small words in Barlow Semi Condensed, numbers in
-// Marcellus SC (Barlow semibold under the Title face setting's Plain), both embedded; the system face stands in for the moment a font file takes to load. The combat spotlight's faces
+// Marcellus SC (Barlow semibold under the Title font setting's Plain), both embedded; the system face stands in for the moment a font file takes to load. The combat spotlight's faces
 // (`useSpotFonts`) are loaded once by its layer, not once for each attack it plays; they are null while the file loads. Every file and size is loaded
 // once for the app and shared by the canvas, its token layer and the spotlight's layer (table-assets.native.ts).
 // Every size is Medium's times the UI scale (ui-scale.ts, user request, 2026-10-28), which the canvas root passes in.
@@ -22,7 +22,7 @@ const BARLOW_BOLD = require("../../../assets/fonts/BarlowSemiCondensed-Bold.ttf"
  */
 export type SpotFonts = { pill: SkFont | null; count: SkFont | null; word: SkFont | null; result: SkFont | null; matchup: SkFont | null; note: SkFont | null };
 
-/** The title file: Marcellus SC, or Barlow semibold under the Title face setting's Plain (display-prefs.ts). */
+/** The title file: Marcellus SC, or Barlow semibold under the Title font setting's Plain (display-prefs.ts). */
 export const titleFile = (plain: boolean): number => (plain ? BARLOW : MARCELLUS);
 
 /** The spotlight's faces at a UI scale; each is null while its file loads. `plain` draws the numbers and the result word in Barlow semibold. */

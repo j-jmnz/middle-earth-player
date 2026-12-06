@@ -32,7 +32,7 @@ export function MenuButton({ open, onPress }: { open: boolean; onPress: () => vo
 /**
  * The popover and the layer that closes it. Render it last among the table's panels so it sits over them. `top` and `right`
  * place it under the menu button, inside the safe-area insets; `bottom` is the room kept under it. A menu taller than the window
- * between them scrolls inside its frame (a landscape phone with the update offer and Debug tools), so every row stays in reach.
+ * between them scrolls inside its frame (a landscape phone with the update offer and Bug report tools), so every row stays in reach.
  */
 export function TableMenu({ open, nav, without, update, setAside, top, right, bottom, onClose, onSelect }: { open: boolean; nav: MenuNav; without?: readonly MenuItemId[]; update?: string | null; setAside?: number; top: number; right: number; bottom: number; onClose: () => void; onSelect: (id: MenuItemId) => void }) {
   // Focus moves to the first row when the menu opens, so a screen reader starts inside it.

@@ -1,6 +1,6 @@
 // What the page gets from the shell: whether the platform's screen reader (or any assistive technology) is on, and when that changes; and the window's full screen, which
-// the page can read, set and be told of. The page cannot ask a browser the first, and "Follow screen reader" (Settings) turns the table into a list for it
-// (src/ui/web/accessibility.canvaskit.ts reads this object). Settings, Look draws the second as a switch (src/ui/web/full-screen.ts). Nothing else is exposed: no Node, no file,
+// the page can read, set and be told of. The page cannot ask a browser the first, and "Auto" (Settings) turns the table into a list for it
+// (src/ui/web/accessibility.canvaskit.ts reads this object). Settings, Appearance draws the second as a switch (src/ui/web/full-screen.ts). Nothing else is exposed: no Node, no file,
 // no IPC channel. The preload runs sandboxed, so it imports only Electron's renderer modules and ./identity.ts (bundled in).
 import { contextBridge, ipcRenderer } from "electron";
 
