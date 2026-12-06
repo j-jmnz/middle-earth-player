@@ -40,7 +40,13 @@ describe("source origins", () => {
       expect(publisher.name).not.toBe("");
       expect(publisher.licence).not.toBe("");
       expect(publisher.statedBy).toMatch(/\d{4}-\d{2}-\d{2}/);
+      // The credits link the publisher's site and its support page: both are https addresses on the publisher's own host.
+      const [site, support] = [new URL(publisher.site), new URL(publisher.supportUrl)];
+      expect([site.protocol, support.protocol]).toEqual(["https:", "https:"]);
+      expect(support.hostname).toBe(site.hostname);
     }
+    expect(FAN_MADE_PUBLISHERS.alep.site).toBe("https://alongextendedparty.com");
+    expect(FAN_MADE_PUBLISHERS.alep.supportUrl).toBe("https://alongextendedparty.com/support-us/");
     expect(FAN_MADE_PUBLISHERS.alep.licence).toBe("written permission from the publisher for this app, no commercial use");
   });
 
