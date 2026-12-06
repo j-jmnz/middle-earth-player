@@ -143,8 +143,9 @@ describe("pictures", () => {
     const unpictured = new Set([...MEC108_CHANGED, ...MEC109_CHANGED, ...MEC112_CHANGED, ...MEC113_CHANGED, "11084", "51011", "51111", "51211", "51311", "17106", "21073", ...emce]);
     const missing: string[] = [];
     for (const file of readdirSync(path.join(DATA_DIR, "cards")).filter((name) => name.endsWith(".json"))) {
-      for (const card of JSON.parse(readFileSync(path.join(DATA_DIR, "cards", file), "utf8")) as { code: string }[]) {
-        if (!pinned.has(card.code) && !unpictured.has(card.code)) missing.push(card.code);
+      for (const card of JSON.parse(readFileSync(path.join(DATA_DIR, "cards", file), "utf8")) as { code: string; origin?: unknown }[]) {
+        // A fan-made card's picture is the publisher's pin in its own source (printed/fan-made-pins.ts), checked with its ledger in children-of-eorl.test.ts.
+        if (card.origin === undefined && !pinned.has(card.code) && !unpictured.has(card.code)) missing.push(card.code);
       }
     }
     expect(missing, "Run pnpm data sync pictures").toEqual([]);

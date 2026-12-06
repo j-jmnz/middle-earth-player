@@ -23,7 +23,8 @@ describe("data/campaigns/index.json", () => {
     // campaigns played in Campaign Mode, under their RCO boxes, then the cycles: scenarios that are part of no campaign (data/overrides.json, campaigns).
     const locked = index.filter((entry) => !entry.playable).map((entry) => [entry.name, entry.kind, entry.scenarioCount]);
     // The Standalone scenarios cycle is built one scenario at a time and playable from its first (The Massing at Osgiliath): its count is the scenarios built.
-    expect(locked).toEqual([]);
+    // The fan-made Oaths of the Rohirrim cycle (A Long-extended Party's Children of Eorl) has its data built and no engine half: it is listed locked until a scenario of it is in PLAYABLE_SCENARIOS.
+    expect(locked).toEqual([["Oaths of the Rohirrim", "cycle", 3]]);
     // The Shadows of Mirkwood cycle is playable from its first scenario (The Hunt for Gollum), Dwarrowdelf from its first (Into the Pit), The Hobbit from a playable scenario, Against the Shadow from its first (Peril in Pelargir), The Ring-maker from its first (The Fords of Isen), Haradrim from its first (Escape from Umbar), Vengeance of Mordor from its first (The River Running) and the Standalone scenarios cycle from The Massing at Osgiliath; the other cycles are locked.
     expect(index.filter((entry) => entry.playable && entry.kind !== "campaign").map((entry) => entry.id)).toEqual(["shadows-of-mirkwood", "dwarrowdelf", "the-hobbit", "against-the-shadow", "the-ring-maker", "haradrim", "vengeance-of-mordor", "standalone-scenarios"]);
     expect(index.filter((entry) => entry.kind === "cycle").every((entry) => entry.box === null)).toBe(true);
@@ -46,6 +47,7 @@ describe("data/campaigns/index.json", () => {
       "cycle 2016-11-23 haradrim",
       "cycle 2018-06-14 ered-mithrin",
       "cycle 2019-08-02 vengeance-of-mordor",
+      "cycle 2021-03-22 oaths-of-the-rohirrim",
       "saga 2012-08-17 the-hobbit",
       "saga 2013-09-20 fellowship-of-the-ring",
       "saga 2015-04-23 the-two-towers",

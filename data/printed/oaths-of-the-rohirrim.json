@@ -1,0 +1,1566 @@
+{
+  "campaign": "oaths-of-the-rohirrim",
+  "conventions": [
+    "One entry per code and side. Side A is the front, side B the back of a double-sided card; a shadow effect is a line of side A.",
+    "lines are the ability text of the text box in print order, one ability per line: no title, traits, stats, flavor text, or Victory line. Keyword lines (Surge., Hide 2.) stay.",
+    "Icons are written as the words Hall of Beorn uses (Willpower, Attack, Defense, Threat, Lore, Fellowship). Apostrophes are straight.",
+    "A printed typo is written corrected in lines, and the printed wording is kept under misprints.",
+    "inert lists line numbers that need no effect record, with the reason. A line that is only keywords the engine reads is owned by the keyword."
+  ],
+  "entries": [
+    {
+      "code": "300027",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t6a2RjUdAYtIDyi6v0GQH51voahIKMhX&export=download&confirm=t",
+        "sha256": "af9de8480a37c6f4de4e10cc995b91d8dcdf6a690d19ff7592e903a2aeb9da56"
+      },
+      "lines": [
+        "When Revealed: Each player that controls more than 2 allies must discard an ally they control (discard 2 instead if they control more than 5).",
+        "Shadow: Exhaust a character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300028",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1LgI8gOwsAv-iqaDjj2rrV6DhUGDSQO8c&export=download&confirm=t",
+        "sha256": "448a41c4b4caccd205df39de444ca708a58568512f99c2a398c214c3f1dd3db0"
+      },
+      "lines": [
+        "When Revealed: Deal 1 damage to each character with more than 1 remaining hit point. Exhaust each character not damaged this way.",
+        "Shadow: After this attack, deal X damage to the defending character. X is 1 less than the character's remaining hit points."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300029",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ia5m0lGs7iPeK5EQzBZrLT74DO3qgGvT&export=download&confirm=t",
+        "sha256": "c04ed63651161f93f3cc5bbc6952e75d15866612d97da3338b24aff038b22da0"
+      },
+      "lines": [
+        "While attached to a hero, counts as a Condition attachment with the text: \"Forced: After a location is explored, exhaust attached hero.\"",
+        "When Revealed: Attach to a ready hero without a copy of Tired and Hungry. Otherwise, Tired and Hungry gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300030",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1VodZHJDdvgx_BcfVpopcgwEAm6XFbSaG&export=download&confirm=t",
+        "sha256": "5c69b7f5d52fe247aa91e565363836773739c3b15bae8f43d1de97c6d615dea0"
+      },
+      "lines": [
+        "Forced: At the end of the staging step, discard cards from the encounter deck until a treachery card is discarded. Reveal that card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300031",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1-CFxh-CbmYmRm38FnmaSui7LJqSQp4im&export=download&confirm=t",
+        "sha256": "6be82e25e1095c6f143cce05189d42236c93ce8c8f6d13cc182d2000fd508755"
+      },
+      "lines": [
+        "Forced: After Old Farmhouse leaves play as an explored location, discard cards from the encounter deck until a location is discarded. Add that location to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300032",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ncipq8pdzx5mjv1EN4TE2ksrdxEWRpff&export=download&confirm=t",
+        "sha256": "1eb0e65c1fc8256eca211bd2a51694b25fe8cbdb44a76e1da67a0240bf848e4a"
+      },
+      "lines": [
+        "Doomed 1. Immune to player card effects.",
+        "Forced: After Abandoned Mill leaves play as an explored location, discard cards from the encounter deck until an enemy is discarded. Add that enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300047",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UI6uoj0gom0NDD0isvdQH2oIhBj8afsv&export=download&confirm=t",
+        "sha256": "926483c9a500f490d49b76431f1bdb4e4b2e6d4dc84e18b79fb6fef378bad841"
+      },
+      "lines": [
+        "Looter 3. Immune to player card effects. Cannot take more than 5 damage each round.",
+        "Forced: At the end of the round, the engaged player adds the top card of their deck to Brigand Ringleader's loot pile and heals 1 damage from Brigand Ringleader for each different card cost in its loot pile."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300048",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1DwWFAIbMQtWrQkorOl15IWM5E74DAWiu&export=download&confirm=t",
+        "sha256": "8fa7115f0fb9d9a4d9e41a593391de6e04ac85adeb1e1f569a166609d80abd31"
+      },
+      "lines": [
+        "Add 1 to the total Threat in the staging area for each card in Plundered Goods' loot pile.",
+        "Forced: When an enemy leaves play, add 1 card from its loot pile to Plundered Goods' loot pile, then add another card from its loot pile to its owner's hand. Discard the rest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300049",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WUvdS_bNNj-QwNdCh87YXlDBlMmIoXZ3&export=download&confirm=t",
+        "sha256": "c1ef9bc7472594aae4396641461c97a776c9994c00a000a1d25a82bb7fbf601e"
+      },
+      "lines": [
+        "Looter 1.",
+        "Pillaging Swordsman gets +X Attack, where X is the highest printed cost among cards in its loot pile.",
+        "Shadow: Add the top 2 cards of your deck to the attacking enemy's loot pile."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300050",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1kRDdJ31iGhJeSek-6J1oErcaIFnvExN8&export=download&confirm=t",
+        "sha256": "4f8a2d7572d61d931bf69d861f756dee59d35e7a9ca6e01739e4bd8ffe800b00"
+      },
+      "lines": [
+        "Looter 2.",
+        "Forced: After an ally is damaged or destroyed by Grasping Slaver's attack, add that ally to Grasping Slaver's loot pile.",
+        "Forced: After Grasping Slaver attacks, deal X damage among characters you control. X is the number of ally cards in Grasping Slaver's loot pile."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300051",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Dw0W45ziT6znfqudi3kmJAI4VGE4jxVT&export=download&confirm=t",
+        "sha256": "d6ed5ee473bd690f615420ad1d1d14f6a72624aa5382ccd802edf283c7c4faae"
+      },
+      "lines": [
+        "Looter 2. Archery X.",
+        "X is the number of different player card types in Vengeful Bowman's loot pile.",
+        "Shadow: If this attack deals damage, add the top card of your deck to attacking enemy's loot pile."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300052",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1w3bn8lDkXQ8NRn210Nkt9kb3EHKyyGMU&export=download&confirm=t",
+        "sha256": "27e8f675b05ff2e2eb2287e23c66aed00ad5ff051ebb0b208af4c006609bde9e"
+      },
+      "lines": [
+        "Looter 0. Surge.",
+        "Forced: When Sneaky Thief would take any amount of damage, if it has any cards in its loot pile, discard each of those cards instead.",
+        "Shadow: If this attack destroys a character, attacking enemy makes an additional attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300053",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12C0IyTRUbTHED-zmeDD44ekRE5oN0R5N&export=download&confirm=t",
+        "sha256": "0c998f1c6b87fe7ccf15b4ffa0bedd8afbd7497d896292701c8adfd84193f1f4"
+      },
+      "lines": [
+        "Travel: Each player must choose an enemy and add the top card of their deck to that enemy's loot pile.",
+        "Shadow: Raise your threat by 1 for each card in the attacking enemy's loot pile."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300054",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ugXadS-936m5fIB3e4HTLFenbJONhtXk&export=download&confirm=t",
+        "sha256": "2134f5912b42252a4e64621c23c84d94b57ed5457d21b5abbc133924c74dfee5"
+      },
+      "lines": [
+        "Travel: Shuffle the encounter discard pile into the encounter deck and discard cards until an enemy is discarded. Put that enemy into play engaged with the first player.",
+        "Shadow: Attacking enemy gets +X Attack, where X is the number of different spheres among cards in its loot pile."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300055",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UMN98OnB4DtAItNQweOEbBk2ktaVsj7j&export=download&confirm=t",
+        "sha256": "c72ebd49ec98a80e07d2dd65b90fd87599cf29b67561cbdfeee1bb93bdcefdc7"
+      },
+      "lines": [
+        "Travel: Return an enemy engaged with a player to the staging area.",
+        "Shadow: If attacking enemy is non-unique, return it to the staging area after this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300056",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1OWJ6dvDrnPTWgs2wo0jPAWgyzMOqYwPs&export=download&confirm=t",
+        "sha256": "bb3396dc51746b4c8c620da5c57b58e74f116e7b31fcdc9cc092d4dd0548332c"
+      },
+      "lines": [
+        "When Revealed: Return the engaged enemy with the highest engagement cost to the staging area. If no enemy was returned to the staging area this way, Chaos in the Hills gains surge.",
+        "Shadow: After this attack, attacking enemy engages the next player, then makes an immediate attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300057",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1EzeOB6zWtOe4G5zuuEpOiQWvib4ETDEy&export=download&confirm=t",
+        "sha256": "3de0f8dadd9ca2a6eb86230760adc8483208c5660dd1ad9f4a87e0267eea500e"
+      },
+      "lines": [
+        "While attached to an enemy, counts as a Condition attachment with the text: \"Attached enemy gets +1 Threat and +1 Attack for each attachment in its loot pile.\"",
+        "When Revealed: Attach to the enemy in play with the highest engagement cost. Then, each player adds an Item attachment they control to that enemy's loot pile, if able. If there are no enemies in play, Looted Weapons gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300058",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1WPmr38MhZxMvQb7cNT-Tfn8SJM1_AJmi&export=download&confirm=t",
+        "sha256": "4efa351751dee6e64b5e85abd62b939e45ff0e74190bf0cd6c7457dfa1cf1347"
+      },
+      "lines": [
+        "Surge.",
+        "Each enemy gets +1 Defense for each attachment in its loot pile.",
+        "Forced: After resolving the looter keyword on an enemy, if there are no attachments in that enemy's loot pile, it makes an immediate attack against the engaged player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300086",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1IrxicnnTWdxtlTD8lSufhsO15g9BX8Hh&export=download&confirm=t",
+        "sha256": "6a3c68def0dfc4c1c7c36d16a54291abd8a294260cd4e8861829d76a40b0049e"
+      },
+      "lines": [
+        "Setup: Set Brigand Ringleader aside, out of play. Add Plundered Goods to the staging area. Each player searches the encounter deck for a different enemy and adds it to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300086",
+      "side": "B",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1bL6IQDH-Ubowcer0sZBv3PPi_zKeb9zA&export=download&confirm=t",
+        "sha256": "4cde276ff5b3a61e64124c67f81ad39e48b48b4feac67aaa0ae3d3c50deae272"
+      },
+      "lines": [
+        "Forced: After an enemy is destroyed, place 1 resource token here.",
+        "Encounter Action: Remove 5 progress from this stage to choose a card in a loot pile and discard it. Limit once per round per player.",
+        "The players cannot advance unless there are X resource tokens on this stage, where X is equal to 1, plus 2 Per Player (2 per player)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300087",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1_5aP0JGWcH_c0XiESDl0zfZcCIk6fGSp&export=download&confirm=t",
+        "sha256": "59316662aacf0c737277bec77849d11d96bc895967eead4d1923edcb8c7e50ee"
+      },
+      "lines": [
+        "When Revealed: End the current phase. Add Brigand Ringleader to the staging area. Each player not engaged with an enemy searches the encounter deck and discard pile for an enemy to put into play and engages it. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300087",
+      "side": "B",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RQ8oSZ1zBVh78asuWiK6epl7ZoUf-HEq&export=download&confirm=t",
+        "sha256": "834fef825aa8234c7121b883ed915d03142458907e08ba5b4281cd1146b716f1"
+      },
+      "lines": [
+        "Forced: After an enemy enters play, it makes engagement checks.",
+        "Planning Action: Remove 5 progress from this stage to choose a card in a loot pile. The owner of that card may either discard it or play it for no cost. Limit four times per round for the group.",
+        "When Brigand Ringleader is defeated, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300033",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UFM_H2OG6JAVVF0OSbmDufsVCuBvZnCd&export=download&confirm=t",
+        "sha256": "1058088fd581f14fffe277f3562757812032f7f039cc0847bcbecc9e88c650b6"
+      },
+      "lines": [
+        "Forced: After Dunland Chieftain engages you, discard 1 random card from your hand. Then, discard each other copy of that card that is in your hand or under your control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300034",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13mhd37ThyW5n0lqVA-v3h6LfRrHwX3F-&export=download&confirm=t",
+        "sha256": "21ab12ea0a495e1dd812b43682a63e7f77b0ac9297c0f9e033faa43c5dd18ac4"
+      },
+      "lines": [
+        "Forced: At the beginning of the encounter phase, choose a random player. Wild Ravager engages that player.",
+        "Shadow: Attacking enemy cannot take damage until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300035",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1mQIndvwOY6_CkHAZcz8oLO6uYorikCR5&export=download&confirm=t",
+        "sha256": "9315633b2337ea98dcc06e3270b60668b4d940191244bc4dfe3e297bd65d05c1"
+      },
+      "lines": [
+        "Forced: After Dunlending Berserker engages you, deal 1 damage to a hero you control and 1 damage to a non-unique enemy engaged with you."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300036",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ysAnoeW9rbgmJ0XbemZ9c6NkolpcLf4S&export=download&confirm=t",
+        "sha256": "551afa9040db61c6128d822b199e97c70a45693fed88e4f325cffa4e7b709b40"
+      },
+      "lines": [
+        "Archery 2.",
+        "Forced: After Hillman Scout engages you, exhaust the ready ally you control with the highest printed cost.",
+        "Shadow: Exhaust a character you control with 3 or more Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300037",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1LytdjjMJy69iM02yewAdeWAIARHo0tgU&export=download&confirm=t",
+        "sha256": "5e4bbc9e6a28f4b53c659afa77a3b12a767e2fb0ade7c5288cd60af49eb1fe84"
+      },
+      "lines": [
+        "Surge.",
+        "When Revealed: The next enemy engaged this round cannot take damage until the end of the round and returns to the staging area after it attacks this round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300038",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1CJV1zI7TKiRFQiyPEiZjxD98bswJGYPs&export=download&confirm=t",
+        "sha256": "c34118f06762ef3c0a16ab7abc7e2d4c91071895c23d05da30f65a9e0fed0bf7"
+      },
+      "lines": [
+        "Surge.",
+        "Each Dunland enemy gains: \"Forced: After this enemy engages you, discard a resource from a hero you control.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300039",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1OmZlwqok-XWAjtxDrz0drwaRmcOyr7Dr&export=download&confirm=t",
+        "sha256": "6309cb9ec32a0e8dc54f6bbd232d92aef2b652d315a218076df9599c0abb05de"
+      },
+      "lines": [
+        "Forced: When Recreant Rider enters the staging area, it makes an immediate attack against the first player.",
+        "Shadow: Return attacking enemy to the staging area after this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300040",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12BQcCLNqEVzeHiCVtSmgzOwEaVNGmoFf&export=download&confirm=t",
+        "sha256": "a690b6787dc39491660cdff2e9732d20e1c8972b736f3fe1c200fc14374f0c15"
+      },
+      "lines": [
+        "Forced: At the end of the combat phase, if Deadly Defector is in the staging area, it makes an immediate attack against the last player.",
+        "Shadow: If attacking enemy is in the staging area, it makes an additional attack against you after this one."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300059",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Jr9rCmqNB-22nimPY31S3oNyx_cvDuiW&export=download&confirm=t",
+        "sha256": "8ebedf45c0cd66a6ee749b4b9f985a7bc6857a1a618f031ed856059af6a02eea"
+      },
+      "lines": [
+        "Forced: At the end of the combat phase, deal 1 damage to Erelas Beacon for each enemy in the staging area.",
+        "Erelas Beacon has X hit points, where X is equal to 2, plus 3 Per Player. If Erelas Beacon has no hit points remaining, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300060",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1yReQ7Y9IP-pukT8CUIZjO2_-PXySgZV0&export=download&confirm=t",
+        "sha256": "69078854ffed2c90c21a700d010de1f395dff708b4a7734953deec6fddfe8c12"
+      },
+      "lines": [
+        "Sentinel.",
+        "Action: The players as a group may spend 2 resources to ready Host of Rohan. (Limit once per phase.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300061",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1iWc7ZBMQtDJmKAQqz5ASDAjsCINfiLa6&export=download&confirm=t",
+        "sha256": "22e61f18ea1642a7ba27c1057ce60f08d9726cc8ca61c919af1aa80914a4bf3c"
+      },
+      "lines": [
+        "Forced: After Enraged Dunlending engages you, deal 1 damage to Erelas Beacon.",
+        "Shadow: Any damage dealt to the defending character by this attack is instead dealt to Erelas Beacon."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300062",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1-Fkwr29rU7K3w7ujDoharTRiyaQPYGYW&export=download&confirm=t",
+        "sha256": "9dd86796461a6c169fd4d8286c1440c6b937279f672aa254b368f5b59019fcb4"
+      },
+      "lines": [
+        "While the players control the beacon, Bald Hill gets +3 Threat.",
+        "Travel: If the players control the beacon, deal 2 damage to Erelas Beacon."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300063",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13aGyX7kQ3UNgYhiYTt0LIj2oY1fn3u2e&export=download&confirm=t",
+        "sha256": "985fced08830e542bb3da2578200aa475e331c66a2ce794f78e2f83decc477c5"
+      },
+      "lines": [
+        "While Wooden Barricade is in the staging area, it gains: \"Forced: At the end of the combat phase, deal 1 damage to Erelas Beacon and place 1 progress on Wooden Barricade.\"",
+        "Shadow: Either discard 2 attachments you control or deal 1 damage to Erelas Beacon."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300064",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Dk2kV-0IUNFxVy1Qrn0mc73t3dnq1f4I&export=download&confirm=t",
+        "sha256": "89a16dd7a3473a039d51ac9f33002871feb99a1a2b9fd516d8b51daa5240b4bb"
+      },
+      "lines": [
+        "After an encounter card effect is canceled, deal 1 damage to Erelas Beacon.",
+        "Travel: The first player must discard all event cards from their hand.",
+        "Shadow: Either discard all resources from each hero you control or deal 1 damage to Erelas Beacon."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300065",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1v2_sJjhtcVQpuxMVc946GOvYg8xl_98c&export=download&confirm=t",
+        "sha256": "481f8dc85c84b12eb872457db8a2d0fa44bc15ac0e40be92abf190b19492e22c"
+      },
+      "lines": [
+        "Archery 1.",
+        "Forced: After Surrounding Grassland leaves play as an explored location, if there are no copies of Surrounding Grassland in the staging area, return this location to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300066",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1S8NRO1Gf-vH5Fzd8aYp_Vkzg5xRpsfb7&export=download&confirm=t",
+        "sha256": "38959e915609e9c0fca6915482bef74d90da0a9124f1f3077be5edc08ae1378f"
+      },
+      "lines": [
+        "Each player cannot declare more than 1 attack and cannot declare more than 1 attacker each phase.",
+        "While Narrow Stair is the active location, each player cannot defend more than 1 attack each phase (other attacks are undefended).",
+        "Shadow: Either attacking enemy gets +3 Attack or deal 1 damage to Erelas Beacon."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300067",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1PL4vcQ7cMt9LsIStgciHu3tdT-msue8C&export=download&confirm=t",
+        "sha256": "373a347d3489f59218c7fc2b93bbf6e3b1adefc5221021872e699751eb6dad53"
+      },
+      "lines": [
+        "When Revealed: Each player must choose: either deal 1 damage to 4 different characters you control or deal 1 damage to Erelas Beacon.",
+        "Shadow: After this attack, either discard the defending character or deal 1 damage to Erelas Beacon."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300068",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=16Aub01ZCztpKZwFnxbrr_HA8ysRKufeW&export=download&confirm=t",
+        "sha256": "0ec7645c10aa5a0db5463efc88eeff18f36a0ce6425d431bb50a67cd4dabaf49"
+      },
+      "lines": [
+        "Surge. Doomed 1.",
+        "When Revealed: If the players control the beacon, either deal 2 damage to Erelas Beacon or reveal an encounter card.",
+        "Shadow: Either the attacking enemy makes an additional attack or deal 1 damage to Erelas Beacon."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300069",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1dGeMP2LSJ-Eykdxt6hrN7cjuI2jSMZKg&export=download&confirm=t",
+        "sha256": "ad667acf2c3867f3a6bcd3dfdc25e6291c3c406dbe529471844b35902b8325a5"
+      },
+      "lines": [
+        "When Revealed: The first player chooses an enemy engaged with a player and returns it to the staging area. If no enemy was returned to the staging area this way, either deal 1 damage to Erelas Beacon or Assault Upon Erelas gains surge.",
+        "Shadow: Either raise your threat by 4 or deal 1 damage to Erelas Beacon."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300070",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1iw5P5_9nk4Cp1MiUC825xJDar50IVe0p&export=download&confirm=t",
+        "sha256": "85920742a160060a5fadc2f56dab4c17695b475cab071eac5efd3198235716b3"
+      },
+      "lines": [
+        "The Dunlendings control the beacon. Enemies in the staging area cannot be optionally engaged or take damage.",
+        "Cannot have more than X progress, where X is equal to 2, plus 1 Per Player. If Reclaim the Beacon has X progress on it, flip it over (keeping all progress)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300070",
+      "side": "B",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RkgEQbOrGntOTrkDeZ20-8Um71iCiBxw&export=download&confirm=t",
+        "sha256": "af91c9e143a23135bcf92888267731c7d7b4bb77c6a7dfbb257cc53b48c2602a"
+      },
+      "lines": [
+        "The players control the beacon. Shadow cards are immune to player card effects.",
+        "Cannot have more than X progress, where X is equal to 2, plus 1 Per Player.",
+        "Response: Remove any amount of progress from Defend the Beacon to cancel an equal amount of damage just dealt to Erelas Beacon. Then, if Defend the Beacon has 0 progress, flip it over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300088",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=14kF44V2wr5SN6D9n6zG37SAY3Oho_Iu6&export=download&confirm=t",
+        "sha256": "45a277db4f7ce3d8f8cc0d6c78b9a843e537e1d8536a359dbdce07683db6d6ab"
+      },
+      "lines": [
+        "Setup: Set Host of Rohan aside, out of play. Add Erelas Beacon and 1 Per Player Enraged Dunlending to the staging area. Add the double-sided side quest to the staging area, Reclaim the Beacon side faceup. Search the encounter deck for 1 copy of Surrounding Grassland and make it the active location. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300088",
+      "side": "B",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1dmy4nKW5k-2VnXG7Bywqppe7ohirwEsu&export=download&confirm=t",
+        "sha256": "c9a50d7724f706602488e802f2e525548107180bc469ee36184bd90e27801cd1"
+      },
+      "lines": [
+        "Forced: After placing any amount of progress on this stage, each player must choose: either exhaust a character you control or deal 1 damage to Erelas Beacon.",
+        "This stage cannot be defeated while the Dunlendings control the beacon."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300089",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12WLpEPj3LdSwLaIHnVwEYLjMhO3MmXzg&export=download&confirm=t",
+        "sha256": "1bf757d69fb894d6770e769994f453a36a6792d477cc17be25fd664ea7cf2baa"
+      },
+      "lines": [
+        "When Revealed: Place progress on Defend the Beacon (bypassing the active location) until it has X progress on it, where X is equal to 2, plus 1 Per Player. Shuffle the encounter discard pile into the encounter deck. Each player discards cards from the top of the encounter deck until an enemy is discarded and adds that enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300089",
+      "side": "B",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1x4_ALt3DxZYgAI1CBmQjvJ_3vD_WicqN&export=download&confirm=t",
+        "sha256": "f04d2f10e63cfb1aae29a549bb67c11a8c9ba9eadf1eb7800c2c68852daf04d3"
+      },
+      "lines": [
+        "Time 3.",
+        "Forced: At the end of the round, deal 1 damage to Erelas Beacon (2 damage instead if there are 3 or more players in the game). Then, if there are no time counters on this stage, immediately advance to stage 3A.",
+        "Forced: After Defend the Beacon is chosen as the current quest, reveal an encounter card.",
+        "If the Dunlendings control the beacon, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300090",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1L2umf1qqLjBHgbNUpCTbEdZpic6NKFzM&export=download&confirm=t",
+        "sha256": "b8fa9a88b91c33f226207d933baf1ed493f0719472cc242c190d6c2cd5effad7"
+      },
+      "lines": [
+        "When Revealed: Remove all progress from Defend the Beacon and flip it over. Put Host of Rohan into play under the first player's control. Shuffle the encounter discard pile into the encounter deck. Each player discards cards from the encounter deck until an enemy is discarded and adds that enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300090",
+      "side": "B",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1w76iG2mCKeiCMHMQ5Skzr8Ef7ROIUpRl&export=download&confirm=t",
+        "sha256": "6c803d26840a6143216804fa8ee6853389682e2fa7b62f757b0e6e028e352260"
+      },
+      "lines": [
+        "Add 2 to the total Threat in the staging area for each damage on Erelas Beacon.",
+        "Forced: At the beginning of the combat phase, each engaged enemy makes an immediate attack.",
+        "Forced: After a character leaves play, deal 1 damage to Erelas Beacon.",
+        "At the end of the round, if the Dunlendings control the beacon, the players lose the game, and if the players control the beacon, they win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300021",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ElTXM2_Z5c_4AAkk2fw410tJ0WbmR14v&export=download&confirm=t",
+        "sha256": "89ce62c47ab90719cc0c93908ec8328a76b0f27cc6cdc451b4da1c6041788cd3"
+      },
+      "lines": [
+        "Doomed 1. Vast.",
+        "Forced: At the end of the travel phase, if there is no vast active location, each player deals 1 damage to a character they control.",
+        "Shadow: If the active location is vast, deal 1 damage to the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300022",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1cCdX2zJ2vL6zTndCfHZNUu1wlmGTswE1&export=download&confirm=t",
+        "sha256": "5ef8fdb3d6a1888ac11aa64918f934343d1f2e51d4b0d2f65de1e5a33e6f0553"
+      },
+      "lines": [
+        "Vast.",
+        "Forced: At the end of the travel phase, if there is no vast active location, each player exhausts an ally they control.",
+        "Shadow: If the active location is vast, the attacking enemy makes an additional attack after this one."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300023",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qlHwxk9PrjTl64meWwhHLdPaIKNQ_0xq&export=download&confirm=t",
+        "sha256": "060e1962f619f533a75c1c53a44e84acda33a7c7ae08552262a74b2b4bec24a4"
+      },
+      "lines": [
+        "Vast.",
+        "Forced: At the end of the travel phase, if there is no vast active location, each player chooses and discards 1 card from their hand.",
+        "Shadow: If the active location is vast, discard 1 attachment from the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300024",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1jfuiggrS2nqsEgMJVm00GVzjZZhLIGwJ&export=download&confirm=t",
+        "sha256": "52a0f37698aaadaf9c76faf1dc1537266beae9cb9b8349ed5e433cf6dee4e944"
+      },
+      "lines": [
+        "Vast.",
+        "Forced: At the end of the travel phase, if there is no vast active location, each player raises their threat by 1.",
+        "Shadow: If the active location is vast, raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300025",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1h2oIEQn3VabLWU1nRtXTA2sIhxDPH7wt&export=download&confirm=t",
+        "sha256": "fad5893c5c18ed0da422b6eb520b0ac84c3955006487879bac7322a3cf6220e3"
+      },
+      "lines": [
+        "When Revealed: Exhaust all restricted attachments the players control. If no restricted attachments were exhausted this way, Ride Through the Night gains surge.",
+        "Shadow: If the active location is vast, the defending character cannot ready until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300026",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1gzvqvXSkiL0pO8PKXnJ3hX08bR11UJ5u&export=download&confirm=t",
+        "sha256": "0180a3188793f73527062fe885e9a461ce29173d973fcad695943b41cdcde871"
+      },
+      "lines": [
+        "Vast locations get +3 quest points and are immune to player card effects.",
+        "Forced: At the beginning of the travel phase, if there are no vast locations in the staging area, discard cards from the top of the encounter deck until a vast location is discarded and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300041",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ja2rBGlkN9kj7iZrspPbek8PJC7qnOAQ&export=download&confirm=t",
+        "sha256": "61bb3558faa45b79534f5e9c88e34ff73fbb659d524280d53db89045f4e46cd7"
+      },
+      "lines": [
+        "Orc Battalion cannot take combat damage while being attacked by fewer than 3 characters.",
+        "Forced: After a character is declared as an attacker against Orc Battalion, deal 1 damage to that character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300042",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wDMK8puylaFx0qoxOAx-P8R9G0rVSlB4&export=download&confirm=t",
+        "sha256": "cb4e21d59cceb5a93b3e8bafa86e59a513a6c61ee3c4a608c58851814adc2cce"
+      },
+      "lines": [
+        "Doomed 1.",
+        "Forced: When Servant of the Eye attacks you, raise your threat by 1.",
+        "Shadow: Raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300043",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1JdMOuWujcMLm7Iyy7MUTTghwNtvbbK2C&export=download&confirm=t",
+        "sha256": "9690ea2df90370440c159a28aa7ba3f1894d884c907bd45b674c8c9c2a82141e"
+      },
+      "lines": [
+        "Forced: At the beginning of the combat phase, either raise each player's threat by 1 or deal 4 damage among characters in play.",
+        "Shadow: Deal 2 damage among characters you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300044",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=16taJxq0mOAaNgAabInyc74gSFyJftacZ&export=download&confirm=t",
+        "sha256": "150173edf1e3420b21c5467111ff50cd243db7658072bedfe7087334cfd4a333"
+      },
+      "lines": [
+        "Forced: When Orcish Horse-butcher deals damage to a character, either discard an attachment from that character or raise the engaged player's threat by 1.",
+        "Shadow: Either discard an attachment you control or raise your threat by 3."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300045",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1cW8KjZhcIzlTwn1zGp1ZMIcou9N2oWdq&export=download&confirm=t",
+        "sha256": "b9ae5b3d5da8cd5c65bdcbd0a557da29b595075f395fe530e985503cb6329bad"
+      },
+      "lines": [
+        "Surge.",
+        "While attached to an enemy, counts as a Condition attachment with the text: \"Forced: At the end of the round, each player raises their threat by 1 for each Orc enemy in play.\"",
+        "When Revealed: Attach to the non-unique Orc enemy with the highest engagement cost."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300046",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1E1iGPpxPVY7MrSpH5Ul4-Csskm4GgF96&export=download&confirm=t",
+        "sha256": "529d3834bbef99e91ff1d19bd51fba60e84b77f01b58ef86bdb3d8616fc19b57"
+      },
+      "lines": [
+        "When Revealed: Each player not engaged with an enemy must search the encounter deck and discard pile for an enemy and put it into play engaged with them. Shuffle the encounter deck.",
+        "Each shadow card with no shadow effect gains: \"Shadow: Raise your threat by 1.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300071",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ecxxtI5_84uUh0sYpBDdLzJAoSwkhr2O&export=download&confirm=t",
+        "sha256": "3e262f8a5c5e000be6247e86ba9636479ebf449a4c5ba69778cf33cb90d6ef04"
+      },
+      "lines": [
+        "Mount objectives cannot be discarded or leave play. If a Mount objective is not attached, a player must claim it and attach it to a hero they control.",
+        "Forced: At the end of the round, add 1 progress to the main quest for each Mount objective the players control. Then, raise each player's threat by 1 for each Mount objective in play the players do not control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300072",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=17jmBsh_vhEUfVBoxLhf-sAN148xf2rgE&export=download&confirm=t",
+        "sha256": "4960107f186f3d75f5faea2bbc6a59002d43d49985341a6cf4110a84f1592aeb"
+      },
+      "lines": [
+        "Guarded (enemy). Restricted.",
+        "The enemy guarding Flinthoof gets +1 Attack.",
+        "Attached hero gets +1 Attack.",
+        "Combat Action: Exhaust Flinthoof to deal 1 damage to an enemy in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300073",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wllrgKO3NLSnZzslwtMj--Oakp_OBQv7&export=download&confirm=t",
+        "sha256": "aedcf2e14fdcb6d8cef089a866b6c73c79ed393b7395e4d361711aaee3422301"
+      },
+      "lines": [
+        "Guarded (location). Restricted.",
+        "The location or enemy guarding Brightmane gets +1 Threat.",
+        "Attached hero gets +1 Willpower.",
+        "Quest Action: Exhaust Brightmane to look at the top card of the encounter deck. If it is a location, you may discard it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300074",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11Xi63SyMiUegmsqGByg66ncUoIQaIgiJ&export=download&confirm=t",
+        "sha256": "6a85939327240dbeadcdb77698e43f18b3c4ab5ca23a38386c4635806cf9938d"
+      },
+      "lines": [
+        "Guarded (enemy). Restricted.",
+        "Forced: When the enemy guarding Felaróf attacks, deal it 2 additional shadow cards.",
+        "Combat Action: Exhaust Felaróf to discard a facedown shadow card from play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300075",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1IkgXUtPxAqZg1cM1DwydGsUeAAZbzuJ9&export=download&confirm=t",
+        "sha256": "8fd8bf49c17b6f4085d01bb43479905a21c618b803a47a679e167b90ba9b2645"
+      },
+      "lines": [
+        "Immune to player card effects. Thruk engages the first player.",
+        "Forced: At the beginning of the combat phase, if Thruk is not guarding an objective, he makes an immediate attack against the engaged player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300076",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1NMhXpXVtr0TRb9WBexDW5ivqOBSXS-Vz&export=download&confirm=t",
+        "sha256": "d2df8160eeb126db4d6efc351db3084efda48516c37eb4942f76036e8512564c"
+      },
+      "lines": [
+        "Archery X. X is equal to 2, plus 1 for each Mount objective the players control.",
+        "Shadow: If you control a Mount objective, either attach it to the attacking enemy as a guarded objective or discard the defending character after this attack resolves."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300077",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1V7jWs0MCQfhmGcmWnUKRohwRXa9cv3d-&export=download&confirm=t",
+        "sha256": "cc10bb235dbf977abc047b445a196dd080120ee157d8e1582f33b25efe910bad"
+      },
+      "lines": [
+        "Forced: When Rein-ripper attacks, deal it two additional shadow cards. You may attach a Mount objective you control to Rein-ripper as a guarded objective to cancel this effect.",
+        "Shadow: Attacking enemy gets +1 Attack for each Mount objective the players control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300078",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1C6KxV8rnR9bWXyofrKr5Ec3AnGJOIC9i&export=download&confirm=t",
+        "sha256": "5663968567f1737a9b848959bc144a49bdc168a2a455f3e8174c747c6dd346d0"
+      },
+      "lines": [
+        "Surge.",
+        "When Revealed: Bridle-biter engages the player who controls the most Mount objectives.",
+        "Shadow: Put Bridle-biter into play engaged with you and deal it a shadow card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300079",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tw3o_e15oRfF3_u1JLFNMy2j-NGkSPL8&export=download&confirm=t",
+        "sha256": "4675b3ef1157163c26a3db614a14391cabbb0895a0dd3001a3fbde527e5c6391"
+      },
+      "lines": [
+        "While Pommel-pouncer is in the staging area without a Mount objective attached, it gains: \"Forced: When a player would gain control of a Mount objective, attach that Mount objective to Pommel-pouncer as a guarded objective instead.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300080",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1fv2l-n90o56f40SuRonWDFL_kzi2j5Z5&export=download&confirm=t",
+        "sha256": "23ff669fe06a4d87f7e9eef57a7a79818e2f73171e286b5cb1e73ccd7ac0fae0"
+      },
+      "lines": [
+        "X is equal to 2, plus 2 for each Mount objective the players control.",
+        "Forced: After a player loses control of a Mount objective, raise their threat by 1.",
+        "Shadow: Raise your threat by 1 for each Mount objective you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300081",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1hDqIfjGnZN22IG8hNFboBFO7csULASVn&export=download&confirm=t",
+        "sha256": "1f1b01ec9fb9a272c9807ed1091ce5c80a147053339ad5f6530cab728f9b3a44"
+      },
+      "lines": [
+        "When faced with the option to travel, the players must travel to a non-vast location.",
+        "Forced: After Horse Thieves' Hovel leaves play as an explored location, if there are fewer than 1 Per Player enemies in play, discard cards from the top of the encounter deck until an enemy is discarded. Add that enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300082",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ytfsc86Foe-6hsRwq2d3pVaA3g152Mtw&export=download&confirm=t",
+        "sha256": "430ac5c22790ec8e5ec23d4b06385fe80a487cbf2076e83ef7b9c6fde236e3fc"
+      },
+      "lines": [
+        "When faced with the option to travel, the players must travel to a non-vast location.",
+        "Forced: After Horse Lord's Lodge leaves play as an explored location, if there are fewer than 1 Per Player locations in play, discard cards from the top of the encounter deck until a location is discarded. Add that location to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300083",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1mKcWtWz9fNnEi15ckBIO5gBO9vJXyspB&export=download&confirm=t",
+        "sha256": "8c863a5536546b3b3d8e76db0a48af3e3c15ad991b80ad12b2d8052f01802c97"
+      },
+      "lines": [
+        "When Revealed: Each player who controls a Mount objective chooses: either reveal an encounter card, or choose the enemy with the highest engagement cost without an attachment and attach a Mount objective you control to that enemy as a guarded objective. If no player controls a Mount objective, Thirst for Horse Blood gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300084",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1PsTuJ2bnFoXDL8EQXKsgygM51P--n0RF&export=download&confirm=t",
+        "sha256": "1657a328971c80a42d9a6a703f74715d10a16965cd8765bb2620a3d598a0e1b0"
+      },
+      "lines": [
+        "When Revealed: Each player who controls more than 2 attachments must discard 1 attachment they control, if able (discard 2 attachments instead, if able, if they control more than 5 attachments). If no attachments were discarded this way, Overburdened gains surge.",
+        "Shadow: Discard 1 random card from your hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300091",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1cLteyzqjumMMCOGLxG9JDyKmxVS9EMqa&export=download&confirm=t",
+        "sha256": "6a541c764e015b26ae90473a16aa6f1b3ead8cafedf89f7d18c55c11bd9b6087"
+      },
+      "lines": [
+        "Setup: Add Stolen Steeds to the staging area. Set Thruk, the Mount objectives, and the 8 enemies from the Orc-host encounter set aside, out of play. Shuffle the encounter deck. The first player reveals Flinthoof and Brightmane and adds them to the staging area. Then, each other player discards cards from the encounter deck until a location or enemy is discarded and adds it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300091",
+      "side": "B",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=12-jfxDuopnxMKhxx5bxCpiiUl54MFydm&export=download&confirm=t",
+        "sha256": "3943c0a7c223f1d07cfd6e36024fa6f523a05c13d366aa7a7d26062adb65b5ec"
+      },
+      "lines": [
+        "This stage cannot be defeated unless the players control 2 Mount objectives."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300092",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1nqZU0Qqf-HHE9_lq5yx6k5Jw4dsKanaF&export=download&confirm=t",
+        "sha256": "cd95a4546ac0b091211cf4fee2a4d4dca0907eb54c89975b7a56e35b2955d11d"
+      },
+      "lines": [
+        "When Revealed: If it is the combat phase, end the phase. Shuffle the encounter discard pile into the encounter deck. The first player adds Thruk to the staging area, guarding Felaróf. Each other player discards cards from the encounter deck until an enemy is discarded and puts that enemy into play engaged with them."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300092",
+      "side": "B",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1uPd5N8-0mz_Tb47tCCOEckK037159Gzb&export=download&confirm=t",
+        "sha256": "bf23c27554ed42de171904fa21622adbb9aed65e902cc7294abb89f978787e49"
+      },
+      "lines": [
+        "Thruk cannot take damage unless there are at least 4 progress tokens on this stage.",
+        "This stage cannot be defeated unless the players control 3 Mount objectives."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300093",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=16_u0Oot5wP-6mt7VRWVKkhyL91KAS9EL&export=download&confirm=t",
+        "sha256": "f64ea84c6a519007ebadba52e8ff298a3bc6ad177df473cf0f54ee70cee87680"
+      },
+      "lines": [
+        "When Revealed: If it is the combat phase, end the phase. Shuffle the encounter discard pile into the encounter deck. Search the victory display for Thruk and add him to the staging area. Each player chooses 2 enemies from the set-aside Orc-host encounter cards and puts those enemies into play engaged with them. One of the enemies put into play this way must be Orc Battalion."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300093",
+      "side": "B",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ataoGWu5oNu-WtKk6IfDmv2gVZQl18Ui&export=download&confirm=t",
+        "sha256": "d037d460ffc267756e9e09d20667ce460204f5b6c879b196e5908958adb5942c"
+      },
+      "lines": [
+        "Skip the staging step. If the encounter deck is ever empty, shuffle the encounter discard pile into the encounter deck.",
+        "Forced: When an enemy makes an attack, deal it an additional shadow card.",
+        "If a Mount objective is attached to an enemy, the players lose the game. If there are no enemies in play, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { loadCards } from "./load-cards.ts";
 import { dealtCodes, ledgerPending, loadAnyScenario, loadCampaigns } from "./load-scenarios.ts";
 import { keyOf, loadLedger, mergeLedgers, verifyScans } from "./printed/ledger.ts";
 import { starterPrints } from "../../src/screens/deck/starter-decks.ts";
@@ -29,7 +30,7 @@ describe("printed-text ledger", () => {
 
   // With the scans cached it hashes each one, the Nightmare proxies' about 4 MB apiece: seconds under a full suite's load.
   it("names exactly the scans data/sources.json pins", () => {
-    expect(verifyScans(ledger)).toEqual([]);
+    expect(verifyScans(ledger, undefined, loadCards())).toEqual([]);
   }, 60_000);
 
   it("writes apostrophes and plain quotes, one reading per line", () => {

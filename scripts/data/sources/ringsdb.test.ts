@@ -9,9 +9,10 @@ const packs = [
 ];
 
 describe("the RingsDB packs a sync keeps", () => {
-  it("skips every ALeP pack until one is named, and keeps the official packs", () => {
-    expect(ALEP_PACKS).toEqual([]);
-    expect(syncedPacks(packs).map((pack) => pack.code)).toEqual(["Core"]);
+  it("keeps the ALeP packs ALEP_PACKS names and the official packs, and skips the others", () => {
+    expect(ALEP_PACKS).toEqual(["CoE"]);
+    expect(syncedPacks(packs).map((pack) => pack.code)).toEqual(["Core", "CoE"]);
+    expect(syncedPacks(packs, []).map((pack) => pack.code)).toEqual(["Core"]);
   });
 
   it("keeps the ALeP packs it is told to, and fails on a code that is not an ALeP pack", () => {

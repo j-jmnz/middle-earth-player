@@ -11,7 +11,7 @@ import { dealtCodes, loadAnyScenario, loadCampaigns } from "./load-scenarios.ts"
 import { DATA_DIR } from "./paths.ts";
 import { keyOf, ledgerSchema, loadLedger, type Ledger, type LedgerEntry } from "./printed/ledger.ts";
 import { pinsByCode, publisherPins } from "./printed/fan-made-pins.ts";
-import { playerScopeCodes, scanTargets, type ScanTarget } from "./printed/scope.ts";
+import { fanMadeTargets, playerScopeCodes, scanTargets, type ScanTarget } from "./printed/scope.ts";
 import { codesArg, packsArg } from "./sources/scans.ts";
 import { parseArgs } from "../cli-args.ts";
 
@@ -72,7 +72,7 @@ export function seedEntries(codes: ReadonlySet<string>, held: Ledger, cards: rea
   const byCode = new Map(cards.map((card) => [card.code, card]));
   const entries: LedgerEntry[] = [];
   const unpinned: string[] = [];
-  const targets = scanTargets([...codes].sort()).filter((target) => !held.byKey.has(keyOf(target.code, target.side)));
+  const targets = [...scanTargets([...codes].sort()), ...fanMadeTargets([...codes].sort())].filter((target) => !held.byKey.has(keyOf(target.code, target.side)));
   for (const target of targets) {
     const key = keyOf(target.code, target.side);
     const pin = pins.get(key);

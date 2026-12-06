@@ -109,6 +109,8 @@ describe("built catalog", () => {
       const backless: string[] = [];
       for (const id of readdirSync(path.join("data", "scenarios")).filter((file) => file.endsWith(".json")).map((file) => file.slice(0, -".json".length))) {
         const scenario = loadAnyScenario(id);
+        // A fan-made card has no picture address in the catalog: its picture is the publisher's pin, downloaded (docs/plans/fan-made-content.md, Storage).
+        if (scenario.origin !== undefined) continue;
         for (const code of new Set([...scenario.stages, ...scenarioCards(scenario).map((card) => card.code), ...(scenario.campaignCard ? [scenario.campaignCard] : []), ...scenario.campaignPlaced])) {
           if (!twoSided.has(code)) continue;
           const row = database.prepare("select back_imagesrc from cards where code = ?").get(code);
@@ -125,7 +127,7 @@ describe("built catalog", () => {
       // Ered Mithrin: built and listed locked (phase 50 registers it), its cards tagged with it, a treasure carrying its campaign kind and no deck legality.
       expect(database.prepare("select name, scenario_count, playable from campaigns where id = ?").get("ered-mithrin")).toMatchObject({ name: "Ered Mithrin", scenario_count: 9, playable: 1 });
       // The Return of the King follows The Two Towers, at the Fellowship's place (`position`).
-      expect((database.prepare("select id from campaigns order by position").all() as { id: string }[]).map((row) => row.id).slice(11, 14)).toEqual(["fellowship-of-the-ring", "the-two-towers", "the-return-of-the-king"]);
+      expect((database.prepare("select id from campaigns order by position").all() as { id: string }[]).map((row) => row.id).slice(12, 15)).toEqual(["fellowship-of-the-ring", "the-two-towers", "the-return-of-the-king"]);
       // Angmar Awakened is built (nine scenario files) and playable from its first scenario; a cycle (part of no campaign) only the Scenarios tab lists, locked.
       expect(database.prepare("select name, kind, box, scenario_count, playable from campaigns where id = ?").get("angmar-awakened")).toMatchObject({ name: "Angmar Awakened", kind: "campaign", box: null, scenario_count: 9, playable: 1 });
       expect(database.prepare("select kind, box, scenario_count, playable from campaigns where id = ?").get("dwarrowdelf")).toMatchObject({ kind: "cycle", box: null, scenario_count: 9, playable: 1 });

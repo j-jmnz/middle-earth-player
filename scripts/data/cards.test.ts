@@ -85,7 +85,8 @@ describe("MEC109 reading of the dealt cards", () => {
 // and also Forest Flies), so a code alone does not find a deck-legal card's record.
 describe("Hall of Beorn records of deck-legal cards", () => {
   const hob = new Map(loadRaw().hob.map((card) => [card.Slug, card]));
-  const legal = [...cards.values()].filter((card) => card.deckLegal);
+  // A fan-made card is read from DragnCards (normalize/fan-made/alep-cards.ts): Hall of Beorn's bulk files hold none of them.
+  const legal = [...cards.values()].filter((card) => card.deckLegal && card.origin === undefined);
 
   it("are the same card", () => {
     const wrong = legal.flatMap((card) =>

@@ -59,6 +59,8 @@ The first box, as the data step of `docs/agents/cycle-procedure.md` (Data, once 
 
 Exit: the three scenarios are in `data/scenarios` with their cross-checks green, and every ledger line has `readBy`.
 
+Built: the data, the hand-read rules sheet and errata, and the ledger of all sides. Open: the publisher's FAQ answers are not items of the rulings index (`docs/scenarios/oaths-of-the-rohirrim.md`, Readings), and the Easy counts are a recommendation.
+
 ## 3. Vocabulary
 
 Each is added where the first set that prints it is built, by the recipe the racing mark and Pillage used (schema, parser or ledger field, `printedFromCard`, a family runner, a catalog version).

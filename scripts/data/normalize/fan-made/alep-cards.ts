@@ -1,7 +1,7 @@
-import { PRODUCTS, type ProductDef } from "../product-defs.ts";
-import type { HobCard } from "../sources/hallofbeorn.ts";
-import { titleKey } from "./names.ts";
-import type { RawData } from "./load-raw.ts";
+import { PRODUCTS, type ProductDef } from "../../product-defs.ts";
+import type { HobCard } from "../../sources/hallofbeorn.ts";
+import { titleKey } from "../names.ts";
+import type { RawData } from "../load-raw.ts";
 
 // A Long-extended Party's cards (docs/brief.md, Fan-made content): Hall of Beorn's bulk exports hold none of them, so each one is read from the DragnCards `alep` set table of its box as a Hall of Beorn card
 // and goes through the same build as every other box. The quest cards are Hall of Beorn's own (its scenario files list them, with their stage numbers, quest points and stage keywords); every other
@@ -43,6 +43,8 @@ function sideOf(row: DragnRow): HobCard["Front"] {
   }
   const victory = cell(row, "victoryPoints");
   const keywords = [...(row.keywords ?? "").split(/(?<=\.)\s+/).filter((token) => token !== ""), ...(victory ? [`Victory ${victory}.`] : [])];
+  // An attachment prints Restricted in its attach line ("Attach to a Rohan hero. Restricted."), which the keywords cell of its row leaves empty; Hall of Beorn lists it as a keyword.
+  if (!keywords.includes("Restricted.") && /^Attach to [^.]*\. Restricted\./.test(row.text ?? "")) keywords.push("Restricted.");
   return {
     Stats: stats,
     Traits: (row.traits ?? "").split(/(?<=\.)\s+/).filter((token) => token !== ""),
@@ -74,7 +76,7 @@ export function alepCards(raw: Raw): HobCard[] {
       const front = sides.a;
       if (!front || front.packName !== `ALeP - ${product.name}` || front.type === "Rules") continue;
       const type = HOB_TYPE[front.type ?? ""];
-      if (!type) throw new Error(`${product.name} ${front.name}: the DragnCards type ${front.type} has no Hall of Beorn type (scripts/data/normalize/alep-cards.ts)`);
+      if (!type) throw new Error(`${product.name} ${front.name}: the DragnCards type ${front.type} has no Hall of Beorn type (scripts/data/normalize/fan-made/alep-cards.ts)`);
       const number = Number(front.numberInPack);
       if (!Number.isInteger(number) || number < 1) throw new Error(`${product.name} ${front.name}: no collector number (${front.numberInPack})`);
       const base = {

@@ -288,6 +288,18 @@ export const SCAN_PRINTINGS: Readonly<Record<string, string>> = {
   "12066": "Temple of the Deceived",
 };
 
+/** The sides of the fan-made cards among `codes`, with no URL: the publisher's source pins each picture (printed/fan-made-pins.ts), and the printing is the product that prints the card's pack. */
+export function fanMadeTargets(codes: readonly string[]): ScanTarget[] {
+  const cards = new Map(loadCards().map((card) => [card.code, card]));
+  return codes.flatMap((code) => {
+    const card = cards.get(code);
+    if (card?.origin === undefined) return [];
+    const pack = card.printings[0]?.pack ?? "";
+    const printing = PRODUCTS.find((product) => product.packs.includes(pack))?.name ?? pack;
+    return (card.back ? (["A", "B"] as const) : (["A"] as const)).map((side) => ({ code, side, printing, urls: [] }));
+  });
+}
+
 // Hall of Beorn's scan of the saga box's reprint first (MEC109, MEC112: its TFotR or TTwT printing), then the other printings, DragnCards last. A card the box
 // does not reprint (the core-set cards of the starter lists) takes the Revised Core Set scan. A Nightmare card takes its proxy picture.
 export function scanTargets(codes: readonly string[] = scopeCodes()): ScanTarget[] {
@@ -300,6 +312,8 @@ export function scanTargets(codes: readonly string[] = scopeCodes()): ScanTarget
   for (const code of codes) {
     const card = cards.get(code);
     if (!card) throw new Error(`Scan scope names ${code}, which is not in data/cards`);
+    // A fan-made card has no official scan: its picture is the publisher's pinned file (fanMadeTargets), never fetched from an official source.
+    if (card.origin !== undefined) continue;
     // A Nightmare card is read from its proxy picture (about 2348 px), then from Hall of Beorn's scan.
     if (isNightmareCard(card)) {
       const hobUrls = card.printings.flatMap((printing) => printing.imageUrls ?? []).filter((url) => !url.includes("dragncards"));

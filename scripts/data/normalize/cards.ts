@@ -11,7 +11,7 @@ import type { HobCard } from "../sources/hallofbeorn.ts";
 import { parseKeywordTokens } from "./keywords.ts";
 import type { RawData } from "./load-raw.ts";
 import { titleKey } from "./names.ts";
-import { alepCards } from "./alep-cards.ts";
+import { alepCards } from "./fan-made/alep-cards.ts";
 import { pairTwins, sameCard, twinSetsOf } from "./card-twins.ts";
 import { addBrowseCards, addDragnBacks, addNightmareCards, addProductCards, dragnOnlyCards, dragnRowOf, fillShipSets, fillSideQuestSets, foldTwoSided, productCodeOf, setName } from "./product-cards.ts";
 import type { Overrides } from "./overrides.ts";

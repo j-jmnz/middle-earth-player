@@ -1,5 +1,6 @@
 import { parse as parseJsonc } from "jsonc-parser";
 
+import { mergeDecks } from "./merge-decks.ts";
 import type { Card } from "../../../src/catalog/card-facts.ts";
 import {
   parseAnyScenarioData,
@@ -60,15 +61,7 @@ function isHero(cards: ReadonlyMap<string, Card>, code: string): boolean {
 
 export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: Overrides, rules: readonly RuleEntry[], campaignDefs: readonly CampaignDef[] = CAMPAIGNS): ScenarioResult {
   const problems: string[] = [];
-  // The main branch's load lists, then A Long-extended Party's (a file of the `alep` branch holds the decks of one scenario, or an automation with none). The main branch keeps an empty stub of a key
-  // the alep branch fills (Q99.18, The Siege of Erebor), which the alep list replaces; a main list that deals cards is never replaced.
-  const decks: Record<string, Deck> = {};
-  for (const [at, text] of [raw.dragnRaw.preBuiltDecks, ...raw.dragnRaw.alepDecks].entries()) {
-    for (const [key, deck] of Object.entries((parseJsonc(text) as { preBuiltDecks?: Record<string, Deck> }).preBuiltDecks ?? {})) {
-      if (at > 0 && (decks[key]?.cards.length ?? 0) > 0) throw new Error(`DragnCards load list ${key} deals cards in the main branch and is in the alep branch too`);
-      decks[key] = deck;
-    }
-  }
+  const decks = mergeDecks<Deck>([raw.dragnRaw.preBuiltDecks, ...raw.dragnRaw.alepDecks].map((text) => (parseJsonc(text) as { preBuiltDecks?: Record<string, Deck> }).preBuiltDecks ?? {}));
   const { byCode, byGuid, byPackNumber, bySlug } = indexCards(cards);
   const ruleById = new Map(rules.map((entry) => [entry.id, entry]));
   // The booklet's name for a set, as the cards print it (overrides.encounterSetAliases).

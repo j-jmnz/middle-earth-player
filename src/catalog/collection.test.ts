@@ -21,7 +21,7 @@ import {
 const dataDir = path.join(__dirname, "..", "..", "data");
 const sets = collectionSchema.parse(collectionJson);
 
-type DataCard = { code: string; name: string; deckLegal: boolean; printings: { pack: string }[] };
+type DataCard = { code: string; name: string; deckLegal: boolean; printings: { pack: string }[]; origin?: { publisher: string } };
 
 function dataCards(): DataCard[] {
   const dir = path.join(dataDir, "cards");
@@ -31,7 +31,8 @@ function dataCards(): DataCard[] {
 }
 
 describe("data/collection.json", () => {
-  const cards = dataCards();
+  // A fan-made pack is listed by publisher in its own Collection section, off until the player switches it on (docs/plans/fan-made-content.md, Screens); this file holds the official sets.
+  const cards = dataCards().filter((card) => card.origin === undefined);
   const ringsDb = new Set(parseRingsDbPacks(JSON.parse(readFileSync(path.join(dataDir, "raw", "ringsdb", "packs.json"), "utf8")) as unknown).map((pack) => pack.code));
   // The catalog's packs: the ones RingsDB lists that carry a card (scripts/build/catalog.ts).
   const catalogPacks = new Set(cards.flatMap((card) => card.printings.map((printing) => printing.pack)).filter((code) => ringsDb.has(code)));

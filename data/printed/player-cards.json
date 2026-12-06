@@ -5892,6 +5892,416 @@
       "misprints": [],
       "readBy": "Claude Code, read from the scan image",
       "confirmedBy": null
+    },
+    {
+      "code": "300001",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1nFhN7GmHh7oad0Qwjah9uRMHCQQbT_cd&export=download&confirm=t",
+        "sha256": "708f5348880bad2590cd876a118f8a33b51eaf4d73e3ca8f802c0c197e2a779b"
+      },
+      "lines": [
+        "Response: After a Gondor or Warrior ally enters play under your control, draw 1 card. Then, either spend 1 resource from Ingold's pool or raise your threat by 1. (Limit once per phase.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300002",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1fALDOrnxMLyQSK9HurQp__jkdhp9Qz0-&export=download&confirm=t",
+        "sha256": "3c30cf98d7895987cbad78399ffb4a3de3f882a7374e065961a62712e5ef8ce2"
+      },
+      "lines": [
+        "Ranged.",
+        "Reduce the total Threat in the staging area by 1 for each unattached Trap you control.",
+        "Response: After a Trap card you control is attached to an enemy, either ready Celador or reduce your threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300003",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1efSyVn_O0D02YPqgoPEmeBoaxR6wvsc-&export=download&confirm=t",
+        "sha256": "dc7d9e5f1d418f668c8f81b6657bdb047cf50a66f430c9a639b4ce76c4364de9"
+      },
+      "lines": [
+        "Response: After an ally is discarded from play, that ally's owner searches the top 5 cards of their deck for an ally that shares a Trait with the discarded ally, puts it into play exhausted, and shuffles their deck. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300004",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1cTOV8u8aH1yfRGvWhgZIPPVXglSF2Z44&export=download&confirm=t",
+        "sha256": "9471e8d47a9f124db3e469cc6846f1f1a9edf5e5ef179a736c0551489a1363d1"
+      },
+      "lines": [
+        "Herubrand gets +1 Willpower for each hero you control with at least 1 restricted attachment.",
+        "Response: After an enemy in the staging area is destroyed, draw 1 card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300005",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qt5xlO9BGWHmmz5DChwWZW-ujL90-1cC&export=download&confirm=t",
+        "sha256": "b11126df14ab306b67149c7f3ad3d490caa0d024f9b30d307d68df32de26f68e"
+      },
+      "lines": [
+        "Devoted. Ranged.",
+        "Action: Discard Deeping Bowman to choose an enemy. Until the end of the phase, that enemy does not count its Defense while determining combat damage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300006",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1imafYAkPUtM-cQiqv76NHjXdX1sTdh8V&export=download&confirm=t",
+        "sha256": "22179106122e092a3dc450d5db72723358517ad821d4c949d5fcd3818c8feba1"
+      },
+      "lines": [
+        "Action: Search the top 5 cards of your deck for an ally that shares a Trait with each of your heroes and put it into play. Shuffle your deck. At the end of the phase, if that ally did not leave play, add it to your hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300007",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1dUuy7XwITVbA820_SbTfWW_bP2XfOL-B&export=download&confirm=t",
+        "sha256": "605e7293221596a6ab5ab45ba46da5538b8c2668a2d3425f92e230587f8bd9db"
+      },
+      "lines": [
+        "Action: Search your deck for a card with the Skill trait and add it to your hand. Shuffle your deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300008",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ON-6xZblcj1JND7rGMlO0kSe4xiQtWgO&export=download&confirm=t",
+        "sha256": "398dc1dcba17e612def9e5ea7aa21c9e976d1e72e84f7bb2fd7b5f4248d94143"
+      },
+      "lines": [
+        "Feast of Plenty's resource cost must be paid from a single hero's resource pool.",
+        "Action: Ready up to 3 heroes and add 1 resource to each of their resource pools. Only 1 copy of Feast of Plenty can be played by the players each round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300009",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1zZ-y39R3HZ86iPyD_q5f4P-PYgYuZxXf&export=download&confirm=t",
+        "sha256": "9f2a5f6691996a3039b5357a398c624d84a3da9a8cac967c70f0fb2273cc2959"
+      },
+      "lines": [
+        "Devoted.",
+        "Response: After Deeping Defender defends an attack, return the attacking enemy to the staging area and deal 1 damage to it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300010",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=19wWLC-6qfMV8aB1NTHsgXhHAi7nHkT5F&export=download&confirm=t",
+        "sha256": "b8db81b59a09207bfaa34927974b19f39911c4e4889a14fc58593fe0f81ff969"
+      },
+      "lines": [
+        "Action: Put Morwen Steelsheen into play from your hand. Then, discard a Rohan or Gondor ally you control.",
+        "Response: After a Rohan or Gondor ally leaves play, exhaust Morwen Steelsheen to either heal 2 damage from a character or reduce your threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300011",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1kxIYru9iL39bRH2Kibrs7_qeuPXcBeeQ&export=download&confirm=t",
+        "sha256": "8ee7bdcd75f7db92aa0082437d298feef99a0498f594dbd965c7dc940b3edc7c"
+      },
+      "lines": [
+        "Response: After a Trap card you control attaches to an enemy, return it to your hand. Then, play it from your hand for no cost."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300012",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1BiuJHfhz5xgVnPq9sPPbpUWRgCFl8559&export=download&confirm=t",
+        "sha256": "fbb28d902335685be521f8dc0b8788cbfae81fb3fd9f4467cda44f0f57bc3229"
+      },
+      "lines": [
+        "Response: After a Trap card you control attaches to an enemy, put a Ranger ally into play from your hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300013",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10W1LdkSv2GzuAjGHhdz4uAvLVKUlg1Zb&export=download&confirm=t",
+        "sha256": "246088077e78c4771fcebc78a325941335f276ede8c932c15e72c8c166bf4fe0"
+      },
+      "lines": [
+        "Response: After a Rohan ally you control is discarded from play, add Squire of the Mark to the victory display to put that ally into play exhausted."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300014",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13zSrQaiR52TTUldTx2Uqrr4bM8kM-byn&export=download&confirm=t",
+        "sha256": "3b08a818e9e6a16dc7d78c6461d90d27e6f9a05f6a45b2cf0b85f57ac31b8bd9"
+      },
+      "lines": [
+        "Devoted.",
+        "While each hero you control has at least 1 resource in its resource pool, Rammas Lookout gets +1 Willpower and does not exhaust to quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300015",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tysJXqy8xdFmXtMchVB5SYaYeywACZ6J&export=download&confirm=t",
+        "sha256": "262607d93864f41a14e0156f4f3c1ed9fa96adab69fb133bb25f2bf7569b19eb"
+      },
+      "lines": [
+        "Response: After Théodwyn enters play, either draw 1 card or add 1 resource to a Noble hero's resource pool."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300016",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1kMpY46D-DXeraZAjYrGitul3Jk-x89b7&export=download&confirm=t",
+        "sha256": "190bd2424358830fb961f04a0773a0f08ca777e82024aa1fbe8a3376f9b464d0"
+      },
+      "lines": [
+        "Attach to a Rohan hero. Restricted.",
+        "Response: After a character you control leaves play, exhaust Light-footed Steed to ready attached hero. Then, if the character that left play was unique, attached hero gets +1 Attack until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300017",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1kAkOB2v9zMh_JWef9TU8_c6ojrMAJpKF&export=download&confirm=t",
+        "sha256": "cde2e6d07f21a60ac208004e5c7cb38ed8a729833f5dab27eca2b3d75a9b8114"
+      },
+      "lines": [
+        "Devoted.",
+        "While each hero you control has at least 1 resource in its resource pool, Rammas Sentry gains: \"Response: Cancel 1 point of damage just dealt to a Gondor character. (Limit once per phase.)\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300018",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1JPRaYqiQJRrvXzTPCju0Rtw9jbzaweuD&export=download&confirm=t",
+        "sha256": "c6c4487e4b5e8e5aaa82ad43a57be5aef4d7caf9b79f821ca7e977d683bfa2c4"
+      },
+      "lines": [
+        "Play only if you control an unattached Trap attachment.",
+        "Action: Choose a non-unique enemy in play. Until the end of the round, treat the chosen enemy's printed text box as if it were blank (except for Traits). Then, attach an unattached Trap attachment you control to that enemy."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300019",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1GeaOIOQ-Wjc-RfFh2gxw4ZGbQpv2Bt_3&export=download&confirm=t",
+        "sha256": "be2737d88275ec54148d36dbc135928bfa9c44a9bbc8434085b611a963aa941b"
+      },
+      "lines": [
+        "Combat Action: Discard a Rohan ally you control to choose an enemy. Deal 2 damage to that enemy (4 damage instead if the ally was unique)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300020",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=19Onq8N8XWex-qbdo8goOa1fKUtvijDeD&export=download&confirm=t",
+        "sha256": "9f949b29a85b3463a89fe5c7ca1e64a6d55c92c630c92ae883b52d5e56aa9940"
+      },
+      "lines": [
+        "Reduce the cost to play Need Brooks No Delay by 1 for each Rohan hero you control.",
+        "Planning Action: Search the top 10 cards of your deck for a card with printed cost 2 or less (3 or less if it is unique) and set it aside. Shuffle your deck. Then, play the set aside card for no cost as if it were in your hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300085",
+      "side": "A",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1nncPma52dhM7FJ3JG-pVJn1117eLKt4i&export=download&confirm=t",
+        "sha256": "c83d59c484f844792237fe12d69fdb415901b3a9b46edb077959cd2f0947f0a9"
+      },
+      "lines": [
+        "Choose two traits, A and B. Each of your starting heroes and each ally in your deck must have either the printed A or B trait, but cannot have both. You must have at least 1 starting hero and 10 allies in your deck with each trait.",
+        "Setup: Flip this card over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "300085",
+      "side": "B",
+      "printing": "Children of Eorl",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SdliiO_Ly1LLvL5dhn-oZT7eP9x0Nevh&export=download&confirm=t",
+        "sha256": "c25c67a1535ee09140ef8cc50903e6dcdc0d7ac4fd6997b2750756a1c71480b7"
+      },
+      "lines": [
+        "While you control more A characters than B characters, reduce the cost of the first B ally you play this round by 1, and vice versa.",
+        "Action: Exhaust The Last Alliance to choose a card in your hand or a card in play under your control. Replace each printed instance of \"A\" or \"B\" in that card's ability text with \"A or B\" until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
     }
   ]
 }
