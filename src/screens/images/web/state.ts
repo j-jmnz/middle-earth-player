@@ -72,8 +72,8 @@ export type PicturesState = {
   listed: boolean;
   /** The settings are read: until then the first-launch question must not show. */
   loaded: boolean;
-  /** The fan-made publishers whose sets are on in the Collection (which.ts). The Collection keeps no such switch yet, so none is on; `setFanMadeOn` (controller.ts) takes it. */
-  fanMadeOn: ReadonlySet<string>;
+  /** The fan-made publishers whose sets are on in the Collection (which.ts); null until the Collection keeps the switch, which `session.ts` `publishersOn` reads as every listed publisher. `setFanMadeOn` (controller.ts) takes it. */
+  fanMadeOn: ReadonlySet<string> | null;
   setRuntime: (change: Partial<Pick<PicturesState, "busy" | "noRoom" | "listed" | "loaded" | "fanMadeOn">>) => void;
 };
 
@@ -85,6 +85,6 @@ export const picturesStore = createStore<PicturesState>()((set, get) => ({
   noRoom: null,
   listed: false,
   loaded: false,
-  fanMadeOn: new Set(),
+  fanMadeOn: null,
   setRuntime: (change) => set(change),
 }));

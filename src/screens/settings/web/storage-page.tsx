@@ -9,7 +9,7 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { SettingChoice } from "../../../play/chrome/setting-row";
 import { campaignOf } from "../../data/campaign-data";
 import { campaignsToList, freedBy, freedByAll, removeEverything, removeGroups, setMode, setWhich, startGroup, stopGroup } from "../../images/web/controller";
-import { useBusyNow, useEverything, useFanMade, useFanMadeOn, useNoRoomNow, usePicturePrefs } from "../../images/web/hooks";
+import { useBusyNow, useEverything, useFanMade, useFanMadeOn, useNoRoomNow, usePicturePrefs, useWhich } from "../../images/web/hooks";
 import { BOOKLETS_GROUP, campaignGroup, MUSIC_GROUP, sizeWords } from "../../images/web/plan";
 import { DECKS_ROW, groupCampaigns, groupsOf, keepOf, OFFICIAL_GROUP, shareTotal, type RowCount } from "../../images/web/rows";
 import { WHICH, type Mode } from "../../images/web/state";
@@ -40,7 +40,8 @@ export function StoragePage() {
   const campaigns = campaignsToList();
   const { rows, shares, groups } = useCounted(campaigns);
   const fanMade = useFanMade();
-  // The fan-made publishers whose sets are on in the Collection: the Collection keeps none yet (images/web/controller.ts, `setFanMadeOn`).
+  // The setting as the queue follows it (Official while the build lists no fan-made picture), and the publishers whose sets count as on (session.ts, `publishersOn`).
+  const which = useWhich();
   const fanMadeOn = useFanMadeOn();
   // The row whose Remove question is open, with the bytes the question says it frees (worked out when it opens).
   const [asking, setAsking] = useState<{ id: string; bytes: number } | null>(null);
@@ -53,7 +54,7 @@ export function StoragePage() {
   const row = (count: RowCount, name: string, what: Removed, note?: string) => {
     const group = campaigns.includes(count.id) ? campaignGroup(count.id) : count.id;
     // A fan-made campaign downloads only where the setting and the Collection allow it; every other row always does.
-    const offered = groupOffered(fanMade.origins[count.id] ?? null, prefs.which, fanMadeOn);
+    const offered = groupOffered(fanMade.origins[count.id] ?? null, which, fanMadeOn);
     const groups = () => groupsOf(group, prefs.entries);
     return (
       <StorageRow
@@ -145,7 +146,7 @@ export function StoragePage() {
       ) : null}
       {fanMade.ids.length > 0 ? (
         <SettingChoice title={WHICH_TITLE} testID="app-settings-pictures-which">
-          <Segmented options={WHICH} value={prefs.which} onChange={setWhich} words={WHICH_SHORT} testIDPrefix="pictures-which" accessibilityLabel={WHICH_TITLE} stretch />
+          <Segmented options={WHICH} value={which} onChange={setWhich} words={WHICH_SHORT} testIDPrefix="pictures-which" accessibilityLabel={WHICH_TITLE} stretch />
           <Label testID="pictures-which-note">{WHICH_NOTE}</Label>
         </SettingChoice>
       ) : null}

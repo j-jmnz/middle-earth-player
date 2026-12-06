@@ -1,6 +1,7 @@
 // Which pictures the web app's queue may fetch (docs/architecture.md, Web app, Pictures): the setting Which pictures (state.ts) against each picture's origin (files.ts). Pure, so which.test.ts runs it.
 // Official fetches no fan-made picture. Both fetches both kinds. Fan-made fetches the fan-made pictures and, of the official ones, only those a fan-made scenario deals or a kept deck uses (`shared`).
 // A publisher whose sets are off in the Collection (`on` lacks it) fetches nothing in any mode. What is already on the device is never touched here: only a Remove deletes.
+import { isFileKey } from "./files";
 import type { Which } from "./state";
 
 export type Allow = {
@@ -13,8 +14,12 @@ export type Allow = {
   shared: ReadonlySet<string>;
 };
 
-/** Whether the queue may fetch this picture. */
+/** The setting as every reader takes it: while the build lists no fan-made picture, the setting is Official, whatever was saved (a saved Fan-made would hide every official Download). */
+export const whichOf = (saved: Which, listsFanMade: boolean): Which => (listsFanMade ? saved : "official");
+
+/** Whether the queue may fetch this key. The setting is about card pictures only: music, a booklet and every other file pass in any mode. */
 export function allows(key: string, plan: Allow): boolean {
+  if (isFileKey(key)) return true;
   const origin = plan.originOf(key);
   if (origin !== null) return plan.which !== "official" && plan.on.has(origin);
   return plan.which !== "fan-made" || plan.shared.has(key);

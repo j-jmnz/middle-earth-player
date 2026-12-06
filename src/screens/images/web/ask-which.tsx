@@ -6,12 +6,12 @@ import { Text } from "../../../ui/text";
 import { PaperChip } from "../../pool/sheet-parts";
 import { setWhich } from "./controller";
 import type { FanMade } from "./controller";
-import { usePicturePrefs } from "./hooks";
+import { useWhich } from "./hooks";
 import { WHICH, type Which } from "./state";
 import { publisherNames, WHICH_LABEL, WHICH_TITLE, whichLine } from "./words";
 
 export function AskWhich({ fanMade }: { fanMade: FanMade }) {
-  const which = usePicturePrefs().which;
+  const which = useWhich();
   const names = publisherNames(fanMade.ids);
   return (
     <View testID="pictures-ask-which" accessibilityRole="radiogroup" accessibilityLabel={WHICH_TITLE} className="mt-4">

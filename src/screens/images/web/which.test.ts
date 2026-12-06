@@ -1,7 +1,7 @@
 // Which pictures the queue may fetch (which.ts): the setting against a picture's origin and the Collection.
 import { describe, expect, it } from "vitest";
 
-import { allows, groupOffered, permittedKeys, type Allow } from "./which";
+import { allows, groupOffered, permittedKeys, whichOf, type Allow } from "./which";
 import type { Which } from "./state";
 
 // o1, o2: official. f1: a fan-made picture of alep. g1: a fan-made picture of a publisher that is off.
@@ -26,6 +26,19 @@ describe("what the queue may fetch", () => {
 
   it("fetches no fan-made picture of a set that is off, in every mode", () => {
     for (const which of ["official", "both", "fan-made"] as const) expect(allows("f1", plan(which, []))).toBe(false);
+  });
+
+  it("is about pictures only: music, a booklet and every other file pass in every mode", () => {
+    for (const which of ["official", "both", "fan-made"] as const) {
+      expect(allows("file:m/loop.mp3", plan(which, []))).toBe(true);
+      expect(allows("file:b/booklet.pdf", plan(which))).toBe(true);
+    }
+  });
+
+  it("takes the setting as Official while the build lists no fan-made picture", () => {
+    expect(whichOf("fan-made", false)).toBe("official");
+    expect(whichOf("both", false)).toBe("official");
+    expect(whichOf("fan-made", true)).toBe("fan-made");
   });
 
   it("offers a campaign's Download by the same rules", () => {

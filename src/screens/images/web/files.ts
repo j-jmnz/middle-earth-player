@@ -22,6 +22,9 @@ export function normalizePath(pathname: string): string | null {
 /** The key of a large file that is not a card picture: its path. */
 export const fileKey = (path: string): string => `file:${path}`;
 
+/** Whether a key is a large file that is no card picture (music, a booklet or a file it reads). */
+export const isFileKey = (key: string): boolean => key.startsWith("file:");
+
 export type ExtraFile = { key: string; path: string; size: number; kind: "booklets" | "music" };
 
 export type Files = {

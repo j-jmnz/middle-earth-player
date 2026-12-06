@@ -5,7 +5,7 @@ import type { OfflineList } from "../../../ui/web/offline-cache";
 import { campaignIds } from "../../data/campaign-data";
 import { campaignPictureCodes } from "./codes";
 import { buildFiles } from "./files";
-import { everythingKeys, permitted, session } from "./session";
+import { campaignKeys, everythingKeys, permitted, publishersOn, session, whichNow } from "./session";
 import { DEFAULT_PICTURE_PREFS, picturesStore, type Which } from "./state";
 
 // Official cards 1 and 2, a fan-made card f1 of publisher alep; fan-made campaign "fan" holds f1 and the official card 2; the music is one extra file.
@@ -39,6 +39,7 @@ function setup(which: Which, on: string[], entries: { id: string; on: boolean; c
 beforeEach(() => {
   session.files = buildFiles({}, () => null, null, "");
   picturesStore.setState({ prefs: DEFAULT_PICTURE_PREFS, fanMadeOn: new Set() });
+  session.started = false;
 });
 
 describe("what a build with a fan-made group lets the queue fetch", () => {
@@ -71,6 +72,49 @@ describe("what a build with a fan-made group lets the queue fetch", () => {
     expect(permitted(["1", "2", dealt, "f1"])).toEqual(["1", dealt, "f1"]);
     open([]);
     expect(permitted(["1", "2", dealt, "f1"])).toEqual(["1"]);
+  });
+
+  it("fetches the music and the booklets in every mode, and Download everything counts what it fetches", () => {
+    for (const which of ["official", "both", "fan-made"] as const) {
+      setup(which, ["alep"]);
+      expect(permitted(["file:m/loop.mp3"])).toEqual(["file:m/loop.mp3"]);
+      expect(everythingKeys()).toContain("file:m/loop.mp3");
+      // Every key the total counts is a key the queue may fetch, so the bar can reach 100%.
+      expect(permitted(everythingKeys())).toEqual(everythingKeys());
+    }
+  });
+
+  it("counts every publisher the build lists as on until the Collection keeps the switch", () => {
+    setup("both", []);
+    picturesStore.setState({ fanMadeOn: null });
+    expect([...publishersOn()]).toEqual(["alep"]);
+    expect(publishersOn()).toBe(publishersOn());
+    expect(permitted(["1", "f1"])).toEqual(["1", "f1"]);
+  });
+
+  it("takes a saved Fan-made as Official while the build lists no fan-made picture", () => {
+    session.files = buildFiles(packed, resolve, { ...list, kinds: { ...list.kinds, pictures: [{ folder: "a/", files: { "1.jpg": 10, "2.jpg": 20 } }] }, campaigns: {} }, "https://app.test");
+    picturesStore.setState({ prefs: { ...DEFAULT_PICTURE_PREFS, which: "fan-made" } });
+    expect(whichNow()).toBe("official");
+    picturesStore.setState({ prefs: { ...DEFAULT_PICTURE_PREFS, which: "both" } });
+    setup("fan-made", ["alep"]);
+    expect(whichNow()).toBe("fan-made");
+  });
+
+  it("keys a campaign's keys on the file list: the keys asked before it loads are not kept", () => {
+    const campaign = campaignIds()[0] ?? "";
+    const dealt = campaignPictureCodes(campaign)[0] ?? "";
+    const map = { ...packed, [dealt]: { moduleId: { uri: "/a/dealt.jpg" }, width: 1, height: 1 } };
+    session.started = true;
+    try {
+      session.files = buildFiles(packed, resolve, null, "https://app.test");
+      expect(campaignKeys(campaign)).not.toContain(dealt);
+      session.files = buildFiles(map, resolve, list, "https://app.test");
+      expect(campaignKeys(campaign)).toContain(dealt);
+      expect(campaignKeys(campaign)).toBe(campaignKeys(campaign));
+    } finally {
+      session.started = false;
+    }
   });
 
   it("fetches no fan-made picture of a set that is off, in any mode", () => {
