@@ -121,4 +121,4 @@ Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario throug
 
 - Whether Oaths of the Rohirrim has a Campaign Mode. The sources checked show one campaign card, The Scouring of the Shire's. The cycle is planned as `kind: "cycle"` until its rules sheet, read in section 2, says otherwise.
 - The written note to ALeP about the donation links, and that the project hosts its pictures on Cloudflare in a bucket of their own.
-- The two fan-made buckets, which the user creates in the Cloudflare account before the first deploy with fan-made pictures.
+- The two fan-made buckets, which the user creates in the Cloudflare account, and the first `pnpm webapp fan-made push`, before the first deploy of a build that lists a fan-made picture. Until then a deploy carries no `FAN_MADE` binding; the deploy script stops with a message when it lists one and the push has not run.
