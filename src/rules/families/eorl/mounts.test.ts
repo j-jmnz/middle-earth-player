@@ -78,7 +78,7 @@ describe("mountLost (300080:A:2)", () => {
     const mount = idOf(before, FELAROF);
     expect(heldAmount(settledOnce, mount, "mountHeldBy")).toBe(1);
     // What AttachGuard with `detach` does to a Mount a hero holds: it goes back to the staging area unclaimed, and the enemy becomes its guard (objectives/guard.ts).
-    const freed = updateCard(moveCard(settledOnce, mount, { zone: "staging" }), mount, { claimed: false, controller: null });
+    const freed = updateCard(moveCard(settledOnce, mount, { zone: "staging" }), mount, { face: "up", claimed: undefined, controller: null });
     const after = settled(made, guardWith(freed, idOf(before, REIN), mount, true));
     expect(mountHolder(after, mount)).toBeNull();
     // 1 from the settle's own raise above is already in `base`; the Forced effect adds 1 and the claim sweep does not take a guarded Mount back.
