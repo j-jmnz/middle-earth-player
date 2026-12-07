@@ -30,6 +30,12 @@ export function idOf(state: ScenarioState, code: string): string {
   return found.id;
 }
 
+/** The code of the card that the card with this code is attached to or held by, or undefined when it has no host. */
+export const hostCode = (state: ScenarioState, code: string): string | undefined => {
+  const host = state.cards[idOf(state, code)]?.host;
+  return host ? state.cards[host]?.code : undefined;
+};
+
 /** The first card of a code, or an empty id when there is none. */
 export function first(state: ScenarioState, code: string): string {
   return byCode(state, code)[0] ?? "";

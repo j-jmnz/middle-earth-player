@@ -8,7 +8,7 @@ import type { Effect } from "../../../catalog/boundary.ts";
 import { flagged, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { stagingThreat } from "../../../rules/quest/quest.ts";
-import { codesIn, drive, engagedCodes, fight, fightEnemy, finish, idOf, legalIntents, opened, resolveRecords, revealFromTop, send, tableFromLayout, zoneOf, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { codesIn, drive, engagedCodes, fight, fightEnemy, finish, hostCode, idOf, legalIntents, opened, resolveRecords, revealFromTop, send, tableFromLayout, zoneOf, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { inOrder, pick } from "../../../../test/harness/pick.ts";
 
@@ -41,10 +41,6 @@ function scourByTime(effects: readonly Effect[], layout: Layout, choose?: (state
 }
 const damageOn = (state: ScenarioState, code: string): number => state.cards[idOf(state, code)]?.damage ?? -1;
 const activeCode = (state: ScenarioState): string | undefined => (state.activeLocation ? state.cards[state.activeLocation]?.code : undefined);
-const hostCode = (state: ScenarioState, code: string): string | undefined => {
-  const host = state.cards[idOf(state, code)]?.host;
-  return host ? state.cards[host]?.code : undefined;
-};
 const stageCode = (state: ScenarioState): string | undefined => (state.questStage ? state.cards[state.questStage]?.code : undefined);
 const hurt = (amount: number) => (state: ScenarioState, made: { hero: string }): ScenarioState => updateCard(state, made.hero, { damage: amount });
 const heroDamage = (state: ScenarioState, ...codes: string[]): number => codes.reduce((sum, code) => sum + damageOn(state, code), 0);

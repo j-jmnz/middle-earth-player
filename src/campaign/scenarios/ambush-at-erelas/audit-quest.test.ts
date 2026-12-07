@@ -7,7 +7,7 @@ import { stagingThreat } from "../../../rules/quest/quest.ts";
 import { codesIn, drive, engagedCodes, fightEnemy, finish, idOf, legalIntents, opened, resolveRecords, send, zoneOf, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { inOrder, pick } from "../../../../test/harness/pick.ts";
-import { SWORDSMAN, SCOUT, ARNOR, BLADE, AXE, VIGILANT, Made, tableOf, revealWith, RINGLEADER, SLAVER, THIEF, STABLES, GOODS, DRIVE, AMBUSH, loot, pileCodes, attackWith, resourcesOn, stageCode } from "./audit-kit.ts";
+import { SWORDSMAN, SCOUT, ARNOR, BLADE, AXE, VIGILANT, Made, tableOf, revealWith, RINGLEADER, SLAVER, THIEF, STABLES, GOODS, DRIVE, AMBUSH, loot, pileOf, attackWith, resourcesOn, stageCode } from "./audit-kit.ts";
 
 describe("300048 Plundered Goods", () => {
   lineSpec("300048:A:1", "adds 1 to the total Threat in the staging area for each card in its own loot pile and none for another card's pile", (effects) => {
@@ -28,30 +28,30 @@ describe("300048 Plundered Goods", () => {
     const pile = [loot(SCOUT, "f3"), loot(BLADE, "f3"), loot(AXE, "f3"), loot(VIGILANT, "f3")];
     const done = killed(effects, { seats: 1, engaged: ["f3"], under: pile }, inOrder(BLADE, AXE));
     expect(zoneOf(done, "f3")).not.toBe("engaged");
-    expect(pileCodes(done, GOODS)).toEqual([BLADE]);
+    expect(pileOf(done, GOODS)).toEqual([BLADE]);
     expect(zoneOf(done, AXE)).toBe("hand");
     expect(zoneOf(done, SCOUT)).toBe("discard");
     expect(zoneOf(done, VIGILANT)).toBe("discard");
     // An enemy returned to the staging area has not left play: its pile stays and Plundered Goods takes nothing.
     const fought = fightEnemy(tableOf(effects), STABLES, "f3", { seats: 1, staging: [GOODS], under: [loot(SCOUT, "f3"), loot(BLADE, "f3")] }, { undefended: true });
     expect(zoneOf(fought.run.state, "f3")).toBe("staging");
-    expect(pileCodes(fought.run.state, "f3")).toEqual([SCOUT, BLADE].sort());
-    expect(pileCodes(fought.run.state, GOODS)).toEqual([]);
+    expect(pileOf(fought.run.state, "f3")).toEqual([SCOUT, BLADE].sort());
+    expect(pileOf(fought.run.state, GOODS)).toEqual([]);
   });
   lineSpec("300048:A:2", "Forced: the card for the hand goes to the hand of its owner, the seat it came from, and the rest to the discard piles of their owners", (effects) => {
     const pile = [loot(BLADE, "f3", 1), loot(AXE, "f3", 0), loot(SCOUT, "f3", 1)];
     const done = killed(effects, { seats: 2, firstPlayer: 1, engaged: ["f3"], under: pile }, inOrder(BLADE, AXE));
-    expect(pileCodes(done, GOODS)).toEqual([BLADE]);
+    expect(pileOf(done, GOODS)).toEqual([BLADE]);
     expect(done.seats[0]?.hand).toContain(idOf(done, AXE));
     expect(done.cards[idOf(done, SCOUT)]?.zone).toBe("discard");
     expect(done.cards[idOf(done, SCOUT)]?.owner).toBe(1);
   });
   lineSpec("300048:A:2", "Forced: an enemy with 1 card in its pile gives it to Plundered Goods, and one with none changes nothing", (effects) => {
     const one = killed(effects, { seats: 1, engaged: ["f3"], under: [loot(SCOUT, "f3")] });
-    expect(pileCodes(one, GOODS)).toEqual([SCOUT]);
+    expect(pileOf(one, GOODS)).toEqual([SCOUT]);
     expect(one.seats[0]?.hand).not.toContain(idOf(one, SCOUT));
     const none = killed(effects, { seats: 1, engaged: ["f3"] });
-    expect(pileCodes(none, GOODS)).toEqual([]);
+    expect(pileOf(none, GOODS)).toEqual([]);
     expect(zoneOf(none, "f3")).not.toBe("engaged");
   });
 });
@@ -115,7 +115,7 @@ describe("300086 stage 1B", () => {
     expect(offered(made, run)).toBe(true);
     const done = finish(send(run, actionOf(made, run), made.ctx), made.ctx).state;
     expect(done.cards[done.questStage ?? ""]?.progress).toBe(2);
-    expect(pileCodes(done, "f3")).toEqual([]);
+    expect(pileOf(done, "f3")).toEqual([]);
     expect(done.cards[idOf(done, BLADE)]?.zone).toBe("discard");
     expect(done.cards[idOf(done, BLADE)]?.owner).toBe(1);
   });
@@ -150,7 +150,7 @@ describe("300087 Ambush!", () => {
     expect(done.phase).not.toBe("Quest");
     expect(zoneOf(done, RINGLEADER)).toBe("staging");
     expect(engagedCodes(done, 0)).toEqual([SWORDSMAN]);
-    expect(pileCodes(done, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
+    expect(pileOf(done, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
   });
   lineSpec("300087:A:1", "When Revealed: a player already engaged with an enemy searches for none; the other player finds one in the discard pile; the Ringleader is not engaged by the checks", (effects) => {
     const done = revealA(effects, { seats: 2, phase: "Encounter", setAside: [RINGLEADER], engaged: [{ code: "f3", seat: 0 }], deck: ["f0"], discard: [SWORDSMAN] }, pick(SWORDSMAN, "f0"));
@@ -167,7 +167,7 @@ describe("300087 Ambush!", () => {
   lineSpec("300087:B:1", "Forced: after an enemy is added to the staging area it makes engagement checks at once: engaged by the first player whose threat reaches its cost, and not engaged below it", (effects) => {
     const engaged = revealWith(tableOf(effects)({ ...STAGE, seats: 1, threat: [40, 28], deck: ["f0"], hand: [SCOUT], deckOf: [VIGILANT] }), SWORDSMAN);
     expect(engagedCodes(engaged, 0)).toEqual([SWORDSMAN]);
-    expect(pileCodes(engaged, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
+    expect(pileOf(engaged, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
     const staged = revealWith(tableOf(effects)({ ...STAGE, seats: 1, threat: [20, 28], deck: ["f0"] }), SWORDSMAN);
     expect(zoneOf(staged, SWORDSMAN)).toBe("staging");
   });
@@ -176,7 +176,7 @@ describe("300087 Ambush!", () => {
     const done = revealWith(made, SWORDSMAN);
     expect(engagedCodes(done, 1)).toEqual([SWORDSMAN]);
     expect(engagedCodes(done, 0)).toEqual([]);
-    expect(pileCodes(done, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
+    expect(pileOf(done, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
   });
   const PLANNING: Layout = { ...STAGE, phase: "Planning", progress: 7, staging: ["f3"] };
   const actionOf = (made: Made): Parameters<typeof send>[1] => ({ type: "Trigger", cardId: made.state.questStage ?? "", effectId: `${AMBUSH}:action:1` });
@@ -193,7 +193,7 @@ describe("300087 Ambush!", () => {
     expect(done.cards[done.questStage ?? ""]?.progress).toBe(2);
     expect(done.cards[idOf(done, BLADE)]?.zone).toBe("discard");
     expect(done.cards[idOf(done, BLADE)]?.owner).toBe(1);
-    expect(pileCodes(done, "f3")).toEqual([SCOUT]);
+    expect(pileOf(done, "f3")).toEqual([SCOUT]);
   });
   lineSpec("300087:B:2", "Planning Action: the owner may play the chosen card for no cost instead, and an ally played enters play under their control", (effects) => {
     const made = tableOf(effects)({ ...PLANNING, seats: 1, under: [loot(SCOUT, "f3"), loot(BLADE, "f3")] });
@@ -222,7 +222,7 @@ describe("300087 Ambush!", () => {
       state = useAction(made, state, card, "discard");
     }
     expect(state.cards[state.questStage ?? ""]?.progress).toBe(5);
-    expect(pileCodes(state, "f3")).toEqual([VIGILANT]);
+    expect(pileOf(state, "f3")).toEqual([VIGILANT]);
     expect(offered(made, state)).toBe(false);
   });
   lineSpec("300087:B:3", "When Brigand Ringleader is defeated the players win; another enemy defeated does not win", (effects) => {

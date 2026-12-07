@@ -7,7 +7,7 @@ import { lootPile } from "../../../rules/families/eorl/looter.ts";
 import { drive, engagedCodes, fightEnemy, idOf, opened, send, statOf, zoneOf, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { pick } from "../../../../test/harness/pick.ts";
-import { SWORDSMAN, ALLY, SCOUT, ARNOR, BLADE, AXE, VIGILANT, CAUSE, TOOK, FAVOR, Made, tableOf, damageOn, RINGLEADER, GATES, CROSSROADS, STABLES, BARRICADE, loot, pileCodes, hasIntent, travelTo, activeCode, threatsOf } from "./audit-kit.ts";
+import { SWORDSMAN, ALLY, SCOUT, ARNOR, BLADE, AXE, VIGILANT, CAUSE, TOOK, FAVOR, Made, tableOf, damageOn, RINGLEADER, GATES, CROSSROADS, STABLES, BARRICADE, loot, pileOf, hasIntent, travelTo, activeCode, threatsOf } from "./audit-kit.ts";
 
 describe("300053 Erelas Gates", () => {
   const TRAVEL: Layout = { phase: "Travel", staging: [GATES] };
@@ -15,13 +15,13 @@ describe("300053 Erelas Gates", () => {
     const made = tableOf(effects)({ ...TRAVEL, seats: 1, staging: [GATES, "f3"], engaged: ["f0"], deckOf: [VIGILANT, SCOUT] });
     const done = travelTo(made, GATES, pick("f3"));
     expect(activeCode(done)).toBe(GATES);
-    expect(pileCodes(done, "f3")).toEqual([VIGILANT]);
-    expect(pileCodes(done, "f0")).toEqual([]);
+    expect(pileOf(done, "f3")).toEqual([VIGILANT]);
+    expect(pileOf(done, "f0")).toEqual([]);
   });
   lineSpec("300053:A:1", "Travel: with two players each adds their own top card; both may choose the same enemy, and the cards stay owned by their seats", (effects) => {
     const made = tableOf(effects)({ ...TRAVEL, seats: 2, staging: [GATES, "f3"], deckOf: [{ code: VIGILANT, seat: 0 }, { code: BLADE, seat: 1 }] });
     const done = travelTo(made, GATES, pick("f3"));
-    expect(pileCodes(done, "f3")).toEqual([VIGILANT, BLADE].sort());
+    expect(pileOf(done, "f3")).toEqual([VIGILANT, BLADE].sort());
     expect([...lootPile(done, idOf(done, "f3"))].map((id) => done.cards[id]?.owner).sort()).toEqual([0, 1]);
   });
   lineSpec("300053:A:1", "Travel: the players cannot travel when no enemy is in play, nor when every player's deck is empty; one empty deck among two still allows it", (effects) => {
@@ -30,7 +30,7 @@ describe("300053 Erelas Gates", () => {
     const ok = tableOf(effects)({ ...TRAVEL, seats: 2, staging: [GATES, "f3"], deckOf: [{ code: VIGILANT, seat: 1 }] });
     expect(hasIntent(ok, "Travel")).toBe(true);
     const done = travelTo(ok, GATES);
-    expect(pileCodes(done, "f3")).toEqual([VIGILANT]);
+    expect(pileOf(done, "f3")).toEqual([VIGILANT]);
   });
   lineSpec("300053:A:2", "Shadow: the defending player raises their threat by 1 for each card in the attacking enemy's loot pile, and no other player does", (effects) => {
     const pile = [loot(SCOUT, "f3"), loot(ARNOR, "f3"), loot(BLADE, "f3")];
@@ -47,20 +47,19 @@ describe("300054 Crossroads", () => {
     const done = travelTo(made, CROSSROADS);
     expect(activeCode(done)).toBe(CROSSROADS);
     expect(engagedCodes(done, 0)).toEqual([SWORDSMAN]);
-    expect(pileCodes(done, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
+    expect(pileOf(done, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
   });
   lineSpec("300054:A:1", "Travel: the enemy engages the first player, not the other player, and its Looter takes that player's cards", (effects) => {
     const made = tableOf(effects)({ ...TRAVEL, seats: 2, firstPlayer: 1, deck: [], discard: [SWORDSMAN], hand: [{ code: SCOUT, seat: 1 }, { code: ARNOR, seat: 0 }], deckOf: [{ code: VIGILANT, seat: 1 }, { code: AXE, seat: 0 }] });
     const done = travelTo(made, CROSSROADS);
     expect(engagedCodes(done, 1)).toEqual([SWORDSMAN]);
     expect(engagedCodes(done, 0)).toEqual([]);
-    expect(pileCodes(done, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
+    expect(pileOf(done, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
   });
-  it("300054:A:1 Travel: with no enemy in the deck or the discard pile nothing is put into play and the travel still happens", () => {
+  it("300054:A:1 Travel: with no enemy in the deck or the discard pile the cost cannot be paid and the players cannot travel", () => {
     const made = tableOf(EFFECTS)({ ...TRAVEL, seats: 1, deck: ["treachery"], discard: ["place"] });
-    const done = travelTo(made, CROSSROADS);
-    expect(activeCode(done)).toBe(CROSSROADS);
-    expect(engagedCodes(done, 0)).toEqual([]);
+    expect(hasIntent(made, "Travel")).toBe(false);
+    expect(hasIntent(tableOf(EFFECTS)({ ...TRAVEL, seats: 1, deck: ["treachery"], discard: ["place", SWORDSMAN] }), "Travel")).toBe(true);
   });
   lineSpec("300054:A:2", "Shadow: the attacking enemy gets +X Attack, X the number of different spheres in its loot pile, Neutral counted, a sphere twice counted once", (effects) => {
     const pile = [loot(ALLY, "f3"), loot(SCOUT, "f3"), loot(TOOK, "f3"), loot(CAUSE, "f3")];
@@ -77,7 +76,7 @@ describe("300055 Erelas Stables", () => {
     const done = travelTo(made, STABLES);
     expect(activeCode(done)).toBe(STABLES);
     expect(zoneOf(done, "f3")).toBe("staging");
-    expect(pileCodes(done, "f3")).toEqual([SCOUT]);
+    expect(pileOf(done, "f3")).toEqual([SCOUT]);
   });
   lineSpec("300055:A:1", "Travel: an enemy in the staging area is not engaged, so with none engaged the players cannot travel; with two engaged the first player picks one", (effects) => {
     expect(hasIntent(tableOf(effects)({ ...TRAVEL, seats: 1, staging: [STABLES, "f3"] }), "Travel")).toBe(false);
@@ -113,12 +112,12 @@ describe("300058 Stockpile Barricade", () => {
     // The Swordsman (engagement cost 30) is engaged by the player's threat 40, takes the hand card Scout and the top card Vigilant: no attachment, so it attacks at once, in the encounter phase.
     const made = tableOf(effects)({ seats: 1, phase: "Encounter", threat: [40, 28], staging: [BARRICADE, SWORDSMAN], hand: [SCOUT], deckOf: [VIGILANT, ARNOR] });
     const state = untilAttack(made);
-    expect(pileCodes(state, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
+    expect(pileOf(state, SWORDSMAN)).toEqual([SCOUT, VIGILANT].sort());
     expect(state.window?.kind).toBe("defense");
     expect(state.phase).toBe("Encounter");
     // With an attachment in the pile (the Blade on top of the deck) it does not attack at once: the first attack is the combat phase's.
     const armed = untilAttack(tableOf(effects)({ seats: 1, phase: "Encounter", threat: [40, 28], staging: [BARRICADE, SWORDSMAN], hand: [SCOUT], deckOf: [BLADE, ARNOR] }));
-    expect(pileCodes(armed, SWORDSMAN)).toEqual([SCOUT, BLADE].sort());
+    expect(pileOf(armed, SWORDSMAN)).toEqual([SCOUT, BLADE].sort());
     expect(armed.phase).toBe("Combat");
   });
 

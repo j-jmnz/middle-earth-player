@@ -7,7 +7,7 @@ import { lootPile } from "../../../rules/families/eorl/looter.ts";
 import { fightEnemy, idOf, idsOf, statOf, zoneOf, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { pick } from "../../../../test/harness/pick.ts";
-import { SWORDSMAN, ALLY, SCOUT, ARNOR, BLADE, AXE, VIGILANT, STAND, CAUSE, BEORN, Made, tableOf, damageOn, RINGLEADER, SLAVER, BOWMAN, THIEF, loot, pileCodes, endOfRound, attackWith } from "./audit-kit.ts";
+import { SWORDSMAN, ALLY, SCOUT, ARNOR, BLADE, AXE, VIGILANT, STAND, CAUSE, BEORN, Made, tableOf, damageOn, RINGLEADER, SLAVER, BOWMAN, THIEF, loot, pileOf, endOfRound, attackWith } from "./audit-kit.ts";
 
 describe("300047 Brigand Ringleader", () => {
   const BOOST: Layout["modified"] = [{ code: "dh1", from: "dh2", stats: [["attack", 4]] }, { code: "dh2", from: "dh1", stats: [["attack", 4]] }];
@@ -22,28 +22,28 @@ describe("300047 Brigand Ringleader", () => {
     // The pile holds costs 1, 0 and X; the card added costs 1 again: three different costs, four cards.
     const made = tableOf(effects)({ ...ROUND, seats: 1, engaged: [{ code: RINGLEADER, damage: 6 }], under: [loot(BLADE, RINGLEADER), loot(CAUSE, RINGLEADER), loot(STAND, RINGLEADER)], deckOf: [VIGILANT, SCOUT, ARNOR] });
     const done = endOfRound(made);
-    expect(pileCodes(done, RINGLEADER)).toEqual([BLADE, VIGILANT, CAUSE, STAND].sort());
+    expect(pileOf(done, RINGLEADER)).toEqual([BLADE, VIGILANT, CAUSE, STAND].sort());
     expect(damageOn(done, RINGLEADER)).toBe(3);
   });
   lineSpec("300047:A:2", "Forced: not engaged, the Ringleader adds no card and heals nothing", (effects) => {
     const made = tableOf(effects)({ ...ROUND, seats: 1, staging: [{ code: RINGLEADER, damage: 6 }], under: [loot(BLADE, RINGLEADER)], deckOf: [VIGILANT] });
     const staged = endOfRound(made);
-    expect(pileCodes(staged, RINGLEADER)).toEqual([BLADE]);
+    expect(pileOf(staged, RINGLEADER)).toEqual([BLADE]);
     expect(damageOn(staged, RINGLEADER)).toBe(6);
-    expect(pileCodes(staged, RINGLEADER)).not.toContain(VIGILANT);
+    expect(pileOf(staged, RINGLEADER)).not.toContain(VIGILANT);
     const engaged = endOfRound(tableOf(effects)({ ...ROUND, seats: 1, engaged: [{ code: RINGLEADER, damage: 6 }], under: [loot(BLADE, RINGLEADER)], deckOf: [VIGILANT] }));
-    expect(pileCodes(engaged, RINGLEADER)).toEqual([BLADE, VIGILANT].sort());
+    expect(pileOf(engaged, RINGLEADER)).toEqual([BLADE, VIGILANT].sort());
     expect(damageOn(engaged, RINGLEADER)).toBe(5);
   });
   lineSpec("300047:A:2", "Forced: with two players the player it is engaged with adds their top card, which stays owned by that seat; with an empty deck nothing is added but the heal still counts the pile", (effects) => {
     const made = tableOf(effects)({ ...ROUND, seats: 2, engaged: [{ code: RINGLEADER, seat: 1, damage: 6 }], deckOf: [{ code: SCOUT, seat: 0 }, { code: VIGILANT, seat: 1 }] });
     const done = endOfRound(made);
-    expect(pileCodes(done, RINGLEADER)).toEqual([VIGILANT]);
+    expect(pileOf(done, RINGLEADER)).toEqual([VIGILANT]);
     expect(done.cards[lootPile(done, idOf(done, RINGLEADER))[0] ?? ""]?.owner).toBe(1);
-    expect(pileCodes(done, RINGLEADER)).not.toContain(SCOUT);
+    expect(pileOf(done, RINGLEADER)).not.toContain(SCOUT);
     expect(damageOn(done, RINGLEADER)).toBe(5);
     const empty = endOfRound(tableOf(effects)({ ...ROUND, seats: 1, engaged: [{ code: RINGLEADER, damage: 6 }], under: [loot(BLADE, RINGLEADER), loot(AXE, RINGLEADER)] }));
-    expect(pileCodes(empty, RINGLEADER)).toEqual([BLADE, AXE].sort());
+    expect(pileOf(empty, RINGLEADER)).toEqual([BLADE, AXE].sort());
     expect(damageOn(empty, RINGLEADER)).toBe(4);
   });
 });
@@ -63,29 +63,29 @@ describe("300049 Pillaging Swordsman", () => {
   });
   lineSpec("300049:A:3", "Shadow: the top 2 cards of the defending player's deck go into the attacking enemy's loot pile; a deck of one card gives one", (effects) => {
     const two = fightEnemy(tableOf(effects), SWORDSMAN, "f3", { seats: 2, deckOf: [{ code: SCOUT, seat: 0 }, { code: ARNOR, seat: 0 }, { code: BLADE, seat: 0 }, { code: AXE, seat: 1 }] }, { undefended: true });
-    expect(pileCodes(two.run.state, "f3")).toEqual([SCOUT, ARNOR].sort());
+    expect(pileOf(two.run.state, "f3")).toEqual([SCOUT, ARNOR].sort());
     expect(two.run.state.cards[lootPile(two.run.state, idOf(two.run.state, "f3"))[0] ?? ""]?.owner).toBe(0);
     const short = fightEnemy(tableOf(effects), SWORDSMAN, "f3", { seats: 1, deckOf: [SCOUT] }, { undefended: true });
-    expect(pileCodes(short.run.state, "f3")).toEqual([SCOUT]);
+    expect(pileOf(short.run.state, "f3")).toEqual([SCOUT]);
   });
 });
 describe("300050 Grasping Slaver", () => {
   const defendedBy = (code: string) => (made: Made): string => idOf(made.state, code);
   lineSpec("300050:A:2", "Forced: an ally destroyed by the Slaver's attack is added to the Slaver's loot pile, taken from its owner's discard pile", (effects) => {
     const fought = fightEnemy(tableOf(effects), "f3", SLAVER, { seats: 1, play: [ALLY] }, { defender: defendedBy(ALLY) });
-    expect(pileCodes(fought.run.state, SLAVER)).toEqual([ALLY]);
+    expect(pileOf(fought.run.state, SLAVER)).toEqual([ALLY]);
     expect(zoneOf(fought.run.state, ALLY)).toBe("under");
     // The same ally destroyed by another enemy's attack is not added.
     const other = fightEnemy(tableOf(effects), "f3", SWORDSMAN, { seats: 1, play: [{ code: ALLY, damage: 1 }], staging: [SLAVER] }, { defender: defendedBy(ALLY) });
     expect(zoneOf(other.run.state, ALLY)).toBe("discard");
-    expect(pileCodes(other.run.state, SLAVER)).toEqual([]);
+    expect(pileOf(other.run.state, SLAVER)).toEqual([]);
   });
   lineSpec("300050:A:2", "Forced: an ally damaged but not destroyed by the Slaver's attack leaves play into the pile; a hero is not added", (effects) => {
     // Beorn (6 hit points, defense 3) takes 1 damage from the attack of 4.
     const damaged = fightEnemy(tableOf(effects), "f3", SLAVER, { seats: 1, play: [BEORN] }, { defender: defendedBy(BEORN) });
-    expect(pileCodes(damaged.run.state, SLAVER)).toEqual([BEORN]);
+    expect(pileOf(damaged.run.state, SLAVER)).toEqual([BEORN]);
     const hero = fightEnemy(tableOf(effects), "f3", SLAVER, { seats: 1 }, { undefended: true });
-    expect(pileCodes(hero.run.state, SLAVER)).toEqual([]);
+    expect(pileOf(hero.run.state, SLAVER)).toEqual([]);
     expect(damageOn(hero.run.state, "dh1")).toBe(4);
   });
   lineSpec("300050:A:3", "Forced: after its attack the defending player assigns damage among their characters, 1 for each ally card in the pile and none for another card type", (effects) => {
@@ -99,7 +99,7 @@ describe("300050 Grasping Slaver", () => {
   });
   lineSpec("300050:A:3", "Forced: the ally the attack destroyed counts, as it is added to the pile first; the damage is taken by the defending player's characters only", (effects) => {
     const fought = fightEnemy(tableOf(effects), "f3", SLAVER, { seats: 2, play: [ALLY, { code: ALLY, seat: 1 }] }, { defender: defendedBy(ALLY), pick: pick("dh2") });
-    expect(pileCodes(fought.run.state, SLAVER)).toEqual([ALLY]);
+    expect(pileOf(fought.run.state, SLAVER)).toEqual([ALLY]);
     expect(damageOn(fought.run.state, "dh2")).toBe(1);
     expect(damageOn(fought.run.state, "dh3")).toBe(0);
   });
@@ -117,10 +117,10 @@ describe("300051 Vengeful Bowman", () => {
   });
   lineSpec("300051:A:3", "Shadow: if the attack deals damage, the top card of the defending player's deck goes into the attacking enemy's loot pile; an attack that deals none adds none", (effects) => {
     const dealt = fightEnemy(tableOf(effects), BOWMAN, "f3", { seats: 1, deckOf: [VIGILANT, SCOUT] }, { undefended: true });
-    expect(pileCodes(dealt.run.state, "f3")).toEqual([VIGILANT]);
+    expect(pileOf(dealt.run.state, "f3")).toEqual([VIGILANT]);
     const blocked = fightEnemy(tableOf(effects), BOWMAN, "f3", { seats: 1, deckOf: [VIGILANT, SCOUT] });
     expect(damageOn(blocked.run.state, "dh1")).toBe(0);
-    expect(pileCodes(blocked.run.state, "f3")).toEqual([]);
+    expect(pileOf(blocked.run.state, "f3")).toEqual([]);
   });
 });
 describe("300052 Sneaky Thief", () => {
@@ -130,7 +130,7 @@ describe("300052 Sneaky Thief", () => {
     const done = attackWith(made, THIEF, ["dh1", "dh2"]);
     expect(damageOn(done, THIEF)).toBe(0);
     expect(zoneOf(done, THIEF)).toBe("engaged");
-    expect(pileCodes(done, THIEF)).toEqual([]);
+    expect(pileOf(done, THIEF)).toEqual([]);
     expect(done.cards[idOf(done, BLADE)]?.zone).toBe("discard");
     expect(done.cards[idOf(done, BLADE)]?.owner).toBe(1);
     expect(done.cards[idOf(done, SCOUT)]?.owner).toBe(0);

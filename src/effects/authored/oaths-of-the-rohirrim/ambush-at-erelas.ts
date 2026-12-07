@@ -196,7 +196,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     timing: "travel",
     instructions: [
       { verb: "ShuffleEncounterDiscard" },
-      { verb: "DiscardUntil", type: "enemy" },
+      { verb: "DiscardUntil", type: "enemy", reshuffle: true },
       EACH_PLAYER([{ verb: "MoveEncounterCard", card: "picked", to: "engaged", when: { kind: "all", conditions: [PICKED_OUT_OF_PLAY("enemy"), { kind: "firstPlayer" }] } }]),
     ],
   },

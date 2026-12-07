@@ -41,34 +41,21 @@ export const exhausted = (state: ScenarioState, code: string): boolean => state.
 export const damageOn = (state: ScenarioState, code: string): number => state.cards[idOf(state, code)]?.damage ?? -1;
 export const pileOf = (state: ScenarioState, host: string): string[] => lootPile(state, idOf(state, host)).map((id) => state.cards[id]?.code ?? "").sort();
 export const hostedBy = (state: ScenarioState, code: string, host: string): number => Object.values(state.cards).filter((card) => card.code === code && card.host === idOf(state, host)).length;
-export const hostCode = (state: ScenarioState, code: string): string | undefined => {
-  const host = state.cards[idOf(state, code)]?.host;
-  return host ? state.cards[host]?.code : undefined;
-};
 
 /** The card is revealed from the top of the encounter deck by the first player and the choices it opens are answered. */
 export function revealWith(made: Made, code: string, choose?: (state: ScenarioState) => string): ScenarioState {
   const steps: Parameters<typeof revealFromTop>[3] = [];
   return finish({ state: revealFromTop(made.state, made.ctx, code, steps).state, steps }, made.ctx, choose).state;
 }
-/** An answer that takes the option the keys name and writes down every option offered, so a test can read who was offered. */
-export const recording = (seen: string[], ...keys: string[]) => (state: ScenarioState): string => {
-  if (state.window?.kind === "choose") seen.push(...state.window.options);
-  if (state.window?.kind === "choose") askedBy.push(state.window.seat);
+/** An answer that takes the option the keys name and writes down every option offered and the seat that was asked, so a test can read who was offered what. */
+export const recording = (seen: string[], askedBy: number[], ...keys: string[]) => (state: ScenarioState): string => {
+  if (state.window?.kind === "choose") {
+    seen.push(...state.window.options);
+    askedBy.push(state.window.seat);
+  }
   return pick(...keys)(state);
 };
-export const askedBy: number[] = [];
 export const controllers = (state: ScenarioState, ids: readonly string[]): number[] => [...new Set(ids.map((id) => state.cards[id]?.controller ?? -1))];
-
-
-
-
-
-
-
-
-
-
 export const RINGLEADER = "300047";
 export const SLAVER = "300050";
 export const BOWMAN = "300051";
@@ -81,7 +68,6 @@ export const GOODS = "300048";
 export const DRIVE = "300086";
 export const AMBUSH = "300087";
 export const loot = (code: string, to: string, owner?: number) => ({ code, to, loot: true as const, ...(owner != null ? { owner } : {}) });
-export const pileCodes = (state: ScenarioState, host: string): string[] => pileOf(state, host);
 
 /** The refresh phase of the table runs to its end, and so does the end of the round. */
 export function endOfRound(made: Made): ScenarioState {
@@ -92,12 +78,6 @@ export function attackWith(made: Made, enemy: string, attackers: readonly string
   const sent = send(opened(made), { type: "DeclareAttackers", enemyId: idOf(made.state, enemy), attackerIds: attackers.map((code) => idOf(made.state, code)) }, made.ctx);
   return drive(made, sent, (state) => state.stageCleared || state.pendingAttack == null).state;
 }
-
-
-
-
-
-
 export const hasIntent = (made: Made, type: string, state: ScenarioState = made.state): boolean => legalIntents(opened(made, state).state, made.ctx).some((intent) => intent.type === type);
 /** The players travel to the location: the Travel intent the table offers, and the choices its cost opens answered. */
 export function travelTo(made: Made, code: string, choose?: (state: ScenarioState) => string): ScenarioState {
@@ -106,10 +86,5 @@ export function travelTo(made: Made, code: string, choose?: (state: ScenarioStat
 }
 export const activeCode = (state: ScenarioState): string | undefined => (state.activeLocation ? state.cards[state.activeLocation]?.code : undefined);
 export const threatsOf = (state: ScenarioState): number[] => state.seats.map((seat) => seat.threat);
-
-
-
-
-
 export const resourcesOn = (state: ScenarioState, code: string): number => state.cards[idOf(state, code)]?.resources ?? -1;
 export const stageCode = (state: ScenarioState): string | undefined => (state.questStage ? state.cards[state.questStage]?.code : undefined);

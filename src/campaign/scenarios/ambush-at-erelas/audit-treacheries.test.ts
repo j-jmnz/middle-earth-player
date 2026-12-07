@@ -3,9 +3,9 @@
 import { describe, expect, it } from "vitest";
 import { EFFECTS } from "../../../effects/index.ts";
 import { updateCard, type ScenarioState } from "../../../rules/core/state.ts";
-import { codesIn, drive, engagedCodes, fightEnemy, finish, idOf, idsOf, opened, send, statOf, zoneOf } from "../../../../test/harness/scene-kit.ts";
+import { hostCode, codesIn, drive, engagedCodes, fightEnemy, finish, idOf, idsOf, opened, send, statOf, zoneOf } from "../../../../test/harness/scene-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { COLD, WINDS, HUNGRY, EXPOSED, FARMHOUSE, MILL, CHAOS, LOOTED, SWORDSMAN, ALLY, SCOUT, BLADE, AXE, VIGILANT, CAUSE, FAVOR, Made, tableOf, inPlay, exhausted, damageOn, pileOf, hostedBy, hostCode, revealWith, recording, askedBy, controllers, pileCodes } from "./audit-kit.ts";
+import { COLD, WINDS, HUNGRY, EXPOSED, FARMHOUSE, MILL, CHAOS, LOOTED, SWORDSMAN, ALLY, SCOUT, BLADE, AXE, VIGILANT, CAUSE, FAVOR, Made, tableOf, inPlay, exhausted, damageOn, pileOf, hostedBy, revealWith, recording, controllers } from "./audit-kit.ts";
 
 describe("300027:A:1 Cold from the Mountains, When Revealed", () => {
   lineSpec("300027:A:1", "a player with more than 2 allies discards 1; with more than 5, 2 instead; with 2 or fewer, none", (effects) => {
@@ -25,7 +25,7 @@ describe("300027:A:1 Cold from the Mountains, When Revealed", () => {
   });
   lineSpec("300027:A:2", "Shadow: the defending player exhausts a character they control, one of their own and not of another player; the attack goes on", (effects) => {
     const seen: string[] = [];
-    const fought = fightEnemy(tableOf(effects), COLD, "f0", { seats: 2, play: [ALLY, { code: ALLY, seat: 1 }] }, { undefended: true, pick: recording(seen, ALLY) });
+    const fought = fightEnemy(tableOf(effects), COLD, "f0", { seats: 2, play: [ALLY, { code: ALLY, seat: 1 }] }, { undefended: true, pick: recording(seen, [], ALLY) });
     expect(seen.length).toBeGreaterThan(0);
     expect(controllers(fought.run.state, seen)).toEqual([0]);
     const exhaustedAllies = Object.values(fought.run.state.cards).filter((card) => card.code === ALLY && card.exhausted === true);
@@ -64,8 +64,8 @@ describe("300029 Tired and Hungry", () => {
   lineSpec("300029:A:2", "When Revealed: attaches to a ready hero of any player that the first player chooses, with no copy of itself; an exhausted hero is not offered", (effects) => {
     const seen: string[] = [];
     const made = tableOf(effects)({ seats: 2, firstPlayer: 1, exhaustedCards: ["dh1"], deck: ["f0"] });
-    askedBy.length = 0;
-    const done = revealWith(made, HUNGRY, recording(seen, "dh3"));
+    const askedBy: number[] = [];
+    const done = revealWith(made, HUNGRY, recording(seen, askedBy, "dh3"));
     expect(askedBy).toEqual([1]);
     expect(hostCode(done, HUNGRY)).toBe("dh3");
     expect(seen.map((id) => done.cards[id]?.code).sort()).toEqual(["dh2", "dh3"]);
@@ -183,7 +183,7 @@ describe("300056:A:2 Chaos in the Hills, Shadow", () => {
     expect(engagedCodes(fought.run.state, 0)).toEqual([]);
     expect(damageOn(fought.run.state, "dh1")).toBe(2);
     expect(damageOn(fought.run.state, "dh3")).toBe(2);
-    expect(pileCodes(fought.run.state, SWORDSMAN)).toContain(CAUSE);
+    expect(pileOf(fought.run.state, SWORDSMAN)).toContain(CAUSE);
   });
   lineSpec("300056:A:2", "Shadow: with one player there is no next player, so the enemy stays engaged and makes no further attack", (effects) => {
     const fought = fightEnemy(tableOf(effects), CHAOS, SWORDSMAN, { seats: 1 }, { undefended: true });
