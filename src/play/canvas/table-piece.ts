@@ -122,7 +122,7 @@ const isDimmed = (slot: CardSlot, ctx: PieceContext) =>
   (ctx.highlight.dimOthers && !isTappable(slot, ctx) && pickedCount(slot, ctx) === 0) || ctx.highlight.muted.has(slot.id) || veiledByLook(slot, ctx);
 
 // The card wears something at its foot (a stage's or active location's progress, a committed character's Willpower, a defender's or attacker's combat number, or a resource token): a pill with no count stands one row up, clear of it.
-export const wearsFootNumber = (info: { questPoints: number | null; willpower: number | null; combat?: unknown }, resources: number) => info.questPoints != null || info.willpower != null || info.combat != null || resources > 0;
+const wearsFootNumber = (info: { questPoints: number | null; willpower: number | null; combat?: unknown }, resources: number) => info.questPoints != null || info.willpower != null || info.combat != null || resources > 0;
 
 // A loot pill (Ambush at Erelas) also stands a row up where the card wears an engagement cost, which the foot row holds (the cost is never covered).
 export const underLifted = (info: { questPoints: number | null; willpower: number | null; combat?: unknown; engagement?: unknown; under?: { loot?: true } | null }, resources: number): boolean => wearsFootNumber(info, resources) || (info.under?.loot === true && info.engagement != null);
