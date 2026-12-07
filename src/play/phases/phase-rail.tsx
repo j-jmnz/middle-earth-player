@@ -87,6 +87,7 @@ export function PhaseRail({
       accessibilityLabel={label}
       accessibilityHint={onPress ? "Opens Pauses: the round's phases and where the table pauses" : undefined}
       accessibilityState={{ expanded: open }}
+      aria-expanded={open}
       disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => ({

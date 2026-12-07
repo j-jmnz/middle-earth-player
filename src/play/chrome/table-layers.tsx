@@ -18,7 +18,6 @@ import { threatRows, threatVerdict } from "../store/foresight.ts";
 import { logLines, type LogNames } from "../store/log.ts";
 import { useDialsEdge } from "./bar-edge.ts";
 import { PEEK_TOP, PeekBanner } from "../readouts/peek-banner.tsx";
-import { PAUSES_SHORT } from "../phases/pause-rows.ts";
 import { PhaseSweep } from "../phases/phase-sweep.tsx";
 import type { Reading } from "./reading.ts";
 import { copiesLabel, copiesSaid, facedownWords, keptWords, kindWords, SET_ASIDE_TITLE, setAsideHead, setAsideWords, threatSourceSaid, threatSourceWords, victorySaid, victoryWords } from "../words/list.ts";
@@ -29,7 +28,7 @@ import { seatDialLimit } from "../readouts/threat-level.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 import { heldDials } from "../readouts/widgets.ts";
 import { DialPanel, LogPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
-import { PAUSES_FLOW_MAX, PausesPanel } from "./pauses-panel.tsx";
+import { PAUSES_COLUMN_MIN, PAUSES_COLUMN_WIDTH, PAUSES_FLOW_MAX, PausesPanel } from "./pauses-panel.tsx";
 import { SettingsPanel } from "./settings-panel.tsx";
 import { IslandPanel } from "../dream-chaser/island-panel.tsx";
 import { WAITING, islandFit, islandPanelWidth, islandReadout, standingWords } from "../dream-chaser/island-table.ts";
@@ -252,15 +251,17 @@ export function TableLayers({
   const held = useHeld(reading);
   const settingsOpen = held?.kind === "settings";
   const pausesOpen = held?.kind === "pauses";
-  // On a short screen (a phone in landscape) the Pauses panel is wide, so the round's phases flow in lines and none scrolls away (pauses-panel.tsx).
-  const pausesFlow = screen.height < PAUSES_SHORT;
+
   // A pile's list (a discard pile, the victory display) and the set-aside cards' list stand on the banner's plain fill (user request, 2026-11-08); the settings panel and the
   // other card lists (a row's, the staging threat's) on night; the log, the threat panel and the Island Map on paper.
   const night = settingsOpen || pausesOpen || held?.kind === "row" || held?.kind === "stagingThreat";
   const surface = held?.kind === "pile" || held?.kind === "setAside" ? "notice" : night ? "night" : "paper";
   // The settings panel is wider than the other panels, so its three-word switches fit (settings-panel-width.ts); the Pauses panel is as wide, or wider on a short screen.
   const widest = screen.width - insets.left - insets.right - 2 * EDGE * s;
-  const wideWidth = pausesOpen && pausesFlow ? Math.min(widest, PAUSES_FLOW_MAX * s) : settingsPanelWidth(canvas, s, widest);
+  // Where the frame is too short for the Pauses panel's seven rows one under the other, the panel is wide and its phases flow in lines, so none scrolls away (pauses-panel.tsx).
+  const pausesFlow = screen.height - barBottom - Math.max(insets.bottom, EDGE * s) - EDGE * s < PAUSES_COLUMN_MIN * s;
+  const pausesWidth = pausesFlow ? Math.min(widest, PAUSES_FLOW_MAX * s) : Math.max(settingsPanelWidth(canvas, s, widest), Math.min(widest, PAUSES_COLUMN_WIDTH * s));
+  const wideWidth = pausesOpen ? pausesWidth : settingsPanelWidth(canvas, s, widest);
   const width = settingsOpen || pausesOpen ? wideWidth : Math.max(READING_MIN * s, box.width);
   const foot = Math.max(insets.bottom, EDGE * s);
   // The Island Map's panel is wider than the reading frame, so its words stand beside the grid (island-table.ts); the "Choice waiting" line under it takes its room from the height.
@@ -315,7 +316,7 @@ export function TableLayers({
             onClose={close}
           />
         ) : null}
-        {held?.kind === "pauses" ? <PausesPanel store={store} ctx={ctx} flow={pausesFlow} onClose={close} /> : null}
+        {held?.kind === "pauses" ? <PausesPanel store={store} ctx={ctx} flow={pausesFlow} height={pausesFlow ? null : room - 18 * s} onClose={close} /> : null}
         {/* A choice is still open under the panel: say so, and the dock's armed button is untouched by closing it. */}
         {trayShown && reading ? (
           <Text testID="choice-waiting" className={`pt-1 text-center text-label ${surface === "paper" ? "text-inkMuted" : "text-muted"}`}>

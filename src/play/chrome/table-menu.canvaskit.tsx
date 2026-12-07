@@ -24,9 +24,9 @@ import type { MenuItemId } from "./table-menu-items.ts";
 // From this window width the top bar has room for the Pauses button beside the menu's: its right zone is wider than the two by far (top-bar-layout.ts, barZones).
 const STOPS_BUTTON_WIDTH = 1100;
 
-const openPauses = () => {
+const togglePauses = () => {
   playSound("ui.confirm");
-  stopsPanel.getState().set(true);
+  stopsPanel.getState().set(!stopsPanel.getState().open);
 };
 
 // The Pauses button: a glass capsule with the pause mark in the accent and a few words. While the table passes steps for the player the words are what it passed since the
@@ -42,7 +42,7 @@ function PausesButton() {
   const open = useStore(stopsPanel, (state) => state.open);
   const words = trail ?? preset;
   return (
-    <Pressable testID="stops-button" accessibilityRole="button" accessibilityLabel={`Pauses: ${words}`} accessibilityHint="Opens the panel where you choose the steps the table pauses at" accessibilityState={{ expanded: open }} onPress={openPauses}>
+    <Pressable testID="stops-button" accessibilityRole="button" accessibilityLabel={`Pauses: ${words}`} accessibilityHint="Opens the panel where you choose the steps the table pauses at" accessibilityState={{ expanded: open }} aria-expanded={open} onPress={togglePauses}>
       {({ pressed }) => (
         <View className="flex-row items-center" style={{ minHeight: touch(s, 44), paddingHorizontal: 14 * s, gap: 8 * s, borderRadius: 22 * s, ...glassSurface(pressed, t) }}>
           <PauseMark color={t.accent} />

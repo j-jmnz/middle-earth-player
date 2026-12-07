@@ -5,7 +5,8 @@
 // mark with a one-word label: lit silver with two bars where the table pauses (the settings' own highlight, a switch that is on), a hollow ring where it passes, a dim silver with a lock where it always asks (planning and the quest
 // commit). A tap on a step turns its pause on or off and writes the `stops` setting. The row of the phase the game is in is washed, and the step it is at wears a ring.
 // A tap on a phase's name shows that phase's steps in words under it, from the turn reference (play/phases/carousel.ts): the round's reference, read one phase at a time.
-// On a short screen (a phone, which plays in landscape) the frame is wide and the phases flow in lines, so the round shows without scrolling.
+// Where the frame is too short for the rows one under the other (a phone, which plays in landscape, or a low window) the frame is wide and the phases flow in lines, so the
+// round shows without scrolling, and an opened phase stands alone with its words.
 // It reads the game only while open: the round, the phase, the step the game is at, and an opened phase's steps.
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -30,8 +31,12 @@ import type { TableStore } from "../store/store.ts";
 import { CLOSE_CLEAR, PanelClose } from "./reading-panels.tsx";
 import { usePanelFocus } from "./use-panel-focus.ts";
 
-// On a short screen the frame is this wide at most (table-layers.tsx), so the phases flow three lines deep.
+// Where the frame is short the panel is this wide at most (table-layers.tsx), so the phases flow three lines deep.
 export const PAUSES_FLOW_MAX = 800;
+// The frame height the seven rows need one under the other, with the title, the presets, the heading and the legend; under it the phases flow.
+export const PAUSES_COLUMN_MIN = 740;
+// The least width of the rows' layout: the phase's name and Combat's six steps on one line.
+export const PAUSES_COLUMN_WIDTH = 410;
 // The column of the phases' names, and a step's mark inside its 44 pt target.
 const NAME = 92;
 const MARK = 34;
@@ -129,6 +134,7 @@ function PhaseSteps({ store, ctx, phase }: { store: TableStore; ctx: ReduceConte
   const s = useUiScale();
   // The same list for the same game (phaseWords keeps it), so a change elsewhere in the store draws nothing here.
   const steps = useStore(store, (state) => phaseWords(state.game, ctx, phase, ruleTitle));
+  const marks = (PAUSE_ROWS.find((row) => row.phase === phase)?.steps ?? []).map((step) => `${step.short}: ${step.title.charAt(0).toLowerCase()}${step.title.slice(1)}`).join(" \u00B7 ");
   return (
     <View testID={`stops-steps-${phase.toLowerCase()}`} style={{ paddingHorizontal: 10 * s, paddingBottom: 8 * s, gap: 6 * s }}>
       {steps.map((step) => (
@@ -137,6 +143,8 @@ function PhaseSteps({ store, ctx, phase }: { store: TableStore; ctx: ReduceConte
           {step.decision ? <Text className="text-label text-muted">{step.decision}</Text> : null}
         </View>
       ))}
+      {/* What each mark of the row stands for: its label, then the window's title. */}
+      <Text className="text-label text-muted">{marks}</Text>
     </View>
   );
 }
@@ -164,6 +172,7 @@ function Phase({ row, now, here, open, flow, onOpen, children }: { row: PauseRow
           accessibilityLabel={row.phase}
           accessibilityHint="Shows what happens in this phase"
           accessibilityState={{ expanded: open }}
+          aria-expanded={open}
           onPress={onOpen}
           className="flex-row items-center"
           style={{ width: NAME * s, minHeight: touch(s, 44), gap: 6 * s, ...ring.style }}
@@ -185,9 +194,10 @@ function Phase({ row, now, here, open, flow, onOpen, children }: { row: PauseRow
 }
 
 /**
- * The panel's content, in the reading frame. `flow`: the frame is wide and short (a phone), so the phases flow in lines and an opened phase's steps stand under them all.
+ * The panel's content, in the reading frame. `flow`: the frame is wide and short (a phone), so the phases flow in lines and an opened phase stands alone. `height`: the
+ * panel's height where the rows stand one under the other (the frame's room, as the table settings fill it), so opening a phase moves no row; null where they flow.
  */
-export function PausesPanel({ store, ctx, flow, onClose }: { store: TableStore; ctx: ReduceContext; flow: boolean; onClose: () => void }) {
+export function PausesPanel({ store, ctx, flow, height, onClose }: { store: TableStore; ctx: ReduceContext; flow: boolean; height: number | null; onClose: () => void }) {
   const s = useUiScale();
   const focus = usePanelFocus();
   const choice = useStore(tableSettings, (state) => presetOf(state.settings));
@@ -209,7 +219,7 @@ export function PausesPanel({ store, ctx, flow, onClose }: { store: TableStore; 
     </View>
   );
   return (
-    <View testID="stops-panel" collapsable={false} style={{ flexShrink: 1 }}>
+    <View testID="stops-panel" collapsable={false} style={{ flexShrink: 1, ...(height != null ? { height } : {}) }}>
       {/* On a short screen the presets share the title's line and the round is not named, so the phases keep the height. */}
       <View className="flex-row items-center" style={{ paddingRight: (CLOSE_CLEAR + (flow ? 8 : 0)) * s, minHeight: 32 * s, gap: 12 * s, marginBottom: flow ? 6 * s : 0 }}>
         <View ref={head} tabIndex={-1} style={{ outlineWidth: 0 }}>
@@ -224,13 +234,13 @@ export function PausesPanel({ store, ctx, flow, onClose }: { store: TableStore; 
         {flow ? null : presets}
         {flow ? null : <SectionHeading title={`Round ${round}`} testID="stops-round" />}
         <View className="flex-row flex-wrap" style={{ gap: 4 * s }}>
-          {PAUSE_ROWS.map((row) => (
-            <Phase key={row.phase} row={row} now={now} here={row.phase === phase} open={opened === row.phase} flow={flow} onOpen={() => setOpened(opened === row.phase ? null : row.phase)}>
-              {!flow && opened === row.phase ? steps : null}
+          {/* Where the phases flow, an opened phase stands alone with its steps in words, so they have the room; a tap on its name brings the seven back. */}
+          {PAUSE_ROWS.filter((row) => !flow || opened == null || row.phase === opened).map((row) => (
+            <Phase key={row.phase} row={row} now={now} here={row.phase === phase} open={opened === row.phase} flow={flow && opened == null} onOpen={() => setOpened(opened === row.phase ? null : row.phase)}>
+              {opened === row.phase ? steps : null}
             </Phase>
           ))}
         </View>
-        {flow ? steps : null}
       </ScrollView>
       <Legend />
     </View>
