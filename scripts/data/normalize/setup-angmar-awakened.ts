@@ -1,4 +1,4 @@
-import { namedBy, stepWith } from "./setup-names.ts";
+import { countOf, namedBy, stepWith } from "./setup-names.ts";
 import type { NameIndex, SetupClause } from "./setup-text.ts";
 
 // Angmar Awakened's Setup sentences (mec108.*): the nine stage 1A cards' and the nine campaign cards'. Every pattern is quoted from a ledger line
@@ -6,9 +6,6 @@ import type { NameIndex, SetupClause } from "./setup-text.ts";
 // returns null when a name finds no card: the sentence ends up unread and the scenario is not built, a name is never dropped silently.
 // The three Across the Ettenmoors side quests and the four safe locations its Setup sets aside.
 const ETTENMOORS_SAFE_AND_QUESTS = "Lie Low, Forage for Food, Scavenge for Supplies, Secluded Cave, The Hoarwell, Abandoned Camp, Patch of Woods";
-
-// "2" is 2, "a" and "an" are 1.
-const countOf = (word: string | undefined): number => (/^\d+$/.test(word ?? "") ? Number(word) : 1);
 
 export function readAngmarAwakened(sentence: string, names: NameIndex, before: readonly SetupClause[]): SetupClause[] | null {
   const last = before.at(-1);

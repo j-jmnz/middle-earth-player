@@ -2,6 +2,9 @@ import type { NameIndex, SetupClause, SetupStep } from "./setup-text.ts";
 
 // The helpers the Setup readers (setup-text.ts, setup-ered-mithrin.ts) and the booklet's set list (scenarios.ts) share.
 
+// A printed quantity as a number: "3" is 3, "a", "an" and "one" are 1.
+export const countOf = (word: string | undefined): number => (/^\d+$/.test(word ?? "") ? Number(word) : 1);
+
 // Only separators and the quantity words are left once the names are blanked: "1 copy of  and  copy of ", ",  , and ".
 export const isNameList = (rest: string): boolean => rest.replace(/\b(?:and|an?|the|\d+|copy|copies|of)\b/g, " ").replace(/[\s,.]/g, "") === "";
 

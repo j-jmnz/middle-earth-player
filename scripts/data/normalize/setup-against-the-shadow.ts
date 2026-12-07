@@ -1,4 +1,4 @@
-import { isNameList, namedBy, stepWith } from "./setup-names.ts";
+import { countOf, isNameList, namedBy, stepWith } from "./setup-names.ts";
 import type { NameIndex, SetupClause } from "./setup-text.ts";
 
 // Rules: ats.setup-the-stewards-fear-underworld-deck, ats.underworld, ats.hidden-cards, ats.setup-the-morgul-vale-to-the-tower (data/rules/entries.json).
@@ -15,7 +15,6 @@ export function readAgainstTheShadow(sentence: string, names: NameIndex, before:
   // A card name that starts with "The" (The Leaping Fish) is found as it is printed.
   const withoutThe = namedBy(names);
   const named = (phrase: string | undefined): string[] => (isNameList(names.without(phrase ?? "")) && names.codesOf(phrase ?? "").length > 0 ? names.codesOf(phrase ?? "") : withoutThe(phrase));
-  const count = (word: string | undefined): number => (/^\d+$/.test(word ?? "") ? Number(word) : 1);
   let match: RegExpExecArray | null;
 
   // Peril in Pelargir: "Make The Leaping Fish the active location and attach Alcaron's Scroll to a hero." ("a hero" names no player.)
@@ -26,7 +25,7 @@ export function readAgainstTheShadow(sentence: string, names: NameIndex, before:
   // Into Ithilien: "Each player must search the encounter deck for a copy of Southron Company and add it to the staging area." One copy for each player, as "Add X and 1 Y per player to the staging area".
   if ((match = /^Each player must search the encounter deck for (\d+|an?|one) cop(?:y|ies) of (.+?) and add it to the staging area$/i.exec(sentence))) {
     const codes = named(match[2]);
-    return codes.length === 0 ? null : [{ kind: "stage", codes, perPlayer: count(match[1]), count: 0 }];
+    return codes.length === 0 ? null : [{ kind: "stage", codes, perPlayer: countOf(match[1]), count: 0 }];
   }
   // The Steward's Fear: "Create the underworld deck." The deck is every enemy of the Streets of Gondor and Brigands sets and the three Clue objectives of The Steward's Fear (ats.setup-the-stewards-fear-underworld-deck).
   if (/^Create the underworld deck$/i.test(sentence)) {
@@ -58,7 +57,7 @@ export function readAgainstTheShadow(sentence: string, names: NameIndex, before:
   }
   // Encounter at Amon Dîn: "Then, shuffle the encounter deck and reveal 1 encounter card per player and add it to the staging area."
   // The Blood of Gondor: "Shuffle the encounter deck and reveal 1 card from the encounter deck per player and add it to the staging area."
-  if ((match = /^(?:Then, )?shuffle the encounter deck and reveal (\d+|an?|one) (?:encounter )?cards?(?: from the encounter deck)? per player and add it to the staging area$/i.exec(sentence))) return [{ kind: "shuffleEncounterDeck" }, stepWith([])("revealPerPlayer", { count: count(match[1]) })];
+  if ((match = /^(?:Then, )?shuffle the encounter deck and reveal (\d+|an?|one) (?:encounter )?cards?(?: from the encounter deck)? per player and add it to the staging area$/i.exec(sentence))) return [{ kind: "shuffleEncounterDeck" }, stepWith([])("revealPerPlayer", { count: countOf(match[1]) })];
   // Assault on Osgiliath: "Each player chooses 1 enemy and 1 unique location and add them to the staging area."
   if (/^Each player chooses (?:1|an?|one) enemy and (?:1|an?|one) unique location and add them to the staging area$/i.test(sentence)) return [stepWith([])("eachPlayerChoosesEnemyAndLocation")];
   // The Blood of Gondor: "Add the Crossroads and Black Númenorean to the staging area." The quest card prints "the Crossroads" for the location titled The Cross-roads.

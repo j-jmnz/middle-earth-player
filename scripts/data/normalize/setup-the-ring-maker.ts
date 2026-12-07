@@ -1,4 +1,4 @@
-import { namedBy, stepWith } from "./setup-names.ts";
+import { countOf, namedBy, stepWith } from "./setup-names.ts";
 import type { NameIndex, SetupClause } from "./setup-text.ts";
 
 // Rules: rm.setup-the-fords-of-isen, rm.out-of-play-deck, rm.mugash-player-card-backs, rm.setup-into-fangorn, rm.current-trial, rm.raven-deck (data/rules/entries.json).
@@ -6,7 +6,6 @@ import type { NameIndex, SetupClause } from "./setup-text.ts";
 // sentence it does not read (or whose card names find no card), so the scenario stays unbuilt and a name is never dropped silently.
 export function readTheRingMaker(sentence: string, names: NameIndex): SetupClause[] | null {
   const named = namedBy(names);
-  const count = (word: string | undefined): number => (/^\d+$/.test(word ?? "") ? Number(word) : 1);
   const step = stepWith([]);
   // The cards of one encounter set with a trait and a type: "all 3 Guardian enemies" of The Three Trials.
   const ofSet = (set: string, trait: string, type: string): string[] => names.cards.filter((card) => card.encounterSet === set && card.type === type && card.traits.includes(trait)).map((card) => card.code);
@@ -26,7 +25,7 @@ export function readTheRingMaker(sentence: string, names: NameIndex): SetupClaus
   // To Catch an Orc: "The first player takes Mugash plus 1 Mugash's Guard for each other player in the game and randomly shuffles one facedown into each player's out-of-play deck." (rm.mugash-player-card-backs)
   if ((match = /^The first player takes (.+?) plus (\d+|an?|one) (.+?) for each other player in the game and randomly shuffles one facedown into each player's out-of-play deck$/i.exec(sentence))) {
     const [leader, guards] = [named(match[1]), named(match[3])];
-    return leader.length === 0 || guards.length === 0 ? null : [stepWith([...leader, ...guards])("shuffleIntoOutOfPlayDecks", { count: count(match[2]), copies: 1 })];
+    return leader.length === 0 || guards.length === 0 ? null : [stepWith([...leader, ...guards])("shuffleIntoOutOfPlayDecks", { count: countOf(match[2]), copies: 1 })];
   }
   // To Catch an Orc: "Place any remaining copies of Mugash's Guard aside, out of play."
   if ((match = /^Place any remaining copies of (.+?) aside,? out of play$/i.exec(sentence))) {

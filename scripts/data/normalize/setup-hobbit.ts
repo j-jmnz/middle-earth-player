@@ -1,4 +1,4 @@
-import { isNameList, namedBy, setsOf, stepWith } from "./setup-names.ts";
+import { countOf, isNameList, namedBy, setsOf, stepWith } from "./setup-names.ts";
 import type { NameIndex, SetupClause } from "./setup-text.ts";
 
 // Rules: hob.sack-deck, hob.setup-over-the-misty-mountains-grim, hob.active-and-inactive-encounter-decks, hob.riddle-area, hob.treasure-ohauh, hob.treasure-otd (data/rules/entries.json).
@@ -9,7 +9,6 @@ export function readHobbit(sentence: string, names: NameIndex): SetupClause[] | 
   // A card name that starts with "The" (The Spider's Glade, The Lonely Mountain) is found as it is printed.
   const withoutThe = namedBy(names);
   const named = (phrase: string | undefined): string[] => (isNameList(names.without(phrase ?? "")) && names.codesOf(phrase ?? "").length > 0 ? names.codesOf(phrase ?? "") : withoutThe(phrase));
-  const count = (word: string | undefined): number => (/^\d+$/.test(word ?? "") ? Number(word) : 1);
   let match: RegExpExecArray | null;
 
   // We Must Away, Ere Break of Day: "Remove and shuffle the 7 Sack cards into a Sack deck and set it aside face down." (hob.sack-deck): the Sack objectives are the cards of the Sack trait.
@@ -24,7 +23,7 @@ export function readHobbit(sentence: string, names: NameIndex): SetupClause[] | 
     return trolls.length !== Number(match[1]) || cave.length === 0 ? null : [{ kind: "aside", codes: [...trolls, ...cave], allCopies: false }];
   }
   // We Must Away, Ere Break of Day: "Each player reveals 1 card from the top of the encounter deck and adds it to the staging area." (no comma: the other readers want one)
-  if ((match = /^Each player reveals (\d+|an?|one) cards? from the top of the encounter deck and adds it to the staging area$/i.exec(sentence))) return [{ kind: "eachPlayerReveals", count: count(match[1]) }];
+  if ((match = /^Each player reveals (\d+|an?|one) cards? from the top of the encounter deck and adds it to the staging area$/i.exec(sentence))) return [{ kind: "eachPlayerReveals", count: countOf(match[1]) }];
 
   // Over the Misty Mountains Grim: "Then, shuffle the The Great Goblin and Misty Mountain Goblins encounter sets into a second encounter deck and set it aside, inactive." (hob.active-and-inactive-encounter-decks)
   if ((match = /^Then,? shuffle the (?:the )?(.+?) encounter sets into a second encounter deck and set it aside,? inactive$/i.exec(sentence))) return [stepWith([])("secondDeck", { asideSets: setsOf(match[1] ?? "") })];
@@ -35,7 +34,7 @@ export function readHobbit(sentence: string, names: NameIndex): SetupClause[] | 
   // Flies and Spiders: "Each player may shuffle 1 copy Bilbo's Magic Ring into his deck." The treasure card the players discovered (hob.treasure-otd).
   if ((match = /^Each player may shuffle (\d+|an?|one) cop(?:y|ies) (?:of )?(.+?) into his deck$/i.exec(sentence))) {
     const codes = named(match[2]);
-    return codes.length === 0 ? null : [stepWith(codes)("shuffleIntoDecks", { count: count(match[1]) })];
+    return codes.length === 0 ? null : [stepWith(codes)("shuffleIntoDecks", { count: countOf(match[1]) })];
   }
   // Flies and Spiders: "Search the encounter deck for The Spider's Glade and set it aside, out of play."
   if ((match = /^Search the encounter deck for (.+?),? and set (?:it|them) aside,? out of play$/i.exec(sentence))) {
@@ -43,7 +42,7 @@ export function readHobbit(sentence: string, names: NameIndex): SetupClause[] | 
     return codes.length === 0 ? null : [{ kind: "search", codes }, { kind: "aside", codes, allCopies: false }];
   }
   // Flies and Spiders, The Battle of Five Armies: "Then, shuffle the encounter deck and reveal 1 encounter card per player."
-  if ((match = /^Then,? shuffle the encounter deck and reveal (\d+|an?|one) encounter cards? per player$/i.exec(sentence))) return [{ kind: "shuffleEncounterDeck" }, stepWith([])("revealPerPlayer", { count: count(match[1]) })];
+  if ((match = /^Then,? shuffle the encounter deck and reveal (\d+|an?|one) encounter cards? per player$/i.exec(sentence))) return [{ kind: "shuffleEncounterDeck" }, stepWith([])("revealPerPlayer", { count: countOf(match[1]) })];
 
   // The Lonely Mountain: "Shuffle the five Erebor treasure cards and stack them facedown under The Lonely Mountain." The treasure cards of the Erebor trait.
   if ((match = /^Shuffle the (\w+) Erebor treasure cards and stack them facedown under (.+)$/i.exec(sentence))) {

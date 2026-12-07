@@ -1,4 +1,4 @@
-import { namedBy, setsOf, stepWith } from "./setup-names.ts";
+import { countOf, namedBy, setsOf, stepWith } from "./setup-names.ts";
 import type { NameIndex, SetupClause } from "./setup-text.ts";
 
 // Rules: alep.setup-ambush-at-erelas, alep.setup-the-battle-for-the-beacon, alep.setup-the-horse-lords-ire (data/rules/entries.json).
@@ -8,7 +8,6 @@ export function readOathsOfTheRohirrim(sentence: string, names: NameIndex): Setu
   const named = namedBy(names);
   // A card name the Setup writes in the plural ("Enraged Dunlendings").
   const namedPlural = (phrase: string): string[] => (named(phrase).length > 0 ? named(phrase) : named(phrase.replace(/s$/, "")));
-  const count = (word: string | undefined): number => (/^\d+$/.test(word ?? "") ? Number(word) : 1);
   let match: RegExpExecArray | null;
 
   // Ambush at Erelas: "Each player searches the encounter deck for a different enemy and adds it to the staging area."
@@ -16,7 +15,7 @@ export function readOathsOfTheRohirrim(sentence: string, names: NameIndex): Setu
   // The Battle for the Beacon: "Add Erelas Beacon and 1 Per Player Enraged Dunlendings to the staging area."
   if ((match = /^Add (.+?) and (\d+|an?|one) ?per player (.+?) to the staging area$/i.exec(sentence))) {
     const [fixed, each] = [named(match[1]), namedPlural(match[3] ?? "")];
-    return fixed.length === 0 || each.length === 0 ? null : [{ kind: "stage", codes: fixed, perPlayer: null, count: 1 }, { kind: "stage", codes: each, perPlayer: count(match[2]), count: 0 }];
+    return fixed.length === 0 || each.length === 0 ? null : [{ kind: "stage", codes: fixed, perPlayer: null, count: 1 }, { kind: "stage", codes: each, perPlayer: countOf(match[2]), count: 0 }];
   }
   // The Battle for the Beacon: "Add the double-sided side quest to the staging area, Reclaim the Beacon side faceup."
   if ((match = /^Add the double-sided side quest to the staging area, (.+?) side faceup$/i.exec(sentence))) {
