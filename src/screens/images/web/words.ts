@@ -1,4 +1,5 @@
 // The words of the web app's picture screens (docs/design-system.md, Pictures on this device). Short and plain; the three modes are the three answers to the first-launch question.
+import { namesWords } from "../../data/fan-made";
 import { FAN_MADE_PUBLISHERS, isPublisherId } from "../../../catalog/publishers";
 import { sizeWords } from "./plan";
 import type { Mode, Which } from "./state";
@@ -38,11 +39,6 @@ export const WHICH_SHORT: Record<Which, string> = { official: "Official", both: 
 
 /** The names of fan-made publishers by id; an id no publisher declares is left out. */
 export const publisherNames = (ids: readonly string[]): string[] => ids.flatMap((id) => (isPublisherId(id) ? [FAN_MADE_PUBLISHERS[id].name] : []));
-
-/** A list of names as a sentence reads it: "A", "A and B", "A, B and C". */
-export function namesWords(names: readonly string[]): string {
-  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
 
 /** The note under the three answers, which changes with the pick (the sheet and Storage say it alike). `names` are the publishers the build lists pictures of and `bytes` what their pictures weigh (0 while the sizes are not loaded). */
 export function whichNote(which: Which, names: readonly string[], bytes: number): string {

@@ -78,13 +78,13 @@ Built, in the web app only: `fanMadeShown()` (`src/screens/data/fan-made.ts`) ke
 
 - **Scenarios and Campaigns tabs.** An Official and Fan-made control, shown while a fan-made box (Campaigns: a fan-made campaign) exists. The Fan-made side lists each publisher under a panel, then its boxes in the same groups; a box whose scenarios are not playable waits under Coming later.
 - **Briefing.** The mark, the publisher with the set version and a Rules sheet button. The link is the publisher's downloads page (`rulesUrl` in `src/catalog/publishers.ts`), since the sheets are Drive files with no stable address.
-- **Cards tab and the pool.** A Source filter (Official, Fan-made, Both) in the filter sheet and the mark on a fan-made card. The deck builder opens on Both once a set is on, and lists no card of a set that is off. The Encounter cards view stays official only.
+- **Cards tab and the pool.** A Source filter (Official, Fan-made, Both) in the filter sheet and the mark on a fan-made card. The Cards tab and the deck builder open on Both once a set is on; the builder lists no card of a set that is off, and its Fan-made source with every set off lists none and links to the Collection. The Encounter cards view stays official only.
 - **Card screen.** The mark, the publisher with the set and version, and the line on rulings.
-- **Collection.** The same control. Fan-made sets are listed by publisher and start off. The save keeps the packs switched on (`fanMadeOn`), where it keeps the official packs switched off; `publishersOn` reads it, so Storage offers and downloads a publisher's pictures only while one of its sets is on.
-- **Decks.** Official only and With fan-made filters, a "fan-made cards" count on a deck, the deck editor's publisher section and the mark on History rows.
+- **Collection.** The same control. Fan-made sets are listed by publisher, each naming its box, and start off. The save keeps the packs switched on (`fanMadeOn`), where it keeps the official packs switched off; `publishersOn` reads it, so Storage offers and downloads a publisher's pictures only while one of its sets is on.
+- **Decks.** Official only and With fan-made filters (shown while a deck in the list holds a fan-made card, after the sphere chips), a note on a deck that counts its fan-made cards and names the publisher, and the mark on History rows. The deck editor keeps a fan-made card in its type section with the mark, so the headings and jump chips count it. Deck import reads the official pool only: a fan-made code in an import is dropped as an unknown card.
 - **Registries.** The campaign registry lists both sides; the effects and ledger registries get their entries as each set is built.
 
-Open: the `ux` review of these screens.
+Exit: `pnpm browser shot` of each screen with the Children of Eorl data, both themes; `ux` reports no block.
 
 ## 5. Storage
 

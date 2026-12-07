@@ -1,6 +1,8 @@
 // The words of the web app's picture screens (words.ts): the modes as the first-launch sheet and Storage say them, and the Remove question, which names what goes and the space it frees.
 import { describe, expect, it } from "vitest";
 
+import { namesWords } from "../../data/fan-made.ts";
+
 import {
   actionLabel,
   ASK_QUESTION,
@@ -12,7 +14,6 @@ import {
   MODE_SHORT,
   MODE_TITLE,
   modeNote,
-  namesWords,
   needsSetOn,
   noDownloadLine,
   publisherNames,

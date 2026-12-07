@@ -206,15 +206,15 @@ describe("fan-made cards in a deck", () => {
   const faces = new Map([["f1", { origin: "alep" }], ["f2", { origin: "alep" }], ["o1", { origin: null }]]);
 
   it("counts the copies, heroes included, and words the line", () => {
-    expect(fanMadeLine({ heroes: ["f1"], cards: [{ code: "f2", count: 2 }, { code: "o1", count: 3 }] }, faces)).toBe("3 fan-made cards");
-    expect(fanMadeLine({ heroes: ["f1"], cards: [] }, faces)).toBe("1 fan-made card");
+    expect(fanMadeLine({ heroes: ["f1"], cards: [{ code: "f2", count: 2 }, { code: "o1", count: 3 }] }, faces)).toBe("3 fan-made cards from A Long-extended Party");
+    expect(fanMadeLine({ heroes: ["f1"], cards: [] }, faces)).toBe("1 fan-made card from A Long-extended Party");
     expect(fanMadeLine({ heroes: [], cards: [{ code: "o1", count: 3 }] }, faces)).toBeNull();
   });
 
   it("says the note under a deck in a list: the fan-made cards only where the app offers them", () => {
     const deck = { heroes: ["f1"], cards: [{ code: "f2", count: 2 }] };
     vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
-    expect(deckNote(deck, faces, new Set())).toBe("3 fan-made cards");
+    expect(deckNote(deck, faces, new Set())).toBe("3 fan-made cards from A Long-extended Party");
     vi.stubEnv("EXPO_PUBLIC_WEBAPP", "");
     expect(deckNote(deck, faces, new Set())).toBeNull();
     vi.unstubAllEnvs();

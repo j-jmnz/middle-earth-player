@@ -2,7 +2,7 @@ import { deckReadyRefusal, encounterKeywordCodes } from "../../catalog/deck-read
 import { formatDeckRefusal, type DeckSaveCard, type DeckSaveRefusal } from "../../catalog/deck-save";
 import { lootCodes, lootRuleOf, lootWords, type LootRule } from "../../catalog/loot";
 import { EFFECTS } from "../../effects";
-import { fanMadeShown } from "../data/fan-made";
+import { fanMadeShown, namesWords, publisherName } from "../data/fan-made";
 
 // What the deck screens say about a deck: whether it is ready to play, its counts, and its cards grouped by type. A deck
 // saves at any stage (user decision, 2026-10-25); the deckbuilding rules decide whether it is ready, and the briefing does
@@ -235,10 +235,12 @@ export function fanMadeCopies(deck: Pick<DeckContent, "heroes"> & { cards: reado
   return deck.heroes.filter((code) => faces.get(code)?.origin != null).length + deck.cards.reduce((sum, card) => sum + (faces.get(card.code)?.origin != null ? (card.count ?? 1) : 0), 0);
 }
 
-/** "3 fan-made cards", for a deck that holds some; null when it holds none. */
+/** "3 fan-made cards from A Long-extended Party", for a deck that holds some (the publishers, in the order its heroes and cards name them); null when it holds none. */
 export function fanMadeLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>): string | null {
   const copies = fanMadeCopies(deck, faces);
-  return copies === 0 ? null : `${plural(copies, "fan-made card", "fan-made cards")}`;
+  if (copies === 0) return null;
+  const publishers = [...new Set([...deck.heroes, ...deck.cards.map((card) => card.code)].flatMap((code) => faces.get(code)?.origin ?? []))];
+  return `${plural(copies, "fan-made card", "fan-made cards")} from ${namesWords(publishers.map(publisherName))}`;
 }
 
 /** The note under a deck in a list: its fan-made cards (where the app offers them, fanMadeShown) and its cards with text not applied, or null. */
