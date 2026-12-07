@@ -3,24 +3,29 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { describe, expect, it } from "vitest";
 
 import { temporaryCatalog } from "../../../test/harness/temp-catalog.ts";
-import { poolOf } from "./cache.ts";
+import { poolEntry, poolOf } from "./cache.ts";
 import { sortPool } from "./filter.ts";
 
 describe("the pool cache", () => {
   const database = new Database(temporaryCatalog(), { readonly: true });
   const catalog = drizzle(database);
 
-  // The Source filter is plan section 4 (docs/plans/fan-made-content.md): until then no row of the pool, the packs or the Messenger heroes has an origin.
-  it("keeps a catalog row with an origin out of the pool, its packs and the Messenger heroes", () => {
-    const fanMade = database.prepare("select code from cards where origin is not null").all() as { code: string }[];
+  // The official rows are the base of every screen; a fan-made card is read apart (`fanMade`), with its publisher and set version.
+  it("holds the fan-made cards and packs apart from the official pool and the Messenger heroes", () => {
+    const fanMade = database.prepare("select code from cards where origin is not null and deck_legal = 1").all() as { code: string }[];
+    const everyFanMade = database.prepare("select code from cards where origin is not null").all() as { code: string }[];
     const fanMadePacks = new Set((database.prepare("select code from packs where origin is not null").all() as { code: string }[]).map((row) => row.code));
     expect(fanMade.length).toBeGreaterThan(0);
     const pool = poolOf(catalog);
-    for (const { code } of fanMade) {
+    expect(pool.fanMade.rows.map((row) => row.code).sort()).toEqual(fanMade.map((row) => row.code).sort());
+    for (const { code } of everyFanMade) {
       expect(pool.byCode.has(code), code).toBe(false);
       expect(pool.motk.some((row) => row.code === code), code).toBe(false);
     }
+    for (const { code } of fanMade) expect(poolEntry(pool, code)?.origin, code).toBe("alep");
+    expect(pool.fanMade.rows.every((row) => row.origin === "alep" && row.originVersion !== null)).toBe(true);
     expect(pool.packs.filter((pack) => fanMadePacks.has(pack.code))).toEqual([]);
+    expect(pool.fanMade.packs.map((pack) => [pack.code, pack.publisher])).toEqual([["CoE", "alep"]]);
   });
 
   it("reads the deck-legal pool once per catalog handle, sorted by name", () => {

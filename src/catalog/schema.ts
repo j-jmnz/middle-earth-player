@@ -78,7 +78,10 @@ export const cards = sqliteTable("cards", {
   backName: text("back_name"),
   deckLegal: integer("deck_legal", { mode: "boolean" }).notNull(),
   campaignId: text("campaign_id").references(() => campaigns.id),
+  // The id of the fan-made publisher that released the card (src/catalog/publishers.ts); null for an official card.
   origin: text("origin"),
+  // The version of the publisher's set the card was read from (src/catalog/origin.ts); null for an official card.
+  originVersion: text("origin_version"),
 });
 
 export const meta = sqliteTable("meta", {

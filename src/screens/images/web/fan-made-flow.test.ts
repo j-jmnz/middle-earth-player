@@ -46,10 +46,10 @@ async function drain(): Promise<void> {
   for (let tries = 0; tries < 200 && (session.runner?.load() ?? 0) > 0; tries += 1) await new Promise((resolve) => setTimeout(resolve, 10));
 }
 
-function open(which: Which): void {
+function open(which: Which, on: ReadonlySet<string> | null = new Set(["alep"])): void {
   session.files = buildFiles({ official: { moduleId: { uri: `/${OFFICIAL}` }, width: 1, height: 1 } }, (id) => (typeof id === "number" ? null : id.uri), list, ORIGIN);
   state().hydrate({ ...DEFAULT_PICTURE_PREFS, which, asked: true });
-  state().setRuntime({ listed: true, fanMadeOn: null });
+  state().setRuntime({ listed: true, fanMadeOn: on });
   session.started = true;
   session.ready = true;
 }
@@ -116,7 +116,11 @@ describe("the Fan-made group, downloaded and removed", () => {
     expect(paths()).toEqual([]);
   });
 
-  it("counts the publisher as on until the Collection keeps the switch, so Fan-made downloads too", async () => {
+  it("under Fan-made: the group downloads while a set of its publisher is on in the Collection, and nothing while none is", async () => {
+    open("fan-made", new Set());
+    startGroup(`campaign:${CAMPAIGN}`);
+    await drain();
+    expect(paths()).toEqual([]);
     open("fan-made");
     startGroup(`campaign:${CAMPAIGN}`);
     await drain();

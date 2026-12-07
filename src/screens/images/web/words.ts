@@ -51,12 +51,12 @@ export function whichNote(which: Which, names: readonly string[], bytes: number)
   return "Fan-made pictures. Of the official cards, only those a fan-made scenario or your deck uses.";
 }
 
-/** Why a campaign row has no Download, said in its size line; null while it has one (which.ts, `groupOffered`). A set that is off in the Collection is the last case. */
+/** Why a campaign row has no Download, said in its size line; null while it has one (which.ts, `groupOffered`). A publisher with no set on in the Collection is the last case. */
 export function noDownloadLine(origin: string | null, which: Which, on: ReadonlySet<string>): string | null {
   if (groupOffered(origin, which, on)) return null;
   if (origin === null) return "Only the cards a fan-made scenario or your deck uses.";
   if (which === "official") return "Not in Official. Change Which pictures to get these.";
-  return "Turned off in the Collection";
+  return "No fan-made set is on in the Collection";
 }
 
 export const NO_ROOM_LINE = "There is not enough room on this device for these pictures. Remove some, or free space, and try again.";

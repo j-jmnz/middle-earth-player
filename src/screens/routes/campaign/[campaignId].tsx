@@ -37,7 +37,7 @@ export default function CampaignSetup() {
   const started = useRef(false);
 
   const data = campaignId ? campaignOf(campaignId) : null;
-  const row = campaignListQueries(catalog).campaigns.all().find((campaign) => campaign.id === campaignId);
+  const row = [...campaignListQueries(catalog).campaigns.all(), ...campaignListQueries(catalog, "Fan-made").campaigns.all()].find((campaign) => campaign.id === campaignId);
   const frame = { testID: "campaign-setup", backLabel: "Campaigns", backTestID: "campaign-setup-back", barTestID: "start-bar", onBack: () => goBack(router, "/") } as const;
   if (!data || !row?.playable) {
     return (

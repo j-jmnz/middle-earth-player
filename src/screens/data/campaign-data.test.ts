@@ -4,7 +4,7 @@ import { readdirSync } from "node:fs";
 
 import index from "../../../data/campaigns/index.json";
 import entries from "../../../data/rules/entries.json";
-import { BOXES, bookletOf, bookletPageOf, bookletParams, boxOf, campaignIds, campaignOf, campaignOfScenario, isListed, listedBoxes, listedCampaignIds, scenarioName, scenarioNames, scenarioOf } from "./campaign-data";
+import { BOXES, bookletOf, bookletPageOf, bookletParams, boxOf, campaignIds, campaignOf, campaignOfScenario, hasFanMadeBox, hasFanMadeCampaign, listedBoxes, listedCampaignIds, publisherOfCampaign, scenarioName, scenarioNames, scenarioOf } from "./campaign-data";
 import { dealSeed } from "../nav/e2e";
 
 describe("campaign data on the phone", () => {
@@ -53,14 +53,20 @@ describe("the registry", () => {
     }
   });
 
-  // Until the Source switch (docs/plans/fan-made-content.md, 4. Screens) the screens list no box or campaign with an origin; BOXES keeps its entry for the tests.
-  it("keeps a fan-made box and campaign out of what the screens list", () => {
+  // The Official side lists no box or campaign with an origin, the Fan-made side only those (docs/brief.md, Fan-made content).
+  it("lists a fan-made box and campaign on the Fan-made side only", () => {
     expect(campaignOf("oaths-of-the-rohirrim")?.origin?.publisher).toBe("alep");
-    expect(isListed("oaths-of-the-rohirrim")).toBe(false);
+    expect(publisherOfCampaign("oaths-of-the-rohirrim")).toBe("alep");
+    expect(publisherOfCampaign("mirkwood-paths")).toBeNull();
     expect(listedCampaignIds()).not.toContain("oaths-of-the-rohirrim");
     expect(listedBoxes().map((box) => box.id)).not.toContain("oaths-of-the-rohirrim");
     expect(listedBoxes()).toHaveLength(BOXES.length - 1);
     expect(listedBoxes().every((box) => campaignOf(box.campaignId)?.origin === undefined)).toBe(true);
+    expect(listedCampaignIds("Fan-made")).toEqual(["oaths-of-the-rohirrim"]);
+    expect(listedBoxes("Fan-made").map((box) => box.id)).toEqual(["oaths-of-the-rohirrim"]);
+    expect(hasFanMadeBox()).toBe(true);
+    // Oaths of the Rohirrim is a cycle, so Campaign Mode has no fan-made campaign and the Campaigns tab shows no Source control.
+    expect(hasFanMadeCampaign()).toBe(false);
   });
 
   it("splits the scenarios into the boxes, each scenario in one, each box inside its own campaign", () => {

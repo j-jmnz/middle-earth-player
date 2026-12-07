@@ -105,7 +105,7 @@ describe("Which pictures", () => {
     const on = new Set(["alep"]);
     expect(noDownloadLine("alep", "official", on)).toBe("Not in Official. Change Which pictures to get these.");
     expect(noDownloadLine(null, "fan-made", on)).toBe("Only the cards a fan-made scenario or your deck uses.");
-    expect(noDownloadLine("alep", "both", new Set())).toBe("Turned off in the Collection");
+    expect(noDownloadLine("alep", "both", new Set())).toBe("No fan-made set is on in the Collection");
     expect(noDownloadLine("alep", "both", on)).toBeNull();
     expect(noDownloadLine("alep", "fan-made", on)).toBeNull();
     expect(noDownloadLine(null, "official", on)).toBeNull();

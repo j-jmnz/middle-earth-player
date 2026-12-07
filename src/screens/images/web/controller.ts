@@ -8,6 +8,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import "../scan-map";
 import { OFFLINE_LIST_FILE } from "../../../ui/web/offline-cache";
 import { campaignIds } from "../../data/campaign-data";
+import { collectionStore } from "../../collection/store";
 
 import { campaignOfBriefing, campaignPictureCodes, nextScenario, scenarioPictureCodes } from "./codes";
 import { picturesFixture } from "./e2e-fixture";
@@ -207,10 +208,18 @@ export function setWhich(which: Which): void {
   reconcile();
 }
 
-/** The publishers whose sets are on in the Collection. The Collection screen feeds this once it keeps fan-made packs; until then none is on, so no fan-made picture downloads. */
+/** The publishers whose sets are on in the Collection (`followCollection` feeds it). None is on until the Collection is read, so no fan-made picture downloads before. */
 export function setFanMadeOn(on: ReadonlySet<string>): void {
   state().setRuntime({ fanMadeOn: on });
   reconcile();
+}
+
+/** Feeds `setFanMadeOn` from the Collection's store: now, and each time a publisher gains its first set or loses its last one. */
+function followCollection(): void {
+  setFanMadeOn(collectionStore.getState().publishersOn);
+  collectionStore.subscribe((now, before) => {
+    if (now.publishersOn !== before.publishersOn) setFanMadeOn(now.publishersOn);
+  });
 }
 
 function storeOf(cache: Cache): CacheStore {
@@ -245,6 +254,7 @@ export function startPictures<TRun>(user: Db<TRun>): void {
     },
   });
   listenToPage();
+  followCollection();
   void (async () => {
     await loadList();
     await loadHeld();

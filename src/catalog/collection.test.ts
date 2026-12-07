@@ -12,6 +12,9 @@ import {
   deckPacks,
   ownsCard,
   parseCollection,
+  parseFanMadeOn,
+  switchFanMade,
+  unownedFanMade,
   setOwnership,
   switchPacks,
   unownedCodes,
@@ -113,5 +116,25 @@ describe("collection ownership", () => {
     expect(parseCollection(null)).toEqual([]);
     expect(parseCollection({ notOwned: "Core" })).toEqual([]);
     expect(parseCollection({ notOwned: ["TLR", "Core", "TLR"] })).toEqual(["Core", "TLR"]);
+  });
+
+  // A fan-made set starts off: the row keeps the packs switched on, and a save made before fan-made sets reads as every set off.
+  it("reads the fan-made packs that are on, none for an older or a bad row", () => {
+    expect(parseFanMadeOn(null)).toEqual([]);
+    expect(parseFanMadeOn({ notOwned: ["Core"] })).toEqual([]);
+    expect(parseFanMadeOn({ notOwned: [], fanMadeOn: "CoE" })).toEqual([]);
+    expect(parseFanMadeOn({ notOwned: [], fanMadeOn: ["XYZ", "CoE", "XYZ"] })).toEqual(["CoE", "XYZ"]);
+    expect(parseCollection({ notOwned: ["Core"], fanMadeOn: ["CoE"] })).toEqual(["Core"]);
+  });
+
+  it("switches fan-made packs on and off in sorted order, and names the cards of a set that is off", () => {
+    expect(switchFanMade([], ["CoE"], true)).toEqual(["CoE"]);
+    expect(switchFanMade(["CoE", "ZZZ"], ["CoE"], false)).toEqual(["ZZZ"]);
+    const rows = [
+      { code: "1", packCode: "CoE", packCodes: ["CoE"] },
+      { code: "2", packCode: "ZZZ", packCodes: [] },
+    ];
+    expect([...unownedFanMade(rows, new Set())]).toEqual(["1", "2"]);
+    expect([...unownedFanMade(rows, new Set(["CoE"]))]).toEqual(["2"]);
   });
 });
