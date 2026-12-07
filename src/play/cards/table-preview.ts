@@ -1,7 +1,7 @@
 // What a long press on a table card shows (card-preview.tsx): the card, the cards attached to it and its face-up shadow cards,
 // each with the effects on it now, opened on the card that was pressed. Pure: the screen hands over how a code is pictured.
 import { stormHidden } from "../readouts/mordor/nurn-cards.ts";
-import { lootRole as erelasLootRole } from "../readouts/eorl/erelas.ts";
+import { erelasStageLines, lootRole as erelasLootRole } from "../readouts/eorl/erelas.ts";
 import { umbarDetail, underAlleywayRole } from "../readouts/haradrim/umbar.ts";
 import { capturedRole } from "../readouts/haradrim/captured.ts";
 import { guardedRole } from "../readouts/haradrim/staged.ts";
@@ -85,7 +85,7 @@ export function questTitle(whole: ScenarioState, ctx: ReduceContext, cardId: str
   const forest = forestScore(game, ctx);
   // Stages 1 and 2 of The Steward's Fear have no quest points either: their tokens against the 4 that advance them follow (06011:B:3, 06012:B:3).
   const own = amonDinWin(game) ?? osgiliathWin(game, ctx, stage.code) ?? valeWin(game, ctx) ?? (objective ? (TIMING_WORD.test(objective) ? objective : `To win: ${objective}`) : forest ? forestStageWords(forest) : "No quest points");
-  const lines = [own, ...stewardsFearStageLines(game, ctx, stage.code), ...amonDinStageLines(game, stage.code), ...osgiliathStageLines(game, stage.code), ...valeStageLines(game, ctx, stage.code), ...crownStageLines(game, stage.code)].join(". ");
+  const lines = [own, ...stewardsFearStageLines(game, ctx, stage.code), ...amonDinStageLines(game, stage.code), ...osgiliathStageLines(game, stage.code), ...valeStageLines(game, ctx, stage.code), ...crownStageLines(game, stage.code), ...erelasStageLines(game, ctx, cardId)].join(". ");
   return { title: name, detail: near ? `${near} ${lines}` : lines };
 }
 

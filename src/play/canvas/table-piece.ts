@@ -124,11 +124,14 @@ const isDimmed = (slot: CardSlot, ctx: PieceContext) =>
 // The card wears something at its foot (a stage's or active location's progress, a committed character's Willpower, a defender's or attacker's combat number, or a resource token): a pill with no count stands one row up, clear of it.
 export const wearsFootNumber = (info: { questPoints: number | null; willpower: number | null; combat?: unknown }, resources: number) => info.questPoints != null || info.willpower != null || info.combat != null || resources > 0;
 
+// A loot pill (Ambush at Erelas) also stands a row up where the card wears an engagement cost, which the foot row holds (the cost is never covered).
+export const underLifted = (info: { questPoints: number | null; willpower: number | null; combat?: unknown; engagement?: unknown; under?: { loot?: true } | null }, resources: number): boolean => wearsFootNumber(info, resources) || (info.under?.loot === true && info.engagement != null);
+
 /** Where the highest pill at the card's foot stands from the top of its rect on screen, which the effect pills stop above (footStop in badge-room.ts), or null with none. */
 export function footStopOf(slot: CardSlot, info: SlotNumbers | null, optionMark: OptionMark | undefined, s: number, nameRows?: number): number | null {
   if (!info) return null;
   const rect = shownBounds(slot);
-  const under = info.under ? { height: underRect(rect, slot.zone === "hand", s).h, counted: info.under.count != null, strip: wearsFootNumber(info, slot.resources), belowName: info.under.belowName === true, nameRows } : null;
+  const under = info.under ? { height: underRect(rect, slot.zone === "hand", s).h, counted: info.under.count != null, strip: underLifted(info, slot.resources), belowName: info.under.belowName === true, nameRows } : null;
   const plain = info.engagement != null || info.fire != null || info.side?.loses != null || info.loss != null;
   return footStop(rect.h, s, { under, lifted: slot.kind === "card" && optionMark != null, plain, committed: info.willpower != null, combat: info.combat != null });
 }
@@ -199,7 +202,7 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
     optionMark: ctx.highlight.marks.get(slot.id),
     inactive: card && !slot.faceDown && ctx.inactive(slot.picture ?? slot.code),
     owner: slot.zone === "questStage" ? ctx.owner : null,
-    stripChip: slot.strip != null ? (ctx.info(ctx.game, ctx.seat, slot.id).seat?.chip ?? null) : null,
+    stripChip: slot.strip != null || slot.loot === true ? (ctx.info(ctx.game, ctx.seat, slot.id).seat?.chip ?? null) : null,
     share: ctx.highlight.share,
     contrast: ctx.contrast,
     tokens: ctx.tokens,
@@ -234,6 +237,7 @@ const SLOT_FIELDS = Object.keys({
   opens: true,
   dead: true,
   chained: true,
+  loot: true,
   stack: true,
   success: true,
   fold: true,

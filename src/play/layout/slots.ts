@@ -30,6 +30,7 @@ export function slotOf(card: CardInstance, zone: SlotZone, kind: SlotKind, rect:
     kind,
     exhausted: isExhausted(card),
     ...(card.unconscious === true ? { unconscious: true as const } : {}),
+    ...(card.loot === true ? { loot: true as const } : {}),
     faceDown: card.face === "down",
     landscape,
     resources: card.resources,
@@ -79,21 +80,31 @@ export function slotUnder(entry: ZoneEntry, card: CardInstance, zone: SlotZone, 
 export const HELD_STRIP = 2.6;
 const peeksOf = (card: CardInstance): number => (heldStrip(card) ? HELD_STRIP : 1);
 
+// What a host shows under it: attachments and face-down shadow cards one peek each; a loot pile of more than one card (Ambush at Erelas) one peek, its last card, with the count, so a long pile never pushes the heroes off the screen.
+function shownUnder(entry: ZoneEntry): { card: CardInstance; stack?: number }[] {
+  const under = entry.attached.filter((attached) => !(attached.zone === "shadow" && attached.face !== "down"));
+  const loot = under.filter((attached) => attached.loot === true);
+  if (loot.length < 2) return under.map((card) => ({ card }));
+  const last = loot[loot.length - 1];
+  return under.filter((card) => card.loot !== true || card === last).map((card) => (card === last ? { card, stack: loot.length } : { card }));
+}
+
 // Attachments and face-down shadow cards peek out from under the host, the most recent lowest; each shows its own strip, so a held character's is taller.
 export function placeUnder(entry: ZoneEntry, zone: ZoneId, rect: Rect, out: CardSlot[], faceUpShadows: CardInstance[], peek: number): void {
-  const under = entry.attached.filter((attached) => !(attached.zone === "shadow" && attached.face !== "down"));
-  under.forEach((attached, at) => {
+  const under = shownUnder(entry);
+  under.forEach(({ card: attached, stack }, at) => {
     const kind: SlotKind = attached.zone === "shadow" ? "shadow" : "attachment";
-    const depth = under.slice(at).reduce((sum, card) => sum + peeksOf(card), 0);
+    const depth = under.slice(at).reduce((sum, shown) => sum + peeksOf(shown.card), 0);
     const slot = slotUnder(entry, attached, zone, kind, { x: rect.x, y: rect.y + depth * peek, w: rect.w, h: rect.h });
-    out.push(heldStrip(attached) ? { ...slot, strip: HELD_STRIP } : slot);
+    const shown = heldStrip(attached) ? { ...slot, strip: HELD_STRIP } : slot;
+    out.push(stack != null ? { ...shown, stack } : shown);
   });
   faceUpShadows.push(...entry.attached.filter((attached) => attached.zone === "shadow" && attached.face !== "down"));
 }
 
-// The deepest stack of peeks under one card of these entries, in peeks: attachments and face-down shadow cards one each, a held character 2.6.
+// The deepest stack of peeks under one card of these entries, in peeks: attachments and face-down shadow cards one each, a held character 2.6, a loot pile one.
 export function deepestUnder(entries: readonly ZoneEntry[]): number {
-  return Math.max(0, ...entries.map((entry) => entry.attached.filter((attached) => !(attached.zone === "shadow" && attached.face !== "down")).reduce((sum, attached) => sum + peeksOf(attached), 0)));
+  return Math.max(0, ...entries.map((entry) => shownUnder(entry).reduce((sum, shown) => sum + peeksOf(shown.card), 0)));
 }
 
 // The deepest stack of these entries when a held character is among them, else 0: the staging row keeps this much room under it (layout.ts) only for such a row, so no other table moves.

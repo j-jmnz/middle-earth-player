@@ -21,7 +21,7 @@ import { ILL_TIDINGS_MARK } from "../words/scenarios/ring-maker/fords-table.ts";
 import { ringMakerHeldMark } from "./ring-maker/held-mark.ts";
 import { heldInHand } from "../../rules/families/ring-maker/hand.ts";
 import { lootDeckWords, lootGuardWords } from "../words/loot.ts";
-import { lootMark as erelasLootMark } from "../readouts/eorl/erelas.ts";
+import { lootChip, lootMark as erelasLootMark } from "../readouts/eorl/erelas.ts";
 import { lootUnder } from "../../rules/families/sidequests/loot.ts";
 import { alleywayMark, championMark, seizeMark } from "../readouts/haradrim/umbar.ts";
 import { heldSeatChip } from "../readouts/haradrim/captured.ts";
@@ -348,7 +348,7 @@ function numbersOnSlot(game: ScenarioState, ctx: ReduceContext, cardId: string, 
     determined: determinedMark(game, ctx, cardId) ?? championMark(game, ctx, cardId) ?? valeShieldMark(game, cardId) ?? blankMark(game, ctx, cardId),
     dead: deadSpeech(game, ctx.cards, cardId),
     combat: card != null ? combatNumber(game, ctx, card) : null,
-    seat: stagedSeatChip(game, cardId) ?? heldSeatChip(game, cardId) ?? consideredChip(game, cardId) ?? guardedChip(game, ctx, cardId, (id) => printedOf(ctx.cards, game.cards[id]?.code ?? "").name),
+    seat: stagedSeatChip(game, cardId) ?? heldSeatChip(game, cardId) ?? lootChip(game, cardId) ?? consideredChip(game, cardId) ?? guardedChip(game, ctx, cardId, (id) => printedOf(ctx.cards, game.cards[id]?.code ?? "").name),
   };
 }
 
@@ -378,7 +378,7 @@ function stagingPlace(game: ScenarioState, cardId: string): PlaceMark | null {
 }
 
 /** The pill on The Havens Burn: "2/5" (cards under it against the number that loses), threat red when the next card placed under it loses the game; `speech` is "2 under, lose at 5". `clearName`: on a card turned sideways the pill stands at its far end, clear of the name (a character with poison). `belowName`: a counted pill on a card with nothing else at its foot stays below the last line of the name (a location with cards under it). `short`: the words drawn when `text` does not fit the card (a Camp's Warden name alone); the speech stays whole. */
-export type UnderMark = { text: string; loses: boolean; speech: string; count?: number; countText?: string; clearName?: true; belowName?: true; short?: string };
+export type UnderMark = { text: string; loses: boolean; speech: string; loot?: true; count?: number; countText?: string; clearName?: true; belowName?: true; short?: string };
 
 function underMark(tally: { count: number; limit: number } | null): UnderMark | null {
   return tally ? burnMark(tally) : null;

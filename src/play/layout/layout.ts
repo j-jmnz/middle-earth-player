@@ -61,6 +61,8 @@ export type CardSlot = Rect & {
   opens?: string;
   // A facedown Reanimated Dead (The Dread Realm): a player card back with a small mark, and a tap or a hold opens a preview that says what it is.
   dead?: true;
+  // A card in a loot pile (Ambush at Erelas): its band reads clear of the sphere glyph and the owner chip the table draws at its right end.
+  loot?: true;
   // A deck with an encounter card attached to it (Iron Shackles, 01105:A:1): a chain on its count strip.
   chained?: true;
   // The one peek of a staging card with more than one card under it (a grappled arm, Black Key on the Raider Flagship): how many are under it, drawn as "×2".

@@ -42,6 +42,7 @@ import { wrathDetail } from "../readouts/mordor/wrath.ts";
 import { bloodDetail } from "../readouts/against-the-shadow/blood.ts";
 import { valeDetail } from "../readouts/against-the-shadow/vale.ts";
 import { nurnDetail } from "../readouts/mordor/nurn-cards.ts";
+import { erelasDetail } from "../readouts/eorl/erelas.ts";
 
 /**
  * The text of the engine's Orc Guard stand-in, and of a hero Fallen Into Evil made an enemy (`<code>~enemy`; its card shows the hero's art and its game text
@@ -142,6 +143,9 @@ function ownDetail(game: ScenarioState, ctx: ReduceContext, cardId: string, name
   // The Fortress of Nurn: the facedown cards under a Castle side quest and the faceup Power of Mordor card, told before the hands of Lost in Mirkwood, which would say they go back to hand (keyed on the scenario).
   const castle = nurnDetail(game, ctx, cardId);
   if (castle) return castle;
+  // Ambush at Erelas: a host's loot pile and a card in a pile, told before the hands of Lost in Mirkwood (keyed on the scenario).
+  const erelas = erelasDetail(game, ctx, cardId);
+  if (erelas) return erelas;
   const lost = kingsQuestDetail(game, ctx, card, name) ?? lostInMirkwoodDetail(game, ctx, card, name) ?? heathDetail(game, ctx, card, name) ?? rhovanionDetail(game, ctx, card) ?? pelennorDetail(game, ctx, card) ?? barrowDetail(game, ctx, cardId, name) ?? cairAndrosDetail(game, ctx, cardId) ?? druadanDetail(game, ctx, cardId, name) ?? underworldLine(game, ctx, cardId) ?? plotLine(game, cardId) ?? amonDinDetail(game, cardId);
   if (lost) return lost;
   const everyone = engagedWithAllWords(game, card);
@@ -190,6 +194,8 @@ function lostInMirkwoodDetail(game: ScenarioState, ctx: ReduceContext, card: Sce
   if (heroId && hero?.owner != null) return `Holds ${name(heroId)}, ${ownerWords(game.seatCount, hero.owner)} hero, facedown. Defeat or discard it to free the hero, exhausted.`;
   const hands = new Map<number, number>();
   for (const id of cardsUnder(game, card.id)) {
+    // A card in a loot pile is blank and stays (Ambush at Erelas says so in erelas.ts).
+    if (game.cards[id]?.loot === true) continue;
     const owner = game.cards[id]?.owner;
     if (owner != null) hands.set(owner, (hands.get(owner) ?? 0) + 1);
   }
