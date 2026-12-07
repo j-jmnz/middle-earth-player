@@ -49,7 +49,7 @@ describe("how far a pass reaches", () => {
     const at = (unpause: string | null) => dockFor(sheet, { key: sheet.key, ids: [], shares: [] }, { game: window, ctx, legal, names }, { overlay: false, passLegal: true, surface: "table", stopPass: STOP_PASS, stopWord: "Shadow", unpause });
     expect(at(null).secondary.find((button) => button.testID === "table-pass-to-stop")?.label).toBe("Pass to Shadow");
     expect(at(null).secondary.some((button) => button.testID === "table-unpause")).toBe(false);
-    expect(at("Tap again: pass, and do not pause here again").secondary.find((button) => button.testID === "table-unpause")).toMatchObject({ label: "Don't pause here", arm: true, armed: "Tap again: pass, and do not pause here again", action: { kind: "unpause" } });
+    expect(at("Tap again: pass, and do not pause here again").secondary.find((button) => button.testID === "table-unpause")).toMatchObject({ label: "Don't pause here", arm: true, armed: "Tap again: pass, and do not pause here again", action: { kind: "unpause" }, quiet: true });
   });
 
   it("draws planning's pass as the gold End planning, armed as before", () => {

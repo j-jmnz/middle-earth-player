@@ -184,9 +184,13 @@ export function DockButtons({
           one row under it (Undo, Read), which wraps if a third shows; folded behind More (`aidsFolded`) they leave that row and More joins this one. */}
       {dock.secondary.length > 0 || inline ? (
         <View className="flex-row flex-wrap items-center justify-center gap-2" style={{ marginTop: (dense ? 4 : 6) * s }}>
-          {dock.secondary.map((button) => (
-            <SecondaryButton key={button.testID} label={button.label} testID={button.testID} tone={button.reach ? "phase" : "accent"} tight={dense} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
-          ))}
+          {dock.secondary.map((button) =>
+            button.quiet ? (
+              <TextButton key={button.testID} label={button.label} testID={button.testID} small tight={dense} tone="muted" accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
+            ) : (
+              <SecondaryButton key={button.testID} label={button.label} testID={button.testID} tone={button.reach ? "phase" : "accent"} tight={dense} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
+            ),
+          )}
           {inline ? moreButton : null}
         </View>
       ) : null}

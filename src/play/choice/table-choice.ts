@@ -236,7 +236,8 @@ export type DockAction =
 // (docs/design-system-table.md, Two taps): "phase" ends the player's phase (End planning), "run" passes up to the next stop.
 export type DockReach = "phase" | "run";
 // `plain`: the button arms only because nothing is picked, and its armed line names no loss: under the One tap setting it sends on the first press (dock/one-press.ts).
-export type DockButton = { label: string; action: DockAction; arm: boolean; armed?: string; testID: string; reach?: DockReach; plain?: true };
+export type DockButton = { label: string; action: DockAction; arm: boolean; armed?: string; testID: string; reach?: DockReach; plain?: true; quiet?: true };
+// `quiet`: an answer that changes a setting more than the game (Don't pause here) is small muted words, like a reading aid, so it never looks like the passes beside it.
 
 export type Dock = {
   // The one filled button, always in the same place: the confirm of what is picked, or (with nothing picked) Pass,
@@ -377,7 +378,7 @@ export function dockFor(
         primary = sheet.passReach ? { ...pass, reach: sheet.passReach } : pass;
       }
       if (options.stopPass && count === 0) secondary.push({ label: `Pass to ${options.stopWord ?? "the next pause"}`, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
-      if (options.unpause && count === 0) secondary.push({ label: "Don't pause here", action: { kind: "unpause" }, arm: true, armed: options.unpause, testID: "table-unpause", plain: true });
+      if (options.unpause && count === 0) secondary.push({ label: "Don't pause here", action: { kind: "unpause" }, arm: true, armed: options.unpause, testID: "table-unpause", plain: true, quiet: true });
       break;
     }
     case "outcome":
