@@ -1,6 +1,11 @@
 // Rules: rr.damage, alep.faq-300071 (data/rules/entries.json); ledger lines of The Horse Lord's Ire (data/printed/oaths-of-the-rohirrim.json).
 // The shared pieces of this scenario's lines tests (lines.test.ts, mounts.test.ts): the codes, a table from a layout and what a card holds.
-import type { Effect } from "../../../catalog/boundary.ts";
+import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import { ruleCause } from "../../../rules/core/cause.ts";
+import type { EngineStep } from "../../../rules/core/intents.ts";
+import { settle } from "../../../rules/engine/machine.ts";
+import type { ReduceContext } from "../../../rules/interpret/interpret.ts";
+import { pushEffectFrame } from "../../../rules/interpret/effect-frames.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { idOf, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 
@@ -17,5 +22,14 @@ export const STAGE_2 = "300092";
 export const STAGE_3 = "300093";
 // A card of the Ambush deck that is not vast and is no Mount: a plain location the tests can place.
 export const FARMHOUSE = "300031";
-export const table = (layout: Layout, effects: readonly Effect[], extra: readonly string[] = [FARMHOUSE]) => tableFromLayout(ID, { stage: STAGE_1, ...layout }, { effects, extra });
+export const table = (layout: Layout, effects: readonly Effect[], extra: readonly string[] = [FARMHOUSE, "300001"]) => tableFromLayout(ID, { stage: STAGE_1, ...layout }, { effects, extra });
 export const damageOf = (state: ScenarioState, code: string): number => state.cards[idOf(state, code)]?.damage ?? 0;
+
+/** The instructions as one effect frame of the first player, settled: the way a card's own record runs them (a Pick before the verb that acts on what it picked). */
+export function inFrame(state: ScenarioState, ctx: ReduceContext, instructions: readonly Instruction[], seat = 0): ScenarioState {
+  const steps: EngineStep[] = [];
+  const pushed = pushEffectFrame({ ...state, window: null, mode: "stopped" }, { frame: "ResolveEffect", sourceId: null, actor: seat, peril: false, effectId: "test", instructions: [...instructions], picked: [], cancel: null, blockCancel: null, cause: ruleCause("rr.damage") }, steps);
+  return settle(pushed, ctx, steps);
+}
+/** 20 damage on the hero of that printed name. */
+export const KILL = (name: string): Instruction[] => [{ verb: "Pick", pick: { type: "hero", control: "any", names: [name] } }, { verb: "DamageCard", amount: 20, target: "picked" }];

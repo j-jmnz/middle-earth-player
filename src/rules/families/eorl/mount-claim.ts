@@ -7,6 +7,7 @@ import { ruleCause } from "../../core/cause.ts";
 import { gameReads } from "../../core/game-reads.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ScenarioState } from "../../core/state.ts";
+import { printedOf } from "../../core/printed.ts";
 import { flagged } from "../../core/state.ts";
 import { pushEffectFrame } from "../../interpret/effect-frames.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -35,7 +36,7 @@ export function mountSweep(state: ScenarioState, ctx: ReduceContext, steps: Engi
   if (mountId == null) return noted;
   const grabbers = takers(noted);
   if (grabbers.length === 1) return guardWith(noted, grabbers[0] ?? "", mountId);
-  const claim: Instruction[] = grabbers.length > 1 ? [{ verb: "Pick", pick: { ...TAKER, names: [...new Set(grabbers.map((id) => noted.cards[id]?.code ?? ""))] } }, { verb: "AttachGuard", guard: "picked", to: "self" }] : [{ verb: "Pick", pick: HERO_WITH_ROOM }, { verb: "ClaimObjective" }];
+  const claim: Instruction[] = grabbers.length > 1 ? [{ verb: "Pick", pick: { ...TAKER, names: [...new Set(grabbers.map((id) => printedOf(ctx.cards, noted.cards[id]?.code ?? "").name))] } }, { verb: "AttachGuard", guard: "picked", to: "self" }] : [{ verb: "Pick", pick: HERO_WITH_ROOM }, { verb: "ClaimObjective" }];
   if (grabbers.length === 0 && pickCandidates(noted, HERO_WITH_ROOM, noted.firstPlayer, [], mountId, ctx).length === 0) return noted;
   return pushEffectFrame(noted, { frame: "ResolveEffect", sourceId: mountId, actor: noted.firstPlayer, peril: false, effectId: "300071:claim", instructions: claim, picked: [], cancel: null, blockCancel: null, cause: ruleCause("alep.faq-300071") }, steps);
 }
