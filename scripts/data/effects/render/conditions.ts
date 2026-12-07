@@ -131,7 +131,7 @@ const OWN_TEMPLATES: Readonly<Record<string, Template>> = {
     const text = kind === "" ? `${subject} is ${where === "" ? "any card" : where}` : `${subject} is ${kind}${where === "" ? "" : ` that is ${where}`}`;
     return { text, read: ["card", "pick", "inPlay", "inStaging"] };
   },
-  tokens: (c) => ({ text: `the card with code ${str(c.code)} in play holds at least ${str(c.min)} resource token(s)${c.perPlayer === true ? " for each player" : ""}`, read: ["code", "min", "perPlayer"] }),
+  tokens: (c) => ({ text: `the card with code ${str(c.code)} in play holds at least ${str(c.min)} resource token(s)${c.perPlayer === true ? " for each player" : ""}${typeof c.plus === "number" ? `, plus ${c.plus}` : ""}`, read: ["code", "min", "perPlayer", "plus"] }),
   controls: (c) => ({ text: `${c.who === "anyPlayer" ? "a player" : "the actor"} controls the card with code ${str(c.code)}`, read: ["code", "who"] }),
 };
 

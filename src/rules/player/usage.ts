@@ -36,6 +36,7 @@ const LIMITS: Readonly<Record<Limit, LimitRule>> = {
   twicePerPhase: { times: 2, per: "phase" },
   twicePerRound: { times: 2, per: "round" },
   thricePerRound: { times: 3, per: "round" },
+  fourPerRound: { times: 4, per: "round" },
   thricePerPhase: { times: 3, per: "phase" },
   fivePerPhase: { times: 5, per: "phase" },
   oncePerAttack: { times: 1, per: "attack" },

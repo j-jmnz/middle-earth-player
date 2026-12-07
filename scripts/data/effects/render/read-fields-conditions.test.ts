@@ -43,7 +43,7 @@ describe("effects render read fields, conditions", () => {
     onDial: [{ kind: "onDial", code: "145016" }],
     canAttachToDial: [{ kind: "canAttachToDial", code: "145016" }],
     pursuit: [{ kind: "pursuit", min: 3, max: 6 }],
-    tokens: [{ kind: "tokens", code: "09072", min: 1, perPlayer: true }],
+    tokens: [{ kind: "tokens", code: "09072", min: 1, perPlayer: true }, { kind: "tokens", code: "300086", min: 2, perPlayer: true, plus: 1 }],
     currentQuest: [{ kind: "currentQuest", is: "side" }, { kind: "currentQuest", is: "self" }, { kind: "currentQuest", is: "other" }, { kind: "currentQuest", is: "host" }],
     questLeads: [{ kind: "questLeads" }],
     enemyInPlay: [{ kind: "enemyInPlay", trait: "Troll", other: true, is: true }, { kind: "enemyInPlay", is: false }],

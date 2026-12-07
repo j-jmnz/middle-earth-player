@@ -281,6 +281,7 @@ export const limitSchema = z.enum([
   "twicePerPhase",
   "twicePerRound",
   "thricePerRound",
+  "fourPerRound",
   "thricePerPhase",
   "fivePerPhase",
   "oncePerAttack",

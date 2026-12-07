@@ -130,6 +130,8 @@ describe("effects render read fields, picks", () => {
     { type: "enemy", control: "any", stagingArea: "own", engagedWith: "host" },
     { type: "player", control: "any", highestThreat: true },
     { type: "card", control: "any" },
+    { type: "card", control: "any", lootPile: "any" },
+    { type: "card", control: "any", lootPile: "subject", cardType: "attachment" },
     { type: "card", control: "any", lootKeyword: true, minProgress: 2, island: "temple", aflame: true, lowestAflame: true, attackingEnemy: true, uncharted: true, nemesis: true, sameTitleAs: "picked", guardsHero: true, hasFacedownUnder: true, facedownUnder: true, guardsCard: true, guardsNamed: "Urdug's Horn", engagedThisRound: true },
     { type: "card", control: "any", objectiveLocation: true, notCardType: "ally", maxCost: 2, costlessIsZero: true, fewerHitPointsThan: "attackingEnemy", captured: "rescued", minResources: 4, noVictory: true, maxDefense: 1, minAttack: 2, oddCost: true, intoPlay: true, heroSphere: true, embassy: "player", burden: true, side: "B", sharesTrait: "host", hostForPicked: true, fromDeck: "evilCreatures", doubleSided: true },
     { type: "character", control: "any", poisoned: true, unconscious: true, mostPoison: true, poison: true },

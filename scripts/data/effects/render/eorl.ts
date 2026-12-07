@@ -1,0 +1,49 @@
+// The eorl family's pieces (src/catalog/families/eorl.ts, Ambush at Erelas): templates for the loot pile verbs and the samples read-fields.test.ts checks them with, and the words for a loot amount and a loot pile pick.
+import { cardRef } from "./amounts.ts";
+import { str, type Obj } from "./kit.ts";
+import { amt, type Samples, type Templates } from "./family-kit.ts";
+
+const MEASURE: Readonly<Record<string, string>> = {
+  count: "the number of cards",
+  highestCost: "the highest printed cost among the cards (a card with an X cost counts 0)",
+  distinctCosts: "the number of different printed costs among the cards (an X cost is a cost of its own)",
+  distinctSpheres: "the number of different spheres among the cards (Neutral is a sphere)",
+  distinctTypes: "the number of different player card types among the cards",
+};
+
+/** The words for the amount `loot`: a measure of the cards in the loot pile of a card. */
+export function lootAmountText(expr: Obj): string {
+  const read = (expr.loot ?? {}) as Obj;
+  const kind = read.type === "ally" ? " ally" : read.type === "attachment" ? " attachment" : "";
+  const only = read.staging === true ? ", counted only while that card is in the staging area (0 otherwise)" : "";
+  return `${MEASURE[str(read.measure)] ?? str(read.measure)}${kind === "" ? "" : ` (only the${kind} cards)`} in the loot pile of ${cardRef(read.of)}${only}`;
+}
+
+const HOLDER: Readonly<Record<string, string>> = { any: "of any enemy or objective", self: "of this card", subject: "of the card the event is about", host: "of this card's host", attacker: "of the attacking enemy" };
+
+/** The words for the pick key `lootPile`. */
+export const lootPileText = (value: unknown): string => `in the loot pile ${HOLDER[str(value)] ?? str(value)} (a card there is faceup, in no player's control and not in play; its text is blank)`;
+
+export const EORL_TEMPLATES: Templates = {
+  ResolveLooter: () => ({ text: "the Looter keyword resolves: a random card from the engaged player's hand and the top cards of their deck go into the enemy's loot pile", read: [] }),
+  AddToLootPile: (i, ctx) => ({
+    text: `${i.from === "deckTop" ? `the top ${i.amount == null ? "1" : amt(i.amount, ctx)} card(s) of the acting player's deck (the defending player's, in a Shadow line)` : i.from === "subject" ? "the card the event is about (in play, it leaves play first: its attachments are discarded and its leaving is heard; or from its owner's discard pile)" : i.from === "picked" ? "the picked card (from play, a hand, a discard pile or another loot pile)" : str(i.from)} go${i.from === "deckTop" && i.amount == null ? "es" : i.from === "deckTop" ? "" : "es"} into the loot pile of ${cardRef(i.to ?? "self")}, faceup, in no player's control, still owned by the seat it came from`,
+    read: ["from", "to", "amount"],
+  }),
+  MoveLoot: (i) => ({
+    text: `${i.which === "picked" ? "the picked loot pile card" : i.which === "pile" ? `each card in the loot pile of ${cardRef(i.of ?? "self")}` : str(i.which)} goes to ${i.to === "hand" ? "the hand of" : i.to === "discard" ? "the discard pile of" : str(i.to)} its owner (the player whose deck it came from, not the player the holder is engaged with)`,
+    read: ["to", "which", "of"],
+  }),
+  PlayFromLoot: () => ({ text: "the picked loot pile card goes to its owner's discard pile, and its owner chooses: leave it there, or play it from there for no cost (a card with no legal play stays discarded; a card played has its printed text again)", read: [] }),
+  DamageOrExhaustEach: (i, ctx) => ({ text: `each character, any player's, with more than 1 hit point left (fixed before any damage) takes ${amt(i.amount, ctx)} damage; each other character, one whose damage was prevented too, is exhausted`, read: ["amount"] }),
+  CheckSubjectEngagement: () => ({ text: "the enemy the event is about, if it is in the staging area, makes engagement checks: each player in turn from the first, the first whose threat reaches its engagement cost engages it (a table that bars engagement checks bars this one)", read: [] }),
+};
+
+export const EORL_SAMPLES: Samples = {
+  ResolveLooter: [{ verb: "ResolveLooter" }],
+  AddToLootPile: [{ verb: "AddToLootPile", from: "deckTop" }, { verb: "AddToLootPile", from: "deckTop", amount: 2, to: "attacker" }, { verb: "AddToLootPile", from: "subject" }, { verb: "AddToLootPile", from: "picked", to: "host" }],
+  MoveLoot: [{ verb: "MoveLoot", to: "hand", which: "picked" }, { verb: "MoveLoot", to: "discard", which: "pile", of: "subject" }],
+  PlayFromLoot: [{ verb: "PlayFromLoot" }],
+  DamageOrExhaustEach: [{ verb: "DamageOrExhaustEach", amount: 1 }],
+  CheckSubjectEngagement: [{ verb: "CheckSubjectEngagement" }],
+};

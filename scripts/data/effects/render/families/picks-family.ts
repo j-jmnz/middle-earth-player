@@ -1,5 +1,6 @@
 // The pick keys only one family or box reads, each worded from where the engine reads it (src/rules/interpret/pick.ts and src/rules/families/*/pick.ts; the key's comment in src/catalog/effect-schema-pick.ts). picks.ts calls this with its `note`.
 import { isObj, str, type Obj } from "../kit.ts";
+import { lootPileText } from "../eorl.ts";
 
 type Note = (keys: readonly string[], text: string | null) => void;
 
@@ -33,6 +34,7 @@ export function attachmentWords(value: unknown): string | null {
 }
 
 export function familyPickNotes(pick: Obj, note: Note): void {
+  note(["lootPile"], typeof pick.lootPile === "string" ? lootPileText(pick.lootPile) : null);
   note(["unique"], pick.unique === false ? "(unique: false filters nothing: the engine reads only unique: true)" : null);
   note(["lootKeyword"], pick.lootKeyword === true ? "that prints the Loot keyword" : null);
   note(["minProgress"], typeof pick.minProgress === "number" ? `with at least ${pick.minProgress} progress on it` : null);

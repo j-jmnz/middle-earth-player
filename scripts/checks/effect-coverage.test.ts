@@ -131,7 +131,8 @@ describe("effect coverage", () => {
   // 08066:constant:2 is the same for stage 1B's Forced line (08066:B:3): the flag `progressCanceled` makes the engine announce the progress placed on the stage as `progressReplaced` (quest/progress-replaced.ts), which its Forced record hears.
   // 21033:constant:2 is the same for Bribes' Forced line (21033:A:2): the flag `notesExploredThreat` makes the engine note the Threat an explored location had in play on the explored event (core/destroy.ts), which its "X is that location's Threat" reads.
   // 900204:constant:2 is the same for Brown Water Rats' Forced line (900204:A:2): the flag `leavingAnnounced` on each enemy without the Rat trait makes the engine announce its leaving play (core/zones.ts), which its Forced record hears.
-  const ANNOUNCEMENT_FLAG_RECORDS: ReadonlySet<string> = new Set(["05023:constant:1", "08066:constant:2", "21033:constant:2", "900204:constant:2"]);
+  // 300048:constant:2 is the same for Plundered Goods' Forced line (300048:A:2): each enemy in play holds `leavingAnnounced`, so the engine announces its leaving play before its loot pile is discarded.
+  const ANNOUNCEMENT_FLAG_RECORDS: ReadonlySet<string> = new Set(["05023:constant:1", "08066:constant:2", "21033:constant:2", "300048:constant:2", "900204:constant:2"]);
 
   // A constant record that is the other half of a When Revealed line whose lasting effect is recalculated as the game changes (faq.lasting-effects): 05049:whenRevealed:1 sets the flag `attackForUncommitted` until the end of the round and 05049:constant:1 counts
   // "+1 Attack for each character not currently committed" while the flag holds, because a modifier made by the When Revealed effect fixes its amount when it resolves.

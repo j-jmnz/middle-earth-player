@@ -150,10 +150,10 @@ export const renderPick: PickRenderer = (value, ctx) => {
   note(["copyInDiscard"], pick.copyInDiscard === true ? "with a copy of it (the same title) in its controller's discard pile" : pick.copyInDiscard === "owner" ? "with a card of its title in its owner's discard pile" : null);
   // A Captive is in play but no player controls it (families/captives owns "Captives are in play but are not under any player's control", 143022:A:1).
   // A card in an encounter pile is under no player's control: "(any player controls)" would say something the filter does not.
-  const noOwner = pick.from === "encounterDiscard" || pick.from === "encounterDeck";
+  const noOwner = pick.from === "encounterDiscard" || pick.from === "encounterDeck" || typeof pick.lootPile === "string";
   const control = noOwner ? "" : pick.captive === "only" || pick.captive === "free" ? "in play, controlled by no player" : typeof pick.control === "string" ? (CONTROL[pick.control] ?? pick.control) : "";
   // A card of any player's reaches past the table: the staging area's cards and the active location answer it too (interpret/pick.ts).
-  if (pick.type === "card" && pick.control === "any" && pick.stagingOnly !== true && (pick.from === undefined || pick.from === "play")) after.unshift("or in the staging area or the active location");
+  if (pick.type === "card" && pick.control === "any" && pick.stagingOnly !== true && pick.lootPile === undefined && (pick.from === undefined || pick.from === "play")) after.unshift("or in the staging area or the active location");
   const noun = [...front, str(pick.type)].join(" ");
   const text = `${noun}${control === "" ? "" : ` (${control})`}${after.length > 0 ? ` ${after.join(", ")}` : ""}`;
   return done(ctx, text, pick, read);

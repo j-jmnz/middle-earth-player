@@ -89,6 +89,7 @@ const LIMIT: Readonly<Record<string, string>> = {
   oncePerRoundEachPlayer: "once per round for each player",
   twicePerPhase: "twice per phase",
   twicePerRound: "twice per round",
+  fourPerRound: "four times per round (any player's use counts)",
   oncePerAttack: "once per attack",
   oncePerGame: "once per game",
   oncePerCampaign: "once per campaign",

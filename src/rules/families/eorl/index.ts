@@ -13,6 +13,8 @@ import { lootAmount } from "./loot-amount.ts";
 import { orphanPiles } from "./loot-leave.ts";
 import { lootPool } from "./loot-pick.ts";
 import { lootTravelUnpayable } from "./loot-travel.ts";
+import { checkSubjectEngagement } from "./arrival.ts";
+import { damageOrExhaustEach } from "./winds.ts";
 import { exhaustMountOrHero, placeVastProgress, vastResponse, vastUnpayable } from "./vast.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -29,6 +31,10 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return moveLoot(state, instruction, focus);
     case "PlayFromLoot":
       return playFromLoot(state, focus, steps);
+    case "DamageOrExhaustEach":
+      return damageOrExhaustEach(state, instruction, focus, ctx, steps);
+    case "CheckSubjectEngagement":
+      return checkSubjectEngagement(state, focus, ctx, steps);
     default:
       return null;
   }
@@ -36,7 +42,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "eorl",
-  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot"],
+  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement"],
   run,
   settle: { before: (state, ctx, steps) => orphanPiles(vastResponse(state, ctx, steps), ctx, steps) },
   travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) },

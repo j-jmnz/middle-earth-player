@@ -20,6 +20,10 @@ const VERBS = [
   z.strictObject({ verb: z.literal("MoveLoot"), to: z.enum(["hand", "discard"]), which: z.enum(["picked", "pile"]), of: cardRefSchema.optional(), ...when }),
   // The owner of the last picked pile card chooses: discard it, or play it for no cost (300087:B:2). The card goes to its owner's discard pile first, so a card that cannot be played stays discarded; a card played has its printed text again.
   z.strictObject({ verb: z.literal("PlayFromLoot"), ...when }),
+  // 300028:A:1: each character, any player's, with more than 1 remaining hit point takes `amount` damage; each character not damaged this way is exhausted (the set is fixed before any damage).
+  z.strictObject({ verb: z.literal("DamageOrExhaustEach"), amount: z.number().int().positive(), ...when }),
+  // 300087:B:1: the enemy the answered event is about, in the staging area, makes engagement checks at once: each player from the first, whose threat reaches its engagement cost engages it (the check of an ambush enemy, dwd.ambush).
+  z.strictObject({ verb: z.literal("CheckSubjectEngagement"), ...when }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
