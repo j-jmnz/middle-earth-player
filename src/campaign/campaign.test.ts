@@ -114,6 +114,20 @@ describe("two scenarios of the campaign", () => {
     expect(fallen.ok).toBe(true);
   });
 
+  it("names the heroes the log lists for a seat that changes more than 1, and the seat whose heroes a swapped deck plays (#464)", () => {
+    const { log } = wonWith("141078", "141017");
+    // The seats' own errors; the won log's Mr. Underhill on Frodo adds one of its own.
+    const seatErrors = (result: ReturnType<typeof plan>) => (result.ok ? [] : result.errors.filter((error) => error.startsWith("Seat")));
+    const twice = plan({ ...log, heroesBySeat: [[SAM]] }, [MERRY, PIPPIN]);
+    expect(seatErrors(twice)).toEqual(["Seat 1: a player may trade only 1 hero between scenarios, and the Campaign Log lists Sam Gamgee for this seat"]);
+    // The decks of scenario 1 picked in each other's seats: each seat is told whose heroes it has, not that it traded them all.
+    const swapped = plan({ ...log, heroesBySeat: [[SAM, MERRY], [PIPPIN, "141001"]] }, [PIPPIN, "141001"], { seats: [{ heroes: [PIPPIN, "141001"], deck: DECK }, { heroes: [SAM, MERRY], deck: DECK }] });
+    expect(seatErrors(swapped)).toEqual([
+      "Seat 1 has the heroes the Campaign Log lists for seat 2. Pick for each seat the deck with the heroes the log lists for it",
+      "Seat 2 has the heroes the Campaign Log lists for seat 1. Pick for each seat the deck with the heroes the log lists for it",
+    ]);
+  });
+
   // 142019 (The Ring Goes South) waives the +1 threat penalty for changing heroes; its Setup record has WaiveThreatPenalty.
   it("a hero change costs nothing when the scenario's campaign card waives the penalty (WaiveThreatPenalty)", () => {
     const { log } = wonWith("141078", "141017");
