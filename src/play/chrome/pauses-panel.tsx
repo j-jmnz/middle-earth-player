@@ -23,17 +23,16 @@ import { Text } from "../../ui/text.tsx";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { radioKey } from "../../ui/web/radio-keys.ts";
-import { PAUSE_ROWS, stepNow, stepSaid, type PauseRow, type PauseStep } from "../phases/pause-rows.ts";
+import { PAUSE_ROWS, PAUSES_SHORT, stepNow, stepSaid, type PauseRow, type PauseStep } from "../phases/pause-rows.ts";
 import { pausesAt, PRESET_NOTES, PRESET_WORDS, presetChange, presetOf, stepChange, STOP_PRESETS, type PresetChoice, type StopPreset } from "../phases/stop-presets.ts";
 import type { TableStore } from "../store/store.ts";
 import { settingsPanelWidth } from "./settings-panel-width.ts";
 
 // From this block width the panel stands at the left edge and lets the table show; under it the panel is centred.
-export const PAUSES_WIDE = 1000;
+const PAUSES_WIDE = 1000;
 // The panel's widest: the phase's name and Combat's six steps on one line. On a narrower screen Combat's steps wrap.
 const PANEL_MAX = 420;
-// Under this window height the rows stand in two columns, in a panel this wide at most.
-export const PAUSES_SHORT = 600;
+// On a short screen (PAUSES_SHORT) the rows stand in two columns, in a panel this wide at most.
 const SHORT_MAX = 800;
 // The rows of the first column on a short screen: Resource, Planning, Quest and Travel; the second holds Encounter, Combat and Refresh.
 const FIRST_COLUMN = 4;
@@ -43,7 +42,7 @@ const SECOND_FLEX = 8;
 // The column of the phases' names, and a step's mark inside its 44 pt target.
 const NAME = 96;
 const MARK = 34;
-export const LEGEND = ["Pauses", "Passes", "Always asks"] as const;
+const LEGEND = ["Pauses", "Passes", "Always asks"] as const;
 
 const close = () => stopsPanel.getState().set(false);
 const choose = (preset: StopPreset) => tableSettings.getState().update(presetChange(preset));
@@ -208,7 +207,7 @@ function PausesSheet({ store }: { store: TableStore }) {
   const now = useStore(store, (state) => stepNow(state.game));
   const phase = useStore(store, (state) => state.game.phase);
   const wide = width >= PAUSES_WIDE;
-  const short = height < PAUSES_SHORT * s;
+  const short = height < PAUSES_SHORT;
   const margin = (wide ? 16 : 8) * s;
   const room = width - 2 * margin;
   const tall = wide ? Math.max(settingsPanelWidth(width, s, room), Math.min(room, PANEL_MAX * s)) : Math.min(room, PANEL_MAX * s);

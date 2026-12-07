@@ -1,7 +1,7 @@
 // The table menu with the update offer (docs/design-system-table.md, Table menu): the table shows no update ribbon, so the version on offer heads the
 // menu's rows (src/play/chrome/table-menu-items.ts), and its row opens the release page here, where src/screens may open a link. Every other row goes to
 // the table's own handler, which never sees "update". Copy game state is handled here too (copy-state.ts), and its row is left out while Bug report tools is off
-// (docs/design-system.md, Settings), and so is the Pauses row: it opens the Pauses panel, which is drawn here (src/play/chrome/pauses-panel.tsx; docs/design-system-table.md, Pauses and Always use). The number on the Set aside row is read here too (src/play/store/set-aside.ts): a number, so a state that sets nothing aside renders neither the menu nor the table.
+// (docs/design-system.md, Settings). The Pauses row is handled here as well: it opens the Pauses panel, which is drawn here (src/play/chrome/pauses-panel.tsx; docs/design-system-table.md, Pauses and Always use). The number on the Set aside row is read here too (src/play/store/set-aside.ts): a number, so a state that sets nothing aside renders neither the menu nor the table.
 import type { ComponentProps } from "react";
 import { useStore } from "zustand";
 

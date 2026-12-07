@@ -14,7 +14,7 @@ import { guideLine } from "../phases/reference.ts";
 import { questStatNow, type QuestStat } from "../phases/quest-stat.ts";
 import type { Sheet, SheetNames } from "./sheet-types.ts";
 import { pauseTrail } from "../phases/pause-trail.ts";
-import { followAnswers, passableWindow, tableAnswer, usableIds, type StopSettings } from "../phases/stops.ts";
+import { followAnswers, passableWindow, tableAnswer, usableIds, windowKey, type StopSettings } from "../phases/stops.ts";
 import { printedOf } from "../../rules/core/printed.ts";
 import { effectsOf } from "../../rules/windows/listen.ts";
 import { playIntoRule } from "../../rules/families/attachments/play.ts";
@@ -189,7 +189,7 @@ export function useGuide(settings: Pick<TableSettings, "guide" | "guideSeen">, g
 }
 
 export type AutoAnswer = {
-  // The dock's the pass to the next pause: starts a run to the next stop.
+  // The dock's pass to the next pause: starts a run to the next stop.
   startRun: () => void;
   // Called right after the player's send is accepted: the moments the table answers are answered in the same tap, so one it passes
   // (the other seat's window in two-handed play) is never drawn, and the table does not flash to that seat and back.
@@ -234,9 +234,10 @@ export function useAutoAnswer({
   const seen = useRef<Set<string>>(new Set());
   const autoKey = `${sheet.key}:${moment?.seq ?? 0}:${game.window?.kind ?? ""}:${hold ? "held" : ""}`;
   // The windows passed are counted for the top bar (pause-trail.ts): the count starts again at each answer of the player's own.
+  // The settings are read as they are stored now: Don't pause here changes them in the same tap that sends its Pass (use-table-choice.ts).
   const followOn = useCallback(() => {
-    if (!hold) pauseTrail.getState().add(followAnswers(store, ctx, sheetOf, settings, running.current, seen.current));
-  }, [store, ctx, settings, sheetOf, hold]);
+    if (!hold) pauseTrail.getState().add(followAnswers(store, ctx, sheetOf, tableSettings.getState().settings, running.current, seen.current));
+  }, [store, ctx, sheetOf, hold]);
   const follow = useCallback(() => {
     pauseTrail.getState().reset();
     followOn();
@@ -254,7 +255,7 @@ export function useAutoAnswer({
     const intent = tableAnswer(game, sheet, legal, ctx, settings, running.current, held, seen.current);
     if (intent) {
       if (store.getState().dispatch(intent)) {
-        if (intent.type === "Pass") pauseTrail.getState().add(1);
+        if (intent.type === "Pass") pauseTrail.getState().add([windowKey(game)]);
         followOn();
       }
       return;
@@ -263,6 +264,10 @@ export function useAutoAnswer({
     for (const id of usableIds(sheet)) seen.current.add(id);
     running.current = false;
   });
+  // A table that opens starts its count at zero: the store outlives the table (pause-trail.ts).
+  useEffect(() => {
+    pauseTrail.getState().reset();
+  }, [store]);
   useEffect(() => {
     answer();
   }, [autoKey]);

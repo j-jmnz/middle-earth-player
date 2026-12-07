@@ -13,7 +13,7 @@ import { playSound } from "../../ui/sound/sound.ts";
 import { undoWithFeedback } from "./undo-feedback.ts";
 import { pointTitle, windowPoint } from "../phases/rail.ts";
 import { questStatNow } from "../phases/quest-stat.ts";
-import { pauseWord } from "../phases/pause-rows.ts";
+import { PAUSES_SHORT, pauseWord } from "../phases/pause-rows.ts";
 import { pauseTrail } from "../phases/pause-trail.ts";
 import { stepChange } from "../phases/stop-presets.ts";
 import { isFreeResponse, nextStopPoint, nextStopTitle, passableWindow } from "../phases/stops.ts";
@@ -100,8 +100,6 @@ export type TableChoice = {
   closeOverlay: () => void;
 };
 
-// From this window height the dock has room for Don't pause here under its two passes; a phone in landscape is shorter.
-const UNPAUSE_HEIGHT = 600;
 
 export function useTableChoice({
   store,
@@ -183,8 +181,7 @@ export function useTableChoice({
   const only = useMemo(() => onlyAnswer(sheet, legal), [sheet, legal]);
   const single = only != null;
   const choice = useMemo(() => choiceFor(sheet, held, only), [sheet, held, only]);
-  // "Pass to next stop" on a step window the table could pass, named by the stop it runs to (stops.ts).
-  // the pass to the next pause is offered while stops are on, naming where the run ends at the latest (a choice on the way ends it sooner).
+  // The pass to the next pause, on a step window the table could pass, named by the pause it runs to (stops.ts). It is offered while stops are on, naming where the run ends at the latest (a choice on the way ends it sooner).
   const stopPass = settings.stopsOn && !live && !single && passableWindow(game, sheet, legal) ? `Tap again: pass until ${nextStopTitle(game, settings, pointTitle)}` : null;
   // The pause that run ends at, in a few words: the button's label, and the top bar's Next (pause-trail.ts) while the game is at a window.
   const here = windowPoint(game)?.id ?? null;
@@ -192,10 +189,10 @@ export function useTableChoice({
   useEffect(() => {
     pauseTrail.getState().setNext(nextWord);
   }, [nextWord]);
-  // Don't pause here, at a window the player made a pause: it takes the pause off and passes. A short screen (a phone) has no room for a third
-  // button under the dock's words, so it offers none there: the Pauses panel does the same from the menu.
+  // Don't pause here, at a window the player made a pause: it takes the pause off and passes. A short screen (a phone in landscape, the height at which
+  // the Pauses panel folds to two columns) has no room for a third button under the dock's words, so it offers none there: the panel does the same from the menu.
   const { height: windowHeight } = useWindowDimensions();
-  const unpause = stopPass != null && here != null && settings.stops.includes(here) && windowHeight >= UNPAUSE_HEIGHT ? "Tap again: pass, and do not pause here again" : null;
+  const unpause = stopPass != null && here != null && settings.stops.includes(here) && windowHeight >= PAUSES_SHORT ? "Tap again: pass, and do not pause here again" : null;
   const free = useMemo(() => new Set(sheet.kind === "trigger" && game.window?.kind === "response" ? sheet.options.filter((item) => isFreeResponse(effectById(ctx, item.effectId))).map((item) => item.effectId) : []), [sheet, game, ctx]);
   const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord: nextWord, unpause, free });
   // No card glows on a reader's table: the sentence under a waiting primary names the list instead (reader-moment.ts, readerDock).

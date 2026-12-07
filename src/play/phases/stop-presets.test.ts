@@ -51,10 +51,11 @@ describe("stop presets", () => {
     expect(STOP_POINTS.filter((point) => pausesAt({ stopsOn: true, stops: ["3.3"] }, point))).toEqual(["3.3"]);
   });
 
-  it("takes one step out of Every step, toggles a held list, and is Every step again when the list is full", () => {
+  it("takes one step out of Every step, toggles a held list, and keeps a full list as the player's own, named Every step", () => {
     const off = stepChange({ stopsOn: false, stops: ["3.3"] }, "7.4");
     expect(off).toEqual({ stopsOn: true, stops: STOP_POINTS.filter((point) => point !== "7.4") });
-    expect(stepChange(off, "7.4")).toEqual({ stopsOn: false, stops: [...STOP_POINTS] });
+    expect(stepChange(off, "7.4")).toEqual({ stopsOn: true, stops: [...STOP_POINTS] });
+    expect(presetOf(stepChange(off, "7.4"))).toBe("every");
     expect(stepChange({ stopsOn: true, stops: ["3.3", "shadow"] }, "shadow")).toEqual({ stopsOn: true, stops: ["3.3"] });
     expect(presetOf(stepChange({ stopsOn: true, stops: ["3.3"] }, "shadow"))).toBe("key");
   });

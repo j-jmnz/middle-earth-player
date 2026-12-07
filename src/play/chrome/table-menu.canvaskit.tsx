@@ -22,7 +22,7 @@ import { KEYS_ROW_ID } from "./table-menu-items.canvaskit.ts";
 import type { MenuItemId } from "./table-menu-items.ts";
 
 // From this window width the top bar has room for the Pauses button beside the menu's: its right zone is wider than the two by far (top-bar-layout.ts, barZones).
-export const STOPS_BUTTON_WIDTH = 1100;
+const STOPS_BUTTON_WIDTH = 1100;
 
 const openPauses = () => {
   playSound("ui.confirm");
@@ -35,7 +35,10 @@ function PausesButton() {
   const t = useTableTokens();
   const s = useUiScale();
   const preset = useStore(tableSettings, (state) => presetWord(presetOf(state.settings)));
-  const trail = useStore(pauseTrail, (state) => trailWords(state.passed, state.next));
+  const on = useStore(tableSettings, (state) => state.settings.stopsOn);
+  const said = useStore(pauseTrail, (state) => trailWords(state.passed, state.next));
+  // With Pauses off the table still passes the combat windows of a round with no enemy (stops.ts): that is not the player's setting at work, so it is not counted here.
+  const trail = on ? said : null;
   const open = useStore(stopsPanel, (state) => state.open);
   const words = trail ?? preset;
   return (

@@ -33,7 +33,7 @@ function windowThenPlanning(): { window: ScenarioState; planning: ScenarioState 
 }
 
 describe("how far a pass reaches", () => {
-  it("draws an action window's Pass silver, and its the pass to the next pause as a gold run", () => {
+  it("draws an action window's Pass silver, and its pass to the next pause as a gold run", () => {
     const { window } = windowThenPlanning();
     expect(window.mode).not.toBe("planning");
     const dock = dockAt(window);
@@ -50,6 +50,8 @@ describe("how far a pass reaches", () => {
     expect(at(null).secondary.find((button) => button.testID === "table-pass-to-stop")?.label).toBe("Pass to Shadow");
     expect(at(null).secondary.some((button) => button.testID === "table-unpause")).toBe(false);
     expect(at("Tap again: pass, and do not pause here again").secondary.find((button) => button.testID === "table-unpause")).toMatchObject({ label: "Don't pause here", arm: true, armed: "Tap again: pass, and do not pause here again", action: { kind: "unpause" }, quiet: true });
+    // It changes a standing setting, so One tap does not spare its second press (dock/one-press.ts).
+    expect(at("Tap again").secondary.find((button) => button.testID === "table-unpause")?.plain).toBeUndefined();
   });
 
   it("draws planning's pass as the gold End planning, armed as before", () => {

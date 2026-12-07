@@ -34,10 +34,11 @@ export function presetChange(preset: StopPreset): Pick<TableSettings, "stopsOn">
   return preset === "every" ? { stopsOn: false } : { stopsOn: true, stops: presetStops(preset) };
 }
 
-/** The preset the settings match, or "custom". With Stops off every window asks, whatever list is held. */
+/** The preset the settings match, or "custom". With Stops off every window asks, whatever list is held; a list that holds every window is Every step too. */
 export function presetOf(settings: Pick<TableSettings, "stopsOn" | "stops">): PresetChoice {
   if (!settings.stopsOn) return "every";
   const held = STOP_POINTS.filter((point) => settings.stops.includes(point));
+  if (held.length === STOP_POINTS.length) return "every";
   const same = (preset: Exclude<StopPreset, "every">) => held.length === LISTS[preset].length && held.every((point, at) => point === presetStops(preset)[at]);
   return (["key", "combat", "planning"] as const).find(same) ?? "custom";
 }
@@ -53,10 +54,9 @@ export function pausesAt(settings: Pick<TableSettings, "stopsOn" | "stops">, poi
 }
 
 /**
- * The settings a tap on one step of the Pauses panel writes. From Every step the tap takes that one step out; a list that comes to hold every window is
- * Every step again, so the panel never shows two states that look the same.
+ * The settings a tap on one step of the Pauses panel writes. From Every step the tap takes that one step out. The list stays the player's own
+ * (Stops on) even when it comes to hold every window, so each step the player turned on stays a pause (stops.ts); `presetOf` names that list Every step.
  */
 export function stepChange(settings: Pick<TableSettings, "stopsOn" | "stops">, point: string): Pick<TableSettings, "stopsOn" | "stops"> {
-  const stops = settings.stopsOn ? toggleStop(settings.stops, point) : STOP_POINTS.filter((one) => one !== point);
-  return stops.length === STOP_POINTS.length ? { stopsOn: false, stops } : { stopsOn: true, stops };
+  return { stopsOn: true, stops: settings.stopsOn ? toggleStop(settings.stops, point) : STOP_POINTS.filter((one) => one !== point) };
 }

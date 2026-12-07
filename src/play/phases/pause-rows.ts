@@ -8,6 +8,9 @@ import { pointTitle, windowPoint } from "./rail.ts";
 export type PauseStep = { id: string; short: string; title: string; locked: boolean };
 export type PauseRow = { phase: string; steps: readonly PauseStep[] };
 
+// Under this window height (a phone in landscape) the screen is short: the panel's rows stand in two columns, and the dock offers no Don't pause here (use-table-choice.ts).
+export const PAUSES_SHORT = 600;
+
 // The ids of the two locked steps: they are not window points, so no setting holds them.
 export const PLAN_STEP = "plan";
 export const COMMIT_STEP = "commit";
@@ -40,7 +43,7 @@ const ROWS: readonly { phase: string; steps: readonly (readonly [id: string, sho
       ["defense", "Defend"],
       ["shadow", "Shadow"],
       ["damage", "Damage"],
-      ["end", "End"],
+      ["end", "After"],
       ["strike", "Strike"],
     ],
   },
@@ -65,14 +68,17 @@ export function stepNow(game: ScenarioState): string | null {
   return game.mode === "questCommit" ? COMMIT_STEP : null;
 }
 
-// A label that is clear without its row.
+// The end of one enemy's attack is not the end of the phase: its words say so.
+const WORDS: Readonly<Record<string, string>> = { end: "Attack end" };
+
+// A label that is not clear without its row.
 const BARE: ReadonlySet<string> = new Set(["Start", "End"]);
 
 /** A pause in a few words, for the top bar and the dock: the step's label ("Shadow"), with its phase where the label alone is not clear ("Combat start"), or "Planning" for null. */
 export function pauseWord(point: string | null): string {
   for (const row of PAUSE_ROWS) {
     const step = row.steps.find((one) => one.id === point);
-    if (step) return BARE.has(step.short) ? `${row.phase} ${step.short.toLowerCase()}` : step.short;
+    if (step) return WORDS[step.id] ?? (BARE.has(step.short) ? `${row.phase} ${step.short.toLowerCase()}` : step.short);
   }
   return "Planning";
 }
