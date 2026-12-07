@@ -1,0 +1,481 @@
+Scenario piles that place cards with no record (activeLocation: 300065 Surrounding Grassland; quest: 300088 Battle for the Hill; quest: 300089 Hold the Hilltop; quest: 300090 The Last Push; staging: 300059 Erelas Beacon; staging: 300061 Enraged Dunlending (1 per player); staging: 300070 Reclaim the Beacon; setAside: 300060 Host of Rohan)
+
+## 300033 Dunland Chieftain
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300033:A:1 (front): Forced: After Dunland Chieftain engages you, discard 1 random card from your hand. Then, discard each other copy of that card that is in your hand or under your control.
+  300033:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player discards 1 random card(s) from hand (the last card discarded becomes the picked card)
+    - [json DiscardHeldCopies {"verb":"DiscardHeldCopies"}]
+
+## 300034 Wild Ravager
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300034:A:1 (front): Forced: At the beginning of the encounter phase, choose a random player. Wild Ravager engages that player.
+  300034:forced:1: Forced when a phase begins
+    only if it is the Encounter phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - [json EngageRandomPlayer {"verb":"EngageRandomPlayer"}]
+
+300034:A:2 (shadow): Shadow: Attacking enemy cannot take damage until the end of the round.
+  300034:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat cannotTakeDamage 1, until the end of the round
+
+## 300035 Dunlending Berserker
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300035:A:1 (front): Forced: After Dunlending Berserker engages you, deal 1 damage to a hero you control and 1 damage to a non-unique enemy engaged with you.
+  300035:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (you control)
+    - deal 1 damage to the picked card
+    - choose non-unique enemy (any player controls) engaged with you
+    - deal 1 damage to the picked card
+
+## 300036 Hillman Scout
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300036:A:1: Archery 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300036:A:2 (front): Forced: After Hillman Scout engages you, exhaust the ready ally you control with the highest printed cost.
+  300036:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready ally (you control) with the highest printed cost of those (no printed cost counts as 0; ties: the chooser decides)
+    - exhaust the picked card
+
+300036:A:3 (shadow): Shadow: Exhaust a character you control with 3 or more Attack.
+  300036:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose character (you control) with a current Attack of at least 3
+    - exhaust the picked card
+
+## 300037 Surprise Attack
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300037:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300037:A:2 (front): When Revealed: The next enemy engaged this round cannot take damage until the end of the round and returns to the staging area after it attacks this round.
+  300037:whenRevealed:1: When revealed
+    - [json MarkNextEngaged {"verb":"MarkNextEngaged"}]
+
+## 300038 A History of Strife
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300038:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300038:A:2 (front): Each Dunland enemy gains: "Forced: After this enemy engages you, discard a resource from a hero you control."
+  300038:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about Dunland enemy (any player controls))
+    who acts: the acting player is the player the enemy engaged
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (you control) with resources on it
+    - 1 resource(s) come off the resource pool of the picked card (discarded, not spent)
+
+## 300039 Recreant Rider
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300039:A:1 (front): Forced: When Recreant Rider enters the staging area, it makes an immediate attack against the first player.
+  300039:forced:1: Forced after an encounter card is added to the staging area (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card attacks the first player now, from the staging area, dealt a shadow card
+
+300039:A:2 (shadow): Shadow: Return attacking enemy to the staging area after this attack.
+  300039:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 300040 Deadly Defector
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300040:A:1 (front): Forced: At the end of the combat phase, if Deadly Defector is in the staging area, it makes an immediate attack against the last player.
+  300040:forced:1: Forced at the end of the phase
+    only if all of: (it is the Combat phase) and (this card is in the staging area)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - if the actor is the last player (to the first player's right; the only player of a solo game): this card attacks the acting player now, from the staging area, dealt a shadow card
+
+300040:A:2 (shadow): Shadow: If attacking enemy is in the staging area, it makes an additional attack against you after this one.
+  300040:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the attacking enemy is a enemy (any player controls) in the staging area only: when the attack in progress ends:
+      - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 300059 Erelas Beacon
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+300059:A:1 (front): Forced: At the end of the combat phase, deal 1 damage to Erelas Beacon for each enemy in the staging area.
+  300059:forced:1: Forced at the end of the phase
+    only if it is the Combat phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - [json DamageBeacon {"verb":"DamageBeacon","amount":{"count":{"type":"enemy","control":"any","stagingOnly":true}}}]
+
+300059:A:2 (front): Erelas Beacon has X hit points, where X is equal to 2, plus 3 Per Player. If Erelas Beacon has no hit points remaining, the players lose the game.
+  300059:constant:1: Constant
+    - this card: stat hitPoints the number of players x 3 + 2, while this card is in play
+  300059:constant:2: Constant
+    only if not (damage of this card is less than the number of players x 3 + 2)
+    - the players lose the game (Erelas Beacon has no hit points remaining)
+
+## 300060 Host of Rohan
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+300060:A:1: Sentinel.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300060:A:2 (front): Action: The players as a group may spend 2 resources to ready Host of Rohan. (Limit once per phase.)
+  300060:action:1: Action (limit once per phase; any player may use it)
+    only if all of: (the living players' heroes that can pay for a card of any sphere hold at least 2 resource(s) in all) and (the card with code 300060 in play is exhausted)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the players as a group spend 2 resource(s) from any hero they control (no resource icon is matched), choosing a hero for each resource (any player's) (with fewer resources than that, nothing is spent)
+    - ready this card
+
+## 300061 Enraged Dunlending
+(the scenario deals it into the staging pile, 1 copy for each player, the other copies stay in the encounter deck; the piles place it, no record does)
+
+300061:A:1 (front): Forced: After Enraged Dunlending engages you, deal 1 damage to Erelas Beacon.
+  300061:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+
+300061:A:2 (shadow): Shadow: Any damage dealt to the defending character by this attack is instead dealt to Erelas Beacon.
+  300061:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the attack has a defender: choose objective (any player controls) named "Erelas Beacon"
+    - then, if all of: (the attack has a defender) and (there is a objective (any player controls) named "Erelas Beacon" to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): the attack in progress sends its damage (the enemy's Attack less the Defense of the character that defends, all of it undefended) to the last picked card instead of the defending character, all to that one card
+
+## 300062 Bald Hill
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300062:A:1 (front): While the players control the beacon, Bald Hill gets +3 Threat.
+  300062:constant:1: Constant
+    only if the table holds the flag playersControlBeacon
+    - this card: stat threat 3, while this card is in play
+
+300062:A:2 (front): Travel: If the players control the beacon, deal 2 damage to Erelas Beacon.
+  300062:travel:1: Travel
+    - [json DamageBeacon {"verb":"DamageBeacon","amount":2,"when":{"kind":"flag","stat":"playersControlBeacon","holder":"table"}}]
+
+## 300063 Wooden Barricade
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300063:A:1 (front): While Wooden Barricade is in the staging area, it gains: "Forced: At the end of the combat phase, deal 1 damage to Erelas Beacon and place 1 progress on Wooden Barricade."
+  300063:forced:1: Forced at the end of the phase
+    only if all of: (it is the Combat phase) and (this card is in the staging area)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+    - place 1 progress on this card
+
+300063:A:2 (shadow): Shadow: Either discard 2 attachments you control or deal 1 damage to Erelas Beacon.
+  300063:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "discard" (only if the number of attachment (you control) is at least 2):
+        - choose attachment (you control)
+        - discard the picked card
+        - choose attachment (you control)
+        - discard the picked card
+      * option "beacon":
+        - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+
+## 300064 Rocky Slope
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300064:A:1 (front): After an encounter card effect is canceled, deal 1 damage to Erelas Beacon.
+  300064:triggered:1: Triggered (mandatory, not printed as Forced) on the event whenRevealedCanceled
+    only if any of: (this card is in the staging area) or (this card is the active location)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+  300064:triggered:2: Triggered (mandatory, not printed as Forced) on the event shadowCanceled
+    only if any of: (this card is in the staging area) or (this card is the active location)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+  300064:triggered:3: Triggered (mandatory, not printed as Forced) on the event forcedCanceled
+    only if any of: (this card is in the staging area) or (this card is the active location)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+
+300064:A:2 (front): Travel: The first player must discard all event cards from their hand.
+  300064:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - for each card (you control) in hand, of card type event:
+      - discard the picked card
+
+300064:A:3 (shadow): Shadow: Either discard all resources from each hero you control or deal 1 damage to Erelas Beacon.
+  300064:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "discard" (only if the number of hero (you control) with resources on it is at least 1):
+        - for each hero (you control) with resources on it:
+          - all the resources come off the resource pool of the picked card (discarded, not spent)
+      * option "beacon":
+        - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+
+## 300065 Surrounding Grassland
+(the scenario deals it into the activeLocation pile; the piles place it, no record does)
+
+300065:A:1: Archery 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300065:A:2 (front): Forced: After Surrounding Grassland leaves play as an explored location, if there are no copies of Surrounding Grassland in the staging area, return this location to the staging area.
+  300065:forced:1: Forced after a card leaves play (heard about this card)
+    only if all of: (the card the event is about had enough progress to be explored) and (the number of location (any player controls) in the staging area only, named "Surrounding Grassland" is at most 0)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - if this card is a location (any player controls) that is out of play now: this card goes to the staging area (it is not revealed)
+
+## 300066 Narrow Stair
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300066:A:1 (front): Each player cannot declare more than 1 attack and cannot declare more than 1 attacker each phase.
+  300066:constant:1: Constant
+    - the table: stat oneAttackPerPhase 1, while this card is in play
+  300066:constant:2: Constant
+    - each enemy (any player controls) or in the staging area: stat singleAttacker (a player attack against it is declared with one attacker; each ranged character of another player may attack in turn) 1, while this card is in play
+  300066:forced:1: Forced after a character is declared as an attacker (heard about character (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player: stat attackersDeclared 1, until the end of the phase
+
+300066:A:2 (front): While Narrow Stair is the active location, each player cannot defend more than 1 attack each phase (other attacks are undefended).
+  300066:constant:3: Constant
+    only if this card is the active location
+    - the table: stat oneDefensePerPhase 1, while this card is in play
+  300066:forced:2: Forced after a character is declared as a defender (heard about character (any player controls))
+    only if this card is the active location
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player: stat defensesDeclared 1, until the end of the phase
+
+300066:A:3 (shadow): Shadow: Either attacking enemy gets +3 Attack or deal 1 damage to Erelas Beacon.
+  300066:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "attack":
+        - the attacking enemy: stat attack 3, until the end of the attack
+      * option "beacon":
+        - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+
+## 300067 From All Sides
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300067:A:1 (front): When Revealed: Each player must choose: either deal 1 damage to 4 different characters you control or deal 1 damage to Erelas Beacon.
+  300067:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "characters" (only if the number of character (you control) is at least 4):
+          - choose character (you control) other than the cards this effect already picked
+          - deal 1 damage to the picked card
+          - choose character (you control) other than the cards this effect already picked
+          - deal 1 damage to the picked card
+          - choose character (you control) other than the cards this effect already picked
+          - deal 1 damage to the picked card
+          - choose character (you control) other than the cards this effect already picked
+          - deal 1 damage to the picked card
+        * option "beacon":
+          - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+
+300067:A:2 (shadow): Shadow: After this attack, either discard the defending character or deal 1 damage to Erelas Beacon.
+  300067:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "discard" (only if the attack has a defender):
+        - when the attack in progress ends:
+          - discard the event's other card
+      * option "beacon":
+        - when the attack in progress ends:
+          - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+
+## 300068 Another Wave
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300068:A:1: Surge. Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300068:A:2 (front): When Revealed: If the players control the beacon, either deal 2 damage to Erelas Beacon or reveal an encounter card.
+  300068:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "beacon" (only if the table holds the flag playersControlBeacon):
+        - [json DamageBeacon {"verb":"DamageBeacon","amount":2}]
+      * option "reveal" (only if the table holds the flag playersControlBeacon):
+        - the first player reveals an encounter card
+
+300068:A:3 (shadow): Shadow: Either the attacking enemy makes an additional attack or deal 1 damage to Erelas Beacon.
+  300068:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "attack":
+        - when the attack in progress ends:
+          - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+      * option "beacon":
+        - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+
+## 300069 Assault Upon Erelas
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300069:A:1 (front): When Revealed: The first player chooses an enemy engaged with a player and returns it to the staging area. If no enemy was returned to the staging area this way, either deal 1 damage to Erelas Beacon or Assault Upon Erelas gains surge.
+  300069:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - the first player chooses one of:
+      * option "return" (only if there is a enemy (any player controls) chosen by the first player to choose):
+        - choose enemy (any player controls) chosen by the first player
+        - return the picked card to the staging area
+      * option "beacon" (only if not (there is a enemy (any player controls) chosen by the first player to choose)):
+        - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+      * option "surge" (only if not (there is a enemy (any player controls) chosen by the first player to choose)):
+        - this card gains surge (one more encounter card is revealed when it has been resolved)
+
+300069:A:2 (shadow): Shadow: Either raise your threat by 4 or deal 1 damage to Erelas Beacon.
+  300069:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "threat":
+        - raise threat by 4 (the acting player)
+      * option "beacon":
+        - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+
+## 300070 Reclaim the Beacon
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+300070:A:1 (front): The Dunlendings control the beacon. Enemies in the staging area cannot be optionally engaged or take damage.
+  300070:constant:1: Constant
+    only if this card shows side A
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat dunlendingsControlBeacon 1, while this card is in play
+    - each enemy (any player controls) in the staging area only: stat cannotTakeDamage 1, while this card is in play
+    - each enemy (any player controls) in the staging area only: stat cannotBeOptionallyEngaged 1, while this card is in play
+
+300070:A:2 (front): Cannot have more than X progress, where X is equal to 2, plus 1 Per Player. If Reclaim the Beacon has X progress on it, flip it over (keeping all progress).
+  300070:constant:3: Constant (record also names 300070:B:2)
+    - this card: stat progressCeiling the number of players + 2, while this card is in play
+  300070:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
+    only if all of: (this card shows side A) and (the number of players + 1 is less than progress of this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is flipped over: side A becomes side B and side B side A (flipped is announced about it; a contract's records name their side in their line ids and carry a faceUp condition for it)
+
+300070:B:1 (back): The players control the beacon. Shadow cards are immune to player card effects.
+  300070:constant:2: Constant
+    only if this card shows side B
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat playersControlBeacon 1, while this card is in play
+    - the table: stat shadowCardsImmune (a player card effect cannot choose an enemy for the shadow card it holds or discard that shadow card; a Cancel of the shadow effect still works) 1, while this card is in play
+
+300070:B:2 (back): Cannot have more than X progress, where X is equal to 2, plus 1 Per Player.
+  300070:constant:3: Constant (record also names 300070:A:2)
+    - this card: stat progressCeiling the number of players + 2, while this card is in play
+
+300070:B:3 (back): Response: Remove any amount of progress from Defend the Beacon to cancel an equal amount of damage just dealt to Erelas Beacon. Then, if Defend the Beacon has 0 progress, flip it over.
+  300070:response:1: Response after a card takes damage (heard about objective (any player controls) named "Erelas Beacon")
+    only if all of: (this card shows side B) and (0 is less than progress of this card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json ChooseAmount {"verb":"ChooseAmount","upTo":[{"stat":"progress","of":"self"},{"dealt":true}]}]
+    - remove X progress from this card
+    - cancel up to X point(s) of the damage just dealt
+    - then, if progress of this card is less than 1 (checked when this step runs, after the steps above; not tied to whether they did anything): this card is flipped over: side A becomes side B and side B side A (flipped is announced about it; a contract's records name their side in their line ids and carry a faceUp condition for it)
+
+## 300088 Battle for the Hill
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+300088:A:1 (front): Setup: Set Host of Rohan aside, out of play. Add Erelas Beacon and 1 Per Player Enraged Dunlending to the staging area. Add the double-sided side quest to the staging area, Reclaim the Beacon side faceup. Search the encounter deck for 1 copy of Surrounding Grassland and make it the active location. Shuffle the encounter deck.
+  300088:setup:1: Setup
+    - shuffle the encounter deck
+
+300088:B:1 (back): Forced: After placing any amount of progress on this stage, each player must choose: either exhaust a character you control or deal 1 damage to Erelas Beacon.
+  300088:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "exhaust" (only if there is a ready character (you control) to choose):
+          - choose ready character (you control)
+          - exhaust the picked card
+        * option "beacon":
+          - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+
+300088:B:2 (back): This stage cannot be defeated while the Dunlendings control the beacon.
+  300088:constant:1: Constant
+    only if the table holds the flag dunlendingsControlBeacon
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+  300088:constant:2: Constant
+    - this card: stat advancesWhenFreed (a stage with no progress and no quest points advances at once when nothing holds it back, with no progress needed) 1, while this card is in play
+
+## 300089 Hold the Hilltop
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+300089:A:1 (front): When Revealed: Place progress on Defend the Beacon (bypassing the active location) until it has X progress on it, where X is equal to 2, plus 1 Per Player. Shuffle the encounter discard pile into the encounter deck. Each player discards cards from the top of the encounter deck until an enemy is discarded and adds that enemy to the staging area.
+  300089:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json BeaconQuest {"verb":"BeaconQuest","action":"placeProgress","amount":{"players":true,"plus":2}}]
+    - shuffle the encounter discard pile into the encounter deck
+    - for each player, first player first:
+      - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+      - then, if the picked card is a enemy (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+
+300089:B:1 (back): Time 3.
+  300089:constant:1: Constant
+    - Time 3: when this card is revealed, 3 resource tokens (time counters) are put on it, and one comes off at the end of each refresh phase
+
+300089:B:2 (back): Forced: At the end of the round, deal 1 damage to Erelas Beacon (2 damage instead if there are 3 or more players in the game). Then, if there are no time counters on this stage, immediately advance to stage 3A.
+  300089:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json DamageBeacon {"verb":"DamageBeacon","amount":1,"when":{"kind":"not","condition":{"kind":"less","left":2,"right":{"players":true}}}}]
+    - [json DamageBeacon {"verb":"DamageBeacon","amount":2,"when":{"kind":"less","left":2,"right":{"players":true}}}]
+    - then, if resources of this card is less than 1 (checked when this step runs, after the steps above; not tied to whether they did anything): advance to the next quest stage
+
+300089:B:3 (back): Forced: After Defend the Beacon is chosen as the current quest, reveal an encounter card.
+  300089:forced:2: Forced on the event becameCurrentQuest (heard about card (any player controls) or in the staging area or the active location, a side quest of either kind (player or encounter))
+    only if the table holds the flag playersControlBeacon
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the first player reveals an encounter card
+
+300089:B:4 (back): If the Dunlendings control the beacon, the players lose the game.
+  300089:constant:2: Constant
+    only if the table holds the flag dunlendingsControlBeacon
+    - the players lose the game (The Dunlendings control the beacon)
+
+## 300090 The Last Push
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+300090:A:1 (front): When Revealed: Remove all progress from Defend the Beacon and flip it over. Put Host of Rohan into play under the first player's control. Shuffle the encounter discard pile into the encounter deck. Each player discards cards from the encounter deck until an enemy is discarded and adds that enemy to the staging area.
+  300090:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json BeaconQuest {"verb":"BeaconQuest","action":"flip"}]
+    - the set-aside card titled "Host of Rohan" is put into play under the first player
+    - shuffle the encounter discard pile into the encounter deck
+    - for each player, first player first:
+      - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+      - then, if the picked card is a enemy (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+
+300090:B:1 (back): Add 2 to the total Threat in the staging area for each damage on Erelas Beacon.
+  300090:constant:1: Constant
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) damage of "Erelas Beacon" x 2, while this card is in play
+
+300090:B:2 (back): Forced: At the beginning of the combat phase, each engaged enemy makes an immediate attack.
+  300090:forced:1: Forced when a phase begins
+    only if it is the Combat phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - each enemy engaged with a player (not one in the staging area) makes an immediate attack, each dealt a shadow card of its own
+
+300090:B:3 (back): Forced: After a character leaves play, deal 1 damage to Erelas Beacon.
+  300090:forced:2: Forced after a card leaves play (heard about character (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+
+300090:B:4 (back): At the end of the round, if the Dunlendings control the beacon, the players lose the game, and if the players control the beacon, they win the game.
+  300090:forced:3: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the table holds the flag dunlendingsControlBeacon: the players lose the game (The Dunlendings control the beacon)
+    - then, if the table holds the flag playersControlBeacon (checked when this step runs, after the steps above; not tied to whether they did anything): the players win the game
+
+(rendered pieces: 303 by template, 26 as JSON)
