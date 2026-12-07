@@ -30,7 +30,7 @@ import { setRevealNext } from "./reveal-wait-store.ts";
 import type { TableStore } from "../store/store.ts";
 import { fxPlan, fxSpan, type Fx } from "./token-fx.ts";
 import { tokenDeltas } from "./token-deltas.ts";
-import { fxCues, motionCues, type SoundCue } from "./motion-sounds.ts";
+import { fxCues, motionCues, passedCues, type SoundCue } from "./motion-sounds.ts";
 import { useSpotlightHold } from "../spotlight/use-spotlight.ts";
 
 /** What one state's motion is: the cards' motions, the cards that left, the revealed cards shown large in turn (motion/reveal.ts), the token changes, and which state it is (`at`). */
@@ -65,8 +65,10 @@ type Track = { layout: TableLayout; actingLayout: TableLayout; seat: number; act
 // without a render; every call is for a layout no call has seen, so the compiler's cache never answers with a stale update.
 function nextTrack(track: Track, layout: TableLayout, seat: number, acting: number, k: number, pace: RevealPace, held: boolean, game: ScenarioState, clashes: readonly Clash[], log: UpdateLog, revealing: boolean): Track {
   // A layout that no update of the store moved (the rings of the last move's line going, the rows' reach measured) while the revealed cards
-  // have their turns keeps the state's motions and its clock: the run goes on over the new layout.
-  if (revealing && track.moves.visits.length > 0 && log.pending() == null) return { ...track, layout, actingLayout: seat === acting ? layout : track.actingLayout, seat, acting };
+  // have their turns keeps the state's motions and its clock: the run goes on over the new layout. A canvas of a new size (a window resized, a
+  // tablet turned) does not: the large cards were placed on the old one, so the run ends and the table is drawn at rest.
+  const resized = track.layout.width !== layout.width || track.layout.height !== layout.height;
+  if (revealing && !resized && track.moves.visits.length > 0 && log.pending() == null) return { ...track, layout, actingLayout: seat === acting ? layout : track.actingLayout, seat, acting };
   const prevGame = log.pending()?.prev ?? game;
   const zoneNow = (cardId: string) => game.cards[cardId]?.zone ?? null;
   // The state's own motions, or a peek or a seat handoff, which are drawn at rest (motion/kind.ts). A peek that ends with a new state is
@@ -116,22 +118,12 @@ function playCue(cues: readonly SoundCue[], index: number): void {
   if (cue) playSound(cue.slot);
 }
 
-/**
- * Calls `onCue(i)` on the JavaScript thread as a clock running 0 to 1 over `span` ms passes `times[i]` (ms, scaled): only for a frame that
- * moves forward and stops short of the end, so a clock set to 0, jumped to its end by a touch or a skip, or never started plays none. A
- * frame at `jumped`, where a touch set a run that waits for taps (reveal-steps.ts), is a jump too.
- */
+/** Calls `onCue(i)` on the JavaScript thread as a clock running 0 to 1 over `span` ms passes `times[i]` (ms, scaled), by the rule of `passedCues` (motion-sounds.ts). */
 function useClockCues(progress: SharedValue<number>, span: number, times: readonly number[], onCue: (index: number) => void, jumped: SharedValue<number>): void {
   useAnimatedReaction(
     () => progress.get(),
     (value, was) => {
-      if (span === 0 || was == null || value <= was || value >= 1 || value === jumped.get()) return;
-      const now = value * span;
-      const before = was * span;
-      for (let i = 0; i < times.length; i += 1) {
-        const at = times[i] ?? 0;
-        if (before <= at && now > at) scheduleOnRN(onCue, i);
-      }
+      for (const index of passedCues(value, was, span, times, jumped.get())) scheduleOnRN(onCue, index);
     },
     [times, span, onCue, jumped],
   );
@@ -235,6 +227,16 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
       fxProgress.set(1);
       return;
     }
+    // A run whose cards wait for taps stops at each one and starts both clocks itself (reveal-steps.ts); the token clock runs in step with it.
+    const stops = scaled === 0 ? [] : visitStops(moves.visits).map((stop) => stop * k);
+    if (stops.length > 0) {
+      if (showing) {
+        showingFor.current = at;
+        store.getState().setRevealing(true);
+      }
+      steps.start(at, stops, scaled, fxScaled, shownAll);
+      return end;
+    }
     fxProgress.set(fxScaled === 0 ? 1 : 0);
     if (fxScaled > 0) fxProgress.set(withTiming(1, { duration: fxScaled, easing: easingOf("linear") }));
     if (scaled === 0) {
@@ -245,12 +247,6 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
     if (showing) {
       showingFor.current = at;
       store.getState().setRevealing(true);
-    }
-    // A run whose cards wait for taps stops at each one (reveal-steps.ts); the token clock runs in step with it.
-    const stops = visitStops(moves.visits).map((stop) => stop * k);
-    if (stops.length > 0) {
-      steps.start(at, stops, scaled, fxScaled, shownAll);
-      return end;
     }
     progress.set(
       withTiming(1, { duration: scaled, easing: easingOf("linear") }, (finished) => {

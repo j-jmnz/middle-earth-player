@@ -114,9 +114,11 @@ export function useRevealSteps(progress: SharedValue<number>, fxProgress: Shared
       if (run.current?.at !== at) return;
       run.current = null;
       stepping.set(false);
+      cardJump.set(-1);
+      fxJump.set(-1);
       setWaiting(null);
     },
-    [stepping],
+    [stepping, cardJump, fxJump],
   );
 
   const runner = useMemo(() => ({ start, step, stop, stepping, cardJump, fxJump }), [start, step, stop, stepping, cardJump, fxJump]);

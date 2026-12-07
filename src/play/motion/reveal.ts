@@ -2,8 +2,10 @@
 // the other, each large over the table with the line that says what it did, and then go to their places: the staging area, an engagement
 // area, or a pile for a card that left the table (a treachery). Whatever a card's effect moved waits for that card, and the rest of the
 // state waits for the last one. Pure: the engine steps say which cards were revealed and what each touched, this file says when each
-// thing starts, and motion/pose.ts and `visitPoseAt` work the poses out of the state's one clock. The rule is already resolved; a touch
-// on the canvas finishes the run at once (card-motion.native.tsx, finishMotions).
+// thing starts, and motion/pose.ts and `visitPoseAt` work the poses out of the state's one clock. The turns have their own speed
+// (`RevealPace`), and with After each reveal set to Wait for a tap each card waits at full size: this file holds the steps of such a run
+// (`StepRun`), and reveal-steps.ts runs its clocks. The rule is already resolved; a touch on the canvas finishes a run that moves on by
+// itself at once (card-motion.native.tsx, finishMotions), and moves one that waits for taps on one card.
 import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState, ZoneName } from "../../rules/core/state.ts";
 

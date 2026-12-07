@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { CardSlot, SlotKind, SlotZone } from "../layout/layout.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
-import { fxCues, motionCues } from "./motion-sounds.ts";
+import { fxCues, motionCues, passedCues } from "./motion-sounds.ts";
 import { AT_REST, type Ghost, type Motion } from "./motion.ts";
 
 function slot(id: string, zone: SlotZone, over: Partial<CardSlot> = {}, kind: SlotKind = "card"): CardSlot {
@@ -72,5 +72,25 @@ describe("motion sounds", () => {
       { at: 20, slot: "token.damage" },
       { at: 30, slot: "token.remove" },
     ]);
+  });
+});
+
+describe("passedCues", () => {
+  // Cues at 100 and 500 ms on a 1000 ms clock.
+  const times = [100, 500];
+
+  it("plays the cues a forward frame passes, and none for a jump to the end or back to the start", () => {
+    expect(passedCues(0.2, 0, 1000, times, -1)).toEqual([0]);
+    expect(passedCues(0.6, 0.2, 1000, times, -1)).toEqual([1]);
+    expect(passedCues(1, 0.2, 1000, times, -1)).toEqual([]);
+    expect(passedCues(0, 0.6, 1000, times, -1)).toEqual([]);
+    expect(passedCues(0.2, null, 1000, times, -1)).toEqual([]);
+  });
+
+  it("plays nothing for a touch's jump to a stop, and the cues after the stop as the next leg leaves it", () => {
+    // A touch set the clock from 0.05 to a stop at 0.6, over both cues: none plays.
+    expect(passedCues(0.6, 0.05, 1000, times, 0.6)).toEqual([]);
+    // The next leg's first frame leaves the stop and plays only what is after it.
+    expect(passedCues(0.65, 0.6, 1000, [100, 500, 620], 0.6)).toEqual([2]);
   });
 });
