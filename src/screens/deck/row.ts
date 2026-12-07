@@ -30,6 +30,8 @@ const deckRow = z.object({
   cards: jsonColumn(deckCards),
   side: jsonColumn(deckCards),
   updatedAt: z.number().nullable(),
+  // SQLite's 0 or 1; a row read without the column (an older caller) is not a favourite.
+  favourite: z.union([z.literal(0), z.literal(1)]).optional().transform((flag) => flag === 1),
 });
 
 export type SavedDeckRow = z.infer<typeof deckRow>;

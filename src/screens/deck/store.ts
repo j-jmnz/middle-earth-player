@@ -19,6 +19,8 @@ export type SavedDeck = {
   // The side deck (user-schema.ts, decks.side).
   side: DeckCard[];
   updatedAt: number | null;
+  // Starred in the deck list: the favourites lead it (setDeckFavourite).
+  favourite: boolean;
 };
 
 export type DeckWrite = {
@@ -46,17 +48,17 @@ export function newDeckId(now: number = Date.now(), random: () => number = Math.
 
 // The JSON columns are selected as their text and read by deckOfRow (row.ts): a row whose text is not a deck's (a restored backup can hold one) is
 // skipped, where the column's own JSON decoder would throw and take the deck screens with it.
-const columns = { id: decks.id, name: decks.name, heroes: sql<string>`${decks.heroes}`, cards: sql<string>`${decks.cards}`, side: sql<string>`${decks.side}`, updatedAt: decks.updatedAt };
+const columns = { id: decks.id, name: decks.name, heroes: sql<string>`${decks.heroes}`, cards: sql<string>`${decks.cards}`, side: sql<string>`${decks.side}`, updatedAt: decks.updatedAt, favourite: sql<number>`${decks.favourite}` };
 
 /**
- * Every saved deck in the player's order: the decks with no position first (new, imported or duplicated ones; the one saved last
+ * Every saved deck in the player's order: the favourites first, then the others, each group in the same order: the decks with no position first (new, imported or duplicated ones; the one saved last
  * first, then rows never saved since 0005 in the order they were made), then the dragged order by position. A row that does not read as a deck is left out.
  */
 export function listDecks<TRun>(user: Db<TRun>): SavedDeck[] {
   return user
     .select(columns)
     .from(decks)
-    .orderBy(sql`${decks.position} is not null`, asc(decks.position), desc(decks.updatedAt), asc(sql`rowid`))
+    .orderBy(desc(decks.favourite), sql`${decks.position} is not null`, asc(decks.position), desc(decks.updatedAt), asc(sql`rowid`))
     .all()
     .flatMap((row) => deckOfRow(row) ?? []);
 }
@@ -68,6 +70,11 @@ export function writeDeckOrder<TRun>(user: Db<TRun>, ids: readonly string[]): vo
       tx.update(decks).set({ position }).where(eq(decks.id, id)).run();
     });
   });
+}
+
+/** Stars or unstars a deck. The deck keeps its position, so it goes back to its place among the others when it is unstarred. */
+export function setDeckFavourite<TRun>(user: Db<TRun>, id: string, favourite: boolean): void {
+  user.update(decks).set({ favourite }).where(eq(decks.id, id)).run();
 }
 
 /** The saved deck, or null when there is none under `id` or its row does not read as a deck. */

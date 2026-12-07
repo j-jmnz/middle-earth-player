@@ -5,7 +5,7 @@ import { webAppBuild } from "../nav/webapp";
 import { forgetDeck, requestDeck } from "../images/web/controller";
 import { deleteDeck as phoneDeleteDeck, writeDeck as phoneWriteDeck, type DeckWrite } from "./store.ts";
 
-export { deckFaces, duplicateDeck, isStarterDeck, listDecks, newDeckId, notAppliedIn, readDeck, resetStarterDeck, writeDeckOrder } from "./store.ts";
+export { deckFaces, duplicateDeck, isStarterDeck, listDecks, newDeckId, notAppliedIn, readDeck, resetStarterDeck, setDeckFavourite, writeDeckOrder } from "./store.ts";
 export type { DeckWrite, SavedDeck } from "./store.ts";
 
 type Db<TRun> = Parameters<typeof phoneDeleteDeck<TRun>>[0];

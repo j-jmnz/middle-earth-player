@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { describe, expect, it } from "vitest";
 
 import migrations from "../../../drizzle/migrations";
-import { deleteDeck, duplicateDeck, isStarterDeck, listDecks, newDeckId, readDeck, resetStarterDeck, writeDeck, writeDeckOrder } from "./store.ts";
+import { deleteDeck, duplicateDeck, isStarterDeck, listDecks, newDeckId, readDeck, resetStarterDeck, setDeckFavourite, writeDeck, writeDeckOrder } from "./store.ts";
 import { insertStarterDecks, starterDeck, STEALTH_ID, WISDOM_ID } from "./starter-decks.ts";
 
 function openUser() {
@@ -20,7 +20,7 @@ describe("deck store", () => {
   it("saves a deck that is not ready to play, and rewrites it under the same id", () => {
     const user = openUser();
     const id = writeDeck(user, { id: null, name: "  Hobbits ", heroes: ["141002"], cards: [{ code: "01073", count: 1 }], side: [{ code: "01080", count: 2 }] }, 1000);
-    expect(readDeck(user, id)).toEqual({ id, name: "Hobbits", heroes: ["141002"], cards: [{ code: "01073", count: 1 }], side: [{ code: "01080", count: 2 }], updatedAt: 1000 });
+    expect(readDeck(user, id)).toEqual({ id, name: "Hobbits", heroes: ["141002"], cards: [{ code: "01073", count: 1 }], side: [{ code: "01080", count: 2 }], updatedAt: 1000, favourite: false });
     expect(writeDeck(user, { id, name: "Halflings", heroes: [], cards: [] }, 2000)).toBe(id);
     // A write with no side deck clears it.
     expect(readDeck(user, id)).toMatchObject({ name: "Halflings", heroes: [], cards: [], side: [], updatedAt: 2000 });
@@ -56,7 +56,7 @@ describe("deck store", () => {
     writeDeck(user, { id: STEALTH_ID, name: "Changed", heroes: [], cards: [] }, 5000);
     resetStarterDeck(user, STEALTH_ID);
     const printed = starterDeck(STEALTH_ID);
-    expect(readDeck(user, STEALTH_ID)).toEqual({ ...printed, side: [], updatedAt: null });
+    expect(readDeck(user, STEALTH_ID)).toEqual({ ...printed, side: [], favourite: false, updatedAt: null });
   });
 });
 
@@ -119,5 +119,40 @@ describe("deck order", () => {
     expect(readDeck(user, "bad-json")).toBeNull();
     expect(readDeck(user, "bad-shape")).toBeNull();
     expect(readDeck(user, good)).toMatchObject({ heroes: ["01001"], cards: [{ code: "01073", count: 2 }], side: [] });
+  });
+});
+
+describe("favourite decks", () => {
+  it("lists the favourites first, each group in the player's order, and an unstarred deck goes back to its place", () => {
+    const user = openUser();
+    insertStarterDecks(user);
+    const first = writeDeck(user, { id: null, name: "First", heroes: [], cards: [] }, 1000);
+    const second = writeDeck(user, { id: null, name: "Second", heroes: [], cards: [] }, 2000);
+    writeDeckOrder(user, [first, second, STEALTH_ID, WISDOM_ID]);
+
+    setDeckFavourite(user, WISDOM_ID, true);
+    setDeckFavourite(user, second, true);
+    expect(listDecks(user).map((deck) => [deck.id, deck.favourite])).toEqual([
+      [second, true],
+      [WISDOM_ID, true],
+      [first, false],
+      [STEALTH_ID, false],
+    ]);
+
+    setDeckFavourite(user, second, false);
+    expect(listDecks(user).map((deck) => deck.id)).toEqual([WISDOM_ID, first, second, STEALTH_ID]);
+  });
+
+  it("keeps the star when the deck is saved or reset, and does not copy it to a duplicate", () => {
+    const user = openUser();
+    insertStarterDecks(user);
+    const mine = writeDeck(user, { id: null, name: "Mine", heroes: [], cards: [] }, 1000);
+    setDeckFavourite(user, mine, true);
+    setDeckFavourite(user, STEALTH_ID, true);
+    writeDeck(user, { id: mine, name: "Mine, edited", heroes: [], cards: [] }, 2000);
+    resetStarterDeck(user, STEALTH_ID);
+    expect(readDeck(user, mine)?.favourite).toBe(true);
+    expect(readDeck(user, STEALTH_ID)?.favourite).toBe(true);
+    expect(duplicateDeck(user, mine, "Copy", 3000)?.favourite).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 // Drag to reorder the deck list (docs/design-system.md, Decks): a long press lifts a deck, the others make room, and letting go
 // writes the order. The list is still a FlashList; the layout of each deck's cell (`getLayout`) says where the slots are, so the
 // same code serves the Cards grid and the List column. The decks' own taps and the list's scrolling are untouched until the press.
+// A deck moves only among the decks of its group (the favourites or the others; order.ts, groupBounds).
 import { createContext, useContext, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref, type RefObject } from "react";
 import { View, type NativeScrollEvent, type NativeSyntheticEvent, type ViewProps } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -9,7 +10,7 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { tickArmed, tickLand } from "../../ui/haptics";
 import { useReduceMotion } from "../../ui/motion-run";
-import { moveItem, nearestSlot, shiftsFor, type Shift, type SlotRect } from "./order";
+import { groupBounds, moveItem, nearestSlotIn, shiftsIn, type Shift, type SlotRect } from "./order";
 
 const LONG_PRESS_MS = 350;
 const SETTLE_MS = 140;
@@ -52,16 +53,17 @@ type ListHandle = {
 };
 
 type Options = {
-  // The decks on the list, in order; their cells are the list rows from `rowOffset`.
+  // The decks on the list, in order, the list row of each one's cell, and each one's group (0 the favourites, 1 the others).
   ids: readonly string[];
-  rowOffset: number;
+  rows: readonly number[];
+  groups: readonly number[];
   listRef: RefObject<ListHandle | null>;
   enabled: boolean;
   onReorder: (ids: string[], from: number, to: number) => void;
 };
 
 /** The state of a drag over the deck list, on the UI thread (shared values) and on the JS thread (begin and commit). */
-export function useDeckReorder({ ids, rowOffset, listRef, enabled, onReorder }: Options): DeckReorder {
+export function useDeckReorder({ ids, rows, groups, listRef, enabled, onReorder }: Options): DeckReorder {
   const from = useSharedValue(-1);
   const target = useSharedValue(-1);
   const armed = useSharedValue(-1);
@@ -74,6 +76,8 @@ export function useDeckReorder({ ids, rowOffset, listRef, enabled, onReorder }: 
   const viewport = useSharedValue(0);
   const edge = useSharedValue(0);
   const rects = useSharedValue<SlotRect[]>([]);
+  // The held deck's group, as [start, end) of the list: the slots it can land in.
+  const bounds = useSharedValue({ start: 0, end: 0 });
   const shifts = useSharedValue<Shift[]>([]);
   const [dragging, setDragging] = useState(false);
   const [liftedRow, setLiftedRow] = useState(-1);
@@ -81,9 +85,9 @@ export function useDeckReorder({ ids, rowOffset, listRef, enabled, onReorder }: 
   const maxOffset = useRef(0);
   const dragEnded = useRef(0);
   const resetOnOrder = useRef(false);
-  const live = useRef({ ids, rowOffset, listRef, onReorder });
+  const live = useRef({ ids, rows, groups, listRef, onReorder });
   useEffect(() => {
-    live.current = { ids, rowOffset, listRef, onReorder };
+    live.current = { ids, rows, groups, listRef, onReorder };
   });
 
   function reset(): void {
@@ -114,7 +118,7 @@ export function useDeckReorder({ ids, rowOffset, listRef, enabled, onReorder }: 
   function begin(index: number): void {
     const current = live.current;
     const list = current.listRef.current;
-    const slots = current.ids.map((_, at) => list?.getLayout(current.rowOffset + at));
+    const slots = current.ids.map((_, at) => list?.getLayout(current.rows[at] ?? -1));
     if (!list || slots.some((slot) => !slot)) return;
     const layouts = slots.map((slot) => ({ x: slot!.x, y: slot!.y, width: slot!.width, height: slot!.height }));
     const height = list.getWindowSize().height;
@@ -124,10 +128,11 @@ export function useDeckReorder({ ids, rowOffset, listRef, enabled, onReorder }: 
     startScroll.set(offset.current);
     scroll.set(offset.current);
     rects.set(layouts);
+    bounds.set(groupBounds(current.groups, index));
     shifts.set(layouts.map(() => ({ x: 0, y: 0 })));
     from.set(index);
     target.set(index);
-    setLiftedRow(current.rowOffset + index);
+    setLiftedRow(current.rows[index] ?? -1);
     setDragging(true);
     tickArmed();
   }
@@ -152,12 +157,14 @@ export function useDeckReorder({ ids, rowOffset, listRef, enabled, onReorder }: 
       const slots = rects.get();
       const own = slots[start];
       if (!own) return -1;
-      return nearestSlot(slots, own.x + own.width / 2 + px.get(), own.y + own.height / 2 + py.get() + scroll.get() - startScroll.get());
+      const { start: first, end } = bounds.get();
+      return nearestSlotIn(slots, first, end, own.x + own.width / 2 + px.get(), own.y + own.height / 2 + py.get() + scroll.get() - startScroll.get());
     },
     (slot, before) => {
       if (slot < 0 || slot === before) return;
+      const { start: first, end } = bounds.get();
       target.set(slot);
-      shifts.set(shiftsFor(rects.get(), from.get(), slot));
+      shifts.set(shiftsIn(rects.get(), first, end, from.get(), slot));
     },
   );
 

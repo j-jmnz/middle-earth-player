@@ -62,3 +62,39 @@ export function shiftsFor(rects: readonly SlotRect[], from: number, to: number):
   }
   return out;
 }
+
+// The favourites and the other decks are two groups (docs/design-system.md, Decks): a deck moves only among the decks of its own
+// group, so a drag never carries it across the heading between them. `groups` holds each deck's group, in list order.
+
+/** The decks a deck at `at` can move among: its group's run in the list, as [start, end). */
+export function groupBounds(groups: readonly number[], at: number): { start: number; end: number } {
+  "worklet";
+  const group = groups[at];
+  let start = at;
+  let end = at + 1;
+  while (start > 0 && groups[start - 1] === group) start -= 1;
+  while (end < groups.length && groups[end] === group) end += 1;
+  return { start, end };
+}
+
+/** Move up / Move down for the deck at `place`, inside its group (moveChoices over the group's run). */
+export function groupMoveChoices(groups: readonly number[], place: number): { up: boolean; down: boolean } {
+  if (place < 0 || place >= groups.length) return { up: false, down: false };
+  const { start, end } = groupBounds(groups, place);
+  return moveChoices(place - start, end - start);
+}
+
+/** nearestSlot over the slots of one group: the slot, counted in the whole list, where a deck of [start, end) would land. */
+export function nearestSlotIn(rects: readonly SlotRect[], start: number, end: number, cx: number, cy: number): number {
+  "worklet";
+  return start + nearestSlot(rects.slice(start, end), cx, cy);
+}
+
+/** shiftsFor inside one group: its decks make room, every other deck stays where it is. */
+export function shiftsIn(rects: readonly SlotRect[], start: number, end: number, from: number, to: number): Shift[] {
+  "worklet";
+  const local = shiftsFor(rects.slice(start, end), from - start, to - start);
+  const out: Shift[] = rects.map(() => ({ x: 0, y: 0 }));
+  for (let at = 0; at < local.length; at += 1) out[start + at] = local[at]!;
+  return out;
+}

@@ -32,6 +32,13 @@ describe("filterDecks", () => {
     expect(filterDecks(decks, { ...emptyDeckListFilter, sphere: "spirit" }, heroes, ready).map((deck) => deck.id)).toEqual(["b"]);
     expect(deckListFiltered({ ...emptyDeckListFilter, sphere: "spirit" })).toBe(true);
   });
+  it("keeps only the starred decks under Favourites, with the other filters", () => {
+    const starred = decks.map((deck) => ({ ...deck, favourite: deck.id !== "a" }));
+    expect(filterDecks(starred, { ...emptyDeckListFilter, favourites: true }, heroes, ready).map((deck) => deck.id)).toEqual(["b", "c"]);
+    expect(filterDecks(starred, { ...emptyDeckListFilter, favourites: true, query: "wiz" }, heroes, ready).map((deck) => deck.id)).toEqual(["b"]);
+    expect(filterDecks(decks, { ...emptyDeckListFilter, favourites: true }, heroes, ready)).toEqual([]);
+    expect(deckListFiltered({ ...emptyDeckListFilter, favourites: true })).toBe(true);
+  });
 });
 
 describe("the deck Filter sheet", () => {

@@ -28,6 +28,9 @@ export const decks = sqliteTable("decks", {
   // Where the player dragged the deck in the deck list (0 is first). Null until a reorder writes every deck's position: a deck
   // with no position (new, imported, duplicated) leads the list, and saving a deck keeps its position.
   position: integer("position"),
+  // The player starred the deck: the deck list shows the favourites first, under their own heading (docs/design-system.md, Decks).
+  // False for a deck saved before 0012.
+  favourite: integer("favourite", { mode: "boolean" }).notNull().default(false),
 });
 
 export const saves = sqliteTable("saves", {

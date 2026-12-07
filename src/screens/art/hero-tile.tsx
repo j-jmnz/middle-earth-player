@@ -6,6 +6,7 @@ import { COVER, PAINTING, type Region } from "./crop";
 import { Chevron, FanMadeMark, markedSphere, RingMark, sphereWord, SphereMark, usePressedNight } from "../kit/chrome";
 import { shortToShow } from "../deck/status";
 import { FAN_MADE } from "../data/fan-made";
+import { FavouriteButton } from "../deck/favourite";
 import { HeroTrio } from "./hero-trio";
 import { CardThumb, useCardPreview } from "../images/picture";
 import { longPressA11y, mergeA11yActions, type A11yActions } from "../../ui/long-press-action";
@@ -255,6 +256,8 @@ type DeckSummary = {
   onMove?: (direction: "up" | "down") => void;
   canMove?: { up: boolean; down: boolean };
   testID: string;
+  // The Decks tab's star (deck/favourite.tsx): on the cover's paintings, at the end of a row. Left out in the briefing's picker.
+  favourite?: { on: boolean; onToggle: () => void };
   // The row of actions under the deck while the list is managed, or Open in Decks in the briefing.
   children?: ReactNode;
   // Set in the briefing's picker: the deck is a radio, accent-edged with the word Selected when picked, dimmed when it
@@ -339,7 +342,7 @@ export function DeckCover(props: DeckSummary & { height: number }) {
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
-  const { name, heroes, short, status, note, height, testID, children, selected, disabled } = props;
+  const { name, heroes, short, status, note, height, testID, children, selected, disabled, favourite } = props;
   const count = shortToShow(short, status);
   const foot = t.depth === "light" ? palette.raised : palette.dusk;
   return (
@@ -380,6 +383,11 @@ export function DeckCover(props: DeckSummary & { height: number }) {
           </View>
         )}
       </Pressable>
+      {favourite ? (
+        <View className="absolute right-1 top-1">
+          <FavouriteButton testID={`${testID}-favourite`} name={name} on={favourite.on} onToggle={favourite.onToggle} onArt />
+        </View>
+      ) : null}
       {children ? <View className="px-1" style={{ backgroundColor: withAlphaHex(palette.night, 0.3) }}>{children}</View> : null}
     </View>
   );
@@ -403,13 +411,13 @@ export function Readiness({ testID, status, lines = 1 }: { testID: string; statu
 export function DeckRow(props: DeckSummary) {
   const palette = usePalette();
   const t = useTableTokens();
-  const { name, heroes, short, status, note, testID, children, selected, disabled } = props;
+  const { name, heroes, short, status, note, testID, children, selected, disabled, favourite } = props;
   return (
     <View className="mb-1.5 overflow-hidden rounded-item" style={selected ? { boxShadow: selectedRingOf(t) } : undefined}>
       {/* The surface is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
       <Pressable {...pressProps(props)}>
         {({ pressed }) => (
-          <View className="min-h-16 flex-row items-center gap-3 px-3 py-2" style={rowSurface(pressed && !disabled, t)}>
+          <View className={`min-h-16 flex-row items-center gap-3 py-2 pl-3 ${favourite ? "pr-12" : "pr-3"}`} style={rowSurface(pressed && !disabled, t)}>
             <HeroTrio heroes={heroes} placeholder dim={disabled} />
             <View className="flex-1">
               <Text className={`font-display text-heading ${disabled ? "text-faint" : selected ? "text-accentHigh" : "text-bone"}`} numberOfLines={1}>
@@ -417,10 +425,16 @@ export function DeckRow(props: DeckSummary) {
               </Text>
               <StatusLine testID={testID} short={short} status={status} note={note} />
             </View>
-            {selected === undefined ? <Chevron direction="right" color={palette.faint} size={8} /> : <SelectedMark selected={selected} />}
+            {favourite ? null : selected === undefined ? <Chevron direction="right" color={palette.faint} size={8} /> : <SelectedMark selected={selected} />}
           </View>
         )}
       </Pressable>
+      {/* The star takes the chevron's place at the row's end: it sits beside the row's button, never inside it. */}
+      {favourite ? (
+        <View className="absolute right-0.5 top-0 h-16 justify-center">
+          <FavouriteButton testID={`${testID}-favourite`} name={name} on={favourite.on} onToggle={favourite.onToggle} />
+        </View>
+      ) : null}
       {children}
     </View>
   );

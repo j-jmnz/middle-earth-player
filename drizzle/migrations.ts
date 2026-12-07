@@ -11,6 +11,7 @@ import m0008 from "./0008_run_active_ms.sql";
 import m0009 from "./0009_deck_position.sql";
 import m0010 from "./0010_checkpoint.sql";
 import m0011 from "./0011_deck_side.sql";
+import m0012 from "./0012_deck_favourite.sql";
 
 export default {
   journal,
@@ -27,5 +28,6 @@ export default {
     m0009,
     m0010,
     m0011,
+    m0012,
   },
 };

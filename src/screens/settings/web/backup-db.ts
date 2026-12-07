@@ -60,7 +60,7 @@ export async function checkCopy(copy: SQLiteDatabase): Promise<Refusal | null> {
   for (const row of await copy.getAllAsync<{ id: string }>("SELECT id FROM standalone_games")) readStandalone(db, row.id);
   // The migration made the tables an older file lacked.
   const tables = new Set(await tableNames(copy));
-  if (tables.has("decks")) await checkRows(copy, "decks", "SELECT id, name, heroes, cards, side, updated_at AS updatedAt, position FROM decks", deckRowReads);
+  if (tables.has("decks")) await checkRows(copy, "decks", "SELECT id, name, heroes, cards, side, updated_at AS updatedAt, position, favourite FROM decks", deckRowReads);
   if (tables.has("runs")) await checkRows(copy, "runs", "SELECT * FROM runs", runRowReads);
   if (tables.has("settings")) await checkRows(copy, "settings", "SELECT key, value FROM settings", settingRowReads);
   return null;

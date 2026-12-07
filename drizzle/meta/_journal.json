@@ -85,6 +85,13 @@
       "when": 1762156800000,
       "tag": "0011_deck_side",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1762243200000,
+      "tag": "0012_deck_favourite",
+      "breakpoints": true
     }
   ]
 }

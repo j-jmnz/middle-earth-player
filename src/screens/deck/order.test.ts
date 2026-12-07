@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { moveChoices, moveItem, nearestSlot, shiftsFor, type SlotRect } from "./order.ts";
+import { groupBounds, groupMoveChoices, moveChoices, moveItem, nearestSlot, nearestSlotIn, shiftsFor, shiftsIn, type SlotRect } from "./order.ts";
 
 const column: SlotRect[] = [
   { x: 0, y: 0, width: 100, height: 50 },
@@ -71,5 +71,47 @@ describe("moveChoices", () => {
   it("enables nothing for one deck or a deck not in the list", () => {
     expect(moveChoices(0, 1)).toEqual({ up: false, down: false });
     expect(moveChoices(-1, 3)).toEqual({ up: false, down: false });
+  });
+});
+
+describe("groups", () => {
+  // Two favourites, a heading's gap, then three other decks in one column.
+  const listed: SlotRect[] = [
+    { x: 0, y: 0, width: 100, height: 50 },
+    { x: 0, y: 50, width: 100, height: 50 },
+    { x: 0, y: 140, width: 100, height: 50 },
+    { x: 0, y: 190, width: 100, height: 50 },
+    { x: 0, y: 240, width: 100, height: 50 },
+  ];
+  const groups = [0, 0, 1, 1, 1];
+
+  it("bounds a deck to its own group", () => {
+    expect(groupBounds(groups, 1)).toEqual({ start: 0, end: 2 });
+    expect(groupBounds(groups, 2)).toEqual({ start: 2, end: 5 });
+    expect(groupBounds([1, 1], 0)).toEqual({ start: 0, end: 2 });
+  });
+
+  it("offers Move up and Move down only inside the group", () => {
+    expect(groupMoveChoices(groups, 0)).toEqual({ up: false, down: true });
+    expect(groupMoveChoices(groups, 1)).toEqual({ up: true, down: false });
+    expect(groupMoveChoices(groups, 2)).toEqual({ up: false, down: true });
+    expect(groupMoveChoices(groups, 4)).toEqual({ up: true, down: false });
+    expect(groupMoveChoices(groups, 7)).toEqual({ up: false, down: false });
+  });
+
+  it("lands a dragged deck in its own group even when held over the other", () => {
+    // The last deck held over the first favourite stays below the heading, at the top of its group.
+    expect(nearestSlotIn(listed, 2, 5, 50, 10)).toBe(2);
+    expect(nearestSlotIn(listed, 0, 2, 50, 260)).toBe(1);
+  });
+
+  it("shifts only the group's decks, and keeps the heading's gap", () => {
+    expect(shiftsIn(listed, 2, 5, 4, 2)).toEqual([
+      { x: 0, y: 0 },
+      { x: 0, y: 0 },
+      { x: 0, y: 50 },
+      { x: 0, y: 50 },
+      { x: 0, y: -100 },
+    ]);
   });
 });
