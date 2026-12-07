@@ -43,7 +43,7 @@ import { frameTitle } from "./frame-title.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import { STEP_WORDS } from "../phases/rail.ts";
 import { travelRefusals } from "./travel-refusals.ts";
-import { forcedTravelWords, noVastWarning } from "../readouts/eorl/mounts.ts";
+import { mountLossWords, noVastWarning } from "../readouts/eorl/mounts.ts";
 import { immuneRefusals } from "./immune-refusals.ts";
 import { armiesOptionLabel } from "../words/scenarios/the-hobbit/armies.ts";
 import { DEFENDERS_FRAME } from "../../rules/families/defense/defenders.ts";
@@ -149,7 +149,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
   if (game.lost) {
     // The Defeat note names a seat whose last hero was destroyed, from the heroes the table kept (`destroyedHeroes`).
     const cause = destroyed ? allHeroesDestroyed(game, destroyed, (id) => ctx.cards.get(game.cards[id]?.code ?? "")?.type === "hero") : undefined;
-    return { kind: "outcome", key: "lost", result: "lost", step: "Scenario", title: "Defeat", note: comparisonLossNote(game) ?? defeatSentence(game, cause), action: "Continue" };
+    return { kind: "outcome", key: "lost", result: "lost", step: "Scenario", title: "Defeat", note: comparisonLossNote(game) ?? mountLossWords(game, ctx, names.card) ?? defeatSentence(game, cause), action: "Continue" };
   }
   if (game.stageCleared) return wonSheet(game);
   // A Sailing test being asked: the first player's commit, then one shift-or-keep for each success symbol (sea-sheets.ts).
@@ -410,7 +410,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         title: targets.length > 0 ? "Travel to a location" : blocked && active ? (islandBlockedTitle(game, (activePoints ?? 0) - active.progress, names.card(active.id)) ?? `Explore ${names.card(active.id)} first`) : "No location to travel to",
         note:
           targets.length > 0
-            ? [islandTravelNote(game, names.card, targets.some((id) => game.cards[id]?.face === "B")) ?? travelNote(game, targets), returnsNote(game, ctx, names.card), forcedTravelWords(game, names.card)].filter((part) => part != null).join(" ")
+            ? [islandTravelNote(game, names.card, targets.some((id) => game.cards[id]?.face === "B")) ?? travelNote(game, targets), returnsNote(game, ctx, names.card)].filter((part) => part != null).join(" ")
             : blocked && active && activePoints != null
               ? (islandBlocked(game) ?? `${Math.max(0, activePoints - active.progress)} more progress explores it. Only one location can be active.`)
               : null,

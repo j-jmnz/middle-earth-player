@@ -48,7 +48,7 @@ describe("The Horse Lord's Ire golden", () => {
     },
     lost(state, golden) {
       const seats = state.seats.slice(0, golden.seatCount);
-      if (golden.lossReason === "The Sweeping Tide: the players lost") {
+      if (golden.lossReason === "A Mount objective is attached to an enemy") {
         // Stage 3B: a Mount objective guarded by an enemy, the enemy staged or engaged.
         expect(state.cards[state.questStage ?? ""]?.code, golden.name).toBe("300093");
         const guarded = Object.values(state.cards).filter((card) => MOUNTS.includes(card.code) && (card.attachments ?? []).some((id) => state.cards[id]?.zone === "staging" || state.cards[id]?.zone === "engaged"));

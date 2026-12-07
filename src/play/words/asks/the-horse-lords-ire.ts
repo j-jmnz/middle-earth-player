@@ -31,7 +31,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
     verb: "Attach",
   },
   // 300077:forced:1 (Rein-ripper): when it attacks, either attach a Mount objective you control to it or deal it two additional shadow cards.
-  "300077:forced:1 @0 attach": { label: "Attach a Mount objective you control to Rein-ripper: no additional shadow cards", caution: MOUNT_LOSS },
+  "300077:forced:1 @0 attach": { label: "Attach a Mount to Rein-ripper: no extra shadow cards", caution: MOUNT_LOSS },
   "300077:forced:1 @0 deal": { label: "Deal Rein-ripper 2 additional shadow cards" },
   "300077:forced:1 @0.attach.0 Pick": {
     owned: true,
@@ -41,6 +41,8 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 300078:whenRevealed:1 (Bridle-biter): it engages the player who controls the most Mount objectives; the first player picks among tied players.
   "300078:whenRevealed:1 @0 EngageSeatWithMost": {
     owned: true,
+    // The title is the one line of the sheet always in view: the reason for the choice (the note folds behind the dock's "i" while the hints are on).
+    title: "Tied on Mounts: {card} engages",
     note: "Bridle-biter: players are tied for the most Mount objectives they control. Choose which of them it engages.",
     verb: "Engage",
     labels: { "seat:0": "Player 1", "seat:1": "Player 2", "seat:2": "Player 3", "seat:3": "Player 4" },
@@ -68,14 +70,16 @@ export const ASKS: Readonly<Record<string, Ask>> = {
     verb: "Guard",
   },
   // 300093:whenRevealed:1 (The Sweeping Tide): each player chooses 2 enemies of the set-aside Orc-host cards and puts them into play engaged with them.
+  // `bare`: the sheet says this sentence alone; the printed When Revealed text (long) is on the quest card beside it, so the three rows fit.
   "300093:whenRevealed:1 @3.1 Choose": {
     owned: true,
+    bare: true,
     note: [
       { when: { kind: "firstPlayer" }, text: "The Sweeping Tide: Orc Battalion is one of your 2 enemies. Choose the other set-aside Orc-host enemy to put into play engaged with you." },
       { text: "The Sweeping Tide: choose the first of 2 set-aside Orc-host enemies to put into play engaged with you." },
     ],
   },
-  "300093:whenRevealed:1 @3.2 Choose": { owned: true, note: "The Sweeping Tide: choose the second of 2 set-aside Orc-host enemies to put into play engaged with you." },
+  "300093:whenRevealed:1 @3.2 Choose": { owned: true, bare: true, note: "The Sweeping Tide: choose the second of 2 set-aside Orc-host enemies to put into play engaged with you." },
   "300093:whenRevealed:1 @3.1 300042": { label: "Servant of the Eye engages you" },
   "300093:whenRevealed:1 @3.1 300043": { label: "Black Land Scouts engages you" },
   "300093:whenRevealed:1 @3.1 300044": { label: "Orcish Horse-butcher engages you" },

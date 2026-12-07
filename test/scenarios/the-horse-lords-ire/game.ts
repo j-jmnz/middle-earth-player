@@ -101,8 +101,8 @@ export type IreGolden = { name: string; seatCount: 1 | 2; seed: number; difficul
 export const IRE_GOLDENS: readonly IreGolden[] = [
   { name: "solo win: the Orc-host enemies defeated on stage 3B", seatCount: 1, seed: 2, difficulty: "Normal", decks: "allied", outcome: "won" },
   { name: "two-handed win: the Orc-host enemies defeated on stage 3B", seatCount: 2, seed: 12, difficulty: "Normal", decks: "allied", outcome: "won" },
-  { name: "solo loss: a Mount on an enemy on stage 3B", seatCount: 1, seed: 5, difficulty: "Easy", decks: "strong", outcome: "lost", lossReason: "The Sweeping Tide: the players lost" },
-  { name: "two-handed loss: a Mount on an enemy on stage 3B", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "The Sweeping Tide: the players lost" },
+  { name: "solo loss: a Mount on an enemy on stage 3B", seatCount: 1, seed: 5, difficulty: "Easy", decks: "strong", outcome: "lost", lossReason: "A Mount objective is attached to an enemy" },
+  { name: "two-handed loss: a Mount on an enemy on stage 3B", seatCount: 2, seed: 3, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "A Mount objective is attached to an enemy" },
   { name: "solo loss: threat 50", seatCount: 1, seed: 5, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
   { name: "solo loss: every hero dead", seatCount: 1, seed: 4, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
 ];

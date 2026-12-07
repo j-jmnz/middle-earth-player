@@ -9,6 +9,7 @@ import { CardMarks, Glow, PickRing } from "./card-marks.native.tsx";
 import { Badges, BADGE_H, BandChip, BandName, CardBody, COUNT_ROOM, type Fonts, HeldMark, NotAppliedMark, StackMark, SuccessMedallion, Tokens } from "./pieces.native.tsx";
 import { BLANK_WORD } from "../words/card-bars.ts";
 import { SURPRISE_MARK } from "../readouts/eorl/beacon-words.ts";
+import { ATTACKERS_PILL } from "../readouts/eorl/mounts-words.ts";
 import { CHAMPION_WORD } from "../words/scenarios/haradrim/umbar-table.ts";
 import { SHIELD_WORD } from "../words/scenarios/against-the-shadow/vale.ts";
 import { badgeReach, BlankMarkView, CombatPill, CurrentQuestMark, DelayedMark, DeterminedMarkView, EngagementMark, FireMarkView, FootCount, OptionMarkView, PlaceMarkView, SeatChipView, ShipLossView, StageMarks, UnderMarkView } from "./mark-pieces.native.tsx";
@@ -63,7 +64,9 @@ function drawFrame(p: PieceProps) {
 }
 
 // The words a card wears in the foot pill column, not on its name at the top: Blank, Shield (the Morgul Bodyguard), Champion (Escape from Umbar) and Safe (the enemy Surprise Attack marked).
+// Orc Battalion's "Atk 1/3" (the attackers against the 3 it needs) is one too: its number changes, so the word is matched by its shape.
 const FOOT_WORDS: ReadonlySet<string> = new Set([BLANK_WORD, SHIELD_WORD, CHAMPION_WORD, SURPRISE_MARK]);
+const isFootWord = (word: string): boolean => FOOT_WORDS.has(word) || ATTACKERS_PILL.test(word);
 
 // The x where the pill a card wears at its foot ends (a committed character's Willpower pill, a defender's or attacker's combat pill), or null with none.
 function footEnd(info: NonNullable<PieceProps["info"]>, rect: Rect, visible: number, resources: number, fonts: Fonts, s: number): number | null {
@@ -100,8 +103,8 @@ function drawOverlay(p: PieceProps) {
         {info?.fire ? <FireMarkView rect={rect} mark={info.fire} fonts={fonts} images={tokens} t={t} s={s} /> : null}
         {info?.side?.loses ? <FireMarkView rect={rect} mark={info.side.loses} fonts={fonts} images={tokens} t={t} s={s} /> : null}
         {info?.side?.current ? <CurrentQuestMark rect={rect} clear={badgeReach(info.effects, fonts, s, rect.h, stop, rect.w, covered, p.titleRows)} fonts={fonts} t={t} s={s} /> : null}
-        {info?.determined && FOOT_WORDS.has(info.determined.word) ? <BlankMarkView rect={rect} word={info.determined.word} lifted={info.under != null || info.seat != null || info.engagement != null || info.combat != null || info.fire != null || info.loss != null || info.questPoints != null} fonts={fonts} t={t} s={s} /> : null}
-        {info?.determined && !FOOT_WORDS.has(info.determined.word) ? <DeterminedMarkView rect={rect} word={info.determined.word} clear={badgeReach(info.effects, fonts, s, rect.h, stop, rect.w, covered, p.titleRows)} fonts={fonts} t={t} s={s} /> : null}
+        {info?.determined && isFootWord(info.determined.word) ? <BlankMarkView rect={rect} word={info.determined.word} lifted={info.under != null || info.seat != null || info.engagement != null || info.combat != null || info.fire != null || info.loss != null || info.questPoints != null} fonts={fonts} t={t} s={s} /> : null}
+        {info?.determined && !isFootWord(info.determined.word) ? <DeterminedMarkView rect={rect} word={info.determined.word} clear={badgeReach(info.effects, fonts, s, rect.h, stop, rect.w, covered, p.titleRows)} fonts={fonts} t={t} s={s} /> : null}
         {info?.seat ? <SeatChipView rect={rect} text={info.seat.chip} lifted={info.engagement != null} fonts={fonts} t={t} s={s} /> : null}
         {info?.loss ? <ShipLossView rect={rect} mark={info.loss} fonts={fonts} t={t} s={s} /> : null}
         {info?.place ? <PlaceMarkView rect={rect} mark={info.place} t={t} s={s} /> : null}

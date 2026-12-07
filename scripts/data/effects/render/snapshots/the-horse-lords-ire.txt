@@ -107,7 +107,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
     only if all of: (it is the Travel phase) and (the number of location (any player controls) in the staging area only, that has the Vast keyword is at most 0)
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty that has the Vast keyword (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - cards are discarded from the top of the encounter deck until a location that has the Vast keyword is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
     - then, if the picked card is a location (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
 
 ## 300041 Orc Battalion
@@ -560,7 +560,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
 300093:B:3 (back): If a Mount objective is attached to an enemy, the players lose the game. If there are no enemies in play, the players win the game.
   300093:constant:2: Constant
     only if there is a enemy (any player controls) or in the staging area, attached as the guard of a Mount objective to choose
-    - the players lose the game
+    - the players lose the game (A Mount objective is attached to an enemy)
   300093:constant:3: Constant
     only if there is no enemy in play (in the staging area or engaged)
     - the players win the game

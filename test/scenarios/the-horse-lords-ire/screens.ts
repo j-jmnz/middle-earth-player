@@ -63,4 +63,9 @@ export const screens: ScreenMoment[] = [
     layout: { stage: STAGE_1, phase: "Travel", staging: [STEEDS, "300021", "300022"] },
     note: "300021:A:2, 300022:A:2: the Travel choice with Wild Country and Endless Grasslands in play: travelling to either vast location is free of the warning; Do not travel leaves no vast active location at the end of the travel phase, and the button carries the warning and a second tap.",
   },
+  {
+    name: "travel-four-rohan-locations",
+    layout: { stage: STAGE_1, phase: "Travel", staging: [STEEDS, "300021", "300022", "300023", "300024"] },
+    note: '300021:A:2 to 300024:A:2: all four Rohan locations in the staging area. The readout says "If no vast location is active" with nothing picked while Do not travel is offered; the second tap of Do not travel names each card and what it does to each player, and it fits the dock.',
+  },
 ];

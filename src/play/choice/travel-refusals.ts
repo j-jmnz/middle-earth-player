@@ -32,10 +32,12 @@ export function travelRefusals(whole: ScenarioState, ctx: ReduceContext, names: 
     if (!refused) return [];
     // The Blood of Gondor: a Travel cost of hidden cards with too few cards left to take says so (readouts/against-the-shadow/blood.ts).
     const short = travelShort(game, ctx, id);
-    const reason = short != null ? noHiddenSupply(short) : (forcedTravelReasonOf(game, ctx, id, names.card) ?? refused);
+    // A vast location the Hovel or the Lodge rules out: its reason is that card; its own Travel cost is not what stops the travel, so it is not said.
+    const forced = forcedTravelReasonOf(game, ctx, id, names.card);
+    const reason = short != null ? noHiddenSupply(short) : (forced ?? refused);
     const travel = recordsOfFace(card, effectsOf(ctx, card.code)).find((effect) => effect.timing === "travel");
     const lineId = travel?.lines[0];
-    const line = (lineId ? names.line(lineId) : null) ?? grantedTravelWords(game, id, ctx, names.card);
+    const line = forced != null ? null : ((lineId ? names.line(lineId) : null) ?? grantedTravelWords(game, id, ctx, names.card));
     return [{ id, label: cardLabel(game, names, id), code: pictureKey(card), reason: line ? `${reason}. ${line}` : `${reason}.` }];
   });
 }

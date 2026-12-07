@@ -90,7 +90,7 @@ export const STAGES: readonly Effect[] = [
     lines: ["300093:B:3"],
     timing: "constant",
     condition: CAN_PICK({ type: "enemy", control: "any", staging: true, guardsTrait: "Mount" }),
-    instructions: [{ verb: "LoseGame" }],
+    instructions: [{ verb: "LoseGame", reason: "A Mount objective is attached to an enemy" }],
   },
   { id: "300093:constant:3", cardCode: STAGE_3, lines: ["300093:B:3"], timing: "constant", condition: { kind: "enemyInPlay", is: false }, instructions: [{ verb: "WinGame" }] },
 ];

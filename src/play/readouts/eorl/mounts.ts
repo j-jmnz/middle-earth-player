@@ -10,7 +10,7 @@ import { guardOfMount, mountHolder, mountObjectives } from "../../../rules/famil
 import { isVast } from "../../../rules/families/eorl/vast.ts";
 
 import type { TableDial } from "../dials.ts";
-import { ENDS_TRAVEL, attackersRuleNote, attackersShortResult, MOUNT_ON_ENEMY_WORDS, attackersDetail, attackersPill, attackersSpeech, forcedTravelNote, forcedTravelReason, guardedLine, heldLine, looseLine, mountsDiscWords, mountsLimitWords, mountsLines, noVastShort, noVastWords, roundEndLine, stolenWords } from "./mounts-words.ts";
+import { ENDS_TRAVEL, attackersRuleNote, attackersShortResult, MOUNT_LOSS_REASON, MOUNT_ON_ENEMY_WORDS, mountLossNote, attackersDetail, attackersPill, attackersSpeech, forcedTravelLine, guardedLine, stageHeldWords, heldLine, looseLine, mountsDiscWords, mountsLimitWords, mountsLines, noVastShort, noVastWords, roundEndLine, stolenWords } from "./mounts-words.ts";
 
 const SCENARIO = "the-horse-lords-ire";
 const STAGE_1 = "300091";
@@ -42,7 +42,10 @@ function tally(game: ScenarioState, ctx: ReduceContext) {
   return { held, guarded, loose };
 }
 
-/** The Mounts dial: the Mounts the players control, with the need of stage 1B and 2B as its goal. Empty in any other scenario and before the Mounts are in play. */
+/**
+ * The Mounts dial: the Mounts the players control, with the need of stage 1B and 2B as its goal. A goal dial keeps its accent look whatever it warns (`dialLook`, chrome/threat-dial.tsx), so while a warning is due the dial is a plain one with the limit: it wears the warning's
+ * edge and fill and the panel opens on the warning. No other scenario's dial changes. Empty in any other scenario and before the Mounts are in play.
+ */
 export function mountsDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code: string) => string): readonly TableDial[] {
   if (!live(game)) return [];
   const { held, guarded, loose } = tally(game, ctx);
@@ -62,7 +65,8 @@ export function mountsDials(game: ScenarioState, ctx: ReduceContext, nameOf: (co
     ...held.map((one) => ({ heading: name(one.id), lines: [heldLine(name(one.hero), game.seatCount > 1 ? `Player ${one.seat + 1}` : null)] })),
     ...loose.map((id) => ({ heading: name(id), lines: [looseLine] })),
     ...guarded.map((one) => ({ heading: name(one.id), lines: [guardedLine(name(one.guard))] })),
-    ...(flagged(game, "table", "claimsMounts") ? [{ heading: "End of the round", lines: [roundEndLine(held.length, uncontrolled)] }] : []),
+    // The loss on stage 3B ends the game before the round does: no end-of-round row while it applies.
+    ...(flagged(game, "table", "claimsMounts") && !loses ? [{ heading: "End of the round", lines: [roundEndLine(held.length, uncontrolled)] }] : []),
   ];
   return [
     {
@@ -71,13 +75,32 @@ export function mountsDials(game: ScenarioState, ctx: ReduceContext, nameOf: (co
       label: "Mounts",
       name: need != null ? `Mounts, ${held.length} of ${need} needed` : "Mounts",
       value: held.length,
-      ...(need != null && stageName != null ? { limit: need, goal: true as const, word: mountsDiscWords(held.length, need), limitWords: mountsLimitWords(stageName, need) } : {}),
+      ...(need != null && stageName != null ? { limit: need, ...(warning ? {} : { goal: true as const }), word: mountsDiscWords(held.length, need), limitWords: mountsLimitWords(stageName, need) } : {}),
       ...(warning ? { warn: warning } : {}),
       note: [...lines, ...(warning ? [warning.words] : [])].join(". "),
       lists,
       said: `${[...lines, ...(warning ? [warning.words] : [])].join(". ")}.`,
     },
   ];
+}
+
+/**
+ * What the quest result line says on stage 1B or 2B when the progress the quest would place reaches the stage's quest points while the players control fewer Mounts than it needs: the stage keeps the progress and is not defeated. Null on any other stage, once the players
+ * control enough, and in any other scenario.
+ */
+export function mountHoldWords(game: ScenarioState, ctx: ReduceContext, margin: number, nameOf: (code: string) => string): string | null {
+  const stage = currentStage(game);
+  const need = stage?.face === "B" ? NEED[stage.code] : undefined;
+  if (!live(game) || stage == null || need == null || margin <= 0 || tally(game, ctx).held.length >= need) return null;
+  const points = printedOf(ctx.cards, stage.code).questPoints ?? 0;
+  return stage.progress + margin >= points ? stageHeldWords(nameOf(stage.code), need) : null;
+}
+
+/** The Defeat sheet's note when stage 3B lost the game for a Mount an enemy guards: which Mount and which enemy. Null for any other loss and in any other scenario. */
+export function mountLossWords(game: ScenarioState, ctx: ReduceContext, name: (id: string) => string): string | null {
+  if (!live(game) || !game.lost || game.lossReason !== MOUNT_LOSS_REASON) return null;
+  const found = tally(game, ctx).guarded[0];
+  return found ? mountLossNote(name(found.id), name(found.guard)) : null;
 }
 
 /** The characters attacking the enemy now, and the number it needs, or null for a card that holds no such flag. */
@@ -114,23 +137,22 @@ export function attackersLine(game: ScenarioState, cardId: string): string | nul
   return found ? attackersDetail(found.now, found.need) : null;
 }
 
-/** The names of the cards in play with the card's code among `codes`, as a sentence list. */
-const namesOf = (game: ScenarioState, codes: readonly string[], name: (id: string) => string): string =>
+/** The names of the cards in play with the card's code among `codes`. */
+const namesOf = (game: ScenarioState, codes: readonly string[], name: (id: string) => string): string[] =>
   Object.values(game.cards)
     .filter((card) => inPlay(card.zone) && codes.includes(card.code))
-    .map((card) => name(card.id))
-    .join(" and ");
+    .map((card) => name(card.id));
 
-/** The note of the travel choice while the Hovel or the Lodge is in play: a vast location cannot be chosen. Null otherwise. */
+/** Why a vast location cannot be chosen while the Hovel or the Lodge is in play (the readout says it, and the sheet gives it as each vast location's reason). Null otherwise. */
 export function forcedTravelWords(game: ScenarioState, name: (id: string) => string): string | null {
   if (!live(game) || !flagged(game, "table", "mustTravelNonVast")) return null;
-  return forcedTravelNote(namesOf(game, ["300081", "300082"], name));
+  const cards = namesOf(game, ["300081", "300082"], name);
+  return cards.length > 0 ? forcedTravelLine(cards) : null;
 }
 
-/** Why a vast location is no choice of the travel: the card that forces the players to a non-vast location, or null. */
+/** Why a vast location is no choice of the travel: the card that forces the non-vast travel, or null. */
 export function forcedTravelReasonOf(game: ScenarioState, ctx: ReduceContext, locationId: string, name: (id: string) => string): string | null {
-  if (!live(game) || !flagged(game, "table", "mustTravelNonVast") || !isVast(game, locationId, ctx)) return null;
-  return forcedTravelReason(namesOf(game, ["300081", "300082"], name));
+  return isVast(game, locationId, ctx) ? forcedTravelWords(game, name) : null;
 }
 
 /** The cards of the four Rohan locations in play that take effect at the end of the travel phase when no vast location is active. */
@@ -148,11 +170,15 @@ const noVastAfter = (game: ScenarioState, ctx: ReduceContext, target: string | n
  */
 export function noVastWarning(game: ScenarioState, ctx: ReduceContext, target: string | null, name: (id: string) => string): string | null {
   const cards = noVastAfter(game, ctx, target) ? endsTravel(game, ctx) : [];
-  return cards.length > 0 ? noVastWords(cards.map((card) => `${name(card.id)}: ${ENDS_TRAVEL[card.code]}`)) : null;
+  return cards.length > 0 ? noVastWords(cards.map((card) => ({ name: name(card.id), code: card.code }))) : null;
 }
 
-/** The short warning the Travel readout adds to its result for the picked location (null: none picked yet). Null when nothing is due. */
-export function noVastShortWarning(game: ScenarioState, ctx: ReduceContext, target: string | null): string | null {
+/**
+ * The condition the Travel readout adds beside the choice: "If no vast location is active: 2 Forced effects follow". Only for a location picked that leaves no vast location active, or, with nothing picked, while Do not travel is offered (`declineOffered`).
+ * Null when nothing is due.
+ */
+export function noVastShortWarning(game: ScenarioState, ctx: ReduceContext, target: string | null, declineOffered: boolean): string | null {
+  if (target == null && !declineOffered) return null;
   const cards = noVastAfter(game, ctx, target) ? endsTravel(game, ctx) : [];
   return cards.length > 0 ? noVastShort(cards.length) : null;
 }

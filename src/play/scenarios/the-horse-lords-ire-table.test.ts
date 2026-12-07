@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 import { EFFECTS } from "../../effects/index.ts";
 import { tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 
-import { attackersLine, attackersMark, forcedTravelReasonOf, forcedTravelWords, noVastShortWarning, noVastWarning } from "../readouts/eorl/mounts.ts";
+import { attackersLine, attackersMark, attackersSheetNote, attackersShortLine, forcedTravelReasonOf, forcedTravelWords, mountHoldWords, mountLossWords, noVastShortWarning, noVastWarning } from "../readouts/eorl/mounts.ts";
+import { MOUNT_LOSS_REASON } from "../readouts/eorl/mounts-words.ts";
 import { ASKS } from "../words/asks/the-horse-lords-ire.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 
@@ -21,7 +22,12 @@ const nameById = (made: Made) => (id: string) => made.cards.get(made.state.cards
 describe("the Mounts dial (300071:A:1, 300091:B:1, 300092:B:2)", () => {
   it("counts the Mounts the players control against the 2 stage 1B needs, and names each Mount's holder", () => {
     const made = table({ stage: "300091", phase: "Quest", staging: [STEEDS, "300073"], claimed: [{ code: "300072", by: "dh1" }] });
-    expect(mounts(made)).toMatchObject({ value: 1, limit: 2, goal: true, word: "1/2" });
+    // Brightmane lies unclaimed, so the dial warns: a goal dial keeps its accent look whatever it warns (chrome/threat-dial.tsx), so it is a plain dial with the limit while the warning holds.
+    expect(mounts(made)).toMatchObject({ value: 1, limit: 2, word: "1/2", warn: { level: "near" } });
+    expect(mounts(made)?.goal).toBeUndefined();
+    const calm = table({ stage: "300091", phase: "Quest", staging: [STEEDS], claimed: [{ code: "300072", by: "dh1" }] });
+    expect(mounts(calm)).toMatchObject({ value: 1, limit: 2, goal: true });
+    expect(mounts(calm)?.warn).toBeUndefined();
     expect(mounts(made)?.lists?.find((list) => list.heading === "Flinthoof")?.lines).toEqual(["Held by dh1"]);
     expect(mounts(made)?.lists?.find((list) => list.heading === "Brightmane")?.lines).toEqual(["In the staging area, waiting to be claimed"]);
   });
@@ -48,6 +54,25 @@ describe("the Mounts dial (300071:A:1, 300091:B:1, 300092:B:2)", () => {
     const lost = table({ stage: "300093", phase: "Encounter", staging: [STEEDS, "300074", "300041"], attached: [{ code: "300041", to: "300074", encounter: true, guard: true }] });
     expect(mounts(lost)?.warn).toMatchObject({ level: "critical" });
     expect(mounts(lost)?.limit).toBeUndefined();
+    // The loss ends the game before the round does: no end-of-round row.
+    expect(mounts(lost)?.lists?.some((list) => list.heading === "End of the round")).toBe(false);
+  });
+
+  it("names the Mount and the enemy on the Defeat sheet when stage 3B lost the game, and says why stage 1B and 2B do not advance", () => {
+    const lost = table({ stage: "300093", phase: "Encounter", staging: [STEEDS, "300074", "300041"], attached: [{ code: "300041", to: "300074", encounter: true, guard: true }] });
+    expect(mountLossWords({ ...lost.state, lost: true, lossReason: MOUNT_LOSS_REASON }, lost.ctx, nameById(lost))).toBe("Felar\u00f3f is a guarded objective of Orc Battalion: a Mount held by an enemy loses the game.");
+    expect(mountLossWords(lost.state, lost.ctx, nameById(lost))).toBeNull();
+    // Stage 1B: 6 quest points, 2 Mounts needed, 1 held. 5 progress on the stage and 1 more reaches 6.
+    const one = table({ stage: "300091", phase: "Quest", staging: [STEEDS], claimed: [{ code: "300072", by: "dh1" }] });
+    const stage = Object.values(one.state.cards).find((card) => card.code === "300091");
+    const word = nameOf(one);
+    const flipped = { ...one.state, cards: { ...one.state.cards, [stage?.id ?? ""]: { ...stage!, face: "B" as const, progress: 4 } } };
+    expect(mountHoldWords(flipped, one.ctx, 2, word)).toBe("Thieves and Coursers cannot be defeated until the players control 2 Mount objectives");
+    expect(mountHoldWords(flipped, one.ctx, 1, word)).toBeNull();
+    const two = table({ stage: "300091", phase: "Quest", staging: [STEEDS], claimed: [{ code: "300072", by: "dh1" }, { code: "300073", by: "dh2" }] });
+    const twoStage = Object.values(two.state.cards).find((card) => card.code === "300091");
+    const enough = { ...two.state, cards: { ...two.state.cards, [twoStage?.id ?? ""]: { ...twoStage!, face: "B" as const, progress: 4 } } };
+    expect(mountHoldWords(enough, two.ctx, 2, word), "the players control the 2 Mounts the stage needs").toBeNull();
   });
 
   it("is empty in any other scenario", () => {
@@ -62,6 +87,9 @@ describe("Orc Battalion's attackers (300041:A:1)", () => {
     const id = Object.values(made.state.cards).find((card) => card.code === "300041")?.id ?? "";
     expect(attackersMark(made.state, id)).toMatchObject({ word: "Atk 0/3" });
     expect(attackersLine(made.state, id)).toContain("an attack by fewer than 3 deals it no damage");
+    // The attack readout and the sheet note say the rule while fewer than 3 characters attack it.
+    expect(attackersShortLine(made.state, id, ["a", "b"], "Orc Battalion")).toBe("No damage: Orc Battalion needs 3 attackers (0 of 3)");
+    expect(attackersSheetNote(made.state, id)).toContain("Fewer than 3 attackers deal it no damage");
     const other = Object.values(made.state.cards).find((card) => card.code === STEEDS)?.id ?? "";
     expect(attackersMark(made.state, other)).toBeNull();
   });
@@ -71,9 +99,12 @@ describe("the travel choice (300081:A:1, 300021:A:2)", () => {
   it("says a vast location cannot be chosen while the Hovel is in play, with the reason for each vast location", () => {
     const made = table({ stage: "300092", phase: "Travel", staging: [STEEDS, "300081", "300022"] });
     const name = nameById(made);
-    expect(forcedTravelWords(made.state, name)).toContain("a vast location cannot be chosen");
+    expect(forcedTravelWords(made.state, name)).toBe("A vast location cannot be chosen while Horse Thieves’ Hovel is in play");
     const vast = Object.values(made.state.cards).find((card) => card.code === "300022")?.id ?? "";
-    expect(forcedTravelReasonOf(made.state, made.ctx, vast, name)).toContain("makes the players travel to a non-vast location");
+    expect(forcedTravelReasonOf(made.state, made.ctx, vast, name)).toBe("A vast location cannot be chosen while Horse Thieves’ Hovel is in play");
+    // A location that is not vast has no such reason.
+    const farmhouse = Object.values(made.state.cards).find((card) => card.code === "300081")?.id ?? "";
+    expect(forcedTravelReasonOf(made.state, made.ctx, farmhouse, name)).toBeNull();
   });
 
   it("warns of the Forced effects when no vast location would be active, and not when one would", () => {
@@ -82,9 +113,13 @@ describe("the travel choice (300081:A:1, 300021:A:2)", () => {
     const vast = Object.values(made.state.cards).find((card) => card.code === "300021")?.id ?? "";
     const hovel = Object.values(made.state.cards).find((card) => card.code === "300081")?.id ?? "";
     expect(noVastWarning(made.state, made.ctx, vast, name)).toBeNull();
-    expect(noVastWarning(made.state, made.ctx, hovel, name)).toContain("Wild Country: each player deals 1 damage to a character they control");
-    expect(noVastWarning(made.state, made.ctx, null, name)).toContain("No vast active location at the end of the travel phase");
-    expect(noVastShortWarning(made.state, made.ctx, hovel)).toBe("No vast location active: 1 Forced effect follow");
+    expect(noVastWarning(made.state, made.ctx, hovel, name)).toBe("Wild Country deals 1 damage");
+    expect(noVastWarning(made.state, made.ctx, null, name)).toBe("Wild Country deals 1 damage");
+    // The readout's condition: for a pick that leaves no vast location active, or for no pick while Do not travel is offered.
+    expect(noVastShortWarning(made.state, made.ctx, hovel, false)).toBe("If no vast location is active: 1 Forced effect follows");
+    expect(noVastShortWarning(made.state, made.ctx, vast, false)).toBeNull();
+    expect(noVastShortWarning(made.state, made.ctx, null, true)).toBe("If no vast location is active: 1 Forced effect follows");
+    expect(noVastShortWarning(made.state, made.ctx, null, false)).toBeNull();
   });
 });
 

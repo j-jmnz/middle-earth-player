@@ -7,6 +7,9 @@ export const mountsDiscWords = (held: number, need: number): string => `${held}/
 
 export const mountsLimitWords = (stage: string, need: number): string => `${stage} cannot be defeated unless the players control ${need} Mounts`;
 
+/** The quest result's reason on stage 1B and 2B while the progress would defeat the stage but the players control too few Mounts (300091:B:1, 300092:B:2). */
+export const stageHeldWords = (stage: string, need: number): string => `${stage} cannot be defeated until the players control ${need} Mount objectives`;
+
 /** The panel lines of the Mounts dial: the count, and what the stage needs (null on a stage with no hold). */
 export function mountsLines(held: number, uncontrolled: number, stage: string | null, need: number | null): readonly string[] {
   return [
@@ -35,8 +38,14 @@ export const stolenWords = (uncontrolled: number): string =>
 /** The warning on stage 3B while an enemy guards a Mount (300093:B:3): the players lose at once. */
 export const MOUNT_ON_ENEMY_WORDS = "A Mount guarded by an enemy loses the game for the players.";
 
+/** The loss reason stage 3B records (300093:B:3): the Defeat sheet names the Mount and the enemy after it. */
+export const MOUNT_LOSS_REASON = "A Mount objective is attached to an enemy";
+export const mountLossNote = (mount: string, enemy: string): string => `${mount} is a guarded objective of ${enemy}: a Mount held by an enemy loses the game.`;
+
 /** The pill on Orc Battalion: the characters attacking it against the 3 it needs (300041:A:1). */
 export const attackersPill = (now: number, need: number): string => `Atk ${now}/${need}`;
+/** The shape of that pill: the table draws it in the foot pill column, beside "No dmg", not on the name row. */
+export const ATTACKERS_PILL = /^Atk \d+\/\d+$/;
 
 export const attackersSpeech = (now: number, need: number): string => `Takes no combat damage while fewer than ${need} characters attack it: ${now} of ${need} attack it now`;
 
@@ -51,20 +60,33 @@ export const attackersShortResult = (enemy: string, now: number, need: number): 
 /** The note of the attack sheet: the rule, said before any character is picked. */
 export const attackersRuleNote = (need: number): string => `Fewer than ${need} attackers deal it no damage. Each attacker takes 1 damage when declared.`;
 
-/** What the travel choice says when the players must travel to a non-vast location (300081:A:1, 300082:A:1). */
-export const forcedTravelNote = (cards: string): string => `${cards}: the players must travel to a non-vast location, so a vast location cannot be chosen.`;
-export const forcedTravelReason = (cards: string): string => `${cards} makes the players travel to a non-vast location`;
+/** Why a vast location cannot be chosen (300081:A:1, 300082:A:1): the card in play that makes the players travel to a non-vast location. One sentence, said on the readout and as the reason of each vast location the sheet lists. */
+export const forcedTravelLine = (cards: readonly string[]): string => `A vast location cannot be chosen while ${cards.join(" and ")} ${cards.length === 1 ? "is" : "are"} in play`;
 
-/** What each of the four Rohan locations does at the end of the travel phase while no vast location is active (the errata, alep.errata.300021 to 300024). */
+/** What each of the four Rohan locations does at the end of the travel phase while no vast location is active, as a verb phrase after its name (the errata, alep.errata.300021 to 300024). */
 export const ENDS_TRAVEL: Readonly<Record<string, string>> = {
-  "300021": "each player deals 1 damage to a character they control",
-  "300022": "each player exhausts an ally they control",
-  "300023": "each player chooses and discards 1 card from their hand",
-  "300024": "each player raises their threat by 1",
+  "300021": "deals 1 damage",
+  "300022": "exhausts an ally",
+  "300023": "discards a card",
+  "300024": "raises threat by 1",
 };
 
-/** The warning of the travel choice: with no vast active location at the end of the travel phase, these cards take effect. */
-export const noVastWords = (effects: readonly string[]): string => `No vast active location at the end of the travel phase: ${effects.join("; ")}.`;
+/** The same effects without the card's name, for the second tap when the names do not fit the dock (all four locations in play). */
+export const ENDS_TRAVEL_BARE: Readonly<Record<string, string>> = {
+  "300021": "1 damage",
+  "300022": "exhaust an ally",
+  "300023": "discard a card",
+  "300024": "raise threat by 1",
+};
 
-/** The short form of that warning for the Travel readout beside the choice: how many Forced effects take effect, and when. */
-export const noVastShort = (count: number): string => `No vast location active: ${count} Forced ${count === 1 ? "effect" : "effects"} follow`;
+/** The longest second-tap line that holds at the dock's narrowest width (568 px wide), in characters. */
+const TAP_LINE_MAX = 90;
+
+/** The second tap of the travel choice: each card with what it does to each player; with so many that the names do not fit, "Each player:" and the effects alone. `entries` are the card's name, its code. */
+export function noVastWords(entries: readonly { name: string; code: string }[]): string {
+  const named = entries.map((entry) => `${entry.name} ${ENDS_TRAVEL[entry.code]}`).join(", ");
+  return named.length <= TAP_LINE_MAX ? named : `Each player: ${entries.map((entry) => ENDS_TRAVEL_BARE[entry.code]).join(", ")}`;
+}
+
+/** The readout's condition: what follows when the travel ends with no vast location active. */
+export const noVastShort = (count: number): string => `If no vast location is active: ${count} Forced ${count === 1 ? "effect follows" : "effects follow"}`;

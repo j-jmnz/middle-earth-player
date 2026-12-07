@@ -35,7 +35,7 @@ import { mountDoomQuestNote } from "./mount-doom.ts";
 import { addsNoThreatNotes } from "./haradrim/serpent.ts";
 import { seatLevel } from "./threat-level.ts";
 import { beaconHoldWords } from "./eorl/beacon.ts";
-import { attackersShortLine, noVastShortWarning } from "./eorl/mounts.ts";
+import { attackersShortLine, forcedTravelWords, mountHoldWords, noVastShortWarning } from "./eorl/mounts.ts";
 import { pelennorQuestWords } from "./pelennor.ts";
 import { undefendedLocationsReadout } from "./against-the-shadow/osgiliath.ts";
 import { bloodDockClause, bloodLossNote, bloodTravel } from "./against-the-shadow/blood.ts";
@@ -203,15 +203,19 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     const pickedId = choice?.ids[0];
     const location = pickedId ? game.cards[pickedId] : undefined;
     // The Horse Lord's Ire: with the four Rohan locations in play, a travel to a non-vast location (or none) costs at the end of the phase (readouts/eorl/mounts.ts).
-    const noVast = noVastShortWarning(game, ctx, location?.id ?? null);
-    if (!location) return now > 0 ? { kind: "travel", stats: [THREAT(now)], result: noVast ? `Staging threat now. ${noVast}` : "Staging threat now" } : null;
+    const declineOffered = sheet.alternative != null && "intent" in sheet.alternative && sheet.alternative.intent.type === "DeclineTravel";
+    const noVast = noVastShortWarning(game, ctx, location?.id ?? null, declineOffered);
+    // Why a vast location cannot be chosen is said where the player looks, not only in the folded note.
+    const forced = forcedTravelWords(game, cardName);
+    if (!location) return now > 0 ? { kind: "travel", stats: [THREAT(now)], result: ["Staging threat now", forced, noVast].filter((part) => part != null).join(". ") } : null;
     const after = stagingThreat({ ...area, staging: area.staging.filter((id) => id !== location.id) }, ctx.cards);
     // The Blood of Gondor: the points the location has once it is active, and the hidden cards the travel takes (blood.ts).
     const blood = bloodTravel(game, ctx, location.id);
     // The points it has once it is active: a bonus that applies only while it is in the staging area no longer counts (Ancient Forest, Into Fangorn).
     const active = syncConstants({ ...game, staging: game.staging.filter((id) => id !== location.id), activeLocation: game.separate ? game.activeLocation : location.id, cards: { ...game.cards, [location.id]: { ...location, zone: "activeLocation" } } }, ctx);
     const points = blood ? blood.points : questPointsOf(active, active.cards[location.id] ?? location, ctx.cards);
-    const said = [valeTravel(game, location.id) ?? (points != null ? `It takes the next ${points} progress before the quest` : null), noVast].filter((part) => part != null).join(". ") || null;
+    // The quest points are on the row; where the dock holds three lines, the reason a vast location is out takes the place of the progress it takes.
+    const said = [valeTravel(game, location.id) ?? (points != null && forced == null ? `It takes the next ${points} progress before the quest` : null), forced, noVast].filter((part) => part != null).join(". ") || null;
     return { kind: "travel", stats: [THREAT(now), THREAT(after)], join: "then", result: blood?.cost ? (said ? `${said}; ${blood.cost}` : blood.cost) : said };
   }
   // The quest, when no attack is going on: committed willpower (and the characters picked to join it) against staging.
@@ -247,7 +251,7 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     const siege = siegeProgressWords(game, ctx, willpower - threat) ?? (villagers ? `${villagers} if nothing changes` : null);
     // The Old Forest's stage 3B: progress that would fill it, and the card that holds the win.
     // Fog on the Barrow-downs' stage 3B: the progress it takes none of while a Great Barrow is in play, and the defeat it holds until every player is at it with Standing Stones in the victory display.
-    const holds = forestHoldWords(game, ctx, willpower - threat) ?? downsHoldWords(game, ctx, willpower - threat) ?? beaconHoldWords(game, ctx, willpower - threat);
+    const holds = forestHoldWords(game, ctx, willpower - threat) ?? downsHoldWords(game, ctx, willpower - threat) ?? beaconHoldWords(game, ctx, willpower - threat) ?? mountHoldWords(game, ctx, willpower - threat, (code) => ctx.cards.get(code)?.name ?? code);
     return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${siege ?? (held ? `${held} if nothing changes` : questResult(willpower, threat))}${holds ? `; ${holds}` : ""}${eliminationWords(game, ctx, threat - willpower, seat)}${blackGateQuestEnd(game)}${mountDoomQuestNote(game, ctx)}${addsNoThreatNotes(game, seat ?? 0, cardName)}` };
   }
   return null;
