@@ -78,6 +78,8 @@ export type PoolData = {
   /** In name order (sortPool). */
   rows: readonly PoolEntry[];
   byCode: ReadonlyMap<string, PoolEntry>;
+  /** `byCode` and the fan-made cards: what a deck is read from, since a deck may hold a card of a fan-made set. */
+  everyByCode: ReadonlyMap<string, PoolEntry>;
   /** The packs that hold one of the rows (deckPacks), in cycle order. */
   packs: readonly PoolPackRow[];
   /** The codes with a printed line the app does not apply. */
@@ -109,6 +111,7 @@ export function readPool<TRun>(catalog: Db<TRun>): PoolData {
   return {
     rows,
     byCode,
+    everyByCode: fanRows.length === 0 ? byCode : new Map([...byCode, ...fanRows.map((row) => [row.code, row] as const)]),
     fanMade: {
       rows: fanRows,
       byCode: new Map(fanRows.map((row) => [row.code, row])),
@@ -145,7 +148,7 @@ export function poolOf<TRun>(catalog: Db<TRun>): PoolData {
 
 /** The pool's card of a code, official or fan-made: what a deck lists. */
 export function poolEntry(pool: PoolData, code: string): PoolEntry | undefined {
-  return pool.byCode.get(code) ?? pool.fanMade.byCode.get(code);
+  return pool.everyByCode.get(code);
 }
 
 /** The publisher's id of each fan-made pack the catalog holds, by pack code: what the Collection reads to say which publishers have a set on. Empty for a catalog with no fan-made pack. */

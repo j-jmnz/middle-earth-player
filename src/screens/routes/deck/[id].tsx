@@ -9,7 +9,7 @@ import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
 import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
 import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, moveRefusedCodes, refusedCodes, refusedKey, sideRows, TYPE_NOUN, type EditorCard, type EditorRow, type Jump } from "../../deck/grid";
 import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft, type DraftCard, type DraftPile, type TitleLookup } from "../../deck/draft";
-import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat, type DeckFace } from "../../deck/status";
+import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, fanMadeSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat, type DeckFace } from "../../deck/status";
 import { deckFaces, isStarterDeck, listDecks, notAppliedIn, readDeck, writeDeck } from "../../deck/store";
 import { notAppliedWords } from "../../../play/cards/not-applied";
 import { STARTER_NOTE } from "../../deck/starter-decks";
@@ -29,9 +29,10 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
 import { useTopInset } from "../../nav/use-top-inset";
-import { unownedCodes } from "../../../catalog/collection";
+import { unownedCodes, unownedFanMade } from "../../../catalog/collection";
+import { FAN_MADE, publisherName } from "../../data/fan-made";
 import { collectionPacks } from "../../collection/sets";
-import { useNotOwned } from "../../collection/store";
+import { useFanMadePacksOn, useNotOwned } from "../../collection/store";
 import { notOwnedNote, NOT_OWNED } from "../../collection/view";
 import { poolOf } from "../../pool/cache";
 
@@ -105,11 +106,15 @@ export default function DeckEditor() {
   const lookup = useCallback<TitleLookup>((code) => faces.get(code), [faces]);
   // The deck's cards outside the player's collection: named in the head, "Not owned" on each. A note only: the deck stays ready.
   const notOwnedList = useNotOwned();
+  const fanOnList = useFanMadePacksOn();
   const unowned = useMemo(() => {
-    const byCode = poolOf(catalog).byCode;
-    const rows = codeKey.length === 0 ? [] : codeKey.split("\0").flatMap((code) => byCode.get(code) ?? []);
-    return unownedCodes(rows, collectionPacks(), new Set(notOwnedList));
-  }, [catalog, codeKey, notOwnedList]);
+    const pool = poolOf(catalog);
+    const codes = codeKey.length === 0 ? [] : codeKey.split("\0");
+    const official = unownedCodes(codes.flatMap((code) => pool.byCode.get(code) ?? []), collectionPacks(), new Set(notOwnedList));
+    // A fan-made card of a set that is off in the Collection is not owned.
+    const fanMade = codes.flatMap((code) => pool.fanMade.byCode.get(code) ?? []);
+    return fanMade.length === 0 ? official : new Set([...official, ...unownedFanMade(fanMade, new Set(fanOnList))]);
+  }, [catalog, codeKey, notOwnedList, fanOnList]);
   const notOwnedWords = useMemo(
     () => notOwnedNote(codeKey.length === 0 ? [] : codeKey.split("\0").flatMap((code) => (unowned.has(code) ? [faces.get(code)?.name ?? code] : []))),
     [codeKey, unowned, faces],
@@ -119,7 +124,9 @@ export default function DeckEditor() {
   // each key of the name).
   const editorCards = useMemo(() => editorCardsOf(draft.cards, faces, "deck"), [draft.cards, faces]);
   const sideCards = useMemo(() => editorCardsOf(draft.side, faces, "side"), [draft.side, faces]);
-  const sections = deckSections<EditorCard>(editorCards);
+  // The deck's fan-made cards are listed after the others, under their publisher.
+  const fanMadeCards = useMemo(() => fanMadeSections(editorCards, (code) => faces.get(code)?.origin ?? null, publisherName), [editorCards, faces]);
+  const sections = [...deckSections<EditorCard>(fanMadeCards.official), ...fanMadeCards.rows];
   // Which cards' + and move mark are refused, once per change of the heroes or the cards (the move mark when the other pile holds the
   // title's copy limit): the grid's cells are not asked one by one on each render.
   const { refused, moveRefused } = useMemo(() => {
@@ -215,7 +222,7 @@ export default function DeckEditor() {
             onPress={() => router.push({ pathname: "/card/[code]", params: { code: hero.code } })}
             onLongPress={(source) => preview.open(hero.code, hero.name, source)}
             onRemove={() => announceDraftChange(removeDraftHero(hero.code, hero.name))}
-            loss={unowned.has(hero.code) ? NOT_OWNED : inactive.has(hero.code) ? notAppliedWords(hero.code, "hero") : null}
+            loss={unowned.has(hero.code) ? NOT_OWNED : inactive.has(hero.code) ? notAppliedWords(hero.code, "hero") : faces.get(hero.code)?.origin != null ? FAN_MADE : null}
           />
         </View>
       ))}

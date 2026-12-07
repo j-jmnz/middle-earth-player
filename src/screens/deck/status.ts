@@ -17,6 +17,8 @@ export type DeckFace = DeckSaveCard & {
   text?: string | null;
   // The printed cost ("2", "X", "-"), for the editor's cost curve. Optional for the same reason.
   cost?: string | null;
+  // The publisher's id of a fan-made card; null on an official one (src/catalog/origin.ts). Optional for the same reason.
+  origin?: string | null;
 };
 
 export type DeckContent = {
@@ -184,6 +186,31 @@ export function deckSections<TCard extends { code: string; count: number; name: 
   return rows;
 }
 
+/**
+ * The fan-made cards of the deck under one heading for each publisher (`title` its name, `type` "fan-made"), each group by name; nothing when the deck holds none. The deck's other
+ * cards go to `deckSections`. `publisherOf` is a card's publisher, or null for an official card.
+ */
+export function fanMadeSections<TCard extends { code: string; count: number; name: string }>(
+  cards: readonly TCard[],
+  publisherOf: (code: string) => string | null,
+  publisherName: (id: string) => string,
+): { official: TCard[]; rows: DeckSectionRow<TCard>[] } {
+  const official: TCard[] = [];
+  const byPublisher = new Map<string, TCard[]>();
+  for (const card of cards) {
+    const publisher = publisherOf(card.code);
+    if (publisher === null) official.push(card);
+    else byPublisher.set(publisher, [...(byPublisher.get(publisher) ?? []), card]);
+  }
+  const rows: DeckSectionRow<TCard>[] = [];
+  for (const [publisher, group] of byPublisher) {
+    const sorted = [...group].sort((left, right) => left.name.localeCompare(right.name) || left.code.localeCompare(right.code));
+    rows.push({ kind: "type", key: `type-fan-made-${publisher}`, type: "fan-made", title: publisherName(publisher), count: cardCopies(sorted) });
+    for (const card of sorted) rows.push({ kind: "card", key: card.code, card });
+  }
+  return { official, rows };
+}
+
 function unusedName(base: string, taken: Iterable<string>): string {
   const names = new Set([...taken].map((name) => name.trim().toLowerCase()));
   if (!names.has(base.toLowerCase())) return base;
@@ -225,6 +252,17 @@ export function notAppliedCards(deck: Pick<DeckContent, "heroes" | "cards">, ina
 export function notAppliedLine(deck: Pick<DeckContent, "heroes" | "cards">, inactive: ReadonlySet<string>): string | null {
   const copies = notAppliedCards(deck, inactive).reduce((sum, card) => sum + card.copies, 0);
   return copies === 0 ? null : `${plural(copies, "card", "cards")} with text not applied`;
+}
+
+/** The copies of fan-made cards (heroes included) a deck holds, from the faces' origin. */
+export function fanMadeCopies(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>): number {
+  return deck.heroes.filter((code) => faces.get(code)?.origin != null).length + deck.cards.reduce((sum, card) => sum + (faces.get(card.code)?.origin != null ? card.count : 0), 0);
+}
+
+/** "3 fan-made cards", for a deck that holds some; null when it holds none. */
+export function fanMadeLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>): string | null {
+  const copies = fanMadeCopies(deck, faces);
+  return copies === 0 ? null : `${plural(copies, "fan-made card", "fan-made cards")}`;
 }
 
 /** The editor's cost curve: the copies at each printed cost from 0 to 4, then 5 and over, and the average of the numbered costs. */

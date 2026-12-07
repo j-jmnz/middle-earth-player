@@ -2,9 +2,10 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 
 import { SearchField, Segmented, SphereMark, ToggleChip, markedSphere, sphereWord } from "../kit/chrome";
+import { useFanMadeOffered } from "../pool/offered";
 import { FilterButton } from "../pool/sheet-parts";
 import { DeckFilterSheet } from "./filter-sheet";
-import { deckFilterCount, deckListFiltered, setDeckListView, useDeckListView, type DeckListFilter, type DeckListStatus } from "./list";
+import { deckFilterCount, deckListFiltered, setDeckListView, useDeckListView, type DeckListFilter, type DeckListSource, type DeckListStatus } from "./list";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 
@@ -16,6 +17,11 @@ const STATUSES: { key: DeckListStatus; label: string }[] = [
   { key: "all", label: "All" },
   { key: "ready", label: "Ready" },
   { key: "unready", label: "Not ready" },
+];
+
+const SOURCES: { key: Exclude<DeckListSource, "any">; label: string }[] = [
+  { key: "official", label: "Official only" },
+  { key: "fan-made", label: "With fan-made" },
 ];
 
 // A filter chip: a capsule, tinted when on. A sphere chip carries the sphere's icon.
@@ -46,6 +52,8 @@ export function DeckListBar({
   testIDPrefix?: string;
 }) {
   const view = useDeckListView();
+  // The chips Official only and With fan-made are offered where the catalog holds fan-made cards and the app offers them.
+  const fanMade = useFanMadeOffered();
   const s = useUiScale();
   const [open, setOpen] = useState(false);
   return (
@@ -65,6 +73,17 @@ export function DeckListBar({
             onPress={() => onFilter({ ...filter, status: status.key })}
           />
         ))}
+        {fanMade
+          ? SOURCES.map((source) => (
+              <FilterChip
+                key={source.key}
+                testID={`${testIDPrefix}-source-${source.key}`}
+                label={source.label}
+                selected={filter.source === source.key}
+                onPress={() => onFilter({ ...filter, source: filter.source === source.key ? "any" : source.key })}
+              />
+            ))
+          : null}
         {spheres.map((sphere) => (
           <FilterChip
             key={sphere.code}

@@ -59,7 +59,7 @@ describe("a row's words", () => {
     expect(sizeLine({ ...row(1, 4), heldBytes: 0, totalBytes: 0 }, "none")).toBe("");
     // A row with no Download says why in place of "to download", and after the part that is here.
     expect(sizeLine(row(0, 171), "none", "Not in Official. Change Which pictures to get these.")).toBe("Not in Official. Change Which pictures to get these.");
-    expect(sizeLine(row(61, 156), "paused", "No fan-made set is on in the Collection")).toBe("61 of 156 MB · Turned off in the Collection");
+    expect(sizeLine(row(61, 156), "paused", "No fan-made set is on in the Collection")).toBe("61 of 156 MB · No fan-made set is on in the Collection");
     expect(sizeLine(row(148, 148), "ready", "No fan-made set is on in the Collection")).toBe("148 MB");
   });
 

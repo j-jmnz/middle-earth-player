@@ -17,10 +17,11 @@ import { cardsWord } from "../groups/card-group";
 import { addingView, browseView } from "./view";
 import { PoolCardCell, PoolCardRow, type PoolRowCard } from "./cards";
 import { LIST_ROW_HEIGHT, gridCardWidth, gridOffset, poolCellHeight, poolColumns, recyclePool } from "./grid";
-import { activeFilterCount, applyTypeRequest, emptyPoolFilter, filterPool, heldCodes, MOTK_TYPE, motkFilter, packGroups, poolCountLine, typeRequestWords, type PoolFilter } from "./filter";
-import { unownedCodes } from "../../catalog/collection";
+import { activeFilterCount, applyTypeRequest, emptyPoolFilter, filterPool, heldCodes, MOTK_TYPE, motkFilter, packGroups, poolCountLine, sourceRows, startSource, typeRequestWords, type PoolFilter } from "./filter";
+import { printedIn, unownedCodes, unownedFanMade } from "../../catalog/collection";
+import { fanMadeShown, setName } from "../data/fan-made";
 import { collectionPacks, collectionSets } from "../collection/sets";
-import { useNotOwned } from "../collection/store";
+import { useFanMadePacksOn, useNotOwned } from "../collection/store";
 import { PoolFilterSheet, typeChoices } from "./filter-sheet";
 import { PoolSortSheet, SortButton } from "./sort-sheet";
 import { FilterButton } from "./sheet-parts";
@@ -200,19 +201,30 @@ export function CardPoolBody({
   const recycle = grid ? recyclePool(columns, windowHeight, poolCellHeight(cellWidth, adding, scale)) : recyclePool(1, windowHeight, LIST_ROW_HEIGHT * scale);
   // The sorted pool, its packs and the cards with a line the app does not apply: read once per catalog (pool/cache.ts), shared with the
   // Cards tab, the pool route, the deck editor's cards pane and the import screen.
-  const { rows, packs: packRows, notApplied: inactiveCodes, byCode, motk: motkRows, motkNotes } = poolOf(catalog);
-  const groups = useMemo(() => packGroups(collectionSets(), packRows), [packRows]);
+  const { rows: officialRows, packs: packRows, notApplied: inactiveCodes, everyByCode: byCode, motk: motkRows, motkNotes, fanMade } = poolOf(catalog);
+  // Fan-made cards (docs/brief.md, Fan-made content): the Source filter offers them where the build holds some and the app offers them (fanMadeShown). Browsing lists a set that is off with
+  // "Not owned"; the deck builder lists only the cards of a set that is on in the Collection.
+  const fanOnList = useFanMadePacksOn();
+  const fanOn = useMemo(() => new Set(fanOnList), [fanOnList]);
+  const sourced = fanMadeShown() && fanMade.rows.length > 0;
+  const fanRows = useMemo(() => (adding ? fanMade.rows.filter((row) => printedIn(row).some((code) => fanOn.has(code))) : fanMade.rows), [adding, fanMade, fanOn]);
+  const start = sourced ? startSource(adding, fanOn.size > 0) : "Official";
   // The cards outside the player's collection (src/catalog/collection.ts): the My collection chip hides them, and with it off they
   // say "Not owned". Empty, and the chip gone, while everything is owned.
   const notOwnedList = useNotOwned();
   const notOwned = useMemo(() => new Set(notOwnedList), [notOwnedList]);
-  const unowned = useMemo(() => unownedCodes(rows, collectionPacks(), notOwned), [rows, notOwned]);
+  const unowned = useMemo(() => unownedCodes(officialRows, collectionPacks(), notOwned), [officialRows, notOwned]);
   // Keyed on the cards, not the saved packs: a pack switched off that holds no deck-legal card leaves everything owned.
   const collectionSet = unowned.size > 0;
   const [search, setSearch] = useState("");
   // The field shows each keystroke at once; the list catches up when React has time, so typing never waits on the grid.
   const query = useDeferredValue(search);
-  const [applied, setApplied] = useState<PoolFilter>(() => ({ ...emptyPoolFilter, typeCode: startType }));
+  const [applied, setApplied] = useState<PoolFilter>(() => ({ ...emptyPoolFilter, source: start, typeCode: startType }));
+  const rows = useMemo(() => sourceRows(sourced ? applied.source : "Official", officialRows, fanRows), [sourced, applied.source, officialRows, fanRows]);
+  // The cards a fan-made set that is off leaves out are marked "Not owned" as the official ones are; only the official ones are hidden by My collection (the Source filter is how a player
+  // browses fan-made cards).
+  const marked = useMemo(() => (rows === officialRows ? unowned : new Set([...unowned, ...unownedFanMade(rows.filter((row) => row.origin != null), fanOn)])), [rows, officialRows, unowned, fanOn]);
+  const groups = useMemo(() => packGroups(collectionSets(), packRows, applied.source === "Official" || !sourced ? [] : fanMade.packs.map((pack) => ({ ...pack, name: setName(pack.name) }))), [packRows, applied.source, sourced, fanMade]);
   // While adding, "In deck" narrows the pool to the cards of the pile the steppers change, so the player sees what the deck holds
   // without going back to the editor. The rest of the filters still apply; a request from the editor's Add turns it off.
   const [inDeck, setInDeck] = useState(false);
@@ -265,7 +277,7 @@ export function CardPoolBody({
   // Other printings of a title share its copy limit: the deck's codes are named from the loaded rows.
   const lookup = useMemo<TitleLookup>(() => (code) => byCode.get(code), [byCode]);
   // With the heroes picked, the badge counts only what narrows them.
-  const filters = activeFilterCount(motkOn ? motkFilter(applied) : applied);
+  const filters = activeFilterCount(motkOn ? motkFilter(applied) : applied, start);
   const openCard = useCallback((code: string) => (onOpen ? onOpen(code) : router.push({ pathname: "/card/[code]", params: { code } })), [router, onOpen]);
   const previewCard = onPreview;
   // One function while nothing it reads changes, so FlashList and the memoized cards skip the cards a render did not touch.
@@ -273,7 +285,7 @@ export function CardPoolBody({
     ({ item, index }: { item: PoolRowCard | undefined; index: number }) => {
       if (!item) return null;
       const loss = allyNotes ? (allyNotes.get(item.code) ?? null) : inactiveCodes.has(item.code) ? notAppliedWords(item.code, item.typeCode) : null;
-      const out = unowned.has(item.code);
+      const out = marked.has(item.code);
       const count = draftCopyCount(draft, item.code, item.typeCode);
       const full = draftAddRefused(draft, item, lookup, target);
       const side = target === "side";
@@ -305,7 +317,7 @@ export function CardPoolBody({
         />
       );
     },
-    [grid, cellWidth, columns, scale, adding, allyNotes, inactiveCodes, unowned, draft, target, lookup, openCard, previewCard, selected, sort],
+    [grid, cellWidth, columns, scale, adding, allyNotes, inactiveCodes, marked, draft, target, lookup, openCard, previewCard, selected, sort],
   );
 
   function openSheet(): void {
@@ -400,7 +412,7 @@ export function CardPoolBody({
           />
         ) : null}
       </View>
-      <PoolFilterSheet open={open} rows={rows} groups={groups} notOwned={draftFilter.owned && collectionSet ? notOwned : null} collection={collectionSet} heroes={motkOn} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
+      <PoolFilterSheet open={open} rows={rows} groups={groups} notOwned={draftFilter.owned && collectionSet ? notOwned : null} collection={collectionSet} heroes={motkOn} sources={sourced} filter={draftFilter} onChange={setDraftFilter} onDismiss={dismiss} onApply={apply} />
       <PoolSortSheet open={sorting} sort={sort} onChange={setSort} onDismiss={() => setSorting(false)} />
     </View>
   );
@@ -450,7 +462,7 @@ export function CardPool({
   const { catalog } = useDatabases();
   // With The Burglar's Turn in the deck, the side deck's bar counts the loot deck against its size (src/catalog/loot.ts).
   const loot = useMemo(() => deckLootRule(deckCards), [deckCards]);
-  const { byCode } = poolOf(catalog);
+  const { everyByCode: byCode } = poolOf(catalog);
   const lootFound = loot ? lootCodes(loot, sideCards, byCode).length : 0;
   const sideCount = cardCopies(sideCards);
   return (

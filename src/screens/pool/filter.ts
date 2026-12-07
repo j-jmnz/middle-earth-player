@@ -36,7 +36,14 @@ export type PoolCard = {
   isUnique: boolean;
 };
 
+/** Which cards the pool lists by origin: the official ones, the fan-made ones or both (docs/brief.md, Fan-made content). */
+export type PoolSource = "Official" | "Fan-made" | "Both";
+
+export const POOL_SOURCES: readonly PoolSource[] = ["Official", "Fan-made", "Both"];
+
 export type PoolFilter = {
+  // Where the cards come from. The pool opens on Official, so the cards a build lists are the ones it always listed.
+  source: PoolSource;
   sphere: string | null;
   typeCode: string | null;
   pack: { kind: "set"; id: string } | { kind: "pack"; code: string } | null;
@@ -58,6 +65,7 @@ export function motkFilter(filter: PoolFilter): PoolFilter {
 }
 
 export const emptyPoolFilter: PoolFilter = {
+  source: "Official",
   sphere: null,
   typeCode: null,
   pack: null,
@@ -84,9 +92,11 @@ export function typeRequestWords(types: readonly { code: string; name: string }[
 }
 
 /** The chooser's groups: each collection switch with the catalog packs it holds, in the collection's order. */
-export function packGroups(sets: readonly { id: string; title: string; packs: readonly string[] }[], packs: readonly PoolPack[]): PackGroup[] {
+export function packGroups(sets: readonly { id: string; title: string; packs: readonly string[] }[], packs: readonly PoolPack[], fanMade: readonly PoolPack[] = []): PackGroup[] {
   const byCode = new Map(packs.map((pack) => [pack.code, pack]));
-  return sets.map((set) => ({ id: set.id, label: set.title, packs: set.packs.flatMap((code) => byCode.get(code) ?? []) }));
+  const official = sets.map((set) => ({ id: set.id, label: set.title, packs: set.packs.flatMap((code) => byCode.get(code) ?? []) }));
+  // A fan-made set is a pack of its own (after the official sets), so the chooser lists it by its name.
+  return [...official, ...fanMade.map((pack) => ({ id: `fan-made-${pack.code}`, label: pack.name, packs: [pack] }))];
 }
 
 function matchesPack(card: PoolCard, filter: PoolFilter, groups: readonly PackGroup[]): boolean {
@@ -235,9 +245,24 @@ export function withStatRange(filter: PoolFilter, stat: PoolStat, range: StatRan
   return { ...filter, stats: { ...filter.stats, [stat]: range } };
 }
 
-/** How many fields the filter sheet sets, for the Filter button ("Filter · 2"), each stat range one. The type is the chip row's, in plain sight. */
-export function activeFilterCount(filter: PoolFilter): number {
+/**
+ * The source the pool opens on: Official while browsing, and while adding to a deck too until a fan-made set is on in the Collection, when the builder opens on Both so the set's
+ * cards are in the list (a card of a set that is off is never in the builder's pool).
+ */
+export function startSource(adding: boolean, fanMadeOn: boolean): PoolSource {
+  return adding && fanMadeOn ? "Both" : "Official";
+}
+
+/** The rows a source lets in, in name order: the official ones, the fan-made ones, or both merged (sortPool). The same array when one side is asked for. */
+export function sourceRows<T extends { code: string; name: string }>(source: PoolSource, official: readonly T[], fanMade: readonly T[]): readonly T[] {
+  if (source === "Official" || fanMade.length === 0) return official;
+  return source === "Fan-made" ? fanMade : sortPool([...official, ...fanMade]);
+}
+
+/** How many fields the filter sheet sets, for the Filter button ("Filter · 2"), each stat range one. The type is the chip row's, in plain sight. `start` is the source the pool opens on, which counts for none. */
+export function activeFilterCount(filter: PoolFilter, start: PoolSource = "Official"): number {
   let count = 0;
+  if (filter.source !== start) count += 1;
   if (filter.sphere) count += 1;
   if (filter.pack) count += 1;
   if (filter.trait) count += 1;

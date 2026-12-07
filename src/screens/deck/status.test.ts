@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { DeckSaveCard } from "../../catalog/deck-save";
-import { copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
+import { fanMadeLine, fanMadeSections, copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
 
 function fact(name: string, typeCode: string, deckLimit: number | null = 3): DeckSaveCard {
   return { name, typeCode, sphereCode: "lore", deckLimit, deckLegal: true, traits: null };
@@ -199,5 +199,23 @@ describe("deck curve and spheres", () => {
       ["lore", 4],
       ["tactics", 2],
     ]);
+  });
+});
+
+describe("fan-made cards in a deck", () => {
+  const faces = new Map([["f1", { origin: "alep" }], ["f2", { origin: "alep" }], ["o1", { origin: null }]]);
+
+  it("counts the copies, heroes included, and words the line", () => {
+    expect(fanMadeLine({ heroes: ["f1"], cards: [{ code: "f2", count: 2 }, { code: "o1", count: 3 }] }, faces)).toBe("3 fan-made cards");
+    expect(fanMadeLine({ heroes: ["f1"], cards: [] }, faces)).toBe("1 fan-made card");
+    expect(fanMadeLine({ heroes: [], cards: [{ code: "o1", count: 3 }] }, faces)).toBeNull();
+  });
+
+  it("splits the official cards from each publisher's section, sorted by name", () => {
+    const cards = [{ code: "o1", count: 1, name: "Zed" }, { code: "f2", count: 2, name: "B" }, { code: "f1", count: 1, name: "A" }];
+    const { official, rows } = fanMadeSections(cards, (code) => (code.startsWith("f") ? "alep" : null), () => "A Long-extended Party");
+    expect(official.map((card) => card.code)).toEqual(["o1"]);
+    expect(rows.map((row) => (row.kind === "type" ? row.title : row.kind === "card" ? row.card.code : row.key))).toEqual(["A Long-extended Party", "f1", "f2"]);
+    expect(rows[0]).toMatchObject({ count: 3, type: "fan-made" });
   });
 });

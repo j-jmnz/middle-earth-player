@@ -174,6 +174,7 @@ export function HistoryView({ initial }: { initial: RunKind }) {
       title={words.title}
       lines={words.lines}
       chip={words.chip}
+      fanMade={words.fanMade}
       lead={words.firstSeat.map((code) => heroFace(faces, code))}
       runs={managing ? [] : listed}
       nameOf={nameOf}

@@ -120,3 +120,35 @@ export function notOwnedNote(names: readonly string[]): string | null {
   const list = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
   return `${head}: ${list}.`;
 }
+
+/** A fan-made pack with its publisher, and a deck-legal card printed in one (the rows the Collection counts a set's cards from). */
+export type FanMadePackRow = { code: string; name: string; publisher: string };
+export type FanMadeCardRow = PrintedRow & { originVersion: string | null };
+
+/**
+ * The fan-made side of the Collection list: each publisher's name as a heading, then a row for each of its sets (a pack) that holds a deck-legal card, with the version of the
+ * release the cards were read from ("Version 2026-12-06 · 21 cards"). A set is one switch and starts off (the save keeps the ones on).
+ */
+export function fanMadeRows(packs: readonly FanMadePackRow[], rows: readonly FanMadeCardRow[], publisherName: (id: string) => string, setName: (packName: string) => string): CollectionRow[] {
+  const perPack = packCardCounts(rows);
+  const out: CollectionRow[] = [];
+  for (const publisher of new Set(packs.map((pack) => pack.publisher))) {
+    const entries: CollectionEntry[] = packs.flatMap((pack) => {
+      const cards = perPack.get(pack.code) ?? 0;
+      if (pack.publisher !== publisher || cards === 0) return [];
+      const version = rows.find((row) => printedIn(row).includes(pack.code))?.originVersion ?? null;
+      return [{ id: `fan-made-${pack.code}`, label: setName(pack.name), detail: version ? `Version ${version}` : null, packs: [{ code: pack.code, name: setName(pack.name), cards }], codes: [pack.code], cards }];
+    });
+    if (entries.length === 0) continue;
+    out.push({ kind: "heading", title: publisherName(publisher) });
+    for (const entry of entries) out.push({ kind: "set", entry });
+  }
+  return out;
+}
+
+/** The line over the fan-made list: "No fan-made set is on", "1 of 2 sets on", "Every fan-made set is on". */
+export function fanMadeTally(on: number, sets: number): string {
+  if (on === 0) return "No fan-made set is on";
+  if (on >= sets) return sets === 1 ? "The fan-made set is on" : "Every fan-made set is on";
+  return `${on} of ${sets} sets on`;
+}

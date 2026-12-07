@@ -4,7 +4,8 @@
 import { memo } from "react";
 import { Pressable, View } from "react-native";
 
-import { ListRow, SphereMark, markedSphere } from "../kit/chrome";
+import { FanMadeMark, ListRow, SphereMark, markedSphere } from "../kit/chrome";
+import { FAN_MADE } from "../data/fan-made";
 import { CountStepper } from "../kit/count-stepper";
 import { addDraftCard, announceDraftChange, takeDraftCard, type TitleLookup } from "../deck/draft";
 import { CardThumbFrame, RowCardImage, useCardPreview } from "../images/picture";
@@ -29,6 +30,8 @@ export type PoolRowCard = PoolCard & {
   deckLimit: number | null;
   deckLegal: boolean;
   imagesrc: string | null;
+  // The publisher's id of a fan-made card; null or absent on an official one.
+  origin?: string | null;
 };
 
 const thumb = { width: 32, height: 44 };
@@ -38,17 +41,18 @@ const UNOWNED_OPACITY = 0.5;
 
 // A row's line: "Ally · Spirit · 2", the sorted stat ("Attack 3") unless it is the cost or threat the line already ends in, then what
 // the app does not apply and "Not owned" when they hold.
-function rowDetail(detail: string, loss: string | null, unowned: boolean, stat: string | null, statKey: PoolSortKey): string {
+function rowDetail(detail: string, loss: string | null, unowned: boolean, stat: string | null, statKey: PoolSortKey, fanMade: boolean): string {
   const sorted = stat != null && statKey !== "cost" && statKey !== "threat" ? `${sortLabel(statKey)} ${stat}` : null;
-  return [detail, sorted, loss, unowned ? NOT_OWNED : null].filter((part) => part != null).join(" · ");
+  return [detail, sorted, loss, fanMade ? FAN_MADE : null, unowned ? NOT_OWNED : null].filter((part) => part != null).join(" · ");
 }
 
 // The sorted stat on a grid card's top corner: its printed icon (HP for Hit points) and the number, on night.
-function StatPill({ stat, statKey }: { stat: string; statKey: PoolSortKey }) {
+// A fan-made card wears its mark on the top left, so the pill moves to the top right.
+function StatPill({ stat, statKey, right }: { stat: string; statKey: PoolSortKey; right: boolean }) {
   const palette = usePalette();
   const s = useUiScale();
   return (
-    <View pointerEvents="none" className="absolute left-1 top-1 flex-row items-center rounded-control px-1.5 py-0.5" style={{ gap: 3 * s, backgroundColor: withAlphaHex(palette.night, 0.82) }}>
+    <View pointerEvents="none" className={`absolute ${right ? "right-1" : "left-1"} top-1 flex-row items-center rounded-control px-1.5 py-0.5`} style={{ gap: 3 * s, backgroundColor: withAlphaHex(palette.night, 0.82) }}>
       {statKey === "name" ? null : <StatMark stat={statKey} size={12} tint="bone" />}
       <Text className="font-display text-label text-bone">{stat}</Text>
     </View>
@@ -100,7 +104,7 @@ export const PoolCardRow = memo(function PoolCardRow({
     <ListRow
       testID={`card-${item.code}`}
       label={item.name}
-      detail={rowDetail(poolDetail(item), loss, unowned, stat, statKey)}
+      detail={rowDetail(poolDetail(item), loss, unowned, stat, statKey, item.origin != null)}
       detailIcons={<RowIcons sphere={item.sphereCode} />}
       leading={
         <View style={unowned ? { opacity: UNOWNED_OPACITY } : undefined}>
@@ -178,7 +182,7 @@ export const PoolCardCell = memo(function PoolCardCell({
         testID={`card-${item.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`${item.name}, ${poolDetail(item)}${stat != null && statKey !== "cost" && statKey !== "threat" ? `, ${sortLabel(statKey)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${unowned ? `, ${NOT_OWNED.toLowerCase()}` : ""}${adding && count > 0 ? `, ${count} in the ${side ? "side deck" : "deck"}` : ""}`}
+        accessibilityLabel={`${item.name}, ${poolDetail(item)}${stat != null && statKey !== "cost" && statKey !== "threat" ? `, ${sortLabel(statKey)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${item.origin != null ? `, ${FAN_MADE.toLowerCase()}` : ""}${unowned ? `, ${NOT_OWNED.toLowerCase()}` : ""}${adding && count > 0 ? `, ${count} in the ${side ? "side deck" : "deck"}` : ""}`}
         {...longPressA11y("Show card", () => onPreview(item.code, item.name, picture))}
         accessibilityHint="Opens the card. Hold to show it large"
         onPress={() => onOpen(item.code)}
@@ -206,7 +210,12 @@ export const PoolCardCell = memo(function PoolCardCell({
                 </View>
               </View>
             )}
-            {stat != null ? <StatPill stat={stat} statKey={statKey} /> : null}
+            {item.origin != null ? (
+              <View pointerEvents="none" className="absolute left-1 top-1">
+                <FanMadeMark testID={`fan-made-${item.code}`} onArt />
+              </View>
+            ) : null}
+            {stat != null ? <StatPill stat={stat} statKey={statKey} right={item.origin != null} /> : null}
             {loss || unowned ? (
               <View className="absolute bottom-1 left-1 right-1 rounded-control px-1 py-0.5" style={{ backgroundColor: withAlphaHex(palette.night, 0.82) }}>
                 {/* Not owned first: it is what the player is choosing by; a card can be both. */}

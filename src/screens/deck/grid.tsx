@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { memo } from "react";
 import { Pressable, View } from "react-native";
 
-import { TextButton, ToggleChip } from "../kit/chrome";
+import { FanMadeMark, TextButton, ToggleChip } from "../kit/chrome";
 import { CountStepper } from "../kit/count-stepper";
 import { MARK_HEIGHT, MoveMark } from "./move-mark";
 import { announceDraftChange, changeDraftCount, draftAddRefused, draftMoveRefused, targetPicks, type DraftAdd, type DraftPicks, type DraftPile, type TitleLookup } from "./draft";
@@ -234,6 +234,7 @@ export function DeckSectionHeader({ type, title, count, heroLimit, onAdd }: { ty
       className="pb-1 pt-5"
       right={
         <>
+          {type === "fan-made" ? <FanMadeMark testID={`deck-section-mark-${title}`} /> : null}
           <Text testID={`deck-section-count-${type}`} className="text-label text-faint">
             {heroSection ? `${count} of ${heroLimit ?? 3}` : String(count)}
           </Text>

@@ -20,6 +20,7 @@ import { groupDataOf } from "../groups/cache";
 import { cardsWord } from "../groups/card-group";
 import { setKeyFor } from "../groups/scenario-sets";
 import { useListPreview } from "../pool/list-preview";
+import { FanMadeNote } from "./fan-made-note";
 import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, ListRow, NavBar, PrimaryButton, Screen, Section, Segmented, TwoPane, useTitleShadow } from "../kit/chrome";
 import { BRIEFING_SCENE_RANGE } from "./layout";
 import { deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
@@ -316,7 +317,7 @@ function BannerWords({ eyebrow, name, titleTestID }: { eyebrow: string; name: st
 }
 
 /** Over the scene: an overline with the scenario's number and its campaign, its name large, and its stages in order as chips. */
-export function ScenarioBanner({ facts, eyebrow }: { facts: ScenarioFacts; eyebrow: string }) {
+export function ScenarioBanner({ facts, eyebrow, scenarioId }: { facts: ScenarioFacts; eyebrow: string; scenarioId?: string }) {
   const palette = usePalette();
   return (
     <>
@@ -330,6 +331,7 @@ export function ScenarioBanner({ facts, eyebrow }: { facts: ScenarioFacts; eyebr
           </View>
         ))}
       </View>
+      {scenarioId ? <FanMadeNote scenarioId={scenarioId} /> : null}
     </>
   );
 }

@@ -34,7 +34,7 @@ function dataCards(): DataCard[] {
 }
 
 describe("data/collection.json", () => {
-  // A fan-made pack is listed by publisher in its own Collection section, off until the player switches it on (docs/plans/fan-made-content.md, Screens); this file holds the official sets.
+  // A fan-made pack is listed by publisher in its own Collection section, off until the player switches it on (docs/brief.md, Fan-made content); this file holds the official sets.
   const cards = dataCards().filter((card) => card.origin === undefined);
   const ringsDb = new Set(parseRingsDbPacks(JSON.parse(readFileSync(path.join(dataDir, "raw", "ringsdb", "packs.json"), "utf8")) as unknown).map((pack) => pack.code));
   // The catalog's packs: the ones RingsDB lists that carry a card (scripts/build/catalog.ts).

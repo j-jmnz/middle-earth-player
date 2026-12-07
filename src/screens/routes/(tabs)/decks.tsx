@@ -5,7 +5,7 @@ import { View } from "react-native";
 
 import { BodyText, HubHeader, IconButton, PillButton, Screen, TextButton } from "../../kit/chrome";
 import { editSavedDeck, startNewDeck } from "../../deck/draft";
-import { copyDeckName, deckCountLine, deckReadiness, deckShortLine, newDeckName, notAppliedLine } from "../../deck/status";
+import { copyDeckName, deckCountLine, deckReadiness, fanMadeLine, deckShortLine, newDeckName, notAppliedLine } from "../../deck/status";
 import { deckExportText, exportFaces } from "../../deck/export-text";
 import { copyDeckText, sayOutcome } from "../../deck/send-text";
 import { deckFaces, deleteDeck, duplicateDeck, isStarterDeck, listDecks, notAppliedIn, resetStarterDeck, writeDeckOrder, type SavedDeck } from "../../deck/store";
@@ -279,7 +279,7 @@ export default function Decks() {
       detail: deckCountLine(deck, faces),
       short: deckShortLine(deck, faces),
       status: readiness.get(deck.id) ?? { ready: false, text: "" },
-      note: notAppliedLine(deck, inactive),
+      note: [fanMadeLine(deck, faces), notAppliedLine(deck, inactive)].filter((part) => part != null).join(" · ") || null,
       onPress: () => openDeck(deck),
       // A long press drags the deck while the list can be reordered, and starts Manage when it cannot.
       onLongPress: draggable

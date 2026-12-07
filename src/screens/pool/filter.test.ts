@@ -11,6 +11,8 @@ import {
   packChooserRows,
   packDetail,
   packGroups,
+  sourceRows,
+  startSource,
   poolCountLine,
   shownCost,
   traitChooserRows,
@@ -193,5 +195,34 @@ describe("activeFilterCount", () => {
     expect(activeFilterCount({ ...emptyPoolFilter, typeCode: "hero" })).toBe(0);
     expect(activeFilterCount({ ...emptyPoolFilter, typeCode: "hero", unique: true, pack: { kind: "pack", code: "Core" } })).toBe(2);
     expect(activeFilterCount({ ...emptyPoolFilter, stats: { attack: { min: 2, max: null }, cost: { min: null, max: null } } })).toBe(1);
+  });
+});
+
+describe("the Source filter", () => {
+  const official = [{ code: "1", name: "Beorn" }, { code: "3", name: "Gimli" }];
+  const fan = [{ code: "2", name: "Eorl" }];
+
+  it("opens on Official, and on Both when adding to a deck while a fan-made set is on", () => {
+    expect(startSource(false, true)).toBe("Official");
+    expect(startSource(true, false)).toBe("Official");
+    expect(startSource(true, true)).toBe("Both");
+  });
+
+  it("lets in each side, or both merged in name order", () => {
+    expect(sourceRows("Official", official, fan)).toBe(official);
+    expect(sourceRows("Fan-made", official, fan)).toBe(fan);
+    expect(sourceRows("Both", official, fan).map((row) => row.code)).toEqual(["1", "2", "3"]);
+    expect(sourceRows("Both", official, [])).toBe(official);
+  });
+
+  it("counts a source other than the one the pool opened on", () => {
+    expect(activeFilterCount(emptyPoolFilter)).toBe(0);
+    expect(activeFilterCount({ ...emptyPoolFilter, source: "Both" })).toBe(1);
+    expect(activeFilterCount({ ...emptyPoolFilter, source: "Both" }, "Both")).toBe(0);
+  });
+
+  it("lists a fan-made set as a pack group of its own after the official ones", () => {
+    const groups = packGroups([], [], [{ code: "CoE", name: "Children of Eorl", position: 1, cyclePosition: 1 }]);
+    expect(groups.map((group) => group.id)).toEqual(["fan-made-CoE"]);
   });
 });

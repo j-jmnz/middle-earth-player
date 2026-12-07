@@ -10,8 +10,12 @@ import { startingThreat } from "./status";
 
 export type DeckListStatus = "all" | "ready" | "unready";
 
+/** The decks the list keeps by their cards' origin: every deck, the ones with no fan-made card, or the ones with at least one (docs/brief.md, Fan-made content). */
+export type DeckListSource = "any" | "official" | "fan-made";
+
 export type DeckListFilter = {
   query: string;
+  source: DeckListSource;
   status: DeckListStatus;
   // A deck matches when one of its heroes is of this sphere.
   sphere: string | null;
@@ -23,10 +27,10 @@ export type DeckListFilter = {
   applied: boolean;
 };
 
-export const emptyDeckListFilter: DeckListFilter = { query: "", status: "all", sphere: null, threat: { min: null, max: null }, trait: null, applied: false };
+export const emptyDeckListFilter: DeckListFilter = { query: "", source: "any", status: "all", sphere: null, threat: { min: null, max: null }, trait: null, applied: false };
 
 type ListedDeck = { id: string; name: string; heroes: readonly string[]; cards?: readonly { code: string }[] };
-type HeroFacts = ReadonlyMap<string, { name: string; sphereCode: string | null; sphereName?: string | null; threat?: number | null; traits?: string | null }>;
+type HeroFacts = ReadonlyMap<string, { name: string; sphereCode: string | null; sphereName?: string | null; threat?: number | null; traits?: string | null; origin?: string | null }>;
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -47,6 +51,10 @@ export function filterDecks<T extends ListedDeck>(decks: readonly T[], filter: D
     if (query.length > 0) {
       const names = [deck.name, ...deck.heroes.map((code) => heroes.get(code)?.name ?? "")];
       if (!names.some((name) => name.toLowerCase().includes(query))) return false;
+    }
+    if (filter.source !== "any") {
+      const fanMade = [...deck.heroes, ...(deck.cards ?? []).map((card) => card.code)].some((code) => heroes.get(code)?.origin != null);
+      if (fanMade !== (filter.source === "fan-made")) return false;
     }
     if (filter.status === "ready" && !ready(deck)) return false;
     if (filter.status === "unready" && ready(deck)) return false;
@@ -102,7 +110,7 @@ export function deckListSpheres(decks: readonly ListedDeck[], heroes: HeroFacts)
 }
 
 export function deckListFiltered(filter: DeckListFilter): boolean {
-  return filter.query.trim().length > 0 || filter.status !== "all" || filter.sphere !== null || deckFilterCount(filter) > 0;
+  return filter.query.trim().length > 0 || filter.status !== "all" || filter.source !== "any" || filter.sphere !== null || deckFilterCount(filter) > 0;
 }
 
 // Cards: the hero pictures above each deck. List: one compact row per deck. Kept while the app is open.

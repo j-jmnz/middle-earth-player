@@ -34,7 +34,7 @@ const columns = {
   imagesrc: cards.imagesrc,
 };
 
-/** The rows of every official card that is not deck-legal, in code order; a card with an origin (fan-made) waits for the Source filter (docs/plans/fan-made-content.md, 4. Screens). An empty set name (Hard Mode, Mendor, The One Ring's printings) is no set. */
+/** The rows of every official card that is not deck-legal, in code order; a card with an origin (fan-made) is not listed: the Encounter cards view is official only. An empty set name (Hard Mode, Mendor, The One Ring's printings) is no set. */
 export function readGroupRows<TRun>(catalog: Db<TRun>): readonly GroupRow[] {
   return catalog
     .select(columns)

@@ -20,6 +20,22 @@ describe("hubItems", () => {
     expect(shape(hubItems(input()))).toEqual(["search", "fold-all", "box", "tiles:a", "tiles:b", "tiles:c", "box", "tiles:d", "tiles:e", "coming", "locked"]);
   });
 
+  it("adds the Source control under the search, and no panel or control by default", () => {
+    expect(shape(hubItems(input({ source: true, waiting: 0 })))[1]).toBe("source");
+    expect(shape(hubItems(input())).filter((word) => word === "source" || word === "publisher")).toEqual([]);
+  });
+
+  it("heads each publisher's boxes with its panel, and keeps the panel of a publisher with no playable box", () => {
+    const boxes = [
+      { box: { id: "a1", name: "A one", group: "cycle", publisher: "alep" }, playable: entries(["x"]) },
+      { box: { id: "b1", name: "B one", group: "cycle", publisher: "other" }, playable: entries(["y"]) },
+    ];
+    const groups = [{ id: "cycle", title: "Cycles" }];
+    expect(shape(hubItems(input({ boxes, groups, publishers: ["alep", "other", "empty"], waiting: 0 })))).toEqual(["search", "fold-all", "publisher", "group", "box", "tiles:x", "publisher", "group", "box", "tiles:y", "publisher"]);
+    // A search keeps only the panels of the publishers that keep a box.
+    expect(shape(hubItems(input({ boxes: boxes.slice(1), groups, publishers: ["alep", "other"], waiting: 0, searching: true })))).toEqual(["search", "publisher", "group", "box", "tiles:y"]);
+  });
+
   it("puts `posters` tiles in each row on a tablet, the last row short", () => {
     expect(shape(hubItems(input({ posters: 2, waiting: 0 })))).toEqual(["search", "fold-all", "box", "tiles:ab", "tiles:c", "box", "tiles:de"]);
   });

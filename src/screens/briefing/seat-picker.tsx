@@ -12,7 +12,7 @@ import { editSavedDeck } from "../deck/draft";
 import { emptyDeckListFilter, useDeckListView } from "../deck/list";
 import { FoldHeader, FoldSection, useFolds } from "../kit/fold-section";
 import { DeckListBar } from "../deck/list-bar";
-import { deckCountLine, deckReadiness, deckShortLine, notAppliedCards, notAppliedLine } from "../deck/status";
+import { deckCountLine, deckReadiness, deckShortLine, fanMadeLine, notAppliedCards, notAppliedLine } from "../deck/status";
 import type { SavedDeck } from "../deck/store";
 import { DeckCover, DeckRow, heroFace, type HeroFace } from "../art/hero-tile";
 import { HeroRow } from "./hero-row";
@@ -168,7 +168,7 @@ export function SeatPicker({
                   detail: deckCountLine(deck, faces),
                   short: deckShortLine(deck, faces),
                   status: fell.length > 0 && ready.ready ? { ready: false, text: fallenWords(fell.map(nameOf)) } : ready,
-                  note: notAppliedLine(deck, inactive),
+                  note: [fanMadeLine(deck, faces), notAppliedLine(deck, inactive)].filter((part) => part != null).join(" · ") || null,
                   onPress: () => choose(deck.id),
                   selected: picked === deck.id,
                   disabled: !ready.ready,

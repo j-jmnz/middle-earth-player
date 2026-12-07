@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CollectionSet } from "../../catalog/collection";
-import { collectionRows, collectionTally, entryLine, notOwnedNote, packCardCounts, setCardCounts } from "./view";
+import { collectionRows, collectionTally, fanMadeRows, fanMadeTally, entryLine, notOwnedNote, packCardCounts, setCardCounts } from "./view";
 
 const cycle: CollectionSet = { id: "angmar", heading: "Cycles", name: "Angmar Awakened", title: "Angmar Awakened", detail: "Or the Hero Expansion", packs: ["TLR", "WoE"] };
 const campaign: CollectionSet = { id: "aace", heading: "Cycles", name: "Angmar Awakened Campaign Expansion", title: "Angmar Awakened Campaign Expansion", detail: null, packs: ["AACE"] };
@@ -73,5 +73,34 @@ describe("Collection words", () => {
     expect(notOwnedNote(["Elven Light", "Elven Light"])).toBe("1 card is not in your collection: Elven Light.");
     expect(notOwnedNote(["Bow of the Galadhrim", "Elven Light", "A Light in the Dark"])).toBe("3 cards are not in your collection: Bow of the Galadhrim, Elven Light and A Light in the Dark.");
     expect(notOwnedNote(["A", "B", "C", "D", "E", "F", "G"])).toBe("7 cards are not in your collection: A, B, C, D, E and 2 more.");
+  });
+});
+
+describe("The fan-made side", () => {
+  const packs = [
+    { code: "CoE", name: "ALeP - Children of Eorl", publisher: "alep" },
+    { code: "Empty", name: "ALeP - Empty", publisher: "alep" },
+  ];
+  const cards = [
+    { packCode: "CoE", packCodes: ["CoE"], originVersion: "2026-12-06" },
+    { packCode: "CoE", packCodes: [], originVersion: "2026-12-06" },
+  ];
+
+  it("lists a publisher's name, then each of its sets that holds a card, with the release version", () => {
+    const rows = fanMadeRows(packs, cards, () => "A Long-extended Party", (name) => name.replace("ALeP - ", ""));
+    expect(rows.map((row) => row.kind)).toEqual(["heading", "set"]);
+    expect(rows[0]).toMatchObject({ title: "A Long-extended Party" });
+    expect(rows[1]).toMatchObject({ entry: { id: "fan-made-CoE", label: "Children of Eorl", detail: "Version 2026-12-06", cards: 2 } });
+  });
+
+  it("lists nothing when no set holds a card", () => {
+    expect(fanMadeRows(packs, [], () => "x", (name) => name)).toEqual([]);
+  });
+
+  it("words the tally", () => {
+    expect(fanMadeTally(0, 2)).toBe("No fan-made set is on");
+    expect(fanMadeTally(1, 1)).toBe("The fan-made set is on");
+    expect(fanMadeTally(2, 2)).toBe("Every fan-made set is on");
+    expect(fanMadeTally(1, 3)).toBe("1 of 3 sets on");
   });
 });

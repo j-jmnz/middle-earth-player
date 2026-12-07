@@ -107,3 +107,20 @@ describe("deckListLayout", () => {
     expect(deckListLayout(690, "medium", "List").inset).toBe(25);
   });
 });
+
+describe("the source filter", () => {
+  const facts = new Map([
+    ["sam", { name: "Sam", sphereCode: "leadership" }],
+    ["fan", { name: "Fan hero", sphereCode: "spirit", origin: "alep" }],
+  ]);
+  const list = [
+    { id: "o", name: "Official", heroes: ["sam"] },
+    { id: "f", name: "Fan", heroes: ["fan"] },
+    { id: "m", name: "Mixed", heroes: ["sam"], cards: [{ code: "fan", count: 1 }] },
+  ];
+  it("keeps the decks with no fan-made card, or the ones with some", () => {
+    expect(filterDecks(list, { ...emptyDeckListFilter, source: "official" }, facts, ready).map((deck) => deck.id)).toEqual(["o"]);
+    expect(filterDecks(list, { ...emptyDeckListFilter, source: "fan-made" }, facts, ready).map((deck) => deck.id)).toEqual(["f", "m"]);
+    expect(deckListFiltered({ ...emptyDeckListFilter, source: "fan-made" })).toBe(true);
+  });
+});
