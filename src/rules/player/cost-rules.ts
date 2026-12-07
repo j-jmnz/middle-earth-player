@@ -1,4 +1,4 @@
-// Rules: rr.resource-match, rr.resources (data/rules/entries.json).
+// Rules: rr.resource-match, rr.resources, alep.devoted (data/rules/entries.json).
 //
 // The constants and lasting effects that change what a card costs and who may pay for it: "Reduce the cost of the next Silvan
 // ally you play this phase by 1" (ReduceNextCost, a discount on the state), "the first Rohan ally you play each round costs 1
@@ -11,6 +11,7 @@ import { constantInstructions } from "../interpret/constant-records.ts";
 import { holds } from "../interpret/conditions.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { effectsOf } from "../windows/listen.ts";
+import { devotedNeedsNoMatch } from "../families/eorl/devoted.ts";
 import { spendsAsSphere } from "../families/misc/cost.ts";
 import { hostDiscount } from "../families/sidequests/contract.ts";
 import { matchesPick } from "../interpret/pick.ts";
@@ -100,6 +101,8 @@ export function heroPaysFor(state: ScenarioState, heroId: string, cardId: string
   if (rules(state, "IgnoreResourceMatch", cardId, seat, ctx).length > 0) return true;
   // The discount the card would spend says it needs no resource match ("That ally does not require a resource match").
   if (discountFor(state, cardId, seat, ctx)?.noMatch) return true;
+  // Devoted (alep.devoted): the card needs no match while each hero shares a Trait with it.
+  if (devotedNeedsNoMatch(state, seat, cardId, ctx)) return true;
   const sphere = printedOf(ctx.cards, state.cards[cardId]?.code ?? "").sphere;
   // A lasting effect names a sphere: resources of any sphere pay for its cards (A Good Harvest, families/misc/cost.ts).
   if (spendsAsSphere(state, seat, sphere)) return true;
