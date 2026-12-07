@@ -67,7 +67,7 @@ Built: the data, the hand-read rules sheet, errata and FAQ answers, and the ledg
 
 Each is added where the first set that prints it is built, by the recipe the racing mark and Pillage used (schema, parser or ledger field, `printedFromCard`, a family runner, a catalog version).
 
-- Built (Children of Eorl): Devoted, Looter X and Vast (`src/rules/families/eorl/`; `docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary). The Archery X, Guarded and Time 3 forms are official tokens the records value, left to section 7.
+- Built (Children of Eorl): Devoted, Looter X and Vast (`src/rules/families/eorl/`; `docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary). The Archery X, Guarded and Time 3 forms are official tokens the records value.
 - Keywords still to build with their sets: Steeds (Fire on the Eastemnet), Frostbite (The Gap of Rohan).
 - Card types the engine does not know: Cave (The Glittering Caves), Region (The Nine are Abroad), Player Objective (The Shire's Reckoning).
 
@@ -121,6 +121,8 @@ Built (`docs/architecture.md`, Fan-made pictures on the phone and the desktop; `
 ## 7. The sets
 
 Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario through `docs/agents/agent-brief.md` (Scenario procedure), in the roadmap's order: Oaths of the Rohirrim (Children of Eorl, then its six Adventure Packs), the standalone scenarios, then Fell Summer as ALeP releases it. A set's player cards are automated with the set, since every deck-legal card has effect records.
+
+Built: the three scenarios of Children of Eorl (`src/campaign/playable.ts`; their readings are in `docs/scenarios/oaths-of-the-rohirrim/`), with the cycle's close (soak, coverage checks, audit sample). Not built: the six Adventure Packs, the standalone scenarios and Fell Summer.
 
 ## Open for the user
 
