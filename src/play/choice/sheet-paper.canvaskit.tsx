@@ -2,15 +2,16 @@
 // with a right click that reads the card as the phone's long press does (docs/design-system-table.md, Pointer and keys). The rows of the choice tray, of the quest
 // advance screen and of a pile's list are such rows, and their cards are not drawn on the table's canvas, so the table's own right click never reaches them.
 // The rest of the file is the phone's, as it is.
-import type { ComponentProps, MouseEvent, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { View, type ViewProps } from "react-native";
 
 import { Tile as PhoneTile } from "./sheet-paper";
+import { rowContextMenu } from "./web/row-context.ts";
 
 export { SheetCornersContext, SheetFrame, Stats, Why, type SheetCorners } from "./sheet-paper";
 
 // react-native-web hands a View's `onContextMenu` to the element; React Native's types do not name it.
-type WebViewProps = ViewProps & { onContextMenu?: (event: MouseEvent) => void };
+type WebViewProps = ViewProps & { onContextMenu?: (event: { preventDefault: () => void }) => void };
 const WebView = View as unknown as (props: WebViewProps) => ReactNode;
 
 /**
@@ -18,19 +19,8 @@ const WebView = View as unknown as (props: WebViewProps) => ReactNode;
  * the browser's menu. A finger's long press, which Chromium also sends as a right click, is the Pressable's: it stops that event before it gets here.
  */
 export function Tile(props: ComponentProps<typeof PhoneTile>) {
-  const read = props.onLongPress;
   return (
-    <WebView
-      collapsable={false}
-      onContextMenu={
-        read
-          ? (event) => {
-              event.preventDefault();
-              read();
-            }
-          : undefined
-      }
-    >
+    <WebView collapsable={false} onContextMenu={rowContextMenu(props.onLongPress)}>
       <PhoneTile {...props} />
     </WebView>
   );
