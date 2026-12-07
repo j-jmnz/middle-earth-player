@@ -74,17 +74,17 @@ A keyword or type that only a fan-made set prints never changes how an official 
 
 ## 4. Screens
 
-The proposal is drawn as a design canvas the user holds. `designer` owns the tokens for the fan-made mark; `ux` reviews.
+Built, in the web app only: `fanMadeShown()` (`src/screens/data/fan-made.ts`) keeps the phone and the desktop app on official content, with no Source control, until 5.3. `docs/design-system.md` (Fan-made content and each screen's section) says what the player sees; `docs/architecture.md` (Screens, Persistence) says what the code reads and keeps.
 
-- **Scenarios and Campaigns tabs.** A segmented control, Official and Fan-made, above the list. Origin is a second axis beside the groups of `src/catalog/campaign-groups.ts`: the Fan-made side lists each publisher under a panel with its name and one line that says it is not an official product, then that publisher's boxes in the same groups. Campaigns shows the control only when a fan-made campaign exists.
-- **Briefing.** A Fan-made mark, the publisher, the set version and a link to its rules sheet.
-- **Cards tab and the pool.** A Source filter (Official, Fan-made) beside the existing filters, and the mark on a fan-made card.
-- **Card screen.** The mark, the publisher with the set and its version, and a line that its rulings come from the publisher's own errata and FAQ.
-- **Collection.** The same segmented control. Fan-made sets are listed by publisher and start off: the save keeps the fan-made packs switched on, where it keeps the official packs switched off.
-- **Decks.** Filters Official only and With fan-made; a deck with fan-made cards shows how many, and the deck editor lists them under their publisher. History rows carry the mark.
-- **Registries.** The boxes, campaigns and scenarios of `src/screens/data/campaign-data.ts`, `src/effects/index.ts` and `src/catalog/printed-ledger.ts` get their fan-made entries as each set is built.
+- **Scenarios and Campaigns tabs.** An Official and Fan-made control, shown while a fan-made box (Campaigns: a fan-made campaign) exists. The Fan-made side lists each publisher under a panel, then its boxes in the same groups; a box whose scenarios are not playable waits under Coming later.
+- **Briefing.** The mark, the publisher with the set version and a Rules sheet button. The link is the publisher's downloads page (`rulesUrl` in `src/catalog/publishers.ts`), since the sheets are Drive files with no stable address.
+- **Cards tab and the pool.** A Source filter (Official, Fan-made, Both) in the filter sheet and the mark on a fan-made card. The deck builder opens on Both once a set is on, and lists no card of a set that is off. The Encounter cards view stays official only.
+- **Card screen.** The mark, the publisher with the set and version, and the line on rulings.
+- **Collection.** The same control. Fan-made sets are listed by publisher and start off. The save keeps the packs switched on (`fanMadeOn`), where it keeps the official packs switched off; `publishersOn` reads it, so Storage offers and downloads a publisher's pictures only while one of its sets is on.
+- **Decks.** Official only and With fan-made filters, a "fan-made cards" count on a deck, the deck editor's publisher section and the mark on History rows.
+- **Registries.** The campaign registry lists both sides; the effects and ledger registries get their entries as each set is built.
 
-Exit: `pnpm browser shot` of each screen with the Children of Eorl data, both themes; `ux` reports no block.
+Open: the `ux` review of these screens.
 
 ## 5. Storage
 
