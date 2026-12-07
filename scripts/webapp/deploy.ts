@@ -22,8 +22,8 @@ import { filesIn } from "./export-files.ts";
 import { standInFilesIn } from "./stand-in-audio.ts";
 import { BIG_FILES_PATH, bigKey, parseBigFileList } from "../../webapp/big-files.ts";
 import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS } from "./deploy-config.ts";
-import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs } from "./wrangler.ts";
-import { wrangler } from "./wrangler-run.ts";
+import { bucketOf, deployArgs, deployedUrl, putArgs } from "./wrangler.ts";
+import { objectExists, wrangler } from "./wrangler-run.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const WEBAPP = path.join(ROOT, "webapp");
@@ -57,7 +57,7 @@ async function main(log: Log): Promise<void> {
       log.notice(`dry run: would store ${file.path} (${bytes(file.size)}) as ${where}`);
       continue;
     }
-    if (bucket && wrangler(existsArgs(bucket, bigKey(file)), env, "drop").status === 0) {
+    if (bucket && objectExists(bucket, bigKey(file), env)) {
       log.notice(`${file.path} is in ${bucket} already`);
       continue;
     }
@@ -71,7 +71,7 @@ async function main(log: Log): Promise<void> {
   const first = hashes[0];
   if (first !== undefined) {
     log.notice(`the build lists ${hashes.length} fan-made pictures: binding ${FAN_MADE_BUCKETS[target]}`);
-    if (!dryRun && wrangler(existsArgs(FAN_MADE_BUCKETS[target], first), env, "drop").status !== 0) throw new Error(fanMadeMissing(target, first));
+    if (!dryRun && !objectExists(FAN_MADE_BUCKETS[target], first, env)) throw new Error(fanMadeMissing(target, first));
   }
   const config = first === undefined ? undefined : DEPLOY_CONFIG;
   const configPath = path.join(WEBAPP, DEPLOY_CONFIG);

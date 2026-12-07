@@ -11,9 +11,9 @@ import { PICTURE_CACHE_DIR } from "../data/paths.ts";
 import { bytes, runScript, type Log } from "../log.ts";
 import { loadFanMade } from "./fan-made-data.ts";
 import { checkedBody, pushPlan } from "./fan-made-push.ts";
-import { existsArgs, putArgs } from "./wrangler.ts";
+import { putArgs } from "./wrangler.ts";
 import { FAN_MADE_BUCKETS } from "./deploy-config.ts";
-import { wrangler } from "./wrangler-run.ts";
+import { objectExists, wrangler } from "./wrangler-run.ts";
 
 async function main(log: Log): Promise<void> {
   const args = process.argv.slice(2);
@@ -31,7 +31,8 @@ async function main(log: Log): Promise<void> {
     log.notice("no card has an origin and a pinned picture: nothing to store");
     return;
   }
-  const asked = signedIn ? (sha: string) => wrangler(existsArgs(bucket, sha), env, "drop").status === 0 : null;
+  if (signedIn) log.notice(`asking ${bucket} which of ${plan.pictures.length} pictures it holds (one Wrangler call each, before the first is stored)`);
+  const asked = signedIn ? (sha: string) => objectExists(bucket, sha, env) : null;
   const { store, present } = pushPlan(plan.pictures, asked);
   if (dryRun) {
     for (const picture of store) log.notice(`dry run: would store ${picture.key} (${bytes(picture.size)}) as ${bucket}/${picture.sha256}`);
