@@ -4,7 +4,7 @@ import { legalIntents, legalTargets, type PlayerIntent, type ReduceContext, type
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
 import { fillerLoadout, playToEnd, STRONG_HEROES, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
-import { definePrinted } from "../../../src/rules/core/printed.ts";
+import { allyCard } from "../../harness/scene-kit.ts";
 import type { LoadoutSeat } from "../../../src/campaign/loadout.ts";
 import { attackAllTogether, attackEach, passCommitWhile, chooseFirstOrLast, chooseOption, commitAllBut, declineAttack, declineTravel, defendFirst, engageUpTo, policyIntent, travelFewestQuestPoints, undefendedLeastDamaged, type Policy, type Rule } from "../../harness/policy-kit.ts";
 
@@ -17,7 +17,8 @@ export const IRE_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", p
 // "strong": big-number heroes with no allies; "allied": the same heroes with an ally deck, which can win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
 export type IreDecks = "strong" | "allied" | "weak" | "brittle";
 
-// The "allied" decks hold a stand-in ally (cost 0, the strong heroes' numbers, no willpower) 30 times: stage 3B has an attack to defend for each enemy and its shadow cards, and three heroes cannot defend them all and still attack Orc Battalion with 3 characters.
+// The "allied" decks stand in for a whole ally deck: 30 copies of one free ally of 2 attack, 2 defense and 4 hit points (no willpower: the heroes quest). Stage 3B has an attack to defend for each enemy and its shadow cards, and three heroes cannot defend them all
+// and still attack Orc Battalion with 3 characters; the stand-in decks hold no events and no readying, so the allies are what lets the players defend and attack in the same round. Both wins hold with these modest numbers (tried down to 1 attack, 1 defense, 4 hit points, where they are lost).
 // The other decks hold the free event, so the losses stay cheap.
 export const ALLY = "ally1";
 export const ireLoadout = fillerLoadout;
@@ -26,15 +27,14 @@ export function alliedLoadout(seatCount: 1 | 2): LoadoutSeat[] {
   const first = { heroes: STRONG_HEROES.slice(0, 3), deck };
   return seatCount === 1 ? [first] : [first, { heroes: STRONG_HEROES.slice(3, 6), deck }];
 }
-const ALLY_CARD = definePrinted({ code: ALLY, name: "Rohan Rider", type: "ally", sphere: "neutral", cost: 0, willpower: 0, attack: HERO_STATS.strong.attack, defense: HERO_STATS.strong.defense, health: HERO_STATS.strong.health });
+const ALLY_CARD = allyCard(ALLY, 0, { willpower: 0, attack: 2, defense: 2, health: 4 });
 
-// The goldens' world and the start of a game: the seeded game's parts every scenario shares (test/harness/game-kit.ts).
+// The goldens' world: the seeded game's parts every scenario shares (test/harness/game-kit.ts).
 export async function ireWorld(decks: IreDecks = "strong") {
   const world = await game.world(decks);
   world.cards.set(ALLY, ALLY_CARD);
   return world;
 }
-export const ireStart = (seatCount: 1 | 2, seed: number, difficulty: Difficulty, decks: IreDecks = "strong") => game.start(seatCount, seed, difficulty, decks === "allied" ? alliedLoadout(seatCount) : undefined);
 
 export type IrePolicy = {
   // The option a Choose window with these answers takes: the first or the last.
@@ -118,6 +118,5 @@ const game = standaloneGame<IreDecks, IrePolicy>({
 });
 
 export function playGolden(golden: IreGolden, ctx: ReduceContext, options: { trail?: boolean } = {}): IreGame {
-  const policy = { ...DEFAULT_POLICY, ...golden.policy };
-  return playToEnd(ireStart(golden.seatCount, golden.seed, golden.difficulty, golden.decks), ctx, (state, memory) => ireIntent(state, ctx, memory, policy), 2000, options);
+  return game.playGolden(golden, ctx, { trail: options.trail, loadout: golden.decks === "allied" ? alliedLoadout(golden.seatCount) : undefined });
 }
