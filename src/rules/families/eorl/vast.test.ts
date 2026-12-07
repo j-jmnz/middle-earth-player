@@ -108,6 +108,8 @@ function quest(options: Omit<Options, "phase"> & { nearlyFull?: true }, pick?: s
   const points = options.active ? (built.ctx.cards.get(options.active)?.questPoints ?? 0) : 0;
   const made = options.nearlyFull ? { ...built, state: updateCard(built.state, active, { progress: points - 1 }) } : built;
   let current = send(send(opened(made), { type: "Commit", cardIds: heroIds(made.state, heroes) }, made.ctx), { type: "Pass" }, made.ctx);
+  // A Mount objective on a hero that has a Quest Action (Brightmane, 300073:A:4) keeps the action window open: the players pass it too.
+  for (let guard = 0; guard < 3 && current.state.window?.kind === "frameAction"; guard += 1) current = send(current, { type: "Pass" }, made.ctx);
   let offered: string[] | null = null;
   let asked: string[] | null = null;
   for (let guard = 0; guard < 4 && current.state.window?.kind === "choose"; guard += 1) {
