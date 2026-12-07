@@ -1,4 +1,4 @@
-// Rules: rr.travel, alep.loot-piles (data/rules/entries.json).
+// Rules: rr.travel, rr.cost, alep.loot-piles (data/rules/entries.json).
 // "If the players cannot pay the Travel cost, then they cannot travel to that location" (rr.travel) for the two Travel costs of Ambush at Erelas that choose an enemy: Erelas Gates ("Each player must choose an enemy and add the top card of their deck to that enemy's loot pile",
 // 300053:A:1) is unpayable while a player has no enemy in play to choose, Erelas Stables ("Return an enemy engaged with a player to the staging area", 300055:A:1) while no enemy is engaged. The hook reads the Pick of the location's own Travel record.
 import type { Instruction } from "../../../catalog/boundary.ts";
@@ -31,5 +31,7 @@ export function lootTravelUnpayable(state: ScenarioState, instruction: Instructi
   const pick = travelPick(state, locationId, ctx);
   if (!pick) return false;
   const seats = eachPlayer ? livingSeats(state) : [state.firstPlayer];
+  // "An ability's cost cannot be paid if the resolution of its effect does not have the potential to change the game state" (rr.cost): when every deck is empty nothing could be added.
+  if (eachPlayer && seats.every((seat) => (state.seats[seat]?.deck.length ?? 0) === 0)) return true;
   return seats.some((seat) => pickCandidates(state, pick.pick, seat, [], locationId, ctx).length === 0);
 }

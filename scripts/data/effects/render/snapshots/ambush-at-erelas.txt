@@ -29,7 +29,7 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
   300028:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     - if the attack has a defender: when the attack in progress ends:
-      - deal remaining hit points of the defender (its hit points less its damage, at least 0) - 1 damage to the defender
+      - deal remaining hit points of the event's other card (its hit points less its damage, at least 0) - 1 damage to the event's other card
 
 ## 300029 Tired and Hungry
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -171,7 +171,7 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
   300051:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     - when the attack in progress ends:
-      - if the attack that left this effect for its end, or the damage the answered event placed, dealt at least 1 damage: the top 1 card(s) of the acting player's deck (the defending player's, in a Shadow line) goes into the loot pile of the attacking enemy, faceup, in no player's control, still owned by the seat it came from
+      - if the attack that left this effect for its end, or the damage the answered event placed, dealt at least 1 damage: the top 1 card(s) of the acting player's deck (the defending player's, in a Shadow line) goes into the loot pile of this card, faceup, in no player's control, still owned by the seat it came from
 
 ## 300052 Sneaky Thief
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -236,7 +236,7 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
   300055:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     - if the attacking enemy is a non-unique enemy (any player controls): when the attack in progress ends:
-      - return the attacking enemy to the staging area
+      - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
 
 ## 300056 Chaos in the Hills
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -260,8 +260,10 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
 
 300057:A:1 (front): While attached to an enemy, counts as a Condition attachment with the text: "Attached enemy gets +1 Threat and +1 Attack for each attachment in its loot pile."
   300057:constant:1: Constant
+    only if its host is a enemy (any player controls)
     - this card counts as a Condition attachment while it is attached
   300057:constant:2: Constant
+    only if its host is a enemy (any player controls)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - its host: stat threat the number of cards (only the attachment cards) in the loot pile of its host, while this card is in play
     - its host: stat attack the number of cards (only the attachment cards) in the loot pile of its host, while this card is in play
@@ -332,7 +334,7 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
     - the phase in progress ends once this effect has finished (what is left of it is skipped: in the quest phase the characters stay exhausted and uncommitted and the quest is not resolved; in the combat phase no attack is made); its end-of-phase Forced effects resolve as it ends
     - the set-aside card with code 300047 joins the staging area (not revealed)
     - for each player, first player first:
-      - if not (there is a enemy (you control) to choose): the acting player finds one enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+      - if not (there is a enemy (any player controls) engaged with you to choose): the acting player finds one enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
     - shuffle the encounter deck
 
 300087:B:1 (back): Forced: After an enemy enters play, it makes engagement checks.
@@ -355,4 +357,4 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 255 by template, 0 as JSON)
+(rendered pieces: 259 by template, 0 as JSON)

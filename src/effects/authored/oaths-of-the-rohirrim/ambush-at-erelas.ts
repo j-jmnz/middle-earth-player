@@ -39,6 +39,9 @@ const FROM_DISCARD_TO_STAGING = (type: "location" | "enemy"): Instruction[] => [
   { verb: "MoveEncounterCard", card: "picked", to: "staging", when: PICKED_OUT_OF_PLAY(type) },
 ];
 
+// "While attached to an enemy" (Looted Weapons): the host is an enemy.
+const HOST_IS_ENEMY: Condition = { kind: "matches", card: "host", pick: { type: "enemy", control: "any" } };
+
 const SUBJECT_ENEMY: PickSpec = { type: "enemy", control: "any" };
 const THIS_ENEMY: PickSpec = { type: "enemy", control: "any", isSource: true };
 
@@ -71,7 +74,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     cardCode: "300028",
     lines: ["300028:A:2"],
     timing: "shadow",
-    instructions: [{ verb: "AfterAttack", when: { kind: "undefended", is: false }, instructions: [{ verb: "DamageCard", target: "defender", amount: { stat: "hitPoints", of: "defender", remaining: true, plus: -1 } }] }],
+    instructions: [{ verb: "AfterAttack", when: { kind: "undefended", is: false }, instructions: [{ verb: "DamageCard", target: "other", amount: { stat: "hitPoints", of: "other", remaining: true, plus: -1 } }] }],
   },
 
   // 300029 Tired and Hungry. On a hero it counts as a Condition attachment with a Forced effect: after a location is explored, the attached hero exhausts. When Revealed: the first player attaches it to a ready hero without a copy.
@@ -163,7 +166,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
 
   // 300051 Vengeful Bowman. Archery X, X the number of different player card types in its pile (Looter 2 is its printed keyword). Shadow: if the attack deals damage, the top card of the defending player's deck goes to the attacker's pile.
   { id: "300051:constant:1", cardCode: "300051", lines: ["300051:A:1", "300051:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "archeryBonus", amount: { loot: { of: "self", measure: "distinctTypes" } }, until: "whileSourceInPlay", target: "self" }] },
-  { id: "300051:shadow:1", cardCode: "300051", lines: ["300051:A:3"], timing: "shadow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "AddToLootPile", from: "deckTop", to: "attacker", when: { kind: "dealt" } }] }] },
+  { id: "300051:shadow:1", cardCode: "300051", lines: ["300051:A:3"], timing: "shadow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "AddToLootPile", from: "deckTop", to: "self", when: { kind: "dealt" } }] }] },
 
   // 300052 Sneaky Thief. When it would take damage while it holds cards, the damage is cancelled and the pile is discarded to the owners instead.
   {
@@ -207,7 +210,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     cardCode: "300055",
     lines: ["300055:A:2"],
     timing: "shadow",
-    instructions: [{ verb: "AfterAttack", when: { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", nonUnique: true } }, instructions: [{ verb: "ReturnToStaging", target: { kind: "attacker" } }] }],
+    instructions: [{ verb: "AfterAttack", when: { kind: "matches", card: "attacker", pick: { type: "enemy", control: "any", nonUnique: true } }, instructions: [{ verb: "ReturnToStaging", target: { kind: "self" } }] }],
   },
 
   // 300056 Chaos in the Hills. When Revealed: the engaged enemy with the highest engagement cost returns to the staging area; with none returned the card gains surge. Shadow: as Orc of Ered Luin's.
@@ -222,12 +225,13 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
 
   // 300057 Looted Weapons. On an enemy it counts as a Condition attachment: +1 Threat and +1 Attack for each attachment in the enemy's pile. When Revealed: it attaches to the enemy in play with the highest engagement cost (the first player
   // breaks a tie), then each player adds an Item attachment he controls to that enemy's pile, if able; with no enemy it gains surge.
-  { id: "300057:constant:1", cardCode: "300057", lines: ["300057:A:1"], timing: "constant", instructions: [{ verb: "CountsAs", cardType: "attachment", trait: "Condition" }] },
+  { id: "300057:constant:1", cardCode: "300057", lines: ["300057:A:1"], timing: "constant", condition: HOST_IS_ENEMY, instructions: [{ verb: "CountsAs", cardType: "attachment", trait: "Condition" }] },
   {
     id: "300057:constant:2",
     cardCode: "300057",
     lines: ["300057:A:1"],
     timing: "constant",
+    condition: HOST_IS_ENEMY,
     instructions: [
       { verb: "ModifyStat", stat: "threat", amount: { loot: { of: "host", measure: "count", type: "attachment" } }, until: "whileSourceInPlay", target: "host" },
       { verb: "ModifyStat", stat: "attack", amount: { loot: { of: "host", measure: "count", type: "attachment" } }, until: "whileSourceInPlay", target: "host" },
@@ -296,7 +300,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     instructions: [
       { verb: "EndPhase" },
       { verb: "StageSetAside", code: RINGLEADER },
-      EACH_PLAYER([{ verb: "SearchMove", type: "enemy", to: "engaged", when: NO_PICK({ type: "enemy", control: "you" }) }]),
+      EACH_PLAYER([{ verb: "SearchMove", type: "enemy", to: "engaged", when: NO_PICK({ type: "enemy", control: "any", engaged: "you" }) }]),
       { verb: "ShuffleEncounterDeck" },
     ],
   },
