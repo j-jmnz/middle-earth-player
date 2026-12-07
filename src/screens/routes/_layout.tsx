@@ -14,6 +14,7 @@ import { DatabaseBoundary, DatabaseError } from "../data/database-error";
 import { DatabaseProvider } from "../data/databases";
 import { bindTableSettings, readTableSettings } from "../settings/store";
 import { bindCollection } from "../collection/store";
+import { startFanMade } from "../images/fan-made/session";
 import { fanMadePackPublishers } from "../pool/cache";
 import { startImageDownloads } from "../images/queue";
 import { completeStarterInsert, insertStarterDecks } from "../deck/starter-decks";
@@ -83,6 +84,8 @@ async function openApp(cancelled: () => boolean, onOpen: (opened: AppDatabases) 
 function startDownloads(databases: AppDatabases): void {
   try {
     startImageDownloads(databases.user);
+    // Reads the fan-made pictures on the device and makes no request: a download starts only from the Storage page (images/fan-made/session.ts).
+    startFanMade();
   } catch (error: unknown) {
     const reason = error instanceof Error ? error : new Error("Image downloads did not start");
     console.warn(reason.message);

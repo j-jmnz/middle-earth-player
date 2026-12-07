@@ -1,17 +1,19 @@
 // A category's page of Settings on the web and the desktop: the phone's page.tsx (metro.config.js serves this file in its place on the web platform only, and it imports
 // the phone's by its own name), with these additions: at the foot of Appearance, Full screen in the desktop app (web/full-screen-row.tsx) and the Fit the table
 // to the window row (src/ui/web/table-fit.ts, kept in the desktop settings, src/ui/web/key-prefs.ts) on every web client, and a Keyboard section at the foot of Gameplay, unless the web app's main pointer is a finger: Keyboard shortcuts, Key labels and the list of the table's keys (play/chrome/web/shortcut-list.tsx;
-// docs/design-system-table.md, Pointer and keys). The phone has no keys to set (web/page-extras.ts says which category gets which). Storage, which only the web app's build lists, is its own page (web/storage-page.tsx).
+// docs/design-system-table.md, Pointer and keys). The phone has no keys to set (web/page-extras.ts says which category gets which). Storage, which the web app's build lists, is its own page (web/storage-page.tsx), and the desktop app's, once its build lists fan-made pictures, is the phone's (fan-made-storage.tsx).
 import type { ComponentProps } from "react";
 import { View } from "react-native";
 import { useStore } from "zustand";
 
 import { Section } from "../kit/chrome";
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
+import { SCREEN_PLATFORM } from "./platform";
 import { ShortcutList } from "../../play/chrome/web/shortcut-list";
 import { keyPrefs, type KeyPrefs } from "../../ui/web/key-prefs";
 import { SettingSwitch } from "../../ui/setting-switch";
 import { useUiScale } from "../../ui/ui-scale";
+import { webAppBuild } from "../nav/webapp";
 import { CategoryPage as PhoneCategoryPage } from "./page.tsx";
 import { FULL_SCREEN, FullScreenRow } from "./web/full-screen-row";
 import { pageExtra } from "./web/page-extras";
@@ -52,7 +54,8 @@ function FitRow() {
 export function CategoryPage(props: ComponentProps<typeof PhoneCategoryPage>) {
   // A phone or a tablet has no keys to set (SETTINGS_PLATFORM.computer follows the main pointer in the web app), and has the fit row all the same.
   const extra = pageExtra(props.id, SETTINGS_PLATFORM.computer);
-  if (props.id === "storage") return SETTINGS_PLATFORM.storage ? <StoragePage /> : null;
+  // The web app's Storage page is its own; the desktop app's (once its build lists fan-made pictures) is the phone's, which only fan-made pictures need.
+  if (props.id === "storage") return SCREEN_PLATFORM.storage ? webAppBuild() ? <StoragePage /> : <PhoneCategoryPage {...props} /> : null;
   if (extra === null) return <PhoneCategoryPage {...props} />;
   return (
     <View>

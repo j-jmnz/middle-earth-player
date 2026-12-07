@@ -8,7 +8,7 @@ import { View } from "react-native";
 
 import { Label, ListRow } from "../kit/chrome";
 import { categoriesFor, categoryOf, categorySummary, type CategoryId } from "../../play/chrome/settings-catalog";
-import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
+import { SCREEN_PLATFORM } from "./platform";
 import type { TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
 import { fullScreenSearched } from "../../ui/web/full-screen";
@@ -46,12 +46,12 @@ export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings
   };
   return (
     <View testID="app-settings-categories">
-      {categoriesFor(SETTINGS_PLATFORM).map((category) => (
+      {categoriesFor(SCREEN_PLATFORM).map((category) => (
         <ListRow
           key={category.id}
           testID={`app-settings-open-${category.id}`}
           label={category.title}
-          detail={category.id === "about" ? aboutLine : (webLine(category.id) ?? categorySummary(category.id, settings, SETTINGS_PLATFORM))}
+          detail={category.id === "about" ? aboutLine : (webLine(category.id) ?? categorySummary(category.id, settings, SCREEN_PLATFORM))}
           selected={picked === undefined ? undefined : picked === category.id}
           onPress={() => onOpen(category.id)}
         />

@@ -2,12 +2,13 @@
 // is in the pure modules beside it (serve, policy, bounds, identity). Dev mode (`pnpm desktop dev`, MIDDLE_EARTH_PLAYER_DEV=1, never in a packaged app) loads the Metro server instead.
 import path from "node:path";
 
-import { app, BrowserWindow, ipcMain, screen, session, shell, type IpcMainEvent } from "electron";
+import { app, BrowserWindow, ipcMain, net, screen, session, shell, type IpcMainEvent, type IpcMainInvokeEvent } from "electron";
 
 import { registerAppScheme, serveApp } from "./app-protocol.ts";
-import { APP_NAME, APP_URL, CHANNEL_CHANGED, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
+import { createFanMadeStore, type FetchLike } from "./fan-made.ts";
+import { APP_NAME, APP_URL, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
 import { installMenu } from "./menu.ts";
-import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN } from "./policy.ts";
+import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, isSha256 } from "./policy.ts";
 import { loadWindowState, saveWindowState } from "./window-state.ts";
 
 const dev = !app.isPackaged && process.env["MIDDLE_EARTH_PLAYER_DEV"] === "1";
@@ -23,6 +24,10 @@ registerAppScheme();
 const webRoot = app.isPackaged ? path.join(process.resourcesPath, "web") : (process.env["MIDDLE_EARTH_PLAYER_WEB_ROOT"] ?? path.join(__dirname, "..", "web"));
 
 let window: BrowserWindow | null = null;
+
+// The fan-made pictures live in a folder of the profile; the page reads them over app:// and asks for a download through the preload. The request is made here, by Chromium's network stack (so the session's
+// policy sees it too) and only for the address policy.ts permits.
+const fanMade = createFanMadeStore(path.join(app.getPath("userData"), "fan-made"), (url, init) => net.fetch(url, init) as ReturnType<FetchLike>);
 
 function createWindow(): BrowserWindow {
   const userData = app.getPath("userData");
@@ -114,6 +119,20 @@ function wireFullScreen(): void {
   });
 }
 
+// The fan-made pictures: what is held, one picture's download, its removal and the free space. Each answers the app's own page and takes a hash only.
+function fromAppFrame(event: IpcMainInvokeEvent): boolean {
+  return allowNavigation(event.senderFrame?.url ?? "", dev);
+}
+
+function wireFanMade(): void {
+  ipcMain.handle(CHANNEL_FAN_MADE_HELD, (event) => (fromAppFrame(event) ? fanMade.held() : {}));
+  ipcMain.handle(CHANNEL_FAN_MADE_FETCH, (event, sha256: unknown) => (fromAppFrame(event) && typeof sha256 === "string" && isSha256(sha256) ? fanMade.fetch(sha256) : "failed"));
+  ipcMain.handle(CHANNEL_FAN_MADE_REMOVE, async (event, sha256: unknown) => {
+    if (fromAppFrame(event) && typeof sha256 === "string") await fanMade.remove(sha256);
+  });
+  ipcMain.handle(CHANNEL_FAN_MADE_FREE, (event) => (fromAppFrame(event) ? fanMade.free() : null));
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -124,10 +143,11 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on("window-all-closed", () => app.quit());
   void app.whenReady().then(() => {
-    if (!dev) serveApp(webRoot);
+    if (!dev) serveApp(webRoot, fanMade);
     applySessionPolicy();
     wireAccessibility();
     wireFullScreen();
+    wireFanMade();
     installMenu(process.platform, app.getVersion(), () => window);
     window = createWindow();
   });

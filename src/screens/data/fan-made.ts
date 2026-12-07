@@ -1,13 +1,14 @@
 // What the screens say of fan-made content and when they offer it (docs/brief.md, Fan-made content; docs/plans/fan-made-content.md, 4. Screens). Pure, so the words are tested without a screen.
 import { FAN_MADE_PUBLISHERS, isPublisherId } from "../../catalog/publishers";
 import { webAppBuild } from "../nav/webapp";
+import { fanMadeDownloads } from "../images/fan-made/available";
 
 /**
- * Whether the screens offer fan-made content at all. Only the web app does for now: the phone and the desktop keep the Official side only, with none of the Source controls, until they
- * have a download queue for fan-made pictures (docs/plans/fan-made-content.md, 5.3 The phone and the desktop).
+ * Whether the screens offer fan-made content at all: the web app, and the phone and the desktop app once their build lists fan-made pictures to download (images/fan-made/available.ts, docs/architecture.md, Fan-made
+ * pictures on the phone and the desktop). A build with none stays on the Official side, with none of the Source controls.
  */
 export function fanMadeShown(): boolean {
-  return webAppBuild();
+  return webAppBuild() || fanMadeDownloads();
 }
 
 /** Which side of the Scenarios, Campaigns and Collection tabs a list shows (docs/brief.md, Fan-made content). */

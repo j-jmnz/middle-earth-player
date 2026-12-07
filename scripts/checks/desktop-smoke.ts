@@ -99,7 +99,7 @@ async function isolation(session: Session): Promise<string> {
   assert(await page.evaluate(() => crossOriginIsolated), "crossOriginIsolated is false: expo-sqlite's synchronous calls would not work");
   assert(await page.evaluate(() => isSecureContext), "the page is not a secure context (crypto.subtle and OPFS need one)");
   const api = await page.evaluate((name) => Object.keys((window as unknown as Record<string, object>)[name] ?? {}).sort(), DESKTOP_API);
-  assert(api.join() === "accessibilitySupportEnabled,fullScreen,onAccessibilitySupportChanged,onFullScreenChanged,setFullScreen", `the preload exposes ${api.join() || "nothing"}`);
+  assert(api.join() === "accessibilitySupportEnabled,fanMade,fullScreen,onAccessibilitySupportChanged,onFullScreenChanged,setFullScreen", `the preload exposes ${api.join() || "nothing"}`);
   // The bundle defines a `process` of its own (process.env), so the sign of Node is its version and `require`.
   const node = await page.evaluate(() => [typeof require, typeof module, String((globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node)].join());
   assert(node === "undefined,undefined,undefined", `Node is visible to the page (${node})`);

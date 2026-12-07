@@ -75,7 +75,7 @@ A keyword or type that only a fan-made set prints never changes how an official 
 
 ## 4. Screens
 
-Built, in the web app only: `fanMadeShown()` (`src/screens/data/fan-made.ts`) keeps the phone and the desktop app on official content, with no Source control, until 5.3. `docs/design-system.md` (Fan-made content and each screen's section) says what the player sees; `docs/architecture.md` (Screens, Persistence) says what the code reads and keeps.
+Built. `fanMadeShown()` (`src/screens/data/fan-made.ts`) is true in the web app and, in the phone and the desktop app, in a build that lists fan-made pictures to download (5.3); with none, a build stays on official content with no Source control. `docs/design-system.md` (Fan-made content and each screen's section) says what the player sees; `docs/architecture.md` (Screens, Persistence) says what the code reads and keeps.
 
 - **Scenarios and Campaigns tabs.** An Official and Fan-made control, shown while a fan-made box (Campaigns: a fan-made campaign) exists. The Fan-made side lists each publisher under a panel, then its boxes in the same groups; a box whose scenarios are not playable waits under Coming later.
 - **Briefing.** The mark, the publisher with the set version and a Rules sheet button. The link is the publisher's downloads page (`rulesUrl` in `src/catalog/publishers.ts`), since the sheets are Drive files with no stable address.
@@ -110,7 +110,7 @@ Exit: the web app smoke downloads and removes one fixture fan-made group; a buil
 
 ### 5.3 The phone and the desktop
 
-Not built. It runs after the Children of Eorl data. Both apps get a download queue, a Storage page and one permitted request to the site for fan-made pictures; `PRIVACY.md` changes in the same change, and the phone-change note of the phone checks is declared. Until it lands, fan-made content stays off in those two apps.
+Built (`docs/architecture.md`, Fan-made pictures on the phone and the desktop; `docs/design-system.md`, Pictures on this device). Both apps show fan-made content, keep every official picture bundled and download fan-made pictures only: a queue the player starts on a Storage page that lists the Fan-made group by publisher, and one permitted request, `https://ringsplayer.app/fan-made/<sha256>`, which `PRIVACY.md` names. A phone check is not tracked. Open: the first real download waits for the buckets, which hold nothing yet (a 404 reads "The site does not have these pictures yet").
 
 ## 6. Credits and procedure docs
 
