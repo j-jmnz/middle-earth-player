@@ -2,7 +2,7 @@
 // panels' frame, as the table settings do (table-layers.tsx), from a tap on the top bar's phase rail, the table menu's Pauses row, and on the web S and the Pauses button;
 // `stopsPanel` (src/ui/pauses/panel-store.ts) says it is open. It is drawn as the settings are: a title, a Segmented of the four presets (play/phases/stop-presets.ts), a
 // section heading that names the round (not on a short screen), and a row for each phase with its name in a row title's type and its steps in order (play/phases/pause-rows.ts). A step is a round
-// mark with a one-word label: gold with two bars where the table pauses, a hollow ring where it passes, bone with a lock where it always asks (planning and the quest
+// mark with a one-word label: lit silver with two bars where the table pauses (the settings' own highlight, a switch that is on), a hollow ring where it passes, a dim silver with a lock where it always asks (planning and the quest
 // commit). A tap on a step turns its pause on or off and writes the `stops` setting. The row of the phase the game is in is washed, and the step it is at wears a ring.
 // A tap on a phase's name shows that phase's steps in words under it, from the turn reference (play/phases/carousel.ts): the round's reference, read one phase at a time.
 // On a short screen (a phone, which plays in landscape) the frame is wide and the phases flow in lines, so the round shows without scrolling.
@@ -46,6 +46,11 @@ const tapStep = (id: string) => {
   update(stepChange(settings, id));
 };
 
+// The fill of a step that pauses: a switch's lit track.
+function onFill(t: ReturnType<typeof useTableTokens>) {
+  return { backgroundColor: t.accent, backgroundImage: `linear-gradient(180deg, ${t.depth === "light" ? t.primaryTop : t.accentHigh} 0%, ${t.accentDeep} 100%)` };
+}
+
 // Space turns a step as Enter does: a switch on the web presses on Enter only.
 function spaceTaps(event: { nativeEvent: { key: string }; preventDefault: () => void }, id: string): void {
   if (event.nativeEvent.key !== " ") return;
@@ -62,12 +67,13 @@ function Step({ row, step, pauses, now }: { row: PauseRow; step: PauseStep; paus
   const s = useUiScale();
   const ring = useFocusRing();
   const on = step.locked || pauses;
-  const fill = step.locked ? t.bone : pauses ? t.phase : "transparent";
+  // A pause wears the settings' own highlight, the lit silver of a switch that is on (setting-switch.tsx), never the dock's gold; a locked step is the quieter silver line.
+  const fill = step.locked ? { backgroundColor: t.accentLine } : pauses ? onFill(t) : { backgroundColor: "transparent" };
   const mark = (
     <View
-      style={{ width: MARK * s, height: MARK * s, borderRadius: (MARK / 2) * s, alignItems: "center", justifyContent: "center", backgroundColor: fill, borderWidth: on ? 0 : 2 * s, borderColor: t.muted, ...(now ? { boxShadow: selectedRingOf(t, 2) } : {}), ...ring.style }}
+      style={{ width: MARK * s, height: MARK * s, borderRadius: (MARK / 2) * s, alignItems: "center", justifyContent: "center", ...fill, borderWidth: on ? 0 : 2 * s, borderColor: t.muted, ...(now ? { boxShadow: selectedRingOf(t, 2) } : {}), ...ring.style }}
     >
-      {step.locked ? <LockMark color={t.night} /> : pauses ? <PauseMark color={t.onPhase} /> : null}
+      {step.locked ? <LockMark color={t.bone} /> : pauses ? <PauseMark color={t.onAccent} /> : null}
     </View>
   );
   const box = { width: touch(s, 44), height: touch(s, 44), alignItems: "center", justifyContent: "center" } as const;
@@ -96,12 +102,12 @@ function Legend() {
   const s = useUiScale();
   const dot = { width: 18 * s, height: 18 * s, borderRadius: 9 * s, alignItems: "center", justifyContent: "center" } as const;
   const marks = [
-    <View key="pauses" style={{ ...dot, backgroundColor: t.phase }}>
-      <PauseMark color={t.onPhase} small />
+    <View key="pauses" style={{ ...dot, ...onFill(t) }}>
+      <PauseMark color={t.onAccent} small />
     </View>,
     <View key="passes" style={{ ...dot, borderWidth: 2 * s, borderColor: t.muted }} />,
-    <View key="asks" style={{ ...dot, backgroundColor: t.bone }}>
-      <LockMark color={t.night} small />
+    <View key="asks" style={{ ...dot, backgroundColor: t.accentLine }}>
+      <LockMark color={t.bone} small />
     </View>,
   ];
   return (

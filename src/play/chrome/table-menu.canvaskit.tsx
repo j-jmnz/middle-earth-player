@@ -29,7 +29,7 @@ const openPauses = () => {
   stopsPanel.getState().set(true);
 };
 
-// The Pauses button: a glass capsule with the pause mark in gold and a few words. While the table passes steps for the player the words are what it passed since the
+// The Pauses button: a glass capsule with the pause mark in the accent and a few words. While the table passes steps for the player the words are what it passed since the
 // player's last answer and the pause it reaches next ("Passed 3 \u00B7 Next: Shadow"); otherwise they are the preset's name. A screen reader hears "Pauses" first.
 function PausesButton() {
   const t = useTableTokens();
@@ -45,7 +45,7 @@ function PausesButton() {
     <Pressable testID="stops-button" accessibilityRole="button" accessibilityLabel={`Pauses: ${words}`} accessibilityHint="Opens the panel where you choose the steps the table pauses at" accessibilityState={{ expanded: open }} onPress={openPauses}>
       {({ pressed }) => (
         <View className="flex-row items-center" style={{ minHeight: touch(s, 44), paddingHorizontal: 14 * s, gap: 8 * s, borderRadius: 22 * s, ...glassSurface(pressed, t) }}>
-          <PauseMark color={t.phase} />
+          <PauseMark color={t.accent} />
           <Text testID="stops-button-words" className="text-label font-semibold" numberOfLines={1} style={{ color: open ? t.accent : t.bone }}>
             {words}
           </Text>
