@@ -67,6 +67,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "breaking-of-the-fellowship": { calm: "river", combat: "amonhen" },
   "the-uruk-hai": { calm: "rohan", combat: "uruk" },
   "ambush-at-erelas": { calm: "rohan", combat: "uruk" },
+  "the-battle-for-the-beacon": { calm: "rohan", combat: "helmsdeep" },
   "helms-deep": { calm: "rohan", combat: "helmsdeep" },
   "the-road-to-isengard": { calm: "fangorn", combat: "ents" },
   "the-passage-of-the-marshes": { calm: "marshes", combat: "blackgate" },

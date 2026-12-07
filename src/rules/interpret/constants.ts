@@ -1,4 +1,5 @@
 // Rules: rr.constant-ability, rr.modifiers, rr.in-play-and-out-of-play (data/rules/entries.json).
+import { beaconHeld } from "../families/eorl/beacon.ts";
 import { isStatCondition, type Instruction, type ModifierStat, type PickSpec } from "../../catalog/boundary.ts";
 
 import { resolveAmount } from "./amounts.ts";
@@ -190,7 +191,7 @@ export function syncConstants(state: ScenarioState, ctx: ReduceContext): Scenari
 // game as soon as it is met (rr.winning-the-game). It is read once no effect is resolving, so a stage whose When Revealed
 // puts the enemies out is not won before they arrive. An open window closes: the resolution asks next.
 export function constantWin(state: ScenarioState, ctx: ReduceContext): ScenarioState {
-  if (state.stageCleared || state.lost || state.failure || state.stack.length > 0) return state;
+  if (state.stageCleared || state.lost || state.failure || state.stack.length > 0 || beaconHeld(state)) return state;
   if (!ctx.effects.some((effect) => effect.timing === "constant" && effect.instructions.some((instruction) => instruction.verb === "WinGame" || instruction.verb === "LoseGame"))) return state;
   for (const { source, instruction } of constantInstructions(state, ctx)) {
     if (instruction.verb === "WinGame") return { ...state, stageCleared: true, window: null, pendingAttack: null };

@@ -4,6 +4,7 @@
 // `extraActiveLocation` while a card in play says there can be 2 active locations; `mustTravel` while the players must travel if
 // able. A location holds `progressAfterOthers` / `progressNeedsRingBearer` (Doors of Durin), and `progressCap` (Snowdrifts) with the
 // progress it took this round in `progressPlaced`. These are flags the constant records set, so they are read from the state alone.
+import { ceilingRoom } from "../eorl/beacon.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { ruleCause } from "../../core/cause.ts";
 import { destroyCard } from "../../core/keywords.ts";
@@ -70,6 +71,8 @@ export function progressRoom(state: ScenarioState, id: string, cards: Cards): nu
   let room = points == null ? Number.MAX_SAFE_INTEGER : Math.max(0, points - location.progress);
   const cap = heldAmount(state, id, "progressCap");
   if (cap > 0) room = Math.min(room, Math.max(0, cap - heldAmount(state, id, "progressPlaced")));
+  // "Cannot have more than X progress" (300070:A:2): the side quest of The Battle for the Beacon keeps at most X in all (families/eorl/beacon.ts).
+  room = Math.min(room, ceilingRoom(state, id));
   // A cap on all the locations in the staging area together (Deep Ravine, 19042:A:1): the progress placed on any of them this round counts against it.
   const shared = heldAmount(state, id, "progressCapShared");
   if (shared > 0) room = Math.min(room, Math.max(0, shared - heldAmount(state, "table", "progressPlacedShared")));

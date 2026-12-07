@@ -24,9 +24,37 @@ const VERBS = [
   z.strictObject({ verb: z.literal("DamageOrExhaustEach"), amount: z.number().int().positive(), ...when }),
   // 300087:B:1: the enemy the answered event is about, in the staging area, makes engagement checks at once: each player from the first, whose threat reaches its engagement cost engages it (the check of an ambush enemy, dwd.ambush).
   z.strictObject({ verb: z.literal("CheckSubjectEngagement"), ...when }),
+  // The beacon of The Battle for the Beacon (docs/scenarios/oaths-of-the-rohirrim/the-battle-for-the-beacon.md, Beacon). "Deal X damage to Erelas Beacon" (300059:A:1, 300061:A:1 and the cards that print it): damage on the objective Erelas Beacon in play as an encounter card's effect places it; with it out of play nothing happens. It has no printed hit points, so it is never destroyed: its Responses hear `damaged`, and a constant LoseGame reads its damage.
+  z.strictObject({ verb: z.literal("DamageBeacon"), amount: positiveAmountSchema, ...when }),
+  // The double-sided side quest 300070 in play (nothing happens with it out of play). `placeProgress`: "Place progress on Defend the Beacon (bypassing the active location) until it has X progress on it" (300089:A:1): `amount` progress goes on it as one placement, up to what its
+  // `progressCeiling` leaves. `flip`: "Remove all progress from Defend the Beacon and flip it over" (300090:A:1): it shows its other side where it lies, with no progress left, and the flip is announced as FlipCard's is.
+  z.strictObject({ verb: z.literal("BeaconQuest"), action: z.enum(["placeProgress", "flip"]), amount: positiveAmountSchema.optional(), ...when }),
+  // "Choose a random player. Wild Ravager engages that player" (300034:A:1): the source enemy engages a living seat the game's seed chooses, with no engagement check; one engaged with another player moves to that player.
+  z.strictObject({ verb: z.literal("EngageRandomPlayer"), ...when }),
+  // "The next enemy engaged this round cannot take damage until the end of the round and returns to the staging area after it attacks this round" (300037:A:2): the table keeps a mark (`nextEngagedMarked`) until the end of the round; the next engagement, by any means, spends it and gives that enemy `cannotTakeDamage` and `returnsAfterAttack`.
+  z.strictObject({ verb: z.literal("MarkNextEngaged"), ...when }),
+  // "Discard 1 random card from your hand. Then, discard each other copy of that card that is in your hand or under your control" (300033:A:1): after DiscardRandomFromHand with `remember`, every other card with the title of the discarded card in the actor's hand or in play under their control is discarded.
+  z.strictObject({ verb: z.literal("DiscardHeldCopies"), ...when }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
 const TRIGGERS = ["lootResolved"] as const;
 
-export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: [] } as const satisfies CatalogFamily;
+const FLAGS = [
+  // On the table, set by the constants of the side quest 300070 for the side it shows (300070:A:1, 300070:B:1): "the Dunlendings control the beacon" (Reclaim the Beacon) or "the players control the beacon" (Defend the Beacon). Read by `flag` conditions on the cards that name who controls it.
+  "dunlendingsControlBeacon",
+  "playersControlBeacon",
+  // On a card (the side quest): "Cannot have more than X progress" (300070:A:2, 300070:B:2): the amount is X; progress that passes it is not placed (progressRoom, families/south/locations.ts, through eorl/beacon.ts ceilingRoom).
+  "progressCeiling",
+  // On the table until the end of the round: the next enemy engaged takes `cannotTakeDamage` and `returnsAfterAttack` (300037:A:2; eorl/engage.ts).
+  "nextEngagedMarked",
+  // On an enemy until the end of the round: after the attack it makes next, it returns to the staging area (300037:A:2; eorl/engage.ts, heard at `attackResolved`).
+  "returnsAfterAttack",
+  // On the table, while Narrow Stair is in play (300066:A:1) or the active location (300066:A:2): each player may declare 1 attacker, or defend 1 attack, each phase. `attackersDeclared` and `defensesDeclared` are the counts on a seat until the end of the phase (eorl/limits.ts).
+  "oneAttackPerPhase",
+  "oneDefensePerPhase",
+  "attackersDeclared",
+  "defensesDeclared",
+] as const;
+
+export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

@@ -14,6 +14,7 @@ import { pushEffectFrame } from "../../interpret/effect-frames.ts";
 import type { Focus } from "../../interpret/family-manifest.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { queueHeard } from "../defense/listen.ts";
+import { returnAfterAttack, spendEngagedMark } from "./engage.ts";
 
 /** The cards in the loot pile of an enemy or objective, the first placed first. An enemy or objective with none still has a loot pile. */
 export function lootPile(state: ScenarioState, hostId: string): string[] {
@@ -28,7 +29,9 @@ export function looterOf(state: ScenarioState, id: string, ctx: ReduceContext): 
 }
 
 /** The engagement the event announces, when the enemy that engaged the player has the looter keyword: the keyword resolves in a frame pushed under the Responses to the engagement, as Boarding does (families/sea/boarding.ts). Any other event changes nothing. */
-export function looterEngaged(state: ScenarioState, event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+export function looterEngaged(heard: ScenarioState, event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  // The two enemy marks of The Battle for the Beacon ride the same two events: an engagement spends the mark of Surprise Attack, the end of an attack returns the enemy it marked (engage.ts); each stops at its first flag check.
+  const state = event.trigger === "attackResolved" ? returnAfterAttack(heard, event, steps) : spendEngagedMark(heard, event);
   if (event.trigger !== "engaged" || event.seat == null || event.subject == null) return state;
   const enemy = state.cards[event.subject];
   if (!enemy || enemy.zone !== "engaged" || looterOf(state, enemy.id, ctx) == null) return state;
