@@ -1,8 +1,8 @@
 // Rules: rr.framework-steps, rr.action-windows, rr.attack-resolution-chart (data/rules/entries.json; data/rules/steps.json).
 //
-// The panel a tap on the phase rail opens (phase-carousel.tsx): the round's seven phases in order, each with its steps from the
-// turn reference (reference.ts: the rule titles from data/rules and what the player decides), the step the engine is in, and the
-// action windows the player can stop at. Pure and read-only: every word comes from `turnReference`, `STEP_WORDS` and the
+// The round in words for the Pauses panel (play/chrome/pauses-panel.tsx), which a tap on the phase rail opens: the round's seven phases in order, each with its
+// steps from the turn reference (reference.ts: the rule titles from data/rules and what the player decides), the step the engine is in, and the
+// action windows the player can pause at. Pure and read-only: every word comes from `turnReference`, `STEP_WORDS` and the
 // window points through it, none is written here, and nothing here sends an intent.
 import { questStatNow, type QuestStat } from "./quest-stat.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
@@ -122,14 +122,5 @@ function stopAhead(game: ScenarioState, steps: readonly CarouselStep[] | undefin
   return from >= 0 && flat.slice(from).some((window) => stops.includes(window.id));
 }
 
-/** The Stops setting in words (the screen reader's hint on the master switch). */
-export const STOPS_TEXT = "Pass the steps that are not pauses, unless a card usable there is new. Planning, the commit, Responses and every choice still ask.";
 /** The words for the accent S: a stop of the player's lies ahead in this phase. */
 export const STOP_AHEAD_WORDS = "A pause is ahead";
-
-/** The phase the panel opens on: the current phase; the first before Resource, the last after Refresh. */
-export function startIndex(carousel: Carousel): number {
-  const at = carousel.phases.findIndex((phase) => phase.state === "current");
-  if (at >= 0) return at;
-  return carousel.phases[0]?.state === "past" ? carousel.phases.length - 1 : 0;
-}

@@ -1,12 +1,11 @@
 // The layers over the table that read or answer (phase 21): the one reading panel (a discard pile, the set-aside cards, the log, the threat panel, the staging threat's cards, the
-// table settings; reading-panels.tsx) and the phase carousel, with the hit layers that close them on a tap outside, and the hit
+// table settings, the Pauses panel; reading-panels.tsx), with the hit layers that close them on a tap outside, and the hit
 // layers that fold the choice's rows (choice/tray.tsx), which stand in the dock. The table view hands them the numbers; they send no intent. One reading layer at a time (reading.ts):
 // a new one replaces the last.
 //   - The choice folds on a tap on the canvas (use-table-choice.ts, onTap), on the top bar except its menu button and its dials, or on the empty
 //     part of the command column above the dock. That tap is swallowed.
-//   - A reading panel and the carousel have a scrim from the top bar's foot down: a tap anywhere else closes it and does nothing
+//   - A reading panel has a scrim from the top bar's foot down: a tap anywhere else closes it and does nothing
 //     more. The top bar stays live, so a dial or the rail replaces the layer.
-//   - The carousel hangs over the canvas only, and the choice stays in the command column; neither covers the dock's armed line or buttons.
 //   - While the combat spotlight plays, its scrim (spotlight/scrim.tsx) is over the top bar and the dock, above all of these.
 //   - The peek banner (peek-banner.tsx) is the lowest of them, over the canvas only: the scrims and panels sit above it, and the spotlight's
 //     scrim (the bar and the dock column) never covers it.
@@ -14,14 +13,12 @@ import { useEffect, useEffectEvent, useMemo } from "react";
 import { Pressable } from "react-native";
 import { useStore } from "zustand";
 
-import type { Carousel } from "../phases/carousel.ts";
 import { grappleDetail } from "../words/scenarios/grapple.ts";
 import { threatRows, threatVerdict } from "../store/foresight.ts";
 import { logLines, type LogNames } from "../store/log.ts";
 import { useDialsEdge } from "./bar-edge.ts";
 import { PEEK_TOP, PeekBanner } from "../readouts/peek-banner.tsx";
-import { carouselHeight } from "../phases/carousel-size.ts";
-import { PhaseCarousel } from "../phases/phase-carousel.tsx";
+import { PAUSES_SHORT } from "../phases/pause-rows.ts";
 import { PhaseSweep } from "../phases/phase-sweep.tsx";
 import type { Reading } from "./reading.ts";
 import { copiesLabel, copiesSaid, facedownWords, keptWords, kindWords, SET_ASIDE_TITLE, setAsideHead, setAsideWords, threatSourceSaid, threatSourceWords, victorySaid, victoryWords } from "../words/list.ts";
@@ -32,6 +29,7 @@ import { seatDialLimit } from "../readouts/threat-level.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 import { heldDials } from "../readouts/widgets.ts";
 import { DialPanel, LogPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
+import { PAUSES_FLOW_MAX, PausesPanel } from "./pauses-panel.tsx";
 import { SettingsPanel } from "./settings-panel.tsx";
 import { IslandPanel } from "../dream-chaser/island-panel.tsx";
 import { WAITING, islandFit, islandPanelWidth, islandReadout, standingWords } from "../dream-chaser/island-table.ts";
@@ -192,7 +190,6 @@ export function TableLayers({
   choice,
   reading,
   onReading,
-  carousel,
   logNames,
   screen,
   insets,
@@ -213,8 +210,6 @@ export function TableLayers({
   choice: TableChoice;
   reading: Reading | null;
   onReading: (next: Reading | null) => void;
-  // The strip's data, built by the screen only while the carousel is open (carousel.ts); null otherwise. It is held here while the strip leaves.
-  carousel: Carousel | null;
   logNames: LogNames;
   screen: { width: number; height: number };
   insets: { left: number; right: number; bottom: number };
@@ -233,7 +228,7 @@ export function TableLayers({
   // The UI scale (ui-scale.ts): the layers' sizes below are Medium's times it.
   const s = useUiScale();
   const menuZone = touch(s, MENU_BUTTON) + BAR_PAD * s;
-  // The settings panel and the strip's Stops switches read the settings themselves; no state of the game renders this view (the panels that
+  // The settings panel reads the settings itself; no state of the game renders this view (the panels that
   // read the game below subscribe to it on their own, and only while they are open).
   const settings = useStore(tableSettings, (state) => state.settings);
   // The tray stays open for a reader and for the list table (Show the table as a list): neither has a canvas to fold it onto.
@@ -244,7 +239,7 @@ export function TableLayers({
   const dialsEdge = useDialsEdge();
   const seat = peek.shown;
   const close = () => onReading(null);
-  // A spotlight plays over the table, so a reading layer (the carousel, a panel) closes as one begins instead of hiding it.
+  // A spotlight plays over the table, so a reading layer closes as one begins instead of hiding it.
   const spotlit = useSpotlightHold(store);
   const closeReading = useEffectEvent(() => onReading(null));
   useEffect(() => {
@@ -254,22 +249,24 @@ export function TableLayers({
   const canvas = screen.width - insets.left - insets.right - commandWidth;
   const box = trayBox({ commandWidth, insetRight: insets.right, screenHeight: screen.height, barBottom, anchorTop: anchor }, s);
   const trayShown = choice.panelOpen;
-  // The panel layer (everything but the carousel).
-  const panel = reading && reading.kind !== "carousel" ? reading : null;
+  const panel = reading;
   const held = useHeld(panel);
   const settingsOpen = held?.kind === "settings";
+  const pausesOpen = held?.kind === "pauses";
+  // On a short screen (a phone in landscape) the Pauses panel is wide, so the round's phases flow in lines and none scrolls away (pauses-panel.tsx).
+  const pausesFlow = screen.height < PAUSES_SHORT;
   // A pile's list (a discard pile, the victory display) and the set-aside cards' list stand on the banner's plain fill (user request, 2026-11-08); the settings panel and the
   // other card lists (a row's, the staging threat's) on night; the log, the threat panel and the Island Map on paper.
-  const night = settingsOpen || held?.kind === "row" || held?.kind === "stagingThreat";
+  const night = settingsOpen || pausesOpen || held?.kind === "row" || held?.kind === "stagingThreat";
   const surface = held?.kind === "pile" || held?.kind === "setAside" ? "notice" : night ? "night" : "paper";
-  // The settings panel is wider than the other panels, so its three-word switches fit (settings-panel-width.ts).
-  const width = settingsOpen ? settingsPanelWidth(canvas, s, screen.width - insets.left - insets.right - 2 * EDGE * s) : Math.max(READING_MIN * s, box.width);
+  // The settings panel is wider than the other panels, so its three-word switches fit (settings-panel-width.ts); the Pauses panel is as wide, or wider on a short screen.
+  const widest = screen.width - insets.left - insets.right - 2 * EDGE * s;
+  const wideWidth = pausesOpen && pausesFlow ? Math.min(widest, PAUSES_FLOW_MAX * s) : settingsPanelWidth(canvas, s, widest);
+  const width = settingsOpen || pausesOpen ? wideWidth : Math.max(READING_MIN * s, box.width);
   const foot = Math.max(insets.bottom, EDGE * s);
   // The Island Map's panel is wider than the reading frame, so its words stand beside the grid (island-table.ts); the "Choice waiting" line under it takes its room from the height.
   const shown = held?.kind === "island" ? islandPanelWidth(width, screen.width - insets.left - insets.right - 2 * EDGE * s, s) : width;
   const room = screen.height - barBottom - foot - EDGE * s;
-  const open = reading?.kind === "carousel";
-  const strip = useHeld(carousel);
   return (
     <>
       {peek.words ? <PeekBanner words={peek.words} top={barBottom + PEEK_TOP * s} left={insets.left} width={canvas} onBack={peek.back} /> : null}
@@ -319,6 +316,7 @@ export function TableLayers({
             onClose={close}
           />
         ) : null}
+        {held?.kind === "pauses" ? <PausesPanel store={store} ctx={ctx} flow={pausesFlow} onClose={close} /> : null}
         {/* A choice is still open under the panel: say so, and the dock's armed button is untouched by closing it. */}
         {trayShown && panel ? (
           <Text testID="choice-waiting" className={`pt-1 text-center text-label ${surface === "paper" ? "text-inkMuted" : "text-muted"}`}>
@@ -326,18 +324,6 @@ export function TableLayers({
           </Text>
         ) : null}
       </TrayFrame>
-      {/* The strip hangs over the canvas only; the tray stays in the command column. */}
-      <PhaseCarousel
-        open={open}
-        carousel={strip}
-        settings={settings}
-        top={barBottom}
-        left={insets.left}
-        width={canvas}
-        height={carouselHeight({ screenHeight: screen.height, barBottom, insetBottom: insets.bottom }, s)}
-        onChange={(change) => tableSettings.getState().update(change)}
-        onClose={close}
-      />
       {/* The combat spotlight dims the bar and the dock while it plays; a tap on it skips and reaches nothing under it. */}
       <SpotlightScrim store={store} insets={insets} barBottom={barBottom} commandWidth={commandWidth} />
     </>

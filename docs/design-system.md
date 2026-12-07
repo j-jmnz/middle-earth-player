@@ -98,7 +98,7 @@ The table's copy of the tokens (`tokens.ts`) carries keys that are not colours o
 | `slateSurface()` | bone at 8%; pressed, darkened | ink at 8%; pressed, darkened | The secondary button |
 | `glassSurface()` | dusk at 62%; pressed, darkened | raisedTop at 70%; pressed, darkened | The round glass button and the glass capsule (History, Manage, Import, Collection) |
 | `textSurface()` | transparent; pressed, a capsule of shade at 22% | same | A text button |
-| `floatingSurface()` | raisedTop at 98% to dusk at 98% (panel's depth) | raisedTop at 98% to raised at 98% | A container that floats over the dock's words and so hides them: the dock's popovers, the night reading panel, the carousel |
+| `floatingSurface()` | raisedTop at 98% to dusk at 98% (panel's depth) | raisedTop at 98% to raised at 98% | A container that floats over the dock's words and so hides them: the dock's popovers, the night reading panel |
 | `noticeSurface(alpha)` | night at `alpha`, no gradient or lit edge, a soft drop shadow | raisedTop at `alpha` | The table's last-move line (90%), and at 98% the table menu and a pile's list (user request, 2026-11-08) |
 | `selectedRingOf()` | `0 0 0 2px` accentHigh and a silver glow | `0 0 0 2px` accent and a soft green glow | What is selected: a cover, a cell, a tile |
 | `selectedWash()` | glow at 16% fading to 5% across | accent at the same | The selected row, with a 3 pt accentHigh bar at its leading edge |
@@ -135,7 +135,7 @@ Tailwind's 4-point steps. Phone gutters 14 for panels and lists inside the 24 pt
 | --- | --- | --- |
 | capsule (half the height) | `rounded-control`; a `Segmented` track and thumb and a toggle chip compute it in their style instead, since Android drew a class radius square when the fill changed on a pick | Every control: buttons, chips, toggles, segmented tracks and thumbs, fields, steppers, badges, switches, dials, portraits, the round glass button |
 | 12 | `rounded-item` | An item in a container: list rows, radio tiles, stat tiles, covers, poster and book tiles |
-| 20 | `rounded-container` | A floating container: the popover, phase carousel, reading panels, toast, banners, the quest-advance overlay, a panel |
+| 20 | `rounded-container` | A floating container: the popover, reading panels, toast, banners, the quest-advance overlay, a panel |
 | 24 | `rounded-sheet`, `rounded-t-sheet` | The top of a parchment sheet |
 | `cardCorner` | by hand | A card picture (below) |
 

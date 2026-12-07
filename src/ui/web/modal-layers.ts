@@ -1,15 +1,15 @@
 // A modal layer on the web and the desktop (web build only, started by splash-glow.canvaskit.tsx). The table's full-screen layers (the card preview, the quest-advance
-// screen, the phase list) mark themselves `accessibilityViewIsModal`, which the phone's screen readers honour and react-native-web drops, so a keyboard could tab through
+// screen) mark themselves `accessibilityViewIsModal`, which the phone's screen readers honour and react-native-web drops, so a keyboard could tab through
 // the table's controls behind the scrim and press Pass unseen. While one is open this makes everything outside it `inert` (no focus, no click, no tab stop; the table's own
 // root stays reachable by the key relay, which dispatches events rather than focusing), moves focus to the layer's title or first control, and gives focus back to what
-// had it when the layer closes. A layer's own scrim, drawn beside it (the phase list's), stays live so a click on it still closes the layer. A layer hidden under a
+// had it when the layer closes. A layer's own scrim, drawn beside it, stays live so a click on it still closes the layer. A layer hidden under a
 // pushed screen (the preview left open under a card's details) is not on top: the web stack keeps it mounted with `display: none`, and the pushed screen must take
 // clicks. Nothing of this reaches the phone: it only looks for the testIDs react-native-web renders as `data-testid`.
 import { shown } from "./shown.ts";
 
 // The card preview's keyword bubble is a layer inside the preview: while it is open the preview's own controls are inert too (a Tab stays in the bubble), and when it
 // closes focus goes back to the chip that opened it.
-const LAYERS = ['[data-testid="card-preview"]', '[data-testid="card-preview-keyword-bubble"]', '[data-testid="quest-advance"]', '[data-testid="phase-carousel"]'].join(", ");
+const LAYERS = ['[data-testid="card-preview"]', '[data-testid="card-preview-keyword-bubble"]', '[data-testid="quest-advance"]'].join(", ");
 const SKIPPED = new Set(["SCRIPT", "STYLE", "LINK"]);
 const SCRIM = /-scrim$/;
 

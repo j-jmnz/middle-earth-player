@@ -95,8 +95,6 @@ export const MOTION = {
   trayLeave: tween(180, "inCubic"),
   menuEnter: tween(200, "outCubic"),
   menuLeave: tween(150, "inCubic"),
-  carouselEnter: tween(240, "outCubic"),
-  carouselLeave: tween(180, "inCubic"),
   railFlashIn: tween(60, null),
   railFlashOut: tween(240, null),
   railFlash: tween(300, null),

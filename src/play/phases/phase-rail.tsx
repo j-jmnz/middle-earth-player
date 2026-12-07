@@ -1,8 +1,8 @@
 // The phase rail in the top bar's middle (docs/design-system-table.md; phase 20): the phase in Marcellus SC over the round's seven
-// phases as ticks, with the previous and next phase inline at the phase's sides when there is room. A tap opens the phase carousel
-// (phase-carousel.tsx), which names the round; the rail itself sends no intent. A phase change brightens the phase's glow
+// phases as ticks, with the previous and next phase inline at the phase's sides when there is room. A tap opens the Pauses panel
+// (play/chrome/pauses-panel.tsx), which names the round; the rail itself sends no intent. A phase change brightens the phase's glow
 // (MOTION.railFlash), which snaps under reduced motion and never gates a rule. The neighbor names do not move: they change in place.
-// The round and the step are not drawn: the rail's screen reader label names them, and the carousel names the round (user request, 2026-10-31).
+// The round and the step are not drawn: the rail's screen reader label names them, and the Pauses panel names the round (user request, 2026-10-31).
 import { useEffect, useRef } from "react";
 import { Platform, Pressable, View } from "react-native";
 import Animated, { LayoutAnimationConfig, useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
@@ -41,7 +41,7 @@ function Neighbor({ side, name, s }: { side: "previous" | "next"; name: string; 
  * The rail (docs/design-system-table.md): the phase in Marcellus SC, tracked wide with a silver glow; under it the round's seven
  * phases as ticks, the past ones dim green, the current one lit and glowing, the ones to come dark. Setup and the mulligan have no
  * phase, so the step stands in its place. `wide` puts the previous and next phase inline at the phase's sides. `stopAhead` puts an
- * accent S after the phase. No pill and no edge: a tap anywhere on it calls `onPress` (the carousel opens or closes), and a phase change flashes the phase's glow.
+ * accent S after the phase. No pill and no edge: a tap anywhere on it calls `onPress` (the Pauses panel opens or closes), and a phase change flashes the phase's glow.
  */
 export function PhaseRail({
   rail,
@@ -85,7 +85,7 @@ export function PhaseRail({
       accessible
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={label}
-      accessibilityHint={onPress ? "Shows the round's phases" : undefined}
+      accessibilityHint={onPress ? "Opens Pauses: the round's phases and where the table pauses" : undefined}
       accessibilityState={{ expanded: open }}
       disabled={!onPress}
       onPress={onPress}

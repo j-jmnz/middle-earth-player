@@ -1,11 +1,10 @@
 // The table menu with the update offer (docs/design-system-table.md, Table menu): the table shows no update ribbon, so the version on offer heads the
 // menu's rows (src/play/chrome/table-menu-items.ts), and its row opens the release page here, where src/screens may open a link. Every other row goes to
 // the table's own handler, which never sees "update". Copy game state is handled here too (copy-state.ts), and its row is left out while Bug report tools is off
-// (docs/design-system.md, Settings). The Pauses row is handled here as well: it opens the Pauses panel, which is drawn here (src/play/chrome/pauses-panel.tsx; docs/design-system-table.md, Pauses and Always use). The number on the Set aside row is read here too (src/play/store/set-aside.ts): a number, so a state that sets nothing aside renders neither the menu nor the table.
+// (docs/design-system.md, Settings). The Pauses row is handled here as well: it asks for the Pauses panel (src/ui/pauses/panel-store.ts), which the table opens in its reading layer (use-pauses-bridge.ts; docs/design-system-table.md, Pauses and Always use). The number on the Set aside row is read here too (src/play/store/set-aside.ts): a number, so a state that sets nothing aside renders neither the menu nor the table.
 import type { ComponentProps } from "react";
 import { useStore } from "zustand";
 
-import { PausesPanel } from "../../play/chrome/pauses-panel";
 import { TableMenu } from "../../play/chrome/table-menu";
 import type { MenuItemId } from "../../play/chrome/table-menu-items";
 import { setAsideCount } from "../../play/store/set-aside";
@@ -49,9 +48,6 @@ export function UpdateTableMenu({ onSelect, state, ctx, without, ...props }: Pro
     if (update) openReleasePage(update);
   };
   return (
-    <>
-      <PausesPanel store={state.store} />
-      <TableMenu {...props} without={hidden} update={update} setAside={setAside} onSelect={select} />
-    </>
+    <TableMenu {...props} without={hidden} update={update} setAside={setAside} onSelect={select} />
   );
 }

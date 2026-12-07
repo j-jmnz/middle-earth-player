@@ -225,14 +225,14 @@ describe("where the tray sits", () => {
 describe("the reading layer", () => {
   const log: Reading = { kind: "log" };
   it("replaces the last one, whatever it was", () => {
-    expect(openReading({ kind: "threat", seat: 0 }, { kind: "carousel" })).toEqual({ kind: "carousel" });
-    expect(openReading({ kind: "carousel" }, log)).toEqual(log);
+    expect(openReading({ kind: "threat", seat: 0 }, { kind: "pauses" })).toEqual({ kind: "pauses" });
+    expect(openReading({ kind: "pauses" }, log)).toEqual(log);
     expect(openReading(log, { kind: "pile", pile: "discard" })).toEqual({ kind: "pile", pile: "discard" });
     expect(openReading(null, { kind: "settings" })).toEqual({ kind: "settings" });
   });
 
-  it("closes the carousel on a second tap of the rail", () => {
-    expect(openReading({ kind: "carousel" }, { kind: "carousel" })).toBeNull();
+  it("closes the Pauses panel on a second tap of the rail", () => {
+    expect(openReading({ kind: "pauses" }, { kind: "pauses" })).toBeNull();
   });
 });
 
