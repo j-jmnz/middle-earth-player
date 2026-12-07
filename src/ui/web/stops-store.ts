@@ -1,5 +1,5 @@
 // The Pauses layers over the table on the web and the desktop (play/chrome/pauses-panel.tsx and web/stops-ask.tsx draw them; play/canvas/table-keys.ts keeps every
-// other key from the table while one is open; docs/design-system-table.md, Pauses and Always use): whether the panel is open (the flag every platform shares), whether the first-game question is,
+// other key from the table while the question is open; docs/design-system-table.md, Pauses and Always use): whether the panel is open (the flag every platform shares), whether the first-game question is,
 // and whether the quest advance screen is up (screens/table/use-table-back.canvaskit.ts tells it, null before the table has), which the question waits for.
 import { createStore } from "zustand/vanilla";
 
@@ -16,9 +16,9 @@ export function closeStopsAsk(): void {
   if (!keyPrefs.getState().prefs.stopsAsked) keyPrefs.getState().update({ stopsAsked: true });
 }
 
-/** Whether a Pauses layer is over the table. */
-export function stopsLayerOpen(): boolean {
-  return stopsPanel.getState().open || stopsAsk.getState().open;
+/** Whether the first-game question is over the table: it takes the keys (play/canvas/table-keys.ts). The Pauses panel is a reading panel and has the table's ordinary keys. */
+export function stopsAskOpen(): boolean {
+  return stopsAsk.getState().open;
 }
 
 /** Calls `fn` each time a Pauses layer opens over the table; returns its removal. The Alt look ends on it (play/canvas/table-canvas.tsx): an open cover shows no look. */

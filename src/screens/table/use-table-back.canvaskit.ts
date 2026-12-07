@@ -11,7 +11,7 @@ import type { KeyInput } from "../../ui/key-shortcuts";
 import { webAlert } from "../../ui/web/alert";
 import { keyPrefs } from "../../ui/web/key-prefs";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store";
-import { stopsLayerOpen, stopsPanel, tableAdvance } from "../../ui/web/stops-store";
+import { stopsAskOpen, stopsPanel, tableAdvance } from "../../ui/web/stops-store";
 import { tableKey } from "../../ui/web/table-shortcuts";
 import { playLayers } from "../../play/chrome/back-steps";
 import { coverDocks, pressDock } from "../../play/choice/dock/web/dock-slots";
@@ -42,7 +42,8 @@ function onKey(a: TableBackArgs, event: { nativeEvent: KeyInput }, phone: (event
   if (key?.kind === "confirm") endConfirm();
   const route = routeKey(key, {
     relayed: relayed(event.nativeEvent),
-    sheetOpen: shortcutSheet.getState().open || stopsLayerOpen(),
+    sheetOpen: shortcutSheet.getState().open || stopsAskOpen(),
+    pausesOpen: stopsPanel.getState().open,
     revealWaits: revealWaitStore.getState().next != null,
     ...momentOf(a),
   });
@@ -50,7 +51,7 @@ function onKey(a: TableBackArgs, event: { nativeEvent: KeyInput }, phone: (event
   if (route.kind === "phone") phone(event);
   else if (route.kind === "back") phone({ nativeEvent: { key: "Escape" } });
   else if (route.kind === "help") shortcutSheet.getState().set(true);
-  else if (route.kind === "stops") stopsPanel.getState().set(true);
+  else if (route.kind === "stops") stopsPanel.getState().set(!stopsPanel.getState().open);
   else if (route.kind === "progress") a.advance.close();
   else if (route.kind === "reveal") revealWaitStore.getState().next?.();
   else if (route.kind === "hand") runHand(route.act);

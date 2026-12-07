@@ -10,15 +10,15 @@
 // a click leaves the focus on the button it pressed, and without this the next Space would press that button again (the page's own Space would scroll it, too). A
 // control the keyboard moved to keeps Space and Enter for itself. Which input moved the focus last is tracked here (a press of the pointer, or Tab),
 // since Chrome counts any key press as keyboard focus (`:focus-visible`), the Space itself included. While the shortcut list is open (shortcut-sheet.tsx) Escape, ? and
-// Space close it, Tab and Enter work its controls, and no other key reaches the table. While the Pauses panel is open (chrome/pauses-panel.tsx) Escape and S close it and Tab, Enter and
-// Space work its switches and the arrows its presets; the first-game question (stops-ask.tsx) closes on Escape, keeps Tab, and lets Enter and Space through only on one of its own controls; no other key reaches the table
-// (so no arrow reaches the hand or a preview under a Stops layer). Escape, Undo and the arrows Up and Down, which close a card preview as Escape does, are not taken outside those layers:
+// Space close it, Tab and Enter work its controls, and no other key reaches the table. The Pauses panel (chrome/pauses-panel.tsx) is a reading panel: S opens and closes it, Escape closes it as it closes any panel, and its controls take Tab, Enter and Space;
+// the first-game question (stops-ask.tsx) closes on Escape, keeps Tab, and lets Enter and Space through only on one of its own controls; no other key reaches the table
+// (so no arrow reaches the hand or a preview under the question). Escape, Undo and the arrows Up and Down, which close a card preview as Escape does, are not taken outside those layers:
 // the root runs them, and `relays` sends one pressed outside the root to it as the same key. A bare Alt is taken too, for the desktop's menu bar (`altTaken`).
 import { bareAlt, tableKey, type TableKey } from "../../ui/web/table-shortcuts.ts";
 import type { KeyInput } from "../../ui/key-shortcuts.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
-import { closeStopsAsk, stopsLayerOpen, stopsPanel } from "../../ui/web/stops-store.ts";
+import { closeStopsAsk, stopsAskOpen } from "../../ui/web/stops-store.ts";
 import { shown } from "../../ui/web/shown.ts";
 import { endConfirm, handState } from "./web/hand-keys.ts";
 
@@ -115,22 +115,9 @@ export function sheetKeeps(event: KeyInput): boolean {
   return event.key === "Tab" || event.key === "Enter";
 }
 
-/** Whether a key closes the open Stops layer: Escape, and S for the panel (the question closes on Escape alone). */
-export function closesStops(event: KeyInput, panel: boolean): boolean {
-  if (event.repeat === true) return false;
-  if (event.key === "Escape") return true;
-  const plain = event.ctrlKey !== true && event.metaKey !== true && event.altKey !== true && event.shiftKey !== true;
-  return panel && plain && (event.key === "s" || event.key === "S");
-}
-
-const RADIO_KEYS: ReadonlySet<string> = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"]);
-
-/**
- * Whether a key is the open Pauses panel's own: Tab moves between its controls, Enter and Space press the focused one, and the arrows, Home and End move
- * the preset group's choice. Every other key is stopped.
- */
-export function stopsKeeps(event: KeyInput): boolean {
-  return event.key === "Tab" || event.key === "Enter" || event.key === " " || RADIO_KEYS.has(event.key);
+/** Whether a key closes the open first-game question: Escape. */
+export function closesAsk(event: KeyInput): boolean {
+  return event.repeat !== true && event.key === "Escape";
 }
 
 // The first-game question's sheet: its controls are the only ones Enter and Space reach.
@@ -170,7 +157,7 @@ export function relayKeys(): () => void {
     endConfirm();
   };
   const listener = (event: KeyboardEvent) => {
-    if (shortcutSheet.getState().open || stopsLayerOpen()) return;
+    if (shortcutSheet.getState().open || stopsAskOpen()) return;
     const root = shownRoot();
     if (root && relays(event, root, shortcutsOn(), handState())) send(root, event);
   };
@@ -189,16 +176,12 @@ export function relayKeys(): () => void {
       if (closesSheet(event)) shortcutSheet.getState().set(false);
       return;
     }
-    if (stopsLayerOpen()) {
+    if (stopsAskOpen()) {
       if (movesFocus(event.key)) keyboardMoved = true;
-      const panel = stopsPanel.getState().open;
-      if (panel ? stopsKeeps(event) : askKeeps(event)) return;
+      if (askKeeps(event)) return;
       event.preventDefault();
       event.stopPropagation();
-      if (closesStops(event, panel)) {
-        if (panel) stopsPanel.getState().set(false);
-        else closeStopsAsk();
-      }
+      if (closesAsk(event)) closeStopsAsk();
       return;
     }
     if (movesFocus(event.key)) keyboardMoved = true;

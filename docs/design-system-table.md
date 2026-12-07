@@ -616,7 +616,7 @@ It is one of the reading panels (Reading panels), on night in the frame and at t
 - **A phase in words.** A phase's name is a button with a small chevron (`stops-phase-<id>`): a tap shows that phase's steps under its row (`stops-steps-<id>`), each step's rule titles in bone (semibold for the step the game is in) and what the player decides there in muted; a second tap, or a tap on another phase, puts them away. None is open when the panel opens.
 - **Legend**: one line at the panel's foot, under the scrolling rows, with the three marks drawn small as a step draws them, and their words: Pauses, Passes, Always asks.
 - **A short screen.** On a window less than 600 pt tall (a phone, which plays in landscape) the frame is up to 800 pt wide, the presets share the title's line, the round is not named, and the phases flow in lines, each as wide as its steps need, so all seven show without scrolling; an opened phase's steps stand under them all.
-- **Closing.** A tap outside (`reading-scrim`), the ✕ (`stops-close`), the rail again, Android Back, and on the web Escape and S close it. On the web the keyboard's focus goes to the title when it opens, and no key but Tab, Enter, Space and the arrows reaches anything while it is open (`table-keys.ts`).
+- **Closing.** A tap outside (`reading-scrim`), the ✕ (`stops-close`), the rail again, Android Back, and on the web Escape and S close it. On the web the keyboard's focus goes to the title when it opens, and the table's keys are those of any reading panel: Escape peels the top layer first (the menu before the panel), and no key reaches the dock or the hand under it (`table-key-route.ts`).
 
 ### Pauses button
 

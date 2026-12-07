@@ -1,7 +1,7 @@
 // The table's key relay on the web (table-keys.ts): which keys it sends to the root, and that it lets go.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { altTaken, askKeeps, closesSheet, closesStops, movesFocus, relayed, relayKeys, relays, stopsKeeps, takes, typingIn } from "./table-keys.ts";
+import { altTaken, askKeeps, closesAsk, closesSheet, movesFocus, relayed, relayKeys, relays, takes, typingIn } from "./table-keys.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
 import { stopsAsk, stopsPanel } from "../../ui/web/stops-store.ts";
@@ -164,20 +164,11 @@ describe("closesSheet", () => {
   });
 });
 
-describe("closesStops and stopsKeeps", () => {
-  it("closes the panel on Escape or S, the question on Escape only, never on a held key or a chord", () => {
-    expect(closesStops({ key: "Escape" }, true)).toBe(true);
-    expect(closesStops({ key: "s" }, true)).toBe(true);
-    expect(closesStops({ key: "S" }, true)).toBe(true);
-    expect(closesStops({ key: "s" }, false)).toBe(false);
-    expect(closesStops({ key: "Escape" }, false)).toBe(true);
-    expect(closesStops({ key: "s", repeat: true }, true)).toBe(false);
-    expect(closesStops({ key: "s", ctrlKey: true }, true)).toBe(false);
-  });
-
-  it("leaves Tab, Enter, Space and the preset group's arrows to the panel's controls", () => {
-    expect(["Tab", "Enter", " ", "ArrowLeft", "ArrowDown", "Home", "End"].map((key) => stopsKeeps({ key }))).toEqual([true, true, true, true, true, true, true]);
-    expect(["s", "z", "1", "PageDown"].map((key) => stopsKeeps({ key }))).toEqual([false, false, false, false]);
+describe("closesAsk and askKeeps", () => {
+  it("closes the question on Escape only, never on a held key", () => {
+    expect(closesAsk({ key: "Escape" })).toBe(true);
+    expect(closesAsk({ key: "s" })).toBe(false);
+    expect(closesAsk({ key: "Escape", repeat: true })).toBe(false);
   });
 
   // A target that is a control of the first-game question's sheet, one on its scrim, and the sheet's title.
@@ -284,15 +275,9 @@ describe("relayKeys", () => {
     unbind();
   });
 
-  it("sends no arrow to the hand or a preview under the Pauses panel or its question, and leaves the panel's arrows to its presets", () => {
+  it("sends no arrow to the hand or a preview under the first-game question", () => {
     const { listeners, dispatched } = stubPage();
     const unbind = relayKeys();
-    stopsPanel.getState().set(true);
-    const up = event("ArrowUp");
-    listeners.get("keydown capture")?.(up.event);
-    listeners.get("keydown")?.(press("ArrowUp"));
-    expect(up.stopped.stopped).toBe(false);
-    stopsPanel.getState().set(false);
     keyPrefs.getState().hydrate({ shortcuts: true, hints: true, stopsAsked: false, fit: true });
     stopsAsk.getState().set(true);
     const down = event("ArrowDown");
@@ -304,26 +289,14 @@ describe("relayKeys", () => {
     unbind();
   });
 
-  it("closes the open Pauses panel on S, keeps Space and Tab for its switches, and stops every other key", () => {
-    const { listeners, dispatched } = stubPage();
+  it("stops no key for the open Pauses panel: it is a reading panel, and the table's own handler runs its keys", () => {
+    const { listeners } = stubPage();
     const unbind = relayKeys();
     stopsPanel.getState().set(true);
-    const space = event(" ");
-    const tab = event("Tab");
     const undo = event("z");
-    for (const pressed of [space, tab, undo]) listeners.get("keydown capture")?.(pressed.event);
-    expect(space.stopped.stopped).toBe(false);
-    expect(tab.stopped.stopped).toBe(false);
-    expect(undo.stopped).toEqual({ prevented: true, stopped: true });
+    listeners.get("keydown capture")?.(undo.event);
+    expect(undo.stopped).toEqual({ prevented: false, stopped: false });
     expect(stopsPanel.getState().open).toBe(true);
-    const s = event("s");
-    listeners.get("keydown capture")?.(s.event);
-    expect(stopsPanel.getState().open).toBe(false);
-    expect(s.stopped.stopped).toBe(true);
-    // A key the panel kept does not reach the table through the bubble listener either.
-    stopsPanel.getState().set(true);
-    listeners.get("keydown")?.(press("Escape"));
-    expect(dispatched).toHaveLength(0);
     stopsPanel.getState().set(false);
     unbind();
   });

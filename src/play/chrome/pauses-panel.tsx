@@ -6,7 +6,7 @@
 // commit). A tap on a step turns its pause on or off and writes the `stops` setting. The row of the phase the game is in is washed, and the step it is at wears a ring.
 // A tap on a phase's name shows that phase's steps in words under it, from the turn reference (play/phases/carousel.ts): the round's reference, read one phase at a time.
 // On a short screen (a phone, which plays in landscape) the frame is wide and the phases flow in lines, so the round shows without scrolling.
-// It reads the game only while open: the round, the phase, the step the game is at, and the whole game only under an opened phase.
+// It reads the game only while open: the round, the phase, the step the game is at, and an opened phase's steps.
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useStore } from "zustand";
@@ -23,7 +23,7 @@ import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import type { ReduceContext } from "../../rules/engine/reduce.ts";
 import { ruleTitle } from "../cards/ledger.ts";
-import { carouselOf } from "../phases/carousel.ts";
+import { phaseWords } from "../phases/carousel.ts";
 import { PAUSE_ROWS, stepNow, stepSaid, type PauseRow, type PauseStep } from "../phases/pause-rows.ts";
 import { pausesAt, PRESET_NOTES, PRESET_WORDS, presetChange, presetOf, stepChange, STOP_PRESETS, type PresetChoice } from "../phases/stop-presets.ts";
 import type { TableStore } from "../store/store.ts";
@@ -127,10 +127,8 @@ function Legend() {
 // The steps of one phase in words, as the turn reference has them: each step's rule titles, then what the player decides there. The step the game is in is bone.
 function PhaseSteps({ store, ctx, phase }: { store: TableStore; ctx: ReduceContext; phase: string }) {
   const s = useUiScale();
-  const game = useStore(store, (state) => state.game);
-  const stopsOn = useStore(tableSettings, (state) => state.settings.stopsOn);
-  const stops = useStore(tableSettings, (state) => state.settings.stops);
-  const steps = carouselOf(game, ctx, { stopsOn, stops }, ruleTitle).phases.find((one) => one.name === phase)?.steps ?? [];
+  // The same list for the same game (phaseWords keeps it), so a change elsewhere in the store draws nothing here.
+  const steps = useStore(store, (state) => phaseWords(state.game, ctx, phase, ruleTitle));
   return (
     <View testID={`stops-steps-${phase.toLowerCase()}`} style={{ paddingHorizontal: 10 * s, paddingBottom: 8 * s, gap: 6 * s }}>
       {steps.map((step) => (
@@ -199,7 +197,8 @@ export function PausesPanel({ store, ctx, flow, onClose }: { store: TableStore; 
   const round = useStore(store, (state) => state.game.round);
   const [opened, setOpened] = useState<string | null>(null);
   const steps = opened ? <PhaseSteps store={store} ctx={ctx} phase={opened} /> : null;
-  // On the web the keyboard's focus goes to the title when the panel opens, so Tab moves through the panel next (a phone has no such focus; a screen reader's goes there by usePanelFocus).
+  // On the web the keyboard's focus goes to the title when the panel opens, so Tab moves through the panel next. usePanelFocus is the screen reader's focus, on the
+  // phone only; a phone with no reader has no focus to move, and the call does nothing there.
   const head = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
     head.current?.focus();

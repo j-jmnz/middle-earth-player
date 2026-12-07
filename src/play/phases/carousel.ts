@@ -4,6 +4,7 @@
 // steps from the turn reference (reference.ts: the rule titles from data/rules and what the player decides), the step the engine is in, and the
 // action windows the player can pause at. Pure and read-only: every word comes from `turnReference`, `STEP_WORDS` and the
 // window points through it, none is written here, and nothing here sends an intent.
+import { memoOf, type StateMemo } from "../../rules/interpret/constant-records.ts";
 import { questStatNow, type QuestStat } from "./quest-stat.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import type { ReduceContext } from "../../rules/engine/reduce.ts";
@@ -67,6 +68,21 @@ export function phaseCarousel(game: ScenarioState, stops: Pick<TableSettings, "s
     phases,
     stopAhead: stops.stopsOn && stopAhead(game, phases[here]?.steps, stops.stops),
   };
+}
+
+// A phase's steps in words, kept for as long as the game's state lives: the Pauses panel's selector returns the same list for the same game (docs/architecture.md, State).
+const WORDS: StateMemo<Map<string, readonly CarouselStep[]>> = new WeakMap();
+const NO_STOPS = { stopsOn: false, stops: [] } as const;
+
+/** The steps of one phase in words (rule titles, the decision, the step the game is in), for the Pauses panel. The pauses are not read: the panel draws them itself. */
+export function phaseWords(game: ScenarioState, ctx: ReduceContext, phase: string, title: (id: string) => string | null): readonly CarouselStep[] {
+  const byPhase = memoOf(WORDS, game, ctx, () => new Map<string, readonly CarouselStep[]>());
+  let steps = byPhase.get(phase);
+  if (!steps) {
+    steps = carouselOf(game, ctx, NO_STOPS, title).phases.find((one) => one.name === phase)?.steps ?? [];
+    byPhase.set(phase, steps);
+  }
+  return steps;
 }
 
 /** The carousel with the quest steps worded by the stat the stage counts (quest-stat.ts): Attack under Battle, Defense under Siege. */

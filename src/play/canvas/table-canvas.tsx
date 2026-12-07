@@ -14,7 +14,7 @@ import { altLookStore } from "./web/alt-look-store.ts";
 import { ShortcutSheet } from "../chrome/web/shortcut-sheet.tsx";
 import { StopsAsk } from "../chrome/web/stops-ask.tsx";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
-import { onStopsLayerOpen, stopsAsk, stopsPanel } from "../../ui/web/stops-store.ts";
+import { onStopsLayerOpen, stopsAsk } from "../../ui/web/stops-store.ts";
 import type { TableStore } from "../store/store.ts";
 
 const Drawn = lazy(() => import("./table-canvas.native.tsx").then((module) => ({ default: module.TableCanvas })));
@@ -42,7 +42,6 @@ function TableKeys({ store }: { store: TableStore }) {
       unwatch();
       // A list left open does not open again over the next table.
       shortcutSheet.getState().set(false);
-      stopsPanel.getState().set(false);
       stopsAsk.getState().set(false);
     };
   }, []);

@@ -30,6 +30,9 @@ describe("routeKey", () => {
     expect(routeKey(stops, moment({ sheetOpen: true }))).toBeNull();
     expect(routeKey(stops, moment({ advance: { shown: true, asks: false } }))).toBeNull();
     for (const layer of ["spotlightOpen", "scrubOpen", "menuOpen", "moreOpen", "linesOpen", "previewOpen", "readingOpen"] as const) expect(routeKey(stops, moment({}, { [layer]: true }))).toBeNull();
+    // S closes the Pauses panel while it is the open reading panel and nothing stands over it.
+    expect(routeKey(stops, moment({ pausesOpen: true }, { readingOpen: true }))).toEqual({ kind: "stops" });
+    expect(routeKey(stops, moment({ pausesOpen: true }, { readingOpen: true, menuOpen: true }))).toBeNull();
   });
 
   it("runs nothing while the shortcut list or a Stops layer is open, Undo included", () => {

@@ -249,8 +249,7 @@ export function TableLayers({
   const canvas = screen.width - insets.left - insets.right - commandWidth;
   const box = trayBox({ commandWidth, insetRight: insets.right, screenHeight: screen.height, barBottom, anchorTop: anchor }, s);
   const trayShown = choice.panelOpen;
-  const panel = reading;
-  const held = useHeld(panel);
+  const held = useHeld(reading);
   const settingsOpen = held?.kind === "settings";
   const pausesOpen = held?.kind === "pauses";
   // On a short screen (a phone in landscape) the Pauses panel is wide, so the round's phases flow in lines and none scrolls away (pauses-panel.tsx).
@@ -280,8 +279,8 @@ export function TableLayers({
           <Pressable testID="tray-outside-column" accessible={false} importantForAccessibility="no" onPress={choice.foldOutside} style={{ position: "absolute", top: barBottom + columnClear, right: insets.right, width: commandWidth, height: Math.max(0, anchor - barBottom - columnClear) }} />
         </>
       ) : null}
-      {panel ? <Pressable testID="reading-scrim" accessibilityRole="button" accessibilityLabel="Close the panel" onPress={close} style={{ position: "absolute", top: barBottom, left: 0, right: 0, bottom: 0 }} /> : null}
-      <TrayFrame open={panel != null} surface={surface} testID="reading" onClose={close} place={{ right: insets.right, width: shown, bottom: foot, maxHeight: room }}>
+      {reading ? <Pressable testID="reading-scrim" accessibilityRole="button" accessibilityLabel="Close the panel" onPress={close} style={{ position: "absolute", top: barBottom, left: 0, right: 0, bottom: 0 }} /> : null}
+      <TrayFrame open={reading != null} surface={surface} testID="reading" onClose={close} place={{ right: insets.right, width: shown, bottom: foot, maxHeight: room }}>
         {held?.kind === "pile" ? (
           <PileReading
             store={store}
@@ -318,7 +317,7 @@ export function TableLayers({
         ) : null}
         {held?.kind === "pauses" ? <PausesPanel store={store} ctx={ctx} flow={pausesFlow} onClose={close} /> : null}
         {/* A choice is still open under the panel: say so, and the dock's armed button is untouched by closing it. */}
-        {trayShown && panel ? (
+        {trayShown && reading ? (
           <Text testID="choice-waiting" className={`pt-1 text-center text-label ${surface === "paper" ? "text-inkMuted" : "text-muted"}`}>
             Choice waiting
           </Text>
