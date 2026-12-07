@@ -8,7 +8,6 @@ import { pointTitle, windowPoint } from "./rail.ts";
 export type PauseStep = { id: string; short: string; title: string; locked: boolean };
 export type PauseRow = { phase: string; steps: readonly PauseStep[] };
 
-
 // The ids of the two locked steps: they are not window points, so no setting holds them.
 export const PLAN_STEP = "plan";
 export const COMMIT_STEP = "commit";

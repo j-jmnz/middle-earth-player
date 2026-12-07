@@ -77,8 +77,13 @@ function capsule(label: string, a: { cap: number; text: number; s: number; charP
   return { w: natural * a.s, h: Math.max(a.floorH, lines * a.line * a.text * a.s) };
 }
 
-// The reason line's height at Medium: a label line and its padding.
-export const REASON_PT = 28;
+// The reason line's height at Medium: one label line and the room that makes it a control.
+export const REASON_PT = 32;
+
+/** Whether the dock draws its reason line: not on a short phone's dock at a larger UI or text size, where the title needs the room (the Pauses panel turns the pause off there). */
+export function showsReason(dense: boolean, s: number, text: number): boolean {
+  return !(dense && (s > 1 || text > 1));
+}
 
 /**
  * The height of the dock's pinned block at the UI scale `s` and the font scale `text`, in screen points, for the moment in `content`: the
@@ -105,15 +110,15 @@ export function pinnedBlock(a: { content: DockContent; dense: boolean; s: number
   const answerItem = (word: string) => capsule(word, { cap, text, s, charPt: ANSWER_CHAR_PT, pad: ANSWER_PAD, line: ANSWER_LINE, floorH: Math.max(answerRow, answerFace), minW: 44 });
   const textItem = (word: string) => capsule(word, { cap, text, s, charPt: LABEL_CHAR_PT, pad: TEXT_BUTTON_PAD, line: LABEL_PX, floorH: answerRow, minW: 44 });
   const inline = a.folded && content.hasExtras;
-  // The run to the next pause wears the skip mark before its word: about three characters of room.
-  const answers = [...dock.secondary.map((button) => answerItem(button.reach === "run" ? `>>| ${button.label}` : button.label)), ...(inline ? [textItem("More")] : [])];
+  // The run to the next pause wears the skip mark before its word, but for a short phone's dock: about three characters of room.
+  const answers = [...dock.secondary.map((button) => answerItem(button.reach === "run" && !dense ? `>>| ${button.label}` : button.label)), ...(inline ? [textItem("More")] : [])];
   const answersRow = answers.length > 0 ? (dense ? 4 : 6) * s + wrapped(answers, a.width, GAP_TWO * s) : 0;
   const aidItems = a.folded ? [] : content.aids.map(textItem);
   const aidsRow = aidItems.length > 0 ? (dense ? 2 : 4) * s + wrapped(aidItems, a.width, GAP_ONE * s) : 0;
   const rows = [armedRoom(dockArmedLines(dock, dense, chars), dense, s, text), primary, answersRow, aidsRow];
   const buttons = rows.reduce((sum, h) => sum + h, 0) + (dense ? 0 : GAP_HALF * s) * Math.max(0, rows.filter((h) => h > 0).length - 1);
-  // The reason line (pause-reason-line.tsx): one label line in its plate.
-  const reasonRow = dock.reason ? Math.max(REASON_PT * s, label + 8 * s) : 0;
+  // The reason line (pause-reason-line.tsx): one label line.
+  const reasonRow = dock.reason && showsReason(dense, s, text) ? Math.max(REASON_PT * s, label) : 0;
   const children = (readoutRow > 0 ? 1 : 0) + (refusalRow > 0 ? 1 : 0) + (reasonRow > 0 ? 1 : 0);
   const gap = (dense ? GAP_HALF : GAP_ONE) * s * children;
   return (a.trayOpen ? (dense ? 2 : 4) * s : 0) + readoutRow + refusalRow + reasonRow + buttons + gap;

@@ -15,6 +15,7 @@ import { Text } from "../../ui/text.tsx";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
+import { offNow } from "../choice/dock/pause-dock.ts";
 import { pauseTrail, trailWords } from "../phases/pause-trail.ts";
 import { presetOf, presetWord } from "../phases/stop-presets.ts";
 import { MenuButton as PhoneMenuButton, TableMenu as PhoneTableMenu } from "./table-menu";
@@ -36,7 +37,10 @@ function PausesButton() {
   const s = useUiScale();
   const preset = useStore(tableSettings, (state) => presetWord(presetOf(state.settings)));
   const on = useStore(tableSettings, (state) => state.settings.stopsOn);
-  const said = useStore(pauseTrail, (state) => trailWords(state.passed, state.next, state.off?.word ?? null));
+  // A pause turned off from the dock is said only while the setting still has it off (pause-dock.ts, offNow).
+  const off = useStore(pauseTrail, (state) => state.off);
+  const offWord = useStore(tableSettings, (state) => offNow(off, state.settings)?.word ?? null);
+  const said = useStore(pauseTrail, (state) => trailWords(state.passed, state.next, offWord));
   // With Pauses off the table still passes the combat windows of a round with no enemy (stops.ts): that is not the player's setting at work, so it is not counted here.
   const trail = on ? said : null;
   const open = useStore(stopsPanel, (state) => state.open);

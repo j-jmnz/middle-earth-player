@@ -93,6 +93,8 @@ export const TONAL_ALPHA = 0.08;
 export const TINT_ALPHA = 0.16;
 /** A disabled button keeps its shape and takes this opacity; the sentence beside it says why. */
 export const DISABLED_OPACITY = 0.35;
+// A control that steps back while the one beside it is armed (the dock's Pass under an armed run): dimmed, still enabled.
+export const STEPPED_BACK_OPACITY = 0.65;
 /** The shade of the capsule a held text button draws. */
 export const PRESSED_SHADE_ALPHA = 0.22;
 

@@ -20,7 +20,7 @@ import { useScreenReader } from "../../../ui/screen-reader.ts";
 import { tableSettings } from "../../../ui/table-settings.ts";
 import { PrimaryButton, SecondaryButton, TextButton } from "../../../ui/buttons.tsx";
 import { SkipMark } from "../../../ui/pauses/marks.tsx";
-import { DISABLED_OPACITY } from "../../../ui/surfaces.ts";
+import { STEPPED_BACK_OPACITY } from "../../../ui/surfaces.ts";
 import { primaryReady, type Dock, type DockButton } from "../table-choice.ts";
 import { useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
@@ -175,7 +175,7 @@ export function DockButtons({
         ) : null}
       </View>
       {primary ? (
-        <View style={runArmed ? { opacity: 1 - DISABLED_OPACITY } : undefined}>
+        <View style={runArmed ? { opacity: STEPPED_BACK_OPACITY } : undefined}>
           <PrimaryButton
             label={primary.label}
             testID={primary.testID}
@@ -194,7 +194,7 @@ export function DockButtons({
       {dock.secondary.length > 0 || inline ? (
         <View className="flex-row flex-wrap items-center justify-center gap-2" style={{ marginTop: (dense ? 4 : 6) * s }}>
           {dock.secondary.map((button) => (
-            <SecondaryButton key={button.testID} label={button.label} testID={button.testID} edged={button.reach === "run"} lit={button.reach === "run" && armed === button.testID} leading={button.reach === "run" ? skipMark : undefined} tight={dense} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
+            <SecondaryButton key={button.testID} label={button.label} testID={button.testID} edged={button.reach === "run"} lit={button.reach === "run" && armed === button.testID} leading={button.reach === "run" && !dense ? skipMark : undefined} tight={dense} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
           ))}
           {inline ? moreButton : null}
         </View>

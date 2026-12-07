@@ -25,6 +25,14 @@ export function openFrameActions(state: ScenarioState): ScenarioState {
   return { ...state, window: { kind: "frameAction" }, passed: [], activeSeat: first };
 }
 
+/** The seat asked next in the open window once the seats in `passed` have passed in a row: the first of the others in player order from the active seat, or undefined when every seat has passed. */
+export function seatAfterPass(state: ScenarioState, passed: readonly number[]): number | undefined {
+  const seats = actingSeats(state);
+  const at = seats.indexOf(state.activeSeat);
+  const ordered = at < 0 ? seats : [...seats.slice(at + 1), ...seats.slice(0, at + 1)];
+  return ordered.find((seat) => !passed.includes(seat));
+}
+
 // An action window closes when every player has passed in a row (rr.action-windows): an action or a play resets the
 // passes, so a seat that passed is asked again. Opportunities go round in player order from the seat that acted.
 export function applyPass(state: ScenarioState): ScenarioState {
@@ -32,10 +40,7 @@ export function applyPass(state: ScenarioState): ScenarioState {
   if (state.window?.kind === "response") return declineResponses(state);
   if (state.window?.kind === "look") return { ...state, window: null };
   const passed = state.passed.includes(state.activeSeat) ? state.passed : [...state.passed, state.activeSeat];
-  const seats = actingSeats(state);
-  const at = seats.indexOf(state.activeSeat);
-  const ordered = at < 0 ? seats : [...seats.slice(at + 1), ...seats.slice(0, at + 1)];
-  const nextSeat = ordered.find((seat) => !passed.includes(seat));
+  const nextSeat = seatAfterPass(state, passed);
   if (nextSeat != null) return { ...state, passed, activeSeat: nextSeat };
   // A frame's action window closes in place. The frame continues, and the phase does not move.
   if (state.window?.kind === "frameAction") return { ...state, passed: [], window: null };

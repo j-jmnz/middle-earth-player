@@ -239,9 +239,9 @@ export type DockReach = "phase" | "run";
 // `plain`: the button arms only because nothing is picked, and its armed line names no loss: under the One tap setting it sends on the first press (dock/one-press.ts).
 export type DockButton = { label: string; action: DockAction; arm: boolean; armed?: string; testID: string; reach?: DockReach; plain?: true };
 
-// Why the table asks at this window while Pauses are on, as the dock's reason line draws it (phases/pause-reason.ts): the Pauses panel's mark, a few words, and the
-// one control that turns the pause off or puts it back, which sends on one tap since it changes a setting and no game state.
-export type DockReason = { mark: "pause" | "pass"; text: string; button: DockButton | null };
+// The dock's reason line at one of the player's pauses (phases/pause-reason.ts): the Pauses panel's mark, two or three words, and the one control that turns the
+// pause off or puts it back, which sends on one tap since it changes a setting and no game state.
+export type DockReason = { mark: "pause" | "pass"; text: string; button: DockButton };
 
 export type Dock = {
   // The one filled button, always in the same place: the confirm of what is picked, or (with nothing picked) Pass,

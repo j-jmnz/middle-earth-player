@@ -12,7 +12,7 @@ import type { Effect, Instruction } from "../../catalog/boundary.ts";
 import { nextEnemyGroup } from "../../rules/combat/combat.ts";
 import { attackKey } from "../../rules/families/south/watcher.ts";
 import { effectById } from "../../rules/windows/listen.ts";
-import { actingSeats } from "../../rules/windows/pass.ts";
+import { seatAfterPass } from "../../rules/windows/pass.ts";
 import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import type { TableStore } from "../store/store.ts";
 
@@ -109,15 +109,12 @@ export function nextStopPoint(game: ScenarioState, settings: StopSettings): stri
 
 /**
  * The seat the table asks next at the window the game is at, when that window is one of the player's pauses and a seat has not passed it yet (rr.action-windows:
- * the window goes round in player order); else null. A run to the next pause ends at that seat, so the dock names it.
+ * the window goes round in player order); else null. A run to the next pause would end at that seat, as a plain Pass does, so the dock offers no run there and the top bar names the seat.
  */
 export function nextSeatHere(game: ScenarioState, settings: StopSettings): number | null {
   const here = windowPoint(game)?.id ?? null;
   if (here == null || !settings.stopsOn || !settings.stops.includes(here)) return null;
-  const seats = actingSeats(game);
-  const at = seats.indexOf(game.activeSeat);
-  const ordered = at < 0 ? seats : [...seats.slice(at + 1), ...seats.slice(0, at)];
-  return ordered.find((seat) => seat !== game.activeSeat && !game.passed.includes(seat)) ?? null;
+  return seatAfterPass(game, [...game.passed, game.activeSeat]) ?? null;
 }
 
 /** Where the dock's pass to the next pause runs to at the latest, for its armed line: the next stop after this window (rail.ts names it), or planning. */

@@ -183,15 +183,15 @@ export function useTableChoice({
   const choice = useMemo(() => choiceFor(sheet, held, only), [sheet, held, only]);
   // The pass to the next pause, on a step window the table could pass, named by the pause it runs to (stops.ts). It is offered while stops are on, naming where the run ends at the latest (a choice on the way ends it sooner).
   const run = useMemo(() => runWords(game, settings, pointTitle), [game, settings]);
-  const stopPass = settings.stopsOn && !live && !single && passableWindow(game, sheet, legal) ? `Tap again: skip to ${run.end}` : null;
+  const stopPass = run.button != null && !live && !single && passableWindow(game, sheet, legal) ? `Tap again: skip to ${run.end}` : null;
   const stopWord = run.button;
   // The top bar's Next (pause-trail.ts) while the game is at a window.
   useEffect(() => {
     pauseTrail.getState().setNext(run.top);
   }, [run.top]);
-  // Why the table asks here, with the control that turns this pause off or puts it back (phases/pause-reason.ts).
+  // At one of the player's pauses the dock says so, with the control that turns it off or puts it back (phases/pause-reason.ts).
   const off = useStore(pauseTrail, (state) => state.off);
-  const reason = useMemo(() => (live ? null : reasonFor(pauseReason({ game, sheet, legal, settings, off, nameOf: names.card }))), [live, game, sheet, legal, settings, off, names]);
+  const reason = useMemo(() => (live ? null : reasonFor(pauseReason({ game, sheet, legal, settings, off }))), [live, game, sheet, legal, settings, off]);
   const free = useMemo(() => new Set(sheet.kind === "trigger" && game.window?.kind === "response" ? sheet.options.filter((item) => isFreeResponse(effectById(ctx, item.effectId))).map((item) => item.effectId) : []), [sheet, game, ctx]);
   const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord, free });
   // No card glows on a reader's table: the sentence under a waiting primary names the list instead (reader-moment.ts, readerDock).
@@ -428,7 +428,7 @@ export function useTableChoice({
     onChoose: () => setFolded(null),
   });
 
-  const resetKey = `${sheet.key}:${moment?.seq ?? 0}:${choice.ids.join(",")}:${choice.shares.map((share) => `${share.id}=${share.amount}`).join(",")}`;
+  const resetKey = `${sheet.key}:${moment?.seq ?? 0}:${choice.ids.join(",")}:${choice.shares.map((share) => `${share.id}=${share.amount}`).join(",")}:${reason?.button.testID ?? ""}`;
   return {
     sheet,
     choice,
