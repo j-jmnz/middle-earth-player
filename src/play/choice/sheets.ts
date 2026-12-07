@@ -43,6 +43,7 @@ import { frameTitle } from "./frame-title.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import { STEP_WORDS } from "../phases/rail.ts";
 import { travelRefusals } from "./travel-refusals.ts";
+import { forcedTravelWords, noVastWarning } from "../readouts/eorl/mounts.ts";
 import { immuneRefusals } from "./immune-refusals.ts";
 import { armiesOptionLabel } from "../words/scenarios/the-hobbit/armies.ts";
 import { DEFENDERS_FRAME } from "../../rules/families/defense/defenders.ts";
@@ -400,7 +401,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
       const activePoints = active ? questPointsOf(game, active, ctx.cards) : null;
       const waiting = area.staging.some((id) => isLocationId(game, id, ctx.cards));
       const blocked = targets.length === 0 && active != null && waiting;
-      const declineTax = travelTaxCaution(game, ctx, null, names);
+      const declineTax = travelTaxCaution(game, ctx, null, names) ?? (has(legal, "DeclineTravel") && noVastWarning(game, ctx, null, names.card) ? `Tap again: ${noVastWarning(game, ctx, null, names.card)}` : null);
       return {
         kind: "pick",
         key: `travel:${game.round}`,
@@ -408,7 +409,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         title: targets.length > 0 ? "Travel to a location" : blocked && active ? (islandBlockedTitle(game, (activePoints ?? 0) - active.progress, names.card(active.id)) ?? `Explore ${names.card(active.id)} first`) : "No location to travel to",
         note:
           targets.length > 0
-            ? [islandTravelNote(game, names.card, targets.some((id) => game.cards[id]?.face === "B")) ?? travelNote(game, targets), returnsNote(game, ctx, names.card)].filter((part) => part != null).join(" ")
+            ? [islandTravelNote(game, names.card, targets.some((id) => game.cards[id]?.face === "B")) ?? travelNote(game, targets), returnsNote(game, ctx, names.card), forcedTravelWords(game, names.card)].filter((part) => part != null).join(" ")
             : blocked && active && activePoints != null
               ? (islandBlocked(game) ?? `${Math.max(0, activePoints - active.progress)} more progress explores it. Only one location can be active.`)
               : null,
@@ -430,9 +431,11 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
           const grapple = grappleTravel(game, ctx, id);
           // The Old Ford makes each enemy in the staging area attack when it becomes active (18016:A:3).
           const attacks = wilderlandTravel(game, ctx, id);
-          const label = [mapped?.lead, base.label, line, granted, caller?.words, grapple?.words, attacks?.words, mapped?.words].filter((part) => part != null && part !== "").join(" · ");
+          // The Rohan locations of The Horse Lord's Ire: the end of the travel phase with no vast active location costs the players (readouts/eorl/mounts.ts).
+          const noVast = noVastWarning(game, ctx, id, names.card);
+          const label = [mapped?.lead, base.label, line, granted, caller?.words, grapple?.words, attacks?.words, mapped?.words, noVast ? "no vast active location" : null].filter((part) => part != null && part !== "").join(" · ");
           // A rule that charges for leaving where the players are (Streets of Umbar, 12160:A:1) is said before the confirm sends.
-          const caution = caller?.caution ?? grapple?.caution ?? attacks?.caution ?? mapped?.caution ?? travelTaxCaution(game, ctx, id, names);
+          const caution = caller?.caution ?? grapple?.caution ?? attacks?.caution ?? mapped?.caution ?? travelTaxCaution(game, ctx, id, names) ?? (noVast ? `Tap again: ${noVast}` : null);
           return { ...base, label, stats, ...(caution ? { caution } : {}), ...(mapped ? { place: mapped.place } : {}), intent: { type: "Travel", locationId: id } };
         }),
         ...(unavailable.length > 0 ? { unavailable } : {}),

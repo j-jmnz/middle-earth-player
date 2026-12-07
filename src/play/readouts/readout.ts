@@ -35,6 +35,7 @@ import { mountDoomQuestNote } from "./mount-doom.ts";
 import { addsNoThreatNotes } from "./haradrim/serpent.ts";
 import { seatLevel } from "./threat-level.ts";
 import { beaconHoldWords } from "./eorl/beacon.ts";
+import { noVastShortWarning } from "./eorl/mounts.ts";
 import { pelennorQuestWords } from "./pelennor.ts";
 import { undefendedLocationsReadout } from "./against-the-shadow/osgiliath.ts";
 import { bloodDockClause, bloodLossNote, bloodTravel } from "./against-the-shadow/blood.ts";
@@ -198,14 +199,16 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     const now = stagingThreat(area, ctx.cards);
     const pickedId = choice?.ids[0];
     const location = pickedId ? game.cards[pickedId] : undefined;
-    if (!location) return now > 0 ? { kind: "travel", stats: [THREAT(now)], result: "Staging threat now" } : null;
+    // The Horse Lord's Ire: with the four Rohan locations in play, a travel to a non-vast location (or none) costs at the end of the phase (readouts/eorl/mounts.ts).
+    const noVast = noVastShortWarning(game, ctx, location?.id ?? null);
+    if (!location) return now > 0 ? { kind: "travel", stats: [THREAT(now)], result: noVast ? `Staging threat now. ${noVast}` : "Staging threat now" } : null;
     const after = stagingThreat({ ...area, staging: area.staging.filter((id) => id !== location.id) }, ctx.cards);
     // The Blood of Gondor: the points the location has once it is active, and the hidden cards the travel takes (blood.ts).
     const blood = bloodTravel(game, ctx, location.id);
     // The points it has once it is active: a bonus that applies only while it is in the staging area no longer counts (Ancient Forest, Into Fangorn).
     const active = syncConstants({ ...game, staging: game.staging.filter((id) => id !== location.id), activeLocation: game.separate ? game.activeLocation : location.id, cards: { ...game.cards, [location.id]: { ...location, zone: "activeLocation" } } }, ctx);
     const points = blood ? blood.points : questPointsOf(active, active.cards[location.id] ?? location, ctx.cards);
-    const said = valeTravel(game, location.id) ?? (points != null ? `It takes the next ${points} progress before the quest` : null);
+    const said = [valeTravel(game, location.id) ?? (points != null ? `It takes the next ${points} progress before the quest` : null), noVast].filter((part) => part != null).join(". ") || null;
     return { kind: "travel", stats: [THREAT(now), THREAT(after)], join: "then", result: blood?.cost ? (said ? `${said}; ${blood.cost}` : blood.cost) : said };
   }
   // The quest, when no attack is going on: committed willpower (and the characters picked to join it) against staging.

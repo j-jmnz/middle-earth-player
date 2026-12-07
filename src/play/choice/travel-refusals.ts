@@ -12,6 +12,7 @@ import { questSeat } from "../store/selectors.ts";
 import { grantedTravelWords } from "../words/scenarios/grapple.ts";
 import { noHiddenSupply } from "../words/scenarios/against-the-shadow/blood.ts";
 import { travelShort } from "../readouts/against-the-shadow/blood.ts";
+import { forcedTravelReasonOf } from "../readouts/eorl/mounts.ts";
 import { cardLabel } from "./sheet-parts.ts";
 import type { SheetNames, Unavailable } from "./sheet-types.ts";
 
@@ -31,7 +32,7 @@ export function travelRefusals(whole: ScenarioState, ctx: ReduceContext, names: 
     if (!refused) return [];
     // The Blood of Gondor: a Travel cost of hidden cards with too few cards left to take says so (readouts/against-the-shadow/blood.ts).
     const short = travelShort(game, ctx, id);
-    const reason = short != null ? noHiddenSupply(short) : refused;
+    const reason = short != null ? noHiddenSupply(short) : (forcedTravelReasonOf(game, ctx, id, names.card) ?? refused);
     const travel = recordsOfFace(card, effectsOf(ctx, card.code)).find((effect) => effect.timing === "travel");
     const lineId = travel?.lines[0];
     const line = (lineId ? names.line(lineId) : null) ?? grantedTravelWords(game, id, ctx, names.card);
