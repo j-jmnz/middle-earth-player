@@ -26,6 +26,9 @@ const DUNLENDINGS_CONTROL = { kind: "flag", stat: "dunlendingsControlBeacon", ho
 // "X is equal to 2, plus 1 Per Player" (the side quest), "plus 3 Per Player" (the beacon's hit points).
 const SIDE_QUEST_X = { players: true, plus: 2 } as const;
 
+// "2 hit points, plus 3 Per Player" (300059:A:2): the modifier the table reads (a beacon dial) and the number the loss condition counts against; the loss reads the formula itself because the constants are synced after the settle loop that first reads it.
+const BEACON_HIT_POINTS = { players: true, times: 3, plus: 2 } as const;
+
 const BEACON_PICK: PickSpec = { type: "objective", control: "any", names: ["Erelas Beacon"] };
 const STAGED_ENEMIES: PickSpec = { type: "enemy", control: "any", stagingOnly: true };
 const HERO_YOU: PickSpec = { type: "hero", control: "you" };
@@ -118,15 +121,15 @@ const REGULAR: readonly Effect[] = [
   },
 
   // 300059 Erelas Beacon. A:1: at the end of the combat phase it takes 1 damage for each enemy in the staging area. A:2: it has 2 hit points plus 3 for each player and is never destroyed; the players lose once its damage reaches them, after the Responses
-  // to that damage have been offered (a constant, read once nothing is resolving: families/eorl/beacon.ts beaconHeld).
+  // to that damage have been offered (a constant, read once nothing is resolving: families/eorl/beacon-held.ts).
   { id: "300059:forced:1", cardCode: BEACON, lines: ["300059:A:1"], timing: "forced", trigger: "endOfPhase", condition: PHASE("Combat"), instructions: [{ verb: "DamageBeacon", amount: { count: STAGED_ENEMIES } }] },
-  { id: "300059:constant:1", cardCode: BEACON, lines: ["300059:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "hitPoints", amount: { players: true, times: 3, plus: 2 }, until: "whileSourceInPlay", target: "self" }] },
+  { id: "300059:constant:1", cardCode: BEACON, lines: ["300059:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "hitPoints", amount: BEACON_HIT_POINTS, until: "whileSourceInPlay", target: "self" }, { verb: "ModifyStat", stat: "beaconObjective", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   {
     id: "300059:constant:2",
     cardCode: BEACON,
     lines: ["300059:A:2"],
     timing: "constant",
-    condition: { kind: "not", condition: { kind: "less", left: { stat: "damage", of: "self" }, right: { players: true, times: 3, plus: 2 } } },
+    condition: { kind: "not", condition: { kind: "less", left: { stat: "damage", of: "self" }, right: BEACON_HIT_POINTS } },
     instructions: [{ verb: "LoseGame", reason: "Erelas Beacon has no hit points remaining" }],
   },
 
@@ -229,7 +232,7 @@ const REGULAR: readonly Effect[] = [
     timing: "forced",
     trigger: "declaredAttacker",
     subject: { type: "character", control: "any" },
-    instructions: [{ verb: "ModifyStat", stat: "attackersDeclared", amount: 1, until: "endOfPhase", target: "actorSeat" }],
+    instructions: [{ verb: "ModifyStat", stat: "attackerDeclaredThisPhase", amount: 1, until: "endOfPhase", target: "actorSeat" }],
   },
   { id: "300066:constant:3", cardCode: "300066", lines: ["300066:A:2"], timing: "constant", condition: { kind: "sourceIn", zone: "activeLocation" }, instructions: [{ verb: "ModifyStat", stat: "oneDefensePerPhase", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   {
@@ -240,7 +243,7 @@ const REGULAR: readonly Effect[] = [
     trigger: "declaredDefender",
     subject: { type: "character", control: "any" },
     condition: { kind: "sourceIn", zone: "activeLocation" },
-    instructions: [{ verb: "ModifyStat", stat: "defensesDeclared", amount: 1, until: "endOfPhase", target: "actorSeat" }],
+    instructions: [{ verb: "ModifyStat", stat: "defenseDeclaredThisPhase", amount: 1, until: "endOfPhase", target: "actorSeat" }],
   },
   { id: "300066:shadow:1", cardCode: "300066", lines: ["300066:A:3"], timing: "shadow", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "attack", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 3, until: "endOfAttack", target: "attacker" }] }, BEACON_OPTION()] }] },
 
@@ -314,7 +317,7 @@ const REGULAR: readonly Effect[] = [
   { id: "300069:shadow:1", cardCode: "300069", lines: ["300069:A:2"], timing: "shadow", instructions: [EITHER({ id: "threat", instructions: [{ verb: "RaiseThreat", amount: 4, who: "actor" }] })] },
 
   // 300070 Reclaim the Beacon / Defend the Beacon (the double-sided side quest, no quest points). A:1: the Dunlendings control the beacon; enemies in the staging area cannot be optionally engaged or take damage. B:1: the players control it; shadow cards are immune to player card effects.
-  // A:2, B:2: it holds at most X progress (X = 2 plus 1 for each player; progressCeiling), and Reclaim the Beacon flips, keeping its progress, once it has X. B:3: Response to damage dealt to the beacon: remove any amount of progress, up to the damage, to cancel as much of it; then at 0 progress it flips.
+  // A:2, B:2: it holds at most X progress (X = 2 plus 1 for each player; progressCeiling), and Reclaim the Beacon flips, keeping its progress, once it has X: a state, so the family's settle step flips it (families/eorl/beacon.ts flipFullReclaim) whether progress was placed or a seat leaving lowered X. B:3: Response to damage dealt to the beacon: remove any amount of progress, up to the damage, to cancel as much of it; then at 0 progress it flips.
   {
     id: "300070:constant:1",
     cardCode: SIDE_QUEST,
@@ -329,16 +332,6 @@ const REGULAR: readonly Effect[] = [
   },
   { id: "300070:constant:2", cardCode: SIDE_QUEST, lines: ["300070:B:1"], timing: "constant", condition: SIDE_B, instructions: [{ verb: "ModifyStat", stat: "playersControlBeacon", amount: 1, until: "whileSourceInPlay", target: "table" }, { verb: "ModifyStat", stat: "shadowCardsImmune", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   { id: "300070:constant:3", cardCode: SIDE_QUEST, lines: ["300070:A:2", "300070:B:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "progressCeiling", amount: SIDE_QUEST_X, until: "whileSourceInPlay", target: "self" }] },
-  {
-    id: "300070:forced:1",
-    cardCode: SIDE_QUEST,
-    lines: ["300070:A:2"],
-    timing: "forced",
-    trigger: "progressPlaced",
-    subject: "self",
-    condition: { kind: "all", conditions: [SIDE_A, { kind: "less", left: { players: true, plus: 1 }, right: { stat: "progress", of: "self" } }] },
-    instructions: [{ verb: "FlipCard" }],
-  },
   {
     id: "300070:response:1",
     cardCode: SIDE_QUEST,
@@ -393,6 +386,7 @@ const REGULAR: readonly Effect[] = [
       { verb: "AdvanceStage", when: { kind: "less", left: { stat: "resources", of: "self" }, right: 1 } },
     ],
   },
+  // The subject names the side quest by its front title "Reclaim the Beacon" (what the data prints on it), so choosing another side quest (A History of Strife, 300038) as the current quest reveals nothing.
   { id: "300089:forced:2", cardCode: STAGE_2, lines: ["300089:B:3"], timing: "forced", trigger: "becameCurrentQuest", subject: { type: "card", control: "any", sideQuest: true, names: ["Reclaim the Beacon"] }, condition: PLAYERS_CONTROL, instructions: [{ verb: "RevealEncounter", who: "firstPlayer" }] },
   { id: "300089:constant:2", cardCode: STAGE_2, lines: ["300089:B:4"], timing: "constant", condition: DUNLENDINGS_CONTROL, instructions: [{ verb: "LoseGame", reason: "The Dunlendings control the beacon" }] },
 

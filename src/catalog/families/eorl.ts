@@ -41,6 +41,8 @@ const VERBS = [
 const TRIGGERS = ["lootResolved"] as const;
 
 const FLAGS = [
+  // On the objective Erelas Beacon (300059:A:2): the card the beacon's verbs and the loss check find, so the core names no card code (eorl/beacon-held.ts).
+  "beaconObjective",
   // On the table, set by the constants of the side quest 300070 for the side it shows (300070:A:1, 300070:B:1): "the Dunlendings control the beacon" (Reclaim the Beacon) or "the players control the beacon" (Defend the Beacon). Read by `flag` conditions on the cards that name who controls it.
   "dunlendingsControlBeacon",
   "playersControlBeacon",
@@ -50,11 +52,11 @@ const FLAGS = [
   "nextEngagedMarked",
   // On an enemy until the end of the round: after the attack it makes next, it returns to the staging area (300037:A:2; eorl/engage.ts, heard at `attackResolved`).
   "returnsAfterAttack",
-  // On the table, while Narrow Stair is in play (300066:A:1) or the active location (300066:A:2): each player may declare 1 attacker, or defend 1 attack, each phase. `attackersDeclared` and `defensesDeclared` are the counts on a seat until the end of the phase (eorl/limits.ts).
+  // On the table, while Narrow Stair is in play (300066:A:1) or the active location (300066:A:2): each player may declare 1 attacker, or defend 1 attack, each phase. `attackerDeclaredThisPhase` and `defenseDeclaredThisPhase` are the counts on a seat until the end of the phase (eorl/limits.ts).
   "oneAttackPerPhase",
   "oneDefensePerPhase",
-  "attackersDeclared",
-  "defensesDeclared",
+  "attackerDeclaredThisPhase",
+  "defenseDeclaredThisPhase",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

@@ -120,7 +120,9 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
 
 300059:A:2 (front): Erelas Beacon has X hit points, where X is equal to 2, plus 3 Per Player. If Erelas Beacon has no hit points remaining, the players lose the game.
   300059:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat hitPoints the number of players x 3 + 2, while this card is in play
+    - this card: stat beaconObjective 1, while this card is in play
   300059:constant:2: Constant
     only if not (damage of this card is less than the number of players x 3 + 2)
     - the players lose the game (Erelas Beacon has no hit points remaining)
@@ -245,7 +247,7 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
     - each enemy (any player controls) or in the staging area: stat singleAttacker (a player attack against it is declared with one attacker; each ranged character of another player may attack in turn) 1, while this card is in play
   300066:forced:1: Forced after a character is declared as an attacker (heard about character (any player controls))
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the acting player: stat attackersDeclared 1, until the end of the phase
+    - the acting player: stat attackerDeclaredThisPhase 1, until the end of the phase
 
 300066:A:2 (front): While Narrow Stair is the active location, each player cannot defend more than 1 attack each phase (other attacks are undefended).
   300066:constant:3: Constant
@@ -254,7 +256,7 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
   300066:forced:2: Forced after a character is declared as a defender (heard about character (any player controls))
     only if this card is the active location
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the acting player: stat defensesDeclared 1, until the end of the phase
+    - the acting player: stat defenseDeclaredThisPhase 1, until the end of the phase
 
 300066:A:3 (shadow): Shadow: Either attacking enemy gets +3 Attack or deal 1 damage to Erelas Beacon.
   300066:shadow:1: Shadow
@@ -360,10 +362,6 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
 300070:A:2 (front): Cannot have more than X progress, where X is equal to 2, plus 1 Per Player. If Reclaim the Beacon has X progress on it, flip it over (keeping all progress).
   300070:constant:3: Constant (record also names 300070:B:2)
     - this card: stat progressCeiling the number of players + 2, while this card is in play
-  300070:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about this card)
-    only if all of: (this card shows side A) and (the number of players + 1 is less than progress of this card)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this card is flipped over: side A becomes side B and side B side A (flipped is announced about it; a contract's records name their side in their line ids and carry a faceUp condition for it)
 
 300070:B:1 (back): The players control the beacon. Shadow cards are immune to player card effects.
   300070:constant:2: Constant
@@ -478,4 +476,4 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
     - if the table holds the flag dunlendingsControlBeacon: the players lose the game (The Dunlendings control the beacon)
     - then, if the table holds the flag playersControlBeacon (checked when this step runs, after the steps above; not tied to whether they did anything): the players win the game
 
-(rendered pieces: 303 by template, 27 as JSON)
+(rendered pieces: 297 by template, 27 as JSON)

@@ -16,10 +16,9 @@ import { lootTravelUnpayable } from "./loot-travel.ts";
 import { checkSubjectEngagement } from "./arrival.ts";
 import { damageOrExhaustEach } from "./winds.ts";
 import { exhaustMountOrHero, placeVastProgress, vastResponse, vastUnpayable } from "./vast.ts";
-import { damageBeacon, flipBeaconQuest, placeBeaconProgress } from "./beacon.ts";
+import { damageBeacon, flipBeaconQuest, flipFullReclaim, placeBeaconProgress } from "./beacon.ts";
 import { discardHeldCopies, engageRandomPlayer, markNextEngaged } from "./engage.ts";
 import { attackLimitReason, defenseLimitReason } from "./limits.ts";
-import { resolveAmount, frameScope } from "../../interpret/amounts.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
@@ -42,7 +41,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "DamageBeacon":
       return damageBeacon(state, instruction, focus, ctx, steps);
     case "BeaconQuest":
-      return instruction.action === "flip" ? flipBeaconQuest(state, steps) : placeBeaconProgress(state, resolveAmount(state, instruction.amount ?? 0, frameScope(state, focus.seat, focus.sourceId), ctx), ctx, steps);
+      return instruction.action === "flip" ? flipBeaconQuest(state, steps) : placeBeaconProgress(state, instruction, focus, ctx, steps);
     case "EngageRandomPlayer":
       return engageRandomPlayer(state, focus, steps);
     case "MarkNextEngaged":
@@ -58,7 +57,7 @@ export const manifest: RulesFamily = {
   name: "eorl",
   verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies"],
   run,
-  settle: { before: (state, ctx, steps) => orphanPiles(vastResponse(state, ctx, steps), ctx, steps) },
+  settle: { before: (state, ctx, steps) => orphanPiles(vastResponse(flipFullReclaim(state), ctx, steps), ctx, steps) },
   travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) },
   combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => attackLimitReason(state, attackerId), defense: defenseLimitReason },
   pool: lootPool,

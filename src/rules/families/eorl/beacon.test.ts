@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { codesIn, engagedCodes, idOf, idsOf, legalIntents, opened, resolveRecords, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import { attackLimitReason, defenseLimitReason } from "./limits.ts";
 import { flagged, type ScenarioState } from "../../core/state.ts";
+import { settle } from "../../engine/machine.ts";
 
 // Rules: rr.damage, rr.cancel, hrd.current-quest (data/rules/entries.json); ledger lines 300059:A:1, 300059:A:2, 300070:A:2, 300070:B:2, 300070:B:3, 300089:A:1, 300090:A:1.
 // The beacon of The Battle for the Beacon: the objective Erelas Beacon (300059) takes damage from DamageBeacon, the side quest (300070) holds at most X progress and cancels damage as Defend the Beacon, and the loss waits for that Response.
@@ -58,6 +59,29 @@ describe("progress on the side quest (300070:A:2)", () => {
   });
 });
 
+// 300070:A:2 "If Reclaim the Beacon has X progress on it, flip it over": a state, so it also holds when a seat leaves the game and X (2 plus 1 for each player) drops to the progress already there.
+describe("Reclaim the Beacon flips at X (300070:A:2)", () => {
+  const eliminated = (state: ScenarioState): ScenarioState => {
+    const [first, second] = state.seats;
+    return first && second ? { ...state, seats: [first, { ...second, eliminated: true }] } : state;
+  };
+  const faceOf = (state: ScenarioState): string | undefined => state.cards[idOf(state, QUEST)]?.face;
+
+  it("stays while its progress is under X and flips when a seat leaves the game and X drops to it", () => {
+    const made = table({ progress: 3, seats: 2 });
+    const settled = settle(made.state, made.ctx, []);
+    expect(faceOf(settled)).toBe(faceOf(made.state));
+    const after = settle(eliminated(settled), made.ctx, []);
+    expect(faceOf(after)).not.toBe(faceOf(made.state));
+    expect(progressOf(after)).toBe(3);
+  });
+
+  it("does not flip Defend the Beacon", () => {
+    const made = table({ progress: 3, seats: 2, defend: true });
+    expect(faceOf(settle(eliminated(made.state), made.ctx, []))).toBe(faceOf(made.state));
+  });
+});
+
 describe("BeaconQuest flip", () => {
   it("turns the side quest to its other face and clears its progress", () => {
     const made = table({ progress: 3 });
@@ -107,10 +131,22 @@ describe("DiscardHeldCopies", () => {
   });
 });
 
+// 300033:A:1 reads "copy of that card": the title and the card type of the discarded card, so the hero Denethor is not a copy of the ally Denethor in the hand.
+describe("DiscardHeldCopies and a hero of the same title (300033:A:1)", () => {
+  const denethor = () => tableFromLayout("the-battle-for-the-beacon", { stage: "300088", phase: "Encounter", staging: [{ code: BEACON }, { code: QUEST }], hand: ["06057"], play: ["06057"], heroes: ["01010"] }, { extra: ["06057", "01010"] });
+
+  it("discards the other ally of the title from play and leaves the hero of the title in play", () => {
+    const made = denethor();
+    const after = resolveRecords(made.state, made.ctx, "300033", "forced").state;
+    expect(after.cards[idOf(after, "01010")]?.zone).toBe("heroes");
+    expect(idsOf(after, "06057").filter((id) => after.cards[id]?.zone === "discard")).toHaveLength(2);
+  });
+});
+
 // 300066 Narrow Stair (A:1, A:2): one attacker and one defense for each player in each phase, counted on the seat (families/eorl/limits.ts).
 describe("Narrow Stair limits", () => {
   const stair = () => tableFromLayout("the-battle-for-the-beacon", { stage: "300088", phase: "Combat", staging: [{ code: BEACON }, { code: QUEST }], play: ["dh1"] });
-  const hold = (state: ScenarioState, stat: "oneAttackPerPhase" | "oneDefensePerPhase" | "attackersDeclared" | "defensesDeclared", instanceId: string): ScenarioState => ({ ...state, modifiers: [...state.modifiers, { instanceId, sourceId: "table", stat, amount: 1, until: "endOfPhase" }] });
+  const hold = (state: ScenarioState, stat: "oneAttackPerPhase" | "oneDefensePerPhase" | "attackerDeclaredThisPhase" | "defenseDeclaredThisPhase", instanceId: string): ScenarioState => ({ ...state, modifiers: [...state.modifiers, { instanceId, sourceId: "table", stat, amount: 1, until: "endOfPhase" }] });
 
   it("refuses a second attacker only once one was declared with Narrow Stair in play", () => {
     const made = stair();
@@ -118,7 +154,7 @@ describe("Narrow Stair limits", () => {
     expect(attackLimitReason(made.state, hero)).toBeNull();
     const limited = hold(made.state, "oneAttackPerPhase", "table");
     expect(attackLimitReason(limited, hero)).toBeNull();
-    expect(attackLimitReason(hold(limited, "attackersDeclared", "seat:0"), hero)).toMatch(/Narrow Stair/);
+    expect(attackLimitReason(hold(limited, "attackerDeclaredThisPhase", "seat:0"), hero)).toMatch(/Narrow Stair/);
   });
 
   it("refuses a second defender only once one was declared with Narrow Stair active", () => {
@@ -126,6 +162,6 @@ describe("Narrow Stair limits", () => {
     const hero = idOf(made.state, "dh1");
     const limited = hold(made.state, "oneDefensePerPhase", "table");
     expect(defenseLimitReason(limited, made.cards.get("dh1")!, made.cards, hero)).toBeNull();
-    expect(defenseLimitReason(hold(limited, "defensesDeclared", "seat:0"), made.cards.get("dh1")!, made.cards, hero)).toMatch(/Narrow Stair/);
+    expect(defenseLimitReason(hold(limited, "defenseDeclaredThisPhase", "seat:0"), made.cards.get("dh1")!, made.cards, hero)).toMatch(/Narrow Stair/);
   });
 });

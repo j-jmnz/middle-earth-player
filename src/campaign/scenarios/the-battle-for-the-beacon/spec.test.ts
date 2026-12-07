@@ -21,6 +21,7 @@ const ROWS: readonly Row[] = [
   { line: "300033:A:1", name: "Forced: after it engages you a random card of the hand is discarded, then each other copy of it in the hand", layout: { engaged: ["300033"], hand: ["event", "event"] }, act: announce("engaged", "300033"), expect: [handCount(0), count("event", "discard", 2)] },
   { line: "300033:A:1", name: "Forced: then each other copy of it under your control is discarded too", layout: { engaged: ["300033"], hand: ["ally"], play: ["ally"] }, act: announce("engaged", "300033"), expect: [handCount(0), count("ally", "discard", 2)] },
 
+
   // 300034 Wild Ravager.
   { line: "300034:A:1", name: "Forced: at the beginning of the encounter phase it engages a player, whatever its engagement cost", layout: { phase: "Encounter", staging: ["300034"] }, act: announce("beginningOfPhase", undefined, { seat: null }), expect: zone("300034", "engaged") },
   { line: "300034:A:1", name: "Forced: it engages one of the two players", layout: { seats: 2, phase: "Encounter", staging: ["300034"] }, act: announce("beginningOfPhase", undefined, { seat: null }), expect: zone("300034", "engaged") },
