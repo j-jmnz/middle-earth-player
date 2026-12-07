@@ -1,7 +1,8 @@
-// The app's one idle store (idle.ts) and what feeds it: a phone's touches come from the root layout (`notePlayer`), a page's pointer, key
-// and wheel events and the app coming back to the front are heard here, while any fog reads the store (usePlayerIdle).
+// The app's one idle store (idle.ts) and what feeds it: a phone's touches come from the root layout (`notePlayer`); a page's pointer, key
+// and wheel events, Android's Back and the app coming back to the front are heard here, while any fog reads the store (usePlayerIdle).
+// A phone's on-screen keyboard is not heard: the fog can hold still under a player who only types.
 import { useSyncExternalStore } from "react";
-import { AppState } from "react-native";
+import { AppState, BackHandler } from "react-native";
 
 import { idleStore } from "./idle.ts";
 
@@ -22,9 +23,15 @@ function hear(): () => void {
     const front = AppState.addEventListener("change", (state) => {
       if (state === "active") notePlayer();
     });
+    // Back is noted and left for the screen to handle.
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      notePlayer();
+      return false;
+    });
     unhear = () => {
       for (const event of PAGE_EVENTS) page?.removeEventListener(event, notePlayer, { capture: true });
       front.remove();
+      back.remove();
     };
   }
   return () => {

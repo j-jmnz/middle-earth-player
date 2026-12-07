@@ -94,7 +94,7 @@ describe("a drift loop", () => {
 });
 
 describe("the grit as a veil", () => {
-  // Overlay under a half and multiply, each at the grit's opacity, as the one canvas blended them.
+  // What overlay (under a half) and multiply give, each at the grit's opacity.
   const overlay = (scene: number, noise: number, opacity: number) => scene + opacity * (2 * scene * noise - scene);
   const multiply = (scene: number, noise: number, opacity: number) => scene + opacity * (scene * noise - scene);
   const veiled = (scene: number, noise: number, veil: { lift: number; alpha: number }) => scene * veil.lift * (1 - veil.alpha * (1 - noise));

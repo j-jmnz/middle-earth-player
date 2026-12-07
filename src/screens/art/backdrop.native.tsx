@@ -4,7 +4,7 @@ import { useSharedValue } from "react-native-reanimated";
 
 import type { ReactNode } from "react";
 
-import { gritTexture, gritVeil, gritVeilMatrix, rgbOf, type FogLayer, type FogTexture } from "../../ui/fog/fog";
+import { gritTexture, gritVeil, gritVeilMatrix, rgbOf, type FogLayer } from "../../ui/fog/fog";
 import { EllipseGradient, Fog, Tile, useDriftClock } from "../../ui/fog/fog.native";
 import { useTheme } from "../../ui/theme";
 import { useDriftRunning } from "./backdrop-drift";
@@ -47,16 +47,6 @@ function WashLayer({ wash, width, height }: { wash: Wash; width: number; height:
       </Rect>
     </Group>
   );
-}
-
-// The grit's veil has a tile of its own for each strength: the same noise, as black whose alpha is the veil's (gritVeil).
-const veilTextures = new Map<number, FogTexture>();
-function veilTexture(alpha: number): FogTexture {
-  const known = veilTextures.get(alpha);
-  if (known) return known;
-  const texture = { ...gritTexture };
-  veilTextures.set(alpha, texture);
-  return texture;
 }
 
 const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" } as const;
@@ -123,7 +113,7 @@ export function Backdrop({ scene }: { scene: SceneName }) {
       </SceneCanvas>
       <Canvas style={StyleSheet.absoluteFill} {...HIDDEN}>
         <Rect x={0} y={0} width={width} height={height}>
-          <Tile texture={veilTexture(veil.alpha)} scale={gritScale()} seconds={still} matrix={gritVeilMatrix(veil.alpha)} />
+          <Tile texture={gritTexture} scale={gritScale()} seconds={still} matrix={gritVeilMatrix(veil.alpha)} />
         </Rect>
       </Canvas>
     </View>

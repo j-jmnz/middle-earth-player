@@ -16,11 +16,14 @@ export function EllipseGradient({ cx, cy, rx, ry, positions, colors }: { cx: num
 // Each texture is drawn once into a tile of its own (its noise stitched, so the tile repeats without a seam) and kept for every
 // screen after. A frame then only slides the tiles, instead of working the noise out again for every pixel. The tile is drawn on
 // the GPU and read back, since the canvas draws on another thread than the one that made it.
-const tiles = new Map<FogTexture, SkImage | null>();
+const tiles = new Map<FogTexture, Map<string, SkImage | null>>();
 
-/** A texture's tile at `scale` pixels per point, drawn the first time it is asked for, in the texture's own colour or by `matrix` (a texture object has one tile). */
+/** A texture's tile at `scale` pixels per point, drawn the first time it is asked for, in the texture's own colour or by `matrix`: one tile for each. */
 export function tileOf(texture: FogTexture, scale: number, matrix?: number[]): SkImage | null {
-  if (tiles.has(texture)) return tiles.get(texture) ?? null;
+  const key = matrix ? matrix.join(",") : "";
+  const known = tiles.get(texture) ?? new Map<string, SkImage | null>();
+  tiles.set(texture, known);
+  if (known.has(key)) return known.get(key) ?? null;
   const [w, h] = texture.tile;
   const surface = Skia.Surface.MakeOffscreen(Math.round(w * scale), Math.round(h * scale)) ?? Skia.Surface.Make(Math.round(w * scale), Math.round(h * scale));
   let image: SkImage | null = null;
@@ -34,7 +37,7 @@ export function tileOf(texture: FogTexture, scale: number, matrix?: number[]): S
     surface.flush();
     image = surface.makeImageSnapshot().makeNonTextureImage();
   }
-  tiles.set(texture, image);
+  known.set(key, image);
   return image;
 }
 
@@ -52,7 +55,8 @@ export function useDriftClock(rate: number, running: boolean): SharedValue<numbe
   const pending = useSharedValue(0);
   const tick = useFrameCallback((frame) => {
     pending.value += ((frame.timeSincePreviousFrame ?? 0) / 1000) * rate;
-    if (pending.value >= STEP * rate) {
+    // A step is a whole count of the screen's frames, and their times are not exact: nine tenths of a step is one, so a frame a moment early does not wait for the next.
+    if (pending.value >= STEP * rate * 0.9) {
       seconds.value += pending.value;
       pending.value = 0;
     }

@@ -1,6 +1,6 @@
 // Whether the phone is in Low Power Mode (iOS) or Battery Saver (Android): the fog holds still there (docs/design-system.md, Backdrops).
 // One module store with one listener however many fogs read it, started by the first reader and removed with the last. A browser reports
-// no such mode, so the web and the desktop read false and load nothing.
+// no such mode, so the web and the desktop read false and ask nothing.
 import * as Battery from "expo-battery";
 import { useSyncExternalStore } from "react";
 import { Platform } from "react-native";
@@ -15,7 +15,7 @@ function set(next: boolean): void {
   for (const listener of [...listeners]) listener();
 }
 
-// A phone that cannot answer (a module missing from an older build) reads as not in the mode.
+// A phone that does not answer, or refuses the listener, reads as not in the mode.
 function start(): () => void {
   try {
     void Battery.isLowPowerModeEnabledAsync().then(set, () => undefined);
