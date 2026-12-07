@@ -17,6 +17,7 @@ Sections 1 to 6 are run by `orchestrator` in order. Section 7 is one cycle run e
   - **The switch.** Official and Fan-made, on Scenarios, Campaigns and Collection. Campaigns shows it only when a fan-made campaign exists.
   - **Fan-made player cards** are off in the Collection until the player turns them on.
   - **Pictures.** No build bundles a fan-made picture; they download. "Fan-made only" still downloads the official cards a fan-made scenario or a kept deck uses. A fan-made set that is off in the Collection downloads nothing.
+  - **Campaign Mode.** Oaths of the Rohirrim has none: its rules sheet prints no campaign rules, so the cycle is `kind: "cycle"`, played from the Scenarios tab.
   - **Donations.** The links stay. The README and the About page say that fan-made content is free and that no donation pays for it. The user tells ALeP in writing that the project has donation links.
 
 ## Sources
@@ -50,7 +51,7 @@ Exit: `pnpm data sync alep` pins the pictures and PDFs; `pnpm data check` and th
 
 The first box, as the data step of `docs/agents/cycle-procedure.md` (Data, once for the cycle).
 
-- Products and a cycle entry for Oaths of the Rohirrim in `scripts/data/campaign-defs.ts` and `cycle-defs.ts`, with a publisher on the product. The build throws unless every scenario Hall of Beorn lists under a product is built, so the box's three scenarios land together.
+- Products and a cycle entry for Oaths of the Rohirrim in `scripts/data/product-defs.ts` and `scripts/data/cycle-defs.ts`, with a publisher on the product. The build throws unless every scenario Hall of Beorn lists under a product is built, so the box's three scenarios land together.
 - Encounter and quest card rows come from the DragnCards `alep` tables, since Hall of Beorn's bulk exports have none. Each product gets a code prefix in `overrides.productCodes`: a card with no code is dropped without a message today, and the build must fail on it for a fan-made product.
 - A Setup reader for the cycle, and an encounter-set reader for ALeP's rules-sheet wording.
 - The rules sheet as `alep.*` spans, the errata as `alep.errata.<code>` spans (`scripts/data/errata.test.ts`), and the FAQ's answers as items of the rulings index, read as `docs/agents/card-audit.md` (Rulings ledger) says.
@@ -121,6 +122,5 @@ Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario throug
 
 ## Open for the user
 
-- Whether Oaths of the Rohirrim has a Campaign Mode. The sources checked show one campaign card, The Scouring of the Shire's. The cycle is planned as `kind: "cycle"` until its rules sheet, read in section 2, says otherwise.
-- ALeP's answer to the notice the user sent on 2026-12-06. It says that the app adds ALeP's sets, hosts its pictures on Cloudflare in a bucket of their own and links to its site and its support page. Until ALeP answers, no agreement is on record.
+- ALeP gave permission (user statement, 2026-12-06). Its support page is https://alongextendedparty.com/support-us/. The app adds ALeP's sets, hosts its pictures on Cloudflare in a bucket of their own and links to its site and its support page.
 - The first `pnpm webapp fan-made push`, before the first deploy of a build that lists a fan-made picture. The two fan-made buckets exist (user, 2026-12-06). Until then a deploy carries no `FAN_MADE` binding; the deploy script stops with a message when it lists one and the push has not run.

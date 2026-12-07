@@ -5687,72 +5687,72 @@
       "code": "300054",
       "pile": "encounter",
       "easy": 1,
-      "reason": "Hall of Beorn's scenario page lists a different Easy count for Crossroads than the ALeP deck of DragnCards (EA1.1); the Easy encounter pile holds the count that makes the Easy total Hall of Beorn's, after the copies the Setup stages. The Normal count is the same in both sources. The gold Easy mark is printed on individual copies, so no one picture shows it; the two sources disagree and neither is confirmed by a printed source. Hall of Beorn's page is taken because it gives each Easy count per card. Normal mode is unaffected.",
-      "source": "data/raw/hallofbeorn/Scenarios/Ambush-at-Erelas.json (EasyQuantity); data/raw/dragncards/alep (EA1.1); agent recommendation"
+      "reason": "Hall of Beorn and DragnCards (EA1.1) disagree on the Easy count of Crossroads; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
       "scenario": "ambush-at-erelas",
       "code": "300049",
       "pile": "encounter",
       "easy": 0,
-      "reason": "Hall of Beorn's scenario page lists a different Easy count for Pillaging Swordsman than the ALeP deck of DragnCards (EA1.1); the Easy encounter pile holds the count that makes the Easy total Hall of Beorn's, after the copies the Setup stages. The Normal count is the same in both sources. The gold Easy mark is printed on individual copies, so no one picture shows it; the two sources disagree and neither is confirmed by a printed source. Hall of Beorn's page is taken because it gives each Easy count per card. Normal mode is unaffected.",
-      "source": "data/raw/hallofbeorn/Scenarios/Ambush-at-Erelas.json (EasyQuantity); data/raw/dragncards/alep (EA1.1); agent recommendation"
+      "reason": "Hall of Beorn and DragnCards (EA1.1) disagree on the Easy count of Pillaging Swordsman; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
       "scenario": "ambush-at-erelas",
       "code": "300052",
       "pile": "encounter",
       "easy": 0,
-      "reason": "Hall of Beorn's scenario page lists a different Easy count for Sneaky Thief than the ALeP deck of DragnCards (EA1.1); the Easy encounter pile holds the count that makes the Easy total Hall of Beorn's, after the copies the Setup stages. The Normal count is the same in both sources. The gold Easy mark is printed on individual copies, so no one picture shows it; the two sources disagree and neither is confirmed by a printed source. Hall of Beorn's page is taken because it gives each Easy count per card. Normal mode is unaffected.",
-      "source": "data/raw/hallofbeorn/Scenarios/Ambush-at-Erelas.json (EasyQuantity); data/raw/dragncards/alep (EA1.1); agent recommendation"
+      "reason": "Hall of Beorn and DragnCards (EA1.1) disagree on the Easy count of Sneaky Thief; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
       "scenario": "ambush-at-erelas",
       "code": "300031",
       "pile": "encounter",
       "easy": 1,
-      "reason": "Hall of Beorn's scenario page lists a different Easy count for Old Farmhouse than the ALeP deck of DragnCards (EA1.1); the Easy encounter pile holds the count that makes the Easy total Hall of Beorn's, after the copies the Setup stages. The Normal count is the same in both sources. The gold Easy mark is printed on individual copies, so no one picture shows it; the two sources disagree and neither is confirmed by a printed source. Hall of Beorn's page is taken because it gives each Easy count per card. Normal mode is unaffected.",
-      "source": "data/raw/hallofbeorn/Scenarios/Ambush-at-Erelas.json (EasyQuantity); data/raw/dragncards/alep (EA1.1); agent recommendation"
+      "reason": "Hall of Beorn and DragnCards (EA1.1) disagree on the Easy count of Old Farmhouse; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
       "scenario": "the-battle-for-the-beacon",
       "code": "300034",
       "pile": "encounter",
       "easy": 1,
-      "reason": "Hall of Beorn's scenario page lists a different Easy count for Wild Ravager than the ALeP deck of DragnCards (EA1.2); the Easy encounter pile holds the count that makes the Easy total Hall of Beorn's, after the copies the Setup stages. The Normal count is the same in both sources. The gold Easy mark is printed on individual copies, so no one picture shows it; the two sources disagree and neither is confirmed by a printed source. Hall of Beorn's page is taken because it gives each Easy count per card. Normal mode is unaffected.",
-      "source": "data/raw/hallofbeorn/Scenarios/The-Battle-for-the-Beacon.json (EasyQuantity); data/raw/dragncards/alep (EA1.2); agent recommendation"
+      "reason": "Hall of Beorn and DragnCards (EA1.2) disagree on the Easy count of Wild Ravager; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
       "scenario": "the-battle-for-the-beacon",
       "code": "300040",
       "pile": "encounter",
       "easy": 1,
-      "reason": "Hall of Beorn's scenario page lists a different Easy count for Deadly Defector than the ALeP deck of DragnCards (EA1.2); the Easy encounter pile holds the count that makes the Easy total Hall of Beorn's, after the copies the Setup stages. The Normal count is the same in both sources. The gold Easy mark is printed on individual copies, so no one picture shows it; the two sources disagree and neither is confirmed by a printed source. Hall of Beorn's page is taken because it gives each Easy count per card. Normal mode is unaffected.",
-      "source": "data/raw/hallofbeorn/Scenarios/The-Battle-for-the-Beacon.json (EasyQuantity); data/raw/dragncards/alep (EA1.2); agent recommendation"
+      "reason": "Hall of Beorn and DragnCards (EA1.2) disagree on the Easy count of Deadly Defector; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
       "scenario": "the-battle-for-the-beacon",
       "code": "300039",
       "pile": "encounter",
       "easy": 2,
-      "reason": "Hall of Beorn's scenario page lists a different Easy count for Recreant Rider than the ALeP deck of DragnCards (EA1.2); the Easy encounter pile holds the count that makes the Easy total Hall of Beorn's, after the copies the Setup stages. The Normal count is the same in both sources. The gold Easy mark is printed on individual copies, so no one picture shows it; the two sources disagree and neither is confirmed by a printed source. Hall of Beorn's page is taken because it gives each Easy count per card. Normal mode is unaffected.",
-      "source": "data/raw/hallofbeorn/Scenarios/The-Battle-for-the-Beacon.json (EasyQuantity); data/raw/dragncards/alep (EA1.2); agent recommendation"
+      "reason": "Hall of Beorn and DragnCards (EA1.2) disagree on the Easy count of Recreant Rider; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
       "scenario": "the-battle-for-the-beacon",
       "code": "300067",
       "pile": "encounter",
       "easy": 1,
-      "reason": "Hall of Beorn's scenario page lists a different Easy count for From All Sides than the ALeP deck of DragnCards (EA1.2); the Easy encounter pile holds the count that makes the Easy total Hall of Beorn's, after the copies the Setup stages. The Normal count is the same in both sources. The gold Easy mark is printed on individual copies, so no one picture shows it; the two sources disagree and neither is confirmed by a printed source. Hall of Beorn's page is taken because it gives each Easy count per card. Normal mode is unaffected.",
-      "source": "data/raw/hallofbeorn/Scenarios/The-Battle-for-the-Beacon.json (EasyQuantity); data/raw/dragncards/alep (EA1.2); agent recommendation"
+      "reason": "Hall of Beorn and DragnCards (EA1.2) disagree on the Easy count of From All Sides; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
       "scenario": "the-horse-lords-ire",
       "code": "300078",
       "pile": "encounter",
       "easy": 2,
-      "reason": "Hall of Beorn's scenario page lists a different Easy count for Bridle-biter than the ALeP deck of DragnCards (EA1.3); the Easy encounter pile holds the count that makes the Easy total Hall of Beorn's, after the copies the Setup stages. The Normal count is the same in both sources. The gold Easy mark is printed on individual copies, so no one picture shows it; the two sources disagree and neither is confirmed by a printed source. Hall of Beorn's page is taken because it gives each Easy count per card. Normal mode is unaffected.",
-      "source": "data/raw/hallofbeorn/Scenarios/The-Horse-Lord's-Ire.json (EasyQuantity); data/raw/dragncards/alep (EA1.3); agent recommendation"
+      "reason": "Hall of Beorn and DragnCards (EA1.3) disagree on the Easy count of Bridle-biter; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     }
   ],
   "campaigns": [],
