@@ -90,7 +90,7 @@ describe("Orc Battalion needs 3 attackers (300041:A:1)", () => {
   const strike = (made: ReturnType<typeof table>, attackers: readonly string[]): ScenarioState => {
     const state = opened(made).state;
     const enemyId = idOf(state, BATTALION);
-    return { ...state, pendingStrike: { enemyId, attackerIds: attackers.map((code) => idOf(state, code)) } } as ScenarioState;
+    return { ...state, pendingStrike: { seat: 0, enemyId, attackerIds: attackers.map((code) => idOf(state, code)) } };
   };
 
   it("bars combat damage while fewer than 3 characters attack it, and only combat damage", () => {
