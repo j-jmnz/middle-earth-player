@@ -30,6 +30,7 @@ import { addedToStaging, announceEntered } from "./reveal.ts";
 import { timeOnReveal } from "../angmar/time.ts";
 import { stagingDest } from "../breaking/areas.ts";
 import { keptInPlay } from "../pelargir/vale/cannot-leave.ts";
+import { isVast } from "../eorl/vast.ts";
 import { freeSlot, makeActiveIn } from "../south/locations.ts";
 
 type MoveInstruction = Extract<Instruction, { verb: "MoveEncounterCard" }>;
@@ -196,11 +197,11 @@ export function shuffleVictoryIn(state: ScenarioState, ctx: ReduceContext): Scen
 // With `reshuffle`, a deck that runs out first has the discard pile shuffled back in when the discard pile holds one, and the discarding goes on (`rr.running-out-of-cards`,
 // `faq.last-encounter-card`: Trapped Inside a Barrow, 148004:A:1); with none in either pile the deck is emptied and nothing is found.
 // That card is the picked card ("" when none came). A list of types stops at a card of any of them.
-export function discardUntil(state: ScenarioState, wanted: CardType | readonly CardType[], ctx: ReduceContext, trait?: string, reshuffle = false): ScenarioState {
+export function discardUntil(state: ScenarioState, wanted: CardType | readonly CardType[], ctx: ReduceContext, trait?: string, reshuffle = false, vast = false): ScenarioState {
   const types: readonly CardType[] = typeof wanted === "string" ? [wanted] : wanted;
   const matches = (current: ScenarioState, id: string) => {
     const kind = typeOf(current, id, ctx);
-    return kind != null && types.includes(kind) && (trait == null || hasTrait(current, id, trait, ctx));
+    return kind != null && types.includes(kind) && (trait == null || hasTrait(current, id, trait, ctx)) && (!vast || isVast(current, id, ctx));
   };
   let next = state;
   for (;;) {

@@ -99,7 +99,8 @@ const VERBS = [
   // That card becomes the picked card. With `trait`, the card must have that trait too ("a Warg enemy", 142025:A:2).
   // `types` instead of `type`: a card of any of them ("until he discards an enemy or location", 18078:A:1).
   // `reshuffle`: a deck that runs out first has the encounter discard pile shuffled back in and the discarding goes on, when the discard pile holds such a card (faq.last-encounter-card, 148004:A:1); with none in either pile nothing is found.
-  z.strictObject({ verb: z.literal("DiscardUntil"), type: discardType.optional(), types: z.array(encounterType).min(2).optional(), trait: z.string().min(1).optional(), reshuffle: z.literal(true).optional(), ...when }),
+  // `vast`: the card must be a location with the Vast keyword ("until a vast location is discarded", 300026:A:2; alep.vast; read in families/encounter/moves.ts).
+  z.strictObject({ verb: z.literal("DiscardUntil"), type: discardType.optional(), types: z.array(encounterType).min(2).optional(), trait: z.string().min(1).optional(), reshuffle: z.literal(true).optional(), vast: z.literal(true).optional(), ...when }),
   // Engine use (windows/triggers.ts): the Forced effects of one event that differ are put in the first player's order (rr.forced). `entries` are the effects not yet initiated, each with the card that bears it, in the order the engine
   // would take them; the first player picks the card whose effects initiate next, and the rest wait in a frame of their own until those have resolved. `total` is how many effects the moment had when the first question was asked (the sheet says how many are left).
   verbFlags(z.strictObject({ verb: z.literal("OrderForced"), entries: z.array(z.strictObject({ effectId: z.string().min(1), sourceId: z.string().min(1) })).min(1), total: z.number().int().min(1).optional(), ...when }), { runsInFrame: true }),

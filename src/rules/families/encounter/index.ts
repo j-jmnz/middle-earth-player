@@ -86,7 +86,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "OrderForced":
       return orderForced(state, instruction, focus, ctx, steps);
     case "DiscardUntil":
-      return discardUntil(state, instruction.types ?? (instruction.type ? [instruction.type] : []), ctx, instruction.trait, instruction.reshuffle === true);
+      return discardUntil(state, instruction.types ?? (instruction.type ? [instruction.type] : []), ctx, instruction.trait, instruction.reshuffle === true, instruction.vast === true);
     case "DamageEachWithAttachment":
       return damageEachWithAttachment(state, instruction, focus, ctx, steps);
     case "RevealFromDiscard":
