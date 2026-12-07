@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { TextButton } from "../../ui/buttons.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, type AlwaysRow } from "./settings-words.ts";
+import { REVEAL_REDUCED_LINE, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, type AlwaysRow } from "./settings-words.ts";
 import { SETTING_TITLES, type SettingId } from "./settings-catalog.ts";
 import { platformLine, TABLE_LIST_DETAIL } from "./settings-platform.ts";
 import { CHECK_LINE } from "../../ui/update/offer.ts";
@@ -16,16 +16,17 @@ import { playSound } from "../../ui/sound/sound.ts";
 import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
 import { useReduceMotion } from "../../ui/motion-run.ts";
-import { CARD_QUALITY_OPTIONS, CONFIRM_TIME_OPTIONS, REDUCE_MOTION_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
+import { CARD_QUALITY_OPTIONS, CONFIRM_TIME_OPTIONS, REDUCE_MOTION_OPTIONS, REVEAL_WAIT_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
 import { useTheme } from "../../ui/theme.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { Text } from "../../ui/text.tsx";
 
 /** A choice row: its name and what it does over the control, which keeps the full width so three words fit at Large. */
-export function SettingChoice({ title, detail, children, testID }: { title: string; detail?: string | undefined; children: ReactNode; testID: string }) {
+export function SettingChoice({ title, detail, children, testID, dim = false }: { title: string; detail?: string | undefined; children: ReactNode; testID: string; dim?: boolean }) {
   const s = useUiScale();
+  // `dim`: the setting has no effect now (as a switch's, setting-switch.tsx); it still saves.
   return (
-    <View testID={testID} className="min-h-touch" style={{ paddingVertical: 6 * s, gap: 6 * s }}>
+    <View testID={testID} className="min-h-touch" style={{ paddingVertical: 6 * s, gap: 6 * s, opacity: dim ? 0.75 : 1 }}>
       <View>
         <Text className="text-body font-semibold text-bone">{title}</Text>
         {detail ? <Text className="text-label text-muted">{detail}</Text> : null}
@@ -36,9 +37,9 @@ export function SettingChoice({ title, detail, children, testID }: { title: stri
 }
 
 /** A choice row over a stretched Segmented: `id` is the row's test id and the options' prefix, `title` its name to a screen reader too. */
-export function ChoiceRow<T extends string>({ title, detail, id, options, words, labels, value, onChange }: { title: string; detail?: string | undefined; id: string; options: readonly T[]; words: Partial<Record<T, string>>; labels?: Partial<Record<T, string>>; value: T; onChange: (next: T) => void }) {
+export function ChoiceRow<T extends string>({ title, detail, id, options, words, labels, value, onChange, dim = false }: { title: string; detail?: string | undefined; id: string; options: readonly T[]; words: Partial<Record<T, string>>; labels?: Partial<Record<T, string>>; value: T; onChange: (next: T) => void; dim?: boolean }) {
   return (
-    <SettingChoice title={title} detail={detail} testID={id}>
+    <SettingChoice title={title} detail={detail} testID={id} dim={dim}>
       <Segmented options={options} value={value} onChange={onChange} testIDPrefix={id} accessibilityLabel={title} stretch words={words} labels={labels} />
     </SettingChoice>
   );
@@ -98,6 +99,11 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
       return <SettingSwitch roomy label={title} detail={line(platformLine(fogLine(light, reduced)))} hint={platformLine(fogLine(light, reduced))} dim={reduced} value={settings.fogDrift} onChange={(fogDrift) => onChange({ fogDrift })} testID={tid("fog")} />;
     case "speed":
       return <ChoiceRow title={title} detail={line(SPEED_LINE)} id={tid("speed")} options={SPEEDS} words={SPEED_WORDS} value={settings.animationSpeed} onChange={(animationSpeed) => onChange({ animationSpeed })} />;
+    case "revealSpeed":
+      // Under reduced motion no reveal is shown large: the two reveal rows say so, dimmed, and still save.
+      return <ChoiceRow title={title} detail={reduced ? REVEAL_REDUCED_LINE : line(REVEAL_SPEED_LINE)} id={tid("reveal-speed")} options={SPEEDS} words={SPEED_WORDS} value={settings.revealSpeed} onChange={(revealSpeed) => onChange({ revealSpeed })} dim={reduced} />;
+    case "revealWait":
+      return <ChoiceRow title={title} detail={reduced ? REVEAL_REDUCED_LINE : line(REVEAL_WAIT_LINE)} id={tid("reveal-wait")} options={REVEAL_WAIT_OPTIONS} words={REVEAL_WAIT_WORDS} value={settings.revealWait} onChange={(revealWait) => onChange({ revealWait })} dim={reduced} />;
     case "reduceMotion":
       return <ChoiceRow title={title} detail={line(REDUCE_MOTION_LINE)} id={tid("reduce-motion")} options={REDUCE_MOTION_OPTIONS} words={REDUCE_MOTION_WORDS} value={settings.reduceMotion} onChange={(reduceMotion) => onChange({ reduceMotion })} />;
     case "spotlight":

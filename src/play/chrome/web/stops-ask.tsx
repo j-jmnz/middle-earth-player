@@ -1,4 +1,4 @@
-// The question the first game asks once on the web and the desktop (docs/design-system-table.md, Stops and Always use): "How often should the table stop?", on a paper sheet
+// The question the first game asks once on the web and the desktop (docs/design-system-table.md, Pauses and Always use): "How often should the table pause?", on a paper sheet
 // over the table with two equal answers, each with the line of what it changes (play/phases/stop-presets.ts). It opens only at a plain moment: the first-game guide is on, the
 // quest card's screen is gone (an arriving one included), no spotlight plays, no panel is open and the table sits at an ordinary step window (`plainMoment`); at any other moment
 // it waits for the next one. When it opens, focus goes to the sheet's title, so Space and Enter answer nothing until Tab or the pointer has moved focus to an answer
@@ -26,10 +26,10 @@ import { plainMoment } from "./plain-moment.ts";
 import { SheetFrame } from "../../choice/sheet-paper.tsx";
 import type { TableStore } from "../../store/store.ts";
 
-export const ASK_TITLE = "How often should the table stop?";
-export const ASK_WHERE = "Press S or choose Stops in the menu to change this.";
+export const ASK_TITLE = "How often should the table pause?";
+export const ASK_WHERE = "Press S or choose Pauses in the menu to change this.";
 const ANSWERS: readonly { preset: StopPreset; word: string }[] = [
-  { preset: "every", word: "At every window" },
+  { preset: "every", word: "At every step" },
   { preset: "key", word: "Only at key moments" },
 ];
 

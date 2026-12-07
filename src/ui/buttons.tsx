@@ -144,7 +144,7 @@ export function PrimaryFace({
 /**
  * A button for the actions beside the primary (Path, Log, Change, Add cards, the dock's other answers): a capsule 44 pt tall on the
  * tonal fill, its word in Marcellus SC 15 in the accent, an optional printed icon before it and `trailing` (a count badge) after.
- * `tone` colours the word: danger for a loss; phase is the dock's gold answer that reaches past one window (Pass to stop), its word and a
+ * `tone` colours the word: danger for a loss; phase is the dock's gold answer that reaches past one window (the pass to the next pause), its word and a
  * dashed edge in gold on the same fill (docs/design-system-table.md, Two taps). `tight` is a short phone's dock: a 36 pt capsule in a 40 pt row, its 44 pt target kept by a
  * vertical hit slop.
  */

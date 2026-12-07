@@ -5,7 +5,7 @@ import { Blend, ImageShader, RadialGradient, Rect, Skia, vec, type SkImage } fro
 import { useEffect } from "react";
 import { useDerivedValue, useFrameCallback, useSharedValue, type SharedValue } from "react-native-reanimated";
 
-import { fogMatrix, layerBox, maskStops, type FogLayer, type FogTexture } from "./fog.ts";
+import { DRIFT_HZ, fogMatrix, layerBox, maskStops, type FogLayer, type FogTexture } from "./fog.ts";
 
 /** An ellipse as a radial gradient: a circle of radius rx × width, squashed to ry × height about its centre. */
 export function EllipseGradient({ cx, cy, rx, ry, positions, colors }: { cx: number; cy: number; rx: number; ry: number; positions: number[]; colors: string[] }) {
@@ -16,11 +16,14 @@ export function EllipseGradient({ cx, cy, rx, ry, positions, colors }: { cx: num
 // Each texture is drawn once into a tile of its own (its noise stitched, so the tile repeats without a seam) and kept for every
 // screen after. A frame then only slides the tiles, instead of working the noise out again for every pixel. The tile is drawn on
 // the GPU and read back, since the canvas draws on another thread than the one that made it.
-const tiles = new Map<FogTexture, SkImage | null>();
+const tiles = new Map<FogTexture, Map<string, SkImage | null>>();
 
-/** A texture's tile at `scale` pixels per point, drawn the first time it is asked for. */
-export function tileOf(texture: FogTexture, scale: number): SkImage | null {
-  if (tiles.has(texture)) return tiles.get(texture) ?? null;
+/** A texture's tile at `scale` pixels per point, drawn the first time it is asked for, in the texture's own colour or by `matrix`: one tile for each. */
+export function tileOf(texture: FogTexture, scale: number, matrix?: number[]): SkImage | null {
+  const key = matrix ? matrix.join(",") : "";
+  const known = tiles.get(texture) ?? new Map<string, SkImage | null>();
+  tiles.set(texture, known);
+  if (known.has(key)) return known.get(key) ?? null;
   const [w, h] = texture.tile;
   const surface = Skia.Surface.MakeOffscreen(Math.round(w * scale), Math.round(h * scale)) ?? Skia.Surface.Make(Math.round(w * scale), Math.round(h * scale));
   let image: SkImage | null = null;
@@ -29,12 +32,12 @@ export function tileOf(texture: FogTexture, scale: number): SkImage | null {
     canvas.scale(scale, scale);
     const paint = Skia.Paint();
     paint.setShader(Skia.Shader.MakeFractalNoise(texture.freq[0], texture.freq[1], texture.octaves, texture.seed, w, h));
-    paint.setColorFilter(Skia.ColorFilter.MakeMatrix(fogMatrix(texture)));
+    paint.setColorFilter(Skia.ColorFilter.MakeMatrix(matrix ?? fogMatrix(texture)));
     canvas.drawRect(Skia.XYWHRect(0, 0, w, h), paint);
     surface.flush();
     image = surface.makeImageSnapshot().makeNonTextureImage();
   }
-  tiles.set(texture, image);
+  known.set(key, image);
   return image;
 }
 
@@ -43,9 +46,8 @@ export function warmFog(layers: readonly FogLayer[]): void {
   for (const layer of layers) tileOf(layer.texture, layer.texture.bake ?? 1);
 }
 
-// The clock moves the fog about 30 times a second: at its 5 points a second that is about half a pixel a step, and the canvas
-// redraws only when it moves.
-const STEP = 1 / 30;
+// The clock moves the fog DRIFT_HZ times a second, and the canvas redraws only when it moves.
+const STEP = 1 / DRIFT_HZ;
 
 /** Seconds of drift (at `rate`), counted only while the fog runs, so it picks up where it stopped. */
 export function useDriftClock(rate: number, running: boolean): SharedValue<number> {
@@ -53,7 +55,8 @@ export function useDriftClock(rate: number, running: boolean): SharedValue<numbe
   const pending = useSharedValue(0);
   const tick = useFrameCallback((frame) => {
     pending.value += ((frame.timeSincePreviousFrame ?? 0) / 1000) * rate;
-    if (pending.value >= STEP * rate) {
+    // A step is a whole count of the screen's frames, and their times are not exact: nine tenths of a step is one, so a frame a moment early does not wait for the next.
+    if (pending.value >= STEP * rate * 0.9) {
       seconds.value += pending.value;
       pending.value = 0;
     }
@@ -66,8 +69,8 @@ export function useDriftClock(rate: number, running: boolean): SharedValue<numbe
 }
 
 /** A texture's tile, repeated over the box and moved by its offset and its drift. */
-export function Tile({ texture, scale, seconds }: { texture: FogTexture; scale: number; seconds: SharedValue<number> }) {
-  const image = tileOf(texture, scale);
+export function Tile({ texture, scale, seconds, matrix }: { texture: FogTexture; scale: number; seconds: SharedValue<number>; matrix?: number[] }) {
+  const image = tileOf(texture, scale, matrix);
   const [dx, dy] = texture.offset ?? [0, 0];
   const width = texture.tile[0];
   const { drift } = texture;

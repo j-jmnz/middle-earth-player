@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_SETTINGS, DEFAULT_STOPS, STOP_POINTS, toggleStop } from "../../ui/table-settings.ts";
-import { PRESET_NOTES, PRESET_WORDS, presetChange, presetOf, presetStops, STOP_PRESETS } from "./stop-presets.ts";
+import { pausesAt, PRESET_NOTES, PRESET_WORDS, presetChange, presetOf, presetStops, stepChange, STOP_PRESETS } from "./stop-presets.ts";
 
 describe("stop presets", () => {
   it("writes each preset's own pair, and every one reads back as itself", () => {
@@ -39,10 +39,24 @@ describe("stop presets", () => {
 
   it("sets the Key moments list to the default stops, and gives each preset a one-line result", () => {
     expect(presetStops("key")).toEqual(DEFAULT_STOPS);
-    for (const preset of STOP_PRESETS) expect(PRESET_NOTES[preset]).toMatch(/^The table stops .+\.$/);
+    for (const preset of STOP_PRESETS) expect(PRESET_NOTES[preset]).toMatch(/^The table pauses .+\.$/);
   });
 
   it("names the four presets", () => {
-    expect(STOP_PRESETS.map((preset) => PRESET_WORDS[preset])).toEqual(["Every window", "Key moments", "Combat only", "Planning and choices only"]);
+    expect(STOP_PRESETS.map((preset) => PRESET_WORDS[preset])).toEqual(["Every step", "Key moments", "Combat", "Fewest"]);
+  });
+
+  it("pauses at every window while Pauses are off, else at the held ones", () => {
+    expect(STOP_POINTS.every((point) => pausesAt({ stopsOn: false, stops: [] }, point))).toBe(true);
+    expect(STOP_POINTS.filter((point) => pausesAt({ stopsOn: true, stops: ["3.3"] }, point))).toEqual(["3.3"]);
+  });
+
+  it("takes one step out of Every step, toggles a held list, and keeps a full list as the player's own, named Every step", () => {
+    const off = stepChange({ stopsOn: false, stops: ["3.3"] }, "7.4");
+    expect(off).toEqual({ stopsOn: true, stops: STOP_POINTS.filter((point) => point !== "7.4") });
+    expect(stepChange(off, "7.4")).toEqual({ stopsOn: true, stops: [...STOP_POINTS] });
+    expect(presetOf(stepChange(off, "7.4"))).toBe("every");
+    expect(stepChange({ stopsOn: true, stops: ["3.3", "shadow"] }, "shadow")).toEqual({ stopsOn: true, stops: ["3.3"] });
+    expect(presetOf(stepChange({ stopsOn: true, stops: ["3.3"] }, "shadow"))).toBe("key");
   });
 });

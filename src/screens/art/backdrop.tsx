@@ -3,7 +3,7 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { useTheme } from "../../ui/theme";
 import { useDriftRunning } from "./backdrop-drift";
-import { fogMatrix, gritTexture, maskStops, rgbOf, type FogLayer, type FogTexture } from "../../ui/fog/fog";
+import { driftLoop, fogGroups, fogMatrix, gritTexture, maskStops, rgbOf, type FogGroup, type FogLayer, type FogTexture } from "../../ui/fog/fog";
 import { scenesByTheme, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
 import { browserBake, tileStore } from "./web/baked-tiles";
 
@@ -11,9 +11,10 @@ import { browserBake, tileStore } from "./web/baked-tiles";
 // seam), baked once into a picture (web/baked-tiles.ts) and drawn as a repeating background, faded out by a CSS mask; the morning light is
 // gradients, each beam a clipped gradient inside a blurred box. react-native-web forwards these CSS properties to the DOM. The drift is a CSS
 // animation of a transform, one tile's width per loop, so it repeats without a jump: the tiles are on a layer one tile wider than the
-// box, which moves inside a box that holds the layer's mask, blend and opacity still. A transform runs on the compositor, so the drift
-// repaints nothing; animating the tiles' background-position instead repainted every masked, blended fog layer on the main thread in
-// every frame, under the table too.
+// box (a mover), which moves inside a box that holds the mask and blend still. A bank's three layers share one such box (fogGroups),
+// and the textures that drift together one mover. A transform runs on the compositor, so the drift repaints nothing, and it moves in steps
+// (DRIFT_HZ), so the compositor draws the page that many times a second; animating the tiles' background-position instead repainted every
+// masked, blended fog layer on the main thread in every frame, under the table too.
 type WebStyle = Record<string, string | number>;
 
 const svgs = new Map<FogTexture, string>();
@@ -52,61 +53,58 @@ function useTile(texture: FogTexture): string | null {
 
 const pct = (value: number) => `${Math.round(value * 100)}%`;
 
-const drifts = new Map<FogTexture, string>();
+const drifts = new Map<number, string>();
 
-/** A texture's drift as a keyframes rule, added to the page once per texture: the tile layer moved one tile's width along, in the drift's direction. */
-function driftName(texture: FogTexture): string {
-  const cached = drifts.get(texture);
+/** A drift as a keyframes rule, added to the page once for each distance: the mover moved one tile's width along, in the drift's direction. */
+function driftName(drift: number, span: number): string {
+  const to = Math.sign(drift) * span;
+  const cached = drifts.get(to);
   if (cached) return cached;
   const name = `fog-drift-${drifts.size}`;
-  const to = Math.sign(texture.drift) * texture.tile[0];
   const style = document.createElement("style");
   style.textContent = `@keyframes ${name} { from { transform: translateX(0px); } to { transform: translateX(${to}px); } }`;
   document.head.appendChild(style);
-  drifts.set(texture, name);
+  drifts.set(to, name);
   return name;
 }
 
-/** The still box of a fog layer: its opacity, blend and elliptical mask (fractions of the box it fills); it clips the moving tiles to itself. */
-function fogBoxStyle(layer: FogLayer): WebStyle {
-  const stops = maskStops(layer.invert);
+/** The still box of a fog group: its blend and elliptical mask (fractions of the box it fills); it clips the moving tiles to itself. */
+function fogBoxStyle(group: FogGroup): WebStyle {
+  const stops = maskStops(group.invert);
   const stop = (n: number) => `rgba(0,0,0,${stops.alphas[n] ?? 0}) ${pct(stops.positions[n] ?? 0)}`;
-  const mask = layer.mask ? `radial-gradient(${pct(layer.mask.rx)} ${pct(layer.mask.ry)} at ${pct(layer.mask.cx)} ${pct(layer.mask.cy)}, ${stop(0)}, ${stop(1)})` : undefined;
+  const mask = group.mask ? `radial-gradient(${pct(group.mask.rx)} ${pct(group.mask.ry)} at ${pct(group.mask.cx)} ${pct(group.mask.cy)}, ${stop(0)}, ${stop(1)})` : undefined;
   return {
     overflow: "hidden",
-    opacity: layer.opacity,
-    ...(layer.blend ? { mixBlendMode: layer.blend } : {}),
+    ...(group.blend ? { mixBlendMode: group.blend } : {}),
     ...(mask ? { maskImage: mask, WebkitMaskImage: mask } : {}),
   };
 }
 
+type Mover = FogGroup["movers"][number];
+
+// A mover that drifts is one tile wider than the box on the side it moves away from, so a loop never uncovers the box, and no wider: it is held as a
+// texture while it moves.
+const before = (mover: Mover, rate: number): number => (mover.drift > 0 && rate > 0 ? mover.span : 0);
+const after = (mover: Mover, rate: number): number => (mover.drift < 0 && rate > 0 ? mover.span : 0);
+
 /**
- * A fog layer's tiles: repeated (moved by the texture's offset) on a layer that drifts at `rate` by a transform. A drifting layer is one tile wider
- * than the box on the side it moves away from, so a loop never uncovers the box, and no wider: the layer is held as a texture while it moves. A
- * tile at the box's x shows texture point (x - offset - shift) whatever the layer's extra width, as the background-position drift did.
+ * The layer a mover's tiles sit on, drifting at `rate` by a transform, in steps (driftLoop): the page's compositor then draws the fog DRIFT_HZ times
+ * a second and not on every frame of the screen.
  */
-function fogTilesStyle(layer: FogLayer, rate: number, running: boolean, tile: string | null): WebStyle {
-  const [tw, th] = layer.texture.tile;
-  const [dx, dy] = layer.texture.offset ?? [0, 0];
-  const drifting = layer.texture.drift !== 0 && rate > 0;
-  const before = drifting && layer.texture.drift > 0 ? tw : 0;
-  const after = drifting && layer.texture.drift < 0 ? tw : 0;
+function moverStyle(mover: Mover, rate: number, running: boolean): WebStyle {
+  const drifting = mover.drift !== 0 && rate > 0;
+  const loop = drifting ? driftLoop(mover.span, mover.drift, rate) : null;
   return {
     position: "absolute",
     top: 0,
     bottom: 0,
-    left: -before,
-    right: -after,
-    ...(tile ? { backgroundImage: tile } : {}),
-    backgroundSize: `${tw}px ${th}px`,
-    backgroundRepeat: "repeat",
-    // A layer that starts left of the box takes as much more position: the pattern sits where the box's own did.
-    backgroundPosition: `${dx + before}px ${dy}px`,
-    ...(drifting
+    left: -before(mover, rate),
+    right: -after(mover, rate),
+    ...(loop
       ? {
-          animationName: driftName(layer.texture),
-          animationDuration: `${tw / Math.abs(layer.texture.drift) / rate}s`,
-          animationTimingFunction: "linear",
+          animationName: driftName(mover.drift, mover.span),
+          animationDuration: `${loop.seconds}s`,
+          animationTimingFunction: `steps(${loop.steps})`,
           animationIterationCount: "infinite",
           animationPlayState: running ? "running" : "paused",
         }
@@ -114,12 +112,33 @@ function fogTilesStyle(layer: FogLayer, rate: number, running: boolean, tile: st
   };
 }
 
-/** One fog layer: the still box and the tiles drifting inside it. */
-function Fog({ layer, rate, running }: { layer: FogLayer; rate: number; running: boolean }) {
-  const tile = useTile(layer.texture);
+/** One texture's tiles on its mover, repeated and moved by the texture's offset, at the layer's opacity. A tile at the box's x shows texture point (x - offset - shift) whatever the mover's extra width. */
+function Tiles({ texture, opacity, lead }: { texture: FogTexture; opacity: number; lead: number }) {
+  const tile = useTile(texture);
+  const [tw, th] = texture.tile;
+  const [dx, dy] = texture.offset ?? [0, 0];
+  const style: WebStyle = {
+    ...(tile ? { backgroundImage: tile } : {}),
+    backgroundSize: `${tw}px ${th}px`,
+    backgroundRepeat: "repeat",
+    // A mover that starts left of the box takes as much more position: the pattern sits where the box's own did.
+    backgroundPosition: `${dx + lead}px ${dy}px`,
+    opacity,
+  };
+  return <View style={[StyleSheet.absoluteFill, style as object]} />;
+}
+
+/** One fog group: the still box, and inside it each mover with its textures' tiles. */
+function Fog({ group, rate, running }: { group: FogGroup; rate: number; running: boolean }) {
   return (
-    <View style={[StyleSheet.absoluteFill, fogBoxStyle(layer) as object]}>
-      <View style={fogTilesStyle(layer, rate, running, tile) as object} />
+    <View style={[StyleSheet.absoluteFill, fogBoxStyle(group) as object]}>
+      {group.movers.map((mover, at) => (
+        <View key={at} style={moverStyle(mover, rate, running) as object}>
+          {mover.parts.map((part, index) => (
+            <Tiles key={index} texture={part.texture} opacity={part.opacity} lead={before(mover, rate)} />
+          ))}
+        </View>
+      ))}
     </View>
   );
 }
@@ -176,8 +195,8 @@ export function Backdrop({ scene }: { scene: SceneName }) {
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
       <View style={[StyleSheet.absoluteFill, groundStyle as object]} />
       {s.wash ? <View style={[StyleSheet.absoluteFill, washStyle(s.wash) as object]} /> : null}
-      {s.fog.map((layer, index) => (
-        <Fog key={index} layer={layer} rate={s.drift ?? 1} running={running} />
+      {fogGroups(s.fog).map((group, index) => (
+        <Fog key={index} group={group} rate={s.drift ?? 1} running={running} />
       ))}
       {s.light ? <Light light={s.light} width={width} /> : null}
       <View style={[StyleSheet.absoluteFill, { backgroundImage: `radial-gradient(120% 100% at 50% 45%, rgba(${vignette.rgb},0) ${pct(vignette.from)}, rgba(${vignette.rgb},${vignette.alpha}) 100%)` } as object]} />
@@ -196,8 +215,8 @@ export function FogVeil({ layers, width, height }: { layers: readonly FogLayer[]
   const running = useDriftRunning();
   return (
     <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width, height }}>
-      {layers.map((layer, index) => (
-        <Fog key={index} layer={layer} rate={1} running={running} />
+      {fogGroups(layers).map((group, index) => (
+        <Fog key={index} group={group} rate={1} running={running} />
       ))}
     </View>
   );

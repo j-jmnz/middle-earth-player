@@ -2,7 +2,9 @@ import { BlurMask, Canvas, Group, LinearGradient, Paint, Path, RadialGradient, R
 import { PixelRatio, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 
-import { gritTexture, rgbOf, type FogLayer } from "../../ui/fog/fog";
+import type { ReactNode } from "react";
+
+import { gritTexture, gritVeil, gritVeilMatrix, rgbOf, type FogLayer } from "../../ui/fog/fog";
 import { EllipseGradient, Fog, Tile, useDriftClock } from "../../ui/fog/fog.native";
 import { useTheme } from "../../ui/theme";
 import { useDriftRunning } from "./backdrop-drift";
@@ -47,10 +49,31 @@ function WashLayer({ wash, width, height }: { wash: Wash; width: number; height:
   );
 }
 
+const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" } as const;
+
 /**
- * One Skia canvas behind the screen, never inside a list row (docs/design-system.md, Backdrops): the ground, the fog layers each
- * faded at its edges and drifting, Light's wash under them and its morning light over them, still, the vignette falling to the ground,
- * and the grit over all of it. Only the fog moves; on Light only the table has any, so a Light page's canvas is drawn once per size.
+ * A canvas of `width` × `height` points drawn at one pixel for each point and stretched to its box by the view above it: fog is soft (its
+ * tiles are baked at a pixel a point or less), so it looks the same, and a frame of it fills a ninth of the pixels on a 3× screen.
+ * `soft` off draws it at the screen's pixels. The box is rounded up to whole pixels, so the stretched canvas never falls short of it.
+ */
+function SceneCanvas({ width, height, soft, children }: { width: number; height: number; soft: boolean; children: ReactNode }) {
+  const k = soft ? PixelRatio.get() : 1;
+  return (
+    <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width: Math.ceil(width) / k, height: Math.ceil(height) / k, transformOrigin: "left top", transform: [{ scale: k }] }}>
+      <Canvas style={StyleSheet.absoluteFill} {...HIDDEN}>
+        <Group transform={[{ scale: 1 / k }]}>{children}</Group>
+      </Canvas>
+    </View>
+  );
+}
+
+/**
+ * Two Skia canvases behind the screen, never inside a list row (docs/design-system.md, Backdrops). The scene: the ground, the fog layers
+ * each faded at its edges and drifting, Light's wash under them and its morning light over them, still, and the vignette falling to the
+ * ground, at a pixel a point when it has fog (SceneCanvas), since only the fog moves and this canvas is what a frame draws. Over it the
+ * grit, finer than a point, on a canvas at the screen's pixels that is drawn once: a canvas cannot blend into the one under it, so the
+ * grit is black laid over the scene and the scene is lifted to match (gritVeil). On Light only the table has fog, so a Light page's
+ * scene is drawn once per size too.
  */
 export function Backdrop({ scene }: { scene: SceneName }) {
   const { width, height } = useWindowDimensions();
@@ -58,9 +81,12 @@ export function Backdrop({ scene }: { scene: SceneName }) {
   const { ground, vignette, grit } = s;
   const seconds = useDriftClock(s.fog.length > 0 ? (s.drift ?? 1) : 0, useDriftRunning());
   const still = useSharedValue(0);
+  const veil = gritVeil(grit);
+  // Colour dodge by a grey g gives scene / (1 - g): the lift.
+  const dodge = Math.round(255 * (1 - 1 / veil.lift));
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Canvas style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
+      <SceneCanvas width={width} height={height} soft={s.fog.length > 0}>
         {ground.kind === "solid" ? (
           <Rect x={0} y={0} width={width} height={height} color={ground.color} />
         ) : (
@@ -83,23 +109,26 @@ export function Backdrop({ scene }: { scene: SceneName }) {
         <Rect x={0} y={0} width={width} height={height}>
           <EllipseGradient cx={width / 2} cy={height * 0.45} rx={width * 1.2} ry={height} positions={[vignette.from, 1]} colors={[`rgba(${vignette.rgb},0)`, `rgba(${vignette.rgb},${vignette.alpha})`]} />
         </Rect>
-        <Rect x={0} y={0} width={width} height={height} opacity={grit.opacity} blendMode={grit.blend}>
-          <Tile texture={gritTexture} scale={gritScale()} seconds={still} />
+        {dodge > 0 ? <Rect x={0} y={0} width={width} height={height} color={`rgb(${dodge},${dodge},${dodge})`} blendMode="colorDodge" /> : null}
+      </SceneCanvas>
+      <Canvas style={StyleSheet.absoluteFill} {...HIDDEN}>
+        <Rect x={0} y={0} width={width} height={height}>
+          <Tile texture={gritTexture} scale={gritScale()} seconds={still} matrix={gritVeilMatrix(veil.alpha)} />
         </Rect>
       </Canvas>
     </View>
   );
 }
 
-/** Fog layers in a box of their own, over a picture (HeroArt): one more canvas, drifting as the backdrop's does, its masks in the box's fractions. */
+/** Fog layers in a box of their own, over a picture (HeroArt): one more canvas at a pixel a point, drifting as the backdrop's does, its masks in the box's fractions. */
 export function FogVeil({ layers, width, height }: { layers: readonly FogLayer[]; width: number; height: number }) {
   const seconds = useDriftClock(1, useDriftRunning());
   return (
-    <Canvas pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: "absolute", left: 0, top: 0, width, height }}>
+    <SceneCanvas width={width} height={height} soft>
       {layers.map((layer, index) => (
         <Fog key={index} layer={layer} width={width} height={height} seconds={seconds} />
       ))}
-    </Canvas>
+    </SceneCanvas>
   );
 }
 

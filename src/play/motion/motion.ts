@@ -224,3 +224,16 @@ export function motionsBetween(
   }
   return { motions, ghosts };
 }
+
+/**
+ * True when `next` draws every card of `prev` where it was and adds or takes none: a layout no state moved (the last move's rings, a fold's
+ * keep, the rows' reach) that moves no card. The canvas keeps the running motions and their clock over it, so a card still on its way is not
+ * snapped to its place (card-motion.native.tsx).
+ */
+export function movesNothing(prev: TableLayout, next: TableLayout): boolean {
+  if (prev.width !== next.width || prev.height !== next.height) return false;
+  const { motions, ghosts } = motionsBetween(prev, next, () => null);
+  if (ghosts.length > 0) return false;
+  for (const motion of motions.values()) if (!still(motion)) return false;
+  return true;
+}

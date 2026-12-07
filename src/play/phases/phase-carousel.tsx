@@ -87,7 +87,7 @@ function CarouselBody({ carousel, width, settings, onChange }: { carousel: Carou
       <View style={{ flex: 1, minWidth: 0, paddingLeft: 8 * s }}>
         <View style={{ height: row, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 12 * s, paddingRight: 8 * s }}>
           {carousel.stopAhead ? <StopAhead /> : null}
-          <SettingSwitch label="Stops" hint={STOPS_TEXT} value={settings.stopsOn} onChange={(stopsOn) => onChange({ stopsOn })} testID="carousel-stops" />
+          <SettingSwitch label="Pauses" hint={STOPS_TEXT} value={settings.stopsOn} onChange={(stopsOn) => onChange({ stopsOn })} testID="carousel-stops" />
         </View>
         {/* Keyed on the phase, so each one opens at its top (the game's own on its current step). */}
         <ScrollView key={shown?.id} ref={steps} nestedScrollEnabled showsVerticalScrollIndicator persistentScrollbar style={{ flex: 1 }} contentContainerStyle={{ paddingRight: 8 * s, paddingBottom: 4 * s }}>

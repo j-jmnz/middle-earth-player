@@ -49,7 +49,7 @@ export const tableTokens = {
   shade: "#000000",
   primaryTop: "#EEF5EA",
   primaryMid: "#B2C3AD",
-  // Not palette keys: the gold of a dock answer that reaches past one window (End planning, Pass to stop; docs/design-system-table.md,
+  // Not palette keys: the gold of a dock answer that reaches past one window (End planning, the pass to the next pause; docs/design-system-table.md,
   // Two taps). `phase` is its word and armed line on the ground; the filled capsule runs phaseTop, phaseMid, phaseDeep under onPhase.
   phase: "#C9A961",
   phaseTop: "#E6CF92",

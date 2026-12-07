@@ -219,6 +219,8 @@ export type DockAction =
   | { kind: "intent"; intent: PlayerIntent }
   // Pass this window and every step window up to the next stop (stops.ts).
   | { kind: "passToStop" }
+  // Takes the pause off the window the game is at, and passes it (use-table-choice.ts).
+  | { kind: "unpause" }
   // Set this free Response to Always, and use it now (stops.ts).
   | { kind: "alwaysUse"; effectId: string; intent: PlayerIntent }
   | { kind: "open"; sheet: Sheet }
@@ -234,7 +236,8 @@ export type DockAction =
 // (docs/design-system-table.md, Two taps): "phase" ends the player's phase (End planning), "run" passes up to the next stop.
 export type DockReach = "phase" | "run";
 // `plain`: the button arms only because nothing is picked, and its armed line names no loss: under the One tap setting it sends on the first press (dock/one-press.ts).
-export type DockButton = { label: string; action: DockAction; arm: boolean; armed?: string; testID: string; reach?: DockReach; plain?: true };
+// `quiet`: an answer that changes a setting more than the game (Don't pause here) is small muted words, like a reading aid, so it never looks like the passes beside it.
+export type DockButton = { label: string; action: DockAction; arm: boolean; armed?: string; testID: string; reach?: DockReach; plain?: true; quiet?: true };
 
 export type Dock = {
   // The one filled button, always in the same place: the confirm of what is picked, or (with nothing picked) Pass,
@@ -283,8 +286,12 @@ export function dockFor(
     passLegal: boolean;
     surface: "table" | "panel";
     single?: boolean;
-    // The armed line of "Pass to next stop", when this window can be passed that way (stops.ts).
+    // The armed line of the pass to the next pause, when this window can be passed that way (stops.ts).
     stopPass?: string | null;
+    // The pause that run ends at, in a few words, for the button's label ("Shadow"; pause-rows.ts, pauseWord).
+    stopWord?: string | null;
+    // The armed line of Don't pause here, offered at a window the player made a pause; null or absent offers none.
+    unpause?: string | null;
     // The free Responses the player may set to Always (stops.ts, isFreeResponse).
     free?: ReadonlySet<string>;
   },
@@ -370,7 +377,8 @@ export function dockFor(
         const pass: DockButton = { ...PASS(sheet.pass, "table-pass", sheet.armed), plain: true };
         primary = sheet.passReach ? { ...pass, reach: sheet.passReach } : pass;
       }
-      if (options.stopPass && count === 0) secondary.push({ label: "Pass to stop", action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
+      if (options.stopPass && count === 0) secondary.push({ label: `Pass to ${options.stopWord ?? "the next pause"}`, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
+      if (options.unpause && count === 0) secondary.push({ label: "Don't pause here", action: { kind: "unpause" }, arm: true, armed: options.unpause, testID: "table-unpause", quiet: true });
       break;
     }
     case "outcome":

@@ -3,7 +3,7 @@
 import { Platform } from "react-native";
 
 import { FAN_MADE_PUBLISHERS } from "../../catalog/publishers.ts";
-import type { CardQualityOption, ConfirmTimeOption, ReduceMotionOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
+import type { CardQualityOption, ConfirmTimeOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
 import type { Speed } from "../../ui/motion-tokens.ts";
 
 // The themes go by Middle-earth names: Ringwraith is the dark theme, Rivendell the light. A screen reader hears which is which (THEME_LABELS).
@@ -11,6 +11,7 @@ export const THEME_WORDS: Readonly<Record<ThemeOption, string>> = { dark: "Ringw
 export const THEME_LABELS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith, dark", light: "Rivendell, light", system: "Auto, matches your device" };
 export const REDUCE_MOTION_WORDS: Readonly<Record<ReduceMotionOption, string>> = { system: "Auto", always: "On" };
 export const SPEED_WORDS: Readonly<Record<Speed, string>> = { normal: "Normal", quick: "Quick", slow: "Slow" };
+export const REVEAL_WAIT_WORDS: Readonly<Record<RevealWaitOption, string>> = { auto: "Move on", tap: "Wait for a tap" };
 export const SCALE_WORDS: Readonly<Record<UiScaleOption, string>> = { small: "Small", medium: "Medium", large: "Large", xlarge: "Extra large" };
 export const TABLE_LIST_WORDS: Readonly<Record<TableListOption, string>> = { system: "Auto", always: "On" };
 export const CONFIRM_TIME_WORDS: Readonly<Record<ConfirmTimeOption, string>> = { standard: "Standard", long: "Long", none: "No limit", once: "One tap" };
@@ -35,7 +36,10 @@ export const FOG_LINE = "Drifting fog in the background. Turn it off to save bat
 // saves its value).
 export const FOG_LIGHT_LINE = "Drifting fog behind the table. Turn it off to save battery.";
 export const FOG_REDUCED_LINE = "No effect now: Reduce motion stops the fog.";
-export const SPEED_LINE = "How fast cards and effects move. Quick also skips the phase titles.";
+export const SPEED_LINE = "How fast cards, attacks and effects move. Encounter reveals have their own speed. Quick also skips the phase titles.";
+export const REVEAL_SPEED_LINE = "How fast each revealed encounter card comes to the centre, and how long it stays there.";
+export const REVEAL_WAIT_LINE = "Move on shows the next card by itself. Wait for a tap holds each revealed card large until you tap Continue.";
+export const REVEAL_REDUCED_LINE = "No effect now: Reduce motion shows no reveals.";
 export const REDUCE_MOTION_LINE = "Turns off most animation, the moving fog and attack replays. Auto matches your device.";
 export const SPOTLIGHT_LINE = "Shows a short replay of each attack that deals or blocks damage. Tap to skip it.";
 export const HAPTICS_LINE = "A short buzz when something important happens.";

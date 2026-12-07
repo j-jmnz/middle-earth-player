@@ -3,7 +3,8 @@
 //   1. Each file over the asset limit (`_expo/big-files.json`) goes to the target's R2 bucket under its SHA-256, unless the bucket has it already.
 //   2. `wrangler deploy` uploads the static assets (Wrangler sends only the files whose content changed) and the Worker. The test site is the default environment, a `workers.dev` name
 //      with its own bucket; production is `--env production`, the permanent origin.
-//   3. It waits until the site's home page names the export's scripts and they load (deployed.ts): the edge can answer the old page for a while after Wrangler returns.
+//   3. It waits until the site's home page names the export's scripts and every script of the export loads (deployed.ts): the edge can answer the old version for a while after
+//      Wrangler returns.
 // The fan-made bucket's binding is added to the configuration only when the build lists a fan-made picture (deploy-config.ts), and the deploy stops first when the bucket lacks one.
 // The bucket comes before the Worker, so a Worker never runs for a file the bucket lacks. `--dry-run` reads the list and runs Wrangler's own dry run (it builds the Worker and checks
 // `wrangler.toml`), and stores and deploys nothing. `--dir` names the export (webapp/build/web). The address of the deployed Worker goes to GITHUB_OUTPUT as `url`. Wrangler reads
@@ -16,7 +17,8 @@ import path from "node:path";
 import { OFFLINE_LIST_FILE } from "../../src/ui/web/offline-cache.ts";
 import { flagValue } from "../args.ts";
 import { bytes, runScript, type Log } from "../log.ts";
-import { pageScripts, waitForBuild } from "./deployed.ts";
+import { exportScripts, pageScripts, waitForBuild } from "./deployed.ts";
+import { filesIn } from "./export-files.ts";
 import { standInFilesIn } from "./stand-in-audio.ts";
 import { BIG_FILES_PATH, bigKey, parseBigFileList } from "../../webapp/big-files.ts";
 import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS } from "./deploy-config.ts";
@@ -84,7 +86,8 @@ async function main(log: Log): Promise<void> {
     if (url) {
       log.notice(`deployed to ${url}`);
       const scripts = pageScripts(readFileSync(path.join(dir, "index.html"), "utf8"));
-      const tries = await waitForBuild(url, scripts, (address) => fetch(address), { timeoutMs: SERVED_TIMEOUT_MS, everyMs: 5000, sleep, now: Date.now });
+      const all = exportScripts(filesIn(dir).map((file) => file.path));
+      const tries = await waitForBuild(url, scripts, all, (address, init) => fetch(address, init), { timeoutMs: SERVED_TIMEOUT_MS, everyMs: 5000, sleep, now: Date.now });
       log.notice(`${url} serves the deployed build (${tries} ${tries === 1 ? "ask" : "asks"})`);
       if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\n`);
     }

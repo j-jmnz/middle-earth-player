@@ -7,15 +7,16 @@
 // in, and a card that left goes to its pile (motion.ts, run by card-motion.native.tsx). The motion runs on the UI thread, never
 // gates a rule, and snaps under reduced motion; a touch finishes it at once, and a new gesture cancels the lift in progress.
 import { Canvas, Group, RadialGradient, Rect as SkRect, RoundedRect, Text, vec, type SkFont } from "@shopify/react-native-skia";
-import { memo, useCallback, useEffectEvent, useLayoutEffect, useMemo } from "react";
+import { memo, useCallback, useEffectEvent, useLayoutEffect, useMemo, useState } from "react";
 import { PixelRatio } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
+import { useSharedValue } from "react-native-reanimated";
 import { useStore } from "zustand";
 
 import type { CardInstance } from "../../rules/core/state.ts";
 import { beatIds } from "../store/beat-store.ts";
 import { cardCorner } from "../../ui/card-corner.ts";
-import { Leaving, useCardMotion } from "../motion/card-motion.native.tsx";
+import { Leaving, useCardMotion, type LetGo } from "../motion/card-motion.native.tsx";
 import { seatTag, stagingWord } from "../words/scenarios/area.ts";
 import { emptyEngagedWord } from "../readouts/haradrim/serpent.ts";
 import { lookIdsOf } from "../words/scenarios/wilderland.ts";
@@ -43,8 +44,9 @@ import { useTableImages } from "./table-images.native.ts";
 import { pictureBoxes, pictureRatio } from "./table-pictures.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { TokenFx } from "../motion/token-fx.native.tsx";
-import { showPlace } from "../motion/reveal.ts";
+import { showPlace, type RevealHit } from "../motion/reveal.ts";
 import { CAPTION_H, Visiting } from "../motion/reveal-visit.native.tsx";
+import { CONTINUE_W, RevealContinue } from "../motion/reveal-continue.tsx";
 import { revealCaption, revealLines } from "../store/reveal-words.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { useSpotlight } from "../spotlight/use-spotlight.ts";
@@ -128,7 +130,9 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   }, [store, foldedKey, layout]);
 
   // Each new layout: where every card comes from, which tokens changed, and the clock that runs them (card-motion.native.tsx).
-  const { moves, clock, fxClock, k, hurry } = useCardMotion(store, layout, seat, acting);
+  // A card let go on a drop target: its copy glides home, and a state that plays it at once moves it on from there (card-motion.native.tsx, LetGo).
+  const [letGo, setLetGo] = useState<LetGo | null>(null);
+  const { moves, clock, fxClock, k, hurry, step } = useCardMotion(store, layout, seat, acting, letGo);
   // The attacks the state resolved are planned and clocked here, and drawn by the full-screen layer over the whole table
   // (spotlight/layer.native.tsx); the touch that skips them does nothing else.
   const spot = useSpotlight(store, layout, stageArea, k);
@@ -154,9 +158,21 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   }, [handoff, plan, progress, playing, warm, k]);
 
   const select = useCallback((cardId: string | null) => store.getState().select(cardId), [store]);
+  const onLetGo = useCallback(
+    (cardId: string, dx: number, dy: number, scale: number) => {
+      const from = layout.slots.find((slot) => slot.id === cardId && slot.kind === "card");
+      setLetGo(from ? { cardId, from, dx, dy, scale } : null);
+    },
+    [layout],
+  );
+  const onHomed = useCallback((cardId: string) => setLetGo((now) => (now?.cardId === cardId ? null : now)), []);
+  // The revealed card that waits for a tap, as drawn large (set below, once its place is known).
+  const revealed = useSharedValue<RevealHit | null>(null);
   // The drag, the tap, the press and the hand scrub (hand-gestures.native.ts).
-  const { gesture, liftTransform, scrub } = useTableGestures({ layout, canvas: { width, height, bottom: bottomInset }, draggable, targets, k, hurry, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop });
-  const lifted = selected ? (layout.slots.find((slot) => slot.id === selected && slot.kind === "card") ?? null) : null;
+  const { gesture, liftTransform, scrub } = useTableGestures({ layout, canvas: { width, height, bottom: bottomInset }, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed });
+  // The lifted copy: the selected card's, or the copy of one let go on a target on its way home, while the card still stands where it was let go from.
+  const homing = letGo ? (layout.slots.find((slot) => slot.id === letGo.cardId && slot.kind === "card" && slot.x === letGo.from.x && slot.y === letGo.from.y) ?? null) : null;
+  const lifted = (selected ? (layout.slots.find((slot) => slot.id === selected && slot.kind === "card") ?? null) : null) ?? homing;
 
   // Whose area the staging row is once the table is split between players: the tag at the row's left end, the empty row's word, and the quest strip's seat.
   const owner = seatTag(game, seat);
@@ -171,6 +187,7 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   const lift = lifted ? bodyProps(lifted, ctx) : null;
   const piece = (slot: CardSlot) => <TablePiece key={`${slot.kind}:${slot.id}`} {...pieceProps(slot, ctx)} />;
   // Each revealed card's line, under the place it is shown at: which card of the tap's reveals it is and what it did (store/reveal-words.ts).
+  // A card that waits for a tap shows none: the player opens its preview to read it, and its Continue reads the line to a screen reader.
   const shownAt = showPlace(layout);
   // The line stays clear of the hand, which the player may need while the cards have their turns.
   const captionAt = { x: shownAt.x, y: Math.min(shownAt.y + shownAt.h / 2 + 10 * s, layout.zones.hand.y - (CAPTION_H + 4) * s) };
@@ -179,6 +196,22 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
     const fits = (text: string) => fonts.label.getTextWidth(text) <= layout.width * 0.9 - 24 * s;
     return moves.visits.map((visit) => revealCaption(visit.index, visit.count, revealLines(visit.reveal, card), fits));
   }, [moves, game, nameOf, fonts, layout.width, s]);
+  // A card that waits for a tap has its Continue beside it, 12 pt right of its edge as drawn large, level with its middle (motion/reveal-continue.tsx),
+  // and is read with its name and its line. It stays out of the command column: where the right side has no room for it, it goes on the card's left (its width is about CONTINUE_W pt).
+  const waitingVisit = step.waiting ? moves.visits[step.waiting.index] : undefined;
+  const drawn = waitingVisit ? { w: waitingVisit.slot.w * waitingVisit.show.scale, h: waitingVisit.slot.h * waitingVisit.show.scale } : { w: 0, h: 0 };
+  const besideRight = shownAt.x + drawn.w / 2 + 12 * s;
+  const continueW = CONTINUE_W * s;
+  const continueX = besideRight + continueW <= width - 8 * s ? besideRight : Math.max(8 * s, shownAt.x - drawn.w / 2 - 12 * s - continueW);
+  const continueAt = { x: continueX, middle: shownAt.y };
+  const waitingLine = waitingVisit ? [nameOf(game.cards[waitingVisit.reveal.cardId]?.code ?? ""), captions[waitingVisit.index] ?? ""].filter(Boolean).join(". ") : "";
+  // A touch on the card that waits opens its preview (hand-gestures.native.ts); set before the frame is drawn, so the first touch on it finds it.
+  const waitingId = waitingVisit?.reveal.cardId ?? null;
+  const hitX = shownAt.x - drawn.w / 2;
+  const hitY = shownAt.y - drawn.h / 2;
+  useLayoutEffect(() => {
+    revealed.set(waitingId == null ? null : { cardId: waitingId, x: hitX, y: hitY, w: drawn.w, h: drawn.h });
+  }, [revealed, waitingId, hitX, hitY, drawn.w, drawn.h]);
   const attackerSlot = layout.attacker ? (layout.slots.find((slot) => slot.id === layout.attacker && slot.kind === "card") ?? null) : null;
   const emptyWords: [Rect, string, number?][] = [
     ...(views.staging.entries.length === 0 ? [[layout.zones.staging, stagingWord(game, seat)] as [Rect, string]] : []),
@@ -218,7 +251,7 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
           <TokenFx fx={moves.fx} layout={layout} clock={fxClock} images={tokens} fonts={fonts} t={t} s={s} ringOf={(code) => sphereRing(sphereOf(code), t)} stripOf={(slot) => stripText(slot, info(game, seat, slot.id).questPoints, slot.zone === "questStage" ? owner : null, info(game, seat, slot.id).stageLoses)} contrast={contrast} />
           {attackerSlot ? <AttackerMark rect={slotBounds(attackerSlot)} t={t} s={s} /> : null}
           {moves.visits.map((visit, index) => (
-            <Visiting key={`visit:${visit.slot.id}:${moves.at}`} visit={visit} clock={clock} width={drawnWidth} height={height} caption={captions[index] ?? ""} at={captionAt} font={fonts.label} t={t} s={s} back={drawBody(bodyProps(visit.slot, ctx), { ...visit.slot, zone: "staging", faceDown: true }, false)}>
+            <Visiting key={`visit:${visit.slot.id}:${moves.at}`} visit={visit} clock={clock} width={drawnWidth} height={height} caption={visit.pace.tap ? "" : (captions[index] ?? "")} at={captionAt} font={fonts.label} t={t} s={s} back={drawBody(bodyProps(visit.slot, ctx), { ...visit.slot, zone: "staging", faceDown: true }, false)}>
               {drawBody(bodyProps(visit.slot, ctx), visit.slot, false)}
             </Visiting>
           ))}
@@ -233,6 +266,7 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
           ) : null}
         </Canvas>
       </GestureDetector>
+      {step.waiting ? <RevealContinue wait={step.waiting} line={waitingLine} x={continueAt.x} middle={continueAt.middle} onPress={step.next} /> : null}
     </>
   );
 }

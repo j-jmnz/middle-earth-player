@@ -23,7 +23,7 @@ describe("routeKey", () => {
     expect(routeKey({ kind: "help" }, moment())).toEqual({ kind: "help" });
   });
 
-  it("opens the Stops panel on S only as relayed, and on the dock's terms", () => {
+  it("opens the Pauses panel on S only as relayed, and on the dock's terms", () => {
     const stops = { kind: "stops" } as const;
     expect(routeKey(stops, moment({ relayed: false }))).toBeNull();
     expect(routeKey(stops, moment())).toEqual({ kind: "stops" });
@@ -48,6 +48,14 @@ describe("routeKey", () => {
     expect(routeKey(one, moment({ advance }))).toBeNull();
     expect(routeKey(one, moment({ advance: { shown: true, asks: true } }))).toEqual({ kind: "dock", slot: 0 });
     expect(routeKey(space, moment({ advance: { shown: true, asks: true } }, { previewOpen: true }))).toBeNull();
+  });
+
+  it("makes Space a waiting revealed card's Continue, and keeps the numbers from the dock under it", () => {
+    expect(routeKey(space, moment({ revealWaits: true }))).toEqual({ kind: "reveal" });
+    expect(routeKey(one, moment({ revealWaits: true }))).toBeNull();
+    expect(routeKey(space, moment({ revealWaits: true }, { previewOpen: true }))).toBeNull();
+    expect(routeKey(space, moment({ revealWaits: true, relayed: false }))).toBeNull();
+    expect(routeKey(space, moment({ revealWaits: false }))).toEqual({ kind: "dock", slot: "primary" });
   });
 
   it("runs the hand's keys where the table's dock keys run, and nowhere else", () => {

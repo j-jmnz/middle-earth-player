@@ -27,6 +27,7 @@ import { useIsTablet } from "../../ui/use-size-class";
 import { PicturesReady } from "../../ui/showcase/pictures-ready";
 import { SplashGlow } from "../kit/splash-glow";
 import { startUpdateChecks } from "../update/check";
+import { notePlayer } from "../../ui/fog/use-player-idle";
 import { setTableMusic, startMusic } from "../../ui/sound/music";
 import { SCREEN_SOUNDS } from "../../ui/sound/slots";
 import { watchOtherAudio } from "../../ui/sound/other-apps";
@@ -226,7 +227,7 @@ export default function RootLayout() {
   return (
     <ThemeContext.Provider value={resolved}>
     <UiScaleContext.Provider value={scale}>
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.night }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.night }} onTouchStart={notePlayer}>
       {/* The web page's title: a reader says it first, and the web accessibility check needs one. Rendered on the web only: on iOS
           Head publishes a Handoff activity whose URL needs an origin in the router config, and without one it raises an alert. */}
       {Platform.OS === "web" ? (

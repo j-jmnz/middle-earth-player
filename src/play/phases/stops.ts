@@ -10,6 +10,7 @@
 // Every answer is an ordinary intent in the save: Undo takes it back, and the table then asks at that window.
 import type { Effect, Instruction } from "../../catalog/boundary.ts";
 import { nextEnemyGroup } from "../../rules/combat/combat.ts";
+import { attackKey } from "../../rules/families/south/watcher.ts";
 import { effectById } from "../../rules/windows/listen.ts";
 import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import type { TableStore } from "../store/store.ts";
@@ -73,14 +74,41 @@ export function stopDecision(input: StopInput): "pass" | "ask" {
   return usableIds(sheet).every((id) => seen.has(id)) ? "pass" : "ask";
 }
 
-/** Where Pass to stop runs to at the latest, for its armed line: the next stop after this window (rail.ts names it), or planning. */
-export function nextStopTitle(game: ScenarioState, settings: StopSettings, titleOf: (point: string) => string | null): string {
+// The windows of one enemy's attack, in order (rr.attack-resolution-chart).
+const ATTACK_STEPS: readonly string[] = ["defense", "shadow", "damage", "end"];
+
+// An attack is still to come in this combat phase once the one being made ends: the rules layer's next group (any seat's enemy, or this enemy's next
+// attack), read as the attack's end leaves it (combat/shadow.ts counts the attack as made there; an immediate attack is not counted).
+function anotherAttack(game: ScenarioState): boolean {
+  if (game.phase !== "Combat") return false;
+  const now = game.pendingAttack;
+  if (!now || now.immediate) return nextEnemyGroup(game) != null;
+  return nextEnemyGroup({ ...game, resolvedAttacks: [...game.resolvedAttacks, attackKey(game, now.enemyId, now.seat)] }) != null;
+}
+
+/** The window a pass leaves, for the top bar's count (pause-trail.ts): each seat passes the same window in turn, and it is counted once. */
+export function windowKey(game: ScenarioState): string {
+  return `${game.round}:${windowPoint(game)?.id ?? ""}:${game.pendingAttack?.enemyId ?? ""}`;
+}
+
+/** The window the table pauses at next after the one the game is at, as far as the table can tell (a choice or a new card asks sooner): the player's next stop, or null for planning. */
+export function nextStopPoint(game: ScenarioState, settings: StopSettings): string | null {
   const here = windowPoint(game)?.id ?? null;
   // Planning always asks: from the resource window the run ends there, and later in the round it ends there at the latest,
   // after the next round's resource window.
-  if (here == null || here === "resourceActions") return "planning";
+  if (here == null || here === "resourceActions") return null;
   const order = STOP_POINTS as readonly string[];
-  const ahead = [...order.slice(order.indexOf(here) + 1), "resourceActions"].find((point) => settings.stops.includes(point));
+  const ahead = order.slice(order.indexOf(here) + 1);
+  // The steps of an enemy's attack come again for the next enemy: with one still to attack, a pause at any of them comes before the later windows.
+  const inAttack = ATTACK_STEPS.includes(here);
+  const sooner = inAttack ? ahead.filter((point) => ATTACK_STEPS.includes(point)) : [];
+  const again = inAttack && anotherAttack(game) ? ATTACK_STEPS : [];
+  return [...sooner, ...again, ...ahead, "resourceActions"].find((point) => settings.stops.includes(point)) ?? null;
+}
+
+/** Where the dock's pass to the next pause runs to at the latest, for its armed line: the next stop after this window (rail.ts names it), or planning. */
+export function nextStopTitle(game: ScenarioState, settings: StopSettings, titleOf: (point: string) => string | null): string {
+  const ahead = nextStopPoint(game, settings);
   const title = ahead ? titleOf(ahead) : null;
   return title ? title.charAt(0).toLowerCase() + title.slice(1) : "planning";
 }
@@ -135,12 +163,15 @@ export function tableAnswer(game: ScenarioState, sheet: Sheet, legal: readonly L
 
 /**
  * Sends the table's answers to the moments in the store, one after another, until a moment asks (table-hooks.ts, `follow`). An intent the reducer
- * refuses ends it, as asking does.
+ * refuses ends it, as asking does. Returns the windows it passed (`windowKey`), one entry for each Pass, for the top bar's count (pause-trail.ts).
  */
-export function followAnswers(store: TableStore, ctx: ReduceContext, sheetOf: (game: ScenarioState, legal: readonly LegalIntent[]) => Sheet, settings: StopSettings, running: boolean, seen: ReadonlySet<string>): void {
+export function followAnswers(store: TableStore, ctx: ReduceContext, sheetOf: (game: ScenarioState, legal: readonly LegalIntent[]) => Sheet, settings: StopSettings, running: boolean, seen: ReadonlySet<string>): string[] {
+  const passed: string[] = [];
   for (let sent = 0; sent < FOLLOW_LIMIT; sent += 1) {
     const now = store.getState();
     const intent = tableAnswer(now.game, sheetOf(now.game, now.legal), now.legal, ctx, settings, running, false, seen);
-    if (!intent || !now.dispatch(intent)) return;
+    if (!intent || !now.dispatch(intent)) return passed;
+    if (intent.type === "Pass") passed.push(windowKey(now.game));
   }
+  return passed;
 }

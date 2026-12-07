@@ -13,7 +13,6 @@ import { AltLookLayer } from "./web/alt-look-layer.tsx";
 import { altLookStore } from "./web/alt-look-store.ts";
 import { ShortcutSheet } from "../chrome/web/shortcut-sheet.tsx";
 import { StopsAsk } from "../chrome/web/stops-ask.tsx";
-import { StopsPanel } from "../chrome/web/stops-panel.tsx";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
 import { onStopsLayerOpen, stopsAsk, stopsPanel } from "../../ui/web/stops-store.ts";
 import type { TableStore } from "../store/store.ts";
@@ -31,12 +30,12 @@ function ListTable(props: TableCanvasProps) {
   );
 }
 
-// The keys the table maps, wherever the focus is (table-keys.ts), while the table is on screen, the shortcut list the ? key opens (shortcut-sheet.tsx), the Stops panel the S key
-// opens (stops-panel.tsx) and the first game's question about Stops (stops-ask.tsx).
+// The keys the table maps, wherever the focus is (table-keys.ts), while the table is on screen, the shortcut list the ? key opens (shortcut-sheet.tsx) and the first game's question about
+// Pauses (stops-ask.tsx). The Pauses panel the S key opens is the table screen's (chrome/pauses-panel.tsx).
 function TableKeys({ store }: { store: TableStore }) {
   useEffect(() => {
     const unbind = relayKeys();
-    // A Stops layer opening over the table puts the Alt look back: an open cover shows no look.
+    // A Pauses layer opening over the table puts the Alt look back: an open cover shows no look.
     const unwatch = onStopsLayerOpen(() => altLookStore.getState().set(null));
     return () => {
       unbind();
@@ -50,7 +49,6 @@ function TableKeys({ store }: { store: TableStore }) {
   return (
     <>
       <ShortcutSheet />
-      <StopsPanel store={store} />
       <StopsAsk store={store} />
     </>
   );

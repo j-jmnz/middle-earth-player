@@ -9,6 +9,7 @@ import { useDerivedValue } from "react-native-reanimated";
 
 import { Outlined, type Fonts, type TokenImages } from "../canvas/pieces.native.tsx";
 import type { Clock } from "./card-motion.native.tsx";
+import { clockMs } from "./pose.ts";
 import { type CardSlot, type Rect, type TableLayout } from "../layout/layout.ts";
 import { shownBounds } from "../layout/hits.ts";
 import { useSharedFont } from "../canvas/table-assets.native.ts";
@@ -30,10 +31,10 @@ function countOf(slot: CardSlot, token: TokenKind): number {
   return token === "resources" ? slot.resources : token === "damage" ? slot.damage : slot.progress;
 }
 
-// The clock of one change, in ms since it began (negative until it does).
+// The clock of one change, in ms since it began (negative until it does; past its end once a newer state's clock runs, motion/pose.ts, clockMs).
 function useSince(clock: Clock, start: number): { get: () => number } {
   const { progress, epoch, at, k, span } = clock;
-  return useDerivedValue(() => (epoch.get() === at ? progress.get() * span - start * k : -1), [at, k, span, start]);
+  return useDerivedValue(() => (epoch.get() < at ? -1 : clockMs(epoch.get(), at, progress.get(), span) - start * k), [at, k, span, start]);
 }
 
 function Pop({ fx, slot, rect, clock, images, fonts, t, s, ring, contrast, strip }: { fx: Fx; slot: CardSlot; rect: Rect; clock: Clock; images: TokenImages; fonts: Fonts; t: TableTokens; s: number; ring: string | null; contrast: boolean; strip: string | null }) {

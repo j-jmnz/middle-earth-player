@@ -1,4 +1,4 @@
-// A radio group's keys on the web and the desktop (src/play/chrome/web/preset-radios.tsx; docs/design-system-table.md, Stops and Always use): the group is one Tab stop,
+// A radio group's keys on the web and the desktop (src/play/chrome/pauses-panel.tsx; docs/design-system-table.md, Pauses and Always use): the group is one Tab stop,
 // and the arrows move the choice and select it: Down and Right to the next one, Up and Left to the one before, Home and End to the first and the last, wrapping at neither end.
 // Pure, so a test reads it.
 

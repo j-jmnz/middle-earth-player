@@ -195,7 +195,11 @@ export function DockButtons({
         <View className="flex-row flex-wrap items-center justify-center gap-2" style={{ marginTop: (dense ? 4 : 6) * s }}>
           {dock.secondary.map((button, index) => (
             <KeyHint key={button.testID} label={buttonKey(index)} here={keysHere} corner dense={dense}>
-              <SecondaryButton label={button.label} testID={button.testID} tone={button.reach ? "phase" : "accent"} tight={dense} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
+              {button.quiet ? (
+                <TextButton label={button.label} testID={button.testID} small tight={dense} tone="muted" accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
+              ) : (
+                <SecondaryButton label={button.label} testID={button.testID} tone={button.reach ? "phase" : "accent"} tight={dense} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
+              )}
             </KeyHint>
           ))}
           {inline ? moreButton : null}

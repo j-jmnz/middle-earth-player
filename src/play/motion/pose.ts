@@ -31,6 +31,18 @@ export function turnOnly(m: Motion): boolean {
   return m.dx === 0 && m.dy === 0 && m.scale === 1 && m.fromRot !== m.toRot && !m.flip && m.land == null;
 }
 
+/**
+ * How far into its state's clock a piece drawn for the state `at` is, in ms: `progress` of `span` while the clock runs for that state, 0
+ * until the clock has caught up with it (a new piece stands where its motion starts), and `span` once a newer state's clock runs. The
+ * canvas can still draw the scene of the state before for a frame or two after the new clock starts; its pieces then stay where they came
+ * to rest, not at the start of their last motion (another place on the table).
+ */
+export function clockMs(epoch: number, at: number, progress: number, span: number): number {
+  "worklet";
+  if (epoch === at) return progress * span;
+  return epoch > at ? span : 0;
+}
+
 /** The pose of a slot `now` ms after the state was drawn. At or past the end of its motion it is the rest pose. */
 export function poseAt(m: Motion, now: number, k: number): Pose {
   "worklet";

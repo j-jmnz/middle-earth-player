@@ -2,8 +2,11 @@
 // the other, each large over the table with the line that says what it did, and then go to their places: the staging area, an engagement
 // area, or a pile for a card that left the table (a treachery). Whatever a card's effect moved waits for that card, and the rest of the
 // state waits for the last one. Pure: the engine steps say which cards were revealed and what each touched, this file says when each
-// thing starts, and motion/pose.ts and `visitPoseAt` work the poses out of the state's one clock. The rule is already resolved; a touch
-// on the canvas finishes the run at once (card-motion.native.tsx, finishMotions).
+// thing starts, and motion/pose.ts and `visitPoseAt` work the poses out of the state's one clock. The turns have their own speed
+// (`RevealPace`), and with After each reveal set to Wait for a tap each card waits at full size: this file holds the steps of such a run
+// (`StepRun`), and reveal-steps.ts runs its clocks. The rule is already resolved; a touch on the canvas finishes a run that moves on by
+// itself at once (card-motion.native.tsx, finishMotions). In a run that waits for taps only the Continue moves on: a touch brings to its stop
+// a card that is on its way there, and a touch on the card that waits opens its preview.
 import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState, ZoneName } from "../../rules/core/state.ts";
 
@@ -55,14 +58,46 @@ export type Offset = { dx: number; dy: number; scale: number };
  * to), `from` its deck, `show` the centre of the table, `start` when its turn begins (ms after the state was drawn, unscaled).
  * `end`: "place" (it stands on the table: its slot appears as the copy arrives), "pile" (it fades into a pile), "fade" (its place is not on this table: it fades where it is shown).
  */
-export type Visit = { slot: CardSlot; from: Offset; show: Offset; start: number; end: "place" | "pile" | "fade"; reveal: Reveal; index: number; count: number };
+export type Visit = { slot: CardSlot; from: Offset; show: Offset; start: number; end: "place" | "pile" | "fade"; reveal: Reveal; index: number; count: number; pace: RevealPace };
+
+/**
+ * How a run of reveals is paced. The state's one clock runs at the Animation speed's scale `k`; the reveals have their own, the Encounter
+ * reveal speed's `r`, so each length of a turn is stretched by `stretch` = r / k on that clock. `tap`: each card waits at full size for the
+ * player's tap (reveal-steps.ts), so its turn has no timed hold.
+ */
+export type RevealPace = { stretch: number; tap: boolean };
+
+/** A run at the Animation speed, moving on by itself. */
+export const AUTO_PACE: RevealPace = { stretch: 1, tap: false };
+
+/** The pace for the two motion scales and the After each reveal setting. A scale of 0 shows no reveal, so the stretch is then 1. */
+export function revealPace(k: number, r: number, tap: boolean): RevealPace {
+  return { stretch: k > 0 && r > 0 ? r / k : 1, tap };
+}
 
 /** One card's turn, unscaled: the show, the hold, the way to its place and the beat before the next card. */
 export const REVEAL_TURN = MOTION.revealShow.ms + MOTION.revealHold.ms + MOTION.revealPlace.ms + MOTION.revealGap.ms;
 
-// When a turn's hold ends (what the card's effect moved starts then) and when the card is in its place, ms after the turn began.
-const HOLD_END = MOTION.revealShow.ms + MOTION.revealHold.ms;
-const PLACE_END = HOLD_END + MOTION.revealPlace.ms;
+// A hold's length on the clock, unscaled: none when the card waits for a tap.
+function holdOf(pace: RevealPace): number {
+  "worklet";
+  return pace.tap ? 0 : MOTION.revealHold.ms;
+}
+
+// A turn's length, when its card stands at full size (a tapped run waits there), when its hold ends (what the card's effect moved starts
+// then) and when the card is in its place, ms on the clock after the turn began, unscaled.
+function turnOf(pace: RevealPace): number {
+  return (MOTION.revealShow.ms + holdOf(pace) + MOTION.revealPlace.ms + MOTION.revealGap.ms) * pace.stretch;
+}
+function shownEnd(pace: RevealPace): number {
+  return MOTION.revealShow.ms * pace.stretch;
+}
+function holdEnd(pace: RevealPace): number {
+  return (MOTION.revealShow.ms + holdOf(pace)) * pace.stretch;
+}
+function placeEnd(pace: RevealPace): number {
+  return (MOTION.revealShow.ms + holdOf(pace) + MOTION.revealPlace.ms) * pace.stretch;
+}
 
 function centre(rect: Rect): { x: number; y: number } {
   return { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 };
@@ -107,7 +142,7 @@ export type RevealPlan = {
  * waits for the end of its hold; a card the intent named before its first reveal, or one that only shifts along its row (so the row has made
  * room), moves at once; everything else waits for the run.
  */
-export function revealPlan(between: { motions: ReadonlyMap<string, Motion>; ghosts: readonly Ghost[] }, prev: TableLayout, next: TableLayout, reveals: readonly Reveal[]): RevealPlan {
+export function revealPlan(between: { motions: ReadonlyMap<string, Motion>; ghosts: readonly Ghost[] }, prev: TableLayout, next: TableLayout, reveals: readonly Reveal[], pace: RevealPace = AUTO_PACE): RevealPlan {
   const was = new Map(prev.slots.filter((slot) => slot.kind !== "pile").map((slot) => [slot.id, slot]));
   const now = new Map(next.slots.filter((slot) => slot.kind !== "pile").map((slot) => [slot.id, slot]));
   const shown = reveals.filter((reveal) => {
@@ -117,23 +152,26 @@ export function revealPlan(between: { motions: ReadonlyMap<string, Motion>; ghos
   if (shown.length === 0) return { ...between, visits: [], waitOf: () => 0 };
   const place = showPlace(next);
   const motions = new Map(between.motions);
+  const turn = turnOf(pace);
+  const heldAt = holdEnd(pace);
+  const placedAt = placeEnd(pace);
   const visits = shown.map((reveal, index): Visit => {
-    const start = index * REVEAL_TURN;
+    const start = index * turn;
     const deck = pileOf(next, reveal.from) ?? next.piles.encounterDeck;
     const stands = now.get(reveal.cardId);
     const folded = (next.folds ?? []).find((fold) => fold.cards.includes(reveal.cardId))?.rect ?? null;
     const pile = stands ? null : (folded ?? pileOf(next, reveal.after.cards[reveal.cardId]?.zone ?? null));
     const code = reveal.after.cards[reveal.cardId]?.code ?? reveal.before.cards[reveal.cardId]?.code ?? "";
     const slot: CardSlot = stands ? { ...stands, kind: "card", exhausted: false, tilt: 0 } : cardAt(next, pile ?? deck, reveal.cardId, code);
-    if (stands) motions.set(stands.id, { dx: 0, dy: 0, scale: 1, fromRot: slotRotation(stands), toRot: slotRotation(stands), fromOpacity: 1, flip: false, delay: start + PLACE_END, arc: 0, land: "appear" });
+    if (stands) motions.set(stands.id, { dx: 0, dy: 0, scale: 1, fromRot: slotRotation(stands), toRot: slotRotation(stands), fromOpacity: 1, flip: false, delay: start + placedAt, arc: 0, land: "appear" });
     const from = offsetTo(slot, centre(deck), deck.w / Math.max(1, slot.w));
     const show = offsetTo(slot, place, place.h / Math.max(1, slot.w, slot.h));
-    return { slot, from, show, start, end: stands ? "place" : pile ? "pile" : "fade", reveal, index, count: shown.length };
+    return { slot, from, show, start, end: stands ? "place" : pile ? "pile" : "fade", reveal, index, count: shown.length, pace };
   });
-  const runEnd = (shown.length - 1) * REVEAL_TURN + PLACE_END;
+  const runEnd = (shown.length - 1) * turn + placedAt;
   const waitOf = (cardId: string): number => {
-    const turn = shown.findIndex((reveal) => reveal.touched.has(cardId));
-    if (turn >= 0) return turn * REVEAL_TURN + HOLD_END;
+    const at = shown.findIndex((reveal) => reveal.touched.has(cardId));
+    if (at >= 0) return at * turn + heldAt;
     return shown.some((reveal) => reveal.ahead.has(cardId)) ? 0 : runEnd;
   };
   for (const [id, motion] of between.motions) {
@@ -148,7 +186,12 @@ export function revealPlan(between: { motions: ReadonlyMap<string, Motion>; ghos
 
 /** How long the reveals run from the start of the state, unscaled. */
 export function visitsEnd(visits: readonly Visit[]): number {
-  return visits.reduce((end, visit) => Math.max(end, visit.start + PLACE_END), 0);
+  return visits.reduce((end, visit) => Math.max(end, visit.start + placeEnd(visit.pace)), 0);
+}
+
+/** Where a run that waits for taps stops, in order, ms on the clock after the state was drawn, unscaled: as each card stands at full size. None for a run that moves on by itself. */
+export function visitStops(visits: readonly Visit[]): number[] {
+  return visits.filter((visit) => visit.pace.tap).map((visit) => visit.start + shownEnd(visit.pace));
 }
 
 /** The copy's pose: its place and size relative to its slot, the turn about its own axis, whether its back shows, and how strong the veil and its line are. */
@@ -158,14 +201,16 @@ export type VisitPose = { dx: number; dy: number; scale: number; opacity: number
 export function visitPoseAt(visit: Visit, now: number, k: number): VisitPose {
   "worklet";
   const t = now - visit.start * k;
-  const show = length(MOTION.revealShow, k);
-  const hold = MOTION.revealHold.ms * k;
-  const place = length(MOTION.revealPlace, k);
+  // The turn's own scale: the Encounter reveal speed's (`RevealPace`).
+  const r = k * visit.pace.stretch;
+  const show = length(MOTION.revealShow, r);
+  const hold = holdOf(visit.pace) * r;
+  const place = length(MOTION.revealPlace, r);
   if (t < 0 || t >= show + hold + place) return { dx: visit.from.dx, dy: visit.from.dy, scale: visit.from.scale, opacity: 0, flipX: 1, back: true, veil: 0 };
   const a = ease(MOTION.revealShow.easing ?? "outCubic", t / show);
   const b = t <= show + hold ? 0 : ease(MOTION.revealPlace.easing ?? "inOutSine", (t - show - hold) / place);
   // It turns over around the midpoint of the way to the centre, as a reveal at table size does.
-  const turn = Math.min(show, length(MOTION.cardFlip, k));
+  const turn = Math.min(show, length(MOTION.cardFlip, r));
   const u = clamp01((t - (show - turn) / 2) / turn);
   const fades = visit.end === "fade";
   const toX = fades ? visit.show.dx : 0;
@@ -176,6 +221,76 @@ export function visitPoseAt(visit: Visit, now: number, k: number): VisitPose {
   const scale = visit.from.scale + (visit.show.scale - visit.from.scale) * a;
   const out = visit.end === "place" ? 1 : fades ? 1 - b : 1 - clamp01((b - 0.6) / 0.4);
   return { dx: x + (toX - x) * b, dy: y + (toY - y) * b, scale: scale + (toScale - scale) * b, opacity: (0.4 + 0.6 * a) * out, flipX: Math.abs(Math.cos(Math.PI * u)), back: u < 0.5, veil: a * (1 - b) };
+}
+
+/** How dark the veil over the table and its header is `now` ms after the state was drawn: the strongest of the visits'. A card that waits for a tap stands over a darker veil (motion-tokens.ts, revealWaitVeil). */
+export function veilAt(visits: readonly Visit[], now: number, k: number): number {
+  "worklet";
+  let veil = 0;
+  for (const visit of visits) veil = Math.max(veil, visitPoseAt(visit, now, k).veil * (visit.pace.tap ? SHAPE.revealWaitVeil : SHAPE.revealVeil));
+  return veil;
+}
+
+/** The card that waits for a tap as it is drawn large: its id and its bounds on the canvas. A touch on it opens its preview (hand-gestures.native.ts). */
+export type RevealHit = { cardId: string; x: number; y: number; w: number; h: number };
+
+/** Whether the point is on the card that waits for a tap. */
+export function onRevealed(hit: RevealHit | null, x: number, y: number): boolean {
+  "worklet";
+  return hit != null && x >= hit.x && x <= hit.x + hit.w && y >= hit.y && y <= hit.y + hit.h;
+}
+
+/** A segment of a run that waits for taps (reveal-steps.ts): where the card clock and the token clock go next, as shares of their spans, and over how long each. */
+export type Leg = { card: number; cardMs: number; fx: number; fxMs: number };
+
+/**
+ * The leg from `from` to `to`, ms on the scaled clock after the state was drawn. `to` null runs both clocks to their ends. A clock of
+ * length 0 is already at its end.
+ */
+export function legOf(from: number, to: number | null, scaled: number, fxScaled: number): Leg {
+  const share = (at: number, span: number) => (span > 0 ? Math.min(1, at / span) : 1);
+  const left = (at: number, span: number) => Math.max(0, Math.min(at, span) - Math.min(from, span));
+  if (to == null) return { card: 1, cardMs: left(scaled, scaled), fx: 1, fxMs: left(fxScaled, fxScaled) };
+  return { card: share(to, scaled), cardMs: left(to, scaled), fx: share(to, fxScaled), fxMs: left(to, fxScaled) };
+}
+
+/** Which card of the run waits for a tap now: its place in the run and how many wait in all, for the state `at`. */
+export type RevealWait = { at: number; index: number; count: number };
+
+/**
+ * A run that waits for taps, as the JavaScript thread keeps it (reveal-steps.ts): the state it belongs to, its stops (ms on the scaled
+ * clock), the next stop the clocks go to, where they are now, whether they stand still at a stop, and the number of the leg that runs, so
+ * the end of a leg that a touch already ended is not taken twice.
+ */
+export type StepRun = { at: number; stops: readonly number[]; next: number; now: number; paused: boolean; leg: number; scaled: number; fxScaled: number };
+
+/** A run for the state `at`, before its first leg. */
+export function startRun(at: number, stops: readonly number[], scaled: number, fxScaled: number): StepRun {
+  return { at, stops, next: 0, now: 0, paused: true, leg: 0, scaled, fxScaled };
+}
+
+/** The run's next leg: to the next stop, or after the last one to the clocks' ends. */
+export function nextLeg(run: StepRun): { run: StepRun; leg: Leg } {
+  return { run: { ...run, paused: false, leg: run.leg + 1 }, leg: legOf(run.now, run.stops[run.next] ?? null, run.scaled, run.fxScaled) };
+}
+
+/**
+ * The clocks reached the end of leg `leg`: at a stop the run waits there for a tap (`wait`), after the last stop it has ended (`run`
+ * null). The end of a leg that is not the one running changes nothing (`stale`).
+ */
+export function arriveAt(run: StepRun, leg: number): { run: StepRun | null; wait: RevealWait | null; stale: boolean } {
+  if (leg !== run.leg || run.paused) return { run, wait: null, stale: true };
+  if (run.next >= run.stops.length) return { run: null, wait: null, stale: false };
+  const index = run.next;
+  return { run: { ...run, now: run.stops[index] ?? run.now, paused: true, next: index + 1 }, wait: { at: run.at, index, count: run.stops.length }, stale: false };
+}
+
+/** A touch while a leg runs: the clocks jump to its end (`leg`), and the run takes that end as reached. */
+export function jumpLeg(run: StepRun): { run: StepRun | null; wait: RevealWait | null; leg: Leg } {
+  const leg = legOf(run.now, run.stops[run.next] ?? null, run.scaled, run.fxScaled);
+  const jumped = { ...run, leg: run.leg + 1 };
+  const reached = arriveAt(jumped, jumped.leg);
+  return { run: reached.run, wait: reached.wait, leg };
 }
 
 /** Whether the table waits for the revealed cards to have their turns (motion/reveal-hold.ts): an intent revealed some, the canvas moves, and there is a canvas. */

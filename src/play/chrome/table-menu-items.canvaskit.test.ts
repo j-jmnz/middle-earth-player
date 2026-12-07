@@ -5,10 +5,10 @@ import { menuItems } from "./table-menu-items.canvaskit.ts";
 const nav = { backLabel: "Path", backAccessibilityLabel: "Back to the path" };
 
 describe("table menu rows on the web and the desktop", () => {
-  it("puts Stops and Keyboard shortcuts before Table settings", () => {
+  it("puts Keyboard shortcuts after Pauses and before Table settings", () => {
     const rows = menuItems(nav);
     expect(rows.map((row) => row.id)).toEqual(["log", "rules", "booklet", "setup", "stops", "keys", "settings", "debug", "resign", "leave"]);
-    expect(rows[4]).toMatchObject({ testID: "stops-open", label: "Stops", icon: null });
+    expect(rows[4]).toMatchObject({ testID: "stops-open", label: "Pauses", icon: null });
     expect(rows[5]).toMatchObject({ testID: "keys-open", label: "Keyboard shortcuts", accessibilityHint: "Shows the list of the table's keys", icon: null });
     expect(rows[4]?.tone).toBeUndefined();
     expect(rows[5]?.tone).toBeUndefined();

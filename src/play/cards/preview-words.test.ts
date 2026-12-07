@@ -14,6 +14,7 @@ describe("the preview's words", () => {
 
   it("heads the list for the earlier stages it holds", () => {
     expect(listHeading([{ name: "a" }, earlier], 0)).toBe("This stage and before");
+    expect(listHeading([earlier, earlier], 1)).toBe("Earlier stages");
     expect(listHeading([{ name: "a" }, side], 0)).toBe("With it");
     expect(listHeading([{ name: "a" }, side], 1)).toBe("The card and what is with it");
   });

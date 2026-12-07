@@ -124,6 +124,26 @@ function earlierStage(game: ScenarioState, ctx: ReduceContext, id: string, descr
   return { code, ...described, ...(place ? { title: `Stage ${place.at}${removed ? "" : "B"}`, detail: described.name } : {}), effects: [], role: removed ? REMOVED_STAGE : EARLIER_STAGE };
 }
 
+/**
+ * The stages defeated before the quest stage `stageId`, as the quest advance screen's Earlier stages list shows them (docs/design-system-table.md, Quest advance):
+ * oldest first, each on side A ("Stage 1A") and then side B ("Stage 1B"), each with that side's printed lines (`side`, the ledger), so a side B with none shows no side A text. A stage a Response removed was never played: side A only, "Stage 3".
+ * Empty on the quest's first stage.
+ */
+export function earlierStageSides(game: ScenarioState, ctx: ReduceContext, stageId: string, describe: Describe, side: (code: string, side: "A" | "B") => string | null): PreviewCard[] {
+  return earlierStages(game, ctx, stageId)
+    .reverse()
+    .flatMap((id) => {
+      const code = game.cards[id]?.code ?? id;
+      const removed = game.cards[id]?.removedStage === true;
+      const place = heldStage(game, ctx, code);
+      const front = describe(code);
+      const text = side(code, "A") ?? front.text;
+      const role = removed ? REMOVED_STAGE : EARLIER_STAGE;
+      const a: PreviewCard = { code, ...front, text, ...(place ? { title: `Stage ${place.at}${removed ? "" : "A"}`, detail: front.name } : {}), effects: [], role };
+      return removed ? [a] : [a, { ...earlierStage(game, ctx, id, describe), text: side(code, "B") }];
+    });
+}
+
 /** The printed code a read id names: a card on the table, or a card code itself when the choice's rows are codes (The Three Trials' stages, a boon). */
 export function readCode(game: Pick<ScenarioState, "cards">, cards: ReadonlyMap<string, unknown>, readId: string): string | null {
   return game.cards[readId]?.code ?? (cards.has(readId) ? readId : null);

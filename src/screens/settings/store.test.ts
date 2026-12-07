@@ -76,8 +76,15 @@ describe("table settings in user.db", () => {
     const { sqlite, user } = openUser();
     sqlite.exec(`INSERT INTO settings (key, value) VALUES ('table', '{"guide":false,"animationSpeed":"quick","spotlight":false}')`);
     const stop = bindTableSettings(user, () => {});
-    expect(tableSettings.getState().settings).toEqual({ ...DEFAULT_SETTINGS, guide: false, animationSpeed: "quick", spotlight: false });
+    // The reveals keep the Animation speed they played at before they had a speed of their own.
+    expect(tableSettings.getState().settings).toEqual({ ...DEFAULT_SETTINGS, guide: false, animationSpeed: "quick", revealSpeed: "quick", spotlight: false });
     stop();
+  });
+
+  it("keeps the Encounter reveal speed and After each reveal apart from the Animation speed", () => {
+    expect(parseSettings({ animationSpeed: "quick", revealSpeed: "slow", revealWait: "tap" })).toMatchObject({ animationSpeed: "quick", revealSpeed: "slow", revealWait: "tap" });
+    expect(parseSettings({ animationSpeed: "slow" })).toMatchObject({ revealSpeed: "slow", revealWait: "auto" });
+    expect(parseSettings({ revealSpeed: "fast", revealWait: "always" })).toMatchObject({ revealSpeed: "normal", revealWait: "auto" });
   });
 
   it("round-trips the uiScale, haptics, reduceMotion, keepAwake and theme keys", () => {

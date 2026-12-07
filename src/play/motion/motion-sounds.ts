@@ -58,3 +58,22 @@ export function fxCues(fx: readonly Fx[]): SoundCue[] {
   const kinds: Record<Fx["delta"]["token"], SoundSlot> = { resources: "token.resource", damage: "token.damage", progress: "token.progress" };
   return firstOfEach(fx.map(({ delta, start }) => ({ at: start, slot: delta.change > 0 ? kinds[delta.token] : "token.remove" })));
 }
+
+/**
+ * The cues a frame of a clock passes: the indices of `times` (ms on the scaled clock) between the last frame's value `was` and this one's
+ * `value` (0 to 1 over `span` ms). Only a frame that moves forward and stops short of the end passes any, so a clock set to 0, jumped to its
+ * end by a touch or a skip, or never started plays none; a frame at `jumped`, the value a touch set on a run that waits for taps
+ * (reveal-steps.ts), is a jump too, and the next leg's frames play the cues after it.
+ */
+export function passedCues(value: number, was: number | null | undefined, span: number, times: readonly number[], jumped: number): number[] {
+  "worklet";
+  const out: number[] = [];
+  if (span === 0 || was == null || value <= was || value >= 1 || value === jumped) return out;
+  const now = value * span;
+  const before = was * span;
+  for (let i = 0; i < times.length; i += 1) {
+    const at = times[i] ?? 0;
+    if (before <= at && now > at) out.push(i);
+  }
+  return out;
+}

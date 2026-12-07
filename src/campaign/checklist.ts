@@ -6,7 +6,7 @@ import { printedOf, type PrintedCard } from "../rules/core/printed.ts";
 import { AFTER_HAND, type StartSeat } from "../rules/setup/setup.ts";
 
 import { poolCard, type CampaignLog, type PoolCard } from "./log.ts";
-import { fallenWithoutAragorn, freedBy, moveToGranted, sagaOf, sagaSeat } from "./checklist-saga.ts";
+import { fallenWithoutAragorn, freedBy, moveToGranted, sagaOf, sagaSeat, seatWhoseHeroes } from "./checklist-saga.ts";
 import { burdenLeftOut, chooseCopyOrResources, removePoolCards, shuffleIntoEachDeck, type BurdenRemoval } from "./checklist-two-towers.ts";
 import { logConditionHolds, poolEncounterCopies, removeFromDeck, searchableCaves, searchableDeck } from "./wilderland.ts";
 import { xpRowOf } from "./xp.ts";
@@ -330,8 +330,14 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
     const droppedAlive = dropped.filter((code) => !fallen.has(code));
     const freed = freedBy(lost, added);
     const trades = Math.max(0, added.length - droppedFallen - freed);
-    if (droppedAlive.length > trades) errors.push(`Seat ${index + 1}: ${droppedAlive.map(name).join(", ")} is listed in the Campaign Log and must start unless traded for a new hero`);
-    if (trades > 1) errors.push(`Seat ${index + 1}: a player may trade only 1 hero between scenarios`);
+    // Decks picked in each other's places play the heroes another seat's log lists: say so, not that the seat traded them all.
+    const otherSeat = trades > 1 ? seatWhoseHeroes(saga, log.heroesBySeat, index, playing, fallen) : -1;
+    const livingLogged = loggedPlayers.filter((code) => !fallen.has(code));
+    if (otherSeat >= 0) errors.push(`Seat ${index + 1} has the heroes the Campaign Log lists for seat ${otherSeat + 1}. Pick for each seat the deck with the heroes the log lists for it`);
+    else {
+      if (droppedAlive.length > trades) errors.push(`Seat ${index + 1}: ${droppedAlive.map(name).join(", ")} is listed in the Campaign Log and must start unless traded for a new hero`);
+      if (trades > 1) errors.push(`Seat ${index + 1}: a player may trade only 1 hero between scenarios${livingLogged.length > 0 ? `, and the Campaign Log lists ${livingLogged.map(name).join(", ")} for this seat` : ""}`);
+    }
     for (const code of dropped) {
       const carrying = log.campaignPool.find((card) => card.attachedTo === code && printedOf(cards, card.code).keywords.permanent);
       if (carrying && !fallen.has(code)) errors.push(`${name(code)} carries ${name(carrying.code)}, a Permanent card that must be attached to that hero at the start`);

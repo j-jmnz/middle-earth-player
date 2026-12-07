@@ -5,6 +5,7 @@
 // that is a card (the encounter cards a stage looks at) shows large in the stage's place once it is picked, so the player reads it before
 // the answer. A tap on the dimmed screen does nothing: the screen holds the moment until Progress, or the answer, sends the player back to the table.
 // A stage whose side A has printed lines opens on side A and turns to side B on a tap, and a switch shows either side (quest-advance.ts).
+// On any stage after the first, Earlier stages opens the stages defeated before it, each side A and side B, in the card preview over this screen.
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
@@ -19,7 +20,7 @@ import { DockButtons } from "../choice/dock/buttons.tsx";
 import { springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 import { fitCard, previewSideSize, previewSize } from "../cards/preview-size.ts";
-import { PrimaryButton } from "../../ui/buttons.tsx";
+import { PrimaryButton, SecondaryButton } from "../../ui/buttons.tsx";
 import { Tile } from "../choice/sheet-paper.tsx";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
 import { pickedRead, trayTiles } from "../choice/tray-logic.ts";
@@ -40,6 +41,7 @@ const TURN_HINT = "Shows side B, the side the stage is played on";
 
 // Under options that are cards: a tap picks one and shows it large; a long press opens it in the card preview (Right-click on the web, click-words.ts).
 const READ_HINT = "Tap a card to choose it and see it large. Hold a card to read it.";
+const EARLIER_HINT = "Shows the stages before this one, side A and side B";
 
 // A screen this many points tall or less, at Medium, is short for the question's column.
 const SHORT = 440;
@@ -59,6 +61,7 @@ export function QuestAdvanceView({
   onRead,
   pickedCard,
   onProgress,
+  onEarlier,
 }: {
   card: PreviewCard;
   // The stage's side A when the screen offers it (quest-advance.ts hasSideA): the screen opens on it and turns to `card`, its side B.
@@ -79,6 +82,8 @@ export function QuestAdvanceView({
   // The picked option's card as the large card shows it, in the stage's place; null keeps the stage.
   pickedCard: (cardId: string) => PreviewCard | null;
   onProgress: () => void;
+  // Opens the stages defeated before this one (table-preview.ts earlierStageSides); null on the quest's first stage.
+  onEarlier: (() => void) | null;
 }) {
   const screen = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -215,9 +220,10 @@ export function QuestAdvanceView({
               ))}
             </View>
           ) : null}
-          {sideA && !(asks && short) ? (
-            <View className="mt-3 self-start">
-              <Segmented options={SIDES} value={side} onChange={setSide} testIDPrefix="quest-advance-side" accessibilityLabel="Card side" words={SIDE_WORDS} compact />
+          {(sideA || onEarlier) && !(asks && short) ? (
+            <View className="mt-3 flex-row flex-wrap items-center self-start" style={{ gap: 8 * s }}>
+              {sideA ? <Segmented options={SIDES} value={side} onChange={setSide} testIDPrefix="quest-advance-side" accessibilityLabel="Card side" words={SIDE_WORDS} compact /> : null}
+              {onEarlier ? <SecondaryButton label="Earlier stages" testID="quest-advance-earlier" tone="bone" tight accessibilityHint={EARLIER_HINT} onPress={onEarlier} /> : null}
             </View>
           ) : null}
           {asks ? (

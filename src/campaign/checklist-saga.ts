@@ -67,3 +67,16 @@ export function moveToGranted(pool: readonly PoolCard[], forgotten: ReadonlySet<
   if (forgotten.size === 0 || granted == null) return [...pool];
   return pool.map((card) => (card.attachedTo != null && forgotten.has(card.attachedTo) ? { ...card, attachedTo: granted } : card));
 }
+
+/**
+ * The other seat whose heroes this seat plays, or -1: every living hero of the player's own choice the log lists for that seat (read through
+ * `sagaSeat`, as the seat's own list is) is among the heroes this seat plays. Decks picked in each other's places show as this, not as trades (#464).
+ */
+export function seatWhoseHeroes(saga: ChecklistSaga, logs: readonly (readonly string[])[], seat: number, playing: readonly string[], fallen: ReadonlySet<string>): number {
+  return logs.findIndex((list, at) => {
+    if (at === seat) return false;
+    const { loggedPlayers, playersNow } = sagaSeat(saga, list, playing);
+    const living = loggedPlayers.filter((code) => !fallen.has(code));
+    return living.length > 0 && living.every((code) => playersNow.includes(code));
+  });
+}

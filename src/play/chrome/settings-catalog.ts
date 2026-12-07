@@ -1,7 +1,7 @@
 // How Settings is laid out (docs/design-system.md, Settings; user decision, 2026-11-21): the settings by id, the categories that hold
 // them, the groups of rows the table's settings panel keeps, the search over names, details and the words players use, and the quick presets
 // that change several settings at once. Pure, so a test reads it; the rows themselves are drawn by setting-row.tsx.
-import { MUSIC_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, CONTRAST_LINE, CONFIRM_TIME_LINE, FOG_LINE, GUIDE_LINE, HAPTICS_LINE, PERFORMANCE_LINE, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TABLE_LIST_LINE, TABLE_LIST_WORDS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, TITLE_FACE_LINE, TITLE_FACE_WORDS, ALWAYS_EMPTY_LINE, AWAKE_LINE, DEBUG_LABEL, DEBUG_LINE } from "./settings-words.ts";
+import { REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, MUSIC_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, CONTRAST_LINE, CONFIRM_TIME_LINE, FOG_LINE, GUIDE_LINE, HAPTICS_LINE, PERFORMANCE_LINE, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TABLE_LIST_LINE, TABLE_LIST_WORDS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, TITLE_FACE_LINE, TITLE_FACE_WORDS, ALWAYS_EMPTY_LINE, AWAKE_LINE, DEBUG_LABEL, DEBUG_LINE } from "./settings-words.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { CHECK_LABEL, CHECK_LINE } from "../../ui/update/offer.ts";
 import { volumeWords } from "../../ui/sound/volume.ts";
@@ -14,6 +14,8 @@ export type SettingId =
   | "quality"
   | "fog"
   | "speed"
+  | "revealSpeed"
+  | "revealWait"
   | "reduceMotion"
   | "spotlight"
   | "haptics"
@@ -48,6 +50,8 @@ export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
   quality: "Card picture quality",
   fog: "Moving fog",
   speed: "Animation speed",
+  revealSpeed: "Encounter reveal speed",
+  revealWait: "After each reveal",
   reduceMotion: "Reduce motion",
   spotlight: "Attack replays",
   haptics: "Vibration",
@@ -75,6 +79,8 @@ const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
   quality: QUALITY_LINE,
   fog: FOG_LINE,
   speed: SPEED_LINE,
+  revealSpeed: REVEAL_SPEED_LINE,
+  revealWait: REVEAL_WAIT_LINE,
   reduceMotion: REDUCE_MOTION_LINE,
   spotlight: SPOTLIGHT_LINE,
   haptics: HAPTICS_LINE,
@@ -102,6 +108,8 @@ export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
   quality: "card pictures graphics resolution memory sharp blurry lag slow stutter",
   fog: "background animation mist lag stutter",
   speed: "animation fast faster quick slow slower",
+  revealSpeed: "encounter deck reveal revealed staging card animation fast faster quick slow slower read",
+  revealWait: "encounter deck reveal revealed staging card tap confirm continue wait pause read own pace",
   reduceMotion: "animation motion sickness still",
   spotlight: "combat spotlight attack damage replay animation",
   haptics: "haptics vibrate vibration buzz rumble feedback",
@@ -136,7 +144,7 @@ export const ACCESSIBILITY_LINE = "Settings that help with seeing, tapping and m
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly Category[] = [
   { id: "look", title: "Appearance", rows: ["theme", "scale", "titleFace", "contrast"], words: "look display" },
-  { id: "motion", title: "Animation and feedback", rows: ["speed", "reduceMotion", "spotlight", "haptics"], words: "motion feel" },
+  { id: "motion", title: "Animation and feedback", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"], words: "motion feel" },
   { id: "sound", title: "Sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "stopOtherAudio"], words: "audio volume" },
   { id: "playing", title: "Gameplay", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "always"], words: "playing game table play" },
   { id: "accessibility", title: "Accessibility", note: ACCESSIBILITY_LINE, rows: ["tableList", "scale", "contrast", "reduceMotion", "confirmTime"], words: "a11y access" },
@@ -149,9 +157,9 @@ export const CATEGORIES: readonly Category[] = [
 export type PanelGroup = { id: "pace" | "sound" | "help" | "display"; title: string; rows: readonly SettingId[] };
 
 // The rows the table's settings panel keeps, in groups with a heading each: the settings whose need a player notices during a game and whose
-// result the table shows at once. The rest is one tap away in All settings; the table's own rail and Stops panel hold the pauses.
+// result the table shows at once. The rest is one tap away in All settings; the table's own rail and Pauses panel hold the pauses.
 export const PANEL_GROUPS: readonly PanelGroup[] = [
-  { id: "pace", title: "Pace", rows: ["speed", "spotlight", "confirmTime"] },
+  { id: "pace", title: "Pace", rows: ["speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"] },
   { id: "sound", title: "Sound and feedback", rows: ["sounds", "soundVolume", "music", "musicVolume", "haptics"] },
   { id: "help", title: "Help", rows: ["guide", "timingTips", "always"] },
   { id: "display", title: "Display and performance", rows: ["scale", "quality", "fog"] },
@@ -159,9 +167,9 @@ export const PANEL_GROUPS: readonly PanelGroup[] = [
 
 /**
  * The panel's rows whose name says what they do: there they draw no line under the name, which keeps the panel short on a phone held sideways. The Settings pages still say every line.
- * Confirming choices, Keyword help, Moving fog and Automatic Responses keep theirs: the name alone does not say what changes.
+ * After each reveal, Confirming choices, Keyword help, Moving fog and Automatic Responses keep theirs: the name alone does not say what changes.
  */
-export const PANEL_BARE_ROWS: readonly SettingId[] = ["speed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality"];
+export const PANEL_BARE_ROWS: readonly SettingId[] = ["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality"];
 
 // The sound group's heading names what the platform draws under it: the sounds, the vibration (a phone's), or both.
 function soundTitle(rows: readonly SettingId[]): string {
@@ -223,7 +231,11 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
     case "look":
       return `${THEME_WORDS[settings.theme]} · ${SCALE_WORDS[settings.uiScale]} text · ${TITLE_FACE_WORDS[settings.titleFace]} titles`;
     case "motion": {
-      const parts = [`${SPEED_WORDS[settings.animationSpeed]} speed`, `Replays ${onOff(settings.spotlight)}`];
+      // The reveals' own speed only when it is not the Animation speed, and whether they wait for a tap.
+      const parts = [`${SPEED_WORDS[settings.animationSpeed]} speed`];
+      if (settings.revealSpeed !== settings.animationSpeed) parts.push(`${SPEED_WORDS[settings.revealSpeed]} reveals`);
+      if (settings.revealWait === "tap") parts.push("Reveals wait");
+      parts.push(`Replays ${onOff(settings.spotlight)}`);
       if (platform.haptics) parts.push(`Vibration ${onOff(settings.haptics)}`);
       return parts.join(" · ");
     }

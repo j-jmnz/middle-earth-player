@@ -20,8 +20,9 @@ export function rowName(card: Said): string {
   return isStage(card.role) && card.title ? `${card.title} · ${card.name}` : card.name;
 }
 
-/** The heading over the wide list: it names the earlier stages when it holds any. */
+/** The heading over the wide list: it names the earlier stages when it holds any, and only them when it opens on one (the quest advance screen's Earlier stages). */
 export function listHeading(cards: readonly Said[], at: number): string {
+  if (isStage(cards[0]?.role)) return "Earlier stages";
   if (cards.some((card) => isStage(card.role))) return "This stage and before";
   return at === 0 ? "With it" : "The card and what is with it";
 }
