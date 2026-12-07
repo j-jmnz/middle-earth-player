@@ -5,6 +5,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { capMainOnly, noteQuestPlaced, sideQuestRoom } from "../caves/progress.ts";
+import { ceilingRoom } from "../eorl/ceiling.ts";
 import { NAMED_PILES, pileDealt } from "../../core/piles.ts";
 import { isQuestCardType, isSideQuestType, printedOf } from "../../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
@@ -82,7 +83,8 @@ export function placeOnCurrentSideQuest(from: ScenarioState, wanted: number, car
   if (!id || !quest) return { state, remaining: amount };
   // "Progress cannot be placed on this quest" (22092:A:3): progress a side quest cannot take is lost, not queued.
   if (flagged(state, id, "noProgressPlaced")) return { state, remaining: 0 };
-  const room = Math.min(amount, sideQuestRoom(state));
+  // A side quest that cannot hold more than X progress (Defend the Beacon, 300070:B:2) takes what its ceiling leaves.
+  const room = Math.min(amount, sideQuestRoom(state), ceilingRoom(state, id));
   // A cap held for the main quest alone (Torech Gorgor Patrol) counts none of the progress a side quest takes.
   const note = (next: ScenarioState, placed: number): ScenarioState => (capMainOnly(next) ? next : noteQuestPlaced(next, placed));
   if (room <= 0) return { state, remaining: 0 };

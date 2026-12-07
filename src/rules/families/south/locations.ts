@@ -4,7 +4,7 @@
 // `extraActiveLocation` while a card in play says there can be 2 active locations; `mustTravel` while the players must travel if
 // able. A location holds `progressAfterOthers` / `progressNeedsRingBearer` (Doors of Durin), and `progressCap` (Snowdrifts) with the
 // progress it took this round in `progressPlaced`. These are flags the constant records set, so they are read from the state alone.
-import { ceilingRoom } from "../eorl/beacon.ts";
+import { ceilingRoom } from "../eorl/ceiling.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { ruleCause } from "../../core/cause.ts";
 import { destroyCard } from "../../core/keywords.ts";

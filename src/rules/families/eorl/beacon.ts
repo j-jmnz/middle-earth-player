@@ -6,7 +6,7 @@ import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { placeDamage } from "../../core/keywords.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { heldAmount, inPlay, updateCard } from "../../core/state.ts";
+import { inPlay, updateCard } from "../../core/state.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import { placeProgress } from "../../interpret/effect-verbs.ts";
@@ -52,10 +52,4 @@ export function flipBeaconQuest(state: ScenarioState, steps: EngineStep[]): Scen
   if (card.progress > 0) steps.push({ kind: "progress", targetId: id, amount: -card.progress, cause: currentCause(steps, UNATTRIBUTED) });
   const flipped = updateCard(state, id, { face: card.face === "B" ? "A" : "B", progress: 0 });
   return queueEvent(flipped, { trigger: "flipped", seat: card.controller, cardId: id });
-}
-
-/** The room the card's ceiling leaves for progress ("Cannot have more than X progress", 300070:A:2): MAX_SAFE_INTEGER for a card with none. Read by progressRoom (families/south/locations.ts). */
-export function ceilingRoom(state: ScenarioState, id: string): number {
-  const ceiling = heldAmount(state, id, "progressCeiling");
-  return ceiling > 0 ? Math.max(0, ceiling - (state.cards[id]?.progress ?? 0)) : Number.MAX_SAFE_INTEGER;
 }
