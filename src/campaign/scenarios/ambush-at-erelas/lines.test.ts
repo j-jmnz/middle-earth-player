@@ -31,7 +31,7 @@ function atAction(made: ReturnType<typeof table>) {
   return run;
 }
 
-describe("Drive Them Away (stage 1B Action)", () => {
+describe("300086:B:2 Drive Them Away: the Encounter Action used again in the same round is refused", () => {
   lineSpec("300086:B:2", "Encounter Action: 5 progress come off and the chosen pile card is discarded; used again in the same round it is refused", (effects) => {
     const made = table({ stage: STAGE_1, progress: 10, phase: "Encounter", engaged: ["f3"], under: pile("f3", "c1", "c2") }, effects);
     let run = atAction(made);
@@ -44,7 +44,7 @@ describe("Drive Them Away (stage 1B Action)", () => {
   });
 });
 
-describe("Ambush! (stage 2B Planning Action)", () => {
+describe("300087:B:2 Ambush!: the Planning Action used again a fifth time in the round is refused, the limit being four", () => {
   lineSpec("300087:B:2", "Planning Action: used four times in a round by the group, a fifth use again in the round is refused", (effects) => {
     const made = table({ stage: STAGE_2, progress: 25, phase: "Planning", engaged: ["f3"], under: pile("f3", "c1", "c1", "c1", "c1", "c1") }, effects);
     let run = start(made.state);

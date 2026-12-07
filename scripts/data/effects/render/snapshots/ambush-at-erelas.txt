@@ -290,7 +290,7 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
 
 300058:A:3 (front): Forced: After resolving the looter keyword on an enemy, if there are no attachments in that enemy's loot pile, it makes an immediate attack against the engaged player.
   300058:forced:1: Forced on the event lootResolved (heard about enemy (any player controls))
-    only if not (there is a card of card type attachment, in the loot pile of the card the event is about (a card there is faceup, in no player's control and not in play; its text is blank) to choose)
+    only if the number of cards (only the attachment cards) in the loot pile of the card the event is about is less than 1
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the enemy the event is about, engaged with a player, attacks that player now, dealt a new shadow card after its old ones are discarded
 
@@ -357,4 +357,4 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 259 by template, 0 as JSON)
+(rendered pieces: 258 by template, 0 as JSON)
