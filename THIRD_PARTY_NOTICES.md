@@ -13,6 +13,10 @@ Game content appears in these places:
 - `assets/icons/` and `src/ui/icons/` hold game icons built from `data/raw/icons/`.
 - Card images and PDFs are downloaded at build time and never committed.
 
+## Fan-made content
+
+The fan-made scenarios, cards, card pictures and rules sheets come from [A Long-extended Party](https://alongextendedparty.com) (ALeP), which gave written permission for this app, with no commercial use. They stay ALeP's: no license is granted for them, and they are not part of the MIT license. The web app downloads the pictures from this project's own Cloudflare bucket when a player asks for them. They are free here, and no donation to this project pays for them. To support the fan-made content, use [ALeP's support page](https://alongextendedparty.com/support-us/).
+
 ## Data sources
 
 None of these sources publishes a license for its data, so the data is used as published.

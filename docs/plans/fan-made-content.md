@@ -18,7 +18,7 @@ Sections 1 to 6 are run by `orchestrator` in order. Section 7 is one cycle run e
   - **Fan-made player cards** are off in the Collection until the player turns them on.
   - **Pictures.** No build bundles a fan-made picture; they download. "Fan-made only" still downloads the official cards a fan-made scenario or a kept deck uses. A fan-made set that is off in the Collection downloads nothing.
   - **Campaign Mode.** Oaths of the Rohirrim has none: its rules sheet prints no campaign rules, so the cycle is `kind: "cycle"`, played from the Scenarios tab.
-  - **Donations.** The links stay. The README and the About page say that fan-made content is free and that no donation pays for it. The user tells ALeP in writing that the project has donation links.
+  - **Donations.** The project's own links stay. The README and the About page say that fan-made content is free and that no donation pays for it. The credit links ALeP's support page for players who want to support the fan-made content (user instruction, 2026-12-06).
 
 ## Sources
 
@@ -113,9 +113,9 @@ Not built. It runs after the Children of Eorl data. Both apps get a download que
 
 ## 6. Credits and procedure docs
 
-- The About page's credits split into official content and fan-made content, with ALeP's name, its site and the permission. The same credit goes in `guide/attribution.md`, `THIRD_PARTY_NOTICES.md` and the README, with the donation sentence of the Decisions.
-- `docs/agents/agent-brief.md` (Scenario procedure) and `docs/agents/cycle-procedure.md` name the publisher's spans and rulings beside `faq.*` for a fan-made scenario, and say that `pnpm effects draft` has DragnCards' hints only where the `alep` branch has them.
-- `guide/roadmap.md` lists The Mirror of Galadriel Set 2.
+- Built: the About page's credits split into Official content and Fan-made content, with ALeP's name, the permission, ALeP website and Support ALeP, whose links come from `src/catalog/publishers.ts`. The same credit is in `guide/attribution.md`, `THIRD_PARTY_NOTICES.md` and the README, with the donation sentence of the Decisions. The desktop shell opens the two links (`desktop/policy.ts`, `PUBLISHER_PAGES`). ALeP's logo is never used.
+- Built: `docs/agents/agent-brief.md` (Scenario procedure) and `docs/agents/cycle-procedure.md` name the publisher's spans and rulings beside `faq.*` for a fan-made scenario, and say that `pnpm effects draft` has DragnCards' hints only where the `alep` branch has them.
+- Built: `guide/roadmap.md` lists The Mirror of Galadriel Set 2.
 
 ## 7. The sets
 
@@ -123,5 +123,5 @@ Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario throug
 
 ## Open for the user
 
-- ALeP gave permission (user statement, 2026-12-06). Its support page is https://alongextendedparty.com/support-us/. The app adds ALeP's sets, hosts its pictures on Cloudflare in a bucket of their own and links to its site and its support page.
+- ALeP gave permission (user statement, 2026-12-06). Its support page is https://alongextendedparty.com/support-us/. The app adds ALeP's sets, hosts its pictures on Cloudflare in a bucket of their own and links to its site and its support page. The user did not tell ALeP of the project's own donation links in the notice of 2026-12-06.
 - The first `pnpm webapp fan-made push`, before the first deploy of a build that lists a fan-made picture. The two fan-made buckets exist (user, 2026-12-06). Until then a deploy carries no `FAN_MADE` binding; the deploy script stops with a message when it lists one and the push has not run.

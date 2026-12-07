@@ -153,7 +153,7 @@ Report security problems privately, as [SECURITY.md](SECURITY.md) says, not in a
 
 ## Support
 
-If you enjoy the app, you can support it through [GitHub Sponsors](https://github.com/sponsors/j-jmnz) or [Ko-fi](https://ko-fi.com/jjmnz). Donations pay for development time and build costs, never for game content. Supporters get no rewards and nothing is paywalled: every build is free and the same for everyone. The app never asks for money.
+If you enjoy the app, you can support it through [GitHub Sponsors](https://github.com/sponsors/j-jmnz) or [Ko-fi](https://ko-fi.com/jjmnz). Donations pay for development time and build costs, never for game content. Supporters get no rewards and nothing is paywalled: every build is free and the same for everyone. The app never asks for money. The fan-made scenarios and cards come from [A Long-extended Party](https://alongextendedparty.com) (ALeP), which gave written permission for this app, with no commercial use. They are free here, and no donation to this project pays for them. To support the fan-made content, use [ALeP's support page](https://alongextendedparty.com/support-us/).
 
 ## License
 

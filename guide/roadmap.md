@@ -12,7 +12,7 @@ The fan-made scenarios are next. None is playable yet, and their cards are not i
 <summary>Fan-made scenarios, in order of implementation</summary>
 
 - ALeP's Oaths of the Rohirrim cycle: Ambush at Erelas, The Battle for the Beacon and The Horse Lord's Ire (the Children of Eorl box), then The Aldburg Plot, Fire on the Eastemnet, The Gap of Rohan, The Glittering Caves, Mustering of the Rohirrim, Blood in the Isen.
-- ALeP's standalone scenarios: The Scouring of the Shire, The Nine are Abroad, The Siege of Erebor, The Hobbit, The Mirror of Galadriel.
+- ALeP's standalone scenarios: The Scouring of the Shire, The Nine are Abroad, The Siege of Erebor, The Hobbit, The Mirror of Galadriel and The Mirror of Galadriel Set 2.
 - ALeP's Fell Summer cycle: Pies for the Party, Sundown on the Shire and Secrets of the Old Forest (The Shire's Reckoning box), then Strange News in Bree, Fangs in the Dark, The Brandywine Pursuit, and the three packs ALeP has yet to release.
 - [First Age](https://talesfromthecards.wordpress.com/first-age/), by Ian of Tales from the Cards: The Isle of Werewolves, The Seat of Morgoth and Hunting of the Wolf, then its Doom Mastered cycle: Trial Upon the Marches, Among the Outlaws, The Betrayal of Mîm, The Fall of Nargothrond.
 - [Legacy of Fëanor](https://www.facebook.com/LegacyofFeanor): Skirmish in the Shire, Down the Baranduin and Dwarf Lord Battle, then its Fate of the Stone cycle as it is released.
