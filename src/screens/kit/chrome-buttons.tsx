@@ -17,7 +17,7 @@ import { GlassIconButton } from "../../ui/buttons";
 import { withSound } from "../../ui/sound/sound";
 import type { SoundSlot } from "../../ui/sound/slots";
 
-// The night switch row the phase carousel's Stops and the Settings screen share (src/play cannot import screens, so it lives there).
+// The night switch row the table settings and the Settings screen share (src/play cannot import screens, so it lives there).
 export { SettingSwitch } from "../../ui/setting-switch";
 // The segmented switch and the word buttons are shared the same way (src/ui/segmented.tsx, src/ui/buttons.tsx).
 export { Segmented } from "../../ui/segmented";

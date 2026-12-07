@@ -50,10 +50,10 @@ export function panelSurface(pressed = false, t: TableTokens = dark): Lifted {
   return { backgroundColor: foot, backgroundImage: linear(`${top} 0%, ${foot} 100%`), boxShadow: panelDepthOf(t) };
 }
 
-/** The least alpha of a surface that floats over the dock's words (a popover, the menu, a reading panel, the carousel): the words under it do not show. */
+/** The least alpha of a surface that floats over the dock's words (a popover, the menu, a reading panel): the words under it do not show. */
 export const FLOATING_ALPHA = 0.98;
 
-/** The fill of a container that floats over the table (a popover, the menu, the night reading panel, the carousel): the panel's lit look, opaque. */
+/** The fill of a container that floats over the table (a popover, the menu, the night reading panel): the panel's lit look, opaque. */
 export function floatingSurface(t: TableTokens = dark): Lifted {
   const top = withAlphaHex(t.raisedTop, FLOATING_ALPHA);
   const foot = withAlphaHex(isLight(t) ? t.raised : t.dusk, FLOATING_ALPHA);

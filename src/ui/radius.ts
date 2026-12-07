@@ -6,7 +6,7 @@
 export const CONTROL_RADIUS = 999;
 /** An item inside a container: a list row, a radio tile, a stat tile, a cover, a poster or book tile. */
 export const ITEM_RADIUS = 12;
-/** A floating container: the dock, the popover, the carousel, a reading panel, the toast, a banner. */
+/** A floating container: the dock, the popover, a reading panel, the toast, a banner. */
 export const CONTAINER_RADIUS = 20;
 /** The top corners of a parchment sheet. */
 export const SHEET_RADIUS = 24;

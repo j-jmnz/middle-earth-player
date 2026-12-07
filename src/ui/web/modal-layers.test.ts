@@ -34,8 +34,8 @@ describe("ownScrim", () => {
   const element = (testID: string | null, parentElement: unknown) => ({ parentElement, getAttribute: () => testID });
   it("is a scrim beside the layer, not a scrim elsewhere or another sibling", () => {
     const modal = { parentElement: box };
-    expect(ownScrim(element("carousel-scrim", box), modal)).toBe(true);
-    expect(ownScrim(element("carousel-scrim", {}), modal)).toBe(false);
+    expect(ownScrim(element("preview-scrim", box), modal)).toBe(true);
+    expect(ownScrim(element("preview-scrim", {}), modal)).toBe(false);
     expect(ownScrim(element("phase-rail", box), modal)).toBe(false);
     expect(ownScrim(element(null, box), modal)).toBe(false);
   });

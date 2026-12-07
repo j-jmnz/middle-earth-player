@@ -1,6 +1,6 @@
 // Rules: rr.framework-steps, rr.attack-resolution-chart, hon.battle, hon.siege (data/rules/entries.json; data/rules/steps.json).
 //
-// The turn reference behind the rail (the phase carousel, carousel.ts, lays it out): the round as the Rules Reference's framework
+// The turn reference behind the rail (carousel.ts lays it out for the Pauses panel): the round as the Rules Reference's framework
 // chart lays it out, phase by phase, each step with its rule title (from data/rules) and what the player decides there, the
 // current step marked, and the action windows the table can stop at or pass (table-settings.ts). The
 // video's "keep a round summary nearby".

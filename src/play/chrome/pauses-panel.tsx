@@ -1,51 +1,45 @@
-// The Pauses panel over the table, on every platform (docs/design-system-table.md, Pauses and Always use): the four presets as one row of chips (play/phases/stop-presets.ts)
-// over the round, one row for each phase with its steps in order (play/phases/pause-rows.ts). A step is a round mark with a one-word label: gold with two bars where the table
-// pauses, a hollow ring where it passes, bone with a lock where it always asks (planning and the quest commit). A tap on a step turns its pause on or off and writes the same
-// `stops` setting as the phase carousel's switches. The row of the phase the game is in is washed, and the step it is at wears a ring.
-// On a short screen (a phone, which plays in landscape) the rows stand in two columns and the presets share the title's line, so the round shows with little scrolling.
-// On a wide window it stands at the table block's left edge over a light scrim so the dock and the rows beside it stay visible; on a narrow one it is centred over the usual one. It is no
-// taller than the window less its margins: the rows scroll under the title. The scrim is not a tab stop (Close is the one); Escape, S, the scrim and Close shut it, and on the
-// web no other key reaches the table (play/canvas/table-keys.ts). It reads the game only while open, and only the step the game is at.
-import { useEffect, useRef, type ComponentRef } from "react";
-import { Modal, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+// The Pauses panel, on every platform (docs/design-system-table.md, Pauses and Always use): the one place the player sets where the table pauses. It opens in the reading
+// panels' frame, as the table settings do (table-layers.tsx), from a tap on the top bar's phase rail, the table menu's Pauses row, and on the web S and the Pauses button;
+// `stopsPanel` (src/ui/pauses/panel-store.ts) says it is open. It is drawn as the settings are: a title, a Segmented of the four presets (play/phases/stop-presets.ts), a
+// section heading that names the round (not on a short screen), and a row for each phase with its name in a row title's type and its steps in order (play/phases/pause-rows.ts). A step is a round
+// mark with a one-word label: gold with two bars where the table pauses, a hollow ring where it passes, bone with a lock where it always asks (planning and the quest
+// commit). A tap on a step turns its pause on or off and writes the `stops` setting. The row of the phase the game is in is washed, and the step it is at wears a ring.
+// A tap on a phase's name shows that phase's steps in words under it, from the turn reference (play/phases/carousel.ts): the round's reference, read one phase at a time.
+// On a short screen (a phone, which plays in landscape) the frame is wide and the phases flow in lines, so the round shows without scrolling.
+// It reads the game only while open: the round, the phase, the step the game is at, and the whole game only under an opened phase.
+import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { Pressable, ScrollView, View } from "react-native";
 import { useStore } from "zustand";
 
-import { CloseButton } from "../../ui/buttons.tsx";
 import { useFocusRing } from "../../ui/focus-ring.ts";
 import { LockMark, PauseMark } from "../../ui/pauses/marks.tsx";
-import { stopsPanel } from "../../ui/pauses/panel-store.ts";
-import { CONTAINER_RADIUS } from "../../ui/radius.ts";
+import { SectionHeading } from "../../ui/section-heading.tsx";
+import { Segmented } from "../../ui/segmented.tsx";
 import { playSound } from "../../ui/sound/sound.ts";
-import { floatingSurface, rowSurface, selectedRingOf, selectedWash } from "../../ui/surfaces.ts";
+import { rowSurface, selectedRingOf, selectedWash } from "../../ui/surfaces.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { Text } from "../../ui/text.tsx";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
-import { radioKey } from "../../ui/web/radio-keys.ts";
-import { PAUSE_ROWS, PAUSES_SHORT, stepNow, stepSaid, type PauseRow, type PauseStep } from "../phases/pause-rows.ts";
-import { pausesAt, PRESET_NOTES, PRESET_WORDS, presetChange, presetOf, stepChange, STOP_PRESETS, type PresetChoice, type StopPreset } from "../phases/stop-presets.ts";
+import type { ReduceContext } from "../../rules/engine/reduce.ts";
+import { ruleTitle } from "../cards/ledger.ts";
+import { carouselOf } from "../phases/carousel.ts";
+import { PAUSE_ROWS, stepNow, stepSaid, type PauseRow, type PauseStep } from "../phases/pause-rows.ts";
+import { pausesAt, PRESET_NOTES, PRESET_WORDS, presetChange, presetOf, stepChange, STOP_PRESETS, type PresetChoice } from "../phases/stop-presets.ts";
 import type { TableStore } from "../store/store.ts";
-import { settingsPanelWidth } from "./settings-panel-width.ts";
+import { CLOSE_CLEAR, PanelClose } from "./reading-panels.tsx";
+import { usePanelFocus } from "./use-panel-focus.ts";
 
-// From this block width the panel stands at the left edge and lets the table show; under it the panel is centred.
-const PAUSES_WIDE = 1000;
-// The panel's widest: the phase's name and Combat's six steps on one line. On a narrower screen Combat's steps wrap.
-const PANEL_MAX = 420;
-// On a short screen (PAUSES_SHORT) the rows stand in two columns, in a panel this wide at most.
-const SHORT_MAX = 800;
-// The rows of the first column on a short screen: Resource, Planning, Quest and Travel; the second holds Encounter, Combat and Refresh.
-const FIRST_COLUMN = 4;
-// The columns share the width by their longest rows: three steps in the first (Quest), six in the second (Combat).
-const FIRST_FLEX = 5;
-const SECOND_FLEX = 8;
+// On a short screen the frame is this wide at most (table-layers.tsx), so the phases flow three lines deep.
+export const PAUSES_FLOW_MAX = 800;
 // The column of the phases' names, and a step's mark inside its 44 pt target.
-const NAME = 96;
+const NAME = 92;
 const MARK = 34;
 const LEGEND = ["Pauses", "Passes", "Always asks"] as const;
 
-const close = () => stopsPanel.getState().set(false);
-const choose = (preset: StopPreset) => tableSettings.getState().update(presetChange(preset));
+const choose = (preset: PresetChoice) => {
+  if (preset !== "custom") tableSettings.getState().update(presetChange(preset));
+};
 const tapStep = (id: string) => {
   playSound("ui.select");
   const { settings, update } = tableSettings.getState();
@@ -59,67 +53,8 @@ function spaceTaps(event: { nativeEvent: { key: string }; preventDefault: () => 
   tapStep(id);
 }
 
-type Node = { focus: () => void };
-
-// The presets: one radio group in a row that wraps. The group is one Tab stop (the chosen chip, or the first under Custom); the arrows move the choice and select it.
-function PresetChips({ choice }: { choice: PresetChoice }) {
-  const t = useTableTokens();
-  const s = useUiScale();
-  const nodes = useRef<(Node | null)[]>([]);
-  const chosen = STOP_PRESETS.findIndex((preset) => preset === choice);
-  const pick = (index: number) => {
-    const preset = STOP_PRESETS[index];
-    if (!preset) return;
-    if (preset !== choice) playSound("ui.select");
-    choose(preset);
-  };
-  return (
-    <View
-      testID="stops-presets"
-      accessibilityRole="radiogroup"
-      accessibilityLabel="How often the table pauses"
-      className="flex-row flex-wrap"
-      style={{ gap: 6 * s }}
-      onKeyDown={(event) => {
-        const next = radioKey(event.nativeEvent.key, chosen, STOP_PRESETS.length);
-        if (next === null) return;
-        event.preventDefault();
-        nodes.current[next]?.focus();
-        pick(next);
-      }}
-    >
-      {STOP_PRESETS.map((preset, index) => {
-        const selected = preset === choice;
-        const first = chosen < 0 && index === 0;
-        return (
-          <Pressable
-            key={preset}
-            ref={(node) => {
-              nodes.current[index] = node;
-            }}
-            testID={`stops-preset-${preset}`}
-            collapsable={false}
-            accessibilityRole="radio"
-            accessibilityLabel={PRESET_WORDS[preset]}
-            accessibilityHint={PRESET_NOTES[preset]}
-            accessibilityState={{ selected, checked: selected }}
-            aria-checked={selected}
-            tabIndex={selected || first ? 0 : -1}
-            onPress={() => pick(index)}
-          >
-            {({ pressed }) => (
-              <View className="justify-center" style={{ minHeight: touch(s, 44), paddingHorizontal: 14 * s, borderRadius: 22 * s, ...(selected ? { ...rowSurface(false, t), ...selectedWash(t), boxShadow: selectedRingOf(t, 1.5) } : rowSurface(pressed, t)) }}>
-                <Text className={selected ? "text-body font-semibold" : "text-body"} style={{ color: selected ? t.bone : t.muted }}>
-                  {PRESET_WORDS[preset]}
-                </Text>
-              </View>
-            )}
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
+// What a screen reader hears for each preset: its word, then its one-line result.
+const PRESET_SAID = Object.fromEntries(STOP_PRESETS.map((preset) => [preset, `${PRESET_WORDS[preset]}. ${PRESET_NOTES[preset]}`])) as Record<(typeof STOP_PRESETS)[number], string>;
 
 // One step: its round mark in a 44 pt target and its one-word label. A locked step is not a control.
 function Step({ row, step, pauses, now }: { row: PauseRow; step: PauseStep; pauses: boolean; now: boolean }) {
@@ -155,34 +90,7 @@ function Step({ row, step, pauses, now }: { row: PauseRow; step: PauseStep; paus
   );
 }
 
-// Some of the round's rows, one under the other: a row for each phase, the game's own washed.
-function Rows({ rows, now, phase, flex }: { rows: readonly PauseRow[]; now: string | null; phase: string; flex?: number }) {
-  const t = useTableTokens();
-  const s = useUiScale();
-  const stopsOn = useStore(tableSettings, (state) => state.settings.stopsOn);
-  const stops = useStore(tableSettings, (state) => state.settings.stops);
-  return (
-    <View style={{ flex, gap: 4 * s }}>
-      {rows.map((row) => {
-        const here = row.phase === phase;
-        return (
-          <View key={row.phase} testID={here ? "stops-now" : undefined} className="flex-row items-center rounded-item" style={{ paddingVertical: 6 * s, paddingLeft: 10 * s, ...(here ? selectedWash(t) : rowSurface(false, t)) }}>
-            <Text accessibilityRole="header" className="font-display text-label uppercase" style={{ width: NAME * s, color: here ? t.bone : t.muted, letterSpacing: 0.4 * s }}>
-              {row.phase}
-            </Text>
-            <View className="flex-1 flex-row flex-wrap">
-              {row.steps.map((step) => (
-                <Step key={step.id} row={row} step={step} pauses={!step.locked && pausesAt({ stopsOn, stops }, step.id)} now={step.id === now} />
-              ))}
-            </View>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
-// What the three marks mean, in one line under the rows: each mark as a step draws it, small.
+// What the three marks mean, in one line at the panel's foot: each mark as a step draws it, small.
 function Legend() {
   const t = useTableTokens();
   const s = useUiScale();
@@ -210,81 +118,116 @@ function Legend() {
   );
 }
 
-function PausesSheet({ store }: { store: TableStore }) {
+// The steps of one phase in words, as the turn reference has them: each step's rule titles, then what the player decides there. The step the game is in is bone.
+function PhaseSteps({ store, ctx, phase }: { store: TableStore; ctx: ReduceContext; phase: string }) {
+  const s = useUiScale();
+  const game = useStore(store, (state) => state.game);
+  const stopsOn = useStore(tableSettings, (state) => state.settings.stopsOn);
+  const stops = useStore(tableSettings, (state) => state.settings.stops);
+  const steps = carouselOf(game, ctx, { stopsOn, stops }, ruleTitle).phases.find((one) => one.name === phase)?.steps ?? [];
+  return (
+    <View testID={`stops-steps-${phase.toLowerCase()}`} style={{ paddingHorizontal: 10 * s, paddingBottom: 8 * s, gap: 6 * s }}>
+      {steps.map((step) => (
+        <View key={step.id}>
+          <Text className={step.current ? "text-label font-semibold text-bone" : "text-label text-bone"}>{step.words}</Text>
+          {step.decision ? <Text className="text-label text-muted">{step.decision}</Text> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// A small chevron, drawn as a view like the ✕: right while the phase is closed, down while its steps show.
+function Chevron({ open, color }: { open: boolean; color: string }) {
+  const s = useUiScale();
+  return <View accessible={false} importantForAccessibility="no" style={{ width: 7 * s, height: 7 * s, borderRightWidth: 1.75 * s, borderBottomWidth: 1.75 * s, borderColor: color, transform: [{ rotate: open ? "45deg" : "-45deg" }] }} />;
+}
+
+// One phase: its name, which opens its steps in words, and its steps as marks. `flow`: the phase is as wide as its steps need, so several stand in a line.
+function Phase({ row, now, here, open, flow, onOpen, children }: { row: PauseRow; now: string | null; here: boolean; open: boolean; flow: boolean; onOpen: () => void; children?: React.ReactNode }) {
   const t = useTableTokens();
   const s = useUiScale();
-  const { width: screen, height } = useWindowDimensions();
-  // The panel stands on the table's block (docs/design-system-table.md, Wide window): the fit frame's side insets are the margin beside it.
-  const insets = useSafeAreaInsets();
-  const width = screen - insets.left - insets.right;
+  const ring = useFocusRing();
+  const stopsOn = useStore(tableSettings, (state) => state.settings.stopsOn);
+  const stops = useStore(tableSettings, (state) => state.settings.stops);
+  return (
+    <View testID={here ? "stops-now" : undefined} className="rounded-item" style={{ ...(flow ? {} : { width: "100%" }), ...(here ? selectedWash(t) : rowSurface(false, t)) }}>
+      <View className="flex-row items-center" style={{ paddingVertical: 4 * s, paddingLeft: 10 * s, paddingRight: 4 * s }}>
+        <Pressable
+          {...ring.props}
+          testID={`stops-phase-${row.phase.toLowerCase()}`}
+          accessibilityRole="button"
+          accessibilityLabel={row.phase}
+          accessibilityHint="Shows what happens in this phase"
+          accessibilityState={{ expanded: open }}
+          onPress={onOpen}
+          className="flex-row items-center"
+          style={{ width: NAME * s, minHeight: touch(s, 44), gap: 6 * s, ...ring.style }}
+        >
+          <Text className="text-body font-semibold" numberOfLines={1} style={{ color: here || open ? t.bone : t.muted }}>
+            {row.phase}
+          </Text>
+          <Chevron open={open} color={t.muted} />
+        </Pressable>
+        <View className={flow ? "flex-row" : "flex-1 flex-row flex-wrap"}>
+          {row.steps.map((step) => (
+            <Step key={step.id} row={row} step={step} pauses={!step.locked && pausesAt({ stopsOn, stops }, step.id)} now={step.id === now} />
+          ))}
+        </View>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+/**
+ * The panel's content, in the reading frame. `flow`: the frame is wide and short (a phone), so the phases flow in lines and an opened phase's steps stand under them all.
+ */
+export function PausesPanel({ store, ctx, flow, onClose }: { store: TableStore; ctx: ReduceContext; flow: boolean; onClose: () => void }) {
+  const s = useUiScale();
+  const focus = usePanelFocus();
   const choice = useStore(tableSettings, (state) => presetOf(state.settings));
   // Read here so only an open panel looks at the game.
   const now = useStore(store, (state) => stepNow(state.game));
   const phase = useStore(store, (state) => state.game.phase);
-  const wide = width >= PAUSES_WIDE;
-  const short = height < PAUSES_SHORT;
-  const margin = (wide ? 16 : 8) * s;
-  const room = width - 2 * margin;
-  const tall = wide ? Math.max(settingsPanelWidth(width, s, room), Math.min(room, PANEL_MAX * s)) : Math.min(room, PANEL_MAX * s);
-  const panel = short ? Math.min(room, SHORT_MAX * s) : tall;
-  // The focus goes to the title when the panel opens, before the Modal's trap would take the first focusable thing, the scrim: Enter and Space then close nothing.
+  const round = useStore(store, (state) => state.game.round);
+  const [opened, setOpened] = useState<string | null>(null);
+  const steps = opened ? <PhaseSteps store={store} ctx={ctx} phase={opened} /> : null;
+  // On the web the keyboard's focus goes to the title when the panel opens, so Tab moves through the panel next (a phone has no such focus; a screen reader's goes there by usePanelFocus).
   const head = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
     head.current?.focus();
   }, []);
-  const title = (
-    <View ref={head} tabIndex={-1} accessible style={{ outlineWidth: 0 }}>
-      <Text accessibilityRole="header" className="font-display text-title text-bone">
-        Pauses
-      </Text>
+  const presets = (
+    <View testID="stops-presets" style={flow ? { flex: 1 } : { paddingTop: 6 * s }}>
+      <Segmented options={STOP_PRESETS} value={choice} onChange={choose} testIDPrefix="stops-preset" accessibilityLabel="How often the table pauses" stretch words={PRESET_WORDS} labels={PRESET_SAID} />
     </View>
   );
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={close}>
-      <View className="flex-1 justify-center" style={{ paddingVertical: insets.top + margin, paddingLeft: insets.left + margin, paddingRight: insets.right + margin, alignItems: wide ? "flex-start" : "center" }}>
-        <View testID="stops-panel" accessibilityViewIsModal style={{ zIndex: 1, width: panel, maxHeight: height - 2 * (insets.top + margin), ...floatingSurface(t), borderRadius: CONTAINER_RADIUS * s, paddingHorizontal: 12 * s, paddingTop: 12 * s, paddingBottom: 14 * s }}>
-          <View className="flex-row items-center justify-between" style={{ marginBottom: 8 * s, paddingLeft: 4 * s, gap: 12 * s }}>
-            {title}
-            {short ? (
-              <View className="flex-1">
-                <PresetChips choice={choice} />
-              </View>
-            ) : null}
-            <CloseButton testID="stops-close" onPress={close} />
-          </View>
-          {/* The title, Close and the legend stay; the presets and the rows scroll between them in a window too short for them. */}
-          <ScrollView style={{ flexShrink: 1 }} showsVerticalScrollIndicator>
-            {short ? null : (
-              <View style={{ marginBottom: 10 * s }}>
-                <PresetChips choice={choice} />
-              </View>
-            )}
-            {short ? (
-              <View className="flex-row" style={{ gap: 4 * s }}>
-                <Rows rows={PAUSE_ROWS.slice(0, FIRST_COLUMN)} now={now} phase={phase} flex={FIRST_FLEX} />
-                {/* The second column is the shorter one: the legend stands under it, so it costs the rows no height. */}
-                <View style={{ flex: SECOND_FLEX }}>
-                  <Rows rows={PAUSE_ROWS.slice(FIRST_COLUMN)} now={now} phase={phase} />
-                  <Legend />
-                </View>
-              </View>
-            ) : (
-              <View>
-                <Rows rows={PAUSE_ROWS} now={now} phase={phase} />
-              </View>
-            )}
-          </ScrollView>
-          {short ? null : <Legend />}
+    <View testID="stops-panel" collapsable={false} style={{ flexShrink: 1 }}>
+      {/* On a short screen the presets share the title's line and the round is not named, so the phases keep the height. */}
+      <View className="flex-row items-center" style={{ paddingRight: (CLOSE_CLEAR + (flow ? 8 : 0)) * s, minHeight: 32 * s, gap: 12 * s, marginBottom: flow ? 6 * s : 0 }}>
+        <View ref={head} tabIndex={-1} style={{ outlineWidth: 0 }}>
+          <Text ref={focus} accessibilityRole="header" className="font-display text-title text-bone">
+            Pauses
+          </Text>
         </View>
-        {/* After the panel in the tree, under it on the screen: the web Modal moves the focus to the first thing in the tree, and that must not be the scrim. */}
-        <Pressable testID="stops-scrim" focusable={false} tabIndex={-1} accessibilityRole="button" accessibilityLabel="Close the Pauses panel" onPress={close} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: t.night, opacity: wide ? 0.4 : 0.72, zIndex: 0 }} />
+        {flow ? presets : null}
       </View>
-    </Modal>
+      <PanelClose testID="stops-close" onPress={onClose} paper={false} />
+      <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} showsVerticalScrollIndicator persistentScrollbar>
+        {flow ? null : presets}
+        {flow ? null : <SectionHeading title={`Round ${round}`} testID="stops-round" />}
+        <View className="flex-row flex-wrap" style={{ gap: 4 * s }}>
+          {PAUSE_ROWS.map((row) => (
+            <Phase key={row.phase} row={row} now={now} here={row.phase === phase} open={opened === row.phase} flow={flow} onOpen={() => setOpened(opened === row.phase ? null : row.phase)}>
+              {!flow && opened === row.phase ? steps : null}
+            </Phase>
+          ))}
+        </View>
+        {flow ? steps : null}
+      </ScrollView>
+      <Legend />
+    </View>
   );
-}
-
-/** The Pauses panel: nothing until it is open, so a closed table subscribes to nothing of it. Mounted with the table menu (src/screens/table/update-menu.tsx). */
-export function PausesPanel({ store }: { store: TableStore }) {
-  const open = useStore(stopsPanel, (state) => state.open);
-  return open ? <PausesSheet store={store} /> : null;
 }

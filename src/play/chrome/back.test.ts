@@ -52,7 +52,7 @@ describe("hardware Back on the table", () => {
     expect(backStep({ ...all, menuOpen: false })).toBe("closeMore");
   });
 
-  it("closes the reading layer (the carousel and the panels included) after the preview and before anything under it", () => {
+  it("closes the reading layer (the Pauses panel and the other panels included) after the preview and before anything under it", () => {
     expect(backStep({ ...all, menuOpen: false, moreOpen: false, linesOpen: false, previewOpen: false })).toBe("closeReading");
     expect(backStep({ ...none, readingOpen: true, panelOpen: true })).toBe("closeReading");
   });

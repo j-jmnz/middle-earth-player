@@ -1,4 +1,4 @@
-// The one switch row (docs/design-system.md, Components): the phase carousel's Stops and the Settings screen's rows, on night, and the
+// The one switch row (docs/design-system.md, Components): the Settings screen's rows and the table settings', on night, and the
 // card pool's filter sheet, on paper, are this same row, so they do not drift apart. src/screens re-exports it through chrome-buttons.tsx.
 import { Pressable, View } from "react-native";
 
@@ -77,7 +77,7 @@ export function SettingSwitch({
   onChange: (next: boolean) => void;
   testID: string;
   dim?: boolean;
-  // The Settings page's row: a title in semibold body type and room above and below. The carousel keeps the dense row.
+  // The Settings page's row: a title in semibold body type and room above and below. Without it the row is dense.
   roomy?: boolean;
   surface?: "night" | "paper";
 }) {

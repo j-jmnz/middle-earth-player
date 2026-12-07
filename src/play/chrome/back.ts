@@ -4,7 +4,7 @@
 //   0c. a peek at the other seat (phase 26): Back ends it, the table shows the acting seat again and nothing else closes;
 //   1. the table menu, the dock's More popover or its "i" popover (they share a frame; only one is ever open);
 //   2. the card preview;
-//   3. the reading layer (the threat panel, the phase carousel, the table settings, a discard pile's list, the log; reading.ts);
+//   3. the reading layer (the threat panel, the Pauses panel, the table settings, a discard pile's list, the log; reading.ts);
 //   4. a sheet the player opened from the table (a payment, a host, an Action; nothing was sent);
 //   5. the choice tray, which it folds;
 //   and only then it leaves the table. A folded tray stays a choice the engine is waiting for; leaving loses nothing because

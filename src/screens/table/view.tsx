@@ -26,7 +26,7 @@ import type { TableCanvasProps } from "../../play/canvas/table-canvas-types";
 import { TableDock } from "../../play/choice/dock/table-dock";
 import { TableLayers } from "../../play/chrome/table-layers";
 import { openReading, type Reading } from "../../play/chrome/reading";
-import { carouselOf, stopAheadOf } from "../../play/phases/carousel";
+import { stopAheadOf } from "../../play/phases/carousel";
 import { useLook } from "../../ui/display-prefs";
 import { tableSettings } from "../../ui/table-settings";
 import { useKeepAwake } from "../../play/chrome/use-keep-awake";
@@ -59,6 +59,7 @@ import { ledgerLine, ruleTitle, sideText } from "../../play/cards/ledger";
 import { ruleTip, scenarioRuleDoc } from "../rules/glossary";
 import { notApplied } from "../../play/cards/not-applied";
 import { BodyText, NavBar, Screen } from "../kit/chrome";
+import { usePausesBridge } from "./use-pauses-bridge";
 import { useTableBack } from "./use-table-back";
 import { TableTopBar } from "./top-bar";
 import { RevealVeilCover } from "../../play/motion/reveal-veil-cover";
@@ -117,7 +118,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
   const [menuOpen, setMenuOpen] = useState(false);
   // The card preview closes with its own animation; the Back layers call it through this (back.ts).
   const previewClose = useRef<(() => void) | null>(null);
-  // The one reading layer over the table (reading.ts): a dial's threat panel, the phase carousel (the rail), the table settings,
+  // The one reading layer over the table (reading.ts): a dial's threat panel, the Pauses panel (the rail), the table settings,
   // the log (the menu's rows), a discard pile's list. Opening one replaces the last.
   const [reading, setReading] = useState<Reading | null>(null);
   // The screen y of the top of the dock's content: the tap layer that folds the choice's rows covers the column above it.
@@ -151,9 +152,9 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
   // Read from the state the canvas holds and the seat it draws, never from the store in a render.
   const info = useCallback<TableCanvasProps["info"]>((now, seat, cardId) => slotNumbers(now, ctx, cardId, seat), [ctx]);
   const rail = useMemo(() => railFor(game), [game]);
-  // The strip is laid out only while it is open; the rail's S (a stop of the player's lies ahead) is read without laying it out.
-  const carouselOpen = reading?.kind === "carousel";
-  const carousel = useMemo(() => (carouselOpen ? carouselOf(game, ctx, { stopsOn, stops }, ruleTitle) : null), [carouselOpen, game, ctx, stopsOn, stops]);
+  // The rail opens the Pauses panel, and so do S, the Pauses button and the menu's row through the panel's store (use-pauses-bridge.ts); the rail's S (a pause lies ahead) is read apart.
+  const pausesOpen = reading?.kind === "pauses";
+  usePausesBridge(pausesOpen, setReading);
   const stopAhead = useMemo(() => stopAheadOf(game, { stopsOn, stops }), [game, stopsOn, stops]);
   const logNames: LogNames = useMemo(
     () => ({
@@ -332,7 +333,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
           onIsland={() => setReading({ kind: "island" })}
           onNightmare={nightmareId ? () => onPreview(nightmareId) : null}
           onDial={onPreview} onDialPile={onPile} onDialReading={(id) => setReading({ kind: "dial", id })} rail={rail}
-          stopAhead={stopAhead} carouselOpen={carouselOpen}
+          stopAhead={stopAhead} pausesOpen={pausesOpen}
           narrow={narrow} areas={game.separate === true}
           ticks={ticks}
           limits={threats.map((threat) => seatDialLimit(game, threat.seat))}
@@ -343,7 +344,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
           held={held}
           menuOpen={menuOpen}
           onThreat={(threatSeat) => { choice.foldOutside(); setReading(peek.tap(threatSeat) ? null : { kind: "threat", seat: threatSeat }); }}
-          onRail={() => setReading((now) => openReading(now, { kind: "carousel" }))}
+          onRail={() => setReading((now) => openReading(now, { kind: "pauses" }))}
           onMenu={() => setMenuOpen((open) => !open)}
         />
         <View className="min-h-0 flex-1 flex-row">
@@ -426,7 +427,6 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
         choice={choice}
         reading={reading}
         onReading={setReading}
-        carousel={carousel}
         logNames={logNames}
         screen={screen}
         insets={insets}

@@ -27,7 +27,7 @@ import { SheetFrame } from "../../choice/sheet-paper.tsx";
 import type { TableStore } from "../../store/store.ts";
 
 export const ASK_TITLE = "How often should the table pause?";
-export const ASK_WHERE = "Press S or choose Pauses in the menu to change this.";
+export const ASK_WHERE = "Press S or click the phase name at the top to change this.";
 const ANSWERS: readonly { preset: StopPreset; word: string }[] = [
   { preset: "every", word: "At every step" },
   { preset: "key", word: "Only at key moments" },

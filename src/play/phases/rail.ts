@@ -3,7 +3,7 @@
 //
 // The phase rail names, in words, the step the engine is in, with the step before and the step after. It reads the
 // engine's mode and phase and nothing else, so it cannot skip a step the engine runs. The pill also names the phase and the
-// phases beside it (carousel.ts lays the whole round out for the strip a tap on the pill opens).
+// phases beside it (carousel.ts lays the whole round out for the Pauses panel a tap on the rail opens).
 import { endedInDefeat } from "../../rules/core/eliminate.ts";
 import { extraPhaseMode, phaseOf, type ModeName, type ScenarioState } from "../../rules/core/state.ts";
 import { progressAttack } from "../readouts/against-the-shadow/druadan.ts";
@@ -14,7 +14,7 @@ import { beforeCombatNote } from "../readouts/against-the-shadow/blood.ts";
 // its previous phase is the one it followed.
 export type Rail = { previous: string; current: string; next: string; phase: string; round: number; previousPhase: string; nextPhase: string; additional: boolean };
 
-/** The round's seven phases in order (steps.json; the carousel's cards). Beginning of round and End of round are not phases of play. */
+/** The round's seven phases in order (steps.json). Beginning of round and End of round are not phases of play. */
 export const ROUND_PHASES: readonly string[] = ["Resource", "Planning", "Quest", "Travel", "Encounter", "Combat", "Refresh"];
 
 // Where the game is among ROUND_PHASES: -1 before the Resource phase (setup, the mulligan, the beginning of the round), the

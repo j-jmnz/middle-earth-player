@@ -62,8 +62,8 @@ export type TopBarProps = {
   rail: Rail;
   // Stops are on and one of the player's stops lies ahead in this phase: an accent S by the next phase.
   stopAhead: boolean;
-  // The phase carousel is open.
-  carouselOpen: boolean;
+  // The Pauses panel is open.
+  pausesOpen: boolean;
   // A small phone in landscape (under 760 pt inside the insets).
   narrow: boolean;
   // Stage 2B has split the table: a peek shows the other seat's staging area and stage as well as its cards.
@@ -89,7 +89,7 @@ export type TopBarProps = {
   onMenu: () => void;
 };
 
-export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens = null, heading = null, island = null, onIsland, onNightmare = null, onDial = null, onDialPile = null, onDialReading = null, rail, stopAhead, carouselOpen, narrow, areas, ticks, limits, pursuit = null, defense = null, scenarioDials, hands, held, menuOpen, onThreat, onRail, onMenu }: TopBarProps) {
+export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens = null, heading = null, island = null, onIsland, onNightmare = null, onDial = null, onDialPile = null, onDialReading = null, rail, stopAhead, pausesOpen, narrow, areas, ticks, limits, pursuit = null, defense = null, scenarioDials, hands, held, menuOpen, onThreat, onRail, onMenu }: TopBarProps) {
   const t = useTableTokens();
   const s = useUiScale();
   // The cap on the seat dials is on the Text size; the fit factor multiplies what is left.
@@ -285,7 +285,7 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
         ) : null}
       </View>
       <View testID="top-bar-middle" collapsable={false} style={{ width: zones?.rail ?? "40%", opacity: zones ? 1 : 0 }} pointerEvents={zones ? "auto" : "none"} importantForAccessibility={zones ? "auto" : "no-hide-descendants"}>
-        <PhaseRail rail={rail} wide={zones != null && railWide(zones.rail, narrow, s)} stopAhead={stopAhead} open={carouselOpen} onPress={onRail} />
+        <PhaseRail rail={rail} wide={zones != null && railWide(zones.rail, narrow, s)} stopAhead={stopAhead} open={pausesOpen} onPress={onRail} />
       </View>
       <View testID="top-bar-right" style={{ width: zones?.right ?? "30%", alignItems: "flex-end" }}>
         <MenuButton open={menuOpen} onPress={onMenu} />
