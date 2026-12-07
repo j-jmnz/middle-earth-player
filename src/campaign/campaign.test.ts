@@ -23,13 +23,14 @@ const campaign = loadCampaign();
 const second = loadScenario("a-knife-in-the-dark");
 const MERRY = "141003";
 const PIPPIN = "141004";
+const FATTY = "141005";
 
 let base: Awaited<ReturnType<typeof sceneCards>>;
 let cards: Map<string, PrintedCard>;
 
 beforeAll(async () => {
   base = await sceneCards();
-  const extra = await loadPrinted([...scenarioCards(second).map((card) => card.code), ...second.campaignPlaced, MERRY, PIPPIN, "142011", "142012", "142013", "142014", "142015"]);
+  const extra = await loadPrinted([...scenarioCards(second).map((card) => card.code), ...second.campaignPlaced, MERRY, PIPPIN, FATTY, "142011", "142012", "142013", "142014", "142015"]);
   cards = new Map([...base.cards, ...extra]);
 });
 
@@ -121,11 +122,17 @@ describe("two scenarios of the campaign", () => {
     const twice = plan({ ...log, heroesBySeat: [[SAM]] }, [MERRY, PIPPIN]);
     expect(seatErrors(twice)).toEqual(["Seat 1: a player may trade only 1 hero between scenarios, and the Campaign Log lists Sam Gamgee for this seat"]);
     // The decks of scenario 1 picked in each other's seats: each seat is told whose heroes it has, not that it traded them all.
-    const swapped = plan({ ...log, heroesBySeat: [[SAM, MERRY], [PIPPIN, "141001"]] }, [PIPPIN, "141001"], { seats: [{ heroes: [PIPPIN, "141001"], deck: DECK }, { heroes: [SAM, MERRY], deck: DECK }] });
+    const swapped = plan({ ...log, heroesBySeat: [[SAM, MERRY], [PIPPIN, FATTY]] }, [], { seats: [{ heroes: [PIPPIN, FATTY], deck: DECK }, { heroes: [SAM, MERRY], deck: DECK }] });
     expect(seatErrors(swapped)).toEqual([
       "Seat 1 has the heroes the Campaign Log lists for seat 2. Pick for each seat the deck with the heroes the log lists for it",
       "Seat 2 has the heroes the Campaign Log lists for seat 1. Pick for each seat the deck with the heroes the log lists for it",
     ]);
+    // A seat whose logged heroes all fell is no one's deck: the trade error stays.
+    const allFell = plan({ ...log, heroesBySeat: [[SAM], [FATTY]], fallenHeroesBySeat: [[], [FATTY]] }, [MERRY, PIPPIN]);
+    expect(seatErrors(allFell)).toEqual(["Seat 1: a player may trade only 1 hero between scenarios, and the Campaign Log lists Sam Gamgee for this seat"]);
+    // Every logged hero of the seat fell: the error names none.
+    const ownFell = plan({ ...log, heroesBySeat: [[SAM]], fallenHeroesBySeat: [[SAM]] }, [MERRY, PIPPIN, FATTY]);
+    expect(seatErrors(ownFell)).toEqual(["Seat 1: a player may trade only 1 hero between scenarios"]);
   });
 
   // 142019 (The Ring Goes South) waives the +1 threat penalty for changing heroes; its Setup record has WaiveThreatPenalty.
