@@ -109,7 +109,7 @@ describe("who controls the beacon, and the side quest's progress against X (3000
     expect(dial(made, "control")).toMatchObject({
       value: 3,
       limit: 4,
-      word: "Players",
+      word: "Ours",
     });
     expect(dial(made, "control")?.goal).toBeUndefined();
     expect(dial(made, "beacon")?.note).toContain("The players control the beacon");
@@ -224,7 +224,7 @@ describe("Surprise Attack (300037:A:2)", () => {
       ],
     };
     expect(slotNumbers(marked, made.ctx, ravager).determined).toMatchObject({
-      word: "No harm",
+      word: "Safe",
     });
     expect(slotNumbers(marked, made.ctx, scout).determined).toBeNull();
     expect(slotNumbers(made.state, made.ctx, ravager).determined).toBeNull();

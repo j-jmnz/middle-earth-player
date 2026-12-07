@@ -24,7 +24,7 @@ export const CONTROL_DUNLENDINGS = "The Dunlendings control the beacon (Reclaim 
 export const CONTROL_PLAYERS = "The players control the beacon (Defend the Beacon shows).";
 
 /** The disc of the control dial: the side that holds the beacon. */
-export const controlWord = (players: boolean): string => (players ? "Players" : "Foes");
+export const controlWord = (players: boolean): string => (players ? "Ours" : "Foes");
 
 export const controlLimitWords = (limit: number, players: boolean): string => (players ? `At most ${limit} progress` : `${limit} progress flips it to Defend the Beacon`);
 
@@ -48,7 +48,7 @@ export const SURPRISE_WORD = "Next";
 export const SURPRISE_NOTE = "Surprise Attack: the next enemy engaged with a player this round, by any means, takes no damage this round and returns to the staging area after it attacks. The mark lapses at the end of the round.";
 
 /** The pill on an enemy Surprise Attack marked. */
-export const SURPRISE_MARK = "No harm";
+export const SURPRISE_MARK = "Safe";
 export const SURPRISE_SPEECH = "Surprise Attack: it takes no damage this round and returns to the staging area after its attack";
 
 /** The line of the quest result while stage 1B is held back by Reclaim the Beacon. */

@@ -61,6 +61,6 @@ export const screens: ScreenMoment[] = [
         },
       ],
     },
-    note: '300037:A:2: the enemy Surprise Attack marked wears the pill "No harm": it takes no damage this round and returns to the staging area after its attack. (The "Surprise" dial of the next enemy is a table flag and shows after the card is revealed.)',
+    note: '300037:A:2: the enemy Surprise Attack marked wears the pill "Safe": it takes no damage this round and returns to the staging area after its attack. (The "Surprise" dial of the next enemy is a table flag and shows after the card is revealed.)',
   },
 ];

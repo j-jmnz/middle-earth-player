@@ -87,7 +87,16 @@ Sources read for the quest cards: agent recommendation. https://alongextendedpar
 
 ## Table
 
-Not yet built. The Words task cites each piece here with the line that creates it (`docs/agents/agent-brief.md`, Scenario procedure, The Table step). Planned: the Beacon's damage against its hit points as a goal dial that warms toward the loss (as Minas Tirith's "City" in `readouts/scenario-dials.ts`); a control mark (Dunlendings or players) on the side quest; the side quest's progress against its cap X; the Time counters of 2B on the existing Time dial. The Beacon, Host of Rohan and Reclaim the Beacon are cards in the staging area and need no piece.
+Each piece a record creates, with the line that creates it (`docs/agents/agent-brief.md`, Scenario procedure, The Table step). The engine decides each number; the table only says it. The Beacon, Host of Rohan and the side quest are cards in the staging area and need no zone.
+
+- **Beacon dial** (`300059:A:1`, `300059:A:2`): a warming dial "Beacon" with the damage on Erelas Beacon against 2 hit points and 3 for each player, the limit the loss condition reads. It warns near at 3 hit points left and critical when the damage due this round (1 for each enemy in the staging area until the combat phase has ended, plus stage 2B's end-of-round damage, `300089:B:2`) reaches the hit points left. A tap opens the Beacon.
+- **Control and the cap** (`300070:A:1`, `300070:A:2`, `300070:B:1`, `300070:B:2`, `300088:B:2`, `300089:B:4`, `300090:B:4`): a dial "Control" reads the face of the side quest: "Foes" for Reclaim the Beacon (the Dunlendings control), "Ours" for Defend the Beacon. Its number is the side quest's progress against X (2 and 1 for each player); a goal on Reclaim, since X flips it, and none on Defend. With Reclaim up on stage 2B it is critical ("the players lose at once"), on stage 3B it says they lose at the end of the round. The quest result of stage 1B adds that the stage waits while Reclaim shows (`300088:B:2`).
+- **Time** (`300089:B:1`, `300089:B:2`): a dial "Time" with the counters left on stage 2B; its note says one comes off at the end of each refresh phase, the Beacon takes 1 damage (2 with 3 or more players) at the end of each round and the players advance with none left.
+- **Surprise Attack** (`300037:A:2`): a dial "Surprise" ("Next") while the table holds the mark for the next enemy engaged this round, and a foot pill "Safe" on the enemy that took it (no damage this round, back to the staging area after its attack).
+- **Narrow Stair** (`300066:A:1`, `300066:A:2`): no widget; the printed lines say the limits and the engine refuses a second attacker or defender with the reason.
+- **Setup lines that add no piece** (`300088:A:1`, `141085:A:1`): the Setup sets Host of Rohan aside and adds the Beacon, the Dunlendings, the side quest and the active location to the staging area, which the rows already draw; The One Ring's Setup attaches it to the Ring-bearer. Neither creates a tracker, a zone or a held card of its own.
+- **Choices**: the Pick and Choose sentences name their number, side and owner (`src/play/words/asks/the-battle-for-the-beacon.ts`): each either/or is the defending player's choice for a Shadow and each player's own for a When Revealed or Forced line, with "Deal 1 damage to Erelas Beacon" as the branch.
+- Test: `src/play/scenarios/the-battle-for-the-beacon-table.test.ts`; screen moments: `test/scenarios/the-battle-for-the-beacon/screens.ts`.
 
 ## Engine notes
 
