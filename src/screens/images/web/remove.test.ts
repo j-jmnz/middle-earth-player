@@ -8,7 +8,7 @@ import { campaignIds } from "../../data/campaign-data";
 import { campaignPictureCodes } from "./codes";
 import { buildFiles, fileKey } from "./files";
 import { heldKeys, markHeld, resetHere } from "./here";
-import { BOOKLETS_GROUP, MUSIC_GROUP } from "./plan";
+import { BOOKLETS_GROUP, MUSIC_GROUP } from "../storage/plan";
 import { freedBy, freedByAll, removeEverything, removeFanMade, removeGroups } from "./remove";
 import { createRunner } from "./runner";
 import { entryKeys, fileKeys, session, state } from "./session";

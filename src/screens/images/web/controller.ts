@@ -16,7 +16,7 @@ import { buildFiles, parseOfflineList } from "./files";
 import { fetchKeys, leaveEverything, resumeEntries } from "./fetching";
 import { announceAll, heldKeys, isOnline, markHeld, setOnline } from "./here";
 import { getPacked, setFanMade } from "./packed";
-import { bytesOf, deckGroup, groupKind, keysOfCodes } from "./plan";
+import { bytesOf, deckGroup, groupKind, keysOfCodes } from "../storage/plan";
 import { bindPicturePrefs } from "./prefs-store";
 import { createRunner, type CacheStore } from "./runner";
 import { entryKeys, everythingKeys, groupKeys, openFiles, permitted, resolveAsset, session, state, tell } from "./session";

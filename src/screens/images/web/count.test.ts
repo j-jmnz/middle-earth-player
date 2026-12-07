@@ -7,7 +7,7 @@ import type { OfflineList } from "../../../ui/web/offline-cache";
 import { counted, heldBytes, storageLine } from "./count";
 import { buildFiles, fileKey } from "./files";
 import { flush, markDropped, markHeld, resetHere } from "./here";
-import { decodeCounted } from "./rows";
+import { decodeCounted } from "../storage/rows";
 import { session } from "./session";
 import type { Entry } from "./state";
 

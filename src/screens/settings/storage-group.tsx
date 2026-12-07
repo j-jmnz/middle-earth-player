@@ -3,9 +3,9 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { useUiScale } from "../../../ui/ui-scale";
-import { GROUP_REMOVE, groupSizeLine, removeLabels, type Freed, type Removed } from "../../images/web/words";
-import { Label, Section, TextButton } from "../../kit/chrome";
+import { useUiScale } from "../../ui/ui-scale";
+import { GROUP_REMOVE, groupSizeLine, removeLabels, type Freed, type Removed } from "../images/storage/words";
+import { Label, Section, TextButton } from "../kit/chrome";
 import { RemoveAsk } from "./storage-row";
 
 export function StorageGroup({

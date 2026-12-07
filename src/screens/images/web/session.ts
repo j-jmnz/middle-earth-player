@@ -7,7 +7,7 @@ import { FILES_CACHE } from "../../../ui/web/offline-cache";
 import { NO_PUBLISHERS } from "../../data/fan-made";
 import { buildFiles, type Files } from "./files";
 import { campaignPictureCodes } from "./codes";
-import { campaignGroup, groupKind, groupName, keysOfCodes } from "./plan";
+import { campaignGroup, groupKind, groupName, keysOfCodes } from "../storage/plan";
 import type { Runner } from "./runner";
 import { picturesStore, type Entry, type PicturePrefs, type Which } from "./state";
 import { permittedKeys, whichOf, type Allow } from "./which";

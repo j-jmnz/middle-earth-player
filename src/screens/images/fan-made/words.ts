@@ -1,4 +1,5 @@
 // The words of the fan-made downloads on the Storage page of the phone and the desktop app (docs/design-system.md, Pictures on this device). Each failure ends in one line that says what happened and what the player can do.
+import { NO_ROOM_LINE } from "../storage/words";
 import type { Failure } from "./keep";
 
 export const FAN_MADE_TITLE = "Fan-made pictures";
@@ -10,7 +11,7 @@ export const FAILURE_LINE: Record<Failure, string> = {
   offline: "No connection to the site. Nothing half-downloaded was kept. Try again when you are online.",
   missing: "The site does not have these pictures yet. Nothing was kept half-way. Try again later.",
   damaged: "A picture did not match its check, so it was not kept. Try again later.",
-  "no-room": "There is not enough room on this device for these pictures. Remove some, or free space, and try again.",
+  "no-room": NO_ROOM_LINE,
   failed: "The download stopped. Nothing half-downloaded was kept. Try again.",
 };
 

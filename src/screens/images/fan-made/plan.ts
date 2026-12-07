@@ -1,5 +1,5 @@
 // What the phone's and the desktop's fan-made downloads count and fetch (docs/architecture.md, Fan-made pictures on the phone and the desktop). Pure over the list of files and the files held, so plan.test.ts runs it.
-import type { RowCount } from "../web/rows";
+import type { RowCount } from "../storage/rows";
 import type { FanMadeFile } from "./files";
 
 /** The files on the device: hash to size in bytes. Only a whole file that matched its hash is in it. */

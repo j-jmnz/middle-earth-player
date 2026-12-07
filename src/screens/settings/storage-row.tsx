@@ -3,13 +3,13 @@
 // Remove (a muted text button), which asks in place and says the space it frees.
 import { View } from "react-native";
 
-import { Text } from "../../../ui/text";
-import { useUiScale } from "../../../ui/ui-scale";
-import type { Keep } from "../../images/web/plan";
-import { barShows, mainAction, rowPercent, rowState, sizeLine, stateLabel, type RowCount, type RowState } from "../../images/web/rows";
-import { actionLabel, removeAsk, removeLabels, type Freed, type Removed } from "../../images/web/words";
-import { AskInPlace } from "../../kit/ask-in-place";
-import { Label, ProgressBar, SecondaryButton, TextButton } from "../../kit/chrome";
+import { Text } from "../../ui/text";
+import { useUiScale } from "../../ui/ui-scale";
+import type { Keep } from "../images/storage/plan";
+import { barShows, mainAction, rowPercent, rowState, sizeLine, stateLabel, type RowCount, type RowState } from "../images/storage/rows";
+import { actionLabel, removeAsk, removeLabels, type Freed, type Removed } from "../images/storage/words";
+import { AskInPlace } from "../kit/ask-in-place";
+import { Label, ProgressBar, SecondaryButton, TextButton } from "../kit/chrome";
 
 // Ready is said in the main text tone and the rest in muted, which holds its contrast on both themes where faint does not at this size.
 const STATE_TONE: Record<RowState, "bone" | "muted"> = { ready: "bone", downloading: "muted", paused: "muted", partly: "muted", none: "muted" };

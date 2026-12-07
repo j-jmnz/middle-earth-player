@@ -14,11 +14,11 @@ import { countOf, heldBytesOf, publishersOf } from "../images/fan-made/plan";
 import { IDLE, type FanMade } from "../images/fan-made/run";
 import { fanMadeQueue } from "../images/fan-made/session";
 import { FAILURE_LINE, NO_FAN_MADE_NOTE, OFFICIAL_NOTE, SET_OFF_LINE } from "../images/fan-made/words";
-import type { RowCount } from "../images/web/rows";
-import { GROUP_NAME, publisherNames, type Freed } from "../images/web/words";
+import type { RowCount } from "../images/storage/rows";
+import { GROUP_NAME, publisherNames, type Freed } from "../images/storage/words";
 import { Label } from "../kit/chrome";
-import { StorageGroup } from "./web/storage-group";
-import { StorageRow } from "./web/storage-row";
+import { StorageGroup } from "./storage-group";
+import { StorageRow } from "./storage-row";
 
 const PUBLISHERS = publishersOf(FAN_MADE_FILES);
 const GROUP = "fan-made";

@@ -1,8 +1,8 @@
 // What the web app's Storage page counts (docs/design-system.md, Pictures on this device): every row's files and bytes, here and in all, and what the device holds by kind, as the one string
 // the hook compares (rows.ts, encodeCounted). It reads the page's session (the file list, the keys on the device), so the hook that calls it (storage-hooks.ts) says when either changed.
 import { heldKeys, version } from "./here";
-import { BOOKLETS_GROUP, bytesOf, campaignGroup, groupKind, groupName, missingOf, MUSIC_GROUP, sizeWords } from "./plan";
-import { DECKS_ROW, encodeCounted, OFFICIAL_GROUP, type RowCount, type Shares } from "./rows";
+import { BOOKLETS_GROUP, bytesOf, campaignGroup, groupKind, groupName, missingOf, MUSIC_GROUP, sizeWords } from "../storage/plan";
+import { DECKS_ROW, encodeCounted, OFFICIAL_GROUP, type RowCount, type Shares } from "../storage/rows";
 import { campaignKeys, entryKeys, fileKeys, session } from "./session";
 import type { Entry } from "./state";
 

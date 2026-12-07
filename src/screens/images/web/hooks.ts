@@ -7,8 +7,8 @@ import { NO_PUBLISHERS } from "../../data/fan-made";
 import { scenarioPictureCodes } from "./codes";
 import { campaignKeys, countHeld, entryKeys, everythingKeys, fanMadeOf, hasPicture, sizeOfKeys, type FanMade } from "./controller";
 import { heldKeys, isOnline, subscribeVersion } from "./here";
-import { campaignGroup, offlineBriefingLine, setupWords, statusWords, type Progress } from "./plan";
-import { keepOf } from "./rows";
+import { campaignGroup, offlineBriefingLine, setupWords, statusWords, type Progress } from "../storage/plan";
+import { keepOf } from "../storage/rows";
 import { publishersOn, whichNow } from "./session";
 import { picturesStore, type Entry, type PicturePrefs, type Which } from "./state";
 

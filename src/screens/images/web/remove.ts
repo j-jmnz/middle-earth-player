@@ -4,7 +4,7 @@
 // question says.
 import { leaveEverything } from "./fetching";
 import { heldKeys, isHeld, markDropped } from "./here";
-import { bytesOf, removableKeys, groupKind, groupName } from "./plan";
+import { bytesOf, removableKeys, groupKind, groupName } from "../storage/plan";
 import { campaignKeys, entryKeys, everythingKeys, groupKeys, openFiles, session, state, tell } from "./session";
 
 async function deleteKeys(keys: readonly string[]): Promise<void> {
