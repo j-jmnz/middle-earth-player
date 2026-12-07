@@ -58,7 +58,7 @@ const ROCKY_SLOPE_DAMAGE: Effect[] = (["whenRevealedCanceled", "shadowCanceled",
 
 const REGULAR: readonly Effect[] = [
   // 300033 Dunland Chieftain. After it engages you, a random card of your hand is discarded, then each other copy of it (by title) in your hand or under your control.
-  { id: "300033:forced:1", cardCode: "300033", lines: ["300033:A:1"], ...ENEMY_ENGAGES, instructions: [{ verb: "DiscardRandomFromHand", remember: true }, { verb: "DiscardHeldCopies" }] },
+  { id: "300033:forced:1", cardCode: "300033", lines: ["300033:A:1"], ...ENEMY_ENGAGES, instructions: [{ verb: "DiscardRandomFromHand", remember: true }, { verb: "DiscardHeldCopies", when: { kind: "thenResolves" } }] },
 
   // 300034 Wild Ravager. At the beginning of the encounter phase it engages a random player (no engagement check). Shadow: the attacker cannot take damage until the end of the round (the line of Mugash's Rage, 902909:A:2).
   { id: "300034:forced:1", cardCode: "300034", lines: ["300034:A:1"], timing: "forced", trigger: "beginningOfPhase", condition: PHASE("Encounter"), instructions: [{ verb: "EngageRandomPlayer" }] },
