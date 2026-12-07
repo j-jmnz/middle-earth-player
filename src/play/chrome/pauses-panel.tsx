@@ -13,8 +13,8 @@ import { useStore } from "zustand";
 
 import { CloseButton } from "../../ui/buttons.tsx";
 import { useFocusRing } from "../../ui/focus-ring.ts";
-import { LockMark, PauseMark } from "../../ui/pause-marks.tsx";
-import { stopsPanel } from "../../ui/pauses-panel-store.ts";
+import { LockMark, PauseMark } from "../../ui/pauses/marks.tsx";
+import { stopsPanel } from "../../ui/pauses/panel-store.ts";
 import { CONTAINER_RADIUS } from "../../ui/radius.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { floatingSurface, rowSurface, selectedRingOf, selectedWash } from "../../ui/surfaces.ts";
@@ -257,7 +257,7 @@ function PausesSheet({ store }: { store: TableStore }) {
   );
 }
 
-/** The Pauses panel: nothing until it is open, so a closed table subscribes to nothing of it. Mounted by the table screen (src/screens/table/view.tsx). */
+/** The Pauses panel: nothing until it is open, so a closed table subscribes to nothing of it. Mounted with the table menu (src/screens/table/update-menu.tsx). */
 export function PausesPanel({ store }: { store: TableStore }) {
   const open = useStore(stopsPanel, (state) => state.open);
   return open ? <PausesSheet store={store} /> : null;

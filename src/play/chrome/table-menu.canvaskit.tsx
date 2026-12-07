@@ -6,8 +6,8 @@ import { Pressable, useWindowDimensions, View } from "react-native";
 import type { ComponentProps } from "react";
 import { useStore } from "zustand";
 
-import { PauseMark } from "../../ui/pause-marks.tsx";
-import { stopsPanel } from "../../ui/pauses-panel-store.ts";
+import { PauseMark } from "../../ui/pauses/marks.tsx";
+import { stopsPanel } from "../../ui/pauses/panel-store.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { glassSurface } from "../../ui/surfaces.ts";
 import { tableSettings } from "../../ui/table-settings.ts";

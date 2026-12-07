@@ -2,6 +2,7 @@
 // one the player opened from the table: a payment, a host, an Action), what is picked for it, whether it is answered on the
 // table or on a paper panel, the dock's buttons, the engine's numbers beside them, and the last move's line. Taps, drops and tiles pick; only a dock button sends an intent, through the store (table-choice.ts).
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useWindowDimensions } from "react-native";
 import { useStore } from "zustand";
 
 import { actionsSheet, commitSheet, playSheet, windowSheet } from "./bar-sheets.ts";
@@ -99,6 +100,9 @@ export type TableChoice = {
   closeOverlay: () => void;
 };
 
+// From this window height the dock has room for Don't pause here under its two passes; a phone in landscape is shorter.
+const UNPAUSE_HEIGHT = 600;
+
 export function useTableChoice({
   store,
   ctx,
@@ -180,7 +184,7 @@ export function useTableChoice({
   const single = only != null;
   const choice = useMemo(() => choiceFor(sheet, held, only), [sheet, held, only]);
   // "Pass to next stop" on a step window the table could pass, named by the stop it runs to (stops.ts).
-  // Pass to stop is offered while stops are on, naming where the run ends at the latest (a choice on the way ends it sooner).
+  // the pass to the next pause is offered while stops are on, naming where the run ends at the latest (a choice on the way ends it sooner).
   const stopPass = settings.stopsOn && !live && !single && passableWindow(game, sheet, legal) ? `Tap again: pass until ${nextStopTitle(game, settings, pointTitle)}` : null;
   // The pause that run ends at, in a few words: the button's label, and the top bar's Next (pause-trail.ts) while the game is at a window.
   const here = windowPoint(game)?.id ?? null;
@@ -188,8 +192,10 @@ export function useTableChoice({
   useEffect(() => {
     pauseTrail.getState().setNext(nextWord);
   }, [nextWord]);
-  // Don't pause here, at a window the player made a pause: it takes the pause off and passes.
-  const unpause = stopPass != null && here != null && settings.stops.includes(here) ? "Tap again: pass, and do not pause here again" : null;
+  // Don't pause here, at a window the player made a pause: it takes the pause off and passes. A short screen (a phone) has no room for a third
+  // button under the dock's words, so it offers none there: the Pauses panel does the same from the menu.
+  const { height: windowHeight } = useWindowDimensions();
+  const unpause = stopPass != null && here != null && settings.stops.includes(here) && windowHeight >= UNPAUSE_HEIGHT ? "Tap again: pass, and do not pause here again" : null;
   const free = useMemo(() => new Set(sheet.kind === "trigger" && game.window?.kind === "response" ? sheet.options.filter((item) => isFreeResponse(effectById(ctx, item.effectId))).map((item) => item.effectId) : []), [sheet, game, ctx]);
   const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord: nextWord, unpause, free });
   // No card glows on a reader's table: the sentence under a waiting primary names the list instead (reader-moment.ts, readerDock).
@@ -223,7 +229,7 @@ export function useTableChoice({
   }, []);
   // When the moment on the dock last changed, or its spotlight ended: a send just after it is the tail of a double tap (table-hooks.ts).
   const settled = useSettle(store, `${sheet.key}:${moment?.seq ?? 0}`);
-  // The table answers for the player where the player's settings say so (stops.ts); Pass to stop starts a run.
+  // The table answers for the player where the player's settings say so (stops.ts); the pass to the next pause starts a run.
   const sheetOf = useCallback((at: ScenarioState, offered: readonly LegalIntent[]) => sheetFor(at, ctx, offered, names, destroyed) ?? windowSheet(at, ctx, offered, names), [ctx, names, destroyed]);
   const { startRun, follow } = useAutoAnswer({ store, ctx, game, sheet, legal, settings, moment, opened: live != null, sheetOf, hold });
   // `confirm`: a dock button or a card's tap sent it, so its acceptance plays the confirm click (docs/design-system-table.md, Sound).

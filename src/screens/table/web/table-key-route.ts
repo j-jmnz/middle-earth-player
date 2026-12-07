@@ -36,7 +36,7 @@ export function routeKey(key: TableKey | null, now: KeyMoment): KeyRoute | null 
   if (key.kind === "help") return { kind: "help" };
   // The hand is the table's: under the quest advance screen or a layer over the table no key reaches it, as no pointer does.
   const open = tableOpen(now);
-  // S opens the Stops panel on the dock's terms: not under the quest advance screen or a layer over the table.
+  // S opens the Pauses panel on the dock's terms: not under the quest advance screen or a layer over the table.
   if (key.kind === "stops") return open ? { kind: "stops" } : null;
   if (key.kind === "hand") return open ? { kind: "hand", act: key.act } : null;
   // The Enter after the one that opened the raised card's sheet presses that sheet's primary, only while the sheet is still open over the table.

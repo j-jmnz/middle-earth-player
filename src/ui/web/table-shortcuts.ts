@@ -1,5 +1,5 @@
 // The table's keyboard shortcuts on the web and the desktop (docs/design-system-table.md, Pointer and keys). The phone's map (src/ui/key-shortcuts.ts) has Escape and
-// Undo; a computer adds Space for the dock's primary, 1 to 9 for its other answers in order, ? for the list of shortcuts, S for the Stops panel, and the arrows for the hand: Left and Right
+// Undo; a computer adds Space for the dock's primary, 1 to 9 for its other answers in order, ? for the list of shortcuts, S for the Pauses panel, and the arrows for the hand: Left and Right
 // raise it and move along its cards, and while a key holds it open Enter does what a click on the raised card does (it opens the card's Play sheet, its payment
 // guessed), Up shows it large, and Down or Escape lowers the hand. The Enter after the one that opened a Play sheet is its confirm: it presses the dock's primary, so
 // Enter, Enter plays the card, a pick and a confirm as docs/brief.md (Screens, Table) asks, never one key that sends. Keyboard shortcuts off (key-prefs.ts) turns every one of them off but Escape and Ctrl+Z or Cmd+Z: WCAG 2.1.4 (Character Key Shortcuts) asks it of the single

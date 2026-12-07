@@ -189,7 +189,7 @@ export function useGuide(settings: Pick<TableSettings, "guide" | "guideSeen">, g
 }
 
 export type AutoAnswer = {
-  // The dock's Pass to stop: starts a run to the next stop.
+  // The dock's the pass to the next pause: starts a run to the next stop.
   startRun: () => void;
   // Called right after the player's send is accepted: the moments the table answers are answered in the same tap, so one it passes
   // (the other seat's window in two-handed play) is never drawn, and the table does not flash to that seat and back.

@@ -10,7 +10,7 @@ import { sheetFor } from "./sheets.ts";
 import { dockFor, type Dock } from "./table-choice.ts";
 
 // docs/design-system-table.md, Two taps: a Pass that closes one window stays silver; an answer that reaches past it is gold. Planning's
-// pass ends the player's phase, so it is End planning with reach "phase"; Pass to stop runs to the next stop, reach "run".
+// pass ends the player's phase, so it is End planning with reach "phase"; the pass to the next pause runs to the next stop, reach "run".
 let ctx: ReduceContext;
 const names: SheetNames = { card: (id) => id, line: () => null };
 const STOP_PASS = "Tap again: pass until planning";
@@ -33,7 +33,7 @@ function windowThenPlanning(): { window: ScenarioState; planning: ScenarioState 
 }
 
 describe("how far a pass reaches", () => {
-  it("draws an action window's Pass silver, and its Pass to stop as a gold run", () => {
+  it("draws an action window's Pass silver, and its the pass to the next pause as a gold run", () => {
     const { window } = windowThenPlanning();
     expect(window.mode).not.toBe("planning");
     const dock = dockAt(window);

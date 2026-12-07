@@ -2,7 +2,7 @@
 // icon of the game fits, and a glyph depends on the font. A pause is two upright bars; a lock is a body under a shackle.
 import { View } from "react-native";
 
-import { useUiScale } from "./ui-scale.ts";
+import { useUiScale } from "../ui-scale.ts";
 
 const HIDDEN = { accessible: false, importantForAccessibility: "no-hide-descendants" } as const;
 

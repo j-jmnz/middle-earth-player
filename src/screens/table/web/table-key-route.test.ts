@@ -23,7 +23,7 @@ describe("routeKey", () => {
     expect(routeKey({ kind: "help" }, moment())).toEqual({ kind: "help" });
   });
 
-  it("opens the Stops panel on S only as relayed, and on the dock's terms", () => {
+  it("opens the Pauses panel on S only as relayed, and on the dock's terms", () => {
     const stops = { kind: "stops" } as const;
     expect(routeKey(stops, moment({ relayed: false }))).toBeNull();
     expect(routeKey(stops, moment())).toEqual({ kind: "stops" });

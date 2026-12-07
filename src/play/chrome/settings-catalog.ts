@@ -157,7 +157,7 @@ export const CATEGORIES: readonly Category[] = [
 export type PanelGroup = { id: "pace" | "sound" | "help" | "display"; title: string; rows: readonly SettingId[] };
 
 // The rows the table's settings panel keeps, in groups with a heading each: the settings whose need a player notices during a game and whose
-// result the table shows at once. The rest is one tap away in All settings; the table's own rail and Stops panel hold the pauses.
+// result the table shows at once. The rest is one tap away in All settings; the table's own rail and Pauses panel hold the pauses.
 export const PANEL_GROUPS: readonly PanelGroup[] = [
   { id: "pace", title: "Pace", rows: ["speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"] },
   { id: "sound", title: "Sound and feedback", rows: ["sounds", "soundVolume", "music", "musicVolume", "haptics"] },

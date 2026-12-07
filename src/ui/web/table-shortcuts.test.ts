@@ -14,7 +14,7 @@ describe("tableKey", () => {
     expect(tableKey(key("?", { shiftKey: true }), true)).toEqual({ kind: "help" });
   });
 
-  it("maps S to the Stops panel, not held, with no chord, and not with the shortcuts off", () => {
+  it("maps S to the Pauses panel, not held, with no chord, and not with the shortcuts off", () => {
     expect(tableKey(key("s"), true)).toEqual({ kind: "stops" });
     expect(tableKey(key("S"), true)).toEqual({ kind: "stops" });
     expect(tableKey(key("s", { repeat: true }), true)).toBeNull();

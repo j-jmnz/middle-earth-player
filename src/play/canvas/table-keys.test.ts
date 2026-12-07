@@ -42,7 +42,7 @@ describe("an arrow under a card preview", () => {
 });
 
 describe("S and the arrows with a hand open", () => {
-  it("takes S for the Stops panel with the hand open, and Up for the hand's look, while only a preview takes Up when no hand is open", () => {
+  it("takes S for the Pauses panel with the hand open, and Up for the hand's look, while only a preview takes Up when no hand is open", () => {
     const hand = { ready: true, keyed: false, open: true };
     expect(takes(press("s"), root, true, false, hand)).toBe(true);
     expect(takes(press("ArrowUp"), root, true, false, hand)).toBe(true);
@@ -284,7 +284,7 @@ describe("relayKeys", () => {
     unbind();
   });
 
-  it("sends no arrow to the hand or a preview under the Stops panel or its question, and leaves the panel's arrows to its presets", () => {
+  it("sends no arrow to the hand or a preview under the Pauses panel or its question, and leaves the panel's arrows to its presets", () => {
     const { listeners, dispatched } = stubPage();
     const unbind = relayKeys();
     stopsPanel.getState().set(true);
@@ -304,7 +304,7 @@ describe("relayKeys", () => {
     unbind();
   });
 
-  it("closes the open Stops panel on S, keeps Space and Tab for its switches, and stops every other key", () => {
+  it("closes the open Pauses panel on S, keeps Space and Tab for its switches, and stops every other key", () => {
     const { listeners, dispatched } = stubPage();
     const unbind = relayKeys();
     stopsPanel.getState().set(true);

@@ -3,7 +3,7 @@
 // and whether the quest advance screen is up (screens/table/use-table-back.canvaskit.ts tells it, null before the table has), which the question waits for.
 import { createStore } from "zustand/vanilla";
 
-import { flag, stopsPanel, type Flag } from "../pauses-panel-store.ts";
+import { flag, stopsPanel, type Flag } from "../pauses/panel-store.ts";
 import { keyPrefs } from "./key-prefs.ts";
 
 export { stopsPanel };
