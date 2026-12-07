@@ -35,6 +35,8 @@ export function attachmentWords(value: unknown): string | null {
 
 export function familyPickNotes(pick: Obj, note: Note): void {
   note(["lootPile"], typeof pick.lootPile === "string" ? lootPileText(pick.lootPile) : null);
+  note(["vast"], pick.vast === true ? "that has the Vast keyword" : pick.vast === false ? "that does not have the Vast keyword" : null);
+  note(["restrictedRoom"], pick.restrictedRoom === true ? "that holds fewer Restricted attachments than it may (a Mount can be attached to it without discarding another)" : null);
   note(["unique"], pick.unique === false ? "(unique: false filters nothing: the engine reads only unique: true)" : null);
   note(["lootKeyword"], pick.lootKeyword === true ? "that prints the Loot keyword" : null);
   note(["minProgress"], typeof pick.minProgress === "number" ? `with at least ${pick.minProgress} progress on it` : null);

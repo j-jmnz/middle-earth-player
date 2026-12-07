@@ -65,9 +65,9 @@ export const HARADRIM_TEMPLATES: Readonly<Record<string, (i: Obj, ctx: Ctx) => M
   }),
   RescueCaptured: (i) => ({ text: `each captive ${i.host === "self" ? "this card holds" : "the card the event is about held"} is rescued: a hero returns among its owner's heroes and an ally to its owner's play area, both exhausted and with no enters-play event, an objective with no owner (Abaan) to the staging area, and a captive whose owner left the game goes to that owner's discard pile; once for all of them the main quest stage hears that characters were rescued`, read: ["host"] }),
   StripCaptive: (i) => ({ text: `${cardRef(i.target ?? "subject")} loses its damage, resource and progress tokens, and each attachment on it is discarded`, read: ["target"] }),
-  AttackSeatWithMost: (i, ctx) => ({ text: `this enemy, in the staging area, makes an immediate attack against the player who controls the most ${pck(i.pick, ctx)}: a shadow card is dealt and it does not engage (the first player chooses among players that tie, all players at 0)`, read: ["pick"] }),
+  AttackSeatWithMost: (i, ctx) => ({ text: `this enemy, in the staging area, makes an immediate attack against the player who controls the most ${pck(i.pick, ctx)}: a shadow card is dealt and it does not engage (the first player chooses among players that tie, all players at 0)`, read: ["pick", "controlled"] }),
   DiscardUntilAlly: (i) => ({ text: `the acting player discards cards from the top of their deck until an ally${i.notInPlay === true ? " that is not in play (an ally whose title a unique ally in play holds is skipped)" : ""} is discarded; it is the last picked card (nothing is picked when the deck holds none)`, read: ["notInPlay"] }),
-  EngageSeatWithMost: (i, ctx) => ({ text: `this enemy engages the player engaged with the most ${pck(i.pick, ctx)} (the first player chooses among players that tie, all players at 0; nothing changes when it is already engaged with that player, else it moves to that player)`, read: ["pick"] }),
+  EngageSeatWithMost: (i, ctx) => ({ text: `this enemy engages the player ${i.controlled === true ? "who controls" : "engaged with"} the most ${pck(i.pick, ctx)} (the first player chooses among players that tie, all players at 0; nothing changes when it is already engaged with that player, else it moves to that player)`, read: ["pick"] }),
 };
 
 const range = (min: unknown, max: unknown): string => [typeof min === "number" ? `at least ${min}` : "", typeof max === "number" ? `at most ${max}` : ""].filter((part) => part !== "").join(" and ");
@@ -103,7 +103,7 @@ export const HARADRIM_SAMPLES: Samples = {
   StripCaptive: [{ verb: "StripCaptive" }, { verb: "StripCaptive", target: "picked" }],
   AttackSeatWithMost: [{ verb: "AttackSeatWithMost", pick: { type: "ally", control: "you" } }],
   DiscardUntilAlly: [{ verb: "DiscardUntilAlly" }, { verb: "DiscardUntilAlly", notInPlay: true }],
-  EngageSeatWithMost: [{ verb: "EngageSeatWithMost", pick: { type: "enemy", control: "any", trait: "Orc", nonUnique: true } }],
+  EngageSeatWithMost: [{ verb: "EngageSeatWithMost", pick: { type: "enemy", control: "any", trait: "Orc", nonUnique: true } }, { verb: "EngageSeatWithMost", pick: { type: "objective", control: "any", trait: "Mount" }, controlled: true }],
 };
 
 export const HARADRIM_CONDITIONS: ConditionTemplates = {
