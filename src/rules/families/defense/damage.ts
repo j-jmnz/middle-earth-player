@@ -24,6 +24,7 @@ import { chosenDamageTarget } from "../nightmare/heirs.ts";
 import { bodyguardTarget } from "../pelargir/vale/bodyguard.ts";
 import { listened, queueHeard, trimFollowUps } from "./listen.ts";
 import { bilboDamageBarred } from "../riddles/gollum.ts";
+import { attackersShort } from "../eorl/attackers.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
 
@@ -98,7 +99,7 @@ function assignedTo(state: ScenarioState, id: string): string {
 
 // Damage a card does not take from this source: Bilbo Baggins in the riddle area takes it only from Gollum (families/riddles/gollum.ts).
 export function damageBarred(state: ScenarioState, id: string, source: string, sourceId: string | null | undefined): boolean {
-  return bilboDamageBarred(state, id, source, sourceId) || mordorDamageBarred(state, id);
+  return bilboDamageBarred(state, id, source, sourceId) || mordorDamageBarred(state, id) || attackersShort(state, id, source);
 }
 
 // Characters of any player that may take the damage of an undefended attack against `seat` because a card that player controls

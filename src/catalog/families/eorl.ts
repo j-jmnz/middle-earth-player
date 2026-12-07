@@ -38,7 +38,8 @@ const VERBS = [
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
-const TRIGGERS = ["lootResolved"] as const;
+// `mountLost`: a player lost control of a Mount objective (its host left play, or it was attached to an enemy as a guarded objective); the seat is that player, the subject the Mount (300080:A:2).
+const TRIGGERS = ["lootResolved", "mountLost"] as const;
 
 const FLAGS = [
   // On the table, set by the constants of the side quest 300070 for the side it shows (300070:A:1, 300070:B:1): "the Dunlendings control the beacon" (Reclaim the Beacon) or "the players control the beacon" (Defend the Beacon). Read by `flag` conditions on the cards that name who controls it.
@@ -55,6 +56,14 @@ const FLAGS = [
   "oneDefensePerPhase",
   "attackersDeclared",
   "defensesDeclared",
+  // The Mount objectives of The Horse Lord's Ire (docs/scenarios/oaths-of-the-rohirrim/the-horse-lords-ire.md, Mount objectives). On the table, a constant of Stolen Steeds (300071:A:1): the settle sweep claims each Mount objective that lies in the staging area with no guard for the first player (eorl/mount-claim.ts).
+  // On an enemy in the staging area, a constant of Pommel-pouncer (300079:A:1): it takes the next unclaimed Mount as its guarded objective. On a Mount objective: the seat + 1 that holds it, kept by the sweep so it can announce `mountLost` (eorl/mount-held.ts).
+  "claimsMounts",
+  "takesUnclaimedMount",
+  "mountHeldBy",
+  // On a card (300041:A:1): its combat damage is barred while fewer characters than the amount attack it (eorl/attackers.ts). On the table while the Horse Thieves' Hovel or the Horse Lord's Lodge is in play (300081:A:1): the players must travel to a non-vast location (eorl/vast-reads.ts).
+  "needsAttackers",
+  "mustTravelNonVast",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

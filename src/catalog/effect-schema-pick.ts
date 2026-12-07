@@ -417,6 +417,10 @@ export const pickSchema = z.strictObject({
   mostResources: z.literal(true).optional(),
   // The cards in a loot pile (A Long-extended Party, alep.loot-piles) instead of cards in play: `any` the piles of every enemy and objective, `self`, `subject`, `host` or `attacker` the pile of that card. In an `eachAttached` the holder's own pile. Read by the eorl family (src/rules/families/eorl/loot-pick.ts).
   lootPile: z.enum(["any", "self", "subject", "host", "attacker"]).optional(),
+  // A location with the Vast keyword (`false`: any other card), "the active location is vast", "vast locations in the staging area" (alep.vast; 300021:A:3, 300026:A:1). Read by the eorl family (src/rules/families/eorl/pick.ts).
+  vast: z.boolean().optional(),
+  // A hero that can hold one more Restricted attachment: it holds fewer than its limit ("a hero with at most 1 other Restricted attachment", the claim of a Mount objective, 300071:A:1). Read by the eorl family (src/rules/families/eorl/pick.ts).
+  restrictedRoom: z.literal(true).optional(),
 });
 
 export type PickSpec = z.infer<typeof pickSchema>;
