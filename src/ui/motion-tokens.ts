@@ -209,11 +209,12 @@ export const SHAPE = {
   // A revealed card pops to this.
   popScale: 1.12,
   // A revealed card is shown this tall and at most this wide, as shares of the table's height and width, its centre this far down the
-  // table; the table under it carries a night veil of this opacity.
+  // table; the table under it carries a night veil of this opacity, darker for a card that waits for a tap (the player stopped to read it).
   revealHeight: 0.6,
   revealWidth: 0.42,
   revealCentre: 0.44,
   revealVeil: 0.4,
+  revealWaitVeil: 0.6,
   // A destroyed or discarded card shakes this many times, this far.
   shakeCount: 3,
   shakeAmplitude: 4,

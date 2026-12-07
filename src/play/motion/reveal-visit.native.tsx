@@ -28,7 +28,9 @@ export function Visiting({ visit, clock, width, height, caption, at, font, t, s,
   const opacity = useDerivedValue(() => pose.get().opacity);
   const faceOpacity = useDerivedValue(() => (pose.get().back ? 0 : 1));
   const backOpacity = useDerivedValue(() => (pose.get().back ? 1 : 0));
-  const veil = useDerivedValue(() => pose.get().veil * SHAPE.revealVeil);
+  // A card that waits for a tap stands over a darker veil (motion-tokens.ts, revealWaitVeil).
+  const strength = visit.pace.tap ? SHAPE.revealWaitVeil : SHAPE.revealVeil;
+  const veil = useDerivedValue(() => pose.get().veil * strength);
   const said = useDerivedValue(() => pose.get().veil);
   const padX = 12 * s;
   const boxH = CAPTION_H * s;
