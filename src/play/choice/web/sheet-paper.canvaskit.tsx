@@ -5,10 +5,10 @@
 import type { ComponentProps, ReactNode } from "react";
 import { View, type ViewProps } from "react-native";
 
-import { Tile as PhoneTile } from "./sheet-paper";
-import { rowContextMenu } from "./web/row-context.ts";
+import { Tile as PhoneTile } from "../sheet-paper";
+import { rowContextMenu } from "./row-context.ts";
 
-export { SheetCornersContext, SheetFrame, Stats, Why, type SheetCorners } from "./sheet-paper";
+export { SheetCornersContext, SheetFrame, Stats, Why, type SheetCorners } from "../sheet-paper";
 
 // react-native-web hands a View's `onContextMenu` to the element; React Native's types do not name it.
 type WebViewProps = ViewProps & { onContextMenu?: (event: { preventDefault: () => void }) => void };
