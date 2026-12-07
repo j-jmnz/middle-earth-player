@@ -9,7 +9,7 @@ const BEACON: readonly Row[] = [
 ];
 
 // 300052 Sneaky Thief: "Shadow: If this attack destroys a character, attacking enemy makes an additional attack." The attack destroys the defending ally, then the enemy attacks again, undefended, and its 6 Attack destroys the hero it lands on (the harness's second stand-in hero, dh2).
-const EREDAS: readonly Row[] = [
+const ERELAS: readonly Row[] = [
   { line: "300052:A:3", name: "the attack destroys the defending ally, so the enemy makes an additional attack", layout: { play: ["ally"] }, act: [attack("300047", { shadow: "300052" }), defend("ally")], expect: [zone("ally", "discard"), zone("dh2", "discard")] },
 ];
 
@@ -20,5 +20,5 @@ const IRE: readonly Row[] = [
 ];
 
 cardSpecs("the-battle-for-the-beacon", BEACON);
-cardSpecs("ambush-at-erelas", EREDAS);
+cardSpecs("ambush-at-erelas", ERELAS);
 cardSpecs("the-horse-lords-ire", IRE);

@@ -17,7 +17,7 @@ Expansion Symbol
 The cards in the Children of Eorl expansion can be identified by this symbol before each card’s collector number.
 Rules & New Terms
 Devoted
-The devoted keyword appears on some player cards in this cycle. While each non-[Pipe icon], non-[Ring icon] hero you control shares at least one Trait with a card with the devoted keyword, that card does not require a resource match. The Trait that is shared does not need to be the same for each hero.
+The devoted keyword appears on some player cards in this cycle. While each non-[baggins], non-[fellowship] hero you control shares at least one Trait with a card with the devoted keyword, that card does not require a resource match. The Trait that is shared does not need to be the same for each hero.
 For example, an ally with the devoted keyword and the Gondor and Scout traits may be played without a resource match if all of your heroes have the Gondor trait, all of your heroes have the Scout trait, or some of your heroes have the Gondor trait and the remainder have the Scout trait.
 
 ## p3

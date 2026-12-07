@@ -84,7 +84,7 @@ describe("the Setup reader of Oaths of the Rohirrim", () => {
   const names = nameIndex(coe, new Set());
   const parse = (text: string) => parseSetup(text, names);
 
-  it("reads Drive them Away: a different enemy for each player", () => {
+  it("reads Drive Them Away: a different enemy for each player", () => {
     const parsed = parse(ledger.byKey.get(keyOf("300086", "A"))?.lines.join(" ") ?? "");
     expect(parsed.unread).toEqual([]);
     expect(parsed.clauses).toContainEqual({ kind: "step", step: "eachPlayerAddsEnemy", codes: [] });
@@ -95,6 +95,14 @@ describe("the Setup reader of Oaths of the Rohirrim", () => {
     expect(parsed.unread).toEqual([]);
     expect(parsed.clauses).toContainEqual({ kind: "stage", codes: [code("Enraged Dunlending")], perPlayer: 1, count: 0 });
     expect(parsed.clauses).toContainEqual({ kind: "stage", codes: [code("Reclaim the Beacon")], perPlayer: null, count: 1 });
+  });
+
+  it("accepts the ledger's Per Player and the lower case alike", () => {
+    for (const word of ["1 Per Player", "1 per player"]) {
+      const parsed = parse(`Setup: Add Erelas Beacon and ${word} Enraged Dunlendings to the staging area.`);
+      expect(parsed.unread, word).toEqual([]);
+      expect(parsed.clauses, word).toContainEqual({ kind: "stage", codes: [code("Enraged Dunlending")], perPlayer: 1, count: 0 });
+    }
   });
 
   it("reads Thieves and Coursers: Thruk and every Mount aside, two Mounts staged, each other player's discard", () => {

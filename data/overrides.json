@@ -4422,6 +4422,16 @@
       },
       "reason": "Hall of Beorn gives Orc Captor (The Morgul Vale Nightmare #3) the stats of Warrior of Nurn. The Nightmare picture prints Engagement cost 50, Threat 4, Attack 3, Defense 3 and 4 hit points.",
       "source": "scan 902703.A, data/printed/nightmare.json"
+    },
+    {
+      "match": {
+        "code": "300086"
+      },
+      "set": {
+        "name": "Drive Them Away"
+      },
+      "reason": "DragnCards and Hall of Beorn write 'Drive them Away'. The picture prints the title as 'Drive Them Away' on both sides.",
+      "source": "scan 300086.A and 300086.B (data/printed/oaths-of-the-rohirrim.json)"
     }
   ],
   "scenarioPiles": [

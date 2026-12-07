@@ -383,7 +383,7 @@
       },
       "lines": [
         "Forced: After an enemy is destroyed, place 1 resource token here.",
-        "Encounter Action: Remove 5 progress from this stage to choose a card in a loot pile and discard it. Limit once per round per player.",
+        "Encounter Action: Remove 5 progress from this stage to choose a card in a loot pile and discard it. (Limit once per round per player.)",
         "The players cannot advance unless there are X resource tokens on this stage, where X is equal to 1, plus 2 Per Player (2 per player)."
       ],
       "inert": [],
