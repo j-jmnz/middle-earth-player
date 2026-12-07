@@ -27,7 +27,6 @@ const ENGAGED_ENEMY: PickSpec = { type: "enemy", control: "any", who: "firstPlay
 const IN_ANY_PILE: PickSpec = { type: "card", control: "any", lootPile: "any" };
 const IN_ITS_PILE: PickSpec = { type: "card", control: "any", lootPile: "subject", who: "firstPlayer" };
 const IN_MY_PILE: PickSpec = { type: "card", control: "any", lootPile: "self" };
-const ATTACHMENT_IN_SUBJECT_PILE: PickSpec = { type: "card", cardType: "attachment", control: "any", lootPile: "subject" };
 
 const NO_PICK = (pick: PickSpec): Condition => ({ kind: "not", condition: { kind: "canPick", pick } });
 const CAN_PICK = (pick: PickSpec): Extract<Condition, { kind: "canPick" }> => ({ kind: "canPick", pick });
@@ -268,7 +267,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     timing: "forced",
     trigger: "lootResolved",
     subject: SUBJECT_ENEMY,
-    condition: NO_PICK(ATTACHMENT_IN_SUBJECT_PILE),
+    condition: { kind: "less", left: { loot: { of: "subject", measure: "count", type: "attachment" } }, right: 1 },
     instructions: [{ verb: "ImmediateAttack", target: "subject" }],
   },
 

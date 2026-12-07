@@ -20,7 +20,9 @@ const ROWS: readonly Row[] = [
   { line: "300027:A:1", name: "When Revealed: a player who controls more than 5 allies discards 2 of them", layout: { play: ["ally", "ally", "ally", "ally", "ally", "ally"] }, act: resolve("300027", "whenRevealed"), expect: count("ally", "discard", 2) },
   { line: "300027:A:2", name: "Shadow: the defending player exhausts a character he controls", layout: { engaged: ["f0"], deck: ["f0"] }, act: attack("f0", { shadow: "300027", undefended: true }), expect: exhausted("dh1") },
 
-  // 300028 Exhausting Winds. A:2: the hero has 6 hit points, so it takes 5 damage.
+  // 300028 Exhausting Winds. A:1: the ally has 2 hit points and 1 damage, so 1 remaining; the heroes have 6.
+  { line: "300028:A:1", name: "When Revealed: 1 damage to each character with more than 1 remaining hit point, the others exhaust", layout: { play: [{ code: "ally", seat: 0, damage: 1 }] }, act: resolve("300028", "whenRevealed"), expect: [damageOn("dh1", 1), damageOn("ally", 1), exhausted("ally"), exhausted("dh1", false)] },
+  // A:2: the hero has 6 hit points, so it takes 5 damage.
   { line: "300028:A:2", name: "Shadow: after the attack the defender takes damage equal to its remaining hit points less 1", layout: { engaged: ["f3"], deck: ["f0"] }, act: [attack("f3", { shadow: "300028" }), defend("dh1")], expect: damageOn("dh1", 5) },
 
   // 300029 Tired and Hungry.
@@ -54,6 +56,7 @@ const ROWS: readonly Row[] = [
 
   // 300051 Vengeful Bowman.
   { line: "300051:A:1", name: "Archery X, X the number of different card types in its loot pile", layout: { staging: [BOWMAN], under: pile(BOWMAN, "ally", "c1", "attachment", "ally") }, act: [], expect: stat(BOWMAN, "archeryBonus", 3) },
+  { line: "300051:A:2", name: "X is the number of different player card types in its loot pile", layout: { staging: [BOWMAN], under: pile(BOWMAN, "ally", "ally", "attachment") }, act: [], expect: stat(BOWMAN, "archeryBonus", 2) },
   { line: "300051:A:3", name: "Shadow: if the attack deals damage, the top card of the defending player's deck goes to the attacker's loot pile", layout: { engaged: ["f3"], deck: ["f0"], deckOf: ["c1", "c2"] }, act: attack("f3", { shadow: BOWMAN, undefended: true }), expect: [zone("c1", "under"), zone("c2", "deck")] },
 
   // 300052 Sneaky Thief: the damage cancel is in lines.test.ts (no action of a row deals damage to an enemy).
