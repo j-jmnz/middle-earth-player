@@ -23,7 +23,7 @@ export function engageSeatWithMost(state: ScenarioState, instruction: Extract<In
   if (!id || !enemy || !inPlay(enemy.zone)) return state;
   // A card of the Orcs' area cannot leave it while the players are at another stage (hrd.orcs-area-different-stage), nor a member that holds `cannotLeaveOrcsArea` (17051:B:1).
   if (enemy.zone === "orcsArea" || (flagged(state, id, "cannotLeaveOrcsArea") && orcsOf(state)?.members.includes(id))) return state;
-  const found = seatWithMost(state, instruction, id, focus, ctx, steps, (seat) => (instruction.controlled === true ? Object.keys(state.cards).filter((other) => state.cards[other]?.controller === seat) : (state.seats[seat]?.engaged ?? [])).filter((other) => other !== id));
+  const found = seatWithMost(state, instruction, id, focus, ctx, steps, (seat) => (instruction.controlled === true ? controlledBy(state, seat) : (state.seats[seat]?.engaged ?? [])).filter((other) => other !== id));
   if (found == null) return state;
   if (typeof found !== "number") return found;
   const seat = found;
@@ -31,6 +31,9 @@ export function engageSeatWithMost(state: ScenarioState, instruction: Extract<In
   if (enemy.zone === "engaged") return flagged(state, id, "cannotBeEngaged") ? state : engageWith(state, seat, id, steps);
   return engageEnemy(state, seat, id, steps);
 }
+
+// The ids of the cards the seat controls.
+const controlledBy = (state: ScenarioState, seat: number): string[] => Object.keys(state.cards).filter((other) => state.cards[other]?.controller === seat);
 
 // The seat with the most of the cards `held` names for it (the cards that match the instruction's pick are counted; the source never counts): the living seats with the most tie, and at 0 every living seat ties; the first player chooses among them. A number when a seat is
 // found, the state asking the choice, or null with no living seat.

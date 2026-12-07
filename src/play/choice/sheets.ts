@@ -401,7 +401,8 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
       const activePoints = active ? questPointsOf(game, active, ctx.cards) : null;
       const waiting = area.staging.some((id) => isLocationId(game, id, ctx.cards));
       const blocked = targets.length === 0 && active != null && waiting;
-      const declineTax = travelTaxCaution(game, ctx, null, names) ?? (has(legal, "DeclineTravel") && noVastWarning(game, ctx, null, names.card) ? `Tap again: ${noVastWarning(game, ctx, null, names.card)}` : null);
+      const declineNoVast = has(legal, "DeclineTravel") ? noVastWarning(game, ctx, null, names.card) : null;
+      const declineTax = travelTaxCaution(game, ctx, null, names) ?? (declineNoVast ? `Tap again: ${declineNoVast}` : null);
       return {
         kind: "pick",
         key: `travel:${game.round}`,

@@ -71,6 +71,21 @@ describe("300071:A:1 Stolen Steeds: the claim of the Mounts that no player holds
   });
 });
 
+describe("300071:A:1 Stolen Steeds: a Mount does not leave play with an eliminated player (alep.faq-300071, rr.player-elimination)", () => {
+  lineSpec("300071:A:1", "alep.faq-300071: the Mount of an eliminated player detaches into the staging area unclaimed, is not discarded, and the first player then claims it", (effects) => {
+    // Player 2 holds the only Mount on their only hero; the hero dies and the seat is eliminated.
+    const { made, start } = startOf({ seats: 2, staging: [STEEDS], claimed: [{ code: FLINTHOOF, by: "dh3" }] }, effects);
+    const noted = run(made, start.state, { verb: "RaiseThreat", amount: 0 as never, who: "eachSeat" });
+    const left = inFrame(noted, made.ctx, KILL("dh3"));
+    expect(left.seats[1]?.eliminated, "player 2 is eliminated").toBe(true);
+    const mount = left.cards[idOf(left, FLINTHOOF)];
+    expect([mount?.zone, mount?.claimed === true, mount?.controller ?? null], "the Mount lies in the staging area, claimed by nobody").toEqual(["staging", false, null]);
+    expect(codesIn(left, "encounterDiscard").concat(codesIn(left, "discard")), "no Mount is discarded").not.toContain(FLINTHOOF);
+    const done = finish({ state: left, steps: [] }, made.ctx, claimsBy(["dh1"])).state;
+    expect([done.cards[idOf(done, FLINTHOOF)]?.zone, holder(done, FLINTHOOF), done.cards[idOf(done, FLINTHOOF)]?.controller], "player 1 claims it for a hero").toEqual(["attached", "dh1", 0]);
+  });
+});
+
 describe("300079:A:1 Pommel-pouncer takes the Mount a player would claim (alep.faq-300071)", () => {
   const settled = (layout: Layout, effects: readonly Effect[], heroes: readonly string[] = ["dh1", "dh1"]): ScenarioState => {
     const { made, start } = startOf(layout, effects);

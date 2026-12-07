@@ -19,6 +19,12 @@ import { mountIsLoose, mountObjectives, noteMountHolders } from "./mount-held.ts
 const HERO_WITH_ROOM: PickSpec = { type: "hero", control: "you", restrictedRoom: true };
 const TAKER: PickSpec = { type: "enemy", control: "any", stagingOnly: true, isGuard: false };
 
+/** The first player claims the Mount for a hero with room for one more Restricted attachment. */
+const HERO_CLAIM: Instruction[] = [{ verb: "Pick", pick: HERO_WITH_ROOM }, { verb: "ClaimObjective" }];
+
+/** The first player chooses which of the Pommel-pouncers (by printed name) takes the Mount, and it becomes that enemy's guarded objective. */
+const takerChoice = (names: string[]): Instruction[] => [{ verb: "Pick", pick: { ...TAKER, names } }, { verb: "AttachGuard", guard: "picked", to: "self" }];
+
 /** The enemies in the staging area that take the next unclaimed Mount instead of a player (the flag `takesUnclaimedMount`). */
 function takers(state: ScenarioState): string[] {
   return state.staging.filter((id) => state.cards[id]?.zone === "staging" && flagged(state, id, "takesUnclaimedMount"));
@@ -36,7 +42,7 @@ export function mountSweep(state: ScenarioState, ctx: ReduceContext, steps: Engi
   if (mountId == null) return noted;
   const grabbers = takers(noted);
   if (grabbers.length === 1) return guardWith(noted, grabbers[0] ?? "", mountId);
-  const claim: Instruction[] = grabbers.length > 1 ? [{ verb: "Pick", pick: { ...TAKER, names: [...new Set(grabbers.map((id) => printedOf(ctx.cards, noted.cards[id]?.code ?? "").name))] } }, { verb: "AttachGuard", guard: "picked", to: "self" }] : [{ verb: "Pick", pick: HERO_WITH_ROOM }, { verb: "ClaimObjective" }];
+  const claim = grabbers.length > 1 ? takerChoice([...new Set(grabbers.map((id) => printedOf(ctx.cards, noted.cards[id]?.code ?? "").name))]) : HERO_CLAIM;
   if (grabbers.length === 0 && pickCandidates(noted, HERO_WITH_ROOM, noted.firstPlayer, [], mountId, ctx).length === 0) return noted;
   return pushEffectFrame(noted, { frame: "ResolveEffect", sourceId: mountId, actor: noted.firstPlayer, peril: false, effectId: "300071:claim", instructions: claim, picked: [], cancel: null, blockCancel: null, cause: ruleCause("alep.faq-300071") }, steps);
 }

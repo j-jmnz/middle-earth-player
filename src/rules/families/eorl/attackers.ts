@@ -4,11 +4,15 @@
 import type { ScenarioState } from "../../core/state.ts";
 import { heldAmount, inPlay } from "../../core/state.ts";
 
+/** The characters in play that attack the enemy now (the player attack in progress against it), 0 when none. */
+export function attackersNow(state: ScenarioState, id: string): number {
+  const strike = state.pendingStrike;
+  return strike?.enemyId === id ? strike.attackerIds.filter((attackerId) => inPlay(state.cards[attackerId]?.zone ?? "removed")).length : 0;
+}
+
 /** Whether the combat damage to the card is barred: it needs more attackers than the player attack against it now has. */
 export function attackersShort(state: ScenarioState, id: string, source: string): boolean {
-  if (source !== "combat" || state.modifiers.length === 0) return false;
+  if (source !== "combat" || state.pendingStrike?.enemyId !== id || state.modifiers.length === 0) return false;
   const needed = heldAmount(state, id, "needsAttackers");
-  if (needed <= 0) return false;
-  const strike = state.pendingStrike;
-  return strike?.enemyId === id && strike.attackerIds.filter((attackerId) => inPlay(state.cards[attackerId]?.zone ?? "removed")).length < needed;
+  return needed > 0 && attackersNow(state, id) < needed;
 }

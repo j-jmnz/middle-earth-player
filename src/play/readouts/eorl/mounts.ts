@@ -5,7 +5,8 @@
 import { inPlay, flagged, heldAmount } from "../../../rules/core/state.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import type { ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";
-import { mountHolder, mountObjectives } from "../../../rules/families/eorl/mount-held.ts";
+import { attackersNow } from "../../../rules/families/eorl/attackers.ts";
+import { guardOfMount, mountHolder, mountObjectives } from "../../../rules/families/eorl/mount-held.ts";
 import { isVast } from "../../../rules/families/eorl/vast.ts";
 
 import type { TableDial } from "../dials.ts";
@@ -33,7 +34,7 @@ function tally(game: ScenarioState, ctx: ReduceContext) {
     const card = game.cards[id];
     if (seat != null && card?.host != null) held.push({ id, hero: card.host, seat });
     else {
-      const guard = card?.attachments.find((other) => game.cards[other]?.host === id && inPlay(game.cards[other]?.zone ?? "removed"));
+      const guard = guardOfMount(game, id);
       if (guard != null) guarded.push({ id, guard });
       else loose.push(id);
     }
@@ -84,9 +85,7 @@ function attackersOf(game: ScenarioState, cardId: string): { now: number; need: 
   if (!live(game)) return null;
   const need = heldAmount(game, cardId, "needsAttackers");
   if (need <= 0) return null;
-  const strike = game.pendingStrike;
-  const now = strike?.enemyId === cardId ? strike.attackerIds.filter((id) => inPlay(game.cards[id]?.zone ?? "removed")).length : 0;
-  return { now, need };
+  return { now: attackersNow(game, cardId), need };
 }
 
 /** The pill on Orc Battalion: "Atk 1/3", the characters attacking it against the 3 it needs to take combat damage. Null for any other card and in any other scenario. */

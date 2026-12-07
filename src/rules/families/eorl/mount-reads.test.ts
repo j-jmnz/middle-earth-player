@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { answer, HERO, idOf, opened, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { HERO, idOf, opened, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import { heldAmount, updateCard, type ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { guardWith } from "../objectives/guard.ts";
@@ -10,13 +10,12 @@ import { nonVastTravel } from "./vast-reads.ts";
 import { matchesPick } from "../../interpret/pick.ts";
 
 // Rules: alep.faq-300071, alep.vast, rr.ownership-and-control, rr.damage (data/rules/entries.json); ledger lines 300071:A:1, 300079:A:1, 300080:A:2, 300041:A:1, 300081:A:1.
-// The engine pieces of The Horse Lord's Ire (Stolen Steeds, the Mounts, Pommel-pouncer, Spoiled Pasture, Orc Battalion, the Hovel): the settle sweep that claims each loose Mount, Pommel-pouncer's take, mountLost, the attackers a card needs and the forced travel.
+// The family reads of The Horse Lord's Ire: what leaves a Mount loose, mountLost, the attackers a card needs, the forced travel and the vast and Restricted-room picks. The claims, Pommel-pouncer's take and Orc Battalion's combat are in the scenario's mounts.test.ts and enemies.test.ts.
 // The line-by-line rows of each card are the spec's (test/scenarios/the-horse-lords-ire).
 const STEEDS = "300071";
 const FLINTHOOF = "300072";
 const BRIGHTMANE = "300073";
 const FELAROF = "300074";
-const POUNCER = "300079";
 const PASTURE = "300080";
 const REIN = "300077";
 const BATTALION = "300041";
@@ -27,19 +26,8 @@ const FARMHOUSE = "300031";
 const table = (layout: Parameters<typeof tableFromLayout>[1] = {}) => tableFromLayout("the-horse-lords-ire", { stage: "300091", phase: "Encounter", ...layout }, { extra: [FARMHOUSE] });
 // A settle: a harmless instruction run on the opened table.
 const settled = (made: ReturnType<typeof table>, state: ScenarioState = opened(made).state): ScenarioState => run(made, state, { verb: "RaiseThreat", amount: 1, who: "eachSeat" });
-// The claim asks which hero takes the Mount (two heroes have room): the first hero answers each time.
-const claimed = (made: ReturnType<typeof table>, state: ScenarioState = opened(made).state): ScenarioState => answer({ ...opened(made), state: settled(made, state) }, made.ctx, () => idOf(state, HERO)).state;
 
 describe("the claim sweep (alep.faq-300071)", () => {
-  it("claims a loose Mount for a hero and attaches it, controlled by that hero's player", () => {
-    const made = table({ staging: [STEEDS, FLINTHOOF] });
-    const after = claimed(made);
-    const mount = after.cards[idOf(after, FLINTHOOF)];
-    expect(mount?.claimed).toBe(true);
-    expect(mount?.host).toBe(idOf(after, HERO));
-    expect(mountHolder(after, idOf(after, FLINTHOOF))).toBe(0);
-  });
-
   it("claims nothing without Stolen Steeds in play", () => {
     const made = table({ staging: [FLINTHOOF] });
     const after = settled(made);
@@ -52,18 +40,6 @@ describe("the claim sweep (alep.faq-300071)", () => {
     const after = settled(made);
     expect(mountIsLoose(after, idOf(after, FLINTHOOF))).toBe(false);
     expect(after.cards[idOf(after, FLINTHOOF)]?.claimed).not.toBe(true);
-  });
-
-  it("lets Pommel-pouncer take one Mount as its guarded objective, and the next Mount goes to a hero", () => {
-    const made = table({ staging: [STEEDS, POUNCER, FLINTHOOF, BRIGHTMANE] });
-    const after = claimed(made);
-    const states = [FLINTHOOF, BRIGHTMANE].map((code) => after.cards[idOf(after, code)]);
-    // Exactly one is claimed by a hero, the other lies in the staging area guarded by the Pommel-pouncer.
-    expect(states.filter((card) => card?.claimed === true)).toHaveLength(1);
-    const guarded = [FLINTHOOF, BRIGHTMANE].find((code) => after.cards[idOf(after, code)]?.claimed !== true) ?? "";
-    expect(after.cards[idOf(after, POUNCER)]?.host).toBe(idOf(after, guarded));
-    expect(after.cards[idOf(after, POUNCER)]?.guard).toBe(true);
-    expect(mountIsLoose(after, idOf(after, guarded))).toBe(false);
   });
 });
 
@@ -86,14 +62,15 @@ describe("mountLost (300080:A:2)", () => {
   });
 });
 
-describe("Orc Battalion needs 3 attackers (300041:A:1)", () => {
+describe("Orc Battalion attackers read (300041:A:1)", () => {
   const strike = (made: ReturnType<typeof table>, attackers: readonly string[]): ScenarioState => {
     const state = opened(made).state;
     const enemyId = idOf(state, BATTALION);
     return { ...state, pendingStrike: { seat: 0, enemyId, attackerIds: attackers.map((code) => idOf(state, code)) } };
   };
 
-  it("bars combat damage while fewer than 3 characters attack it, and only combat damage", () => {
+  // The whole attack (2 attackers deal none, 3 deal their damage) is in the scenario's enemies.test.ts; these two are the reads the family owns.
+  it("bars only combat damage, never a card effect's damage", () => {
     const made = table({ engaged: [BATTALION] });
     const state = strike(made, [HERO]);
     const id = idOf(state, BATTALION);
@@ -102,7 +79,7 @@ describe("Orc Battalion needs 3 attackers (300041:A:1)", () => {
     expect(attackersShort(state, id, "effect")).toBe(false);
   });
 
-  it("passes the damage with 3 attackers, and not an attacker that left play", () => {
+  it("does not count an attacker that left play", () => {
     const made = table({ engaged: [BATTALION], heroes: [{ code: "300001", seat: 0 }, { code: "300002", seat: 0 }] });
     const state = strike(made, [HERO, "300001", "300002"]);
     const id = idOf(state, BATTALION);

@@ -5,6 +5,7 @@ import { GOLLUM, SMEAGOL, isGollum } from "../families/gollum/index.ts";
 import { DIRE_ELIMINATION_LEVEL } from "../families/black-gate/dire.ts";
 import { heroWaiting } from "../families/deck/hero.ts";
 import { seatThreat } from "../families/play/hooks.ts";
+import { mountDetached } from "../families/eorl/mount-held.ts";
 import { discardArea } from "../families/breaking/areas.ts";
 import { discardIsolated } from "../families/breaking/barrow.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
@@ -71,6 +72,12 @@ export function clearEliminated(state: ScenarioState, cards: ReadonlyMap<string,
     for (const card of controlled) {
       const current = next.cards[card.id];
       if (!current || current.controller !== index) continue;
+      // A Mount objective stays in play while Stolen Steeds is (300071:A:1): the one call into the eorl family.
+      const detached = mountDetached(next, card.id, ctx);
+      if (detached) {
+        next = detached;
+        continue;
+      }
       const printed = printedOf(cards, card.code);
       const wasInPlay = inPlay(current.zone);
       const dest: Destination = fromEncounterDeck(printed) ? { zone: "encounterDiscard" } : { zone: "discard", seat: current.owner ?? index };
