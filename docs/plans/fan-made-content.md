@@ -110,7 +110,7 @@ Exit: the web app smoke downloads and removes one fixture fan-made group; a buil
 
 ### 5.3 The phone and the desktop
 
-Built (`docs/architecture.md`, Fan-made pictures on the phone and the desktop; `docs/design-system.md`, Pictures on this device). Both apps show fan-made content, keep every official picture bundled and download fan-made pictures only: a queue the player starts on a Storage page that lists the Fan-made group by publisher, and one permitted request, `https://ringsplayer.app/fan-made/<sha256>`, which `PRIVACY.md` names. A phone check is not tracked. Open: the first real download waits for the buckets, which hold nothing yet (a 404 reads "The site does not have these pictures yet").
+Built (`docs/architecture.md`, Fan-made pictures on the phone and the desktop; `docs/design-system.md`, Pictures on this device). Both apps show fan-made content, keep every official picture bundled and download fan-made pictures only: a queue the player starts on a Storage page that lists the Fan-made group by publisher, and one permitted request, `https://ringsplayer.app/fan-made/<sha256>`, which `PRIVACY.md` names.
 
 ## 6. Credits and procedure docs
 
@@ -124,4 +124,4 @@ Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario throug
 
 ## Open for the user
 
-- The first `pnpm webapp fan-made push`, before the first deploy of a build that lists a fan-made picture. The two fan-made buckets exist (user, 2026-12-06). Until then a deploy carries no `FAN_MADE` binding; the deploy script stops with a message when it lists one and the push has not run.
+- The order: `pnpm webapp fan-made push --target production` first, then a release. The release's pack lists a fan-made picture for the phone and the desktop only when the site holds its file, so a release cut before the push offers no fan-made Download. The first `pnpm webapp fan-made push` is also due before the first deploy of a build that lists a fan-made picture. The two fan-made buckets exist (user, 2026-12-06). Until then a deploy carries no `FAN_MADE` binding; the deploy script stops with a message when it lists one and the push has not run.
