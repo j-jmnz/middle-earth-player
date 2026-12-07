@@ -10,6 +10,9 @@ import type { RevealWait } from "./reveal.ts";
 /** The button's height, in Medium's points (the secondary's; touch() keeps it at least 44 pt). */
 export const CONTINUE_H = 44;
 
+/** About the button's width, in Medium's points: the table keeps this much room for it beside the card. */
+export const CONTINUE_W = 110;
+
 /**
  * The words the button says to a screen reader: the card and what it did (its line, which the canvas draws and a reader cannot reach), which
  * card of the run it is, and what the tap does.

@@ -81,6 +81,6 @@ export const SHORTCUTS: readonly Shortcut[] = [
 ];
 
 // What the list says under the keys.
-export const SHORTCUTS_NOTE = "A button that you move to with Tab keeps Enter and Space for itself. Space, the numbers and the arrows do nothing while an attack replay plays or a menu, panel or card is open. On the quest advance screen, Space is Continue.";
+export const SHORTCUTS_NOTE = "A button that you move to with Tab keeps Enter and Space for itself. Space, the numbers and the arrows do nothing while an attack replay plays or a menu, panel or card is open. On the quest advance screen, Space is Continue. While a revealed card waits, Space is its Continue.";
 export const SHORTCUTS_OFF_NOTE = "Keyboard shortcuts are off. Only Escape and Ctrl+Z or Cmd+Z work.";
 export const SHORTCUTS_ON_WHERE = "Turn them on in Settings, Gameplay.";

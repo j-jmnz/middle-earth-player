@@ -45,7 +45,7 @@ import { tableSettings } from "../../ui/table-settings.ts";
 import { TokenFx } from "../motion/token-fx.native.tsx";
 import { showPlace } from "../motion/reveal.ts";
 import { CAPTION_H, Visiting } from "../motion/reveal-visit.native.tsx";
-import { RevealContinue } from "../motion/reveal-continue.tsx";
+import { CONTINUE_W, RevealContinue } from "../motion/reveal-continue.tsx";
 import { revealCaption, revealLines } from "../store/reveal-words.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { useSpotlight } from "../spotlight/use-spotlight.ts";
@@ -185,7 +185,11 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   const waitingVisit = step.waiting ? moves.visits[step.waiting.index] : undefined;
   const drawn = waitingVisit ? { w: waitingVisit.slot.w * waitingVisit.show.scale, h: waitingVisit.slot.h * waitingVisit.show.scale } : { w: 0, h: 0 };
   // Its foot stays 6 pt above the line, which a large UI scale lifts over the card's foot.
-  const continueAt = { x: shownAt.x + drawn.w / 2 + 12 * s, foot: Math.min(shownAt.y + drawn.h / 2, captionAt.y - 6 * s) };
+  // It stays out of the command column: where the right side has no room for it, it goes on the card's left (its width is about CONTINUE_W pt).
+  const besideRight = shownAt.x + drawn.w / 2 + 12 * s;
+  const continueW = CONTINUE_W * s;
+  const continueX = besideRight + continueW <= width - 8 * s ? besideRight : Math.max(8 * s, shownAt.x - drawn.w / 2 - 12 * s - continueW);
+  const continueAt = { x: continueX, foot: Math.min(shownAt.y + drawn.h / 2, captionAt.y - 6 * s) };
   const waitingLine = waitingVisit ? [nameOf(game.cards[waitingVisit.reveal.cardId]?.code ?? ""), captions[waitingVisit.index] ?? ""].filter(Boolean).join(". ") : "";
   const attackerSlot = layout.attacker ? (layout.slots.find((slot) => slot.id === layout.attacker && slot.kind === "card") ?? null) : null;
   const emptyWords: [Rect, string, number?][] = [
