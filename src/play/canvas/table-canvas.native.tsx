@@ -7,7 +7,7 @@
 // in, and a card that left goes to its pile (motion.ts, run by card-motion.native.tsx). The motion runs on the UI thread, never
 // gates a rule, and snaps under reduced motion; a touch finishes it at once, and a new gesture cancels the lift in progress.
 import { Canvas, Group, RadialGradient, Rect as SkRect, RoundedRect, Text, vec, type SkFont } from "@shopify/react-native-skia";
-import { memo, useCallback, useEffectEvent, useLayoutEffect, useMemo } from "react";
+import { memo, useCallback, useEffectEvent, useLayoutEffect, useMemo, useState } from "react";
 import { PixelRatio } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import { useSharedValue } from "react-native-reanimated";
@@ -16,7 +16,7 @@ import { useStore } from "zustand";
 import type { CardInstance } from "../../rules/core/state.ts";
 import { beatIds } from "../store/beat-store.ts";
 import { cardCorner } from "../../ui/card-corner.ts";
-import { Leaving, useCardMotion } from "../motion/card-motion.native.tsx";
+import { Leaving, useCardMotion, type LetGo } from "../motion/card-motion.native.tsx";
 import { seatTag, stagingWord } from "../words/scenarios/area.ts";
 import { emptyEngagedWord } from "../readouts/haradrim/serpent.ts";
 import { lookIdsOf } from "../words/scenarios/wilderland.ts";
@@ -130,7 +130,9 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   }, [store, foldedKey, layout]);
 
   // Each new layout: where every card comes from, which tokens changed, and the clock that runs them (card-motion.native.tsx).
-  const { moves, clock, fxClock, k, hurry, step } = useCardMotion(store, layout, seat, acting);
+  // A card let go on a drop target: its copy glides home, and a state that plays it at once moves it on from there (card-motion.native.tsx, LetGo).
+  const [letGo, setLetGo] = useState<LetGo | null>(null);
+  const { moves, clock, fxClock, k, hurry, step } = useCardMotion(store, layout, seat, acting, letGo);
   // The attacks the state resolved are planned and clocked here, and drawn by the full-screen layer over the whole table
   // (spotlight/layer.native.tsx); the touch that skips them does nothing else.
   const spot = useSpotlight(store, layout, stageArea, k);
@@ -156,11 +158,21 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   }, [handoff, plan, progress, playing, warm, k]);
 
   const select = useCallback((cardId: string | null) => store.getState().select(cardId), [store]);
+  const onLetGo = useCallback(
+    (cardId: string, dx: number, dy: number, scale: number) => {
+      const from = layout.slots.find((slot) => slot.id === cardId && slot.kind === "card");
+      setLetGo(from ? { cardId, from, dx, dy, scale } : null);
+    },
+    [layout],
+  );
+  const onHomed = useCallback((cardId: string) => setLetGo((now) => (now?.cardId === cardId ? null : now)), []);
   // The revealed card that waits for a tap, as drawn large (set below, once its place is known).
   const revealed = useSharedValue<RevealHit | null>(null);
   // The drag, the tap, the press and the hand scrub (hand-gestures.native.ts).
-  const { gesture, liftTransform, scrub } = useTableGestures({ layout, canvas: { width, height, bottom: bottomInset }, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop });
-  const lifted = selected ? (layout.slots.find((slot) => slot.id === selected && slot.kind === "card") ?? null) : null;
+  const { gesture, liftTransform, scrub } = useTableGestures({ layout, canvas: { width, height, bottom: bottomInset }, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed });
+  // The lifted copy: the selected card's, or the copy of one let go on a target on its way home, while the card still stands where it was let go from.
+  const homing = letGo ? (layout.slots.find((slot) => slot.id === letGo.cardId && slot.kind === "card" && slot.x === letGo.from.x && slot.y === letGo.from.y) ?? null) : null;
+  const lifted = (selected ? (layout.slots.find((slot) => slot.id === selected && slot.kind === "card") ?? null) : null) ?? homing;
 
   // Whose area the staging row is once the table is split between players: the tag at the row's left end, the empty row's word, and the quest strip's seat.
   const owner = seatTag(game, seat);

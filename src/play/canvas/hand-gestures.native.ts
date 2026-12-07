@@ -53,6 +53,10 @@ type Args = {
   onEmptyTap?: () => void;
   onPreview: (cardId: string) => void;
   onDrop: (cardId: string, target: string) => void;
+  // A card let go on a drop target, where it was let go: its offset from its slot's centre and its scale. Its copy glides home after it
+  // (`onHomed` once there), and a state that plays it at once starts its motion from that point (card-motion.native.tsx, LetGo).
+  onLetGo?: (cardId: string, dx: number, dy: number, scale: number) => void;
+  onHomed?: (cardId: string) => void;
 };
 
 // A card lifted to drag makes the pick-up sound (docs/design-system-table.md, Sound).
@@ -60,7 +64,7 @@ function pickedFeedback(): void {
   playSound("card.pick");
 }
 
-export function useTableGestures({ layout, canvas, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop }: Args) {
+export function useTableGestures({ layout, canvas, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed }: Args) {
   const { progress: hurryProgress, stepping: hurryStepping, clear: hurryClear } = hurry;
   const liftTiming = useMemo(() => timing(MOTION.dragLift, k), [k]);
   const returnTiming = useMemo(() => timing(MOTION.dragReturn, k), [k]);
@@ -169,6 +173,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
       const slot = slots.get()[at];
       if (at < 0 || !slot) return;
       const target = hitDrop(drops.get(), x, y);
+      const scale = lift.get();
       lift.set(1);
       const refused = target === "" && !lifts.get()[at];
       if (refused) scheduleOnRN(refusedFeedback);
@@ -184,6 +189,23 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
               scheduleOnRN(select, null);
             }),
           ),
+        );
+        return;
+      }
+      // On a target the drop picks, and the copy glides home from where it was let go (it no longer snaps there): the table keeps drawing it
+      // until it is home, and a state that plays the card at once moves it on from the point it was let go.
+      if (target !== "" && k !== 0) {
+        dragging.set(-1);
+        if (onLetGo) scheduleOnRN(onLetGo, slot.id, dx.get(), dy.get(), scale);
+        scheduleOnRN(onDrop, slot.id, target);
+        lift.set(scale);
+        lift.set(withTiming(1, returnTiming));
+        dx.set(withTiming(0, returnTiming));
+        dy.set(
+          // Home, or cut short by a new touch (which puts it home at once).
+          withTiming(0, returnTiming, () => {
+            if (onHomed) scheduleOnRN(onHomed, slot.id);
+          }),
         );
         return;
       }
@@ -204,7 +226,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
         }),
       );
     },
-    [slots, lifts, dragging, drops, lift, dx, dy, k, returnTiming, refuseTiming, swing, onDrop, select],
+    [slots, lifts, dragging, drops, lift, dx, dy, k, returnTiming, refuseTiming, swing, onDrop, onLetGo, onHomed, select],
   );
 
   const liftTransform = useDerivedValue(() => [{ translateX: dx.get() }, { translateY: dy.get() }, { scale: lift.get() }]);

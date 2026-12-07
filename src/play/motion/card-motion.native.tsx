@@ -23,7 +23,7 @@ import { tableSettings } from "../../ui/table-settings.ts";
 import { clockMs, ghostPoseAt, landAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
 import { kindMoves, motionKind } from "./kind.ts";
 import { UpdateLog } from "./update-log.ts";
-import { motionsBetween, slotRotation, still, turnedFrom, type Ghost, type Motion } from "./motion.ts";
+import { motionsBetween, movesNothing, slotRotation, still, turnedFrom, type Ghost, type Motion } from "./motion.ts";
 import { revealPace, revealPlan, veilAt, visitsEnd, visitStops, type RevealPace, type RevealWait, type Visit } from "./reveal.ts";
 import { useRevealSteps } from "./reveal-steps.ts";
 import { setRevealNext } from "./reveal-wait-store.ts";
@@ -59,18 +59,36 @@ export function finishMotions(progress: SharedValue<number>, stepping: SharedVal
   scheduleOnRN(clear);
 }
 
+/**
+ * A card let go on a drop target, and where (hand-gestures.native.ts): its slot then, the copy's offset from that slot's centre and its
+ * scale. Until its copy is home, a state that moves the card starts its motion from that point, not from its slot.
+ */
+export type LetGo = { cardId: string; from: CardSlot; dx: number; dy: number; scale: number };
+
+// The motion of a card a drop played at once starts where it was let go: the copy's point and size, upright.
+function fromLetGo(motions: ReadonlyMap<string, Motion>, letGo: LetGo | null): ReadonlyMap<string, Motion> {
+  const motion = letGo ? motions.get(letGo.cardId) : undefined;
+  if (!letGo || !motion || still(motion)) return motions;
+  const out = new Map(motions);
+  out.set(letGo.cardId, { ...motion, dx: motion.dx + letGo.dx, dy: motion.dy + letGo.dy, scale: motion.scale * letGo.scale, fromRot: 0 });
+  return out;
+}
+
 // `actingLayout`: the last layout drawn from the acting seat's side, which a peek that ends with a new state is diffed from (motion/kind.ts).
 // `cues` and `pops`: the state's sounds on its card clock and on its token clock (motion-sounds.ts).
 type Track = { layout: TableLayout; actingLayout: TableLayout; seat: number; acting: number; moves: Moves; span: number; fxSpan: number; cues: readonly SoundCue[]; pops: readonly SoundCue[] };
 
 // The track for a new layout: how its cards move, and the token changes. `log` is read here, not in the hook, because what it holds changes
 // without a render; every call is for a layout no call has seen, so the compiler's cache never answers with a stale update.
-function nextTrack(track: Track, layout: TableLayout, seat: number, acting: number, k: number, pace: RevealPace, held: boolean, game: ScenarioState, clashes: readonly Clash[], log: UpdateLog, revealing: boolean): Track {
+function nextTrack(track: Track, layout: TableLayout, seat: number, acting: number, k: number, pace: RevealPace, held: boolean, game: ScenarioState, clashes: readonly Clash[], log: UpdateLog, revealing: boolean, letGo: LetGo | null): Track {
   // A layout that no update of the store moved (the rings of the last move's line going, the rows' reach measured) while the revealed cards
   // have their turns keeps the state's motions and its clock: the run goes on over the new layout. A canvas of a new size (a window resized, a
   // tablet turned) does not: the large cards were placed on the old one, so the run ends and the table is drawn at rest.
   const resized = track.layout.width !== layout.width || track.layout.height !== layout.height;
   if (revealing && !resized && track.moves.visits.length > 0 && log.pending() == null) return { ...track, layout, actingLayout: seat === acting ? layout : track.actingLayout, seat, acting };
+  // A layout that no update of the store moved and that moves no card (the last move's rings, a fold's keep) keeps the state's motions and
+  // its clock too: a fresh diff would find nothing moving and snap a card still on its way (a played card, a picked attacker) to its place.
+  if (log.pending() == null && seat === track.seat && movesNothing(track.layout, layout)) return { ...track, layout, actingLayout: seat === acting ? layout : track.actingLayout, seat, acting };
   const prevGame = log.pending()?.prev ?? game;
   const zoneNow = (cardId: string) => game.cards[cardId]?.zone ?? null;
   // The state's own motions, or a peek or a seat handoff, which are drawn at rest (motion/kind.ts). A peek that ends with a new state is
@@ -83,7 +101,7 @@ function nextTrack(track: Track, layout: TableLayout, seat: number, acting: numb
   // The cards the tap revealed are shown large, one after the other, and what each one's effect moved waits for it (motion/reveal.ts). A seat
   // handoff, drawn at rest, still shows them: the staging area and the encounter deck are every seat's.
   const reveals = k > 0 && sameSize && (animate || kind === "handoff") ? log.reveals() : [];
-  const between = revealPlan(diffed, from, layout, reveals, pace);
+  const between = revealPlan({ ...diffed, motions: fromLetGo(diffed.motions, animate ? letGo : null) }, from, layout, reveals, pace);
   // A token pops once its card has arrived; a card off the table shows none. The damage a spotlight's attacks placed pops in the
   // spotlight, at the end of its burst, so the state's own pop leaves out that much of the change (archery or an effect's damage on
   // the same card keeps its pop and its number).
@@ -140,7 +158,7 @@ export type Hurry = { progress: SharedValue<number>; stepping: SharedValue<boole
 /** The revealed card that waits for a tap (reveal-steps.ts), and the tap that moves the run on: the table's Continue. */
 export type RevealStep = { waiting: RevealWait | null; next: () => void };
 
-export function useCardMotion(store: TableStore, layout: TableLayout, seat: number, acting: number): { moves: Moves; clock: Clock; fxClock: Clock; k: number; hurry: Hurry; step: RevealStep } {
+export function useCardMotion(store: TableStore, layout: TableLayout, seat: number, acting: number, letGo: LetGo | null = null): { moves: Moves; clock: Clock; fxClock: Clock; k: number; hurry: Hurry; step: RevealStep } {
   const k = useMotionScale();
   // The revealed cards' turns have their own speed, and may wait for a tap (table-settings.ts, revealSpeed and revealWait).
   const tap = useStore(tableSettings, (state) => state.settings.revealWait === "tap");
@@ -155,7 +173,7 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   useEffect(() => store.subscribe((state, before) => log.note(state, before)), [store, log]);
   // Whether an intent's revealed cards still wait to be shown or are being shown (store.ts, `revealing`).
   const revealing = useStore(store, (state) => state.revealing);
-  if (track.layout !== layout) setTrack(nextTrack(track, layout, seat, acting, k, pace, held, game, clashes, log, revealing));
+  if (track.layout !== layout) setTrack(nextTrack(track, layout, seat, acting, k, pace, held, game, clashes, log, revealing, letGo));
   const { moves, span } = track;
   const progress = useSharedValue(1);
   const fxProgress = useSharedValue(1);
