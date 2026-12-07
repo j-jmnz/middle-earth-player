@@ -10,7 +10,8 @@ import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 
 // The deck list's search, Filter (the sheet of starting threat, hero trait and Applied only), Cards / List switch and filter chips,
-// shared by the Decks tab and the briefing's deck picker. Favourites leads the chips once a deck is starred.
+// shared by the Decks tab and the briefing's deck picker. Favourites leads the chips, always there, so no chip moves when the first
+// deck is starred or the last one unstarred.
 
 const VIEWS = ["Cards", "List"] as const;
 const STATUSES: { key: DeckListStatus; label: string }[] = [
@@ -40,7 +41,6 @@ export function DeckListBar({
   shown,
   total,
   fanMade,
-  favourites,
   testIDPrefix = "decks",
 }: {
   filter: DeckListFilter;
@@ -54,8 +54,6 @@ export function DeckListBar({
   total: number;
   // A deck in the list holds a fan-made card (deckListHasFanMade): the chips Official only and With fan-made follow the sphere chips, so none of the others moves.
   fanMade: boolean;
-  // A deck in the list is starred: the Favourites chip leads the chips.
-  favourites: boolean;
   testIDPrefix?: string;
 }) {
   const view = useDeckListView();
@@ -69,9 +67,7 @@ export function DeckListBar({
         <Segmented options={VIEWS} value={view} onChange={setDeckListView} testIDPrefix={`${testIDPrefix}-view`} accessibilityLabel="Deck view" />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-2 grow-0" contentContainerClassName="gap-1.5 px-6">
-        {favourites || filter.favourites ? (
-          <FilterChip testID={`${testIDPrefix}-favourites`} label="Favourites" star selected={filter.favourites} onPress={() => onFilter({ ...filter, favourites: !filter.favourites })} />
-        ) : null}
+        <FilterChip testID={`${testIDPrefix}-favourites`} label="Favourites" star selected={filter.favourites} onPress={() => onFilter({ ...filter, favourites: !filter.favourites })} />
         {STATUSES.map((status) => (
           <FilterChip
             key={status.key}

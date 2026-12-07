@@ -96,6 +96,7 @@ describe("restoreBackup", () => {
       `INSERT INTO decks (id, name, heroes, cards) VALUES ('d', 'Bad', '[]', '[{"code":7,"count":1}]')`,
       `INSERT INTO decks (id, name, heroes, cards, side) VALUES ('d', 'Bad', '[]', '[]', '[{"code":"01001","count":"many"}]')`,
       "INSERT INTO decks (id, name, heroes, cards, position) VALUES ('d', 'Bad', '[]', '[]', 'first')",
+      "INSERT INTO decks (id, name, heroes, cards, favourite) VALUES ('d', 'Bad', '[]', '[]', 2)",
       run("not json"),
       run('["01001"]'),
       run("[]", "drawn"),
@@ -107,9 +108,14 @@ describe("restoreBackup", () => {
     }
     expect(snapshot(target.client)).toEqual(before);
     // The same rows, well formed, restore.
-    const good = await backupWith((client) => client.raw.exec(`${run('[["01001"]]')}; INSERT INTO settings (key, value) VALUES ('table', '{"stops":true}'); INSERT INTO decks (id, name, heroes, cards, position) VALUES ('d', 'Good', '["01001"]', '[{"code":"01073","count":3}]', 0)`));
+    const good = await backupWith((client) => client.raw.exec(`${run('[["01001"]]')}; INSERT INTO settings (key, value) VALUES ('table', '{"stops":true}'); INSERT INTO decks (id, name, heroes, cards, position, favourite) VALUES ('d', 'Good', '["01001"]', '[{"code":"01073","count":3}]', 0, 1)`));
     expect(await restoreBackup(target.db as never, good)).toEqual({ ok: true });
     expect(ids(target.client, "decks")).toEqual(["d", "file-deck"]);
+    // The star comes back with the deck.
+    expect(target.client.raw.prepare("SELECT id, favourite FROM decks ORDER BY id").all()).toEqual([
+      { id: "d", favourite: 1 },
+      { id: "file-deck", favourite: 0 },
+    ]);
   });
 
   it("refuses a file whose schema holds a trigger, a view or a virtual table", async () => {

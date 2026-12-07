@@ -1,6 +1,6 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
 
 import { BodyText, HubHeader, IconButton, PillButton, Screen, TextButton } from "../../kit/chrome";
@@ -12,9 +12,9 @@ import { copyDeckText, sayOutcome } from "../../deck/send-text";
 import { deckFaces, deleteDeck, duplicateDeck, isStarterDeck, listDecks, notAppliedIn, resetStarterDeck, setDeckFavourite, writeDeckOrder, type SavedDeck } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
-import { COVER_GAP, deckListFiltered, deckListHasFanMade, deckListLayout, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, useDeckListView, type DeckListFilter } from "../../deck/list";
+import { COVER_GAP, deckListFiltered, deckListGroups, deckListHasFanMade, deckListLayout, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, useDeckListView, type DeckListFilter } from "../../deck/list";
 import { DeckListBar } from "../../deck/list-bar";
-import { groupMoveChoices, moveItem } from "../../deck/order";
+import { groupBounds, groupMoveChoices, moveItem } from "../../deck/order";
 import { DeckCell, LiftedRowProvider, ReorderItem, useDeckReorder } from "../../deck/reorder";
 import { DeckCover, DeckRow, heroFace, type HeroFace } from "../../art/hero-tile";
 import {
@@ -29,6 +29,7 @@ import { AskInPlace } from "../../kit/ask-in-place";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { announce } from "../../../ui/announce";
+import { useReduceMotion } from "../../../ui/motion-run";
 
 type Row =
   | { kind: "deck"; key: string; deck: SavedDeck; starter: boolean }
@@ -48,19 +49,14 @@ function useSeedReason(): string | null {
   return useSyncExternalStore(subscribeStarterSeed, starterSeedReason, () => null);
 }
 
-// One list in the player's order, the favourites first (listDecks); the starters are ordinary rows. While the list shows favourites
-// and other decks, each group has a heading; with one group only, there is none.
+// One list in the player's order, the favourites first (listDecks), with a heading over each group (deckListGroups); the starters
+// are ordinary rows.
 function listRows(shown: readonly SavedDeck[], total: number, seed: StarterSeed): Row[] {
   const rows: Row[] = [];
   if (seed === "missing") rows.push({ kind: "starter-missing", key: "starter-missing" });
   if (total === 0) rows.push({ kind: "empty", key: "empty" });
   else if (shown.length === 0) rows.push({ kind: "no-match", key: "no-match" });
-  const headed = shown.some((deck) => deck.favourite) && shown.some((deck) => !deck.favourite);
-  shown.forEach((deck, at) => {
-    if (headed && at === 0) rows.push({ kind: "heading", key: "heading-favourites", title: "Favourites" });
-    if (headed && !deck.favourite && shown[at - 1]?.favourite) rows.push({ kind: "heading", key: "heading-others", title: "Other decks" });
-    rows.push({ kind: "deck", key: deck.id, deck, starter: isStarterDeck(deck.id) });
-  });
+  for (const item of deckListGroups(shown)) rows.push(item.kind === "heading" ? item : { kind: "deck", key: item.deck.id, deck: item.deck, starter: isStarterDeck(item.deck.id) });
   return rows;
 }
 
@@ -138,6 +134,9 @@ export default function Decks() {
   const [managing, setManaging] = useState(false);
   const [asking, setAsking] = useState<Asking>(null);
   const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);
+  // The deck a star tap just moved: once the list re-reads, it scrolls to the deck's new row, so its star stays in view.
+  const follow = useRef<string | null>(null);
+  const reduced = useReduceMotion();
   const view = useDeckListView();
   // The Cards view is a grid of covers where the list is wide, the List view a reading column (deckListLayout).
   const [listWidth, setListWidth] = useState(0);
@@ -183,18 +182,32 @@ export default function Decks() {
     listRef,
     // Not while Manage is open: its Duplicate and Delete rows (and an ask in place) lie under the decks, and a drag would carry them.
     enabled: draggable && !managing,
-    onReorder: (order) => {
-      writeDeckOrder(user, order);
+    // Only the moved deck's group is written, so the other group's places among them stay (writeDeckOrder).
+    onReorder: (order, from) => {
+      const { start, end } = groupBounds(groups, from);
+      writeDeckOrder(user, order.slice(start, end));
       refresh();
     },
   });
+
+  const followDeck = useEffectEvent(() => {
+    const id = follow.current;
+    if (!id) return;
+    follow.current = null;
+    const index = rows.findIndex((row) => row.kind === "deck" && row.deck.id === id);
+    if (index >= 0) void listRef.current?.scrollToIndex({ index, animated: !reduced, viewPosition: 0.35 }).catch(() => undefined);
+  });
+  useEffect(() => {
+    followDeck();
+  }, [rows]);
 
   // The Move up / Move down actions of a screen reader: the same reorder as the drag, one place at a time, inside the deck's group.
   function moveDeck(deck: SavedDeck, direction: "up" | "down"): void {
     const at = ids.indexOf(deck.id);
     const to = direction === "up" ? at - 1 : at + 1;
     if (at < 0 || to < 0 || to >= ids.length || groups[to] !== groups[at]) return;
-    writeDeckOrder(user, moveItem(ids, at, to));
+    const { start, end } = groupBounds(groups, at);
+    writeDeckOrder(user, moveItem(ids, at, to).slice(start, end));
     refresh();
     announce(`Moved ${deck.name} to place ${to + 1} of ${ids.length}`);
   }
@@ -202,6 +215,7 @@ export default function Decks() {
   // The star: a favourite leads the list; an unstarred deck goes back to its place among the others.
   function toggleFavourite(deck: SavedDeck): void {
     setDeckFavourite(user, deck.id, !deck.favourite);
+    follow.current = deck.id;
     refresh();
     announce(deck.favourite ? `Removed ${deck.name} from favourites` : `Added ${deck.name} to favourites`);
   }
@@ -268,7 +282,7 @@ export default function Decks() {
       return (
         <View className="mt-4 items-start">
           <BodyText testID="decks-no-match" tone="muted">
-            No decks match.
+            {noFavourites ? "No favourite decks yet. Tap ☆ on a deck to add it." : "No decks match."}
           </BodyText>
           <View className="-mx-3">
             <TextButton testID="decks-clear-filter" label="Clear filter" tone="accent" onPress={() => setFilter(emptyDeckListFilter)} />
@@ -353,8 +367,10 @@ export default function Decks() {
     return item.kind !== "deck" && columns > 1 ? <View style={{ paddingHorizontal: (COVER_GAP / 2) * s }}>{body}</View> : body;
   }
 
+  // The Favourites chip is on and no deck is starred: the empty line teaches the star.
+  const noFavourites = filter.favourites && !saved.some((deck) => deck.favourite);
   const filters =
-    saved.length > 0 ? <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={saved.length} fanMade={fanMade} favourites={saved.some((deck) => deck.favourite)} /> : null;
+    saved.length > 0 ? <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={saved.length} fanMade={fanMade} /> : null;
 
   // The title with the list's own actions beside it: Import and Manage (glass capsules) and New deck (+, a round glass button), so the decks start high.
   const header = (

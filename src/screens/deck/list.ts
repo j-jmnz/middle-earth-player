@@ -68,6 +68,20 @@ export function filterDecks<T extends ListedDeck>(decks: readonly T[], filter: D
   });
 }
 
+/**
+ * The decks in list order with the group headings among them: while the list shows favourites and other decks, Favourites heads
+ * the first and Other decks the second; with one group only there is no heading. `shown` holds the favourites first (listDecks).
+ */
+export function deckListGroups<T extends { favourite?: boolean }>(shown: readonly T[]): ({ kind: "heading"; key: string; title: string } | { kind: "deck"; deck: T })[] {
+  const headed = shown.some((deck) => deck.favourite) && shown.some((deck) => !deck.favourite);
+  return shown.flatMap((deck, at) => {
+    const item = { kind: "deck" as const, deck };
+    if (headed && at === 0) return [{ kind: "heading" as const, key: "heading-favourites", title: "Favourites" }, item];
+    if (headed && !deck.favourite && shown[at - 1]?.favourite) return [{ kind: "heading" as const, key: "heading-others", title: "Other decks" }, item];
+    return [item];
+  });
+}
+
 /** The traits of the heroes in these decks, A to Z: the sheet's Hero trait chips. */
 export function deckListTraits(decks: readonly ListedDeck[], heroes: HeroFacts): string[] {
   const traits = new Set<string>();

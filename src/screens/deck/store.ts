@@ -58,21 +58,35 @@ export function listDecks<TRun>(user: Db<TRun>): SavedDeck[] {
   return user
     .select(columns)
     .from(decks)
-    .orderBy(desc(decks.favourite), sql`${decks.position} is not null`, asc(decks.position), desc(decks.updatedAt), asc(sql`rowid`))
+    .orderBy(desc(decks.favourite), ...PLAYER_ORDER)
     .all()
     .flatMap((row) => deckOfRow(row) ?? []);
 }
 
-/** Stores the list's order: position 0..n-1 for these ids, in one transaction. Ids that are not saved decks are ignored. */
+// The player's order with no regard to the star: the order an unstarred deck goes back into.
+const PLAYER_ORDER = [sql`${decks.position} is not null`, asc(decks.position), desc(decks.updatedAt), asc(sql`rowid`)];
+
+/**
+ * Stores a new order for these decks (the whole list, or one group of it: the favourites or the others). The decks take, in the
+ * new order, the places they held in the player's order, and every other deck keeps its own; then every deck gets position 0..n-1,
+ * in one transaction. So a reorder among the others leaves the favourites' places among them as they were, and an unstarred deck
+ * goes back to its place. Ids that are not saved decks are ignored.
+ */
 export function writeDeckOrder<TRun>(user: Db<TRun>, ids: readonly string[]): void {
+  const current = user.select({ id: decks.id }).from(decks).orderBy(...PLAYER_ORDER).all().map((row) => row.id);
+  const held = new Set(current);
+  const moved = [...new Set(ids)].filter((id) => held.has(id));
+  const movedSet = new Set(moved);
+  let next = 0;
+  const order = current.map((id) => (movedSet.has(id) ? moved[next++]! : id));
   user.transaction((tx) => {
-    ids.forEach((id, position) => {
+    order.forEach((id, position) => {
       tx.update(decks).set({ position }).where(eq(decks.id, id)).run();
     });
   });
 }
 
-/** Stars or unstars a deck. The deck keeps its position, so it goes back to its place among the others when it is unstarred. */
+/** Stars or unstars a deck. The deck keeps its position, so it goes back to its place among the others when it is unstarred (writeDeckOrder). */
 export function setDeckFavourite<TRun>(user: Db<TRun>, id: string, favourite: boolean): void {
   user.update(decks).set({ favourite }).where(eq(decks.id, id)).run();
 }

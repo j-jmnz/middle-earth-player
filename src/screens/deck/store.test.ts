@@ -143,6 +143,19 @@ describe("favourite decks", () => {
     expect(listDecks(user).map((deck) => deck.id)).toEqual([WISDOM_ID, first, second, STEALTH_ID]);
   });
 
+  it("puts an unstarred deck back in its place after the others were reordered", () => {
+    const user = openUser();
+    const [a, b, c, d] = ["A", "B", "C", "D"].map((name, at) => writeDeck(user, { id: null, name, heroes: [], cards: [] }, 1000 + at)) as [string, string, string, string];
+    writeDeckOrder(user, [a, b, c, d]);
+    setDeckFavourite(user, d, true);
+    expect(listDecks(user).map((deck) => deck.id)).toEqual([d, a, b, c]);
+    // The Decks tab writes only the group it reordered: B above A among the others.
+    writeDeckOrder(user, [b, a, c]);
+    expect(listDecks(user).map((deck) => deck.id)).toEqual([d, b, a, c]);
+    setDeckFavourite(user, d, false);
+    expect(listDecks(user).map((deck) => deck.id)).toEqual([b, a, c, d]);
+  });
+
   it("keeps the star when the deck is saved or reset, and does not copy it to a duplicate", () => {
     const user = openUser();
     insertStarterDecks(user);

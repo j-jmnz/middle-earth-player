@@ -414,27 +414,29 @@ export function DeckRow(props: DeckSummary) {
   const { name, heroes, short, status, note, testID, children, selected, disabled, favourite } = props;
   return (
     <View className="mb-1.5 overflow-hidden rounded-item" style={selected ? { boxShadow: selectedRingOf(t) } : undefined}>
-      {/* The surface is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
-      <Pressable {...pressProps(props)}>
-        {({ pressed }) => (
-          <View className={`min-h-16 flex-row items-center gap-3 py-2 pl-3 ${favourite ? "pr-12" : "pr-3"}`} style={rowSurface(pressed && !disabled, t)}>
-            <HeroTrio heroes={heroes} placeholder dim={disabled} />
-            <View className="flex-1">
-              <Text className={`font-display text-heading ${disabled ? "text-faint" : selected ? "text-accentHigh" : "text-bone"}`} numberOfLines={1}>
-                {name}
-              </Text>
-              <StatusLine testID={testID} short={short} status={status} note={note} />
+      <View>
+        {/* The surface is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
+        <Pressable {...pressProps(props)}>
+          {({ pressed }) => (
+            <View className={`min-h-16 flex-row items-center gap-3 py-2 pl-3 ${favourite ? "pr-12" : "pr-3"}`} style={rowSurface(pressed && !disabled, t)}>
+              <HeroTrio heroes={heroes} placeholder dim={disabled} />
+              <View className="flex-1">
+                <Text className={`font-display text-heading ${disabled ? "text-faint" : selected ? "text-accentHigh" : "text-bone"}`} numberOfLines={1}>
+                  {name}
+                </Text>
+                <StatusLine testID={testID} short={short} status={status} note={note} />
+              </View>
+              {favourite ? null : selected === undefined ? <Chevron direction="right" color={palette.faint} size={8} /> : <SelectedMark selected={selected} />}
             </View>
-            {favourite ? null : selected === undefined ? <Chevron direction="right" color={palette.faint} size={8} /> : <SelectedMark selected={selected} />}
+          )}
+        </Pressable>
+        {/* The star takes the chevron's place at the row's end, centred on the row: it sits beside the row's button, never inside it. */}
+        {favourite ? (
+          <View className="absolute bottom-0 right-0.5 top-0 justify-center">
+            <FavouriteButton testID={`${testID}-favourite`} name={name} on={favourite.on} onToggle={favourite.onToggle} />
           </View>
-        )}
-      </Pressable>
-      {/* The star takes the chevron's place at the row's end: it sits beside the row's button, never inside it. */}
-      {favourite ? (
-        <View className="absolute right-0.5 top-0 h-16 justify-center">
-          <FavouriteButton testID={`${testID}-favourite`} name={name} on={favourite.on} onToggle={favourite.onToggle} />
-        </View>
-      ) : null}
+        ) : null}
+      </View>
       {children}
     </View>
   );

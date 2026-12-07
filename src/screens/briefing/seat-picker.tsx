@@ -150,7 +150,7 @@ export function SeatPicker({
           // The list folds on its own, so a long one never keeps the player from what is under it: the seat itself stays open while it needs a deck.
           <FoldSection id={decksFoldId} title="Decks" folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit="deck">
             {pickedDeck ? <Label>Pick another deck for this seat.</Label> : null}
-            <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={savedDecks.length} fanMade={fanMade} favourites={savedDecks.some((deck) => deck.favourite)} testIDPrefix={`briefing-decks-${index}`} />
+            <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={savedDecks.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} />
             <View
               className={wide ? "mt-3 flex-row flex-wrap" : "mt-3"}
               style={wide ? { columnGap: COVER_GAP * s } : undefined}

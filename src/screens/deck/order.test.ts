@@ -105,6 +105,26 @@ describe("groups", () => {
     expect(nearestSlotIn(listed, 0, 2, 50, 260)).toBe(1);
   });
 
+  it("keeps each group in its own slots in a grid, with the heading on a row of its own", () => {
+    // Three favourites in two columns (the third alone on its row), the heading's row, then three other decks.
+    const cell = (x: number, y: number): SlotRect => ({ x, y, width: 100, height: 100 });
+    const cells = [cell(0, 0), cell(100, 0), cell(0, 100), cell(0, 240), cell(100, 240), cell(0, 340)];
+    const grouped = [0, 0, 0, 1, 1, 1];
+    const { start, end } = groupBounds(grouped, 5);
+    expect({ start, end }).toEqual({ start: 3, end: 6 });
+    // Held over the favourites, the last deck still lands in a slot of its own group.
+    expect(nearestSlotIn(cells, start, end, 50, 150)).toBe(3);
+    expect(nearestSlotIn(cells, start, end, 150, 150)).toBe(4);
+    expect(shiftsIn(cells, start, end, 5, 3)).toEqual([
+      { x: 0, y: 0 },
+      { x: 0, y: 0 },
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: -100, y: 100 },
+      { x: 0, y: -100 },
+    ]);
+  });
+
   it("shifts only the group's decks, and keeps the heading's gap", () => {
     expect(shiftsIn(listed, 2, 5, 4, 2)).toEqual([
       { x: 0, y: 0 },
