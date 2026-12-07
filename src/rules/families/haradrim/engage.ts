@@ -23,7 +23,7 @@ export function engageSeatWithMost(state: ScenarioState, instruction: Extract<In
   if (!id || !enemy || !inPlay(enemy.zone)) return state;
   // A card of the Orcs' area cannot leave it while the players are at another stage (hrd.orcs-area-different-stage), nor a member that holds `cannotLeaveOrcsArea` (17051:B:1).
   if (enemy.zone === "orcsArea" || (flagged(state, id, "cannotLeaveOrcsArea") && orcsOf(state)?.members.includes(id))) return state;
-  const found = seatWithMost(state, instruction, id, focus, ctx, steps, (seat) => (instruction.controlled === true ? Object.keys(state.cards) : (state.seats[seat]?.engaged ?? [])).filter((other) => other !== id));
+  const found = seatWithMost(state, instruction, id, focus, ctx, steps, (seat) => (instruction.controlled === true ? Object.keys(state.cards).filter((other) => state.cards[other]?.controller === seat) : (state.seats[seat]?.engaged ?? [])).filter((other) => other !== id));
   if (found == null) return state;
   if (typeof found !== "number") return found;
   const seat = found;

@@ -6,12 +6,12 @@ import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { legalIntents, legalTargets } from "../../../rules/engine/reduce.ts";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { drive, finish, idOf, opened, send, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
+import { drive, finish, idOf, opened, resolveRecords, send, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { fireForced } from "../../../rules/windows/triggers.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { shadowCards } from "../../../rules/core/zones.ts";
-import { damageOf, FELAROF, ID, table, THRUK } from "./kit.ts";
+import { BRIGHTMANE, damageOf, FELAROF, FLINTHOOF, ID, table, THRUK } from "./kit.ts";
 
 // Orc Battalion's attackers, Orcish Horse-butcher's engaged player and the enemies' attacks, in real combat. The stand-in heroes dh1 and dh2 have 2 Attack each; the ally `ally` has 1; Orc Battalion has 3 Defense and 7 hit points.
 const BATTALION = "300041";
@@ -112,4 +112,32 @@ describe("300081:A:1 and 300082:A:1 the players must travel to a non-vast locati
   };
   lineSpec("300081:A:1", "with the Hovel in play the players may not decline to travel and may travel only to a non-vast location in the staging area", forced("300081"));
   lineSpec("300082:A:1", "with the Lodge in play the players may not decline to travel and may travel only to a non-vast location in the staging area", forced("300082"));
+});
+
+describe("300078:A:2 Bridle-biter engages the player who controls the most Mount objectives (rr.first-player)", () => {
+  // The Mounts: Flinthoof and Brightmane held by seat 0 (dh1) or seat 1 (dh3). The first player is seat `first`.
+  const revealed = (claimed: Layout["claimed"], first: 0 | 1, effects: Parameters<typeof table>[1]) => {
+    const made = table({ seats: 2, firstPlayer: first, claimed, staging: ["300078"] } as Layout, effects);
+    const start = opened(made).state;
+    const asked: { seat: number; options: readonly string[] }[] = [];
+    const pick = (state: ScenarioState): string => {
+      if (state.window?.kind !== "choose") return "";
+      asked.push({ seat: state.window.seat, options: [...state.window.options] });
+      return state.window.options.find((option) => option === "seat:1") ?? "";
+    };
+    const done = resolveRecords(start, made.ctx, "300078", "whenRevealed", idOf(start, "300078"), pick).state;
+    return { asked, engagedSeat: done.cards[idOf(done, "300078")]?.controller ?? null };
+  };
+
+  lineSpec("300078:A:2", "the player with more Mounts is engaged without a choice, and with a tie the first player chooses among the tied players, whoever the first player is", (effects) => {
+    const more = revealed([{ code: FLINTHOOF, by: "dh3" }, { code: BRIGHTMANE, by: "dh3" }], 0, effects);
+    expect(more.asked, "no choice: one player has the most").toEqual([]);
+    expect(more.engagedSeat, "the second player has both Mounts").toBe(1);
+    const tie = revealed([{ code: FLINTHOOF, by: "dh1" }, { code: BRIGHTMANE, by: "dh3" }], 1, effects);
+    expect(tie.asked.map((ask) => ask.seat), "the first player, seat 1 here, chooses").toEqual([1]);
+    expect([...(tie.asked[0]?.options ?? [])].sort(), "between the tied players").toEqual(["seat:0", "seat:1"]);
+    expect(tie.engagedSeat, "the chosen player is engaged").toBe(1);
+    const firstSeat = revealed([{ code: FLINTHOOF, by: "dh1" }, { code: BRIGHTMANE, by: "dh3" }], 0, effects);
+    expect(firstSeat.asked.map((ask) => ask.seat), "the first player, seat 0, chooses").toEqual([0]);
+  });
 });
