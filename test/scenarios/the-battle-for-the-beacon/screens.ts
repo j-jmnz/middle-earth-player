@@ -12,7 +12,7 @@ export const screens: ScreenMoment[] = [
   {
     name: "beacon-reclaim",
     layout: { stage: STAGE_1, phase: "Quest", staging: [{ code: BEACON, damage: 2 }, { code: QUEST, progress: 2 }, "300034"] },
-    note: '300059:A:2, 300070:A:1, 300070:A:2: stage 1B with Reclaim the Beacon showing. The "Beacon" dial reads 2 of 5 damage (2 hit points and 3 for each player) and warms; the "Control" dial says "Foes" (the Dunlendings control the beacon) with 2 of 3 progress (2 and 1 for each player) as a goal that fills. A tap on either opens its card.',
+    note: '300059:A:2, 300070:A:1, 300070:A:2: stage 1B with Reclaim the Beacon showing. The "Beacon" dial reads "2/5" (damage of hit points: 2 and 3 for each player) and warms; the "Control" dial says "Foes" (the Dunlendings control the beacon) with "2/3" progress against X (2 and 1 for each player) as a goal that fills. A tap on either opens its panel: damage, hit points left, damage due this round and what the control means.',
   },
   {
     name: "beacon-defend-two-handed",
@@ -25,7 +25,7 @@ export const screens: ScreenMoment[] = [
         { code: QUEST, progress: 3, upgraded: true },
       ],
     },
-    note: '300070:B:1, 300070:B:2: two-handed with Defend the Beacon showing. The Beacon reads 3 of 8, the "Control" dial says "Players" with 3 of at most 4 progress and no goal ring.',
+    note: '300070:B:1, 300070:B:2: two-handed with Defend the Beacon showing. The Beacon reads 3 of 8, the "Control" dial says "Ours" with "3/4" progress against X and no goal ring. Its panel says the players control the beacon.',
   },
   { name: "beacon-lost-next", layout: { stage: STAGE_1, phase: "Combat", staging: [{ code: BEACON, damage: 3 }, { code: QUEST }, "300034", "300036"] }, note: "300059:A:1: two enemies in the staging area will deal 2 damage at the end of the combat phase, which reaches the Beacon's last 2 hit points: the Beacon dial is critical and names the damage due." },
   {
@@ -61,6 +61,6 @@ export const screens: ScreenMoment[] = [
         },
       ],
     },
-    note: '300037:A:2: the enemy Surprise Attack marked wears the pill "Safe": it takes no damage this round and returns to the staging area after its attack. (The "Surprise" dial of the next enemy is a table flag and shows after the card is revealed.)',
+    note: '300037:A:2: the enemy Surprise Attack marked wears the pill "No dmg": it takes no damage this round and its preview says it returns to the staging area after its attack. (The mark "Next" sits on the first player\'s seat dial, with its note, until the next enemy is engaged.)',
   },
 ];

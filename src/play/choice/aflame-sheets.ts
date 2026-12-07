@@ -6,6 +6,7 @@ import { burnOutcome } from "../../rules/families/aflame/values.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 
 import { damageOutcome, type DamageOutcome } from "../store/foresight.ts";
+import { cancelAmountRow } from "../readouts/eorl/beacon-sheets.ts";
 import type { OptionMark, SheetNames } from "./sheet-types.ts";
 
 const TORCH = "11048";
@@ -31,6 +32,8 @@ export function fireRow(pick: Instruction, next: Instruction | undefined, id: st
     if (!card) return null;
     return { label: outcome ? `${name} · ${card.damage} of ${outcome.value} damage` : `${name} · ${card.damage} damage`, mark: { icon: "damage", value: card.damage, danger: false } };
   }
+  // The amount of progress Defend the Beacon removes (300070:B:3): the progress it leaves, and a caution when the last one goes.
+  if (pick.verb === "ChooseAmount") return cancelAmountRow(game, id, sourceId);
   if (pick.verb !== "Pick") return null;
   const amount = dealt(next, amountNow);
   if (amount == null) return null;

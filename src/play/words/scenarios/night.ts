@@ -17,6 +17,7 @@ import { undefendedDamage } from "../../store/foresight.ts";
 import type { BranchNow } from "./aflame.ts";
 import type { ChoiceNames, PickWords } from "../choice.ts";
 import { seatSays } from "../seat.ts";
+import { beaconKeepWords } from "../../readouts/eorl/beacon.ts";
 
 type Choose = Extract<Instruction, { verb: "Choose" }>;
 type Facts = { game: ScenarioState; ctx: ReduceContext; options: readonly string[] };
@@ -85,10 +86,12 @@ export function nightQuestNames(game: ScenarioState, ctx: ReduceContext, choose:
 }
 
 /** The main quest card the first player's question is about, and whether it cannot be the current quest in the quest phase (Secrets of Rhudaur, 10094:B:3): declining the side quests then leaves no current quest. Null for another Choose. */
-export function nightMainNow(game: ScenarioState, ctx: ReduceContext, choose: Choose): { name: string; barred: boolean; offered: boolean; progress: number } | null {
+export function nightMainNow(game: ScenarioState, ctx: ReduceContext, choose: Choose): { name: string; barred: boolean; offered: boolean; progress: number; held?: string } | null {
   if (kindOf(choose) !== "current") return null;
   const stage = game.questStage ? game.cards[game.questStage] : undefined;
-  return stage ? { name: printedOf(ctx.cards, stage.code).name, barred: flagged(game, stage.id, "cannotBeCurrentQuest"), offered: choose.options.some((option) => option.id === MAIN_QUEST), progress: stage.progress } : null;
+  const keep = beaconKeepWords(game);
+  const held = keep ? { held: keep } : {};
+  return stage ? { name: printedOf(ctx.cards, stage.code).name, barred: flagged(game, stage.id, "cannotBeCurrentQuest"), offered: choose.options.some((option) => option.id === MAIN_QUEST), progress: stage.progress, ...held } : null;
 }
 
 /** The sentence over a Choose of Fire in the Night: the first player's choice of the current quest (emce.side-quests-in-play), The Dragon's Thrall (19075:A:1), Orc of the Flame (19076:A:1) and Fortify the Defense (19067:A:2). Null for any other Choose. */
@@ -122,7 +125,7 @@ export function nightBranchWords(choose: Choose, optionId: string, names: Choice
   const kind = kindOf(choose);
   if (!kind) return null;
   if (kind === "current") {
-    if (optionId === MAIN_QUEST) return now?.main?.barred ? "Have no current quest this phase" : `Keep ${now?.main?.name ?? HILL} as the current quest`;
+    if (optionId === MAIN_QUEST) return now?.main?.barred ? "Have no current quest this phase" : `Keep ${now?.main?.name ?? HILL} as the current quest${now?.main?.held ? ` (${now.main.held})` : ""}`;
     const held = now?.quests?.[optionId];
     return `Make ${now?.named?.[optionId] ?? names.card(optionId)} current${held ? ` (${held})` : ""}`;
   }

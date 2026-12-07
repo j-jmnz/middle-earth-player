@@ -62,6 +62,7 @@ import { captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel,
 import { lootLabel } from "../readouts/eorl/loot-rows.ts";
 import { sackStat } from "./sack-rows.ts";
 import { nightActionNote } from "../words/scenarios/night.ts";
+import { cancelOfferCaution } from "../readouts/eorl/beacon-sheets.ts";
 import { framsburgActionCaution, framsburgActionNote } from "../words/scenarios/framsburg.ts";
 import { gundabadOptionLabel } from "../words/scenarios/gundabad.ts";
 import { captureRow } from "./capture-sheets.ts";
@@ -95,7 +96,7 @@ export function triggerOptions(game: ScenarioState, ctx: ReduceContext, legal: r
     const effect = effectById(ctx, intent.effectId);
     const card = game.cards[intent.cardId];
     if (!effect || !card) continue;
-    const caution = framsburgActionCaution(game, effect);
+    const caution = framsburgActionCaution(game, effect) ?? cancelOfferCaution(game, effect);
     const capture = captureRow(game, ctx, names.card, intent.cardId);
     options.push({
       id: `${intent.cardId}|${intent.effectId}`,

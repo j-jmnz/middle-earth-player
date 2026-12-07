@@ -95,7 +95,9 @@ export function hostedRole(printed: { type: string; typeName: string }): string 
 }
 
 // The resource tokens on a time stage and on a Guardian of The Three Trials are their time counters (rm.time-x), so the sheet says "3 time counters".
-const timeUnit = (code: string): string | undefined => (FORDS_STAGES.includes(code) || GUARDIANS.includes(code) || isTimeLocation(code) ? "time counter" : undefined);
+// Hold the Hilltop (The Battle for the Beacon, 300089) is a Time 3 stage as well.
+const HILLTOP = "300089";
+const timeUnit = (code: string): string | undefined => (FORDS_STAGES.includes(code) || GUARDIANS.includes(code) || isTimeLocation(code) || code === HILLTOP ? "time counter" : undefined);
 
 /**
  * What lies on the card now, one phrase a counter: its damage, progress and resource tokens, and whether it is exhausted or committed to the
