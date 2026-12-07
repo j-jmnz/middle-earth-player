@@ -30,8 +30,8 @@ const VERBS = [
   // becomes a guarded hero under that Orc (a Captive of the Orc, `guardedHero`). A hero with no Orc left stays in the staging area.
   z.strictObject({ verb: z.literal("GuardStagedHeroes"), ...when }),
   // "Uruk Chieftain engages the player engaged with the most non-unique Orc enemies" (16061:A:3): the source enemy engages the living player with the most enemies matching `pick` engaged with them; the first player chooses among players that tie (all players tie at 0). Nothing
-  // changes when the source is already engaged with that player.
-  z.strictObject({ verb: z.literal("EngageSeatWithMost"), pick: pickSchema, ...when }),
+  // changes when the source is already engaged with that player. `controlled`: the cards counted are those in play the player controls that match `pick` (not the enemies engaged with them): "engages the player who controls the most Mount objectives" (300078:A:2).
+  z.strictObject({ verb: z.literal("EngageSeatWithMost"), pick: pickSchema, controlled: z.literal(true).optional(), ...when }),
   // "Each player attaches 1 random set aside Capture objective to a Wild Mûmak in play" (17027:A:1): the last picked card in play is the host; one set-aside card with this trait is drawn by the game seed and lies attached to it faceup, controlled by nobody (it leaves play
   // with its host, and is no player's card). The actor's choice of host is the Pick before it. Nothing changes with no host picked or no such card set aside; `attached` is queued.
   z.strictObject({ verb: z.literal("AttachRandomSetAside"), trait: z.string().min(1), ...when }),
