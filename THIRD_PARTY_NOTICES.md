@@ -15,7 +15,7 @@ Game content appears in these places:
 
 ## Fan-made content
 
-The fan-made scenarios, cards, card pictures and rules sheets come from [A Long-extended Party](https://alongextendedparty.com) (ALeP), which gave written permission for this app, with no commercial use. They stay ALeP's: no license is granted for them, and they are not part of the MIT license. The web app downloads the pictures from this project's own Cloudflare bucket when a player asks for them. They are free here, and no donation to this project pays for them. To support the fan-made content, use [ALeP's support page](https://alongextendedparty.com/support-us/).
+The fan-made scenarios, cards, card pictures and rules sheets come from [A Long-extended Party](https://alongextendedparty.com) (ALeP), which gave permission for this app. They stay ALeP's: no license is granted for them, and they are not part of the MIT license. The app bundles none of the pictures: the web app downloads them, when a player asks for them, from a storage bucket of this project's own Cloudflare account. Money given to this project does not go to ALeP. To support ALeP, use [ALeP's support page](https://alongextendedparty.com/support-us/).
 
 ## Data sources
 

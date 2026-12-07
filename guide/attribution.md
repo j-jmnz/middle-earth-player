@@ -19,7 +19,7 @@ The Lord of the Rings: The Card Game and all its content are © Fantasy Flight G
 
 ## Fan-made content
 
-The fan-made scenarios and cards come from [A Long-extended Party](https://alongextendedparty.com) (ALeP), which gave written permission for this app, with no commercial use. They are free here, and no donation to this app pays for them. To support the fan-made content, use [ALeP's support page](https://alongextendedparty.com/support-us/). The app shows no ALeP logo.
+The fan-made scenarios and cards come from [A Long-extended Party](https://alongextendedparty.com) (ALeP), which gave permission for this app. Money given to this app does not go to ALeP. To support ALeP, use [its support page](https://alongextendedparty.com/support-us/). The app shows no ALeP logo.
 
 The code and docs are under the [MIT License](../LICENSE). Game content, `data/raw/` and the fonts stay under their owners' terms; see [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 

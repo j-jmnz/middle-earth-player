@@ -51,8 +51,10 @@ export function allowNavigation(url: string, dev: boolean): boolean {
 /** Whether a link the page opens in a new window goes to the system browser: https, on the project's GitHub page or one of the publisher's two pages, with no credentials. */
 export function allowExternal(url: string): boolean {
   const parsed = parse(url);
-  if (parsed !== null && parsed.protocol === "https:" && parsed.port === "" && parsed.username === "" && parsed.password === "" && PUBLISHER_PAGES.includes(parsed.href)) return true;
-  if (parsed === null || parsed.protocol !== "https:" || parsed.hostname !== GITHUB_HOST || parsed.port !== "" || parsed.username !== "" || parsed.password !== "") return false;
+  // Plain https with no port and no credentials, for the publisher's pages and for GitHub alike.
+  if (parsed === null || parsed.protocol !== "https:" || parsed.port !== "" || parsed.username !== "" || parsed.password !== "") return false;
+  if (PUBLISHER_PAGES.includes(parsed.href)) return true;
+  if (parsed.hostname !== GITHUB_HOST) return false;
   return parsed.pathname === GITHUB_PROJECT || parsed.pathname.startsWith(`${GITHUB_PROJECT}/`);
 }
 

@@ -6,6 +6,7 @@ Sections 1 to 6 are run by `orchestrator` in order. Section 7 is one cycle run e
 
 ## Decisions
 
+- **ALeP gave permission for this app** (user statement, 2026-12-06). The credits link its site and its support page, https://alongextendedparty.com/support-us/. The app adds ALeP's sets and its pictures download from a Cloudflare bucket of their own.
 - **Assets come from alongextendedparty.com** (user instruction, 2026-12-02): the card pictures, the rules PDFs and the errata page. The other sources give candidate text and load lists only.
 - **The screens keep official and fan-made content apart** (user instruction, 2026-12-02), and **a player chooses which pictures download: official, fan-made or both** (user instruction, 2026-12-02), on the Storage page of Settings.
 - The rest are the agent's recommendations of 2026-12-02, which the user asked for in place of answers:
@@ -123,5 +124,4 @@ Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario throug
 
 ## Open for the user
 
-- ALeP gave permission (user statement, 2026-12-06). Its support page is https://alongextendedparty.com/support-us/. The app adds ALeP's sets, hosts its pictures on Cloudflare in a bucket of their own and links to its site and its support page. The user did not tell ALeP of the project's own donation links in the notice of 2026-12-06.
 - The first `pnpm webapp fan-made push`, before the first deploy of a build that lists a fan-made picture. The two fan-made buckets exist (user, 2026-12-06). Until then a deploy carries no `FAN_MADE` binding; the deploy script stops with a message when it lists one and the push has not run.
