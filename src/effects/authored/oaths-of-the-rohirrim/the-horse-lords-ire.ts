@@ -474,9 +474,9 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
             { id: "reveal", requires: CAN_PICK(MOUNTS_YOU), instructions: [{ verb: "RevealEncounter" }] },
             {
               id: "attach",
-              requires: { kind: "all", conditions: [CAN_PICK(MOUNTS_YOU), CAN_PICK({ type: "enemy", control: "any", staging: true, highestEngagementCost: true, isGuard: false })] },
+              requires: { kind: "all", conditions: [CAN_PICK(MOUNTS_YOU), CAN_PICK({ type: "enemy", control: "any", staging: true, highestEngagementCost: true, hasAttachment: { none: true } })] },
               instructions: [
-                { verb: "Pick", pick: { type: "enemy", control: "any", staging: true, highestEngagementCost: true, isGuard: false } },
+                { verb: "Pick", pick: { type: "enemy", control: "any", staging: true, highestEngagementCost: true, hasAttachment: { none: true } } },
                 { verb: "Pick", pick: MOUNTS_YOU },
                 { verb: "AttachGuard", guard: "previous", to: "picked", detach: true, stayEngaged: true },
               ],
@@ -487,7 +487,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     ],
   },
 
-  // 300084 Overburdened. A:1: each player who controls more than 2 attachments discards 1 (2 with more than 5), a Mount excepted; with none discarded it gains surge. Shadow: the defender discards 1 random card from his hand.
+  // 300084 Overburdened. A:1: each player who controls more than 2 attachments discards 1 (2 with more than 5), a Mount excepted (the second check reads 5 or more because the first discard already took one); with none discarded it gains surge. Shadow: the defender discards 1 random card from his hand.
   {
     id: "300084:whenRevealed:1",
     cardCode: "300084",
@@ -497,8 +497,8 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
       EACH_PLAYER([
         { verb: "Pick", pick: { type: "attachment", control: "you", nonObjective: true }, when: { kind: "count", pick: { type: "attachment", control: "you" }, min: 3 } },
         { verb: "Discard", target: { kind: "picked" }, counted: true, when: { kind: "count", pick: { type: "attachment", control: "you" }, min: 3 } },
-        { verb: "Pick", pick: { type: "attachment", control: "you", nonObjective: true }, when: { kind: "count", pick: { type: "attachment", control: "you" }, min: 6 } },
-        { verb: "Discard", target: { kind: "picked" }, counted: true, when: { kind: "count", pick: { type: "attachment", control: "you" }, min: 6 } },
+        { verb: "Pick", pick: { type: "attachment", control: "you", nonObjective: true }, when: { kind: "count", pick: { type: "attachment", control: "you" }, min: 5 } },
+        { verb: "Discard", target: { kind: "picked" }, counted: true, when: { kind: "count", pick: { type: "attachment", control: "you" }, min: 5 } },
       ]),
       { verb: "GainSurge", when: { kind: "noneDiscarded" } },
     ],
