@@ -4,6 +4,9 @@ import { codesIn, engagedCodes, idOf, idsOf, legalIntents, opened, resolveRecord
 import { attackLimitReason, defenseLimitReason } from "./limits.ts";
 import { flagged, type ScenarioState } from "../../core/state.ts";
 import { settle } from "../../engine/machine.ts";
+import type { EngineStep } from "../../core/intents.ts";
+import { verified } from "../../../../test/harness/cause-check.ts";
+import { ceilingRoom } from "./ceiling.ts";
 
 // Rules: rr.damage, rr.cancel, hrd.current-quest (data/rules/entries.json); ledger lines 300059:A:1, 300059:A:2, 300070:A:2, 300070:B:2, 300070:B:3, 300089:A:1, 300090:A:1.
 // The beacon of The Battle for the Beacon: the objective Erelas Beacon (300059) takes damage from DamageBeacon, the side quest (300070) holds at most X progress and cancels damage as Defend the Beacon, and the loss waits for that Response.
@@ -74,6 +77,23 @@ describe("Reclaim the Beacon flips at X (300070:A:2)", () => {
     const after = settle(eliminated(settled), made.ctx, []);
     expect(faceOf(after)).not.toBe(faceOf(made.state));
     expect(progressOf(after)).toBe(3);
+  });
+
+  it("names the flip in the step log, with the card's own line as its cause", () => {
+    const made = table({ progress: 3, seats: 2 });
+    const steps: EngineStep[] = [];
+    settle(eliminated(settle(made.state, made.ctx, [])), made.ctx, steps);
+    expect(steps.filter((step) => step.kind === "flipsOver")).toEqual([{ kind: "flipsOver", cardId: idOf(made.state, QUEST), cause: { effect: "300070:constant:3", line: "300070:A:2" } }]);
+    expect(verified(steps.find((step) => step.kind === "flipsOver")?.cause)).toBeNull();
+  });
+
+  // Progress above the new X (reading in the scenario file, Engine notes): "cannot have more than X" stops a placement and removes nothing, so the flip keeps all of it and Defend the Beacon then holds more than X.
+  it("keeps progress above the new X through the flip and places no more", () => {
+    const made = table({ progress: 4, seats: 2 });
+    const after = settle(eliminated(settle(made.state, made.ctx, [])), made.ctx, []);
+    expect(faceOf(after)).not.toBe(faceOf(made.state));
+    expect(progressOf(after)).toBe(4);
+    expect(ceilingRoom(after, idOf(after, QUEST))).toBe(0);
   });
 
   it("does not flip Defend the Beacon", () => {

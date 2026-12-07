@@ -15,6 +15,10 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 
 export const BEACON = "300059";
 export const BEACON_QUEST = "300070";
+/** The quest stages whose B side reads who controls the beacon: Battle for the Hill, Hold the Hilltop and The Last Push. */
+export const STAGE_1 = "300088";
+export const STAGE_2 = "300089";
+export const STAGE_3 = "300090";
 
 const inPlayWithCode = (state: ScenarioState, code: string): string | undefined => Object.values(state.cards).find((card) => card.code === code && inPlay(card.zone))?.id;
 
@@ -47,10 +51,12 @@ export function flipBeaconQuest(state: ScenarioState, steps: EngineStep[]): Scen
   return flipCard(updateCard(state, id, { progress: 0 }), id);
 }
 
-/** Settle step: Reclaim the Beacon with X progress on it flips (300070:A:2) however it came to hold X: a placement, or a seat leaving the game, which lowers X (2 plus 1 for each player) to what the quest already holds. X is counted from the seats left because the constants are synced after the settle loop, as the loss condition reads it. The ceiling the card holds (300070:constant:3) says the rule is in the game; a game with no Dunlending control stops at the first flag check, and the flip waits while anything resolves or an event is heard. */
-export function flipFullReclaim(state: ScenarioState): ScenarioState {
-  if (!flagged(state, "table", "dunlendingsControlBeacon") || state.stack.length > 0 || state.pendingEvents?.length) return state;
+/** Settle step: Reclaim the Beacon with X progress on it flips (300070:A:2) however it came to hold X: a placement, or a seat leaving the game, which lowers X (2 plus 1 for each player) to what the quest already holds. X is counted from the seats left because the constants are synced after the settle loop, as the loss condition reads it. The ceiling the card holds (300070:constant:3) says the rule is in the game; a game with no Dunlending control stops at the first flag check (after the cheap stack and event tests), the flip is a `flipsOver` step with the card's own line as its cause, and it waits while anything resolves or an event is heard. */
+export function flipFullReclaim(state: ScenarioState, steps: EngineStep[]): ScenarioState {
+  if (state.stack.length > 0 || state.pendingEvents?.length || !flagged(state, "table", "dunlendingsControlBeacon")) return state;
   const id = beaconQuestId(state);
   const card = id ? state.cards[id] : undefined;
-  return id && card && card.face !== "B" && flagged(state, id, "progressCeiling") && card.progress >= 2 + livingSeats(state).length ? flipCard(state, id) : state;
+  if (!id || !card || card.face === "B" || !flagged(state, id, "progressCeiling") || card.progress < 2 + livingSeats(state).length) return state;
+  steps.push({ kind: "flipsOver", cardId: id, cause: { effect: "300070:constant:3", line: "300070:A:2" } });
+  return flipCard(state, id);
 }

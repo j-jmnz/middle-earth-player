@@ -6,18 +6,15 @@ import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import { flagged, heldAmount, livingSeats } from "../../../rules/core/state.ts";
 import type { ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";
-import { BEACON, BEACON_QUEST } from "../../../rules/families/eorl/beacon.ts";
+import { BEACON, BEACON_QUEST, STAGE_1, STAGE_2, STAGE_3 } from "../../../rules/families/eorl/beacon.ts";
 
 import { cardsOf, type TableDial } from "../dials.ts";
 import type { HandMark } from "../isengard.ts";
 import { beaconDiscWords, beaconFoot, beaconLimitWords, beaconLines, beaconLostWords, beaconNearWords, controlCaption, controlDiscWords, controlLimitWords, controlLines, controlLoseNowWords, controlLoseRoundWords, controlMeaning, DEFEND, dueWords, KEEP_HELD, RECLAIM, stageHeldWords, SURPRISE_LABEL, SURPRISE_MARK, SURPRISE_NOTE, SURPRISE_SPEECH, timeWords } from "./beacon-words.ts";
 
 const SCENARIO = "the-battle-for-the-beacon";
-const STAGE_1 = "300088";
-const STAGE_2 = "300089";
-const STAGE_3 = "300090";
 const BARRICADE = "300063";
-// The Beacon's dial warns near once this few hit points would remain after the damage due this round.
+// The Beacon's dial warns near once this many hit points or fewer would remain after the damage due this round.
 const LOW = 3;
 
 /** Whether the game is The Battle for the Beacon: every piece below is empty in any other game. */
@@ -26,7 +23,7 @@ export const live = (game: ScenarioState): boolean => game.scenarioId === SCENAR
 const currentStage = (game: ScenarioState) => (game.questStage ? game.cards[game.questStage] : undefined);
 
 /** The stage the players are at when it shows its B side (the side with the beacon's lines), or null. */
-function stageOf(game: ScenarioState): "1" | "2" | "3" | null {
+export function stageOf(game: ScenarioState): "1" | "2" | "3" | null {
   const stage = currentStage(game);
   if (stage?.face !== "B") return null;
   return stage.code === STAGE_1 ? "1" : stage.code === STAGE_2 ? "2" : stage.code === STAGE_3 ? "3" : null;
@@ -67,7 +64,9 @@ export function beaconDials(game: ScenarioState, ctx: ReduceContext, nameOf: (co
     const due = incomingDamage(game, ctx);
     const incoming = due.enemies + due.barricades + due.hilltop;
     const left = hitPoints - beacon.damage;
-    const warn = incoming > 0 && incoming >= left ? { level: "critical" as const, words: beaconLostWords(beacon.damage, hitPoints, incoming) } : left - incoming <= LOW ? { level: "near" as const, words: beaconNearWords(beacon.damage, hitPoints, incoming) } : null;
+    // Defend the Beacon cancels damage only while it shows with progress to remove (300070:B:3).
+    const cancellable = players && (quest?.progress ?? 0) > 0;
+    const warn = incoming > 0 && incoming >= left ? { level: "critical" as const, words: beaconLostWords(beacon.damage, hitPoints, incoming, cancellable) } : left - incoming <= LOW ? { level: "near" as const, words: beaconNearWords(beacon.damage, hitPoints, incoming) } : null;
     const lines = beaconLines(beacon.damage, hitPoints, dueWords(due.enemies, due.barricades, due.hilltop), players);
     dials.push({
       id: "beacon",

@@ -57,7 +57,7 @@ export const manifest: RulesFamily = {
   name: "eorl",
   verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies"],
   run,
-  settle: { before: (state, ctx, steps) => orphanPiles(vastResponse(flipFullReclaim(state), ctx, steps), ctx, steps) },
+  settle: { before: (state, ctx, steps) => orphanPiles(vastResponse(flipFullReclaim(state, steps), ctx, steps), ctx, steps) },
   travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) },
   combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => attackLimitReason(state, attackerId), defense: defenseLimitReason },
   pool: lootPool,

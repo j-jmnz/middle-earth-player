@@ -53,6 +53,8 @@ describe("the Beacon's damage against its hit points (300059:A:2)", () => {
       staging: [{ code: BEACON, damage: 2 }, { code: QUEST }],
     });
     expect(dial(near, "beacon")?.warn?.level).toBe("near");
+    // Near is 3 hit points left or fewer once the damage due is counted: 4 left with nothing due is quiet.
+    expect(dial(table({ stage: STAGE_1, phase: "Quest", staging: [{ code: BEACON, damage: 1 }, { code: QUEST }] }), "beacon")?.warn).toBeUndefined();
     const lost = table({
       stage: STAGE_1,
       phase: "Quest",
@@ -186,7 +188,18 @@ describe("who controls the beacon, and the side quest's progress against X (3000
     expect(lines(two)).toContain("Reclaim the Beacon: 1 of 3 progress");
     expect(dial(two, "control")?.cardId).toBeUndefined();
   });
+
+  it("says Defend the Beacon cancels the loss only while it shows with progress, and never for control", () => {
+    expect(lines2(table({ stage: STAGE_2, phase: "Encounter", staging: [{ code: BEACON }, { code: QUEST, progress: 1 }] }))).not.toContain("unless");
+    const lost = (staging: Layout["staging"]) => dial(table({ stage: STAGE_1, phase: "Quest", staging }), "beacon")?.warn?.words ?? "";
+    const due = ["300034", "300036"];
+    expect(lost([{ code: BEACON, damage: 3 }, { code: QUEST }, ...due])).not.toContain("unless");
+    expect(lost([{ code: BEACON, damage: 3 }, { code: QUEST, progress: 1, upgraded: true }, ...due])).toContain("unless Defend the Beacon cancels it");
+    expect(lost([{ code: BEACON, damage: 3 }, { code: QUEST, progress: 0, upgraded: true }, ...due])).not.toContain("unless");
+  });
 });
+
+const lines2 = (made: Made): string => [dial(made, "control")?.foot, dial(made, "beacon")?.foot, ...(dial(made, "control")?.lists?.flatMap((list) => list.lines) ?? [])].join(" ");
 
 describe("stage 2B's time counters (300089:B:1, 300089:B:2)", () => {
   it("is a Time dial with the counters left, and says the damage the Beacon takes each round", () => {

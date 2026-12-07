@@ -86,7 +86,9 @@ export type EngineStep =
   // A card discarded at random from a hand whose effect says so (`announce` on DiscardRandomFromHand: Biting Insects, 17024:A:1), so the banner names it. Only that effect pushes it: no other step log changes.
   | { kind: "discardedRandom"; seat: number; cardId: string; cause: Cause }
   // The top cards of a player's deck were discarded by a record that names it (`announce` on DiscardFromDeck: the end-of-round discard of Under the Ash Mountains, 22106:B:2): how many cards left the deck (never 0). Only that record pushes it: no other step log changes.
-  | { kind: "deckDiscard"; seat: number; count: number; cause: Cause };
+  | { kind: "deckDiscard"; seat: number; count: number; cause: Cause }
+  // A double-sided card turned over by a rule of its own (Reclaim the Beacon at X progress, 300070:A:2), not by a card effect that names it: the card, which keeps its place and shows its other side.
+  | { kind: "flipsOver"; cardId: string; cause: Cause };
 
 export type Payment = { heroId: string; amount: number };
 

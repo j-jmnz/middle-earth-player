@@ -5,6 +5,7 @@ import { erelasStageLines, lootRole as erelasLootRole } from "../readouts/eorl/e
 import { umbarDetail, underAlleywayRole } from "../readouts/haradrim/umbar.ts";
 import { capturedRole } from "../readouts/haradrim/captured.ts";
 import { guardedRole } from "../readouts/haradrim/staged.ts";
+import { STAGE_2 } from "../../rules/families/eorl/beacon.ts";
 import { stageSeat, viewOf } from "../../rules/families/breaking/areas.ts";
 import { isLostIsland } from "../../rules/families/uncharted/pick.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
@@ -95,9 +96,8 @@ export function hostedRole(printed: { type: string; typeName: string }): string 
 }
 
 // The resource tokens on a time stage and on a Guardian of The Three Trials are their time counters (rm.time-x), so the sheet says "3 time counters".
-// Hold the Hilltop (The Battle for the Beacon, 300089) is a Time 3 stage as well.
-const HILLTOP = "300089";
-const timeUnit = (code: string): string | undefined => (FORDS_STAGES.includes(code) || GUARDIANS.includes(code) || isTimeLocation(code) || code === HILLTOP ? "time counter" : undefined);
+// Hold the Hilltop (The Battle for the Beacon) is a Time 3 stage as well.
+const timeUnit = (code: string): string | undefined => (FORDS_STAGES.includes(code) || GUARDIANS.includes(code) || isTimeLocation(code) || code === STAGE_2 ? "time counter" : undefined);
 
 /**
  * What lies on the card now, one phrase a counter: its damage, progress and resource tokens, and whether it is exhausted or committed to the

@@ -5,19 +5,11 @@ import type { Effect } from "../../../catalog/boundary.ts";
 import type { ScenarioState } from "../../../rules/engine/reduce.ts";
 import { BEACON_QUEST } from "../../../rules/families/eorl/beacon.ts";
 
+import { stageOf } from "./beacon.ts";
 import { cancelCaution, cancelRow } from "./beacon-words.ts";
 import type { FireRow } from "../../choice/aflame-sheets.ts";
 
 const RESPONSE = "300070:response:1";
-const HILLTOP = "300089";
-const LAST_PUSH = "300090";
-
-/** The stage the loss of the hold would be read on: "2" and "3" lose, "1" does not. */
-const stageOf = (game: ScenarioState): "1" | "2" | "3" | null => {
-  const stage = game.questStage ? game.cards[game.questStage] : undefined;
-  if (stage?.face !== "B") return null;
-  return stage.code === HILLTOP ? "2" : stage.code === LAST_PUSH ? "3" : "1";
-};
 
 const questOf = (game: ScenarioState) => Object.values(game.cards).find((card) => card.code === BEACON_QUEST && card.face === "B" && card.zone !== "discard");
 
@@ -29,9 +21,10 @@ function lastProgressCaution(game: ScenarioState, amount: number): string | null
 
 /** The row of the number `id` in the amount the Response asks: the progress it leaves, and the caution when it is the last. Null for another source. */
 export function cancelAmountRow(game: ScenarioState, id: string, sourceId: string | null | undefined): FireRow | null {
+  if (sourceId == null || game.cards[sourceId]?.code !== BEACON_QUEST) return null;
   const amount = Number(id);
   const quest = questOf(game);
-  if (sourceId == null || game.cards[sourceId]?.code !== BEACON_QUEST || !quest || !Number.isInteger(amount)) return null;
+  if (!quest || !Number.isInteger(amount)) return null;
   const caution = lastProgressCaution(game, amount);
   return { label: cancelRow(amount, Math.max(0, quest.progress - amount)), mark: { icon: "damage", value: amount, danger: caution != null }, ...(caution ? { caution } : {}) };
 }

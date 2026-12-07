@@ -42,8 +42,9 @@ export function beaconNearWords(damage: number, hitPoints: number, incoming: num
   return `Erelas Beacon has ${plural(left, "hit point", "hit points")} left.${coming}`;
 }
 
-export function beaconLostWords(damage: number, hitPoints: number, incoming: number): string {
-  return `${incoming} damage due this round reaches the ${hitPoints - damage} hit points Erelas Beacon has left: the players lose unless ${DEFEND} cancels it.`;
+/** The warning when the damage due reaches the hit points left; `cancellable` is true while Defend the Beacon shows with progress it could remove. */
+export function beaconLostWords(damage: number, hitPoints: number, incoming: number, cancellable: boolean): string {
+  return `${incoming} damage due this round reaches the ${hitPoints - damage} hit points Erelas Beacon has left: the players lose${cancellable ? ` unless ${DEFEND} cancels it` : ""}.`;
 }
 
 /** The caption and the number on the disc of the Control dial: "Foes" or "Ours", and the side quest's progress against X. */
@@ -55,7 +56,7 @@ export const controlLimitWords = (limit: number, players: boolean): string => (p
 /** What who holds the beacon means on this stage (300088:B:2, 300089:B:4, 300090:B:4), or null where no stage line reads it. Stage 2B loses at once, stage 3B at the end of the round. */
 export function controlMeaning(stage: "1" | "2" | "3" | null, players: boolean): string | null {
   if (stage === "1") return players ? "Battle for the Hill can be defeated." : `Battle for the Hill cannot be defeated until ${DEFEND} shows.`;
-  if (stage === "2") return players ? `Hold the Hilltop: if ${RECLAIM} shows, the players lose at once.` : `Hold the Hilltop: the players lose at once, unless ${DEFEND} cancels it.`;
+  if (stage === "2") return players ? `Hold the Hilltop: if ${RECLAIM} shows, the players lose at once.` : `Hold the Hilltop: the players lose at once.`;
   if (stage === "3") return players ? "The Last Push: the players win at the end of the round, with Defend the Beacon showing." : `The Last Push: the players lose at the end of the round.`;
   return null;
 }
@@ -94,10 +95,6 @@ export function cancelCaution(stage: "1" | "2" | "3" | null): string | null {
   if (stage === "3") return `Tap again: ${DEFEND} flips back to ${RECLAIM} and the players lose at the end of the round, unless they take the beacon back`;
   return null;
 }
-
-/** The row and the warning of a "Deal N damage to Erelas Beacon" branch that takes the Beacon to `after` of `hitPoints`. */
-export const damageRow = (amount: number, after: number, hitPoints: number): string => `Deal ${amount} damage to Erelas Beacon (${Math.min(after, hitPoints)} of ${hitPoints} damage)`;
-export const damageCaution = (cancels: boolean): string => `Tap again: the damage reaches the last hit point of Erelas Beacon and the players lose the game${cancels ? `, unless ${DEFEND} cancels it` : ""}`;
 
 /** The clause on the row that keeps stage 1B as the current quest while Reclaim the Beacon shows. */
 export const KEEP_HELD = "cannot be defeated while the Dunlendings control the beacon";
