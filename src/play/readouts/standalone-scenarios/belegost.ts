@@ -3,13 +3,13 @@
 // The pieces The Ruins of Belegost's cards hold on the table, as top-bar dials: the resources on Stalking the Ruins against the 3 that bring Naurlhûg (the number is read from the card's own record; it warms when the next quest phase brings him, and once he is in play the
 // dial says his X) and the resources on stage 2D against the 3 it asks for (a goal dial: more is the way on). The Loot objective that lies facedown under Stalking the Ruins is drawn as the peek under any staging card. The engine decided every number (the tokens, the
 // records' own limits); nothing here changes one. A tap on a dial shows its card. Empty in any other scenario. Pure, so a test reads it.
-import type { Condition } from "../../../catalog/boundary.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import { effectsOf } from "../../../rules/windows/listen.ts";
 
 import { stageResourcesLimitWords, stageResourcesWords, stalkingLimitWords, stalkingNearWords, stalkingWords } from "./belegost-words.ts";
 import { cardsOf, type TableDial } from "../dials.ts";
+import { recordCondition } from "../kit/condition-search.ts";
 
 const SCENARIO = "the-ruins-of-belegost";
 const STALKING = "50608";
@@ -25,14 +25,7 @@ function stalkingLimit(ctx: ReduceContext): number | null {
 
 /** The number of resources a stage's constant restriction asks for ("at least 3 resources here"), read from its `less` condition on the stage's own resources; null when it has none. */
 function stageLimit(ctx: ReduceContext, code: string): number | null {
-  const found = (condition: Condition | undefined): number | null => {
-    if (condition == null) return null;
-    if (condition.kind === "less" && typeof condition.left === "object" && condition.left.stat === "resources" && condition.left.of === "self" && typeof condition.right === "number") return condition.right;
-    if (condition.kind === "any" || condition.kind === "all") for (const inner of condition.conditions) { const number = found(inner); if (number != null) return number; }
-    return null;
-  };
-  for (const effect of effectsOf(ctx, code)) { const number = found(effect.condition); if (number != null) return number; }
-  return null;
+  return recordCondition(ctx, code, (condition) => (condition.kind === "less" && typeof condition.left === "object" && condition.left.stat === "resources" && condition.left.of === "self" && typeof condition.right === "number" ? condition.right : null));
 }
 
 /** The dials The Ruins of Belegost's cards hold now: none in any other scenario. */

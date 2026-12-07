@@ -41,6 +41,7 @@ function reason(step: Obj, steps: readonly Obj[]): string | null {
       if (inner.some((one) => one.verb === "DiscardRandomFromHand")) return "some player's hand holds fewer cards than they must discard";
       if (inner.some((one) => one.verb === "Pick") && inner.some((one) => one.verb === "Exhaust")) return "some player has no card to choose and exhaust";
       if (inner.some((one) => one.verb === "SpendResources")) return "some player's heroes hold fewer resources than they must spend (read by the investigation family)";
+      if (inner.some((one) => one.verb === "Pick") && inner.some((one) => one.verb === "AddToLootPile")) return "some player has no card to choose, or every player's deck is empty (read by the eorl family)";
       if (inner.some((one) => one.verb === "MoveDamage")) return "Durin's Bane holds less damage than there are players (read by the flame family)";
       return null;
     }

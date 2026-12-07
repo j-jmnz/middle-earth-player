@@ -12,8 +12,12 @@ import { copyInVictory } from "../../families/sidequests/pick.ts";
 import { headingIs } from "../../families/sea/heading.ts";
 import { corsairHolds } from "../../families/sea/corsair.ts";
 import { stormcallerHolds } from "../../families/stormcaller/values.ts";
-import { livingSeats } from "../../core/state.ts";
+import type { Condition } from "../../../catalog/boundary.ts";
+import { livingSeats, type ScenarioState } from "../../core/state.ts";
 import { conditionCard, type ConditionHandlers } from "../condition-scope.ts";
+
+/** The resource tokens a `tokens` condition asks for: its `min`, for each living seat when `perPlayer`, and `plus` more. */
+export const tokensNeeded = (state: ScenarioState, condition: Extract<Condition, { kind: "tokens" }>): number => condition.min * (condition.perPlayer ? livingSeats(state).length : 1) + (condition.plus ?? 0);
 
 export const scenarioHandlers = {
   // The objectives and prisoner families (families/objectives.ts, families/prisoner.ts).
@@ -27,7 +31,7 @@ export const scenarioHandlers = {
   faceUp: (state, condition, scope) => faceUp(state, scope.sourceId, condition.side),
   flag: (state, condition, scope) => flagHeld(state, condition, scope.sourceId, scope.actor),
   copyInVictory: (state, condition, scope, ctx) => copyInVictory(state, conditionCard(state, condition.card, scope), ctx) === (condition.is !== false),
-  tokens: (state, condition) => tokensOn(state, condition.code) >= condition.min * (condition.perPlayer ? livingSeats(state).length : 1) + (condition.plus ?? 0),
+  tokens: (state, condition) => tokensOn(state, condition.code) >= tokensNeeded(state, condition),
   heading: (state, condition) => headingIs(state, condition.is),
   stormcaller: (state, condition) => stormcallerHolds(state, condition),
   // The burden deck and Campaign Mode (families/burden.ts).

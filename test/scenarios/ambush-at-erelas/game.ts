@@ -4,9 +4,7 @@ import type { PlayerIntent, ReduceContext, ScenarioState } from "../../../src/ru
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
 import { fillerLoadout, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
-import { characters, legalAttackEnemies } from "../../../src/rules/combat/combat.ts";
-import { legalIntents, legalTargets } from "../../../src/rules/engine/reduce.ts";
-import { chooseFirstOrLast, commitAllBut, declineAttack, engageUpTo, policyIntent, travelFewestQuestPoints, undefendedLeastDamaged, type Policy, type Rule } from "../../harness/policy-kit.ts";
+import { attackEach, chooseFirstOrLast, commitAllBut, declineAttack, engageUpTo, policyIntent, travelFewestQuestPoints, undefendedLeastDamaged, type Policy, type Rule } from "../../harness/policy-kit.ts";
 
 const cycle = loadCampaign("oaths-of-the-rohirrim");
 const erelas = loadAnyScenario("ambush-at-erelas");
@@ -38,19 +36,8 @@ export const DEFAULT_POLICY: ErelasPolicy = { choose: "first", keepHome: 2 };
 const RINGLEADER = "300047";
 
 // The player attack window: each ready hero attacks a different enemy, the Brigand Ringleader first (it takes 5 damage a round at most, so one attacker is all it needs), then the enemy with the fewest hit points left.
-const attackSpread: Rule = (state, ctx) => {
-  if (state.window?.kind !== "playerAttack" || !legalIntents(state, ctx).some((intent) => intent.type === "DeclareAttackers")) return null;
-  const seat = state.activeSeat;
-  const left = (id: string) => (ctx.cards.get(state.cards[id]?.code ?? "")?.health ?? 0) - (state.cards[id]?.damage ?? 0);
-  for (const id of characters(state, seat, ctx.cards)) {
-    if (legalTargets(state, { type: "DeclareAttackers", cardId: id }, ctx).length === 0) continue;
-    const enemies = legalAttackEnemies(state, seat, id, ctx.cards).filter((enemyId) => !state.declaredAttacks.includes(`${seat}:${enemyId}`));
-    const rank = (enemyId: string) => (state.cards[enemyId]?.code === RINGLEADER ? -1000 : left(enemyId));
-    const enemy = [...enemies].sort((a, b) => rank(a) - rank(b))[0];
-    if (enemy) return { type: "DeclareAttackers", enemyId: enemy, attackerIds: [id] };
-  }
-  return null;
-};
+const left = (state: ScenarioState, ctx: ReduceContext, id: string) => (ctx.cards.get(state.cards[id]?.code ?? "")?.health ?? 0) - (state.cards[id]?.damage ?? 0);
+const attackSpread: Rule = attackEach({ once: true, rank: (state, id, ctx) => (state.cards[id]?.code === RINGLEADER ? -1000 : left(state, ctx, id)) });
 
 const rules = (policy: ErelasPolicy): Policy => [chooseFirstOrLast(policy.choose), commitAllBut(policy.keepHome), travelFewestQuestPoints(), engageUpTo(10), attackSpread, declineAttack(), undefendedLeastDamaged()];
 

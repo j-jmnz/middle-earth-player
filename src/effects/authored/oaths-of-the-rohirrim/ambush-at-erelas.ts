@@ -188,7 +188,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
   },
   { id: "300053:shadow:1", cardCode: "300053", lines: ["300053:A:2"], timing: "shadow", instructions: [{ verb: "RaiseThreat", amount: { loot: { of: "attacker", measure: "count" } }, who: "actor" }] },
 
-  // 300054 Erelas Marshes. Travel: the encounter discard pile is shuffled into the deck, cards are discarded until an enemy is, and it is put into play engaged with the first player. Shadow: the attacker gets +X Attack, X the different spheres in its pile.
+  // 300054 Crossroads. Travel: the encounter discard pile is shuffled into the deck, cards are discarded until an enemy is, and it is put into play engaged with the first player. Shadow: the attacker gets +X Attack, X the different spheres in its pile.
   {
     id: "300054:travel:1",
     cardCode: "300054",

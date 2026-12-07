@@ -185,9 +185,9 @@ export function cardsUnder(state: ScenarioState, locationId: string): string[] {
 
 // The cards stacked under a host (`stackedAt` set), the first placed first, those `keep` accepts: a threat dial's cards, a quest card's, an enemy's loot pile.
 export const stackedUnder = (state: ScenarioState, host: string, keep: (card: CardInstance) => boolean = () => true): string[] => cardsUnder(state, host).filter((id) => state.cards[id]?.stackedAt != null && keep(state.cards[id] as CardInstance)).sort((left, right) => (state.cards[left]?.stackedAt ?? 0) - (state.cards[right]?.stackedAt ?? 0));
-// The card goes under the host, after the cards the host holds, with `patch` (owner, face, loot) applied.
+// The card goes under the host, after the cards the host holds, with `patch` (owner, face, loot) applied. A loot pile loses cards from anywhere in it, so its next place is one past the highest held (the count would repeat a place); every other stack keeps the count.
 export const stackUnder = (state: ScenarioState, id: string, host: string, patch: Partial<CardInstance>): ScenarioState =>
-  updateCard(moveCard(state, id, { zone: "under", locationId: host }), id, { ...patch, stackedAt: cardsUnder(state, host).length });
+  updateCard(moveCard(state, id, { zone: "under", locationId: host }), id, { ...patch, stackedAt: patch.loot === true ? Math.max(-1, ...stackedUnder(state, host).map((held) => state.cards[held]?.stackedAt ?? -1)) + 1 : cardsUnder(state, host).length });
 
 // The attachments on a card with the loot guarding it, for the readers of this file's zones (attached.ts).
 export { attachmentsOn } from "./attached.ts";

@@ -6,13 +6,14 @@ import { livingSeats } from "../../core/state.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { pickCandidates } from "../../interpret/pick.ts";
+import { effectsOf } from "../../windows/listen.ts";
 
 type Pick = Extract<Instruction, { verb: "Pick" }>;
 
 /** The Pick of the location's Travel record that the instruction of a cost uses. */
 function travelPick(state: ScenarioState, locationId: string, ctx: ReduceContext): Pick | undefined {
   const code = state.cards[locationId]?.code;
-  const lines = ctx.effects.filter((effect) => effect.cardCode === code && effect.timing === "travel").flatMap((effect) => effect.instructions);
+  const lines = effectsOf(ctx, code ?? "").filter((effect) => effect.timing === "travel").flatMap((effect) => effect.instructions);
   for (const line of lines) {
     if (line.verb === "Pick") return line;
     if (line.verb === "ForEachPlayer") {

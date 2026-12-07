@@ -10,6 +10,7 @@ import { pushEffectFrame } from "../../interpret/effect-frames.ts";
 import { pickCandidates } from "../../interpret/pick.ts";
 import { resolveAmount } from "../../interpret/amounts.ts";
 import { moveCard } from "../../core/zones.ts";
+import { topFrame } from "../../windows/windows.ts";
 import { intoPile } from "./loot.ts";
 import { lootPile } from "./looter.ts";
 
@@ -143,18 +144,41 @@ describe("MoveLoot (alep.loot-piles)", () => {
   });
 });
 
+describe("the order of a pile (alep.loot-piles)", () => {
+  it("gives a card added after another left the pile a place of its own, after the cards held", () => {
+    const made = table({ engaged: [{ code: SWORDSMAN, seat: 0 }], deckOf: ["300013", "300014", "300017", "300005"] });
+    const enemy = idOf(made.state, SWORDSMAN);
+    const three = frame(made, [{ verb: "AddToLootPile", from: "deckTop", amount: 3 }], { source: enemy, seat: 0 });
+    const [first, , last] = lootPile(three, enemy);
+    const gone = frame({ ...made, state: three }, [{ verb: "MoveLoot", to: "discard", which: "picked" }], { source: enemy, picked: [first ?? ""] });
+    const more = frame({ ...made, state: gone }, [{ verb: "AddToLootPile", from: "deckTop" }], { source: enemy, seat: 0 });
+    const places = lootPile(more, enemy).map((id) => more.cards[id]?.stackedAt);
+    expect(new Set(places).size).toBe(places.length);
+    expect(lootPile(more, enemy)).toHaveLength(3);
+    expect(lootPile(more, enemy).at(-1)).not.toBe(last);
+    expect(lootPile(more, enemy).slice(0, 2)).toEqual(lootPile(gone, enemy));
+  });
+});
+
 describe("PlayFromLoot (alep.loot-piles)", () => {
-  function piledEvent(code: string) {
+  // The card lies in Plundered Goods' pile, owned by `owner` (the seat that put it there).
+  function piledCard(code: string, owner = 0) {
     const made = table({ staging: [{ code: GOODS }], hand: [code], heroResources: 3 });
     const goods = idOf(made.state, GOODS);
     const card = idOf(made.state, code);
-    const state = intoPile(made.state, card, goods, made.ctx, []);
+    const piled = intoPile(made.state, card, goods, made.ctx, []);
+    const state = { ...piled, cards: { ...piled.cards, [card]: { ...piled.cards[card]!, owner } } };
     return { made: { ...made, state }, goods, card, state };
   }
 
+  function asking(code: string, owner = 0) {
+    const { made, goods, card, state } = piledCard(code, owner);
+    const asked = frame({ ...made, state }, [{ verb: "PlayFromLoot" }], { source: goods, picked: [card], seat: 1 - owner });
+    return { made, card, asked };
+  }
+
   it("lets the owner discard the card", () => {
-    const { made, goods, card, state } = piledEvent("300018");
-    const asked = frame({ ...made, state }, [{ verb: "PlayFromLoot" }], { source: goods, picked: [card], seat: 1 });
+    const { made, card, asked } = asking("300018");
     expect(asked.window?.kind).toBe("choose");
     expect(asked.window && "seat" in asked.window ? asked.window.seat : -1).toBe(0);
     const done = send(opened({ ...made, state: asked }), { type: "Choose", optionId: "discard" }, made.ctx).state;
@@ -162,21 +186,30 @@ describe("PlayFromLoot (alep.loot-piles)", () => {
     expect(done.cards[card]?.loot).toBeUndefined();
   });
 
-  it("lets the owner play the card for no cost: an event resolves and the card is no pile card any more", () => {
-    const { made, goods, card, state } = piledEvent("300018");
-    const asked = frame({ ...made, state }, [{ verb: "PlayFromLoot" }], { source: goods, picked: [card], seat: 1 });
-    const chosen = send(opened({ ...made, state: asked }), { type: "Choose", optionId: "play" }, made.ctx);
-    // The owner now answers the free play, or the card was played at once: in either case it is not a loot card.
-    expect(chosen.state.cards[card]?.loot).toBeUndefined();
-    expect(chosen.state.cards[card]?.zone).not.toBe("under");
+  it("lets the owner play the card for no cost: it is in play under its owner, whichever seat that is", () => {
+    for (const owner of [0, 1]) {
+      const { made, card, asked } = asking("300013", owner);
+      expect(asked.window && "seat" in asked.window ? asked.window.seat : -1).toBe(owner);
+      let state = send(opened({ ...made, state: asked }), { type: "Choose", optionId: "play" }, made.ctx).state;
+      // One legal card to play is taken at once; if the window still asks, the owner picks it.
+      if (state.window?.kind === "choose") state = send(opened({ ...made, state }), { type: "Choose", optionId: card }, made.ctx).state;
+      expect(state.cards[card]).toMatchObject({ zone: "play", controller: owner });
+      expect(state.cards[card]?.loot).toBeUndefined();
+    }
   });
 
   it("leaves a card that cannot be played in the discard pile", () => {
-    const { made, goods, card, state } = piledEvent("300006");
-    const asked = frame({ ...made, state }, [{ verb: "PlayFromLoot" }], { source: goods, picked: [card], seat: 1 });
+    const { made, card, asked } = asking("300006");
     const chosen = send(opened({ ...made, state: asked }), { type: "Choose", optionId: "play" }, made.ctx).state;
-    expect(["discard", "hand", "play"]).toContain(chosen.cards[card]?.zone);
-    expect(chosen.cards[card]?.zone === "hand").toBe(false);
+    expect(chosen.cards[card]?.zone).toBe("discard");
+    expect(chosen.cards[card]?.loot).toBeUndefined();
+  });
+
+  it("asks under the effect that asked, with the picked card remembered for the branch words", () => {
+    const { asked, card } = asking("300013");
+    const data = topFrame(asked)?.data;
+    expect(data?.kind === "effect" ? data.effectId : "").toBe("t:1");
+    expect(data?.kind === "effect" ? data.picked : []).toContain(card);
   });
 });
 

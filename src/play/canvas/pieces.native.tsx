@@ -25,6 +25,8 @@ import { fit } from "./wrap.ts";
 // shorter side (`cardCorner`, user request, 2026-10-29); `RADIUS` is left for the shapes that are not cards (a drop zone's outline).
 export const RADIUS = 6;
 export const BADGE_H = 15;
+// The room the count pill ("×3") keeps at the right end of a band, in points at Medium.
+export const COUNT_ROOM = 22;
 // A card picture is drawn at sizes other than its copy's (a hand card at rest is smaller than the scrub's lifted copy; a card moving
 // grows and shrinks): linear filtering between mipmap levels, so it neither aliases when smaller nor blocks when larger.
 export const PICTURE_SAMPLING: SamplingOptions = { filter: FilterMode.Linear, mipmap: MipmapMode.Linear };
@@ -195,7 +197,7 @@ export function CardBody({
               ))}
             </Group>
           </Group>
-          {sphere ? <CanvasIcon name={sphere} x={x + w - 16 * s} y={y + h - 16 * s} size={12 * s} color={t[SPHERE_TINT[sphere] ?? "faint"]} /> : null}
+          {sphere ? <CanvasIcon name={sphere} x={x + w - 16 * s - (slot.loot === true && slot.stack != null ? COUNT_ROOM * s : 0)} y={y + h - 16 * s} size={12 * s} color={t[SPHERE_TINT[sphere] ?? "faint"]} /> : null}
         </Group>
       )}
     </Group>
@@ -217,10 +219,10 @@ export function SuccessMedallion({ slot, fonts, t, s }: { slot: CardSlot; fonts:
 }
 
 // A small night pill with a count, whole on the card at its foot's right end (the stack mark's pill): never half on the card and half on the felt.
-function CountPill({ slot, text, fonts, t, s }: { slot: CardSlot; text: string; fonts: Fonts; t: TableTokens; s: number }) {
+function CountPill({ slot, text, right, fonts, t, s }: { slot: CardSlot; text: string; right?: number; fonts: Fonts; t: TableTokens; s: number }) {
   const width = fonts.small.getTextWidth(text) + 6 * s;
   const height = 10 * s;
-  const x = slot.x + slot.w - width - 3 * s;
+  const x = slot.x + slot.w - width - 3 * s - (right ?? 0);
   const y = slot.y + slot.h - height;
   return (
     <Group>
@@ -235,6 +237,11 @@ export function StackMark({ slot, fonts, t, s }: { slot: CardSlot; fonts: Fonts;
   return <CountPill slot={slot} text={`×${slot.stack ?? 0}`} fonts={fonts} t={t} s={s} />;
 }
 
+/** The owner of a card in a loot pile ("P2", two-handed): a small night pill on the band, `right` from the card's right end, left of the sphere glyph and the count (the band is one peek tall, too short for the seat chip of a held strip). */
+export function BandChip({ slot, text, right, fonts, t, s }: { slot: CardSlot; text: string; right: number; fonts: Fonts; t: TableTokens; s: number }) {
+  return <CountPill slot={slot} text={text} right={right} fonts={fonts} t={t} s={s} />;
+}
+
 // The name on an attachment's visible band is the names face at this share of its size, so it fits the band's 10 pt.
 const BAND_NAME = 0.68;
 
@@ -242,13 +249,14 @@ const BAND_NAME = 0.68;
  * The short name of an attachment on the band that shows below its host (an objective a hero holds, one that hangs on an enemy): night under bone text at the left, clipped before the count pill at the right end.
  * A held character's strip (`slot.strip`, a hero, an ally or Abaan an encounter card holds) is taller and reads the name at the full names size, on the strip's upper line, over the owner chip's row (the chip stands at its foot, mark-pieces SeatChipView).
  */
-export function BandName({ slot, name, fonts, t, s }: { slot: CardSlot; name: string; fonts: Fonts; t: TableTokens; s: number }) {
+export function BandName({ slot, name, clear, fonts, t, s }: { slot: CardSlot; name: string; clear?: number; fonts: Fonts; t: TableTokens; s: number }) {
   const strip = slot.strip ?? 1;
   const band = PEEK * s * strip;
   const size = strip > 1 ? 1 : BAND_NAME;
   const x = slot.x;
   const y = slot.y + slot.h - band;
-  const width = slot.w - (slot.stack != null ? 22 * s : 0);
+  // `clear`: what a loot card keeps free at its right end, for its sphere glyph and its owner chip.
+  const width = slot.w - (slot.stack != null ? COUNT_ROOM * s : 0) - (clear ?? 0);
   const text = fit(name, (width - 6 * s) / size, (line) => fonts.names.getTextWidth(line));
   // The strip's name stands in its upper part, over the owner chip's row; the one-peek band's at its foot.
   const base = strip > 1 ? 10.5 * s : band - 2 * s;
