@@ -237,6 +237,42 @@ export function legOf(from: number, to: number | null, scaled: number, fxScaled:
 /** Which card of the run waits for a tap now: its place in the run and how many wait in all, for the state `at`. */
 export type RevealWait = { at: number; index: number; count: number };
 
+/**
+ * A run that waits for taps, as the JavaScript thread keeps it (reveal-steps.ts): the state it belongs to, its stops (ms on the scaled
+ * clock), the next stop the clocks go to, where they are now, whether they stand still at a stop, and the number of the leg that runs, so
+ * the end of a leg that a touch already ended is not taken twice.
+ */
+export type StepRun = { at: number; stops: readonly number[]; next: number; now: number; paused: boolean; leg: number; scaled: number; fxScaled: number };
+
+/** A run for the state `at`, before its first leg. */
+export function startRun(at: number, stops: readonly number[], scaled: number, fxScaled: number): StepRun {
+  return { at, stops, next: 0, now: 0, paused: true, leg: 0, scaled, fxScaled };
+}
+
+/** The run's next leg: to the next stop, or after the last one to the clocks' ends. */
+export function nextLeg(run: StepRun): { run: StepRun; leg: Leg } {
+  return { run: { ...run, paused: false, leg: run.leg + 1 }, leg: legOf(run.now, run.stops[run.next] ?? null, run.scaled, run.fxScaled) };
+}
+
+/**
+ * The clocks reached the end of leg `leg`: at a stop the run waits there for a tap (`wait`), after the last stop it has ended (`run`
+ * null). The end of a leg that is not the one running changes nothing (`stale`).
+ */
+export function arriveAt(run: StepRun, leg: number): { run: StepRun | null; wait: RevealWait | null; stale: boolean } {
+  if (leg !== run.leg || run.paused) return { run, wait: null, stale: true };
+  if (run.next >= run.stops.length) return { run: null, wait: null, stale: false };
+  const index = run.next;
+  return { run: { ...run, now: run.stops[index] ?? run.now, paused: true, next: index + 1 }, wait: { at: run.at, index, count: run.stops.length }, stale: false };
+}
+
+/** A touch while a leg runs: the clocks jump to its end (`leg`), and the run takes that end as reached. */
+export function jumpLeg(run: StepRun): { run: StepRun | null; wait: RevealWait | null; leg: Leg } {
+  const leg = legOf(run.now, run.stops[run.next] ?? null, run.scaled, run.fxScaled);
+  const jumped = { ...run, leg: run.leg + 1 };
+  const reached = arriveAt(jumped, jumped.leg);
+  return { run: reached.run, wait: reached.wait, leg };
+}
+
 /** Whether the table waits for the revealed cards to have their turns (motion/reveal-hold.ts): an intent revealed some, the canvas moves, and there is a canvas. */
 export function revealHolds(revealing: boolean, scale: number, readerTable: boolean): boolean {
   return revealing && scale > 0 && !readerTable;

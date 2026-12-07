@@ -45,7 +45,7 @@ import { tableSettings } from "../../ui/table-settings.ts";
 import { TokenFx } from "../motion/token-fx.native.tsx";
 import { showPlace } from "../motion/reveal.ts";
 import { CAPTION_H, Visiting } from "../motion/reveal-visit.native.tsx";
-import { CONTINUE_H, RevealContinue } from "../motion/reveal-continue.tsx";
+import { RevealContinue } from "../motion/reveal-continue.tsx";
 import { revealCaption, revealLines } from "../store/reveal-words.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { useSpotlight } from "../spotlight/use-spotlight.ts";
@@ -173,16 +173,20 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   const piece = (slot: CardSlot) => <TablePiece key={`${slot.kind}:${slot.id}`} {...pieceProps(slot, ctx)} />;
   // Each revealed card's line, under the place it is shown at: which card of the tap's reveals it is and what it did (store/reveal-words.ts).
   const shownAt = showPlace(layout);
-  // The line stays clear of the hand, which the player may need while the cards have their turns; a run that waits for taps keeps room
-  // under it for its Continue (motion/reveal-continue.tsx).
-  const taps = moves.visits.some((visit) => visit.pace.tap);
-  const under = taps ? CAPTION_H + 8 + CONTINUE_H + 4 : CAPTION_H + 4;
-  const captionAt = { x: shownAt.x, y: Math.min(shownAt.y + shownAt.h / 2 + 10 * s, layout.zones.hand.y - under * s) };
+  // The line stays clear of the hand, which the player may need while the cards have their turns.
+  const captionAt = { x: shownAt.x, y: Math.min(shownAt.y + shownAt.h / 2 + 10 * s, layout.zones.hand.y - (CAPTION_H + 4) * s) };
   const captions = useMemo(() => {
     const card = (cardId: string) => nameOf(game.cards[cardId]?.code ?? "");
     const fits = (text: string) => fonts.label.getTextWidth(text) <= layout.width * 0.9 - 24 * s;
     return moves.visits.map((visit) => revealCaption(visit.index, visit.count, revealLines(visit.reveal, card), fits));
   }, [moves, game, nameOf, fonts, layout.width, s]);
+  // A card that waits for a tap has its Continue beside it, 12 pt right of its edge as drawn large, level with its foot (motion/reveal-continue.tsx),
+  // and is read with its name and its line.
+  const waitingVisit = step.waiting ? moves.visits[step.waiting.index] : undefined;
+  const drawn = waitingVisit ? { w: waitingVisit.slot.w * waitingVisit.show.scale, h: waitingVisit.slot.h * waitingVisit.show.scale } : { w: 0, h: 0 };
+  // Its foot stays 6 pt above the line, which a large UI scale lifts over the card's foot.
+  const continueAt = { x: shownAt.x + drawn.w / 2 + 12 * s, foot: Math.min(shownAt.y + drawn.h / 2, captionAt.y - 6 * s) };
+  const waitingLine = waitingVisit ? [nameOf(game.cards[waitingVisit.reveal.cardId]?.code ?? ""), captions[waitingVisit.index] ?? ""].filter(Boolean).join(". ") : "";
   const attackerSlot = layout.attacker ? (layout.slots.find((slot) => slot.id === layout.attacker && slot.kind === "card") ?? null) : null;
   const emptyWords: [Rect, string, number?][] = [
     ...(views.staging.entries.length === 0 ? [[layout.zones.staging, stagingWord(game, seat)] as [Rect, string]] : []),
@@ -237,7 +241,7 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
           ) : null}
         </Canvas>
       </GestureDetector>
-      {step.waiting ? <RevealContinue wait={step.waiting} x={captionAt.x} top={captionAt.y + (CAPTION_H + 8) * s} onPress={step.next} /> : null}
+      {step.waiting ? <RevealContinue wait={step.waiting} line={waitingLine} x={continueAt.x} foot={continueAt.foot} onPress={step.next} /> : null}
     </>
   );
 }

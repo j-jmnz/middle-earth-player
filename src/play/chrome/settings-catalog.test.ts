@@ -60,8 +60,9 @@ describe("the categories", () => {
     expect(categorySummary("sound", DEFAULT_SETTINGS, PHONE)).toBe("Effects 80% · Music 50%");
     expect(categorySummary("sound", { ...DEFAULT_SETTINGS, music: false }, { ...PHONE, sounds: false })).toBe("Music off");
     expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).toBe("Ringwraith · Medium text · Carved titles");
-    expect(categorySummary("motion", DEFAULT_SETTINGS, PHONE)).toBe("Normal speed · Normal reveals · Replays on · Vibration on");
-    expect(categorySummary("motion", DEFAULT_SETTINGS, COMPUTER)).toBe("Normal speed · Normal reveals · Replays on");
+    expect(categorySummary("motion", DEFAULT_SETTINGS, PHONE)).toBe("Normal speed · Replays on · Vibration on");
+    expect(categorySummary("motion", DEFAULT_SETTINGS, COMPUTER)).toBe("Normal speed · Replays on");
+    expect(categorySummary("motion", { ...DEFAULT_SETTINGS, animationSpeed: "quick", revealSpeed: "slow", revealWait: "tap" }, COMPUTER)).toBe("Quick speed · Slow reveals · Reveals wait · Replays on");
     expect(categorySummary("performance", { ...DEFAULT_SETTINGS, fogDrift: false }, PHONE)).toBe("High quality · Fog off");
     expect(categorySummary("playing", DEFAULT_SETTINGS, PHONE)).toBe("Hints on · Pauses off · Keyword help off");
   });

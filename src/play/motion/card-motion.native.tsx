@@ -26,6 +26,7 @@ import { UpdateLog } from "./update-log.ts";
 import { motionsBetween, slotRotation, still, turnedFrom, type Ghost, type Motion } from "./motion.ts";
 import { revealPace, revealPlan, visitsEnd, visitStops, type RevealPace, type RevealWait, type Visit } from "./reveal.ts";
 import { useRevealSteps } from "./reveal-steps.ts";
+import { setRevealNext } from "./reveal-wait-store.ts";
 import type { TableStore } from "../store/store.ts";
 import { fxPlan, fxSpan, type Fx } from "./token-fx.ts";
 import { tokenDeltas } from "./token-deltas.ts";
@@ -117,19 +118,22 @@ function playCue(cues: readonly SoundCue[], index: number): void {
 
 /**
  * Calls `onCue(i)` on the JavaScript thread as a clock running 0 to 1 over `span` ms passes `times[i]` (ms, scaled): only for a frame that
- * moves forward and stops short of the end, so a clock set to 0, jumped to its end by a touch or a skip, or never started plays none.
+ * moves forward and stops short of the end, so a clock set to 0, jumped to its end by a touch or a skip, or never started plays none. A
+ * frame at `jumped`, where a touch set a run that waits for taps (reveal-steps.ts), is a jump too.
  */
-function useClockCues(progress: SharedValue<number>, span: number, times: readonly number[], onCue: (index: number) => void): void {
+function useClockCues(progress: SharedValue<number>, span: number, times: readonly number[], onCue: (index: number) => void, jumped: SharedValue<number>): void {
   useAnimatedReaction(
-    () => progress.get() * span,
-    (now, was) => {
-      if (span === 0 || was == null || now <= was || now >= span) return;
+    () => progress.get(),
+    (value, was) => {
+      if (span === 0 || was == null || value <= was || value >= 1 || value === jumped.get()) return;
+      const now = value * span;
+      const before = was * span;
       for (let i = 0; i < times.length; i += 1) {
         const at = times[i] ?? 0;
-        if (was <= at && now > at) scheduleOnRN(onCue, i);
+        if (before <= at && now > at) scheduleOnRN(onCue, i);
       }
     },
-    [times, span, onCue],
+    [times, span, onCue, jumped],
   );
 }
 
@@ -272,9 +276,9 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   const landing = landAt(moves.motions);
   // Each sound of the state is loaded as the state is drawn, ahead of the moment its clock passes it (sound.ts, primeSounds).
   useEffect(() => primeSounds([...track.cues, ...track.pops].map((cue) => cue.slot)), [track.cues, track.pops]);
-  useClockCues(progress, scaled, scaled === 0 || landing == null ? NO_TIMES : [landing * k], tickLandAt);
-  useClockCues(progress, scaled, track.cues.map((cue) => cue.at * k), (index) => playCue(track.cues, index));
-  useClockCues(fxProgress, fxScaled, track.pops.map((cue) => cue.at * k), (index) => playCue(track.pops, index));
+  useClockCues(progress, scaled, scaled === 0 || landing == null ? NO_TIMES : [landing * k], tickLandAt, steps.cardJump);
+  useClockCues(progress, scaled, track.cues.map((cue) => cue.at * k), (index) => playCue(track.cues, index), steps.cardJump);
+  useClockCues(fxProgress, fxScaled, track.pops.map((cue) => cue.at * k), (index) => playCue(track.pops, index), steps.fxJump);
   const clock = useMemo((): Clock => ({ progress, epoch, at: moves.at, k, span: Math.max(1, scaled) }), [progress, epoch, moves.at, k, scaled]);
   const fxClock = useMemo((): Clock => ({ progress: fxProgress, epoch, at: moves.at, k, span: Math.max(1, fxScaled) }), [fxProgress, epoch, moves.at, k, fxScaled]);
   const hurry = useMemo(() => ({ progress, stepping: steps.stepping, clear }), [progress, steps.stepping, clear]);
@@ -282,6 +286,12 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
     steps.step();
   }, [steps]);
   const shownWait = tapWait?.at === moves.at ? tapWait : null;
+  // The web's Space presses the Continue while a card waits (reveal-wait-store.ts).
+  const waits = shownWait != null;
+  useEffect(() => {
+    setRevealNext(waits ? next : null);
+    return () => setRevealNext(null);
+  }, [waits, next]);
   const step = useMemo(() => ({ waiting: shownWait, next }), [shownWait, next]);
   return { moves, clock, fxClock, k, hurry, step };
 }

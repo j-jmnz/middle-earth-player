@@ -9,7 +9,7 @@ import { backStep, undoAllowed, type BackLayers } from "../../../play/chrome/bac
 import type { DockSlot } from "../../../play/choice/dock/web/dock-slots.ts";
 import type { HandAct, TableKey } from "../../../ui/web/table-shortcuts.ts";
 
-export type KeyRoute = { kind: "phone" } | { kind: "back" } | { kind: "help" } | { kind: "stops" } | { kind: "progress" } | { kind: "dock"; slot: DockSlot } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
+export type KeyRoute = { kind: "phone" } | { kind: "back" } | { kind: "help" } | { kind: "stops" } | { kind: "progress" } | { kind: "reveal" } | { kind: "dock"; slot: DockSlot } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
 
 export type KeyMoment = {
   // The relay sent this key (table-keys.ts, relayed).
@@ -17,6 +17,8 @@ export type KeyMoment = {
   sheetOpen: boolean;
   advance: { shown: boolean; asks: boolean };
   layers: BackLayers;
+  // A revealed card waits for a tap on its Continue (play/motion/reveal-wait-store.ts).
+  revealWaits?: boolean;
 };
 
 /** Whether the table's own dock and hand take keys: no quest advance screen and no spotlight, scrub, menu, popover, preview or reading panel over the table. */
@@ -39,6 +41,8 @@ export function routeKey(key: TableKey | null, now: KeyMoment): KeyRoute | null 
   if (key.kind === "hand") return open ? { kind: "hand", act: key.act } : null;
   // The Enter after the one that opened the raised card's sheet presses that sheet's primary, only while the sheet is still open over the table.
   if (key.kind === "confirm") return open && now.layers.overlayOpen ? { kind: "confirm" } : null;
+  // While a revealed card waits for a tap, Space is its Continue and the numbers do nothing, where a click could reach it.
+  if (now.revealWaits && !now.advance.shown) return open && key.kind === "primary" ? { kind: "reveal" } : null;
   const slot: DockSlot = key.kind === "primary" ? "primary" : key.index;
   if (now.advance.shown) {
     const l = now.layers;

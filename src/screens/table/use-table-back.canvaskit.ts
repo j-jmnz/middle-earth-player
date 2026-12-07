@@ -4,6 +4,7 @@
 // (play/choice/dock/web/dock-slots.ts) or the quest advance screen's Progress, ? opens the shortcut list, S the Stops panel, and the arrows, Enter and the others act on the drawn hand
 // (play/canvas/web/hand-keys.ts); the Enter after the hand's Enter presses the sheet it opened. It also gives the web a working Alert.alert (src/ui/web/alert.ts), which the table menu's Resign asks through.
 import { useEffect, useEffectEvent } from "react";
+import { useStore } from "zustand";
 import { Alert } from "react-native";
 
 import type { KeyInput } from "../../ui/key-shortcuts";
@@ -18,6 +19,7 @@ import { relayed } from "../../play/canvas/table-keys";
 import { endConfirm, handState, registerHandGate, runHand } from "../../play/canvas/web/hand-keys";
 import type { BackLayers } from "../../play/chrome/back";
 import { routeKey, tableOpen } from "./web/table-key-route";
+import { revealWaitStore } from "../../play/motion/reveal-wait-store";
 import { useTableBack as usePhoneTableBack, type TableBackArgs } from "./use-table-back.ts";
 
 export type { TableBackArgs };
@@ -41,6 +43,7 @@ function onKey(a: TableBackArgs, event: { nativeEvent: KeyInput }, phone: (event
   const route = routeKey(key, {
     relayed: relayed(event.nativeEvent),
     sheetOpen: shortcutSheet.getState().open || stopsLayerOpen(),
+    revealWaits: revealWaitStore.getState().next != null,
     ...momentOf(a),
   });
   if (route == null) return;
@@ -49,6 +52,7 @@ function onKey(a: TableBackArgs, event: { nativeEvent: KeyInput }, phone: (event
   else if (route.kind === "help") shortcutSheet.getState().set(true);
   else if (route.kind === "stops") stopsPanel.getState().set(true);
   else if (route.kind === "progress") a.advance.close();
+  else if (route.kind === "reveal") revealWaitStore.getState().next?.();
   else if (route.kind === "hand") runHand(route.act);
   else if (route.kind === "confirm") pressDock("primary");
   else pressDock(route.slot);
@@ -73,7 +77,9 @@ export function useTableBack(a: TableBackArgs): (event: { nativeEvent: KeyInput 
     tableAdvance.getState().set(advanceUp);
     return () => tableAdvance.getState().set(null);
   }, [advanceUp]);
-  const covered = a.advance.shown != null && !a.advance.asks;
+  // A revealed card that waits for a tap takes Space for its Continue too.
+  const revealWaits = useStore(revealWaitStore, (state) => state.next != null);
+  const covered = (a.advance.shown != null && !a.advance.asks) || revealWaits;
   useEffect(() => {
     coverDocks(covered);
     return () => coverDocks(false);

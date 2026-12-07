@@ -50,6 +50,14 @@ describe("routeKey", () => {
     expect(routeKey(space, moment({ advance: { shown: true, asks: true } }, { previewOpen: true }))).toBeNull();
   });
 
+  it("makes Space a waiting revealed card's Continue, and keeps the numbers from the dock under it", () => {
+    expect(routeKey(space, moment({ revealWaits: true }))).toEqual({ kind: "reveal" });
+    expect(routeKey(one, moment({ revealWaits: true }))).toBeNull();
+    expect(routeKey(space, moment({ revealWaits: true }, { previewOpen: true }))).toBeNull();
+    expect(routeKey(space, moment({ revealWaits: true, relayed: false }))).toBeNull();
+    expect(routeKey(space, moment({ revealWaits: false }))).toEqual({ kind: "dock", slot: "primary" });
+  });
+
   it("runs the hand's keys where the table's dock keys run, and nowhere else", () => {
     const next = { kind: "hand", act: "next" } as const;
     expect(routeKey(next, moment())).toEqual({ kind: "hand", act: "next" });

@@ -231,7 +231,11 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
     case "look":
       return `${THEME_WORDS[settings.theme]} · ${SCALE_WORDS[settings.uiScale]} text · ${TITLE_FACE_WORDS[settings.titleFace]} titles`;
     case "motion": {
-      const parts = [`${SPEED_WORDS[settings.animationSpeed]} speed`, `${SPEED_WORDS[settings.revealSpeed]} reveals`, `Replays ${onOff(settings.spotlight)}`];
+      // The reveals' own speed only when it is not the Animation speed, and whether they wait for a tap.
+      const parts = [`${SPEED_WORDS[settings.animationSpeed]} speed`];
+      if (settings.revealSpeed !== settings.animationSpeed) parts.push(`${SPEED_WORDS[settings.revealSpeed]} reveals`);
+      if (settings.revealWait === "tap") parts.push("Reveals wait");
+      parts.push(`Replays ${onOff(settings.spotlight)}`);
       if (platform.haptics) parts.push(`Vibration ${onOff(settings.haptics)}`);
       return parts.join(" · ");
     }
