@@ -9,6 +9,7 @@ import type { ReduceContext, ScenarioState } from "../../../rules/engine/reduce.
 import { BEACON, BEACON_QUEST, STAGE_1, STAGE_2, STAGE_3 } from "../../../rules/families/eorl/beacon.ts";
 
 import { cardsOf, type TableDial } from "../dials.ts";
+import { progressOnStage } from "../objective.ts";
 import type { HandMark } from "../isengard.ts";
 import { beaconDiscWords, beaconFoot, beaconLimitWords, beaconLines, beaconLostWords, beaconNearWords, controlCaption, controlDiscWords, controlLimitWords, controlLines, controlLoseNowWords, controlLoseRoundWords, controlMeaning, DEFEND, dueWords, KEEP_HELD, RECLAIM, stageHeldWords, SURPRISE_LABEL, SURPRISE_MARK, SURPRISE_NOTE, SURPRISE_SPEECH, timeWords } from "./beacon-words.ts";
 
@@ -146,5 +147,6 @@ export function beaconHoldWords(game: ScenarioState, ctx: ReduceContext, margin:
   const stage = currentStage(game);
   if (!live(game) || stage?.code !== STAGE_1 || stage.face !== "B" || playersControl(game) || margin <= 0) return null;
   const points = printedOf(ctx.cards, STAGE_1).questPoints ?? 0;
-  return stage.progress + margin >= points ? stageHeldWords(stage.progress + margin) : null;
+  const total = progressOnStage(game, ctx, stage, margin);
+  return total >= points ? stageHeldWords(total) : null;
 }

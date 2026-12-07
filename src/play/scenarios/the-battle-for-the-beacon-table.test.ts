@@ -284,6 +284,13 @@ describe("stage 1B cannot be defeated while Reclaim the Beacon shows (300088:B:2
     expect(beaconHoldWords(defend.state, defend.ctx, 3)).toBeNull();
   });
 
+  it("counts only the progress that lands on the stage: an active location takes its share first, so a margin it soaks leaves no hold line", () => {
+    const soaked = table({ stage: STAGE_1, phase: "Quest", progress: 10, active: "place", staging: [{ code: BEACON }, { code: QUEST }] });
+    expect(beaconHoldWords(soaked.state, soaked.ctx, 3), "the location (2 quest points) takes 2 of the 3: 11 of 12 on the stage").toBeNull();
+    const reaching = table({ stage: STAGE_1, phase: "Quest", progress: 10, active: "place", staging: [{ code: BEACON }, { code: QUEST }] });
+    expect(beaconHoldWords(reaching.state, reaching.ctx, 4), "4 progress: 2 on the stage fill it").toContain("cannot be defeated while Reclaim the Beacon shows");
+  });
+
   it("says so on the row that keeps stage 1B as the current quest, only while the Dunlendings control the beacon", () => {
     const reclaim = table({ stage: STAGE_1, phase: "Quest", staging: [{ code: BEACON }, { code: QUEST }] });
     expect(beaconKeepWords(reclaim.state)).toContain("cannot be defeated while the Dunlendings control the beacon");

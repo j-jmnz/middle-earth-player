@@ -5,7 +5,8 @@
 // line is the card's printed text from the ledger, never booklet prose.
 import type { Instruction } from "../../catalog/boundary.ts";
 import { effectsOf } from "../../rules/windows/listen.ts";
-import { questPointsOf } from "../../rules/quest/quest.ts";
+import { placeQuestProgress, questPointsOf } from "../../rules/quest/quest.ts";
+import type { EngineStep } from "../../rules/core/intents.ts";
 import { restricted } from "../../rules/interpret/restrictions.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { inPlay, type CardInstance } from "../../rules/core/state.ts";
@@ -22,6 +23,13 @@ export function stagePoints(game: ScenarioState, stage: CardInstance, ctx: Reduc
   const points = questPointsOf(game, stage, ctx.cards);
   // A stage at 0 that may still advance (Surprise Attack, 41005:B:2, 4 for each enemy) still fills with progress.
   return points === 0 && restricted(game, ctx, "advance").length > 0 ? null : points;
+}
+
+/** The progress the stage would hold after `progress` is placed on the current quest, as the engine places it on a copy: the active location takes its share first, so only the rest lands on the stage (`placeQuestProgress`). */
+export function progressOnStage(game: ScenarioState, ctx: ReduceContext, stage: CardInstance, progress: number): number {
+  const steps: EngineStep[] = [];
+  placeQuestProgress(game, progress, ctx.cards, steps, () => false, true);
+  return stage.progress + steps.reduce((sum, step) => sum + (step.kind === "progress" && step.targetId === stage.id ? step.amount : 0), 0);
 }
 
 /**

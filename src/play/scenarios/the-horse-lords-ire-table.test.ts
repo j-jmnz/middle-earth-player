@@ -75,6 +75,14 @@ describe("the Mounts dial (300071:A:1, 300091:B:1, 300092:B:2)", () => {
     expect(mountHoldWords(enough, two.ctx, 2, word), "the players control the 2 Mounts the stage needs").toBeNull();
   });
 
+  it("counts only the progress that lands on the stage: an active location takes its share first, so a margin it soaks leaves no hold line", () => {
+    const made = table({ stage: "300091", phase: "Quest", staging: [STEEDS], active: "place", claimed: [{ code: "300072", by: "dh1" }] });
+    const stage = Object.values(made.state.cards).find((card) => card.code === "300091");
+    const flipped = { ...made.state, cards: { ...made.state.cards, [stage?.id ?? ""]: { ...stage!, face: "B" as const, progress: 4 } } };
+    expect(mountHoldWords(flipped, made.ctx, 2, nameOf(made)), "the location (2 quest points) takes both: 4 of 6 on the stage").toBeNull();
+    expect(mountHoldWords(flipped, made.ctx, 4, nameOf(made)), "4 progress: 2 on the stage fill it").toContain("cannot be defeated until the players control 2 Mount objectives");
+  });
+
   it("is empty in any other scenario", () => {
     const other = tableFromLayout("the-battle-for-the-beacon", { stage: "300088", phase: "Quest", staging: ["300059", "300070"] }, { effects: EFFECTS });
     expect(scenarioDials(other.state, other.ctx, (code) => code).some((dial) => dial.id === "mounts")).toBe(false);
