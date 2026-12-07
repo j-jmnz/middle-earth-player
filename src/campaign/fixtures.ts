@@ -125,6 +125,7 @@ import mountainsFixtures from "./fixtures/under-the-ash-mountains.json";
 import sorrowFixtures from "./fixtures/the-land-of-sorrow.json";
 import nurnFixtures from "./fixtures/the-fortress-of-nurn.json";
 import erelasFixtures from "./fixtures/ambush-at-erelas.json";
+import beaconFixtures from "./fixtures/the-battle-for-the-beacon.json";
 
 import type { PlayerIntent } from "../rules/core/intents.ts";
 import { ENGINE_VERSION } from "../rules/engine/version.ts";
@@ -268,6 +269,7 @@ const FILES: Readonly<Record<FixtureScenarioId, unknown>> = {
   "the-land-of-sorrow": sorrowFixtures,
   "the-fortress-of-nurn": nurnFixtures,
   "ambush-at-erelas": erelasFixtures,
+  "the-battle-for-the-beacon": beaconFixtures,
 };
 
 const STORED: Readonly<Partial<Record<FixtureName, StoredFixture>>> = Object.fromEntries(

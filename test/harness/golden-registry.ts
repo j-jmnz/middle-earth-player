@@ -121,6 +121,7 @@ import * as mountains from "../scenarios/under-the-ash-mountains/game.ts";
 import * as nurn from "../scenarios/the-fortress-of-nurn/game.ts";
 import * as sorrow from "../scenarios/the-land-of-sorrow/game.ts";
 import * as erelas from "../scenarios/ambush-at-erelas/game.ts";
+// import * as beacon from "../scenarios/the-battle-for-the-beacon/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
 
@@ -268,4 +269,5 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("the-mines-of-moria", "The Mines of Moria", mines.MINES_GOLDENS, mines.minesWorld, mines.playGolden),
   entry("escape-from-khazad-dum", "Escape from Khazad-dûm", khazad.KHAZAD_GOLDENS, khazad.khazadWorld, khazad.playGolden),
   entry("the-hunt-for-the-dreadnaught", "The Hunt for the Dreadnaught", dreadnaught.DREADNAUGHT_GOLDENS, dreadnaught.dreadnaughtWorld, dreadnaught.playGolden),
+  // entry("the-battle-for-the-beacon", "The Battle for the Beacon", beacon.BEACON_GOLDENS, beacon.beaconWorld, beacon.playGolden),
 ];
