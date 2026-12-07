@@ -2,6 +2,7 @@
 // so the two say the same thing (user request, 2026-10-28). Pure, so a test reads them.
 import { Platform } from "react-native";
 
+import { FAN_MADE_PUBLISHERS } from "../../catalog/publishers.ts";
 import type { CardQualityOption, ConfirmTimeOption, ReduceMotionOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
 import type { Speed } from "../../ui/motion-tokens.ts";
 
@@ -58,8 +59,25 @@ export const NONE_YET = "None yet";
 export const ALWAYS_EMPTY_LINE = "When you choose Always use for a free Response, it appears here and plays without asking.";
 export const ALWAYS_LINE = "These play without asking. Tap one to be asked again.";
 
-export const CREDITS =
-  "Card data comes from RingsDB, Hall of Beorn and DragnCards. The type is Marcellus SC and Barlow Semi Condensed, under the SIL Open Font License. This is a fan-made, unofficial app, not made, endorsed or sponsored by Fantasy Flight Games or Asmodee.";
+export const OFFICIAL_CREDITS_TITLE = "Cards, data and type";
+export const OFFICIAL_CREDITS =
+  "Card data comes from RingsDB, Hall of Beorn and DragnCards. The type is Marcellus SC and Barlow Semi Condensed, under the SIL Open Font License.";
+
+// The block about the app as a whole: the unofficial notice, then the privacy policy and Support this app.
+export const THIS_APP_TITLE = "This app";
+export const UNOFFICIAL_NOTICE = "This is a fan-made, unofficial app, not made, endorsed or sponsored by Fantasy Flight Games or Asmodee.";
+export const PRIVACY_HINT = "Opens the privacy policy of this app in your browser";
+export const SUPPORT_APP_LABEL = "Support this app";
+export const SUPPORT_APP_HINT = "Opens how to support this app in your browser";
+
+// The fan-made credit names the publisher from FAN_MADE_PUBLISHERS (src/catalog/publishers.ts), which also holds the two links the About page opens.
+const ALEP = FAN_MADE_PUBLISHERS.alep;
+export const FAN_MADE_CREDITS_TITLE = "Fan-made content";
+export const FAN_MADE_SUPPORT_LABEL = `Support ${ALEP.shortName}`;
+export const FAN_MADE_CREDITS = `Fan-made scenarios and cards come from ${ALEP.name} (${ALEP.shortName}). ${ALEP.shortName} gave permission for this app to use them. Money given to this app does not go to ${ALEP.shortName}. To support ${ALEP.shortName}, tap ${FAN_MADE_SUPPORT_LABEL}.`;
+export const FAN_MADE_SITE_LABEL = `${ALEP.shortName} website`;
+export const FAN_MADE_SITE_HINT = `Opens the ${ALEP.shortName} website in your browser`;
+export const FAN_MADE_SUPPORT_HINT = `Opens the ${ALEP.shortName} support page in your browser`;
 
 /** The Moving fog row's detail: why the fog is already off (Reduce motion holds it), else what the switch does, on Rivendell for the table's fog alone. */
 export function fogLine(light: boolean, reduced: boolean): string {

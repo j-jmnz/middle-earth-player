@@ -21,7 +21,7 @@ Before any scenario, the orchestrator writes `.agent/handoff/cycle-plan.md` (not
 One `implementer` task on `repo/<cycle-slug>-data`, with its own pull request, merged before the first scenario starts.
 
 - `pnpm data sync` for the cycle's sources, `pnpm data build`, then `pnpm data sync scans pictures`. Quest card backs need a picture too.
-- The cycle's booklet and inserts as rule spans, and its errata as errata spans. A keyword of the booklet that every scenario needs is built here.
+- The cycle's booklet and inserts as rule spans, and its errata as errata spans (a fan-made cycle's: the `alep.*` spans, the errata among them, read beside `faq.*`, with the publisher's FAQ answers read on its errata and FAQ page; its cards have DragnCards' hints only where the plugin's `alep` branch has them). A keyword of the booklet that every scenario needs is built here.
 - `pnpm data ledger-seed <scenario-id>` for each scenario and for the cycle's player cards, then each line read against its scan with `readBy` set.
 - Exit: `pnpm data check`, `pnpm test fast`, `pnpm lint`, `pnpm typecheck`.
 

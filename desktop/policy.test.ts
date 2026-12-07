@@ -5,7 +5,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { LATEST_RELEASE_URL as CHECKED_URL, releasePageUrl } from "../src/ui/update/offer.ts";
-import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, LATEST_RELEASE_URL, RINGSDB_PATHS } from "./policy.ts";
+import { FAN_MADE_PUBLISHERS } from "../src/catalog/publishers.ts";
+import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, LATEST_RELEASE_URL, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const APP = "app://middle-earth-player";
@@ -54,6 +55,13 @@ describe("allowExternal", () => {
     const links = [...readFileSync(path.join(ROOT, "src/screens/settings/links.ts"), "utf8").matchAll(/= "(https:\/\/[^"]+)"/g)].map((match) => match[1] ?? "");
     expect(links.length).toBe(2);
     for (const link of links) expect(allowExternal(link), link).toBe(true);
+  });
+
+  it("opens the fan-made publishers' site and support page, and no other page of theirs", () => {
+    const pages = Object.values(FAN_MADE_PUBLISHERS).flatMap((publisher) => [new URL(publisher.site).href, new URL(publisher.supportUrl).href]);
+    expect([...PUBLISHER_PAGES].sort()).toEqual([...pages].sort());
+    for (const page of pages) expect(allowExternal(page), page).toBe(true);
+    for (const url of ["https://alongextendedparty.com/other/", "http://alongextendedparty.com/", "https://alongextendedparty.com.evil.test/", "https://user@alongextendedparty.com/", "https://alongextendedparty.com:8443/"]) expect(allowExternal(url), url).toBe(false);
   });
 
   it("refuses every other link", () => {

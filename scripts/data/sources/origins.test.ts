@@ -47,7 +47,7 @@ describe("source origins", () => {
     }
     expect(FAN_MADE_PUBLISHERS.alep.site).toBe("https://alongextendedparty.com");
     expect(FAN_MADE_PUBLISHERS.alep.supportUrl).toBe("https://alongextendedparty.com/support-us/");
-    expect(FAN_MADE_PUBLISHERS.alep.licence).toBe("written permission from the publisher for this app, no commercial use");
+    expect(FAN_MADE_PUBLISHERS.alep.licence).toBe("permission from the publisher for this app");
   });
 
   it("copies a declared publisher's licence into its source record, and refuses an undeclared publisher", () => {

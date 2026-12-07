@@ -155,6 +155,8 @@ Report security problems privately, as [SECURITY.md](SECURITY.md) says, not in a
 
 If you enjoy the app, you can support it through [GitHub Sponsors](https://github.com/sponsors/j-jmnz) or [Ko-fi](https://ko-fi.com/jjmnz). Donations pay for development time and build costs, never for game content. Supporters get no rewards and nothing is paywalled: every build is free and the same for everyone. The app never asks for money.
 
+The fan-made scenarios and cards come from [A Long-extended Party](https://alongextendedparty.com) (ALeP), which gave permission for this app. ALeP is not part of the links above: money given to this project does not go to ALeP. To support ALeP, use [its support page](https://alongextendedparty.com/support-us/).
+
 ## License
 
 The code and docs are under the [MIT License](LICENSE). The Lord of the Rings: The Card Game and all its content are © Fantasy Flight Games; The Lord of the Rings and its characters and places are trademarks of Middle-earth Enterprises. Game content, `data/raw/` and the fonts stay under their owners' terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the [attribution](guide/attribution.md).
