@@ -4,7 +4,7 @@ import type { NameIndex, SetupClause } from "./setup-text.ts";
 // Rules: alep.setup-ambush-at-erelas, alep.setup-the-battle-for-the-beacon, alep.setup-the-horse-lords-ire (data/rules/entries.json).
 // The sentences of the three stage 1A cards of A Long-extended Party's Children of Eorl that the other readers do not read. Each pattern is quoted from a Setup line (data/printed/oaths-of-the-rohirrim.json),
 // names the cards it moves, and returns null for a sentence it does not read (or whose card names find no card), so the scenario stays unbuilt and a name is never dropped silently.
-export function readOathsOfTheRohirrim(sentence: string, names: NameIndex): SetupClause[] | null {
+export function readOathsOfTheRohirrim(sentence: string, names: NameIndex, after: readonly string[] = []): SetupClause[] | null {
   const named = namedBy(names);
   // A card name the Setup writes in the plural ("Enraged Dunlendings").
   const namedPlural = (phrase: string): string[] => (named(phrase).length > 0 ? named(phrase) : named(phrase.replace(/s$/, "")));
@@ -24,9 +24,13 @@ export function readOathsOfTheRohirrim(sentence: string, names: NameIndex): Setu
   }
   // The Horse Lord's Ire: "Set Thruk, the Mount objectives, and the 8 enemies from the Orc-host encounter set aside, out of play."
   if ((match = /^Set (.+?), the Mount objectives, and the (\d+) enemies from the (.+?) encounter set aside,? out of play$/i.exec(sentence))) {
-    // The next sentence reveals two of the three Mount objectives and stages them, so the cards left aside are Thruk and the Mount the Setup never reveals (the load list's end state).
-    const [leader, mounts] = [named(match[1]), names.cards.filter((card) => card.type === "objective" && card.traits.includes("Mount")).map((card) => card.code)];
-    return leader.length === 0 || mounts.length !== 3 ? null : [{ kind: "aside", codes: [...leader, ...mounts.filter((code) => !/Flinthoof|Brightmane/.test(names.cards.find((card) => card.code === code)?.name ?? ""))], allCopies: false }, stepWith([])("setSetsAside", { asideSets: setsOf(match[3] ?? "") })];
+    // The printed count must be the set's enemies (their quantities). The Mounts are the objectives the sentence names by trait, less the ones a later sentence reveals ("The first player reveals Flinthoof and Brightmane"): those are not set aside.
+    const set = (match[3] ?? "").trim();
+    const enemies = names.cards.filter((card) => card.type === "enemy" && card.encounterSet === set).reduce((sum, card) => sum + card.quantity, 0);
+    const revealed = after.flatMap((next) => named(/^The first player reveals (.+?) and adds them to the staging area$/i.exec(next)?.[1]));
+    const mounts = names.cards.filter((card) => card.type === "objective" && card.traits.includes("Mount") && !revealed.includes(card.code)).map((card) => card.code);
+    const leader = named(match[1]);
+    return leader.length === 0 || revealed.length === 0 || enemies !== Number(match[2]) ? null : [{ kind: "aside", codes: [...leader, ...mounts], allCopies: false }, stepWith([])("setSetsAside", { asideSets: setsOf(set) })];
   }
   // The Horse Lord's Ire: "The first player reveals Flinthoof and Brightmane and adds them to the staging area."
   if ((match = /^The first player reveals (.+?) and adds them to the staging area$/i.exec(sentence))) {

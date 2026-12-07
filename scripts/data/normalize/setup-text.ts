@@ -396,10 +396,10 @@ export function parseSetup(text: string, names: NameIndex, set: (name: string) =
   const clauses: SetupClause[] = [];
   const unread: string[] = [];
   const searches: { sentence: string; codes: string[] }[] = [];
-  for (const raw of sentencesOf(text.replace(/^Setup:\s*/i, ""))) {
-    const sentence = raw.replace(/\.$/, "");
+  const sentences = sentencesOf(text.replace(/^Setup:\s*/i, "")).map((raw) => raw.replace(/\.$/, ""));
+  for (const [index, sentence] of sentences.entries()) {
     let match: RegExpExecArray | null;
-    const campaignStep = readDreamChaser(sentence, names) ?? readEredMithrin(sentence, names, clauses) ?? readAngmarAwakened(sentence, names, clauses) ?? readTwoTowers(sentence, names) ?? readReturnOfTheKing(sentence, names) ?? readCycles(sentence, names, clauses);
+    const campaignStep = readDreamChaser(sentence, names) ?? readEredMithrin(sentence, names, clauses) ?? readAngmarAwakened(sentence, names, clauses) ?? readTwoTowers(sentence, names) ?? readReturnOfTheKing(sentence, names) ?? readCycles(sentence, names, clauses, sentences.slice(index + 1));
     if (campaignStep) {
       clauses.push(...campaignStep);
     } else if ((match = /^Set (all copies of |each copy of )?(.+?) aside,? out of play$/i.exec(sentence))) {

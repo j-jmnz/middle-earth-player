@@ -12,6 +12,7 @@ import { loadAnyScenario, loadCampaign } from "./load-scenarios.ts";
 import { DATA_DIR } from "./paths.ts";
 import { keyOf, loadLedger } from "./printed/ledger.ts";
 import { pinsByCode, publisherPins } from "./printed/fan-made-pins.ts";
+import { readOathsOfTheRohirrim } from "./normalize/setup-oaths-of-the-rohirrim.ts";
 import { nameIndex, parseSetup } from "./normalize/setup-text.ts";
 
 const cards = loadCards();
@@ -96,11 +97,25 @@ describe("the Setup reader of Oaths of the Rohirrim", () => {
     expect(parsed.clauses).toContainEqual({ kind: "stage", codes: [code("Reclaim the Beacon")], perPlayer: null, count: 1 });
   });
 
-  it("reads Thieves and Coursers: Thruk and the unrevealed Mount aside, two Mounts staged, each other player's discard", () => {
+  it("reads Thieves and Coursers: Thruk and every Mount aside, two Mounts staged, each other player's discard", () => {
     const parsed = parse(ledger.byKey.get(keyOf("300091", "A"))?.lines.join(" ") ?? "");
+    const mounts = [code("Felaróf")];
     expect(parsed.unread).toEqual([]);
-    expect(parsed.clauses).toContainEqual({ kind: "aside", codes: [code("Thruk"), code("Felaróf")], allCopies: false });
+    expect(parsed.clauses).toContainEqual({ kind: "aside", codes: [code("Thruk"), ...mounts], allCopies: false });
+    expect(mounts[0]).not.toBe("");
     expect(parsed.clauses).toContainEqual({ kind: "stage", codes: [code("Flinthoof"), code("Brightmane")], perPlayer: null, count: 1 });
     expect(parsed.clauses).toContainEqual({ kind: "discardToStaging", types: ["enemy", "location"], amount: "playersLessOne", eachPlayer: true, shuffleFirst: false });
+  });
+
+  it("leaves the aside sentence unread when its enemy count is not the set's", () => {
+    const sentence = (count: number) => `Set Thruk, the Mount objectives, and the ${count} enemies from the Orc-host encounter set aside, out of play.`;
+    const enemies = coe.filter((card) => card.type === "enemy" && card.encounterSet === "Orc-host").reduce((sum, card) => sum + card.quantity, 0);
+    expect(enemies).toBe(8);
+    const reveal = ["The first player reveals Flinthoof and Brightmane and adds them to the staging area"];
+    const read = (count: number, after: readonly string[]) => readOathsOfTheRohirrim(sentence(count).replace(/\.$/, ""), names, after);
+    expect(read(8, reveal)).toHaveLength(2);
+    // The reader returns null, so it never sets the wrong number of enemies aside, nor guesses the Mounts when no sentence reveals two of them.
+    for (const count of [7, 9]) expect(read(count, reveal)).toBeNull();
+    expect(read(8, [])).toBeNull();
   });
 });
