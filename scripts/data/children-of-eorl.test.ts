@@ -1,6 +1,6 @@
 // Rules: alep.setup-ambush-at-erelas, alep.setup-the-battle-for-the-beacon, alep.setup-the-horse-lords-ire, alep.devoted, alep.vast, alep.loot-piles, alep.looter-x (data/rules/entries.json).
 // A Long-extended Party's Children of Eorl as data (docs/scenarios/oaths-of-the-rohirrim.md): its cards carry the publisher, its three scenarios build for Normal and Easy,
-// every picture is the publisher's pinned file and every ledger line is read, and nothing official moved. The scenarios have no engine half: none is playable.
+// every picture is the publisher's pinned file and every ledger line is read, and nothing official moved. Ambush at Erelas has its engine half and is playable; the other two scenarios have none.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -69,13 +69,13 @@ describe("Children of Eorl cards", () => {
 });
 
 describe("Oaths of the Rohirrim", () => {
-  it("is a fan-made cycle of the three Children of Eorl scenarios, none of them playable", () => {
+  it("is a fan-made cycle of the three Children of Eorl scenarios, only Ambush at Erelas playable", () => {
     const cycle = loadCampaign("oaths-of-the-rohirrim");
     expect(cycle.scenarios).toEqual(Object.keys(SCENARIOS));
     expect(cycle.later).toEqual(["The Aldburg Plot", "Fire on the Eastemnet", "The Gap of Rohan", "The Glittering Caves", "Mustering of the Rohirrim", "Blood in the Isen"]);
     const index = (JSON.parse(readFileSync(path.join(DATA_DIR, "campaigns", "index.json"), "utf8")) as { id: string; origin?: { publisher: string }; playable: boolean; kind: string }[]).find((entry) => entry.id === "oaths-of-the-rohirrim");
-    expect(index).toMatchObject({ origin: { publisher: "alep" }, playable: false, kind: "cycle" });
-    for (const id of Object.keys(SCENARIOS)) expect(PLAYABLE_SCENARIOS).not.toContain(id);
+    expect(index).toMatchObject({ origin: { publisher: "alep" }, playable: true, kind: "cycle" });
+    for (const id of Object.keys(SCENARIOS)) expect(PLAYABLE_SCENARIOS.includes(id)).toBe(id === "ambush-at-erelas");
   });
 
   it.each(Object.entries(SCENARIOS))("builds %s with Hall of Beorn's Normal and Easy counts, its encounter sets and the publisher as origin", (id, want) => {

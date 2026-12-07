@@ -337,6 +337,7 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
 
 300087:B:1 (back): Forced: After an enemy enters play, it makes engagement checks.
   300087:forced:1: Forced after an encounter card is added to the staging area (heard about enemy (any player controls))
+    only if not (the When Revealed effects of this card are resolving now (a quest stage's side B holds from the moment it is revealed, but its text is not in force while side A's When Revealed is))
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the enemy the event is about, if it is in the staging area, makes engagement checks: each player in turn from the first, the first whose threat reaches its engagement cost engages it (a table that bars engagement checks bars this one)
 
@@ -354,4 +355,4 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 253 by template, 0 as JSON)
+(rendered pieces: 255 by template, 0 as JSON)
