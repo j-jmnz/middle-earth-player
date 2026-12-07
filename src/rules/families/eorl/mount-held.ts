@@ -8,6 +8,7 @@ import { printedOf } from "../../core/printed.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { traitsOf } from "../misc/traits.ts";
 import { memoOf, type StateMemo } from "../../interpret/constant-records.ts";
+import { guardOf } from "../objectives/free.ts";
 import { queueHeard } from "../defense/listen.ts";
 
 /** Whether the card is a Mount objective (an objective with the Mount trait, printed or gained). */
@@ -43,20 +44,16 @@ export function noteMountHolders(state: ScenarioState, ctx: ReduceContext): Scen
     if ((held ?? -1) === marked) continue;
     const others = next.modifiers.filter((modifier) => !(modifier.instanceId === id && modifier.stat === HELD));
     next = { ...next, modifiers: held == null ? others : [...others, { instanceId: id, sourceId: id, stat: HELD, amount: held + 1, until: "whileSourceInPlay" }] };
-    if (held == null && marked >= 0) next = queueHeard(next, ctx, { trigger: "mountLost", seat: marked, cardId: id, subject: id });
+    // An eliminated player is out of the game (rr.player-elimination): the loss of its Mount is no loss of control a card waits for.
+    if (held == null && marked >= 0 && next.seats[marked]?.eliminated !== true) next = queueHeard(next, ctx, { trigger: "mountLost", seat: marked, cardId: id, subject: id });
   }
   return next;
-}
-
-/** The encounter card in play that guards the Mount (it is attached to it and still hosted by it), or undefined: the one definition of a guarded Mount. */
-export function guardOfMount(state: ScenarioState, id: string): string | undefined {
-  return state.cards[id]?.attachments.find((other) => state.cards[other]?.host === id && inPlay(state.cards[other]?.zone ?? "removed"));
 }
 
 /** Whether the Mount lies in the staging area with no encounter card guarding it, so a claim may take it. */
 export function mountIsLoose(state: ScenarioState, id: string): boolean {
   const card = state.cards[id];
-  return card != null && card.zone === "staging" && card.claimed !== true && guardOfMount(state, id) == null;
+  return card != null && card.zone === "staging" && card.claimed !== true && guardOf(state, id) == null;
 }
 
 /** The Restricted attachments a player may discard when one too many arrives: while Stolen Steeds is in play a Mount objective is never discarded (300071:A:1), so it is left out unless every choice is a Mount. */

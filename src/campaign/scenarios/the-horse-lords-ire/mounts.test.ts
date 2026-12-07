@@ -7,6 +7,9 @@ import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { codesIn, finish, idOf, opened, run, send, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
 import { settle } from "../../../rules/engine/machine.ts";
+import { noteMountHolders } from "../../../rules/families/eorl/mount-held.ts";
+import { moveCard } from "../../../rules/core/zones.ts";
+import { updateCard, withSeat } from "../../../rules/core/state.ts";
 import { enforceRestricted } from "../../../rules/player/attach.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { BRIGHTMANE, FELAROF, FLINTHOOF, ID, inFrame, KILL, PASTURE, POUNCER, STEEDS, table } from "./kit.ts";
@@ -86,6 +89,24 @@ describe("300071:A:1 Stolen Steeds: a Mount does not leave play with an eliminat
   });
 });
 
+describe("300071:A:1 Stolen Steeds: elimination at threat 50 with the hero alive (alep.faq-300071, rr.player-elimination)", () => {
+  // The seat's controlled cards are read in the order of the table: the Mount is first listed after its hero by default, and before it when `mountFirst`.
+  for (const mountFirst of [false, true]) {
+    lineSpec("300071:A:1", `alep.faq-300071: a seat eliminated at threat 50 leaves its Mount in the staging area, claimed by nobody (the Mount listed ${mountFirst ? "before" : "after"} its hero)`, (effects) => {
+      const { made, start } = startOf({ seats: 2, threat: [28, 50], staging: [STEEDS], claimed: [{ code: FLINTHOOF, by: "dh3" }] }, effects);
+      const mountId = idOf(start.state, FLINTHOOF);
+      const ordered = mountFirst ? { ...start.state, cards: { [mountId]: start.state.cards[mountId]!, ...Object.fromEntries(Object.entries(start.state.cards).filter(([key]) => key !== mountId)) } } : start.state;
+      const left = run(made, ordered, { verb: "RaiseThreat", amount: 1, who: "eachSeat" });
+      const mount = left.cards[idOf(left, FLINTHOOF)];
+      expect(left.seats[1]?.eliminated, "player 2 is eliminated at threat 50").toBe(true);
+      expect([mount?.zone, mount?.claimed === true, mount?.controller ?? null], "the Mount lies in the staging area, claimed by nobody").toEqual(["staging", false, null]);
+      expect(codesIn(left, "encounterDiscard").concat(codesIn(left, "discard")), "no Mount is discarded").not.toContain(FLINTHOOF);
+      const done = finish({ state: left, steps: [] }, made.ctx, claimsBy(["dh1"])).state;
+      expect([holder(done, FLINTHOOF), done.cards[idOf(done, FLINTHOOF)]?.controller], "player 1 claims it for a hero").toEqual(["dh1", 0]);
+    });
+  }
+});
+
 describe("300079:A:1 Pommel-pouncer takes the Mount a player would claim (alep.faq-300071)", () => {
   const settled = (layout: Layout, effects: readonly Effect[], heroes: readonly string[] = ["dh1", "dh1"]): ScenarioState => {
     const { made, start } = startOf(layout, effects);
@@ -159,5 +180,27 @@ describe("300080:A:2 Spoiled Pasture: the Forced effect for each Mount a player 
     const left = inFrame(noted, made.ctx, KILL("dh3"));
     const after = finish({ state: left, steps: [] }, made.ctx).state;
     expect([after.seats[0]?.threat, after.seats[1]?.threat], "seat 1 lost the Mount").toEqual([28, 29]);
+  });
+
+  lineSpec("300080:A:2", "rr.player-elimination: an eliminated player loses control of no Mount a card waits for: their threat is not raised, a living player's still is", (effects) => {
+    // Player 2's only hero holds a Mount and dies (the seat is eliminated); player 1's hero holds another and dies too (the seat stays).
+    const { made, start } = startOf({ seats: 2, staging: [STEEDS, PASTURE], claimed: [{ code: FLINTHOOF, by: "dh3" }, { code: BRIGHTMANE, by: "dh1" }] }, effects);
+    const noted = run(made, start.state, { verb: "RaiseThreat", amount: 0 as never, who: "eachSeat" });
+    const left = inFrame(inFrame(noted, made.ctx, KILL("dh3")), made.ctx, KILL("dh1"));
+    expect(left.seats[1]?.eliminated, "player 2 is out of the game").toBe(true);
+    const after = finish({ state: left, steps: [] }, made.ctx).state;
+    expect([after.seats[0]?.threat, after.seats[1]?.threat], "only the player still in the game raises their threat").toEqual([29, 28]);
+  });
+
+  lineSpec("300080:A:2", "rr.player-elimination: the loss of a Mount is announced for a seat in the game and not for an eliminated one", (effects) => {
+    // Both seats held a Mount (marked by the first settle); the Mounts then lie in the staging area and seat 2 is out of the game.
+    const { made, start } = startOf({ seats: 2, staging: [STEEDS, PASTURE], claimed: [{ code: FLINTHOOF, by: "dh3" }, { code: BRIGHTMANE, by: "dh1" }] }, effects);
+    const noted = noteMountHolders(start.state, made.ctx);
+    const loose = (state: ScenarioState, code: string): ScenarioState => updateCard(moveCard(state, idOf(state, code), { zone: "staging" }), idOf(state, code), { claimed: undefined, controller: null });
+    const released = loose(loose(noted, FLINTHOOF), BRIGHTMANE);
+    const announced = (state: ScenarioState) => (noteMountHolders(state, made.ctx).pendingEvents ?? []).filter((event) => event.trigger === "mountLost").map((event) => event.seat).sort();
+    expect(announced(released), "both seats lost a Mount").toEqual([0, 1]);
+    const out = withSeat(released, 1, { ...released.seats[1]!, eliminated: true });
+    expect(announced(out), "only the seat in the game is announced").toEqual([0]);
   });
 });

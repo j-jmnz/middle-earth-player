@@ -6,10 +6,12 @@ import { inPlay, flagged, heldAmount } from "../../../rules/core/state.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import type { ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";
 import { attackersNow } from "../../../rules/families/eorl/attackers.ts";
-import { guardOfMount, mountHolder, mountObjectives } from "../../../rules/families/eorl/mount-held.ts";
+import { mountHolder, mountObjectives } from "../../../rules/families/eorl/mount-held.ts";
+import { guardOf } from "../../../rules/families/objectives/free.ts";
 import { isVast } from "../../../rules/families/eorl/vast.ts";
 
 import type { TableDial } from "../dials.ts";
+import { progressOnStage } from "../objective.ts";
 import { ENDS_TRAVEL, attackersRuleNote, attackersShortResult, MOUNT_LOSS_REASON, MOUNT_ON_ENEMY_WORDS, mountLossNote, attackersDetail, attackersPill, attackersSpeech, forcedTravelLine, guardedLine, stageHeldWords, heldLine, looseLine, mountsDiscWords, mountsLimitWords, mountsLines, noVastShort, noVastWords, roundEndLine, stolenWords } from "./mounts-words.ts";
 
 const SCENARIO = "the-horse-lords-ire";
@@ -34,7 +36,7 @@ function tally(game: ScenarioState, ctx: ReduceContext) {
     const card = game.cards[id];
     if (seat != null && card?.host != null) held.push({ id, hero: card.host, seat });
     else {
-      const guard = guardOfMount(game, id);
+      const guard = guardOf(game, id);
       if (guard != null) guarded.push({ id, guard });
       else loose.push(id);
     }
@@ -93,7 +95,7 @@ export function mountHoldWords(game: ScenarioState, ctx: ReduceContext, margin: 
   const need = stage?.face === "B" ? NEED[stage.code] : undefined;
   if (!live(game) || stage == null || need == null || margin <= 0 || tally(game, ctx).held.length >= need) return null;
   const points = printedOf(ctx.cards, stage.code).questPoints ?? 0;
-  return stage.progress + margin >= points ? stageHeldWords(nameOf(stage.code), need) : null;
+  return progressOnStage(game, ctx, stage, margin) >= points ? stageHeldWords(nameOf(stage.code), need) : null;
 }
 
 /** The Defeat sheet's note when stage 3B lost the game for a Mount an enemy guards: which Mount and which enemy. Null for any other loss and in any other scenario. */

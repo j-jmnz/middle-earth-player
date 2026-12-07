@@ -69,15 +69,11 @@ export function clearEliminated(state: ScenarioState, cards: ReadonlyMap<string,
       if (gameReads(next, ctx, '"trigger":"returnedToStaging"')) next = queueEvent(next, { trigger: "returnedToStaging", seat: index, cardId: enemyId });
     }
     if (smeagol && heir != null) next = moveCard(next, smeagol.id, { zone: "play", seat: heir });
+    // A Mount objective stays in play while Stolen Steeds is (300071:A:1): the one call into the eorl family. It is read before any card moves, so a Mount listed before its hero is no different from one listed after it.
+    for (const card of controlled) next = mountDetached(next, card.id, ctx) ?? next;
     for (const card of controlled) {
       const current = next.cards[card.id];
       if (!current || current.controller !== index) continue;
-      // A Mount objective stays in play while Stolen Steeds is (300071:A:1): the one call into the eorl family.
-      const detached = mountDetached(next, card.id, ctx);
-      if (detached) {
-        next = detached;
-        continue;
-      }
       const printed = printedOf(cards, card.code);
       const wasInPlay = inPlay(current.zone);
       const dest: Destination = fromEncounterDeck(printed) ? { zone: "encounterDiscard" } : { zone: "discard", seat: current.owner ?? index };
