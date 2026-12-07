@@ -3,12 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { EFFECTS } from "../../../effects/index.ts";
-import type { ScenarioState } from "../../../rules/core/state.ts";
 import { hasTrait } from "../../../rules/interpret/conditions.ts";
 import { lootPile } from "../../../rules/families/eorl/looter.ts";
 import { fireForced } from "../../../rules/windows/triggers.ts";
 import { settle } from "../../../rules/engine/machine.ts";
-import { updateCard, type GameEvent } from "../../../rules/core/state.ts";
+import { updateCard, type GameEvent, type ScenarioState } from "../../../rules/core/state.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { withoutLine } from "../../../../test/harness/card-spec.ts";
