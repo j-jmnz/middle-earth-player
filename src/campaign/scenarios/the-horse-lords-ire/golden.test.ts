@@ -1,5 +1,7 @@
-// Rules: TODO name the rule ids the scenario implements (data/rules/entries.json).
+// Rules: rr.setup, rr.winning-the-game, rr.player-elimination, rr.threat-elimination-level, rr.guarded, alep.vast, alep.faq-300071, ltp.scoring (data/rules/entries.json).
 import { describe, expect } from "vitest";
+
+import type { ScenarioState } from "../../../rules/core/state.ts";
 
 import { IRE_GOLDENS, playGolden, ireWorld, type IreDecks, type IreGolden } from "../../../../test/scenarios/the-horse-lords-ire/game.ts";
 import { loadAnyScenario, loadCampaign } from "../../../../scripts/data/load-scenarios.ts";
@@ -7,13 +9,13 @@ import { goldenSuite } from "../../../../test/harness/golden-suite.ts";
 
 const cycle = loadCampaign("oaths-of-the-rohirrim");
 const ire = loadAnyScenario("the-horse-lords-ire");
+const zoneOf = (state: ScenarioState, code: string) => Object.values(state.cards).filter((card) => card.code === code).map((card) => card.zone);
+const MOUNTS = ["300072", "300073", "300074"];
 
-// A permanent golden: whole standalone games of The Horse Lord's Ire played by the auto-player (test/scenarios/the-horse-lords-ire/game.ts) on fixed seeds, through a win and through each way to lose.
-// A cycle has no Campaign Mode, so a win settles at once with a score and nothing earned. TODO: say what the games cover. Update the snapshot only when the change is meant.
-//
-// Open until the goldens are chosen: the suite is skipped, so it writes no golden.json. To finish it, fill IRE_GOLDENS, change `describe.skip` to `describe`, fill the TODOs below, run this file
-// (it writes golden.json) and uncomment this scenario's two lines in test/harness/golden-registry.ts (its test fails on a golden.json that is not listed).
-describe.skip("The Horse Lord's Ire golden (open: scaffold)", () => {
+// A permanent golden: whole standalone games of The Horse Lord's Ire played by the auto-player (test/scenarios/the-horse-lords-ire/game.ts) on fixed seeds. A cycle has no Campaign Mode, so a win would settle at once with a score and nothing earned.
+// There is no won game: the stand-in heroes and filler decks cannot beat stage 3B (the policy cannot hold every Orc-host attack to a defended one, and an undefended Saddle-slasher or Rein-ripper shadow forces a Mount onto an enemy, which loses the game
+// on stage 3B), so the suite pins the losses: a Mount guarded by an enemy on stage 3B (solo on Easy and two-handed on Normal, which also plays the other seat's Setup discard), every player's threat at 50 and every hero dead. Update the snapshot only when the change is meant.
+describe("The Horse Lord's Ire golden", () => {
   goldenSuite<IreGolden, IreDecks>({
     title: "The Horse Lord's Ire",
     file: new URL("./golden.json", import.meta.url).pathname,
@@ -24,16 +26,37 @@ describe.skip("The Horse Lord's Ire golden (open: scaffold)", () => {
     world: ireWorld,
     play: playGolden,
     opening: {
-      title: "TODO: starts with (the staging area, the cards set aside, the encounter deck, the quest stage)",
+      title: "starts at Thieves and Coursers with Stolen Steeds, Flinthoof and Brightmane in the staging area (each Mount guarded), Thruk, Felaróf and the 8 Orc-host enemies set aside, and a location or enemy added to the staging area for each other player",
       check(state, golden) {
-        // TODO: the opening the Setup leaves.
-        expect(state.questStage, golden.name).toBeTruthy();
+        expect(state.cards[state.questStage ?? ""]?.code, golden.name).toBe("300091");
+        expect(zoneOf(state, "300071"), golden.name).toEqual(["staging"]);
+        expect(zoneOf(state, "300072"), golden.name).toEqual(["staging"]);
+        expect(zoneOf(state, "300073"), golden.name).toEqual(["staging"]);
+        for (const code of ["300072", "300073"]) expect(Object.values(state.cards).find((card) => card.code === code)?.attachments?.length, `${golden.name} ${code}`).toBe(1);
+        expect(zoneOf(state, "300075"), golden.name).toEqual(["setAside"]);
+        expect(zoneOf(state, "300074"), golden.name).toEqual(["setAside"]);
+        const orcHost = Object.values(state.cards).filter((card) => ["300041", "300042", "300043", "300044"].includes(card.code) && card.zone === "setAside").length;
+        expect(orcHost, golden.name).toBe(8);
       },
     },
-    wins: "TODO: wins when ..., settles with a score and earns nothing",
-    won(state) {
-      // TODO: the stage the game ended on.
-      expect(state.stageCleared).toBe(true);
+    wins: "wins when no enemy is in play on stage 3B, settles at once with a score and earns nothing (no golden reaches it: see the header)",
+    won(state, golden) {
+      expect(state.cards[state.questStage ?? ""]?.code, golden.name).toBe("300093");
+      expect(Object.values(state.cards).some((card) => card.zone === "staging" && card.code === "300075"), golden.name).toBe(false);
+    },
+    lost(state, golden) {
+      const seats = state.seats.slice(0, golden.seatCount);
+      if (golden.lossReason === "The Sweeping Tide: the players lost") {
+        // Stage 3B: a Mount objective guarded by an enemy, the enemy staged or engaged.
+        expect(state.cards[state.questStage ?? ""]?.code, golden.name).toBe("300093");
+        const guarded = Object.values(state.cards).filter((card) => MOUNTS.includes(card.code) && (card.attachments ?? []).some((id) => state.cards[id]?.zone === "staging" || state.cards[id]?.zone === "engaged"));
+        expect(guarded.length, golden.name).toBeGreaterThan(0);
+        return;
+      }
+      expect(seats.every((seat) => seat.eliminated), golden.name).toBe(true);
+      // Threat at 50 for every seat, or every hero dead: the stand-in heroes' deck says which.
+      const heroes = Object.values(state.cards).filter((card) => card.zone === "heroes");
+      expect(golden.decks === "weak" ? seats.every((seat) => seat.threat >= 50) && heroes.length > 0 : heroes.length === 0, golden.name).toBe(true);
     },
   });
 });
