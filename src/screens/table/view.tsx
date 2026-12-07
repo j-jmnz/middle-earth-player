@@ -61,6 +61,7 @@ import { notApplied } from "../../play/cards/not-applied";
 import { BodyText, NavBar, Screen } from "../kit/chrome";
 import { useTableBack } from "./use-table-back";
 import { TableTopBar } from "./top-bar";
+import { RevealVeilCover } from "../../play/motion/reveal-veil-cover";
 import { useTableLayout } from "./use-table-layout";
 import { goBack } from "../nav/go-back";
 import { useTablePictures } from "./use-table-pictures";
@@ -410,6 +411,8 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
             />
           </View>
         </View>
+        {/* A revealed card's night veil, over the header and the room above the rows: the canvas draws it over the rest (motion/reveal-veil.ts). */}
+        {size ? <RevealVeilCover bottom={size.height - peekRoom} color={t.night} /> : null}
       </View>
       <TableLayers
         store={store}

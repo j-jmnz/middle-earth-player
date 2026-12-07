@@ -9,7 +9,7 @@ import type { CardSlot, Rect, SlotZone, TableLayout } from "../layout/layout.ts"
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
 import { motionsBetween, still } from "./motion.ts";
 import { ghostEnd, ghostPoseAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
-import { arriveAt, AUTO_PACE, jumpLeg, legOf, nextLeg, REVEAL_TURN, revealPace, revealPlan, revealsOf, showPlace, startRun, visitPoseAt, visitsEnd, visitStops } from "./reveal.ts";
+import { arriveAt, AUTO_PACE, jumpLeg, legOf, nextLeg, onRevealed, REVEAL_TURN, revealPace, revealPlan, revealsOf, showPlace, startRun, veilAt, visitPoseAt, visitsEnd, visitStops } from "./reveal.ts";
 
 const CARD = { w: 50, h: 70 };
 const piles = {
@@ -287,6 +287,34 @@ describe("a reveal's own pace", () => {
     // What the first card's effect moved starts as the clock leaves its stop.
     expect(plan.waitOf("aragorn")).toBe(MOTION.revealShow.ms);
     expect(visitStops(revealPlan(between, prev, next, reveals).visits)).toEqual([]);
+  });
+});
+
+describe("veilAt", () => {
+  const prev = layout([]);
+  const next = layout([slot("spider", "staging", at(130, 10))]);
+  const reveals = revealsOf(before, after, steps);
+  const between = motionsBetween(prev, next, () => null);
+
+  it("carries each card's veil, at the darkness its pace asks, and none between the turns or with no reveal", () => {
+    const moving = revealPlan(between, prev, next, reveals).visits;
+    expect(veilAt(moving, MOTION.revealShow.ms + 10, 1)).toBeCloseTo(SHAPE.revealVeil);
+    expect(veilAt(moving, 0, 1)).toBe(0);
+    expect(veilAt(moving, REVEAL_TURN - MOTION.revealGap.ms / 2, 1)).toBe(0);
+    expect(veilAt([], 500, 1)).toBe(0);
+    const waiting = revealPlan(between, prev, next, reveals, revealPace(1, 1, true)).visits;
+    expect(veilAt(waiting, MOTION.revealShow.ms, 1)).toBeCloseTo(SHAPE.revealWaitVeil);
+  });
+});
+
+describe("onRevealed", () => {
+  it("finds a point on the card that waits, edges included, and nothing when no card waits", () => {
+    const hit = { cardId: "spider", x: 100, y: 50, w: 80, h: 112 };
+    expect(onRevealed(hit, 140, 100)).toBe(true);
+    expect(onRevealed(hit, 100, 162)).toBe(true);
+    expect(onRevealed(hit, 99, 100)).toBe(false);
+    expect(onRevealed(hit, 140, 163)).toBe(false);
+    expect(onRevealed(null, 140, 100)).toBe(false);
   });
 });
 

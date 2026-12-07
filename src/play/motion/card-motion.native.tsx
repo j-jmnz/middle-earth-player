@@ -3,7 +3,7 @@
 // its pile. motion.ts says what each card does and motion/pose.ts works the pose out of one clock; this file runs that clock on the
 // UI thread and draws the cards through it. The canvas still draws only when what it shows changes: the clock runs for one state
 // and stops, and there is no idle loop. A touch on the canvas finishes it at once (finishMotions); it never delays an intent. A run of
-// revealed cards that waits for taps (reveal-steps.ts) stops at each card instead, and a touch moves it on one card.
+// revealed cards that waits for taps (reveal-steps.ts) stops at each card instead, and only its Continue moves it on.
 // A state with a combat spotlight (spotlight/gate.ts) waits for it: its cards stand where they were under the spotlight's enlarged
 // copies, and its clocks start when the spotlight ends (or are set to the end when a tap skipped it).
 import { Group, vec } from "@shopify/react-native-skia";
@@ -20,13 +20,14 @@ import { playSound, primeSounds } from "../../ui/sound/sound.ts";
 import type { CardSlot, TableLayout } from "../layout/layout.ts";
 import { easingOf, useMotionScale, useRevealScale } from "../../ui/motion-run.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
-import { ghostPoseAt, landAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
+import { clockMs, ghostPoseAt, landAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
 import { kindMoves, motionKind } from "./kind.ts";
 import { UpdateLog } from "./update-log.ts";
 import { motionsBetween, slotRotation, still, turnedFrom, type Ghost, type Motion } from "./motion.ts";
-import { revealPace, revealPlan, visitsEnd, visitStops, type RevealPace, type RevealWait, type Visit } from "./reveal.ts";
+import { revealPace, revealPlan, veilAt, visitsEnd, visitStops, type RevealPace, type RevealWait, type Visit } from "./reveal.ts";
 import { useRevealSteps } from "./reveal-steps.ts";
 import { setRevealNext } from "./reveal-wait-store.ts";
+import { setRevealVeil } from "./reveal-veil.ts";
 import type { TableStore } from "../store/store.ts";
 import { fxPlan, fxSpan, type Fx } from "./token-fx.ts";
 import { tokenDeltas } from "./token-deltas.ts";
@@ -38,7 +39,8 @@ export type Moves = { motions: ReadonlyMap<string, Motion>; ghosts: readonly Gho
 
 /**
  * One state's clock. `progress` runs 0 to 1 over `span` ms (already scaled), `epoch` is the state the UI thread has caught up with
- * (until it has, a slot is drawn where it starts, not where it ends), `k` is the motion scale.
+ * (until it has, a slot is drawn where it starts, not where it ends; once a newer state's clock runs, where it ends: motion/pose.ts, clockMs),
+ * `k` is the motion scale.
  */
 export type Clock = { progress: SharedValue<number>; epoch: SharedValue<number>; at: number; k: number; span: number };
 
@@ -46,7 +48,7 @@ export type Clock = { progress: SharedValue<number>; epoch: SharedValue<number>;
  * A touch on the canvas finishes the running card motions at once: their progress is set to 1, which jumps past the landing and so plays
  * no landing tick (the reaction in `useCardMotion` ticks only as the clock passes the landing, never for a jump to the end), so no haptic
  * follows a card that was snapped into place. `clear` (on the JavaScript thread) also skips a combat spotlight that is playing. The token pops and floating numbers have a clock of their own and keep running.
- * While a run of revealed cards waits for taps (`stepping`), the clock is left to the run and `clear` moves it on one card.
+ * While a run of revealed cards waits for taps (`stepping`), the clock is left to the run: `clear` brings a card on its way to its stop, and never moves the run on.
  */
 export function finishMotions(progress: SharedValue<number>, stepping: SharedValue<boolean>, clear: () => void): void {
   "worklet";
@@ -177,8 +179,8 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   // waited for a revealed card end with the run.
   const clear = useCallback(() => {
     store.getState().endSpotlight("skipped");
-    // A run that waits for taps moves on one card.
-    if (steps.step()) return;
+    // A run that waits for taps moves on only by its Continue: a touch brings a card on its way to its stop, and leaves one that waits.
+    if (steps.hurry()) return;
     if (showingFor.current != null) {
       cancelAnimation(fxProgress);
       fxProgress.set(1);
@@ -276,6 +278,25 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   useClockCues(progress, scaled, track.cues.map((cue) => cue.at * k), (index) => playCue(track.cues, index), steps.cardJump);
   useClockCues(fxProgress, fxScaled, track.pops.map((cue) => cue.at * k), (index) => playCue(track.pops, index), steps.fxJump);
   const clock = useMemo((): Clock => ({ progress, epoch, at: moves.at, k, span: Math.max(1, scaled) }), [progress, epoch, moves.at, k, scaled]);
+  // The veil under the revealed cards, on the card clock, for the screen's header (reveal-veil.ts). Set while the table shows.
+  const veil = useSharedValue(0);
+  const visits = moves.visits;
+  const veilSpan = Math.max(1, scaled);
+  const veilAtState = moves.at;
+  useAnimatedReaction(
+    () => (visits.length === 0 ? 0 : veilAt(visits, clockMs(epoch.get(), veilAtState, progress.get(), veilSpan), k)),
+    (now, was) => {
+      if (now !== was) veil.set(now);
+    },
+    [visits, veilAtState, veilSpan, k],
+  );
+  useEffect(() => {
+    setRevealVeil(veil);
+    return () => {
+      veil.set(0);
+      setRevealVeil(null);
+    };
+  }, [veil]);
   const fxClock = useMemo((): Clock => ({ progress: fxProgress, epoch, at: moves.at, k, span: Math.max(1, fxScaled) }), [fxProgress, epoch, moves.at, k, fxScaled]);
   const hurry = useMemo(() => ({ progress, stepping: steps.stepping, clear }), [progress, steps.stepping, clear]);
   const next = useCallback(() => {
@@ -311,8 +332,12 @@ export function Moving({ slot, motion, clock, children, back, frame, overlay }: 
       </Group>
     );
   }
+  // A new state mounts a new Live (keyed by its clock), as the ghosts, the reveals and the token pops are: a pose kept from the state
+  // before would be drawn on the new slot until the UI thread runs the new one, and with the epoch moved on it reads its old motion at
+  // its start, so the card showed for a frame or two at another place of the table (the start of its last move). A new mount works its
+  // first pose out of the new motion during the render.
   return (
-    <Live slot={slot} motion={motion} clock={clock} back={back} frame={frame} overlay={overlay}>
+    <Live key={clock.at} slot={slot} motion={motion} clock={clock} back={back} frame={frame} overlay={overlay}>
       {children}
     </Live>
   );
@@ -322,7 +347,7 @@ function Live({ slot, motion, clock, children, back, frame, overlay }: { slot: C
   const { cx, cy } = cardFrame(slot);
   const origin = vec(cx, cy);
   const { progress, epoch, at, k, span } = clock;
-  const pose = useDerivedValue(() => poseAt(motion, epoch.get() === at ? progress.get() * span : 0, k), [motion, at, k, span]);
+  const pose = useDerivedValue(() => poseAt(motion, clockMs(epoch.get(), at, progress.get(), span), k), [motion, at, k, span]);
   const transform = useDerivedValue(() => [{ translateX: pose.get().dx }, { translateY: pose.get().dy }, { scale: pose.get().scale }]);
   const turn = useDerivedValue(() => [{ rotate: pose.get().rot }, { scaleX: pose.get().flipX }]);
   const opacity = useDerivedValue(() => pose.get().opacity);
@@ -351,7 +376,7 @@ function Live({ slot, motion, clock, children, back, frame, overlay }: { slot: C
 export function Leaving({ ghost, clock, children }: { ghost: Ghost; clock: Clock; children: ReactNode }) {
   const { cx, cy } = cardFrame(ghost.slot);
   const { progress, epoch, at, k, span } = clock;
-  const pose = useDerivedValue(() => ghostPoseAt(ghost, epoch.get() === at ? progress.get() * span : 0, k), [ghost, at, k, span]);
+  const pose = useDerivedValue(() => ghostPoseAt(ghost, clockMs(epoch.get(), at, progress.get(), span), k), [ghost, at, k, span]);
   const transform = useDerivedValue(() => [{ translateX: pose.get().dx }, { translateY: pose.get().dy }, { scale: pose.get().scale }, { rotate: ghost.rot }]);
   const opacity = useDerivedValue(() => pose.get().opacity);
   return (

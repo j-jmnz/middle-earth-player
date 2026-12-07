@@ -6,7 +6,8 @@
 // (for the selection tick, the preview at the release, and the pick-up on a forward push) crosses to JavaScript.
 //
 // The first touch of the drag pan is the hurry and the spotlight's skip (finishMotions, `swallow`); a touch that skipped a spotlight
-// does nothing else, and its hold never starts a scrub. A scrub sends no intent and picks nothing: a forward push picks the lifted
+// does nothing else, and its hold never starts a scrub. While a run of revealed cards waits for taps (motion/reveal-steps.ts) the table
+// under the veil takes no touch: a tap or a press on the card that waits opens its preview, and only the Continue moves the run on. A scrub sends no intent and picks nothing: a forward push picks the lifted
 // card up into the drag, which follows the finger and, as any drag, picks only when dropped on a target. A card that cannot be
 // played is carried too, and let go it shakes and goes home.
 import { useCallback, useEffect, useLayoutEffect, useMemo } from "react";
@@ -15,6 +16,7 @@ import { cancelAnimation, useDerivedValue, useSharedValue, withDelay, withSequen
 import { scheduleOnRN } from "react-native-worklets";
 
 import { finishMotions, type Hurry } from "../motion/card-motion.native.tsx";
+import { onRevealed, type RevealHit } from "../motion/reveal.ts";
 import { NO_SPREAD, pick, pushed, pushing, pushMove, SCRUB_HOLD_MS, SCRUB_SLOP, spreadLayout, startCard, startsScrub, type Push, type Spread } from "./hand-scrub.ts";
 import { tickArmed } from "../../ui/haptics.ts";
 import { refusedFeedback } from "../../ui/sound/feedback.ts";
@@ -40,6 +42,8 @@ type Args = {
   // The motion scale (0 under reduced motion).
   k: number;
   hurry: Hurry;
+  // The revealed card that waits for a tap, as drawn large, or null.
+  revealed: SharedValue<RevealHit | null>;
   // The spotlight's: playing now, and the touch that skipped it.
   live: SharedValue<boolean>;
   swallow: SharedValue<boolean>;
@@ -56,7 +60,7 @@ function pickedFeedback(): void {
   playSound("card.pick");
 }
 
-export function useTableGestures({ layout, canvas, draggable, targets, k, hurry, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop }: Args) {
+export function useTableGestures({ layout, canvas, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop }: Args) {
   const { progress: hurryProgress, stepping: hurryStepping, clear: hurryClear } = hurry;
   const liftTiming = useMemo(() => timing(MOTION.dragLift, k), [k]);
   const returnTiming = useMemo(() => timing(MOTION.dragReturn, k), [k]);
@@ -226,7 +230,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
       .onStart((event) => {
         const at = hitSlot(slots.get(), event.x - event.translationX, event.y - event.translationY);
         const slot = slots.get()[at];
-        if (at < 0 || !slot || !lifts.get()[at] || swallow.get()) {
+        if (at < 0 || !slot || !lifts.get()[at] || swallow.get() || hurryStepping.get()) {
           dragging.set(-1);
           return;
         }
@@ -244,9 +248,18 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
       })
       .onEnd((event) => release(event.x, event.y));
 
+    // While revealed cards wait for taps, a tap opens the card that waits and nothing else.
+    const onShown = (x: number, y: number): boolean => {
+      "worklet";
+      if (!hurryStepping.get()) return false;
+      const hit = revealed.get();
+      if (hit && onRevealed(hit, x, y)) scheduleOnRN(onPreview, hit.cardId);
+      return true;
+    };
+
     const tap = Gesture.Tap().onEnd((event) => {
       const slot = slots.get()[hitSlot(slots.get(), event.x, event.y)];
-      if (swallow.get()) return;
+      if (swallow.get() || onShown(event.x, event.y)) return;
       if (slot) scheduleOnRN(onTap, slot.id);
       else if (onEmptyTap) scheduleOnRN(onEmptyTap);
     });
@@ -257,7 +270,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
       .minDuration(350)
       .onStart((event) => {
         const slot = slots.get()[hitSlot(slots.get(), event.x, event.y)];
-        if (!slot || swallow.get()) return;
+        if (swallow.get() || onShown(event.x, event.y) || !slot) return;
         if (slot.kind === "pile") scheduleOnRN(onTap, slot.id);
         // A facedown card of The Steward's Fear's underworld stack opens the location it lies under, as its tap does.
         else if (slot.opens !== undefined) scheduleOnRN(onPreview, slot.opens);
@@ -273,7 +286,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
       .maxPointers(1)
       .onTouchesDown((event, manager) => {
         const touch = event.allTouches[0];
-        if (!touch || !startsScrub(spreadNow.get(), slots.get(), touch.x, touch.y, hitSlot(slots.get(), touch.x, touch.y))) manager.fail();
+        if (!touch || hurryStepping.get() || !startsScrub(spreadNow.get(), slots.get(), touch.x, touch.y, hitSlot(slots.get(), touch.x, touch.y))) manager.fail();
       })
       .onStart((event) => {
         carrying.set(false);
@@ -349,7 +362,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
       });
 
     return Gesture.Race(pan, scrub, hold, tap);
-  }, [slots, lifts, spreadNow, push, carrying, grabX, grabY, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryStepping, hurryClear, swallow, live, settle, lifting, release, select, onTap, onEmptyTap, onPreview, onScrub]);
+  }, [slots, lifts, spreadNow, push, carrying, grabX, grabY, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryStepping, hurryClear, revealed, swallow, live, settle, lifting, release, select, onTap, onEmptyTap, onPreview, onScrub]);
 
   const scrub: Scrub = useMemo(() => ({ rise, apart, lift: scrubLift, index, left, drop, spread }), [rise, apart, scrubLift, index, left, drop, spread]);
   return { gesture, liftTransform, scrub };

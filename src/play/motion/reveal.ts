@@ -5,7 +5,8 @@
 // thing starts, and motion/pose.ts and `visitPoseAt` work the poses out of the state's one clock. The turns have their own speed
 // (`RevealPace`), and with After each reveal set to Wait for a tap each card waits at full size: this file holds the steps of such a run
 // (`StepRun`), and reveal-steps.ts runs its clocks. The rule is already resolved; a touch on the canvas finishes a run that moves on by
-// itself at once (card-motion.native.tsx, finishMotions), and moves one that waits for taps on one card.
+// itself at once (card-motion.native.tsx, finishMotions). In a run that waits for taps only the Continue moves on: a touch brings to its stop
+// a card that is on its way there, and a touch on the card that waits opens its preview.
 import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState, ZoneName } from "../../rules/core/state.ts";
 
@@ -220,6 +221,23 @@ export function visitPoseAt(visit: Visit, now: number, k: number): VisitPose {
   const scale = visit.from.scale + (visit.show.scale - visit.from.scale) * a;
   const out = visit.end === "place" ? 1 : fades ? 1 - b : 1 - clamp01((b - 0.6) / 0.4);
   return { dx: x + (toX - x) * b, dy: y + (toY - y) * b, scale: scale + (toScale - scale) * b, opacity: (0.4 + 0.6 * a) * out, flipX: Math.abs(Math.cos(Math.PI * u)), back: u < 0.5, veil: a * (1 - b) };
+}
+
+/** How dark the veil over the table and its header is `now` ms after the state was drawn: the strongest of the visits'. A card that waits for a tap stands over a darker veil (motion-tokens.ts, revealWaitVeil). */
+export function veilAt(visits: readonly Visit[], now: number, k: number): number {
+  "worklet";
+  let veil = 0;
+  for (const visit of visits) veil = Math.max(veil, visitPoseAt(visit, now, k).veil * (visit.pace.tap ? SHAPE.revealWaitVeil : SHAPE.revealVeil));
+  return veil;
+}
+
+/** The card that waits for a tap as it is drawn large: its id and its bounds on the canvas. A touch on it opens its preview (hand-gestures.native.ts). */
+export type RevealHit = { cardId: string; x: number; y: number; w: number; h: number };
+
+/** Whether the point is on the card that waits for a tap. */
+export function onRevealed(hit: RevealHit | null, x: number, y: number): boolean {
+  "worklet";
+  return hit != null && x >= hit.x && x <= hit.x + hit.w && y >= hit.y && y <= hit.y + hit.h;
 }
 
 /** A segment of a run that waits for taps (reveal-steps.ts): where the card clock and the token clock go next, as shares of their spans, and over how long each. */

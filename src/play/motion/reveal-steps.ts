@@ -1,6 +1,7 @@
 // A run of revealed cards that waits for the player (docs/design-system-table.md, Motion, Reveal; After each reveal set to Wait for a tap):
-// the state's clocks run to the moment a card stands at full size and stop there, and a tap on Continue, or a touch on the table, runs them
-// on to the next card's stop, and after the last card to their ends. A touch while a card is still on its way brings it to its stop at once.
+// the state's clocks run to the moment a card stands at full size and stop there, and a tap on Continue runs them on to the next card's
+// stop, and after the last card to their ends. A touch on the table never moves the run on: while a card is still on its way it brings it
+// to its stop at once, and while a card waits it does nothing here (a touch on that card opens its preview, hand-gestures.native.ts).
 // The card clock and the token clock run in step, so a token pop that waits for a card waits for the tap too. The run's steps are pure
 // (motion/reveal.ts, StepRun); this hook runs the clocks for them. card-motion.native.tsx starts a run here in place of its one timing.
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -14,8 +15,10 @@ import { arriveAt, jumpLeg, nextLeg, startRun, type RevealWait, type StepRun } f
 export type RevealRun = {
   /** Starts a run for the state `at` with its stops (scaled ms) over clocks of `scaled` and `fxScaled` ms; `done` is called once the last card is in its place. */
   start: (at: number, stops: readonly number[], scaled: number, fxScaled: number, done: (at: number) => void) => void;
-  /** A tap: on to the next card, or a card on its way to its stop brought there. False when no run waits for taps. */
+  /** Continue: on to the next card, or a card on its way to its stop brought there. False when no run waits for taps. */
   step: () => boolean;
+  /** A touch on the table: a card on its way to its stop brought there; a card that waits stays. False when no run waits for taps. */
+  hurry: () => boolean;
   /** Ends the run of the state `at` where it is (a new state, the table leaving). */
   stop: (at: number) => void;
   /** True on the UI thread while a run waits for taps: a touch then steps the run instead of finishing the clock (card-motion.native.tsx, finishMotions). */
@@ -109,6 +112,13 @@ export function useRevealSteps(progress: SharedValue<number>, fxProgress: Shared
     return true;
   }, [go, settle, progress, fxProgress, cardJump, fxJump]);
 
+  const hurry = useCallback((): boolean => {
+    const now = run.current;
+    if (!now) return false;
+    if (!now.paused) step();
+    return true;
+  }, [step]);
+
   const stop = useCallback(
     (at: number) => {
       if (run.current?.at !== at) return;
@@ -121,6 +131,6 @@ export function useRevealSteps(progress: SharedValue<number>, fxProgress: Shared
     [stepping, cardJump, fxJump],
   );
 
-  const runner = useMemo(() => ({ start, step, stop, stepping, cardJump, fxJump }), [start, step, stop, stepping, cardJump, fxJump]);
+  const runner = useMemo(() => ({ start, step, hurry, stop, stepping, cardJump, fxJump }), [start, step, hurry, stop, stepping, cardJump, fxJump]);
   return { run: runner, waiting };
 }

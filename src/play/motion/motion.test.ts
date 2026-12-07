@@ -6,7 +6,7 @@ import type { ScenarioState, ZoneName } from "../../rules/core/state.ts";
 
 import type { CardSlot, Rect, SlotKind, SlotZone, TableLayout } from "../layout/layout.ts";
 import { ease } from "./curves.ts";
-import { ghostEnd, ghostPoseAt, landAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
+import { clockMs, ghostEnd, ghostPoseAt, landAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
 import { motionsBetween, still, turnedFrom } from "./motion.ts";
 
@@ -409,5 +409,16 @@ describe("turnedFrom", () => {
     expect(turnedFrom(game({}), game({ c: card("17080", "17079") }), "c")).toBeNull();
     // A different card in the slot: the old code is not the other face of the new one.
     expect(turnedFrom(game({ c: card("17079") }), game({ c: card("99999", "17080") }), "c")).toBeNull();
+  });
+});
+
+describe("clockMs", () => {
+  it("runs a piece on its own state's clock, holds a new one at its start and an old one at its end", () => {
+    // The clock runs for state 4: 1000 ms, a quarter gone.
+    expect(clockMs(4, 4, 0.25, 1000)).toBe(250);
+    // State 5's pieces are drawn before the clock has caught up with them: at their motion's start.
+    expect(clockMs(4, 5, 0.25, 1000)).toBe(0);
+    // State 3's scene, drawn a frame more after state 4's clock started: where its motions ended, not where they began.
+    expect(clockMs(4, 3, 0, 1000)).toBe(1000);
   });
 });

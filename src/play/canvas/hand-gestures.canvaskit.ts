@@ -14,14 +14,14 @@
 //     shows it large (a pointer-opened hand takes Up too), and Down or Escape lowers the hand.
 // They read the page's own pointer events, not a gesture: a gesture composed beside the phone's race would make its drag, scrub, hold and tap run together, and a hover
 // that stayed active would cancel a drag. The table's canvas is the event's target only where nothing covers it, so the command column and a sheet shut the mouse out as
-// they do a touch; the spotlight's canvas takes no pointer, so while a spotlight plays each handler checks `live` and does nothing. A press on the risen hand is a press
+// they do a touch; the spotlight's canvas takes no pointer, so while a spotlight plays, or revealed cards wait for taps, each handler checks `live` and does nothing. A press on the risen hand is a press
 // on the card it is drawn on, not on the resting hand under it: the phone's gesture never sees it, and a move past the slop hands the press to the phone's drag from a
 // point on that card's resting place (web/hand-drag.ts, a pointer press the gesture reads as its own), so a drag plays what a drag from the hand plays. A press outside the
 // risen hand closes it and goes to the phone's gesture as it is. A touch never opens the hover, nor does the mouse move Windows sends at a finger's point
 // (web/touch-press.ts). Nothing here sends an intent but the tap the press is.
 // Holding Alt (Option) over a card a right click would open shows it large beside it, across the middle of the table (web/alt-look-events.ts); it is its own layer and sends no intent.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { cancelAnimation, useAnimatedReaction, useSharedValue, withTiming } from "react-native-reanimated";
+import { cancelAnimation, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
 import type { Spread } from "./hand-scrub.ts";
@@ -269,7 +269,11 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview }: Args
 
 export function useTableGestures(args: Args) {
   const phone = usePhoneGestures(args);
-  const spread = useMouse(args, phone.scrub);
+  // While revealed cards wait for taps the mouse leaves the table alone, as it does while a spotlight plays: the phone's tap opens the card that waits.
+  const { live, hurry } = args;
+  const stepping = hurry.stepping;
+  const shut = useDerivedValue(() => live.get() || stepping.get(), [live, stepping]);
+  const spread = useMouse({ ...args, live: shut }, phone.scrub);
   const scrub = spread === phone.scrub.spread ? phone.scrub : { ...phone.scrub, spread };
   return scrub === phone.scrub ? phone : { ...phone, scrub };
 }

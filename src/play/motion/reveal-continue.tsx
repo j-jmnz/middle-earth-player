@@ -1,6 +1,7 @@
 // The Continue under a revealed card that waits for a tap (docs/design-system-table.md, Motion, Reveal; After each reveal set to Wait for a
-// tap): the player reads the card at full size for as long as they want, then the run moves on to the next card (reveal-steps.ts). A view
-// over the canvas, not a drawing on it, so it is a real button for a keyboard and a screen reader. Only the button takes a touch.
+// tap): the player reads the card at full size for as long as they want (a touch on it opens its preview), then the run moves on to the next
+// card (reveal-steps.ts). Only this button moves the run on. A view over the canvas, not a drawing on it, so it is a real button for a keyboard
+// and a screen reader.
 import { View } from "react-native";
 
 import { SecondaryButton } from "../../ui/buttons.tsx";
@@ -24,14 +25,14 @@ export function continueLabel(wait: RevealWait, line: string): string {
 }
 
 /**
- * Beside the shown card: its left edge at `x`, its foot at `foot` (the card's foot, or above the line where the line covers it), so it covers none of the card and its line. A
+ * Beside the shown card: its left edge at `x`, its middle level with the card's (`middle`), so it covers none of the card. A
  * secondary, not a primary: the dock's primary still answers the rules, and the two must not look like one action. The web's Space presses it
  * while it shows (reveal-wait-store.ts).
  */
-export function RevealContinue({ wait, line, x, foot, onPress }: { wait: RevealWait; line: string; x: number; foot: number; onPress: () => void }) {
+export function RevealContinue({ wait, line, x, middle, onPress }: { wait: RevealWait; line: string; x: number; middle: number; onPress: () => void }) {
   const s = useUiScale();
   return (
-    <View pointerEvents="box-none" style={{ position: "absolute", left: x, top: foot - touch(s, CONTINUE_H), flexDirection: "row" }}>
+    <View pointerEvents="box-none" style={{ position: "absolute", left: x, top: middle - touch(s, CONTINUE_H) / 2, flexDirection: "row" }}>
       <SecondaryButton label="Continue" tone="bone" onPress={onPress} accessibilityLabel={continueLabel(wait, line)} testID="reveal-continue" />
     </View>
   );
