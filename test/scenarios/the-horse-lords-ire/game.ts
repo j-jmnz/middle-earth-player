@@ -3,7 +3,7 @@ import { legalIntents, legalTargets, type PlayerIntent, type ReduceContext, type
 
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
-import { fillerLoadout, playToEnd, STRONG_HEROES, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
+import { fillerLoadout, STRONG_HEROES, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
 import { allyCard } from "../../harness/scene-kit.ts";
 import type { LoadoutSeat } from "../../../src/campaign/loadout.ts";
 import { attackAllTogether, attackEach, passCommitWhile, chooseFirstOrLast, chooseOption, commitAllBut, declineAttack, declineTravel, defendFirst, engageUpTo, policyIntent, travelFewestQuestPoints, undefendedLeastDamaged, type Policy, type Rule } from "../../harness/policy-kit.ts";
