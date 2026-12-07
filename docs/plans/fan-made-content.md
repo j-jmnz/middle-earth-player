@@ -55,13 +55,13 @@ The first box, as the data step of `docs/agents/cycle-procedure.md` (Data, once 
 - Products and a cycle entry for Oaths of the Rohirrim in `scripts/data/product-defs.ts` and `scripts/data/cycle-defs.ts`, with a publisher on the product. The build throws unless every scenario Hall of Beorn lists under a product is built, so the box's three scenarios land together.
 - Encounter and quest card rows come from the DragnCards `alep` tables, since Hall of Beorn's bulk exports have none. Each product gets a code prefix in `overrides.productCodes`: a card with no code is dropped without a message today, and the build must fail on it for a fan-made product.
 - A Setup reader for the cycle, and an encounter-set reader for ALeP's rules-sheet wording.
-- The rules sheet as `alep.*` spans, the errata as `alep.errata.<code>` spans (`scripts/data/errata.test.ts`), and the FAQ's answers as items of the rulings index, read as `docs/agents/card-audit.md` (Rulings ledger) says.
+- The rules sheet as `alep.*` spans, the errata as `alep.errata.<code>` spans (`scripts/data/errata.test.ts`), and the FAQ's answers as `alep.faq-<card code>` spans.
 - `pnpm data ledger-seed <scenario-id> --publisher alep --version <date>` for each scenario and for the box's player cards, then every line read against its picture.
 - No Nightmare deck names a fan-made scenario, so none gets a Nightmare block.
 
 Exit: the three scenarios are in `data/scenarios` with their cross-checks green, and every ledger line has `readBy`.
 
-Built: the data, the hand-read rules sheet and errata, and the ledger of all sides. Open: the publisher's FAQ answers are not items of the rulings index (`docs/scenarios/oaths-of-the-rohirrim.md`, Readings), and the Easy counts are a recommendation.
+Built: the data, the hand-read rules sheet, errata and FAQ answers, and the ledger of all sides. Open: the Easy counts are a recommendation.
 
 ## 3. Vocabulary
 
