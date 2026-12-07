@@ -417,7 +417,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
 
   // 300080 Spoiled Pasture. A:1: its threat X is 2 plus 2 for each Mount the players control. A:2: after a player loses control of a Mount (mountLost, eorl/mount-held.ts), his threat rises by 1. Shadow: the defender raises his threat by 1 for each Mount he controls.
   { id: "300080:constant:1", cardCode: "300080", lines: ["300080:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { ...HELD_COUNT, times: 2, plus: 2 }, until: "whileSourceInPlay", target: "self" }] },
-  { id: "300080:forced:1", cardCode: "300080", lines: ["300080:A:2"], timing: "forced", trigger: "mountLost", instructions: [{ verb: "RaiseThreat", amount: 1, who: "eventSeat" }] },
+  { id: "300080:forced:1", cardCode: "300080", lines: ["300080:A:2"], timing: "forced", trigger: "mountLost", subject: MOUNT_OBJECTIVE, instructions: [{ verb: "RaiseThreat", amount: 1, who: "eventSeat" }] },
   { id: "300080:shadow:1", cardCode: "300080", lines: ["300080:A:3"], timing: "shadow", instructions: [{ verb: "RaiseThreat", amount: { count: MOUNTS_YOU }, when: CAN_PICK(MOUNTS_YOU) }] },
 
   // 300081 Horse Thieves' Hovel, 300082 Horse Lord's Lodge. A:1: when the players may travel they must travel to a non-vast location (mustTravelNonVast, eorl/vast-reads.ts; vast locations stay in the staging area). A:2: after the location leaves play explored, with fewer
@@ -474,9 +474,9 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
             { id: "reveal", requires: CAN_PICK(MOUNTS_YOU), instructions: [{ verb: "RevealEncounter" }] },
             {
               id: "attach",
-              requires: { kind: "all", conditions: [CAN_PICK(MOUNTS_YOU), CAN_PICK({ type: "enemy", control: "any", staging: true, highestEngagementCost: true, isGuard: false, who: "actor" })] },
+              requires: { kind: "all", conditions: [CAN_PICK(MOUNTS_YOU), CAN_PICK({ type: "enemy", control: "any", staging: true, highestEngagementCost: true, isGuard: false })] },
               instructions: [
-                { verb: "Pick", pick: { type: "enemy", control: "any", staging: true, highestEngagementCost: true, isGuard: false, who: "actor" } },
+                { verb: "Pick", pick: { type: "enemy", control: "any", staging: true, highestEngagementCost: true, isGuard: false } },
                 { verb: "Pick", pick: MOUNTS_YOU },
                 { verb: "AttachGuard", guard: "previous", to: "picked", detach: true, stayEngaged: true },
               ],
