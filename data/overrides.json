@@ -207,6 +207,18 @@
     },
     {
       "match": {
+        "code": "300070"
+      },
+      "set": {
+        "back": {
+          "name": "Defend the Beacon"
+        }
+      },
+      "reason": "Hall of Beorn gives the back of the double-sided side quest no name. The scan prints Defend the Beacon on side B (the ledger notes of 300070.B record the reading), and four cards name it (300070:B:3, 300089:A:1, 300089:B:3, 300090:A:1).",
+      "source": "scan 53dcedb3-3640-4655-a150-9d0dd534a126.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
         "code": "901807"
       },
       "set": {
