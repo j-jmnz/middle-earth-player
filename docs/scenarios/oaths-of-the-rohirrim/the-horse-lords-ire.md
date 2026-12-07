@@ -96,12 +96,19 @@ Sources read for the quest cards: https://alongextendedparty.com/alep-errata-faq
 
 ## Table
 
-Each piece a record creates, with the line that creates it (`docs/agents/agent-brief.md`, Scenario procedure, The Table step). The engine decides each number; the table only says it. The Words and Games tasks write the rest.
+Each piece a record creates, with the line that creates it (`docs/agents/agent-brief.md`, Scenario procedure, The Table step). The engine decides each number; the table only says it. The Mounts, Thruk and the Orc-host enemies are cards in the staging area or engaged and need no zone.
 
-- **Mount dial** (`300071:A:1`, `300071:A:2`, `300091:B:1`, `300092:B:2`, `300080:A:1`): a dial "Mounts" with the Mounts the players control, a goal of 2 on stage 1B and 3 on stage 2B, and a note with the Mounts in play that no player controls (the threat the end of the round costs).
-- **Mount rows**: a Mount objective is drawn under its host in every zone the host can be in (the hero's attachments, the enemy or location that guards it in the staging area).
-- **Claim**: the claim of a detached Mount is a Pick; the asks name its number, side and owner (the first player).
+- **Mounts dial** (`300071:A:1`, `300071:A:2`, `300091:B:1`, `300092:B:2`, `300080:A:1`): a goal dial "Mounts" (`mounts-held`) with the Mounts the players control against the 2 of stage 1B or the 3 of stage 2B ("1/3"); stage 1A and 3B show the count alone. Its panel has one list for each Mount (held by which hero and player, unclaimed in the staging area, guarded by which card) and the end-of-round cost. It is the one scenario dial, so the bar keeps room at 568 x 320.
+- **Mounts no player controls** (`300071:A:2`): the dial turns near and the panel opens on a warning list ("2 Mounts in play no player controls: at the end of the round each player's threat rises by 2"); the end-of-round list says the progress goes on the active location first and the excess on the quest card.
+- **Held Mounts**: a claimed Mount is an attached objective, drawn under its hero as an attachment is; a guarded Mount shows the "Guarded" chip in the staging area (Keyword chips, marks, combat and guards).
+- **Stage 3B** (`300093:B:3`): a Mount an enemy guards loses the game, so the dial is critical with it, and each choice that attaches a Mount to an enemy (`300076:A:2`, `300077:A:1`, `300083:A:1`) asks twice on stage 3B and the second tap names the loss.
+- **Spoiled Pasture** (`300080:A:1`): its X Threat is its current Threat on the card (2 plus 2 for each Mount the players control); no widget.
+- **Orc Battalion** (`300041:A:1`): the foot pill "Atk 0/3" counts the characters attacking it against the 3 it needs; its preview says an attack by fewer deals it no damage and each attacker still takes 1 damage as it is declared.
+- **Forced travel** (`300081:A:1`, `300082:A:1`): the Travel choice's note says a vast location cannot be chosen, and each vast location in its unavailable list gives the card that forces the non-vast travel as the reason.
+- **End of the travel phase** (`300021:A:2` to `300024:A:2`): with one of the four Rohan locations in play, the Travel readout adds "No vast location active: N Forced effects follow" for a location or a decline that leaves no vast active location; the option and "Do not travel" arm the two-tap warning with the full words of each card.
 - **Setup lines that add no piece** (`300091:A:1`, `141085:A:1`): the piles place Stolen Steeds, the objectives and the aside cards; no tracker, zone or held card is created by the Setup itself.
+- **Choices**: the Pick and Choose sentences name their number, side and owner (`src/play/words/asks/the-horse-lords-ire.ts`).
+- Test: `src/play/scenarios/the-horse-lords-ire-table.test.ts`; screen moments: `test/scenarios/the-horse-lords-ire/screens.ts`.
 
 ## Engine notes
 
