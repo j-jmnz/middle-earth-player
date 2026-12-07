@@ -21,6 +21,7 @@ import { ILL_TIDINGS_MARK } from "../words/scenarios/ring-maker/fords-table.ts";
 import { ringMakerHeldMark } from "./ring-maker/held-mark.ts";
 import { heldInHand } from "../../rules/families/ring-maker/hand.ts";
 import { lootDeckWords, lootGuardWords } from "../words/loot.ts";
+import { lootMark as erelasLootMark } from "../readouts/eorl/erelas.ts";
 import { lootUnder } from "../../rules/families/sidequests/loot.ts";
 import { alleywayMark, championMark, seizeMark } from "../readouts/haradrim/umbar.ts";
 import { heldSeatChip } from "../readouts/haradrim/captured.ts";
@@ -337,7 +338,7 @@ function numbersOnSlot(game: ScenarioState, ctx: ReduceContext, cardId: string, 
     engagement: cost != null ? { cost, engages: engagesAt(game, ctx).get(cardId) === seat } : null,
     delayed: game.delayed.some((entry) => actsOn(entry, cardId)),
     // The cards underneath The Havens Burn against the number that loses (11038:A:2); `loses` when one more card does.
-    under: card != null && inPlay(card.zone) ? (underMark(burnTally(game, cardId, ctx)) ?? heldMark(game, ctx, cardId) ?? lootMark(game, ctx, cardId) ?? poisonMark(game, ctx, cardId) ?? deepsMark(game, cardId) ?? nurnMark(game, ctx, cardId)) : handHeldMark(game, cardId),
+    under: card != null && inPlay(card.zone) ? (underMark(burnTally(game, cardId, ctx)) ?? heldMark(game, ctx, cardId) ?? lootMark(game, ctx, cardId) ?? erelasLootMark(game, cardId) ?? poisonMark(game, ctx, cardId) ?? deepsMark(game, cardId) ?? nurnMark(game, ctx, cardId)) : handHeldMark(game, cardId),
     // An Aflame location in play: its damage against the value that destroys it.
     fire: card != null && inPlay(card.zone) ? fireMark(aflameTally(game, cardId, ctx)) : null,
     // A Ship location while the stage that loses at a total Threat of 9 is in play: its Threat against that total (12041:B:2).

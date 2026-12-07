@@ -4,6 +4,7 @@
 // these selectors only keep that property through the join of ids and instances.
 import { heldCharactersUnder } from "../readouts/haradrim/captured.ts";
 import { guardedUnder, stagedHeroIds } from "../readouts/haradrim/staged.ts";
+import { live as erelas, lootUnder as erelasLoot } from "../readouts/eorl/erelas.ts";
 import { underAlleyway } from "../readouts/haradrim/umbar.ts";
 import { BLACK_GATE } from "../../rules/families/harad/under.ts";
 import { live as stewardsFear, stackUnder } from "../readouts/against-the-shadow/stewards-fear.ts";
@@ -63,7 +64,7 @@ export function isPrisoner(card: Pick<CardInstance, "prisoner" | "zone" | "host"
 }
 
 /** Whether a staging card with more than one card under it shows one counted peek (layout.ts, `stacks`): a sea game (a grappled arm, Black Key) a game with the Harad deck (the enemies under The Black Gate, 144027:A:2) and Escape from Mount Gram (the captured cards under a host, up to 7 under a stage) and The Steward's Fear (the facedown underworld cards under a location); every other game peeks each card. */
-export const stacksUnder = (state: { game: ScenarioState }): boolean => state.game.sea != null || state.game.piles?.haradDeck !== undefined || state.game.capture != null || stewardsFear(state.game);
+export const stacksUnder = (state: { game: ScenarioState }): boolean => state.game.sea != null || state.game.piles?.haradDeck !== undefined || state.game.capture != null || stewardsFear(state.game) || erelas(state.game);
 
 const NONE: readonly string[] = [];
 const EMPTY: readonly CardInstance[] = [];
@@ -251,7 +252,7 @@ function entriesOf(game: ScenarioState, ids: readonly string[], pairs: ReturnTyp
     const alleyway = underAlleyway(game, id);
     // The loot a location guards lies faceup under it, drawn as its attachments are (The Burglar's Turn, 22024:B:2); none in a game that dealt no loot deck.
     const loot = game.lootDecks ? lootUnder(game, id) : NONE;
-    const attached = cardsOf(game, [...card.attachments.filter((other) => game.cards[other]?.guard !== true), ...loot, ...shadowCards(card), ...under, ...gated, ...alleyway, ...(card.zone === "staging" ? grappledWith(game, id) : []), ...(card.zone === "activeLocation" ? guardedAllyOf(game, card) : [])]);
+    const attached = cardsOf(game, [...card.attachments.filter((other) => game.cards[other]?.guard !== true), ...loot, ...shadowCards(card), ...under, ...gated, ...alleyway, ...erelasLoot(game, id), ...(card.zone === "staging" ? grappledWith(game, id) : []), ...(card.zone === "activeLocation" ? guardedAllyOf(game, card) : [])]);
     const pair = pairs.get(id);
     const rank = facts?.shipRank(card.code) ?? null;
     const area = game.sea?.stormcaller || game.orcs ? areaRoleOf(game, id) : null;
@@ -396,7 +397,7 @@ export function inspectTargets(game: ScenarioState, cardId: string): readonly st
   const host = (card.host ? game.cards[card.host] : undefined) ?? card;
   // The loot a location guards is faceup (22024:B:2): a card to read with the location's attachments; so is the enemy under Narrow Alleyway (16016:A:1).
   const loot = game.lootDecks ? lootUnder(game, host.id) : NONE;
-  const under = [...host.attachments, ...loot, ...underAlleyway(game, host.id), ...guardedUnder(game, host.id), ...heldCharactersUnder(game, host.id), ...shadowCards(host)].filter((id) => game.cards[id] != null && game.cards[id]?.face !== "down");
+  const under = [...host.attachments, ...loot, ...underAlleyway(game, host.id), ...erelasLoot(game, host.id), ...guardedUnder(game, host.id), ...heldCharactersUnder(game, host.id), ...shadowCards(host)].filter((id) => game.cards[id] != null && game.cards[id]?.face !== "down");
   return [host.id, ...under];
 }
 
