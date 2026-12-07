@@ -35,7 +35,7 @@ import { mountDoomQuestNote } from "./mount-doom.ts";
 import { addsNoThreatNotes } from "./haradrim/serpent.ts";
 import { seatLevel } from "./threat-level.ts";
 import { beaconHoldWords } from "./eorl/beacon.ts";
-import { noVastShortWarning } from "./eorl/mounts.ts";
+import { attackersShortLine, noVastShortWarning } from "./eorl/mounts.ts";
 import { pelennorQuestWords } from "./pelennor.ts";
 import { undefendedLocationsReadout } from "./against-the-shadow/osgiliath.ts";
 import { bloodDockClause, bloodLossNote, bloodTravel } from "./against-the-shadow/blood.ts";
@@ -190,6 +190,9 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     // The Morgul Vale: a Morgul Bodyguard takes the damage meant for a Captain (06148:A:1).
     const shield = valeShieldReadout(game, ctx, enemyId, Math.max(0, total - defense));
     if (shield) return { kind: "attack", stats: [ATTACK(total), DEFENSE(defense)], result: shield };
+    // The Horse Lord's Ire: Orc Battalion takes no combat damage from fewer attackers than it needs (readouts/eorl/mounts.ts).
+    const short = attackersShortLine(game, enemyId, attackers, cardName(enemyId));
+    if (short) return { kind: "attack", stats: [ATTACK(total), DEFENSE(defense)], result: short };
     return { kind: "attack", stats: [spectral ? WILL(total) : ATTACK(total), DEFENSE(defense)], result: `${spectralNote}${damageWords(total, defense, placed)}${after}` };
   }
   // Travel: the staging threat now and after the picked location leaves staging, and the progress it takes first (rr.travel).

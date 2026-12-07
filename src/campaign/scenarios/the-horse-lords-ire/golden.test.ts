@@ -12,9 +12,9 @@ const ire = loadAnyScenario("the-horse-lords-ire");
 const zoneOf = (state: ScenarioState, code: string) => Object.values(state.cards).filter((card) => card.code === code).map((card) => card.zone);
 const MOUNTS = ["300072", "300073", "300074"];
 
-// A permanent golden: whole standalone games of The Horse Lord's Ire played by the auto-player (test/scenarios/the-horse-lords-ire/game.ts) on fixed seeds. A cycle has no Campaign Mode, so a win would settle at once with a score and nothing earned.
-// There is no won game: the stand-in heroes and filler decks cannot beat stage 3B (the policy cannot hold every Orc-host attack to a defended one, and an undefended Saddle-slasher or Rein-ripper shadow forces a Mount onto an enemy, which loses the game
-// on stage 3B), so the suite pins the losses: a Mount guarded by an enemy on stage 3B (solo on Easy and two-handed on Normal, which also plays the other seat's Setup discard), every player's threat at 50 and every hero dead. Update the snapshot only when the change is meant.
+// A permanent golden: whole standalone games of The Horse Lord's Ire played by the auto-player (test/scenarios/the-horse-lords-ire/game.ts) on fixed seeds. A cycle has no Campaign Mode, so a win settles at once with a score and earns nothing.
+// The wins use the allied decks (a stand-in ally to defend with: on stage 3B every attack must be defended, or a Saddle-slasher shadow forces a Mount onto an enemy, which loses the game). The losses are a Mount guarded by an enemy on stage 3B (solo on Easy
+// and two-handed on Normal, which also plays the other seat's Setup discard), every player's threat at 50 and every hero dead. Update the snapshot only when the change is meant.
 describe("The Horse Lord's Ire golden", () => {
   goldenSuite<IreGolden, IreDecks>({
     title: "The Horse Lord's Ire",
@@ -39,10 +39,12 @@ describe("The Horse Lord's Ire golden", () => {
         expect(orcHost, golden.name).toBe(8);
       },
     },
-    wins: "wins when no enemy is in play on stage 3B, settles at once with a score and earns nothing (no golden reaches it: see the header)",
-    won(state, golden) {
+    wins: "wins when no enemy is in play on stage 3B, settles at once with a score and earns nothing",
+    won(state, golden, world) {
       expect(state.cards[state.questStage ?? ""]?.code, golden.name).toBe("300093");
+      // No enemy is in play: Thruk, the two engaged Orc-host enemies of each player and every other enemy are gone.
       expect(Object.values(state.cards).some((card) => card.zone === "staging" && card.code === "300075"), golden.name).toBe(false);
+      expect(Object.values(state.cards).filter((card) => (card.zone === "staging" || card.zone === "engaged") && world.cards.get(card.code)?.type === "enemy"), golden.name).toEqual([]);
     },
     lost(state, golden) {
       const seats = state.seats.slice(0, golden.seatCount);

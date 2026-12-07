@@ -19,6 +19,7 @@ import { fateAttackNote, fateTargetNote } from "../words/scenarios/fate.ts";
 import { attackSource } from "../words/scenarios/grapple.ts";
 import { nightDefenderExcess, nightStageAttack } from "../words/scenarios/night.ts";
 import { damageOutcome, defenseDamage, undefendedDamage } from "../store/foresight.ts";
+import { attackersSheetNote } from "../readouts/eorl/mounts.ts";
 import { has, option, statOf } from "./sheet-parts.ts";
 import type { Alternative, MultiSheet, OptionMark, Sheet, SheetNames, SheetStat } from "./sheet-types.ts";
 
@@ -84,7 +85,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
     key: `attackers:${enemyId}`,
     step: "Combat",
     title: `Attack ${names.card(enemyId)}`,
-    note: fateTargetNote(game, ctx, enemyId, defense, names.card(enemyId)) ?? (willpowerAttack(game) ? `${willpowerAttackWords(defense)} Choose the characters that attack it.` : `${valeAttackNote(game, ctx, enemyId).trim()} Defense ${defense}. Choose the characters that attack it.`.trim()),
+    note: fateTargetNote(game, ctx, enemyId, defense, names.card(enemyId)) ?? (willpowerAttack(game) ? `${willpowerAttackWords(defense)} Choose the characters that attack it.` : `${valeAttackNote(game, ctx, enemyId).trim()} Defense ${defense}.${attackersSheetNote(game, enemyId) ? ` ${attackersSheetNote(game, enemyId)}` : ""} Choose the characters that attack it.`.trim()),
     verb: "Attack",
     stats: statOf(game, ctx, enemyId, "defense"),
     options: characters.map((id) => ({ ...option(game, names, id), stats: statOf(game, ctx, id, read) })),

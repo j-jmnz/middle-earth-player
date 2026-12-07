@@ -45,6 +45,12 @@ export const attackersDetail = (now: number, need: number): string =>
     ? `${need} or more characters attack it, so it takes combat damage.`
     : `It takes no combat damage while fewer than ${need} characters attack it (${now} of ${need} now): an attack by fewer than ${need} deals it no damage, and each attacker still takes 1 damage as it is declared.`;
 
+/** The result line of an attack on Orc Battalion by fewer characters than it needs: the engine deals no combat damage, whatever the numbers say. */
+export const attackersShortResult = (enemy: string, now: number, need: number): string => `No damage: ${enemy} needs ${need} attackers (${now} of ${need})`;
+
+/** The note of the attack sheet: the rule, said before any character is picked. */
+export const attackersRuleNote = (need: number): string => `Fewer than ${need} attackers deal it no damage. Each attacker takes 1 damage when declared.`;
+
 /** What the travel choice says when the players must travel to a non-vast location (300081:A:1, 300082:A:1). */
 export const forcedTravelNote = (cards: string): string => `${cards}: the players must travel to a non-vast location, so a vast location cannot be chosen.`;
 export const forcedTravelReason = (cards: string): string => `${cards} makes the players travel to a non-vast location`;

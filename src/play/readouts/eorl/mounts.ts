@@ -10,7 +10,7 @@ import { guardOfMount, mountHolder, mountObjectives } from "../../../rules/famil
 import { isVast } from "../../../rules/families/eorl/vast.ts";
 
 import type { TableDial } from "../dials.ts";
-import { ENDS_TRAVEL, MOUNT_ON_ENEMY_WORDS, attackersDetail, attackersPill, attackersSpeech, forcedTravelNote, forcedTravelReason, guardedLine, heldLine, looseLine, mountsDiscWords, mountsLimitWords, mountsLines, noVastShort, noVastWords, roundEndLine, stolenWords } from "./mounts-words.ts";
+import { ENDS_TRAVEL, attackersRuleNote, attackersShortResult, MOUNT_ON_ENEMY_WORDS, attackersDetail, attackersPill, attackersSpeech, forcedTravelNote, forcedTravelReason, guardedLine, heldLine, looseLine, mountsDiscWords, mountsLimitWords, mountsLines, noVastShort, noVastWords, roundEndLine, stolenWords } from "./mounts-words.ts";
 
 const SCENARIO = "the-horse-lords-ire";
 const STAGE_1 = "300091";
@@ -86,6 +86,20 @@ function attackersOf(game: ScenarioState, cardId: string): { now: number; need: 
   const need = heldAmount(game, cardId, "needsAttackers");
   if (need <= 0) return null;
   return { now: attackersNow(game, cardId), need };
+}
+
+/** The result line of a player attack on a card that needs more attackers than are picked or declared (300041:A:1), or null: the attackers in play against the characters it needs. */
+export function attackersShortLine(game: ScenarioState, enemyId: string, attackerIds: readonly string[], name: string): string | null {
+  if (!live(game)) return null;
+  const need = heldAmount(game, enemyId, "needsAttackers");
+  const now = attackerIds.filter((id) => inPlay(game.cards[id]?.zone ?? "removed")).length;
+  return need > 0 && now < need ? attackersShortResult(name, now, need) : null;
+}
+
+/** The rule of the attack sheet on a card that needs attackers, or null. */
+export function attackersSheetNote(game: ScenarioState, enemyId: string): string | null {
+  const need = live(game) ? heldAmount(game, enemyId, "needsAttackers") : 0;
+  return need > 0 ? attackersRuleNote(need) : null;
 }
 
 /** The pill on Orc Battalion: "Atk 1/3", the characters attacking it against the 3 it needs to take combat damage. Null for any other card and in any other scenario. */
