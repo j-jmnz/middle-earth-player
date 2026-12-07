@@ -1,0 +1,65 @@
+// Rules: rr.damage, rr.forced, rr.shadow-effects, rr.engaged, rr.first-player, rr.step-6-4-2, rr.defending-player (data/rules/entries.json); ledger lines of The Horse Lord's Ire (data/printed/oaths-of-the-rohirrim.json).
+import { describe, expect } from "vitest";
+
+import { lineSpec } from "../../../../test/harness/line-spec.ts";
+import { drive, finish, idOf, opened, send, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
+import type { ScenarioState } from "../../../rules/core/state.ts";
+import { fireForced } from "../../../rules/windows/triggers.ts";
+import { settle } from "../../../rules/engine/machine.ts";
+import { damageOf, table } from "./kit.ts";
+
+// Orc Battalion's attackers, Orcish Horse-butcher's engaged player and the enemies' attacks, in real combat. The stand-in heroes dh1 and dh2 have 2 Attack each; the ally `ally` has 1; Orc Battalion has 3 Defense and 7 hit points.
+const BATTALION = "300041";
+const BUTCHER = "300044";
+
+// The first player declares the attackers against the enemy, and the attack is played to its end (every window passed).
+function attacked(layout: Layout, attackers: readonly string[], effects: Parameters<typeof table>[1]): { state: ScenarioState } {
+  const made = table({ phase: "PlayerAttacks", engaged: [BATTALION], ...layout }, effects);
+  const start = opened(made);
+  const declared = send(start, { type: "DeclareAttackers", enemyId: idOf(start.state, BATTALION), attackerIds: attackers.map((code) => idOf(start.state, code)) }, made.ctx);
+  const done: Run = drive(made, declared, (state) => state.window?.kind === "playerAttack" && state !== declared.state);
+  return { state: finish(done, made.ctx).state };
+}
+
+describe("300041:A:1 and 300041:A:2 Orc Battalion in real combat", () => {
+  lineSpec("300041:A:1", "cannot take combat damage while fewer than 3 characters attack it: 2 attackers deal none, 3 deal their damage over its Defense", (effects) => {
+    const two = attacked({}, ["dh1", "dh2"], effects).state;
+    expect(damageOf(two, BATTALION), "2 attackers, 4 Attack against 3 Defense: no combat damage").toBe(0);
+    expect(damageOf(attacked({}, ["dh1"], effects).state, BATTALION), "1 attacker").toBe(0);
+    const three = attacked({ play: ["ally"] }, ["dh1", "dh2", "ally"], effects).state;
+    expect(damageOf(three, BATTALION), "3 attackers, 5 Attack against 3 Defense").toBe(2);
+  });
+
+  lineSpec("300041:A:2", "Forced: after a character is declared as an attacker against it, it deals 1 damage to that character: once for each attacker", (effects) => {
+    const after = attacked({ play: ["ally"] }, ["dh1", "ally"], effects).state;
+    expect([damageOf(after, "dh1"), damageOf(after, "dh2"), damageOf(after, "ally")], "the two attackers, not the hero that stayed back").toEqual([1, 0, 1]);
+  });
+});
+
+describe("300044:A:1 Orcish Horse-butcher: the engaged player chooses and raises, whoever's character is damaged", () => {
+  // Horse-butcher is engaged with player 2 (seat 1); a character of player 1 (seat 0), a Sentinel defender for example, takes the damage.
+  const hurt = (effects: Parameters<typeof table>[1], attachments: boolean) => {
+    const made = table({ seats: 2, engaged: [{ code: BUTCHER, seat: 1 }], ...(attachments ? { attached: [{ code: "attachment", to: "dh1" }] } : {}) }, effects);
+    const start = opened(made).state;
+    const event = { trigger: "damagedByAttack" as const, seat: 0, cardId: idOf(start, "dh1"), subject: idOf(start, "dh1"), amount: 1, other: idOf(start, BUTCHER) };
+    const steps: never[] = [];
+    // Horse-butcher attacks player 2 and a Sentinel character of player 1 defends: the attack is pending while the damage is heard.
+    const attacking = { ...start, window: null, pendingAttack: { enemyId: idOf(start, BUTCHER), seat: 1, defenderId: idOf(start, "dh1"), undefended: false } };
+    return { made, state: settle(fireForced(attacking as ScenarioState, event, made.ctx, steps), made.ctx, steps) };
+  };
+
+  lineSpec("300044:A:1", "the engaged player is asked, not the damaged character's controller, and raises their own threat by 1", (effects) => {
+    const asked = hurt(effects, false);
+    const done = finish({ state: asked.state, steps: [] }, asked.made.ctx).state;
+    expect([done.seats[0]?.threat, done.seats[1]?.threat], "player 2's threat rises").toEqual([28, 29]);
+  });
+
+  lineSpec("300044:A:1", "the engaged player chooses between discarding an attachment of that character and the raise: discarding leaves their threat alone", (effects) => {
+    const asked = hurt(effects, true);
+    expect(asked.state.window?.kind, "a choice is open").toBe("choose");
+    expect(asked.state.window?.kind === "choose" ? asked.state.window.seat : -1, "it is the engaged player's").toBe(1);
+    const discarded = finish(send({ state: asked.state, steps: [] }, { type: "Choose", optionId: "discard" }, asked.made.ctx), asked.made.ctx).state;
+    expect([discarded.seats[0]?.threat, discarded.seats[1]?.threat]).toEqual([28, 28]);
+    expect(discarded.cards[idOf(discarded, "attachment")]?.zone, "the attachment of the damaged character").toBe("discard");
+  });
+});
