@@ -1,11 +1,12 @@
 // `pnpm desktop smoke`: the desktop app launched through Playwright's `_electron` and checked end to end (docs/architecture.md, Desktop). It exports the web build with the
 // e2e seed (EXPO_PUBLIC_E2E_SEED=1, so the fixture route writes saves) and EXPO_PUBLIC_DESKTOP=1 into desktop/build/web-e2e, bundles the shell, and opens the app on a fresh
 // profile. Each check prints ok, FAIL with its message, or skipped; the run fails if any failed:
-//   - the page is cross-origin isolated (expo-sqlite's synchronous calls need SharedArrayBuffer), and the preload exposes only the accessibility flag and the window's full screen;
+//   - the page is cross-origin isolated (expo-sqlite's synchronous calls need SharedArrayBuffer), and the preload exposes only the accessibility flag, the window's full screen and the fan-made pictures' folder;
 //   - /e2e/duo seeds a save and /table/save-e2e-duo draws the table on a canvas (a pixel read of a screenshot, not the reader table);
 //   - a card picture loads from the bundle, and a booklet page renders (skipped when the export carries no pictures or no booklets: the release job packs them);
 //   - a Blob download (the Settings backup) is offered through a save dialog with its name;
 //   - the page puts the window in full screen (Settings, Appearance), and hears the window leave it by the shell's own means (F11, the menu);
+//   - a fan-made picture planted in the profile's folder is read at app://.../fan-made/<sha256> (or removed as stale when the build's list names pictures), and a part file is gone (desktop/fan-made.ts);
 //   - no request left app:// but a packed release build's update check (every request the window made is counted), no CSP violation or page error came up, and then a navigation away and a request to another host are refused;
 //   - after closing and opening the app again on the same profile, the campaign list still shows the seeded save.
 // Flags (scripts/desktop/smoke-args.ts): --skip-build reuses the last export and bundle; --app <path> launches a packed app (an installer's unpacked app or an AppImage)
@@ -26,6 +27,7 @@ import { LATEST_RELEASE_URL } from "../../desktop/policy.ts";
 import { duration, runScript, type Log } from "../log.ts";
 import { packedVersion } from "../desktop/asar.ts";
 import { openChecked, openPacked, type Opened } from "../desktop/launch.ts";
+import { fanMadeCheck, listNamesPictures, plantFanMade } from "../desktop/smoke-fan-made.ts";
 import { parseSmokeArgs } from "../desktop/smoke-args.ts";
 import { bundleShell, desktopVersion, exportDesktopWeb, packAssets, ROOT, WEB_E2E_DIR } from "../desktop/shell.ts";
 
@@ -256,6 +258,7 @@ async function main(log: Log): Promise<void> {
     throw new Error("--skip-build needs an earlier run's export in desktop/build/web-e2e");
   }
   const userData = mkdtempSync(path.join(tmpdir(), "middle-earth-player-smoke-"));
+  plantFanMade(userData);
   const results: Result[] = [];
   const started = performance.now();
   let session: Session | null = null;
@@ -292,6 +295,7 @@ async function main(log: Log): Promise<void> {
     else skip(results, log, "picture from the bundle", "no scans packed");
     if (requireBundle || bookletsPacked()) await check(results, log, "booklet page renders", () => booklet(first));
     else skip(results, log, "booklet page renders", "no booklets packed");
+    await check(results, log, "fan-made pictures over app://", () => fanMadeCheck(first.page, userData, packed === null ? listNamesPictures() : null));
     // A packed release build (a stamped version) also makes the update check's one request (docs/architecture.md, Update check); nothing else may leave.
     await check(results, log, "no request left app://", async () => {
       const left = first.requests.filter((url) => !url.startsWith(`${APP_ORIGIN}/`) && !url.startsWith("data:") && !url.startsWith("blob:") && url !== LATEST_RELEASE_URL);
