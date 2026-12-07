@@ -9,8 +9,8 @@ import { refCard } from "../../interpret/amounts.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { lootPile } from "./looter.ts";
 
-/** The cards of the pile held by `holderId` that the filter `type` (an ally or an attachment) leaves in. */
-function pileCards(state: ScenarioState, holderId: string, type: "ally" | "attachment" | undefined, ctx: ReduceContext): string[] {
+/** The cards of the pile held by `holderId` that the filter `type` (the printed type: an ally or an attachment) leaves in. */
+function pileCards(state: ScenarioState, holderId: string, type: string | undefined, ctx: ReduceContext): string[] {
   return lootPile(state, holderId).filter((id) => type == null || printedOf(ctx.cards, state.cards[id]?.code ?? "").type === type);
 }
 
@@ -37,5 +37,5 @@ export function lootAmount(state: ScenarioState, amount: Exclude<Amount, number>
 
 /** The pile cards of `holderId` that count for an `eachAttached` pick with `lootPile`: those of the pick's `cardType` (the printed type; a pile card's `type` filter would read an ally under its holder as an attachment). */
 export function lootCountOf(state: ScenarioState, holderId: string, cardType: string | undefined, ctx: ReduceContext): number {
-  return lootPile(state, holderId).filter((id) => cardType == null || printedOf(ctx.cards, state.cards[id]?.code ?? "").type === cardType).length;
+  return pileCards(state, holderId, cardType, ctx).length;
 }

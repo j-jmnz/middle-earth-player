@@ -12,6 +12,7 @@ import { pushEffectFrame } from "../../interpret/effect-frames.ts";
 import type { Focus } from "../../interpret/family-manifest.ts";
 import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
+import { effectData, pushPicked } from "../encounter/moves.ts";
 import { lootPile } from "./looter.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
@@ -73,5 +74,7 @@ export function playFromLoot(state: ScenarioState, focus: Focus, steps: EngineSt
   const owner = ownerOf(state, picked);
   const discarded = leavePile(state, picked, "discard");
   const choose: Instruction = { verb: "Choose", who: "actor", options: [{ id: "discard", instructions: [] }, { id: "play", instructions: [{ verb: "PlayFrom", pick: PLAY_PICK, free: true }] }] };
-  return pushEffectFrame(discarded, { frame: "forced", sourceId: focus.sourceId ?? picked, actor: owner, peril: false, effectId: `${card.code}:loot`, instructions: [choose], cancel: null, blockCancel: null, cause: ruleCause("alep.loot-piles") }, steps);
+  // The frame carries the record that asked (the quest card's action), so the log names that card, not the pile card; the picked card is the one the words name.
+  const effectId = effectData(state)?.effectId ?? `${card.code}:loot`;
+  return pushPicked(pushEffectFrame(discarded, { frame: "forced", sourceId: focus.sourceId ?? picked, actor: owner, peril: false, effectId, instructions: [choose], cancel: null, blockCancel: null, cause: ruleCause("alep.loot-piles") }, steps), picked);
 }

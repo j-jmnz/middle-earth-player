@@ -22,7 +22,7 @@ export const POLICY_KIT_RULES: readonly (readonly [name: string, says: string])[
   ["undefendedLeastDamaged(except)", "a defense window: nobody defends, the least damaged hero takes the attack (the others stay ready to attack)"],
   ["archeryLeastDamaged(skip)", "an archery window: all the damage to the least damaged character"],
   ["attackAllTogether(rank, may)", "the player attack window: every ready character attacks the enemy of the lowest `rank` (else the first) together"],
-  ["attackEach(options)", "the player attack window: the first ready character attacks alone, so each takes a different enemy when `once`"],
+  ["attackEach(options)", "the player attack window: the first ready character attacks alone, the enemy of the lowest `rank` (else the first); each takes a different enemy when `once`"],
   ["declineAttack()", "the player attack window: decline to attack"],
   ["engageUpTo(most, options)", "the optional engagement step: engage the enemy of the lowest `rank` (`allow` permits) while engaged with fewer than `most`"],
   ["triggerActions(effectIds, oncePerRound)", "an Action or Response of the records named, each time (or once a round) the engine offers it and the seat can pay"],
@@ -118,14 +118,16 @@ export function archeryLeastDamaged(skip: (state: ScenarioState, id: string) => 
 export const attackAllTogether = (rank?: (state: ScenarioState, enemyId: string) => number, may?: (state: ScenarioState, id: string) => boolean): Rule => (state, ctx) =>
   attackTogether(state, ctx, may ? (id) => may(state, id) : undefined, rank ? (enemyId) => rank(state, enemyId) : undefined);
 
-/** The player attack window: the first ready character that can reach an enemy attacks it alone; with `once` an enemy a seat's attack already declared this phase is left to the next character. */
-export function attackEach(options: { may?: (state: ScenarioState, id: string) => boolean; once?: boolean } = {}): Rule {
+/** The player attack window: the first ready character that can reach an enemy attacks it alone, the one of the lowest `rank` (else the first); with `once` an enemy a seat's attack already declared this phase is left to the next character. */
+export function attackEach(options: { may?: (state: ScenarioState, id: string) => boolean; once?: boolean; rank?: (state: ScenarioState, enemyId: string, ctx: ReduceContext) => number } = {}): Rule {
   return (state, ctx) => {
     if (state.window?.kind !== "playerAttack" || !legalIntents(state, ctx).some((intent) => intent.type === "DeclareAttackers")) return null;
     for (const id of characters(state, state.activeSeat, ctx.cards)) {
       if (options.may && !options.may(state, id)) continue;
       if (legalTargets(state, { type: "DeclareAttackers", cardId: id }, ctx).length === 0) continue;
-      const enemy = legalAttackEnemies(state, state.activeSeat, id, ctx.cards).find((enemyId) => !options.once || !state.declaredAttacks.includes(`${state.activeSeat}:${enemyId}`));
+      const enemies = legalAttackEnemies(state, state.activeSeat, id, ctx.cards).filter((enemyId) => !options.once || !state.declaredAttacks.includes(`${state.activeSeat}:${enemyId}`));
+      const { rank } = options;
+      const enemy = rank ? [...enemies].sort((a, b) => rank(state, a, ctx) - rank(state, b, ctx))[0] : enemies[0];
       if (enemy) return { type: "DeclareAttackers", enemyId: enemy, attackerIds: [id] };
     }
     return null;
