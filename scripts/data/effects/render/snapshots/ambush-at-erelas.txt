@@ -197,6 +197,7 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
 
 300053:A:1 (front): Travel: Each player must choose an enemy and add the top card of their deck to that enemy's loot pile.
   300053:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when some player has no card to choose, or every player's deck is empty (read by the eorl family)
     - for each player, first player first:
       - choose enemy (any player controls) or in the staging area
       - the top 1 card(s) of the acting player's deck (the defending player's, in a Shadow line) goes into the loot pile of the picked card, faceup, in no player's control, still owned by the seat it came from
@@ -341,7 +342,7 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
   300087:forced:1: Forced after an encounter card is added to the staging area (heard about enemy (any player controls))
     only if not (the When Revealed effects of this card are resolving now (a quest stage's side B holds from the moment it is revealed, but its text is not in force while side A's When Revealed is))
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the enemy the event is about, if it is in the staging area, makes engagement checks: each player in turn from the first, the first whose threat reaches its engagement cost engages it (a table that bars engagement checks bars this one)
+    - the enemy the event is about, if it is in the staging area, makes engagement checks: each player in turn from the first, the first whose threat reaches its engagement cost engages it (a table that bars engagement checks bars this one); the record's condition is read when the enemy is added, at the event, not when this step resolves
 
 300087:B:2 (back): Planning Action: Remove 5 progress from this stage to choose a card in a loot pile. The owner of that card may either discard it or play it for no cost. Limit four times per round for the group.
   300087:action:1: Action (limit four times per round (any player's use counts); any player may use it)
