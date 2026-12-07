@@ -2,7 +2,8 @@ import { columnsFor, gutter, type SizeClass } from "../../ui/size-class";
 import { traitTokens } from "../../catalog/deck-save";
 import { sessionSetting } from "../data/session-setting.ts";
 import type { StatRange } from "../pool/stats";
-import { startingThreat } from "./status";
+import { fanMadeShown } from "../data/fan-made";
+import { fanMadeCopies, startingThreat } from "./status";
 
 // The deck list's filter and view. Filtering runs in memory on the decks the list already read. The chips hold the status and the
 // sphere; the Filter sheet (deck/filter-sheet.tsx) holds what describes a deck as a whole: its starting threat, a trait its heroes
@@ -10,8 +11,12 @@ import { startingThreat } from "./status";
 
 export type DeckListStatus = "all" | "ready" | "unready";
 
+/** The decks the list keeps by their cards' origin: every deck, the ones with no fan-made card, or the ones with at least one (docs/brief.md, Fan-made content). */
+export type DeckListSource = "any" | "official" | "fan-made";
+
 export type DeckListFilter = {
   query: string;
+  source: DeckListSource;
   status: DeckListStatus;
   // A deck matches when one of its heroes is of this sphere.
   sphere: string | null;
@@ -23,10 +28,10 @@ export type DeckListFilter = {
   applied: boolean;
 };
 
-export const emptyDeckListFilter: DeckListFilter = { query: "", status: "all", sphere: null, threat: { min: null, max: null }, trait: null, applied: false };
+export const emptyDeckListFilter: DeckListFilter = { query: "", source: "any", status: "all", sphere: null, threat: { min: null, max: null }, trait: null, applied: false };
 
 type ListedDeck = { id: string; name: string; heroes: readonly string[]; cards?: readonly { code: string }[] };
-type HeroFacts = ReadonlyMap<string, { name: string; sphereCode: string | null; sphereName?: string | null; threat?: number | null; traits?: string | null }>;
+type HeroFacts = ReadonlyMap<string, { name: string; sphereCode: string | null; sphereName?: string | null; threat?: number | null; traits?: string | null; origin?: string | null }>;
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -48,6 +53,7 @@ export function filterDecks<T extends ListedDeck>(decks: readonly T[], filter: D
       const names = [deck.name, ...deck.heroes.map((code) => heroes.get(code)?.name ?? "")];
       if (!names.some((name) => name.toLowerCase().includes(query))) return false;
     }
+    if (filter.source !== "any" && deckHoldsFanMade(deck, heroes) !== (filter.source === "fan-made")) return false;
     if (filter.status === "ready" && !ready(deck)) return false;
     if (filter.status === "unready" && ready(deck)) return false;
     if (filter.sphere && !deck.heroes.some((code) => heroes.get(code)?.sphereCode === filter.sphere)) return false;
@@ -101,8 +107,17 @@ export function deckListSpheres(decks: readonly ListedDeck[], heroes: HeroFacts)
     .map(([code, name]) => ({ code, name }));
 }
 
+function deckHoldsFanMade(deck: ListedDeck, facts: HeroFacts): boolean {
+  return fanMadeCopies({ heroes: deck.heroes, cards: deck.cards ?? [] }, facts) > 0;
+}
+
+/** Whether the list offers the Official only and With fan-made chips: the app offers fan-made content (fanMadeShown) and a deck in the list holds a fan-made card. */
+export function deckListHasFanMade(decks: readonly ListedDeck[], facts: HeroFacts): boolean {
+  return fanMadeShown() && decks.some((deck) => deckHoldsFanMade(deck, facts));
+}
+
 export function deckListFiltered(filter: DeckListFilter): boolean {
-  return filter.query.trim().length > 0 || filter.status !== "all" || filter.sphere !== null || deckFilterCount(filter) > 0;
+  return filter.query.trim().length > 0 || filter.status !== "all" || filter.source !== "any" || filter.sphere !== null || deckFilterCount(filter) > 0;
 }
 
 // Cards: the hero pictures above each deck. List: one compact row per deck. Kept while the app is open.

@@ -5,7 +5,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { counted, heldBytes, storageLine } from "./count";
 import { subscribeVersion } from "./here";
 import { usePicturePrefs } from "./hooks";
-import { decodeCounted, NOTHING_COUNTED, type Counted } from "./rows";
+import { decodeCounted, NOTHING_COUNTED, type Counted } from "../storage/rows";
 import { picturesStore } from "./state";
 
 // The counts read the file list (session.files), which is replaced once, when the build's list of sizes loads: the store's `listed` says so. The held keys announce only a file that arrives

@@ -104,3 +104,30 @@ export function parseCollection(value: unknown): string[] {
   const parsed = z.object({ notOwned: z.array(z.string()) }).safeParse(value);
   return parsed.success ? [...new Set(parsed.data.notOwned)].sort() : [];
 }
+
+/**
+ * The fan-made packs the player has switched on, from the saved row: `{ notOwned: [...], fanMadeOn: [...] }`. The official packs are kept as the ones
+ * switched off (a pack the catalog adds later starts owned); a fan-made set starts off, so the row keeps the ones switched on, and a row with none
+ * (every save before fan-made sets) reads as every fan-made set off. Anything unreadable reads the same.
+ */
+export function parseFanMadeOn(value: unknown): string[] {
+  const parsed = z.object({ fanMadeOn: z.array(z.string()) }).safeParse(value);
+  return parsed.success ? [...new Set(parsed.data.fanMadeOn)].sort() : [];
+}
+
+/** The packs after one or more fan-made packs are switched on or off, sorted so the saved row reads the same each time. */
+export function switchFanMade(on: readonly string[], packs: readonly string[], switchedOn: boolean): string[] {
+  const next = new Set(on);
+  for (const code of packs) {
+    if (switchedOn) next.add(code);
+    else next.delete(code);
+  }
+  return [...next].sort();
+}
+
+/** The codes of the fan-made cards whose set is off: none of the packs a card is printed in is switched on. */
+export function unownedFanMade(rows: readonly { code: string; packCode: string; packCodes: readonly string[] }[], on: ReadonlySet<string>): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const row of rows) if (!printedIn(row).some((code) => on.has(code))) out.add(row.code);
+  return out;
+}

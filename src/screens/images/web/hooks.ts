@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useStore } from "zustand";
 
+import { NO_PUBLISHERS } from "../../data/fan-made";
 import { scenarioPictureCodes } from "./codes";
 import { campaignKeys, countHeld, entryKeys, everythingKeys, fanMadeOf, hasPicture, sizeOfKeys, type FanMade } from "./controller";
 import { heldKeys, isOnline, subscribeVersion } from "./here";
-import { campaignGroup, offlineBriefingLine, setupWords, statusWords, type Progress } from "./plan";
-import { keepOf } from "./rows";
+import { campaignGroup, offlineBriefingLine, setupWords, statusWords, type Progress } from "../storage/plan";
+import { keepOf } from "../storage/rows";
 import { publishersOn, whichNow } from "./session";
 import { picturesStore, type Entry, type PicturePrefs, type Which } from "./state";
 
@@ -28,7 +29,6 @@ export function useNoRoomNow(): boolean {
 }
 
 const NONE: string[] = [];
-const NO_PUBLISHERS: ReadonlySet<string> = new Set();
 const NO_FAN_MADE: FanMade = { ids: [], bytes: 0, origins: {} };
 
 function progressFrom(total: number, held: number): Progress {

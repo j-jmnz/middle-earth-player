@@ -119,7 +119,7 @@ export default function StandaloneBriefing() {
       {...frame}
       campaignCard={world.scenario.campaignCard}
       stages={world.scenario.stages}
-      banner={<ScenarioBanner facts={facts} eyebrow={`Standalone · Scenario ${facts.number}`} />}
+      banner={<ScenarioBanner facts={facts} eyebrow={`Standalone · Scenario ${facts.number}`} scenarioId={world.scenario.id} />}
       bar={<DealBar problems={result.problems} dealError={dealError} dealable={result.dealable} onDeal={onDeal} />}
       aside={<EncounterDetails facts={facts} codes={codes} />}
     >

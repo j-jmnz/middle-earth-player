@@ -4,6 +4,7 @@ import { Readable } from "node:stream";
 
 import { protocol } from "electron";
 
+import { fanMadeHash, pictureAnswer, type FanMadeStore } from "./fan-made.ts";
 import { APP_HOST, APP_SCHEME } from "./identity.ts";
 import { answerFor, parseRange, responseHeaders } from "./serve.ts";
 
@@ -19,9 +20,17 @@ function plain(status: number, text: string): Response {
   return new Response(text, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 }
 
-/** Answers every app:// request from the export in `root`; any other host of the scheme is refused. */
-export function serveApp(root: string): void {
-  protocol.handle(APP_SCHEME, (request) => {
+// A kept fan-made picture, at `/fan-made/<sha256>` (fan-made.ts): the same origin as the page, with the page's headers and the type read from the file's own bytes.
+async function fanMadePicture(request: Request, store: FanMadeStore, sha256: string): Promise<Response> {
+  const picture = await pictureAnswer(store, sha256);
+  if (!picture) return plain(404, "Not found");
+  const headers = { ...responseHeaders(picture.file, picture.size), "content-type": picture.type, "cache-control": "no-store" };
+  return new Response(request.method === "HEAD" ? null : (Readable.toWeb(createReadStream(picture.file)) as ReadableStream), { status: 200, headers });
+}
+
+/** Answers every app:// request from the export in `root`, and a fan-made picture from the profile's folder; any other host of the scheme is refused. */
+export function serveApp(root: string, fanMade: FanMadeStore): void {
+  protocol.handle(APP_SCHEME, async (request) => {
     const url = new URL(request.url);
     if (url.hostname !== APP_HOST) return plain(404, "Not found");
     let pathname: string;
@@ -30,6 +39,8 @@ export function serveApp(root: string): void {
     } catch {
       return plain(400, "Bad request");
     }
+    const picture = fanMadeHash(pathname);
+    if (picture !== null) return fanMadePicture(request, fanMade, picture);
     const { file, status } = answerFor(root, pathname);
     const size = statSync(file).size;
     const range = parseRange(request.headers.get("range"), size);

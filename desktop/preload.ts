@@ -1,10 +1,10 @@
 // What the page gets from the shell: whether the platform's screen reader (or any assistive technology) is on, and when that changes; and the window's full screen, which
 // the page can read, set and be told of. The page cannot ask a browser the first, and "Auto" (Settings) turns the table into a list for it
 // (src/ui/web/accessibility.canvaskit.ts reads this object). Settings, Appearance draws the second as a switch (src/ui/web/full-screen.ts). Nothing else is exposed: no Node, no file,
-// no IPC channel. The preload runs sandboxed, so it imports only Electron's renderer modules and ./identity.ts (bundled in).
+// no IPC channel but the four of the fan-made pictures (fanMade). The preload runs sandboxed, so it imports only Electron's renderer modules and ./identity.ts (bundled in).
 import { contextBridge, ipcRenderer } from "electron";
 
-import { CHANNEL_CHANGED, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, DESKTOP_API } from "./identity.ts";
+import { CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, DESKTOP_API } from "./identity.ts";
 
 let enabled = ipcRenderer.sendSync(CHANNEL_GET) === true;
 const listeners = new Set<(value: boolean) => void>();
@@ -33,6 +33,16 @@ contextBridge.exposeInMainWorld(DESKTOP_API, {
   /** Asks the window to enter or leave full screen; `onFullScreenChanged` says when it has. */
   setFullScreen: (on: boolean): void => {
     ipcRenderer.send(CHANNEL_FULL_SCREEN_SET, on === true);
+  },
+  /**
+   * The fan-made pictures' folder (desktop/fan-made.ts): the main process downloads, checks and keeps a picture by its SHA-256, and the page reads it at `app://middle-earth-player/fan-made/<sha256>`.
+   * The page never asks the site itself, and a hash is all it can name.
+   */
+  fanMade: {
+    held: (): Promise<Record<string, number>> => ipcRenderer.invoke(CHANNEL_FAN_MADE_HELD) as Promise<Record<string, number>>,
+    fetch: (sha256: string): Promise<string | null> => ipcRenderer.invoke(CHANNEL_FAN_MADE_FETCH, sha256) as Promise<string | null>,
+    remove: (sha256: string): Promise<void> => ipcRenderer.invoke(CHANNEL_FAN_MADE_REMOVE, sha256) as Promise<void>,
+    free: (): Promise<number | null> => ipcRenderer.invoke(CHANNEL_FAN_MADE_FREE) as Promise<number | null>,
   },
   /** Calls `listener` when the window enters or leaves full screen, by Settings, F11 or the menu; returns the way to stop. */
   onFullScreenChanged: (listener: (value: boolean) => void): (() => void) => {

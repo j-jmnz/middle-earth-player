@@ -37,7 +37,7 @@ export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibilit
 // What a platform draws: the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
 // music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is where the app backs up its own saves; Storage is where the app downloads its
 // files, the web app (settings-platform.ts).
-export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean };
+export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: string };
 
 // The name of each setting and what the search reads besides its detail: the words a player may type for it.
 export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
@@ -245,7 +245,7 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
     case "saves":
       return "Back up and restore";
     case "storage":
-      return "Card pictures, music and booklets";
+      return platform.storageSummary ?? "Card pictures, music and booklets";
     case "about":
       return "Version, updates, credits";
   }

@@ -63,7 +63,7 @@ pnpm game scene passage-through-mirkwood '{"phase":"Combat","engaged":["01096"],
 pnpm desktop dev
 ```
 
-This builds the catalog, CanvasKit and the pdf.js files, bundles the Electron shell (`desktop/`), starts Metro on port 8081 and opens the desktop window on it. The window may reach `http://localhost:8081` in this mode only. `pnpm desktop build` makes the production pieces in `desktop/build` (the packs, the web export with `EXPO_PUBLIC_DESKTOP=1`, the shell) and `pnpm desktop pack` an installer for the OS it runs on into `desktop/out` (an AppImage and a `.deb` on Linux); set `APP_VERSION=<major>.<minor>.<patch>` to stamp the version. `pnpm desktop smoke` launches the app on a seeded export and checks it; on Linux without a display it runs itself under `xvfb-run`. The shell, its folders and the policy it enforces are in [architecture.md](architecture.md) (Desktop).
+This builds the catalog, CanvasKit and the pdf.js files, bundles the Electron shell (`desktop/`), starts Metro on port 8081 and opens the desktop window on it. The window may reach `http://localhost:8081` in this mode only. `pnpm desktop build` makes the production pieces in `desktop/build` (the packs, the web export with `EXPO_PUBLIC_DESKTOP=1`, the shell) and `pnpm desktop pack` an installer for the OS it runs on into `desktop/out` (an AppImage and a `.deb` on Linux); set `APP_VERSION=<major>.<minor>.<patch>` to stamp the version. `pnpm desktop smoke` launches the app on a seeded export and checks it; on Linux without a display it runs itself under `xvfb-run`. The shell, its folders and the policy it enforces are in [architecture.md](architecture.md) (Desktop). The desktop app keeps fan-made pictures in `fan-made` under its profile and serves them over `app://`, which `pnpm desktop dev` (Metro, no `app://` handler) does not, so a development window draws a fan-made card as text (Fan-made pictures in a build).
 
 ## On a phone
 
@@ -85,6 +85,10 @@ pnpm android --device --variant release
 Leave off `--configuration Release` or `--variant release` to get a development build, which loads its JavaScript and pictures from Metro. If the phone can't reach Metro, for example over a VPN or on isolated Wi-Fi (a blank screen and `ConnectException` to the Mac's LAN address), use `pnpm android:usb --device`: it forwards port 8081 with `adb reverse` and points the app at `localhost`. Keep about 10 GB free. The `ios/` and `android/` folders are generated and gitignored.
 
 A build signed with a free Apple ID stops opening after 7 days. Run the command again to reinstall it; your saves are kept. The EAS cloud build profiles are in `eas.json`.
+
+## Fan-made pictures in a build
+
+The phone and the desktop app offer a fan-made Download only for the pictures in `src/screens/images/fan-made/list.ts`, which `pnpm assets scans` writes (docs/architecture.md, Fan-made pictures on the phone and the desktop). A plain pack (`pnpm start`, `pnpm android`, `pnpm ios`, `pnpm assets`, `pnpm desktop build`, the tests, CI outside a release) writes the empty list, reads no fan-made picture and makes no request, so the list never differs from git and a missing pin never fails a pack. To test a Download locally, run `PACK_FAN_MADE=1 pnpm assets scans` (after `pnpm data sync pictures`): it builds the rows from the pinned files in `.cache/pictures`, asks `https://ringsplayer.app/fan-made/<sha256>` with a HEAD request for each file and keeps only the rows the site holds, with one warning that counts the rest. A network failure fails the pack, never an empty list. The release workflow sets `PACK_FAN_MADE=1` on its assets job and hands `list.ts` to the builds in the assets artifact (`docs/releasing.md`, Jobs). Never commit a list with rows.
 
 ## Commands
 

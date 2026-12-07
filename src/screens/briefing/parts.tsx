@@ -20,9 +20,11 @@ import { groupDataOf } from "../groups/cache";
 import { cardsWord } from "../groups/card-group";
 import { setKeyFor } from "../groups/scenario-sets";
 import { useListPreview } from "../pool/list-preview";
+import { fanMadeShown } from "../data/fan-made";
+import { FanMadeNote } from "./fan-made-note";
 import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, ListRow, NavBar, PrimaryButton, Screen, Section, Segmented, TwoPane, useTitleShadow } from "../kit/chrome";
 import { BRIEFING_SCENE_RANGE } from "./layout";
-import { deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
+import { deckListHasFanMade, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
 import { deckReadiness, type DeckFace, type DeckReadiness } from "../deck/status";
 import { deckFaces, listDecks, notAppliedIn, type SavedDeck } from "../deck/store";
 import { useDatabases } from "../data/databases";
@@ -70,6 +72,8 @@ export type BriefingDecks = {
   threats: number[];
   traits: string[];
   shown: SavedDeck[];
+  // A saved deck holds a fan-made card: the list's bar then offers Official only and With fan-made.
+  fanMade: boolean;
   // The codes whose printed text the app does not apply (src/play/cards/not-applied.ts), and each card's type for its loss words.
   inactive: ReadonlySet<string>;
   typeOf: (code: string) => string | null;
@@ -122,9 +126,10 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[])
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
   const threats = useMemo(() => deckListThreats(savedDecks, faces), [savedDecks, faces]);
   const traits = useMemo(() => deckListTraits(savedDecks, faces), [savedDecks, faces]);
+  const fanMade = useMemo(() => deckListHasFanMade(savedDecks, faces), [savedDecks, faces]);
   const shown = useMemo(() => filterDecks(savedDecks, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [savedDecks, filter, faces, readiness, inactive]);
   const typeOf = useCallback((code: string) => faces.get(code)?.typeCode ?? null, [faces]);
-  return { savedDecks, seeded, seedReason, candidates, faces, readiness, filter, setFilter, spheres, threats, traits, shown, inactive, typeOf };
+  return { savedDecks, seeded, seedReason, candidates, faces, readiness, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf };
 }
 
 /** Opens a card large over the briefing (a hero, a Ring-bearer candidate): the briefing screen owns the preview, a seat picker inside it asks by code. */
@@ -316,7 +321,7 @@ function BannerWords({ eyebrow, name, titleTestID }: { eyebrow: string; name: st
 }
 
 /** Over the scene: an overline with the scenario's number and its campaign, its name large, and its stages in order as chips. */
-export function ScenarioBanner({ facts, eyebrow }: { facts: ScenarioFacts; eyebrow: string }) {
+export function ScenarioBanner({ facts, eyebrow, scenarioId }: { facts: ScenarioFacts; eyebrow: string; scenarioId?: string }) {
   const palette = usePalette();
   return (
     <>
@@ -330,6 +335,7 @@ export function ScenarioBanner({ facts, eyebrow }: { facts: ScenarioFacts; eyebr
           </View>
         ))}
       </View>
+      {scenarioId && fanMadeShown() ? <FanMadeNote scenarioId={scenarioId} /> : null}
     </>
   );
 }

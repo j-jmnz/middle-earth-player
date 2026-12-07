@@ -86,3 +86,21 @@ export function useCachedImage(code: string): CachedImage | null {
   const getSnapshot = useCallback(() => cachedImage(code), [code]);
   return useSyncExternalStore(subscribe, getSnapshot, serverImage);
 }
+
+/** Takes a picture's file out of the store when it leaves the device (a fan-made Remove): the screens that read it draw the card's text again. */
+export function withdrawCachedImage(code: string): void {
+  if (!files.delete(code)) return;
+  snapshotView = { count: files.size, revision: snapshotView.revision + 1 };
+  const group = listeners.get(code);
+  if (group) {
+    for (const listener of group) listener();
+  }
+  for (const listener of snapshotListeners) {
+    try {
+      listener();
+    } catch (error: unknown) {
+      const reason = error instanceof Error ? error : new Error("Image snapshot listener failed");
+      console.warn(reason.message);
+    }
+  }
+}

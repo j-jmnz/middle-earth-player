@@ -5,7 +5,7 @@ import { webAppBuild } from "../nav/webapp";
 import { useHere, useHereEpoch } from "./web/here-hooks";
 import { useCachedImage as phoneUseCachedImage, useImageRevision as phoneUseImageRevision, type CachedImage } from "./store.ts";
 
-export { cachedImage, imageSnapshotView, publishCachedImage, subscribeImageSnapshot, useImageSnapshot } from "./store.ts";
+export { cachedImage, imageSnapshotView, publishCachedImage, subscribeImageSnapshot, useImageSnapshot, withdrawCachedImage } from "./store.ts";
 export type { CachedImage } from "./store.ts";
 
 function useCachedImageHere(code: string): CachedImage | null {

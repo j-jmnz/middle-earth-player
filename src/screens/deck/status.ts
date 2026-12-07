@@ -2,6 +2,7 @@ import { deckReadyRefusal, encounterKeywordCodes } from "../../catalog/deck-read
 import { formatDeckRefusal, type DeckSaveCard, type DeckSaveRefusal } from "../../catalog/deck-save";
 import { lootCodes, lootRuleOf, lootWords, type LootRule } from "../../catalog/loot";
 import { EFFECTS } from "../../effects";
+import { fanMadeShown, namesWords, publisherName } from "../data/fan-made";
 
 // What the deck screens say about a deck: whether it is ready to play, its counts, and its cards grouped by type. A deck
 // saves at any stage (user decision, 2026-10-25); the deckbuilding rules decide whether it is ready, and the briefing does
@@ -17,6 +18,8 @@ export type DeckFace = DeckSaveCard & {
   text?: string | null;
   // The printed cost ("2", "X", "-"), for the editor's cost curve. Optional for the same reason.
   cost?: string | null;
+  // The publisher's id of a fan-made card; null on an official one (src/catalog/origin.ts). Optional for the same reason.
+  origin?: string | null;
 };
 
 export type DeckContent = {
@@ -225,6 +228,24 @@ export function notAppliedCards(deck: Pick<DeckContent, "heroes" | "cards">, ina
 export function notAppliedLine(deck: Pick<DeckContent, "heroes" | "cards">, inactive: ReadonlySet<string>): string | null {
   const copies = notAppliedCards(deck, inactive).reduce((sum, card) => sum + card.copies, 0);
   return copies === 0 ? null : `${plural(copies, "card", "cards")} with text not applied`;
+}
+
+/** The copies of fan-made cards (heroes included) a deck holds, from the faces' origin. */
+export function fanMadeCopies(deck: Pick<DeckContent, "heroes"> & { cards: readonly { code: string; count?: number }[] }, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>): number {
+  return deck.heroes.filter((code) => faces.get(code)?.origin != null).length + deck.cards.reduce((sum, card) => sum + (faces.get(card.code)?.origin != null ? (card.count ?? 1) : 0), 0);
+}
+
+/** "3 fan-made cards from A Long-extended Party", for a deck that holds some (the publishers, in the order its heroes and cards name them); null when it holds none. */
+export function fanMadeLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>): string | null {
+  const copies = fanMadeCopies(deck, faces);
+  if (copies === 0) return null;
+  const publishers = [...new Set([...deck.heroes, ...deck.cards.map((card) => card.code)].flatMap((code) => faces.get(code)?.origin ?? []))];
+  return `${plural(copies, "fan-made card", "fan-made cards")} from ${namesWords(publishers.map(publisherName))}`;
+}
+
+/** The note under a deck in a list: its fan-made cards (where the app offers them, fanMadeShown) and its cards with text not applied, or null. */
+export function deckNote(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>, inactive: ReadonlySet<string>): string | null {
+  return [fanMadeShown() ? fanMadeLine(deck, faces) : null, notAppliedLine(deck, inactive)].filter((part) => part != null).join(" · ") || null;
 }
 
 /** The editor's cost curve: the copies at each printed cost from 0 to 4, then 5 and over, and the average of the numbered costs. */

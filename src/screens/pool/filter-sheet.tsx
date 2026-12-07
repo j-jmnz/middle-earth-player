@@ -10,6 +10,7 @@ import {
   filterSheetAnimation,
   packChooserRows,
   packDetail,
+  POOL_SOURCES,
   traitChooserRows,
   withStatRange,
   type PackGroup,
@@ -36,6 +37,7 @@ export function PoolFilterSheet({
   notOwned,
   collection,
   heroes,
+  sources,
   filter,
   onChange,
   onDismiss,
@@ -50,6 +52,8 @@ export function PoolFilterSheet({
   collection: boolean;
   // The Messenger of the King heroes' chip is picked: the two switches that cannot narrow them are hidden.
   heroes: boolean;
+  // Whether the sheet offers the Source choice: the build holds a fan-made card and the app offers it (fanMadeShown).
+  sources: boolean;
   filter: PoolFilter;
   onChange: (next: PoolFilter) => void;
   onDismiss: () => void;
@@ -106,6 +110,7 @@ export function PoolFilterSheet({
                 groups={groups}
                 collection={collection}
                 heroes={heroes}
+                sources={sources}
                 onChange={onChange}
                 onChoose={setChooser}
               />
@@ -167,6 +172,7 @@ function FilterBody({
   groups,
   collection,
   heroes,
+  sources,
   onChange,
   onChoose,
 }: {
@@ -175,11 +181,24 @@ function FilterBody({
   groups: readonly PackGroup[];
   collection: boolean;
   heroes: boolean;
+  sources: boolean;
   onChange: (next: PoolFilter) => void;
   onChoose: (chooser: Exclude<Chooser, null>) => void;
 }) {
   return (
     <View>
+      {sources && !heroes ? (
+        <>
+          <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
+            Source
+          </Text>
+          <View className="mb-3 flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel="Source">
+            {POOL_SOURCES.map((source) => (
+              <PaperChip key={source} testID={`pool-source-${source.toLowerCase()}`} label={source} selected={filter.source === source} onPress={() => onChange({ ...filter, source })} />
+            ))}
+          </View>
+        </>
+      ) : null}
       <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
         Sphere
       </Text>

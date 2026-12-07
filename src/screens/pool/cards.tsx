@@ -4,7 +4,8 @@
 import { memo } from "react";
 import { Pressable, View } from "react-native";
 
-import { ListRow, SphereMark, markedSphere } from "../kit/chrome";
+import { FanMadeMark, ListRow, SphereMark, markedSphere } from "../kit/chrome";
+import { FAN_MADE, SET_OFF } from "../data/fan-made";
 import { CountStepper } from "../kit/count-stepper";
 import { addDraftCard, announceDraftChange, takeDraftCard, type TitleLookup } from "../deck/draft";
 import { CardThumbFrame, RowCardImage, useCardPreview } from "../images/picture";
@@ -29,6 +30,8 @@ export type PoolRowCard = PoolCard & {
   deckLimit: number | null;
   deckLegal: boolean;
   imagesrc: string | null;
+  // The publisher's id of a fan-made card; null or absent on an official one.
+  origin?: string | null;
 };
 
 const thumb = { width: 32, height: 44 };
@@ -38,9 +41,14 @@ const UNOWNED_OPACITY = 0.5;
 
 // A row's line: "Ally · Spirit · 2", the sorted stat ("Attack 3") unless it is the cost or threat the line already ends in, then what
 // the app does not apply and "Not owned" when they hold.
-function rowDetail(detail: string, loss: string | null, unowned: boolean, stat: string | null, statKey: PoolSortKey): string {
+function rowDetail(detail: string, loss: string | null, unowned: boolean, stat: string | null, statKey: PoolSortKey, fanMade: boolean): string {
   const sorted = stat != null && statKey !== "cost" && statKey !== "threat" ? `${sortLabel(statKey)} ${stat}` : null;
-  return [detail, sorted, loss, unowned ? NOT_OWNED : null].filter((part) => part != null).join(" · ");
+  return [detail, sorted, loss, fanMade ? FAN_MADE : null, unowned ? unownedWord(fanMade) : null].filter((part) => part != null).join(" · ");
+}
+
+// What a card outside the collection says: "Set off" for a card of a fan-made set that is off, "Not owned" for an official card the player did not switch on.
+function unownedWord(fanMade: boolean): string {
+  return fanMade ? SET_OFF : NOT_OWNED;
 }
 
 // The sorted stat on a grid card's top corner: its printed icon (HP for Hit points) and the number, on night.
@@ -100,7 +108,7 @@ export const PoolCardRow = memo(function PoolCardRow({
     <ListRow
       testID={`card-${item.code}`}
       label={item.name}
-      detail={rowDetail(poolDetail(item), loss, unowned, stat, statKey)}
+      detail={rowDetail(poolDetail(item), loss, unowned, stat, statKey, item.origin != null)}
       detailIcons={<RowIcons sphere={item.sphereCode} />}
       leading={
         <View style={unowned ? { opacity: UNOWNED_OPACITY } : undefined}>
@@ -172,13 +180,16 @@ export const PoolCardCell = memo(function PoolCardCell({
   const picture = useCardPreview(item.code, item.imagesrc);
   const card = { code: item.code, name: item.name, typeCode: item.typeCode, deckLimit: item.deckLimit };
   const height = Math.round(width * CARD_RATIO);
+  const fan = item.origin != null;
+  // A card with no picture wears the mark under its name; one with a picture says Fan-made in its foot strip.
+  const fanMadePicture = fan && picture != null;
   return (
     <View style={{ width, marginLeft: offset, marginBottom: 14 * s }}>
       <Pressable
         testID={`card-${item.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`${item.name}, ${poolDetail(item)}${stat != null && statKey !== "cost" && statKey !== "threat" ? `, ${sortLabel(statKey)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${unowned ? `, ${NOT_OWNED.toLowerCase()}` : ""}${adding && count > 0 ? `, ${count} in the ${side ? "side deck" : "deck"}` : ""}`}
+        accessibilityLabel={`${item.name}, ${poolDetail(item)}${stat != null && statKey !== "cost" && statKey !== "threat" ? `, ${sortLabel(statKey)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${item.origin != null ? `, ${FAN_MADE.toLowerCase()}` : ""}${unowned ? `, ${unownedWord(item.origin != null).toLowerCase()}` : ""}${adding && count > 0 ? `, ${count} in the ${side ? "side deck" : "deck"}` : ""}`}
         {...longPressA11y("Show card", () => onPreview(item.code, item.name, picture))}
         accessibilityHint="Opens the card. Hold to show it large"
         onPress={() => onOpen(item.code)}
@@ -198,20 +209,24 @@ export const PoolCardCell = memo(function PoolCardCell({
                 <Text className="font-display text-label text-bone" numberOfLines={4}>
                   {item.name}
                 </Text>
-                <View className="flex-row items-center gap-1">
-                  <RowIcons sphere={item.sphereCode} />
-                  <Text className="text-micro text-muted" numberOfLines={1}>
-                    {item.typeName}
-                  </Text>
+                <View className="items-start gap-1">
+                  {item.origin != null ? <FanMadeMark testID={`fan-made-${item.code}`} /> : null}
+                  <View className="flex-row items-center gap-1">
+                    <RowIcons sphere={item.sphereCode} />
+                    <Text className="text-micro text-muted" numberOfLines={1}>
+                      {item.typeName}
+                    </Text>
+                  </View>
                 </View>
               </View>
             )}
             {stat != null ? <StatPill stat={stat} statKey={statKey} /> : null}
-            {loss || unowned ? (
+            {loss || unowned || fanMadePicture ? (
               <View className="absolute bottom-1 left-1 right-1 rounded-control px-1 py-0.5" style={{ backgroundColor: withAlphaHex(palette.night, 0.82) }}>
-                {/* Not owned first: it is what the player is choosing by; a card can be both. */}
-                <Text className={`text-center text-micro ${unowned ? "text-moon" : "text-muted"}`} numberOfLines={1}>
-                  {unowned ? NOT_OWNED : loss}
+                {/* The picture's corners stay clear (its cost, the sorted stat): "Fan-made" is a word of the foot strip, before what the card is outside of. Not owned (or Set off) before the
+                    loss: it is what the player is choosing by; a card can be both. */}
+                <Text testID={fanMadePicture ? `fan-made-${item.code}` : undefined} className={`text-center text-micro ${unowned ? "text-moon" : "text-muted"}`} numberOfLines={1}>
+                  {[fanMadePicture ? FAN_MADE : null, unowned ? unownedWord(fan) : loss].filter((part) => part != null).join(" · ")}
                 </Text>
               </View>
             ) : null}

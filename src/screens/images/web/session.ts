@@ -4,9 +4,10 @@
 import { Asset } from "expo-asset";
 
 import { FILES_CACHE } from "../../../ui/web/offline-cache";
+import { NO_PUBLISHERS } from "../../data/fan-made";
 import { buildFiles, type Files } from "./files";
 import { campaignPictureCodes } from "./codes";
-import { campaignGroup, groupKind, groupName, keysOfCodes } from "./plan";
+import { campaignGroup, groupKind, groupName, keysOfCodes } from "../storage/plan";
 import type { Runner } from "./runner";
 import { picturesStore, type Entry, type PicturePrefs, type Which } from "./state";
 import { permittedKeys, whichOf, type Allow } from "./which";
@@ -94,17 +95,12 @@ export function campaignKeys(campaignId: string): string[] {
   return keys;
 }
 
-let everyPublisher: { of: Files; set: ReadonlySet<string> } | null = null;
-
 /**
- * The fan-made publishers whose sets count as on. The Collection keeps no switch yet, so every publisher the build lists counts as on; plan section 4 of docs/plans/fan-made-content.md replaces this
- * with the save's field (`setFanMadeOn`, controller.ts, sets it). The same set for one file list.
+ * The fan-made publishers with a set on in the Collection: the page offers and downloads a publisher's pictures only while one is (`setFanMadeOn`, controller.ts, feeds it from the
+ * Collection's store). None is on until the Collection is read, and none is on in a save that has switched no fan-made set on.
  */
 export function publishersOn(): ReadonlySet<string> {
-  const set = state().fanMadeOn;
-  if (set) return set;
-  if (everyPublisher?.of !== session.files) everyPublisher = { of: session.files, set: new Set(session.files.publishers) };
-  return everyPublisher.set;
+  return state().fanMadeOn ?? NO_PUBLISHERS;
 }
 
 /** Which pictures the queue follows: the saved setting, or Official while the build lists no fan-made picture (which.ts, `whichOf`). */

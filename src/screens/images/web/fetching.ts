@@ -1,7 +1,7 @@
 // What the web app's picture queue is asked to fetch (docs/architecture.md, Web app): the keys a request names that the device lacks, where there is room for them; the kept groups a launch,
 // a Pause or a Remove goes on with; and the one way out of Download everything, which the mode's switch (controller.ts) and a Remove (remove.ts) both take.
 import { heldKeys } from "./here";
-import { bytesOf, missingOf, roomFor } from "./plan";
+import { bytesOf, missingOf, roomFor } from "../storage/plan";
 import { entryKeys, estimate, everythingKeys, permitted, session, state, tell } from "./session";
 
 /** A picture's size where the list gives none (a card scan packed at 1200 px is about this many bytes). */

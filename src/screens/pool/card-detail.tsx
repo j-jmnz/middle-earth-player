@@ -6,8 +6,8 @@ import { useRouter } from "expo-router";
 import { useEffect, useMemo } from "react";
 import { Pressable, View } from "react-native";
 
-import { cards, type UpgradedStats } from "../../catalog/schema";
-import { Chevron, Eyebrow, sphereWord, useTitleShadow } from "../kit/chrome";
+import { cards, packs, type UpgradedStats } from "../../catalog/schema";
+import { Chevron, Eyebrow, FanMadeMark, sphereWord, useTitleShadow } from "../kit/chrome";
 import { useDatabases } from "../data/databases";
 import { listDecks } from "../deck/store";
 import { enqueueImageDownloads } from "../images/queue";
@@ -30,6 +30,7 @@ import { useTableTokens } from "../../ui/use-table-tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { Text } from "../../ui/text";
 import { MOTK_NOTE, motkAllyCode } from "../groups/motk";
+import { RULINGS_LINE, fanMadeShown, publisherName, setLine } from "../data/fan-made";
 
 export type CardRow = {
   code: string;
@@ -56,6 +57,8 @@ export type CardRow = {
   backName: string | null;
   // The stats side B prints where the catalog holds them (card-back.ts, sideBRow).
   upgraded: UpgradedStats | null;
+  // The publisher's id, the set and the version of its release for a fan-made card (src/catalog/origin.ts); null on an official card.
+  fanMade: { publisher: string; set: string; version: string | null } | null;
 };
 
 /** The catalog's row for a card, or undefined when the catalog lacks it. */
@@ -63,7 +66,7 @@ export function useCardRow(code: string | null): CardRow | undefined {
   const { catalog } = useDatabases();
   return useMemo(() => {
     if (!code) return undefined;
-    return catalog
+    const found = catalog
       .select({
         code: cards.code,
         name: cards.name,
@@ -87,10 +90,19 @@ export function useCardRow(code: string | null): CardRow | undefined {
         backImagesrc: cards.backImagesrc,
         backName: cards.backName,
         upgraded: cards.upgraded,
+        origin: cards.origin,
+        originVersion: cards.originVersion,
+        packCode: cards.packCode,
       })
       .from(cards)
       .where(eq(cards.code, code))
       .get();
+    if (!found) return undefined;
+    const { origin, originVersion, packCode, ...row } = found;
+    // A fan-made card is opened only where the app offers fan-made content (fanMadeShown): elsewhere its row reads as any other and no pack is looked up.
+    const fan = origin !== null && fanMadeShown();
+    const pack = !fan ? null : catalog.select({ name: packs.name }).from(packs).where(eq(packs.code, packCode)).get();
+    return { ...row, fanMade: !fan ? null : { publisher: origin, set: pack?.name ?? packCode, version: originVersion } };
   }, [catalog, code]);
 }
 
@@ -203,11 +215,27 @@ export function CardName({ row, size = 28 }: { row: CardRow; size?: number }) {
           </Text>
         ) : null}
       </View>
+      {row.fanMade ? <FanMadeLines fanMade={row.fanMade} /> : null}
       {motkAllyCode(row.code) ? (
         <Text testID="card-browse-only" className="mt-1.5 text-center text-label text-muted">
           {MOTK_NOTE}
         </Text>
       ) : null}
+    </View>
+  );
+}
+
+/** A fan-made card's mark, its publisher with the set and its version, and where its rulings come from (docs/plans/fan-made-content.md, 4. Screens). */
+function FanMadeLines({ fanMade }: { fanMade: NonNullable<CardRow["fanMade"]> }) {
+  return (
+    <View testID="card-fan-made" className="mt-3 items-center gap-1.5">
+      <FanMadeMark />
+      <Text testID="card-publisher" className="text-center text-label text-muted">
+        {`${publisherName(fanMade.publisher)} \u00b7 ${setLine(fanMade.set, fanMade.version)}`}
+      </Text>
+      <Text testID="card-rulings" className="text-center text-label text-faint">
+        {RULINGS_LINE}
+      </Text>
     </View>
   );
 }

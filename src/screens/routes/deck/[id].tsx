@@ -29,9 +29,10 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
 import { useTopInset } from "../../nav/use-top-inset";
-import { unownedCodes } from "../../../catalog/collection";
+import { unownedCodes, unownedFanMade } from "../../../catalog/collection";
+import { fanMadeShown, SET_OFF } from "../../data/fan-made";
 import { collectionPacks } from "../../collection/sets";
-import { useNotOwned } from "../../collection/store";
+import { useFanMadePacksOn, useNotOwned } from "../../collection/store";
 import { notOwnedNote, NOT_OWNED } from "../../collection/view";
 import { poolOf } from "../../pool/cache";
 
@@ -54,6 +55,7 @@ function editorCardsOf(cards: readonly DraftCard[], faces: ReadonlyMap<string, D
       sphereCode: face?.sphereCode ?? null,
       sphereName: face?.sphereName ?? null,
       pile,
+      fanMade: face?.origin != null && fanMadeShown(),
     };
   });
 }
@@ -105,11 +107,15 @@ export default function DeckEditor() {
   const lookup = useCallback<TitleLookup>((code) => faces.get(code), [faces]);
   // The deck's cards outside the player's collection: named in the head, "Not owned" on each. A note only: the deck stays ready.
   const notOwnedList = useNotOwned();
+  const fanOnList = useFanMadePacksOn();
   const unowned = useMemo(() => {
-    const byCode = poolOf(catalog).byCode;
-    const rows = codeKey.length === 0 ? [] : codeKey.split("\0").flatMap((code) => byCode.get(code) ?? []);
-    return unownedCodes(rows, collectionPacks(), new Set(notOwnedList));
-  }, [catalog, codeKey, notOwnedList]);
+    const pool = poolOf(catalog);
+    const codes = codeKey.length === 0 ? [] : codeKey.split("\0");
+    const official = unownedCodes(codes.flatMap((code) => pool.byCode.get(code) ?? []), collectionPacks(), new Set(notOwnedList));
+    // A fan-made card of a set that is off in the Collection is not owned.
+    const fanMade = codes.flatMap((code) => pool.fanMade.byCode.get(code) ?? []);
+    return fanMade.length === 0 ? official : new Set([...official, ...unownedFanMade(fanMade, new Set(fanOnList))]);
+  }, [catalog, codeKey, notOwnedList, fanOnList]);
   const notOwnedWords = useMemo(
     () => notOwnedNote(codeKey.length === 0 ? [] : codeKey.split("\0").flatMap((code) => (unowned.has(code) ? [faces.get(code)?.name ?? code] : []))),
     [codeKey, unowned, faces],
@@ -119,6 +125,7 @@ export default function DeckEditor() {
   // each key of the name).
   const editorCards = useMemo(() => editorCardsOf(draft.cards, faces, "deck"), [draft.cards, faces]);
   const sideCards = useMemo(() => editorCardsOf(draft.side, faces, "side"), [draft.side, faces]);
+  // A fan-made card stays in its type's section (the headings count it) and wears the Fan-made mark.
   const sections = deckSections<EditorCard>(editorCards);
   // Which cards' + and move mark are refused, once per change of the heroes or the cards (the move mark when the other pile holds the
   // title's copy limit): the grid's cells are not asked one by one on each render.
@@ -204,6 +211,7 @@ export default function DeckEditor() {
   const cellWidth = Math.max(60, Math.floor((listWidth - cellGap * (cols - 1)) / cols));
 
   // The hero cards at the head of the list, each with its remove ×, and an empty slot for each hero still to add.
+  const fanMadeHero = (code: string) => faces.get(code)?.origin != null && fanMadeShown();
   const heroStrip = (
     <View className="flex-row flex-wrap" style={{ gap: cellGap }}>
       {heroes.map((hero) => (
@@ -215,7 +223,8 @@ export default function DeckEditor() {
             onPress={() => router.push({ pathname: "/card/[code]", params: { code: hero.code } })}
             onLongPress={(source) => preview.open(hero.code, hero.name, source)}
             onRemove={() => announceDraftChange(removeDraftHero(hero.code, hero.name))}
-            loss={unowned.has(hero.code) ? NOT_OWNED : inactive.has(hero.code) ? notAppliedWords(hero.code, "hero") : null}
+            loss={unowned.has(hero.code) ? (fanMadeHero(hero.code) ? SET_OFF : NOT_OWNED) : inactive.has(hero.code) ? notAppliedWords(hero.code, "hero") : null}
+            fanMade={fanMadeHero(hero.code)}
           />
         </View>
       ))}

@@ -77,4 +77,10 @@ describe("history cards", () => {
     // Managing leaves the run out.
     expect(gameWords(lost, null, null, false, name).lines).toHaveLength(2);
   });
+
+  it("marks a fan-made scenario's game and playthrough, and no official one", () => {
+    expect(gameWords(game({ scenarioId: "ambush-at-erelas" }), null, null, false, name).fanMade).toBe(true);
+    expect(gameWords(game(), null, null, false, name).fanMade).toBe(false);
+    expect(saveWords(save({ kind: "finished" }), [], null, false, name).fanMade).toBe(false);
+  });
 });

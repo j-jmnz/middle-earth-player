@@ -13,7 +13,7 @@ import { isScenarioRow } from "./scenario-tree.ts";
 describe("the group cache", () => {
   const database = new Database(temporaryCatalog(), { readonly: true });
   const catalog = drizzle(database);
-  // A fan-made card waits for the Source filter of the Cards tab (docs/plans/fan-made-content.md, 4. Screens): until then the rows hold no card with an origin.
+  // The Encounter cards view is official only: the rows hold no card with an origin.
   const fanMadeCodes = new Set((database.prepare("select code from cards where origin is not null").all() as { code: string }[]).map((row) => row.code));
   const data = groupDataOf(catalog);
 

@@ -9,6 +9,25 @@ export const RINGSDB_PATHS: readonly string[] = ["https://ringsdb.com/api/public
 /** The update check's one request (src/ui/update/offer.ts, LATEST_RELEASE_URL; desktop/ imports nothing from src/, so the test holds the two equal): this exact URL, no other GitHub API path. */
 export const LATEST_RELEASE_URL = "https://api.github.com/repos/j-jmnz/middle-earth-player/releases/latest";
 
+/**
+ * The fan-made pictures' one address (src/screens/images/fan-made/files.ts, `FAN_MADE_SITE` and `FAN_MADE_PATH`, which policy.test.ts holds equal): the site's permanent origin, `/fan-made/` and a SHA-256 in lowercase hex. The main
+ * process asks it when the player starts a fan-made download (desktop/fan-made.ts); no other path of the site, no other host and no query or fragment is permitted.
+ */
+export const FAN_MADE_SITE = "https://ringsplayer.app";
+export const FAN_MADE_PATH = "/fan-made/";
+const SHA256 = /^[0-9a-f]{64}$/;
+
+/** Whether a string is a lowercase hex SHA-256. */
+export const isSha256 = (value: string): boolean => SHA256.test(value);
+
+/** The address of one fan-made picture. */
+export const fanMadeUrl = (sha256: string): string => `${FAN_MADE_SITE}${FAN_MADE_PATH}${sha256}`;
+
+/** Whether `url` is exactly the address of a fan-made picture: https on the site's host, no port, credentials, query or fragment. */
+export function isFanMadeUrl(url: URL): boolean {
+  return url.protocol === "https:" && url.hostname === new URL(FAN_MADE_SITE).hostname && url.port === "" && url.username === "" && url.password === "" && url.search === "" && url.hash === "" && url.pathname.startsWith(FAN_MADE_PATH) && isSha256(url.pathname.slice(FAN_MADE_PATH.length));
+}
+
 /** The development server `pnpm desktop dev` loads; allowed only then. */
 export const DEV_ORIGIN = "http://localhost:8081";
 
@@ -31,7 +50,7 @@ function isApp(url: URL): boolean {
   return url.protocol === `${APP_SCHEME}:` && url.host === APP_HOST && url.username === "" && url.password === "";
 }
 
-/** Whether the page's own request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, and in development the Metro server. */
+/** Whether a request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, one fan-made picture's address, and in development the Metro server. */
 export function allowRequest(url: string, dev: boolean): boolean {
   const parsed = parse(url);
   if (parsed === null) return false;
@@ -39,7 +58,7 @@ export function allowRequest(url: string, dev: boolean): boolean {
   if (isApp(parsed)) return true;
   if (dev && (parsed.origin === DEV_ORIGIN || parsed.origin === DEV_ORIGIN.replace("http:", "ws:"))) return true;
   if (parsed.protocol !== "https:" || parsed.username !== "" || parsed.password !== "") return false;
-  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix));
+  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix)) || isFanMadeUrl(parsed);
 }
 
 /** Whether the window may navigate to a URL: only within the app's origin (and the dev server in development). */

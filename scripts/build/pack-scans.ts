@@ -11,6 +11,8 @@ import { DATA_DIR, PDF_CACHE_DIR, PICTURE_CACHE_DIR, SCAN_CACHE_DIR } from "../d
 import { fetchAtPin, fetchBytesRetrying, sha256, type SourceFile, type SourceRecord } from "../data/sources/fetch.ts";
 import { mirrorFromEnv, mirrorReader } from "../data/mirror/client.ts";
 import { renderPdfPage } from "../data/sources/pictures.ts";
+import { loadFanMade } from "../webapp/fan-made-data.ts";
+import { ASK_VARIABLE, fanMadeRows, writeFanMadeList } from "./pack-fan-made.ts";
 import { bundledRows } from "./pack-origin.ts";
 import { bytes, duration, isDirectRun, runPack, type Log } from "../log.ts";
 
@@ -425,5 +427,13 @@ if (isDirectRun(import.meta.url)) {
       },
       log,
     );
+    // The rows of the fan-made pictures a download fetches: empty unless the release asks (pack-fan-made.ts).
+    const rows = await fanMadeRows({
+      asked: process.env[ASK_VARIABLE] === "1",
+      load: () => loadFanMade().pictures,
+      doFetch: (url, init) => fetch(url, init),
+      log,
+    });
+    writeFanMadeList(path.join(root, "src/screens/images/fan-made/list.ts"), rows);
   });
 }

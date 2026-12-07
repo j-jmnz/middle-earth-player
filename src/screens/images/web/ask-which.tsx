@@ -8,7 +8,8 @@ import { setWhich } from "./controller";
 import type { FanMade } from "./controller";
 import { useWhich } from "./hooks";
 import { WHICH } from "./state";
-import { publisherNames, WHICH_SHORT, WHICH_TITLE, whichNote } from "./words";
+import { publisherNames } from "../storage/words";
+import { WHICH_SHORT, WHICH_TITLE, whichNote } from "./words";
 
 export function AskWhich({ fanMade }: { fanMade: FanMade }) {
   const which = useWhich();
