@@ -27,7 +27,7 @@ export const scenarioHandlers = {
   faceUp: (state, condition, scope) => faceUp(state, scope.sourceId, condition.side),
   flag: (state, condition, scope) => flagHeld(state, condition, scope.sourceId, scope.actor),
   copyInVictory: (state, condition, scope, ctx) => copyInVictory(state, conditionCard(state, condition.card, scope), ctx) === (condition.is !== false),
-  tokens: (state, condition) => tokensOn(state, condition.code) >= condition.min * (condition.perPlayer ? livingSeats(state).length : 1),
+  tokens: (state, condition) => tokensOn(state, condition.code) >= condition.min * (condition.perPlayer ? livingSeats(state).length : 1) + (condition.plus ?? 0),
   heading: (state, condition) => headingIs(state, condition.is),
   stormcaller: (state, condition) => stormcallerHolds(state, condition),
   // The burden deck and Campaign Mode (families/burden.ts).

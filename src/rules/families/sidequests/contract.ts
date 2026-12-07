@@ -14,6 +14,7 @@ import { attachmentsOn } from "../../core/attached.ts";
 import { moveCard, playerCardsUnder } from "../../core/zones.ts";
 import { familyPlayBarred } from "../../interpret/family-hooks.ts";
 import { poisonOf } from "../poison/poison.ts";
+import { lootCountOf } from "../eorl/loot-amount.ts";
 
 // The `faceUp` condition: the card shows this side. A card dealt face up shows its side A.
 export function faceUp(state: ScenarioState, sourceId: string | null, side: "A" | "B"): boolean {
@@ -54,6 +55,8 @@ export function attachedCount(state: ScenarioState, holderId: string, pick: Pick
   if (pick.facedownUnder) return playerCardsUnder(state, holderId).length;
   // "-1 Willpower for each poison it has" (132026:A:1): the poison under the holder.
   if (pick.poison) return poisonOf(state, holderId);
+  // "+1 Defense for each attachment in its loot pile" (300058:A:2): the cards of the holder's loot pile (families/eorl/loot-amount.ts).
+  if (pick.lootPile) return lootCountOf(state, holderId, pick.cardType, ctx);
   const seat = state.cards[sourceId]?.controller ?? state.firstPlayer;
   // A guarded objective counts as attached to the location it guards (The Burglar's Turn).
   return attachmentsOn(state, holderId).filter((id) => matchesPick(state, id, pick, { seat, sourceId, counting: true }, ctx)).length;

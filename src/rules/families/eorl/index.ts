@@ -8,6 +8,11 @@ import type { RulesFamily } from "../../interpret/family-manifest.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
 import { resolveLooter } from "./looter.ts";
+import { addToLootPile, moveLoot, playFromLoot } from "./loot.ts";
+import { lootAmount } from "./loot-amount.ts";
+import { orphanPiles } from "./loot-leave.ts";
+import { lootPool } from "./loot-pick.ts";
+import { lootTravelUnpayable } from "./loot-travel.ts";
 import { exhaustMountOrHero, placeVastProgress, vastResponse, vastUnpayable } from "./vast.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -18,6 +23,12 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return exhaustMountOrHero(state, focus, ctx, steps);
     case "PlaceVastProgress":
       return placeVastProgress(state, instruction.amount, focus, ctx, steps);
+    case "AddToLootPile":
+      return addToLootPile(state, instruction, focus, ctx, steps);
+    case "MoveLoot":
+      return moveLoot(state, instruction, focus);
+    case "PlayFromLoot":
+      return playFromLoot(state, focus, steps);
     default:
       return null;
   }
@@ -25,8 +36,10 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "eorl",
-  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress"],
+  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot"],
   run,
-  settle: { before: vastResponse },
-  travel: { unpayable: (state, instruction, ctx) => vastUnpayable(state, instruction, ctx) },
+  settle: { before: (state, ctx, steps) => orphanPiles(vastResponse(state, ctx, steps), ctx, steps) },
+  travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) },
+  pool: lootPool,
+  amount: lootAmount,
 };

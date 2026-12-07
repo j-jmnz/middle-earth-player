@@ -415,6 +415,8 @@ export const pickSchema = z.strictObject({
   // only those holding the most resources in their pool, every one when tied and then the chooser decides ("the hero with the most resources", 132051:A:1).
   burgleMatch: z.literal(true).optional(),
   mostResources: z.literal(true).optional(),
+  // The cards in a loot pile (A Long-extended Party, alep.loot-piles) instead of cards in play: `any` the piles of every enemy and objective, `self`, `subject`, `host` or `attacker` the pile of that card. In an `eachAttached` the holder's own pile. Read by the eorl family (src/rules/families/eorl/loot-pick.ts).
+  lootPile: z.enum(["any", "self", "subject", "host", "attacker"]).optional(),
 });
 
 export type PickSpec = z.infer<typeof pickSchema>;

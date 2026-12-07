@@ -13,6 +13,7 @@ import { stackedUnder, stackUnder } from "../../core/zones.ts";
 import { pushEffectFrame } from "../../interpret/effect-frames.ts";
 import type { Focus } from "../../interpret/family-manifest.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
+import { queueHeard } from "../defense/listen.ts";
 
 /** The cards in the loot pile of an enemy or objective, the first placed first. An enemy or objective with none still has a loot pile. */
 export function lootPile(state: ScenarioState, hostId: string): string[] {
@@ -54,5 +55,6 @@ export function resolveLooter(state: ScenarioState, focus: Focus, ctx: ReduceCon
     next = toPile({ ...next, seedCursor: next.seedCursor + 1 }, seat.hand[at] ?? "", enemyId, focus.seat);
   }
   for (const id of seat.deck.slice(0, count)) next = toPile(next, id, enemyId, focus.seat);
-  return next;
+  // "After resolving the looter keyword on an enemy" (300058:A:3): heard only when a card in the game waits for it, so no other game queues it.
+  return queueHeard(next, ctx, { trigger: "lootResolved", seat: focus.seat, cardId: enemyId, subject: enemyId });
 }

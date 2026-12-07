@@ -118,15 +118,9 @@ function pool(state: ScenarioState, spec: PickSpec, asking: number, ctx: ReduceC
   }
   // The quest cards in play (families/quest/quest-card.ts).
   if (spec.questCard) return questCardPool(state, asking, ctx);
-  // The captured cards a pick starts from (families/captured/values.ts).
-  const captured = spec.captured ? familyPool(state, spec, asking, sourceId, ctx) : null;
-  if (captured) return captured;
-  // The cards of the riddle area (families/riddles/area.ts).
-  const riddleArea = spec.riddleArea ? familyPool(state, spec, asking, sourceId, ctx) : null;
-  if (riddleArea) return riddleArea;
-  // Every card in play of any kind (families/angmar/reanimate/pick.ts).
-  const everything = spec.allInPlay ? familyPool(state, spec, asking, sourceId, ctx) : null;
-  if (everything) return everything;
+  // The captured cards (families/captured/values.ts), the cards of the riddle area (families/riddles/area.ts), every card in play of any kind (families/angmar/reanimate/pick.ts) and the cards of a loot pile (families/eorl/loot-pick.ts) a pick starts from.
+  const familial = spec.captured || spec.riddleArea || spec.allInPlay || spec.lootPile ? familyPool(state, spec, asking, sourceId, ctx) : null;
+  if (familial) return familial;
   // The Uruk-hai's Captives, alone or among the heroes (families/captives).
   if (spec.captive === "only" || spec.captive === "free") return captiveIds(state, spec.captive, ctx.cards);
   const from = spec.from ?? "play";
