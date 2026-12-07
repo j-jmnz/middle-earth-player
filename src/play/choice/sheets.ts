@@ -62,6 +62,7 @@ import { captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel,
 import { lootLabel } from "../readouts/eorl/loot-rows.ts";
 import { sackStat } from "./sack-rows.ts";
 import { nightActionNote } from "../words/scenarios/night.ts";
+import { cancelAmountRow, cancelOfferCaution } from "../readouts/eorl/beacon-sheets.ts";
 import { framsburgActionCaution, framsburgActionNote } from "../words/scenarios/framsburg.ts";
 import { gundabadOptionLabel } from "../words/scenarios/gundabad.ts";
 import { captureRow } from "./capture-sheets.ts";
@@ -95,7 +96,7 @@ export function triggerOptions(game: ScenarioState, ctx: ReduceContext, legal: r
     const effect = effectById(ctx, intent.effectId);
     const card = game.cards[intent.cardId];
     if (!effect || !card) continue;
-    const caution = framsburgActionCaution(game, effect);
+    const caution = framsburgActionCaution(game, effect) ?? cancelOfferCaution(game, effect);
     const capture = captureRow(game, ctx, names.card, intent.cardId);
     options.push({
       id: `${intent.cardId}|${intent.effectId}`,
@@ -357,7 +358,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
           const sea = wait?.kind === "target" ? (seaOptionLabel(wait.item.instruction, id, game, ctx.cards) ?? grappleOptionLabel(wait.item.instruction, id) ?? wilderlandOptionLabel(wait.item.instruction, id, words) ?? unchartedOptionLabel(wait.item.instruction, id, game, words) ?? islandOptionLabel(wait.item.instruction, id, game, words, ctx.cards) ?? gundabadOptionLabel(wait.item.instruction, id, game, ctx, words) ?? (isBoonCode(wait.item.instruction, id) ? words.code(id) : null) ?? armiesOptionLabel(wait.item.instruction, id, game, ctx, words)) : null;
           // Copies of one card in different zones are told apart by where each one is.
           // A pick that puts damage on a location or a character, or takes it off a location: the damage it would stand at, as a mark, with a caution when it burns the location or loses the game.
-          const fire = wait?.kind === "target" ? (fireRow(wait.item.instruction, data?.queue[0]?.instruction, id, game, ctx, names, amountNow, source) ?? gundabadRow(wait.item.instruction, data?.queue[0]?.instruction, id, game, ctx, names.card(id)) ?? mordorRow(wait.item.instruction, id, window.options, game, ctx, names.card)) : null;
+          const fire = wait?.kind === "target" ? (fireRow(wait.item.instruction, data?.queue[0]?.instruction, id, game, ctx, names, amountNow, source) ?? (wait.item.instruction.verb === "ChooseAmount" ? cancelAmountRow(game, id, source) : null) ?? gundabadRow(wait.item.instruction, data?.queue[0]?.instruction, id, game, ctx, names.card(id)) ?? mordorRow(wait.item.instruction, id, window.options, game, ctx, names.card)) : null;
           // A Ship objective that is exhausted or attached to: whose it is when the options hold more than one player's, and the damage a card on it would deal.
           const ship = wait?.kind === "target" ? shipRow(wait.item.instruction, data?.queue[0]?.instruction, id, window.options, game, ctx, words) : null;
           const crown = wait?.kind === "target" ? crownRow(wait.item.instruction, id, game, names.card) : null;

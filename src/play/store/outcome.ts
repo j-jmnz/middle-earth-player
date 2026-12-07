@@ -380,13 +380,12 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
       case "poison": return void line(poisonLine(names.card(step.targetId), step.count, step.of), null, [step.targetId]);
       case "discardedRandom": return void line(discardedRandomWords(names.card(step.cardId), after.seatCount > 1 ? `Player ${step.seat + 1}` : null), null, [step.cardId]);
       case "deckDiscard": return void line(deckDiscardWords(step.count, after.seatCount > 1 ? `Player ${step.seat + 1}` : null), null, []);
+      case "flipsOver": return void line(`${names.card(step.cardId)} flips over`, null, [step.cardId]);
       case "unconscious": return void line(unconsciousLine(names.card(step.targetId), step.ready === true), null, [step.targetId]);
       case "resetEncounterDeck":
         line("The encounter discard pile is shuffled into the encounter deck", null, [], true);
         return;
-      case "reshuffleDeck":
-        line(reshuffleWords(step.deck), null, [], true);
-        return;
+      case "reshuffleDeck": return void line(reshuffleWords(step.deck), null, [], true);
       // Beneath the Sands' Track keyword and the Search objective's flips (hrd.track): the discarded cards lie in the look strip.
       case "track": case "searchFlip":
         tellTrack(step, names.card, { open, line, close });

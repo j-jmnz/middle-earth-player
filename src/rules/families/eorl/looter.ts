@@ -14,7 +14,6 @@ import { pushEffectFrame } from "../../interpret/effect-frames.ts";
 import type { Focus } from "../../interpret/family-manifest.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { queueHeard } from "../defense/listen.ts";
-import { returnAfterAttack, spendEngagedMark } from "./engage.ts";
 
 /** The cards in the loot pile of an enemy or objective, the first placed first. An enemy or objective with none still has a loot pile. */
 export function lootPile(state: ScenarioState, hostId: string): string[] {
@@ -29,18 +28,11 @@ export function looterOf(state: ScenarioState, id: string, ctx: ReduceContext): 
 }
 
 /** The engagement the event announces, when the enemy that engaged the player has the looter keyword: the keyword resolves in a frame pushed under the Responses to the engagement, as Boarding does (families/sea/boarding.ts). Any other event changes nothing. */
-export function looterEngaged(heard: ScenarioState, event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  // The two enemy marks of The Battle for the Beacon ride the same two events: an engagement spends the mark of Surprise Attack, the end of an attack returns the enemy it marked (engage.ts); each stops at its first flag check.
-  const state = event.trigger === "attackResolved" ? returnAfterAttack(heard, event, steps) : spendEngagedMark(heard, event);
+export function looterEngaged(state: ScenarioState, event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (event.trigger !== "engaged" || event.seat == null || event.subject == null) return state;
   const enemy = state.cards[event.subject];
   if (!enemy || enemy.zone !== "engaged" || looterOf(state, enemy.id, ctx) == null) return state;
   return pushEffectFrame(state, { frame: "forced", sourceId: event.subject, actor: event.seat, peril: false, effectId: `${enemy.code}:looter`, instructions: [{ verb: "ResolveLooter" }], cancel: null, blockCancel: null, cause: ruleCause("alep.looter-x") }, steps);
-}
-
-/** An enemy that engages a player without the `engaged` event (the next player's engagement of a card that does not announce it, a card put into play engaged with the first player): a Looter enemy resolves the keyword at once, as it would on the event. Any other enemy changes nothing, and no step is added. */
-export function looterEngagedSilently(state: ScenarioState, enemyId: string, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  return looterEngaged(state, { trigger: "engaged", seat, subject: enemyId }, ctx, steps);
 }
 
 const toPile = (state: ScenarioState, id: string, enemyId: string, seat: number): ScenarioState => stackUnder(state, id, enemyId, { face: "up", controller: null, owner: seat, loot: true });

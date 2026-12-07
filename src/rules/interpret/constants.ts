@@ -1,5 +1,5 @@
 // Rules: rr.constant-ability, rr.modifiers, rr.in-play-and-out-of-play (data/rules/entries.json).
-import { beaconHeld } from "../families/eorl/beacon.ts";
+import { beaconHeld } from "../families/eorl/beacon-held.ts";
 import { isStatCondition, type Instruction, type ModifierStat, type PickSpec } from "../../catalog/boundary.ts";
 
 import { resolveAmount } from "./amounts.ts";

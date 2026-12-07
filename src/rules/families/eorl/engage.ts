@@ -5,7 +5,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import { nextUint } from "../../core/seed.ts";
 import type { GameEvent, ScenarioState } from "../../core/state.ts";
 import { flagged, inPlay, livingSeats } from "../../core/state.ts";
-import { printedOf } from "../../core/printed.ts";
+import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import { destroyCard } from "../../core/destroy.ts";
 import { discardFromHand } from "../../core/zones.ts";
 import { pushEffectFrame } from "../../interpret/effect-frames.ts";
@@ -46,14 +46,16 @@ export function returnAfterAttack(state: ScenarioState, event: GameEvent, steps:
   return pushEffectFrame(cleared, { frame: "forced", sourceId: event.cardId, actor: event.seat ?? state.firstPlayer, peril: false, effectId: `${state.cards[event.cardId]?.code ?? "enemy"}:returns`, instructions: [{ verb: "ReturnToStaging", target: { kind: "self" } }], cancel: null, blockCancel: null, cause: ruleCause("rr.engaged") }, steps);
 }
 
-/** DiscardHeldCopies: each other card with the title of the card the effect last picked (the card DiscardRandomFromHand remembered) that lies in the actor's hand or in play under their control is discarded (300033:A:1). Nothing happens with no card picked. */
+const isCopy = (card: PrintedCard, original: PrintedCard): boolean => card.name === original.name && card.type === original.type;
+
+/** DiscardHeldCopies: each other copy of the card the effect last picked (the card DiscardRandomFromHand remembered) that lies in the actor's hand or in play under their control is discarded (300033:A:1). A copy has the title and the card type of the picked card, so a hero is never the copy of an ally of its title (docs/scenarios/oaths-of-the-rohirrim/the-battle-for-the-beacon.md, Readings). Nothing happens with no card picked. */
 export function discardHeldCopies(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const picked = state.cards[lastPicked(state)];
   if (!picked) return state;
-  const name = printedOf(ctx.cards, picked.code).name;
+  const original = printedOf(ctx.cards, picked.code);
   let next = state;
   for (const card of Object.values(state.cards)) {
-    if (card.id === picked.id || (card.controller !== focus.seat && card.owner !== focus.seat) || printedOf(ctx.cards, card.code).name !== name) continue;
+    if (card.id === picked.id || (card.controller !== focus.seat && card.owner !== focus.seat) || !isCopy(printedOf(ctx.cards, card.code), original)) continue;
     if (card.zone === "hand") next = discardFromHand(next, card.id, focus.seat);
     else if (inPlay(card.zone) && card.controller === focus.seat) next = destroyCard(next, card.id, ctx.cards, steps);
   }

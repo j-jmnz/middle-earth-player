@@ -7,7 +7,7 @@ import { EFFECTS } from "../../effects/index.ts";
 import { tableFromLayout, idOf, type Layout } from "../../../test/harness/scene-kit.ts";
 
 import { slotNumbers } from "../cards/card-effects.ts";
-import { beaconHoldWords } from "../readouts/eorl/beacon.ts";
+import { beaconDetail, beaconHands, beaconHoldWords, beaconKeepWords } from "../readouts/eorl/beacon.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 
 const ID = "the-battle-for-the-beacon";
@@ -33,8 +33,10 @@ describe("the Beacon's damage against its hit points (300059:A:2)", () => {
       value: 1,
       limit: 5,
       warms: true,
+      word: "1/5",
     });
     expect(dial(made, "beacon")?.note).toContain("The Dunlendings control the beacon");
+    expect(dial(made, "beacon")?.cardId).toBeUndefined();
     const two = table({
       seats: 2,
       stage: STAGE_1,
@@ -51,6 +53,8 @@ describe("the Beacon's damage against its hit points (300059:A:2)", () => {
       staging: [{ code: BEACON, damage: 2 }, { code: QUEST }],
     });
     expect(dial(near, "beacon")?.warn?.level).toBe("near");
+    // Near is 3 hit points left or fewer once the damage due is counted: 4 left with nothing due is quiet.
+    expect(dial(table({ stage: STAGE_1, phase: "Quest", staging: [{ code: BEACON, damage: 1 }, { code: QUEST }] }), "beacon")?.warn).toBeUndefined();
     const lost = table({
       stage: STAGE_1,
       phase: "Quest",
@@ -82,6 +86,30 @@ describe("the Beacon's damage against its hit points (300059:A:2)", () => {
   });
 });
 
+describe("the Beacon dial's panel (300059:A:1, 300059:A:2)", () => {
+  it("reads the damage of the hit points, the hit points left, the damage due this round and who controls the beacon", () => {
+    const made = table({ stage: STAGE_1, phase: "Quest", staging: [{ code: BEACON, damage: 2 }, { code: QUEST }, "300034", "300063"] });
+    const lines = dial(made, "beacon")?.lists?.[0]?.lines ?? [];
+    expect(lines).toEqual(["Damage: 2 of 5 hit points", "Hit points left: 3", expect.stringContaining("Damage due this round: 2 (1 enemy in the staging area"), "The Dunlendings control the beacon (Reclaim the Beacon shows)"]);
+    expect(dial(made, "beacon")?.foot).toContain("never destroyed");
+  });
+
+  it("counts the damage of each Wooden Barricade in the staging area at the end of combat, and warns near by the damage that is due", () => {
+    const made = table({ stage: STAGE_1, phase: "Quest", staging: [{ code: BEACON, damage: 1 }, { code: QUEST }, "300063", "300063"] });
+    // Two barricades deal 2 at the end of combat: 4 hit points left, 2 due, 2 would remain: near.
+    expect(dial(made, "beacon")?.warn).toMatchObject({ level: "near" });
+    const lost = table({ stage: STAGE_1, phase: "Quest", staging: [{ code: BEACON, damage: 3 }, { code: QUEST }, "300063", "300063"] });
+    expect(dial(lost, "beacon")?.warn).toMatchObject({ level: "critical" });
+    const quiet = table({ stage: STAGE_1, phase: "Quest", staging: [{ code: BEACON, damage: 0 }, { code: QUEST }] });
+    expect(dial(quiet, "beacon")?.warn).toBeUndefined();
+  });
+
+  it("reads the hit points the engine holds on the Beacon (modifiedStat), for two players too", () => {
+    const made = table({ seats: 2, stage: STAGE_1, phase: "Encounter", staging: [{ code: BEACON, damage: 1 }, { code: QUEST }] });
+    expect(dial(made, "beacon")).toMatchObject({ limit: 8, word: "1/8" });
+  });
+});
+
 describe("who controls the beacon, and the side quest's progress against X (300070:A:1, 300070:A:2, 300070:B:1)", () => {
   it("Reclaim the Beacon: the Dunlendings control it; the progress fills toward X, 2 and 1 for each player, as a goal", () => {
     const made = table({
@@ -92,10 +120,11 @@ describe("who controls the beacon, and the side quest's progress against X (3000
     expect(dial(made, "control")).toMatchObject({
       value: 2,
       limit: 3,
-      word: "Foes",
+      label: "Foes",
+      word: "2/3",
       goal: true,
     });
-    expect(dial(made, "control")?.name).toContain("Dunlendings control the beacon");
+    expect(dial(made, "control")?.name).toBe("Reclaim the Beacon, the Dunlendings control the beacon, 2 of 3 progress");
     expect(dial(made, "control")?.warn).toBeUndefined();
   });
 
@@ -109,9 +138,12 @@ describe("who controls the beacon, and the side quest's progress against X (3000
     expect(dial(made, "control")).toMatchObject({
       value: 3,
       limit: 4,
-      word: "Ours",
+      label: "Ours",
+      word: "3/4",
     });
+    expect(dial(made, "control")?.name).toBe("Defend the Beacon, the players control the beacon, 3 of 4 progress");
     expect(dial(made, "control")?.goal).toBeUndefined();
+    expect(dial(made, "control")?.warn).toBeUndefined();
     expect(dial(made, "beacon")?.note).toContain("The players control the beacon");
   });
 
@@ -136,7 +168,38 @@ describe("who controls the beacon, and the side quest's progress against X (3000
     });
     expect(dial(held, "control")?.warn).toBeUndefined();
   });
+
+  it("names the loss only while the Dunlendings control the beacon: with Defend the Beacon showing it says what holds instead", () => {
+    const held = table({ stage: STAGE_2, phase: "Encounter", staging: [{ code: BEACON }, { code: QUEST, progress: 1, upgraded: true }] });
+    const text = [dial(held, "control")?.note, ...(dial(held, "control")?.lists?.flatMap((list) => list.lines) ?? []), dial(held, "control")?.foot].join(" ");
+    expect(text).not.toContain("the players lose at once, unless");
+    expect(dial(held, "control")?.foot).toContain("if Reclaim the Beacon shows, the players lose at once");
+    const win = table({ stage: STAGE_3, phase: "Encounter", staging: [{ code: BEACON }, { code: QUEST, progress: 1, upgraded: true }] });
+    expect(dial(win, "control")?.foot).toContain("the players win at the end of the round");
+    expect(dial(win, "control")?.warn).toBeUndefined();
+  });
+
+  it("opens a panel that reads 2B (lost at once) and 3B (lost at the end of the round) differently", () => {
+    const two = table({ stage: STAGE_2, phase: "Encounter", staging: [{ code: BEACON }, { code: QUEST, progress: 1 }] });
+    const three = table({ stage: STAGE_3, phase: "Encounter", staging: [{ code: BEACON }, { code: QUEST, progress: 1 }] });
+    const lines = (made: Made) => dial(made, "control")?.lists?.[0]?.lines.join(" ") ?? "";
+    expect(lines(two)).toContain("lose at once");
+    expect(lines(three)).toContain("lose at the end of the round");
+    expect(lines(two)).toContain("Reclaim the Beacon: 1 of 3 progress");
+    expect(dial(two, "control")?.cardId).toBeUndefined();
+  });
+
+  it("says Defend the Beacon cancels the loss only while it shows with progress, and never for control", () => {
+    expect(lines2(table({ stage: STAGE_2, phase: "Encounter", staging: [{ code: BEACON }, { code: QUEST, progress: 1 }] }))).not.toContain("unless");
+    const lost = (staging: Layout["staging"]) => dial(table({ stage: STAGE_1, phase: "Quest", staging }), "beacon")?.warn?.words ?? "";
+    const due = ["300034", "300036"];
+    expect(lost([{ code: BEACON, damage: 3 }, { code: QUEST }, ...due])).not.toContain("unless");
+    expect(lost([{ code: BEACON, damage: 3 }, { code: QUEST, progress: 1, upgraded: true }, ...due])).toContain("unless Defend the Beacon cancels it");
+    expect(lost([{ code: BEACON, damage: 3 }, { code: QUEST, progress: 0, upgraded: true }, ...due])).not.toContain("unless");
+  });
 });
+
+const lines2 = (made: Made): string => [dial(made, "control")?.foot, dial(made, "beacon")?.foot, ...(dial(made, "control")?.lists?.flatMap((list) => list.lines) ?? [])].join(" ");
 
 describe("stage 2B's time counters (300089:B:1, 300089:B:2)", () => {
   it("is a Time dial with the counters left, and says the damage the Beacon takes each round", () => {
@@ -178,56 +241,27 @@ describe("stage 2B's time counters (300089:B:1, 300089:B:2)", () => {
 });
 
 describe("Surprise Attack (300037:A:2)", () => {
-  it("shows a dial while the next engaged enemy is still to come, and none after", () => {
-    const made = table({
-      stage: STAGE_1,
-      phase: "Encounter",
-      staging: [{ code: BEACON }, { code: QUEST }],
-    });
-    expect(dial(made, "surprise")).toBeUndefined();
-    const marked = {
-      ...made.state,
-      modifiers: [
-        ...made.state.modifiers,
-        {
-          instanceId: "table",
-          sourceId: "table",
-          stat: "nextEngagedMarked" as const,
-          amount: 1,
-          until: "endOfRound" as const,
-        },
-      ],
-    };
-    expect(scenarioDials(marked, made.ctx, nameOf(made)).find((one) => one.id === "surprise")).toMatchObject({ word: "Next" });
+  const marked = (made: Made) => ({ ...made.state, modifiers: [...made.state.modifiers, { instanceId: "table", sourceId: "table", stat: "nextEngagedMarked" as const, amount: 1, until: "endOfRound" as const }] });
+
+  it("is a mark on the first player's dial while the next engaged enemy is still to come (no dial), and none after", () => {
+    const made = table({ stage: STAGE_1, phase: "Encounter", staging: [{ code: BEACON }, { code: QUEST }] });
+    expect(beaconHands(made.state)).toEqual([]);
+    const now = marked(made);
+    expect(beaconHands(now)).toMatchObject([{ seat: 0, short: "Next", note: expect.stringContaining("returns to the staging area") }]);
+    expect(scenarioDials(now, made.ctx, nameOf(made)).some((one) => one.id === "surprise")).toBe(false);
+    expect(dial({ ...made, state: now }, "beacon")?.lists?.map((list) => list.heading)).toContain("Surprise Attack");
   });
 
   it("marks the enemy that will return to the staging area, and no other", () => {
-    const made = table({
-      stage: STAGE_1,
-      phase: "Combat",
-      staging: [{ code: BEACON }, { code: QUEST }],
-      engaged: ["300034", "300036"],
-    });
+    const made = table({ stage: STAGE_1, phase: "Combat", staging: [{ code: BEACON }, { code: QUEST }], engaged: ["300034", "300036"] });
     const ravager = idOf(made.state, "300034");
     const scout = idOf(made.state, "300036");
-    const marked = {
-      ...made.state,
-      modifiers: [
-        ...made.state.modifiers,
-        {
-          instanceId: ravager,
-          sourceId: "table",
-          stat: "returnsAfterAttack" as const,
-          amount: 1,
-          until: "endOfRound" as const,
-        },
-      ],
-    };
-    expect(slotNumbers(marked, made.ctx, ravager).determined).toMatchObject({
-      word: "Safe",
-    });
-    expect(slotNumbers(marked, made.ctx, scout).determined).toBeNull();
+    const hit = { ...made.state, modifiers: [...made.state.modifiers, { instanceId: ravager, sourceId: "table", stat: "returnsAfterAttack" as const, amount: 1, until: "endOfRound" as const }] };
+    expect(slotNumbers(hit, made.ctx, ravager).determined).toMatchObject({ word: "No dmg" });
+    expect(slotNumbers(hit, made.ctx, scout).determined).toBeNull();
     expect(slotNumbers(made.state, made.ctx, ravager).determined).toBeNull();
+    expect(beaconDetail(hit, ravager)).toContain("takes no damage this round and returns to the staging area after its attack");
+    expect(beaconDetail(hit, scout)).toBeNull();
   });
 });
 
@@ -248,5 +282,12 @@ describe("stage 1B cannot be defeated while Reclaim the Beacon shows (300088:B:2
       staging: [{ code: BEACON }, { code: QUEST, upgraded: true }],
     });
     expect(beaconHoldWords(defend.state, defend.ctx, 3)).toBeNull();
+  });
+
+  it("says so on the row that keeps stage 1B as the current quest, only while the Dunlendings control the beacon", () => {
+    const reclaim = table({ stage: STAGE_1, phase: "Quest", staging: [{ code: BEACON }, { code: QUEST }] });
+    expect(beaconKeepWords(reclaim.state)).toContain("cannot be defeated while the Dunlendings control the beacon");
+    const defend = table({ stage: STAGE_1, phase: "Quest", staging: [{ code: BEACON }, { code: QUEST, upgraded: true }] });
+    expect(beaconKeepWords(defend.state)).toBeNull();
   });
 });

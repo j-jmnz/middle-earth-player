@@ -12,7 +12,7 @@ const beacon = loadAnyScenario("the-battle-for-the-beacon");
 // Test helper. A whole standalone game of The Battle for the Beacon played by the auto-player, true solo or two-handed. The heroes are big numbers (or too small to quest, or too brittle to survive an attack) and the decks free
 // events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. The players choose the side quest as their
 // current quest while Reclaim the Beacon shows on stage 1B (the Dunlendings hold the beacon and the stage cannot be defeated), and the stage itself after that; commit every character, travel to the location with the fewest quest points,
-// engage every enemy, attack one enemy each and leave every attack undefended. A choice takes the first option.
+// engage every enemy, attack one enemy each and defend each attack with the first character who may, or leave it undefended when none may. A choice takes the first option.
 export const BEACON_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", play: false, act: false };
 // "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
 export type BeaconDecks = "strong" | "weak" | "brittle";

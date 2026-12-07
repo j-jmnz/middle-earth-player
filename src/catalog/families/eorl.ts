@@ -42,6 +42,8 @@ const VERBS = [
 const TRIGGERS = ["lootResolved", "mountLost"] as const;
 
 const FLAGS = [
+  // On the objective Erelas Beacon (300059:A:2): the card the beacon's verbs and the loss check find, so the core names no card code (eorl/beacon-held.ts).
+  "beaconObjective",
   // On the table, set by the constants of the side quest 300070 for the side it shows (300070:A:1, 300070:B:1): "the Dunlendings control the beacon" (Reclaim the Beacon) or "the players control the beacon" (Defend the Beacon). Read by `flag` conditions on the cards that name who controls it.
   "dunlendingsControlBeacon",
   "playersControlBeacon",
@@ -51,11 +53,11 @@ const FLAGS = [
   "nextEngagedMarked",
   // On an enemy until the end of the round: after the attack it makes next, it returns to the staging area (300037:A:2; eorl/engage.ts, heard at `attackResolved`).
   "returnsAfterAttack",
-  // On the table, while Narrow Stair is in play (300066:A:1) or the active location (300066:A:2): each player may declare 1 attacker, or defend 1 attack, each phase. `attackersDeclared` and `defensesDeclared` are the counts on a seat until the end of the phase (eorl/limits.ts).
+  // On the table, while Narrow Stair is in play (300066:A:1) or the active location (300066:A:2): each player may declare 1 attacker, or defend 1 attack, each phase. `attackerDeclaredThisPhase` and `defenseDeclaredThisPhase` are the counts on a seat until the end of the phase (eorl/limits.ts).
   "oneAttackPerPhase",
   "oneDefensePerPhase",
-  "attackersDeclared",
-  "defensesDeclared",
+  "attackerDeclaredThisPhase",
+  "defenseDeclaredThisPhase",
   // The Mount objectives of The Horse Lord's Ire (docs/scenarios/oaths-of-the-rohirrim/the-horse-lords-ire.md, Mount objectives). On the table, a constant of Stolen Steeds (300071:A:1): the settle sweep claims each Mount objective that lies in the staging area with no guard for the first player (eorl/mount-claim.ts).
   // On an enemy in the staging area, a constant of Pommel-pouncer (300079:A:1): it takes the next unclaimed Mount as its guarded objective. On a Mount objective: the seat + 1 that holds it, kept by the sweep so it can announce `mountLost` (eorl/mount-held.ts).
   "claimsMounts",
