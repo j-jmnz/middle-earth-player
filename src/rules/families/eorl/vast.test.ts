@@ -1,0 +1,153 @@
+import { describe, expect, it } from "vitest";
+
+import { HERO, HERO2, idOf, legalIntents, opened, send, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { travelCostUnpayable } from "../../interpret/restrictions.ts";
+import { updateCard } from "../../core/state.ts";
+import type { ScenarioState } from "../../core/state.ts";
+import { grantedTravel } from "../grapple/travel.ts";
+import { mountsOf } from "./mounts.ts";
+import { vastResponse } from "./vast.ts";
+
+// Rules: alep.vast, rr.travel, rr.step-3-4 (data/rules/entries.json).
+// Vast on the Rohan locations of Children of Eorl, on tables of Ambush at Erelas: Wild Country (300021), Endless Grasslands (300022), Windworn Villages (300023) and Humpbacked Downs (300024) are vast, Old Farmhouse (300031) is not.
+// The Mounts are Light-footed Steed (300016, an attachment) and Brightmane (300073, an objective a hero claims). The heroes are Ingold (300001) and Celador (300002); the stand-in heroes of a layout lie exhausted so they pay nothing.
+const EXTRA = ["300001", "300002", "300003", "300004", "300016", "300052", "300021", "300022", "300023", "300024", "300031", "300072", "300073"];
+const COUNTRY = "300021";
+const GRASSLANDS = "300022";
+const VILLAGES = "300023";
+const FARMHOUSE = "300031";
+
+type Options = { staging?: readonly string[]; active?: string; steed?: boolean; claimed?: readonly string[]; heroes?: readonly string[]; phase: "Travel" | "Quest" };
+
+function table(options: Options) {
+  const heroes = options.heroes ?? ["300001", "300002"];
+  const made = tableFromLayout(
+    "ambush-at-erelas",
+    {
+      heroes: heroes.map((code) => ({ code, seat: 0 })),
+      // An enemy the players may engage holds the round at the Encounter phase once the travel is paid, before the Refresh phase readies what the cost exhausted.
+      staging: [...(options.staging ?? []), ...(options.phase === "Travel" ? ["300052"] : [])].map((code) => ({ code })),
+      ...(options.active ? { active: options.active } : {}),
+      ...(options.steed ? { attached: [{ code: "300016", to: heroes[0] ?? "300001" }] } : {}),
+      ...(options.claimed ? { claimed: options.claimed.map((code) => ({ code, by: heroes[0] ?? "300001" })) } : {}),
+      phase: options.phase,
+    },
+    { extra: EXTRA },
+  );
+  // The stand-ins are no part of the test: they lie exhausted (the quest below commits the heroes by code).
+  const state = [HERO, HERO2].reduce((next, code) => updateCard(next, idOf(next, code), { exhausted: true }), made.state);
+  return { ...made, state };
+}
+
+const progress = (state: ScenarioState, code: string): number => state.cards[idOf(state, code)]?.progress ?? 0;
+const heroIds = (state: ScenarioState, codes: readonly string[]): string[] => codes.map((code) => idOf(state, code));
+
+describe("Vast, the Travel cost (alep.vast)", () => {
+  it("gives a vast location the Travel cost to exhaust a Mount attachment or a hero, and an ordinary location none", () => {
+    const made = table({ staging: [COUNTRY, FARMHOUSE], phase: "Travel" });
+    expect(grantedTravel(made.state, idOf(made.state, COUNTRY), made.ctx).map((step) => step.verb)).toEqual(["ForEachPlayer"]);
+    expect(grantedTravel(made.state, idOf(made.state, FARMHOUSE), made.ctx)).toEqual([]);
+  });
+
+  it("lets a player who holds a Mount attachment choose it instead of a hero, and a claimed Mount objective counts too", () => {
+    for (const mount of [{ steed: true }, { claimed: ["300073"] }]) {
+      const made = table({ staging: [COUNTRY], phase: "Travel", ...mount });
+      const heroes = heroIds(made.state, ["300001", "300002"]);
+      const mountId = mountsOf(made.state, 0, made.ctx)[0] ?? "";
+      expect(mountsOf(made.state, 0, made.ctx)).toHaveLength(1);
+      const asked = send(opened(made), { type: "Travel", locationId: idOf(made.state, COUNTRY) }, made.ctx);
+      expect(asked.state.window?.kind).toBe("choose");
+      const options = asked.state.window?.kind === "choose" ? asked.state.window.options : [];
+      // The two heroes and the Mount are offered, nothing else.
+      expect([...options].sort()).toEqual([...heroes, mountId].sort());
+      const paid = send(asked, { type: "Choose", optionId: mountId }, made.ctx).state;
+      expect(paid.cards[mountId]?.exhausted).toBe(true);
+      expect(heroes.every((id) => paid.cards[id]?.exhausted === false)).toBe(true);
+      expect(paid.activeLocation).toBe(idOf(made.state, COUNTRY));
+    }
+  });
+
+  it("lets a player exhaust a hero instead of the Mount", () => {
+    const made = table({ staging: [COUNTRY], steed: true, phase: "Travel" });
+    const asked = send(opened(made), { type: "Travel", locationId: idOf(made.state, COUNTRY) }, made.ctx);
+    const hero = idOf(made.state, "300002");
+    const paid = send(asked, { type: "Choose", optionId: hero }, made.ctx).state;
+    expect(paid.cards[hero]?.exhausted).toBe(true);
+    expect(paid.cards[mountsOf(made.state, 0, made.ctx)[0] ?? ""]?.exhausted).toBe(false);
+  });
+
+  it("exhausts the only ready card without asking: the one hero a player with no Mount has", () => {
+    const made = table({ staging: [COUNTRY], heroes: ["300001"], phase: "Travel" });
+    const next = send(opened(made), { type: "Travel", locationId: idOf(made.state, COUNTRY) }, made.ctx).state;
+    expect(next.cards[idOf(next, "300001")]?.exhausted).toBe(true);
+    expect(next.activeLocation).toBe(idOf(made.state, COUNTRY));
+  });
+
+  it("cannot be traveled to while a player has no ready Mount attachment and no ready hero (rr.travel)", () => {
+    const made = table({ staging: [COUNTRY], steed: true, phase: "Travel" });
+    const location = idOf(made.state, COUNTRY);
+    expect(travelCostUnpayable(made.state, made.ctx, location)).toBe(false);
+    const spent = heroIds(made.state, ["300001", "300002"]).reduce((state, id) => updateCard(state, id, { exhausted: true }), made.state);
+    // The Mount is still ready, so it pays.
+    expect(travelCostUnpayable(spent, made.ctx, location)).toBe(false);
+    const all = mountsOf(spent, 0, made.ctx).reduce((state, id) => updateCard(state, id, { exhausted: true }), spent);
+    expect(travelCostUnpayable(all, made.ctx, location)).toBe(true);
+    // The travel is not offered either.
+    expect(legalIntents(all, made.ctx).some((intent) => intent.type === "Travel")).toBe(false);
+  });
+});
+
+// The players quest with every hero committed: the quest resolves and the Response runs. A choice among vast locations takes the option `pick` names (the first by default).
+function quest(options: Omit<Options, "phase"> & { nearlyFull?: true }, pick?: string) {
+  const heroes = ["300001", "300002", "300003", "300004"];
+  const built = table({ heroes, ...options, phase: "Quest" });
+  // `nearlyFull`: the active location is one progress short of its quest points, so the quest's progress explores it.
+  const active = options.active ? idOf(built.state, options.active) : "";
+  const points = options.active ? (built.ctx.cards.get(options.active)?.questPoints ?? 0) : 0;
+  const made = options.nearlyFull ? { ...built, state: updateCard(built.state, active, { progress: points - 1 }) } : built;
+  const committed = send(opened(made), { type: "Commit", cardIds: heroIds(made.state, heroes) }, made.ctx);
+  const resolved = send(committed, { type: "Pass" }, made.ctx);
+  if (resolved.state.window?.kind !== "choose") return { made, state: resolved.state, asked: null };
+  const optionId = pick ? idOf(made.state, pick) : (resolved.state.window.options[0] ?? "");
+  return { made, state: send(resolved, { type: "Choose", optionId }, made.ctx).state, asked: resolved.state.window.options };
+}
+
+describe("Vast, the Response (alep.vast)", () => {
+  it("places one more progress on another vast location for each Mount attachment the players control, even though the active location was explored", () => {
+    const { state } = quest({ active: COUNTRY, staging: [GRASSLANDS], steed: true, nearlyFull: true });
+    // Wild Country took its share and was explored; the one Mount puts one progress on Endless Grasslands.
+    expect(state.cards[idOf(state, COUNTRY)]?.zone).toBe("encounterDiscard");
+    expect(progress(state, GRASSLANDS)).toBe(1);
+  });
+
+  it("counts every Mount attachment, an objective Mount a hero claims as well as an attachment", () => {
+    const { state } = quest({ active: COUNTRY, staging: [GRASSLANDS], steed: true, claimed: ["300073"] });
+    expect(progress(state, GRASSLANDS)).toBe(2);
+  });
+
+  it("asks the first player which vast location takes the progress when several are in play (any vast location, the active one too), and no other location is a choice", () => {
+    const { state, asked, made } = quest({ active: COUNTRY, staging: [GRASSLANDS, VILLAGES, FARMHOUSE], steed: true }, VILLAGES);
+    expect([...(asked ?? [])].sort()).toEqual([COUNTRY, GRASSLANDS, VILLAGES].map((code) => idOf(made.state, code)).sort());
+    expect(progress(state, VILLAGES)).toBe(1);
+    expect(progress(state, GRASSLANDS)).toBe(0);
+  });
+
+  it("is placed with no Mount attachment in play: none", () => {
+    const { state } = quest({ active: COUNTRY, staging: [GRASSLANDS] });
+    expect(progress(state, GRASSLANDS)).toBe(0);
+  });
+
+  it("is not triggered by progress on a location that is not vast", () => {
+    const { state } = quest({ active: FARMHOUSE, staging: [GRASSLANDS], steed: true });
+    expect(progress(state, GRASSLANDS)).toBe(0);
+  });
+
+  it("answers only the progress the quest resolution placed (rr.step-3-4): not progress an effect placed", () => {
+    const made = table({ active: COUNTRY, staging: [GRASSLANDS], steed: true, phase: "Quest" });
+    const country = idOf(made.state, COUNTRY);
+    const byEffect = [{ kind: "progress" as const, targetId: country, amount: 3, cause: { effect: "x:1", line: "x:A:1" } }];
+    expect(vastResponse(made.state, made.ctx, byEffect)).toBe(made.state);
+    const byQuest = [{ kind: "progress" as const, targetId: country, amount: 3, cause: { rule: "rr.step-3-4" } }];
+    expect(vastResponse(made.state, made.ctx, byQuest).stack.length).toBeGreaterThan(made.state.stack.length);
+  });
+});

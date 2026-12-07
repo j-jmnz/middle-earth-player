@@ -66,7 +66,8 @@ Built: the data, the hand-read rules sheet and errata, and the ledger of all sid
 
 Each is added where the first set that prints it is built, by the recipe the racing mark and Pillage used (schema, parser or ledger field, `printedFromCard`, a family runner, a catalog version).
 
-- Keywords the parser does not know: Devoted (player cards, from Children of Eorl), Looter and Vast (Children of Eorl), Steeds (Fire on the Eastemnet), Frostbite (The Gap of Rohan).
+- Built (Children of Eorl): Devoted, Looter X and Vast (`src/rules/families/eorl/`; `docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary). The Archery X, Guarded and Time 3 forms are official tokens the records value, left to section 7.
+- Keywords still to build with their sets: Steeds (Fire on the Eastemnet), Frostbite (The Gap of Rohan).
 - Card types the engine does not know: Cave (The Glittering Caves), Region (The Nine are Abroad), Player Objective (The Shire's Reckoning).
 
 A keyword or type that only a fan-made set prints never changes how an official card plays (`docs/brief.md`, Fan-made content).

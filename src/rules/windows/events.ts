@@ -9,6 +9,7 @@ import type { GameEvent, ScenarioState } from "../core/state.ts";
 import { fireForced } from "./triggers.ts";
 import { pushFrame } from "./windows.ts";
 import { board } from "../families/sea/boarding.ts";
+import { looterEngaged } from "../families/eorl/looter.ts";
 import { pushAmbush } from "../families/encounter/ambush.ts";
 
 // Whether an event may be announced now. A Response is used immediately after its triggering condition has occurred and
@@ -57,7 +58,7 @@ export function drainEvents(state: ScenarioState, ctx: ReduceContext, steps: Eng
   for (const each of [event, ...together]) noteDetached(each, steps);
   // An engagement is remembered for the round (families/attack/events.ts).
   const noted: ScenarioState = [event, ...together].reduce(
-    (current, each) => board(noteEngaged(noteEvent(current, each, ctx), each, ctx), each, ctx, steps),
+    (current, each) => looterEngaged(board(noteEngaged(noteEvent(current, each, ctx), each, ctx), each, ctx, steps), each, ctx, steps),
     rest.length > 0 ? { ...without, pendingEvents: rest } : (without as ScenarioState),
   );
   // The constants are read again before anything hears the event, so a Forced effect or a Response sees what holds after it: an

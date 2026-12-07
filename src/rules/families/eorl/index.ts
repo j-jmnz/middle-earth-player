@@ -1,0 +1,32 @@
+// Rules: alep.looter-x, alep.loot-piles, alep.vast, alep.devoted (data/rules/entries.json).
+// The verbs src/catalog/families/eorl.ts adds, for the keywords of Children of Eorl that only fan-made cards print. Devoted is read where a card is paid for (devoted.ts, player/cost-rules.ts), Looter X where an engagement is announced
+// (looter.ts, windows/events.ts), Vast in the Travel cost of a location (vast.ts, grapple/travel.ts) and in the settle hook after the quest resolves. A game that deals no such card never reaches any of them.
+import type { Instruction } from "../../../catalog/boundary.ts";
+import type { EngineStep } from "../../core/intents.ts";
+import type { ReduceContext } from "../../interpret/interpret.ts";
+import type { RulesFamily } from "../../interpret/family-manifest.ts";
+import type { ScenarioState } from "../../core/state.ts";
+import type { Focus } from "../index.ts";
+import { resolveLooter } from "./looter.ts";
+import { exhaustMountOrHero, placeVastProgress, vastResponse, vastUnpayable } from "./vast.ts";
+
+export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
+  switch (instruction.verb) {
+    case "ResolveLooter":
+      return resolveLooter(state, focus, ctx);
+    case "ExhaustMountOrHero":
+      return exhaustMountOrHero(state, focus, ctx, steps);
+    case "PlaceVastProgress":
+      return placeVastProgress(state, instruction.amount, focus, ctx, steps);
+    default:
+      return null;
+  }
+}
+
+export const manifest: RulesFamily = {
+  name: "eorl",
+  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress"],
+  run,
+  settle: { before: vastResponse },
+  travel: { unpayable: (state, instruction, ctx) => vastUnpayable(state, instruction, ctx) },
+};

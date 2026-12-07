@@ -15,6 +15,23 @@ The data, rulings and readings of A Long-extended Party's cycle Oaths of the Roh
 - **Per Player** (ledger convention). The cards print the player icon; the ledger writes it as "Per Player", the word Hall of Beorn uses for the icon (`data/printed/oaths-of-the-rohirrim.json`, conventions). The Setup reader accepts any case.
 - **Stage text** (settled by the printed card). Battle for the Hill's second paragraph says "cannot be defeated" and Hold the Hilltop advances to "stage 3A"; the sources said "completed" and "stage 3".
 
-## Left for the vocabulary step
+## Vocabulary
 
-Keywords the parser does not know yet: Devoted, Looter X, Vast, and the Archery, Doomed, Guarded and Time forms the build lists as unknown tokens. Loot piles, the Mount objectives, vast locations and Travel, and the Setup steps `eachPlayerAddsEnemy` and `discardToStaging` for each other player need engine families. Records exist for only some cards; `pnpm effects open` lists the lines still open.
+The keywords of the box and the code that reads them (`src/rules/families/eorl/`; the parser tokens are in `src/catalog/keyword-line.ts`). A game that deals no card with one of them never reaches the code, so no official game, golden or fixture moves (`docs/brief.md`, Fan-made content).
+
+- **Devoted** (`alep.devoted`, `alep.errata.devoted`): the card needs no resource match while every hero it can compare shares a Trait with it. A Baggins or Fellowship hero is ignored (the errata). The card keeps its printed cost.
+- **Vast** (`alep.vast`): the keyword gives its location the Travel cost "each player exhausts a Mount attachment or a hero they control" (joined to its own Travel text by `grantedTravel`, and unpayable while a player has neither ready) and the Response that follows the quest's progress on it (a settle hook; the progress step of the quest resolution, `rr.step-3-4`, is the trigger, so effects do not set it off). The Response places one progress on a vast location for each Mount attachment the players control; the first player picks the location when several are in play.
+- **Looter X** (`alep.looter-x`, `alep.loot-piles`): engaging the enemy, by any means, places a random card of the player's hand and the top X cards of the deck in its loot pile (cards faceup under the enemy, `loot` on each, no controller). Looter 0 is a keyword and still takes the hand card.
+
+### Vocabulary readings
+
+- **Mount attachment** (recommended). The rules sheet says "Mount attachment". Objective Mounts (Flinthoof, Brightmane, Felaróf) lie attached to the hero that claimed them, and the Stolen Steeds FAQ item calls them Mount objectives that are claimed and attached, so they count as Mount attachments with the Mount trait. Read: https://alongextendedparty.com/alep-errata-faq/ (silent on counting them for Vast). No official ruling or discussion settles it; agent recommendation.
+- **Devoted with no hero to compare** (recommended). With only Baggins or Fellowship heroes, "each" hero of an empty set holds, so the card needs no match. Read: the same page (the errata only removes those heroes from the comparison). No official ruling settles it; agent recommendation.
+- **Looter with a short hand or deck** (recommended). The sheet is silent; the player places what is there (no hand card with an empty hand, fewer deck cards when the deck is short). Read: the same page (silent on loot piles with empty zones). No official ruling settles it; agent recommendation.
+- **Loot pile cards when the holder leaves play** (open for section 7). The cards stay under the enemy where it goes; the scenarios' own text says what happens to them. Not set by the vocabulary step.
+- **Vast Response on a vast location that is explored** (settled by the rules sheet: "even if this location is explored"). The explored location is not a place for the extra progress; another vast location in play is.
+- **Vast Response timing** (recommended). The Response is used once the quest's progress has resolved, with no player choice about whether to use it, since the sheet gives no way to decline and it has no cost. Read: the same page (silent on timing). No official ruling settles it; agent recommendation.
+
+## Left for the scenario step
+
+Still open: the Archery X, Guarded (enemy and location) and Time 3 forms the build lists as unknown tokens (official forms the records value), the Setup steps `eachPlayerAddsEnemy` and `discardToStaging` for each other player, what a loot pile does when its holder is destroyed or claimed, and the records of the scenarios' own cards. `pnpm effects open` lists the lines still open.
