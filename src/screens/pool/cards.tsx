@@ -202,15 +202,18 @@ export const PoolCardCell = memo(function PoolCardCell({
                 <Text className="font-display text-label text-bone" numberOfLines={4}>
                   {item.name}
                 </Text>
-                <View className="flex-row items-center gap-1">
-                  <RowIcons sphere={item.sphereCode} />
-                  <Text className="text-micro text-muted" numberOfLines={1}>
-                    {item.typeName}
-                  </Text>
+                <View className="items-start gap-1">
+                  {item.origin != null ? <FanMadeMark testID={`fan-made-${item.code}`} /> : null}
+                  <View className="flex-row items-center gap-1">
+                    <RowIcons sphere={item.sphereCode} />
+                    <Text className="text-micro text-muted" numberOfLines={1}>
+                      {item.typeName}
+                    </Text>
+                  </View>
                 </View>
               </View>
             )}
-            {item.origin != null ? (
+            {item.origin != null && picture ? (
               <View pointerEvents="none" className="absolute left-1 top-1">
                 <FanMadeMark testID={`fan-made-${item.code}`} onArt />
               </View>
