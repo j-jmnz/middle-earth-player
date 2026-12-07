@@ -393,7 +393,7 @@ Opening a screen does as little as it can before the first paint:
 - **Parsed on first use, not at load:** the rule glossary (`glossary()`, with each entry's search fields folded once), the campaigns and scenarios (`campaignOf`, `scenarioOf`, each file on its own, and the starter decks reuse the Fellowship parse), the pre-built decks and the import list (`prebuiltDecks()`, `prebuiltList()`).
 - **The deck editor** subscribes to the draft by part (`useDeckDraft(select)`): the pool and the grid read the heroes and the cards, not the name, and the refused-card set is worked out once per change of the deck. A cell of the grid (`DeckCardCell`) is drawn again only when its card, width, refusal, loss or lookup changed. The toast keeps its own room below the list (in the pool and in the deck editor), so it never covers a row or sits on a row's +.
 - **The briefing's world** is rebuilt only when the scenario or the set of codes it is built from changes, not each time the deck list is read again.
-- **The backdrop** draws each fog texture once into a tile and only slides the tiles after (`docs/design-system.md`, Backdrops).
+- **The backdrop** draws each fog texture once into a tile and only slides the tiles after (`docs/design-system.md`, Performance).
 
 ## Desktop
 

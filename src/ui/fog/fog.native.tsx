@@ -5,7 +5,7 @@ import { Blend, ImageShader, RadialGradient, Rect, Skia, vec, type SkImage } fro
 import { useEffect } from "react";
 import { useDerivedValue, useFrameCallback, useSharedValue, type SharedValue } from "react-native-reanimated";
 
-import { fogMatrix, layerBox, maskStops, type FogLayer, type FogTexture } from "./fog.ts";
+import { DRIFT_HZ, fogMatrix, layerBox, maskStops, type FogLayer, type FogTexture } from "./fog.ts";
 
 /** An ellipse as a radial gradient: a circle of radius rx × width, squashed to ry × height about its centre. */
 export function EllipseGradient({ cx, cy, rx, ry, positions, colors }: { cx: number; cy: number; rx: number; ry: number; positions: number[]; colors: string[] }) {
@@ -18,8 +18,8 @@ export function EllipseGradient({ cx, cy, rx, ry, positions, colors }: { cx: num
 // the GPU and read back, since the canvas draws on another thread than the one that made it.
 const tiles = new Map<FogTexture, SkImage | null>();
 
-/** A texture's tile at `scale` pixels per point, drawn the first time it is asked for. */
-export function tileOf(texture: FogTexture, scale: number): SkImage | null {
+/** A texture's tile at `scale` pixels per point, drawn the first time it is asked for, in the texture's own colour or by `matrix` (a texture object has one tile). */
+export function tileOf(texture: FogTexture, scale: number, matrix?: number[]): SkImage | null {
   if (tiles.has(texture)) return tiles.get(texture) ?? null;
   const [w, h] = texture.tile;
   const surface = Skia.Surface.MakeOffscreen(Math.round(w * scale), Math.round(h * scale)) ?? Skia.Surface.Make(Math.round(w * scale), Math.round(h * scale));
@@ -29,7 +29,7 @@ export function tileOf(texture: FogTexture, scale: number): SkImage | null {
     canvas.scale(scale, scale);
     const paint = Skia.Paint();
     paint.setShader(Skia.Shader.MakeFractalNoise(texture.freq[0], texture.freq[1], texture.octaves, texture.seed, w, h));
-    paint.setColorFilter(Skia.ColorFilter.MakeMatrix(fogMatrix(texture)));
+    paint.setColorFilter(Skia.ColorFilter.MakeMatrix(matrix ?? fogMatrix(texture)));
     canvas.drawRect(Skia.XYWHRect(0, 0, w, h), paint);
     surface.flush();
     image = surface.makeImageSnapshot().makeNonTextureImage();
@@ -43,9 +43,8 @@ export function warmFog(layers: readonly FogLayer[]): void {
   for (const layer of layers) tileOf(layer.texture, layer.texture.bake ?? 1);
 }
 
-// The clock moves the fog about 30 times a second: at its 5 points a second that is about half a pixel a step, and the canvas
-// redraws only when it moves.
-const STEP = 1 / 30;
+// The clock moves the fog DRIFT_HZ times a second, and the canvas redraws only when it moves.
+const STEP = 1 / DRIFT_HZ;
 
 /** Seconds of drift (at `rate`), counted only while the fog runs, so it picks up where it stopped. */
 export function useDriftClock(rate: number, running: boolean): SharedValue<number> {
@@ -66,8 +65,8 @@ export function useDriftClock(rate: number, running: boolean): SharedValue<numbe
 }
 
 /** A texture's tile, repeated over the box and moved by its offset and its drift. */
-export function Tile({ texture, scale, seconds }: { texture: FogTexture; scale: number; seconds: SharedValue<number> }) {
-  const image = tileOf(texture, scale);
+export function Tile({ texture, scale, seconds, matrix }: { texture: FogTexture; scale: number; seconds: SharedValue<number>; matrix?: number[] }) {
+  const image = tileOf(texture, scale, matrix);
   const [dx, dy] = texture.offset ?? [0, 0];
   const width = texture.tile[0];
   const { drift } = texture;
