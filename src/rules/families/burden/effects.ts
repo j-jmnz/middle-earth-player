@@ -17,6 +17,7 @@ import { flagged, inPlay, updateCard, withMode } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
 import { listens } from "../encounter/reveal.ts";
 import { currentSideQuest } from "../wilderland/night-quest.ts";
+import { stepCursor } from "../../interpret/new-steps.ts";
 
 // The quest phase ends at once (141064:A:2): the staging step reveals no more cards, the committed characters stay exhausted but
 // are no longer committed, and the quest is not resolved, so no progress is placed and no threat is raised. The cards already
@@ -71,24 +72,22 @@ export function removeAllQuestProgress(state: ScenarioState, steps: EngineStep[]
   return updateCard(state, stage.id, { progress: 0 });
 }
 
-// The steps this call of settle has already looked at, per step list.
-const SEEN = new WeakMap<object, number>();
+const newSteps = stepCursor();
 
 // "After any amount of progress is placed on ~" (141061:A:2): every step that placed progress on a card that is still in play is
 // announced once, when some card hears it. A location the progress explored has left play and hears nothing.
 export function announceProgress(state: ScenarioState, steps: EngineStep[], ctx: ReduceContext): ScenarioState {
-  const from = Math.min(SEEN.get(steps) ?? 0, steps.length);
-  SEEN.set(steps, steps.length);
+  const fresh = newSteps(steps);
   // A card whose own record hears `progressPlacedOnSelf` (Bottomless Chasm, 901606:A:1) hears every placement on it, the one that explores it too; only a game that deals one raises it.
   const heard = listens(state, ctx, "progressPlaced");
   const onSelf = listens(state, ctx, "progressPlacedOnSelf");
-  if (steps.length === from || (!heard && !onSelf)) return state;
+  if (fresh.length === 0 || (!heard && !onSelf)) return state;
   // The player who placed the progress (the step's `seat`, stamped by the effect that placed it) is told only to a card that asks for it (`eventSeat`, 19102:A:2); every other game announces it with no seat.
   const reads = gameReadsOnTrigger(state, ctx, "progressPlaced", '"eventSeat"');
   // The amount just placed ("X is the amount of progress just placed", 146020:A:3) is told only to a card that reads X: the Forced record hears it as its `x`.
   const amounts = gameReadsOnTrigger(state, ctx, "progressPlaced", '"x":true');
   let next = state;
-  for (const step of steps.slice(from)) {
+  for (const step of fresh) {
     if (step.kind !== "progress" || step.amount <= 0) continue;
     const card = next.cards[step.targetId];
     if (card && onSelf) next = queueEvent(next, { trigger: "progressPlacedOnSelf", seat: null, cardId: step.targetId, amount: step.amount });

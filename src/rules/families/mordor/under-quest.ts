@@ -9,7 +9,7 @@ import { NAMED_PILES, topOf } from "../../core/piles.ts";
 import { shuffleIds } from "../../core/seed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
-import { cardsUnder, moveCard } from "../../core/zones.ts";
+import { cardsUnder, moveCard, stackedUnder, stackUnder } from "../../core/zones.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { pickedList, seatOf } from "../../interpret/player-verbs.ts";
 import { askTarget } from "../../windows/choices.ts";
@@ -18,21 +18,18 @@ import { patchTop } from "../../windows/windows.ts";
 import { effectData } from "../encounter/moves.ts";
 import { lastPickedCard } from "../play/refs.ts";
 import { stagedSideQuests } from "../wilderland/night-quest.ts";
-import { heldUnder } from "./dial.ts";
 import type { Focus } from "../index.ts";
 
 type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
 
 /** The cards under the host that the seat owns, facedown, in the order they were placed. */
 function ownUnder(state: ScenarioState, host: string, seat: number): string[] {
-  return heldUnder(state, host)
-    .filter((id) => state.cards[id]?.owner === seat)
-    .sort((left, right) => (state.cards[left]?.stackedAt ?? 0) - (state.cards[right]?.stackedAt ?? 0));
+  return stackedUnder(state, host, (card) => card.owner === seat);
 }
 
 /** The card goes facedown under the host, still the seat's, after the cards the host holds. */
 function placeUnder(state: ScenarioState, id: string, host: string, seat: number): ScenarioState {
-  return updateCard(moveCard(state, id, { zone: "under", locationId: host }), id, { owner: seat, stackedAt: cardsUnder(state, host).length });
+  return stackUnder(state, id, host, { owner: seat });
 }
 
 /** PlacePowerCardUnderSideQuests: the top card of the Power of Mordor deck lies faceup under each encounter side quest of the staging area, in staging order, nobody's and out of play. */

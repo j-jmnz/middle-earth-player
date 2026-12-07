@@ -6,19 +6,18 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { listens } from "../encounter/reveal.ts";
+import { stepCursor } from "../../interpret/new-steps.ts";
 import { currentQuestId } from "../wilderland/night-quest.ts";
 
-// The steps this call of settle has already looked at, per step list.
-const SEEN = new WeakMap<object, number>();
+const newSteps = stepCursor();
 
 /** The settle step: each step that took progress off the current quest card is announced once as `questProgressRemoved`, about no card (every card in play hears it), with its amount (the effect's X). */
 export function announceProgressRemoved(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const from = Math.min(SEEN.get(steps) ?? 0, steps.length);
-  SEEN.set(steps, steps.length);
-  if (steps.length === from || !listens(state, ctx, "questProgressRemoved")) return state;
+  const fresh = newSteps(steps);
+  if (fresh.length === 0 || !listens(state, ctx, "questProgressRemoved")) return state;
   const quest = currentQuestId(state) ?? state.questStage;
   let next = state;
-  for (const step of steps.slice(from)) {
+  for (const step of fresh) {
     if (step.kind !== "progress" || step.amount >= 0 || step.targetId !== quest) continue;
     next = queueEvent(next, { trigger: "questProgressRemoved", seat: null, amount: -step.amount });
   }

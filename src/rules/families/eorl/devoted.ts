@@ -13,7 +13,7 @@ export function devotedNeedsNoMatch(state: ScenarioState, seat: number, cardId: 
   const card = state.cards[cardId];
   if (!card || !printedOf(ctx.cards, card.code).keywords.devoted) return false;
   const own = new Set(traitsOf(state, cardId, ctx));
-  // With no hero left to compare (only Baggins or Fellowship heroes) nothing stands in the way: "each" of none holds (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Devoted with no hero to compare).
+  // With no hero left to compare (only Baggins or Fellowship heroes) nothing stands in the way: "each" of none holds (docs/scenarios/oaths-of-the-rohirrim.md, Vocabulary readings, Devoted with no hero to compare).
   return (state.seats[seat]?.heroes ?? []).every((heroId) => {
     const sphere = printedOf(ctx.cards, state.cards[heroId]?.code ?? "").sphere;
     return sphere === "baggins" || sphere === "fellowship" || traitsOf(state, heroId, ctx).some((trait) => own.has(trait));

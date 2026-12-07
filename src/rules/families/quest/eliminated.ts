@@ -7,16 +7,14 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { listens } from "../encounter/reveal.ts";
+import { stepCursor } from "../../interpret/new-steps.ts";
 
-// The steps this call of settle has already looked at, per step list. The step list is the key because it is the one thing every settle of an intent shares and no state carries: a state is rebuilt at each step, while the list only grows within the reduce, so the count belongs to it
-// (a new reduce starts a new list and counts from none; a list the caller drops takes its count with it, as a WeakMap holds nothing for it).
-const SEEN = new WeakMap<object, number>();
+const newSteps = stepCursor();
 
 export function announceEliminated(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const from = Math.min(SEEN.get(steps) ?? 0, steps.length);
-  SEEN.set(steps, steps.length);
-  if (steps.length === from || !listens(state, ctx, "playerEliminated")) return state;
+  const fresh = newSteps(steps);
+  if (fresh.length === 0 || !listens(state, ctx, "playerEliminated")) return state;
   let next = state;
-  for (const step of steps.slice(from)) if (step.kind === "eliminate") next = queueEvent(next, { trigger: "playerEliminated", seat: step.seat });
+  for (const step of fresh) if (step.kind === "eliminate") next = queueEvent(next, { trigger: "playerEliminated", seat: step.seat });
   return next;
 }

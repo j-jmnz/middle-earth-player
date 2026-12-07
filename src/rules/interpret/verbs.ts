@@ -263,7 +263,7 @@ export function runExtraVerb(
     case "ConsiderUndefended":
     case "AfterAttack":
     case "EngageNextPlayer":
-      return runAttackVerb(state, instruction, focus, steps);
+      return runAttackVerb(state, instruction, focus, steps, ctx);
     default:
       return { ...state, failure: `Unimplemented instruction ${instruction.verb}` };
   }

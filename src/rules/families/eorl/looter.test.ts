@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { idOf, opened, run, send, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { drive, idOf, opened, run, send, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { ruleCause } from "../../core/cause.ts";
+import type { EngineStep } from "../../core/intents.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { lootPile } from "./looter.ts";
+import { settle } from "../../engine/machine.ts";
+import { pushEffectFrame } from "../../interpret/effect-frames.ts";
+import { textBlank } from "../attachments/hold.ts";
+import { looterOf, lootPile } from "./looter.ts";
 
 // Rules: alep.looter-x, alep.loot-piles (data/rules/entries.json).
 // Looter X on the five enemies of Ambush at Erelas: Sneaky Thief (300052, Looter 0), Pillaging Swordsman (300049, Looter 1), Brigand Ringleader (300047, Looter 3). The player's cards are
 // Ingold's player cards from the Children of Eorl box: allies for the hand and the deck.
-const EXTRA = ["300001", "300005", "300009", "300010", "300013", "300014", "300017", "300047", "300049", "300052"];
+const EXTRA = ["300001", "300002", "300005", "300009", "300010", "300013", "300014", "300017", "300047", "300049", "300052"];
 const SWORDSMAN = "300049";
 const THIEF = "300052";
 const RINGLEADER = "300047";
@@ -45,7 +50,7 @@ describe("Looter X (alep.looter-x, alep.loot-piles)", () => {
     }
   });
 
-  it("places only the card from the hand for Looter 0, which is a keyword", () => {
+  it("places only the card from the hand for Looter 0, which is a keyword (a Looter 0 enemy has the keyword; an enemy with none has no loot)", () => {
     const made = table({ staging: THIEF });
     const enemy = idOf(made.state, THIEF);
     const next = send(opened(made), { type: "Engage", enemyId: enemy }, made.ctx).state;
@@ -102,5 +107,60 @@ describe("Looter X (alep.looter-x, alep.loot-piles)", () => {
     const next = send(opened(made), { type: "Engage", enemyId: enemy }, made.ctx).state;
     expect(lootPile(next, enemy)).toEqual([]);
     expect(next.seats[0]?.hand).toHaveLength(HAND.length);
+  });
+
+  it("is resolved at the engagement check too, not only when the player engages the enemy by choice", () => {
+    // The hero's threat is high enough for the engagement check to take the enemy (its engagement cost is below it).
+    const made = tableFromLayout("ambush-at-erelas", { heroes: [{ code: "300001", seat: 0, resources: 3 }], hand: HAND, deckOf: DECK, staging: [{ code: SWORDSMAN }], threat: [40, 40], phase: "Encounter" }, { extra: EXTRA });
+    const enemy = idOf(made.state, SWORDSMAN);
+    const next = drive(made, opened(made), (state) => state.cards[enemy]?.zone === "engaged" || state.round > 1).state;
+    expect(next.cards[enemy]?.zone).toBe("engaged");
+    expect(lootPile(next, enemy)).toHaveLength(2);
+  });
+
+  it("is resolved when the enemy goes on to engage the next player with no engagement event (EngageNextPlayer)", () => {
+    const made = tableFromLayout("ambush-at-erelas", { seats: 2, heroes: [{ code: "300001", seat: 0 }, { code: "300002", seat: 1 }], hand: HAND, deckOf: DECK, engaged: [{ code: SWORDSMAN, seat: 0 }], phase: "Encounter" }, { extra: EXTRA });
+    const enemy = idOf(made.state, SWORDSMAN);
+    const next = run(made, made.state, { verb: "EngageNextPlayer" }, { seat: 0, sourceId: enemy });
+    expect(next.cards[enemy]?.controller).toBe(1);
+    const pile = lootPile(next, enemy);
+    expect(pile).toHaveLength(2);
+    // The player it engaged paid, not the one it left.
+    expect(pile.every((id) => next.cards[id]?.owner === 1)).toBe(true);
+    expect(next.seats[0]?.hand).toHaveLength(HAND.length);
+  });
+
+  it("is resolved when the enemy is put into play engaged with the first player by a search (to: engagedFirstPlayer)", () => {
+    const made = tableFromLayout("ambush-at-erelas", { heroes: [{ code: "300001", seat: 0 }], hand: HAND, deckOf: DECK, deck: [SWORDSMAN], phase: "Encounter" }, { extra: EXTRA });
+    const steps: EngineStep[] = [];
+    const framed = pushEffectFrame({ ...made.state, window: null, mode: "stopped" }, { frame: "forced", sourceId: null, actor: 0, peril: false, effectId: "x:1", instructions: [{ verb: "SearchMove", code: SWORDSMAN, to: "engagedFirstPlayer" }], cancel: null, blockCancel: null, cause: ruleCause("rr.setup") }, steps);
+    const next = settle(framed, made.ctx, steps);
+    const enemy = idOf(next, SWORDSMAN);
+    expect(next.cards[enemy]?.zone).toBe("engaged");
+    expect(lootPile(next, enemy)).toHaveLength(2);
+  });
+
+  it("stops when the enemy lost its keywords or its text box is blank (looterOf)", () => {
+    const made = table({ staging: SWORDSMAN });
+    const enemy = idOf(made.state, SWORDSMAN);
+    expect(looterOf(made.state, enemy, made.ctx)).toBe(1);
+    for (const stat of ["losesKeywords", "blankText"] as const) {
+      const lost = { ...made.state, modifiers: [...made.state.modifiers, { instanceId: enemy, sourceId: enemy, stat, amount: 1, until: "whileSourceInPlay" as const }] };
+      expect(looterOf(lost, enemy, made.ctx)).toBeNull();
+      const next = send(opened({ ...made, state: lost }), { type: "Engage", enemyId: enemy }, made.ctx).state;
+      expect(next.cards[enemy]?.zone).toBe("engaged");
+      expect(lootPile(next, enemy)).toEqual([]);
+      expect(next.seats[0]?.hand).toHaveLength(HAND.length);
+    }
+  });
+
+  it("makes the cards of a loot pile blank (alep.loot-piles), and no other card under an enemy", () => {
+    const made = table({ staging: SWORDSMAN });
+    const enemy = idOf(made.state, SWORDSMAN);
+    const hand = idOf(made.state, HAND[0] ?? "");
+    expect(textBlank(made.state, hand, made.ctx.cards)).toBe(false);
+    const next = send(opened(made), { type: "Engage", enemyId: enemy }, made.ctx).state;
+    for (const id of lootPile(next, enemy)) expect(textBlank(next, id, made.ctx.cards)).toBe(true);
+    expect(textBlank(next, enemy, made.ctx.cards)).toBe(false);
   });
 });

@@ -59,6 +59,8 @@ export function releaseGuarded(state: ScenarioState, id: string): ScenarioState 
 export function textBlank(state: ScenarioState, id: string, cards: ReadonlyMap<string, PrintedCard>): boolean {
   const instance = state.cards[id];
   if (instance?.prisoner === true) return true;
+  // A card in a loot pile is blank except for its cost, sphere and card type (alep.loot-piles): those are printed reads, so the text and the keywords go.
+  if (instance?.loot === true) return true;
   // A player card lying on a Nameless enemy has no title and no game text (rr.attachment-cards).
   if (instance?.nameless === true && instance.zone === "attached") return true;
   for (const modifier of state.modifiers) {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { idOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
-import { eorlPickWords } from "../eorl.ts";
-import { grantedTravelWords } from "./grapple.ts";
+import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
+import { eorlPickWords } from "./eorl.ts";
+import { grantedTravelWords } from "./scenarios/grapple.ts";
 
 // Rules: alep.vast (data/rules/entries.json). The Travel cost a vast location of Children of Eorl gets from the keyword reads on the table as its rules sheet says it.
 describe("the words of the vast keyword", () => {

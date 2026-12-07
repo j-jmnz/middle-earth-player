@@ -8,7 +8,7 @@ import { HERO, HERO2, idOf, tableFromLayout } from "../../../../test/harness/sce
 import { hasResourceMatch } from "../../player/payments.ts";
 
 // Rules: alep.devoted, alep.errata.devoted, rr.resource-match, rr.cost (data/rules/entries.json).
-// Devoted on the four player cards of Children of Eorl, on tables of Ambush at Erelas. Rammas Lookout (300014: Spirit, Gondor and Scout), Deeping Defender (300009: Lore, Rohan);
+// Devoted on the player cards of Children of Eorl, on tables of Ambush at Erelas. Rammas Lookout (300014: Spirit, Gondor and Scout), Deeping Defender (300009: Lore, Rohan);
 // the heroes are Ingold (300001: Leadership, Gondor Warrior), Celador (300002: Lore, Gondor Ranger Warrior), Thengel (300003: Spirit, Rohan Noble Warrior) and Herubrand (300004: Tactics, Rohan Warrior).
 const EXTRA = ["300001", "300002", "300003", "300004", "300009", "300014"];
 const LOOKOUT = "300014";
@@ -36,12 +36,14 @@ describe("Devoted (alep.devoted)", () => {
     expect(hasResourceMatch(t.state, 0, "spirit", t.ctx, t.card)).toBe(true);
   });
 
-  it("the Trait shared need not be the same for each hero (Gondor on one, Scout on none, Gondor and Scout split as the rules sheet's example)", () => {
-    // Ingold shares Gondor, Thengel (Rohan) shares neither Gondor nor Scout: one hero without a shared Trait keeps the match.
-    const split = table(["300001", "300003"], LOOKOUT);
-    expect(hasResourceMatch(split.state, 0, "spirit", split.ctx, split.card)).toBe(true);
-    const none = table(["300001", "300004"], LOOKOUT);
-    expect(hasResourceMatch(none.state, 0, "spirit", none.ctx, none.card)).toBe(false);
+  it("the Trait shared need not be the same for each hero (Gondor on Ingold, Scout on Herubrand; neither has the Spirit icon, so only Devoted can pay)", () => {
+    const t = table(["300001", "300004"], LOOKOUT);
+    // Ingold shares Gondor, Herubrand (Rohan, Warrior) shares neither Gondor nor Scout: one hero without a shared Trait keeps the match.
+    expect(hasResourceMatch(t.state, 0, "spirit", t.ctx, t.card)).toBe(false);
+    // Give Herubrand the Scout Trait, the other Trait of the card: each hero shares one, not the same one.
+    retag(t.ctx, "300004", () => ({ traits: ["Scout"] }));
+    expect(hasResourceMatch(t.state, 0, "spirit", t.ctx)).toBe(false);
+    expect(hasResourceMatch(t.state, 0, "spirit", t.ctx, t.card)).toBe(true);
   });
 
   it("the example of the rules sheet: an ally with the Gondor and Scout Traits is played if some heroes have Gondor and the rest have Scout", () => {

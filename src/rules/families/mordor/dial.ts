@@ -2,7 +2,7 @@
 // The cards a player has facedown under his threat dial (Lost in the Dark): they lie facedown in the zone `under` of the side quest that put them there, still the player's cards (`owner`), in the order of the deck they came from (`stackedAt`, 0 on top).
 import type { Instruction } from "../../../catalog/boundary.ts";
 
-import { cardsUnder, moveCard } from "../../core/zones.ts";
+import { cardsUnder, moveCard, stackedUnder } from "../../core/zones.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { shuffleSeatDeck } from "../deck/moves.ts";
@@ -15,9 +15,7 @@ type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name 
 /** The cards under the dial of the seat that the source holds, the top one first. */
 function underDial(state: ScenarioState, source: string | null, seat: number): string[] {
   if (source == null) return [];
-  return cardsUnder(state, source)
-    .filter((id) => state.cards[id]?.owner === seat && state.cards[id]?.stackedAt != null)
-    .sort((left, right) => (state.cards[left]?.stackedAt ?? 0) - (state.cards[right]?.stackedAt ?? 0));
+  return stackedUnder(state, source, (card) => card.owner === seat);
 }
 
 /** The cards facedown under the host that a player owns, as the dial holds them (`owner`, `stackedAt`), in the order the zone holds them. */

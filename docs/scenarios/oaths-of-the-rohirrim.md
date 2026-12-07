@@ -17,11 +17,11 @@ The data, rulings and readings of A Long-extended Party's cycle Oaths of the Roh
 
 ## Vocabulary
 
-The keywords of the box and the code that reads them (`src/rules/families/eorl/`; the parser tokens are in `src/catalog/keyword-line.ts`). A game that deals no card with one of them never reaches the code, so no official game, golden or fixture moves (`docs/brief.md`, Fan-made content).
+The keywords of the box and the code that reads them (`src/rules/families/eorl/`; the parser tokens are in `src/catalog/keyword-line.ts`). Each hook stops at its first check when a game deals no card with one of them (the keyword is read from the printed card), so no official game, golden or fixture moves (`docs/brief.md`, Fan-made content).
 
 - **Devoted** (`alep.devoted`, `alep.errata.devoted`): the card needs no resource match while every hero it can compare shares a Trait with it. A Baggins or Fellowship hero is ignored (the errata). The card keeps its printed cost.
-- **Vast** (`alep.vast`): the keyword gives its location the Travel cost "each player exhausts a Mount attachment or a hero they control" (joined to its own Travel text by `grantedTravel`, and unpayable while a player has neither ready) and the Response that follows the quest's progress on it (a settle hook; the progress step of the quest resolution, `rr.step-3-4`, is the trigger, so effects do not set it off). The Response places one progress on a vast location for each Mount attachment the players control; the first player picks the location when several are in play.
-- **Looter X** (`alep.looter-x`, `alep.loot-piles`): engaging the enemy, by any means, places a random card of the player's hand and the top X cards of the deck in its loot pile (cards faceup under the enemy, `loot` on each, no controller). Looter 0 is a keyword and still takes the hand card.
+- **Vast** (`alep.vast`): the keyword gives its location the Travel cost "each player exhausts a Mount attachment or a hero they control" (joined to its own Travel text by `grantedTravel`, and unpayable while a player has neither ready) and the Response that follows the quest's progress on it (a settle hook). Its trigger is the progress the quest resolution places on the location: the progress steps that follow the `quest` step of the same resolution, with the cause `rr.step-3-4`. Progress a card effect places on the active location has the same cause (`placeOn`) but follows no `quest` step, so it does not set the Response off. The Response is optional: the first player places one progress on a vast location for each Mount attachment the players control, or declines, and picks the location when several are in play. A card that lost its keywords or has a blank text box is not vast.
+- **Looter X** (`alep.looter-x`, `alep.loot-piles`): when the enemy engages a player, it places a random card of that player's hand and the top X cards of their deck in its loot pile (cards faceup under the enemy, `loot` on each, no controller, blank except for cost, sphere and card type). Looter 0 is a keyword and still takes the hand card. The engagement is the `engaged` event (an engagement check, the optional engagement, a card that announces its engagement), plus two engagements that raise no event: the next player's engagement of an enemy (`EngageNextPlayer`) and a card put into play engaged with the first player by a search (`SearchMove` to `engagedFirstPlayer`); the keyword resolves on both without a new event. An enemy that lost its keywords or has a blank text box has no Looter. The other ways an enemy comes engaged are in Left for the scenario step.
 
 ### Vocabulary readings
 
@@ -30,8 +30,14 @@ The keywords of the box and the code that reads them (`src/rules/families/eorl/`
 - **Looter with a short hand or deck** (recommended). The sheet is silent; the player places what is there (no hand card with an empty hand, fewer deck cards when the deck is short). Read: the same page (silent on loot piles with empty zones). No official ruling settles it; agent recommendation.
 - **Loot pile cards when the holder leaves play** (open for section 7). The cards stay under the enemy where it goes; the scenarios' own text says what happens to them. Not set by the vocabulary step.
 - **Vast Response on a vast location that is explored** (settled by the rules sheet: "even if this location is explored"). The explored location is not a place for the extra progress; another vast location in play is.
-- **Vast Response timing** (recommended). The Response is used once the quest's progress has resolved, with no player choice about whether to use it, since the sheet gives no way to decline and it has no cost. Read: the same page (silent on timing). No official ruling settles it; agent recommendation.
+- **Vast Response timing** (settled by `rr.triggered-ability`). The Response is used once the quest's progress has resolved. "Unless prefaced by the word forced, all action and response abilities are optional", and the sheet prints "Response:", so the first player may decline it.
 
 ## Left for the scenario step
 
 Still open: the Archery X, Guarded (enemy and location) and Time 3 forms the build lists as unknown tokens (official forms the records value), the Setup steps `eachPlayerAddsEnemy` and `discardToStaging` for each other player, what a loot pile does when its holder is destroyed or claimed, and the records of the scenarios' own cards. `pnpm effects open` lists the lines still open.
+
+Also open:
+
+- Looter on the other engagements that raise no `engaged` event: a shadow card that attacks engaged with a player (`startShadowAttack`), a sea card that comes back engaged (`families/sea/islet.ts`) and an enemy handed to an heir (Gollum only). Whether they are engagements "by a player" is open.
+- 300058:A:3 ("After resolving the looter keyword") needs an event from `ResolveLooter` that the record can hear.
+- The Horse Lord's Ire Setup: the shared "Set X aside" reader in `scripts/data/normalize/setup-text.ts` reads the Setup sentence in part when the printed enemy count does not match what the sentence sets aside; the follow-up is a reader that takes the sentence whole.

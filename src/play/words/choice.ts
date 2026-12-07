@@ -16,7 +16,7 @@ import { burdenBranchWords, burdenPickWords } from "./scenarios/burden.ts";
 import { amountWords, article, instructionWords, PICK_NOUNS } from "./instruction.ts";
 import { capital } from "./list.ts";
 import { miscPickWords } from "./misc.ts";
-import { eorlPickWords } from "./eorl.ts";
+import { eorlBranchWords, eorlPickWords } from "./eorl.ts";
 import { playPickWords } from "./play.ts";
 import { oathPickWords } from "./scenarios/oath.ts";
 import { stageNumber } from "../../rules/families/caves/progress.ts";
@@ -76,7 +76,7 @@ function readyPaymentWords(choose: ChooseInstruction, option: ChooseInstruction[
 
 /** A branch of a Choose instruction in words: "Remove 2 progress from the quest", "Remove 2 heroes you control from the quest". */
 export function branchWords(choose: ChooseInstruction, optionId: string, game: ScenarioState, names: ChoiceNames, sourceId: string | null, now?: BranchNow, ctx?: ReduceContext): string {
-  const command = commandBranchWords(choose, optionId, now?.x) ?? seatChoiceRow(choose, optionId, game);
+  const command = commandBranchWords(choose, optionId, now?.x) ?? seatChoiceRow(choose, optionId, game) ?? eorlBranchWords(choose, optionId);
   if (command) return command;
   const option = choose.options.find((entry) => entry.id === optionId);
   if (!option) return capital(optionId);

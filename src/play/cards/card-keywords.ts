@@ -1,4 +1,4 @@
-// Rules: ats.prowl, ats.villagers, rr.keywords, rr.blank, rr.sentinel, rr.ranged, rr.surge, dwd.ambush, mec109.indestructible, mec109.toughness, mec109.archery, mec113.phantom, alep.devoted, alep.vast, alep.looter-x (data/entries.json).
+// Rules: ats.prowl, ats.villagers, rr.keywords, rr.blank, rr.sentinel, rr.ranged, rr.surge, dwd.ambush, mec109.indestructible, mec109.toughness, mec109.archery, mec113.phantom, alep.devoted, alep.vast, alep.looter-x (data/rules/entries.json).
 //
 // A card's keywords as they stand now, for the table's card preview: the printed ones, the ones a card effect gives (Sentinel, Ranged, Surge,
 // Toughness, Archery, Immune, Phantom), and the printed ones an effect or a blank text box takes away. Every reading goes through the engine's own
@@ -24,7 +24,6 @@ export type CardKeyword = { key: KeywordKey; word: string; lost: boolean };
 // Keywords with a printed flag or value and no reader of their own: shown while the text counts, struck through when the card lost its keywords.
 const PRINTED_FLAGS = ["peril", "permanent", "battle", "siege", "sailing", "dire", "pass", "devoted", "vast"] as const;
 const PRINTED_VALUES = ["hide", "secrecy", "boarding", "aflame", "burn"] as const;
-// Looter 0 is a keyword too, so it is shown at 0 (alep.looter-x); the value-0 chips above hide a 0.
 
 /** The card's keywords now, in KEYWORD_RULES' order. Empty for a card that is not in the game. */
 export function cardKeywords(game: ScenarioState, ctx: ReduceContext, cardId: string): CardKeyword[] {
@@ -53,6 +52,7 @@ export function cardKeywords(game: ScenarioState, ctx: ReduceContext, cardId: st
   // Uncharted is on the Lost Island side only (dcce.uncharted); the charted side of a double-sided location has none.
   shown("uncharted", isLostIsland(instance, ctx));
   shown("grapple", kw.grapple != null);
+  // Looter 0 is a keyword too, so it is shown at 0 (alep.looter-x); a value-0 chip elsewhere hides its 0.
   if (kw.looter != null && usable) found.set("looter", { key: "looter", word: `${KEYWORD_RULES.looter.word} ${kw.looter}`, lost: lostAll });
   shown("doomed", (kw.doomed ?? 0) > 0, kw.doomed ?? undefined);
   shown("regenerate", (kw.regenerate ?? 0) > 0, kw.regenerate ?? undefined);

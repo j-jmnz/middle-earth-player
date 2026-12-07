@@ -19,9 +19,10 @@ import { moveCard } from "../core/zones.ts";
 import { declaredDefenders } from "../families/defense/defenders.ts";
 import { queueEvent } from "../windows/queue.ts";
 import { currentCause, UNATTRIBUTED } from "../core/cause.ts";
+import { looterEngagedSilently } from "../families/eorl/looter.ts";
 
 // Verbs that read or change the enemy attack in progress.
-export function runAttackVerb(state: ScenarioState, instruction: Instruction, focus: VerbFocus, steps: EngineStep[]): ScenarioState {
+export function runAttackVerb(state: ScenarioState, instruction: Instruction, focus: VerbFocus, steps: EngineStep[], ctx?: ReduceContext): ScenarioState {
   const attack = state.pendingAttack;
   switch (instruction.verb) {
     case "ConsiderUndefended": {
@@ -46,7 +47,9 @@ export function runAttackVerb(state: ScenarioState, instruction: Instruction, fo
       if (next == null || next === enemy.controller) return state;
       steps.push({ kind: "engage", seat: next, enemyId });
       const moved = moveCard(state, enemyId, { zone: "engaged", seat: next });
-      return instruction.announces ? queueEvent(moved, { trigger: "engaged", seat: next, subject: enemyId }) : moved;
+      if (instruction.announces) return queueEvent(moved, { trigger: "engaged", seat: next, subject: enemyId });
+      // The engagement raises no event here, but a Looter enemy still resolves its keyword (alep.looter-x).
+      return ctx ? looterEngagedSilently(moved, enemyId, next, ctx, steps) : moved;
     }
     default:
       return state;

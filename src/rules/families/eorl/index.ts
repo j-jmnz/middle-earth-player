@@ -1,6 +1,6 @@
 // Rules: alep.looter-x, alep.loot-piles, alep.vast, alep.devoted (data/rules/entries.json).
 // The verbs src/catalog/families/eorl.ts adds, for the keywords of Children of Eorl that only fan-made cards print. Devoted is read where a card is paid for (devoted.ts, player/cost-rules.ts), Looter X where an engagement is announced
-// (looter.ts, windows/events.ts), Vast in the Travel cost of a location (vast.ts, grapple/travel.ts) and in the settle hook after the quest resolves. A game that deals no such card never reaches any of them.
+// (looter.ts, windows/events.ts), Vast in the Travel cost of a location (vast.ts, grapple/travel.ts) and in the settle hook after the quest resolves. Each hook stops at its first check (the printed keyword) in a game that deals no such card.
 import type { Instruction } from "../../../catalog/boundary.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";

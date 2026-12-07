@@ -4,6 +4,7 @@
 import type { Instruction } from "../../../catalog/boundary.ts";
 import { GRAPPLE_THREAT, grappledWith } from "../../../rules/families/grapple/values.ts";
 import { grantedTravel, travelsOverActive } from "../../../rules/families/grapple/travel.ts";
+import { isVastTravel } from "../../../rules/families/eorl/vast.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { effectsOf } from "../../../rules/windows/listen.ts";
 import { printedOf, type PrintedCard } from "../../../rules/core/printed.ts";
@@ -75,7 +76,7 @@ export function returnsNote(game: ScenarioState, ctx: ReduceContext, name: (id: 
 /** With the game's context and `name` it also says the extra costs of traveling to a safe location the Across the Ettenmoors Nightmare cards add (904203:A:1, 904205:A:1, 904207:A:1): who engages the Serpent, the Beetle's attack, the resources each player spends. */
 export function grantedTravelWords(game: ScenarioState, locationId: string, ctx?: ReduceContext, name?: (id: string) => string): string | null {
   const words = grantedTravel(game, locationId, ctx).flatMap((step): string[] => {
-    if (step.verb === "ForEachPlayer") return [step.instructions.some((inner) => inner.verb === "ExhaustMountOrHero") ? "Travel: each player exhausts a Mount attachment or a hero they control" : "Travel: each player exhausts a character they control"];
+    if (step.verb === "ForEachPlayer") return [isVastTravel(step) ? "Travel: each player exhausts a Mount attachment or a hero they control" : "Travel: each player exhausts a character they control"];
     if (step.verb === "SafeTravelCost") {
       const card = step.cardId && name ? name(step.cardId) : "the enemy";
       return [step.cost === "engage" ? `Travel: a player the first player chooses engages ${card}` : `Travel: ${card} attacks the player it is engaged with`];
