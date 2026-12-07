@@ -8,6 +8,7 @@ import { MEC108_CHANGED, MEC109_CHANGED, MEC112_CHANGED, MEC113_CHANGED } from "
 import type { Card } from "../../../src/catalog/card-facts.ts";
 import { backPictureOf } from "../back-picture.ts";
 import { loadCards } from "../load-cards.ts";
+import { pinsByCode, publisherPins } from "../printed/fan-made-pins.ts";
 import { cardgameToolsFile, fallbackUrls, lettersOf, PDF_PAGES, pictureTargets, productsOfPacks } from "./pictures.ts";
 
 describe("pictures", () => {
@@ -84,7 +85,7 @@ describe("pictures", () => {
   // The pack bundles a side B only from a pin, and a release build fetches no picture: a card the catalog gives a side B picture with no
   // pin shows its side B as text alone.
   it("pins a side B picture for every card that has one", () => {
-    const { sources } = JSON.parse(readFileSync(path.join(DATA_DIR, "sources.json"), "utf8")) as { sources: Record<string, { files: { path: string }[] } | undefined> };
+    const { sources } = JSON.parse(readFileSync(path.join(DATA_DIR, "sources.json"), "utf8")) as { sources: Record<string, { files: { path: string; url: string; sha256: string }[] } | undefined> };
     const pinned = new Set(["pictures", "scans", "nightmare"].flatMap((id) => sources[id]?.files ?? []).map((file) => /^(?:pictures|scans)\/(\w+)\.B\./.exec(file.path)?.[1]).filter((code) => code != null));
     // The Thing in the Depths (12049): its DragnCards `.B.jpg` answers 403, and Hall of Beorn lists no back for it.
     const unpictured = new Set(["12049"]);
@@ -129,7 +130,7 @@ describe("pictures", () => {
   // Dream-chaser cards did, user report 2026-10-31). Every card in data/cards, which the Cards tab lists (Player, Scenario, Campaign and the
   // Messenger of the King heroes), has a side A picture, except the cards no source pictures (user decision, 2026-11-18).
   it("pins a picture for every card in data/cards", () => {
-    const { sources } = JSON.parse(readFileSync(path.join(DATA_DIR, "sources.json"), "utf8")) as { sources: Record<string, { files: { path: string }[] } | undefined> };
+    const { sources } = JSON.parse(readFileSync(path.join(DATA_DIR, "sources.json"), "utf8")) as { sources: Record<string, { files: { path: string; url: string; sha256: string }[] } | undefined> };
     const pinned = new Set([...(sources.pictures?.files ?? []), ...(sources.nightmare?.files ?? [])].map((file) => /^pictures\/(\w+)\.A\./.exec(file.path)?.[1]).filter((code) => code != null));
     // The MEC108, MEC109, MEC112 and MEC113 printings whose wording differs keep their scan (MEC108_CHANGED, MEC109_CHANGED, MEC112_CHANGED, MEC113_CHANGED). Navigation (11084) is a rules card of The Grey Havens that
     // neither JvZijp nor cardgame.tools carries.
@@ -142,10 +143,16 @@ describe("pictures", () => {
     const emce = ["120165", ...Array.from({ length: 39 }, (_, at) => String(12166 + at))];
     const unpictured = new Set([...MEC108_CHANGED, ...MEC109_CHANGED, ...MEC112_CHANGED, ...MEC113_CHANGED, "11084", "51011", "51111", "51211", "51311", "17106", "21073", ...emce]);
     const missing: string[] = [];
+    // A fan-made card's picture is the publisher's pin in its own source (printed/fan-made-pins.ts), found through the uuid its printing carries; its side B too when it has one.
+    const publisherPinned = new Map<string, ReadonlyMap<string, unknown>>();
+    const pinOf = (card: Card, publisher: string) => {
+      if (!publisherPinned.has(publisher)) publisherPinned.set(publisher, pinsByCode(publisherPins(sources, publisher), loadCards().filter((item) => item.origin?.publisher === publisher)));
+      return publisherPinned.get(publisher)?.has(`${card.code}.A`) ?? false;
+    };
     for (const file of readdirSync(path.join(DATA_DIR, "cards")).filter((name) => name.endsWith(".json"))) {
-      for (const card of JSON.parse(readFileSync(path.join(DATA_DIR, "cards", file), "utf8")) as { code: string; origin?: unknown }[]) {
-        // A fan-made card's picture is the publisher's pin in its own source (printed/fan-made-pins.ts), checked with its ledger in children-of-eorl.test.ts.
-        if (card.origin === undefined && !pinned.has(card.code) && !unpictured.has(card.code)) missing.push(card.code);
+      for (const card of JSON.parse(readFileSync(path.join(DATA_DIR, "cards", file), "utf8")) as Card[]) {
+        const covered = card.origin === undefined ? pinned.has(card.code) || unpictured.has(card.code) : pinOf(card, card.origin.publisher);
+        if (!covered) missing.push(card.code);
       }
     }
     expect(missing, "Run pnpm data sync pictures").toEqual([]);
