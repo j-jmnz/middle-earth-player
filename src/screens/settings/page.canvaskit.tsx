@@ -55,7 +55,10 @@ export function CategoryPage(props: ComponentProps<typeof PhoneCategoryPage>) {
   // A phone or a tablet has no keys to set (SETTINGS_PLATFORM.computer follows the main pointer in the web app), and has the fit row all the same.
   const extra = pageExtra(props.id, SETTINGS_PLATFORM.computer);
   // The web app's Storage page is its own; the desktop app's (once its build lists fan-made pictures) is the phone's, which only fan-made pictures need.
-  if (props.id === "storage") return SCREEN_PLATFORM.storage ? webAppBuild() ? <StoragePage /> : <PhoneCategoryPage {...props} /> : null;
+  if (props.id === "storage") {
+    if (!SCREEN_PLATFORM.storage) return null;
+    return webAppBuild() ? <StoragePage /> : <PhoneCategoryPage {...props} />;
+  }
   if (extra === null) return <PhoneCategoryPage {...props} />;
   return (
     <View>

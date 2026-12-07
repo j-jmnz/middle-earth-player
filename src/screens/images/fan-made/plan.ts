@@ -1,6 +1,9 @@
 // What the phone's and the desktop's fan-made downloads count and fetch (docs/architecture.md, Fan-made pictures on the phone and the desktop). Pure over the list of files and the files held, so plan.test.ts runs it.
+import { sizeWords } from "../storage/plan";
 import type { RowCount } from "../storage/rows";
 import type { FanMadeFile } from "./files";
+import type { Failure } from "./keep";
+import { FAN_MADE_TITLE } from "./words";
 
 /** The files on the device: hash to size in bytes. Only a whole file that matched its hash is in it. */
 export type Held = ReadonlyMap<string, number>;
@@ -41,3 +44,34 @@ export function countOf(files: readonly FanMadeFile[], publisher: string, held: 
 
 /** What the device holds of the fan-made pictures, in bytes: the size each held file has on disk (stale ones included, which the next scan removes). */
 export const heldBytesOf = (held: Held): number => [...held.values()].reduce((total, size) => total + size, 0);
+
+/** The bytes of every file of a publisher. */
+export const publisherBytes = (files: readonly FanMadeFile[], publisher: string): number => filesOf(files, publisher).reduce((total, file) => total + file.size, 0);
+
+/**
+ * What the Collection's pointer to Storage offers: the bytes of the publishers with a set on and nothing of theirs on the device. Zero when there is no such publisher, and then the pointer is not shown.
+ */
+export function offerBytes(files: readonly FanMadeFile[], on: ReadonlySet<string>, held: Held): number {
+  return publishersOf(files)
+    .filter((publisher) => on.has(publisher) && !filesOf(files, publisher).some((file) => held.has(file.sha256)))
+    .reduce((total, publisher) => total + publisherBytes(files, publisher), 0);
+}
+
+/** The part of the queue's state the Settings summary reads. */
+export type SummaryInput = { scanned: boolean; held: Held; runs: Readonly<Record<string, { running: boolean; paused: boolean; failure: Failure | null }>> };
+
+/** The Storage row's line on the Settings first page: the title, then the state of the downloads (stopped, downloading, paused, ready offline, or the size on the device). */
+export function storageSummary(files: readonly FanMadeFile[], state: SummaryInput): string {
+  if (!state.scanned) return FAN_MADE_TITLE;
+  const runs = Object.values(state.runs);
+  const named = new Set(files.map((file) => file.sha256));
+  const on = [...named].filter((sha256) => state.held.has(sha256));
+  const bytes = heldBytesOf(new Map(on.map((sha256) => [sha256, state.held.get(sha256) ?? 0])));
+  let line = "";
+  if (runs.some((run) => run.failure !== null)) line = "Download stopped";
+  else if (runs.some((run) => run.running && !run.paused)) line = "Downloading";
+  else if (runs.some((run) => run.paused)) line = "Paused";
+  else if (named.size > 0 && on.length === named.size) line = "Ready offline";
+  else if (bytes > 0) line = sizeWords(bytes);
+  return line === "" ? FAN_MADE_TITLE : `${FAN_MADE_TITLE} · ${line}`;
+}

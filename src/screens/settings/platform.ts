@@ -3,5 +3,6 @@
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
 import type { SettingsPlatform } from "../../play/chrome/settings-catalog";
 import { fanMadeDownloads } from "../images/fan-made/available";
+import { FAN_MADE_TITLE } from "../images/fan-made/words";
 
-export const SCREEN_PLATFORM: SettingsPlatform = fanMadeDownloads() ? { ...SETTINGS_PLATFORM, storage: true, storageSummary: "Fan-made pictures" } : SETTINGS_PLATFORM;
+export const SCREEN_PLATFORM: SettingsPlatform = fanMadeDownloads() ? { ...SETTINGS_PLATFORM, storage: true, storageSummary: FAN_MADE_TITLE } : SETTINGS_PLATFORM;

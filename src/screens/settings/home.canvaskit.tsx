@@ -8,6 +8,7 @@ import { View } from "react-native";
 
 import { Label, ListRow } from "../kit/chrome";
 import { categoriesFor, categoryOf, categorySummary, type CategoryId } from "../../play/chrome/settings-catalog";
+import { storageDetail, useFanMadeSummary } from "./fan-made-summary";
 import { SCREEN_PLATFORM } from "./platform";
 import type { TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
@@ -36,6 +37,8 @@ export function SearchResults(props: ComponentProps<typeof PhoneSearchResults>) 
 }
 
 export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings: TableSettings; aboutLine: string; picked?: CategoryId | null; onOpen: (id: CategoryId) => void }) {
+  // In a build that downloads fan-made pictures, the Storage row says the state of the downloads.
+  const fanLine = useFanMadeSummary();
   const backedUpAt = useBackedUpAt();
   const storageLine = useStorageLine();
   // The lines the web app's build says in place of the catalog's: the last backup's day under Saves, and the size on this device under Storage once it is known.
@@ -51,7 +54,7 @@ export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings
           key={category.id}
           testID={`app-settings-open-${category.id}`}
           label={category.title}
-          detail={category.id === "about" ? aboutLine : (webLine(category.id) ?? categorySummary(category.id, settings, SCREEN_PLATFORM))}
+          detail={category.id === "about" ? aboutLine : (webLine(category.id) ?? storageDetail(category.id, fanLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM))}
           selected={picked === undefined ? undefined : picked === category.id}
           onPress={() => onOpen(category.id)}
         />

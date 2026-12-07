@@ -5,9 +5,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FanMadeFile } from "./files";
 import type { Backend } from "./run";
 
+const said = vi.hoisted(() => [] as string[]);
+vi.mock("../../../ui/announce", () => ({ announce: (line: string) => said.push(line) }));
+
 const ROW: FanMadeFile = { key: "123", publisher: "alep", sha256: "a".repeat(64), size: 1000, width: 750, height: 1050 };
 
 afterEach(() => {
+  said.length = 0;
   vi.resetModules();
   vi.doUnmock("./list");
   vi.doUnmock("./backend");
@@ -68,5 +72,21 @@ describe("the fan-made session", () => {
     expect(loaded.cachedImage("123")?.uri).toBe(`file:///${ROW.sha256}`);
     await loaded.fanMadeQueue?.remove("alep");
     expect(loaded.cachedImage("123")).toBeNull();
+  });
+
+  it("says a run that ended by itself aloud: its failure line, or that the pictures are ready", async () => {
+    const files = backend();
+    const loaded = await load({ rows: [ROW], backend: files });
+    loaded.startFanMade();
+    loaded.collectionStore.setState({ publishersOn: new Set(["alep"]) });
+    await loaded.fanMadeQueue?.start("alep");
+    expect(said).toEqual(["Fan-made pictures downloaded. They are ready offline."]);
+    said.length = 0;
+    const failing = { ...backend(), fetch: () => Promise.resolve("offline" as const) };
+    const second = await load({ rows: [ROW], backend: failing });
+    second.startFanMade();
+    second.collectionStore.setState({ publishersOn: new Set(["alep"]) });
+    await second.fanMadeQueue?.start("alep");
+    expect(said).toEqual(["No connection to the site. Try again when you are online."]);
   });
 });

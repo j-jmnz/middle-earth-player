@@ -116,7 +116,7 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
         "  return (\n    <View testID=\"app-settings-categories\">",
         "  const backedUpAt = useBackedUpAt();\n  const storageLine = useStorageLine();\n  // The lines the web app's build says in place of the catalog's: the last backup's day under Saves, and the size on this device under Storage once it is known.\n  const webLine = (id: CategoryId): string | null => {\n    if (!webAppBuild()) return null;\n    if (id === \"saves\") return backupLine(backedUpAt, localDay);\n    return id === \"storage\" && storageLine !== \"\" ? storageLine : null;\n  };\n  return (\n    <View testID=\"app-settings-categories\">",
       ],
-      ["detail={category.id === \"about\" ? aboutLine : categorySummary(category.id, settings, SCREEN_PLATFORM)}", "detail={category.id === \"about\" ? aboutLine : (webLine(category.id) ?? categorySummary(category.id, settings, SCREEN_PLATFORM))}"],
+      ["detail={category.id === \"about\" ? aboutLine : (storageDetail(category.id, fanLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM))}", "detail={category.id === \"about\" ? aboutLine : (webLine(category.id) ?? storageDetail(category.id, fanLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM))}"],
     ],
   },
   {

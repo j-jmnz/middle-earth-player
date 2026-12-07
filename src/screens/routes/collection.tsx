@@ -8,6 +8,7 @@ import { publisherName, setName, NOT_OFFICIAL_LINE } from "../data/fan-made";
 import { boxNameOf } from "../data/campaign-data";
 import { collectionSource } from "../data/source-view";
 import { BodyText, NavBar, Screen, ScreenTitle, Section, SourceControl, TextButton } from "../kit/chrome";
+import { FanMadePointer } from "../collection/fan-made-pointer";
 import { OwnedRow } from "../collection/owned-row";
 import { collectionPacks, collectionSets } from "../collection/sets";
 import { collectionStore, useFanMadePacksOn, useNotOwned } from "../collection/store";
@@ -145,7 +146,12 @@ export default function Collection() {
           getItemType={(item) => item.kind}
           renderItem={renderRow}
           ListHeaderComponent={head}
-          ListFooterComponent={<View className="pb-safe" />}
+          ListFooterComponent={
+            <View className="pb-safe">
+              {/* While a fan-made set is on and none of its pictures is on the device: one button to Settings, Storage, where Download is. */}
+              {fan ? <FanMadePointer pad={pad} onOpen={() => router.push("/settings/storage")} /> : null}
+            </View>
+          }
           extraData={extra}
           style={{ flex: 1 }}
         />

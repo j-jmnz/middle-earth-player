@@ -44,13 +44,15 @@ export type FanMadeDeps = {
   show: (file: FanMadeFile, uri: string) => void;
   /** A picture left the device. */
   hide: (key: string) => void;
+  /** A run ended by itself: with the failure that stopped it, or with null when its last file came. Not called for Pause, Remove or a publisher whose last set went off. The screens say it aloud. */
+  ended?: (publisher: string, failure: Failure | null) => void;
 };
 
 export type FanMade = {
   store: StoreApi<FanMadeState>;
   /** Reads the folder, removes what the list no longer names and shows what is held. Makes no request. */
   scan(): Promise<void>;
-  /** Starts, or resumes, a publisher's download; nothing for a publisher with no set on. */
+  /** Starts, or resumes, a publisher's download; nothing for a publisher with no set on. It waits for the launch scan, and for a run that is ending (after Pause or a failure), so Resume and Download work at once. */
   start(publisher: string): Promise<void>;
   /** Sets a publisher's download aside; Resume is `start`. */
   pause(publisher: string): void;
@@ -60,9 +62,12 @@ export type FanMade = {
   remove(publisher: string | null): Promise<void>;
 };
 
+type Run = { stopped: boolean; failure: Failure | null; done: Promise<void> };
+
 export function createFanMade(deps: FanMadeDeps): FanMade {
   const store = createStore<FanMadeState>()(() => ({ scanned: false, held: NO_FILES, runs: {} }));
-  const working = new Map<string, { stopped: boolean; done: Promise<void> }>();
+  const working = new Map<string, Run>();
+  let scanning: Promise<void> | null = null;
   const rowsOf = (sha256: string): FanMadeFile[] => deps.files.filter((file) => file.sha256 === sha256);
 
   const setRun = (publisher: string, change: Partial<PublisherRun>): void => {
@@ -80,7 +85,7 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
     setHeld((held) => held.delete(sha256));
   };
 
-  async function scan(): Promise<void> {
+  async function scanOnce(): Promise<void> {
     const held = await deps.backend.held();
     store.setState({ held, scanned: true });
     for (const sha256 of staleOf(deps.files, held)) await dropFile(sha256);
@@ -89,8 +94,31 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
     }
   }
 
+  function scan(): Promise<void> {
+    if (scanning) return scanning;
+    const reading = scanOnce().finally(() => {
+      scanning = null;
+    });
+    scanning = reading;
+    return reading;
+  }
+
+  // The folder has been read: a run or a Remove before that would work from an empty list and download what is held.
+  async function scanned(): Promise<boolean> {
+    if (!store.getState().scanned) await scan().catch(() => undefined);
+    return store.getState().scanned;
+  }
+
+  // The first failure of a run ends it: the row stops downloading at once and says why.
+  function stopWith(publisher: string, run: Run, failure: Failure): void {
+    if (run.stopped) return;
+    run.stopped = true;
+    run.failure = failure;
+    setRun(publisher, { failure, running: false });
+  }
+
   // One worker: takes the next wanted file until the run is stopped, the publisher's last set goes off, a file fails or the queue is empty. The first failure stops the run and says why.
-  async function worker(publisher: string, queue: FanMadeFile[], run: { stopped: boolean }): Promise<void> {
+  async function worker(publisher: string, queue: FanMadeFile[], run: Run): Promise<void> {
     for (;;) {
       const file = queue.shift();
       if (!file || run.stopped) return;
@@ -100,14 +128,12 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
       }
       const free = await deps.backend.free();
       if (free !== null && free < file.size + ROOM_MARGIN) {
-        if (!run.stopped) setRun(publisher, { failure: "no-room" });
-        run.stopped = true;
+        stopWith(publisher, run, "no-room");
         return;
       }
       const failure = await deps.backend.fetch(file.sha256, file.size);
       if (failure !== null) {
-        if (!run.stopped) setRun(publisher, { failure });
-        run.stopped = true;
+        stopWith(publisher, run, failure);
         return;
       }
       setHeld((held) => held.set(file.sha256, file.size));
@@ -116,14 +142,22 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
   }
 
   async function start(publisher: string): Promise<void> {
-    if (working.has(publisher) || !deps.publishersOn().has(publisher)) return;
+    if (!deps.publishersOn().has(publisher) || !(await scanned())) return;
+    const ending = working.get(publisher);
+    if (ending) {
+      // A run that goes on is the one asked for; one that was stopped (Pause, a failure) is waited for.
+      if (!ending.stopped) return;
+      await ending.done;
+      if (working.has(publisher) || !deps.publishersOn().has(publisher)) return;
+    }
     const queue = wantedOf(deps.files, publisher, store.getState().held);
     setRun(publisher, { running: queue.length > 0, paused: false, failure: null });
     if (queue.length === 0) return;
-    const run = { stopped: false, done: Promise.resolve() };
+    const run: Run = { stopped: false, failure: null, done: Promise.resolve() };
     run.done = Promise.all(Array.from({ length: Math.min(AT_ONCE, queue.length) }, () => worker(publisher, queue, run))).then(() => {
       working.delete(publisher);
       setRun(publisher, { running: false });
+      if (run.failure !== null || !run.stopped) deps.ended?.(publisher, run.failure);
     });
     working.set(publisher, run);
     await run.done;
@@ -131,7 +165,7 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
 
   function pause(publisher: string): void {
     const run = working.get(publisher);
-    if (!run) return;
+    if (!run || run.stopped) return;
     run.stopped = true;
     setRun(publisher, { paused: true });
   }
@@ -146,6 +180,7 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
   }
 
   async function remove(publisher: string | null): Promise<void> {
+    await scanned();
     const publishers = publisher === null ? [...working.keys()] : [publisher];
     for (const each of publishers) {
       const run = working.get(each);

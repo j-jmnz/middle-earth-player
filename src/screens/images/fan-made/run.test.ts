@@ -6,6 +6,7 @@ import type { FanMadeFile } from "./files";
 import type { Failure } from "./keep";
 import { createFanMade, ROOM_MARGIN, type Backend, type FanMade } from "./run";
 
+const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 const sha = (letter: string): string => letter.repeat(64);
 const file = (key: string, publisher: string, letter: string, size = 1000): FanMadeFile => ({ key, publisher, sha256: sha(letter), size, width: 750, height: 1050 });
 const FILES = [file("1", "alep", "a"), file("1.B", "alep", "b"), file("2", "alep", "c"), file("9", "other", "d")];
@@ -15,6 +16,7 @@ function setup(options: { held?: [string, number][]; fail?: (sha256: string) => 
   const requested: string[] = [];
   const shown = new Map<string, string>();
   const gone: string[] = [];
+  const ended: [string, Failure | null][] = [];
   const on = new Set(options.on ?? ["alep"]);
   const gate: { open: (() => void) | null; waiting: Promise<void> | null } = { open: null, waiting: null };
   const backend: Backend = {
@@ -38,6 +40,7 @@ function setup(options: { held?: [string, number][]; fail?: (sha256: string) => 
     backend,
     publishersOn: () => on,
     show: (each, uri) => shown.set(each.key, uri),
+    ended: (publisher, failure) => ended.push([publisher, failure]),
     hide: (key) => {
       shown.delete(key);
       gone.push(key);
@@ -52,7 +55,7 @@ function setup(options: { held?: [string, number][]; fail?: (sha256: string) => 
     gate.open?.();
     gate.waiting = null;
   };
-  return { queue, disk, requested, shown, gone, on, hold, release };
+  return { queue, disk, requested, shown, gone, ended, on, hold, release };
 }
 
 describe("the fan-made queue", () => {
@@ -136,7 +139,7 @@ describe("the fan-made queue", () => {
     await queue.scan();
     hold();
     const run = queue.start("alep");
-    await Promise.resolve();
+    await flush();
     on.delete("alep");
     queue.follow();
     release();
@@ -150,7 +153,7 @@ describe("the fan-made queue", () => {
     await queue.scan();
     hold();
     const run = queue.start("alep");
-    await Promise.resolve();
+    await flush();
     queue.pause("alep");
     expect(queue.store.getState().runs["alep"]).toMatchObject({ paused: true });
     release();
@@ -187,11 +190,73 @@ describe("the fan-made queue", () => {
     await queue.scan();
     hold();
     const run = queue.start("alep");
-    await Promise.resolve();
+    await flush();
     const removal = queue.remove("alep");
     release();
     await Promise.all([run, removal]);
     expect(disk.size).toBe(0);
     expect(queue.store.getState().held.size).toBe(0);
+  });
+
+  it("waits for the launch scan before it starts, so a held file is not downloaded again", async () => {
+    const { queue, requested } = setup({ held: [[sha("b"), 1000]] });
+    await queue.start("alep");
+    expect(requested.sort()).toEqual([sha("a"), sha("c")]);
+    expect(queue.store.getState().scanned).toBe(true);
+  });
+
+  it("shows Paused at once, and Resume right after goes on at once with one run", async () => {
+    const { queue, hold, release, requested } = setup();
+    await queue.scan();
+    hold();
+    const run = queue.start("alep");
+    await flush();
+    queue.pause("alep");
+    expect(queue.store.getState().runs["alep"]).toEqual({ running: true, paused: true, failure: null });
+    const resumed = queue.start("alep");
+    await flush();
+    release();
+    await Promise.all([run, resumed]);
+    expect(queue.store.getState().held.size).toBe(3);
+    expect(requested.sort()).toEqual([sha("a"), sha("b"), sha("c")]);
+    expect(queue.store.getState().runs["alep"]).toEqual({ running: false, paused: false, failure: null });
+  });
+
+  it("starts again right after a failure, with no state that is running and failed at once", async () => {
+    let up = false;
+    const { queue } = setup({ fail: (hash) => (up ? null : hash === sha("a") ? "offline" : null) });
+    const seen: string[] = [];
+    queue.store.subscribe((state) => {
+      for (const run of Object.values(state.runs)) if (run.failure !== null && run.running) seen.push("running and failed");
+    });
+    await queue.scan();
+    const first = queue.start("alep");
+    await first;
+    up = true;
+    await queue.start("alep");
+    expect(seen).toEqual([]);
+    expect(queue.store.getState().held.size).toBe(3);
+  });
+
+  it("tells the screens when a run ends by itself, never for Pause, Remove or a set going off", async () => {
+    const done = setup();
+    await done.queue.scan();
+    await done.queue.start("alep");
+    expect(done.ended).toEqual([["alep", null]]);
+
+    const failed = setup({ fail: () => "missing" });
+    await failed.queue.scan();
+    await failed.queue.start("alep");
+    expect(failed.ended).toEqual([["alep", "missing"]]);
+
+    const paused = setup();
+    await paused.queue.scan();
+    paused.hold();
+    const run = paused.queue.start("alep");
+    await flush();
+    paused.queue.pause("alep");
+    paused.release();
+    await run;
+    expect(paused.ended).toEqual([]);
   });
 });

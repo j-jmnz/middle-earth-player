@@ -7,6 +7,7 @@ import { BodyText, Label, ListRow, Section, TextButton } from "../kit/chrome";
 import { SettingRow } from "../../play/chrome/setting-row";
 import { categoriesFor, categoryOf, categorySummary, quickSetups, searchSettings, setupInUse, type CategoryId, type QuickSetup } from "../../play/chrome/settings-catalog";
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
+import { storageDetail, useFanMadeSummary } from "./fan-made-summary";
 import { SCREEN_PLATFORM } from "./platform";
 import type { AlwaysRow } from "../../play/chrome/settings-words";
 import { announce } from "../../ui/announce";
@@ -20,6 +21,8 @@ type Change = Partial<TableSettings>;
  * offered). In a list-detail pane `picked` marks the open category (null while the search's results fill the detail); undefined outside one.
  */
 export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings: TableSettings; aboutLine: string; picked?: CategoryId | null; onOpen: (id: CategoryId) => void }) {
+  // In a build that downloads fan-made pictures, the Storage row says the state of the downloads.
+  const fanLine = useFanMadeSummary();
   return (
     <View testID="app-settings-categories">
       {categoriesFor(SCREEN_PLATFORM).map((category) => (
@@ -27,7 +30,7 @@ export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings
           key={category.id}
           testID={`app-settings-open-${category.id}`}
           label={category.title}
-          detail={category.id === "about" ? aboutLine : categorySummary(category.id, settings, SCREEN_PLATFORM)}
+          detail={category.id === "about" ? aboutLine : (storageDetail(category.id, fanLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM))}
           selected={picked === undefined ? undefined : picked === category.id}
           onPress={() => onOpen(category.id)}
         />
