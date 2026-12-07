@@ -69,13 +69,13 @@ describe("Children of Eorl cards", () => {
 });
 
 describe("Oaths of the Rohirrim", () => {
-  it("is a fan-made cycle of the three Children of Eorl scenarios, only Ambush at Erelas playable", () => {
+  it("is a fan-made cycle of the three Children of Eorl scenarios, Ambush at Erelas and The Battle for the Beacon playable", () => {
     const cycle = loadCampaign("oaths-of-the-rohirrim");
     expect(cycle.scenarios).toEqual(Object.keys(SCENARIOS));
     expect(cycle.later).toEqual(["The Aldburg Plot", "Fire on the Eastemnet", "The Gap of Rohan", "The Glittering Caves", "Mustering of the Rohirrim", "Blood in the Isen"]);
     const index = (JSON.parse(readFileSync(path.join(DATA_DIR, "campaigns", "index.json"), "utf8")) as { id: string; origin?: { publisher: string }; playable: boolean; kind: string }[]).find((entry) => entry.id === "oaths-of-the-rohirrim");
     expect(index).toMatchObject({ origin: { publisher: "alep" }, playable: true, kind: "cycle" });
-    for (const id of Object.keys(SCENARIOS)) expect(PLAYABLE_SCENARIOS.includes(id)).toBe(id === "ambush-at-erelas");
+    for (const id of Object.keys(SCENARIOS)) expect(PLAYABLE_SCENARIOS.includes(id)).toBe(id === "ambush-at-erelas" || id === "the-battle-for-the-beacon");
   });
 
   it.each(Object.entries(SCENARIOS))("builds %s with Hall of Beorn's Normal and Easy counts, its encounter sets and the publisher as origin", (id, want) => {

@@ -68,6 +68,8 @@ export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
 // Effects of an ability that engine code makes under a name of its own. Each ends when its holder leaves play; one held by the table or a seat is no
 // card's, so this step never meets it.
 export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
+  // The Battle for the Beacon (families/eorl/engage.ts): the table's note that the next enemy engaged this round is marked (Surprise Attack, 300037:A:2); held by the table, so no card's leaving play meets it, and it lapses with the round.
+  "nextEngagedMarked",
   // Danger in Dorwinion (families/mordor): the damage bar on the first player's engaged enemies this round, a seat's note that it raised its threat this round, and the mark that keeps a dealt shadow card faceup on Black Númenórean. Each is read while it lasts and ends with its holder or its round.
   "noDamageToEngaged",
   "raisedThreat",
