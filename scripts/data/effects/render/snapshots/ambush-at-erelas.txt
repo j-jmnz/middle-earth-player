@@ -48,7 +48,7 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose ready hero (any player controls) chosen by the first player, with no attachment named "Tired and Hungry"
     - then, if there is a ready hero (any player controls) chosen by the first player, with no attachment named "Tired and Hungry" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
-    - then, if not (there is a ready hero (any player controls) chosen by the first player, with no attachment named "Tired and Hungry" to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+    - then, if not (this card is attached to a card) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
 ## 300030 Exposed to the Elements
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -214,7 +214,7 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
   300054:travel:1: Travel
     (steps run in order; a step depends on an earlier one only through its own condition)
     - shuffle the encounter discard pile into the encounter deck
-    - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty; that card becomes the picked card
     - for each player, first player first:
       - if all of: (the picked card is a enemy (any player controls) that is out of play now) and (the actor holds the first player token): the picked card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
 
@@ -247,7 +247,7 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose enemy (any player controls) with the highest current engagement cost of those (ties: the chooser decides), chosen by the first player
     - then, if there is a enemy (any player controls) with the highest current engagement cost of those (ties: the chooser decides), chosen by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): return the picked card to the staging area
-    - then, if not (there is a enemy (any player controls) with the highest current engagement cost of those (ties: the chooser decides), chosen by the first player to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+    - then, if the running effect returned no card to the staging area (ReturnToStaging, ReturnFromDiscard) and made no attack (each attack an immediate-attack step makes counts like a returned card) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
 300056:A:2 (shadow): Shadow: After this attack, attacking enemy engages the next player, then makes an immediate attack.
   300056:shadow:1: Shadow
@@ -358,4 +358,4 @@ Scenario piles that place cards with no record (quest: 300086 Drive Them Away; q
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 258 by template, 0 as JSON)
+(rendered pieces: 255 by template, 0 as JSON)

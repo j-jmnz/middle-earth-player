@@ -9,3 +9,13 @@ export const pick = (...keys: string[]) => (state: ScenarioState): string => {
   }
   return options[0] ?? "";
 };
+
+/** The options that the keys name, one key for each choice the effects open in turn (the last key again when the choices outnumber them). */
+export const inOrder = (...keys: string[]) => {
+  let turn = 0;
+  return (state: ScenarioState): string => {
+    const key = keys[Math.min(turn, keys.length - 1)] ?? "";
+    turn += 1;
+    return pick(key)(state);
+  };
+};

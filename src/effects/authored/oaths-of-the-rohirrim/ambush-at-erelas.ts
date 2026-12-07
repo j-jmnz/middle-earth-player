@@ -96,7 +96,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     instructions: [
       { verb: "Pick", pick: HERO_FOR_HUNGER },
       { verb: "AttachSelfToPicked", when: CAN_PICK(HERO_FOR_HUNGER) },
-      { verb: "GainSurge", when: NO_PICK(HERO_FOR_HUNGER) },
+      { verb: "GainSurge", when: { kind: "not", condition: { kind: "sourceIn", zone: "attached" } } },
     ],
   },
 
@@ -196,7 +196,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     timing: "travel",
     instructions: [
       { verb: "ShuffleEncounterDiscard" },
-      { verb: "DiscardUntil", type: "enemy", reshuffle: true },
+      { verb: "DiscardUntil", type: "enemy" },
       EACH_PLAYER([{ verb: "MoveEncounterCard", card: "picked", to: "engaged", when: { kind: "all", conditions: [PICKED_OUT_OF_PLAY("enemy"), { kind: "firstPlayer" }] } }]),
     ],
   },
@@ -218,7 +218,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     cardCode: "300056",
     lines: ["300056:A:1"],
     timing: "whenRevealed",
-    instructions: [{ verb: "Pick", pick: HIGHEST_ENGAGED }, { verb: "ReturnToStaging", target: { kind: "picked" }, when: CAN_PICK(HIGHEST_ENGAGED) }, { verb: "GainSurge", when: NO_PICK(HIGHEST_ENGAGED) }],
+    instructions: [{ verb: "Pick", pick: HIGHEST_ENGAGED }, { verb: "ReturnToStaging", target: { kind: "picked" }, when: CAN_PICK(HIGHEST_ENGAGED) }, { verb: "GainSurge", when: { kind: "noneReturned" } }],
   },
   copyLine("50619:A:2", "300056:A:2"),
 

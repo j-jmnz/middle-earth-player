@@ -10,7 +10,7 @@ import { settle } from "../../../rules/engine/machine.ts";
 import { stagingThreat } from "../../../rules/quest/quest.ts";
 import { codesIn, drive, engagedCodes, fight, fightEnemy, finish, idOf, legalIntents, opened, resolveRecords, revealFromTop, send, tableFromLayout, zoneOf, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { pick } from "../../../../test/harness/pick.ts";
+import { inOrder, pick } from "../../../../test/harness/pick.ts";
 
 const SID = "celebrimbors-secret";
 const BELLACH = "08124";
@@ -33,16 +33,6 @@ type Made = ReturnType<typeof tableFromLayout>;
 const tableOf = (effects: readonly Effect[]) => (layout: Layout): Made => tableFromLayout(SID, layout, { effects, extra: [DERUFIN] });
 const UNDER_TWO: Layout["under"] = [{ code: TOWER, to: SEARCH }, { code: PLAZA, to: SEARCH }];
 const HOST_MOULD = (to: string) => ({ code: MOULD, to, encounter: true as const });
-
-/** The options that the keys name, one key for each choice the effects open in turn (the last key again when the choices outnumber them). */
-const inOrder = (...keys: string[]) => {
-  let turn = 0;
-  return (state: ScenarioState): string => {
-    const key = keys[Math.min(turn, keys.length - 1)] ?? "";
-    turn += 1;
-    return pick(key)(state);
-  };
-};
 
 /** The refresh phase of a table whose stage has one time counter left runs to its end: the last counter goes, and each Scour effect in play is triggered. */
 function scourByTime(effects: readonly Effect[], layout: Layout, choose?: (state: ScenarioState) => string): { made: Made; state: ScenarioState } {
