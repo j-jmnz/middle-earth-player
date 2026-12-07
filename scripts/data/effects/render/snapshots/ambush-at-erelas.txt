@@ -1,0 +1,357 @@
+Scenario piles that place cards with no record (quest: 300086 Drive Them Away; quest: 300087 Ambush!; staging: 300048 Plundered Goods; setAside: 300047 Brigand Ringleader)
+
+## 300027 Cold from the Mountains
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300027:A:1 (front): When Revealed: Each player that controls more than 2 allies must discard an ally they control (discard 2 instead if they control more than 5).
+  300027:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - if the number of ally (you control) is at least 3: choose ally (you control)
+      - then, if the number of ally (you control) is at least 3 (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+      - then, if the number of ally (you control) is at least 5 (checked when this step runs, after the steps above; not tied to whether they did anything): choose ally (you control)
+      - then, if the number of ally (you control) is at least 5 (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+
+300027:A:2 (shadow): Shadow: Exhaust a character you control.
+  300027:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose character (you control)
+    - exhaust the picked card
+
+## 300028 Exhausting Winds
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300028:A:1 (front): When Revealed: Deal 1 damage to each character with more than 1 remaining hit point. Exhaust each character not damaged this way.
+  300028:whenRevealed:1: When revealed
+    - each character, any player's, with more than 1 hit point left (fixed before any damage) takes 1 damage; each other character, one whose damage was prevented too, is exhausted
+
+300028:A:2 (shadow): Shadow: After this attack, deal X damage to the defending character. X is 1 less than the character's remaining hit points.
+  300028:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the attack has a defender: when the attack in progress ends:
+      - deal remaining hit points of the defender (its hit points less its damage, at least 0) - 1 damage to the defender
+
+## 300029 Tired and Hungry
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300029:A:1 (front): While attached to a hero, counts as a Condition attachment with the text: "Forced: After a location is explored, exhaust attached hero."
+  300029:constant:1: Constant
+    only if the card with code 300029 is attached to a hero, any player's
+    - this card counts as a Condition attachment while it is attached
+  300029:forced:1: Forced on the event locationExplored (heard about location (any player controls))
+    only if the card with code 300029 is attached to a hero, any player's
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - exhaust its host
+
+300029:A:2 (front): When Revealed: Attach to a ready hero without a copy of Tired and Hungry. Otherwise, Tired and Hungry gains surge.
+  300029:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready hero (any player controls) chosen by the first player, with no attachment named "Tired and Hungry"
+    - then, if there is a ready hero (any player controls) chosen by the first player, with no attachment named "Tired and Hungry" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+    - then, if not (there is a ready hero (any player controls) chosen by the first player, with no attachment named "Tired and Hungry" to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+## 300030 Exposed to the Elements
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300030:A:1 (front): Forced: At the end of the staging step, discard cards from the encounter deck until a treachery card is discarded. Reveal that card.
+  300030:forced:1: Forced on the event stagingStepEnds
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until a treachery is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - then, if the picked card is a treachery (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is revealed in full (its keywords and When Revealed effects)
+
+## 300031 Old Farmhouse
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300031:A:1 (front): Forced: After Old Farmhouse leaves play as an explored location, discard cards from the encounter deck until a location is discarded. Add that location to the staging area.
+  300031:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - then, if the picked card is a location (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+
+## 300032 Abandoned Mill
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300032:A:1: Doomed 1. Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300032:A:2 (front): Forced: After Abandoned Mill leaves play as an explored location, discard cards from the encounter deck until an enemy is discarded. Add that enemy to the staging area.
+  300032:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - then, if the picked card is a enemy (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+
+## 300047 Brigand Ringleader
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+300047:A:1 (front): Looter 3. Immune to player card effects. Cannot take more than 5 damage each round.
+  (the keyword part is owned by the card's keywords; the records cover: Cannot take more than 5 damage each round.)
+  300047:constant:1: Constant
+    - this card: stat damageCap (it takes no more than this much damage each round; damage past it is not placed) 5, while this card is in play
+
+300047:A:2 (front): Forced: At the end of the round, the engaged player adds the top card of their deck to Brigand Ringleader's loot pile and heals 1 damage from Brigand Ringleader for each different card cost in its loot pile.
+  300047:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for the player this enemy is engaged with:
+      - the top 1 card(s) of the acting player's deck (the defending player's, in a Shadow line) goes into the loot pile of this card, faceup, in no player's control, still owned by the seat it came from
+      - heal the number of different printed costs among the cards (an X cost is a cost of its own) in the loot pile of this card damage from this card
+
+## 300048 Plundered Goods
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+300048:A:1 (front): Add 1 to the total Threat in the staging area for each card in Plundered Goods' loot pile.
+  300048:constant:1: Constant
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) the number of cards in the loot pile of this card, counted only while that card is in the staging area (0 otherwise), while this card is in play
+
+300048:A:2 (front): Forced: When an enemy leaves play, add 1 card from its loot pile to Plundered Goods' loot pile, then add another card from its loot pile to its owner's hand. Discard the rest.
+  300048:constant:2: Constant
+    - each enemy (any player controls) or in the staging area: stat leavingAnnounced 1, while this card is in play
+  300048:forced:1: Forced after a card leaves play (heard about enemy (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose card chosen by the first player, in the loot pile of the card the event is about (a card there is faceup, in no player's control and not in play; its text is blank)
+    - then, if there is a card chosen by the first player, in the loot pile of the card the event is about (a card there is faceup, in no player's control and not in play; its text is blank) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card (from play, a hand, a discard pile or another loot pile) goes into the loot pile of this card, faceup, in no player's control, still owned by the seat it came from
+    - choose card chosen by the first player, in the loot pile of the card the event is about (a card there is faceup, in no player's control and not in play; its text is blank)
+    - then, if there is a card chosen by the first player, in the loot pile of the card the event is about (a card there is faceup, in no player's control and not in play; its text is blank) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked loot pile card goes to the hand of its owner (the player whose deck it came from, not the player the holder is engaged with)
+    - each card in the loot pile of the card the event is about goes to the discard pile of its owner (the player whose deck it came from, not the player the holder is engaged with)
+
+## 300049 Pillaging Swordsman
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300049:A:1: Looter 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300049:A:2 (front): Pillaging Swordsman gets +X Attack, where X is the highest printed cost among cards in its loot pile.
+  300049:constant:1: Constant
+    - this card: stat attack the highest printed cost among the cards (a card with an X cost counts 0) in the loot pile of this card, while this card is in play
+
+300049:A:3 (shadow): Shadow: Add the top 2 cards of your deck to the attacking enemy's loot pile.
+  300049:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the top 2 card(s) of the acting player's deck (the defending player's, in a Shadow line) go into the loot pile of the attacking enemy, faceup, in no player's control, still owned by the seat it came from
+
+## 300050 Grasping Slaver
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300050:A:1: Looter 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300050:A:2 (front): Forced: After an ally is damaged or destroyed by Grasping Slaver's attack, add that ally to Grasping Slaver's loot pile.
+  300050:forced:1: Forced on the event damagedByAttack (heard about ally (any player controls))
+    only if the attacking enemy is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the card the event is about (in play, it leaves play first: its attachments are discarded and its leaving is heard; or from its owner's discard pile) goes into the loot pile of this card, faceup, in no player's control, still owned by the seat it came from
+  300050:forced:2: Forced on the event characterDestroyedByAttack (heard about ally (any player controls))
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the card the event is about (in play, it leaves play first: its attachments are discarded and its leaving is heard; or from its owner's discard pile) goes into the loot pile of this card, faceup, in no player's control, still owned by the seat it came from
+
+300050:A:3 (front): Forced: After Grasping Slaver attacks, deal X damage among characters you control. X is the number of ally cards in Grasping Slaver's loot pile.
+  300050:forced:3: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player assigns the number of cards (only the ally cards) in the loot pile of this card damage among the character (you control), one at a time
+
+## 300051 Vengeful Bowman
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300051:A:1 (front): Looter 2. Archery X.
+  (the keyword part is owned by the card's keywords; the records cover: Archery X.)
+  300051:constant:1: Constant (record also names 300051:A:2)
+    - this card: stat archeryBonus (archery added to the total at its stage: from a card in the staging area, at its stage; from a player's stat, at that player's stage until the modifier ends) the number of different player card types among the cards in the loot pile of this card, while this card is in play
+
+300051:A:2 (front): X is the number of different player card types in Vengeful Bowman's loot pile.
+  300051:constant:1: Constant (record also names 300051:A:1)
+    - this card: stat archeryBonus (archery added to the total at its stage: from a card in the staging area, at its stage; from a player's stat, at that player's stage until the modifier ends) the number of different player card types among the cards in the loot pile of this card, while this card is in play
+
+300051:A:3 (shadow): Shadow: If this attack deals damage, add the top card of your deck to attacking enemy's loot pile.
+  300051:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if the attack that left this effect for its end, or the damage the answered event placed, dealt at least 1 damage: the top 1 card(s) of the acting player's deck (the defending player's, in a Shadow line) goes into the loot pile of the attacking enemy, faceup, in no player's control, still owned by the seat it came from
+
+## 300052 Sneaky Thief
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300052:A:1: Looter 0. Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300052:A:2 (front): Forced: When Sneaky Thief would take any amount of damage, if it has any cards in its loot pile, discard each of those cards instead.
+  300052:forced:1: Forced on the event damageDealt (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a card in the loot pile of this card (a card there is faceup, in no player's control and not in play; its text is blank) to choose: cancel all of the damage just dealt
+    - each card in the loot pile of this card goes to the discard pile of its owner (the player whose deck it came from, not the player the holder is engaged with)
+
+300052:A:3 (shadow): Shadow: If this attack destroys a character, attacking enemy makes an additional attack.
+  300052:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 300053 Erelas Gates
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300053:A:1 (front): Travel: Each player must choose an enemy and add the top card of their deck to that enemy's loot pile.
+  300053:travel:1: Travel
+    - for each player, first player first:
+      - choose enemy (any player controls) or in the staging area
+      - the top 1 card(s) of the acting player's deck (the defending player's, in a Shadow line) goes into the loot pile of the picked card, faceup, in no player's control, still owned by the seat it came from
+
+300053:A:2 (shadow): Shadow: Raise your threat by 1 for each card in the attacking enemy's loot pile.
+  300053:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - raise threat by the number of cards in the loot pile of the attacking enemy (the acting player)
+
+## 300054 Crossroads
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300054:A:1 (front): Travel: Shuffle the encounter discard pile into the encounter deck and discard cards until an enemy is discarded. Put that enemy into play engaged with the first player.
+  300054:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck
+    - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - for each player, first player first:
+      - if all of: (the picked card is a enemy (any player controls) that is out of play now) and (the actor holds the first player token): the picked card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
+
+300054:A:2 (shadow): Shadow: Attacking enemy gets +X Attack, where X is the number of different spheres among cards in its loot pile.
+  300054:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack the number of different spheres among the cards (Neutral is a sphere) in the loot pile of the attacking enemy, until the end of the attack
+
+## 300055 Erelas Stables
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300055:A:1 (front): Travel: Return an enemy engaged with a player to the staging area.
+  300055:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no enemy matches the choose step (read by the angmar family)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) chosen by the first player
+    - return the picked card to the staging area
+
+300055:A:2 (shadow): Shadow: If attacking enemy is non-unique, return it to the staging area after this attack.
+  300055:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the attacking enemy is a non-unique enemy (any player controls): when the attack in progress ends:
+      - return the attacking enemy to the staging area
+
+## 300056 Chaos in the Hills
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300056:A:1 (front): When Revealed: Return the engaged enemy with the highest engagement cost to the staging area. If no enemy was returned to the staging area this way, Chaos in the Hills gains surge.
+  300056:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) with the highest current engagement cost of those (ties: the chooser decides), chosen by the first player
+    - then, if there is a enemy (any player controls) with the highest current engagement cost of those (ties: the chooser decides), chosen by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): return the picked card to the staging area
+    - then, if not (there is a enemy (any player controls) with the highest current engagement cost of those (ties: the chooser decides), chosen by the first player to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+300056:A:2 (shadow): Shadow: After this attack, attacking enemy engages the next player, then makes an immediate attack.
+  300056:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if another player is still in the game: the attacking enemy engages the next player
+      - then, if another player is still in the game (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy makes an immediate attack against the player it just engaged, dealt a new shadow card after its old ones are discarded
+
+## 300057 Looted Weapons
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300057:A:1 (front): While attached to an enemy, counts as a Condition attachment with the text: "Attached enemy gets +1 Threat and +1 Attack for each attachment in its loot pile."
+  300057:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  300057:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its host: stat threat the number of cards (only the attachment cards) in the loot pile of its host, while this card is in play
+    - its host: stat attack the number of cards (only the attachment cards) in the loot pile of its host, while this card is in play
+
+300057:A:2 (front): When Revealed: Attach to the enemy in play with the highest engagement cost. Then, each player adds an Item attachment they control to that enemy's loot pile, if able. If there are no enemies in play, Looted Weapons gains surge.
+  300057:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, with the highest current engagement cost of those (ties: the chooser decides), chosen by the first player
+    - then, if there is a enemy (any player controls) or in the staging area, with the highest current engagement cost of those (ties: the chooser decides), chosen by the first player to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (any number of copies may be attached to one card)
+    - for each player, first player first:
+      - if there is a enemy (any player controls) or in the staging area, with the highest current engagement cost of those (ties: the chooser decides), chosen by the first player to choose: choose Item attachment (you control)
+      - then, if there is a Item attachment (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card (from play, a hand, a discard pile or another loot pile) goes into the loot pile of its host, faceup, in no player's control, still owned by the seat it came from
+    - then, if not (there is a enemy (any player controls) or in the staging area, with the highest current engagement cost of those (ties: the chooser decides), chosen by the first player to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+## 300058 Stockpile Barricade
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300058:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300058:A:2 (front): Each enemy gets +1 Defense for each attachment in its loot pile.
+  300058:constant:1: Constant
+    - each enemy (any player controls) or in the staging area: stat defense 1 for each card of card type attachment, in the loot pile of any enemy or objective (a card there is faceup, in no player's control and not in play; its text is blank) attached to the holder, while this card is in play
+
+300058:A:3 (front): Forced: After resolving the looter keyword on an enemy, if there are no attachments in that enemy's loot pile, it makes an immediate attack against the engaged player.
+  300058:forced:1: Forced on the event lootResolved (heard about enemy (any player controls))
+    only if not (there is a card of card type attachment, in the loot pile of the card the event is about (a card there is faceup, in no player's control and not in play; its text is blank) to choose)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the enemy the event is about, engaged with a player, attacks that player now, dealt a new shadow card after its old ones are discarded
+
+## 300086 Drive Them Away
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+300086:A:1 (front): Setup: Set Brigand Ringleader aside, out of play. Add Plundered Goods to the staging area. Each player searches the encounter deck for a different enemy and adds it to the staging area. Shuffle the encounter deck.
+  300086:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player finds one enemy in the encounter deck or its discard pile and adds it to the staging area (it is not revealed); its title must differ from every card an earlier search of this effect found
+    - shuffle the encounter deck
+
+300086:B:1 (back): Forced: After an enemy is destroyed, place 1 resource token here.
+  300086:forced:1: Forced after an enemy is destroyed (heard about enemy (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - place 1 resource tokens on this card
+
+300086:B:2 (back): Encounter Action: Remove 5 progress from this stage to choose a card in a loot pile and discard it. (Limit once per round per player.)
+  300086:action:1: Action (limit once per round for each player; any player may use it)
+    only if all of: (it is the Encounter phase) and (the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 5 progress) and (there is a card in the loot pile of any enemy or objective (a card there is faceup, in no player's control and not in play; its text is blank) to choose)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - remove 5 progress from the main quest (all of it when it holds less)
+    - choose card in the loot pile of any enemy or objective (a card there is faceup, in no player's control and not in play; its text is blank)
+    - the picked loot pile card goes to the discard pile of its owner (the player whose deck it came from, not the player the holder is engaged with)
+
+300086:B:3 (back): The players cannot advance unless there are X resource tokens on this stage, where X is equal to 1, plus 2 Per Player (2 per player).
+  300086:constant:1: Constant
+    only if not (the card with code 300086 in play holds at least 2 resource token(s) for each player, plus 1)
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+  300086:constant:2: Constant
+    - this card: stat advancesWhenFreed (a stage with no progress and no quest points advances at once when nothing holds it back, with no progress needed) 1, while this card is in play
+
+## 300087 Ambush!
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+300087:A:1 (front): When Revealed: End the current phase. Add Brigand Ringleader to the staging area. Each player not engaged with an enemy searches the encounter deck and discard pile for an enemy to put into play and engages it. Shuffle the encounter deck.
+  300087:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the phase in progress ends once this effect has finished (what is left of it is skipped: in the quest phase the characters stay exhausted and uncommitted and the quest is not resolved; in the combat phase no attack is made); its end-of-phase Forced effects resolve as it ends
+    - the set-aside card with code 300047 joins the staging area (not revealed)
+    - for each player, first player first:
+      - if not (there is a enemy (you control) to choose): the acting player finds one enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+    - shuffle the encounter deck
+
+300087:B:1 (back): Forced: After an enemy enters play, it makes engagement checks.
+  300087:forced:1: Forced after an encounter card is added to the staging area (heard about enemy (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the enemy the event is about, if it is in the staging area, makes engagement checks: each player in turn from the first, the first whose threat reaches its engagement cost engages it (a table that bars engagement checks bars this one)
+
+300087:B:2 (back): Planning Action: Remove 5 progress from this stage to choose a card in a loot pile. The owner of that card may either discard it or play it for no cost. Limit four times per round for the group.
+  300087:action:1: Action (limit four times per round (any player's use counts); any player may use it)
+    only if all of: (it is the Planning phase) and (the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 5 progress) and (there is a card in the loot pile of any enemy or objective (a card there is faceup, in no player's control and not in play; its text is blank) to choose)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - remove 5 progress from the main quest (all of it when it holds less)
+    - choose card in the loot pile of any enemy or objective (a card there is faceup, in no player's control and not in play; its text is blank)
+    - the picked loot pile card goes to its owner's discard pile, and its owner chooses: leave it there, or play it from there for no cost (a card with no legal play stays discarded; a card played has its printed text again)
+
+300087:B:3 (back): When Brigand Ringleader is defeated, the players win the game.
+  300087:triggered:1: Triggered (mandatory, not printed as Forced) after an enemy is destroyed (heard about enemy (any player controls) named "Brigand Ringleader")
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players win the game
+
+(rendered pieces: 253 by template, 0 as JSON)

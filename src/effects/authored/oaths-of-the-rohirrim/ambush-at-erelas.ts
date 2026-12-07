@@ -121,8 +121,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     lines: ["300047:A:2"],
     timing: "forced",
     trigger: "endOfRound",
-    condition: { kind: "sourceIn", zone: "engaged" },
-    instructions: [{ verb: "AddToLootPile", from: "deckTop" }, { verb: "Heal", target: "self", amount: { loot: { of: "self", measure: "distinctCosts" } } }],
+    instructions: [{ verb: "ForEachPlayer", order: "firstFirst", seats: "engaged", instructions: [{ verb: "AddToLootPile", from: "deckTop" }, { verb: "Heal", target: "self", amount: { loot: { of: "self", measure: "distinctCosts" } } }] }],
   },
 
   // 300048 Plundered Goods. A:1: +1 total Threat in the staging area for each card in its pile. A:2: when an enemy leaves play the first player adds one card of its pile to this pile, and one to the hand of its owner; the rest is discarded.
@@ -288,7 +287,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
   { id: "300086:constant:2", cardCode: STAGE_1, lines: ["300086:B:3"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "advancesWhenFreed", amount: 1, until: "whileSourceInPlay", target: "self" }] },
 
   // 300087 Ambush at Erelas, stage 2. When Revealed: the phase ends, the Ringleader enters the staging area, each player not engaged with an enemy searches the encounter deck and discard pile for an enemy and engages it (Looter resolves),
-  // and the deck is shuffled. B:1: an enemy that enters the staging area makes engagement checks at once. B:2: the stage's Planning Action, four times a round, lets the owner of a pile card discard it or play it for no cost. B:3: the Ringleader's defeat wins the game.
+  // and the deck is shuffled. B:1: an enemy that enters the staging area makes engagement checks at once (side B's text is not in force while side A's When Revealed resolves, so the Ringleader and the enemies it puts into play make none). B:2: the stage's Planning Action, four times a round, lets the owner of a pile card discard it or play it for no cost. B:3: the Ringleader's defeat wins the game.
   {
     id: "300087:whenRevealed:1",
     cardCode: "300087",
@@ -301,7 +300,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
       { verb: "ShuffleEncounterDeck" },
     ],
   },
-  { id: "300087:forced:1", cardCode: "300087", lines: ["300087:B:1"], timing: "forced", trigger: "addedToStaging", subject: SUBJECT_ENEMY, instructions: [{ verb: "CheckSubjectEngagement" }] },
+  { id: "300087:forced:1", cardCode: "300087", lines: ["300087:B:1"], timing: "forced", trigger: "addedToStaging", subject: SUBJECT_ENEMY, condition: { kind: "not", condition: { kind: "revealing" } }, instructions: [{ verb: "CheckSubjectEngagement" }] },
   {
     id: "300087:action:1",
     cardCode: "300087",
