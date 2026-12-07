@@ -33,7 +33,7 @@ import { useKeepAwake } from "../../play/chrome/use-keep-awake";
 import { UpdateTableMenu, type TableMenuRow } from "./update-menu";
 import type { GameStateSource } from "./copy-state";
 import type { MenuItemId } from "../../play/chrome/table-menu-items";
-import { previewCards, readCode } from "../../play/cards/table-preview";
+import { earlierStageSides, previewCards, readCode } from "../../play/cards/table-preview";
 import { nameOfCard, pictureKey } from "../../play/canvas/picture-key";
 import { advanceButton, advanceFace, advanceSides, advanceWords, revealLines } from "../../play/readouts/quest-advance";
 import { QuestAdvanceView } from "../../play/readouts/quest-advance-view";
@@ -138,7 +138,9 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
   // The card shown large, and cards listed with it that are not on the table (the Look window's).
   const [preview, setPreview] = useState<{ id: string; extra: readonly string[] } | null>(null);
   // The scenario's setup card shown large from the menu (user request, 2026-11-01): a preview of its own, since the card need not be on the table.
-  const [setupShown, setSetupShown] = useState(false);
+  // The cards listed in the preview from the menu's Setup card or the quest advance screen's Earlier stages, or null.
+  const [listed, setListed] = useState<"setup" | "earlier" | null>(null);
+  const setupShown = listed != null;
 
   // The pictures of the hand, the table and the screen about to open, and of a card picked up (use-table-pictures.ts).
   useTablePictures(store, session, game, peek.shown);
@@ -190,7 +192,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
           return;
         case "setup":
           setPreview(null);
-          setSetupShown(true);
+          setListed("setup");
           return;
         case "resign":
           // Asked first: a resigned scenario is lost and its outcome opens.
@@ -230,7 +232,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
     close: {
       menu: () => setMenuOpen(false),
       more: closeMore,
-      preview: () => (previewClose.current ?? (() => (setupShown ? setSetupShown(false) : setPreview(null))))(),
+      preview: () => (previewClose.current ?? (() => (setupShown ? setListed(null) : setPreview(null))))(),
       reading: () => setReading(null),
       overlay: choice.closeOverlay,
       panel: choice.fold,
@@ -296,7 +298,8 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
   // The setup card: the scenario's campaign card on its Setup side (rr.campaign-cards), then the Nightmare setup card on Nightmare.
   // The menu's rows a game has nothing behind: no booklet (a cycle's scenario), no setup card (no campaign card, no Nightmare deck).
   const menuWithout: readonly MenuItemId[] = [...(nav.booklet ? [] : (["booklet"] as const)), ...(session.world.scenario.campaignCard !== undefined || setupCodes(game).length > 0 ? [] : (["setup"] as const))];
-  const setupCards = setupShown ? [...(session.world.scenario.campaignCard === undefined ? [] : [session.world.scenario.campaignCard]), ...setupCodes(game)].map((code) => ({ code, ...describe(code) })) : [];
+  const earlier = advance.shown ? earlierStageSides(game, ctx, advance.shown.stageId, describe, sideText) : [];
+  const setupCards = listed === "earlier" ? earlier : listed === "setup" ? [...(session.world.scenario.campaignCard === undefined ? [] : [session.world.scenario.campaignCard]), ...setupCodes(game)].map((code) => ({ code, ...describe(code) })) : [];
 
   // The stack locks the table to landscape, but iPadOS can still give the app a portrait window (a resizable window, Split
   // View). The table is not laid out for one, so it asks to be turned.
@@ -456,6 +459,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
             return code ? { code, ...describe(code) } : null;
           }}
           onProgress={advance.close}
+          onEarlier={earlier.length > 0 ? () => setListed("earlier") : null}
         />
       ) : null}
       {/* After the quest advance screen, so a card read from its options stands over it. */}
@@ -474,10 +478,10 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
       ) : null}
       {setupCards[0] ? (
         <CardPreview
-          key="setup-card"
+          key={listed ?? "setup"}
           card={setupCards[0]}
           related={setupCards.slice(1)}
-          onClose={() => setSetupShown(false)}
+          onClose={() => setListed(null)}
           ownsBack={false}
           closeRef={previewClose}
           onDetails={(code) => router.push({ pathname: "/card/[code]", params: { code } })}
