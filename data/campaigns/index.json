@@ -171,7 +171,7 @@
       "publisher": "alep"
     },
     "scenarioCount": 3,
-    "playable": false,
+    "playable": true,
     "kind": "cycle",
     "box": null,
     "group": "cycle",
