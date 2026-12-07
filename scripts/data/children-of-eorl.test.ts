@@ -34,6 +34,17 @@ describe("Children of Eorl cards", () => {
     }
   });
 
+  it("carry the keywords of the rules sheet: Devoted on four player cards, Vast on the four Rohan locations, Looter X on the five enemies (alep.devoted, alep.vast, alep.looter-x)", () => {
+    const named = (key: "devoted" | "vast" | "looter") => coe.filter((card) => card.keywords?.[key] !== undefined).map((card) => `${card.name}${key === "looter" ? ` ${card.keywords?.looter}` : ""}`).sort();
+    expect(named("devoted")).toEqual(["Deeping Bowman", "Deeping Defender", "Rammas Lookout", "Rammas Sentry"]);
+    expect(named("vast")).toEqual(["Endless Grasslands", "Humpbacked Downs", "Wild Country", "Windworn Villages"]);
+    // Looter 0 is a keyword: the card keeps its 0.
+    expect(named("looter")).toEqual(["Brigand Ringleader 3", "Grasping Slaver 2", "Pillaging Swordsman 1", "Sneaky Thief 0", "Vengeful Bowman 2"]);
+    // Only a card of this box prints one of them.
+    const box = new Set(coe.map((card) => card.code));
+    expect(cards.filter((card) => !box.has(card.code) && (card.keywords?.devoted || card.keywords?.vast || card.keywords?.looter !== undefined)).map((card) => card.code)).toEqual([]);
+  });
+
   it("leave every official card without an origin", () => {
     const coeCodes = new Set(coe.map((card) => card.code));
     expect(cards.filter((card) => !coeCodes.has(card.code) && card.origin !== undefined).map((card) => card.code)).toEqual([]);

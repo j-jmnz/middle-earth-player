@@ -26,6 +26,9 @@ export const FLAGS: Readonly<Record<string, keyof PrintedKeywords>> = {
   dire: "dire",
   // PASS (dwd.locate-test): a card that prints it passes a locate test it is discarded for (src/rules/families/long-dark/).
   pass: "pass",
+  // A Long-extended Party's Oaths of the Rohirrim (docs/scenarios/oaths-of-the-rohirrim.md, Vocabulary): Devoted on a player card (alep.devoted), Vast on a location (alep.vast).
+  devoted: "devoted",
+  vast: "vast",
 };
 
 export const NUMBERED: Readonly<Record<string, keyof PrintedKeywords>> = {
@@ -38,6 +41,8 @@ export const NUMBERED: Readonly<Record<string, keyof PrintedKeywords>> = {
   aflame: "aflame",
   regenerate: "regenerate",
   burn: "burn",
+  // Looter X on an enemy (alep.looter-x); Looter 0 is a keyword, so the numbered reading keeps a 0.
+  looter: "looter",
 };
 
 // Hall of Beorn lists one keyword per entry, with the trailing period: "Hide 2.", "Surge.".

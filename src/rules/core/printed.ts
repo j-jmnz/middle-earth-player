@@ -71,6 +71,8 @@ export type Keywords = {
   // The Siege value the card prints (docs/scenarios/standalone-scenarios/attack-on-dol-guldur.md, Attack on Dol Guldur, reading 2), null when it prints none.
   siegeValue: number | null;
   pillage: number | null;
+  // Devoted (alep.devoted), Vast (alep.vast) and Looter X (alep.looter-x; 0 is a keyword, so null means none): the keywords of A Long-extended Party's Oaths of the Rohirrim (families/eorl/).
+  devoted: boolean; vast: boolean; looter: number | null;
   // Burn X (The Battle of Lake-town): the burn damage a location adds to the pool "resolve all burn damage" deals, null when the card prints none.
   burn: number | null;
   // Grapple (dcce.grapple): the location in the staging area the enemy attaches to, facedown, when it is revealed; null when the card prints none.
@@ -164,6 +166,7 @@ const EMPTY_KEYWORDS: Keywords = {
   burn: null,
   siegeValue: null,
   pillage: null,
+  devoted: false, vast: false, looter: null,
   grapple: null,
   phantom: false,
   spectral: false,
@@ -478,6 +481,9 @@ export function printedFromCard(card: PrintedSource): PrintedCard {
       burn: keywords.burn ?? null,
       siegeValue: keywords.siegeValue ?? null,
       pillage: keywords.pillage ?? null,
+      devoted: keywords.devoted === true,
+      vast: keywords.vast === true,
+      looter: keywords.looter ?? null,
       grapple: keywords.grapple ?? null,
       phantom: keywords.phantom === true,
       spectral: keywords.spectral === true,

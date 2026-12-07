@@ -1,6 +1,6 @@
 // Rules: rr.keywords, rr.action, rr.response, rr.forced, rr.triggered-ability, rr.shadow-effects, rr.travel, rr.setup, rr.surge, rr.sentinel, rr.ranged, rr.restricted,
 // rr.immune, rr.permanent, rr.doomed-x, rr.guarded, mec109.archery, mec109.peril, mec109.indestructible, mec109.toughness, mec109.hide-x, mec113.dire, mec113.phantom,
-// ats.underworld, ats.prowl, dwd.ambush, dwd.regenerate, dwd.locate-test, dcce.sailing, dcce.boarding, dcce.uncharted, dcce.aflame, dcce.grapple, hon.battle, hon.siege, trg.secrecy, bts.valour (data/rules/entries.json).
+// ats.underworld, ats.prowl, dwd.ambush, dwd.regenerate, dwd.locate-test, dcce.sailing, dcce.boarding, dcce.uncharted, dcce.aflame, dcce.grapple, hon.battle, hon.siege, trg.secrecy, bts.valour, alep.devoted, alep.vast, alep.looter-x (data/rules/entries.json).
 //
 // Which rule span explains a keyword or a timing word in the table's card preview. Candidates are rule ids; the book of the open scenario's
 // own wording wins, then the Rules Reference, then Learn to Play (`pickRule`). Pure: the screen turns the id into text (screens/rules/glossary.ts).
@@ -8,7 +8,7 @@ import { ruleDoc } from "./ledger.ts";
 
 export type KeywordKey =
   | "surge" | "peril" | "indestructible" | "cannotLeave" | "permanent" | "sentinel" | "ranged" | "restricted" | "battle" | "siege" | "immune" | "sailing" | "uncharted"
-  | "phantom" | "dire" | "spectral" | "pass" | "ambush" | "hide" | "doomed" | "regenerate" | "archery" | "toughness" | "secrecy" | "boarding" | "aflame" | "grapple" | "burn" | "pillage" | "massive" | "underworld" | "prowl" | "villagers";
+  | "phantom" | "dire" | "spectral" | "pass" | "ambush" | "hide" | "doomed" | "regenerate" | "archery" | "toughness" | "secrecy" | "boarding" | "aflame" | "grapple" | "burn" | "pillage" | "massive" | "underworld" | "prowl" | "villagers" | "devoted" | "vast" | "looter";
 
 /** `word` is the keyword as printed, without its value; `rules` are the span ids that define it, most specific book first. `text`: a keyword no rules span defines (Burn X) says its definition itself, with the source it comes from. */
 export type RuleWord = { word: string; rules: readonly string[]; text?: { paragraphs: readonly string[]; source: string } };
@@ -90,6 +90,10 @@ export const KEYWORD_RULES: Readonly<Record<KeywordKey, RuleWord>> = {
   dire: { word: "Dire", rules: ["mec113.dire"] },
   pass: { word: "PASS", rules: ["dwd.locate-test"] },
   ambush: { word: "Ambush", rules: ["dwd.ambush"] },
+  // A Long-extended Party's rules sheet for the Children of Eorl box (docs/scenarios/oaths-of-the-rohirrim.md, Vocabulary).
+  devoted: { word: "Devoted", rules: ["alep.devoted"] },
+  vast: { word: "Vast", rules: ["alep.vast"] },
+  looter: { word: "Looter", rules: ["alep.looter-x"] },
 };
 
 export type TimingKey = "action" | "response" | "forced" | "whenRevealed" | "shadow" | "travel" | "setup" | "valour";

@@ -65,6 +65,12 @@ export const printedKeywordsSchema = z.strictObject({
   siegeValue: z.number().int().positive().optional(),
   // Pillage X on an enemy (docs/scenarios/standalone-scenarios/the-hunt-for-the-dreadnaught.md, The Hunt for the Dreadnaught, reading 21): after the enemy's attack on a player has resolved, that player discards the top X cards of their deck (src/rules/families/sea/pillage.ts). Not in any source's keyword list for the box: `overrides.cards` sets it from the scan.
   pillage: z.number().int().positive().optional(),
+  // A Long-extended Party's Oaths of the Rohirrim (docs/scenarios/oaths-of-the-rohirrim.md, Vocabulary; src/rules/families/eorl/). Devoted on a player card (alep.devoted): it needs no resource match while every hero it can share a Trait with does.
+  // Vast on a location (alep.vast): the Travel cost and the Response the rules sheet gives every vast location, written as records by the build (scripts/data/effects/keyword-records.ts).
+  // Looter X on an enemy (alep.looter-x): the Forced effect that fills its loot pile when it engages a player, written the same way. Looter 0 is a keyword (the number may be 0).
+  devoted: z.boolean().optional(),
+  vast: z.boolean().optional(),
+  looter: z.number().int().min(0).optional(),
   // Secrecy X: the card costs X less to play while its player's threat is 20 or less.
   secrecy: z.number().int().positive().optional(),
   // Leaving play ends the game (flag).
