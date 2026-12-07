@@ -6,7 +6,7 @@ Scenario piles that place cards with no record (staging: 09027 Weathered Hilltop
 09025:A:1 (front): Forced: After Cornered Orc engages a player, it makes an immediate attack.
   09025:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
-    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
 
 09025:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if the defending character is damaged).
   09025:shadow:1: Shadow
@@ -534,7 +534,7 @@ Scenario piles that place cards with no record (staging: 09027 Weathered Hilltop
   903814:forced:1: Forced on the event healed (heard about character (any player controls))
     only if this card is an enemy engaged with the acting player
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded (an enemy engaged in the combat phase keeps the shadow cards it holds for its normal attack; the new card is discarded after this attack)
+    - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded (an enemy engaged in the combat phase keeps the shadow cards it holds for its normal attack; the new card is discarded after this attack)
 
 903814:A:2 (shadow): Shadow: Attacking enemy gets +2 Defense until the end of the phase.
   903814:shadow:1: Shadow

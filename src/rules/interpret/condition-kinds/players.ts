@@ -27,7 +27,7 @@ export const playerHandlers = {
   lastHideFailed: (state) => lastHideFailed(state),
   handSize: (state, condition, scope) => (condition.actor === true ? [scope.actor] : livingSeats(state)).every((seat) => (state.seats[seat]?.hand.length ?? 0) <= condition.max),
   handHasCard: (state, _condition, scope) => (state.seats[scope.actor]?.hand ?? []).some((id) => id !== scope.sourceId),
-  firstPlayer: (state, _condition, scope) => scope.actor === firstPlayerFor(state, scope.actor),
+  firstPlayer: (state, condition, scope) => (scope.actor === firstPlayerFor(state, scope.actor)) === (condition.is ?? true),
   less: (state, condition, scope, ctx) => {
     const read = amountScope(scope);
     return resolveAmount(state, condition.left, read, ctx) < resolveAmount(state, condition.right, read, ctx);

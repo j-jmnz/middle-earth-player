@@ -140,7 +140,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // Another player is still in the game.
   z.strictObject({ kind: z.literal("otherPlayer") }),
   // The actor holds the first player token ("Each other player searches ...", 41003:A:1, is `not` this one; src/rules/interpret/conditions.ts).
-  z.strictObject({ kind: z.literal("firstPlayer") }),
+  // `is: false`: the actor does not hold it, as an atom an `all` can hold ("each other player chooses an enemy that is still set aside", 300093:A:1).
+  z.strictObject({ kind: z.literal("firstPlayer"), is: z.boolean().optional() }),
   // The card with this code, in play, holds at least `min` resource tokens ("If there are 6 or more resource tokens here", 41050:B:1): read at a
   // campaign card's Resolution (campaign family, src/rules/families/campaign/index.ts).
   // With `perPlayer`, `min` is for each player in the game ("X resource tokens on this stage. X is the number of players times 3", 142041:B:2); `plus` more on top ("1, plus 2 per player", 300086:B:3).
@@ -267,7 +268,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("firstLetterMatches") }),
   // How many cards match the filter, from the actor's side, is at least `min` and at most `max` ("while you control at least
   // 5 Dwarf characters", "if there is at least 1 Gondor hero in play", "while you have no cards in your hand").
-  z.strictObject({ kind: z.literal("count"), pick: pickSchema, min: z.number().int().min(0).optional(), max: z.number().int().min(0).optional() }),
+  // With `perPlayer`, `min` and `max` are for each player in the game ("fewer than 1 Per Player enemies in play" is `not` a count with `min: 1, perPlayer: true`, 300081:A:2).
+  z.strictObject({ kind: z.literal("count"), pick: pickSchema, min: z.number().int().min(0).optional(), max: z.number().int().min(0).optional(), perPlayer: z.literal(true).optional() }),
   // Every card of `of` also matches `match`, and there is at least one ("if each hero you control has a printed Leadership
   // resource icon"; heroesAll is the Hobbit case).
   z.strictObject({ kind: z.literal("allMatch"), of: pickSchema, match: pickSchema }),

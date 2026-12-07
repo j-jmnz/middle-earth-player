@@ -369,7 +369,7 @@ Scenario piles that place cards with no record (quest: 07062 Orders from Orthanc
   902904:forced:1: Forced on the event outOfPlayDiscarded
     only if this card is an enemy engaged with the acting player
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
 
 902904:A:2 (shadow): Shadow: Deal 1 damage to the defending character.
   902904:shadow:1: Shadow

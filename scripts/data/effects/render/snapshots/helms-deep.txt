@@ -423,7 +423,7 @@ Scenario piles that place cards with no record (setAside: 143038 Deeping Wall; q
         * option "progress" (only if there is a location (any player controls) that is the active location to choose):
           - place 2 progress on the active location
         * option "attack":
-          - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
+          - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
 
 906803:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack.
   906803:shadow:1: Shadow

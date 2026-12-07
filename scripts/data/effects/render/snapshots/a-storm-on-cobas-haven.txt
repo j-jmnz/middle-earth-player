@@ -577,7 +577,7 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; qu
         - choose Ship character (you control)
         - deal 3 damage to the last picked card, a Ship objective, as the encounter or campaign card whose effect it is (a ship is immune to player card effects, not to this)
       * option "attack":
-        - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
+        - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
 
 ## 905306 City Under Siege
 

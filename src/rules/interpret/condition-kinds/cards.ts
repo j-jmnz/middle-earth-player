@@ -5,7 +5,7 @@ import { engagedAs } from "../../core/engaged.ts";
 import { victoryPointsOf } from "../../core/printed-stat.ts";
 import { cardTypeOf, printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { inPlay } from "../../core/state.ts";
+import { inPlay, livingSeats } from "../../core/state.ts";
 import { areaOf } from "../../families/stormcaller/zone.ts";
 import { hostOf } from "../amounts.ts";
 import { conditionCard, type ConditionHandlers } from "../condition-scope.ts";
@@ -47,7 +47,8 @@ export const cardHandlers = {
     pickCandidates(state, condition.pick, scope.actor, condition.pick.sameTitleAs === "picked" ? (scope.picked ?? []) : [], scope.sourceId, ctx, undefined, undefined, false, { subject: scope.subject, other: scope.other }).length > 0,
   count: (state, condition, scope, ctx) => {
     const found = countMatching(state, condition.pick, scope.actor, scope.sourceId, ctx, undefined, condition.pick.sameTitleAs === "picked" ? scope.picked : undefined, scope.subject != null ? { subject: scope.subject } : undefined);
-    return (condition.min == null || found >= condition.min) && (condition.max == null || found <= condition.max);
+    const scale = condition.perPlayer === true ? livingSeats(state).length : 1;
+    return (condition.min == null || found >= condition.min * scale) && (condition.max == null || found <= condition.max * scale);
   },
   allMatch: (state, condition, scope, ctx) => {
     const of = pickCandidates(state, condition.of, scope.actor, [], scope.sourceId, ctx, undefined, undefined, true);

@@ -599,7 +599,7 @@ Scenario piles that place cards with no record (staging: 11041 Sahír's Ravager;
     only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record))
     who acts: the acting player is the defending player (the player the attack is against)
     - repeat resources of this card times:
-      - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
+      - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
 
 904803:A:2 (front): Forced: After the players travel to an Aflame location, place 1 resource on Corsair Pillager for each damage on that location.
   904803:forced:2: Forced after the players travel (heard about location (any player controls) that prints the Aflame keyword)

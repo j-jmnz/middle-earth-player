@@ -28,7 +28,7 @@ function takers(state: ScenarioState): string[] {
  * player (who chooses the hero, or the Pommel-pouncer when two take it). A game whose records hold no `claimsMounts` stops at the first check.
  */
 export function mountSweep(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  if (!gameReads(state, ctx, '"claimsMounts"')) return state;
+  if (!gameReads(state, ctx, '"claimsMounts"') || !flagged(state, "table", "claimsMounts")) return state;
   const noted = noteMountHolders(state, ctx);
   if (noted.stack.length > 0 || noted.lost || noted.failure || noted.stageCleared || noted.seats[noted.firstPlayer]?.eliminated) return noted;
   const mountId = mountObjectives(noted, ctx).find((id) => mountIsLoose(noted, id));

@@ -164,12 +164,13 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
   300044:forced:1: Forced on the event damagedByAttack (heard about character (any player controls))
     only if the attacking enemy is a enemy (any player controls) that is this card itself
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the acting player chooses one of:
-      * option "discard" (only if there is a attachment (any player controls) attached to the card the answered event is about, that is not an objective to choose):
-        - choose attachment (any player controls) attached to the card the answered event is about, that is not an objective
-        - discard the picked card
-      * option "raiseThreat":
-        - raise threat by 1 (the acting player)
+    - for the player this enemy is engaged with:
+      - the acting player chooses one of:
+        * option "discard" (only if there is a attachment (any player controls) attached to the card the answered event is about, that is not an objective to choose):
+          - choose attachment (any player controls) attached to the card the answered event is about, that is not an objective
+          - discard the picked card
+        * option "raiseThreat":
+          - raise threat by 1 (the acting player)
 
 300044:A:2 (shadow): Shadow: Either discard an attachment you control or raise your threat by 3.
   300044:shadow:1: Shadow
@@ -209,7 +210,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
   300046:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
-      - if the number of enemy (you control) is at most 0: the acting player finds one enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+      - if the number of enemy (any player controls) engaged with you is at most 0: the acting player finds one enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
     - shuffle the encounter deck
 
 300046:A:2 (front): Each shadow card with no shadow effect gains: "Shadow: Raise your threat by 1."
@@ -238,6 +239,8 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
 
 300072:A:1 (front): Guarded (enemy). Restricted.
   (the keyword Restricted. at the end of the line is owned by the card's keywords)
+  300072:constant:3: Constant
+    - this card counts as an attachment while it is attached
   300072:whenRevealed:1: When revealed
     - the Guarded keyword: this objective in the staging area is guarded by the first encounter enemy discarded from the deck, added to the staging area
 
@@ -247,11 +250,12 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
 
 300072:A:3 (front): Attached hero gets +1 Attack.
   300072:constant:1: Constant
+    only if its host is a hero (any player controls)
     - its host: stat attack 1, while this card is in play
 
 300072:A:4 (front): Combat Action: Exhaust Flinthoof to deal 1 damage to an enemy in play.
   300072:action:1: Action (cost: exhaust this card)
-    only if all of: (it is the Combat phase) and (the players control this objective: a freed objective in the staging area, or one a player claimed and attached to a hero)
+    only if all of: (it is the Combat phase) and (the players control this objective: a freed objective in the staging area, or one a player claimed and attached to a hero) and (there is a enemy (any player controls) or in the staging area to choose)
     who acts: any player may trigger it; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose enemy (any player controls) or in the staging area
@@ -262,6 +266,8 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
 
 300073:A:1 (front): Guarded (location). Restricted.
   (the keyword Restricted. at the end of the line is owned by the card's keywords)
+  300073:constant:3: Constant
+    - this card counts as an attachment while it is attached
   300073:whenRevealed:1: When revealed
     - the Guarded keyword: this objective in the staging area is guarded by the first encounter location discarded from the deck, added to the staging area
 
@@ -273,6 +279,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
 
 300073:A:3 (front): Attached hero gets +1 Willpower.
   300073:constant:1: Constant
+    only if its host is a hero (any player controls)
     - its host: stat willpower 1, while this card is in play
 
 300073:A:4 (front): Quest Action: Exhaust Brightmane to look at the top card of the encounter deck. If it is a location, you may discard it.
@@ -291,6 +298,8 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
 
 300074:A:1 (front): Guarded (enemy). Restricted.
   (the keyword Restricted. at the end of the line is owned by the card's keywords)
+  300074:constant:3: Constant
+    - this card counts as an attachment while it is attached
   300074:whenRevealed:1: When revealed
     - the Guarded keyword: this objective in the staging area is guarded by the first encounter enemy discarded from the deck, added to the staging area
 
@@ -301,7 +310,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
 
 300074:A:3 (front): Combat Action: Exhaust Felaróf to discard a facedown shadow card from play.
   300074:action:1: Action (cost: exhaust this card)
-    only if all of: (it is the Combat phase) and (the players control this objective: a freed objective in the staging area, or one a player claimed and attached to a hero)
+    only if all of: (it is the Combat phase) and (the players control this objective: a freed objective in the staging area, or one a player claimed and attached to a hero) and (there is a enemy (any player controls) or in the staging area, holding a facedown shadow card to choose)
     who acts: any player may trigger it; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose enemy (any player controls) or in the staging area, holding a facedown shadow card
@@ -320,7 +329,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
   300075:forced:1: Forced when a phase begins
     only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (the number of enemy (any player controls) or in the staging area, that is attached to an objective as its guard, that is this card itself is at most 0)
     who acts: the acting player is the first player (a phase has no player of its own)
-    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
+    - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
 
 ## 300076 Saddle-slasher
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -336,7 +345,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
       * option "attach" (only if there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose):
         - choose Mount objective (you control) that is claimed (attached to a character a player controls)
         - the attacking enemy becomes the guard of the picked card, attached to it in the staging area (an engaged guard stays engaged) (an objective a character holds is detached first, into the staging area faceup and unclaimed)
-      * option "discard" (only if there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose):
+      * option "discard" (only if all of: (there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose) and (the attack has a defender)):
         - when the attack in progress ends:
           - discard the event's other card
 
@@ -412,7 +421,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
     only if the card the event is about had enough progress to be explored
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - if not (the number of enemy (any player controls) or in the staging area is at least 1): cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - if not (the number of enemy (any player controls) or in the staging area is at least 1 [also {"perPlayer":true}]): cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
     - then, if the picked card is a enemy (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
 
 ## 300082 Horse Lord’s Lodge
@@ -427,7 +436,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
     only if the card the event is about had enough progress to be explored
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - if not (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at least 1): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - if not (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at least 1 [also {"perPlayer":true}]): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
     - then, if the picked card is a location (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
 
 ## 300083 Thirst for Horse Blood
@@ -441,8 +450,8 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
       - the acting player chooses one of:
         * option "reveal" (only if there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose):
           - the acting player reveals an encounter card
-        * option "attach" (only if all of: (there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose) and (there is a enemy (any player controls) or in the staging area, with the highest current engagement cost of those (ties: the chooser decides), that is not guarding an objective to choose)):
-          - choose enemy (any player controls) or in the staging area, with the highest current engagement cost of those (ties: the chooser decides), that is not guarding an objective
+        * option "attach" (only if all of: (there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose) and (there is a enemy (any player controls) or in the staging area, with the highest current engagement cost of those (ties: the chooser decides), with no attachment of any kind to choose)):
+          - choose enemy (any player controls) or in the staging area, with the highest current engagement cost of those (ties: the chooser decides), with no attachment of any kind
           - choose Mount objective (you control) that is claimed (attached to a character a player controls)
           - the card picked before becomes the guard of the picked card, attached to it in the staging area (an engaged guard stays engaged) (an objective a character holds is detached first, into the staging area faceup and unclaimed)
 
@@ -455,8 +464,8 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
     - for each player, first player first:
       - if the number of attachment (you control) is at least 3: choose attachment (you control) that is not an objective
       - then, if the number of attachment (you control) is at least 3 (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card (a card discarded out of play counts for the effect's noneDiscarded condition: the part after "then" resolves only if the discard did)
-      - then, if the number of attachment (you control) is at least 6 (checked when this step runs, after the steps above; not tied to whether they did anything): choose attachment (you control) that is not an objective
-      - then, if the number of attachment (you control) is at least 6 (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card (a card discarded out of play counts for the effect's noneDiscarded condition: the part after "then" resolves only if the discard did)
+      - then, if the number of attachment (you control) is at least 5 (checked when this step runs, after the steps above; not tied to whether they did anything): choose attachment (you control) that is not an objective
+      - then, if the number of attachment (you control) is at least 5 (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card (a card discarded out of play counts for the effect's noneDiscarded condition: the part after "then" resolves only if the discard did)
     - then, if the running effect has discarded no card (with DiscardEach) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
 300084:A:2 (shadow): Shadow: Discard 1 random card from your hand.
@@ -530,12 +539,12 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
         * option "300044" (only if a copy of the card with code 300044 is set aside, out of play):
           - one set-aside copy of the card with code 300044 is put into play engaged with the acting player (nothing with no copy set aside)
       - the acting player chooses one of:
-        * option "300042" (only if not (the actor holds the first player token)):
-          - if a copy of the card with code 300042 is set aside, out of play: one set-aside copy of the card with code 300042 is put into play engaged with the acting player (nothing with no copy set aside)
-        * option "300043" (only if not (the actor holds the first player token)):
-          - if a copy of the card with code 300043 is set aside, out of play: one set-aside copy of the card with code 300043 is put into play engaged with the acting player (nothing with no copy set aside)
-        * option "300044" (only if not (the actor holds the first player token)):
-          - if a copy of the card with code 300044 is set aside, out of play: one set-aside copy of the card with code 300044 is put into play engaged with the acting player (nothing with no copy set aside)
+        * option "300042" (only if all of: (the actor holds the first player token [also {"is":false}]) and (a copy of the card with code 300042 is set aside, out of play)):
+          - one set-aside copy of the card with code 300042 is put into play engaged with the acting player (nothing with no copy set aside)
+        * option "300043" (only if all of: (the actor holds the first player token [also {"is":false}]) and (a copy of the card with code 300043 is set aside, out of play)):
+          - one set-aside copy of the card with code 300043 is put into play engaged with the acting player (nothing with no copy set aside)
+        * option "300044" (only if all of: (the actor holds the first player token [also {"is":false}]) and (a copy of the card with code 300044 is set aside, out of play)):
+          - one set-aside copy of the card with code 300044 is put into play engaged with the acting player (nothing with no copy set aside)
 
 300093:B:1 (back): Skip the staging step. If the encounter deck is ever empty, shuffle the encounter discard pile into the encounter deck.
   300093:constant:1: Constant
@@ -556,4 +565,4 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
     only if there is no enemy in play (in the staging area or engaged)
     - the players win the game
 
-(rendered pieces: 445 by template, 1 as JSON)
+(rendered pieces: 457 by template, 6 as JSON)

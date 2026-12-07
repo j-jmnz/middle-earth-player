@@ -35,6 +35,7 @@ import { listens } from "../families/encounter/reveal.ts";
 import { scourEffects } from "../families/ring-maker/scour.ts";
 import { attachTo, inPlay, moveCard, turnedUp } from "../core/zones.ts";
 import { looterEngagedSilently } from "../families/eorl/looter.ts";
+import { notMounts } from "../families/eorl/mount-held.ts";
 
 function hasEnemyType(state: ScenarioState, id: string, ctx: ReduceContext): boolean {
   const instance = state.cards[id];
@@ -118,7 +119,7 @@ function candidates(state: ScenarioState, item: QueueItem, sourceId: string | nu
     case "ShuffleIntoDeck":
       return searchable(state, instruction, ctx, ["encounterDiscard"]);
     case "DiscardRestricted":
-      return sourceId ? restrictedAttachments(state, sourceId, ctx) : [];
+      return sourceId ? notMounts(state, restrictedAttachments(state, sourceId, ctx), ctx) : [];
     case "ShuffleOutOfPlayIntoEncounterDeck":
       return outOfPlayChoices(state, instruction.code);
     case "ReadyHero":

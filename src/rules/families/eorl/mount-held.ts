@@ -2,7 +2,7 @@
 // The Mount objectives of The Horse Lord's Ire (docs/scenarios/oaths-of-the-rohirrim/the-horse-lords-ire.md, Mount objectives): who holds each one, and the loss of control `mountLost` announces. A Mount is held while it is claimed and attached to a hero; the
 // seat that holds it is kept on the card (`mountHeldBy`, seat + 1) so the settle sweep can tell who lost control when the Mount lies in the staging area again (its host left play, or an effect attached it to an enemy as a guarded objective). A claim is no loss.
 import type { ScenarioState } from "../../core/state.ts";
-import { heldAmount, inPlay } from "../../core/state.ts";
+import { flagged, heldAmount, inPlay } from "../../core/state.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { traitsOf } from "../misc/traits.ts";
@@ -49,4 +49,11 @@ export function noteMountHolders(state: ScenarioState, ctx: ReduceContext): Scen
 export function mountIsLoose(state: ScenarioState, id: string): boolean {
   const card = state.cards[id];
   return card != null && card.zone === "staging" && card.claimed !== true && freeOfEncounters(state, id);
+}
+
+/** The Restricted attachments a player may discard when one too many arrives: while Stolen Steeds is in play a Mount objective is never discarded (300071:A:1), so it is left out unless every choice is a Mount. */
+export function notMounts(state: ScenarioState, ids: string[], ctx: ReduceContext): string[] {
+  if (!flagged(state, "table", "claimsMounts")) return ids;
+  const others = ids.filter((id) => !isMountObjective(state, id, ctx));
+  return others.length > 0 ? others : ids;
 }
