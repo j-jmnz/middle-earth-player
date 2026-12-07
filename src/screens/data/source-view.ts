@@ -1,4 +1,4 @@
-import type { Source } from "./campaign-data";
+import type { Source } from "./fan-made";
 import { sessionSetting } from "./session-setting";
 
 // The Official / Fan-made control of each tab that has one (docs/brief.md, Fan-made content), kept while the app is open: a relaunch starts on Official.

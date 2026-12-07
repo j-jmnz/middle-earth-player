@@ -5,13 +5,13 @@ import { View } from "react-native";
 
 import { BodyText, HubHeader, IconButton, PillButton, Screen, TextButton } from "../../kit/chrome";
 import { editSavedDeck, startNewDeck } from "../../deck/draft";
-import { copyDeckName, deckCountLine, deckReadiness, fanMadeLine, deckShortLine, newDeckName, notAppliedLine } from "../../deck/status";
+import { copyDeckName, deckCountLine, deckNote, deckReadiness, deckShortLine, newDeckName } from "../../deck/status";
 import { deckExportText, exportFaces } from "../../deck/export-text";
 import { copyDeckText, sayOutcome } from "../../deck/send-text";
 import { deckFaces, deleteDeck, duplicateDeck, isStarterDeck, listDecks, notAppliedIn, resetStarterDeck, writeDeckOrder, type SavedDeck } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
-import { COVER_GAP, deckListFiltered, deckListLayout, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, useDeckListView, type DeckListFilter } from "../../deck/list";
+import { COVER_GAP, deckListFiltered, deckListHasFanMade, deckListLayout, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, useDeckListView, type DeckListFilter } from "../../deck/list";
 import { DeckListBar } from "../../deck/list-bar";
 import { moveChoices, moveItem } from "../../deck/order";
 import { DeckCell, LiftedRowProvider, ReorderItem, useDeckReorder } from "../../deck/reorder";
@@ -158,6 +158,7 @@ export default function Decks() {
   const spheres = useMemo(() => deckListSpheres(saved, faces), [saved, faces]);
   const threats = useMemo(() => deckListThreats(saved, faces), [saved, faces]);
   const traits = useMemo(() => deckListTraits(saved, faces), [saved, faces]);
+  const fanMade = useMemo(() => deckListHasFanMade(saved, faces), [saved, faces]);
   const shown = useMemo(() => filterDecks(saved, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [saved, filter, faces, readiness, inactive]);
   const rows = useMemo(() => listRows(shown, saved.length, seed), [shown, saved.length, seed]);
   // The decks can be dragged into a new order while the whole list shows; a filtered list is only part of it.
@@ -279,7 +280,7 @@ export default function Decks() {
       detail: deckCountLine(deck, faces),
       short: deckShortLine(deck, faces),
       status: readiness.get(deck.id) ?? { ready: false, text: "" },
-      note: [fanMadeLine(deck, faces), notAppliedLine(deck, inactive)].filter((part) => part != null).join(" · ") || null,
+      note: deckNote(deck, faces, inactive),
       onPress: () => openDeck(deck),
       // A long press drags the deck while the list can be reordered, and starts Manage when it cannot.
       onLongPress: draggable
@@ -330,7 +331,7 @@ export default function Decks() {
   }
 
   const filters =
-    saved.length > 0 ? <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={saved.length} /> : null;
+    saved.length > 0 ? <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={saved.length} fanMade={fanMade} /> : null;
 
   // The title with the list's own actions beside it: Import and Manage (glass capsules) and New deck (+, a round glass button), so the decks start high.
   const header = (

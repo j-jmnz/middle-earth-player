@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest";
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { temporaryCatalog } from "../../../test/harness/temp-catalog.ts";
+import { poolOf } from "../pool/cache.ts";
 
 import {
   buildDecklist,
@@ -286,5 +291,21 @@ describe("what an import trusts of RingsDB's answer", () => {
     expect(body.name).toHaveLength(200);
     const huge = Object.fromEntries(Array.from({ length: 501 }, (_, at) => [String(10000 + at), 1]));
     expect(readDecklistBody({ name: "Huge", heroes: {}, slots: huge })).toBeNull();
+  });
+});
+
+describe("an import that names a fan-made card", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  // The screen builds a deck from the official pool (`byCode`): a RingsDB list carries no fan-made card, so a code of one is dropped as unknown whatever sets are on in the Collection.
+  it("drops the code, since the import reads the official pool only", () => {
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+    const pool = poolOf(drizzle(new Database(temporaryCatalog(), { readonly: true })));
+    const fan = pool.fanMade.rows.find((row) => row.typeCode === "hero")?.code ?? "";
+    expect(fan).not.toBe("");
+    const body = readDecklistBody({ name: "Eorl", heroes: { [fan]: 1 }, slots: {} });
+    const built = buildDecklist(body!, pool.byCode);
+    expect(built.heroes).toEqual([]);
+    expect(built.droppedCodes).toEqual([fan]);
   });
 });

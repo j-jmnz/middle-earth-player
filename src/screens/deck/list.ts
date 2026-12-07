@@ -2,7 +2,8 @@ import { columnsFor, gutter, type SizeClass } from "../../ui/size-class";
 import { traitTokens } from "../../catalog/deck-save";
 import { sessionSetting } from "../data/session-setting.ts";
 import type { StatRange } from "../pool/stats";
-import { startingThreat } from "./status";
+import { fanMadeShown } from "../data/fan-made";
+import { fanMadeCopies, startingThreat } from "./status";
 
 // The deck list's filter and view. Filtering runs in memory on the decks the list already read. The chips hold the status and the
 // sphere; the Filter sheet (deck/filter-sheet.tsx) holds what describes a deck as a whole: its starting threat, a trait its heroes
@@ -52,10 +53,7 @@ export function filterDecks<T extends ListedDeck>(decks: readonly T[], filter: D
       const names = [deck.name, ...deck.heroes.map((code) => heroes.get(code)?.name ?? "")];
       if (!names.some((name) => name.toLowerCase().includes(query))) return false;
     }
-    if (filter.source !== "any") {
-      const fanMade = [...deck.heroes, ...(deck.cards ?? []).map((card) => card.code)].some((code) => heroes.get(code)?.origin != null);
-      if (fanMade !== (filter.source === "fan-made")) return false;
-    }
+    if (filter.source !== "any" && deckHoldsFanMade(deck, heroes) !== (filter.source === "fan-made")) return false;
     if (filter.status === "ready" && !ready(deck)) return false;
     if (filter.status === "unready" && ready(deck)) return false;
     if (filter.sphere && !deck.heroes.some((code) => heroes.get(code)?.sphereCode === filter.sphere)) return false;
@@ -107,6 +105,15 @@ export function deckListSpheres(decks: readonly ListedDeck[], heroes: HeroFacts)
   return [...present]
     .sort(([left], [right]) => rank(left) - rank(right) || left.localeCompare(right))
     .map(([code, name]) => ({ code, name }));
+}
+
+function deckHoldsFanMade(deck: ListedDeck, facts: HeroFacts): boolean {
+  return fanMadeCopies({ heroes: deck.heroes, cards: deck.cards ?? [] }, facts) > 0;
+}
+
+/** Whether the list offers the Official only and With fan-made chips: the app offers fan-made content (fanMadeShown) and a deck in the list holds a fan-made card. */
+export function deckListHasFanMade(decks: readonly ListedDeck[], facts: HeroFacts): boolean {
+  return fanMadeShown() && decks.some((deck) => deckHoldsFanMade(deck, facts));
 }
 
 export function deckListFiltered(filter: DeckListFilter): boolean {

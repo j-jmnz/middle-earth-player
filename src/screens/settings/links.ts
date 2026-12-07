@@ -10,7 +10,7 @@ export const PRIVACY_POLICY_URL = "https://github.com/j-jmnz/middle-earth-player
 export const SUPPORT_URL = "https://github.com/j-jmnz/middle-earth-player#support";
 
 // With no browser or no network a tap does nothing; both pages are online only.
-const open = (url: string) => () => {
+export const open = (url: string) => () => {
   Linking.openURL(url).catch(() => undefined);
 };
 

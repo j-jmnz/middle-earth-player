@@ -21,7 +21,8 @@ export type CollectionEntry = {
   cards: number;
 };
 
-export type CollectionRow = { kind: "heading"; title: string } | { kind: "set"; entry: CollectionEntry };
+// A note is a line under a heading (a publisher's "Made by fans" line).
+export type CollectionRow = { kind: "heading"; title: string } | { kind: "note"; text: string } | { kind: "set"; entry: CollectionEntry };
 
 /** How many deck-legal cards each set holds: a card counts in every set one of its printings is in. */
 export function setCardCounts(rows: readonly PrintedRow[], sets: readonly CollectionSet[]): ReadonlyMap<string, number> {
@@ -126,10 +127,16 @@ export type FanMadePackRow = { code: string; name: string; publisher: string };
 export type FanMadeCardRow = PrintedRow & { originVersion: string | null };
 
 /**
- * The fan-made side of the Collection list: each publisher's name as a heading, then a row for each of its sets (a pack) that holds a deck-legal card, with the version of the
- * release the cards were read from ("Version 2026-12-06 · 21 cards"). A set is one switch and starts off (the save keeps the ones on).
+ * The fan-made side of the Collection list: each publisher's name as a heading with the line that says its sets are not official (`notOfficial`), then a row for each of its sets (a
+ * pack) that holds a deck-legal card, with its box and the version of the release the cards were read from ("Player cards of Oaths of the Rohirrim · Version 2026-12-06 · 21 cards").
+ * A set is one switch and starts off (the save keeps the ones on). `boxOf` is the name of the box a publisher's sets are the player cards of, or null when that is not known.
  */
-export function fanMadeRows(packs: readonly FanMadePackRow[], rows: readonly FanMadeCardRow[], publisherName: (id: string) => string, setName: (packName: string) => string): CollectionRow[] {
+export function fanMadeRows(
+  packs: readonly FanMadePackRow[],
+  rows: readonly FanMadeCardRow[],
+  words: { publisherName: (id: string) => string; setName: (packName: string) => string; boxOf: (publisher: string) => string | null; notOfficial: string },
+): CollectionRow[] {
+  const { publisherName, setName, boxOf, notOfficial } = words;
   const perPack = packCardCounts(rows);
   const out: CollectionRow[] = [];
   for (const publisher of new Set(packs.map((pack) => pack.publisher))) {
@@ -137,10 +144,12 @@ export function fanMadeRows(packs: readonly FanMadePackRow[], rows: readonly Fan
       const cards = perPack.get(pack.code) ?? 0;
       if (pack.publisher !== publisher || cards === 0) return [];
       const version = rows.find((row) => printedIn(row).includes(pack.code))?.originVersion ?? null;
-      return [{ id: `fan-made-${pack.code}`, label: setName(pack.name), detail: version ? `Version ${version}` : null, packs: [{ code: pack.code, name: setName(pack.name), cards }], codes: [pack.code], cards }];
+      const box = boxOf(publisher);
+      const detail = [box ? `Player cards of ${box}` : null, version ? `Version ${version}` : null].filter((part) => part != null).join(" · ");
+      return [{ id: `fan-made-${pack.code}`, label: setName(pack.name), detail: detail === "" ? null : detail, packs: [{ code: pack.code, name: setName(pack.name), cards }], codes: [pack.code], cards }];
     });
     if (entries.length === 0) continue;
-    out.push({ kind: "heading", title: publisherName(publisher) });
+    out.push({ kind: "heading", title: publisherName(publisher) }, { kind: "note", text: notOfficial });
     for (const entry of entries) out.push({ kind: "set", entry });
   }
   return out;

@@ -4,6 +4,7 @@
 import { Asset } from "expo-asset";
 
 import { FILES_CACHE } from "../../../ui/web/offline-cache";
+import { NO_PUBLISHERS } from "../../data/fan-made";
 import { buildFiles, type Files } from "./files";
 import { campaignPictureCodes } from "./codes";
 import { campaignGroup, groupKind, groupName, keysOfCodes } from "./plan";
@@ -93,8 +94,6 @@ export function campaignKeys(campaignId: string): string[] {
   if (session.started) wholeCampaigns.keys.set(campaignId, keys);
   return keys;
 }
-
-const NO_PUBLISHERS: ReadonlySet<string> = new Set();
 
 /**
  * The fan-made publishers with a set on in the Collection: the page offers and downloads a publisher's pictures only while one is (`setFanMadeOn`, controller.ts, feeds it from the

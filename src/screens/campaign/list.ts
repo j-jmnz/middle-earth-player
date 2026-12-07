@@ -2,7 +2,7 @@ import { asc, isNotNull, isNull } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { campaigns } from "../../catalog/schema";
-import type { Source } from "../data/campaign-data";
+import type { Source } from "../data/fan-made";
 
 // The campaign list's catalog read, of one side of the Source control: the official campaigns, or the fan-made ones (those with an origin).
 // Its saves come from campaign-store (listSaves, listArchivedSaves).

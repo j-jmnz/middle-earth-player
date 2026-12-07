@@ -6,6 +6,7 @@ import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { deckPacks } from "../../catalog/collection";
+import { fanMadeShown } from "../data/fan-made";
 import { cards, packs } from "../../catalog/schema";
 import { notAppliedCodes } from "../../play/cards/not-applied";
 import { allyNote, MOTK_PACK, motkAllyCode } from "../groups/motk";
@@ -93,6 +94,16 @@ export type PoolData = {
 
 const pools = new WeakMap<object, PoolData>();
 
+function fanMadePacks<TRun>(catalog: Db<TRun>, held: ReadonlySet<string>): FanMadePool["packs"] {
+  return catalog
+    .select({ ...packColumns, publisher: packs.origin })
+    .from(packs)
+    .where(isNotNull(packs.origin))
+    .orderBy(packs.cyclePosition, packs.position)
+    .all()
+    .flatMap((pack) => (held.has(pack.code) && pack.publisher !== null ? [{ ...pack, publisher: pack.publisher }] : []));
+}
+
 export function readPool<TRun>(catalog: Db<TRun>): PoolData {
   const rows = sortPool(selectPool(catalog));
   const held = deckPacks(rows);
@@ -106,7 +117,8 @@ export function readPool<TRun>(catalog: Db<TRun>): PoolData {
       return [hero.code, allyNote(ally ? packNames.get(ally.packCode) : undefined)] as const;
     }),
   );
-  const fanRows = sortPool(selectFanMade(catalog));
+  // The phone and the desktop app read no fan-made row (fanMadeShown).
+  const fanRows = fanMadeShown() ? sortPool(selectFanMade(catalog)) : [];
   const fanHeld = deckPacks(fanRows);
   return {
     rows,
@@ -115,13 +127,7 @@ export function readPool<TRun>(catalog: Db<TRun>): PoolData {
     fanMade: {
       rows: fanRows,
       byCode: new Map(fanRows.map((row) => [row.code, row])),
-      packs: catalog
-        .select({ ...packColumns, publisher: packs.origin })
-        .from(packs)
-        .where(isNotNull(packs.origin))
-        .orderBy(packs.cyclePosition, packs.position)
-        .all()
-        .flatMap((pack) => (fanHeld.has(pack.code) && pack.publisher !== null ? [{ ...pack, publisher: pack.publisher }] : [])),
+      packs: fanRows.length === 0 ? [] : fanMadePacks(catalog, fanHeld),
     },
     packs: catalog
       .select(packColumns)
@@ -146,13 +152,9 @@ export function poolOf<TRun>(catalog: Db<TRun>): PoolData {
   return found;
 }
 
-/** The pool's card of a code, official or fan-made: what a deck lists. */
-export function poolEntry(pool: PoolData, code: string): PoolEntry | undefined {
-  return pool.everyByCode.get(code);
-}
-
 /** The publisher's id of each fan-made pack the catalog holds, by pack code: what the Collection reads to say which publishers have a set on. Empty for a catalog with no fan-made pack. */
 export function fanMadePackPublishers<TRun>(catalog: Db<TRun>): ReadonlyMap<string, string> {
+  if (!fanMadeShown()) return new Map();
   const rows = catalog.select({ code: packs.code, origin: packs.origin }).from(packs).where(isNotNull(packs.origin)).all();
   return new Map(rows.flatMap((row) => (row.origin === null ? [] : [[row.code, row.origin] as const])));
 }

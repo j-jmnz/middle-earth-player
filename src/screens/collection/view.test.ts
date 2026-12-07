@@ -30,7 +30,7 @@ function entries() {
 describe("Collection words", () => {
   it("puts each heading before its sets, and lists no set or pack without a deck-legal card", () => {
     const rows = collectionRows(sets, pool, names);
-    expect(rows.map((row) => (row.kind === "heading" ? row.title : row.entry.id))).toEqual(["Cycles", "angmar", "Core Set", "core", "Other", "pod"]);
+    expect(rows.map((row) => (row.kind === "heading" ? row.title : row.kind === "set" ? row.entry.id : row.text))).toEqual(["Cycles", "angmar", "Core Set", "core", "Other", "pod"]);
     expect(collectionRows([campaign, allies], pool, names)).toEqual([]);
   });
 
@@ -86,15 +86,23 @@ describe("The fan-made side", () => {
     { packCode: "CoE", packCodes: [], originVersion: "2026-12-06" },
   ];
 
-  it("lists a publisher's name, then each of its sets that holds a card, with the release version", () => {
-    const rows = fanMadeRows(packs, cards, () => "A Long-extended Party", (name) => name.replace("ALeP - ", ""));
-    expect(rows.map((row) => row.kind)).toEqual(["heading", "set"]);
+  const words = { publisherName: () => "A Long-extended Party", setName: (name: string) => name.replace("ALeP - ", ""), boxOf: () => "Oaths of the Rohirrim" as string | null, notOfficial: "Made by fans." };
+
+  it("lists a publisher's name and its not-official line, then each of its sets that holds a card, with its box and the release version", () => {
+    const rows = fanMadeRows(packs, cards, words);
+    expect(rows.map((row) => row.kind)).toEqual(["heading", "note", "set"]);
     expect(rows[0]).toMatchObject({ title: "A Long-extended Party" });
-    expect(rows[1]).toMatchObject({ entry: { id: "fan-made-CoE", label: "Children of Eorl", detail: "Version 2026-12-06", cards: 2 } });
+    expect(rows[1]).toMatchObject({ text: "Made by fans." });
+    expect(rows[2]).toMatchObject({ entry: { id: "fan-made-CoE", label: "Children of Eorl", detail: "Player cards of Oaths of the Rohirrim · Version 2026-12-06", cards: 2 } });
+  });
+
+  it("names no box for a publisher with none or several", () => {
+    const rows = fanMadeRows(packs, cards, { ...words, boxOf: () => null });
+    expect(rows[2]).toMatchObject({ entry: { detail: "Version 2026-12-06" } });
   });
 
   it("lists nothing when no set holds a card", () => {
-    expect(fanMadeRows(packs, [], () => "x", (name) => name)).toEqual([]);
+    expect(fanMadeRows(packs, [], words)).toEqual([]);
   });
 
   it("words the tally", () => {

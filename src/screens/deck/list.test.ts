@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { deckFilterCount, deckListFiltered, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, deckListLayout, getDeckListView, setDeckListView } from "./list.ts";
+import { deckFilterCount, deckListFiltered, deckListHasFanMade, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, deckListLayout, getDeckListView, setDeckListView } from "./list.ts";
 
 const heroes = new Map([
   ["sam", { name: "Sam Gamgee", sphereCode: "leadership", sphereName: "Leadership" }],
@@ -122,5 +122,14 @@ describe("the source filter", () => {
     expect(filterDecks(list, { ...emptyDeckListFilter, source: "official" }, facts, ready).map((deck) => deck.id)).toEqual(["o"]);
     expect(filterDecks(list, { ...emptyDeckListFilter, source: "fan-made" }, facts, ready).map((deck) => deck.id)).toEqual(["f", "m"]);
     expect(deckListFiltered({ ...emptyDeckListFilter, source: "fan-made" })).toBe(true);
+  });
+
+  it("offers the source chips only where the app offers fan-made content and a deck holds a fan-made card", () => {
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+    expect(deckListHasFanMade(list, facts)).toBe(true);
+    expect(deckListHasFanMade(list.filter((deck) => deck.id === "o"), facts)).toBe(false);
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "");
+    expect(deckListHasFanMade(list, facts)).toBe(false);
+    vi.unstubAllEnvs();
   });
 });

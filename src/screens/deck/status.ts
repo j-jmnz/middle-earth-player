@@ -2,6 +2,7 @@ import { deckReadyRefusal, encounterKeywordCodes } from "../../catalog/deck-read
 import { formatDeckRefusal, type DeckSaveCard, type DeckSaveRefusal } from "../../catalog/deck-save";
 import { lootCodes, lootRuleOf, lootWords, type LootRule } from "../../catalog/loot";
 import { EFFECTS } from "../../effects";
+import { fanMadeShown } from "../data/fan-made";
 
 // What the deck screens say about a deck: whether it is ready to play, its counts, and its cards grouped by type. A deck
 // saves at any stage (user decision, 2026-10-25); the deckbuilding rules decide whether it is ready, and the briefing does
@@ -186,31 +187,6 @@ export function deckSections<TCard extends { code: string; count: number; name: 
   return rows;
 }
 
-/**
- * The fan-made cards of the deck under one heading for each publisher (`title` its name, `type` "fan-made"), each group by name; nothing when the deck holds none. The deck's other
- * cards go to `deckSections`. `publisherOf` is a card's publisher, or null for an official card.
- */
-export function fanMadeSections<TCard extends { code: string; count: number; name: string }>(
-  cards: readonly TCard[],
-  publisherOf: (code: string) => string | null,
-  publisherName: (id: string) => string,
-): { official: TCard[]; rows: DeckSectionRow<TCard>[] } {
-  const official: TCard[] = [];
-  const byPublisher = new Map<string, TCard[]>();
-  for (const card of cards) {
-    const publisher = publisherOf(card.code);
-    if (publisher === null) official.push(card);
-    else byPublisher.set(publisher, [...(byPublisher.get(publisher) ?? []), card]);
-  }
-  const rows: DeckSectionRow<TCard>[] = [];
-  for (const [publisher, group] of byPublisher) {
-    const sorted = [...group].sort((left, right) => left.name.localeCompare(right.name) || left.code.localeCompare(right.code));
-    rows.push({ kind: "type", key: `type-fan-made-${publisher}`, type: "fan-made", title: publisherName(publisher), count: cardCopies(sorted) });
-    for (const card of sorted) rows.push({ kind: "card", key: card.code, card });
-  }
-  return { official, rows };
-}
-
 function unusedName(base: string, taken: Iterable<string>): string {
   const names = new Set([...taken].map((name) => name.trim().toLowerCase()));
   if (!names.has(base.toLowerCase())) return base;
@@ -255,14 +231,19 @@ export function notAppliedLine(deck: Pick<DeckContent, "heroes" | "cards">, inac
 }
 
 /** The copies of fan-made cards (heroes included) a deck holds, from the faces' origin. */
-export function fanMadeCopies(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>): number {
-  return deck.heroes.filter((code) => faces.get(code)?.origin != null).length + deck.cards.reduce((sum, card) => sum + (faces.get(card.code)?.origin != null ? card.count : 0), 0);
+export function fanMadeCopies(deck: Pick<DeckContent, "heroes"> & { cards: readonly { code: string; count?: number }[] }, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>): number {
+  return deck.heroes.filter((code) => faces.get(code)?.origin != null).length + deck.cards.reduce((sum, card) => sum + (faces.get(card.code)?.origin != null ? (card.count ?? 1) : 0), 0);
 }
 
 /** "3 fan-made cards", for a deck that holds some; null when it holds none. */
 export function fanMadeLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>): string | null {
   const copies = fanMadeCopies(deck, faces);
   return copies === 0 ? null : `${plural(copies, "fan-made card", "fan-made cards")}`;
+}
+
+/** The note under a deck in a list: its fan-made cards (where the app offers them, fanMadeShown) and its cards with text not applied, or null. */
+export function deckNote(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>, inactive: ReadonlySet<string>): string | null {
+  return [fanMadeShown() ? fanMadeLine(deck, faces) : null, notAppliedLine(deck, inactive)].filter((part) => part != null).join(" · ") || null;
 }
 
 /** The editor's cost curve: the copies at each printed cost from 0 to 4, then 5 and over, and the average of the numbered costs. */

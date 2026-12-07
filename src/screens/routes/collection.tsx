@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { View } from "react-native";
 
 import { setOwnership, unownedCodes } from "../../catalog/collection";
-import { fanMadeShown, publisherName, setName, NOT_OFFICIAL_LINE } from "../data/fan-made";
+import { publisherName, setName, NOT_OFFICIAL_LINE } from "../data/fan-made";
+import { boxNameOf } from "../data/campaign-data";
 import { collectionSource } from "../data/source-view";
 import { BodyText, NavBar, Screen, ScreenTitle, Section, SourceControl, TextButton } from "../kit/chrome";
 import { OwnedRow } from "../collection/owned-row";
@@ -15,6 +16,7 @@ import { useDatabases } from "../data/databases";
 import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
 import { poolOf } from "../pool/cache";
+import { fanMadeOffered } from "../pool/offered";
 import { sunkSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
@@ -38,7 +40,7 @@ export default function Collection() {
   const { catalog } = useDatabases();
   const { rows: pool, packs, fanMade } = poolOf(catalog);
   // The Official / Fan-made control, where the catalog holds a fan-made set and the app offers it (fanMadeShown). A fan-made set starts off; the save keeps the ones that are on.
-  const sourced = fanMadeShown() && fanMade.packs.length > 0;
+  const sourced = fanMadeOffered(poolOf(catalog));
   const picked = collectionSource.useValue();
   const fan = sourced && picked === "Fan-made";
   const fanOnList = useFanMadePacksOn();
@@ -46,7 +48,7 @@ export default function Collection() {
   const notOwned = useMemo(() => new Set(notOwnedList), [notOwnedList]);
   const ownedCards = pool.length - useMemo(() => unownedCodes(pool, collectionPacks(), notOwned), [pool, notOwned]).size;
   const officialRows = useMemo(() => collectionRows(collectionSets(), pool, new Map(packs.map((pack) => [pack.code, pack.name]))), [pool, packs]);
-  const fanRows = useMemo(() => fanMadeRows(fanMade.packs, fanMade.rows, publisherName, setName), [fanMade]);
+  const fanRows = useMemo(() => fanMadeRows(fanMade.packs, fanMade.rows, { publisherName, setName, boxOf: boxNameOf, notOfficial: NOT_OFFICIAL_LINE }), [fanMade]);
   const rows = fan ? fanRows : officialRows;
   const every = useMemo(() => rows.flatMap((row) => (row.kind === "set" ? row.entry.codes : [])), [rows]);
   // Fan-made packs count as "not owned" while off, so one row draws and switches as an official one does.
@@ -59,11 +61,26 @@ export default function Collection() {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const extra = useMemo(() => ({ notOwned: shownOff, open }), [shownOff, open]);
 
+  // A switch of the side shown: the official packs a player owns, or the fan-made sets they play.
+  function switchSets(codes: readonly string[], owned: boolean): void {
+    if (fan) collectionStore.getState().switchFanMade(codes, owned);
+    else collectionStore.getState().switchPacks(codes, owned);
+  }
+
   function renderRow({ item }: { item: CollectionRow }) {
     if (item.kind === "heading") {
       return (
         <View className="px-6 pb-1 pt-4" style={pad}>
           <Section title={item.title} />
+        </View>
+      );
+    }
+    if (item.kind === "note") {
+      return (
+        <View className="px-6 pb-1" style={pad}>
+          <BodyText testID="collection-not-official" tone="faint">
+            {item.text}
+          </BodyText>
         </View>
       );
     }
@@ -80,8 +97,8 @@ export default function Collection() {
           notOwned={shownOff}
           open={open.has(entry.id)}
           onToggle={() => setOpen((before) => toggled(before, entry.id))}
-          onSwitch={(owned) => (fan ? collectionStore.getState().switchFanMade(entry.codes, owned) : collectionStore.getState().switchPacks(entry.codes, owned))}
-          onSwitchPack={(code, owned) => (fan ? collectionStore.getState().switchFanMade([code], owned) : collectionStore.getState().switchPacks([code], owned))}
+          onSwitch={(owned) => switchSets(entry.codes, owned)}
+          onSwitchPack={(code, owned) => switchSets([code], owned)}
         />
       </View>
     );
@@ -100,14 +117,13 @@ export default function Collection() {
           <SourceControl value={fan ? "Fan-made" : "Official"} onChange={(next) => collectionSource.set(next)} testIDPrefix="collection-source" />
         </View>
       ) : null}
-      {fan ? <BodyText testID="collection-not-official" tone="faint" className="mt-2">{NOT_OFFICIAL_LINE}</BodyText> : null}
       <View className="mt-3 flex-row items-center justify-between">
         <Text testID="collection-tally" className="shrink text-label text-muted">
           {fan ? fanMadeTally(fanOnCount, fanMade.packs.length) : collectionTally(ownedCards, pool.length)}
         </Text>
         <View className="flex-row">
-          <TextButton testID="collection-all" label="All" tone="accent" small accessibilityLabel={fan ? "Turn on every fan-made set" : "Own everything"} onPress={() => (fan ? collectionStore.getState().switchFanMade(every, true) : collectionStore.getState().ownAll())} />
-          <TextButton testID="collection-none" label="None" tone="accent" small accessibilityLabel={fan ? "Turn off every fan-made set" : "Own nothing"} onPress={() => (fan ? collectionStore.getState().switchFanMade(every, false) : collectionStore.getState().ownNone(every))} />
+          <TextButton testID="collection-all" label="All" tone="accent" small accessibilityLabel={fan ? "Turn on every fan-made set" : "Own everything"} onPress={() => (fan ? switchSets(every, true) : collectionStore.getState().ownAll())} />
+          <TextButton testID="collection-none" label="None" tone="accent" small accessibilityLabel={fan ? "Turn off every fan-made set" : "Own nothing"} onPress={() => (fan ? switchSets(every, false) : collectionStore.getState().ownNone(every))} />
         </View>
       </View>
       {/* The share of the pool owned, drawn; the tally says it in words. */}
@@ -125,7 +141,7 @@ export default function Collection() {
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>
         <FlashList
           data={rows}
-          keyExtractor={(item) => (item.kind === "heading" ? `heading-${item.title}` : item.entry.id)}
+          keyExtractor={(item, index) => (item.kind === "heading" ? `heading-${item.title}` : item.kind === "note" ? `note-${index}` : item.entry.id)}
           getItemType={(item) => item.kind}
           renderItem={renderRow}
           ListHeaderComponent={head}

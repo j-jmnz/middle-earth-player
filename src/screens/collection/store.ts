@@ -8,6 +8,7 @@ import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 
 import { parseCollection, parseFanMadeOn, switchFanMade, switchPacks } from "../../catalog/collection";
+import { NO_PUBLISHERS } from "../data/fan-made";
 import { settings, type StoredJson } from "../data/user-schema";
 
 type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
@@ -29,8 +30,6 @@ type CollectionState = {
   ownAll: () => void;
   ownNone: (every: readonly string[]) => void;
 };
-
-const NO_PUBLISHERS: ReadonlySet<string> = new Set();
 
 // The publishers with a set on, as the previous Set when nothing changed, so a subscriber sees no change for a pack of another publisher.
 function publishersOf(fanMadeOn: readonly string[], publishers: ReadonlyMap<string, string>, before: ReadonlySet<string>): ReadonlySet<string> {

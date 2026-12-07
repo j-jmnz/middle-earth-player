@@ -13,6 +13,7 @@ import {
   MODE_TITLE,
   modeNote,
   namesWords,
+  needsSetOn,
   noDownloadLine,
   publisherNames,
   removeAllLine,
@@ -95,17 +96,26 @@ describe("Which pictures", () => {
     const names = publisherNames(["alep"]);
     expect(names).toEqual(["A Long-extended Party"]);
     expect(whichNote("official", names, 0)).toBe("Official campaigns, cycles and player cards. No fan-made pictures.");
-    expect(whichNote("both", names, 40 * MB)).toBe("Official pictures and A Long-extended Party's: 40 MB more.");
-    expect(whichNote("both", names, 0)).toBe("Official pictures and A Long-extended Party's.");
-    expect(whichNote("both", ["A", "B"], 0)).toBe("Official pictures and A's and B's.");
+    expect(whichNote("both", names, 40 * MB)).toBe("Official pictures and those of A Long-extended Party: 40 MB more.");
+    expect(whichNote("both", names, 0)).toBe("Official pictures and those of A Long-extended Party.");
+    expect(whichNote("both", ["A", "B"], 0)).toBe("Official pictures and those of A and B.");
     expect(whichNote("fan-made", names, 0)).toBe("Fan-made pictures. Of the official cards, only those a fan-made scenario or your deck uses.");
+  });
+
+  it("offers Open Collection only when no set of the row's publisher is on", () => {
+    const on = new Set(["alep"]);
+    expect(needsSetOn("alep", "both", new Set())).toBe(true);
+    expect(needsSetOn("alep", "fan-made", new Set())).toBe(true);
+    expect(needsSetOn("alep", "official", new Set())).toBe(false);
+    expect(needsSetOn("alep", "both", on)).toBe(false);
+    expect(needsSetOn(null, "both", new Set())).toBe(false);
   });
 
   it("says why a campaign row has no Download, and nothing while it has one", () => {
     const on = new Set(["alep"]);
     expect(noDownloadLine("alep", "official", on)).toBe("Not in Official. Change Which pictures to get these.");
     expect(noDownloadLine(null, "fan-made", on)).toBe("Only the cards a fan-made scenario or your deck uses.");
-    expect(noDownloadLine("alep", "both", new Set())).toBe("No fan-made set is on in the Collection");
+    expect(noDownloadLine("alep", "both", new Set())).toBe("No fan-made set is on. Turn one on in the Collection to download these.");
     expect(noDownloadLine("alep", "both", on)).toBeNull();
     expect(noDownloadLine("alep", "fan-made", on)).toBeNull();
     expect(noDownloadLine(null, "official", on)).toBeNull();

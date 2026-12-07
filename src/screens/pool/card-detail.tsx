@@ -30,7 +30,7 @@ import { useTableTokens } from "../../ui/use-table-tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { Text } from "../../ui/text";
 import { MOTK_NOTE, motkAllyCode } from "../groups/motk";
-import { RULINGS_LINE, publisherName, setLine } from "../data/fan-made";
+import { RULINGS_LINE, fanMadeShown, publisherName, setLine } from "../data/fan-made";
 
 export type CardRow = {
   code: string;
@@ -99,8 +99,10 @@ export function useCardRow(code: string | null): CardRow | undefined {
       .get();
     if (!found) return undefined;
     const { origin, originVersion, packCode, ...row } = found;
-    const pack = origin === null ? null : catalog.select({ name: packs.name }).from(packs).where(eq(packs.code, packCode)).get();
-    return { ...row, fanMade: origin === null ? null : { publisher: origin, set: pack?.name ?? packCode, version: originVersion } };
+    // A fan-made card is opened only where the app offers fan-made content (fanMadeShown): elsewhere its row reads as any other and no pack is looked up.
+    const fan = origin !== null && fanMadeShown();
+    const pack = !fan ? null : catalog.select({ name: packs.name }).from(packs).where(eq(packs.code, packCode)).get();
+    return { ...row, fanMade: !fan ? null : { publisher: origin, set: pack?.name ?? packCode, version: originVersion } };
   }, [catalog, code]);
 }
 

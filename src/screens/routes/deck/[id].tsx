@@ -9,7 +9,7 @@ import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
 import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
 import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, moveRefusedCodes, refusedCodes, refusedKey, sideRows, TYPE_NOUN, type EditorCard, type EditorRow, type Jump } from "../../deck/grid";
 import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft, type DraftCard, type DraftPile, type TitleLookup } from "../../deck/draft";
-import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, fanMadeSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat, type DeckFace } from "../../deck/status";
+import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat, type DeckFace } from "../../deck/status";
 import { deckFaces, isStarterDeck, listDecks, notAppliedIn, readDeck, writeDeck } from "../../deck/store";
 import { notAppliedWords } from "../../../play/cards/not-applied";
 import { STARTER_NOTE } from "../../deck/starter-decks";
@@ -30,7 +30,7 @@ import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
 import { useTopInset } from "../../nav/use-top-inset";
 import { unownedCodes, unownedFanMade } from "../../../catalog/collection";
-import { FAN_MADE, publisherName } from "../../data/fan-made";
+import { fanMadeShown, SET_OFF } from "../../data/fan-made";
 import { collectionPacks } from "../../collection/sets";
 import { useFanMadePacksOn, useNotOwned } from "../../collection/store";
 import { notOwnedNote, NOT_OWNED } from "../../collection/view";
@@ -55,6 +55,7 @@ function editorCardsOf(cards: readonly DraftCard[], faces: ReadonlyMap<string, D
       sphereCode: face?.sphereCode ?? null,
       sphereName: face?.sphereName ?? null,
       pile,
+      fanMade: face?.origin != null && fanMadeShown(),
     };
   });
 }
@@ -124,9 +125,8 @@ export default function DeckEditor() {
   // each key of the name).
   const editorCards = useMemo(() => editorCardsOf(draft.cards, faces, "deck"), [draft.cards, faces]);
   const sideCards = useMemo(() => editorCardsOf(draft.side, faces, "side"), [draft.side, faces]);
-  // The deck's fan-made cards are listed after the others, under their publisher.
-  const fanMadeCards = useMemo(() => fanMadeSections(editorCards, (code) => faces.get(code)?.origin ?? null, publisherName), [editorCards, faces]);
-  const sections = [...deckSections<EditorCard>(fanMadeCards.official), ...fanMadeCards.rows];
+  // A fan-made card stays in its type's section (the headings count it) and wears the Fan-made mark.
+  const sections = deckSections<EditorCard>(editorCards);
   // Which cards' + and move mark are refused, once per change of the heroes or the cards (the move mark when the other pile holds the
   // title's copy limit): the grid's cells are not asked one by one on each render.
   const { refused, moveRefused } = useMemo(() => {
@@ -211,6 +211,7 @@ export default function DeckEditor() {
   const cellWidth = Math.max(60, Math.floor((listWidth - cellGap * (cols - 1)) / cols));
 
   // The hero cards at the head of the list, each with its remove ×, and an empty slot for each hero still to add.
+  const fanMadeHero = (code: string) => faces.get(code)?.origin != null && fanMadeShown();
   const heroStrip = (
     <View className="flex-row flex-wrap" style={{ gap: cellGap }}>
       {heroes.map((hero) => (
@@ -222,7 +223,8 @@ export default function DeckEditor() {
             onPress={() => router.push({ pathname: "/card/[code]", params: { code: hero.code } })}
             onLongPress={(source) => preview.open(hero.code, hero.name, source)}
             onRemove={() => announceDraftChange(removeDraftHero(hero.code, hero.name))}
-            loss={unowned.has(hero.code) ? NOT_OWNED : inactive.has(hero.code) ? notAppliedWords(hero.code, "hero") : faces.get(hero.code)?.origin != null ? FAN_MADE : null}
+            loss={unowned.has(hero.code) ? (fanMadeHero(hero.code) ? SET_OFF : NOT_OWNED) : inactive.has(hero.code) ? notAppliedWords(hero.code, "hero") : null}
+            fanMade={fanMadeHero(hero.code)}
           />
         </View>
       ))}

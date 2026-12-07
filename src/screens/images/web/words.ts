@@ -47,7 +47,7 @@ export function namesWords(names: readonly string[]): string {
 /** The note under the three answers, which changes with the pick (the sheet and Storage say it alike). `names` are the publishers the build lists pictures of and `bytes` what their pictures weigh (0 while the sizes are not loaded). */
 export function whichNote(which: Which, names: readonly string[], bytes: number): string {
   if (which === "official") return "Official campaigns, cycles and player cards. No fan-made pictures.";
-  if (which === "both") return `Official pictures and ${namesWords(names.map((name) => `${name}'s`))}${bytes > 0 ? `: ${sizeWords(bytes)} more` : ""}.`;
+  if (which === "both") return `Official pictures and those of ${namesWords(names)}${bytes > 0 ? `: ${sizeWords(bytes)} more` : ""}.`;
   return "Fan-made pictures. Of the official cards, only those a fan-made scenario or your deck uses.";
 }
 
@@ -56,7 +56,15 @@ export function noDownloadLine(origin: string | null, which: Which, on: Readonly
   if (groupOffered(origin, which, on)) return null;
   if (origin === null) return "Only the cards a fan-made scenario or your deck uses.";
   if (which === "official") return "Not in Official. Change Which pictures to get these.";
-  return "No fan-made set is on in the Collection";
+  return NO_SET_REASON;
+}
+
+/** The reason a fan-made row has no Download while none of its publisher's sets is on: it ends in the Collection's button. */
+export const NO_SET_REASON = "No fan-made set is on. Turn one on in the Collection to download these.";
+
+/** Whether the row's only reason for no Download is that no set of its publisher is on in the Collection (its row then offers Open Collection). */
+export function needsSetOn(origin: string | null, which: Which, on: ReadonlySet<string>): boolean {
+  return origin !== null && which !== "official" && !on.has(origin);
 }
 
 export const NO_ROOM_LINE = "There is not enough room on this device for these pictures. Remove some, or free space, and try again.";

@@ -10,11 +10,25 @@ export function fanMadeShown(): boolean {
   return webAppBuild();
 }
 
+/** Which side of the Scenarios, Campaigns and Collection tabs a list shows (docs/brief.md, Fan-made content). */
+export type Source = "Official" | "Fan-made";
+
+export const SOURCES: readonly Source[] = ["Official", "Fan-made"];
+
 /** The mark on a fan-made card, box or scenario, and the name of the Source's second side. */
 export const FAN_MADE = "Fan-made";
 
 /** The one line under a publisher's name on the Scenarios and Collection tabs. */
 export const NOT_OFFICIAL_LINE = "Made by fans. Not an official product.";
+
+/** No publisher: the one empty set every reader of the publishers with a set on shares, so a subscriber sees no change from one empty set to another. */
+export const NO_PUBLISHERS: ReadonlySet<string> = new Set();
+
+/** What a card of a fan-made set that is off in the Collection says in place of "Not owned". */
+export const SET_OFF = "Set off";
+
+/** The deck builder's pool when every fan-made set is off and its Source is Fan-made. */
+export const NO_SET_ON_LINE = "No fan-made set is on in the Collection.";
 
 /** What a fan-made card says of its rulings. */
 export const RULINGS_LINE = "Rulings come from the publisher's own errata and FAQ.";

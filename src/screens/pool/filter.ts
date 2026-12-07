@@ -246,17 +246,31 @@ export function withStatRange(filter: PoolFilter, stat: PoolStat, range: StatRan
 }
 
 /**
- * The source the pool opens on: Official while browsing, and while adding to a deck too until a fan-made set is on in the Collection, when the builder opens on Both so the set's
- * cards are in the list (a card of a set that is off is never in the builder's pool).
+ * The source the pool opens on, in the Cards tab and the deck builder alike: Official until a fan-made set is on in the Collection, then Both, so the player sees that fan-made cards
+ * exist. The deck builder lists only the cards of a set that is on.
  */
-export function startSource(adding: boolean, fanMadeOn: boolean): PoolSource {
-  return adding && fanMadeOn ? "Both" : "Official";
+export function startSource(fanMadeOn: boolean): PoolSource {
+  return fanMadeOn ? "Both" : "Official";
 }
 
-/** The rows a source lets in, in name order: the official ones, the fan-made ones, or both merged (sortPool). The same array when one side is asked for. */
+/**
+ * The rows a source lets in, in name order: the official ones, the fan-made ones (none when no fan-made card is on offer, so Fan-made never lists official cards), or both merged
+ * (sortPool). The same array when the official side is asked for, or Both with no fan-made card.
+ */
 export function sourceRows<T extends { code: string; name: string }>(source: PoolSource, official: readonly T[], fanMade: readonly T[]): readonly T[] {
-  if (source === "Official" || fanMade.length === 0) return official;
-  return source === "Fan-made" ? fanMade : sortPool([...official, ...fanMade]);
+  if (source === "Official") return official;
+  if (source === "Fan-made") return fanMade;
+  return fanMade.length === 0 ? official : sortPool([...official, ...fanMade]);
+}
+
+/** Whether the pool lists nothing because its Source is Fan-made and no fan-made set is on while adding to a deck. */
+export function noSetOn(adding: boolean, source: PoolSource, sourced: boolean, fanOn: ReadonlySet<string>): boolean {
+  return adding && sourced && source === "Fan-made" && fanOn.size === 0;
+}
+
+/** The Filter button's count: the sheet's fields that narrow. With the Messenger of the King heroes picked the sheet hides the Source, so a source the player picked before is not counted. */
+export function filterBadge(filter: PoolFilter, start: PoolSource, heroes: boolean): number {
+  return heroes ? activeFilterCount({ ...motkFilter(filter), source: start }, start) : activeFilterCount(filter, start);
 }
 
 /** How many fields the filter sheet sets, for the Filter button ("Filter · 2"), each stat range one. The type is the chip row's, in plain sight. `start` is the source the pool opens on, which counts for none. */

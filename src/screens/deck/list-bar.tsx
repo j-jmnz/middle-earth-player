@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 
 import { SearchField, Segmented, SphereMark, ToggleChip, markedSphere, sphereWord } from "../kit/chrome";
-import { useFanMadeOffered } from "../pool/offered";
 import { FilterButton } from "../pool/sheet-parts";
 import { DeckFilterSheet } from "./filter-sheet";
 import { deckFilterCount, deckListFiltered, setDeckListView, useDeckListView, type DeckListFilter, type DeckListSource, type DeckListStatus } from "./list";
@@ -38,6 +37,7 @@ export function DeckListBar({
   traits,
   shown,
   total,
+  fanMade,
   testIDPrefix = "decks",
 }: {
   filter: DeckListFilter;
@@ -49,11 +49,11 @@ export function DeckListBar({
   // How many decks the filter keeps, of how many: "1 of 2 decks" while a filter is on.
   shown: number;
   total: number;
+  // A deck in the list holds a fan-made card (deckListHasFanMade): the chips Official only and With fan-made follow the sphere chips, so none of the others moves.
+  fanMade: boolean;
   testIDPrefix?: string;
 }) {
   const view = useDeckListView();
-  // The chips Official only and With fan-made are offered where the catalog holds fan-made cards and the app offers them.
-  const fanMade = useFanMadeOffered();
   const s = useUiScale();
   const [open, setOpen] = useState(false);
   return (
@@ -73,6 +73,16 @@ export function DeckListBar({
             onPress={() => onFilter({ ...filter, status: status.key })}
           />
         ))}
+        {spheres.map((sphere) => (
+          <FilterChip
+            key={sphere.code}
+            testID={`${testIDPrefix}-sphere-${sphere.code}`}
+            label={sphereWord(sphere.name)}
+            sphere={sphere.code}
+            selected={filter.sphere === sphere.code}
+            onPress={() => onFilter({ ...filter, sphere: filter.sphere === sphere.code ? null : sphere.code })}
+          />
+        ))}
         {fanMade
           ? SOURCES.map((source) => (
               <FilterChip
@@ -84,16 +94,6 @@ export function DeckListBar({
               />
             ))
           : null}
-        {spheres.map((sphere) => (
-          <FilterChip
-            key={sphere.code}
-            testID={`${testIDPrefix}-sphere-${sphere.code}`}
-            label={sphereWord(sphere.name)}
-            sphere={sphere.code}
-            selected={filter.sphere === sphere.code}
-            onPress={() => onFilter({ ...filter, sphere: filter.sphere === sphere.code ? null : sphere.code })}
-          />
-        ))}
       </ScrollView>
       <DeckFilterSheet open={open} filter={filter} threats={threats} traits={traits} onFilter={onFilter} onDismiss={() => setOpen(false)} testIDPrefix={testIDPrefix} />
       {deckListFiltered(filter) ? <Text testID={`${testIDPrefix}-count`} className="mt-2 text-label text-muted">{`${shown} of ${total} decks`}</Text> : null}

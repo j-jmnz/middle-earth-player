@@ -10,6 +10,7 @@ import { MARK_HEIGHT, MoveMark } from "./move-mark";
 import { announceDraftChange, changeDraftCount, draftAddRefused, draftMoveRefused, targetPicks, type DraftAdd, type DraftPicks, type DraftPile, type TitleLookup } from "./draft";
 import type { DeckSectionRow } from "./status";
 import { NOT_OWNED } from "../collection/view";
+import { FAN_MADE, SET_OFF } from "../data/fan-made";
 import { CardThumb, useCardPreview } from "../images/picture";
 import { usePalette } from "../kit/palette-hook";
 import { SectionHeading } from "../../ui/section-heading";
@@ -34,6 +35,8 @@ export type EditorCard = {
   sphereName: string | null;
   // The pile the card is in: the deck, or its side deck. Its stepper changes that pile.
   pile: DraftPile;
+  // A card of a fan-made set, where the app offers fan-made content: its cell wears the Fan-made mark.
+  fanMade?: boolean;
 };
 
 // The editor's list: Heroes first (its heading, then the hero cards and empty slots), then the card subsections, their cards laid
@@ -151,6 +154,7 @@ function sameCell(left: DeckCardCellProps, right: DeckCardCellProps): boolean {
     (left.moveFull ?? false) === (right.moveFull ?? false) &&
     (left.loss ?? null) === (right.loss ?? null) &&
     (left.unowned ?? false) === (right.unowned ?? false) &&
+    (a.fanMade ?? false) === (b.fanMade ?? false) &&
     left.lookup === right.lookup &&
     left.onPreview === right.onPreview &&
     a.code === b.code &&
@@ -186,7 +190,7 @@ export const DeckCardCell = memo(function DeckCardCell({ card, width, full, look
         testID={side ? `deck-side-card-${card.code}` : `deck-card-${card.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`${card.name}, ${card.count} in the ${side ? "side deck" : "deck"}${loss ? `, ${loss}` : ""}${unowned ? ", not owned" : ""}`}
+        accessibilityLabel={`${card.name}, ${card.count} in the ${side ? "side deck" : "deck"}${loss ? `, ${loss}` : ""}${unowned ? `, ${(card.fanMade ? SET_OFF : NOT_OWNED).toLowerCase()}` : ""}${card.fanMade ? `, ${FAN_MADE.toLowerCase()}` : ""}`}
         {...longPressA11y("Show card", () => onPreview(card.code, card.name, picture))}
         accessibilityHint="Opens the card. Hold to show it large"
         onPress={() => router.push({ pathname: "/card/[code]", params: { code: card.code } })}
@@ -196,11 +200,16 @@ export const DeckCardCell = memo(function DeckCardCell({ card, width, full, look
         {({ pressed }) => (
           <View style={{ width, height, borderRadius: cardCorner(width, height), overflow: "hidden", opacity: pressed ? 0.8 : 1, backgroundColor: palette.raised, boxShadow: dropShadowOf(t, 8, 18, 0.85) }}>
             <CardThumb code={card.code} imagesrc={card.imagesrc} width={width} height={height} />
-            {loss || unowned ? (
-              <View className="absolute left-1 right-1 rounded-control px-1 py-0.5" style={{ top: (marked ? MARK_HEIGHT + 8 : 4) * s, backgroundColor: withAlphaHex(palette.night, 0.82) }}>
-                <Text className={`text-center text-micro ${unowned ? "text-moon" : "text-muted"}`} numberOfLines={1}>
-                  {unowned ? NOT_OWNED : loss}
-                </Text>
+            {loss || unowned || card.fanMade ? (
+              <View pointerEvents="none" className="absolute left-1 right-1 items-start" style={{ top: (marked ? MARK_HEIGHT + 8 : 4) * s, gap: 4 * s }}>
+                {card.fanMade ? <FanMadeMark testID={`deck-fan-made-${card.code}`} onArt /> : null}
+                {loss || unowned ? (
+                  <View className="self-stretch rounded-control px-1 py-0.5" style={{ backgroundColor: withAlphaHex(palette.night, 0.82) }}>
+                    <Text className={`text-center text-micro ${unowned ? "text-moon" : "text-muted"}`} numberOfLines={1}>
+                      {unowned ? (card.fanMade ? SET_OFF : NOT_OWNED) : loss}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
             ) : null}
           </View>
@@ -234,7 +243,6 @@ export function DeckSectionHeader({ type, title, count, heroLimit, onAdd }: { ty
       className="pb-1 pt-5"
       right={
         <>
-          {type === "fan-made" ? <FanMadeMark testID={`deck-section-mark-${title}`} /> : null}
           <Text testID={`deck-section-count-${type}`} className="text-label text-faint">
             {heroSection ? `${count} of ${heroLimit ?? 3}` : String(count)}
           </Text>

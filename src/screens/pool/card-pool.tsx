@@ -1,9 +1,9 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { View } from "react-native";
 
-import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, Segmented, ToggleChip, sphereWord } from "../kit/chrome";
+import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, Segmented, TextButton, ToggleChip } from "../kit/chrome";
 import { draftAddRefused, draftCopyCount, setDraftTarget, targetPicks, useDeckDraft, type DraftPile, type TitleLookup } from "../deck/draft";
 import { cardCopies, deckCardCount, deckCountLine, deckLootRule, DECK_MINIMUM } from "../deck/status";
 import { lootCodes } from "../../catalog/loot";
@@ -11,32 +11,28 @@ import { useDatabases } from "../data/databases";
 import { enqueueImageDownloads } from "../images/queue";
 import { useListPreview } from "./list-preview";
 import { notAppliedWords } from "../../play/cards/not-applied";
-import { usePalette } from "../kit/palette-hook";
 import { poolOf } from "./cache";
 import { cardsWord } from "../groups/card-group";
 import { addingView, browseView } from "./view";
 import { PoolCardCell, PoolCardRow, type PoolRowCard } from "./cards";
 import { LIST_ROW_HEIGHT, gridCardWidth, gridOffset, poolCellHeight, poolColumns, recyclePool } from "./grid";
-import { activeFilterCount, applyTypeRequest, emptyPoolFilter, filterPool, heldCodes, MOTK_TYPE, motkFilter, packGroups, poolCountLine, sourceRows, startSource, typeRequestWords, type PoolFilter } from "./filter";
-import { printedIn, unownedCodes, unownedFanMade } from "../../catalog/collection";
-import { fanMadeShown, setName } from "../data/fan-made";
-import { collectionPacks, collectionSets } from "../collection/sets";
-import { useFanMadePacksOn, useNotOwned } from "../collection/store";
+import { applyTypeRequest, emptyPoolFilter, filterBadge, filterPool, heldCodes, MOTK_TYPE, motkFilter, noSetOn, poolCountLine, typeRequestWords, type PoolFilter } from "./filter";
+import { useSourcedPool, usePoolSources } from "./source";
+import { unownedCodes } from "../../catalog/collection";
+import { NO_SET_ON_LINE } from "../data/fan-made";
+import { collectionPacks } from "../collection/sets";
+import { useNotOwned } from "../collection/store";
+import { openFanMadeCollection } from "../collection/open";
 import { PoolFilterSheet, typeChoices } from "./filter-sheet";
+import { SphereToggles, TypeChips } from "./filter-rows";
 import { PoolSortSheet, SortButton } from "./sort-sheet";
 import { FilterButton } from "./sheet-parts";
 import { nameSort, sortCards, sortedStat, type PoolSort } from "./stats";
 import { FilterFold, useFilterFold } from "./filter-fold";
 import { ToastView } from "../kit/toast-view";
 import { gutter, measuredWidth } from "../../ui/size-class";
-import { GameIcon } from "../../ui/game-icon";
-import { SPHERE_TINT } from "../../ui/icon-map";
-import { chipSurface } from "../../ui/surfaces";
-import { withAlphaHex } from "../../ui/tokens";
-import { useTableTokens } from "../../ui/use-table-tokens";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
-import { touch, useUiScale } from "../../ui/ui-scale";
-import { withSound } from "../../ui/sound/sound";
+import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { announce } from "../../ui/announce";
@@ -56,87 +52,6 @@ function onViewableItemsChanged({ viewableItems }: { viewableItems: { item?: Poo
     jobs.push({ code: item.code, imagesrc: item.imagesrc });
   }
   if (jobs.length > 0) enqueueImageDownloads(jobs);
-}
-
-// Night chips for the type, one tap from the search field: only types, one picked at a time. The filter sheet leaves the type to them and
-// holds the switches (Applied only, My collection).
-function TypeChips({
-  types,
-  value,
-  onChange,
-  request,
-}: {
-  types: { code: string; name: string }[];
-  value: string | null;
-  onChange: (next: string | null) => void;
-  // A request from outside the pool: the row scrolls to the chip it chose.
-  request: PoolTypeRequest | null;
-}) {
-  const row = useRef<ComponentRef<typeof ScrollView>>(null);
-  const chipX = useRef(new Map<string, number>());
-  useEffect(() => {
-    if (!request) return;
-    const x = chipX.current.get(request.type ?? "all");
-    if (x != null) row.current?.scrollTo({ x: Math.max(0, x - 24), animated: true });
-  }, [request]);
-  const options = [{ code: null, name: "All" }, ...types];
-  return (
-    <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-1 grow-0" contentContainerClassName="gap-1.5 px-6">
-      {options.map((option) => (
-        <ToggleChip
-          key={option.code ?? "all"}
-          testID={`pool-type-${option.code ?? "all"}`}
-          label={option.name}
-          selected={value === option.code}
-          onPress={() => onChange(option.code)}
-          onLayout={(event) => chipX.current.set(option.code ?? "all", event.nativeEvent.layout.x)}
-        />
-      ))}
-    </ScrollView>
-  );
-}
-
-// The five sphere toggles under the search: a 44 pt capsule each, the sphere's printed icon in its colour with a glow on a wash of that
-// colour when on, grey on the tonal fill when off. A second tap turns a sphere off again.
-const SPHERES = ["leadership", "tactics", "spirit", "lore", "neutral"] as const;
-
-function SphereToggles({ value, onChange }: { value: string | null; onChange: (next: string | null) => void }) {
-  const palette = usePalette();
-  const t = useTableTokens();
-  const s = useUiScale();
-  const box = touch(s, 44);
-  return (
-    <View className="mt-2 flex-row" style={{ gap: 6 * s }} accessibilityRole="radiogroup" accessibilityLabel="Sphere">
-      {SPHERES.map((sphere) => {
-        const on = value === sphere;
-        const tint = SPHERE_TINT[sphere] ?? "faint";
-        const color = palette[tint];
-        return (
-          <Pressable
-            key={sphere}
-            testID={`pool-sphere-${sphere}`}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: on, checked: on }}
-            aria-checked={on}
-            accessibilityLabel={sphereWord(sphere)}
-            // Picking a sphere plays the choice's sound; tapping the picked one again clears the filter.
-            onPress={withSound(() => onChange(on ? null : sphere), on ? "ui.toggle-off" : "ui.select")}
-          >
-            {({ pressed }) => (
-              <View
-                className="items-center justify-center rounded-control"
-                style={{ width: box, height: box, ...(on ? { backgroundColor: withAlphaHex(color, 0.22) } : chipSurface(false, pressed, t)) }}
-              >
-                <View style={on ? { filter: `drop-shadow(0 0 5px ${withAlphaHex(color, 0.8)})` } : undefined}>
-                  <GameIcon name={sphere} size={20 * s} tint={on ? tint : "faint"} />
-                </View>
-              </View>
-            )}
-          </Pressable>
-        );
-      })}
-    </View>
-  );
 }
 
 // A request for the pool to show one type (null: all of them), made from outside it: the deck editor's Add on a subsection or an
@@ -201,14 +116,12 @@ export function CardPoolBody({
   const recycle = grid ? recyclePool(columns, windowHeight, poolCellHeight(cellWidth, adding, scale)) : recyclePool(1, windowHeight, LIST_ROW_HEIGHT * scale);
   // The sorted pool, its packs and the cards with a line the app does not apply: read once per catalog (pool/cache.ts), shared with the
   // Cards tab, the pool route, the deck editor's cards pane and the import screen.
-  const { rows: officialRows, packs: packRows, notApplied: inactiveCodes, everyByCode: byCode, motk: motkRows, motkNotes, fanMade } = poolOf(catalog);
-  // Fan-made cards (docs/brief.md, Fan-made content): the Source filter offers them where the build holds some and the app offers them (fanMadeShown). Browsing lists a set that is off with
-  // "Not owned"; the deck builder lists only the cards of a set that is on in the Collection.
-  const fanOnList = useFanMadePacksOn();
-  const fanOn = useMemo(() => new Set(fanOnList), [fanOnList]);
-  const sourced = fanMadeShown() && fanMade.rows.length > 0;
-  const fanRows = useMemo(() => (adding ? fanMade.rows.filter((row) => printedIn(row).some((code) => fanOn.has(code))) : fanMade.rows), [adding, fanMade, fanOn]);
-  const start = sourced ? startSource(adding, fanOn.size > 0) : "Official";
+  const pool = poolOf(catalog);
+  const { rows: officialRows, packs: packRows, notApplied: inactiveCodes, everyByCode: byCode, motk: motkRows, motkNotes } = pool;
+  // Fan-made cards (docs/brief.md, Fan-made content; pool/source.ts): the Source filter offers them where the build holds some and the app offers them (fanMadeShown). Browsing lists a set
+  // that is off as "Set off"; the deck builder lists only the cards of a set that is on in the Collection.
+  const sources = usePoolSources(pool, adding);
+  const { sourced, fanOn, start } = sources;
   // The cards outside the player's collection (src/catalog/collection.ts): the My collection chip hides them, and with it off they
   // say "Not owned". Empty, and the chip gone, while everything is owned.
   const notOwnedList = useNotOwned();
@@ -220,11 +133,14 @@ export function CardPoolBody({
   // The field shows each keystroke at once; the list catches up when React has time, so typing never waits on the grid.
   const query = useDeferredValue(search);
   const [applied, setApplied] = useState<PoolFilter>(() => ({ ...emptyPoolFilter, source: start, typeCode: startType }));
-  const rows = useMemo(() => sourceRows(sourced ? applied.source : "Official", officialRows, fanRows), [sourced, applied.source, officialRows, fanRows]);
-  // The cards a fan-made set that is off leaves out are marked "Not owned" as the official ones are; only the official ones are hidden by My collection (the Source filter is how a player
-  // browses fan-made cards).
-  const marked = useMemo(() => (rows === officialRows ? unowned : new Set([...unowned, ...unownedFanMade(rows.filter((row) => row.origin != null), fanOn)])), [rows, officialRows, unowned, fanOn]);
-  const groups = useMemo(() => packGroups(collectionSets(), packRows, applied.source === "Official" || !sourced ? [] : fanMade.packs.map((pack) => ({ ...pack, name: setName(pack.name) }))), [packRows, applied.source, sourced, fanMade]);
+  // The pool opens on Both once a fan-made set is on; the source follows a set switched on or off in the Collection while the player has left it where it opened.
+  const [seenStart, setSeenStart] = useState(start);
+  if (start !== seenStart) {
+    setSeenStart(start);
+    if (applied.source === seenStart) setApplied({ ...applied, source: start });
+  }
+  const { rows, marked, groups } = useSourcedPool(pool, sources, applied.source, packRows, unowned);
+  const noSet = noSetOn(adding, applied.source, sourced, fanOn);
   // While adding, "In deck" narrows the pool to the cards of the pile the steppers change, so the player sees what the deck holds
   // without going back to the editor. The rest of the filters still apply; a request from the editor's Add turns it off.
   const [inDeck, setInDeck] = useState(false);
@@ -277,7 +193,7 @@ export function CardPoolBody({
   // Other printings of a title share its copy limit: the deck's codes are named from the loaded rows.
   const lookup = useMemo<TitleLookup>(() => (code) => byCode.get(code), [byCode]);
   // With the heroes picked, the badge counts only what narrows them.
-  const filters = activeFilterCount(motkOn ? motkFilter(applied) : applied, start);
+  const filters = filterBadge(applied, start, motkOn);
   const openCard = useCallback((code: string) => (onOpen ? onOpen(code) : router.push({ pathname: "/card/[code]", params: { code } })), [router, onOpen]);
   const previewCard = onPreview;
   // One function while nothing it reads changes, so FlashList and the memoized cards skip the cards a render did not touch.
@@ -403,9 +319,16 @@ export function CardPoolBody({
             viewabilityConfig={viewabilityConfig}
             ListFooterComponent={<View className={adding ? "h-4" : "pb-safe"} />}
             ListEmptyComponent={
-              <BodyText testID="pool-empty" tone="muted" className="mt-6">
-                {emptyWords(held, target)}
-              </BodyText>
+              <>
+                <BodyText testID="pool-empty" tone="muted" className="mt-6">
+                  {noSet ? NO_SET_ON_LINE : emptyWords(held, target)}
+                </BodyText>
+                {noSet ? (
+                  <View className="mt-1 flex-row">
+                    <TextButton testID="pool-open-collection" label="Open Collection" tone="accent" onPress={() => openFanMadeCollection((href) => router.push(href))} />
+                  </View>
+                ) : null}
+              </>
             }
             renderItem={renderItem}
             maxItemsInRecyclePool={recycle}

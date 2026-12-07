@@ -37,6 +37,7 @@ export function StorageRow({
   everything,
   offered = true,
   why,
+  onOpenCollection,
   asking,
   onStart,
   onResume,
@@ -58,6 +59,8 @@ export function StorageRow({
   offered?: boolean;
   // Why the row has no Download (words.ts, `noDownloadLine`), said in its size line.
   why?: string | null;
+  // The row has no Download for want of a set that is on: its button opens the Collection on the Fan-made side.
+  onOpenCollection?: () => void;
   // What the open Remove question says it frees, or null while the row is not asking.
   asking: Freed | null;
   // Download takes the whole group; Resume goes on with the group as it is kept.
@@ -98,6 +101,11 @@ export function StorageRow({
           ) : null}
         </View>
       </View>
+      {onOpenCollection ? (
+        <View className="-ml-3 flex-row">
+          <TextButton label="Open Collection" tone="accent" testID={`pictures-open-collection-${row.id}`} accessibilityLabel="Open the Collection to turn on a fan-made set" onPress={onOpenCollection} />
+        </View>
+      ) : null}
       {asking === null ? null : <RemoveAsk id={row.id} what={what} freed={asking} stops={everything} onConfirm={onConfirm} onKeep={onKeep} />}
     </View>
   );
