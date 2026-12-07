@@ -287,13 +287,15 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
 300067:A:2 (shadow): Shadow: After this attack, either discard the defending character or deal 1 damage to Erelas Beacon.
   300067:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the acting player chooses one of:
-      * option "discard" (only if the attack has a defender):
-        - when the attack in progress ends:
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the attack has a defender: when the attack in progress ends:
+      - the acting player chooses one of:
+        * option "discard" (only if the event's other card is in play now):
           - discard the event's other card
-      * option "beacon":
-        - when the attack in progress ends:
+        * option "beacon":
           - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
+    - then, if the attack has no defender (checked when this step runs, after the steps above; not tied to whether they did anything): when the attack in progress ends:
+      - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
 
 ## 300068 Another Wave
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -405,8 +407,6 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
   300088:constant:1: Constant
     only if the table holds the flag dunlendingsControlBeacon
     - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
-  300088:constant:2: Constant
-    - this card: stat advancesWhenFreed (a stage with no progress and no quest points advances at once when nothing holds it back, with no progress needed) 1, while this card is in play
 
 ## 300089 Hold the Hilltop
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -433,7 +433,7 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
     - then, if resources of this card is less than 1 (checked when this step runs, after the steps above; not tied to whether they did anything): advance to the next quest stage
 
 300089:B:3 (back): Forced: After Defend the Beacon is chosen as the current quest, reveal an encounter card.
-  300089:forced:2: Forced on the event becameCurrentQuest (heard about card (any player controls) or in the staging area or the active location, a side quest of either kind (player or encounter))
+  300089:forced:2: Forced on the event becameCurrentQuest (heard about card (any player controls) or in the staging area or the active location, named "Reclaim the Beacon", a side quest of either kind (player or encounter))
     only if the table holds the flag playersControlBeacon
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the first player reveals an encounter card
@@ -478,4 +478,4 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
     - if the table holds the flag dunlendingsControlBeacon: the players lose the game (The Dunlendings control the beacon)
     - then, if the table holds the flag playersControlBeacon (checked when this step runs, after the steps above; not tied to whether they did anything): the players win the game
 
-(rendered pieces: 303 by template, 26 as JSON)
+(rendered pieces: 303 by template, 27 as JSON)

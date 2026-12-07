@@ -230,7 +230,7 @@ const forEachPlayerSchema = verbFlags(z.strictObject({
 // resolves, while the attack is still in progress ("If undefended, move the damage to the hero damaged by this attack", 900209:A:2).
 const afterAttackSchema = z.strictObject({
   verb: z.literal("AfterAttack"),
-  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, forEachPlayerSchema])),
+  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, forEachPlayerSchema, choiceSchema])),
   ...when,
 });
 

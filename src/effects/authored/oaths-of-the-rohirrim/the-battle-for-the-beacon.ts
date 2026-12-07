@@ -44,6 +44,9 @@ const EITHER = (first: { id: string; requires?: Condition; instructions: Instruc
 // "Forced: At the end of the combat phase, ..." of a card that must be in the staging area.
 const ENEMY_ENGAGES: Pick<Effect, "timing" | "trigger" | "subject"> = { timing: "forced", trigger: "engaged", subject: "self" };
 
+// 300067:A:2: when the attack has ended the defending player discards the defending character, if it is still in play, or deals 1 damage to the beacon.
+const AFTER_ATTACK_CHOICE: Instruction = { verb: "Choose", who: "actor", options: [{ id: "discard", requires: { kind: "matches", card: "other", inPlay: true }, instructions: [{ verb: "Discard", target: { kind: "other" } }] }, BEACON_OPTION()] };
+
 // "Each player ... until an enemy is discarded and adds that enemy to the staging area" (300089:A:1, 300090:A:1).
 const EACH_ADDS_AN_ENEMY: Instruction = EACH_PLAYER([
   { verb: "DiscardUntil", type: "enemy", reshuffle: true },
@@ -270,14 +273,13 @@ const REGULAR: readonly Effect[] = [
     lines: ["300067:A:2"],
     timing: "shadow",
     instructions: [
+      // The choice is made when the attack has ended: "discard" is offered only while the defending character is still in play then. An undefended attack has no defending character, so the damage is dealt.
       {
-        verb: "Choose",
-        who: "actor",
-        options: [
-          { id: "discard", requires: { kind: "undefended", is: false }, instructions: [{ verb: "AfterAttack", instructions: [{ verb: "Discard", target: { kind: "other" } }] }] },
-          { id: "beacon", instructions: [{ verb: "AfterAttack", instructions: [DAMAGE_BEACON(1)] }] },
-        ],
+        verb: "AfterAttack",
+        when: { kind: "undefended", is: false },
+        instructions: [AFTER_ATTACK_CHOICE],
       },
+      { verb: "AfterAttack", when: { kind: "undefended", is: true }, instructions: [DAMAGE_BEACON(1)] },
     ],
   },
 
@@ -354,7 +356,7 @@ const REGULAR: readonly Effect[] = [
   },
 
   // 300088 Battle for the Hill, stage 1. Setup: the piles place Host of Rohan (aside), the beacon, the Enraged Dunlendings, the side quest and the Grassland; the encounter deck is shuffled. B:1: after progress is placed on this stage each player chooses to exhaust a character he controls or deal 1 damage to
-  // the beacon (once for each placement). B:2: it cannot be defeated while the Dunlendings control the beacon; progress above its quest points stays and it advances once the players control it.
+  // the beacon (once for each placement). B:2: it cannot be defeated while the Dunlendings control the beacon; progress above its quest points stays.
   { id: "300088:setup:1", cardCode: STAGE_1, lines: ["300088:A:1"], timing: "setup", instructions: [{ verb: "ShuffleEncounterDeck" }] },
   {
     id: "300088:forced:1",
@@ -374,7 +376,6 @@ const REGULAR: readonly Effect[] = [
     ],
   },
   { id: "300088:constant:1", cardCode: STAGE_1, lines: ["300088:B:2"], timing: "constant", condition: DUNLENDINGS_CONTROL, instructions: [{ verb: "Restrict", what: "advance" }] },
-  { id: "300088:constant:2", cardCode: STAGE_1, lines: ["300088:B:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "advancesWhenFreed", amount: 1, until: "whileSourceInPlay", target: "self" }] },
 
   // 300089 Hold the Hilltop, stage 2. A:1: progress goes on Defend the Beacon up to X, the encounter discard pile is shuffled into the deck, and each player in turn adds the first enemy he discards to the staging area. B:1: Time 3. B:2: at the end of the round 1 damage to the beacon (2
   // with 3 or more players), then with no time counter left it advances to stage 3A. B:3: after Defend the Beacon is chosen as the current quest an encounter card is revealed. B:4: with the Dunlendings in control the players lose.
@@ -392,7 +393,7 @@ const REGULAR: readonly Effect[] = [
       { verb: "AdvanceStage", when: { kind: "less", left: { stat: "resources", of: "self" }, right: 1 } },
     ],
   },
-  { id: "300089:forced:2", cardCode: STAGE_2, lines: ["300089:B:3"], timing: "forced", trigger: "becameCurrentQuest", subject: { type: "card", control: "any", sideQuest: true }, condition: PLAYERS_CONTROL, instructions: [{ verb: "RevealEncounter", who: "firstPlayer" }] },
+  { id: "300089:forced:2", cardCode: STAGE_2, lines: ["300089:B:3"], timing: "forced", trigger: "becameCurrentQuest", subject: { type: "card", control: "any", sideQuest: true, names: ["Reclaim the Beacon"] }, condition: PLAYERS_CONTROL, instructions: [{ verb: "RevealEncounter", who: "firstPlayer" }] },
   { id: "300089:constant:2", cardCode: STAGE_2, lines: ["300089:B:4"], timing: "constant", condition: DUNLENDINGS_CONTROL, instructions: [{ verb: "LoseGame", reason: "The Dunlendings control the beacon" }] },
 
   // 300090 The Last Push, stage 3. A:1: Defend the Beacon loses its progress and flips to Reclaim the Beacon, Host of Rohan enters play under the first player, the discard pile is shuffled in and each player adds an enemy to the staging area.
