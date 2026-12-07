@@ -306,7 +306,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
 300074:A:2 (front): Forced: When the enemy guarding Felaróf attacks, deal it 2 additional shadow cards.
   300074:forced:1: Forced when this enemy attacks, before the defender is declared (heard about enemy (any player controls) or in the staging area, attached as the guard of the objective titled "Felaróf")
     who acts: the acting player is the defending player (the player the attack is against)
-    - the card the event is about is dealt 2 shadow card(s), one after the other (none for 0)
+    - the card the event is about is dealt 2 shadow card(s), one after the other (none for 0) (an enemy in the staging area is in play too and is dealt one)
 
 300074:A:3 (front): Combat Action: Exhaust Felaróf to discard a facedown shadow card from play.
   300074:action:1: Action (cost: exhaust this card)
@@ -360,7 +360,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
         - choose Mount objective (you control) that is claimed (attached to a character a player controls)
         - this card becomes the guard of the picked card, attached to it in the staging area (an engaged guard stays engaged) (an objective a character holds is detached first, into the staging area faceup and unclaimed)
       * option "deal":
-        - this card is dealt 2 shadow card(s), one after the other (none for 0)
+        - this card is dealt 2 shadow card(s), one after the other (none for 0) (an enemy in the staging area is in play too and is dealt one)
 
 300077:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack for each Mount objective the players control.
   300077:shadow:1: Shadow
@@ -555,7 +555,7 @@ Scenario piles that place cards with no record (quest: 300091 Thieves and Course
 300093:B:2 (back): Forced: When an enemy makes an attack, deal it an additional shadow card.
   300093:forced:1: Forced when this enemy attacks, before the defender is declared (heard about enemy (any player controls))
     who acts: the acting player is the defending player (the player the attack is against)
-    - the card the event is about is dealt a shadow card
+    - the card the event is about is dealt a shadow card (an enemy in the staging area is in play too and is dealt one)
 
 300093:B:3 (back): If a Mount objective is attached to an enemy, the players lose the game. If there are no enemies in play, the players win the game.
   300093:constant:2: Constant

@@ -89,7 +89,7 @@ export const MOUNT_CARDS: readonly (Effect | ReturnType<typeof copyLine>)[] = [
     timing: "forced",
     trigger: "attacks",
     subject: { type: "enemy", control: "any", staging: true, guardsNamed: "Felaróf" },
-    instructions: [{ verb: "DealShadowTo", target: "subject", times: 2 }],
+    instructions: [{ verb: "DealShadowTo", target: "subject", times: 2, inPlay: true }],
   },
   {
     id: "300074:action:1",
@@ -154,7 +154,7 @@ export const MOUNT_CARDS: readonly (Effect | ReturnType<typeof copyLine>)[] = [
         who: "actor",
         options: [
           { id: "attach", requires: CAN_PICK(MOUNTS_YOU), instructions: [{ verb: "Pick", pick: MOUNTS_YOU }, { verb: "AttachGuard", guard: "self", to: "picked", detach: true, stayEngaged: true }] },
-          { id: "deal", instructions: [{ verb: "DealShadowTo", target: "self", times: 2 }] },
+          { id: "deal", instructions: [{ verb: "DealShadowTo", target: "self", times: 2, inPlay: true }] },
         ],
       },
     ],

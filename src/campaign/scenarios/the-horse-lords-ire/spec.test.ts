@@ -10,6 +10,7 @@ const FLINTHOOF = "300072";
 const BRIGHTMANE = "300073";
 const FELAROF = "300074";
 const VAST = "300024";
+const F0 = ["f0", "f0", "f0", "f0"];
 const END_OF_TRAVEL = { seat: null, phase: "Travel" as const };
 const BEGIN_TRAVEL = { seat: null, phase: "Travel" as const };
 
@@ -67,6 +68,9 @@ const ROWS: readonly Row[] = [
   { line: "300073:A:4", name: "Quest Action: or the location stays on the deck", layout: { phase: "Quest", claimed: [{ code: BRIGHTMANE, by: "dh1" }], deck: ["place", "f3"] }, act: [respond(BRIGHTMANE), answer("keep")], expect: [exhausted(BRIGHTMANE), zone("place", "encounterDeck")] },
   { line: "300074:A:1", name: "Guarded (enemy): cards are discarded until an enemy is discarded and it becomes the guard", layout: { staging: [FELAROF], deck: ["place", "f3"] }, act: resolve(FELAROF, "whenRevealed"), expect: attachedTo("f3", FELAROF) },
 
+  { line: "300074:A:2", name: "Forced: when the enemy guarding Felaróf attacks it is dealt 2 additional shadow cards", layout: { staging: [FELAROF], attached: [{ code: "f3", to: FELAROF, guard: true }], deck: F0 }, act: announce("attacks", "f3"), expect: count("f0", "shadow", 2) },
+  { line: "300074:A:3", name: "Combat Action: exhaust Felaróf to discard a facedown shadow card from play", layout: { phase: "Combat", claimed: [{ code: FELAROF, by: "dh1" }], engaged: ["300077"], deck: F0 }, act: [announce("attacks", "300077"), answer("deal"), respond(FELAROF)], expect: [exhausted(FELAROF), count("f0", "shadow", 1), count("f0", "encounterDiscard", 1)] },
+
   // 300075 Thruk.
   { line: "300075:A:1", name: "Thruk engages the first player while he guards no objective", layout: { phase: "Encounter", staging: ["300075"] }, act: announce("addedToStaging", "300075"), expect: zone("300075", "engaged") },
   // 300075:A:2 is in lines.test.ts: the immediate attack is told from the combat phase's own attacks by its mark.
@@ -76,6 +80,10 @@ const ROWS: readonly Row[] = [
   { line: "300076:A:2", name: "Shadow: you attach the Mount you control to the attacking enemy as a guarded objective", layout: { engaged: ["f3"], claimed: [{ code: FLINTHOOF, by: "dh1" }] }, act: [attack("f3", { shadow: "300076" }), defend("dh1"), answer("attach")], expect: [attachedTo("f3", FLINTHOOF), zone("dh1", "heroes")] },
   { line: "300076:A:2", name: "Shadow: or the defending character is discarded after this attack resolves, and with Stolen Steeds in play the Mount it held is claimed again by the other hero", layout: { engaged: ["f3"], staging: [STEEDS], claimed: [{ code: FLINTHOOF, by: "dh1" }] }, act: [attack("f3", { shadow: "300076" }), defend("dh1"), answer("discard")], expect: [zone("dh1", "discard"), attachedTo(FLINTHOOF, "dh2")] },
   { line: "300077:A:2", name: "Shadow: the attacking enemy gets +1 Attack for each Mount objective the players control", layout: { engaged: ["f3"], claimed: [{ code: FLINTHOOF, by: "dh1" }, { code: BRIGHTMANE, by: "dh2" }] }, act: attack("f3", { shadow: "300077", undefended: true }), expect: damageOn("dh1", 3) },
+
+  { line: "300077:A:1", name: "Forced: when it attacks it is dealt 2 additional shadow cards", layout: { engaged: ["300077"], deck: F0 }, act: announce("attacks", "300077"), expect: count("f0", "shadow", 2) },
+  { line: "300077:A:1", name: "Forced: or the engaged player attaches a Mount they control to it as a guarded objective and it is dealt none", layout: { engaged: ["300077"], claimed: [{ code: FLINTHOOF, by: "dh1" }], deck: F0 }, act: [announce("attacks", "300077"), answer("attach")], expect: [attachedTo("300077", FLINTHOOF), count("f0", "shadow", 0)] },
+  { line: "300077:A:1", name: "Forced: the engaged second player attaches the Mount they control", layout: { seats: 2, engaged: [{ code: "300077", seat: 1 }], claimed: [{ code: FLINTHOOF, by: "dh3" }], deck: F0 }, act: [announce("attacks", "300077", { seat: 1 }), answer("attach")], expect: [attachedTo("300077", FLINTHOOF), count("f0", "shadow", 0)] },
 
   // 300078 Bridle-biter.
   { line: "300078:A:2", name: "When Revealed: it engages the player who controls the most Mount objectives", layout: { seats: 2, claimed: [{ code: FLINTHOOF, by: "dh3" }], deck: ["f0"] }, act: reveal("300078"), expect: zone("300078", "engaged") },

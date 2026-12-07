@@ -83,7 +83,7 @@ export const STAGES: readonly Effect[] = [
       { verb: "ModifyStat", stat: "encounterRefill", amount: 1, until: "whileSourceInPlay", target: "table" },
     ],
   },
-  { id: "300093:forced:1", cardCode: STAGE_3, lines: ["300093:B:2"], timing: "forced", trigger: "attacks", subject: ANY_ENEMY, instructions: [{ verb: "DealShadowTo", target: "subject" }] },
+  { id: "300093:forced:1", cardCode: STAGE_3, lines: ["300093:B:2"], timing: "forced", trigger: "attacks", subject: ANY_ENEMY, instructions: [{ verb: "DealShadowTo", target: "subject", inPlay: true }] },
   {
     id: "300093:constant:2",
     cardCode: STAGE_3,

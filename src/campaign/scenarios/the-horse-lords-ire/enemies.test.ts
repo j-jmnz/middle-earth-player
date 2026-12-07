@@ -1,12 +1,17 @@
 // Rules: rr.damage, rr.forced, rr.shadow-effects, rr.engaged, rr.first-player, rr.step-6-4-2, rr.defending-player (data/rules/entries.json); ledger lines of The Horse Lord's Ire (data/printed/oaths-of-the-rohirrim.json).
 import { describe, expect } from "vitest";
 
+import { announce, answer, respond } from "../../../../test/harness/card-spec.ts";
+import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
+import { legalIntents, legalTargets } from "../../../rules/engine/reduce.ts";
+
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { drive, finish, idOf, opened, send, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import { fireForced } from "../../../rules/windows/triggers.ts";
 import { settle } from "../../../rules/engine/machine.ts";
-import { damageOf, table } from "./kit.ts";
+import { shadowCards } from "../../../rules/core/zones.ts";
+import { damageOf, FELAROF, ID, table, THRUK } from "./kit.ts";
 
 // Orc Battalion's attackers, Orcish Horse-butcher's engaged player and the enemies' attacks, in real combat. The stand-in heroes dh1 and dh2 have 2 Attack each; the ally `ally` has 1; Orc Battalion has 3 Defense and 7 hit points.
 const BATTALION = "300041";
@@ -62,4 +67,49 @@ describe("300044:A:1 Orcish Horse-butcher: the engaged player chooses and raises
     expect([discarded.seats[0]?.threat, discarded.seats[1]?.threat]).toEqual([28, 28]);
     expect(discarded.cards[idOf(discarded, "attachment")]?.zone, "the attachment of the damaged character").toBe("discard");
   });
+});
+
+describe("300074:A:2 and 300074:A:3 Felaróf", () => {
+  lineSpec("300074:A:2", "only the enemy guarding Felaróf is dealt the 2 additional shadow cards when it attacks: an enemy that guards nothing is dealt none", (effects) => {
+    const dealt = (layout: Layout, enemy: string) => {
+      const made = table({ staging: [FELAROF], deck: ["f0", "f0", "f0", "f0"], ...layout }, effects);
+      const start = opened(made).state;
+      const steps: never[] = [];
+      const after = settle(fireForced({ ...start, window: null }, { trigger: "attacks", seat: 0, cardId: idOf(start, enemy) }, made.ctx, steps), made.ctx, steps);
+      return shadowCards(after.cards[idOf(after, enemy)]).length;
+    };
+    expect(dealt({ attached: [{ code: "f3", to: FELAROF, guard: true }] }, "f3"), "the guard").toBe(2);
+    expect(dealt({ engaged: ["f3"] }, "f3"), "an enemy that guards nothing").toBe(0);
+  });
+
+  lineSpec("300074:A:3", "the Combat Action is offered only while an enemy holds a facedown shadow card: with none, Felaróf stays ready", (effects) => {
+    const after = playedLayout(ID, { phase: "Combat", claimed: [{ code: FELAROF, by: "dh1" }], engaged: ["f3"] }, respond(FELAROF), effects, true).run.state;
+    expect(after.cards[idOf(after, FELAROF)]?.exhausted, "no shadow card to discard: not exhausted for nothing").toBe(false);
+    const dealt = playedLayout(ID, { phase: "Combat", claimed: [{ code: FELAROF, by: "dh1" }], engaged: ["300077"], deck: ["f0", "f0", "f0"] }, [announce("attacks", "300077"), answer("deal"), respond(FELAROF)], effects, true).run.state;
+    expect(dealt.cards[idOf(dealt, FELAROF)]?.exhausted, "with a facedown shadow card it is exhausted to discard it").toBe(true);
+  });
+});
+
+describe("300075:A:2 Thruk's immediate attack at the beginning of the combat phase", () => {
+  const begin = (layout: Layout, effects: Parameters<typeof table>[1]) => playedLayout(ID, { phase: "Combat", ...layout }, announce("beginningOfPhase"), effects, true).run.state;
+
+  lineSpec("300075:A:2", "Thruk attacks the player he is engaged with, the second player here, and not while he guards an objective", (effects) => {
+    const attacking = begin({ seats: 2, engaged: [{ code: THRUK, seat: 1 }] }, effects);
+    expect(attacking.pendingAttack?.enemyId, "Thruk attacks").toBe(idOf(attacking, THRUK));
+    expect(attacking.pendingAttack?.seat, "the second player, not the first").toBe(1);
+    expect(begin({ staging: [FELAROF], attached: [{ code: THRUK, to: FELAROF, guard: true }] }, effects).pendingAttack, "guarding an objective he does not").toBeNull();
+  });
+});
+
+describe("300081:A:1 and 300082:A:1 the players must travel to a non-vast location", () => {
+  const forced = (location: string) => (effects: Parameters<typeof table>[1]) => {
+    const made = table({ phase: "Travel", staging: [location, "300024", "place"] }, effects);
+    const state = opened(made).state;
+    const travel = legalTargets(state, { type: "Travel" }, made.ctx).map((id) => state.cards[id]?.code);
+    expect(travel.includes("300024"), "the vast location is not offered").toBe(false);
+    expect(travel.sort(), "the others are").toEqual([location, "place"].sort());
+    expect(legalIntents(state, made.ctx).some((intent) => intent.type === "DeclineTravel"), "no declining").toBe(false);
+  };
+  lineSpec("300081:A:1", "with the Hovel in play the players may not decline to travel and may travel only to a non-vast location in the staging area", forced("300081"));
+  lineSpec("300082:A:1", "with the Lodge in play the players may not decline to travel and may travel only to a non-vast location in the staging area", forced("300082"));
 });

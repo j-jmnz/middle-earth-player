@@ -90,6 +90,14 @@ describe("300021:A:3 to 300025:A:2 the Shadow effects of the Rohan cards need a 
   });
 });
 
+describe("300025:A:2 lasts until the end of the round: the bar is a modifier that ends then, not a mark that stays", () => {
+  lineSpec("300025:A:2", "the defending character's bar on readying ends at the end of the round", (effects) => {
+    const after = state({ engaged: ["f3"], active: VAST }, [attack("f3", { shadow: "300025" }), defend("dh1")], effects);
+    const bars = after.modifiers.filter((modifier) => modifier.stat === "cannotReady" && modifier.instanceId === idOf(after, "dh1"));
+    expect(bars.map((modifier) => modifier.until), "one bar, until the end of the round").toEqual(["endOfRound"]);
+  });
+});
+
 describe("300026:A:2 The Green Sea: the Forced effect needs no vast location in the staging area", () => {
   lineSpec("300026:A:2", "a vast location is added with none in the staging area, and none is added with one there", (effects) => {
     const begin = announce("beginningOfPhase", undefined, { seat: null, phase: "Travel" });

@@ -25,10 +25,10 @@ export const FARMHOUSE = "300031";
 export const table = (layout: Layout, effects: readonly Effect[], extra: readonly string[] = [FARMHOUSE, "300001"]) => tableFromLayout(ID, { stage: STAGE_1, ...layout }, { effects, extra });
 export const damageOf = (state: ScenarioState, code: string): number => state.cards[idOf(state, code)]?.damage ?? 0;
 
-/** The instructions as one effect frame of the first player, settled: the way a card's own record runs them (a Pick before the verb that acts on what it picked). */
-export function inFrame(state: ScenarioState, ctx: ReduceContext, instructions: readonly Instruction[], seat = 0): ScenarioState {
+/** The instructions as one effect frame of the first player (of the card `sourceId` when given: an encounter card's damage reaches a card that is immune to player card effects), settled: the way a card's own record runs them (a Pick before the verb that acts on what it picked). */
+export function inFrame(state: ScenarioState, ctx: ReduceContext, instructions: readonly Instruction[], seat = 0, sourceId: string | null = null): ScenarioState {
   const steps: EngineStep[] = [];
-  const pushed = pushEffectFrame({ ...state, window: null, mode: "stopped" }, { frame: "ResolveEffect", sourceId: null, actor: seat, peril: false, effectId: "test", instructions: [...instructions], picked: [], cancel: null, blockCancel: null, cause: ruleCause("rr.damage") }, steps);
+  const pushed = pushEffectFrame({ ...state, window: null, mode: "stopped" }, { frame: "ResolveEffect", sourceId, actor: seat, peril: false, effectId: "test", instructions: [...instructions], picked: [], cancel: null, blockCancel: null, cause: ruleCause("rr.damage") }, steps);
   return settle(pushed, ctx, steps);
 }
 /** 20 damage on the hero of that printed name. */

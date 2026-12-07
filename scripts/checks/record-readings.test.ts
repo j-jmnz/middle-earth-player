@@ -37,6 +37,7 @@ const ENEMY_ZONE: Readonly<Record<string, string>> = {
 
 // (b) A "Then" after a part that can come up short, with a last instruction that holds no condition on it.
 const THEN_SHORT: Readonly<Record<string, string>> = {
+  "300091:setup:1": "The \"Then\" only orders two sentences of the Setup: Flinthoof and Brightmane are in the staging area at the Setup, so the reveal before it cannot come up short, and each other player's discard needs nothing from it (docs/scenarios/oaths-of-the-rohirrim/the-horse-lords-ire.md, Readings, 300091:A:1).",
   "19101:forced:1": "The Loot step is one verb that does nothing with no Undead enemy found or no Loot objective in the discard pile (the step's own words).",
   "146028:forced:1": "The put into play is inside the ForEachPlayer step, which holds the condition that the picked card is an enemy.",
   "50608:forced:2": "Discarding all tokens cannot come up short: all of none is none, so it resolves in full and the set aside follows (docs/scenarios/standalone-scenarios/the-ruins-of-belegost.md, The Ruins of Belegost, reading 11, recommended).",
