@@ -6,7 +6,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { FAN_MADE_PATH, FAN_MADE_SITE } from "../../src/screens/images/fan-made/files.ts";
-import { ASK_VARIABLE, SITE, fanMadeRows, listSource, type HeadFetch, type Row } from "./pack-fan-made.ts";
+import { sha256 } from "../data/sources/fetch.ts";
+import { ASK_VARIABLE, SITE, fanMadeRows, fetchFromSite, listSource, type GetFetch, type HeadFetch, type Row } from "./pack-fan-made.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 
@@ -101,5 +102,55 @@ describe("the rows a pack writes", () => {
     const { log } = logOf();
     const doFetch: HeadFetch = () => Promise.resolve({ status: 503 });
     await expect(fanMadeRows({ asked: true, load: () => [A], doFetch, log })).rejects.toThrow(/answered 503/);
+  });
+});
+
+describe("the files a release's pack takes from the site", () => {
+  const body = (text: string) => new TextEncoder().encode(text);
+  const ONE = body("one");
+  const TWO = body("two");
+  const THREE = body("three");
+  const pinOf = (file: string, bytes: Uint8Array) => ({ sha256: sha256(bytes), file });
+
+  /** A site that stores the given files under their SHA-256 and answers 404 for the rest; `asked` lists every URL. */
+  const siteStoring = (files: readonly Uint8Array[]) => {
+    const asked: string[] = [];
+    const doFetch: GetFetch = (url) => {
+      asked.push(url);
+      const found = files.find((file) => url.endsWith(`/${sha256(file)}`));
+      return Promise.resolve({ status: found ? 200 : 404, arrayBuffer: () => Promise.resolve(Uint8Array.from(found ?? []).buffer) });
+    };
+    return { asked, doFetch };
+  };
+
+  it("asks only for the files the cache lacks, once a file, and writes what the site holds", async () => {
+    const site = siteStoring([TWO]);
+    const written: Record<string, Uint8Array> = {};
+    const { log, lines } = logOf();
+    const pins = [pinOf("a.png", ONE), pinOf("b.png", TWO), pinOf("c.png", TWO), pinOf("d.png", THREE)];
+    await fetchFromSite({ pins, cached: (file) => file === "a.png", write: (file, bytes) => (written[file] = bytes), doFetch: site.doFetch, log });
+    expect(site.asked).toEqual([`${SITE}/fan-made/${sha256(TWO)}`, `${SITE}/fan-made/${sha256(THREE)}`]);
+    expect(Object.keys(written)).toEqual(["b.png"]);
+    expect(lines.warn).toHaveLength(1);
+    expect(lines.warn[0]).toContain("1 fan-made picture file is neither in .cache/pictures nor on");
+  });
+
+  it("asks nothing when the cache holds every file", async () => {
+    const site = siteStoring([]);
+    const { log, lines } = logOf();
+    await fetchFromSite({ pins: [pinOf("a.png", ONE)], cached: () => true, write: () => {}, doFetch: site.doFetch, log });
+    expect(site.asked).toEqual([]);
+    expect(lines.warn).toEqual([]);
+  });
+
+  it("fails on a file that is not at its pin, an unexpected answer and a network failure", async () => {
+    const { log } = logOf();
+    const pins = [pinOf("a.png", ONE)];
+    const wrong: GetFetch = () => Promise.resolve({ status: 200, arrayBuffer: () => Promise.resolve(Uint8Array.from(TWO).buffer) });
+    await expect(fetchFromSite({ pins, cached: () => false, write: () => {}, doFetch: wrong, log })).rejects.toThrow(/not at its pin/);
+    const busy: GetFetch = () => Promise.resolve({ status: 503, arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
+    await expect(fetchFromSite({ pins, cached: () => false, write: () => {}, doFetch: busy, log })).rejects.toThrow(/answered 503/);
+    const down: GetFetch = () => Promise.reject(new Error("getaddrinfo ENOTFOUND ringsplayer.app"));
+    await expect(fetchFromSite({ pins, cached: () => false, write: () => {}, doFetch: down, log })).rejects.toThrow(/could not be asked.*ENOTFOUND.*must not ship/s);
   });
 });

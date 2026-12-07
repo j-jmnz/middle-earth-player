@@ -45,6 +45,12 @@ describe("planFanMade", () => {
     expect(() => planFanMade({ cards: [card("800001", UUID)], sources, campaigns: [], read: cache({ [`${UUID}.A.png`]: BACK, [`${UUID}.B.png`]: BACK }) })).toThrow(/not in \.cache\/pictures at its pin/);
   });
 
+  it("leaves out a file the cache lacks or holds at another hash when asked to skip it, and keeps the rest", () => {
+    const plan = planFanMade({ cards: [card("800001", UUID)], sources, campaigns: [], read: cache({ [`${UUID}.A.png`]: FRONT, [`${UUID}.B.png`]: FRONT }), skipMissing: true });
+    expect(plan.pictures.map((picture) => picture.key)).toEqual(["800001"]);
+    expect(planFanMade({ cards: [card("800001", UUID)], sources, campaigns: [], read: cache({}), skipMissing: true }).pictures).toEqual([]);
+  });
+
   it("holds one file under one key when two sides have the same bytes, and reports the other", () => {
     const same = { alep: { files: [pin(`${UUID}.A.png`, FRONT), pin(`${UUID}.B.png`, FRONT)] } };
     const plan = planFanMade({ cards: [card("800001", UUID)], sources: same, campaigns: [], read: cache({ [`${UUID}.A.png`]: FRONT, [`${UUID}.B.png`]: FRONT }) });

@@ -11,8 +11,8 @@ import { DATA_DIR, PDF_CACHE_DIR, PICTURE_CACHE_DIR, SCAN_CACHE_DIR } from "../d
 import { fetchAtPin, fetchBytesRetrying, sha256, type SourceFile, type SourceRecord } from "../data/sources/fetch.ts";
 import { mirrorFromEnv, mirrorReader } from "../data/mirror/client.ts";
 import { renderPdfPage } from "../data/sources/pictures.ts";
-import { loadFanMade } from "../webapp/fan-made-data.ts";
-import { ASK_VARIABLE, fanMadeRows, writeFanMadeList } from "./pack-fan-made.ts";
+import { loadFanMade, loadFanMadePins } from "../webapp/fan-made-data.ts";
+import { ASK_VARIABLE, fanMadeRows, fetchFromSite, writeFanMadeList } from "./pack-fan-made.ts";
 import { bundledRows } from "./pack-origin.ts";
 import { bytes, duration, isDirectRun, runPack, type Log } from "../log.ts";
 
@@ -427,10 +427,25 @@ if (isDirectRun(import.meta.url)) {
       },
       log,
     );
-    // The rows of the fan-made pictures a download fetches: empty unless the release asks (pack-fan-made.ts).
+    // The rows of the fan-made pictures a download fetches: empty unless the release asks (pack-fan-made.ts). A file the cache lacks is taken from the site first; one the site lacks is left out.
     const rows = await fanMadeRows({
       asked: process.env[ASK_VARIABLE] === "1",
-      load: () => loadFanMade().pictures,
+      load: async () => {
+        await fetchFromSite({
+          pins: loadFanMadePins().map((each) => ({ sha256: each.pin.sha256, file: each.file })),
+          cached: (file, hash) => {
+            const at = path.join(PICTURE_CACHE_DIR, file);
+            return existsSync(at) && sha256(readFileSync(at)) === hash;
+          },
+          write: (file, body) => {
+            mkdirSync(PICTURE_CACHE_DIR, { recursive: true });
+            writeFileSync(path.join(PICTURE_CACHE_DIR, file), body);
+          },
+          doFetch: (url, init) => fetch(url, init),
+          log,
+        });
+        return loadFanMade({ skipMissing: true }).pictures;
+      },
       doFetch: (url, init) => fetch(url, init),
       log,
     });
