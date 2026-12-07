@@ -196,7 +196,7 @@ describe("the carousel's placement", () => {
     expect(startIndex(phaseCarousel(await parked("End of round", "endRound"), on(), noTitle))).toBe(6);
   });
 
-  it("keeps the Stops sentence in one place", () => {
-    expect(STOPS_TEXT.startsWith("Pass the action windows that are not stops")).toBe(true);
+  it("keeps the Pauses sentence in one place", () => {
+    expect(STOPS_TEXT.startsWith("Pass the steps that are not pauses")).toBe(true);
   });
 });

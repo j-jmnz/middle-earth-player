@@ -1,0 +1,30 @@
+// The two marks of the Pauses panel and its top-bar button (docs/design-system-table.md, Pauses and Always use), drawn as views like the ✕ (buttons.tsx): no printed
+// icon of the game fits, and a glyph depends on the font. A pause is two upright bars; a lock is a body under a shackle.
+import { View } from "react-native";
+
+import { useUiScale } from "./ui-scale.ts";
+
+const HIDDEN = { accessible: false, importantForAccessibility: "no-hide-descendants" } as const;
+
+/** Two upright bars: the table pauses here. */
+export function PauseMark({ color }: { color: string }) {
+  const s = useUiScale();
+  const bar = { width: 3.5 * s, height: 12 * s, borderRadius: s, backgroundColor: color } as const;
+  return (
+    <View {...HIDDEN} style={{ flexDirection: "row", gap: 3 * s }}>
+      <View style={bar} />
+      <View style={bar} />
+    </View>
+  );
+}
+
+/** A closed lock: the table always asks here. */
+export function LockMark({ color }: { color: string }) {
+  const s = useUiScale();
+  return (
+    <View {...HIDDEN} style={{ alignItems: "center" }}>
+      <View style={{ width: 8 * s, height: 6 * s, borderTopLeftRadius: 4 * s, borderTopRightRadius: 4 * s, borderWidth: 1.75 * s, borderBottomWidth: 0, borderColor: color }} />
+      <View style={{ width: 12 * s, height: 8 * s, borderRadius: 2 * s, backgroundColor: color }} />
+    </View>
+  );
+}

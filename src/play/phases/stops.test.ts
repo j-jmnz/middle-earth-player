@@ -19,7 +19,7 @@ import { sheetFor } from "../choice/sheets.ts";
 import { createTableStore } from "../store/store.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { DOORS, loadSouthWorld, southTable } from "../../../test/scenarios/the-ring-goes-south/scene.ts";
-import { followAnswers, isFreeResponse, noEnemyEngaged, nextStopTitle, passableWindow, stopDecision, tableAnswer, usableIds } from "./stops.ts";
+import { followAnswers, isFreeResponse, noEnemyEngaged, nextStopPoint, nextStopTitle, passableWindow, stopDecision, tableAnswer, usableIds } from "./stops.ts";
 import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { begin, buildTable, idsOf, send } from "../../../test/harness/scene.ts";
 import { DEFAULT_SETTINGS, parseSettings, STOP_POINTS, toggleAlways, toggleStop } from "../../ui/table-settings.ts";
@@ -236,13 +236,14 @@ describe("the table's answers after a send", () => {
     const seen = new Set<string>();
     expect(store.getState().dispatch({ type: "Pass" })).toBe(true);
     expect(store.getState().game.activeSeat).toBe(1);
-    followAnswers(store, ctx, sheetOf, settings, false, seen);
+    // One window was passed, and the count says so (pause-trail.ts).
+    expect(followAnswers(store, ctx, sheetOf, settings, false, seen)).toBe(1);
     // Seat 1's resource window was passed for it, and planning, which always asks, is seat 0's.
     expect(store.getState().game.mode).toBe("planning");
     expect(store.getState().game.activeSeat).toBe(0);
     // Planning asks: nothing more is sent.
     const at = store.getState().game;
-    followAnswers(store, ctx, sheetOf, settings, false, seen);
+    expect(followAnswers(store, ctx, sheetOf, settings, false, seen)).toBe(0);
     expect(store.getState().game).toBe(at);
   });
 
@@ -255,5 +256,32 @@ describe("the table's answers after a send", () => {
     const at = store.getState().game;
     followAnswers(store, ctx, sheetOf, { stopsOn: false, stops: [], alwaysUse: [] }, false, new Set());
     expect(store.getState().game).toBe(at);
+  });
+});
+
+describe("the next pause", () => {
+  // The game at a step's action window, with no attack open.
+  const at = (state: ScenarioState, point: string): ScenarioState => ({ ...state, window: { kind: "frameAction" }, stepWindows: [`${state.round}:${point}`], pendingAttack: null, pendingStrike: null }) as unknown as ScenarioState;
+
+  it("is the player's next stop in round order, the next round's first window, or planning", () => {
+    const { state } = twoHanded();
+    const key = { stopsOn: true, stops: ["3.3", "shadow"], alwaysUse: [] };
+    expect(windowPoint(at(state, "3.3"))?.id).toBe("3.3");
+    expect(nextStopPoint(at(state, "3.3"), key)).toBe("shadow");
+    expect(nextStopPoint(at(state, "strike"), key)).toBeNull();
+    expect(nextStopPoint(at(state, "5.2"), { ...key, stops: ["resourceActions", "3.3"] })).toBe("resourceActions");
+    expect(nextStopTitle(at(state, "3.3"), key, pointTitle)).toBe("before the shadow card turns");
+  });
+
+  it("takes a later step of the same attack first, then an earlier step only while another enemy is to attack", () => {
+    const { state } = twoHanded();
+    const earlier = { stopsOn: true, stops: ["defense", "7.4"], alwaysUse: [] };
+    expect(nextStopPoint(at(state, "shadow"), { ...earlier, stops: ["defense", "damage", "7.4"] })).toBe("damage");
+    // An enemy is engaged and has not attacked: its attack brings the defender's window again.
+    expect(noEnemyEngaged(state)).toBe(false);
+    expect(nextStopPoint(at(state, "shadow"), earlier)).toBe("defense");
+    // Every engaged enemy has attacked: the run goes on to the later windows.
+    const done = { ...at(state, "shadow"), resolvedAttacks: state.seats.flatMap((seat) => seat?.engaged ?? []) };
+    expect(nextStopPoint(done, earlier)).toBe("7.4");
   });
 });

@@ -39,7 +39,17 @@ describe("how far a pass reaches", () => {
     const dock = dockAt(window);
     expect(dock.primary).toMatchObject({ label: "Pass", testID: "table-pass", arm: true });
     expect(dock.primary?.reach).toBeUndefined();
-    expect(dock.secondary.find((button) => button.testID === "table-pass-to-stop")).toMatchObject({ label: "Pass to stop", reach: "run", armed: STOP_PASS });
+    expect(dock.secondary.find((button) => button.testID === "table-pass-to-stop")).toMatchObject({ label: "Pass to the next pause", reach: "run", armed: STOP_PASS });
+  });
+
+  it("names the pause the run ends at, and offers Don't pause here only where it is asked for", () => {
+    const { window } = windowThenPlanning();
+    const legal = legalIntents(window, ctx);
+    const sheet = sheetFor(window, ctx, legal, names) ?? windowSheet(window, ctx, legal, names);
+    const at = (unpause: string | null) => dockFor(sheet, { key: sheet.key, ids: [], shares: [] }, { game: window, ctx, legal, names }, { overlay: false, passLegal: true, surface: "table", stopPass: STOP_PASS, stopWord: "Shadow", unpause });
+    expect(at(null).secondary.find((button) => button.testID === "table-pass-to-stop")?.label).toBe("Pass to Shadow");
+    expect(at(null).secondary.some((button) => button.testID === "table-unpause")).toBe(false);
+    expect(at("Tap again: pass, and do not pause here again").secondary.find((button) => button.testID === "table-unpause")).toMatchObject({ label: "Don't pause here", arm: true, armed: "Tap again: pass, and do not pause here again", action: { kind: "unpause" } });
   });
 
   it("draws planning's pass as the gold End planning, armed as before", () => {

@@ -1,7 +1,7 @@
-// The four standing answers to "how often should the table stop?" over the Stops settings (docs/design-system-table.md, Stops and Always use):
+// The four standing answers to "how often should the table pause?" over the Pauses settings (docs/design-system-table.md, Pauses and Always use):
 // each one is a value of `stopsOn` and `stops` (src/ui/table-settings.ts), so no field of its own is stored; a pair that matches none is Custom.
-// Used by the web and the desktop's Stops panel and first-game question (play/chrome/web/stops-panel.tsx); the phone's carousel keeps its own switches.
-import { DEFAULT_STOPS, STOP_POINTS, type TableSettings } from "../../ui/table-settings.ts";
+// Used by the Pauses panel (play/chrome/pauses-panel.tsx), the top bar's Pauses button and the web's first-game question (play/chrome/web/stops-ask.tsx).
+import { DEFAULT_STOPS, STOP_POINTS, toggleStop, type TableSettings } from "../../ui/table-settings.ts";
 
 export const STOP_PRESETS = ["every", "key", "combat", "planning"] as const;
 export type StopPreset = (typeof STOP_PRESETS)[number];
@@ -14,15 +14,15 @@ const LISTS: Readonly<Record<Exclude<StopPreset, "every">, readonly string[]>> =
   planning: [],
 };
 
-// The one-line result each preset has, read under its word in the Stops panel and the first-game question.
+// The one-line result each preset has: what a screen reader hears after its word, and the line under each answer of the first-game question.
 export const PRESET_NOTES: Readonly<Record<StopPreset, string>> = {
-  every: "The table stops wherever a card can be played.",
-  key: "The table stops only at the steps most decks use. You can change them.",
-  combat: "The table stops only at the windows of the enemies' attacks and your own.",
-  planning: "The table stops only for planning, the quest commit, Responses and choices.",
+  every: "The table pauses at each step where a card can be played.",
+  key: "The table pauses only at the steps most decks use.",
+  combat: "The table pauses only during the enemies' attacks and your own.",
+  planning: "The table pauses only for planning, the quest commit, Responses and choices.",
 };
 
-export const PRESET_WORDS: Readonly<Record<StopPreset, string>> = { every: "Every window", key: "Key moments", combat: "Combat only", planning: "Planning and choices only" };
+export const PRESET_WORDS: Readonly<Record<StopPreset, string>> = { every: "Every step", key: "Key moments", combat: "Combat", planning: "Fewest" };
 
 /** The stops a preset sets, in round order (the list `toggleStop` keeps). */
 export function presetStops(preset: Exclude<StopPreset, "every">): readonly string[] {
@@ -42,7 +42,21 @@ export function presetOf(settings: Pick<TableSettings, "stopsOn" | "stops">): Pr
   return (["key", "combat", "planning"] as const).find(same) ?? "custom";
 }
 
-/** The Stops button's word: the preset's name, or "Custom". */
+/** The Pauses button's word: the preset's name, or "Custom". */
 export function presetWord(choice: PresetChoice): string {
   return choice === "custom" ? "Custom" : PRESET_WORDS[choice];
+}
+
+/** Whether the table pauses at a window: every one while Pauses are off, else the ones the list holds. */
+export function pausesAt(settings: Pick<TableSettings, "stopsOn" | "stops">, point: string): boolean {
+  return !settings.stopsOn || settings.stops.includes(point);
+}
+
+/**
+ * The settings a tap on one step of the Pauses panel writes. From Every step the tap takes that one step out; a list that comes to hold every window is
+ * Every step again, so the panel never shows two states that look the same.
+ */
+export function stepChange(settings: Pick<TableSettings, "stopsOn" | "stops">, point: string): Pick<TableSettings, "stopsOn" | "stops"> {
+  const stops = settings.stopsOn ? toggleStop(settings.stops, point) : STOP_POINTS.filter((one) => one !== point);
+  return stops.length === STOP_POINTS.length ? { stopsOn: false, stops } : { stopsOn: true, stops };
 }

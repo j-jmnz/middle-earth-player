@@ -13,6 +13,7 @@ import { actingSeat } from "../store/selectors.ts";
 import { guideLine } from "../phases/reference.ts";
 import { questStatNow, type QuestStat } from "../phases/quest-stat.ts";
 import type { Sheet, SheetNames } from "./sheet-types.ts";
+import { pauseTrail } from "../phases/pause-trail.ts";
 import { followAnswers, passableWindow, tableAnswer, usableIds, type StopSettings } from "../phases/stops.ts";
 import { printedOf } from "../../rules/core/printed.ts";
 import { effectsOf } from "../../rules/windows/listen.ts";
@@ -232,19 +233,30 @@ export function useAutoAnswer({
   // The cards usable where the player was last asked: a new one makes a window ask again.
   const seen = useRef<Set<string>>(new Set());
   const autoKey = `${sheet.key}:${moment?.seq ?? 0}:${game.window?.kind ?? ""}:${hold ? "held" : ""}`;
-  const follow = useCallback(() => {
-    if (!hold) followAnswers(store, ctx, sheetOf, settings, running.current, seen.current);
+  // The windows passed are counted for the top bar (pause-trail.ts): the count starts again at each answer of the player's own.
+  const followOn = useCallback(() => {
+    if (!hold) pauseTrail.getState().add(followAnswers(store, ctx, sheetOf, settings, running.current, seen.current));
   }, [store, ctx, settings, sheetOf, hold]);
+  const follow = useCallback(() => {
+    pauseTrail.getState().reset();
+    followOn();
+  }, [followOn]);
   // What the table answers with, read when the key changes: it runs once per moment; the key holds what decides that.
   const answer = useEffectEvent(() => {
     if (opened || hold) return;
     // The moment Undo went back to asks, even where the table would answer it; the next choice the player sends lifts that.
     // A table that opened on an Undo from a result screen has no moment yet: it asks until the player's first send.
     const held = moment?.kind === "undone" || (moment == null && store.getState().landed);
-    if (held) running.current = false;
+    if (held) {
+      running.current = false;
+      pauseTrail.getState().reset();
+    }
     const intent = tableAnswer(game, sheet, legal, ctx, settings, running.current, held, seen.current);
     if (intent) {
-      if (store.getState().dispatch(intent)) follow();
+      if (store.getState().dispatch(intent)) {
+        if (intent.type === "Pass") pauseTrail.getState().add(1);
+        followOn();
+      }
       return;
     }
     // The table asks here: the cards usable now are seen, and a run to the next stop ends.

@@ -1,7 +1,7 @@
 // The table's gesture-to-intent state (docs/architecture.md, Modules: src/play owns it): the open sheet (the window's own, or
 // one the player opened from the table: a payment, a host, an Action), what is picked for it, whether it is answered on the
 // table or on a paper panel, the dock's buttons, the engine's numbers beside them, and the last move's line. Taps, drops and tiles pick; only a dock button sends an intent, through the store (table-choice.ts).
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useStore } from "zustand";
 
 import { actionsSheet, commitSheet, playSheet, windowSheet } from "./bar-sheets.ts";
@@ -10,9 +10,12 @@ import { tickSent } from "../../ui/haptics.ts";
 import { refusedFeedback } from "../../ui/sound/feedback.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { undoWithFeedback } from "./undo-feedback.ts";
-import { pointTitle } from "../phases/rail.ts";
+import { pointTitle, windowPoint } from "../phases/rail.ts";
 import { questStatNow } from "../phases/quest-stat.ts";
-import { isFreeResponse, nextStopTitle, passableWindow } from "../phases/stops.ts";
+import { pauseWord } from "../phases/pause-rows.ts";
+import { pauseTrail } from "../phases/pause-trail.ts";
+import { stepChange } from "../phases/stop-presets.ts";
+import { isFreeResponse, nextStopPoint, nextStopTitle, passableWindow } from "../phases/stops.ts";
 import { useAutoAnswer, useLastMove, useGuide, useSettle } from "./table-hooks.ts";
 import { tableSettings, toggleAlways } from "../../ui/table-settings.ts";
 import type { Moment } from "../store/outcome.ts";
@@ -179,8 +182,16 @@ export function useTableChoice({
   // "Pass to next stop" on a step window the table could pass, named by the stop it runs to (stops.ts).
   // Pass to stop is offered while stops are on, naming where the run ends at the latest (a choice on the way ends it sooner).
   const stopPass = settings.stopsOn && !live && !single && passableWindow(game, sheet, legal) ? `Tap again: pass until ${nextStopTitle(game, settings, pointTitle)}` : null;
+  // The pause that run ends at, in a few words: the button's label, and the top bar's Next (pause-trail.ts) while the game is at a window.
+  const here = windowPoint(game)?.id ?? null;
+  const nextWord = settings.stopsOn && here != null ? pauseWord(nextStopPoint(game, settings)) : null;
+  useEffect(() => {
+    pauseTrail.getState().setNext(nextWord);
+  }, [nextWord]);
+  // Don't pause here, at a window the player made a pause: it takes the pause off and passes.
+  const unpause = stopPass != null && here != null && settings.stops.includes(here) ? "Tap again: pass, and do not pause here again" : null;
   const free = useMemo(() => new Set(sheet.kind === "trigger" && game.window?.kind === "response" ? sheet.options.filter((item) => isFreeResponse(effectById(ctx, item.effectId))).map((item) => item.effectId) : []), [sheet, game, ctx]);
-  const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, free });
+  const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord: nextWord, unpause, free });
   // No card glows on a reader's table: the sentence under a waiting primary names the list instead (reader-moment.ts, readerDock).
   const dock = readerDock(withConfirmTime(plainDock, confirmTime), sheet, readerMode);
   const readout = useMemo(() => readoutFor(game, ctx, sheet, choice, names.card), [game, ctx, sheet, choice, names]);
@@ -202,7 +213,7 @@ export function useTableChoice({
   const noted = readerMode && sheet.kind !== "outcome" && sheet.readerNote ? { ...headed, note: sheet.readerNote } : headed;
   const baseHeader = limit ? { ...noted, note: [noted.note, limit.note].filter(Boolean).join(" ") } : noted;
   // While stops are on, the eyebrow says so first (a long eyebrow is cut at its end): the table passes some windows.
-  const header = settings.stopsOn ? { ...baseHeader, step: `Stops on, ${baseHeader.step}` } : baseHeader;
+  const header = settings.stopsOn ? { ...baseHeader, step: `Pauses on, ${baseHeader.step}` } : baseHeader;
   const guide = useGuide(settings, game, sheet, legal, live != null, header.note, questStatNow(game, ctx));
   const reset = useCallback(() => {
     setOverlay(null);
@@ -291,10 +302,15 @@ export function useTableChoice({
   const onButton = useCallback(
     (button: DockButton) => {
       const action = button.action;
-      if ((action.kind === "intent" || action.kind === "outcome" || action.kind === "passToStop" || action.kind === "alwaysUse") && !settled()) return;
+      if ((action.kind === "intent" || action.kind === "outcome" || action.kind === "passToStop" || action.kind === "unpause" || action.kind === "alwaysUse") && !settled()) return;
       if (action.kind === "intent") dispatch(action.intent, true);
       else if (action.kind === "passToStop") {
         startRun();
+        dispatch({ type: "Pass" }, true);
+      } else if (action.kind === "unpause") {
+        if (here == null) return;
+        const current = tableSettings.getState().settings;
+        tableSettings.getState().update(stepChange(current, here));
         dispatch({ type: "Pass" }, true);
       } else if (action.kind === "alwaysUse") {
         const current = tableSettings.getState().settings;
@@ -316,7 +332,7 @@ export function useTableChoice({
         closeOverlay();
       }
     },
-    [settled, dispatch, startRun, open, onOutcome, sheet, closeOverlay],
+    [settled, dispatch, startRun, open, onOutcome, sheet, closeOverlay, here],
   );
   const pick = useCallback(
     (id: string): boolean => {

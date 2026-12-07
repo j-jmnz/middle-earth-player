@@ -93,7 +93,7 @@ export function TableDock({
   onNumbers,
   lineCap,
 }: {
-  // The step in words ("Combat", "Stops on, Combat"): not drawn, the rail names the phase; a screen reader hears it before the title.
+  // The step in words ("Combat", "Pauses on, Combat"): not drawn, the rail names the phase; a screen reader hears it before the title.
   step: string;
   // What leads the title: the seat that is asked in two-handed play ("Player 1 · "), or "". A Response's or an Action's timing ends the
   // title ("Pathless Country · Response"): the step overline is not drawn, so this is how the player knows a chance to respond from a plain question.

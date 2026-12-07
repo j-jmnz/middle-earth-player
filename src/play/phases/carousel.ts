@@ -123,9 +123,9 @@ function stopAhead(game: ScenarioState, steps: readonly CarouselStep[] | undefin
 }
 
 /** The Stops setting in words (the screen reader's hint on the master switch). */
-export const STOPS_TEXT = "Pass the action windows that are not stops, unless a card usable there is new. Planning, the commit, Responses and every choice still ask.";
+export const STOPS_TEXT = "Pass the steps that are not pauses, unless a card usable there is new. Planning, the commit, Responses and every choice still ask.";
 /** The words for the accent S: a stop of the player's lies ahead in this phase. */
-export const STOP_AHEAD_WORDS = "A stop is ahead";
+export const STOP_AHEAD_WORDS = "A pause is ahead";
 
 /** The phase the panel opens on: the current phase; the first before Resource, the last after Refresh. */
 export function startIndex(carousel: Carousel): number {
