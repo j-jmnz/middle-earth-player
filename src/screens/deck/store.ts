@@ -132,6 +132,7 @@ export function deckFaces<TRun>(catalog: Db<TRun>, codes: Iterable<string>): Map
       text: cards.text,
       errata: cards.errata,
       cost: cards.cost,
+      origin: cards.origin,
     })
     .from(cards)
     .where(inArray(cards.code, unique))

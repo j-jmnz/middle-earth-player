@@ -3,13 +3,13 @@
 // Remove (a muted text button), which asks in place and says the space it frees.
 import { View } from "react-native";
 
-import { Text } from "../../../ui/text";
-import { useUiScale } from "../../../ui/ui-scale";
-import type { Keep } from "../../images/web/plan";
-import { barShows, mainAction, rowPercent, rowState, sizeLine, stateLabel, type RowCount, type RowState } from "../../images/web/rows";
-import { actionLabel, removeAsk, removeLabels, type Freed, type Removed } from "../../images/web/words";
-import { AskInPlace } from "../../kit/ask-in-place";
-import { Label, ProgressBar, SecondaryButton, TextButton } from "../../kit/chrome";
+import { Text } from "../../ui/text";
+import { useUiScale } from "../../ui/ui-scale";
+import type { Keep } from "../images/storage/plan";
+import { barShows, mainAction, rowPercent, rowState, sizeLine, stateLabel, type RowCount, type RowState } from "../images/storage/rows";
+import { actionLabel, removeAsk, removeLabels, type Freed, type Removed } from "../images/storage/words";
+import { AskInPlace } from "../kit/ask-in-place";
+import { Label, ProgressBar, SecondaryButton, TextButton } from "../kit/chrome";
 
 // Ready is said in the main text tone and the rest in muted, which holds its contrast on both themes where faint does not at this size.
 const STATE_TONE: Record<RowState, "bone" | "muted"> = { ready: "bone", downloading: "muted", paused: "muted", partly: "muted", none: "muted" };
@@ -37,6 +37,10 @@ export function StorageRow({
   everything,
   offered = true,
   why,
+  reason,
+  covers,
+  hideRemove = false,
+  onOpenCollection,
   asking,
   onStart,
   onResume,
@@ -58,6 +62,14 @@ export function StorageRow({
   offered?: boolean;
   // Why the row has no Download (words.ts, `noDownloadLine`), said in its size line.
   why?: string | null;
+  // The same reason on a line of its own under the size, where the page keeps the size and Remove on one line.
+  reason?: string | null;
+  // The sets or campaigns the row covers, said under its name where the name is the publisher's.
+  covers?: string;
+  // The page has one Remove for the whole group, so the row has none.
+  hideRemove?: boolean;
+  // The row has no Download for want of a set that is on: its button opens the Collection on the Fan-made side.
+  onOpenCollection?: () => void;
   // What the open Remove question says it frees, or null while the row is not asking.
   asking: Freed | null;
   // Download takes the whole group; Resume goes on with the group as it is kept.
@@ -74,7 +86,7 @@ export function StorageRow({
   const size = sizeLine(row, state, why);
   const sizes = [size, note ?? ""].filter(Boolean).join(" · ");
   // Something of the row is on the device, or its group is kept: Remove takes both away.
-  const removable = row.held > 0 || keep !== "none";
+  const removable = !hideRemove && (row.held > 0 || keep !== "none");
   const press = action?.does === "stop" ? onStop : action?.does === "resume" ? onResume : onStart;
   return (
     <View testID={`pictures-row-${row.id}`} className="min-h-touch" style={{ paddingVertical: 6 * s, gap: 4 * s }}>
@@ -84,6 +96,7 @@ export function StorageRow({
           {stateLabel(state, rowPercent(row))}
         </Label>
       </View>
+      {covers ? <Label testID={`pictures-covers-${row.id}`}>{covers}</Label> : null}
       {barShows(row, state) ? <ProgressBar value={row.totalBytes > 0 ? row.heldBytes : row.held} max={row.totalBytes > 0 ? row.totalBytes : row.total} /> : null}
       <View className="flex-row flex-wrap items-center justify-between" style={{ columnGap: 12 * s }}>
         {sizes ? <Label testID={`pictures-size-${row.id}`}>{sizes}</Label> : <View />}
@@ -98,6 +111,12 @@ export function StorageRow({
           ) : null}
         </View>
       </View>
+      {reason ? <Label testID={`pictures-reason-${row.id}`}>{reason}</Label> : null}
+      {onOpenCollection ? (
+        <View className="-ml-3 flex-row">
+          <TextButton label="Open Collection" tone="accent" testID={`pictures-open-collection-${row.id}`} accessibilityLabel="Open the Collection to turn on a fan-made set" onPress={onOpenCollection} />
+        </View>
+      ) : null}
       {asking === null ? null : <RemoveAsk id={row.id} what={what} freed={asking} stops={everything} onConfirm={onConfirm} onKeep={onKeep} />}
     </View>
   );

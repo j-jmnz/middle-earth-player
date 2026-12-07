@@ -6,8 +6,8 @@ import { View } from "react-native";
 
 import { Text } from "../../../ui/text";
 import { useUiScale } from "../../../ui/ui-scale";
-import { sizeWords } from "../../images/web/plan";
-import { shareTotal, shareWidths, type Shares } from "../../images/web/rows";
+import { sizeWords } from "../../images/storage/plan";
+import { shareTotal, shareWidths, type Shares } from "../../images/storage/rows";
 import { NOT_HERE_LINE } from "../../images/web/words";
 import { Label } from "../../kit/chrome";
 import { withAlphaHex } from "../../../ui/tokens";

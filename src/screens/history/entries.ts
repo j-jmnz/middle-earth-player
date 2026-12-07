@@ -1,7 +1,7 @@
 // How History words each card (docs/design-system.md, History): a playthrough, a standalone game, as the title, lines, chip and the sentence a screen reader hears. Where a card leads is the view's. Pure.
 import { causeWords, runEnded, type RunRecord } from "../../campaign/runs";
 import { isOpenStatus, standaloneStatus, unsettledOutcome, type ListedStandalone, type StandaloneStatus } from "../../campaign/standalone";
-import { BOXES, boxOf, scenarioName } from "../data/campaign-data";
+import { BOXES, boxOf, publisherOfCampaign, scenarioName, scenarioOf } from "../data/campaign-data";
 import type { LibrarySave } from "./read";
 import { heroesWords, playthroughWords, plural, runDate, runDetail, runLabel } from "./words";
 import { describe, nextSummary, partySeats } from "./save-line";
@@ -39,7 +39,7 @@ export function deleteGameSentence(described: string): string {
   return `Delete ${described}? It is gone for good. Your decks stay.`;
 }
 
-export type CardWords = { title: string; lines: CardLine[]; chip: CardChip | null; spoken: string; firstSeat: readonly string[] };
+export type CardWords = { title: string; lines: CardLine[]; chip: CardChip | null; fanMade: boolean; spoken: string; firstSeat: readonly string[] };
 
 const STATUS_CHIP: Record<StandaloneStatus, CardChip> = {
   playing: { label: "In progress", tone: "neutral" },
@@ -82,6 +82,7 @@ export function saveWords(ref: LibrarySave, runs: readonly RunRecord[], started:
     title: worded.name,
     lines: [...line(playthroughWords(worded.seats, started, { done: worded.done, total: worded.total }), "muted"), ...line(heroesWords(seats, nameOf), "muted"), ...line(next, nextTone(archived))],
     chip: null,
+    fanMade: publisherOfCampaign(save.campaignId) != null,
     spoken: [describe(worded), next, runsSpoken(runs, nameOf)].join(". "),
     firstSeat: seats[0] ?? [],
   };
@@ -99,6 +100,7 @@ export function gameWords(game: ListedStandalone, run: RunRecord | null, opens: 
     title: scenarioName(game.scenarioId),
     lines: [...line(setup, "muted"), ...line(heroesWords(seats, nameOf), "muted"), ...runLines(run, nameOf), ...line(opens, nextTone(archived))],
     chip: STATUS_CHIP[unsettledOutcome(game) ?? standaloneStatus(game)],
+    fanMade: scenarioOf(game.scenarioId)?.origin != null,
     spoken: [`${scenarioName(game.scenarioId)}, ${gameCaption(game)}`, ...(run ? [runLabel(run, scenarioName(run.scenarioId), nameOf)] : [])].join(". "),
     firstSeat: seats[0] ?? [],
   };

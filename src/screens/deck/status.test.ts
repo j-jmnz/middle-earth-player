@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { DeckSaveCard } from "../../catalog/deck-save";
-import { copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
+import { deckNote, fanMadeLine, copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
 
 function fact(name: string, typeCode: string, deckLimit: number | null = 3): DeckSaveCard {
   return { name, typeCode, sphereCode: "lore", deckLimit, deckLegal: true, traits: null };
@@ -199,5 +199,24 @@ describe("deck curve and spheres", () => {
       ["lore", 4],
       ["tactics", 2],
     ]);
+  });
+});
+
+describe("fan-made cards in a deck", () => {
+  const faces = new Map([["f1", { origin: "alep" }], ["f2", { origin: "alep" }], ["o1", { origin: null }]]);
+
+  it("counts the copies, heroes included, and words the line", () => {
+    expect(fanMadeLine({ heroes: ["f1"], cards: [{ code: "f2", count: 2 }, { code: "o1", count: 3 }] }, faces)).toBe("3 fan-made cards from A Long-extended Party");
+    expect(fanMadeLine({ heroes: ["f1"], cards: [] }, faces)).toBe("1 fan-made card from A Long-extended Party");
+    expect(fanMadeLine({ heroes: [], cards: [{ code: "o1", count: 3 }] }, faces)).toBeNull();
+  });
+
+  it("says the note under a deck in a list: the fan-made cards only where the app offers them", () => {
+    const deck = { heroes: ["f1"], cards: [{ code: "f2", count: 2 }] };
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+    expect(deckNote(deck, faces, new Set())).toBe("3 fan-made cards from A Long-extended Party");
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "");
+    expect(deckNote(deck, faces, new Set())).toBeNull();
+    vi.unstubAllEnvs();
   });
 });

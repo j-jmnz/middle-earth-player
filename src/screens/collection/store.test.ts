@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import migrations from "../../../drizzle/migrations";
 import { DEFAULT_SETTINGS, restoreDefaults, tableSettings } from "../../ui/table-settings";
 import { bindTableSettings } from "../settings/store";
-import { bindCollection, collectionStore, readCollection } from "./store";
+import { bindCollection, collectionStore, readCollection, readFanMadeOn } from "./store";
 
 // react-native does not load in Node. The settings store reads the screen from it for a profile with no stored interface size (settings/device-scale.ts):
 // a computer's here, as in store.canvaskit.test.ts, so every file of a worker gives the same one.
@@ -23,7 +23,8 @@ function openUser() {
 }
 
 afterEach(() => {
-  collectionStore.getState().hydrate([]);
+  collectionStore.getState().hydrate([], []);
+  collectionStore.getState().setPackPublishers(new Map());
   tableSettings.getState().hydrate(DEFAULT_SETTINGS);
 });
 
@@ -59,6 +60,34 @@ describe("collection in user.db", () => {
     expect(readCollection(user)).toEqual(["Core"]);
     stop();
     expect(warnings).toHaveLength(1);
+  });
+
+  // A fan-made set starts off, so the row keeps the packs switched on; a row with none keeps the shape every older save has.
+  it("keeps the fan-made packs that are on beside the official packs that are off, and tells which publishers have a set on", () => {
+    const { sqlite, user } = openUser();
+    const stop = bindCollection(user, () => {}, new Map([["CoE", "alep"]]));
+    expect(collectionStore.getState().fanMadeOn).toEqual([]);
+    expect(collectionStore.getState().publishersOn.size).toBe(0);
+    collectionStore.getState().switchPacks(["Core"], false);
+    expect(sqlite.prepare("select value from settings where key = 'collection'").get()).toEqual({ value: '{"notOwned":["Core"]}' });
+    const before = collectionStore.getState().publishersOn;
+    collectionStore.getState().switchFanMade(["CoE"], true);
+    expect(readFanMadeOn(user)).toEqual(["CoE"]);
+    expect(readCollection(user)).toEqual(["Core"]);
+    expect([...collectionStore.getState().publishersOn]).toEqual(["alep"]);
+    collectionStore.getState().switchFanMade(["CoE"], false);
+    expect(collectionStore.getState().publishersOn).toBe(before);
+    expect(sqlite.prepare("select value from settings where key = 'collection'").get()).toEqual({ value: '{"notOwned":["Core"]}' });
+    stop();
+  });
+
+  it("loads the fan-made packs of a stored row", () => {
+    const { sqlite, user } = openUser();
+    sqlite.exec(`INSERT INTO settings (key, value) VALUES ('collection', '{"notOwned":[],"fanMadeOn":["CoE"]}')`);
+    const stop = bindCollection(user, () => {}, new Map([["CoE", "alep"]]));
+    expect(collectionStore.getState().fanMadeOn).toEqual(["CoE"]);
+    expect([...collectionStore.getState().publishersOn]).toEqual(["alep"]);
+    stop();
   });
 
   it("is left alone by Reset all settings", () => {

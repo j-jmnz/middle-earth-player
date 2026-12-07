@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 
 import { LATEST_RELEASE_URL as CHECKED_URL, releasePageUrl } from "../src/ui/update/offer.ts";
 import { FAN_MADE_PUBLISHERS } from "../src/catalog/publishers.ts";
-import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, LATEST_RELEASE_URL, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
+import { FAN_MADE_PATH as APP_FAN_MADE_PATH, FAN_MADE_SITE as APP_FAN_MADE_SITE } from "../src/screens/images/fan-made/files.ts";
+import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, LATEST_RELEASE_URL, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const APP = "app://middle-earth-player";
@@ -25,6 +26,35 @@ describe("allowRequest", () => {
     expect(LATEST_RELEASE_URL).toBe(CHECKED_URL);
     expect(allowRequest(LATEST_RELEASE_URL, false)).toBe(true);
     for (const url of ["https://api.github.com/repos/j-jmnz/middle-earth-player/releases", "https://api.github.com/repos/j-jmnz/middle-earth-player/releases/latest/assets", "https://api.github.com/repos/someone-else/repo/releases/latest", "https://api.github.com/user", "http://api.github.com/repos/j-jmnz/middle-earth-player/releases/latest", "https://user@api.github.com/repos/j-jmnz/middle-earth-player/releases/latest", "https://api.github.com/repos/j-jmnz/middle-earth-player/releases/latest?x=1"]) expect(allowRequest(url, false), url).toBe(false);
+  });
+
+  // The fan-made pictures' one address (docs/architecture.md, Desktop, Policy): the site's origin, /fan-made/ and a SHA-256, equal to the one the phone asks (src/screens/images/fan-made/files.ts).
+  it("lets one fan-made picture's address through and nothing wider on the site", () => {
+    expect([FAN_MADE_SITE, FAN_MADE_PATH]).toEqual([APP_FAN_MADE_SITE, APP_FAN_MADE_PATH]);
+    const sha = "a".repeat(64);
+    expect(allowRequest(fanMadeUrl(sha), false)).toBe(true);
+    expect(fanMadeUrl(sha)).toBe(`https://ringsplayer.app/fan-made/${sha}`);
+    const wider = [
+      "https://ringsplayer.app/",
+      "https://ringsplayer.app/fan-made/",
+      "https://ringsplayer.app/fan-made",
+      `https://ringsplayer.app/fan-made/${"A".repeat(64)}`,
+      `https://ringsplayer.app/fan-made/${"a".repeat(63)}`,
+      `https://ringsplayer.app/fan-made/${"a".repeat(65)}`,
+      `https://ringsplayer.app/fan-made/${sha}/x`,
+      `https://ringsplayer.app/fan-made/${sha}?x=1`,
+      `https://ringsplayer.app/fan-made/${sha}#x`,
+      `https://ringsplayer.app/fan-made/../${sha}`,
+      `https://ringsplayer.app/sw.js`,
+      `https://ringsplayer.app/assets/${sha}`,
+      `http://ringsplayer.app/fan-made/${sha}`,
+      `https://www.ringsplayer.app/fan-made/${sha}`,
+      `https://ringsplayer.app.evil.test/fan-made/${sha}`,
+      `https://user@ringsplayer.app/fan-made/${sha}`,
+      `https://ringsplayer.app:8443/fan-made/${sha}`,
+      `https://other.test/fan-made/${sha}`,
+    ];
+    for (const url of wider) expect(allowRequest(url, false), url).toBe(false);
   });
 
   it("cancels everything else: other hosts, other apps' schemes, files, devtools, a bad URL", () => {

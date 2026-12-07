@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { Label, ProgressBar, Section, TextButton } from "../../kit/chrome";
 import { startGroup, stopGroup } from "./controller";
 import { useCampaignStatus, useNoRoomNow } from "./hooks";
-import { NO_ROOM_LINE } from "./words";
+import { NO_ROOM_LINE } from "../storage/words";
 
 export function SetupPictures({ campaignId, name }: { campaignId: string; name: string }) {
   const { progress, running, setup } = useCampaignStatus(campaignId);

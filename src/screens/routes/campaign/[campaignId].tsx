@@ -19,6 +19,7 @@ import { RadioTile } from "../../kit/radio-tile";
 import { routeCode } from "../../nav/route-code";
 import { pathHref } from "../../campaign/scenario-links";
 import { SEAT_WORDS, seatCountOf, seatWord } from "../../data/seats";
+import { fanMadeShown } from "../../data/fan-made";
 import { Text } from "../../../ui/text";
 
 export default function CampaignSetup() {
@@ -37,7 +38,8 @@ export default function CampaignSetup() {
   const started = useRef(false);
 
   const data = campaignId ? campaignOf(campaignId) : null;
-  const row = campaignListQueries(catalog).campaigns.all().find((campaign) => campaign.id === campaignId);
+  // The Fan-made side is read only where the app offers fan-made content (fanMadeShown).
+  const row = [...campaignListQueries(catalog).campaigns.all(), ...(fanMadeShown() ? campaignListQueries(catalog, "Fan-made").campaigns.all() : [])].find((campaign) => campaign.id === campaignId);
   const frame = { testID: "campaign-setup", backLabel: "Campaigns", backTestID: "campaign-setup-back", barTestID: "start-bar", onBack: () => goBack(router, "/") } as const;
   if (!data || !row?.playable) {
     return (

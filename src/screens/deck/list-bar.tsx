@@ -4,7 +4,7 @@ import { ScrollView, View } from "react-native";
 import { SearchField, Segmented, SphereMark, ToggleChip, markedSphere, sphereWord } from "../kit/chrome";
 import { FilterButton } from "../pool/sheet-parts";
 import { DeckFilterSheet } from "./filter-sheet";
-import { deckFilterCount, deckListFiltered, setDeckListView, useDeckListView, type DeckListFilter, type DeckListStatus } from "./list";
+import { deckFilterCount, deckListFiltered, setDeckListView, useDeckListView, type DeckListFilter, type DeckListSource, type DeckListStatus } from "./list";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 
@@ -16,6 +16,11 @@ const STATUSES: { key: DeckListStatus; label: string }[] = [
   { key: "all", label: "All" },
   { key: "ready", label: "Ready" },
   { key: "unready", label: "Not ready" },
+];
+
+const SOURCES: { key: Exclude<DeckListSource, "any">; label: string }[] = [
+  { key: "official", label: "Official only" },
+  { key: "fan-made", label: "With fan-made" },
 ];
 
 // A filter chip: a capsule, tinted when on. A sphere chip carries the sphere's icon.
@@ -32,6 +37,7 @@ export function DeckListBar({
   traits,
   shown,
   total,
+  fanMade,
   testIDPrefix = "decks",
 }: {
   filter: DeckListFilter;
@@ -43,6 +49,8 @@ export function DeckListBar({
   // How many decks the filter keeps, of how many: "1 of 2 decks" while a filter is on.
   shown: number;
   total: number;
+  // A deck in the list holds a fan-made card (deckListHasFanMade): the chips Official only and With fan-made follow the sphere chips, so none of the others moves.
+  fanMade: boolean;
   testIDPrefix?: string;
 }) {
   const view = useDeckListView();
@@ -75,6 +83,17 @@ export function DeckListBar({
             onPress={() => onFilter({ ...filter, sphere: filter.sphere === sphere.code ? null : sphere.code })}
           />
         ))}
+        {fanMade
+          ? SOURCES.map((source) => (
+              <FilterChip
+                key={source.key}
+                testID={`${testIDPrefix}-source-${source.key}`}
+                label={source.label}
+                selected={filter.source === source.key}
+                onPress={() => onFilter({ ...filter, source: filter.source === source.key ? "any" : source.key })}
+              />
+            ))
+          : null}
       </ScrollView>
       <DeckFilterSheet open={open} filter={filter} threats={threats} traits={traits} onFilter={onFilter} onDismiss={() => setOpen(false)} testIDPrefix={testIDPrefix} />
       {deckListFiltered(filter) ? <Text testID={`${testIDPrefix}-count`} className="mt-2 text-label text-muted">{`${shown} of ${total} decks`}</Text> : null}

@@ -12,7 +12,7 @@ import { Text } from "../../ui/text";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { scenarioName } from "../data/campaign-data";
 import { AskInPlace } from "../kit/ask-in-place";
-import { Chevron, Chip, Label, TextButton } from "../kit/chrome";
+import { Chevron, Chip, FanMadeMark, Label, TextButton } from "../kit/chrome";
 import { HeroTile, heroFace, PARTY_TILE_HEIGHT, type HeroFace } from "../art/hero-tile";
 import type { CardChip, CardLine, CardState } from "./entries";
 import { HeroTrio } from "../art/hero-trio";
@@ -34,6 +34,7 @@ export function HistoryCard({
   title,
   lines,
   chip,
+  fanMade,
   lead,
   runs,
   nameOf,
@@ -50,6 +51,7 @@ export function HistoryCard({
   title: string;
   lines: readonly CardLine[];
   chip: CardChip | null;
+  fanMade: boolean;
   // The first seat's heroes, shown as three small cards before the title.
   lead: readonly HeroFace[];
   runs: readonly RunRecord[];
@@ -90,6 +92,7 @@ export function HistoryCard({
                   <Text className={`shrink font-display text-heading text-bone`} numberOfLines={2}>
                     {title}
                   </Text>
+                  {fanMade ? <FanMadeMark /> : null}
                   {chip ? <Chip label={chip.label} tone={chip.tone} /> : null}
                   {state === "archived" ? <Chip label="Archived" tone="faint" /> : null}
                 </View>

@@ -84,11 +84,14 @@ describe("what a build with a fan-made group lets the queue fetch", () => {
     }
   });
 
-  it("counts every publisher the build lists as on until the Collection keeps the switch", () => {
-    setup("both", []);
+  it("counts no publisher as on until the Collection is read, and then the ones with a set on", () => {
+    setup("both", ["alep"]);
     picturesStore.setState({ fanMadeOn: null });
-    expect([...publishersOn()]).toEqual(["alep"]);
+    expect([...publishersOn()]).toEqual([]);
     expect(publishersOn()).toBe(publishersOn());
+    expect(permitted(["1", "f1"])).toEqual(["1"]);
+    picturesStore.setState({ fanMadeOn: new Set(["alep"]) });
+    expect([...publishersOn()]).toEqual(["alep"]);
     expect(permitted(["1", "f1"])).toEqual(["1", "f1"]);
   });
 

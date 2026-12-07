@@ -34,6 +34,7 @@ import { showToast } from "../kit/toast";
 import { ToastView } from "../kit/toast-view";
 import { useBottomInset } from "../nav/use-bottom-inset";
 import { announce } from "../../ui/announce";
+import { fanMadeShown } from "../data/fan-made";
 
 const KINDS = ["Campaign", "Standalone"] as const;
 type KindWord = (typeof KINDS)[number];
@@ -174,6 +175,7 @@ export function HistoryView({ initial }: { initial: RunKind }) {
       title={words.title}
       lines={words.lines}
       chip={words.chip}
+      fanMade={words.fanMade && fanMadeShown()}
       lead={words.firstSeat.map((code) => heroFace(faces, code))}
       runs={managing ? [] : listed}
       nameOf={nameOf}

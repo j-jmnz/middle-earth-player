@@ -14,6 +14,8 @@ import { DatabaseBoundary, DatabaseError } from "../data/database-error";
 import { DatabaseProvider } from "../data/databases";
 import { bindTableSettings, readTableSettings } from "../settings/store";
 import { bindCollection } from "../collection/store";
+import { startFanMade } from "../images/fan-made/session";
+import { fanMadePackPublishers } from "../pool/cache";
 import { startImageDownloads } from "../images/queue";
 import { completeStarterInsert, insertStarterDecks } from "../deck/starter-decks";
 import { openDatabases, type AppDatabases } from "../data/open-databases";
@@ -82,6 +84,8 @@ async function openApp(cancelled: () => boolean, onOpen: (opened: AppDatabases) 
 function startDownloads(databases: AppDatabases): void {
   try {
     startImageDownloads(databases.user);
+    // Reads the fan-made pictures on the device and makes no request: a download starts only from the Storage page (images/fan-made/session.ts).
+    startFanMade();
   } catch (error: unknown) {
     const reason = error instanceof Error ? error : new Error("Image downloads did not start");
     console.warn(reason.message);
@@ -167,7 +171,7 @@ export default function RootLayout() {
   // The player's collection (the packs they have switched off): loaded once, every change written back.
   useEffect(() => {
     if (!databases) return;
-    return bindCollection(databases.user, (message) => console.warn(message));
+    return bindCollection(databases.user, (message) => console.warn(message), fanMadePackPublishers(databases.catalog));
   }, [databases]);
 
   // The update check (src/screens/update/check.ts): the stored offer at once, then a request only when one is due, a few seconds after opening.

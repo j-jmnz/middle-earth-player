@@ -2,10 +2,11 @@
 // packs, and the codes with a printed line the app does not apply. The Cards tab, the pool the deck editor opens, its cards pane
 // and the import screen all read this, so none of them queries and sorts about 850 cards on mount. The catalog is read-only while
 // the app runs (a new one replaces the file and restarts), so an entry never goes stale; a WeakMap frees it with the handle.
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { deckPacks } from "../../catalog/collection";
+import { fanMadeShown } from "../data/fan-made";
 import { cards, packs } from "../../catalog/schema";
 import { notAppliedCodes } from "../../play/cards/not-applied";
 import { allyNote, MOTK_PACK, motkAllyCode } from "../groups/motk";
@@ -35,6 +36,9 @@ const columns = {
   deckLimit: cards.deckLimit,
   deckLegal: cards.deckLegal,
   imagesrc: cards.imagesrc,
+  // The fan-made publisher's id and the version of its set; null on an official card (src/catalog/origin.ts).
+  origin: cards.origin,
+  originVersion: cards.originVersion,
   // The text the app checks and the import reads: the errata when there is one, as on the card screen and in the deck store.
   text: cards.text,
   errata: cards.errata,
@@ -42,9 +46,15 @@ const columns = {
 
 const packColumns = { code: packs.code, name: packs.name, position: packs.position, cyclePosition: packs.cyclePosition };
 
-// A card with an origin (fan-made) stays out of every row until the Source filter lands (docs/plans/fan-made-content.md, 4. Screens).
+// The pool is the official cards (`rows`, the base of every screen) and, apart from them, the fan-made ones (`fanMade`): a screen takes a fan-made card only while its Source asks for it
+// and, to add it to a deck, its set is on in the Collection (docs/brief.md, Fan-made content).
+
 function selectPool<TRun>(catalog: Db<TRun>) {
   return catalog.select(columns).from(cards).where(and(eq(cards.deckLegal, true), isNull(cards.origin))).all();
+}
+
+function selectFanMade<TRun>(catalog: Db<TRun>) {
+  return catalog.select(columns).from(cards).where(and(eq(cards.deckLegal, true), isNotNull(cards.origin))).all();
 }
 
 // The Messenger of the King's heroes: browse only, so never in the deck-legal rows; the Cards tab shows them under their own type chip.
@@ -56,10 +66,21 @@ export type PoolEntry = ReturnType<typeof selectPool>[number];
 
 export type PoolPackRow = { code: string; name: string; position: number; cyclePosition: number };
 
+/** The deck-legal cards of the fan-made sets, apart from the official pool. */
+export type FanMadePool = {
+  /** In name order (sortPool). */
+  rows: readonly PoolEntry[];
+  byCode: ReadonlyMap<string, PoolEntry>;
+  /** The packs that hold one of the rows, with their publisher's id, in cycle order. */
+  packs: readonly (PoolPackRow & { publisher: string })[];
+};
+
 export type PoolData = {
   /** In name order (sortPool). */
   rows: readonly PoolEntry[];
   byCode: ReadonlyMap<string, PoolEntry>;
+  /** `byCode` and the fan-made cards: what a deck is read from, since a deck may hold a card of a fan-made set. */
+  everyByCode: ReadonlyMap<string, PoolEntry>;
   /** The packs that hold one of the rows (deckPacks), in cycle order. */
   packs: readonly PoolPackRow[];
   /** The codes with a printed line the app does not apply. */
@@ -68,9 +89,20 @@ export type PoolData = {
   motk: readonly PoolEntry[];
   /** Each hero's strip: the pack the ally it stands for is printed in ("The Hunt for Gollum"), which tells two heroes of one name apart. */
   motkNotes: ReadonlyMap<string, string>;
+  fanMade: FanMadePool;
 };
 
 const pools = new WeakMap<object, PoolData>();
+
+function fanMadePacks<TRun>(catalog: Db<TRun>, held: ReadonlySet<string>): FanMadePool["packs"] {
+  return catalog
+    .select({ ...packColumns, publisher: packs.origin })
+    .from(packs)
+    .where(isNotNull(packs.origin))
+    .orderBy(packs.cyclePosition, packs.position)
+    .all()
+    .flatMap((pack) => (held.has(pack.code) && pack.publisher !== null ? [{ ...pack, publisher: pack.publisher }] : []));
+}
 
 export function readPool<TRun>(catalog: Db<TRun>): PoolData {
   const rows = sortPool(selectPool(catalog));
@@ -85,9 +117,18 @@ export function readPool<TRun>(catalog: Db<TRun>): PoolData {
       return [hero.code, allyNote(ally ? packNames.get(ally.packCode) : undefined)] as const;
     }),
   );
+  // The phone and the desktop app read no fan-made row (fanMadeShown).
+  const fanRows = fanMadeShown() ? sortPool(selectFanMade(catalog)) : [];
+  const fanHeld = deckPacks(fanRows);
   return {
     rows,
     byCode,
+    everyByCode: fanRows.length === 0 ? byCode : new Map([...byCode, ...fanRows.map((row) => [row.code, row] as const)]),
+    fanMade: {
+      rows: fanRows,
+      byCode: new Map(fanRows.map((row) => [row.code, row])),
+      packs: fanRows.length === 0 ? [] : fanMadePacks(catalog, fanHeld),
+    },
     packs: catalog
       .select(packColumns)
       .from(packs)
@@ -109,4 +150,11 @@ export function poolOf<TRun>(catalog: Db<TRun>): PoolData {
     pools.set(catalog, found);
   }
   return found;
+}
+
+/** The publisher's id of each fan-made pack the catalog holds, by pack code: what the Collection reads to say which publishers have a set on. Empty for a catalog with no fan-made pack. */
+export function fanMadePackPublishers<TRun>(catalog: Db<TRun>): ReadonlyMap<string, string> {
+  if (!fanMadeShown()) return new Map();
+  const rows = catalog.select({ code: packs.code, origin: packs.origin }).from(packs).where(isNotNull(packs.origin)).all();
+  return new Map(rows.flatMap((row) => (row.origin === null ? [] : [[row.code, row.origin] as const])));
 }

@@ -2,12 +2,14 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, View } from "react-native";
 
-import { PillButton } from "../../kit/chrome";
+import { PillButton, PublisherPanel, SourceControl } from "../../kit/chrome";
 import { FoldSection, useFolds } from "../../kit/fold-section";
 import { heroFace } from "../../art/hero-tile";
 import { deckFaces } from "../../deck/store";
 import { campaignListQueries, lockedCampaignTiles, scenarioWords, startableRows } from "../../campaign/list";
-import { campaignOf } from "../../data/campaign-data";
+import { campaignOf, hasFanMadeCampaign, publisherOfCampaign } from "../../data/campaign-data";
+import { fanMadeShown } from "../../data/fan-made";
+import { campaignsSource } from "../../data/source-view";
 import { listSaves, type ListedSave } from "../../data/campaign-store";
 import { keepSame } from "../../data/keep-same";
 import { useDatabases } from "../../data/databases";
@@ -34,10 +36,16 @@ export default function CampaignList() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const startAt = useRef(0);
   const scrollPending = useRef(false);
-  const campaigns = campaignListQueries(catalog).campaigns.all();
+  // The Official / Fan-made control, only while a fan-made campaign exists and the app offers it (fanMadeShown); a cycle (Oaths of the Rohirrim) waits on the Scenarios tab.
+  const sourced = fanMadeShown() && hasFanMadeCampaign();
+  const picked = campaignsSource.useValue();
+  const source = sourced ? picked : "Official";
+  const campaigns = campaignListQueries(catalog, source).campaigns.all();
+  // A save's progress line names its own campaign, from either side.
+  const everyCampaign = sourced ? [...campaigns, ...campaignListQueries(catalog, source === "Official" ? "Fan-made" : "Official").campaigns.all()] : campaigns;
   // A cycle (scenarios that are part of no campaign) waits only on the Scenarios tab.
   const locked = lockedCampaignTiles(campaigns);
-  const nameOf = (id: string) => campaigns.find((campaign) => campaign.id === id)?.name ?? id;
+  const nameOf = (id: string) => everyCampaign.find((campaign) => campaign.id === id)?.name ?? id;
   // Each save's progress line reads its own campaign.
   const lineOf = (save: ListedSave): SaveLine => saveLine(save, nameOf(save.campaignId));
   const { hero, others } = splitRuns(saves, (save) => lineOf(save).next.kind !== "finished");
@@ -112,29 +120,42 @@ export default function CampaignList() {
     return data ? [{ id: row.id, name: row.name, data }] : [];
   });
   const posters = size === "compact" ? 0 : 3;
+  // The Fan-made side opens with each publisher's panel, then its campaigns' tiles.
+  const publishers = source === "Fan-made" ? [...new Set(campaigns.flatMap((row) => publisherOfCampaign(row.id) ?? []))] : [];
+  const sourceBlock = sourced ? (
+    <View className="mb-4" style={{ gap: 12 }}>
+      <SourceControl value={source} onChange={(next) => campaignsSource.set(next)} testIDPrefix="campaigns-source" />
+      {publishers.map((publisher) => (
+        <PublisherPanel key={publisher} publisher={publisher} testID={`publisher-${publisher}`} />
+      ))}
+    </View>
+  ) : null;
   const newBlock =
-    startable.length > 0 ? (
+    startable.length > 0 || sourceBlock ? (
       <View testID="new-playthrough-tiles">
-        <FoldSection id="new-playthrough" title="New playthrough" count={startable.length} unit="campaign" folded={folds.folded("new-playthrough", false)} onFold={(next) => folds.setFolded("new-playthrough", next, false)}>
-          <CatalogGrid posters={posters}>
-          {startable.map(({ id, name, data }) => {
-            const words = scenarioWords(data.scenarios.length);
-            return (
-              <CatalogTile
-                key={id}
-                testID={`new-${id}`}
-                sceneId={data.scenarios[0]}
-                name={name}
-                line={words}
-                tone={palette.muted}
-                accessibilityLabel={`New playthrough of ${name}, ${words}`}
-                posters={posters}
-                onPress={() => router.push({ pathname: "/campaign/[campaignId]", params: { campaignId: id } })}
-              />
-            );
-          })}
-          </CatalogGrid>
-        </FoldSection>
+        {sourceBlock}
+        {startable.length > 0 ? (
+          <FoldSection id="new-playthrough" title="New playthrough" count={startable.length} unit="campaign" folded={folds.folded("new-playthrough", false)} onFold={(next) => folds.setFolded("new-playthrough", next, false)}>
+            <CatalogGrid posters={posters}>
+              {startable.map(({ id, name, data }) => {
+                const words = scenarioWords(data.scenarios.length);
+                return (
+                  <CatalogTile
+                    key={id}
+                    testID={`new-${id}`}
+                    sceneId={data.scenarios[0]}
+                    name={name}
+                    line={words}
+                    tone={palette.muted}
+                    accessibilityLabel={`New playthrough of ${name}, ${words}`}
+                    posters={posters}
+                    onPress={() => router.push({ pathname: "/campaign/[campaignId]", params: { campaignId: id } })}
+                  />
+                );
+            })}
+            </CatalogGrid>
+          </FoldSection>
+        ) : null}
       </View>
     ) : null;
 

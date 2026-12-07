@@ -5,9 +5,11 @@ import { View } from "react-native";
 
 import { isPlayable } from "../../../campaign/playable";
 import { isOpenStatus, standaloneStatus, type ListedStandalone } from "../../../campaign/standalone";
-import { BOX_GROUPS, boxOf, listedBoxes, scenarioName, scenarioOf } from "../../data/campaign-data";
+import { BOX_GROUPS, boxOf, hasFanMadeBox, listedBoxes, publisherOfCampaign, scenarioName, scenarioOf } from "../../data/campaign-data";
+import { fanMadeShown } from "../../data/fan-made";
+import { scenariosSource } from "../../data/source-view";
 import { campaignListQueries } from "../../campaign/list";
-import { BodyText, Eyebrow, PillButton, PrimaryButton, SearchField, TextButton } from "../../kit/chrome";
+import { BodyText, Eyebrow, PillButton, PrimaryButton, PublisherPanel, SearchField, SourceControl, TextButton } from "../../kit/chrome";
 import { deckFaces } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
@@ -45,6 +47,10 @@ export default function Scenarios() {
   // The field shows each keystroke at once; the list catches up when React has time.
   const [search, setSearch] = useState("");
   const query = useDeferredValue(search);
+  // The Official / Fan-made control, where the build has a fan-made box and the app offers it (fanMadeShown); else only the official side.
+  const sourced = fanMadeShown() && hasFanMadeBox();
+  const picked = scenariosSource.useValue();
+  const source = sourced ? picked : "Official";
 
   useFocusEffect(
     useCallback(() => {
@@ -110,12 +116,15 @@ export default function Scenarios() {
   };
   // A tablet shows each box as poster tiles: six across in landscape, four in portrait. A phone lists them as 64 pt rows.
   const posters = size === "expanded" ? 6 : size === "medium" ? 4 : 0;
-  const boxes = listedBoxes().flatMap((box) => {
+  const listed = listedBoxes(source);
+  // The fan-made side groups its boxes by publisher, each under its panel; a box with nothing playable is left out of the list but its publisher keeps its panel.
+  const publishers = source === "Fan-made" ? [...new Set(listed.flatMap((box) => publisherOfCampaign(box.campaignId) ?? []))] : undefined;
+  const boxes = listed.flatMap((box) => {
     const playable = box.scenarios.flatMap((id, index) => (isPlayable(id) ? [{ id, number: index + 1 }] : []));
-    return playable.length > 0 ? [{ box, playable }] : [];
+    return playable.length > 0 ? [{ box: { ...box, publisher: publisherOfCampaign(box.campaignId) ?? undefined }, playable }] : [];
   });
   // Coming later: the scenarios no box can deal yet and the locked campaigns and cycles, in the campaigns table's order (no card is read for them).
-  const waiting = comingLater(listedBoxes(), campaignListQueries(catalog).campaigns.all(), isPlayable, scenarioName);
+  const waiting = comingLater(listed, campaignListQueries(catalog, source).campaigns.all(), isPlayable, scenarioName);
   // What the search keeps of them. While it narrows the list every fold is open, and a tap on a fold header changes no stored fold.
   const found = searchHub(boxes, waiting, query, scenarioName);
   // Such a header is a plain heading with its count of matches (FoldHeader with no `onFold`).
@@ -132,7 +141,7 @@ export default function Scenarios() {
   const list = useRef<FlashListRef<HubItem>>(null);
   const toSearch = () => void list.current?.scrollToIndex({ index: 0, animated: true, viewOffset: -8 * s });
   // The catalog is the list's items (hub-items.ts): a folded box mounts its header alone.
-  const items = hubItems({ boxes: found.boxes, groups: BOX_GROUPS, waiting: found.waiting.length, posters, folded: (id) => folds.folded(id, false), searching: found.searching });
+  const items = hubItems({ boxes: found.boxes, groups: BOX_GROUPS, waiting: found.waiting.length, posters, folded: (id) => folds.folded(id, false), searching: found.searching, source: sourced, publishers });
   // The scenarios list's folds, each box and Coming later: Collapse all folds every one while any is open, else Expand all opens them.
   const listFolds = [...boxes.map(({ box }) => ({ id: boxFoldId(box.id), defaultFolded: false })), ...(waiting.length > 0 ? [{ id: "scenarios-coming", defaultFolded: false }] : [])];
   const offer = foldAllOffer(listFolds.map(({ id, defaultFolded }) => folds.folded(id, defaultFolded)));
@@ -153,6 +162,18 @@ export default function Scenarios() {
           // On a tablet the field keeps the hero's measure.
           <View className="flex-row" style={{ ...(lead ? undefined : section), ...(size === "expanded" ? { maxWidth: 620 * s } : undefined) }}>
             <SearchField testID="scenarios-search" value={search} onChangeText={setSearch} onFocus={toSearch} placeholder="Search scenario or box" accessibilityLabel="Search scenarios" accessibilityHint="Searches scenario and box names" />
+          </View>
+        );
+      case "source":
+        return (
+          <View style={section}>
+            <SourceControl value={source} onChange={(next) => scenariosSource.set(next)} testIDPrefix="scenarios-source" />
+          </View>
+        );
+      case "publisher":
+        return (
+          <View style={section}>
+            <PublisherPanel publisher={item.publisher} testID={item.id} />
           </View>
         );
       case "empty":

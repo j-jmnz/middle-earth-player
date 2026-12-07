@@ -7,3 +7,4 @@ export * from "./chrome-panes";
 export * from "./chrome-text";
 export * from "../nav/tab-bar";
 export { markedSphere, sphereWord, type MarkedSphere } from "./sphere-mark";
+export { FanMadeMark, PublisherPanel, SourceControl } from "./fan-made-parts";

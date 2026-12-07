@@ -187,6 +187,7 @@ function cardRow(card: Card, knownPacks: ReadonlySet<string>, scans: { fronts: R
     deck_legal: bit(card.deckLegal),
     campaign_id: campaignOfPacks(packCodes),
     origin: card.origin?.publisher ?? null,
+    origin_version: card.origin?.version ?? null,
   });
 }
 

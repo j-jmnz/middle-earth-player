@@ -75,15 +75,15 @@ A keyword or type that only a fan-made set prints never changes how an official 
 
 ## 4. Screens
 
-The proposal is drawn as a design canvas the user holds. `designer` owns the tokens for the fan-made mark; `ux` reviews.
+Built. `fanMadeShown()` (`src/screens/data/fan-made.ts`) is true in the web app and, in the phone and the desktop app, in a build that lists fan-made pictures to download (5.3); with none, a build stays on official content with no Source control. `docs/design-system.md` (Fan-made content and each screen's section) says what the player sees; `docs/architecture.md` (Screens, Persistence) says what the code reads and keeps.
 
-- **Scenarios and Campaigns tabs.** A segmented control, Official and Fan-made, above the list. Origin is a second axis beside the groups of `src/catalog/campaign-groups.ts`: the Fan-made side lists each publisher under a panel with its name and one line that says it is not an official product, then that publisher's boxes in the same groups. Campaigns shows the control only when a fan-made campaign exists.
-- **Briefing.** A Fan-made mark, the publisher, the set version and a link to its rules sheet.
-- **Cards tab and the pool.** A Source filter (Official, Fan-made) beside the existing filters, and the mark on a fan-made card.
-- **Card screen.** The mark, the publisher with the set and its version, and a line that its rulings come from the publisher's own errata and FAQ.
-- **Collection.** The same segmented control. Fan-made sets are listed by publisher and start off: the save keeps the fan-made packs switched on, where it keeps the official packs switched off.
-- **Decks.** Filters Official only and With fan-made; a deck with fan-made cards shows how many, and the deck editor lists them under their publisher. History rows carry the mark.
-- **Registries.** The boxes, campaigns and scenarios of `src/screens/data/campaign-data.ts`, `src/effects/index.ts` and `src/catalog/printed-ledger.ts` get their fan-made entries as each set is built.
+- **Scenarios and Campaigns tabs.** An Official and Fan-made control, shown while a fan-made box (Campaigns: a fan-made campaign) exists. The Fan-made side lists each publisher under a panel, then its boxes in the same groups; a box whose scenarios are not playable waits under Coming later.
+- **Briefing.** The mark, the publisher with the set version and a Rules sheet button. The link is the publisher's downloads page (`rulesUrl` in `src/catalog/publishers.ts`), since the sheets are Drive files with no stable address.
+- **Cards tab and the pool.** A Source filter (Official, Fan-made, Both) in the filter sheet and the mark on a fan-made card. The Cards tab and the deck builder open on Both once a set is on; the builder lists no card of a set that is off, and its Fan-made source with every set off lists none and links to the Collection. The Encounter cards view stays official only.
+- **Card screen.** The mark, the publisher with the set and version, and the line on rulings.
+- **Collection.** The same control. Fan-made sets are listed by publisher, each naming its box, and start off. The save keeps the packs switched on (`fanMadeOn`), where it keeps the official packs switched off; `publishersOn` reads it, so Storage offers and downloads a publisher's pictures only while one of its sets is on.
+- **Decks.** Official only and With fan-made filters (shown while a deck in the list holds a fan-made card, after the sphere chips), a note on a deck that counts its fan-made cards and names the publisher, and the mark on History rows. The deck editor keeps a fan-made card in its type section with the mark, so the headings and jump chips count it. Deck import reads the official pool only: a fan-made code in an import is dropped as an unknown card.
+- **Registries.** The campaign registry lists both sides; the effects and ledger registries get their entries as each set is built.
 
 Exit: `pnpm browser shot` of each screen with the Children of Eorl data, both themes; `ux` reports no block.
 
@@ -95,7 +95,7 @@ The Storage page of Settings and the first-launch question (`docs/design-system.
 
 - A setting, Which pictures: Official, Both, Fan-made, in the `pictures` settings row. Official is the default. The first-launch sheet asks it above how pictures come.
 - The Storage page splits its campaign rows into an Official group and a Fan-made group by publisher, each with its size and its own Remove all.
-- The download plan (`src/screens/images/web/`) reads each picture's origin and the Collection: a fan-made set that is off downloads nothing, Fan-made still keeps the official cards a fan-made scenario or a kept deck uses, and Download everything follows the setting. Until section 4 gives the Collection its switch, every publisher the build lists counts as on.
+- The download plan (`src/screens/images/web/`) reads each picture's origin and the Collection: a fan-made set that is off downloads nothing, Fan-made still keeps the official cards a fan-made scenario or a kept deck uses, and Download everything follows the setting. A publisher counts as on while one of its sets is on in the Collection.
 - While the build lists no fan-made picture, the page and the sheet show no new control. The tests use a fixture with an origin.
 
 Exit: `pnpm browser shot` of the Storage page and the sheet with a fixture fan-made group, both themes; `ux` reports no block.
@@ -110,7 +110,7 @@ Exit: the web app smoke downloads and removes one fixture fan-made group; a buil
 
 ### 5.3 The phone and the desktop
 
-Not built. It runs after the Children of Eorl data. Both apps get a download queue, a Storage page and one permitted request to the site for fan-made pictures; `PRIVACY.md` changes in the same change, and the phone-change note of the phone checks is declared. Until it lands, fan-made content stays off in those two apps.
+Built (`docs/architecture.md`, Fan-made pictures on the phone and the desktop; `docs/design-system.md`, Pictures on this device). Both apps show fan-made content, keep every official picture bundled and download fan-made pictures only: a queue the player starts on a Storage page that lists the Fan-made group by publisher, and one permitted request, `https://ringsplayer.app/fan-made/<sha256>`, which `PRIVACY.md` names.
 
 ## 6. Credits and procedure docs
 
@@ -124,4 +124,4 @@ Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario throug
 
 ## Open for the user
 
-- The first `pnpm webapp fan-made push`, before the first deploy of a build that lists a fan-made picture. The two fan-made buckets exist (user, 2026-12-06). Until then a deploy carries no `FAN_MADE` binding; the deploy script stops with a message when it lists one and the push has not run.
+- The order: `pnpm webapp fan-made push --target production` first, then a release. The release's pack lists a fan-made picture for the phone and the desktop only when the site holds its file, so a release cut before the push offers no fan-made Download. The first `pnpm webapp fan-made push` is also due before the first deploy of a build that lists a fan-made picture. The two fan-made buckets exist (user, 2026-12-06). Until then a deploy carries no `FAN_MADE` binding; the deploy script stops with a message when it lists one and the push has not run.

@@ -1,6 +1,7 @@
 // The Storage page of Settings in the web app (docs/design-system.md, Pictures on this device): what the downloads weigh on this device by kind, how card pictures download, and a row for
 // every campaign, the deck cards, the music and the rules booklets, with Remove. Settings only manages: no player has to come here to get pictures. Remove deletes the files no other kept
 // group uses and never a save or a deck (images/web/remove.ts); the backup is Saves' (backup-group.tsx).
+import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
@@ -10,15 +11,17 @@ import { SettingChoice } from "../../../play/chrome/setting-row";
 import { campaignOf } from "../../data/campaign-data";
 import { campaignsToList, freedBy, freedByAll, removeEverything, removeFanMade, removeGroups, resumeGroup, setMode, setWhich, startGroup, stopGroup } from "../../images/web/controller";
 import { useBusyNow, useEverything, useFanMade, useFanMadeOn, useNoRoomNow, usePicturePrefs, useWhich } from "../../images/web/hooks";
-import { BOOKLETS_GROUP, campaignGroup, MUSIC_GROUP, sizeWords } from "../../images/web/plan";
-import { DECKS_ROW, groupCampaigns, groupsOf, keepOf, OFFICIAL_GROUP, shareTotal, type RowCount } from "../../images/web/rows";
+import { BOOKLETS_GROUP, campaignGroup, MUSIC_GROUP, sizeWords } from "../../images/storage/plan";
+import { DECKS_ROW, groupCampaigns, groupsOf, keepOf, OFFICIAL_GROUP, shareTotal, type RowCount } from "../../images/storage/rows";
 import { WHICH, type Mode } from "../../images/web/state";
 import { useCounted } from "../../images/web/storage-hooks";
 import { groupOffered } from "../../images/web/which";
-import { BOOKLETS_NAME, DECKS_NAME, DECKS_NOTE, GROUP_NAME, MODE_LINE, MODE_SHORT, MODE_TITLE, modeNote, MUSIC_NAME, noDownloadLine, NO_ROOM_LINE, publisherNames, REMOVE_ALL, removeAllLine, removeLabels, WHICH_SHORT, WHICH_TITLE, whichNote, type Freed, type Removed } from "../../images/web/words";
+import { GROUP_NAME, NO_ROOM_LINE, publisherNames, removeLabels, type Freed, type Removed } from "../../images/storage/words";
+import { BOOKLETS_NAME, DECKS_NAME, DECKS_NOTE, MODE_LINE, MODE_SHORT, MODE_TITLE, modeNote, MUSIC_NAME, needsSetOn, noDownloadLine, REMOVE_ALL, removeAllLine, WHICH_SHORT, WHICH_TITLE, whichNote } from "../../images/web/words";
 import { Label, ProgressBar, Section, TextButton } from "../../kit/chrome";
-import { StorageGroup } from "./storage-group";
-import { RemoveAsk, StorageRow } from "./storage-row";
+import { openFanMadeCollection } from "../../collection/open";
+import { StorageGroup } from "../storage-group";
+import { RemoveAsk, StorageRow } from "../storage-row";
 import { StorageTotal } from "./storage-total";
 
 const MODES: readonly Mode[] = ["play", "everything", "ask"];
@@ -32,6 +35,7 @@ const OTHERS: readonly { id: string; name: string; note?: string; what: Removed 
 ];
 
 export function StoragePage() {
+  const router = useRouter();
   const s = useUiScale();
   const prefs = usePicturePrefs();
   const everything = useEverything();
@@ -72,6 +76,7 @@ export function StoragePage() {
         everything={on && offered}
         offered={offered}
         why={noDownloadLine(origin, which, fanMadeOn)}
+        onOpenCollection={needsSetOn(origin, which, fanMadeOn) ? () => openFanMadeCollection((href) => router.push(href)) : undefined}
         asking={asking?.id === count.id ? asking.freed : null}
         onStart={() => groups().forEach(startGroup)}
         onResume={() => groups().forEach(resumeGroup)}

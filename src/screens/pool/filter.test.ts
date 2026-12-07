@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   activeFilterCount,
+  filterBadge,
+  noSetOn,
   applyTypeRequest,
   emptyPoolFilter,
   filterPool,
@@ -11,6 +13,8 @@ import {
   packChooserRows,
   packDetail,
   packGroups,
+  sourceRows,
+  startSource,
   poolCountLine,
   shownCost,
   traitChooserRows,
@@ -193,5 +197,50 @@ describe("activeFilterCount", () => {
     expect(activeFilterCount({ ...emptyPoolFilter, typeCode: "hero" })).toBe(0);
     expect(activeFilterCount({ ...emptyPoolFilter, typeCode: "hero", unique: true, pack: { kind: "pack", code: "Core" } })).toBe(2);
     expect(activeFilterCount({ ...emptyPoolFilter, stats: { attack: { min: 2, max: null }, cost: { min: null, max: null } } })).toBe(1);
+  });
+});
+
+describe("the Source filter", () => {
+  const official = [{ code: "1", name: "Beorn" }, { code: "3", name: "Gimli" }];
+  const fan = [{ code: "2", name: "Eorl" }];
+
+  it("opens on Official, and on Both while a fan-made set is on, in the Cards tab and the deck builder alike", () => {
+    expect(startSource(false)).toBe("Official");
+    expect(startSource(true)).toBe("Both");
+  });
+
+  it("lets in each side, or both merged in name order", () => {
+    expect(sourceRows("Official", official, fan)).toBe(official);
+    expect(sourceRows("Fan-made", official, fan)).toBe(fan);
+    // Fan-made lists no official card when no fan-made card is on offer (the deck builder with every set off).
+    expect(sourceRows("Fan-made", official, [])).toEqual([]);
+    expect(sourceRows("Both", official, fan).map((row) => row.code)).toEqual(["1", "2", "3"]);
+    expect(sourceRows("Both", official, [])).toBe(official);
+  });
+
+  it("counts a source other than the one the pool opened on", () => {
+    expect(activeFilterCount(emptyPoolFilter)).toBe(0);
+    expect(activeFilterCount({ ...emptyPoolFilter, source: "Both" })).toBe(1);
+    expect(activeFilterCount({ ...emptyPoolFilter, source: "Both" }, "Both")).toBe(0);
+  });
+
+  it("leaves the source out of the badge while the Messenger heroes are picked, since the sheet hides it", () => {
+    const picked = { ...emptyPoolFilter, source: "Fan-made" as const, sphere: "tactics" };
+    expect(filterBadge(picked, "Official", false)).toBe(2);
+    expect(filterBadge(picked, "Official", true)).toBe(1);
+    expect(filterBadge({ ...picked, source: "Both" }, "Both", true)).toBe(1);
+  });
+
+  it("lists nothing, with a line and a way to the Collection, in the deck builder on Fan-made with every set off", () => {
+    expect(noSetOn(true, "Fan-made", true, new Set())).toBe(true);
+    expect(noSetOn(true, "Fan-made", true, new Set(["CoE"]))).toBe(false);
+    expect(noSetOn(false, "Fan-made", true, new Set())).toBe(false);
+    expect(noSetOn(true, "Both", true, new Set())).toBe(false);
+    expect(noSetOn(true, "Fan-made", false, new Set())).toBe(false);
+  });
+
+  it("lists a fan-made set as a pack group of its own after the official ones", () => {
+    const groups = packGroups([], [], [{ code: "CoE", name: "Children of Eorl", position: 1, cyclePosition: 1 }]);
+    expect(groups.map((group) => group.id)).toEqual(["fan-made-CoE"]);
   });
 });

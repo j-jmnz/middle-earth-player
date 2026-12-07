@@ -59,7 +59,7 @@ async function settledSizes(page: Page, rest: number): Promise<Record<string, nu
   return sizes;
 }
 
-// A size as the page writes it (src/screens/images/web/plan.ts, sizeWords), in megabytes; "Under 1 MB" is 0.
+// A size as the page writes it (src/screens/images/storage/plan.ts, sizeWords), in megabytes; "Under 1 MB" is 0.
 function megabytes(words: string): number | null {
   if (/^under 1 MB$/i.test(words)) return 0;
   const mb = /^(\d+) MB$/.exec(words);

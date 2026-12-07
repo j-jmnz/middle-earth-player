@@ -3,8 +3,9 @@ import { Pressable, View } from "react-native";
 
 import { CroppedArt } from "./art";
 import { COVER, PAINTING, type Region } from "./crop";
-import { Chevron, markedSphere, RingMark, sphereWord, SphereMark, usePressedNight } from "../kit/chrome";
+import { Chevron, FanMadeMark, markedSphere, RingMark, sphereWord, SphereMark, usePressedNight } from "../kit/chrome";
 import { shortToShow } from "../deck/status";
+import { FAN_MADE } from "../data/fan-made";
 import { HeroTrio } from "./hero-trio";
 import { CardThumb, useCardPreview } from "../images/picture";
 import { longPressA11y, mergeA11yActions, type A11yActions } from "../../ui/long-press-action";
@@ -44,6 +45,7 @@ export function HeroTile({
   dense = false,
   bare = false,
   loss = null,
+  fanMade = false,
   ringBearer = false,
   card,
   crop,
@@ -63,6 +65,8 @@ export function HeroTile({
   bare?: boolean;
   // What the app leaves out of this hero's text ("Ability not applied"), under its sphere; null when it applies all of it.
   loss?: string | null;
+  // A hero of a fan-made set, in the deck editor's whole-card tile: the Fan-made mark on the card's top left, its own element beside the loss line.
+  fanMade?: boolean;
   // The hero carries the One Ring: an accent edge and the Ring mark in the corner.
   ringBearer?: boolean;
   // The whole card at this width instead of its painting with a name band: the deck editor's hero cards.
@@ -91,6 +95,11 @@ export function HeroTile({
             <Text testID={`saga-only-${hero.code}`} className="text-micro font-semibold text-accentHigh" numberOfLines={1}>
               Saga only
             </Text>
+          </View>
+        ) : null}
+        {fanMade ? (
+          <View pointerEvents="none" className="absolute left-1" style={{ top: 4 * s }}>
+            <FanMadeMark testID={`hero-fan-made-${hero.code}`} onArt />
           </View>
         ) : null}
         {loss ? (
@@ -159,7 +168,7 @@ export function HeroTile({
           testID={`hero-${hero.code}`}
           collapsable={false}
           accessibilityRole="button"
-          accessibilityLabel={`${hero.name}, ${sphere}${loss ? `, ${loss}` : ""}`}
+          accessibilityLabel={`${hero.name}, ${sphere}${loss ? `, ${loss}` : ""}${fanMade ? `, ${FAN_MADE.toLowerCase()}` : ""}`}
           accessibilityHint={["Opens the card", longPress?.accessibilityHint].filter(Boolean).join(". ")}
           {...(longPress ? { accessibilityActions: longPress.accessibilityActions, onAccessibilityAction: longPress.onAccessibilityAction } : {})}
           onPress={onPress}
