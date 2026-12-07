@@ -10,8 +10,8 @@ import { NO_FILES, filesOf, staleOf, wantedOf, type Held } from "./plan";
 export type Backend = {
   /** The whole files on the device, hash to size. Deletes every file a download left half-way. */
   held(): Promise<Held>;
-  /** Downloads, checks and keeps one picture: null when it is kept, else why not. Never rejects, and never leaves a part file. */
-  fetch(sha256: string): Promise<Failure | null>;
+  /** Downloads, checks and keeps one picture of at most `size` bytes (the list's size): null when it is kept, else why not. Never rejects, and never leaves a part file. */
+  fetch(sha256: string, size: number): Promise<Failure | null>;
   remove(sha256: string): Promise<void>;
   /** Where a screen reads a kept picture from. */
   uri(sha256: string): string;
@@ -104,7 +104,7 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
         run.stopped = true;
         return;
       }
-      const failure = await deps.backend.fetch(file.sha256);
+      const failure = await deps.backend.fetch(file.sha256, file.size);
       if (failure !== null) {
         if (!run.stopped) setRun(publisher, { failure });
         run.stopped = true;

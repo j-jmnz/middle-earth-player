@@ -4,7 +4,7 @@
 import { desktopApi } from "../../../ui/web/desktop-api";
 import { webAppBuild } from "../../nav/webapp";
 import { FAN_MADE_PATH, isSha256 } from "./files";
-import type { Failure } from "./keep";
+import { FAILURES, type Failure } from "./keep";
 import type { Backend } from "./run";
 
 type Shell = {
@@ -13,8 +13,6 @@ type Shell = {
   remove(sha256: string): Promise<void>;
   free(): Promise<number | null>;
 };
-
-const FAILURES: readonly string[] = ["offline", "missing", "damaged", "no-room", "failed"];
 
 function shellOf(): Shell | null {
   const found = desktopApi()?.["fanMade"];
@@ -26,7 +24,7 @@ function shellOf(): Shell | null {
 /** What the shell answered to a download, as a failure: an answer it does not know is a plain failure. */
 export function failureOfAnswer(answer: unknown): Failure | null {
   if (answer === null) return null;
-  return typeof answer === "string" && FAILURES.includes(answer) ? (answer as Failure) : "failed";
+  return typeof answer === "string" && (FAILURES as readonly string[]).includes(answer) ? (answer as Failure) : "failed";
 }
 
 function backendOf(shell: Shell): Backend {

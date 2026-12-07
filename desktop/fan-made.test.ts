@@ -7,11 +7,21 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createFanMadeStore, failureOf, fanMadeHash, mediaTypeOf, MAX_BYTES, type FetchLike } from "./fan-made.ts";
+import { FAILURES as PAGE_FAILURES } from "../src/screens/images/fan-made/keep.ts";
+import { fanMadeUrl as pageUrl, FAN_MADE_PATH as PAGE_PATH, isSha256 as pageIsSha256 } from "../src/screens/images/fan-made/files.ts";
+import { createFanMadeStore, FAILURES, failureOf, fanMadeHash, mediaTypeOf, MAX_BYTES, type FetchLike } from "./fan-made.ts";
+import { fanMadeUrl, isSha256 } from "./policy.ts";
 
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const hashOf = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
-const answer = (status: number, body: Uint8Array = new Uint8Array()): ReturnType<FetchLike> => Promise.resolve({ status, arrayBuffer: () => Promise.resolve(body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength) as ArrayBuffer) });
+const streamOf = (body: Uint8Array): ReadableStream<Uint8Array> =>
+  new ReadableStream({
+    start(controller) {
+      if (body.byteLength > 0) controller.enqueue(body);
+      controller.close();
+    },
+  });
+const answer = (status: number, body: Uint8Array = new Uint8Array()): ReturnType<FetchLike> => Promise.resolve({ status, body: streamOf(body) });
 
 let dir: string;
 beforeEach(() => {
@@ -51,15 +61,65 @@ describe("the desktop's fan-made store", () => {
     expect(readdirSync(path.join(dir, "fan-made"))).toEqual([]);
   });
 
-  it("refuses a body past the size limit and a request for anything but a hash", async () => {
-    const big = new Uint8Array(MAX_BYTES + 1);
-    big.set(PNG_BYTES);
-    const doFetch = vi.fn<FetchLike>(() => answer(200, big));
+  it("refuses a request for anything but a hash", async () => {
+    const doFetch = vi.fn<FetchLike>(() => answer(200, PNG_BYTES));
     const store = createFanMadeStore(path.join(dir, "fan-made"), doFetch);
-    expect(await store.fetch(hashOf(big))).toBe("damaged");
     expect(await store.fetch("../../etc/passwd")).toBe("failed");
     expect(await store.fetch("A".repeat(64))).toBe("failed");
-    expect(doFetch).toHaveBeenCalledTimes(1);
+    expect(doFetch).not.toHaveBeenCalled();
+  });
+
+  it("stops reading a body once it passes the size limit, so memory and time stay bounded", async () => {
+    const chunk = new Uint8Array(1024 * 1024);
+    chunk.set(PNG_BYTES);
+    let pulls = 0;
+    let cancelled = false;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulls += 1;
+        controller.enqueue(chunk);
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const store = createFanMadeStore(path.join(dir, "fan-made"), () => Promise.resolve({ status: 200, body: endless }));
+    expect(await store.fetch(hashOf(chunk))).toBe("damaged");
+    expect(cancelled).toBe(true);
+    // The queue holds a chunk or two ahead of the reader; the read stopped near the limit, not at the end of an endless body.
+    expect(pulls).toBeLessThanOrEqual(MAX_BYTES / chunk.byteLength + 4);
+    expect(await store.held()).toEqual({});
+  });
+
+  it("ends a stalled response in a failure, and the store works after it", async () => {
+    const stalled: FetchLike = (_url, init) =>
+      Promise.resolve({
+        status: 200,
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            init.signal.addEventListener("abort", () => controller.error(init.signal.reason));
+          },
+        }),
+      });
+    const store = createFanMadeStore(path.join(dir, "fan-made"), stalled, 30);
+    expect(await store.fetch(hashOf(PNG_BYTES))).toBe("offline");
+    expect(await store.held()).toEqual({});
+    await store.remove(hashOf(PNG_BYTES));
+  });
+
+  it("never deletes the part file of a download while the folder is read", async () => {
+    const big = new Uint8Array(8 * 1024 * 1024);
+    big.set(PNG_BYTES);
+    const store = createFanMadeStore(path.join(dir, "fan-made"), () => answer(200, big));
+    const sha = hashOf(big);
+    let finished = false;
+    const download = store.fetch(sha).then((failure) => {
+      finished = true;
+      return failure;
+    });
+    while (!finished) await store.held();
+    expect(await download).toBeNull();
+    expect(Object.keys(await store.held())).toEqual([sha]);
   });
 
   it("says no room for a full disk and failed for any other write error", async () => {
@@ -110,5 +170,18 @@ describe("the app:// path of a picture", () => {
     expect(mediaTypeOf(PNG_BYTES)).toBe("image/png");
     expect(mediaTypeOf(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("image/jpeg");
     expect(mediaTypeOf(new Uint8Array([1, 2, 3]))).toBeNull();
+  });
+});
+
+describe("the desktop's twin of the page's code", () => {
+  it("names the same failures as the page", () => {
+    expect([...FAILURES]).toEqual([...PAGE_FAILURES]);
+  });
+
+  it("tells a hash from anything else as the page does, and builds the same address", () => {
+    const names = ["a".repeat(64), "A".repeat(64), "a".repeat(63), "a".repeat(65), `${"a".repeat(63)}g`, "../" + "a".repeat(61), `${"a".repeat(64)}.part`, ""];
+    for (const name of names) expect(isSha256(name), name).toBe(pageIsSha256(name));
+    expect(fanMadeUrl("a".repeat(64))).toBe(pageUrl("a".repeat(64)));
+    expect(fanMadeHash(`${PAGE_PATH}${"a".repeat(64)}`)).toBe("a".repeat(64));
   });
 });

@@ -40,8 +40,8 @@ describe("the desktop's fan-made backend", () => {
     const { fanBackend } = await load(shell);
     expect(fanBackend?.uri(SHA)).toBe(`app://middle-earth-player/fan-made/${SHA}`);
     expect(await fanBackend?.held()).toEqual(new Map([[SHA, 1000]]));
-    expect(await fanBackend?.fetch(SHA)).toBeNull();
-    expect(await fanBackend?.fetch("b".repeat(64))).toBe("missing");
+    expect(await fanBackend?.fetch(SHA, 1000)).toBeNull();
+    expect(await fanBackend?.fetch("b".repeat(64), 1000)).toBe("missing");
     await fanBackend?.remove(SHA);
     expect(shell.fanMade.remove).toHaveBeenCalledWith(SHA);
     expect(await fanBackend?.free()).toBe(123456);
@@ -50,7 +50,7 @@ describe("the desktop's fan-made backend", () => {
   it("turns a shell that throws or answers oddly into a failure, never a throw", async () => {
     const shell = { fanMade: { held: vi.fn(), fetch: vi.fn(() => Promise.reject(new Error("ipc"))), remove: vi.fn(), free: vi.fn(() => Promise.reject(new Error("ipc"))) } };
     const { fanBackend, failureOfAnswer } = await load(shell);
-    expect(await fanBackend?.fetch(SHA)).toBe("failed");
+    expect(await fanBackend?.fetch(SHA, 1000)).toBe("failed");
     expect(await fanBackend?.free()).toBeNull();
     expect(failureOfAnswer(null)).toBeNull();
     expect(failureOfAnswer("no-room")).toBe("no-room");

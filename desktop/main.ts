@@ -98,7 +98,7 @@ function applySessionPolicy(): void {
 }
 
 // Every IPC channel answers the app's own page only.
-function fromAppPage(event: IpcMainEvent): boolean {
+function fromAppPage(event: IpcMainEvent | IpcMainInvokeEvent): boolean {
   return allowNavigation(event.senderFrame?.url ?? "", dev);
 }
 
@@ -120,17 +120,13 @@ function wireFullScreen(): void {
 }
 
 // The fan-made pictures: what is held, one picture's download, its removal and the free space. Each answers the app's own page and takes a hash only.
-function fromAppFrame(event: IpcMainInvokeEvent): boolean {
-  return allowNavigation(event.senderFrame?.url ?? "", dev);
-}
-
 function wireFanMade(): void {
-  ipcMain.handle(CHANNEL_FAN_MADE_HELD, (event) => (fromAppFrame(event) ? fanMade.held() : {}));
-  ipcMain.handle(CHANNEL_FAN_MADE_FETCH, (event, sha256: unknown) => (fromAppFrame(event) && typeof sha256 === "string" && isSha256(sha256) ? fanMade.fetch(sha256) : "failed"));
+  ipcMain.handle(CHANNEL_FAN_MADE_HELD, (event) => (fromAppPage(event) ? fanMade.held() : {}));
+  ipcMain.handle(CHANNEL_FAN_MADE_FETCH, (event, sha256: unknown) => (fromAppPage(event) && typeof sha256 === "string" && isSha256(sha256) ? fanMade.fetch(sha256) : "failed"));
   ipcMain.handle(CHANNEL_FAN_MADE_REMOVE, async (event, sha256: unknown) => {
-    if (fromAppFrame(event) && typeof sha256 === "string") await fanMade.remove(sha256);
+    if (fromAppPage(event) && typeof sha256 === "string") await fanMade.remove(sha256);
   });
-  ipcMain.handle(CHANNEL_FAN_MADE_FREE, (event) => (fromAppFrame(event) ? fanMade.free() : null));
+  ipcMain.handle(CHANNEL_FAN_MADE_FREE, (event) => (fromAppPage(event) ? fanMade.free() : null));
 }
 
 if (!app.requestSingleInstanceLock()) {

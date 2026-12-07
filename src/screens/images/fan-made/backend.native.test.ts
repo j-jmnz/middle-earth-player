@@ -79,7 +79,7 @@ const load = async () => (await import("./backend.native")).fanBackend;
 describe("the phone's fan-made backend", () => {
   it("keeps a picture that matches its hash under its hash, asks only its address and leaves no part file", async () => {
     const backend = await load();
-    expect(await backend.fetch(SHA)).toBeNull();
+    expect(await backend.fetch(SHA, BODY.length)).toBeNull();
     expect(disk.asked).toEqual([`https://ringsplayer.app/fan-made/${SHA}`]);
     expect([...disk.files.keys()]).toEqual([`${FOLDER}${SHA}`]);
     expect(backend.uri(SHA)).toBe(`${FOLDER}${SHA}`);
@@ -89,8 +89,24 @@ describe("the phone's fan-made backend", () => {
 
   it("keeps nothing for a body of another hash", async () => {
     disk.body = new Uint8Array([9, 9, 9]);
-    expect(await (await load()).fetch(SHA)).toBe("damaged");
+    expect(await (await load()).fetch(SHA, BODY.length)).toBe("damaged");
     expect([...disk.files.keys()]).toEqual([]);
+  });
+
+  it("keeps nothing for a file larger than its listed size, though its hash matches", async () => {
+    const backend = await load();
+    expect(await backend.fetch(SHA, BODY.length - 1)).toBe("damaged");
+    expect([...disk.files.keys()]).toEqual([]);
+  });
+
+  it("builds no file name from anything but a hash", async () => {
+    const backend = await load();
+    disk.files.set(`${FOLDER}secret`, BODY);
+    expect(await backend.fetch("../../x", 10)).toBe("failed");
+    expect(disk.asked).toEqual([]);
+    await backend.remove("secret");
+    expect(disk.files.has(`${FOLDER}secret`)).toBe(true);
+    expect(() => backend.uri("../x")).toThrow();
   });
 
   const failures: [string, Error, string][] = [
@@ -100,7 +116,7 @@ describe("the phone's fan-made backend", () => {
   ];
   it.each(failures)("keeps nothing and says why for %s", async (_name, error, failure) => {
     disk.failure = error;
-    expect(await (await load()).fetch(SHA)).toBe(failure);
+    expect(await (await load()).fetch(SHA, BODY.length)).toBe(failure);
     expect([...disk.files.keys()]).toEqual([]);
   });
 
@@ -116,7 +132,7 @@ describe("the phone's fan-made backend", () => {
 
   it("removes a file and reports the free space", async () => {
     const backend = await load();
-    await backend.fetch(SHA);
+    await backend.fetch(SHA, BODY.length);
     await backend.remove(SHA);
     await backend.remove("c".repeat(64));
     expect([...disk.files.keys()]).toEqual([]);

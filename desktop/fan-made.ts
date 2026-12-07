@@ -9,13 +9,17 @@ import path from "node:path";
 import { fanMadeUrl, FAN_MADE_PATH, isFanMadeUrl, isSha256 } from "./policy.ts";
 
 /** Why a picture was not kept; the page words each (src/screens/images/fan-made/words.ts). */
-export type Failure = "offline" | "missing" | "damaged" | "no-room" | "failed";
+export const FAILURES = ["offline", "missing", "damaged", "no-room", "failed"] as const;
+export type Failure = (typeof FAILURES)[number];
 
-/** The part of `fetch` this uses: a plain GET that never follows a redirect (a redirect would leave the permitted address). */
-export type FetchLike = (url: string, init: { method: "GET"; redirect: "error" }) => Promise<{ status: number; arrayBuffer(): Promise<ArrayBuffer> }>;
+/** The part of `fetch` this uses: a plain GET that never follows a redirect (a redirect would leave the permitted address) and ends when its signal does; the body is read as a stream. */
+export type FetchLike = (url: string, init: { method: "GET"; redirect: "error"; signal: AbortSignal }) => Promise<{ status: number; body: ReadableStream<Uint8Array> | null }>;
 
 /** The largest picture kept. A fan-made card is a few hundred kilobytes; a body past this is not one. */
 export const MAX_BYTES = 32 * 1024 * 1024;
+
+/** A download that has not finished by then is given up, so a stalled response never blocks Remove or Resume. */
+export const TIMEOUT_MS = 120_000;
 
 const PNG = [0x89, 0x50, 0x4e, 0x47];
 const JPEG = [0xff, 0xd8, 0xff];
@@ -51,25 +55,54 @@ export type FanMadeStore = {
   fileOf(sha256: string): Promise<string | null>;
 };
 
-export function createFanMadeStore(dir: string, doFetch: FetchLike): FanMadeStore {
+/** Reads a body into one array, cancelling the read as soon as the running total passes `MAX_BYTES`; null when it did. */
+async function readCapped(body: ReadableStream<Uint8Array> | null): Promise<Uint8Array | null> {
+  if (body === null) return new Uint8Array();
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const whole = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) {
+    whole.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return whole;
+}
+
+export function createFanMadeStore(dir: string, doFetch: FetchLike, timeoutMs: number = TIMEOUT_MS): FanMadeStore {
   const at = (name: string): string => path.join(dir, name);
   const ready = (): Promise<unknown> => mkdir(dir, { recursive: true });
+  // The part files a download has open now: reading the folder never deletes one of them.
+  const inFlight = new Set<string>();
 
   async function download(sha256: string): Promise<Failure | null> {
     const url = fanMadeUrl(sha256);
     // The address is built from a checked hash, so it is always the permitted form; this guards the one place that makes the request.
     if (!isSha256(sha256) || !isFanMadeUrl(new URL(url))) return "failed";
-    let body: Uint8Array;
+    let body: Uint8Array | null;
     try {
-      const response = await doFetch(url, { method: "GET", redirect: "error" });
+      const response = await doFetch(url, { method: "GET", redirect: "error", signal: AbortSignal.timeout(timeoutMs) });
       if (response.status === 404 || response.status === 410) return "missing";
       if (response.status !== 200) return "failed";
-      body = new Uint8Array(await response.arrayBuffer());
+      body = await readCapped(response.body);
     } catch {
       return "offline";
     }
-    if (body.byteLength === 0 || body.byteLength > MAX_BYTES || mediaTypeOf(body) === null || createHash("sha256").update(body).digest("hex") !== sha256) return "damaged";
-    const part = at(`${sha256}.part`);
+    if (body === null || body.byteLength === 0 || mediaTypeOf(body) === null || createHash("sha256").update(body).digest("hex") !== sha256) return "damaged";
+    const name = `${sha256}.part`;
+    const part = at(name);
+    inFlight.add(name);
     try {
       await ready();
       await writeFile(part, body);
@@ -78,6 +111,8 @@ export function createFanMadeStore(dir: string, doFetch: FetchLike): FanMadeStor
     } catch (error: unknown) {
       await rm(part, { force: true });
       return failureOf(error);
+    } finally {
+      inFlight.delete(name);
     }
   }
 
@@ -87,7 +122,7 @@ export function createFanMadeStore(dir: string, doFetch: FetchLike): FanMadeStor
       const held: Record<string, number> = {};
       for (const name of await readdir(dir)) {
         if (isSha256(name)) held[name] = (await stat(at(name))).size;
-        else await rm(at(name), { recursive: true, force: true });
+        else if (!inFlight.has(name)) await rm(at(name), { recursive: true, force: true });
       }
       return held;
     },

@@ -14,6 +14,7 @@ function fakeDisk(over: Partial<Disk> = {}): { disk: Disk; files: Set<string>; c
       files.add(part);
       return Promise.resolve();
     },
+    size: () => Promise.resolve(100),
     digest: () => Promise.resolve(SHA),
     settle: (part, sha) => {
       files.delete(part);
@@ -32,14 +33,14 @@ function fakeDisk(over: Partial<Disk> = {}): { disk: Disk; files: Set<string>; c
 describe("keepPicture", () => {
   it("keeps a picture whose hash matches, under its hash, with no part file left", async () => {
     const { disk, files, calls } = fakeDisk();
-    expect(await keepPicture(disk, SHA, `https://ringsplayer.app/fan-made/${SHA}`)).toBeNull();
+    expect(await keepPicture(disk, SHA, `https://ringsplayer.app/fan-made/${SHA}`, 100)).toBeNull();
     expect([...files]).toEqual([SHA]);
     expect(calls).toEqual([`download https://ringsplayer.app/fan-made/${SHA}`]);
   });
 
   it("does not keep a picture whose hash differs", async () => {
     const { disk, files } = fakeDisk({ digest: () => Promise.resolve("b".repeat(64)) });
-    expect(await keepPicture(disk, SHA, "u")).toBe("damaged");
+    expect(await keepPicture(disk, SHA, "u", 100)).toBe("damaged");
     expect([...files]).toEqual([]);
   });
 
@@ -57,20 +58,20 @@ describe("keepPicture", () => {
         return Promise.reject(error);
       },
     });
-    expect(await keepPicture(disk, SHA, "u")).toBe(failure);
+    expect(await keepPicture(disk, SHA, "u", 100)).toBe(failure);
     expect([...files]).toEqual([]);
   });
 
   it("leaves nothing when the file cannot be read or moved, and says no room for a full disk", async () => {
     const unreadable = fakeDisk({ digest: () => Promise.reject(new Error("read failed")) });
-    expect(await keepPicture(unreadable.disk, SHA, "u")).toBe("failed");
+    expect(await keepPicture(unreadable.disk, SHA, "u", 100)).toBe("failed");
     expect([...unreadable.files]).toEqual([]);
     const full = fakeDisk({ settle: () => Promise.reject(new Error("ENOSPC")) });
-    expect(await keepPicture(full.disk, SHA, "u")).toBe("no-room");
+    expect(await keepPicture(full.disk, SHA, "u", 100)).toBe("no-room");
     expect([...full.files]).toEqual([]);
     // A move that fails on a network-looking message is not the network's failure: the file had arrived.
     const odd = fakeDisk({ settle: () => Promise.reject(new Error("Network request failed")) });
-    expect(await keepPicture(odd.disk, SHA, "u")).toBe("failed");
+    expect(await keepPicture(odd.disk, SHA, "u", 100)).toBe("failed");
   });
 
   it("names the part file by its hash and reads a failure from a message or a string", () => {

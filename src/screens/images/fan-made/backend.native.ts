@@ -30,6 +30,7 @@ const disk: Disk = {
   download: async (url, part) => {
     await File.downloadFileAsync(url, fileOf(part), { idempotent: true });
   },
+  size: (part) => Promise.resolve(fileOf(part).size),
   digest: async (part) => (await fileOf(part).digest("SHA-256")).toLowerCase(),
   settle: (part, sha256) => {
     const target = fileOf(sha256);
@@ -58,12 +59,17 @@ export const fanBackend: Backend = {
     }
     return Promise.resolve(held);
   },
-  fetch: (sha256) => keepPicture(disk, sha256, fanMadeUrl(sha256)),
+  // Every name built here is a checked hash, so no path leaves the folder.
+  fetch: (sha256, size) => (isSha256(sha256) ? keepPicture(disk, sha256, fanMadeUrl(sha256), size) : Promise.resolve("failed")),
   remove: (sha256) => {
+    if (!isSha256(sha256)) return Promise.resolve();
     const file = fileOf(sha256);
     if (file.exists) file.delete();
     return Promise.resolve();
   },
-  uri: (sha256) => fileOf(sha256).uri,
+  uri: (sha256) => {
+    if (!isSha256(sha256)) throw new Error("A fan-made picture is named by its SHA-256");
+    return fileOf(sha256).uri;
+  },
   free: () => Promise.resolve(Paths.availableDiskSpace),
 };
