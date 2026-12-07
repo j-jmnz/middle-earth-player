@@ -185,7 +185,10 @@ export function useTableChoice({
   const stopPass = settings.stopsOn && !live && !single && passableWindow(game, sheet, legal) ? `Tap again: pass until ${nextStopTitle(game, settings, pointTitle)}` : null;
   // The pause that run ends at, in a few words: the button's label, and the top bar's Next (pause-trail.ts) while the game is at a window.
   const here = windowPoint(game)?.id ?? null;
-  const nextWord = settings.stopsOn && here != null ? pauseWord(nextStopPoint(game, settings)) : null;
+  const nextPoint = settings.stopsOn && here != null ? nextStopPoint(game, settings) : null;
+  const nextWord = settings.stopsOn && here != null ? pauseWord(nextPoint) : null;
+  // The same step of the next attack: "Pass to next Shadow", so the button does not seem to name the window the game is at.
+  const stopWord = nextWord != null && nextPoint === here ? `next ${nextWord}` : nextWord;
   useEffect(() => {
     pauseTrail.getState().setNext(nextWord);
   }, [nextWord]);
@@ -194,7 +197,7 @@ export function useTableChoice({
   const { height: windowHeight } = useWindowDimensions();
   const unpause = stopPass != null && here != null && settings.stops.includes(here) && windowHeight >= PAUSES_SHORT ? "Tap again: pass, and do not pause here again" : null;
   const free = useMemo(() => new Set(sheet.kind === "trigger" && game.window?.kind === "response" ? sheet.options.filter((item) => isFreeResponse(effectById(ctx, item.effectId))).map((item) => item.effectId) : []), [sheet, game, ctx]);
-  const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord: nextWord, unpause, free });
+  const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord, unpause, free });
   // No card glows on a reader's table: the sentence under a waiting primary names the list instead (reader-moment.ts, readerDock).
   const dock = readerDock(withConfirmTime(plainDock, confirmTime), sheet, readerMode);
   const readout = useMemo(() => readoutFor(game, ctx, sheet, choice, names.card), [game, ctx, sheet, choice, names]);

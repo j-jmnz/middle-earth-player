@@ -6,7 +6,7 @@
 // On a wide window it stands at the table block's left edge over a light scrim so the dock and the rows beside it stay visible; on a narrow one it is centred over the usual one. It is no
 // taller than the window less its margins: the rows scroll under the title. The scrim is not a tab stop (Close is the one); Escape, S, the scrim and Close shut it, and on the
 // web no other key reaches the table (play/canvas/table-keys.ts). It reads the game only while open, and only the step the game is at.
-import { useRef } from "react";
+import { useEffect, useRef, type ComponentRef } from "react";
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStore } from "zustand";
@@ -51,6 +51,13 @@ const tapStep = (id: string) => {
   const { settings, update } = tableSettings.getState();
   update(stepChange(settings, id));
 };
+
+// Space turns a step as Enter does: a switch on the web presses on Enter only.
+function spaceTaps(event: { nativeEvent: { key: string }; preventDefault: () => void }, id: string): void {
+  if (event.nativeEvent.key !== " ") return;
+  event.preventDefault();
+  tapStep(id);
+}
 
 type Node = { focus: () => void };
 
@@ -137,11 +144,11 @@ function Step({ row, step, pauses, now }: { row: PauseRow; step: PauseStep; paus
           {mark}
         </View>
       ) : (
-        <Pressable {...ring.props} testID={`stops-switch-${step.id}`} collapsable={false} accessibilityRole="switch" accessibilityLabel={said} accessibilityState={{ checked: pauses }} aria-checked={pauses} onPress={() => tapStep(step.id)} style={box}>
+        <Pressable {...ring.props} testID={`stops-switch-${step.id}`} collapsable={false} accessibilityRole="switch" accessibilityLabel={said} accessibilityState={{ checked: pauses }} aria-checked={pauses} onPress={() => tapStep(step.id)} onKeyDown={(event) => spaceTaps(event, step.id)} style={box}>
           {mark}
         </Pressable>
       )}
-      <Text importantForAccessibility="no" aria-hidden className="text-label" numberOfLines={1} style={{ color: on ? t.bone : t.muted }}>
+      <Text importantForAccessibility="no" aria-hidden className={now ? "text-label font-semibold underline" : "text-label"} numberOfLines={1} style={{ color: on || now ? t.bone : t.muted }}>
         {step.short}
       </Text>
     </View>
@@ -149,7 +156,7 @@ function Step({ row, step, pauses, now }: { row: PauseRow; step: PauseStep; paus
 }
 
 // Some of the round's rows, one under the other: a row for each phase, the game's own washed.
-function Rows({ rows, now, phase, flex = 1 }: { rows: readonly PauseRow[]; now: string | null; phase: string; flex?: number }) {
+function Rows({ rows, now, phase, flex }: { rows: readonly PauseRow[]; now: string | null; phase: string; flex?: number }) {
   const t = useTableTokens();
   const s = useUiScale();
   const stopsOn = useStore(tableSettings, (state) => state.settings.stopsOn);
@@ -175,17 +182,25 @@ function Rows({ rows, now, phase, flex = 1 }: { rows: readonly PauseRow[]; now: 
   );
 }
 
-// What the three marks mean, in one line.
+// What the three marks mean, in one line under the rows: each mark as a step draws it, small.
 function Legend() {
   const t = useTableTokens();
   const s = useUiScale();
-  const dot = { width: 12 * s, height: 12 * s, borderRadius: 6 * s } as const;
-  const dots = [{ ...dot, backgroundColor: t.phase }, { ...dot, borderWidth: 2 * s, borderColor: t.muted }, { ...dot, backgroundColor: t.bone }];
+  const dot = { width: 18 * s, height: 18 * s, borderRadius: 9 * s, alignItems: "center", justifyContent: "center" } as const;
+  const marks = [
+    <View key="pauses" style={{ ...dot, backgroundColor: t.phase }}>
+      <PauseMark color={t.onPhase} small />
+    </View>,
+    <View key="passes" style={{ ...dot, borderWidth: 2 * s, borderColor: t.muted }} />,
+    <View key="asks" style={{ ...dot, backgroundColor: t.bone }}>
+      <LockMark color={t.night} small />
+    </View>,
+  ];
   return (
-    <View testID="stops-legend" className="flex-row flex-wrap" style={{ gap: 16 * s, marginTop: 12 * s }}>
+    <View testID="stops-legend" className="flex-row flex-wrap" style={{ gap: 16 * s, marginTop: 8 * s, paddingLeft: 4 * s }}>
       {LEGEND.map((word, at) => (
         <View key={word} className="flex-row items-center" style={{ gap: 6 * s }}>
-          <View style={dots[at]} />
+          {marks[at]}
           <Text className="text-label" style={{ color: t.muted }}>
             {word}
           </Text>
@@ -212,16 +227,22 @@ function PausesSheet({ store }: { store: TableStore }) {
   const room = width - 2 * margin;
   const tall = wide ? Math.max(settingsPanelWidth(width, s, room), Math.min(room, PANEL_MAX * s)) : Math.min(room, PANEL_MAX * s);
   const panel = short ? Math.min(room, SHORT_MAX * s) : tall;
+  // The focus goes to the title when the panel opens, before the Modal's trap would take the first focusable thing, the scrim: Enter and Space then close nothing.
+  const head = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => {
+    head.current?.focus();
+  }, []);
   const title = (
-    <Text accessibilityRole="header" className="font-display text-title text-bone">
-      Pauses
-    </Text>
+    <View ref={head} tabIndex={-1} accessible style={{ outlineWidth: 0 }}>
+      <Text accessibilityRole="header" className="font-display text-title text-bone">
+        Pauses
+      </Text>
+    </View>
   );
   return (
     <Modal visible transparent animationType="fade" onRequestClose={close}>
       <View className="flex-1 justify-center" style={{ paddingVertical: insets.top + margin, paddingLeft: insets.left + margin, paddingRight: insets.right + margin, alignItems: wide ? "flex-start" : "center" }}>
-        <Pressable testID="stops-scrim" focusable={false} accessibilityRole="button" accessibilityLabel="Close the Pauses panel" onPress={close} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: t.night, opacity: wide ? 0.4 : 0.72 }} />
-        <View testID="stops-panel" accessibilityViewIsModal style={{ width: panel, maxHeight: height - 2 * (insets.top + margin), ...floatingSurface(t), borderRadius: CONTAINER_RADIUS * s, paddingHorizontal: 12 * s, paddingTop: 12 * s, paddingBottom: 14 * s }}>
+        <View testID="stops-panel" accessibilityViewIsModal style={{ zIndex: 1, width: panel, maxHeight: height - 2 * (insets.top + margin), ...floatingSurface(t), borderRadius: CONTAINER_RADIUS * s, paddingHorizontal: 12 * s, paddingTop: 12 * s, paddingBottom: 14 * s }}>
           <View className="flex-row items-center justify-between" style={{ marginBottom: 8 * s, paddingLeft: 4 * s, gap: 12 * s }}>
             {title}
             {short ? (
@@ -231,7 +252,7 @@ function PausesSheet({ store }: { store: TableStore }) {
             ) : null}
             <CloseButton testID="stops-close" onPress={close} />
           </View>
-          {/* The title and Close stay; the presets and the rows scroll under them in a short window. */}
+          {/* The title, Close and the legend stay; the presets and the rows scroll between them in a window too short for them. */}
           <ScrollView style={{ flexShrink: 1 }} showsVerticalScrollIndicator>
             {short ? null : (
               <View style={{ marginBottom: 10 * s }}>
@@ -241,16 +262,22 @@ function PausesSheet({ store }: { store: TableStore }) {
             {short ? (
               <View className="flex-row" style={{ gap: 4 * s }}>
                 <Rows rows={PAUSE_ROWS.slice(0, FIRST_COLUMN)} now={now} phase={phase} flex={FIRST_FLEX} />
-                <Rows rows={PAUSE_ROWS.slice(FIRST_COLUMN)} now={now} phase={phase} flex={SECOND_FLEX} />
+                {/* The second column is the shorter one: the legend stands under it, so it costs the rows no height. */}
+                <View style={{ flex: SECOND_FLEX }}>
+                  <Rows rows={PAUSE_ROWS.slice(FIRST_COLUMN)} now={now} phase={phase} />
+                  <Legend />
+                </View>
               </View>
             ) : (
               <View>
                 <Rows rows={PAUSE_ROWS} now={now} phase={phase} />
               </View>
             )}
-            <Legend />
           </ScrollView>
+          {short ? null : <Legend />}
         </View>
+        {/* After the panel in the tree, under it on the screen: the web Modal moves the focus to the first thing in the tree, and that must not be the scrim. */}
+        <Pressable testID="stops-scrim" focusable={false} tabIndex={-1} accessibilityRole="button" accessibilityLabel="Close the Pauses panel" onPress={close} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: t.night, opacity: wide ? 0.4 : 0.72, zIndex: 0 }} />
       </View>
     </Modal>
   );

@@ -35,6 +35,13 @@ describe("table menu rows", () => {
     expect(menuItems({ backLabel: "Path", backAccessibilityLabel: "" }, undefined, null).some((row) => row.id === "update")).toBe(false);
   });
 
+  it("names the preset in use on the Pauses row, and says only Pauses when none is given", () => {
+    const nav = { backLabel: "Path", backAccessibilityLabel: "Back to the path" };
+    const row = (pauses?: string) => menuItems(nav, undefined, null, 0, pauses).find((item) => item.id === "stops");
+    expect(row("Key moments")).toMatchObject({ label: "Pauses \u00B7 Key moments", accessibilityLabel: "Pauses: Key moments" });
+    expect(row()).toMatchObject({ label: "Pauses", accessibilityLabel: "Pauses" });
+  });
+
   it("puts Set aside after Log with the number of cards its list holds, and leaves it out while the list holds none", () => {
     const nav = { backLabel: "Path", backAccessibilityLabel: "Back to the path" };
     const rows = menuItems(nav, undefined, null, 3);

@@ -25,12 +25,12 @@ export type MenuItem = {
 };
 
 /**
- * The menu's rows in order: what opens over the table (Log, Set aside with the number of cards its list holds, Rules, Booklet, the scenario's Setup card, Pauses, Table settings), Copy game state, Resign, then, apart at the foot, Leave the table
+ * The menu's rows in order: what opens over the table (Log, Set aside with the number of cards its list holds, Rules, Booklet, the scenario's Setup card, Pauses with the name of the preset in use (`pauses`), Table settings), Copy game state, Resign, then, apart at the foot, Leave the table
  * with its door mark and no more words (user request, 2026-10-27); a screen reader still hears where it goes and that the game is saved.
  * `without` leaves out the rows a game has nothing behind: Set aside while its list holds no card (`setAside` 0, src/play/store/set-aside.ts), Booklet for a cycle's scenario, the Setup card where there is none, Copy game state while Bug report tools is off. `update` is the version
  * on offer (src/ui/update/offer.ts): its row heads the menu, since the table shows no update ribbon (docs/design-system-table.md, Table menu).
  */
-export function menuItems(nav: MenuNav, without?: readonly MenuItemId[], update?: string | null, setAside = 0): readonly MenuItem[] {
+export function menuItems(nav: MenuNav, without?: readonly MenuItemId[], update?: string | null, setAside = 0, pauses?: string): readonly MenuItem[] {
   const offer: MenuItem[] = update
     ? [
         {
@@ -54,7 +54,7 @@ export function menuItems(nav: MenuNav, without?: readonly MenuItemId[], update?
     // The scenario's campaign card, its Setup side, shown large (user request, 2026-11-01).
     { id: "setup", testID: "setup-card-open", label: "Setup card", accessibilityLabel: "Show the scenario's setup card", icon: null },
     // The Pauses panel (pauses-panel.tsx): where the table pauses for the player in a round.
-    { id: "stops", testID: "stops-open", label: "Pauses", accessibilityLabel: "Pauses", accessibilityHint: "Opens the panel where you choose the steps the table pauses at", icon: null },
+    { id: "stops", testID: "stops-open", label: pauses ? `Pauses \u00B7 ${pauses}` : "Pauses", accessibilityLabel: pauses ? `Pauses: ${pauses}` : "Pauses", accessibilityHint: "Opens the panel where you choose the steps the table pauses at", icon: null },
     { id: "settings", testID: "settings-open", label: "Table settings", accessibilityLabel: "Table settings", accessibilityHint: "Opens the table settings", icon: null },
     // Bug report tools (docs/design-system.md, Settings): the whole game as JSON on the clipboard, for a bug report. The table leaves the row out while the setting is off.
     { id: "debug", testID: "debug-copy", label: "Copy game state", accessibilityLabel: "Copy the game state", accessibilityHint: "Copies the whole game as text, hidden cards included", icon: null },

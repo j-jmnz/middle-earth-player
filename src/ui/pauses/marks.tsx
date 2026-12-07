@@ -4,11 +4,14 @@ import { View } from "react-native";
 
 import { useUiScale } from "../ui-scale.ts";
 
+// A mark in the panel's legend is this much of its size on a step.
+const SMALL = 0.55;
+
 const HIDDEN = { accessible: false, importantForAccessibility: "no-hide-descendants" } as const;
 
 /** Two upright bars: the table pauses here. */
-export function PauseMark({ color }: { color: string }) {
-  const s = useUiScale();
+export function PauseMark({ color, small }: { color: string; small?: boolean }) {
+  const s = useUiScale() * (small ? SMALL : 1);
   const bar = { width: 3.5 * s, height: 12 * s, borderRadius: s, backgroundColor: color } as const;
   return (
     <View {...HIDDEN} style={{ flexDirection: "row", gap: 3 * s }}>
@@ -19,8 +22,8 @@ export function PauseMark({ color }: { color: string }) {
 }
 
 /** A closed lock: the table always asks here. */
-export function LockMark({ color }: { color: string }) {
-  const s = useUiScale();
+export function LockMark({ color, small }: { color: string; small?: boolean }) {
+  const s = useUiScale() * (small ? SMALL : 1);
   return (
     <View {...HIDDEN} style={{ alignItems: "center" }}>
       <View style={{ width: 8 * s, height: 6 * s, borderTopLeftRadius: 4 * s, borderTopRightRadius: 4 * s, borderWidth: 1.75 * s, borderBottomWidth: 0, borderColor: color }} />
