@@ -18,6 +18,7 @@ describe("campaignListQueries", () => {
     expect(campaignSql).toContain("playable");
     expect(campaignSql).toContain('"kind"');
     expect(campaignSql).toContain('"box"');
+    expect(campaignSql).toContain('"origin" is null');
     expect(campaignSql).toMatch(/order by "campaigns"\."position" asc/);
   });
 });

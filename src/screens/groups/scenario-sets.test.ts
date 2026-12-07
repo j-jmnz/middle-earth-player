@@ -39,7 +39,7 @@ describe("every scenario's Encounter sets", () => {
     for (const id of campaignIds()) {
       for (const scenarioId of campaignOf(id)?.scenarios ?? []) {
         const scenario = scenarioOf(scenarioId);
-        // A fan-made scenario's sets are listed by publisher in their own section of the Cards tab (docs/plans/fan-made-content.md, Screens), which no view reads yet.
+        // A fan-made scenario waits for the Source filter (docs/plans/fan-made-content.md, 4. Screens): the group rows hold none of its cards.
         if (!scenario || scenario.origin !== undefined) continue;
         const codes = dealtCodes(scenario);
         // The briefing names a numbered packet by its printed set (printedSetName).

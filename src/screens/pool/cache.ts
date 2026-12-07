@@ -2,7 +2,7 @@
 // packs, and the codes with a printed line the app does not apply. The Cards tab, the pool the deck editor opens, its cards pane
 // and the import screen all read this, so none of them queries and sorts about 850 cards on mount. The catalog is read-only while
 // the app runs (a new one replaces the file and restarts), so an entry never goes stale; a WeakMap frees it with the handle.
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { deckPacks } from "../../catalog/collection";
@@ -42,13 +42,14 @@ const columns = {
 
 const packColumns = { code: packs.code, name: packs.name, position: packs.position, cyclePosition: packs.cyclePosition };
 
+// A card with an origin (fan-made) stays out of every row until the Source filter lands (docs/plans/fan-made-content.md, 4. Screens).
 function selectPool<TRun>(catalog: Db<TRun>) {
-  return catalog.select(columns).from(cards).where(eq(cards.deckLegal, true)).all();
+  return catalog.select(columns).from(cards).where(and(eq(cards.deckLegal, true), isNull(cards.origin))).all();
 }
 
 // The Messenger of the King's heroes: browse only, so never in the deck-legal rows; the Cards tab shows them under their own type chip.
 function selectMotk<TRun>(catalog: Db<TRun>) {
-  return catalog.select(columns).from(cards).where(eq(cards.packCode, MOTK_PACK)).all();
+  return catalog.select(columns).from(cards).where(and(eq(cards.packCode, MOTK_PACK), isNull(cards.origin))).all();
 }
 
 export type PoolEntry = ReturnType<typeof selectPool>[number];
@@ -77,7 +78,7 @@ export function readPool<TRun>(catalog: Db<TRun>): PoolData {
   const byCode = new Map(rows.map((row) => [row.code, row]));
   const motk = sortPool(selectMotk(catalog));
   // An ally is deck-legal, so its pack is read from the pool's own rows.
-  const packNames = new Map(catalog.select({ code: packs.code, name: packs.name }).from(packs).all().map((pack) => [pack.code, pack.name]));
+  const packNames = new Map(catalog.select({ code: packs.code, name: packs.name }).from(packs).where(isNull(packs.origin)).all().map((pack) => [pack.code, pack.name]));
   const motkNotes = new Map(
     motk.map((hero) => {
       const ally = byCode.get(motkAllyCode(hero.code) ?? "");
@@ -90,6 +91,7 @@ export function readPool<TRun>(catalog: Db<TRun>): PoolData {
     packs: catalog
       .select(packColumns)
       .from(packs)
+      .where(isNull(packs.origin))
       .orderBy(packs.cyclePosition, packs.position)
       .all()
       .filter((pack) => held.has(pack.code)),

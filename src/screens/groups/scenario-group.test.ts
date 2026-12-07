@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { describe, expect, it } from "vitest";
 
 import { temporaryCatalog } from "../../../test/harness/temp-catalog.ts";
-import { campaignIds, campaignOf, scenarioOf } from "../data/campaign-data.ts";
+import { listedCampaignIds, campaignOf, scenarioOf } from "../data/campaign-data.ts";
 import { groupDataOf } from "./cache.ts";
 import { cardGroupOf } from "./card-group.ts";
 import { row } from "./fixtures.ts";
@@ -56,7 +56,7 @@ describe("every campaign scenario's cards", () => {
   const data = groupDataOf(drizzle(new Database(temporaryCatalog(), { readonly: true })));
 
   it("opens as a group with its campaign card where it has one, its stages and its encounter cards", () => {
-    for (const campaignId of campaignIds()) {
+    for (const campaignId of listedCampaignIds()) {
       for (const id of campaignOf(campaignId)?.scenarios ?? []) {
         const scenario = scenarioOf(id);
         if (!scenario) continue;

@@ -2,13 +2,13 @@
 // player card (encounter and quest cards, the Nightmare decks, campaign cards, boons, burdens, treasures; the Messenger of the King's heroes are read but listed by the pool),
 // with only the columns a row or a grid cell reads, and the trees built from them on first use. The catalog is read-only while the app
 // runs, so an entry never goes stale; a WeakMap frees it with the handle (the same rule as pool/cache.ts).
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { campaigns, cards, packs } from "../../catalog/schema";
 import { collectionSets } from "../collection/sets";
 import { printedScenarioName } from "../../campaign/printed-name";
-import { campaignIds, campaignOf, scenarioOf } from "../data/campaign-data";
+import { campaignOf, listedCampaignIds, scenarioOf } from "../data/campaign-data";
 import { campaignTree, type CampaignTree } from "./campaign-tree";
 import { placementCopies, type EasyCopies, type GroupRow } from "./group-types";
 import { scenarioCards, type ScenarioCards } from "./scenario-group";
@@ -34,12 +34,12 @@ const columns = {
   imagesrc: cards.imagesrc,
 };
 
-/** The rows of every card that is not deck-legal, in code order. An empty set name (Hard Mode, Mendor, The One Ring's printings) is no set. */
+/** The rows of every official card that is not deck-legal, in code order; a card with an origin (fan-made) waits for the Source filter (docs/plans/fan-made-content.md, 4. Screens). An empty set name (Hard Mode, Mendor, The One Ring's printings) is no set. */
 export function readGroupRows<TRun>(catalog: Db<TRun>): readonly GroupRow[] {
   return catalog
     .select(columns)
     .from(cards)
-    .where(eq(cards.deckLegal, false))
+    .where(and(eq(cards.deckLegal, false), isNull(cards.origin)))
     .orderBy(asc(cards.code))
     .all()
     .map((row) => (row.encounterSet === "" ? { ...row, encounterSet: null } : row));
@@ -57,7 +57,7 @@ export function scenarioFacts(): ScenarioFacts {
   const givenBy = new Map<string, string>();
   const easy = new Map<string, EasyCopies>();
   const conflicting = new Set<string>();
-  for (const id of campaignIds()) {
+  for (const id of listedCampaignIds()) {
     for (const scenarioId of campaignOf(id)?.scenarios ?? []) {
       const scenario = scenarioOf(scenarioId);
       if (!scenario) continue;
@@ -95,14 +95,14 @@ function build<TRun>(catalog: Db<TRun>): GroupData {
   const scenarios = new Map<string, ScenarioGroup | null>();
   let scenarioFactsRead: ScenarioFacts | null = null;
   const facts = () => (scenarioFactsRead ??= scenarioFacts());
-  const packList = () => (packRows ??= catalog.select({ code: packs.code, name: packs.name }).from(packs).all());
+  const packList = () => (packRows ??= catalog.select({ code: packs.code, name: packs.name }).from(packs).where(isNull(packs.origin)).all());
   const data: GroupData = {
     rows,
     scenario: () => (scenario ??= scenarioTree(rows, collectionSets(), packList(), facts().easy)),
     campaign: () =>
       (campaign ??= campaignTree(
         rows,
-        catalog.select({ id: campaigns.id, name: campaigns.name, kind: campaigns.kind, position: campaigns.position }).from(campaigns).all(),
+        catalog.select({ id: campaigns.id, name: campaigns.name, kind: campaigns.kind, position: campaigns.position }).from(campaigns).where(isNull(campaigns.origin)).all(),
         collectionSets(),
         packList(),
         facts().givenBy,

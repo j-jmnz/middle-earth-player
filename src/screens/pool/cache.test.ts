@@ -7,7 +7,21 @@ import { poolOf } from "./cache.ts";
 import { sortPool } from "./filter.ts";
 
 describe("the pool cache", () => {
-  const catalog = drizzle(new Database(temporaryCatalog(), { readonly: true }));
+  const database = new Database(temporaryCatalog(), { readonly: true });
+  const catalog = drizzle(database);
+
+  // The Source filter is plan section 4 (docs/plans/fan-made-content.md): until then no row of the pool, the packs or the Messenger heroes has an origin.
+  it("keeps a catalog row with an origin out of the pool, its packs and the Messenger heroes", () => {
+    const fanMade = database.prepare("select code from cards where origin is not null").all() as { code: string }[];
+    const fanMadePacks = new Set((database.prepare("select code from packs where origin is not null").all() as { code: string }[]).map((row) => row.code));
+    expect(fanMade.length).toBeGreaterThan(0);
+    const pool = poolOf(catalog);
+    for (const { code } of fanMade) {
+      expect(pool.byCode.has(code), code).toBe(false);
+      expect(pool.motk.some((row) => row.code === code), code).toBe(false);
+    }
+    expect(pool.packs.filter((pack) => fanMadePacks.has(pack.code))).toEqual([]);
+  });
 
   it("reads the deck-legal pool once per catalog handle, sorted by name", () => {
     const pool = poolOf(catalog);

@@ -13,8 +13,8 @@ import { isScenarioRow } from "./scenario-tree.ts";
 describe("the group cache", () => {
   const database = new Database(temporaryCatalog(), { readonly: true });
   const catalog = drizzle(database);
-  // A fan-made pack is listed by publisher in its own section of the Cards tab (docs/plans/fan-made-content.md, Screens), which no view reads yet: this test holds the official cards.
-  const fanMadePacks = new Set((database.prepare("select code from packs where origin is not null").all() as { code: string }[]).map((row) => row.code));
+  // A fan-made card waits for the Source filter of the Cards tab (docs/plans/fan-made-content.md, 4. Screens): until then the rows hold no card with an origin.
+  const fanMadeCodes = new Set((database.prepare("select code from cards where origin is not null").all() as { code: string }[]).map((row) => row.code));
   const data = groupDataOf(catalog);
 
   it("reads once per catalog handle and holds no deck-legal card", () => {
@@ -24,14 +24,19 @@ describe("the group cache", () => {
     expect(data.rows.some((row) => row.typeCode === "hero" && row.packCode !== "MotKA")).toBe(false);
   });
 
+  it("holds no fan-made card", () => {
+    expect(fanMadeCodes.size).toBeGreaterThan(0);
+    expect(data.rows.filter((row) => fanMadeCodes.has(row.code))).toEqual([]);
+  });
+
   it("lists every card in exactly one place", () => {
     const scenario = new Set(data.scenario().products.flatMap((product) => product.packs.flatMap((pack) => pack.sets.flatMap((set) => set.groups.flatMap((group) => group.cards.map((card) => card.code))))));
     const campaign = new Set([...data.campaign().byKey.values()].flatMap(({ section }) => section.groups.flatMap((group) => group.cards.map((card) => card.code))));
     // The Messenger of the King heroes are the pool's (pool/cache.ts).
     const motk = new Set(data.rows.filter((row) => row.packCode === "MotKA").map((row) => row.code));
-    const lost = data.rows.filter((row) => !fanMadePacks.has(row.packCode) && !scenario.has(row.code) && !campaign.has(row.code) && !motk.has(row.code)).map((row) => `${row.code} ${row.name}`);
+    const lost = data.rows.filter((row) => !scenario.has(row.code) && !campaign.has(row.code) && !motk.has(row.code)).map((row) => `${row.code} ${row.name}`);
     expect(lost).toEqual([]);
-    for (const row of data.rows.filter((item) => !fanMadePacks.has(item.packCode))) {
+    for (const row of data.rows) {
       const where = [scenario.has(row.code), campaign.has(row.code), motk.has(row.code)].filter(Boolean).length;
       expect(where, `${row.code} ${row.name}`).toBe(1);
       expect(isScenarioRow(row) !== isCampaignRow(row) || row.packCode === "MotKA").toBe(true);

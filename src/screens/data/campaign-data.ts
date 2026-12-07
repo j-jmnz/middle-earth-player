@@ -207,6 +207,24 @@ export const BOXES: readonly Box[] = [
   { id: "the-dark-of-mirkwood", group: "standalone", name: "The Dark of Mirkwood", campaignId: "the-dark-of-mirkwood", scenarios: ["the-oath", "the-caves-of-nibin-dum"] },
 ];
 
+/**
+ * Whether a campaign, a cycle or a box of it is listed on the screens. One with an origin (fan-made) is not: the screens keep it out until the
+ * Source switch of docs/plans/fan-made-content.md (4. Screens) lists it by publisher. Its scenarios stay readable by id, so a save or a test can open one.
+ */
+export function isListed(campaignId: string): boolean {
+  return campaignOf(campaignId)?.origin === undefined;
+}
+
+/** The campaign ids the screens list: `campaignIds` without the fan-made ones (`isListed`). */
+export function listedCampaignIds(): readonly string[] {
+  return campaignIds().filter(isListed);
+}
+
+/** The boxes the Scenarios tab lists: `BOXES` without the fan-made ones (`isListed`). */
+export function listedBoxes(): readonly Box[] {
+  return BOXES.filter((box) => isListed(box.campaignId));
+}
+
 /** The box a scenario is printed in, or null for an id no box lists. */
 export function boxOf(scenarioId: string): Box | null {
   return BOXES.find((box) => box.scenarios.includes(scenarioId)) ?? null;

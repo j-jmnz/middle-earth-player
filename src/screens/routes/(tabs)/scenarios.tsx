@@ -5,7 +5,7 @@ import { View } from "react-native";
 
 import { isPlayable } from "../../../campaign/playable";
 import { isOpenStatus, standaloneStatus, type ListedStandalone } from "../../../campaign/standalone";
-import { BOX_GROUPS, BOXES, boxOf, scenarioName, scenarioOf } from "../../data/campaign-data";
+import { BOX_GROUPS, boxOf, listedBoxes, scenarioName, scenarioOf } from "../../data/campaign-data";
 import { campaignListQueries } from "../../campaign/list";
 import { BodyText, Eyebrow, PillButton, PrimaryButton, SearchField, TextButton } from "../../kit/chrome";
 import { deckFaces } from "../../deck/store";
@@ -110,12 +110,12 @@ export default function Scenarios() {
   };
   // A tablet shows each box as poster tiles: six across in landscape, four in portrait. A phone lists them as 64 pt rows.
   const posters = size === "expanded" ? 6 : size === "medium" ? 4 : 0;
-  const boxes = BOXES.flatMap((box) => {
+  const boxes = listedBoxes().flatMap((box) => {
     const playable = box.scenarios.flatMap((id, index) => (isPlayable(id) ? [{ id, number: index + 1 }] : []));
     return playable.length > 0 ? [{ box, playable }] : [];
   });
   // Coming later: the scenarios no box can deal yet and the locked campaigns and cycles, in the campaigns table's order (no card is read for them).
-  const waiting = comingLater(BOXES, campaignListQueries(catalog).campaigns.all(), isPlayable, scenarioName);
+  const waiting = comingLater(listedBoxes(), campaignListQueries(catalog).campaigns.all(), isPlayable, scenarioName);
   // What the search keeps of them. While it narrows the list every fold is open, and a tap on a fold header changes no stored fold.
   const found = searchHub(boxes, waiting, query, scenarioName);
   // Such a header is a plain heading with its count of matches (FoldHeader with no `onFold`).

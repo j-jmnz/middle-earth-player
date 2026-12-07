@@ -1,4 +1,4 @@
-import { asc } from "drizzle-orm";
+import { asc, isNull } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { campaigns } from "../../catalog/schema";
@@ -9,6 +9,8 @@ export function campaignListQueries<TCatalogRun>(catalog: BaseSQLiteDatabase<"sy
     campaigns: catalog
       .select({ id: campaigns.id, name: campaigns.name, scenarioCount: campaigns.scenarioCount, playable: campaigns.playable, kind: campaigns.kind, box: campaigns.box })
       .from(campaigns)
+      // A fan-made campaign (an origin) is not listed until the Source switch lands (docs/plans/fan-made-content.md, 4. Screens).
+      .where(isNull(campaigns.origin))
       // Release order, the Lord of the Rings saga boxes together at the Fellowship's (the build's `position`).
       .orderBy(asc(campaigns.position)),
   };
