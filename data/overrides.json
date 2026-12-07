@@ -4428,10 +4428,11 @@
         "code": "300086"
       },
       "set": {
-        "name": "Drive Them Away"
+        "name": "Drive Them Away",
+        "questPoints": 0
       },
-      "reason": "DragnCards and Hall of Beorn write 'Drive them Away'. The picture prints the title as 'Drive Them Away' on both sides.",
-      "source": "scan 300086.A and 300086.B (data/printed/oaths-of-the-rohirrim.json)"
+      "reason": "DragnCards and Hall of Beorn write 'Drive them Away'. The picture prints the title as 'Drive Them Away' on both sides. The picture prints 0 in the quest points box of side B (Hall of Beorn and DragnCards give it none); stage 2B (300087) prints a dash and stays without. With 0 the stage advances as soon as its restriction lifts (rr.quest-advancement; 300086:B:3).",
+      "source": "scan 300086.A and 300086.B (data/printed/oaths-of-the-rohirrim.json; .cache/pictures/5bf68a8a-53ee-492c-9a74-654391a9088a.B.png)"
     }
   ],
   "scenarioPiles": [
@@ -5293,6 +5294,38 @@
       "pile": "quest",
       "reason": "DragnCards loads Home Stretch set aside (Q09.6, E09.6). The circuit (vom.the-circuit) is the scenario's quest deck: stage 1 and stages 2 to 6 are quest cards from the start, and the Setup builds the circuit from them (\"Build the circuit (see insert)\", 22075:A:1), so Home Stretch is a stage of the quest deck.",
       "source": "scan 22075.A; rulesheet vom.the-circuit; dragncards preBuiltDecks.json (Q09.6, E09.6)"
+    },
+    {
+      "scenario": "ambush-at-erelas",
+      "code": "300049",
+      "from": "staging",
+      "pile": "encounter",
+      "reason": "DragnCards stages one Pillaging Swordsman (the load list of a four-player game). Stage 1A prints \"Each player searches the encounter deck for a different enemy and adds it to the staging area\", so every copy belongs in the encounter deck and the Setup stages them.",
+      "source": "scan 300086.A; alep.setup-ambush-at-erelas; dragncards preBuiltDecks.json (QA1.1, EA1.1)"
+    },
+    {
+      "scenario": "ambush-at-erelas",
+      "code": "300050",
+      "from": "staging",
+      "pile": "encounter",
+      "reason": "DragnCards stages one Grasping Slaver (the load list of a four-player game). Stage 1A prints \"Each player searches the encounter deck for a different enemy and adds it to the staging area\", so every copy belongs in the encounter deck and the Setup stages them.",
+      "source": "scan 300086.A; alep.setup-ambush-at-erelas; dragncards preBuiltDecks.json (QA1.1, EA1.1)"
+    },
+    {
+      "scenario": "ambush-at-erelas",
+      "code": "300051",
+      "from": "staging",
+      "pile": "encounter",
+      "reason": "DragnCards stages one Vengeful Bowman (the load list of a four-player game). Stage 1A prints \"Each player searches the encounter deck for a different enemy and adds it to the staging area\", so every copy belongs in the encounter deck and the Setup stages them.",
+      "source": "scan 300086.A; alep.setup-ambush-at-erelas; dragncards preBuiltDecks.json (QA1.1, EA1.1)"
+    },
+    {
+      "scenario": "ambush-at-erelas",
+      "code": "300052",
+      "from": "staging",
+      "pile": "encounter",
+      "reason": "DragnCards stages one Sneaky Thief (the load list of a four-player game). Stage 1A prints \"Each player searches the encounter deck for a different enemy and adds it to the staging area\", so every copy belongs in the encounter deck and the Setup stages them.",
+      "source": "scan 300086.A; alep.setup-ambush-at-erelas; dragncards preBuiltDecks.json (QA1.1, EA1.1)"
     }
   ],
   "scenarioRemovals": [
@@ -5694,16 +5727,16 @@
       "scenario": "ambush-at-erelas",
       "code": "300049",
       "pile": "encounter",
-      "easy": 0,
-      "reason": "Hall of Beorn and DragnCards (EA1.1) disagree on the Easy count of Pillaging Swordsman; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "easy": 1,
+      "reason": "Hall of Beorn and DragnCards (EA1.1) disagree on the Easy count of Pillaging Swordsman; Hall of Beorn's total of 1 is taken, and the Setup stages it (the load list's staged copy is dealt in the encounter deck, see scenarioPiles) (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
       "scenario": "ambush-at-erelas",
       "code": "300052",
       "pile": "encounter",
-      "easy": 0,
-      "reason": "Hall of Beorn and DragnCards (EA1.1) disagree on the Easy count of Sneaky Thief; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "easy": 1,
+      "reason": "Hall of Beorn and DragnCards (EA1.1) disagree on the Easy count of Sneaky Thief; Hall of Beorn's total of 1 is taken, and the Setup stages it (the load list's staged copy is dealt in the encounter deck, see scenarioPiles) (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {

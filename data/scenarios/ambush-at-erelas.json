@@ -12,7 +12,7 @@
   "encounterSets": [
     {
       "name": "Ambush at Erelas",
-      "count": 19
+      "count": 23
     },
     {
       "name": "Rohan Weather",
@@ -26,26 +26,26 @@
   "cards": [
     {
       "code": "300049",
-      "normal": 2,
-      "easy": 0,
+      "normal": 3,
+      "easy": 1,
       "pile": "encounter"
     },
     {
       "code": "300050",
+      "normal": 3,
+      "easy": 3,
+      "pile": "encounter"
+    },
+    {
+      "code": "300051",
       "normal": 2,
       "easy": 2,
       "pile": "encounter"
     },
     {
-      "code": "300051",
-      "normal": 1,
-      "easy": 1,
-      "pile": "encounter"
-    },
-    {
       "code": "300052",
-      "normal": 2,
-      "easy": 0,
+      "normal": 3,
+      "easy": 1,
       "pile": "encounter"
     },
     {
@@ -134,30 +134,6 @@
     },
     {
       "code": "300048",
-      "normal": 1,
-      "easy": 1,
-      "pile": "staging"
-    },
-    {
-      "code": "300049",
-      "normal": 1,
-      "easy": 1,
-      "pile": "staging"
-    },
-    {
-      "code": "300050",
-      "normal": 1,
-      "easy": 1,
-      "pile": "staging"
-    },
-    {
-      "code": "300051",
-      "normal": 1,
-      "easy": 1,
-      "pile": "staging"
-    },
-    {
-      "code": "300052",
       "normal": 1,
       "easy": 1,
       "pile": "staging"
