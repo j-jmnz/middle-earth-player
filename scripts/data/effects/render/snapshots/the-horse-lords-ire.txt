@@ -1,0 +1,559 @@
+Scenario piles that place cards with no record (quest: 300091 Thieves and Coursers; quest: 300092 The King’s Stallion; quest: 300093 The Sweeping Tide; staging: 300071 Stolen Steeds; staging: 300072 Flinthoof; staging: 300073 Brightmane; setAside: 300074 Felaróf; setAside: 300075 Thruk; encounterDeck2: 300041 Orc Battalion; encounterDeck2: 300042 Servant of the Eye; encounterDeck2: 300043 Black Land Scouts; encounterDeck2: 300044 Orcish Horse-butcher)
+
+## 300021 Wild Country
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300021:A:1: Doomed 1. Vast.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300021:A:2 (front): Forced: At the end of the travel phase, if there is no vast active location, each player deals 1 damage to a character they control.
+  300021:forced:1: Forced at the end of the phase
+    only if all of: (it is the Travel phase) and (the number of location (any player controls) that has the Vast keyword, that is the active location is at most 0)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - choose character (you control)
+      - deal 1 damage to the picked card
+
+300021:A:3 (shadow): Shadow: If the active location is vast, deal 1 damage to the defending character.
+  300021:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if there is a location (any player controls) that has the Vast keyword, that is the active location to choose: deal 1 damage to the defender
+
+## 300022 Endless Grasslands
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300022:A:1: Vast.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300022:A:2 (front): Forced: At the end of the travel phase, if there is no vast active location, each player exhausts an ally they control.
+  300022:forced:1: Forced at the end of the phase
+    only if all of: (it is the Travel phase) and (the number of location (any player controls) that has the Vast keyword, that is the active location is at most 0)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - choose ready ally (you control)
+      - exhaust the picked card
+
+300022:A:3 (shadow): Shadow: If the active location is vast, the attacking enemy makes an additional attack after this one.
+  300022:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if there is a location (any player controls) that has the Vast keyword, that is the active location to choose: when the attack in progress ends:
+      - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
+
+## 300023 Windworn Villages
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300023:A:1: Vast.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300023:A:2 (front): Forced: At the end of the travel phase, if there is no vast active location, each player chooses and discards 1 card from their hand.
+  300023:forced:1: Forced at the end of the phase
+    only if all of: (it is the Travel phase) and (the number of location (any player controls) that has the Vast keyword, that is the active location is at most 0)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - discard 1 cards from hand
+
+300023:A:3 (shadow): Shadow: If the active location is vast, discard 1 attachment from the defending character.
+  300023:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if there is a location (any player controls) that has the Vast keyword, that is the active location to choose: choose attachment (any player controls) that is not an objective, attached to the defending character
+    - then, if there is a location (any player controls) that has the Vast keyword, that is the active location to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+
+## 300024 Humpbacked Downs
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300024:A:1: Vast.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300024:A:2 (front): Forced: At the end of the travel phase, if there is no vast active location, each player raises their threat by 1.
+  300024:forced:1: Forced at the end of the phase
+    only if all of: (it is the Travel phase) and (the number of location (any player controls) that has the Vast keyword, that is the active location is at most 0)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - raise threat by 1 (each player)
+
+300024:A:3 (shadow): Shadow: If the active location is vast, raise your threat by 2.
+  300024:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if there is a location (any player controls) that has the Vast keyword, that is the active location to choose: raise threat by 2 (the acting player)
+
+## 300025 Ride Through the Night
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300025:A:1 (front): When Revealed: Exhaust all restricted attachments the players control. If no restricted attachments were exhausted this way, Ride Through the Night gains surge.
+  300025:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if all of: (the number of ready attachment (any player controls) that a player controls (not an encounter attachment), with the restricted keyword, printed or gained is at most 0) and (the number of ready objective (any player controls) that is claimed (attached to a character a player controls), with the restricted keyword, printed or gained is at most 0): this card gains surge (one more encounter card is revealed when it has been resolved)
+    - for each ready attachment (any player controls) that a player controls (not an encounter attachment), with the restricted keyword, printed or gained:
+      - exhaust the picked card
+    - for each ready objective (any player controls) that is claimed (attached to a character a player controls), with the restricted keyword, printed or gained:
+      - exhaust the picked card
+
+300025:A:2 (shadow): Shadow: If the active location is vast, the defending character cannot ready until the end of the round.
+  300025:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if there is a location (any player controls) that has the Vast keyword, that is the active location to choose: the defender: stat cannotReady 1, until the end of the round
+
+## 300026 The Green Sea
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300026:A:1 (front): Vast locations get +3 quest points and are immune to player card effects.
+  300026:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each location (any player controls) that has the Vast keyword: stat questPoints 3, while this card is in play
+    - each location (any player controls) that has the Vast keyword: stat immuneToPlayerCards 1, while this card is in play
+
+300026:A:2 (front): Forced: At the beginning of the travel phase, if there are no vast locations in the staging area, discard cards from the top of the encounter deck until a vast location is discarded and add it to the staging area.
+  300026:forced:1: Forced when a phase begins
+    only if all of: (it is the Travel phase) and (the number of location (any player controls) in the staging area only, that has the Vast keyword is at most 0)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty that has the Vast keyword (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - then, if the picked card is a location (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+
+## 300041 Orc Battalion
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+300041:A:1 (front): Orc Battalion cannot take combat damage while being attacked by fewer than 3 characters.
+  300041:constant:1: Constant
+    - this card: stat needsAttackers 3, while this card is in play
+
+300041:A:2 (front): Forced: After a character is declared as an attacker against Orc Battalion, deal 1 damage to that character.
+  300041:forced:1: Forced after a character is declared as an attacker (heard about character (any player controls))
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - deal 1 damage to the card the event is about
+
+## 300042 Servant of the Eye
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+300042:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300042:A:2 (front): Forced: When Servant of the Eye attacks you, raise your threat by 1.
+  300042:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - raise threat by 1 (the defending player (the player this enemy is engaged with))
+
+300042:A:3 (shadow): Shadow: Raise your threat by 2.
+  300042:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - raise threat by 2 (the acting player)
+
+## 300043 Black Land Scouts
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+300043:A:1 (front): Forced: At the beginning of the combat phase, either raise each player's threat by 1 or deal 4 damage among characters in play.
+  300043:forced:1: Forced when a phase begins
+    only if it is the Combat phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - the first player chooses one of:
+      * option "raiseThreat":
+        - raise threat by 1 (each player)
+      * option "dealDamage":
+        - the acting player assigns 4 damage among the character (any player controls), one at a time
+
+300043:A:2 (shadow): Shadow: Deal 2 damage among characters you control.
+  300043:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player assigns 2 damage among the character (you control), one at a time
+
+## 300044 Orcish Horse-butcher
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+300044:A:1 (front): Forced: When Orcish Horse-butcher deals damage to a character, either discard an attachment from that character or raise the engaged player's threat by 1.
+  300044:forced:1: Forced on the event damagedByAttack (heard about character (any player controls))
+    only if the attacking enemy is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "discard" (only if there is a attachment (any player controls) attached to the card the answered event is about, that is not an objective to choose):
+        - choose attachment (any player controls) attached to the card the answered event is about, that is not an objective
+        - discard the picked card
+      * option "raiseThreat":
+        - raise threat by 1 (the acting player)
+
+300044:A:2 (shadow): Shadow: Either discard an attachment you control or raise your threat by 3.
+  300044:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "discard" (only if there is a attachment (you control) that is not an objective to choose):
+        - choose attachment (you control) that is not an objective
+        - discard the picked card
+      * option "raiseThreat":
+        - raise threat by 3 (the acting player)
+
+## 300045 Crimson Banner
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300045:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300045:A:2 (front): While attached to an enemy, counts as a Condition attachment with the text: "Forced: At the end of the round, each player raises their threat by 1 for each Orc enemy in play."
+  300045:constant:1: Constant
+    only if its host is a enemy (any player controls)
+    - this card counts as a Condition attachment while it is attached
+  300045:forced:1: Forced at the end of the round
+    only if its host is a enemy (any player controls)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - raise threat by the number of Orc enemy (any player controls) or in the staging area (each player)
+
+300045:A:3 (front): When Revealed: Attach to the non-unique Orc enemy with the highest engagement cost.
+  300045:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose non-unique Orc enemy (any player controls) or in the staging area, with the highest current engagement cost of those (ties: the chooser decides), chosen by the first player
+    - then, if there is a non-unique Orc enemy (any player controls) or in the staging area to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+
+## 300046 White Mountain Reinforcements
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300046:A:1 (front): When Revealed: Each player not engaged with an enemy must search the encounter deck and discard pile for an enemy and put it into play engaged with them. Shuffle the encounter deck.
+  300046:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if the number of enemy (you control) is at most 0: the acting player finds one enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+    - shuffle the encounter deck
+
+300046:A:2 (front): Each shadow card with no shadow effect gains: "Shadow: Raise your threat by 1."
+  300046:constant:1: Constant
+    - the table: stat blankShadowGains (a shadow card with no shadow effect of its own gains "Shadow: Raise defending player's threat by" this amount when it is flipped) 1, while this card is in play
+
+## 300071 Stolen Steeds
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+300071:A:1 (front): Mount objectives cannot be discarded or leave play. If a Mount objective is not attached, a player must claim it and attach it to a hero they control.
+  300071:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat claimsMounts 1, while this card is in play
+    - each Mount objective (any player controls): stat returnsToStagingArea (a claimed objective: when it is discarded, or the card or hero it lies on leaves play, it goes back to the staging area faceup, not to a discard pile) 1, while this card is in play
+    - each Mount objective (any player controls): stat announcesClaim (claiming it is announced: the banner and the log say which hero it is attached to) 1, while this card is in play
+
+300071:A:2 (front): Forced: At the end of the round, add 1 progress to the main quest for each Mount objective the players control. Then, raise each player's threat by 1 for each Mount objective in play the players do not control.
+  300071:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the number of Mount objective (any player controls) that is claimed (attached to a character a player controls) is at least 1: place the number of Mount objective (any player controls) that is claimed (attached to a character a player controls) progress on the current quest (the active location takes it first)
+    - then, if the number of Mount objective (any player controls) in the staging area only is at least 1 (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by the number of Mount objective (any player controls) in the staging area only (each player)
+
+## 300072 Flinthoof
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+300072:A:1 (front): Guarded (enemy). Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
+  300072:whenRevealed:1: When revealed
+    - the Guarded keyword: this objective in the staging area is guarded by the first encounter enemy discarded from the deck, added to the staging area
+
+300072:A:2 (front): The enemy guarding Flinthoof gets +1 Attack.
+  300072:constant:2: Constant
+    - each enemy (any player controls) or in the staging area, that is attached to this objective as its guard, or is the card this objective hangs on: stat attack 1, while this card is in play
+
+300072:A:3 (front): Attached hero gets +1 Attack.
+  300072:constant:1: Constant
+    - its host: stat attack 1, while this card is in play
+
+300072:A:4 (front): Combat Action: Exhaust Flinthoof to deal 1 damage to an enemy in play.
+  300072:action:1: Action (cost: exhaust this card)
+    only if all of: (it is the Combat phase) and (the players control this objective: a freed objective in the staging area, or one a player claimed and attached to a hero)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area
+    - deal 1 damage to the picked card
+
+## 300073 Brightmane
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+300073:A:1 (front): Guarded (location). Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
+  300073:whenRevealed:1: When revealed
+    - the Guarded keyword: this objective in the staging area is guarded by the first encounter location discarded from the deck, added to the staging area
+
+300073:A:2 (front): The location or enemy guarding Brightmane gets +1 Threat.
+  300073:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), that is attached to this objective as its guard, or is the card this objective hangs on: stat threat 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, that is attached to this objective as its guard, or is the card this objective hangs on: stat threat 1, while this card is in play
+
+300073:A:3 (front): Attached hero gets +1 Willpower.
+  300073:constant:1: Constant
+    - its host: stat willpower 1, while this card is in play
+
+300073:A:4 (front): Quest Action: Exhaust Brightmane to look at the top card of the encounter deck. If it is a location, you may discard it.
+  300073:action:1: Action (cost: exhaust this card)
+    only if all of: (it is the Quest phase) and (the players control this objective: a freed objective in the staging area, or one a player claimed and attached to a hero)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player looks at the top 1 card(s) of the encounter deck (a card with a Forced effect for being looked at acts at once and is not one of them)
+    - the acting player chooses one of:
+      * option "discard" (only if the top card of the encounter deck is a location (false with an empty deck)):
+        - the top card of the encounter deck goes to the encounter discard pile
+      * option "keep":
+
+## 300074 Felaróf
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+300074:A:1 (front): Guarded (enemy). Restricted.
+  (the keyword Restricted. at the end of the line is owned by the card's keywords)
+  300074:whenRevealed:1: When revealed
+    - the Guarded keyword: this objective in the staging area is guarded by the first encounter enemy discarded from the deck, added to the staging area
+
+300074:A:2 (front): Forced: When the enemy guarding Felaróf attacks, deal it 2 additional shadow cards.
+  300074:forced:1: Forced when this enemy attacks, before the defender is declared (heard about enemy (any player controls) or in the staging area, attached as the guard of the objective titled "Felaróf")
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the card the event is about is dealt 2 shadow card(s), one after the other (none for 0)
+
+300074:A:3 (front): Combat Action: Exhaust Felaróf to discard a facedown shadow card from play.
+  300074:action:1: Action (cost: exhaust this card)
+    only if all of: (it is the Combat phase) and (the players control this objective: a freed objective in the staging area, or one a player claimed and attached to a hero)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, holding a facedown shadow card
+    - the shadow card dealt to the picked enemy is discarded from play (nothing happens when it has none)
+
+## 300075 Thruk
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+300075:A:1 (front): Immune to player card effects. Thruk engages the first player.
+  (the keyword part is owned by the card's keywords; the records cover: Thruk engages the first player.)
+  300075:constant:1: Constant
+    only if the number of enemy (any player controls) or in the staging area, that is attached to an objective as its guard, that is this card itself is at most 0
+    - this card: stat engagesFirstPlayer (the enemy engages the first player at once, whatever its engagement cost, and stays engaged with him as the token passes; the engine sweeps it once nothing is resolving) 1, while this card is in play
+
+300075:A:2 (front): Forced: At the beginning of the combat phase, if Thruk is not guarding an objective, he makes an immediate attack against the engaged player.
+  300075:forced:1: Forced when a phase begins
+    only if all of: (it is the Combat phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (the number of enemy (any player controls) or in the staging area, that is attached to an objective as its guard, that is this card itself is at most 0)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - this enemy attacks the acting player now, dealt a new shadow card after its old ones are discarded
+
+## 300076 Saddle-slasher
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300076:A:1 (front): Archery X. X is equal to 2, plus 1 for each Mount objective the players control.
+  300076:constant:1: Constant
+    - this card: stat archery the number of Mount objective (any player controls) that is claimed (attached to a character a player controls) + 2, while this card is in play
+
+300076:A:2 (shadow): Shadow: If you control a Mount objective, either attach it to the attacking enemy as a guarded objective or discard the defending character after this attack resolves.
+  300076:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "attach" (only if there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose):
+        - choose Mount objective (you control) that is claimed (attached to a character a player controls)
+        - the attacking enemy becomes the guard of the picked card, attached to it in the staging area (an engaged guard stays engaged) (an objective a character holds is detached first, into the staging area faceup and unclaimed)
+      * option "discard" (only if there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose):
+        - when the attack in progress ends:
+          - discard the event's other card
+
+## 300077 Rein-ripper
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300077:A:1 (front): Forced: When Rein-ripper attacks, deal it two additional shadow cards. You may attach a Mount objective you control to Rein-ripper as a guarded objective to cancel this effect.
+  300077:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "attach" (only if there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose):
+        - choose Mount objective (you control) that is claimed (attached to a character a player controls)
+        - this card becomes the guard of the picked card, attached to it in the staging area (an engaged guard stays engaged) (an objective a character holds is detached first, into the staging area faceup and unclaimed)
+      * option "deal":
+        - this card is dealt 2 shadow card(s), one after the other (none for 0)
+
+300077:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack for each Mount objective the players control.
+  300077:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack the number of Mount objective (any player controls) that is claimed (attached to a character a player controls), until the end of the attack
+
+## 300078 Bridle-biter
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300078:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+300078:A:2 (front): When Revealed: Bridle-biter engages the player who controls the most Mount objectives.
+  300078:whenRevealed:1: When revealed
+    - this enemy engages the player who controls the most Mount objective (you control) that is claimed (attached to a character a player controls) (the first player chooses among players that tie, all players at 0; nothing changes when it is already engaged with that player, else it moves to that player) [also {"controlled":true}]
+
+300078:A:3 (shadow): Shadow: Put Bridle-biter into play engaged with you and deal it a shadow card.
+  300078:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the shadow card this is, an enemy, leaves its attacker and engages the player the attack is against; it enters play there
+    - then, if this card is engaged with a player (that player is who "you" means in this record) (checked when this step runs, after the steps above; not tied to whether they did anything): this card is dealt a shadow card
+
+## 300079 Pommel-pouncer
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300079:A:1 (front): While Pommel-pouncer is in the staging area without a Mount objective attached, it gains: "Forced: When a player would gain control of a Mount objective, attach that Mount objective to Pommel-pouncer as a guarded objective instead."
+  300079:constant:1: Constant
+    only if all of: (this card is in the staging area) and (the number of enemy (any player controls) or in the staging area, attached as the guard of a Mount objective, that is this card itself is at most 0)
+    - this card: stat takesUnclaimedMount 1, while this card is in play
+
+## 300080 Spoiled Pasture
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300080:A:1 (front): X is equal to 2, plus 2 for each Mount objective the players control.
+  300080:constant:1: Constant
+    - this card: stat threat the number of Mount objective (any player controls) that is claimed (attached to a character a player controls) x 2 + 2, while this card is in play
+
+300080:A:2 (front): Forced: After a player loses control of a Mount objective, raise their threat by 1.
+  300080:forced:1: Forced on the event mountLost (heard about Mount objective (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 1 (the player the event is about)
+
+300080:A:3 (shadow): Shadow: Raise your threat by 1 for each Mount objective you control.
+  300080:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose: raise threat by the number of Mount objective (you control) that is claimed (attached to a character a player controls) (the acting player)
+
+## 300081 Horse Thieves’ Hovel
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300081:A:1 (front): When faced with the option to travel, the players must travel to a non-vast location.
+  300081:constant:1: Constant
+    - the table: stat mustTravelNonVast 1, while this card is in play
+
+300081:A:2 (front): Forced: After Horse Thieves' Hovel leaves play as an explored location, if there are fewer than 1 Per Player enemies in play, discard cards from the top of the encounter deck until an enemy is discarded. Add that enemy to the staging area.
+  300081:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the number of enemy (any player controls) or in the staging area is at least 1): cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - then, if the picked card is a enemy (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+
+## 300082 Horse Lord’s Lodge
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300082:A:1 (front): When faced with the option to travel, the players must travel to a non-vast location.
+  300082:constant:1: Constant
+    - the table: stat mustTravelNonVast 1, while this card is in play
+
+300082:A:2 (front): Forced: After Horse Lord's Lodge leaves play as an explored location, if there are fewer than 1 Per Player locations in play, discard cards from the top of the encounter deck until a location is discarded. Add that location to the staging area.
+  300082:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at least 1): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - then, if the picked card is a location (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+
+## 300083 Thirst for Horse Blood
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300083:A:1 (front): When Revealed: Each player who controls a Mount objective chooses: either reveal an encounter card, or choose the enemy with the highest engagement cost without an attachment and attach a Mount objective you control to that enemy as a guarded objective. If no player controls a Mount objective, Thirst for Horse Blood gains surge.
+  300083:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the number of Mount objective (any player controls) that is claimed (attached to a character a player controls) is at most 0: this card gains surge (one more encounter card is revealed when it has been resolved)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "reveal" (only if there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose):
+          - the acting player reveals an encounter card
+        * option "attach" (only if all of: (there is a Mount objective (you control) that is claimed (attached to a character a player controls) to choose) and (there is a enemy (any player controls) or in the staging area, with the highest current engagement cost of those (ties: the chooser decides), that is not guarding an objective to choose)):
+          - choose enemy (any player controls) or in the staging area, with the highest current engagement cost of those (ties: the chooser decides), that is not guarding an objective
+          - choose Mount objective (you control) that is claimed (attached to a character a player controls)
+          - the card picked before becomes the guard of the picked card, attached to it in the staging area (an engaged guard stays engaged) (an objective a character holds is detached first, into the staging area faceup and unclaimed)
+
+## 300084 Overburdened
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+300084:A:1 (front): When Revealed: Each player who controls more than 2 attachments must discard 1 attachment they control, if able (discard 2 attachments instead, if able, if they control more than 5 attachments). If no attachments were discarded this way, Overburdened gains surge.
+  300084:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if the number of attachment (you control) is at least 3: choose attachment (you control) that is not an objective
+      - then, if the number of attachment (you control) is at least 3 (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card (a card discarded out of play counts for the effect's noneDiscarded condition: the part after "then" resolves only if the discard did)
+      - then, if the number of attachment (you control) is at least 6 (checked when this step runs, after the steps above; not tied to whether they did anything): choose attachment (you control) that is not an objective
+      - then, if the number of attachment (you control) is at least 6 (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card (a card discarded out of play counts for the effect's noneDiscarded condition: the part after "then" resolves only if the discard did)
+    - then, if the running effect has discarded no card (with DiscardEach) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+300084:A:2 (shadow): Shadow: Discard 1 random card from your hand.
+  300084:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player discards 1 random card(s) from hand
+
+## 300091 Thieves and Coursers
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+300091:A:1 (front): Setup: Add Stolen Steeds to the staging area. Set Thruk, the Mount objectives, and the 8 enemies from the Orc-host encounter set aside, out of play. Shuffle the encounter deck. The first player reveals Flinthoof and Brightmane and adds them to the staging area. Then, each other player discards cards from the encounter deck until a location or enemy is discarded and adds it to the staging area.
+  300091:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter deck
+    - for each objective (any player controls) in the staging area only, named "Flinthoof":
+      - the Guarded keyword: the picked card in the staging area is guarded by the first encounter enemy discarded from the deck, added to the staging area
+    - for each objective (any player controls) in the staging area only, named "Brightmane":
+      - the Guarded keyword: the picked card in the staging area is guarded by the first encounter location discarded from the deck, added to the staging area
+    - for each player, first player first:
+      - if not (the actor holds the first player token): cards are discarded from the top of the encounter deck until an enemy or location is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+      - then, if the picked card is a card (any player controls) or in the staging area or the active location that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+
+300091:B:1 (back): This stage cannot be defeated unless the players control 2 Mount objectives.
+  300091:constant:1: Constant
+    only if not (the number of Mount objective (any player controls) that is claimed (attached to a character a player controls) is at least 2)
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+## 300092 The King’s Stallion
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+300092:A:1 (front): When Revealed: If it is the combat phase, end the phase. Shuffle the encounter discard pile into the encounter deck. The first player adds Thruk to the staging area, guarding Felaróf. Each other player discards cards from the encounter deck until an enemy is discarded and puts that enemy into play engaged with them.
+  300092:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if it is the Combat phase: the phase in progress ends once this effect has finished (what is left of it is skipped: in the quest phase the characters stay exhausted and uncommitted and the quest is not resolved; in the combat phase no attack is made); its end-of-phase Forced effects resolve as it ends
+    - shuffle the encounter discard pile into the encounter deck
+    - one set-aside card with code 300075 joins the staging area (it is not revealed)
+    - one set-aside card with code 300074 joins the staging area (it is not revealed)
+    - choose enemy (any player controls) in the staging area only, named "Thruk"
+    - choose objective (any player controls) in the staging area only, named "Felaróf"
+    - the card picked before becomes the guard of the picked card, attached to it in the staging area
+    - for each player, first player first:
+      - if not (the actor holds the first player token): cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+      - then, if the picked card is a enemy (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
+
+300092:B:1 (back): Thruk cannot take damage unless there are at least 4 progress tokens on this stage.
+  300092:constant:1: Constant
+    only if not (the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 4 progress)
+    - each enemy (any player controls) or in the staging area, named "Thruk": stat cannotTakeDamage 1, while this card is in play
+
+300092:B:2 (back): This stage cannot be defeated unless the players control 3 Mount objectives.
+  300092:constant:2: Constant
+    only if not (the number of Mount objective (any player controls) that is claimed (attached to a character a player controls) is at least 3)
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+## 300093 The Sweeping Tide
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+300093:A:1 (front): When Revealed: If it is the combat phase, end the phase. Shuffle the encounter discard pile into the encounter deck. Search the victory display for Thruk and add him to the staging area. Each player chooses 2 enemies from the set-aside Orc-host encounter cards and puts those enemies into play engaged with them. One of the enemies put into play this way must be Orc Battalion.
+  300093:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if it is the Combat phase: the phase in progress ends once this effect has finished (what is left of it is skipped: in the quest phase the characters stay exhausted and uncommitted and the quest is not resolved; in the combat phase no attack is made); its end-of-phase Forced effects resolve as it ends
+    - shuffle the encounter discard pile into the encounter deck
+    - then, if the card with code 300075 is in the victory display (checked when this step runs, after the steps above; not tied to whether they did anything): one out-of-play card with code 300075 joins the staging area (it is not revealed)
+    - for each player, first player first:
+      - if all of: (the actor holds the first player token) and (a copy of the card with code 300041 is set aside, out of play): one set-aside copy of the card with code 300041 is put into play engaged with the acting player (nothing with no copy set aside)
+      - the acting player chooses one of:
+        * option "300042" (only if a copy of the card with code 300042 is set aside, out of play):
+          - one set-aside copy of the card with code 300042 is put into play engaged with the acting player (nothing with no copy set aside)
+        * option "300043" (only if a copy of the card with code 300043 is set aside, out of play):
+          - one set-aside copy of the card with code 300043 is put into play engaged with the acting player (nothing with no copy set aside)
+        * option "300044" (only if a copy of the card with code 300044 is set aside, out of play):
+          - one set-aside copy of the card with code 300044 is put into play engaged with the acting player (nothing with no copy set aside)
+      - the acting player chooses one of:
+        * option "300042" (only if not (the actor holds the first player token)):
+          - if a copy of the card with code 300042 is set aside, out of play: one set-aside copy of the card with code 300042 is put into play engaged with the acting player (nothing with no copy set aside)
+        * option "300043" (only if not (the actor holds the first player token)):
+          - if a copy of the card with code 300043 is set aside, out of play: one set-aside copy of the card with code 300043 is put into play engaged with the acting player (nothing with no copy set aside)
+        * option "300044" (only if not (the actor holds the first player token)):
+          - if a copy of the card with code 300044 is set aside, out of play: one set-aside copy of the card with code 300044 is put into play engaged with the acting player (nothing with no copy set aside)
+
+300093:B:1 (back): Skip the staging step. If the encounter deck is ever empty, shuffle the encounter discard pile into the encounter deck.
+  300093:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat skipStaging 1, while this card is in play
+    - the table: stat encounterRefill 1, while this card is in play
+
+300093:B:2 (back): Forced: When an enemy makes an attack, deal it an additional shadow card.
+  300093:forced:1: Forced when this enemy attacks, before the defender is declared (heard about enemy (any player controls))
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the card the event is about is dealt a shadow card
+
+300093:B:3 (back): If a Mount objective is attached to an enemy, the players lose the game. If there are no enemies in play, the players win the game.
+  300093:constant:2: Constant
+    only if there is a enemy (any player controls) or in the staging area, attached as the guard of a Mount objective to choose
+    - the players lose the game
+  300093:constant:3: Constant
+    only if there is no enemy in play (in the staging area or engaged)
+    - the players win the game
+
+(rendered pieces: 445 by template, 1 as JSON)
