@@ -5,13 +5,14 @@
 //   player made one a stop (Stops on) or a card usable there is new;
 // - a step's action window that is not one of the player's stops is passed, unless a card usable there is new since the
 //   last stop (a card just drawn); planning, the quest commit, Responses, cancels and every pick always ask;
-// - "Pass to next stop" passes the windows between here and the next stop;
+// - the run to the next stop ("Skip to …") passes the windows between here and the next stop;
 // - a free Response (no cost, nothing to choose but a target) the player set to Always is used when it is offered; the engine then asks for the target.
 // Every answer is an ordinary intent in the save: Undo takes it back, and the table then asks at that window.
 import type { Effect, Instruction } from "../../catalog/boundary.ts";
 import { nextEnemyGroup } from "../../rules/combat/combat.ts";
 import { attackKey } from "../../rules/families/south/watcher.ts";
 import { effectById } from "../../rules/windows/listen.ts";
+import { actingSeats } from "../../rules/windows/pass.ts";
 import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import type { TableStore } from "../store/store.ts";
 
@@ -40,7 +41,7 @@ export type StopInput = {
   sheet: Sheet;
   legal: readonly LegalIntent[];
   settings: StopSettings;
-  // "Pass to next stop" is running: pass every window up to the next stop, new cards or not.
+  // The run to the next stop is on: pass every window up to the next stop, new cards or not.
   running: boolean;
   // The player went back to this window with Undo: ask here.
   held: boolean;
@@ -104,6 +105,19 @@ export function nextStopPoint(game: ScenarioState, settings: StopSettings): stri
   const sooner = inAttack ? ahead.filter((point) => ATTACK_STEPS.includes(point)) : [];
   const again = inAttack && anotherAttack(game) ? ATTACK_STEPS : [];
   return [...sooner, ...again, ...ahead, "resourceActions"].find((point) => settings.stops.includes(point)) ?? null;
+}
+
+/**
+ * The seat the table asks next at the window the game is at, when that window is one of the player's pauses and a seat has not passed it yet (rr.action-windows:
+ * the window goes round in player order); else null. A run to the next pause ends at that seat, so the dock names it.
+ */
+export function nextSeatHere(game: ScenarioState, settings: StopSettings): number | null {
+  const here = windowPoint(game)?.id ?? null;
+  if (here == null || !settings.stopsOn || !settings.stops.includes(here)) return null;
+  const seats = actingSeats(game);
+  const at = seats.indexOf(game.activeSeat);
+  const ordered = at < 0 ? seats : [...seats.slice(at + 1), ...seats.slice(0, at)];
+  return ordered.find((seat) => seat !== game.activeSeat && !game.passed.includes(seat)) ?? null;
 }
 
 /** Where the dock's pass to the next pause runs to at the latest, for its armed line: the next stop after this window (rail.ts names it), or planning. */

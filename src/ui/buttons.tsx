@@ -144,8 +144,8 @@ export function PrimaryFace({
 /**
  * A button for the actions beside the primary (Path, Log, Change, Add cards, the dock's other answers): a capsule 44 pt tall on the
  * tonal fill, its word in Marcellus SC 15 in the accent, an optional printed icon before it and `trailing` (a count badge) after.
- * `tone` colours the word: danger for a loss; phase is the dock's gold answer that reaches past one window (the pass to the next pause), its word and a
- * dashed edge in gold on the same fill (docs/design-system-table.md, Two taps). `tight` is a short phone's dock: a 36 pt capsule in a 40 pt row, its 44 pt target kept by a
+ * `tone` colours the word: danger for a loss. `edged` is the dock's run to the next pause: a solid 1.5 pt edge in the accent on the same fill, and `lit` is that
+ * button armed, on the primary's lit fill with its word in `onAccent` (docs/design-system-table.md, Two taps). `leading` is a drawn mark before the word. `tight` is a short phone's dock: a 36 pt capsule in a 40 pt row, its 44 pt target kept by a
  * vertical hit slop.
  */
 export function SecondaryButton({
@@ -153,8 +153,11 @@ export function SecondaryButton({
   onPress,
   testID,
   icon,
+  leading,
   trailing,
   tone = "accent",
+  edged = false,
+  lit = false,
   tight = false,
   accessibilityLabel,
   accessibilityHint,
@@ -165,8 +168,12 @@ export function SecondaryButton({
   onPress: () => void;
   testID: string;
   icon?: IconName;
+  // A drawn mark before the word, given the word's colour.
+  leading?: (color: string) => ReactNode;
   trailing?: ReactNode;
-  tone?: "bone" | "accent" | "danger" | "phase";
+  tone?: "bone" | "accent" | "danger";
+  edged?: boolean;
+  lit?: boolean;
   tight?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -176,10 +183,11 @@ export function SecondaryButton({
 }) {
   const t = useTableTokens();
   const s = useUiScale();
-  const color = tone === "danger" ? t.danger : tone === "bone" ? t.bone : tone === "phase" ? t.phase : t.accent;
-  // The gold answer's dashed edge takes its width out of the side padding, so the capsule keeps its size.
-  const edgeWidth = tone === "phase" ? 1.5 * s : 0;
-  const edge = tone === "phase" ? { borderWidth: edgeWidth, borderStyle: "dashed" as const, borderColor: t.phase } : {};
+  const toneColor = tone === "danger" ? t.danger : tone === "bone" ? t.bone : t.accent;
+  const color = lit ? t.onAccent : toneColor;
+  // The edge takes its width out of the side padding, so the capsule keeps its size, armed or not.
+  const edgeWidth = edged ? 1.5 * s : 0;
+  const edge = edged ? { borderWidth: edgeWidth, borderColor: lit ? "transparent" : t.accent } : {};
   const row = tight ? 40 * s : touch(s, 44);
   const slop = touchSlop(s, row);
   const ring = useFocusRing();
@@ -206,12 +214,13 @@ export function SecondaryButton({
               minHeight: tight ? 36 * s : touch(s, 44),
               minWidth: touch(s, 44),
               paddingHorizontal: 18 * s - edgeWidth,
-              ...slateSurface(pressed && !disabled, t),
+              ...(lit ? accentPlate(pressed && !disabled, t) : slateSurface(pressed && !disabled, t)),
               ...edge,
               ...(disabled ? { opacity: DISABLED_OPACITY } : {}),
             }}
           >
             {icon ? <GameIcon name={icon} size={15 * s} tint={tone} /> : null}
+            {leading ? leading(color) : null}
             <Text className="font-display" style={{ fontSize: 15 * s, lineHeight: 19 * s, letterSpacing: 1 * s, color }}>
               {label}
             </Text>

@@ -67,7 +67,7 @@ export type Shortcut = { keys: string; does: string; switchable: boolean };
 // The list the table's ? sheet and Settings show, in this order. `switchable` marks a key the Keyboard shortcuts setting turns off.
 export const SHORTCUTS: readonly Shortcut[] = [
   { keys: "Space", does: "Presses the main button of the dock: confirm, pass or the next step. If the button asks for a second press, press Space again.", switchable: true },
-  { keys: "1 to 9", does: "Presses one of the other buttons of the dock, in order from the left, such as Pass to the next pause or Cancel.", switchable: true },
+  { keys: "1 to 9", does: "Presses one of the other buttons of the dock, in order from the left, such as Skip to the next pause or Cancel.", switchable: true },
   { keys: "Left / Right", does: "Raises the hand and moves along its cards.", switchable: true },
   { keys: "Enter", does: "While the arrows hold the hand up: opens the raised card, as a click does. Press Enter again to play it.", switchable: true },
   { keys: "Up arrow", does: "Shows the raised card large, also when the mouse raised it. While a card is shown large, closes it.", switchable: true },

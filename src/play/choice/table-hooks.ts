@@ -198,7 +198,7 @@ export type AutoAnswer = {
 
 /**
  * The answers the table gives for the player, once per moment, where the player's settings say so (stops.ts): a free
- * Response set to Always, and a step window that is not a stop. Anything else asks, and asking ends "Pass to next stop".
+ * Response set to Always, and a step window that is not a stop. Anything else asks, and asking ends the run to the next pause.
  * `follow` answers the moments after a send at once; the effect answers a moment reached any other way (a relaunch, Undo's held moment
  * asks), and is the one that records what the player was asked at.
  */
@@ -234,7 +234,7 @@ export function useAutoAnswer({
   const seen = useRef<Set<string>>(new Set());
   const autoKey = `${sheet.key}:${moment?.seq ?? 0}:${game.window?.kind ?? ""}:${hold ? "held" : ""}`;
   // The windows passed are counted for the top bar (pause-trail.ts): the count starts again at each answer of the player's own.
-  // The settings are read as they are stored now: Don't pause here changes them in the same tap that sends its Pass (use-table-choice.ts).
+  // The settings are read as they are stored now: the dock's reason line may have turned a pause off since this render (dock/turn-pause.ts).
   const followOn = useCallback(() => {
     if (!hold) pauseTrail.getState().add(followAnswers(store, ctx, sheetOf, tableSettings.getState().settings, running.current, seen.current));
   }, [store, ctx, sheetOf, hold]);

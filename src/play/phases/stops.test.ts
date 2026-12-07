@@ -1,6 +1,6 @@
 // Rules: rr.action-windows, rr.framework-steps, rr.response (data/rules/entries.json). The table passes a step window for
 // the player only where the player's own settings say so, never a pick, the commit or planning; it asks again where Undo
-// went back; and "Pass to next stop" runs to the next stop. Over whole starter games, the default stops save most passes.
+// went back; and the run to the next pause ends at the next stop. Over whole starter games, the default stops save most passes.
 import { describe, expect, it } from "vitest";
 
 import { nextEnemyGroup } from "../../rules/combat/combat.ts";
@@ -19,7 +19,7 @@ import { sheetFor } from "../choice/sheets.ts";
 import { createTableStore } from "../store/store.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { DOORS, loadSouthWorld, southTable } from "../../../test/scenarios/the-ring-goes-south/scene.ts";
-import { followAnswers, isFreeResponse, noEnemyEngaged, nextStopPoint, nextStopTitle, passableWindow, stopDecision, tableAnswer, usableIds, windowKey } from "./stops.ts";
+import { followAnswers, isFreeResponse, nextSeatHere, noEnemyEngaged, nextStopPoint, nextStopTitle, passableWindow, stopDecision, tableAnswer, usableIds, windowKey } from "./stops.ts";
 import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { begin, buildTable, idsOf, send } from "../../../test/harness/scene.ts";
 import { DEFAULT_SETTINGS, parseSettings, STOP_POINTS, toggleAlways, toggleStop } from "../../ui/table-settings.ts";
@@ -256,6 +256,24 @@ describe("the table's answers after a send", () => {
     const at = store.getState().game;
     followAnswers(store, ctx, sheetOf, { stopsOn: false, stops: [], alwaysUse: [] }, false, new Set());
     expect(store.getState().game).toBe(at);
+  });
+});
+
+describe("the seat a run ends at", () => {
+  it("is the next seat that has not passed a window the player made a pause, and no seat anywhere else", () => {
+    const { state } = twoHanded();
+    const game: ScenarioState = { ...state, phase: "Resource", mode: "resourceActions", window: { kind: "pass" }, activeSeat: 0, passed: [] };
+    const here = windowPoint(game)?.id ?? "";
+    expect(here).not.toBe("");
+    const pause = { stopsOn: true, stops: [here], alwaysUse: [] };
+    expect(nextSeatHere(game, pause)).toBe(1);
+    // The other seat passed already: the run goes on to the next pause.
+    expect(nextSeatHere({ ...game, passed: [1] }, pause)).toBeNull();
+    // Seat 1 is asked last: no seat is left after it.
+    expect(nextSeatHere({ ...game, activeSeat: 1, passed: [0] }, pause)).toBeNull();
+    // Not a pause, or Pauses off: the table passes the other seat's window in the same run.
+    expect(nextSeatHere(game, { ...pause, stops: [] })).toBeNull();
+    expect(nextSeatHere(game, { ...pause, stopsOn: false })).toBeNull();
   });
 });
 

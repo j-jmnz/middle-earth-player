@@ -6,6 +6,7 @@
 import { useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 
+import { PauseReasonLine } from "./pause-reason-line.tsx";
 import { DockButtons, type DockExtra } from "./buttons.tsx";
 import { lineCount } from "./armed-room.ts";
 import { isDense, labelChars, PILL_PT, planWords, rowsRoom, smallPictures, trayRoom, wordsWindow } from "./budget.ts";
@@ -257,6 +258,7 @@ export function TableDock({
               {refusal}
             </Text>
           ) : null}
+          {dock.reason ? <PauseReasonLine reason={dock.reason} onButton={onButton} /> : null}
           <DockButtons key={resetKey} dock={dock} extras={extras} more={more} aidsFolded={aidsFolded} onMore={onMore} picked={picked} dense={dense} chars={chars} onButton={onButton} />
         </View>
       </View>

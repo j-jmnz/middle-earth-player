@@ -30,13 +30,13 @@ const togglePauses = () => {
 };
 
 // The Pauses button: a glass capsule with the pause mark in the accent and a few words. While the table passes steps for the player the words are what it passed since the
-// player's last answer and the pause it reaches next ("Passed 3 \u00B7 Next: Shadow"); otherwise they are the preset's name. A screen reader hears "Pauses" first.
+// player's last answer and the pause it reaches next ("Passed 3 windows \u00B7 Next: Shadow"), or the pause the player just turned off from the dock ("Pause off: Shadow"); otherwise they are the preset's name. A screen reader hears "Pauses" first.
 function PausesButton() {
   const t = useTableTokens();
   const s = useUiScale();
   const preset = useStore(tableSettings, (state) => presetWord(presetOf(state.settings)));
   const on = useStore(tableSettings, (state) => state.settings.stopsOn);
-  const said = useStore(pauseTrail, (state) => trailWords(state.passed, state.next));
+  const said = useStore(pauseTrail, (state) => trailWords(state.passed, state.next, state.off?.word ?? null));
   // With Pauses off the table still passes the combat windows of a round with no enemy (stops.ts): that is not the player's setting at work, so it is not counted here.
   const trail = on ? said : null;
   const open = useStore(stopsPanel, (state) => state.open);

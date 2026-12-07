@@ -219,8 +219,9 @@ export type DockAction =
   | { kind: "intent"; intent: PlayerIntent }
   // Pass this window and every step window up to the next stop (stops.ts).
   | { kind: "passToStop" }
-  // Takes the pause off the window the game is at, and passes it (use-table-choice.ts).
-  | { kind: "unpause" }
+  // Takes the pause off the window the game is at, or puts it back: a setting only, nothing is sent (use-table-choice.ts).
+  | { kind: "pauseOff"; point: string }
+  | { kind: "pauseBack"; point: string }
   // Set this free Response to Always, and use it now (stops.ts).
   | { kind: "alwaysUse"; effectId: string; intent: PlayerIntent }
   | { kind: "open"; sheet: Sheet }
@@ -232,12 +233,15 @@ export type DockAction =
   | { kind: "close" };
 
 // `arm`: the button sends an intent with nothing picked first, so the first tap only arms it, and `armed` is the caption the
-// button shows under it while armed (what the second tap does). `reach` marks an answer that goes past one window, drawn in gold
-// (docs/design-system-table.md, Two taps): "phase" ends the player's phase (End planning), "run" passes up to the next stop.
+// button shows under it while armed (what the second tap does). `reach` marks an answer that goes past one window
+// (docs/design-system-table.md, Two taps): "phase" ends the player's phase (End planning, in gold), "run" passes up to the next stop (Skip to …, edged in the accent with the skip mark).
 export type DockReach = "phase" | "run";
 // `plain`: the button arms only because nothing is picked, and its armed line names no loss: under the One tap setting it sends on the first press (dock/one-press.ts).
-// `quiet`: an answer that changes a setting more than the game (Don't pause here) is small muted words, like a reading aid, so it never looks like the passes beside it.
-export type DockButton = { label: string; action: DockAction; arm: boolean; armed?: string; testID: string; reach?: DockReach; plain?: true; quiet?: true };
+export type DockButton = { label: string; action: DockAction; arm: boolean; armed?: string; testID: string; reach?: DockReach; plain?: true };
+
+// Why the table asks at this window while Pauses are on, as the dock's reason line draws it (phases/pause-reason.ts): the Pauses panel's mark, a few words, and the
+// one control that turns the pause off or puts it back, which sends on one tap since it changes a setting and no game state.
+export type DockReason = { mark: "pause" | "pass"; text: string; button: DockButton | null };
 
 export type Dock = {
   // The one filled button, always in the same place: the confirm of what is picked, or (with nothing picked) Pass,
@@ -248,6 +252,8 @@ export type Dock = {
   secondary: readonly DockButton[];
   // The moment has one answer: the primary sends it on one tap, and so does a tap on its card.
   single: boolean;
+  // The reason line above the buttons, at a step window while Pauses are on (use-table-choice.ts sets it).
+  reason?: DockReason | null;
 };
 
 // The name in a tile's label, without the numbers a tile adds.
@@ -290,8 +296,6 @@ export function dockFor(
     stopPass?: string | null;
     // The pause that run ends at, in a few words, for the button's label ("Shadow"; pause-rows.ts, pauseWord).
     stopWord?: string | null;
-    // The armed line of Don't pause here, offered at a window the player made a pause; null or absent offers none.
-    unpause?: string | null;
     // The free Responses the player may set to Always (stops.ts, isFreeResponse).
     free?: ReadonlySet<string>;
   },
@@ -377,8 +381,7 @@ export function dockFor(
         const pass: DockButton = { ...PASS(sheet.pass, "table-pass", sheet.armed), plain: true };
         primary = sheet.passReach ? { ...pass, reach: sheet.passReach } : pass;
       }
-      if (options.stopPass && count === 0) secondary.push({ label: `Pass to ${options.stopWord ?? "the next pause"}`, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
-      if (options.unpause && count === 0) secondary.push({ label: "Don't pause here", action: { kind: "unpause" }, arm: true, armed: options.unpause, testID: "table-unpause", quiet: true });
+      if (options.stopPass && count === 0) secondary.push({ label: `Skip to ${options.stopWord ?? "the next pause"}`, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
       break;
     }
     case "outcome":

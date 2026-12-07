@@ -19,6 +19,8 @@ import { armBarEasing, useMotionScale } from "../../../ui/motion-run.ts";
 import { useScreenReader } from "../../../ui/screen-reader.ts";
 import { tableSettings } from "../../../ui/table-settings.ts";
 import { PrimaryButton, SecondaryButton, TextButton } from "../../../ui/buttons.tsx";
+import { SkipMark } from "../../../ui/pauses/marks.tsx";
+import { DISABLED_OPACITY } from "../../../ui/surfaces.ts";
 import { primaryReady, type Dock, type DockButton } from "../table-choice.ts";
 import { useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
@@ -32,6 +34,9 @@ import { announce } from "../../../ui/announce.ts";
 const HINT = "Tap twice to confirm";
 // A moment with one legal answer: the line above the buttons says the one tap sends it (ONLY, armed-room.ts).
 const ONLY_HINT = "Sends at once";
+
+// The mark of the run to the next pause, before its word and in its colour (ui/pauses/marks.tsx).
+const skipMark = (color: string) => <SkipMark color={color} />;
 
 // The More pill (`dock-more-actions`) folds the quiet pills behind a popover; it is not the "i" pill (`dock-more`) that opens the
 // dock's folded note lines (table-dock.tsx).
@@ -128,8 +133,10 @@ export function DockButtons({
   const primaryHint = hints === "" ? undefined : hints;
   const armedButton = [primary, ...dock.secondary].find((button) => button?.testID === armed) ?? null;
   const line = armedButton ? armedSaid(armedButton, dense, chars) : (dock.why ?? (dock.single ? ONLY : null));
-  // An armed answer that reaches past one window says so in gold, its line and its bar alike.
-  const armedGold = armedButton?.reach != null;
+  // An armed answer that ends the phase says so in gold, its line and its bar alike. The run to the next pause is lit while it is armed, and the
+  // primary beside it dims, so the line above reads as that button's (docs/design-system-table.md, Two taps).
+  const armedGold = armedButton?.reach === "phase";
+  const runArmed = armedButton?.reach === "run";
   const armedColor = armedGold ? t.phase : t.accent;
   // The room holds the longest thing this moment's buttons can say when armed, in full, so arming moves nothing (armed-room.ts).
   const lines = dockArmedLines(dock, dense, chars);
@@ -168,29 +175,27 @@ export function DockButtons({
         ) : null}
       </View>
       {primary ? (
-        <PrimaryButton
-          label={primary.label}
-          testID={primary.testID}
-          dock
-          tone={primary.reach ? "phase" : "accent"}
-          compact={dense}
-          disabled={!primaryReady(dock)}
-          accessibilityHint={primaryHint}
-          onFocusChange={setPrimaryFocus}
-          onPress={() => press(primary)}
-        />
+        <View style={runArmed ? { opacity: 1 - DISABLED_OPACITY } : undefined}>
+          <PrimaryButton
+            label={primary.label}
+            testID={primary.testID}
+            dock
+            tone={primary.reach ? "phase" : "accent"}
+            compact={dense}
+            disabled={!primaryReady(dock)}
+            accessibilityHint={primaryHint}
+            onFocusChange={setPrimaryFocus}
+            onPress={() => press(primary)}
+          />
+        </View>
       ) : null}
       {/* The other answers are secondary capsules on a row of their own; the reading aids are text buttons with small muted words on
           one row under it (Undo, Read), which wraps if a third shows; folded behind More (`aidsFolded`) they leave that row and More joins this one. */}
       {dock.secondary.length > 0 || inline ? (
         <View className="flex-row flex-wrap items-center justify-center gap-2" style={{ marginTop: (dense ? 4 : 6) * s }}>
-          {dock.secondary.map((button) =>
-            button.quiet ? (
-              <TextButton key={button.testID} label={button.label} testID={button.testID} small tight={dense} tone="muted" accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
-            ) : (
-              <SecondaryButton key={button.testID} label={button.label} testID={button.testID} tone={button.reach ? "phase" : "accent"} tight={dense} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
-            ),
-          )}
+          {dock.secondary.map((button) => (
+            <SecondaryButton key={button.testID} label={button.label} testID={button.testID} edged={button.reach === "run"} lit={button.reach === "run" && armed === button.testID} leading={button.reach === "run" ? skipMark : undefined} tight={dense} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
+          ))}
           {inline ? moreButton : null}
         </View>
       ) : null}

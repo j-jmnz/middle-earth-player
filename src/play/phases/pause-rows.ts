@@ -8,8 +8,6 @@ import { pointTitle, windowPoint } from "./rail.ts";
 export type PauseStep = { id: string; short: string; title: string; locked: boolean };
 export type PauseRow = { phase: string; steps: readonly PauseStep[] };
 
-// Under this window height (a phone in landscape) the dock offers no Don't pause here: it has no room for a third answer (use-table-choice.ts).
-export const PAUSES_SHORT = 600;
 
 // The ids of the two locked steps: they are not window points, so no setting holds them.
 export const PLAN_STEP = "plan";

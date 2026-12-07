@@ -7,13 +7,17 @@ describe("the pause trail", () => {
   beforeEach(() => {
     pauseTrail.getState().reset();
     pauseTrail.getState().setNext(null);
+    pauseTrail.getState().setOff(null);
   });
 
   it("says what was passed, then the next pause, and nothing when there is neither", () => {
     expect(trailWords(0, null)).toBeNull();
     expect(trailWords(0, "Shadow")).toBe("Next: Shadow");
-    expect(trailWords(3, null)).toBe("Passed 3");
-    expect(trailWords(3, "Shadow")).toBe("Passed 3 \u00B7 Next: Shadow");
+    expect(trailWords(1, null)).toBe("Passed 1 window");
+    expect(trailWords(3, null)).toBe("Passed 3 windows");
+    expect(trailWords(3, "Shadow")).toBe("Passed 3 windows \u00B7 Next: Shadow");
+    // A pause the player just turned off is said in their place.
+    expect(trailWords(3, "Shadow", "Defend")).toBe("Pause off: Defend");
   });
 
   it("counts each window once until it is reset, and keeps its state object when nothing changes", () => {
@@ -32,5 +36,17 @@ describe("the pause trail", () => {
     const after = pauseTrail.getState();
     reset();
     expect(pauseTrail.getState()).toBe(after);
+  });
+
+  it("holds a pause turned off from the dock until the player's next answer", () => {
+    const { setOff, reset } = pauseTrail.getState();
+    const off = { window: "1:6.2:", point: "6.2", word: "Start" };
+    setOff(off);
+    expect(pauseTrail.getState().off).toBe(off);
+    const before = pauseTrail.getState();
+    setOff(off);
+    expect(pauseTrail.getState()).toBe(before);
+    reset();
+    expect(pauseTrail.getState().off).toBeNull();
   });
 });
