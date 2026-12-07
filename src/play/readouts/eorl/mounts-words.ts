@@ -5,9 +5,7 @@ const plural = (count: number, one: string, many: string): string => `${count} $
 /** The disc of the Mounts dial on a stage that holds the players back: the Mounts they control against the number the stage needs. */
 export const mountsDiscWords = (held: number, need: number): string => `${held}/${need}`;
 
-export const mountsLimitWords = (stage: string, need: number): string => `${stage} cannot be defeated unless the players control ${need} Mounts`;
-
-/** The quest result's reason on stage 1B and 2B while the progress would defeat the stage but the players control too few Mounts (300091:B:1, 300092:B:2). */
+/** What stage 1B and 2B need (300091:B:1, 300092:B:2): the limit of the Mounts dial and the quest result's reason while the progress would defeat the stage but the players control too few Mounts. */
 export const stageHeldWords = (stage: string, need: number): string => `${stage} cannot be defeated until the players control ${need} Mount objectives`;
 
 /** The panel lines of the Mounts dial: the count, and what the stage needs (null on a stage with no hold). */
@@ -63,29 +61,21 @@ export const attackersRuleNote = (need: number): string => `Fewer than ${need} a
 /** Why a vast location cannot be chosen (300081:A:1, 300082:A:1): the card in play that makes the players travel to a non-vast location. One sentence, said on the readout and as the reason of each vast location the sheet lists. */
 export const forcedTravelLine = (cards: readonly string[]): string => `A vast location cannot be chosen while ${cards.join(" and ")} ${cards.length === 1 ? "is" : "are"} in play`;
 
-/** What each of the four Rohan locations does at the end of the travel phase while no vast location is active, as a verb phrase after its name (the errata, alep.errata.300021 to 300024). */
+/** What each of the four Rohan locations does to each player at the end of the travel phase while no vast location is active, as a verb phrase after "each player" (the errata, alep.errata.300021 to 300024: deals 1 damage to a character they control, exhausts an ally they control, chooses and discards 1 card from their hand, raises their threat by 1). */
 export const ENDS_TRAVEL: Readonly<Record<string, string>> = {
-  "300021": "deals 1 damage",
+  "300021": "takes 1 damage",
   "300022": "exhausts an ally",
   "300023": "discards a card",
   "300024": "raises threat by 1",
 };
 
-/** The same effects without the card's name, for the second tap when the names do not fit the dock (all four locations in play). */
-export const ENDS_TRAVEL_BARE: Readonly<Record<string, string>> = {
-  "300021": "1 damage",
-  "300022": "exhaust an ally",
-  "300023": "discard a card",
-  "300024": "raise threat by 1",
-};
-
-/** The longest second-tap line that holds at the dock's narrowest width (568 px wide), in characters. */
+/** The longest second-tap line that holds at the dock's narrowest width (568 pt wide), in characters. */
 const TAP_LINE_MAX = 90;
 
-/** The second tap of the travel choice: each card with what it does to each player; with so many that the names do not fit, "Each player:" and the effects alone. `entries` are the card's name, its code. */
+/** The second tap of the travel choice: "each player takes 1 damage (Wild Country), exhausts an ally (Endless Grasslands)"; with so many that the names do not fit, the effects alone. `entries` are the card's name, its code. */
 export function noVastWords(entries: readonly { name: string; code: string }[]): string {
-  const named = entries.map((entry) => `${entry.name} ${ENDS_TRAVEL[entry.code]}`).join(", ");
-  return named.length <= TAP_LINE_MAX ? named : `Each player: ${entries.map((entry) => ENDS_TRAVEL_BARE[entry.code]).join(", ")}`;
+  const named = `each player ${entries.map((entry) => `${ENDS_TRAVEL[entry.code]} (${entry.name})`).join(", ")}`;
+  return named.length <= TAP_LINE_MAX ? named : `each player ${entries.map((entry) => ENDS_TRAVEL[entry.code]).join(", ")}`;
 }
 
 /** The readout's condition: what follows when the travel ends with no vast location active. */

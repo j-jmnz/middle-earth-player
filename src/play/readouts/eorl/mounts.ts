@@ -12,7 +12,7 @@ import { isVast } from "../../../rules/families/eorl/vast.ts";
 
 import type { TableDial } from "../dials.ts";
 import { progressOnStage } from "../objective.ts";
-import { ENDS_TRAVEL, attackersRuleNote, attackersShortResult, MOUNT_LOSS_REASON, MOUNT_ON_ENEMY_WORDS, mountLossNote, attackersDetail, attackersPill, attackersSpeech, forcedTravelLine, guardedLine, stageHeldWords, heldLine, looseLine, mountsDiscWords, mountsLimitWords, mountsLines, noVastShort, noVastWords, roundEndLine, stolenWords } from "./mounts-words.ts";
+import { ENDS_TRAVEL, attackersRuleNote, attackersShortResult, MOUNT_LOSS_REASON, MOUNT_ON_ENEMY_WORDS, mountLossNote, attackersDetail, attackersPill, attackersSpeech, forcedTravelLine, guardedLine, stageHeldWords, heldLine, looseLine, mountsDiscWords, mountsLines, noVastShort, noVastWords, roundEndLine, stolenWords } from "./mounts-words.ts";
 
 const SCENARIO = "the-horse-lords-ire";
 const STAGE_1 = "300091";
@@ -77,7 +77,7 @@ export function mountsDials(game: ScenarioState, ctx: ReduceContext, nameOf: (co
       label: "Mounts",
       name: need != null ? `Mounts, ${held.length} of ${need} needed` : "Mounts",
       value: held.length,
-      ...(need != null && stageName != null ? { limit: need, ...(warning ? {} : { goal: true as const }), word: mountsDiscWords(held.length, need), limitWords: mountsLimitWords(stageName, need) } : {}),
+      ...(need != null && stageName != null ? { limit: need, ...(warning ? {} : { goal: true as const }), word: mountsDiscWords(held.length, need), limitWords: stageHeldWords(stageName, need) } : {}),
       ...(warning ? { warn: warning } : {}),
       note: [...lines, ...(warning ? [warning.words] : [])].join(". "),
       lists,
@@ -101,7 +101,8 @@ export function mountHoldWords(game: ScenarioState, ctx: ReduceContext, margin: 
 /** The Defeat sheet's note when stage 3B lost the game for a Mount an enemy guards: which Mount and which enemy. Null for any other loss and in any other scenario. */
 export function mountLossWords(game: ScenarioState, ctx: ReduceContext, name: (id: string) => string): string | null {
   if (!live(game) || !game.lost || game.lossReason !== MOUNT_LOSS_REASON) return null;
-  const found = tally(game, ctx).guarded[0];
+  // A Mount a location guards does not lose the game: the first one an enemy guards is the one named.
+  const found = tally(game, ctx).guarded.find((one) => printedOf(ctx.cards, game.cards[one.guard]?.code ?? "").type === "enemy");
   return found ? mountLossNote(name(found.id), name(found.guard)) : null;
 }
 

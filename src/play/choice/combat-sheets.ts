@@ -75,6 +75,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
   const defense = enemy ? modifiedStat(game, enemy, "defense", ctx.cards) : 0;
   // The stat each row shows is the one the attack reads: Willpower against a Spectral enemy (50312:A:1), and on stage 3 of The Drúadan Forest (06044:B:2).
   const read = attackStatOf(game, enemyId, ctx.cards);
+  const rule = attackersSheetNote(game, enemyId);
   // Another seat's ranged characters may join the attack (rr.ranged, rr.step-6-8-1); the active seat's come first.
   const seats = [game.activeSeat, ...game.seats.map((_, index) => index).filter((index) => index !== game.activeSeat && index < game.seatCount)];
   const characters = seats
@@ -85,7 +86,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
     key: `attackers:${enemyId}`,
     step: "Combat",
     title: `Attack ${names.card(enemyId)}`,
-    note: fateTargetNote(game, ctx, enemyId, defense, names.card(enemyId)) ?? (willpowerAttack(game) ? `${willpowerAttackWords(defense)} Choose the characters that attack it.` : `${valeAttackNote(game, ctx, enemyId).trim()} Defense ${defense}.${attackersSheetNote(game, enemyId) ? ` ${attackersSheetNote(game, enemyId)}` : ""} Choose the characters that attack it.`.trim()),
+    note: fateTargetNote(game, ctx, enemyId, defense, names.card(enemyId)) ?? (willpowerAttack(game) ? `${willpowerAttackWords(defense)} Choose the characters that attack it.` : `${valeAttackNote(game, ctx, enemyId).trim()} Defense ${defense}.${rule ? ` ${rule}` : ""} Choose the characters that attack it.`.trim()),
     verb: "Attack",
     stats: statOf(game, ctx, enemyId, "defense"),
     options: characters.map((id) => ({ ...option(game, names, id), stats: statOf(game, ctx, id, read) })),

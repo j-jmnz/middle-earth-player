@@ -4,12 +4,16 @@
 import { describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";
+import { legalIntents } from "../../rules/engine/reduce.ts";
 import { tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 
 import { attackersLine, attackersMark, attackersSheetNote, attackersShortLine, forcedTravelReasonOf, forcedTravelWords, mountHoldWords, mountLossWords, noVastShortWarning, noVastWarning } from "../readouts/eorl/mounts.ts";
 import { MOUNT_LOSS_REASON } from "../readouts/eorl/mounts-words.ts";
 import { ASKS } from "../words/asks/the-horse-lords-ire.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
+import { readoutFor } from "../readouts/readout.ts";
+import { sheetFor } from "../choice/sheets.ts";
+import type { PickSheet } from "../choice/sheet-types.ts";
 
 const ID = "the-horse-lords-ire";
 const STEEDS = "300071";
@@ -62,6 +66,9 @@ describe("the Mounts dial (300071:A:1, 300091:B:1, 300092:B:2)", () => {
     const lost = table({ stage: "300093", phase: "Encounter", staging: [STEEDS, "300074", "300041"], attached: [{ code: "300041", to: "300074", encounter: true, guard: true }] });
     expect(mountLossWords({ ...lost.state, lost: true, lossReason: MOUNT_LOSS_REASON }, lost.ctx, nameById(lost))).toBe("Felar\u00f3f is a guarded objective of Orc Battalion: a Mount held by an enemy loses the game.");
     expect(mountLossWords(lost.state, lost.ctx, nameById(lost))).toBeNull();
+    // The first Mount a location guards is no loss: the Defeat sheet names the Mount an enemy guards.
+    const both = table({ stage: "300093", phase: "Encounter", staging: [STEEDS, "300072", "300074", "300041", "300021"], attached: [{ code: "300021", to: "300072", guard: true }, { code: "300041", to: "300074", encounter: true, guard: true }] });
+    expect(mountLossWords({ ...both.state, lost: true, lossReason: MOUNT_LOSS_REASON }, both.ctx, nameById(both))).toBe("Felar\u00f3f is a guarded objective of Orc Battalion: a Mount held by an enemy loses the game.");
     // Stage 1B: 6 quest points, 2 Mounts needed, 1 held. 5 progress on the stage and 1 more reaches 6.
     const one = table({ stage: "300091", phase: "Quest", staging: [STEEDS], claimed: [{ code: "300072", by: "dh1" }] });
     const stage = Object.values(one.state.cards).find((card) => card.code === "300091");
@@ -103,6 +110,13 @@ describe("Orc Battalion's attackers (300041:A:1)", () => {
   });
 });
 
+describe("the loss reason of stage 3B (300093:B:3)", () => {
+  it("is the reason the record gives, which the Defeat sheet reads", () => {
+    const record = EFFECTS.find((effect) => effect.lines.includes("300093:B:3") && effect.instructions.some((instruction) => instruction.verb === "LoseGame"));
+    expect(record?.instructions.find((instruction) => instruction.verb === "LoseGame")).toMatchObject({ reason: MOUNT_LOSS_REASON });
+  });
+});
+
 describe("the travel choice (300081:A:1, 300021:A:2)", () => {
   it("says a vast location cannot be chosen while the Hovel is in play, with the reason for each vast location", () => {
     const made = table({ stage: "300092", phase: "Travel", staging: [STEEDS, "300081", "300022"] });
@@ -115,14 +129,32 @@ describe("the travel choice (300081:A:1, 300021:A:2)", () => {
     expect(forcedTravelReasonOf(made.state, made.ctx, farmhouse, name)).toBeNull();
   });
 
+  it("says each player in the named warning, and drops the names when all four locations do not fit the dock", () => {
+    const one = table({ stage: "300091", phase: "Travel", staging: [STEEDS, "300021", "300022"] });
+    expect(noVastWarning(one.state, one.ctx, null, nameById(one))).toBe("each player takes 1 damage (Wild Country), exhausts an ally (Endless Grasslands)");
+    const all = table({ stage: "300091", phase: "Travel", staging: [STEEDS, "300021", "300022", "300023", "300024"] });
+    expect(noVastWarning(all.state, all.ctx, null, nameById(all))).toBe("each player takes 1 damage, exhausts an ally, discards a card, raises threat by 1");
+  });
+
+  it("says the forced travel and the Forced effects when no location is picked and the staging area adds no threat", () => {
+    const made = table({ stage: "300092", phase: "Travel", staging: [STEEDS, "300081", "300022", "300021"] });
+    const cards = new Map(made.ctx.cards);
+    for (const code of ["300081", "300022", "300021"]) cards.set(code, { ...made.cards.get(code)!, threat: 0 });
+    const ctx = { ...made.ctx, cards };
+    const name = nameById(made);
+    const sheet = sheetFor(made.state, ctx, legalIntents(made.state, ctx), { card: name, line: () => null }) as PickSheet;
+    const said = readoutFor(made.state, ctx, sheet, { key: sheet.key, ids: [], shares: [] }, name)?.result;
+    expect(said, "no threat to show, but the two lines are said").toContain("A vast location cannot be chosen while Horse Thieves’ Hovel is in play");
+  });
+
   it("warns of the Forced effects when no vast location would be active, and not when one would", () => {
     const made = table({ stage: "300091", phase: "Travel", staging: [STEEDS, "300021", "300081"] });
     const name = nameById(made);
     const vast = Object.values(made.state.cards).find((card) => card.code === "300021")?.id ?? "";
     const hovel = Object.values(made.state.cards).find((card) => card.code === "300081")?.id ?? "";
     expect(noVastWarning(made.state, made.ctx, vast, name)).toBeNull();
-    expect(noVastWarning(made.state, made.ctx, hovel, name)).toBe("Wild Country deals 1 damage");
-    expect(noVastWarning(made.state, made.ctx, null, name)).toBe("Wild Country deals 1 damage");
+    expect(noVastWarning(made.state, made.ctx, hovel, name)).toBe("each player takes 1 damage (Wild Country)");
+    expect(noVastWarning(made.state, made.ctx, null, name)).toBe("each player takes 1 damage (Wild Country)");
     // The readout's condition: for a pick that leaves no vast location active, or for no pick while Do not travel is offered.
     expect(noVastShortWarning(made.state, made.ctx, hovel, false)).toBe("If no vast location is active: 1 Forced effect follows");
     expect(noVastShortWarning(made.state, made.ctx, vast, false)).toBeNull();

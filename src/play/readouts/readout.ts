@@ -207,7 +207,11 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     const noVast = noVastShortWarning(game, ctx, location?.id ?? null, declineOffered);
     // Why a vast location cannot be chosen is said where the player looks, not only in the folded note.
     const forced = forcedTravelWords(game, cardName);
-    if (!location) return now > 0 ? { kind: "travel", stats: [THREAT(now)], result: ["Staging threat now", forced, noVast].filter((part) => part != null).join(". ") } : null;
+    if (!location) {
+      // With no staging threat there is no number to show, but the forced travel and the cost of no vast location are still said.
+      const parts = [now > 0 ? "Staging threat now" : null, forced, noVast].filter((part) => part != null);
+      return parts.length > 0 ? { kind: "travel", stats: now > 0 ? [THREAT(now)] : [], result: parts.join(". ") } : null;
+    }
     const after = stagingThreat({ ...area, staging: area.staging.filter((id) => id !== location.id) }, ctx.cards);
     // The Blood of Gondor: the points the location has once it is active, and the hidden cards the travel takes (blood.ts).
     const blood = bloodTravel(game, ctx, location.id);
