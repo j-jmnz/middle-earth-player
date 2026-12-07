@@ -8,7 +8,7 @@ import { buildTable, idsOf, sceneCards } from "../../../test/harness/scene.ts";
 import { loadVoyageWorld, voyageTable, type VoyageWorld } from "../../../test/scenarios/voyage-across-belegaer/scene.ts";
 
 import { earlierStages } from "./earlier-stages.ts";
-import { previewCards } from "./table-preview.ts";
+import { earlierStageSides, previewCards } from "./table-preview.ts";
 
 let base: Awaited<ReturnType<typeof sceneCards>>;
 let voyage: VoyageWorld;
@@ -95,5 +95,16 @@ describe("the quest stage's preview", () => {
     const table = buildTable(base, { stage: "141024", staging: ["f0"] });
     const shown = previewCards(table.state, table.ctx, idsOf(table, "f0"), describeCode, (id) => id);
     expect(shown.cards.some((card) => card.role === "Earlier stage")).toBe(false);
+  });
+
+  it("lists each earlier stage oldest first, side A then side B, for the quest advance screen's Earlier stages", () => {
+    const table = buildTable(base, { stage: "141024" });
+    const shown = earlierStageSides(table.state, table.ctx, table.state.questStage!, describeCode, (code, side) => `side ${side} of ${code}`);
+    expect(shown.map((card) => [card.code, card.title])).toEqual([["141022", "Stage 1A"], ["141022", "Stage 1B"], ["141023", "Stage 2A"], ["141023", "Stage 2B"]]);
+    expect(shown[1]).toMatchObject({ picture: "141022.B" });
+    expect(shown[0]).toMatchObject({ text: "side A of 141022", detail: "name 141022", role: "Earlier stage" });
+    expect(shown[1]).toMatchObject({ text: "side B of 141022" });
+    const first = buildTable(base, { stage: "141022" });
+    expect(earlierStageSides(first.state, first.ctx, first.state.questStage!, describeCode, () => null)).toEqual([]);
   });
 });
