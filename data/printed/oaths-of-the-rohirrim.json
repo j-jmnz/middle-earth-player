@@ -2691,6 +2691,1087 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null
+    },
+    {
+      "code": "303084",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XfdsbIY--Mo5BOQvcAHWRUrE2-3T3YJJ&export=download&confirm=t",
+        "sha256": "6e2ac52cd55e4f33f73e0bd777ff02c66c83da2f74dda51f4383fa31b6e2239a"
+      },
+      "lines": [
+        "Time 7.",
+        "When the last time counter is removed from Gálmód, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303085",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y4vkYV4QHoC8F7D2t0TA4g_MFN3claaa&export=download&confirm=t",
+        "sha256": "ea65767edbd83e660b10a6a09f86373f143c4c48441b2e3f0bb3251c014008fa"
+      },
+      "lines": [
+        "Immune to player card effects. Cannot leave the staging area (except by being destroyed), but is considered to be engaged with each player.",
+        "Damage that would be dealt to Gálmód's Escort must first be dealt as progress to copies of Snowbank in the staging area, if able."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303086",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YEmS_LF_L85q081BBjEusRfpbkyyUoQH&export=download&confirm=t",
+        "sha256": "91190f04924c8e71d0886aef0f34f2555ad76375931d9b614b657eddd2cc8606"
+      },
+      "lines": [
+        "Surge.",
+        "Forced: At the end of the round, return Frantic Dunlending to the staging area.",
+        "Shadow: Attacking enemy gets +X Attack for this attack. X is the Frostbite value on the main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303087",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XhB83-wPMKz2NQ1aSBct2aQ0tcP9YK-3&export=download&confirm=t",
+        "sha256": "5947c56002557ce17afb378d8b654e4cff566a9a8af27ecdf4ac88ce01ff23eb"
+      },
+      "lines": [
+        "Forced: At the end of the encounter phase, if Dunlending Rearguard is in the staging area, remove 1 time counter from Gálmód."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303088",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XfsiLkLxv-6cJy54kPkj_lq1HHbZ760i&export=download&confirm=t",
+        "sha256": "211d741379f8c3974bc15f8cbfb6608a9c54703746e6ffe433d3128848756714"
+      },
+      "lines": [
+        "Forced: When progress would be placed on a quest card or on the active location, place it on a copy of Snowbank instead.",
+        "Quest Action: Exhaust a hero you control to place X progress on this location, where X is the exhausted hero's printed Attack.",
+        "Shadow: Add Snowbank to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303089",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YCDfC_OTuhwdrpy7j-6sabeclzT-amaf&export=download&confirm=t",
+        "sha256": "60a27a23a2cee2b080bd7ab24f4ea4a3ccc98601c78c4bb0ee2d0ffe9921469d"
+      },
+      "lines": [
+        "While Exposed Ridge is in the staging area, progress cannot be placed here.",
+        "Travel: Deal 1 damage to each exhausted character controlled by the first player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303090",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Xw_BlGacFwYF9ToAYm7BabLZTI7FFwWx&export=download&confirm=t",
+        "sha256": "e18f646be15b1c97a2d2ba2c9aaa6cbdd1c2ce66af45f6859cc356142561449d"
+      },
+      "lines": [
+        "While Frozen Lake is the active location, treat the text box of each copy of Snowbank in the staging area as if it were blank.",
+        "Forced: After Frozen Lake leaves play as an explored location, discard the top card of the encounter deck. If that card is a treachery, each player discards an ally they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303091",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XcqQieWdL0VrGNKr90XOM9mfynpV5nSW&export=download&confirm=t",
+        "sha256": "db7ef074cecfed75007a6484f0b48d44478722656911b1b3b60d7ce2322dc008"
+      },
+      "lines": [
+        "X is 1 more than the number of allies controlled by the player with the most allies."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303092",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XcfGPutefiQSKonQJBKRzljjNoGojXYW&export=download&confirm=t",
+        "sha256": "421173bc1c0675552790a12b7b7dd345c3c97466e420f2193295f10908cfdfa0"
+      },
+      "lines": [
+        "When Revealed: Add 2 copies of Snowbank from the encounter discard pile to the staging area. If fewer than 2 copies of Snowbank were added to the staging area as a result of this effect, Snow Squall gains surge.",
+        "Shadow: Search the encounter discard pile for 1 copy of Snowbank and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303093",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1X_L9AhK1uMYcPdFf5oYRYl1Zj3IDEl1e&export=download&confirm=t",
+        "sha256": "5ee541c68b3ea755aa77cefaf741d3ff91ead6b8331454f3e6d82f50c06f443f"
+      },
+      "lines": [
+        "When Revealed: Exhaust all attachments the players control. Attachments cannot ready until the end of the round. If no attachments were exhausted this way, Frozen Solid gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303094",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XmlS6_BqG0WFND8JQen2qve6DJN7KdC2&export=download&confirm=t",
+        "sha256": "4c61dc6d1aca45f7038a3ed7c249d6cc8186b249f7d6fa188793b28a40f1aa7a"
+      },
+      "lines": [
+        "When Revealed: Each player exhausts a character they control and deals X damage to it, where X is the Frostbite value on the main quest.",
+        "Shadow: Defending character cannot ready until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303095",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YFsmLfyCOCZlN8Bt4ejPtnQU1SsTaoVs&export=download&confirm=t",
+        "sha256": "0d84c55387ea52d5b035ecfb3997dfbaff4b0a7e6adfe326587d07f719c8bd6f"
+      },
+      "lines": [
+        "While attached to a quest, counts as a Condition attachment with the text: \"Forced: After an ally or enemy enters play, deal 1 damage to it. If it is an ally, its controller may exhaust it to cancel this effect.\"",
+        "When Revealed: Attach to the main quest if it does not have a copy of Unnatural Cold attached."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303096",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YCW55vtJbnolsPx3iqkvj_pcA3sLc0OK&export=download&confirm=t",
+        "sha256": "1806674734eff5f3b4321018b39663513a55de6864409d37e247b6107cfab731"
+      },
+      "lines": [
+        "Surge.",
+        "White Wall gets +4 Per Player quest points.",
+        "Forced: At the beginning of the quest phase, search the encounter discard pile for 1 copy of Snowbank and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303097",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Xiiazt9svXprASe9B2ZuPfWsVjrSEFj-&export=download&confirm=t",
+        "sha256": "6e3fe52c04c899f6bd4f444ecfb429c1b2a121e36cf024da86ed979d0c17310b"
+      },
+      "lines": [
+        "Setup: Set Gálmód's Escort aside, out of play. Add Gálmód and 1 Per Player copies of Snowbank to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303097",
+      "side": "B",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XgEyp7a3eywl7gqPDlmzUfgQ5Fu3TVId&export=download&confirm=t",
+        "sha256": "ee236839831e382b60d63bf5d15b49fb02100a856b386dd202a0bad872b76efb"
+      },
+      "lines": [
+        "Frostbite 1.",
+        "Characters cannot be readied by player card effects."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303098",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XwHd4CmZjSRdZiyy4FoTa_V67HLf9udu&export=download&confirm=t",
+        "sha256": "d54aaa9d8578f98ba9cdb92d319a8b508cd105e92a86d152027468b6f1b9866c"
+      },
+      "lines": [
+        "When Revealed: Add 1 time counter to Gálmód. Shuffle the encounter discard pile into the encounter deck. Discard cards from the top of the encounter deck until 1 Per Player enemies are discarded. Add each discarded enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303098",
+      "side": "B",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XbKtrnjKg0lR7BLzWnItpPQAELNPCHko&export=download&confirm=t",
+        "sha256": "d940780775d147b6919213b9a9983839982364c56eda194abc8919d87f348513"
+      },
+      "lines": [
+        "Frostbite 2.",
+        "Forced: At the beginning of the quest phase, deal 1 damage to each exhausted character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303099",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y-QLRwBQgNczSF0f-wSZPg23-4tYys1-&export=download&confirm=t",
+        "sha256": "bec75c7b9aeefa4b43b5d48a88439fe7f15f7d2b213bea4d858cecc42e887797"
+      },
+      "lines": [
+        "When Revealed: Add 1 time counter to Gálmód. The first player searches the encounter deck, encounter discard pile, and victory display for a copy of Unnatural Cold and attaches it to the main quest. Shuffle the encounter deck. Each other player reveals an encounter card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303099",
+      "side": "B",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YEWvzf_5rwPUwc3T1UGTdQcmXm_WV6FT&export=download&confirm=t",
+        "sha256": "97477c943da44012242faa2418e095e1bde6999bf8a886a788b71fdd58e43d4d"
+      },
+      "lines": [
+        "Frostbite 2.",
+        "Treat the text box of each damaged character as if it were blank (except for Traits).",
+        "Unnatural Cold is immune to player card effects and gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303100",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y43k_WrP9H1l6naiHAXqoxY4NXt0-dGa&export=download&confirm=t",
+        "sha256": "52441d79756e0df7a8d54d130c0fb75d355fdff468cc3433b07adf3e4dc82003"
+      },
+      "lines": [
+        "When Revealed: Add 1 time counter to Gálmód. The first player adds Gálmód's Escort to the staging area and attaches Gálmód to it as a guarded objective. Each other player searches the encounter deck, encounter discard pile, and victory display for a copy of Snowbank and adds it to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303100",
+      "side": "B",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XbbJOf-vWsNxFhmPryYe41L7bepFjJEl&export=download&confirm=t",
+        "sha256": "b405f5307e270ccd85f51dee6f376f627b588c6d831ea8ba7d88435e95ddea1f"
+      },
+      "lines": [
+        "Frostbite 3.",
+        "Gálmód's Escort cannot take damage until Recapture the Traitor has at least 6 progress on it.",
+        "The players cannot defeat this stage while Gálmód is guarded by an enemy. When Gálmód is free of encounters, he is captured and the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304111",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wr9VHdgvqUB73dTRRzQH7sCm5ezAWfQl&export=download&confirm=t",
+        "sha256": "b61f7a62325a259ef18b340fe3e0b659d39362d561ee32b692679362730380b0"
+      },
+      "lines": [
+        "Player tokens cannot move.",
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck. If Helm Hammerhand is not at the undamaged cave, move him there. Then, flip Helm Hammerhand over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304112",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wQmlFBfwcdTiZyMc5brzPxb6gYXlek1K&export=download&confirm=t",
+        "sha256": "8c414d58382ad31db3be248c4256ed1f86275340cafe8688ddbfcb9aa40bc871"
+      },
+      "lines": [
+        "Immune to player card effects. Cannot be engaged.",
+        "Forced: At the end of the combat phase, move Helm Hammerhand 1 adjacent cave toward the nearest player, if able. Then, he makes an immediate attack against each player at his cave. Players at other caves cannot use sentinel characters to defend these attacks."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304112",
+      "side": "B",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wSSmpCRFBD-u24cGupKhAI5-Tr1zHZQI&export=download&confirm=t",
+        "sha256": "76b877fb66d164d400a0f9f61605bf058ea0b851773bf3d6de0d014f6731f07a"
+      },
+      "lines": [
+        "Immune to player card effects. Cannot leave the staging area (except by being destroyed) but is considered to be engaged with each player. Deal Helm Hammerhand an additional shadow card when he attacks.",
+        "Forced: When Helm Hammerhand is dealt a Dunland enemy as a shadow card, cancel its shadow effect (if any) and deal Helm Hammerhand another shadow card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304113",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wu0dbth69DP8w6zERnWZOLiPbmZna-MD&export=download&confirm=t",
+        "sha256": "512736a330fb183217f86a33704c3ba91f2720ab115c29fc5f584c0f36a5a8a8"
+      },
+      "lines": [
+        "While in the staging area, Lurking Ghûl gains: \"Forced: After a player moves, Lurking Ghûl makes an immediate attack from the staging area against that player. (Limit once per round.)\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304114",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wLSvioNqutJUhXncaSKh6IDwFVv9h2p4&export=download&confirm=t",
+        "sha256": "edc1017c86b4313110f50897872389bd378d45d6fbfc5aa6d521f8b1178fe611"
+      },
+      "lines": [
+        "Travel: Each player must discard a card at random from their hand to travel here.",
+        "Travel Action: If this card is in the victory display, a player at a Stream cave may remove this card from the game to move to an adjacent cave.",
+        "Shadow: Attacking enemy gets +1 Attack. If you did not move this round, deal it another shadow card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304115",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wQw3UsgKoxxqSjHrQqPF1zwVnC8ldjej&export=download&confirm=t",
+        "sha256": "7f1bdf669f90d8188f8533cbee2ca46627ed4b474eea08cead5517ba102a760b"
+      },
+      "lines": [
+        "Forced: After Wonders of Aglarond leaves play, place 4 progress on any 1 cave without a player token and reveal an encounter card.",
+        "Shadow: Either move Helm Hammerhand 1 adjacent cave toward the nearest player, or raise the defending player's threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304116",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wnatCCu4WQPzBBS3eck7Mlev6aO3KADN&export=download&confirm=t",
+        "sha256": "0a2043ab7bd8299fa5be5e4f1dcefac306ef8f3f243417db2e944db5349af7a8"
+      },
+      "lines": [
+        "When faced with the option to travel, the players must travel to Alluring Paths if there is no active location.",
+        "Forced: After Alluring Paths leaves play, if Helm Hammerhand is at a player's cave, move him to the next player's cave.",
+        "Shadow: If you did not move this round, attacking enemy makes an additional attack against you after this one."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304117",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wysrIPmCOMKcfdZl_EtawcLZ8Ef5S8l8&export=download&confirm=t",
+        "sha256": "9aaf54c187101bdcc9d77b05e7a729b2716a6db274c14cf6cfbf9843915e0c0b"
+      },
+      "lines": [
+        "When Revealed: Each player raises their threat by X, where X is the number of caves connected to their cave.",
+        "Shadow: Discard a resource from each of your heroes' pools."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304118",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wp1RyY9zjNPv-xEIH2Wt8EWb-3pb8aK8&export=download&confirm=t",
+        "sha256": "64e763f82971b051d91d49da724f576060c9da7b3a341cefb56595d8e8586b56"
+      },
+      "lines": [
+        "While making engagement checks against a player that has not moved this round, Forgotten Shade gets -30 engagement cost.",
+        "While engaged with a player that has not moved this round, Forgotten Shade cannot take damage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304119",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1woSvwzr2E1gGzr2zP1nSh6JZeu48ZJnx&export=download&confirm=t",
+        "sha256": "397dd34a22725212bda6c2b179d3208672aa76b313dd26a0ac95f5ba9269ed78"
+      },
+      "lines": [
+        "While making engagement checks against a player that has not moved this round, Forgotten Shade gets -30 engagement cost.",
+        "While engaged with a player that has not moved this round, Forgotten Shade cannot take damage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304120",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wKj31zJHFdEOxxtYCm4N9EUKXZCSysDI&export=download&confirm=t",
+        "sha256": "a9a358fcd7642a350ee6a6ffaad28d0e4087a113db6e27a1488099ffd0286f1f"
+      },
+      "lines": [
+        "While making engagement checks against a player that has not moved this round, Forgotten Shade gets -30 engagement cost.",
+        "While engaged with a player that has not moved this round, Forgotten Shade cannot take damage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304121",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wGcuLevTb9miIoyKrIBtVdHs09NFrNer&export=download&confirm=t",
+        "sha256": "539d79587b39b44eab011126a05b1799dacb53f85907e84d6799c9f49ccc8428"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Forced: After Radiant Caverns is explored, deal it facedown as a shadow card to Helm Hammerhand.",
+        "Shadow: Attacking enemy gets +1 Attack for each shadow card dealt to it. If this attack destroys a character, raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304122",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wfA5FjvalOg0GVTSID5uCJy_bfTsWXLI&export=download&confirm=t",
+        "sha256": "39ce67cc87f73a360061754abc569ece90490412622b02c818434392d52b7e57"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Forced: After Radiant Caverns is explored, deal it facedown as a shadow card to Helm Hammerhand.",
+        "Shadow: Attacking enemy gets +1 Attack for each shadow card dealt to it. If this attack destroys a character, raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304123",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wPQzMEwPchivchg8ngxu8da8tJNAP-YG&export=download&confirm=t",
+        "sha256": "23c32bd988148b5085a23911fdb7d3d6ac5f1271cca58130c77866a47bc724a1"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Forced: After Radiant Caverns is explored, deal it facedown as a shadow card to Helm Hammerhand.",
+        "Shadow: Attacking enemy gets +1 Attack for each shadow card dealt to it. If this attack destroys a character, raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304124",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wQ-Bs8HmWft0IIuo01UgPgLlVtjVVv-Z&export=download&confirm=t",
+        "sha256": "1fab298e6a8c943889244bcd0dc7017b991da5bee6bdc6dce8c9e42cdfe83b19"
+      },
+      "lines": [
+        "When Revealed: Each player that is 1 or fewer adjacent caves away from Helm Hammerhand deals 1 damage to each exhausted character they control and each Dunland enemy engaged with them. Move Helm Hammerhand 1 adjacent cave toward the nearest player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304125",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wHhstU0JbrnmuRiqsVwtvcEq9_F5N19W&export=download&confirm=t",
+        "sha256": "9b140a549a741726b8beb3f02f0b8d74fba34be4866e87ad85a556c70d578e9f"
+      },
+      "lines": [
+        "When Revealed: Each player that is 1 or fewer adjacent caves away from Helm Hammerhand deals 1 damage to each exhausted character they control and each Dunland enemy engaged with them. Move Helm Hammerhand 1 adjacent cave toward the nearest player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304126",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1weQufe43v9daUEwNR0CDw0xDEmRpzR6S&export=download&confirm=t",
+        "sha256": "f66203ed74b7df714c4980ce4a3964500b31500daad9dbc4176e01ad4595b93b"
+      },
+      "lines": [
+        "When Revealed: Each player that is 1 or fewer adjacent caves away from Helm Hammerhand deals 1 damage to each exhausted character they control and each Dunland enemy engaged with them. Move Helm Hammerhand 1 adjacent cave toward the nearest player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304127",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wjZpp4iYC7tQpP7YpG8JYL0f9uq4Qexl&export=download&confirm=t",
+        "sha256": "e8e4d55b0518bb55c92616f199b9d0d38441857a77d9208a9bd4337b10a9a911"
+      },
+      "lines": [
+        "When Revealed: Move Helm Hammerhand 1 adjacent cave toward the nearest player, if able. Then, Helm Hammerhand makes an immediate attack against the player at his cave with the highest threat. If no attack is made this way, Echoes in the Deep gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304128",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wUPYigGyqaOcAd24D103sXEgYNV3SsFG&export=download&confirm=t",
+        "sha256": "bf86d1296033027d57d7d02364a91896a79edf53ba540b57204cb491586ca2eb"
+      },
+      "lines": [
+        "When Revealed: Move Helm Hammerhand 1 adjacent cave toward the nearest player, if able. Then, Helm Hammerhand makes an immediate attack against the player at his cave with the highest threat. If no attack is made this way, Echoes in the Deep gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304129",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1w9lMA1c0ARzlWhFtIcHqUAHN0JXTbrhx&export=download&confirm=t",
+        "sha256": "256be5cd6da2a53ebce21a6348dbd5cdd220bb29104afc242dc1f19b396878ba"
+      },
+      "lines": [
+        "Surge.",
+        "When Revealed: Attach faceup to a cave in play. Counts as an attachment with the text: \"Travel Action: A player at the attached cave may discard Twisting Paths to swap the attached cave (along with its tokens and attachments) with an adjacent cave.\"",
+        "Shadow: Resolve this card's \"when revealed\" effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304130",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wuoybL4WKXocjC4Sjmni8iFpnuMnsigg&export=download&confirm=t",
+        "sha256": "19adc8502bde15b146959b7351b63781eab30a17cf23e4981778b0f46925bb22"
+      },
+      "lines": [
+        "Forced: After you move to this cave, discard cards from the top of the encounter deck until an enemy is discarded. Engage that enemy.",
+        "Travel Action: Discard the ally or attachment you control with the highest printed cost to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304131",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wkGL9iNgumoxdohvSLJniyU9xgDekYSk&export=download&confirm=t",
+        "sha256": "0da38dc0609d65c212ed8b13950357eb7855fde50ac8c7507ddd10112bb72994"
+      },
+      "lines": [
+        "While you are at this cave, you cannot draw cards and your heroes cannot gain resources.",
+        "Travel Action: Remove all events in your hand and discard pile from the game to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304132",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wjP-uuTyAWKdtzwVvH3kJhUK0KqOaX6G&export=download&confirm=t",
+        "sha256": "2ab114132487f093c9ff94e8e1fed39d58889463990db67ff392b1e9c1886a00"
+      },
+      "lines": [
+        "Forced: After you move to this cave, discard characters you control until you control 6 or fewer characters.",
+        "Travel Action: Exhaust each ready character you control to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304133",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wNKpmYLYNkw5LSa5wzBSD0dt6DlyFbXX&export=download&confirm=t",
+        "sha256": "27e3c5840f92dccbabe1e76c52e7425dc73df09c70643da9718847157181a145"
+      },
+      "lines": [
+        "While you are at this cave, cards you play cost 1 additional matching resource.",
+        "Travel Action: Discard all resources from each of your heroes' pools to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304134",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wpFuvqh5Xj9fMj2qCbcA64-o4sMyueQg&export=download&confirm=t",
+        "sha256": "a3c68a96ea1e4c58a869637f48343a1658681a775e3cd43391557cbf4f4a02f1"
+      },
+      "lines": [
+        "Characters at this cave cannot be readied by player card effects.",
+        "Travel Action: Remove 8 progress tokens from this cave to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304135",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wPFNpMGq6Uc2aBanJ_69yvZV9Z5Ki6s5&export=download&confirm=t",
+        "sha256": "a92f171f76ffd965f621e1808b778440bf4b8e84702294335b223368caa6057f"
+      },
+      "lines": [
+        "Forced: After you move to this cave, raise your threat by 3.",
+        "Travel Action: Raise your threat by 3 to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304136",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wvdLS6Lz9IOsuM-CCJ-_1-6Jde9wuQkG&export=download&confirm=t",
+        "sha256": "42f15916f4984c37fb68f2202002825ee55d30eeb826b61a0f551867eedaf103"
+      },
+      "lines": [
+        "Characters at this cave get -1 Attack and -1 Defense and are removed from the game when they leave play.",
+        "Travel Action: Reveal an encounter card to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304137",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wCbSRyDsKyx0t1-Ul9ShDQ-c6shvzr6t&export=download&confirm=t",
+        "sha256": "4a1b92831ccddcf8c547458962165d4fc27f40598c1687bb93e041efa2d92673"
+      },
+      "lines": [
+        "Forced: After you move to this cave, exhaust 2 characters you control.",
+        "Travel Action: Name a card type and sphere and discard a card at random from your hand. If the discarded card has the named type and sphere, search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304138",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wjh7BnUZIHduCUQ3V2calb4oZMkvDnIe&export=download&confirm=t",
+        "sha256": "ef44519c37f521d4a83efcd6927609ea08d09b484473cef84c8e7dbd7452d8cd"
+      },
+      "lines": [
+        "Forced: After you move to this cave, choose a treachery in the discard pile and reveal it.",
+        "Travel Action: Remove 6 progress tokens from this cave to either search this cave or move directly to a cave up to 2 adjacent caves away."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304139",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wZhBSvX8-dCIjWe3R8MYORsmQ-GDoJG5&export=download&confirm=t",
+        "sha256": "b8b8b10800c082a5a3e3bd43b07d766793c59428432401d78fdb23f9fe0fb2f1"
+      },
+      "lines": [
+        "While you are at this cave, enemies engaged with you are dealt an additional shadow card when they attack.",
+        "Travel Action: Engage the topmost enemy in the encounter discard pile to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304140",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wT_nbEhRqHgJj0W7S74-KWl972eTw3Kb&export=download&confirm=t",
+        "sha256": "e722f7425fe50f5e34e2973d1e4b6639f41d52912224d1ce4069bb3088f88b45"
+      },
+      "lines": [
+        "Forced: After you move to this cave, discard attachments you control until no character you control has more than 2 attachments.",
+        "Travel Action: Discard 1 attachment from each character you control with an attachment, if able. Then, search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304141",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wGownqvMqZIWsHNu5Fojmm-4yn74c0vk&export=download&confirm=t",
+        "sha256": "0ec8547d3ce5f43e06dd6ed1d3aa1c49c54f6826c5f7dd9a0619c2dfc9e13c1c"
+      },
+      "lines": [
+        "Forced: After you move to this cave, discard an ally or attachment you control with a printed cost of 2 or more.",
+        "Travel Action: Raise your threat by 1 for each clue in play to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304142",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wJNzW1_d5IPlxNAeQcHdUuAlldTUw_Oi&export=download&confirm=t",
+        "sha256": "040c4650160940ce0698c3ff229af72813518af2f7dfa5991cd6d24c86bba22c"
+      },
+      "lines": [
+        "Setup: Set Helm's Horn aside, out of play. Add Helm Hammerhand to the staging area, Stalking side faceup. Set up the Caves Map and Clues (see insert)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304142",
+      "side": "B",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wZYD3OhL2SZ1Kw6_lmS4Oc-ijrcIJvTk&export=download&confirm=t",
+        "sha256": "590ae37d9fbaf7469aec062173078aa1eb1ec3a3c6b1db20b54ce18ac482c395"
+      },
+      "lines": [
+        "Progress that would be placed here is instead distributed among caves that contain player tokens.",
+        "Travel Action: Any player may remove 4 progress tokens from their current cave to move to a connected cave. There is no limit to the number of times a player may trigger this effect.",
+        "When there is exactly 1 undamaged cave remaining, immediately advance to stage 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304143",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wde7PAJY0edXf-BTDEQtYXHg0FHVLccY&export=download&confirm=t",
+        "sha256": "5d1fba9c49852011952933ba82ed3a1f072f23c8bfc0c7a1e60fd765e8ae26ae"
+      },
+      "lines": [
+        "When Revealed: Attach Helm's Horn facedown as a clue to the remaining undamaged cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304143",
+      "side": "B",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wNGfpT2cOV-cPQB8oeChz2lvZ0uIhnJt&export=download&confirm=t",
+        "sha256": "b2796feac11943d2765d9d04f54b232947ebf02c0ef5a7776c22b88cd696bfda"
+      },
+      "lines": [
+        "All players must be at the undamaged cave before a player can search that cave. Progress that would be placed here is instead distributed among any caves in play (even those without player tokens).",
+        "Travel Action: Any player may remove 4 progress tokens from their current cave to move to a connected cave. There is no limit to the number of times a player may trigger this effect.",
+        "When Helm Hammerhand is defeated, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
     }
   ]
 }

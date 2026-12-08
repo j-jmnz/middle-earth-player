@@ -6776,6 +6776,443 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null
+    },
+    {
+      "code": "303071",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y6QDpYtdIlTBgdjTpzzetQp94KHff0qE&export=download&confirm=t",
+        "sha256": "07ffe39101105c004def0e0eb062fc4588c8c902532ead1d633a4f33d9891ff1"
+      },
+      "lines": [
+        "Response: After Barliman Butterbur takes damage from an undefended attack, draw 1 card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303072",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XrimyszNawVHp-fHKJCdq4Ea6rfYqaeL&export=download&confirm=t",
+        "sha256": "1949ab181897f2a020496aa78d3c2e35d2a7bb1920e772c87a5ca308fe87b9c9"
+      },
+      "lines": [
+        "Reduce the cost of the first Item attachment you play on another Bree or Hobbit character each round by 1.",
+        "Action: Exhaust Nob to draw a card. If that card is an Item attachment, ready a Bree character. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303073",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Xix9I-wX6SCaq07c4BQD1lOoqtTgHWHG&export=download&confirm=t",
+        "sha256": "3715be6b003f3f20f19fcf17b1ed4d113e6515eab9be31486989240f4782aa6a"
+      },
+      "lines": [
+        "Response: Cancel 1 point of combat damage just dealt to a hero you control. (Limit once per round per hero.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303074",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Xu6VOsqBxrchFDF92bWNb1QdVOVFRDhW&export=download&confirm=t",
+        "sha256": "b61f6f3692c86b44a3f86efe813d836379313651aa45f68d295b004f1b696c8b"
+      },
+      "lines": [
+        "Response: After Bob enters play, search your deck for a Mount or Pony card and add it to your hand. Shuffle your deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303075",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XlUien3wOEracpkUuWklMqfXiIFek0Jd&export=download&confirm=t",
+        "sha256": "0495dd6889a19a8d27bd6e4dbd55882ce77af31730a0901c510b554d3d30099a"
+      },
+      "lines": [
+        "Attach to a Bree or Hobbit character. Restricted.",
+        "Attached character gets +1 hit point.",
+        "Response: When attached character takes damage from an undefended attack, exhaust Bree Pony to reduce that damage by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303076",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y2VpyO3zvJuak8uyq27LgcC6iczsi8ic&export=download&confirm=t",
+        "sha256": "709f904359e3b939dcc0198345b982328a4d70a6f964d90f8d927e05b4a6031c"
+      },
+      "lines": [
+        "Attach to a character.",
+        "Refresh Action: Discard Half-pint to heal up to 2 damage from attached character. Then, put an Item attachment in your discard pile on the top of your deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303077",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y4-PmF6TXHVwVYDeqHuwy7urZNGRIXe4&export=download&confirm=t",
+        "sha256": "62a6d582fa35a035d835da2eb8b1c8cea4f4e5f4f53b61661f09d23f9319a408"
+      },
+      "lines": [
+        "Attach to a hero you control. Limit 1 per player.",
+        "Your heroes cannot gain resources from player card effects.",
+        "Action: Exhaust Seasoned Forager to reduce the cost of the next card you play this phase that matches the attached hero's sphere by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303078",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Xf0ZLKm8GHW-mZunAA-n8WkkJ2ndsxM8&export=download&confirm=t",
+        "sha256": "78be526c06618a542fd91757092e89a585f002ce77deb74f6bdd832caa50b3a8"
+      },
+      "lines": [
+        "Play only if you control a unique Bree character.",
+        "Attach to a hero.",
+        "Action: Exhaust Pint to heal 1 damage from attached hero.",
+        "Action: Discard Pint to heal 5 damage from attached hero."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303079",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YFEwRr5TNIob5Et_JWdF7hETfXpffztv&export=download&confirm=t",
+        "sha256": "1c61fb540e40627ad75a0a44f1cc7ba05721f333f821c14d0b6566084cbe82b2"
+      },
+      "lines": [
+        "Response: After an undefended attack damages a hero you control, deal 1 damage to the attacking enemy. (Limit once per phase.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303080",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XaY1hSmJpl0w7PeL6vgFlQTmgB0mxx-O&export=download&confirm=t",
+        "sha256": "13cf1469ed5bf3be6cf053a62349457c56f42475d62f80f6e3962c956b37bbc3"
+      },
+      "lines": [
+        "Devoted.",
+        "Response: Exhaust Bree-land Protector to cancel a shadow effect just triggered during an attack and deal the attacking enemy another shadow card. If this attack deals no damage, return Bree-land Protector to its owner's hand after the attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303081",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Xjdc3KbNNU5Ga0Xsm1MjSzm10DO_ynDX&export=download&confirm=t",
+        "sha256": "173aef5a84f4f39feba756487067e7f78e522e36c6d7f01ef0399dcbd6c40eb0"
+      },
+      "lines": [
+        "Response: Cancel a shadow effect just triggered during an undefended attack. After this attack damages a single hero, the controller of that hero may spend 1 resource from its pool to reduce their threat by 3."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303082",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y279gqFsDqbJFbLRpmE4GC0pSw5JtruA&export=download&confirm=t",
+        "sha256": "8323368a8efa297a08104b3178c155df34fe5333746b52d62aa1edb3b098a122"
+      },
+      "lines": [
+        "Attach to a hero with at least 2 printed Willpower. Limit 1 per hero.",
+        "Attached hero gets +2 Defense if it has not committed to the quest this round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303083",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YBfyT6pYk2mTKqQLewSBXXSdEFN22rUA&export=download&confirm=t",
+        "sha256": "1b8d7874eb46b7ff86090a140a1724a230e264831e22143c63bd6e64e9360c37"
+      },
+      "lines": [
+        "Devoted.",
+        "Response: After an undefended attack damages a hero you control, ready Archet Alekeeper and give it +1 Attack until the end of the phase."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304101",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wP9qTnUrDOK9CHNy0a4mBlMe9iemrSL1&export=download&confirm=t",
+        "sha256": "9d83bfc78afff868c18acd307b3770177ddf5dfb52f2d24f7d61be6b77706724"
+      },
+      "lines": [
+        "While there is a top card of your discard pile, Gaeronel gets +2 Willpower if it is an event; Gaeronel gets +2 Attack if it is an ally; Gaeronel gets +2 Defense if it is an attachment."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304102",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wqKwXd8NTpq_4ReRAfcG5a-TKMdUEP_V&export=download&confirm=t",
+        "sha256": "0cd4a4fedcf3dd10c8b8eddeee314f7579f0a656789f6efce049976dd65a3bf6"
+      },
+      "lines": [
+        "Glorfindel gets +2 Attack while attacking alone.",
+        "Glorfindel gets +2 Attack while attacking a unique enemy."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304103",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wyNQP2azbiy1M2T3IqSc5k__yQt1qYPG&export=download&confirm=t",
+        "sha256": "42af069a084c7fc6b9935919206b85d76dc5f5f08e9201568fb066f8ca4dbc7d"
+      },
+      "lines": [
+        "Devoted.",
+        "Response: After Harlond Lookout is destroyed, ready a character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304104",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wTnZ3lhrnLfmQfZbO6coDzQXS7O9yLqe&export=download&confirm=t",
+        "sha256": "52efbbf82b27cf3183a1ae24e27618c21d8fdf0b9a2863a940aab41ea8d332d6"
+      },
+      "lines": [
+        "Devoted.",
+        "Response: After a card is discarded from the top of your deck, ready Balin. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304105",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wTe_4yrf6kpMmayzrRyEjkuAvZooHpq7&export=download&confirm=t",
+        "sha256": "9785a87af94ca78f6608c35b7c71b0c6af9744bbc30575106fd0ba274ab5e2a0"
+      },
+      "lines": [
+        "Response: At the end of the refresh phase, if none of your heroes gained any resources from player card effects this round, add 1 resource to the pool of a hero you control.",
+        "Action: Exhaust a character you control to return Salvaged Supplies from your discard pile to your hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304106",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wh1oA8dCDuCQGGeOblhnACox1NolImag&export=download&confirm=t",
+        "sha256": "8f2505243de4aaf781d2661a80418cc095216cb1a3b3533ce6d6d60dc5d13198"
+      },
+      "lines": [
+        "Devoted.",
+        "Action: Discard the top 10 cards of your deck. Choose up to 2 different Noldor or Dwarf allies discarded by this effect and put them into play. Each chosen ally must have a printed cost of 2 or less. You may shuffle any number of the other cards discarded by this effect back into your deck. Remove Lay of the Nauglamír from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304107",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wyAlL7Gf6k5qU-yzGX25O5uo5XXH8IaT&export=download&confirm=t",
+        "sha256": "5b8e9981d7b54b9f9579c3e7444301ecacef35744285c0601837a7c605a79ffe"
+      },
+      "lines": [
+        "Cannot enter play.",
+        "Action: If Wandering Spirit is in your discard pile, move it up or down by 1 or 2 cards. Then, if it is next to a Noldor ally with a printed cost of 2 or less, you may spend 1 Spirit resource and remove Wandering Spirit from the game to put that ally into play. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304108",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wuFBiTe_fmJnxye1zzqsDPeZ7BJqtQeg&export=download&confirm=t",
+        "sha256": "838a53c37a93f449393626b4718355c3a69269a6899837c0b67f2f4c4518fec7"
+      },
+      "lines": [
+        "Attach to a Noldor or Dwarf character. Restricted. Limit 1 per character. Relic of Nargothrond can be played from your discard pile once per round.",
+        "Attached character gets +1 Defense.",
+        "Action: Discard Relic of Nargothrond to give attached character +2 Defense until the end of the phase."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304109",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wxOcIXB30US1Xx-y1At5mtugm46eepai&export=download&confirm=t",
+        "sha256": "2d802258ffad556a0c6272a06238883c312de5ec241627a1bf25b04444d0908e"
+      },
+      "lines": [
+        "Attach to a Warrior hero.",
+        "Encounter Action: Exhaust Onward Into Battle to ready attached hero."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304110",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wv6Arw1RJt56PLFtc8J2ISPlNmK0rZj3&export=download&confirm=t",
+        "sha256": "76519d9162b19475d38d6600ecf6be614410c4576e9d8711706b784e9765a553"
+      },
+      "lines": [
+        "Attach to a Noldor hero you control. Limit 1 per hero.",
+        "You cannot play allies or attachments from your hand unless you have 2 or fewer cards in your hand.",
+        "Action: Exhaust Legacy of Gondolin to either draw 1 card or discard Legacy of Gondolin."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
     }
   ]
 }
