@@ -413,10 +413,10 @@ export type Instruction = z.infer<typeof instructionSchema>;
 export type SimpleInstruction = z.infer<typeof simpleInstructionSchema>;
 /**
  * The instruction of the verbs `Name` names, as `Extract<Instruction, { verb: Name }>` reads for a verb with fields of its own. A verb that holds only `when` (or `code` and `when`) is one member
- * with the others of its kind (family-manifest.ts, MergedVerbs), so `Extract` finds nothing for it; this gives that member, whose `verb` is the names of all of them. `From` is `SimpleInstruction` for the verbs of a Choose.
+ * with the others of its kind (MergedVerbs), so `Extract` finds nothing for it; this gives that member, whose `verb` is the names of all of them. `From` is `SimpleInstruction` for the verbs of a Choose.
  */
 type InstructionByVerb<From extends { readonly verb: string }> = { [Member in From as Member["verb"]]: Member };
-export type InstructionOf<Name extends string, From extends { readonly verb: string } = Instruction> = InstructionByVerb<From>[Name & From["verb"]];
+export type InstructionOf<Name extends From["verb"], From extends { readonly verb: string } = Instruction> = InstructionByVerb<From>[Name];
 export type PickSpec = z.infer<typeof pickSchema>;
 export type Target = z.infer<typeof targetSchema>;
 export type Trigger = z.infer<typeof triggerSchema>;

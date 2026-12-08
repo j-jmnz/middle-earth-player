@@ -73,11 +73,12 @@ export function twoTowersChoosing(state: ScenarioState, instruction: TwoTowersCh
       eachSeat: false,
     };
   }
+  if (instruction.verb !== "TrimHeroes") throw new Error(`Not a Two Towers choice: ${instruction.verb}`);
   const who = seatWords(state, seat);
   return {
     eyebrow: "Remove a hero from the campaign log",
     noun: "hero",
-    prompt: `${who === YOU ? "You control" : `${who} controls`} more than ${instruction.verb === "TrimHeroes" ? instruction.limit : 0} non-Fellowship heroes. Choose a hero to remove from the campaign log.`,
+    prompt: `${who === YOU ? "You control" : `${who} controls`} more than ${instruction.limit} non-Fellowship heroes. Choose a hero to remove from the campaign log.`,
     tiles: optionIds.map((hero) => ({ optionId: hero, code: hero, name: name(hero), hero: null, label: name(hero), says: `${name(hero)} is removed from the campaign log.` })),
     firstPlayerAnswers: false,
     eachSeat: true,

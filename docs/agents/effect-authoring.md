@@ -249,7 +249,12 @@ family owns files that are composed by the `index.ts` next to them, so families 
   `FAMILY_VERBS`, `FAMILY_TRIGGERS` and `FAMILY_FLAGS` from it; they join the verb union, the trigger enum and the stat enum.
   `families.test.ts` fails if two families add the same trigger or flag; a duplicate verb or condition kind fails when the schema loads. A
   new pick filter, condition kind or amount field goes in the shared `effect-schema-*.ts` file, with a comment naming the family file that reads it.
-- The type checker refuses a union of about a thousand members (TS2590), so `MergedVerbs` (`src/catalog/family-manifest.ts`) types the verbs that hold only `when`, or only `code` and `when`, as one member each whose `verb` is the union of their names; the list at run time is unchanged. A new verb of either shape adds no member. A verb with other fields adds one: about three hundred of them fit before TS2590 returns. Narrow such a verb with `InstructionOf<"Name">` (`effect-schema.ts`) where `Extract<Instruction, { verb: "Name" }>` would read nothing; it gives the merged member. A `verb ===` test does not remove a merged verb from the rest of a switch or an `if` chain, so end a chain that reads a field with a positive test of the verb, and give an exhaustive switch a `default`. A filter that reads a field of a merged verb needs an explicit type predicate (`step is InstructionOf<"Name">`).
+- The type checker refuses a union of about a thousand members (TS2590), so `MergedVerbs` (`src/catalog/effect-schema.ts`) types the verbs that
+  hold only `when`, or only `code` and `when`, as one member each whose `verb` is the union of their names. A new verb of either shape adds no
+  member. A verb with other fields adds one, and the union has a limit. Narrow such a verb with `InstructionOf<"Name">` (`effect-schema.ts`)
+  where `Extract<Instruction, { verb: "Name" }>` would read nothing; it gives the merged member. A `verb ===` test does not remove a merged verb
+  from the rest of a switch or an `if` chain, so end a chain that reads a field with a positive test of the verb, and give an exhaustive switch
+  a `default`. A filter that reads a field of a merged verb needs an explicit type predicate (`step is InstructionOf<"Name">`).
 - A verb that leaves a set-aside card the players must not see (a random pick left facedown, a facedown deck) is declared in its catalog manifest's
   `asideSecrets` (`AsideSecret`, `src/catalog/family-manifest.ts`: the instruction's fields that name the cards), so the table's Set aside list counts
   the card and never names it; `asideUnused` names the sets a verb parks there that are no part of the game. `scripts/checks/set-aside-sites.test.ts`

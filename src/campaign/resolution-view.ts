@@ -6,7 +6,7 @@
 // 141044:B:1 does), or, once every choice is answered, what confirming will write. The options are the ChooseResolution
 // intents the reducer lists; the screen sends the one the player picks and nothing else. A choice the card lets a seat pass
 // ("each player may choose") lists the reducer's `skip` as `decline`, a visible "No boon", not as one more tile.
-import type { InstructionOf } from "../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../catalog/boundary.ts";
 import type { CampaignEnd } from "../catalog/campaign-record.ts";
 import { andList, carryVerb, carryWords } from "./carry-words.ts";
 import { endedInDefeat } from "../rules/core/eliminate.ts";
@@ -141,6 +141,28 @@ function removalTile(world: World, optionId: string, tally: Readonly<Record<stri
   }
   const seat = removalSeat(optionId);
   return { optionId, code, name, hero: null, label: shared && seat != null ? `${name} (Player ${seat + 1})` : name };
+}
+
+/** What a choosing instruction's tiles pick: the kind of the `to` field of the view. */
+function tileTarget(instruction: Instruction): "hero" | "captive" | "ally" | "removal" | "treasure" | "location" | "hazard" | "pool" | "hand" | "player" {
+  switch (instruction.verb) {
+    case "NameCaptives":
+      return "captive";
+    case "BoonAllyOrLogLine":
+      return "ally";
+    case "RemoveFromPool":
+      return "removal";
+    case "ChooseStagedLocationForPool":
+      return "location";
+    case "ChooseRandomTreasure":
+      return "treasure";
+    case "ChooseHazardForPool":
+      return "hazard";
+    case "ChooseCards":
+      return instruction.to;
+    default:
+      throw new Error(`Not a Resolution choice: ${instruction.verb}`);
+  }
 }
 
 // `logged`: the boxes beside Beldis the campaign log holds before this game (the save's log), so the view names only the marks this game adds.
@@ -293,7 +315,7 @@ export function resolutionView(state: ScenarioState, world: World, logged: reado
     ...(thenDeclined.length > 0 ? { thenDeclined } : {}),
     tiles,
     decline,
-    to: instruction.verb === "NameCaptives" ? "captive" : instruction.verb === "BoonAllyOrLogLine" ? "ally" : instruction.verb === "RemoveFromPool" ? "removal" : instruction.verb === "ChooseStagedLocationForPool" ? "location" : instruction.verb === "ChooseRandomTreasure" ? "treasure" : instruction.verb === "ChooseHazardForPool" ? "hazard" : instruction.verb === "ChooseCards" ? instruction.to : "hero",
+    to: tileTarget(instruction),
   };
 }
 

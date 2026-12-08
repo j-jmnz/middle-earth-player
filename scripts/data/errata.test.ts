@@ -58,15 +58,27 @@ function printed(card: Card): string[] {
   return [card.text, card.back?.text, card.shadowText].filter((text): text is string => typeof text === "string" && text.length > 0);
 }
 
+/** Whether each part occurs in the value, each after the end of the one before. */
+function inOrder(value: string, parts: readonly string[]): boolean {
+  let at = 0;
+  for (const part of parts) {
+    const found = value.indexOf(part, at);
+    if (found < 0) return false;
+    at = found + part.length;
+  }
+  return true;
+}
+
 /** The pieces of the erratum the card's printed text does not hold, in order. */
 function missing(card: Card, text: string): string[] {
   const { pieces, hasGlyph, title } = wording(text);
   const out: string[] = [];
   const icons = !hasGlyph;
   const have = printed(card).map((value) => normalized(value, icons));
-  // `[name]` stands for the card's own name, which a back with no name or a differently named side does not give: the words around it are compared.
-  for (const piece of pieces.flatMap((item) => item.split(/\[name\]/i).map((part) => part.trim()).filter((part) => part.length > 0))) {
-    if (!have.some((value) => value.includes(normalized(piece, icons)))) out.push(piece);
+  // `[name]` stands for the card's own name, which a back with no name or a differently named side does not give: the words around it are compared, in order, with any text between them.
+  for (const piece of pieces) {
+    const parts = piece.split(/\[name\]/i).map((part) => normalized(part.trim(), icons)).filter((part) => part.length > 0);
+    if (!have.some((value) => inOrder(value, parts))) out.push(piece);
   }
   if (title !== null && normalized(card.name) !== normalized(title)) out.push(`title ${title}`);
   return out;

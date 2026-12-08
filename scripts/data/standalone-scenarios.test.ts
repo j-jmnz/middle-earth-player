@@ -14,8 +14,8 @@ import { loadAnyScenario, loadCampaign } from "./load-scenarios.ts";
 import { DATA_DIR } from "./paths.ts";
 import { keyOf, loadLedger } from "./printed/ledger.ts";
 
-// A step of one verb: a merged verb (`MergedVerbs`, src/catalog/family-manifest.ts) does not narrow by a bare `verb ===` test in a filter.
-const isStep = <Name extends string>(name: Name) => (step: Instruction): step is InstructionOf<Name> => step.verb === name;
+// A step of one verb: a merged verb (`MergedVerbs`, src/catalog/effect-schema.ts) does not narrow by a bare `verb ===` test in a filter.
+const isStep = <Name extends Instruction["verb"]>(name: Name) => (step: Instruction): step is InstructionOf<Name> => step.verb === name;
 
 const byCode = new Map(loadCards().map((card) => [card.code, card]));
 const cycle = loadCampaign("standalone-scenarios");
