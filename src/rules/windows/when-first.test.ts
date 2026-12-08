@@ -44,7 +44,8 @@ describe("17020:A:1 whenFirst: the Mûmak Trail's Response comes before stage 1B
     expect(where(settle({ ...used.state, mode: "stopped" }, made.ctx, []))).toBe("staging");
   });
 
-  it("only the Trail's record sets the field", () => {
-    expect(EFFECTS.filter((effect) => effect.whenFirst).map((effect) => effect.id)).toEqual(["17020:response:1"]);
+  // Hidden Roosts (302048:A:1) is the other "When" Response: "When an Eagle ally leaves play".
+  it("only the Trail's and Hidden Roosts' records set the field", () => {
+    expect(EFFECTS.filter((effect) => effect.whenFirst).map((effect) => effect.id).sort()).toEqual(["17020:response:1", "302048:response:1"]);
   });
 });
