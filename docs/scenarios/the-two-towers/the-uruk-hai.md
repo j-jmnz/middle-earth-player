@@ -17,7 +17,13 @@
 
 ## Contracts in the Uruk-hai's hero trim
 
-The Resolution's trim (143071:B:1) has a player with more than 3 non-Fellowship heroes remove heroes from the Campaign Log "until he controls only 3 heroes". A player whose contract sets a different hero limit keeps that many instead: 4 under Bond of Friendship ("you may choose 4 heroes instead of 3", 22147:A), 1 under a one-hero contract (`trimLimit`, `src/rules/families/campaign/resolution.ts`). Contracts may be used in the saga boxes (ruling 3.324, item 4), the campaign log binds a player to the heroes it lists at the next Setup, and the loadout already admits the contract's limit (`src/campaign/loadout.ts`), so a trim to 3 would take a hero from a legal Bond of Friendship deck that no rule asks it to lose. `recommended`, agent recommendation: no official ruling, FAQ entry or forum answer names the trim with a contract (web search of the Hall of Beorn rulings, the A Long-extended Party FAQ at https://alongextendedparty.com/semi-official-errata-faq-1-10/ and the lotrlcg forums, 2026-12-08).
+The Resolution's trim (143071:B:1) has a player with more than 3 non-Fellowship heroes remove heroes from the Campaign Log "until he controls only 3 heroes". A player whose contract sets a hero limit keeps that many instead (Bond of Friendship, 22147:A: "you may choose 4 heroes instead of 3"); a contract with no hero rule leaves the printed 3 (`trimLimit`, `src/rules/families/campaign/resolution.ts`). The reasons:
+
+- Contracts may be used in the saga boxes (ruling 3.324, item 4, https://alongextendedparty.com/semi-official-errata-faq-1-10/).
+- The log binds a player to the same heroes for each scenario (`rr.fellowship-of-heroes`, https://hallofbeorn-resources.s3.amazonaws.com/Images/LotR/Rules/MEC101.pdf), and the loadout admits the contract's limit (`src/campaign/loadout.ts`), so a trim to 3 would take a hero from a legal deck that no rule asks it to lose.
+- The trim follows Beyond All Hope, which gives a player a fallen hero back on top of the heroes he has (https://hallofbeorn.com/LotR/Details/The-Uruk-hai-Campaign-ToS): it brings the player back to a legal hero count, which for a contract deck is the contract's.
+
+The count leaves out the Fellowship-sphere heroes, as the card prints ("non-☺ heroes"); ruling 3.324, item 2 ("a Saga hero ... is still a hero") is about cards that count the heroes a player controls in play, not this trim. `recommended`, agent recommendation: no official ruling, FAQ entry or forum answer names the trim with a contract. Read: the pages above, https://hallofbeorn.com/LotR/Details/Bond-of-Friendship-TFoN, https://ringsdb.com/card/22147 (its comments ask about Bond of Friendship in a saga campaign, unanswered on this point) and https://visionofthepalantir.com/2022/02/19/bond-of-friendship/.
 
 ## The Uruk-hai Nightmare
 

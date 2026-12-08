@@ -241,7 +241,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   },
   { version: 76, scenarios: "all", note: "A player card that discards several cards from the top of your deck discards them one at a time while you have a card that answers such a discard: Dwarf Pipe, Hidden Cache and Ered Luin Miner are used right after their card, before you see the next one." },
   { version: 77, scenarios: ["journey-along-the-anduin"], note: "In Nightmare mode, each Brown Water Rats is discarded on stage 3 when the last enemy without the Rat trait leaves play, so the stage can be won." },
-  { version: 78, scenarios: ["the-uruk-hai"], note: "At the end of The Uruk-hai, a player whose contract lets them start with 4 heroes, like Bond of Friendship, keeps 4 heroes in the campaign log instead of 3." },
+  { version: 78, scenarios: ["the-uruk-hai"], note: "At the end of The Uruk-hai, a player whose contract sets how many heroes they start with keeps that many heroes in the campaign log instead of 3: 4 with Bond of Friendship, 1 with The Grey Wanderer." },
 ];
 
 export const ENGINE_VERSION = 78;
