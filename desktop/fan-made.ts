@@ -1,12 +1,14 @@
 // The desktop app's fan-made pictures (docs/architecture.md, Fan-made pictures on the phone and the desktop): a folder in the profile, and the one request the policy permits (policy.ts, `isFanMadeUrl`). The page never
 // asks the site: it asks this module through the preload, which downloads a picture to `<sha256>.part`, checks its SHA-256 and renames it to `<sha256>`; the app:// handler then serves the file at
 // `/fan-made/<sha256>` (app-protocol.ts). A part file a closed app left is deleted when the folder is read. This is the twin of src/screens/images/fan-made/keep.ts (desktop/ imports nothing from src/).
+// The official pictures of a build that downloads them are kept by the same store in a folder of their own (`pictures`), asked at their own address (`officialAddress`) and served at `/pictures/<sha256>`
+// (docs/architecture.md, Official pictures on the phone and the desktop).
 // Node-only over an injected `fetch`, so fan-made.test.ts runs it in a temporary folder.
 import { createHash } from "node:crypto";
 import { mkdir, open, readdir, rename, rm, stat, statfs, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { fanMadeUrl, FAN_MADE_PATH, isFanMadeUrl, isSha256 } from "./policy.ts";
+import { fanMadeUrl, FAN_MADE_PATH, isFanMadeUrl, isOfficialUrl, isPictureName, isSha256, officialUrl, PICTURES_PATH } from "./policy.ts";
 
 /** Why a picture was not kept; the page words each (src/screens/images/fan-made/words.ts). */
 export const FAILURES = ["offline", "missing", "damaged", "no-room", "failed"] as const;
@@ -30,12 +32,33 @@ export function mediaTypeOf(head: Uint8Array): "image/png" | "image/jpeg" | null
   return JPEG.every((byte, at) => head[at] === byte) ? "image/jpeg" : null;
 }
 
-/** The hash a request path names (`/fan-made/<sha256>`), or null for any other path. */
-export function fanMadeHash(pathname: string): string | null {
-  if (!pathname.startsWith(FAN_MADE_PATH)) return null;
-  const hash = pathname.slice(FAN_MADE_PATH.length);
+function hashAt(pathname: string, folder: string): string | null {
+  if (!pathname.startsWith(folder)) return null;
+  const hash = pathname.slice(folder.length);
   return isSha256(hash) ? hash : null;
 }
+
+/** The hash a request path names (`/fan-made/<sha256>`), or null for any other path. */
+export const fanMadeHash = (pathname: string): string | null => hashAt(pathname, FAN_MADE_PATH);
+
+/** The hash an official picture's request path names (`/pictures/<sha256>`), or null for any other path. */
+export const officialHash = (pathname: string): string | null => hashAt(pathname, PICTURES_PATH);
+
+/** The address a store asks for a hash, or null when it may not ask: `name` is what the page gave beside the hash (an official picture's file name on the site). */
+export type Address = (sha256: string, name?: unknown) => string | null;
+
+/** A fan-made picture's address is built from its hash alone, so it is always the permitted form; the check guards the one place that makes the request. */
+export const fanMadeAddress: Address = (sha256) => {
+  const url = fanMadeUrl(sha256);
+  return isFanMadeUrl(new URL(url)) ? url : null;
+};
+
+/** An official picture's address is its file name on the site, which the page gives: only a name of the permitted form is asked, and the kept file is still checked against the hash. */
+export const officialAddress: Address = (_sha256, name) => {
+  if (typeof name !== "string" || !isPictureName(name)) return null;
+  const url = officialUrl(name);
+  return isOfficialUrl(new URL(url)) ? url : null;
+};
 
 /** The failure a write error means: a full disk or a quota is no room, anything else is a failure. */
 export function failureOf(error: unknown): Failure {
@@ -47,7 +70,7 @@ export type FanMadeStore = {
   /** The whole files in the folder, hash to size; deletes every other entry, part files included. */
   held(): Promise<Record<string, number>>;
   /** Downloads, checks and keeps one picture: null when kept, else why not. Never rejects and leaves no part file. */
-  fetch(sha256: string): Promise<Failure | null>;
+  fetch(sha256: string, name?: unknown): Promise<Failure | null>;
   remove(sha256: string): Promise<void>;
   /** The free bytes of the disk the folder is on, or null. */
   free(): Promise<number | null>;
@@ -80,16 +103,15 @@ async function readCapped(body: ReadableStream<Uint8Array> | null): Promise<Uint
   return whole;
 }
 
-export function createFanMadeStore(dir: string, doFetch: FetchLike, timeoutMs: number = TIMEOUT_MS): FanMadeStore {
+export function createFanMadeStore(dir: string, doFetch: FetchLike, timeoutMs: number = TIMEOUT_MS, address: Address = fanMadeAddress): FanMadeStore {
   const at = (name: string): string => path.join(dir, name);
   const ready = (): Promise<unknown> => mkdir(dir, { recursive: true });
   // The part files a download has open now: reading the folder never deletes one of them.
   const inFlight = new Set<string>();
 
-  async function download(sha256: string): Promise<Failure | null> {
-    const url = fanMadeUrl(sha256);
-    // The address is built from a checked hash, so it is always the permitted form; this guards the one place that makes the request.
-    if (!isSha256(sha256) || !isFanMadeUrl(new URL(url))) return "failed";
+  async function download(sha256: string, siteName: unknown): Promise<Failure | null> {
+    const url = isSha256(sha256) ? address(sha256, siteName) : null;
+    if (url === null) return "failed";
     let body: Uint8Array | null;
     try {
       const response = await doFetch(url, { method: "GET", redirect: "error", signal: AbortSignal.timeout(timeoutMs) });
@@ -126,9 +148,9 @@ export function createFanMadeStore(dir: string, doFetch: FetchLike, timeoutMs: n
       }
       return held;
     },
-    fetch: async (sha256) => {
+    fetch: async (sha256, name) => {
       try {
-        return await download(sha256);
+        return await download(sha256, name);
       } catch {
         return "failed";
       }

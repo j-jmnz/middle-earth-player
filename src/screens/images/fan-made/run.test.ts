@@ -11,7 +11,7 @@ const sha = (letter: string): string => letter.repeat(64);
 const file = (key: string, publisher: string, letter: string, size = 1000): FanMadeFile => ({ key, publisher, sha256: sha(letter), size, width: 750, height: 1050 });
 const FILES = [file("1", "alep", "a"), file("1.B", "alep", "b"), file("2", "alep", "c"), file("9", "other", "d")];
 
-function setup(options: { held?: [string, number][]; fail?: (sha256: string) => Failure | null; free?: number | null } = {}) {
+function setup(options: { held?: [string, number][]; fail?: (sha256: string) => Failure | null; free?: number | null; passMissing?: boolean } = {}) {
   const disk = new Map<string, number>(options.held ?? []);
   const requested: string[] = [];
   const shown = new Map<string, string>();
@@ -39,6 +39,7 @@ function setup(options: { held?: [string, number][]; fail?: (sha256: string) => 
     backend,
     show: (each, uri) => shown.set(each.key, uri),
     ended: (publisher, failure) => ended.push([publisher, failure]),
+    passMissing: options.passMissing ?? false,
     hide: (key) => {
       shown.delete(key);
       gone.push(key);
@@ -241,5 +242,21 @@ describe("the fan-made queue", () => {
     paused.release();
     await run;
     expect(paused.ended).toEqual([]);
+  });
+
+  it("with passMissing, passes over a file the site lacks, fetches the rest and ends with that failure; any other failure still stops the run", async () => {
+    const passed = setup({ passMissing: true, fail: (hash) => (hash === sha("a") ? "missing" : null) });
+    await passed.queue.scan();
+    await passed.queue.start("alep");
+    expect(passed.requested.sort()).toEqual([sha("a"), sha("b"), sha("c")]);
+    expect([...passed.queue.store.getState().held.keys()].sort()).toEqual([sha("b"), sha("c")]);
+    expect(passed.queue.store.getState().runs["alep"]).toEqual({ running: false, paused: false, failure: "missing" });
+    expect(passed.ended).toEqual([["alep", "missing"]]);
+
+    const offline = setup({ passMissing: true, fail: () => "offline" });
+    await offline.queue.scan();
+    await offline.queue.start("alep");
+    expect(offline.queue.store.getState().held.size).toBe(0);
+    expect(offline.queue.store.getState().runs["alep"]?.failure).toBe("offline");
   });
 });

@@ -60,9 +60,9 @@ export function offerBytes(files: readonly FanMadeFile[], on: ReadonlySet<string
 /** The part of the queue's state the Settings summary reads. */
 export type SummaryInput = { scanned: boolean; held: Held; runs: Readonly<Record<string, { running: boolean; paused: boolean; failure: Failure | null }>> };
 
-/** The Storage row's line on the Settings first page: the title, then the state of the downloads (stopped, downloading, paused, ready offline, or the size on the device). */
-export function storageSummary(files: readonly FanMadeFile[], state: SummaryInput): string {
-  if (!state.scanned) return FAN_MADE_TITLE;
+/** The Storage row's line on the Settings first page: the title (the fan-made pictures' unless another is given), then the state of the downloads (stopped, downloading, paused, ready offline, or the size on the device). */
+export function storageSummary(files: readonly FanMadeFile[], state: SummaryInput, title: string = FAN_MADE_TITLE): string {
+  if (!state.scanned) return title;
   const runs = Object.values(state.runs);
   const named = new Set(files.map((file) => file.sha256));
   const on = [...named].filter((sha256) => state.held.has(sha256));
@@ -73,5 +73,5 @@ export function storageSummary(files: readonly FanMadeFile[], state: SummaryInpu
   else if (runs.some((run) => run.paused)) line = "Paused";
   else if (named.size > 0 && on.length === named.size) line = "Ready offline";
   else if (bytes > 0) line = sizeWords(bytes);
-  return line === "" ? FAN_MADE_TITLE : `${FAN_MADE_TITLE} · ${line}`;
+  return line === "" ? title : `${title} · ${line}`;
 }
