@@ -30,6 +30,9 @@ const FOCUSED = ':is([role="button"], [role="tab"], [role="link"], a, button, [t
 // A hub's screen behind the one in front: the tab navigator writes `z-index: -1` inline on the hidden hub's box and `inert` on the screen inside it.
 export const HIDDEN_HUB = '[style*="z-index: -1"] > [inert]';
 
+// A stack screen under the one in front: the stack navigator writes `display: none` inline on it, and `inert`.
+export const UNDER_SCREEN = '[inert][style*="display: none"]';
+
 // The dock's "i" pill is 26 pt at Medium (table-dock.tsx, PILL).
 const PILL = 26;
 
@@ -64,6 +67,7 @@ export function pageCss(touch = false): string {
     `[role="button"][data-testid^="section-"]:focus-visible { position: relative; z-index: 1; border-radius: ${rem(12)}; }`,
     `:has(> [data-testid="booklet-close"]) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + ${rem(RING_WIDTH + RING_OFFSET)}); }`,
     `${HIDDEN_HUB} { visibility: hidden; }`,
+    `${UNDER_SCREEN} { display: flex !important; visibility: hidden; }`,
     `[data-testid="dock-more"] { position: relative; }`,
     `[data-testid="dock-more"]::after { content: ""; position: absolute; top: calc(-1 * ${tall}); bottom: calc(-1 * ${tall}); left: -${rem(6)}; right: -${rem(12)}; }`,
     `${COLUMN_FADE}::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: var(${SIDE_VAR}, 0px); background-image: linear-gradient(to top, ${EDGE_FADE_STOPS}); -webkit-mask-image: ${MARGIN_FADE}; mask-image: ${MARGIN_FADE}; pointer-events: none; }`,
