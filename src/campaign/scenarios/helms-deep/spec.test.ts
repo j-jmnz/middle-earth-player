@@ -1,7 +1,7 @@
 // Rules: mec112.defense, rr.active-location, rr.lasting-effects, rr.forced, rr.reveal, rr.shadow-effects, rr.explored, rr.first-player, faq.additional-attacks (data/rules/entries.json).
 import { describe, it } from "vitest";
 
-import { announce, answer, attack, attackersOf, cardSpecs, damageOn, defend, endPhase, exhausted, handCount, lost, progressOn, quest, resolve, resourcesOn, reveal, revealedBy, stagingThreat, stat, threat, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, attackersOf, cardSpecs, damageOn, defend, endPhase, exhausted, handCount, lost, notLost, progressOn, quest, resolve, resourcesOn, reveal, revealedBy, stagingThreat, stat, threat, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for Helm's Deep (the-two-towers part 2): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure). A row cannot ask who revealed a card
@@ -21,6 +21,7 @@ export const ROWS: readonly Row[] = [
   { line: "143033:A:2", name: "the end of the quest phase places 1 resource token", layout: { ...STAGE_2, staging: ["143033"] }, act: END_OF_PHASE("Quest"), expect: resourcesOn("143033", 1) },
   { line: "143033:A:3", name: "with 8 tokens it joins the victory display and the players advance to stage 5A", layout: { ...STAGE_2, staging: [{ code: "143033", resources: 7 }] }, act: END_OF_PHASE("Quest"), expect: [zone("143033", "victory"), zone("143076", "questStage")] },
   { line: "143033:A:3", name: "from any stage: stage 3A advances to 5A too", layout: { stage: "143074", staging: [{ code: "143033", resources: 7 }] }, act: END_OF_PHASE("Quest"), expect: zone("143076", "questStage") },
+  { line: "143033:A:3", name: "from stage 4B the advance to 5A does not defeat the stage, so the game goes on", layout: { stage: "143075", staging: [{ code: "143033", resources: 7 }] }, act: END_OF_PHASE("Quest"), expect: [zone("143076", "questStage"), notLost] },
 
   // 143034 Wild Hillman, 143035 Warrior of Dunland, 143036 Soldier of Isengard.
   { line: "143034:A:1", name: "after it attacks, 1 progress goes on the active location", layout: { ...STAGE_2, active: "143038" }, act: attack("143034", { undefended: true }), expect: progressOn("143038", 1) },
