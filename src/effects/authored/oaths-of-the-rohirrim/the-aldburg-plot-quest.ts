@@ -70,7 +70,7 @@ export const SIDE_QUEST_RECORDS: readonly Effect[] = [
   { id: "301012:forced:1", cardCode: "301012", lines: ["301012:A:1"], timing: "forced", trigger: "engaged", instructions: [{ verb: "Pick", pick: { type: "character", control: "you" } }, { verb: "DamageCard", amount: 2, target: "picked" }] },
   defeated("301012", "301012:A:2", [{ verb: "ShuffleEncounterDiscard" }, EACH_PLAYER(FROM_DISCARD_TO_STAGING("enemy")), add("301024")]),
   // 301013 The Prisoner in White. A:1 the players cannot travel to locations (every location of the scenario) or make one active with player card effects. A:2 Ossian is added.
-  { id: "301013:constant:1", cardCode: "301013", lines: ["301013:A:1"], timing: "constant", instructions: ["301022", "301023", "301024", "301025", "301029", "301030", "301031", "300031"].map((location): Effect["instructions"][number] => ({ verb: "Restrict", what: "travel", location })) },
+  { id: "301013:constant:1", cardCode: "301013", lines: ["301013:A:1"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", anyLocation: true }, { verb: "Restrict", what: "makeActive" }] },
   defeated("301013", "301013:A:2", [add("301021")]),
   // 301014 The Man with the Twisted Lip. A:1 each player raises their threat by 1 at the end of the round. A:2 The Spy Master is added.
   { id: "301014:forced:1", cardCode: "301014", lines: ["301014:A:1"], timing: "forced", trigger: "endOfRound", instructions: [EACH_SEAT_RAISES(1)] },

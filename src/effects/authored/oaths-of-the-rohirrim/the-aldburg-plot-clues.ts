@@ -4,12 +4,12 @@ import { EACH_PLAYER, EACH_SEAT_RAISES, NO_CLUES, CLUE_HELD } from "./the-aldbur
 
 // Rules: rr.objective-cards, rr.attachment-cards, rr.forced, rr.ready, rr.exhausted, rr.explored, rr.destroy, rr.guarded, rr.travel, rr.first-player, rr.modifiers, rr.shadow-effects (data/rules/entries.json).
 // The eight double-sided cards 301018 to 301025 (docs/scenarios/oaths-of-the-rohirrim/the-aldburg-plot.md, Spreading Inferno, flips and Clues). Side A is a Suspicious objective, enemy or location; its last Forced line flips it over where it lies (the constant `flipsClue`, which the engine reads
-// where it would explore the location or destroy the enemy: src/rules/families/eorl/clue-flip.ts). Side B is a Clue objective: its "If unattached, attach to the hero with the fewest Clue objectives attached" is the settle sweep of the family (clue-sweep.ts, with the constant
-// `returnsToStagingArea` so a Clue whose host left play lies in the staging area again), and its Forced "After attached hero readies" is a Forced effect of the trigger `readied` heard from the host.
+// where it would explore the location or destroy the enemy: src/rules/families/eorl/clue-flip.ts). Side B is a Clue objective: its "If unattached, attach to the hero with the fewest Clue objectives attached" is the settle sweep of the family (clue-sweep.ts, held by the constant
+// `attachesClue`; a Clue whose host left play lies in the staging area again, one a card effect discards goes to the encounter discard pile: families/objectives/claimed.ts), and its Forced "After attached hero readies" is a Forced effect of the trigger `readied` heard from the host.
 const SELF = { target: "self" } as const;
 const FLIPS: Instruction = { verb: "ModifyStat", stat: "flipsClue", amount: 1, until: "whileSourceInPlay", ...SELF };
 const FLIPS_IN_PLACE = (code: string, line: string): Effect => ({ id: `${code}:constant:9`, cardCode: code, lines: [line], timing: "constant", instructions: [FLIPS] });
-const ATTACHES = (code: string, line: string): Effect => ({ id: `${code}:constant:8`, cardCode: code, lines: [line], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "returnsToStagingArea", amount: 1, until: "whileSourceInPlay", ...SELF }] });
+const ATTACHES = (code: string, line: string): Effect => ({ id: `${code}:constant:8`, cardCode: code, lines: [line], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "attachesClue", amount: 1, until: "whileSourceInPlay", ...SELF }] });
 // "Forced: After attached hero readies, <effect>": the host is the hero; "your" and "you" are its controller.
 const readied = (code: string, line: string, instructions: readonly Instruction[], n = 1): Effect => ({ id: `${code}:forced:${n}`, cardCode: code, lines: [line], timing: "forced", trigger: "readied", subject: "host", instructions: instructions as never });
 
@@ -17,7 +17,8 @@ const READY_OTHER_CHARACTER: PickSpec = { type: "character", control: "you", sta
 const NON_CLUE_ATTACHMENT_OF_HOST: PickSpec = { type: "attachment", control: "any", attachedTo: "host", clue: false };
 const GUARD_LOCATION: PickSpec = { type: "location", control: "any", staging: true, linkedToSource: true };
 const EACH_ARENA_PROGRESS: Instruction[] = [
-  { verb: "Each", pick: { type: "location", control: "any" }, instructions: [{ verb: "RemoveProgressFrom", amount: 2, target: "picked" } as never] },
+  { verb: "RemoveProgressEach", amount: 2, pick: { type: "location", control: "any" } },
+  { verb: "RemoveProgressFromQuest", amount: 2, each: true },
 ];
 
 export const CLUE_CARDS: readonly Effect[] = [
@@ -43,8 +44,8 @@ export const CLUE_CARDS: readonly Effect[] = [
   ATTACHES("301018", "301018:B:1"),
   readied("301018", "301018:B:2", [{ verb: "DiscardFromDeck", amount: 4 }], 3),
 
-  // 301019 The Whisperer. A:1 at the end of the round it returns to the staging area, if able, and attacks the first player; the damage that attack would deal is instead a threat raise. A:2 when defeated it flips over. B:1 When Revealed (the template). B:3 the hero takes 1 damage.
-  { id: "301019:forced:1", cardCode: "301019", lines: ["301019:A:1"], timing: "forced", trigger: "endOfRound", instructions: [{ verb: "ReturnToStaging", target: { kind: "self" } }, { verb: "AttackFirstPlayer" }] },
+  // 301019 The Whisperer. A:1 at the end of the round it returns to the staging area, if able, and attacks the first player; the damage that attack would deal is instead a threat raise (the flag `phantom` for the attack, grey-company/phantom.ts). A:2 when defeated it flips over. B:1 When Revealed (the template). B:3 the hero takes 1 damage.
+  { id: "301019:forced:1", cardCode: "301019", lines: ["301019:A:1"], timing: "forced", trigger: "endOfRound", instructions: [{ verb: "ReturnToStaging", target: { kind: "self" } }, { verb: "ModifyStat", stat: "phantom", amount: 1, until: "endOfAttack", target: "self" }, { verb: "AttackFirstPlayer" }] },
   FLIPS_IN_PLACE("301019", "301019:A:2"),
   { id: "301019:whenRevealed:1", cardCode: "301019", lines: ["301019:B:1"], timing: "whenRevealed", instructions: [{ verb: "AddSetAsideToStaging", code: "301016" }, { verb: "AddSetAsideToStaging", code: "301012" }] },
   ATTACHES("301019", "301019:B:2"),

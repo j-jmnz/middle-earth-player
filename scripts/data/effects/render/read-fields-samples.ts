@@ -294,6 +294,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
     { verb: "Restrict", what: "attach", exceptBoon: true },
     { verb: "Restrict", what: "heroLimit" },
     { verb: "Restrict", what: "travelOnly" },
+    { verb: "Restrict", what: "travel", anyLocation: true }, { verb: "Restrict", what: "makeActive" },
     { verb: "Restrict", what: "commit", unlessControls: HERO },
     { verb: "Restrict", what: "draw", unlessControls: HERO }, { verb: "Restrict", what: "draw", engagedPlayer: true }, { verb: "Restrict", what: "commit", guardian: true, exceptAlone: true }, { verb: "Restrict", what: "playFromHand", guardian: true },
   ],

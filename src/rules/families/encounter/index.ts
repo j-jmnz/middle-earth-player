@@ -14,7 +14,7 @@ import { lowerThreatByEffect } from "../quest/threat.ts";
 import { printedOf, isPlayerCard } from "../../core/printed.ts";
 import { placeEffectProgress } from "../quest/effect-progress.ts";
 import { immuneBuffer } from "../../interpret/immune-targets.ts";
-import { restricted } from "../../interpret/restrictions.ts";
+import { playerMakeActiveBarred, restricted } from "../../interpret/restrictions.ts";
 import { afterProgress } from "../../quest/stage-reveal.ts";
 import type { Modifier, ScenarioState } from "../../core/state.ts";
 import { inPlay, livingSeats } from "../../core/state.ts";
@@ -126,7 +126,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "TravelTo": {
       if (instruction.unlessActive === true && freeSlot(state) == null) return state;
       const id = refCard(state, instruction.target ?? "picked", frameScope(state, focus.seat, focus.sourceId));
-      return id ? travelThere(state, id, ctx, steps) : state;
+      return id && !playerMakeActiveBarred(state, ctx, focus.sourceId) ? travelThere(state, id, ctx, steps) : state;
     }
     case "ProgressQuest": {
       const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);

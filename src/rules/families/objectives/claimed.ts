@@ -9,25 +9,29 @@
 import { flagged, updateCard, type CardInstance, type ScenarioState } from "../../core/state.ts";
 import type { Destination } from "../../core/zones.ts";
 import { moveCard } from "../../core/zones.ts";
-import { clueType } from "../eorl/clues.ts";
+import { clueType, isClue } from "../eorl/clues.ts";
 
 // The card is a claimed objective whose printed text returns it to the staging area, or an unclaimed one that hangs on its host and returns when it is released.
-function returnsToStaging(state: ScenarioState, card: CardInstance | undefined): boolean {
+// A Clue (301018 to 301025) returns only when its host left play (`hostGone`); a card effect that discards it sends it to the encounter discard pile (docs/scenarios/oaths-of-the-rohirrim/the-aldburg-plot.md, Readings, a Clue has no protection from "discard an attachment").
+function returnsToStaging(state: ScenarioState, card: CardInstance | undefined, hostGone: boolean): boolean {
   if (!card) return false;
+  if (isClue(state, card.id)) return hostGone;
   if (card.claimed === true) return flagged(state, card.id, "returnsToStagingArea");
   return card.controller == null && card.host != null && flagged(state, card.id, "returnsWhenHung");
 }
 
 // The staging area when the card is a claimed objective, otherwise `otherwise` (where the card would normally go).
-export function claimedDestination(state: ScenarioState, card: CardInstance | undefined, otherwise: Destination): Destination {
-  return returnsToStaging(state, card) ? { zone: "staging" } : otherwise;
+export function claimedDestination(state: ScenarioState, card: CardInstance | undefined, otherwise: Destination, hostGone = false): Destination {
+  return returnsToStaging(state, card, hostGone) ? { zone: "staging" } : otherwise;
 }
 
 // Moves the card to `otherwise`, or back to the staging area faceup when it is a claimed objective.
-export function sendAway(state: ScenarioState, id: string, otherwise: Destination): ScenarioState {
+export function sendAway(state: ScenarioState, id: string, otherwise: Destination, hostGone = false): ScenarioState {
   const discarded = discardedDetached(state, id);
   if (discarded) return discarded;
-  if (!returnsToStaging(state, state.cards[id])) return moveCard(state, id, otherwise);
+  // A Clue discarded by an effect lies in the encounter discard pile, side A up, controlled by nobody.
+  if (isClue(state, id) && !hostGone) return updateCard(moveCard(state, id, { zone: "encounterDiscard" }), id, { face: "up", claimed: undefined, controller: null });
+  if (!returnsToStaging(state, state.cards[id], hostGone)) return moveCard(state, id, otherwise);
   return updateCard(moveCard(state, id, { zone: "staging" }), id, { face: clueType(state.cards[id] ?? {}) ? "B" : "up" });
 }
 

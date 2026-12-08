@@ -1,4 +1,4 @@
-import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import type { Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
 import { withCopies } from "../reprint.ts";
 import { CLUE_CARDS } from "./the-aldburg-plot-clues.ts";
@@ -13,7 +13,13 @@ const SELF_STAT = (stat: "threat" | "attack", amount: number): Instruction => ({
 // "Forced: After <this> attacks and destroys a character you control, <effect> each hero you control with a Clue objective": the destroyed character is the subject and its controller the actor.
 const DESTROYS_MY_CHARACTER = { trigger: "characterDestroyedByAttack", subject: { type: "character", control: "you" }, condition: { kind: "matches", card: "other", pick: { type: "enemy", control: "any", isSource: true } } } as const satisfies Partial<Effect>;
 const ATTACKER_PLUS = (amount: number, when?: Extract<Instruction, { verb: "ModifyStat" }>["when"]): Instruction => ({ verb: "ModifyStat", stat: "attack", amount, until: "endOfAttack", target: "attacker", ...(when ? { when } : {}) });
-const LOWEST_ALLY_DISCARDED: Instruction = EACH_PLAYER([{ verb: "Pick", pick: { type: "ally", control: "you", printedCost: "lowest" } }, { verb: "DiscardPicked" }]);
+// "Each player must discard the lowest printed cost ally they control. If no allies with a printed cost of 2 or higher were discarded this way, <it> gains surge": the discard of an ally of printed cost 2 or more is counted (`counted`), so `noneDiscarded` holds when no such ally went.
+const COSTLY_ALLY: PickSpec = { type: "ally", control: "you", minCost: 2 };
+const LOWEST_ALLY_DISCARDED: Instruction = EACH_PLAYER([
+  { verb: "Pick", pick: { type: "ally", control: "you", printedCost: "lowest" } },
+  { verb: "Discard", target: { kind: "picked" }, counted: true, when: { kind: "matches", card: "picked", pick: COSTLY_ALLY } },
+  { verb: "DiscardPicked", when: { kind: "not", condition: { kind: "matches", card: "picked", pick: COSTLY_ALLY } } },
+]);
 
 const ENCOUNTER: readonly Effect[] = [
   // 301026 Town Guard, 301027 Dunlending Agents. A:1 +2 Threat (Attack) while the players control 2 or more Clues. A:2 after it destroys a character the controller discards 1 resource from (deals 1 damage to) each hero they control with a Clue objective.
@@ -35,13 +41,13 @@ const ENCOUNTER: readonly Effect[] = [
   { id: "301029:forced:1", cardCode: "301029", lines: ["301029:A:2"], timing: "forced", trigger: "leftPlay", subject: "self", instructions: [] },
   { id: "301029:shadow:1", cardCode: "301029", lines: ["301029:A:3"], timing: "shadow", instructions: [{ verb: "Pick", pick: { type: "attachment", control: "you", clue: false } }, { verb: "DiscardPicked" }] },
   // 301030 Well-lit Hall. A:1 while in the staging area no quest card takes more than 3 progress in a quest resolution. A:2 Shadow: +1 Attack (+2 against a defender with a Clue attachment).
-  { id: "301030:constant:1", cardCode: "301030", lines: ["301030:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "staging" }, instructions: [{ verb: "ModifyStat", stat: "questProgressCap", amount: 3, until: "whileSourceInPlay", target: "table" }] },
+  { id: "301030:constant:1", cardCode: "301030", lines: ["301030:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "staging" }, instructions: [{ verb: "ModifyStat", stat: "questingProgressCap", amount: 3, until: "whileSourceInPlay", target: "table" }] },
   { id: "301030:shadow:1", cardCode: "301030", lines: ["301030:A:2"], timing: "shadow", instructions: [ATTACKER_PLUS(1), ATTACKER_PLUS(1, { kind: "matches", card: "defender", pick: { type: "character", control: "any", hasClue: true } })] },
   // 301031 Decrepit Hovel. A:1 ally resource costs are paid from a single hero's pool. A:2 Shadow: the defending player discards 1 resource from a hero they control.
   { id: "301031:constant:1", cardCode: "301031", lines: ["301031:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "allyOneHero", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   { id: "301031:shadow:1", cardCode: "301031", lines: ["301031:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", hasResources: true } }, { verb: "DiscardResources", amount: 1, target: "picked" }] },
   // 301032 Taken by the Night. A:1 When Revealed: each player discards the ally they control with the lowest printed cost; with no ally of printed cost 2 or more discarded it gains surge. A:2 Shadow: +1 Attack (+2 attacking from the staging area).
-  { id: "301032:whenRevealed:1", cardCode: "301032", lines: ["301032:A:1"], timing: "whenRevealed", instructions: [LOWEST_ALLY_DISCARDED] },
+  { id: "301032:whenRevealed:1", cardCode: "301032", lines: ["301032:A:1"], timing: "whenRevealed", instructions: [LOWEST_ALLY_DISCARDED, { verb: "GainSurge", when: { kind: "noneDiscarded" } }] },
   { id: "301032:shadow:1", cardCode: "301032", lines: ["301032:A:2"], timing: "shadow", instructions: [ATTACKER_PLUS(1), ATTACKER_PLUS(1, { kind: "fromStaging" })] },
   // 301034 Sudden Ambush. A:1 When Revealed: the first player chooses to raise their threat by 4 or the topmost enemy in the encounter discard pile engages them and attacks at once, the ready character with the highest Willpower defending. A:2 Shadow: resolve that When Revealed effect.
   {

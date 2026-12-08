@@ -71,6 +71,8 @@ export function defeatedDestination(
   instance: CardInstance,
   printed: PrintedCard,
   state: ScenarioState,
+  // The card is an attachment released because its host left play (a Clue goes back to the staging area then and to the encounter discard pile otherwise, families/objectives/claimed.ts).
+  hostGone = false,
 ): Destination {
   if ((printed.type === "enemy" || isLocationCard(printed)) && victoryOf(instance, printed) != null) {
     return { zone: "victory" };
@@ -86,7 +88,7 @@ export function defeatedDestination(
       : printed.type === "quest"
         ? { zone: "setAside" }
         : { zone: "encounterDiscard" };
-  return claimedDestination(state, instance, usual);
+  return claimedDestination(state, instance, usual, hostGone);
 }
 
 // Each card attached to a card that leaves play is discarded at the same time (rr.attachment-cards), to the discard pile of
@@ -134,7 +136,7 @@ export function releaseAttachments(
     const dest: Destination =
       (cardTypeOf(host, hostPrinted) === "hero" && printed.keywords.permanent) || flagged(next, attachmentId, "removedWithHost")
         ? { zone: "removed" }
-        : defeatedDestination(attachment, printed, next);
+        : defeatedDestination(attachment, printed, next, true);
     next = moveCard(next, attachmentId, dest);
     steps.push({ kind: "destroy", targetId: attachmentId });
     if (printed.leavesPlayLoses) next = markLoss(next, `${printed.name} left play`);

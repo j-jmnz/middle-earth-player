@@ -29,7 +29,7 @@ export function attachClue(state: ScenarioState, id: string, heroId: string): Sc
 export function clueSweep(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (!gameReads(state, ctx, '"claimsClues"') || !flagged(state, "table", "claimsClues")) return state;
   if (state.stack.length > 0 || state.lost || state.failure || state.stageCleared || state.seats[state.firstPlayer]?.eliminated) return state;
-  const loose = Object.values(state.cards).filter((card) => card.zone === "staging" && isClue(state, card.id));
+  const loose = Object.values(state.cards).filter((card) => card.zone === "staging" && isClue(state, card.id) && flagged(state, card.id, "attachesClue"));
   if (loose.length === 0) return state;
   const fresh = loose.find((card) => flagged(state, card.id, "clueRevealed"));
   if (fresh) {

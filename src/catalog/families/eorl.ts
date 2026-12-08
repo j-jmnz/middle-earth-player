@@ -90,6 +90,10 @@ const FLAGS = [
   "claimsClues",
   "flipsClue",
   "clueRevealed",
+  // On a Clue (side B), the constant of its line "If unattached, attach to the hero with the fewest Clue objectives attached": the settle sweep attaches it (eorl/clue-sweep.ts).
+  "attachesClue",
+  // On the table, a constant of Well-lit Hall in the staging area (301030:A:1): the most progress a quest card takes as a result of questing successfully (mordor/stage-cap.ts, stageCapRoom).
+  "questingProgressCap",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

@@ -287,7 +287,9 @@ export const simpleVerbs = [
   // active location the players must travel to it and nowhere else, if able (01088:A:1).
   z.strictObject({
     verb: z.literal("Restrict"),
-    what: z.enum(["advance", "travel", "attach", "heroLimit", "defend", "travelOnly", "commit", "draw", "playFromHand"]),
+    what: z.enum(["advance", "travel", "attach", "heroLimit", "defend", "travelOnly", "commit", "draw", "playFromHand", "makeActive"]),
+    // With "travel": the players cannot travel to any location ("The players cannot travel to locations", 301013:A:1). With "makeActive": player card effects cannot make a location active (the same line); an encounter card effect still can.
+    anyLocation: z.literal(true).optional(),
     // With "travel" on a card that is not the location: the players cannot travel to the location with this code ("The players cannot travel to The Old Ford unless there is at least 5 progress here", 18068:B:1).
     location: z.string().min(1).optional(),
     // With "travel" and `location`: only the location with that code that guards the objective with this title ("the Grey Moorland guarding Tiny", 19048:B:3).

@@ -138,6 +138,8 @@ export const STAT_TEMPLATES: Readonly<Record<string, Template>> = {
     const engaged = longDarkRestrict(i);
     if (engaged) return engaged;
     if (i.what === "draw") return { text: `a player who does not control a ${pick(i.unlessControls, ctx)} cannot draw cards through card effects (the framework's draws are not card effects)`, read: ["what", "unlessControls"] };
+    if (i.what === "travel" && i.anyLocation === true) return { text: "the players cannot travel to any location while this holds (the active location already in play stays)", read: ["what", "anyLocation"] };
+    if (i.what === "makeActive") return { text: "player card effects cannot make a location the active location while this holds (an encounter card effect still can)", read: ["what"] };
     if (i.what === "travel" && i.withResources === true) return { text: "the players cannot travel to a location that holds resource tokens while this holds", read: ["what", "withResources"] };
     if (i.what === "travel" && i.safeOnly === true) return { text: "the players cannot travel to a location with the Safe keyword while this holds", read: ["what", "safeOnly"] };
     if (i.what === "travel" && typeof i.exceptTitle === "string") return { text: `the players cannot travel to a location whose title is not ${i.exceptTitle} while this holds (the Trait is no title; another copy of the title may be traveled to)`, read: ["what", "exceptTitle"] };
