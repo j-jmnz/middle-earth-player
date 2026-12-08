@@ -92,7 +92,8 @@ export type Layout = {
   // `encounter`: an encounter card attached the way its own effect attaches it (zone attached, controlled by no one, not claimed): the Sack cards, the Troll Key and the Troll Purse; an enemy lies as an attachment (Mugash, 07024:A:2).
   attached?: readonly { code: string; to: string; encounter?: true; guard?: true }[];
   // Objectives a hero holds, as ClaimObjective leaves them: `code` lies attached to the first card of `by` (zone attached, faceup, claimed, controlled by that hero's player).
-  claimed?: readonly { code: string; by: string }[];
+  // `clue`: a double-sided card of The Aldburg Plot that lies on the hero showing its Clue side, face B (301018 to 301025).
+  claimed?: readonly { code: string; by: string; clue?: true }[];
   // The codes of the cards committed to the quest (a hero stand-in, an ally of `play`).
   committed?: readonly string[];
   // The codes of the cards that lie exhausted (every card of the code: a hero stand-in, an ally of `play`).
@@ -308,6 +309,7 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
   for (const claim of layout.claimed ?? []) {
     const spawned = spawn(state, claim.code, { zone: "staging" });
     state = claimedBy(spawned.state, spawned.id, idOf(spawned.state, claim.by));
+    if (claim.clue) state = updateCard(state, spawned.id, { face: "B" });
   }
   for (const [index, hidden] of (layout.under ?? []).entries()) {
     const spawned = spawn(state, hidden.code, { zone: "under", locationId: idOf(state, hidden.to) }, "down");

@@ -34,7 +34,7 @@ export const CLUE_CARDS: readonly Effect[] = [
     condition: { kind: "phase", is: "Travel" },
     instructions: [
       { verb: "Pick", pick: GUARD_LOCATION },
-      { verb: "DiscardPicked" },
+      { verb: "Discard", target: { kind: "picked" } },
       EACH_SEAT_RAISES(1),
       EACH_PLAYER([{ verb: "Pick", pick: { type: "ally", control: "you", printedCost: "lowest" } }, { verb: "DiscardPicked" }]),
       { verb: "GuardObjective", types: ["location"] },
