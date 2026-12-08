@@ -55,7 +55,7 @@ Sources read (https://alongextendedparty.com/semi-official-errata-faq-1-10/, htt
 
 ### Morgahk and Shores of Anduin
 
-Sources read (https://alongextendedparty.com/semi-official-errata-faq-1-10/, https://alongextendedparty.com/alep-errata-faq/, https://alongextendedparty.com/2021/09/01/fire-on-the-eastemnet/, https://visionofthepalantir.com/2026/03/04/qotw-fire-on-the-eastemnet/): SOF, the spans, ALEP, ALEPA, VOP.
+Sources read, section 1: the pages above, last https://visionofthepalantir.com/2026/03/04/qotw-fire-on-the-eastemnet/; SOF, the spans, ALEP, ALEPA, VOP.
 
 - `302054:A:2` (researched; `rr.attacks-outside-the-combat-phase`, `rr.step-3-1`, SOF 1.28, 3.277, 3.380). Morgahk is in the staging area when the quest phase begins: his immediate attack is made from the staging area against the first player, is dealt a shadow card (discarded after), runs every step of enemy attack resolution and happens once each round at 3.1. With Morgahk engaged with another player (after 15 progress), the attack is still against the first player. Alternative: the attack needs Morgahk to be engaged. Read: SOF.
 - `302054:A:3` (researched; `rr.after`, `rr.step-6-4-4`, SOF 2.03, 3.312, 3.222). It fires after the attack in which Morgahk's damage destroys a character (the defender, or a hero given undefended damage), at the end of that attack. Each enemy in the staging area then captures, Morgahk too when he attacked from the staging area; the first player decides the order. Alternative: the Forced fires as the character is destroyed, inside the attack. Read: SOF.
@@ -66,7 +66,7 @@ Sources read (https://alongextendedparty.com/semi-official-errata-faq-1-10/, htt
 
 ### Other enemies
 
-Sources read (https://alongextendedparty.com/semi-official-errata-faq-1-10/, https://alongextendedparty.com/alep-errata-faq/, https://alongextendedparty.com/2021/09/01/fire-on-the-eastemnet/, https://visionofthepalantir.com/2026/03/04/qotw-fire-on-the-eastemnet/): SOF, the spans, ALEP, ALEPA, HOB, VOP.
+Sources read, section 2: the pages above, last https://visionofthepalantir.com/2026/03/04/qotw-fire-on-the-eastemnet/; SOF, the spans, ALEP, ALEPA, HOB, VOP.
 
 - `302056:A:1` (researched; `rr.engaged`, SOF 2.66, 1.28, 3.380, 1.44, 3.125). "After White Mountain Beastmaster engages you" hears every way it engages the player (engagement check, optional engagement, put into play engaged). The engaged player chooses: the immediate attack (dealt a shadow card, resolved at once) or the capture; the capture is legal only if it can move a steed. Alternative: only the engagement check triggers it. Read: SOF.
 - `302056:A:2` (researched; SOF 1.42, 3.125). The defending player chooses: an additional attack after this one (the shadow card is discarded and a new one is dealt, SOF 1.42) or the capture. Read: SOF.
@@ -77,7 +77,7 @@ Sources read (https://alongextendedparty.com/semi-official-errata-faq-1-10/, htt
 
 ### Locations
 
-Sources read (https://alongextendedparty.com/semi-official-errata-faq-1-10/, https://alongextendedparty.com/alep-errata-faq/, https://alongextendedparty.com/2021/09/01/fire-on-the-eastemnet/, https://visionofthepalantir.com/2026/03/04/qotw-fire-on-the-eastemnet/): SOF, the spans, ALEP, ALEPA, VOP.
+Sources read, section 3: the pages above, last https://visionofthepalantir.com/2026/03/04/qotw-fire-on-the-eastemnet/; SOF, the spans, ALEP, ALEPA, VOP.
 
 - `302059:A:2` (researched; `rr.gains`, `rr.enters-play`, SOF 3.101, 1.45, 3.364, 3.222). The gained Forced works only while Open Meadows is in the staging area. At the end of the combat phase the topmost enemy in the encounter discard pile (the first enemy found from the top, not the top card) is added to the staging area, not revealed (no When Revealed, no Surge), and it enters play, so it takes a steed and its entering Forced fire. With no enemy in the discard pile nothing happens. Several Open Meadows each add one enemy; the first player orders them. Alternative: only an enemy that is the top card; the enemy is revealed. Read: SOF.
 - `302060:A:2` (recommended; `rr.travel`, `rr.search`, `rr.engaged`, SOF 3.243, 1.21, 2.66; `docs/scenarios/oaths-of-the-rohirrim/ambush-at-erelas.md`, 300054:A:1). A Travel cost: a payer searches the encounter discard pile (the deck is not searched and not shuffled, SOF 1.21) for an enemy and puts it into play engaged with the first player; the location is in the staging area while the cost is paid. The enemy engages the first player, enters play (a steed from Wild Steeds) and is not revealed. With no enemy in the discard pile the cost cannot be paid and the players cannot travel there. Alternative: the players may travel there with no effect. Read: SOF, ALEP, VOP. The unpayable case rests on the Ambush at Erelas reading and SOF 3.358; no source rules on a search cost whose pile holds no enemy; agent recommendation.
@@ -90,7 +90,7 @@ Sources read (https://alongextendedparty.com/semi-official-errata-faq-1-10/, htt
 
 ### Treacheries and the side quest
 
-Sources read (https://alongextendedparty.com/semi-official-errata-faq-1-10/, https://alongextendedparty.com/alep-errata-faq/, https://alongextendedparty.com/2021/09/01/fire-on-the-eastemnet/, https://visionofthepalantir.com/2026/03/04/qotw-fire-on-the-eastemnet/): SOF, the spans, ALEP, ALEPA, VOP.
+Sources read, section 4: the pages above, last https://visionofthepalantir.com/2026/03/04/qotw-fire-on-the-eastemnet/; SOF, the spans, ALEP, ALEPA, VOP.
 
 - `302064:A:1` (researched; `rr.effects`, `rr.first-player`, `rr.search`, SOF 3.015, 1.21, 1.45, 3.042). One steed moves from Wild Steeds to each enemy in play (staged and engaged), as many as Wild Steeds holds; with fewer steeds than enemies the first player picks the enemies that get them. Then the enemies in play are counted against the number of players: with fewer enemies than players, one enemy is searched from the encounter deck and discard pile together (SOF 3.015: both are searched, the deck is shuffled even if the enemy came from the discard pile) and added to the staging area, not revealed; it enters play and takes a steed. The deck is not shuffled when no search happens. Alternative: reveal the searched enemy. Read: SOF; the first player's choice among enemies when steeds are short is a recommendation (no source rules on a short supply).
 - `302064:A:2` (recommended; `rr.shadow-effects`, `rr.step-6-4-2`). The comparison is made when the shadow effect resolves: +2 Attack when Wild Steeds holds strictly more than Captured Steeds, otherwise +1; the bonus lasts for this attack. Alternative: the bonus lasts the round. Read: SOF, ALEP, VOP. No source states a shadow bonus' duration; the reading of the official "+X Attack" shadows (this attack) is kept; agent recommendation.
@@ -101,7 +101,7 @@ Sources read (https://alongextendedparty.com/semi-official-errata-faq-1-10/, htt
 
 ### Setup and the quest cards
 
-Sources read (https://alongextendedparty.com/semi-official-errata-faq-1-10/, https://alongextendedparty.com/alep-errata-faq/, https://alongextendedparty.com/2021/09/01/fire-on-the-eastemnet/, https://visionofthepalantir.com/2026/03/04/qotw-fire-on-the-eastemnet/): SOF, the spans, ALEP, ALEPA, VOP, QC.
+Sources read, section 5: the pages above, last https://visionofthepalantir.com/2026/03/04/qotw-fire-on-the-eastemnet/; SOF, the spans, ALEP, ALEPA, VOP, QC.
 
 - `302068:A:1` (researched; `rr.setup`, `rr.enters-play`, `rr.in-player-order`, `rr.running-out-of-tokens`, SOF 1.45, 1.19, 2.06; `docs/scenarios/oaths-of-the-rohirrim/the-aldburg-plot.md`, 301035:A:1). Setup, in the printed order: the three set-aside cards leave the game's play; a copy of Pillaged Stables is made active (it enters play and gets its 4 steeds); Wild Steeds, Captured Steeds and one Eastemnet Pasture enter the staging area (the Pasture gets its steeds); 1 plus 3 Per Player steeds are placed on Wild Steeds (the token bank has no limit); each player in player order searches the encounter deck (set-aside cards are not in it) for an enemy with a title no earlier player chose and adds it to the staging area, not revealed (each takes a steed from Wild Steeds as it enters); then the deck is shuffled. Alternative: the searched enemies are revealed. Read: SOF.
 - `302068:B:1` (recommended; `alep.steeds`, `rr.setup`, SOF 3.217). The 3 Per Player steeds are placed on the stage when side B is faceup (the card with the keyword enters the quest area at the flip, after Setup for stage 1, at the advance for stage 2), counted for the players then in the game. Alternative: placed as side A enters play. Read: SOF, ALEP, VOP, QC. No source says which side's keyword a double-sided quest card uses on entering play; the difference changes no game state; agent recommendation.

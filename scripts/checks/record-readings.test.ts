@@ -19,6 +19,7 @@ import { ROOT, tracked } from "./tracked.ts";
 
 // (a) A line about enemies "in play" (or naming an enemy and no zone) whose record reads only the engaged enemies.
 const ENEMY_ZONE: Readonly<Record<string, string>> = {
+  "302070:forced:1": "The line says \"return each engaged enemy to the staging area\": only an engaged enemy returns (docs/scenarios/oaths-of-the-rohirrim/fire-on-the-eastemnet.md, Setup and the quest cards).",
   "300056:whenRevealed:1": "The line says \"the engaged enemy with the highest engagement cost\": only an engaged enemy returns to the staging area (docs/scenarios/oaths-of-the-rohirrim/ambush-at-erelas.md, Locations and treacheries).",
   "141059:response:1": "The line says \"all engaged enemies\": the discard reads the engaged ones only.",
   "110139:action:1": "The line says \"an engaged non-unique enemy\": only an engaged enemy is a target.",

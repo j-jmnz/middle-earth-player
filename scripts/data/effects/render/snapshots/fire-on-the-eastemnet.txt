@@ -131,7 +131,7 @@ Scenario piles that place cards with no record (staging: 302061 Eastemnet Pastur
 
 302060:A:2 (front): Travel: Search the encounter discard pile for an enemy and put it into play engaged with the first player.
   302060:travel:1: Travel
-    - the acting player finds one enemy in the encounter discard pile (the deck is not searched) and puts it into play engaged with the first player (it is not revealed) [also {"cost":true}]
+    - the acting player finds one enemy in the encounter discard pile (the deck is not searched) (a cost: with no such card the Travel cannot be paid) and puts it into play engaged with the first player (it is not revealed)
 
 ## 302061 Eastemnet Pasture
 (the scenario deals it into the staging pile; the piles place it, no record does)
@@ -287,8 +287,8 @@ Scenario piles that place cards with no record (staging: 302061 Eastemnet Pastur
     - shuffle the encounter discard pile into the encounter deck
     - for each player, first player first:
       - if the actor holds the first player token: one set-aside card with code 300041 joins the staging area (it is not revealed)
-      - then, if the actor holds the first player token [also {"is":false}] (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
-      - then, if all of: (the actor holds the first player token [also {"is":false}]) and (the picked card is a enemy (any player controls) that is out of play now) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+      - then, if the actor does not hold the first player token (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+      - then, if all of: (the actor does not hold the first player token) and (the picked card is a enemy (any player controls) that is out of play now) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
 
 302069:B:1: Steeds 3 Per Player.
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
@@ -314,8 +314,8 @@ Scenario piles that place cards with no record (staging: 302061 Eastemnet Pastur
     - for each player, first player first:
       - if the actor holds the first player token: one set-aside card with code 302055 joins the staging area (it is not revealed)
       - then, if the actor holds the first player token (checked when this step runs, after the steps above; not tied to whether they did anything): one set-aside card with code 302054 joins the staging area (it is not revealed)
-      - then, if the actor holds the first player token [also {"is":false}] (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
-      - then, if all of: (the actor holds the first player token [also {"is":false}]) and (the picked card is a enemy (any player controls) that is out of play now) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+      - then, if the actor does not hold the first player token (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+      - then, if all of: (the actor does not hold the first player token) and (the picked card is a enemy (any player controls) that is out of play now) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
 
 302070:B:1 (back): Morgahk cannot leave the staging area unless there are at least 15 progress tokens here.
   302070:constant:1: Constant
@@ -338,4 +338,4 @@ Scenario piles that place cards with no record (staging: 302061 Eastemnet Pastur
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the table: stat morgahkDown (Morgahk was destroyed: once nothing is resolving and no window is open the players win with more steeds on Wild Steeds than on Captured Steeds, otherwise they lose; noted by the stage's triggered record, cleared by the verdict) 1, while this card is in play
 
-(rendered pieces: 227 by template, 5 as JSON)
+(rendered pieces: 232 by template, 0 as JSON)

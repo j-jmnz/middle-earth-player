@@ -47,6 +47,11 @@ function asksWithOption(instruction: Instruction): boolean {
     case "Each":
       return instruction.upTo != null;
     // The first player orders the Scour effects in play; the topmost card of the discard pile is one card.
+    // The first player orders the enemies that owe a steed move or a capture (Fire on the Eastemnet, eorl/steeds-verbs.ts).
+    case "MoveSteeds":
+      return instruction.to === "eachEnemy";
+    case "CaptureSteeds":
+      return instruction.each != null;
     case "TriggerScour":
       return instruction.scope === "inPlay";
     // Of several sets the one with the most cards left is drawn from, and the first player chooses among tied sets (hrd.multiple-encounter-sets).
@@ -58,7 +63,7 @@ function asksWithOption(instruction: Instruction): boolean {
 }
 
 /** Every verb the words check counts as asking, with or without an option (scripts/checks/engine-asks.test.ts reads it). */
-export const ASKING_VERB_NAMES: ReadonlySet<string> = new Set([...ASKING, "RevealCorsair", "RemoveTimeCounters", "RevealOutOfPlay", "Each", "TriggerScour", "RandomSetAside"]);
+export const ASKING_VERB_NAMES: ReadonlySet<string> = new Set([...ASKING, "RevealCorsair", "RemoveTimeCounters", "RevealOutOfPlay", "Each", "TriggerScour", "RandomSetAside", "MoveSteeds", "CaptureSteeds"]);
 
 /**
  * Does the instruction ask a player something the sheet has to word: a verb of ASKING, or RevealCorsair when the first player names who reveals it (12154:A:1; its other readings name nobody). The one predicate the words

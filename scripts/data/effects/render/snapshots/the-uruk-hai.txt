@@ -510,7 +510,7 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
 906707:A:2 (front): Travel: Search the encounter deck and discard pile for a non-unique Uruk-hai enemy and add it to the staging area. Shuffle the encounter deck.
   906707:travel:1: Travel
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the acting player finds one non-unique Uruk-hai enemy in the encounter deck or its discard pile and adds it to the staging area (it is not revealed) [also {"cost":true}]
+    - the acting player finds one non-unique Uruk-hai enemy in the encounter deck or its discard pile (a cost: with no such card the Travel cannot be paid) and adds it to the staging area (it is not revealed)
     - shuffle the encounter deck
 
 ## 906708 Uglúk's Command
@@ -553,4 +553,4 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
     - if there is a ready character (you control) to choose: choose ready character (you control)
     - then, if there is a ready character (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
 
-(rendered pieces: 287 by template, 1 as JSON)
+(rendered pieces: 288 by template, 0 as JSON)
