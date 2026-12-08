@@ -45,7 +45,7 @@ Sources read: https://alongextendedparty.com/alep-errata-faq/, https://alongexte
 
 ### The side quests
 
-Sources read: https://alongextendedparty.com/alep-errata-faq/, https://alongextendedparty.com/semi-official-errata-faq-1-10/ and https://visionofthepalantir.com/2026/02/28/qotw-the-aldburg-plot (the Data list above).
+Sources read for the side quests: the same three pages, https://alongextendedparty.com/alep-errata-faq/ first.
 
 - All six (span-settled, `hrd.side-quests-in-play`, `faq.side-quest-current-quest-text`; SOF 2.83). A side quest added from the set-aside pile is added to the staging area, not revealed; it works as a quest card there and the first player may choose it as the current quest at the start of each quest phase; progress goes on it only while it is current.
 - `301012:A:2`, `301013:A:2`, `301014:A:2`, `301015:A:2`, `301016:A:2`, `301017:A:2` "After this stage is defeated" (recommended). The Forced effect resolves when the side quest is defeated, as it goes to the victory display, in full. Alternative: the text of a card in the victory display is inactive. Read: SOF 2.83; the official 10160 Mysterious Omens and 21043 Shadow of Fear print the same wording. No ruling says whether the trigger is heard from the victory display.
@@ -59,7 +59,7 @@ Sources read: https://alongextendedparty.com/alep-errata-faq/, https://alongexte
 
 ### Spreading Inferno, flips and Clues
 
-Sources read: https://alongextendedparty.com/alep-errata-faq/, https://alongextendedparty.com/semi-official-errata-faq-1-10/ and https://visionofthepalantir.com/2026/02/28/qotw-the-aldburg-plot (the Data list above).
+Sources read for spreading inferno, flips and clues: the same three pages, https://alongextendedparty.com/alep-errata-faq/ first.
 
 - `301018:A:1`, `301018:A:2` (span-settled, `alep.errata.301018`, `rr.guarded`). At the beginning of each travel phase, in this order: the attached location is discarded; each player's threat rises by 1; each player discards the ally they control with the lowest printed cost; then Guarded (location) resolves again (cards are discarded from the encounter deck, refilled once, until a location; it is added to the staging area, not revealed; Inferno attaches to it). The objective stays in play in the staging area while its location is gone; with no location found it stays unattached.
 - Ties among a player's own cards (`301018:A:2`, `301032:A:1`, `301024:A:2`; recommended). The player chooses among their own tied cards (the lowest printed cost ally, the ready character with the highest Defense); a card with X printed cost counts 0. Alternative: the first player chooses for everyone. Read: SOF 3.062, 1.03, 3.035, which cover a single target, not "each player ... they control". No ruling in these sources names this line, so the reading is an agent recommendation.
@@ -77,7 +77,7 @@ Sources read: https://alongextendedparty.com/alep-errata-faq/, https://alongexte
 
 ### Enemies and shadow effects
 
-Sources read: https://alongextendedparty.com/alep-errata-faq/, https://alongextendedparty.com/semi-official-errata-faq-1-10/ and https://visionofthepalantir.com/2026/02/28/qotw-the-aldburg-plot (the Data list above).
+Sources read for enemies and shadow effects: the same three pages, https://alongextendedparty.com/alep-errata-faq/ first.
 
 - `301019:A:1` (researched, SOF 3.026, 3.277, `faq.enemy-attacks-outside-combat`). At the end of the round The Whisperer leaves any engagement for the staging area (none if it is there), then attacks the first player from the staging area (a shadow card is dealt, the first player declares a defender); the damage the attack would deal (its attack value less the defender's Defense, the full value when undefended) is not dealt: the first player's threat rises by that amount, and nothing that needs damage placed fires.
 - `301020:A:1` (recommended). The check is made when a shadow card is revealed in the attack and has no shadow effect (`shadowBlank`, as `docs/scenarios/mirkwood-paths/journey-along-the-anduin.md` reads it); then 1 damage goes to the defending character (none when undefended) and another shadow card is dealt, at most twice in one attack. Alternative: the check is made when the card is dealt facedown. Read: SOF 3.003. No ruling in these sources names this line, so the reading is an agent recommendation.
