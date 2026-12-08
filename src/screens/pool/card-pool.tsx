@@ -6,7 +6,7 @@ import { View } from "react-native";
 import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, Segmented, TextButton, ToggleChip } from "../kit/chrome";
 import { draftAddRefused, draftCopyCount, setDraftTarget, targetPicks, useDeckDraft, type DraftPile, type TitleLookup } from "../deck/draft";
 import { deckMinimum, useCasualDecks } from "../deck/minimum";
-import { cardCopies, deckCardCount, deckCountLine, deckLootRule, DECK_MINIMUM } from "../deck/status";
+import { cardCopies, deckCardCount, deckCountLine, deckLootRule } from "../deck/status";
 import { lootCodes } from "../../catalog/loot";
 import { useDatabases } from "../data/databases";
 import { enqueueImageDownloads } from "../images/queue";
@@ -408,7 +408,7 @@ export function CardPool({
                 </View>
                 {side && !loot ? null : (
                   <View className="mt-1.5">
-                    <ProgressBar value={side ? lootFound : deckCardCount(deckCards, byCode)} max={side && loot ? loot.size : minimum > 0 ? minimum : DECK_MINIMUM} />
+                    <ProgressBar value={side ? lootFound : deckCardCount(deckCards, byCode)} max={side && loot ? loot.size : Math.max(minimum, 1)} />
                   </View>
                 )}
               </View>

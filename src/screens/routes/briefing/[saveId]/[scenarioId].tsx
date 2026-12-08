@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { View } from "react-native";
 
 import { dealtCodes } from "../../../groups/scenario-sets";
-import { briefing, scenarioFacts, type BriefingInput, type BriefingSeat } from "../../../../campaign/briefing";
+import { briefing, scenarioFacts, storedSeat, type BriefingInput, type BriefingSeat } from "../../../../campaign/briefing";
 import { swappedHeroes, withoutSwap } from "../../../../campaign/heroes/hero-swaps";
 import { deal } from "../../../../campaign/session";
 import { isNightmarePlayable, isPlayable } from "../../../../campaign/playable";
@@ -177,7 +177,7 @@ export default function Briefing() {
     const stored = {
       scenarioId: scenario?.id ?? "",
       difficulty,
-      seats: seats.map((seat) => ({ deckId: seat.deckId, heroes: [...seat.heroes], deck: [...seat.deck], side: [...(seat.side ?? [])], ...(seat.minimum != null ? { minimum: seat.minimum } : {}) })),
+      seats: seats.map(storedSeat),
       ringBearer,
       choices: [...choices],
       acceptPenalty: accepted,

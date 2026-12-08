@@ -10,7 +10,7 @@ import { ENGINE_VERSION } from "../rules/engine/version.ts";
 import { loadCampaign, loadScenario } from "../../scripts/data/load-scenarios.ts";
 import { temporaryCatalog } from "../../test/harness/temp-catalog.ts";
 
-import { briefing, scenarioFacts, startFor, type BriefingInput, type BriefingSeat } from "./briefing.ts";
+import { briefing, scenarioFacts, startFor, storedSeat, type BriefingInput, type BriefingSeat } from "./briefing.ts";
 import { emptyLog } from "./log.ts";
 import { campaignPath } from "./path.ts";
 import { newSave, parseActive, parseLog, parseLoadout, type Save, type StoredLoadout } from "./save.ts";
@@ -115,6 +115,21 @@ describe("briefing", () => {
     expect(short.problems).toEqual([{ rule: "The deck is ready to play", message: "The deck is not ready to play: At least 50 cards." }]);
     // The seat's own minimum (a casual deck, a printed list) is the one the deal checks.
     expect(briefing(inputOf(past, { seats: [{ ...seat([SAM, MERRY, PIPPIN], deck.slice(1)), minimum: 30 }] })).problems).toEqual([]);
+  });
+
+  it("deals a seat under its own minimum and opens the game again from the stored loadout", () => {
+    const short = loadoutOf({ seats: [{ deckId: "deck", heroes: [SAM, MERRY, PIPPIN], deck: deck.slice(1), minimum: 30 }] });
+    const save = newSave("save-short", campaign.id, 1);
+    expect(deal(save, past, { ...short, seats: short.seats.map(({ minimum: _dropped, ...rest }) => rest) }, SEED).ok).toBe(false);
+    const result = deal(save, past, short, SEED);
+    if (!result.ok) throw new Error(result.briefing.problems.map((problem) => problem.message).join(" "));
+    // The loadout keeps the minimum through storage (storedSeat, parseLoadout), and the resume checks the deck under it.
+    const stored = JSON.parse(JSON.stringify(result.save)) as Save;
+    const loadout = parseLoadout(stored.loadout);
+    expect(loadout?.seats[0]?.minimum).toBe(30);
+    expect(storedSeat({ ...short.seats[0]!, side: [] }).minimum).toBe(30);
+    expect(storedSeat(seat([SAM, MERRY, PIPPIN]))).not.toHaveProperty("minimum");
+    expect(resume({ ...result.save, loadout }, past).ok).toBe(true);
     const fourth = briefing(inputOf(past, { seats: [seat([SAM, MERRY, PIPPIN], [...deck, filler, filler, filler, filler])] }));
     expect(fourth.dealable).toBe(false);
     expect(fourth.problems[0]?.message).toMatch(/^The deck is not ready to play: .+: At most three copies\.$/);

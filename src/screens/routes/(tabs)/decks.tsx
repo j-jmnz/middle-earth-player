@@ -7,7 +7,7 @@ import { BodyText, HubHeader, IconButton, PillButton, Screen, TextButton } from 
 import { SectionHeading } from "../../../ui/section-heading";
 import { editSavedDeck, startNewDeck } from "../../deck/draft";
 import { deckMinimum, useCasualDecks } from "../../deck/minimum";
-import { copyDeckName, deckCountLine, deckNote, deckReadiness, deckShortLine, newDeckName } from "../../deck/status";
+import { copyDeckName, deckCountLine, deckNote, deckReadiness, deckSizeLine, newDeckName } from "../../deck/status";
 import { deckExportText, exportFaces } from "../../deck/export-text";
 import { copyDeckText, sayOutcome } from "../../deck/send-text";
 import { deckFaces, deleteDeck, duplicateDeck, isStarterDeck, listDecks, notAppliedIn, resetStarterDeck, setDeckFavourite, writeDeckOrder, type SavedDeck } from "../../deck/store";
@@ -311,12 +311,13 @@ export default function Decks() {
     }
     const { deck, starter } = item;
     const place = ids.indexOf(deck.id);
+    const minimum = deckMinimum(deck, casual);
     const summary = {
       testID: `deck-${deck.id}`,
       name: deck.name,
       heroes: facesFor(deck),
-      detail: deckCountLine(deck, faces, deckMinimum(deck, casual)),
-      short: deckShortLine(deck, faces, deckMinimum(deck, casual)),
+      detail: deckCountLine(deck, faces, minimum),
+      short: deckSizeLine(deck, faces, minimum),
       status: readiness.get(deck.id) ?? { ready: false, text: "" },
       note: deckNote(deck, faces, inactive),
       onPress: () => openDeck(deck),

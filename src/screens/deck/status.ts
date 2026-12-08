@@ -30,8 +30,6 @@ export type DeckContent = {
   side?: readonly { code: string; count: number }[];
 };
 
-export { DECK_MINIMUM };
-
 // Every count and check below takes the deck's `minimum` (minimum.ts, deckMinimum): 50 where the caller names none.
 
 // What a deck line needs of a card to count it: its type.
@@ -106,26 +104,34 @@ function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-/** "3 heroes · 47 of 50 cards". */
+/** "3 heroes · 47 of 50 cards"; "3 heroes · 47 cards, As printed" for a deck with a size mark (deckSizeMark), so the spoken count says it too. */
 export function deckCountLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: CountFaces, minimum: number = DECK_MINIMUM): string {
   const total = deckCardCount(deck.cards, faces);
   const cards = total < minimum ? `${total} of ${minimum} cards` : plural(total, "card", "cards");
-  return `${plural(deck.heroes.length, "hero", "heroes")} · ${cards}`;
+  const mark = total >= minimum && total < DECK_MINIMUM ? `, ${minimum === 0 ? AS_PRINTED : CASUAL_SIZE}` : "";
+  return `${plural(deck.heroes.length, "hero", "heroes")} · ${cards}${mark}`;
 }
 
 /** The mark on a deck that is under 50 cards and not short of its own minimum: a printed list, or a deck under the Casual deck size setting. */
 export const AS_PRINTED = "As printed";
 export const CASUAL_SIZE = "Casual size";
 
-/**
- * "48 of 50 cards" while the deck is short of its minimum; "47 cards · As printed" or "42 cards · Casual size" for a deck under 50 that
- * is not (a printed list has no minimum); else null. A cover or row shows the count only then.
- */
+/** "48 of 50 cards" while the deck is short of its minimum, else null. */
 export function deckShortLine(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number = DECK_MINIMUM): string | null {
   const total = deckCardCount(deck.cards, faces);
-  if (total < minimum) return `${total} of ${minimum} cards`;
-  if (total >= DECK_MINIMUM) return null;
+  return total < minimum ? `${total} of ${minimum} cards` : null;
+}
+
+/** "47 cards · As printed" or "42 cards · Casual size" for a deck under 50 that is not short of its own minimum (a printed list has none), else null. */
+export function deckSizeMark(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number): string | null {
+  const total = deckCardCount(deck.cards, faces);
+  if (total < minimum || total >= DECK_MINIMUM) return null;
   return `${plural(total, "card", "cards")} · ${minimum === 0 ? AS_PRINTED : CASUAL_SIZE}`;
+}
+
+/** The count line a cover or row shows under a deck: its short line, or its size mark. */
+export function deckSizeLine(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number): string | null {
+  return deckShortLine(deck, faces, minimum) ?? deckSizeMark(deck, faces, minimum);
 }
 
 /** The count line a cover or row shows: "47 of 50 cards" says what "Needs 3 more cards" says, so a deck that shows the latter shows one of the two. */

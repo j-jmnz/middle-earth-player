@@ -40,13 +40,26 @@ describe("casualWouldHelp", () => {
   const deck = (count: number, heroes: string[] = ["h1"]) => ({ name: "x", heroes, cards: cards.slice(0, count) });
 
   it("is true only while the setting is off and the 50 card minimum is the one rule a deck of 30 or more breaks", () => {
-    expect(casualWouldHelp(deck(10), faces, false)).toBe(true);
-    expect(casualWouldHelp(deck(16), faces, false)).toBe(true);
+    expect(casualWouldHelp(deck(10), faces, false, 50)).toBe(true);
+    expect(casualWouldHelp(deck(16), faces, false, 50)).toBe(true);
     // Ready already, on already, under 30, or short of a hero: the setting changes nothing there.
-    expect(casualWouldHelp(deck(17), faces, false)).toBe(false);
-    expect(casualWouldHelp(deck(10), faces, true)).toBe(false);
-    expect(casualWouldHelp(deck(9), faces, false)).toBe(false);
-    expect(casualWouldHelp(deck(10, []), faces, false)).toBe(false);
+    expect(casualWouldHelp(deck(17), faces, false, 50)).toBe(false);
+    expect(casualWouldHelp(deck(10), faces, true, 30)).toBe(false);
+    expect(casualWouldHelp(deck(9), faces, false, 50)).toBe(false);
+    expect(casualWouldHelp(deck(10, []), faces, false, 50)).toBe(false);
+    // A deck with a minimum of its own (a printed list's none, a contract's size) is not pointed to the setting, whatever heroes a seat plays.
+    expect(casualWouldHelp(deck(10), faces, false, 0)).toBe(false);
+    expect(casualWouldHelp(deck(10), faces, false, 100)).toBe(false);
+  });
+});
+
+describe("a contract's size", () => {
+  // Bond of Friendship (22147): exactly 50 cards. Its size is the deck's minimum with the setting on or off, and for a printed list.
+  const BOND = "22147";
+  it("wins over the casual minimum and the printed list", () => {
+    expect(deckMinimum({ heroes: own.heroes, cards: [...own.cards, { code: BOND, count: 1 }] }, true)).toBe(50);
+    expect(deckMinimum({ heroes: core.heroes, cards: [...core.cards, { code: BOND, count: 1 }] }, false)).toBe(50);
+    expect(seatMinimum({ heroes: own.heroes, cards: [...own.cards, { code: BOND, count: 1 }] }, true)).toEqual({});
   });
 });
 

@@ -12,8 +12,9 @@ import { editSavedDeck } from "../deck/draft";
 import { emptyDeckListFilter, useDeckListView } from "../deck/list";
 import { FoldHeader, FoldSection, useFolds } from "../kit/fold-section";
 import { DeckListBar } from "../deck/list-bar";
-import { CASUAL_HINT, CASUAL_HINT_ACTION, casualWouldHelp, deckMinimum, useCasualDecks } from "../deck/minimum";
-import { deckCountLine, deckNote, deckReadiness, deckShortLine, notAppliedCards } from "../deck/status";
+import { CasualHint } from "../deck/casual-hint";
+import { casualWouldHelp, deckMinimum, useCasualDecks } from "../deck/minimum";
+import { deckCountLine, deckNote, deckReadiness, deckShortLine, deckSizeLine, notAppliedCards } from "../deck/status";
 import type { SavedDeck } from "../deck/store";
 import { DeckCover, DeckRow, heroFace, type HeroFace } from "../art/hero-tile";
 import { HeroRow } from "./hero-row";
@@ -82,7 +83,9 @@ export function SeatPicker({
   const slot = index === 0 && needsRingBearer;
   const choosing = !pickedDeck || changing;
   const casual = useCasualDecks();
-  const short = pickedDeck ? deckShortLine(pickedDeck, faces, deckMinimum(pickedDeck, casual)) : null;
+  const pickedMinimum = pickedDeck ? deckMinimum(pickedDeck, casual) : null;
+  // The folded header says the short line only: a ready deck under 50 cards reads Ready there (seat-state.ts).
+  const short = pickedDeck && pickedMinimum != null ? deckShortLine(pickedDeck, faces, pickedMinimum) : null;
   // One word or a short "Seat 2": the folded header keeps the whole title and shrinks the deck name instead (FoldHeader's `lead`).
   const title = seatCount === 1 ? (saga ? "Fellowship" : "Heroes") : `Seat ${index + 1}`;
   // The seat folds to its header line; the body is hidden, not unmounted, so the list's `changing` state and scroll stay. The fold is
@@ -153,17 +156,7 @@ export function SeatPicker({
           // The list folds on its own, so a long one never keeps the player from what is under it: the seat itself stays open while it needs a deck.
           <FoldSection id={decksFoldId} title="Decks" folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit="deck">
             {pickedDeck ? <Label>Pick another deck for this seat.</Label> : null}
-            {/* A listed deck is not ready only for the 50 card minimum: the setting that makes it ready, one tap away. */}
-            {listed.some((deck) => casualWouldHelp({ ...deck, heroes: heroesOf(deck) }, faces, casual, saga)) ? (
-              <View className="items-start">
-                <Label testID={`briefing-casual-hint-${index}`} tone="muted">
-                  {CASUAL_HINT}
-                </Label>
-                <View className="-mx-3">
-                  <TextButton testID={`briefing-casual-settings-${index}`} label={CASUAL_HINT_ACTION} tone="accent" onPress={() => router.push({ pathname: "/settings/[category]", params: { category: "playing" } })} />
-                </View>
-              </View>
-            ) : null}
+
             <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={savedDecks.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} />
             <View
               className={wide ? "mt-3 flex-row flex-wrap" : "mt-3"}
@@ -174,13 +167,14 @@ export function SeatPicker({
                 const played = heroesOf(deck);
                 const fell = played.filter((code) => fallen.includes(code));
                 const ready = readyOf(deck);
+                const minimum = deckMinimum(deck, casual);
                 // A fallen hero does not keep the deck from being picked: the party then asks for a hero in its place.
                 const summary = {
                   testID: `deck-pick-${index}-${deck.id}`,
                   name: deck.name,
                   heroes: played.map(faceOf),
-                  detail: deckCountLine(deck, faces, deckMinimum(deck, casual)),
-                  short: deckShortLine(deck, faces, deckMinimum(deck, casual)),
+                  detail: deckCountLine(deck, faces, minimum),
+                  short: deckSizeLine(deck, faces, minimum),
                   status: fell.length > 0 && ready.ready ? { ready: false, text: fallenWords(fell.map(nameOf)) } : ready,
                   note: deckNote(deck, faces, inactive),
                   onPress: () => choose(deck.id),
@@ -201,6 +195,8 @@ export function SeatPicker({
                           router.push({ pathname: "/deck/[id]", params: { id: deck.id } });
                         }}
                       />
+                      {/* Not ready only for the 50 card minimum: the setting that makes this deck ready, under its row. */}
+                      {casualWouldHelp({ ...deck, heroes: played }, faces, casual, minimum, saga) ? <CasualHint testID={`deck-casual-hint-${index}-${deck.id}`} /> : null}
                     </View>
                   ) : null;
                 return view === "List" ? (
@@ -232,7 +228,7 @@ export function SeatPicker({
             {/* The name gets the row's width less Change (a long one never breaks inside a word). The hero tiles show the heroes, so the count
                 shows only when the deck is short; a screen reader hears the full count with the name. */}
             <View className="flex-row items-center justify-between gap-3">
-              <Text accessibilityLabel={`${pickedDeck.name}, ${deckCountLine(pickedDeck, faces, deckMinimum(pickedDeck, casual))}`} className="min-w-0 flex-1 font-display text-title text-bone">
+              <Text accessibilityLabel={`${pickedDeck.name}, ${deckCountLine(pickedDeck, faces, pickedMinimum ?? undefined)}`} className="min-w-0 flex-1 font-display text-title text-bone">
                 {pickedDeck.name}
               </Text>
               <TextButton label="Change" testID={`deck-change-${index}`} tone="accent" accessibilityLabel={`Change the deck of ${title.toLowerCase()}, now ${pickedDeck.name}`} onPress={() => setChanging(true)} />

@@ -9,7 +9,8 @@ import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
 import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
 import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, moveRefusedCodes, refusedCodes, refusedKey, sideRows, TYPE_NOUN, type EditorCard, type EditorRow, type Jump } from "../../deck/grid";
 import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft, type DraftCard, type DraftPile, type TitleLookup } from "../../deck/draft";
-import { CASUAL_HINT, casualWouldHelp, deckMinimum, useCasualDecks } from "../../deck/minimum";
+import { CasualLink } from "../../deck/casual-hint";
+import { casualWouldHelp, deckMinimum, useCasualDecks } from "../../deck/minimum";
 import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat, type DeckFace } from "../../deck/status";
 import { deckFaces, isStarterDeck, listDecks, notAppliedIn, readDeck, writeDeck } from "../../deck/store";
 import { notAppliedWords } from "../../../play/cards/not-applied";
@@ -150,6 +151,7 @@ export default function DeckEditor() {
   const casual = useCasualDecks();
   const minimum = deckMinimum(draft, casual);
   const readiness = deckReadiness(draft, faces, true, minimum);
+  const casualHelps = casualWouldHelp(draft, faces, casual, minimum);
   // The cards whose printed text the app does not apply: a line under the readiness, and the loss on each row.
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
   const notApplied = notAppliedLine(draft, inactive);
@@ -268,8 +270,7 @@ export default function DeckEditor() {
       starterNote={isStarterDeck(draft.id) ? STARTER_NOTE : null}
       notOwnedNote={notOwnedWords}
       onEditCollection={() => router.push("/collection")}
-      casualNote={casualWouldHelp(draft, faces, casual) ? CASUAL_HINT : null}
-      onOpenSettings={() => router.push({ pathname: "/settings/[category]", params: { category: "playing" } })}
+      casualHint={casualHelps}
       onShare={() => void sendDeck("share")}
       onCopy={() => void sendDeck("copy")}
       jumps={expanded ? [] : jumps}
@@ -343,7 +344,15 @@ export default function DeckEditor() {
     />
   );
   // What the deck still lacks, in danger, beside Save: said once, at the foot of the deck on every size; a ready deck says nothing.
-  const status = <Readiness testID="deck-error" status={readiness} lines={2} />;
+  // Where Casual deck size alone would make the deck ready, the way to it sits beside the rule (casual-hint.tsx): the header's line is scrolled away here.
+  const status = casualHelps ? (
+    <View className="flex-row flex-wrap items-center gap-x-1">
+      <Readiness testID="deck-error" status={readiness} lines={2} />
+      <CasualLink testID="deck-casual-link" />
+    </View>
+  ) : (
+    <Readiness testID="deck-error" status={readiness} lines={2} />
+  );
   // The bar: Add cards (opens the pool) on a phone and in portrait, whether the deck is ready, and Save deck, the one primary.
   const actionBar = (align: "auto" | "fill") => (
     <ActionBar align={align}>

@@ -28,6 +28,11 @@ import type { ModeCard } from "./xp.ts";
 // the setting says later.
 export type BriefingSeat = { deckId: string | null; heroes: readonly string[]; deck: readonly string[]; side?: readonly string[] | undefined; minimum?: number | undefined };
 
+/** A briefing seat as a loadout stores it (save.ts, StoredLoadout): copies of its lists, the side deck always, the minimum only when the seat has one. */
+export function storedSeat(seat: BriefingSeat): { deckId: string | null; heroes: string[]; deck: string[]; side: string[]; minimum?: number } {
+  return { deckId: seat.deckId, heroes: [...seat.heroes], deck: [...seat.deck], side: [...(seat.side ?? [])], ...(seat.minimum != null ? { minimum: seat.minimum } : {}) };
+}
+
 export type BriefingInput = {
   world: World;
   log: CampaignLog;

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { DeckSaveCard } from "../../catalog/deck-save";
-import { deckNote, fanMadeLine, copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
+import { deckNote, fanMadeLine, copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSizeLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
 
 function fact(name: string, typeCode: string, deckLimit: number | null = 3): DeckSaveCard {
   return { name, typeCode, sphereCode: "lore", deckLimit, deckLegal: true, traits: null };
@@ -89,12 +89,16 @@ describe("deck lines", () => {
     expect(deckShortLine({ cards: [{ code: "a0", count: 48 }] }, facts)).toBe("48 of 50 cards");
     expect(deckShortLine({ cards: allies }, facts)).toBeNull();
     // Under 50 and not short of its own minimum: the count with why the deck is ready.
-    expect(deckShortLine({ cards: [{ code: "a0", count: 42 }] }, facts, 30)).toBe("42 cards · Casual size");
-    expect(deckShortLine({ cards: [{ code: "a0", count: 29 }] }, facts, 30)).toBe("29 of 30 cards");
-    expect(deckShortLine({ cards: [{ code: "a0", count: 47 }] }, facts, 0)).toBe("47 cards · As printed");
-    expect(deckShortLine({ cards: allies }, facts, 30)).toBeNull();
+    expect(deckSizeLine({ cards: [{ code: "a0", count: 42 }] }, facts, 30)).toBe("42 cards · Casual size");
+    expect(deckShortLine({ cards: [{ code: "a0", count: 42 }] }, facts, 30)).toBeNull();
+    expect(deckSizeLine({ cards: [{ code: "a0", count: 29 }] }, facts, 30)).toBe("29 of 30 cards");
+    expect(deckSizeLine({ cards: [{ code: "a0", count: 47 }] }, facts, 0)).toBe("47 cards · As printed");
+    expect(deckSizeLine({ cards: allies }, facts, 30)).toBeNull();
+    // A contract's size is the deck's minimum (minimum.ts): 45 of an exact 50 is short, never a casual deck.
+    expect(deckSizeLine({ cards: [{ code: "a0", count: 45 }] }, facts, 50)).toBe("45 of 50 cards");
     expect(deckCountLine({ heroes: ["h1"], cards: [{ code: "a0", count: 3 }] }, facts, 30)).toBe("1 hero · 3 of 30 cards");
-    expect(deckCountLine({ heroes: ["h1"], cards: [{ code: "a0", count: 47 }] }, facts, 0)).toBe("1 hero · 47 cards");
+    expect(deckCountLine({ heroes: ["h1"], cards: [{ code: "a0", count: 47 }] }, facts, 0)).toBe("1 hero · 47 cards, As printed");
+    expect(deckCountLine({ heroes: ["h1"], cards: [{ code: "a0", count: 42 }] }, facts, 30)).toBe("1 hero · 42 cards, Casual size");
   });
 
   // Bond of Friendship (22147) is a contract: it is no deck card, so 49 cards and the contract are 49 of 50, not 50 (#349).

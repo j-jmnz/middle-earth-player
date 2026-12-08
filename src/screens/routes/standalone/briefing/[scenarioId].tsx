@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 
 import { dealtCodes } from "../../../groups/scenario-sets";
-import { scenarioFacts, type BriefingSeat } from "../../../../campaign/briefing";
+import { scenarioFacts, storedSeat, type BriefingSeat } from "../../../../campaign/briefing";
 import { dealStandalone, standaloneBriefing, type StandaloneInput, type StandaloneLoadout } from "../../../../campaign/standalone";
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { loadWorld } from "../../../../campaign/world";
@@ -100,7 +100,7 @@ export default function StandaloneBriefing() {
     const loadout: StandaloneLoadout = {
       scenarioId: scenario.id,
       difficulty,
-      seats: seats.map((seat) => ({ deckId: seat.deckId, heroes: [...seat.heroes], deck: [...seat.deck], side: [...(seat.side ?? [])], ...(seat.minimum != null ? { minimum: seat.minimum } : {}) })),
+      seats: seats.map(storedSeat),
       ringBearer,
     };
     try {
