@@ -16,6 +16,7 @@ import { keepSame } from "../../data/keep-same";
 import { FoldHeader, useFolds } from "../../kit/fold-section";
 import { foldAllOffer } from "../../kit/fold-state";
 import { heroFace } from "../../art/hero-tile";
+import { FanMadePictures } from "../../campaign/fan-made-pictures";
 import { CatalogTile, LockedTiles, OtherRuns, PrimaryPlate, RunHero, RunRow } from "../../campaign/hub-parts";
 import { boxFoldId, hubItems, searchHub, type HubEntry, type HubItem } from "../../campaign/hub-items";
 import { HubListPage } from "../../campaign/hub-page";
@@ -174,6 +175,7 @@ export default function Scenarios() {
         return (
           <View style={section}>
             <PublisherPanel publisher={item.publisher} testID={item.id} />
+            <FanMadePictures publisher={item.publisher} />
           </View>
         );
       case "empty":

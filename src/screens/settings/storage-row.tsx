@@ -39,7 +39,6 @@ export function StorageRow({
   why,
   reason,
   covers,
-  hideRemove = false,
   onOpenCollection,
   asking,
   onStart,
@@ -66,8 +65,6 @@ export function StorageRow({
   reason?: string | null;
   // The sets or campaigns the row covers, said under its name where the name is the publisher's.
   covers?: string;
-  // The page has one Remove for the whole group, so the row has none.
-  hideRemove?: boolean;
   // The row has no Download for want of a set that is on: its button opens the Collection on the Fan-made side.
   onOpenCollection?: () => void;
   // What the open Remove question says it frees, or null while the row is not asking.
@@ -86,7 +83,7 @@ export function StorageRow({
   const size = sizeLine(row, state, why);
   const sizes = [size, note ?? ""].filter(Boolean).join(" · ");
   // Something of the row is on the device, or its group is kept: Remove takes both away.
-  const removable = !hideRemove && (row.held > 0 || keep !== "none");
+  const removable = row.held > 0 || keep !== "none";
   const press = action?.does === "stop" ? onStop : action?.does === "resume" ? onResume : onStart;
   return (
     <View testID={`pictures-row-${row.id}`} className="min-h-touch" style={{ paddingVertical: 6 * s, gap: 4 * s }}>

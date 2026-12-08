@@ -60,13 +60,11 @@ describe("the fan-made session", () => {
     expect(files.fetches).toEqual([]);
   });
 
-  it("downloads only on a start, and only for a publisher with a set on in the Collection", async () => {
+  it("downloads only on a start, with no set on in the Collection too", async () => {
     const files = backend();
     const loaded = await load({ rows: [ROW], backend: files });
     loaded.startFanMade();
-    await loaded.fanMadeQueue?.start("alep");
     expect(files.fetches).toEqual([]);
-    loaded.collectionStore.setState({ publishersOn: new Set(["alep"]) });
     await loaded.fanMadeQueue?.start("alep");
     expect(files.fetches).toEqual([ROW.sha256]);
     expect(loaded.cachedImage("123")?.uri).toBe(`file:///${ROW.sha256}`);
@@ -78,14 +76,12 @@ describe("the fan-made session", () => {
     const files = backend();
     const loaded = await load({ rows: [ROW], backend: files });
     loaded.startFanMade();
-    loaded.collectionStore.setState({ publishersOn: new Set(["alep"]) });
     await loaded.fanMadeQueue?.start("alep");
     expect(said).toEqual(["Fan-made pictures downloaded. They are ready offline."]);
     said.length = 0;
     const failing = { ...backend(), fetch: () => Promise.resolve("offline" as const) };
     const second = await load({ rows: [ROW], backend: failing });
     second.startFanMade();
-    second.collectionStore.setState({ publishersOn: new Set(["alep"]) });
     await second.fanMadeQueue?.start("alep");
     expect(said).toEqual(["No connection to the site. Try again when you are online."]);
   });
