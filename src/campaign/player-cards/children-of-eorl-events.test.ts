@@ -1,4 +1,4 @@
-// Rules: rr.action, rr.response, rr.search, rr.then, rr.put-into-play, rr.attachment-cards, rr.setup (data/rules/entries.json).
+// Rules: rr.action, rr.response, rr.search, rr.then, rr.play-and-put-into-play, rr.attachment-cards, rr.setup (data/rules/entries.json).
 // The Children of Eorl events and contract (A Long-extended Party, fan-made: docs/brief.md, Fan-made content), written from their printed lines
 // (data/printed/player-cards.json, read against the publisher's pictures): Open the Gates 300006:A:1, Wealth of Adventure 300007:A:1, Feast of
 // Plenty 300008:A:1 and A:2, It Should Be Spared 300011:A:1, Spring the Trap 300012:A:1, Live Bait 300018:A:1 and A:2, Worthy of Remembrance
@@ -17,7 +17,7 @@ import { starterBase, refusal } from "../../../test/scenarios/a-shadow-of-the-pa
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { canPlay, choices, combat, fillers, passAll, passWhile, play, playerTableFor, playRefusal, triggers } from "../../../test/harness/player-table.ts";
+import { canPlay, choices, combat, endRound, fillers, passAll, passWhile, play, playerTableFor, playRefusal, triggers } from "../../../test/harness/player-table.ts";
 
 const INGOLD = "300001";
 const CELADOR = "300002";
@@ -173,6 +173,17 @@ describe("Live Bait (300018:A:1, A:2)", () => {
     run = pick(pick(run, tab, frail), tab, followed);
     expect(textBlank(run.state, frail, tab.ctx.cards)).toBe(true);
     expect(run.state.cards[followed]?.host).toBe(frail);
+  });
+
+  // "Until the end of the round": the Frail's text box is back once the round ends; Followed stays attached.
+  it("300018:A:2 Live Bait: the text box is blank until the end of the round", () => {
+    const tab = bait(EFFECTS);
+    const [frail, followed] = [idsOf(tab, FRAIL), idsOf(tab, FOLLOWED)];
+    const run = pick(pick(play(begin(tab.state), tab, idsOf(tab, BAIT)), tab, frail), tab, followed);
+    const ended = passAll(endRound(passAll(run, tab.ctx, { responses: true }).state, tab), tab.ctx, { responses: true });
+    expect(ended.state.phase).not.toBe("End of round");
+    expect(textBlank(ended.state, frail, tab.ctx.cards)).toBe(false);
+    expect(ended.state.cards[followed]?.host).toBe(frail);
   });
 });
 

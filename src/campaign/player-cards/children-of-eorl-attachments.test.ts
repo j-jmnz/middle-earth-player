@@ -12,7 +12,7 @@ import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starte
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { combat, hosts, play, playerTableFor, stat, triggers } from "../../../test/harness/player-table.ts";
+import { combat, endRound, hosts, play, playerTableFor, stat, triggers } from "../../../test/harness/player-table.ts";
 
 const STEED = "300016";
 // Thengel (Spirit, Rohan) and Herubrand (Tactics, Rohan) are Rohan heroes; Ingold (Gondor) is not. Deeping Bowman is a Rohan ally.
@@ -77,6 +77,15 @@ describe("Light-footed Steed (300016:A:2)", () => {
     expect(run.state.cards[idsOf(tab, STEED)]?.exhausted).toBe(true);
     expect(run.state.cards[herubrand]?.exhausted).toBe(false);
     expect(stat(run.state, tab, herubrand, "attack")).toBe(2 + 1);
+  });
+
+  // "until the end of the round": the +1 Attack is gone once the round ends.
+  it("300016:A:2 Light-footed Steed: the +1 Attack ends at the end of the round", () => {
+    const { tab, run: begun } = steed(EFFECTS);
+    const herubrand = idsOf(tab, HERUBRAND);
+    const run = trigger(tab, discard(tab, begun, THEODWYN));
+    expect(stat(run.state, tab, herubrand, "attack")).toBe(2 + 1);
+    expect(stat(endRound(run.state, tab).state, tab, herubrand, "attack")).toBe(2);
   });
 
   // The Scout is not unique: Herubrand readies with no bonus.

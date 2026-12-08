@@ -1,4 +1,4 @@
-// Rules: rr.response, rr.action, rr.then, rr.victory-display, rr.cancel, rr.questing (data/rules/entries.json).
+// Rules: rr.response, rr.action, rr.then, rr.discard-pile-and-victory-display, rr.cancel, rr.quest-phase (data/rules/entries.json).
 // The Children of Eorl allies not in children-of-eorl.test.ts (A Long-extended Party, fan-made: docs/brief.md, Fan-made content), written from their
 // printed lines (data/printed/player-cards.json, read against the publisher's pictures): Morwen Steelsheen 300010:A:1 and A:2, Squire of the Mark
 // 300013:A:1, Rammas Lookout 300014:A:2, Théodwyn 300015:A:1, Rammas Sentry 300017:A:2.
@@ -13,7 +13,7 @@ import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starte
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { atDefense, choices, fillers, passAll, play, playerTableFor, printed, questing, stat, triggers } from "../../../test/harness/player-table.ts";
+import { atDefense, choices, combat, fillers, passAll, play, playerTableFor, printed, questing, stat, triggers } from "../../../test/harness/player-table.ts";
 
 const INGOLD = "300001";
 const CELADOR = "300002";
@@ -214,6 +214,27 @@ describe("Rammas Sentry (300017:A:2)", () => {
     expect(triggers(run.state, tab)).toContain("300017:response:1");
     run = passAll(trigger(run, tab, idsOf(tab, SENTRY), "300017:response:1"), tab.ctx, { responses: true });
     expect(run.state.cards[idsOf(tab, INGOLD)]?.damage).toBe(0);
+  });
+
+  // "(Limit once per phase.)": a second Lurker attacks Ingold in the same combat phase; the second damage is not answered.
+  it("300017:A:2 Rammas Sentry: the second damage this phase is not answered (once per phase)", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: INGOLD, seat: 0 }, { code: HERUBRAND, seat: 0 }], allies: [{ code: SENTRY, seat: 0 }], engaged: [{ code: LURKER, seat: 0 }, { code: LURKER, seat: 0 }] });
+    // The player chooses which Lurker attacks next; each attacks in turn.
+    const toDefense = (from: Run): Run => {
+      let next = from;
+      for (let guard = 0; guard < 6 && next.state.window?.kind !== "defense"; guard += 1) {
+        const window = next.state.window;
+        next = window?.kind === "chooseEnemy" ? send(next, { type: "ChooseEnemy", enemyId: window.options[0] ?? "" }, tab.ctx) : passAll(next, tab.ctx, { responses: true });
+      }
+      expect(next.state.window?.kind).toBe("defense");
+      return next;
+    };
+    let run = send(toDefense(combat(tab.state, tab)), { type: "Undefended", heroId: idsOf(tab, INGOLD) }, tab.ctx);
+    run = passAll(trigger(run, tab, idsOf(tab, SENTRY), "300017:response:1"), tab.ctx, { responses: true });
+    expect(run.state.cards[idsOf(tab, INGOLD)]?.damage).toBe(0);
+    run = send(toDefense(run), { type: "Undefended", heroId: idsOf(tab, INGOLD) }, tab.ctx);
+    expect(run.state.cards[idsOf(tab, INGOLD)]?.damage).toBe(1);
+    expect(triggers(run.state, tab)).not.toContain("300017:response:1");
   });
 
   // Herubrand's pool is empty: the Sentry has no Response.

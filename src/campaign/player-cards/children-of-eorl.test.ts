@@ -8,12 +8,13 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Effect } from "../../catalog/boundary.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
+import { heldAmount } from "../../rules/core/state.ts";
 import { stagingThreat } from "../../rules/quest/quest.ts";
 import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { atDefense, choices, combat, fillers, passAll, play, playerTableFor, stat, triggers } from "../../../test/harness/player-table.ts";
+import { atDefense, choices, combat, enter, fillers, passAll, play, playerTableFor, stat, triggers } from "../../../test/harness/player-table.ts";
 
 const INGOLD = "300001";
 const CELADOR = "300002";
@@ -181,7 +182,7 @@ describe("Thengel (300003:A:1)", () => {
   });
 
   // "(Limit once per round.)": the second Bowman discarded this round is not answered.
-  it("300003:A:1 Thengel: once per round", () => {
+  it("300003:A:1 Thengel: the second ally discarded this round is not answered (once per round)", () => {
     const tab = thengel(EFFECTS, [ARCHER, GLEOWINE, CARD]);
     let run = trigger(discardBowman(tab, begin(tab.state), 0), tab, idsOf(tab, THENGEL), "300003:response:1");
     if (run.state.window?.kind === "choose") run = send(run, { type: "Choose", optionId: idsOf(tab, ARCHER) }, tab.ctx);
@@ -264,6 +265,15 @@ describe("Deeping Bowman (300005:A:2)", () => {
     run = send(run, { type: "DeclareAttackers", enemyId: frail, attackerIds: [idsOf(tab, HERUBRAND)] }, tab.ctx);
     run = passAll(run, tab.ctx, { responses: true });
     expect(run.state.cards[frail]?.zone).toBe("encounterDiscard");
+  });
+
+  // "Until the end of the phase": the Frail's Defense counts again once the combat phase ends.
+  it("300005:A:2 Deeping Bowman: the Defense counts again at the end of the phase", () => {
+    const tab = bowman(EFFECTS);
+    const frail = idsOf(tab, FRAIL);
+    const run = trigger(combat(tab.state, tab), tab, idsOf(tab, BOWMAN), "300005:action:1");
+    expect(heldAmount(run.state, frail, "defenseUncounted")).toBe(1);
+    expect(heldAmount(enter(run.state, tab, "refresh").state, frail, "defenseUncounted")).toBe(0);
   });
 });
 
