@@ -6,7 +6,8 @@ import { View } from "react-native";
 import { BodyText, HubHeader, IconButton, PillButton, Screen, TextButton } from "../../kit/chrome";
 import { SectionHeading } from "../../../ui/section-heading";
 import { editSavedDeck, startNewDeck } from "../../deck/draft";
-import { copyDeckName, deckCountLine, deckNote, deckReadiness, deckShortLine, newDeckName } from "../../deck/status";
+import { deckMinimum, useCasualDecks } from "../../deck/minimum";
+import { copyDeckName, deckCountLine, deckNote, deckReadiness, deckSizeLine, newDeckName } from "../../deck/status";
 import { deckExportText, exportFaces } from "../../deck/export-text";
 import { copyDeckText, sayOutcome } from "../../deck/send-text";
 import { deckFaces, deleteDeck, duplicateDeck, isStarterDeck, listDecks, notAppliedIn, resetStarterDeck, setDeckFavourite, writeDeckOrder, type SavedDeck } from "../../deck/store";
@@ -159,7 +160,8 @@ export default function Decks() {
   );
 
   const faces = useMemo(() => deckFaces(catalog, saved.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)])), [catalog, saved]);
-  const readiness = useMemo(() => new Map(saved.map((deck) => [deck.id, deckReadiness(deck, faces)])), [saved, faces]);
+  const casual = useCasualDecks();
+  const readiness = useMemo(() => new Map(saved.map((deck) => [deck.id, deckReadiness(deck, faces, true, deckMinimum(deck, casual))])), [saved, faces, casual]);
   // The cards whose text the app does not apply: each deck says how many it holds (docs/brief.md, Three layers).
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
   const spheres = useMemo(() => deckListSpheres(saved, faces), [saved, faces]);
@@ -309,12 +311,13 @@ export default function Decks() {
     }
     const { deck, starter } = item;
     const place = ids.indexOf(deck.id);
+    const minimum = deckMinimum(deck, casual);
     const summary = {
       testID: `deck-${deck.id}`,
       name: deck.name,
       heroes: facesFor(deck),
-      detail: deckCountLine(deck, faces),
-      short: deckShortLine(deck, faces),
+      detail: deckCountLine(deck, faces, minimum),
+      short: deckSizeLine(deck, faces, minimum),
       status: readiness.get(deck.id) ?? { ready: false, text: "" },
       note: deckNote(deck, faces, inactive),
       onPress: () => openDeck(deck),

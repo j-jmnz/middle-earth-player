@@ -250,6 +250,11 @@ describe("a standalone game", () => {
     const game = record(dealt(), { type: "Keep" });
     const stored = JSON.parse(JSON.stringify(game)) as Record<string, unknown>;
     expect(parseStandaloneLoadout(stored.loadout)).toEqual(game.loadout);
+    // A seat's minimum (a casual deck, a printed list) is read back, and the start it rebuilds takes the short deck.
+    const short = loadoutOf({ seats: [{ deckId: "deck", heroes: [SAM, MERRY, PIPPIN], deck: deck.slice(1), minimum: 30 }] });
+    expect(parseStandaloneLoadout(JSON.parse(JSON.stringify(short)))).toEqual(short);
+    expect(() => standaloneStart(worldOf(PAST), 1, short, SEED)).not.toThrow();
+    expect(() => standaloneStart(worldOf(PAST), 1, loadoutOf({ seats: [{ deckId: "deck", heroes: [SAM, MERRY, PIPPIN], deck: deck.slice(1) }] }), SEED)).toThrow();
     expect(parseStandaloneActive(stored.active)).toEqual(game.active);
     expect(parseStandaloneResult({ outcome: "won", score: { rounds: 3, victoryPoints: 2, score: 60 } })).toEqual({ outcome: "won", score: { rounds: 3, victoryPoints: 2, score: 60 } });
     expect(parseStandaloneLoadout({ scenarioId: PAST })).toBeNull();

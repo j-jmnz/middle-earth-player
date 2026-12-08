@@ -23,6 +23,11 @@ export type DeckSaveRefusal = {
   rule: string;
 };
 
+/** The Rules Reference's deck minimum (rr.deckbuilding). */
+export const DECK_MINIMUM = 50;
+/** The minimum while the Casual deck size setting is on: the deck size of the 2011 core set's single-sphere decks (docs/brief.md, Deckbuilding). */
+export const CASUAL_DECK_MINIMUM = 30;
+
 export type DeckRestriction =
   | { cardCode: string; kind: "trait"; trait: string }
   | { cardCode: string; kind: "sphere"; sphere: string }
@@ -81,13 +86,15 @@ function combinedCounts(cards: readonly DeckSaveEntry[]): DeckSaveEntry[] {
 //
 // A contract in the deck is no deck card: it does not count toward the minimum, and the deckbuilding rules on its side A (`rules`,
 // deck-rules.ts) change the deck: no allies, one copy by title, one starting hero, exactly 50 cards with 10 of each sphere, at least
-// 100 cards.
+// 100 cards. `minimum` is the least number of cards where no contract sets a size: 50, less for a casual deck or a printed list
+// (docs/brief.md, Deckbuilding).
 export function deckSaveRefusal(
   heroCodes: readonly string[],
   cardEntries: readonly DeckSaveEntry[],
   facts: ReadonlyMap<string, DeckSaveCard>,
   restrictions: readonly DeckRestriction[] = [],
   rules: readonly DeckRule[] = [],
+  minimum: number = DECK_MINIMUM,
 ): DeckSaveRefusal | null {
   const isContract = (code: string) => facts.get(code)?.typeCode === "contract";
   const contracts = cardEntries.filter((card) => isContract(card.code));
@@ -175,8 +182,8 @@ export function deckSaveRefusal(
   for (const card of combined) total += card.count;
   const sizeRule = rules.find((rule): rule is Extract<DeckRule, { kind: "size" }> => rule.kind === "size");
   if (sizeRule?.exactly != null && total !== sizeRule.exactly) return { cardCode: null, cardName: null, rule: total < sizeRule.exactly ? `At least ${sizeRule.exactly} cards.` : `Exactly ${sizeRule.exactly} cards.` };
-  const minimum = sizeRule?.min ?? 50;
-  if (total < minimum) return { cardCode: null, cardName: null, rule: `At least ${minimum} cards.` };
+  const least = sizeRule?.min ?? minimum;
+  if (total < least) return { cardCode: null, cardName: null, rule: `At least ${least} cards.` };
   const perSphere = rules.find((rule): rule is Extract<DeckRule, { kind: "perSphere" }> => rule.kind === "perSphere");
   if (perSphere) {
     for (const sphere of ["leadership", "lore", "spirit", "tactics"] as const) {

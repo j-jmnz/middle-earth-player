@@ -4,12 +4,13 @@
 // minimum of 50 cards" (hrd.encounter-keyword): the setup sets it aside (src/campaign/briefing.ts, loadoutOf).
 import type { Effect } from "./boundary.ts";
 import { deckRulesOf } from "./deck-rules.ts";
-import { deckSaveRefusal, type DeckSaveCard, type DeckSaveEntry, type DeckSaveRefusal } from "./deck-save.ts";
+import { DECK_MINIMUM, deckSaveRefusal, type DeckSaveCard, type DeckSaveEntry, type DeckSaveRefusal } from "./deck-save.ts";
 import { lootRefusal, lootRuleOf } from "./loot.ts";
 
 /**
  * The first rule the deck breaks, or null when it is ready to play. `side` is the side deck; a loadout stored before side decks has
- * none (undefined), and its loot deck is not asked for, so a game dealt then still opens.
+ * none (undefined), and its loot deck is not asked for, so a game dealt then still opens. `minimum` is the deck's least number of cards
+ * where its contract sets none (deck-save.ts).
  */
 export function deckReadyRefusal(
   heroes: readonly string[],
@@ -17,11 +18,12 @@ export function deckReadyRefusal(
   facts: ReadonlyMap<string, DeckSaveCard>,
   effects: readonly Effect[],
   side: readonly DeckSaveEntry[] | undefined,
+  minimum: number = DECK_MINIMUM,
 ): DeckSaveRefusal | null {
   const codes = cards.map((card) => card.code);
   const encounter = encounterKeywordCodes(effects);
   const counted = cards.filter((card) => !encounter.has(card.code));
-  const refusal = deckSaveRefusal(heroes, counted, facts, [], deckRulesOf(effects, codes));
+  const refusal = deckSaveRefusal(heroes, counted, facts, [], deckRulesOf(effects, codes), minimum);
   if (refusal || side === undefined) return refusal;
   const loot = lootRuleOf(effects, codes);
   return loot ? lootRefusal(loot, side, facts) : null;

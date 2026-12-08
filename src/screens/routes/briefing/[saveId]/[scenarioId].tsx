@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { View } from "react-native";
 
 import { dealtCodes } from "../../../groups/scenario-sets";
-import { briefing, scenarioFacts, type BriefingInput, type BriefingSeat } from "../../../../campaign/briefing";
+import { briefing, scenarioFacts, storedSeat, type BriefingInput, type BriefingSeat } from "../../../../campaign/briefing";
 import { swappedHeroes, withoutSwap } from "../../../../campaign/heroes/hero-swaps";
 import { deal } from "../../../../campaign/session";
 import { isNightmarePlayable, isPlayable } from "../../../../campaign/playable";
@@ -23,6 +23,7 @@ import { needWords } from "../../../briefing/words";
 import { NeedChoices } from "../../../briefing/need-choices";
 import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ModePicker, ScenarioBanner, useBriefingDecks } from "../../../briefing/parts";
 import { SeatPicker } from "../../../briefing/seat-picker";
+import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { heroFace } from "../../../art/hero-tile";
 import { routeCode } from "../../../nav/route-code";
 import { useSave } from "../../../data/use-save";
@@ -87,14 +88,15 @@ export default function Briefing() {
   const { savedDecks, candidates } = briefingDecks;
 
   const seatCount = save?.seatCount ?? 1;
+  const casual = useCasualDecks();
   const seats: BriefingSeat[] = useMemo(
     () =>
       Array.from({ length: seatCount }, (_, index) => {
         const deck = savedDecks.find((item) => item.id === picked[index]);
         // The side deck goes with every new deal, empty or not (BriefingSeat).
-        return { deckId: deck?.id ?? null, heroes: swappedHeroes(deck?.heroes ?? [], swaps, index), deck: expand(deck?.cards), side: expand(deck?.side) };
+        return { deckId: deck?.id ?? null, heroes: swappedHeroes(deck?.heroes ?? [], swaps, index), deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual) };
       }),
-    [seatCount, savedDecks, picked, swaps],
+    [seatCount, savedDecks, picked, swaps, casual],
   );
 
   // The world is built from the scenario and these codes (the log's cards, the Ring-bearers, every saved deck's heroes, the picked decks'
@@ -175,7 +177,7 @@ export default function Briefing() {
     const stored = {
       scenarioId: scenario?.id ?? "",
       difficulty,
-      seats: seats.map((seat) => ({ deckId: seat.deckId, heroes: [...seat.heroes], deck: [...seat.deck], side: [...(seat.side ?? [])] })),
+      seats: seats.map(storedSeat),
       ringBearer,
       choices: [...choices],
       acceptPenalty: accepted,
