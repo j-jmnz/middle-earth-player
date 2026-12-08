@@ -17,6 +17,7 @@ import { costIncrease, distinctHeroesReason, SINGLE_HERO_REASON } from "../../..
 import { distinctRule } from "../../../rules/families/costs/pay.ts";
 import { optionalEnemies } from "../../../rules/quest/quest.ts";
 import { cluesOn } from "../../../rules/families/eorl/clues.ts";
+import { titleHeld } from "../../../rules/families/wizards-quest/held.ts";
 
 // What a spec row cannot hold: the false case of a condition, a tie asked of the first player, a limit, a flow over several windows, a card outside the scenario. Each test starts its title with the line id it covers (`lineSpec` runs it on the records and again
 // without those of the line, and fails a test that holds both ways; `lineDefault` is for what the engine does with no record at all). The stand-in heroes dh1 and dh2 belong to the first seat, dh3 to the second; `place` is a plain location.
@@ -175,6 +176,32 @@ describe("the travel and quest rules of the locations", () => {
     const steps: EngineStep[] = [];
     const gone = settle(destroyCard(quiet(held), idOf(held, "301029"), made.ctx.cards, steps), made.ctx, steps);
     expect(cardOf(gone, "300009")).toMatchObject({ zone: "play", exhausted: false, damage: 0, controller: 0 });
+  });
+});
+
+describe("301029:A:1 the held ally and the copies of its title (ltp.unique-cards, rr.unique-cards)", () => {
+  const heldBy = (extra: readonly Instruction[]) => {
+    const made = table({ staging: ["301029"], play: ["300009"], hand: ["300009"] }, EFFECTS, ["300009"]);
+    const state = inFrame(made, [{ verb: "ActAs", who: "firstPlayer" }, { verb: "Pick", pick: { type: "ally", control: "you" } }, ...extra], idOf(made.state, "301029"));
+    const copy = Object.keys(state.cards).find((id) => state.cards[id]?.code === "300009" && state.cards[id]?.zone === "hand") ?? "";
+    return { made, state, copy };
+  };
+
+  it("301029:A:1 a copy of the held ally's title can be played, the held ally being out of play", () => {
+    const { made, state, copy } = heldBy([{ verb: "HoldPickedUnder", returnsReady: true, copiesAllowed: true }]);
+    expect(Object.values(state.cards).filter((card) => card.zone === "under")).toHaveLength(1);
+    expect(titleHeld(state, copy, made.ctx, false)).toBe(false);
+    expect(titleHeld(state, copy, made.ctx, true)).toBe(false);
+  });
+
+  it("an ally held by a record that does not allow copies still bars a copy of its title (51013:A:1)", () => {
+    const { made, state, copy } = heldBy([{ verb: "HoldPickedUnder", returnsReady: true }]);
+    expect(titleHeld(state, copy, made.ctx, false)).toBe(true);
+  });
+
+  it("301029:A:1 the record of Misty Street allows copies", () => {
+    const record = EFFECTS.find((effect) => effect.id === "301029:whenRevealed:1");
+    expect(record?.instructions).toContainEqual({ verb: "HoldPickedUnder", returnsReady: true, copiesAllowed: true });
   });
 });
 

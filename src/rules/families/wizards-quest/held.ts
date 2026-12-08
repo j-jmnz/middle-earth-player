@@ -19,14 +19,14 @@ export function holdPickedUnder(state: ScenarioState, instruction: Extract<Instr
   if (!card || !host || id === host.id || card.zone === "under") return state;
   const owner = card.owner ?? card.controller ?? focus.seat;
   const bare = inPlay(card.zone) ? releaseAttachments(state, id, ctx.cards, steps) : state;
-  return updateCard(moveCard({ ...bare, heldCards: true }, id, { zone: "under", locationId: host.id }), id, { face: instruction.returnsReady === true ? "down" : "up", owner, controller: null, heldTitle: true, heldPutting: instruction.barsPutting === true ? true : undefined, heldExhausted: instruction.returnsExhausted === true ? true : instruction.returnsReady === true ? false : undefined, committed: false, damage: 0, resources: 0, progress: 0 });
+  return updateCard(moveCard({ ...bare, heldCards: true }, id, { zone: "under", locationId: host.id }), id, { face: instruction.returnsReady === true ? "down" : "up", owner, controller: null, heldTitle: true, heldCopiesOk: instruction.copiesAllowed === true ? true : undefined, heldPutting: instruction.barsPutting === true ? true : undefined, heldExhausted: instruction.returnsExhausted === true ? true : instruction.returnsReady === true ? false : undefined, committed: false, damage: 0, resources: 0, progress: 0 });
 }
 
 /** Whether a card shares its title with one that lies held under an encounter card: it cannot be played ("copies of that card cannot be played", 51013:A:1; an effect may still put it into play). */
 export function titleHeld(state: ScenarioState, cardId: string, ctx: ReduceContext, putting = false): boolean {
   const instance = state.cards[cardId];
   // A card put into play is barred only by the cards that say so (`heldPutting`, 51205:B:1).
-  const held = instance ? Object.values(state.cards).filter((card) => card.heldTitle === true && card.zone === "under" && (!putting || card.heldPutting === true)) : [];
+  const held = instance ? Object.values(state.cards).filter((card) => card.heldTitle === true && card.heldCopiesOk !== true && card.zone === "under" && (!putting || card.heldPutting === true)) : [];
   if (!instance || held.length === 0) return false;
   const name = printedOf(ctx.cards, instance.code).name;
   return held.some((card) => printedOf(ctx.cards, card.code).name === name);
@@ -47,7 +47,7 @@ export function releaseHeld(state: ScenarioState): ScenarioState {
     if (seat == null) continue;
     const gone = state.seats[seat]?.eliminated === true;
     const back = card.heldExhausted !== undefined && !gone;
-    const released = updateCard(moveCard(next, card.id, { zone: gone ? "discard" : back ? "play" : "hand", seat }), card.id, { face: "up", owner: undefined, heldTitle: undefined, heldPutting: undefined, heldExhausted: undefined, host: null, ...(back ? { controller: seat, exhausted: card.heldExhausted === true } : {}) });
+    const released = updateCard(moveCard(next, card.id, { zone: gone ? "discard" : back ? "play" : "hand", seat }), card.id, { face: "up", owner: undefined, heldTitle: undefined, heldCopiesOk: undefined, heldPutting: undefined, heldExhausted: undefined, host: null, ...(back ? { controller: seat, exhausted: card.heldExhausted === true } : {}) });
     // An ally back in play enters play for its owner (rr.in-play-and-out-of-play).
     next = back ? queueEvent(released, { trigger: "enteredPlay", seat, cardId: card.id }) : released;
   }

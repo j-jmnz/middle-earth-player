@@ -133,6 +133,8 @@ export type CardInstance = {
   guardedHero?: true;
   // A player card an encounter card holds faceup under it as a guarded objective (Carried Away's allies, a card under Necromancer's Pass, families/wizards-quest/held.ts): no copy of its title can be played or put into play while it lies there.
   heldTitle?: true;
+  // With `heldTitle`: the held card does not bar playing a copy of its title (Misty Street, 301029:A:1, which prints no such bar).
+  heldCopiesOk?: true;
   // With `heldTitle`: the title cannot be put into play either (Narrow Paths' guarded attachments, 51205:B:1: "cannot play or put into play").
   heldPutting?: true;
   // With `heldTitle`: the card returns to its owner's control in play when its holder leaves play, not to the hand: exhausted when true (Goblin Dungeon's ally, 51340:A:1), ready when false (Misty Street's ally, 301029:A:2).

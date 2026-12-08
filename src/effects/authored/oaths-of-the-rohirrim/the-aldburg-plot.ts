@@ -36,7 +36,7 @@ const ENCOUNTER: readonly Effect[] = [
     cardCode: "301029",
     lines: ["301029:A:1"],
     timing: "whenRevealed",
-    instructions: [{ verb: "ActAs", who: "firstPlayer" }, { verb: "Pick", pick: { type: "ally", control: "you", printedCost: "highest" } }, { verb: "HoldPickedUnder", returnsReady: true }],
+    instructions: [{ verb: "ActAs", who: "firstPlayer" }, { verb: "Pick", pick: { type: "ally", control: "you", printedCost: "highest" } }, { verb: "HoldPickedUnder", returnsReady: true, copiesAllowed: true }],
   },
   { id: "301029:forced:1", cardCode: "301029", lines: ["301029:A:2"], timing: "forced", trigger: "leftPlay", subject: "self", instructions: [] },
   { id: "301029:shadow:1", cardCode: "301029", lines: ["301029:A:3"], timing: "shadow", instructions: [{ verb: "Pick", pick: { type: "attachment", control: "you", clue: false } }, { verb: "DiscardPicked" }] },
