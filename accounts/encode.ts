@@ -55,3 +55,24 @@ export async function unseal(secret: string, sealed: string): Promise<string | n
     return null;
   }
 }
+
+/** The alphabet of a short code: no 0, O, 1, I or L, which look alike. */
+export const CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+
+/** A short code of `length` characters from `CODE_ALPHABET`, each drawn without bias. */
+export function shortCode(length = 8): string {
+  const limit = 256 - (256 % CODE_ALPHABET.length);
+  let code = "";
+  while (code.length < length) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(length * 2))) {
+      if (byte < limit && code.length < length) code += CODE_ALPHABET[byte % CODE_ALPHABET.length];
+    }
+  }
+  return code;
+}
+
+/** The form a claim is hashed in: spaces out, and a short code in capitals (a long claim is case-sensitive base64url). */
+export function normalizeClaim(claim: string): string {
+  const plain = claim.replace(/\s+/g, "");
+  return plain.length <= 16 ? plain.toUpperCase() : plain;
+}

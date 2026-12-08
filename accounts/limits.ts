@@ -12,6 +12,8 @@ export const SAFETY_COPY_MS = 7 * DAY;
 export const STATE_MS = 10 * MINUTE;
 /** How long the app has to collect the result of a callback with `POST /session`. */
 export const GRANT_MS = 5 * MINUTE;
+/** How many wrong or missing claims a grant takes before it is deleted. The code of the `poll` page is short, so it is held by this number and not by its size. */
+export const MAX_CLAIM_TRIES = 5;
 /** How long a link code, which adds a second provider, can be used. */
 export const LINK_MS = 5 * MINUTE;
 /** How long the player has to answer which online save to keep after a link met an identity with an account. */

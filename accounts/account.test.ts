@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LINK_MS } from "./limits.ts";
-import { backup, browse, makeKit, send, signIn, stubProviders, upload, type Kit } from "./test-kit.ts";
+import { backup, browse, collect, makeKit, send, signIn, stubProviders, upload, type Kit } from "./test-kit.ts";
 
 let kit: Kit;
 
@@ -31,7 +31,7 @@ describe("adding the second provider", () => {
   it("adds the identity to the signed-in account, with no new account and no new token", async () => {
     const { token } = await signIn(kit.env, "google", "g-1");
     const flow = await browse(kit.env, "discord", "d-1", { link: await linkCode(token) });
-    const answer = await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } });
+    const answer = await send(kit.env, "POST", "/session", { json: collect(flow) });
     expect(answer.status).toBe(200);
     expect(answer.at("kind")).toBe("linked");
     expect(answer.at("token")).toBeUndefined();
@@ -65,7 +65,7 @@ describe("adding the second provider", () => {
   it("leaves a second identity of a provider the account has unlinked: one each", async () => {
     const { token } = await signIn(kit.env, "google", "g-1");
     const flow = await browse(kit.env, "google", "g-2", { link: await linkCode(token) });
-    expect((await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } })).status).toBe(404);
+    expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(404);
     expect(count("identities")).toBe(1);
   });
 });
@@ -84,7 +84,7 @@ describe("an identity that has an account of its own", () => {
 
   async function conflict() {
     const flow = await browse(kit.env, "discord", "d-1", { link: await linkCode(google) });
-    return send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } });
+    return send(kit.env, "POST", "/session", { json: collect(flow) });
   }
 
   it("joins nothing, and answers with both accounts' online saves and a ticket", async () => {
@@ -151,7 +151,7 @@ describe("an identity that has an account of its own", () => {
   it("drops the other account's identity of a provider this account has, with the account", async () => {
     // The Discord account also has a second Google identity (Sam's). Frodo's account has Google already, so only Discord moves.
     const linkSam = await browse(kit.env, "google", "g-2", { link: await linkCode(discord) });
-    expect((await send(kit.env, "POST", "/session", { json: { verifier: linkSam.verifier } })).at("kind")).toBe("linked");
+    expect((await send(kit.env, "POST", "/session", { json: collect(linkSam) })).at("kind")).toBe("linked");
     const answer = await conflict();
     const join = await send(kit.env, "POST", "/account/join", { token: google, json: { ticket: String(answer.at("ticket")), keep: "mine" } });
     expect(join.at("providers")).toEqual(["google", "discord"]);
@@ -165,7 +165,7 @@ describe("DELETE /account", () => {
     const { token } = await signIn(kit.env, "google", "g-1");
     const code = await linkCode(token);
     const flow = await browse(kit.env, "discord", "d-1", { link: code });
-    await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } });
+    await send(kit.env, "POST", "/session", { json: collect(flow) });
     let revision = String((await upload(kit.env, token, backup("a"))).at("save.revision"));
     await upload(kit.env, token, backup("b"), { base: revision });
     await browse(kit.env, "google", "g-1");

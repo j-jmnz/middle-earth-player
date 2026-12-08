@@ -1,6 +1,6 @@
 // What the account server's tests share: D1 over node:sqlite (the real migration runs on it), an R2 bucket in memory, the two providers answered by a stub, and a driver for a whole
 // sign-in. Not part of the Worker.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 
@@ -10,7 +10,7 @@ import { base64url, sha256url } from "./encode.ts";
 import type { D1Db, D1Statement, Env, R2Bucket } from "./env.ts";
 import worker from "./worker.ts";
 
-const MIGRATION = readFileSync(path.join(import.meta.dirname, "migrations", "0001_accounts.sql"), "utf8");
+const MIGRATIONS = readdirSync(path.join(import.meta.dirname, "migrations")).sort().map((name) => readFileSync(path.join(import.meta.dirname, "migrations", name), "utf8"));
 
 export const WEB_ORIGIN = "https://web.example";
 export const HOST = "https://account.example";
@@ -48,7 +48,7 @@ export class FakeD1 implements D1Db {
   readonly sqlite = new DatabaseSync(":memory:");
 
   constructor() {
-    this.sqlite.exec(MIGRATION);
+    for (const migration of MIGRATIONS) this.sqlite.exec(migration);
   }
 
   prepare(sql: string): D1Statement {
@@ -210,6 +210,8 @@ export interface Flow {
   challenge: string;
   /** The answer of the callback. */
   back: Reply;
+  /** The claim the callback handed to the browser (in the address back, or on the page), or "" when it handed none. */
+  claim: string;
   /** The answer of `GET /sign-in`: the redirect to the provider. */
   start: Reply;
 }
@@ -219,16 +221,21 @@ export async function browse(env: Env, provider: "google" | "discord", code: str
   const { verifier, challenge } = await pkce();
   const link = options.link ? `&link=${options.link}` : "";
   const start = await send(env, "GET", `/sign-in/${provider}?challenge=${challenge}&return=${options.kind ?? "app"}${link}`);
-  const location = start.headers.get("location");
-  const state = location ? new URL(location).searchParams.get("state") : null;
+  const startAt = start.headers.get("location");
+  const state = startAt ? new URL(startAt).searchParams.get("state") : null;
   const back = await send(env, "GET", `/callback/${provider}?state=${state ?? "none"}&code=${code}`);
-  return { verifier, challenge, start, back };
+  const location = back.headers.get("location");
+  const claim = location ? (new URL(location).searchParams.get("claim") ?? "") : (/class="code">([A-Z0-9 ]+)</.exec(back.text)?.[1] ?? "");
+  return { verifier, challenge, start, back, claim };
 }
+
+/** The body of `POST /session` for a flow: the verifier and the claim the browser was handed. */
+export const collect = (flow: Flow): { verifier: string; claim: string } => ({ verifier: flow.verifier, claim: flow.claim });
 
 /** A whole sign-in: the token and the answer of `POST /session`. */
 export async function signIn(env: Env, provider: "google" | "discord", code: string): Promise<{ token: string; answer: Reply }> {
   const flow = await browse(env, provider, code);
-  const answer = await send(env, "POST", "/session", { json: { verifier: flow.verifier } });
+  const answer = await send(env, "POST", "/session", { json: collect(flow) });
   return { token: String(answer.at("token")), answer };
 }
 

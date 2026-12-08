@@ -1,8 +1,8 @@
 // The sign-in: the state, the callback, the one-use grant and the PKCE check, with the providers answered by a stub.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GRANT_MS, STATE_MS } from "./limits.ts";
-import { browse, makeKit, pkce, send, stubProviders, WEB_ORIGIN, type Kit } from "./test-kit.ts";
+import { GRANT_MS, MAX_CLAIM_TRIES, STATE_MS } from "./limits.ts";
+import { browse, collect, makeKit, pkce, send, stubProviders, WEB_ORIGIN, type Kit } from "./test-kit.ts";
 
 let kit: Kit;
 
@@ -54,20 +54,31 @@ describe("GET /sign-in/<provider>", () => {
 
 describe("GET /callback/<provider>", () => {
   it("goes back by the return kind: the web app's Saves page, the app's scheme, or a page that says to go back", async () => {
-    expect((await browse(kit.env, "google", "g-1", { kind: "web" })).back.headers.get("location")).toBe(`${WEB_ORIGIN}/settings/saves`);
-    expect((await browse(kit.env, "google", "g-1", { kind: "app" })).back.headers.get("location")).toBe("middleearthplayer://settings/saves");
+    const web = await browse(kit.env, "google", "g-1", { kind: "web" });
+    expect(web.back.headers.get("location")).toBe(`${WEB_ORIGIN}/settings/saves?claim=${web.claim}`);
+    const app = await browse(kit.env, "google", "g-1", { kind: "app" });
+    expect(app.back.headers.get("location")).toBe(`middleearthplayer://settings/saves?claim=${app.claim}`);
+    expect(web.claim).toMatch(/^[A-Za-z0-9_-]{43}$/);
     const poll = (await browse(kit.env, "google", "g-1", { kind: "poll" })).back;
     expect(poll.status).toBe(200);
-    expect(poll.text).toContain("Go back to Middle-earth Player");
+    expect(poll.text).toContain("Type this code on the Saves page of Middle-earth Player");
   });
 
-  it("never puts the token, the grant, the code or the label in what it answers", async () => {
+  it("never puts the token, the grant, the verifier or the label in what it answers; only the claim is in the address", async () => {
     for (const kind of ["web", "app", "poll"]) {
       const flow = await browse(kit.env, "google", "g-1", { kind });
       const seen = `${flow.back.headers.get("location") ?? ""}${flow.back.text}${[...flow.back.headers.values()].join(" ")}`;
       for (const secret of [flow.verifier, flow.challenge, "g-1", "frodo@shire.example", "google-sub-1"]) expect(seen).not.toContain(secret);
-      expect(flow.back.headers.get("location")?.includes("?") ?? false).toBe(false);
+      if (kind !== "poll") expect(new URL(flow.back.headers.get("location") ?? "").search).toBe(`?claim=${flow.claim}`);
+      const token = String((await send(kit.env, "POST", "/session", { json: collect(flow) })).at("token"));
+      expect(seen).not.toContain(token);
     }
+  });
+
+  it("shows the desktop's code in two groups from an alphabet with no look-alikes", async () => {
+    const flow = await browse(kit.env, "google", "g-1", { kind: "poll" });
+    expect(flow.claim).toMatch(/^[2-9A-HJKMNP-Z]{4} [2-9A-HJKMNP-Z]{4}$/);
+    expect(flow.claim).not.toMatch(/[01OIL]/);
   });
 
   it("refuses a state used twice", async () => {
@@ -97,14 +108,22 @@ describe("GET /callback/<provider>", () => {
   it("leaves no grant when the player says no at the provider or the code is refused, and still goes back", async () => {
     const denied = await browse(kit.env, "google", "wrong-code");
     expect(denied.back.status).toBe(302);
-    expect((await send(kit.env, "POST", "/session", { json: { verifier: denied.verifier } })).status).toBe(404);
+    expect((await send(kit.env, "POST", "/session", { json: collect(denied) })).status).toBe(404);
 
     const { challenge, verifier } = await pkce();
     const start = await send(kit.env, "GET", `/sign-in/google?challenge=${challenge}&return=app`);
     const state = new URL(start.headers.get("location") ?? "").searchParams.get("state");
     const back = await send(kit.env, "GET", `/callback/google?state=${state}&error=access_denied`);
     expect(back.headers.get("location")).toBe("middleearthplayer://settings/saves");
-    expect((await send(kit.env, "POST", "/session", { json: { verifier } })).status).toBe(404);
+    expect((await send(kit.env, "POST", "/session", { json: { verifier, claim: "anything" } })).status).toBe(404);
+  });
+
+  it("hands no claim when the sign-in is refused, on any return kind", async () => {
+    for (const kind of ["web", "app", "poll"]) {
+      const denied = await browse(kit.env, "google", "wrong-code", { kind });
+      expect(denied.claim).toBe("");
+      expect(denied.back.headers.get("location")?.includes("?") ?? false).toBe(false);
+    }
   });
 
   it("never redirects anywhere the request names: the target is one of three fixed addresses", async () => {
@@ -112,7 +131,8 @@ describe("GET /callback/<provider>", () => {
     const start = await send(kit.env, "GET", `/sign-in/google?challenge=${challenge}&return=web&redirect=https://evil.example&redirect_uri=https://evil.example`);
     const state = new URL(start.headers.get("location") ?? "").searchParams.get("state");
     const back = await send(kit.env, "GET", `/callback/google?state=${state}&code=g-1&return=https://evil.example&redirect=https://evil.example`);
-    expect(back.headers.get("location")).toBe(`${WEB_ORIGIN}/settings/saves`);
+    const to = new URL(back.headers.get("location") ?? "");
+    expect(to.origin + to.pathname).toBe(`${WEB_ORIGIN}/settings/saves`);
     expect(new URL(start.headers.get("location") ?? "").searchParams.get("redirect_uri")).toBe("https://account.example/callback/google");
   });
 
@@ -127,7 +147,7 @@ describe("GET /callback/<provider>", () => {
 describe("POST /session", () => {
   it("trades the verifier for a token, the label and the providers, once", async () => {
     const flow = await browse(kit.env, "google", "g-1");
-    const first = await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } });
+    const first = await send(kit.env, "POST", "/session", { json: collect(flow) });
     expect(first.status).toBe(200);
     expect(first.at("kind")).toBe("session");
     expect(String(first.at("token")).length).toBeGreaterThan(30);
@@ -135,18 +155,18 @@ describe("POST /session", () => {
     expect(first.at("provider")).toBe("google");
     expect(first.at("providers")).toEqual(["google"]);
     expect(first.at("expiresAt")).toBeGreaterThan(Date.now());
-    expect((await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } })).status).toBe(404);
+    expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(404);
   });
 
   it("needs the verifier whose hash is the challenge: a second app that saw the callback gets nothing", async () => {
     const flow = await browse(kit.env, "google", "g-1");
     const other = await pkce();
-    expect((await send(kit.env, "POST", "/session", { json: { verifier: other.verifier } })).status).toBe(404);
+    expect((await send(kit.env, "POST", "/session", { json: { verifier: other.verifier, claim: flow.claim } })).status).toBe(404);
     expect((await send(kit.env, "POST", "/session", { json: { verifier: flow.challenge } })).status).toBe(404);
     expect((await send(kit.env, "POST", "/session", { json: { verifier: "short" } })).status).toBe(400);
     expect((await send(kit.env, "POST", "/session", { json: {} })).status).toBe(400);
-    // The wrong tries spent nothing: the right verifier still works.
-    expect((await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } })).status).toBe(200);
+    // A verifier that matches no grant spent nothing: the right verifier and claim still work.
+    expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(200);
   });
 
   it("answers 404 not_ready until the callback has run, so a desktop app can poll", async () => {
@@ -155,8 +175,9 @@ describe("POST /session", () => {
     const start = await send(kit.env, "GET", `/sign-in/discord?challenge=${challenge}&return=poll`);
     const state = new URL(start.headers.get("location") ?? "").searchParams.get("state");
     expect((await send(kit.env, "POST", "/session", { json: { verifier } })).status).toBe(404);
-    await send(kit.env, "GET", `/callback/discord?state=${state}&code=d-1`);
-    const done = await send(kit.env, "POST", "/session", { json: { verifier } });
+    const page = await send(kit.env, "GET", `/callback/discord?state=${state}&code=d-1`);
+    const claim = /class="code">([A-Z0-9 ]+)</.exec(page.text)?.[1] ?? "";
+    const done = await send(kit.env, "POST", "/session", { json: { verifier, claim } });
     expect(done.status).toBe(200);
     expect(done.at("label")).toBe("Frodo");
     expect(done.at("providers")).toEqual(["discord"]);
@@ -166,14 +187,14 @@ describe("POST /session", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const flow = await browse(kit.env, "google", "g-1");
     vi.setSystemTime(Date.now() + GRANT_MS + 1000);
-    expect((await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } })).status).toBe(404);
+    expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(404);
   });
 
   it("finds the account of an identity at the second sign-in and makes one only the first time", async () => {
     const first = await browse(kit.env, "google", "g-1");
-    const one = await send(kit.env, "POST", "/session", { json: { verifier: first.verifier } });
+    const one = await send(kit.env, "POST", "/session", { json: collect(first) });
     const second = await browse(kit.env, "google", "g-1");
-    const two = await send(kit.env, "POST", "/session", { json: { verifier: second.verifier } });
+    const two = await send(kit.env, "POST", "/session", { json: collect(second) });
     expect(kit.db.rows("SELECT id FROM accounts")).toHaveLength(1);
     expect(kit.db.rows("SELECT * FROM identities")).toEqual([{ provider: "google", provider_id: "google-sub-1", account_id: kit.db.rows<{ id: string }>("SELECT id FROM accounts")[0]?.id }]);
     expect(one.at("token")).not.toBe(two.at("token"));
@@ -181,14 +202,63 @@ describe("POST /session", () => {
   });
 });
 
+describe("the claim", () => {
+  it("gives nothing for the verifier alone or the claim alone, and the session once for both", async () => {
+    const flow = await browse(kit.env, "google", "g-1");
+    expect((await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } })).status).toBe(404);
+    const stranger = await pkce();
+    expect((await send(kit.env, "POST", "/session", { json: { verifier: stranger.verifier, claim: flow.claim } })).status).toBe(404);
+    const both = await send(kit.env, "POST", "/session", { json: collect(flow) });
+    expect(both.status).toBe(200);
+    expect(both.at("kind")).toBe("session");
+    expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(404);
+  });
+
+  it("is the attack that the claim stops: an attacker with the verifier gets nothing from a sign-in a victim finished", async () => {
+    const flow = await browse(kit.env, "google", "g-1");
+    for (let tries = 0; tries < 2; tries++) expect((await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier, claim: "guess" } })).status).toBe(404);
+    expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(200);
+  });
+
+  it("deletes the grant after the wrong claims of MAX_CLAIM_TRIES, so a short code is not guessed", async () => {
+    const flow = await browse(kit.env, "google", "g-1", { kind: "poll" });
+    for (let tries = 0; tries < MAX_CLAIM_TRIES; tries++) expect((await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier, claim: "AAAA BBBB" } })).status).toBe(404);
+    expect(kit.db.rows("SELECT * FROM grants")).toHaveLength(0);
+    expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(404);
+  });
+
+  it("takes the short code with or without the space and in any case", async () => {
+    const flow = await browse(kit.env, "google", "g-1", { kind: "poll" });
+    expect((await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier, claim: flow.claim.replace(" ", "").toLowerCase() } })).status).toBe(200);
+  });
+
+  it("is stored as a hash, never as the code", async () => {
+    for (const kind of ["app", "poll"]) {
+      const flow = await browse(kit.env, "google", "g-1", { kind });
+      const dump = kit.db.dump();
+      expect(dump).not.toContain(flow.claim);
+      expect(dump).not.toContain(flow.claim.replace(" ", ""));
+      expect(kit.db.rows<{ claim_hash: string }>("SELECT claim_hash FROM grants")[0]?.claim_hash).toMatch(/^[0-9a-f]{64}$/);
+      await send(kit.env, "POST", "/session", { json: collect(flow) });
+    }
+  });
+
+  it("expires with the grant", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const flow = await browse(kit.env, "google", "g-1");
+    vi.setSystemTime(Date.now() + GRANT_MS + 1000);
+    expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(404);
+  });
+});
+
 describe("what is stored", () => {
   it("holds no email, no name, no token and no verifier in any row, in a grant either", async () => {
     const flow = await browse(kit.env, "google", "g-1");
     const duringGrant = kit.db.dump();
-    const session = await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } });
+    const session = await send(kit.env, "POST", "/session", { json: collect(flow) });
     const discord = await browse(kit.env, "discord", "d-1");
     const discordGrant = kit.db.dump();
-    await send(kit.env, "POST", "/session", { json: { verifier: discord.verifier } });
+    await send(kit.env, "POST", "/session", { json: collect(discord) });
     for (const dump of [duringGrant, discordGrant, kit.db.dump()]) {
       for (const text of ["frodo@shire.example", "shire", "Frodo", "frodo-login", flow.verifier, discord.verifier, String(session.at("token"))]) expect(dump).not.toContain(text);
     }
@@ -203,7 +273,7 @@ describe("what is stored", () => {
 describe("GET /session and DELETE /session", () => {
   it("says who is signed in, and signing out ends the token", async () => {
     const flow = await browse(kit.env, "google", "g-1");
-    const token = String((await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } })).at("token"));
+    const token = String((await send(kit.env, "POST", "/session", { json: collect(flow) })).at("token"));
     expect((await send(kit.env, "GET", "/session", { token })).at("providers")).toEqual(["google"]);
     expect((await send(kit.env, "DELETE", "/session", { token })).status).toBe(204);
     expect((await send(kit.env, "GET", "/session", { token })).status).toBe(401);
@@ -217,7 +287,7 @@ describe("GET /session and DELETE /session", () => {
     expect((await send(kit.env, "GET", "/session", { token: "x".repeat(43) })).status).toBe(401);
     vi.useFakeTimers({ toFake: ["Date"] });
     const flow = await browse(kit.env, "google", "g-1");
-    const token = String((await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier } })).at("token"));
+    const token = String((await send(kit.env, "POST", "/session", { json: collect(flow) })).at("token"));
     vi.setSystemTime(Date.now() + 91 * 24 * 3600 * 1000);
     expect((await send(kit.env, "GET", "/session", { token })).status).toBe(401);
   });

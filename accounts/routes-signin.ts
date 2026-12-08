@@ -4,7 +4,7 @@
 import type { Call } from "./auth.ts";
 import { webOrigin } from "./cors.ts";
 import { APP_RETURN, type Env } from "./env.ts";
-import { seal } from "./encode.ts";
+import { randomId, seal, shortCode } from "./encode.ts";
 import { fail, goBackPage, redirect } from "./http.ts";
 import { authorizeUrl, credentialsOf, exchange, type Provider } from "./providers.ts";
 import { accountOfIdentity, addIdentity, findOrMakeAccount, providersOf, takeLink } from "./store-accounts.ts";
@@ -13,11 +13,14 @@ import { createState, isReturnKind, putGrant, takeState, type Grant, type Return
 /** A PKCE challenge: the base64url of a SHA-256 (RFC 7636, S256), 43 characters. */
 const CHALLENGE = /^[A-Za-z0-9_-]{43}$/;
 
-/** Where the browser goes back to: the web app's Saves page, the app's scheme, or the page that says to go back. A fixed set: no address comes from the request. */
-function backTo(env: Env, kind: ReturnKind): Response {
-  if (kind === "app") return redirect(APP_RETURN);
-  if (kind === "poll") return goBackPage();
-  return redirect(`${webOrigin(env)}/settings/saves`);
+/**
+ * Where the browser goes back to: the web app's Saves page, the app's scheme, or the page that shows the short code. A fixed set: no address comes from the request. `claim` is the code
+ * of a finished sign-in, which the app sends with its verifier (routes-session.ts); none for a sign-in that was refused or failed.
+ */
+function backTo(env: Env, kind: ReturnKind, claim: string | null): Response {
+  if (kind === "poll") return goBackPage(claim);
+  const to = kind === "app" ? APP_RETURN : `${webOrigin(env)}/settings/saves`;
+  return redirect(claim ? `${to}?claim=${claim}` : to);
 }
 
 export async function signIn({ env, url, now }: Call, provider: Provider): Promise<Response> {
@@ -45,9 +48,9 @@ export async function callback({ env, url, now }: Call, provider: Provider): Pro
   if (!pending || pending.provider !== provider) return fail(400, "bad_request", "The sign-in is unknown, already used or expired");
   const code = url.searchParams.get("code");
   // The player said no at the provider, or the provider failed: the app collects no grant and stays signed out.
-  if (url.searchParams.has("error") || !code) return backTo(env, pending.returnKind);
+  if (url.searchParams.has("error") || !code) return backTo(env, pending.returnKind, null);
   const identity = await exchange(provider, credentials, code, `${url.origin}/callback/${provider}`, now);
-  if (!identity) return backTo(env, pending.returnKind);
+  if (!identity) return backTo(env, pending.returnKind, null);
 
   const own = await accountOfIdentity(env.DB, provider, identity.providerId);
   let grant: Omit<Grant, "labelSealed"> | null;
@@ -65,6 +68,9 @@ export async function callback({ env, url, now }: Call, provider: Provider): Pro
     await addIdentity(env.DB, pending.linkAccountId, provider, identity.providerId);
     grant = { kind: "linked", provider, accountId: pending.linkAccountId, otherAccountId: null };
   }
-  if (grant) await putGrant(env.DB, pending.challenge, { ...grant, labelSealed: await seal(env.GRANT_KEY, identity.label) }, now);
-  return backTo(env, pending.returnKind);
+  if (!grant) return backTo(env, pending.returnKind, null);
+  // A long random claim goes in the address back to the web app or the phone; the desktop's page shows a short one for the player to type.
+  const claim = pending.returnKind === "poll" ? shortCode() : randomId(32);
+  await putGrant(env.DB, pending.challenge, { ...grant, labelSealed: await seal(env.GRANT_KEY, identity.label) }, claim, now);
+  return backTo(env, pending.returnKind, claim);
 }
