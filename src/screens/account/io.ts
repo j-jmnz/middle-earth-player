@@ -34,6 +34,8 @@ export type AccountIo = {
   /** The client's name for the server and for the other device's page: `phone`, `web` or `desktop` (`accounts/routes-save.ts`: letters, digits, space, dot, underscore, hyphen; up to 32). */
   client: string;
   appVersion: string;
+  /** Where the saves are, as the page says it: `this device`, or `this computer` where Restore says so (settings/web/where.ts). */
+  place: string;
   /** Starts the app again, so every screen reads the restored games (the file restore's `reload`). */
   reload(): void;
 };

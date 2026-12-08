@@ -10,7 +10,7 @@ import { createSave, writeActive } from "../data/campaign-store";
 import { pendingRuns, queueRun } from "../data/pending-runs";
 import { readDeviceChange } from "./device-change";
 import { compareLatest } from "./latest";
-import { finishSignIn, signIn } from "./sign-in-run";
+import { finishSignIn, refreshSession, signIn } from "./sign-in-run";
 import { get, upload, type Answered } from "./sync-run";
 import { browser, serverIo, startServer, stopServer, type Server } from "./test-server";
 import type { TestIo } from "./test-io";
@@ -18,7 +18,7 @@ import type { TestIo } from "./test-io";
 vi.mock("expo-sqlite", async () => ({ deserializeDatabaseAsync: (await import("../../../test/harness/sqlite-async")).deserializeDatabaseAsync }));
 vi.mock("drizzle-orm/expo-sqlite", async () => ({ drizzle: (await import("../../../test/harness/sqlite-async")).drizzleOf }));
 
-const ASKED: Answered = { asked: true };
+const ASKED: Answered = { asked: true, seen: null };
 
 let server: Server;
 beforeEach(() => {
@@ -90,9 +90,50 @@ describe("upload", () => {
     const b = await device(2, 2000);
     const first = await signedIn("web");
     const second = await signedIn("desktop");
-    await upload(a.db, first);
-    const replaced = await upload(b.db, second, ASKED);
+    const online = await upload(a.db, first);
+    const seen = online.kind === "done" ? online.online.revision : null;
+    const replaced = await upload(b.db, second, { asked: true, seen });
     expect(replaced).toMatchObject({ kind: "done", online: { client: "desktop", changedAt: 2000, previous: { client: "web" } } });
+  });
+
+  it("refuses the replace when the online save changed after the question showed it", async () => {
+    const a = await device(1, 1000);
+    const b = await device(2, 2000);
+    const first = await signedIn("web");
+    const second = await signedIn("desktop");
+    const shown = await upload(a.db, first);
+    const seen = shown.kind === "done" ? shown.online.revision : null;
+    // Another device uploads while the question is open.
+    writeActive(a.db, { id: a.saveId, active: null }, 3000);
+    expect(await upload(a.db, first)).toMatchObject({ kind: "done" });
+    const stale = await upload(b.db, second, { asked: true, seen });
+    expect(stale).toMatchObject({ kind: "conflict", say: { failed: true, text: expect.stringContaining("changed again") }, online: { changedAt: 3000 } });
+    expect((await second.tokens.read()).revision).toBeNull();
+  });
+
+  it("starts a new session from no sync state, so another account's older online save reads as both changed", async () => {
+    const a = await device(1, 1000);
+    const io = await signedIn("web");
+    await upload(a.db, io);
+    expect((await io.tokens.read()).revision).not.toBeNull();
+    // Sam has an older online save from another device.
+    const other = await device(1, 500);
+    const sam = serverIo(server, { client: "desktop" });
+    await signIn(sam, "google");
+    await finishSignIn(sam, await browser(server, sam.opened[0] ?? "", "g-2"));
+    const older = await upload(other.db, sam);
+    // The first session ends; the player signs in to Sam's account on this device.
+    await send(server.kit.env, "DELETE", "/session", { token: (await io.tokens.read()).token ?? "" });
+    await refreshSession(io);
+    expect(await io.tokens.read()).toMatchObject({ token: null, revision: null, marker: null, uploadedAt: null });
+    await io.tokens.merge({ revision: "left-over", marker: "left-over", uploadedAt: 7 });
+    await signIn(io, "google");
+    await finishSignIn(io, await browser(server, io.opened[1] ?? "", "g-2"));
+    const stored = await io.tokens.read();
+    expect(stored).toMatchObject({ revision: null, marker: null, uploadedAt: null });
+    const change = readDeviceChange(a.db);
+    const online = older.kind === "done" ? older.online : null;
+    expect(compareLatest({ deviceChangedAt: change.changedAt, syncedRevision: stored.revision, syncedMarker: stored.marker, marker: change.marker, hasSaves: change.hasSaves, online })).toMatchObject({ state: "both" });
   });
 
   it("reports a refusal of the server and a session that ended", async () => {

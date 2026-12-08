@@ -1,4 +1,4 @@
-// What changed on this device, read from user.db without a migration (docs/plans/accounts.md, section 6): the time of the last change to a save, a deck, a run or a setting, and a marker
+// What changed on this device, read from user.db without a migration (docs/architecture.md, Accounts): the time of the last change to a save, a deck, a run or a setting, and a marker
 // that differs whenever any of them changed. The device stores the marker at each sync; a different marker later means "the device changed since the last sync".
 //
 // The tables record change times unevenly, so the marker is a signature of what each table can show, and the time is the latest of the times there are:

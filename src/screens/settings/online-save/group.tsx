@@ -1,4 +1,4 @@
-// The Online save group, under Back up and Restore on both Saves pages (docs/plans/accounts.md, section 5; docs/architecture.md, Accounts). The page opening reads the device's own record and
+// The Online save group, under Back up and Restore on both Saves pages (docs/architecture.md, Accounts), shown only while the account server is live (account/host.ts, ACCOUNT_SERVER_LIVE). The page opening reads the device's own record and
 // makes no request signed out; signed in it asks the account server for the online save once, and again after each control. The browser comes back with a claim in the address
 // (`/settings/saves?claim=` on the web, `middleearthplayer://settings/saves?claim=` on the phone): it is taken once and removed from the address, so a reload or Back never claims twice.
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -6,10 +6,10 @@ import { useEffect, useEffectEvent } from "react";
 import { Platform, View } from "react-native";
 
 import { deviceIo } from "../../account/device-io";
+import { accountLive } from "../../account/host";
 import { useSession } from "../../account/session";
-import type { Say } from "../../account/words";
 import { useDatabases } from "../../data/databases";
-import { Label } from "../../kit/chrome";
+import { webAppBuild } from "../../nav/webapp";
 import { claimParam, removeClaim, takeOnce } from "./claim";
 import { JoinRow } from "./join";
 import * as run from "./run";
@@ -17,9 +17,16 @@ import { enqueue, onlineStore, pressed, useShown } from "./store";
 import { SignedInRow } from "./signed-in";
 import { SignedOutRow } from "./signed-out";
 
-export function OnlineSave() {
+// This client's io, made once when the group is first loaded, so a render reads no module state (docs/architecture.md, Accounts). Making it sends nothing and reads no token.
+const io = deviceIo();
+
+/** The group, or nothing while the account server is not live. `live` is a seam for the tests; the app passes nothing. */
+export function OnlineSave({ live }: { live?: boolean }) {
+  return accountLive(live) ? <OnlineSaveGroup /> : null;
+}
+
+function OnlineSaveGroup() {
   const { user } = useDatabases();
-  const io = deviceIo();
   const state = useSession((current) => current);
   const view = useShown((shown) => shown.view);
   const said = useShown((shown) => shown.said);
@@ -31,7 +38,7 @@ export function OnlineSave() {
 
   useEffect(() => {
     void enqueue(() => run.enterPage(user, io, onlineStore.getState().view), { keepSaid: true });
-  }, [user, io]);
+  }, [user]);
 
   useEffect(() => {
     const taken = takeOnce(claim);
@@ -39,7 +46,7 @@ export function OnlineSave() {
     pressed();
     dropClaim();
     void enqueue(() => run.takeClaim(user, io, taken));
-  }, [claim, user, io]);
+  }, [claim, user]);
 
   const act = (action: () => Promise<run.Outcome>) => {
     pressed();
@@ -49,8 +56,7 @@ export function OnlineSave() {
   if (state.kind === "joining") {
     return (
       <View testID="app-settings-online">
-        <JoinRow state={state} now={view.now} busy={busy} onChoose={(side) => act(() => run.answerJoin(user, io, state.ticket, side))} onCancel={() => act(() => run.cancel(user, io))} />
-        <Said said={said} />
+        <JoinRow state={state} now={view.now} said={said} busy={busy} onChoose={(side) => act(() => run.answerJoin(user, io, state.ticket, side))} onCancel={() => act(() => run.cancel(user, io))} />
       </View>
     );
   }
@@ -60,6 +66,9 @@ export function OnlineSave() {
         <SignedInRow
           state={state}
           view={view}
+          said={said}
+          place={io.place}
+          webApp={webAppBuild()}
           busy={busy}
           onUpload={(replace) => act(() => run.uploadSaves(user, io, replace))}
           onGet={(answered) => act(() => run.getSaves(user, io, answered))}
@@ -70,18 +79,8 @@ export function OnlineSave() {
           onCheck={() => act(() => run.checkAgain(user, io))}
         />
       ) : (
-        <SignedOutRow state={state} busy={busy} onSignIn={(provider) => act(() => run.startSignIn(user, io, provider))} onCancel={() => act(() => run.cancel(user, io))} onCode={(text) => act(() => run.typedCode(user, io, text))} />
+        <SignedOutRow state={state} said={said} busy={busy} onSignIn={(provider) => act(() => run.startSignIn(user, io, provider))} onCancel={() => act(() => run.cancel(user, io))} onCode={(text) => act(() => run.typedCode(user, io, text))} />
       )}
-      <Said said={said} />
     </View>
-  );
-}
-
-function Said({ said }: { said: Say | null }) {
-  if (!said) return null;
-  return (
-    <Label testID="app-settings-online-said" tone={said.failed ? "danger" : "muted"}>
-      {said.text}
-    </Label>
   );
 }

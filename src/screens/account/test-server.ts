@@ -28,7 +28,9 @@ export const stopServer = (): void => void vi.unstubAllGlobals();
 export function serverIo(server: Server, over: Partial<TestIo> = {}): TestIo {
   const fetchWorker: AccountFetch = async (url, init) => {
     const { body, ...rest } = init;
-    return worker.fetch(new Request(`${HOST}${url.slice(ACCOUNT_HOST.length)}`, { ...rest, body: body === undefined ? null : (body as BodyInit) }), server.kit.env);
+    // A real fetch sends the length of a body it holds in memory; a Request made here does not.
+    const headers = { ...rest.headers, ...(typeof body === "string" || body instanceof Uint8Array ? { "content-length": String(typeof body === "string" ? new TextEncoder().encode(body).byteLength : body.byteLength) } : {}) };
+    return worker.fetch(new Request(`${HOST}${url.slice(ACCOUNT_HOST.length)}`, { ...rest, headers, body: body === undefined ? null : (body as BodyInit) }), server.kit.env);
   };
   return testIo({ fetch: fetchWorker, ...over });
 }

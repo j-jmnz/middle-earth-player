@@ -1,4 +1,4 @@
-// Which save is the latest (docs/plans/accounts.md, section 6): every row of the table, the device that never synced, and the tie.
+// Which save is the latest (docs/architecture.md, Accounts): every row of the table, the device that never synced, and the tie.
 import { describe, expect, it } from "vitest";
 
 import type { SaveFacts } from "./facts";

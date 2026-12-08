@@ -46,10 +46,14 @@ describe("the settings search on the web", () => {
     for (const query of ["pictures", "download", "offline", "storage", "install fog"]) expect(searchSettings(query, COMPUTER), query).not.toContainEqual(saves);
   });
 
-  // The Online save group is on the Saves page (docs/plans/accounts.md, section 5): its words find the page (the page's line in the list keeps its summary and does not name the account).
-  it("finds the Saves page by the online save's words", () => {
+  // The Online save group is on the Saves page (docs/architecture.md, Accounts): its words find the page while the account server is live (the page's line in the list keeps its summary and does not name the account), and not before.
+  it("finds the Saves page by the online save's words where the platform says the account server is live, and by none of them before", () => {
     const saves = { kind: "category", id: "saves" };
-    for (const query of ["account", "sign in", "online", "cloud", "google", "discord", "sync"]) expect(searchSettings(query, COMPUTER), query).toContainEqual(saves);
+    for (const query of ["account", "sign in", "online", "cloud", "google", "discord", "sync"]) {
+      expect(searchSettings(query, { ...COMPUTER, accounts: true }), query).toContainEqual(saves);
+      expect(searchSettings(query, COMPUTER), query).not.toContainEqual(saves);
+      expect(searchSettings(query, { ...COMPUTER, accounts: false }), query).not.toContainEqual(saves);
+    }
   });
 
   it("finds Storage by the download words where the platform shows it, and never Saves by them", () => {

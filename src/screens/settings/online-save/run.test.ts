@@ -16,7 +16,7 @@ import { FRESH_MS, answerJoin, cancel, checkAgain, enterPage, erase, getSaves, l
 vi.mock("expo-sqlite", async () => ({ deserializeDatabaseAsync: (await import("../../../../test/harness/sqlite-async")).deserializeDatabaseAsync }));
 vi.mock("drizzle-orm/expo-sqlite", async () => ({ drizzle: (await import("../../../../test/harness/sqlite-async")).drizzleOf }));
 
-const ASKED: Answered = { asked: true };
+const ASKED: Answered = { asked: true, seen: null };
 
 let server: Server;
 beforeEach(() => {
@@ -213,7 +213,8 @@ describe("signing in and syncing", () => {
     const joined = await takeClaim(db, io, await browser(server, io.opened.at(-1) ?? "", "d-1"));
     const state = io.session.getState().state;
     expect(state.kind).toBe("joining");
-    expect(joined.say?.failed).toBe(false);
+    // The join row asks the question itself, so nothing is said under it.
+    expect(joined.say).toBeNull();
     if (state.kind !== "joining") return;
     const answered = await answerJoin(db, io, state.ticket, "mine");
     expect(answered.say).toEqual({ text: "The accounts are joined.", failed: false });

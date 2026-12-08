@@ -1,4 +1,4 @@
-// The automatic upload (docs/plans/accounts.md, section 7; docs/architecture.md, Accounts): with the Upload automatically switch on and a session stored, one run reads the device's change
+// The automatic upload (docs/architecture.md, Accounts): with the Upload automatically switch on and a session stored, one run reads the device's change
 // and the online save, and uploads only when the device changed and the online save did not, and only when the last upload is older than the interval. Any other state does nothing,
 // so it never replaces what another device uploaded. It never passes `replace`, never gets the online save, and says nothing on a failure: the next run tries again. A 401 ends the
 // session as every call does (api.ts), which the Saves page alone says. With the switch off or no token it reads the one stored record and makes no request.

@@ -23,7 +23,8 @@ async function load(downloads: boolean) {
 describe("SCREEN_PLATFORM", () => {
   it("is the platform's own, Storage left out, in a build that downloads no fan-made picture", async () => {
     const platform = await load(false);
-    expect(platform).toBe(PHONE);
+    // The platform's own, with the account words off while the account server is not live (account/host.ts).
+    expect(platform).toEqual({ ...PHONE, accounts: false });
     expect(platform.storage).toBe(false);
     expect(platform.storageSummary).toBeUndefined();
   });

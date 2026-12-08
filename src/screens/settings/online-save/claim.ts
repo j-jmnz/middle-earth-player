@@ -1,4 +1,4 @@
-// The claim the browser handed back is taken once and leaves the address (docs/plans/accounts.md, section 4), so a reload or Back never claims twice. On the web the page's history entry is
+// The claim the browser handed back is taken once and leaves the address (docs/architecture.md, Accounts), so a reload or Back never claims twice. On the web the page's history entry is
 // replaced by the same page without the claim (a param change leaves the claim in the router's state and so in the web address); on the phone the router's param is removed. The replace
 // mounts the page again, so `lastTaken` outlives the page's instances: a claim is taken once, even when a stale parameter is read again.
 import { claimFromAddress } from "../../account/claim";

@@ -1,4 +1,4 @@
-// The Saves page of Settings on the web and the desktop (docs/brief.md, Screens, Settings): Back up and Restore, then the Online save group (online-save-group.tsx; the web app's downloads are Storage's, storage-page.tsx).
+// The Saves page of Settings on the web and the desktop (docs/brief.md, Screens, Settings): Back up and Restore, then the Online save group (online-save/group.tsx; the web app's downloads are Storage's, storage-page.tsx).
 // The phone's page is phone-saves.native.tsx. Restore asks in place before it replaces anything (ask-in-place.tsx) and refuses a file with a sentence that says why (backup-file.ts, REFUSALS).
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -13,7 +13,7 @@ import { webPrefsStore } from "../../browser/prefs";
 import { backupLine, localTime } from "../../browser/words";
 import { webAppBuild } from "../../nav/webapp";
 import { clearRestored, peekRestored, restoredLine } from "./backup-note";
-import { OnlineSave } from "../online-save-group";
+import { OnlineSave } from "../online-save/group";
 import { THIS_PLACE } from "./where";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./backup-run";
 

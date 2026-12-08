@@ -1,33 +1,20 @@
-// The sign-in that waits for the browser to come back: the verifier whose hash went to the server, and what the page needs to finish. It is kept in memory, or for the web app, whose
-// sign-in leaves the page and reloads it, in the tab's session storage, which no other tab reads and the tab's end clears. It never goes to user.db or the token store.
+// The sign-in that waits for the browser to come back: the verifier whose hash went to the server, and what the page needs to finish. It is kept in memory (the desktop), in the tab's session storage (the web app, whose sign-in leaves the page and
+// reloads it) or in the system's secure storage (the phone, which Android may end while the browser is in front). It never goes to user.db or the token store, and one older than
+// PENDING_MS is dropped when it is read: the server's state and grant are gone by then.
 import { isProvider, type Provider } from "./facts";
 
 export type ReturnKind = "web" | "app" | "poll";
 
 export type PendingSignIn = { verifier: string; provider: Provider; returnKind: ReturnKind; adding: boolean; startedAt: number };
 
-/** `keep` replaces any earlier one; `take` returns it once and forgets it. */
-export type PendingStore = { keep(pending: PendingSignIn): void; take(): PendingSignIn | null; peek(): PendingSignIn | null };
+/** How long a waiting sign-in stays: the state (STATE_MS) and the grant (GRANT_MS) of accounts/limits.ts together, with a little over. */
+export const PENDING_MS = 20 * 60 * 1000;
 
-export function memoryPending(): PendingStore {
-  let held: PendingSignIn | null = null;
-  return {
-    keep: (pending) => {
-      held = pending;
-    },
-    take: () => {
-      const taken = held;
-      held = null;
-      return taken;
-    },
-    peek: () => held,
-  };
-}
+/** `keep` replaces any earlier one; `take` returns it once and forgets it; `peek` returns it and leaves it. A pending sign-in older than PENDING_MS reads as none. */
+export type PendingStore = { keep(pending: PendingSignIn): Promise<void>; take(): Promise<PendingSignIn | null>; peek(): Promise<PendingSignIn | null> };
 
-const KEY = "middle-earth-player.sign-in";
-
-/** What `sessionStorage` offers the store; a test passes a plain object. */
-export type SessionStorageLike = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
+/** A place that keeps one string. */
+export type PendingPlace = { get(): Promise<string | null>; set(value: string): Promise<void>; remove(): Promise<void> };
 
 function parsePending(raw: string | null): PendingSignIn | null {
   if (raw === null) return null;
@@ -43,31 +30,51 @@ function parsePending(raw: string | null): PendingSignIn | null {
   }
 }
 
-export function sessionPending(storage: () => SessionStorageLike | null): PendingStore {
-  const peek = (): PendingSignIn | null => {
-    try {
-      return parsePending(storage()?.getItem(KEY) ?? null);
-    } catch {
+async function safely<T>(run: () => Promise<T>, otherwise: T): Promise<T> {
+  try {
+    return await run();
+  } catch {
+    // A place that fails (a browser that blocks storage) cannot keep a sign-in that leaves the page: the page finds nothing waiting and says so.
+    return otherwise;
+  }
+}
+
+/** The waiting sign-in over `place`; one that outlived PENDING_MS is removed when it is read. */
+export function pendingOver(place: PendingPlace, now: () => number): PendingStore {
+  const peek = async (): Promise<PendingSignIn | null> => {
+    const found = parsePending(await safely(() => place.get(), null));
+    if (found && now() - found.startedAt > PENDING_MS) {
+      await safely(() => place.remove(), undefined);
       return null;
     }
+    return found;
   };
   return {
-    keep: (pending) => {
-      try {
-        storage()?.setItem(KEY, JSON.stringify(pending));
-      } catch {
-        // A browser that blocks storage cannot finish a sign-in that leaves the page: the page finds nothing waiting and says so.
-      }
-    },
+    keep: (pending) => safely(() => place.set(JSON.stringify(pending)), undefined),
     peek,
-    take: () => {
-      const found = peek();
-      try {
-        storage()?.removeItem(KEY);
-      } catch {
-        // Nothing to remove.
-      }
+    take: async () => {
+      const found = await peek();
+      await safely(() => place.remove(), undefined);
       return found;
     },
   };
+}
+
+export function memoryPending(now: () => number = Date.now): PendingStore {
+  let held: string | null = null;
+  return pendingOver({ get: async () => held, set: async (value) => void (held = value), remove: async () => void (held = null) }, now);
+}
+
+const KEY = "middle-earth-player.sign-in";
+
+/** What `sessionStorage` offers the store; a test passes a plain object. */
+export type SessionStorageLike = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
+
+export function sessionPending(storage: () => SessionStorageLike | null, now: () => number = Date.now): PendingStore {
+  return pendingOver({ get: async () => storage()?.getItem(KEY) ?? null, set: async (value) => void storage()?.setItem(KEY, value), remove: async () => void storage()?.removeItem(KEY) }, now);
+}
+
+/** The phone's: the system's secure storage, so a sign-in survives the app being ended while the browser is in front. `place` is expo-secure-store's calls. */
+export function securePending(place: { read(key: string): Promise<string | null>; write(key: string, value: string): Promise<void>; remove(key: string): Promise<void> }, now: () => number = Date.now): PendingStore {
+  return pendingOver({ get: () => place.read(KEY), set: (value) => place.write(KEY, value), remove: () => place.remove(KEY) }, now);
 }

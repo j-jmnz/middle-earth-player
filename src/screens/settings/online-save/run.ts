@@ -13,7 +13,7 @@ import { autoUpload } from "../../account/auto";
 import { webAppBuild } from "../../nav/webapp";
 import { addProvider, cancelSignIn, deleteAccount, finishSignIn, join, loadSession, signIn, signOut } from "../../account/sign-in-run";
 import { get, upload, type Answered } from "../../account/sync-run";
-import { failed, refusalText, type Say } from "../../account/words";
+import { failed, readFailed, refusalText, type Say } from "../../account/words";
 import { EMPTY_VIEW, latestOf, type OnlineView } from "./plan";
 
 type Db = ExpoSQLiteDatabase;
@@ -30,7 +30,7 @@ export async function viewOf(user: Db, io: AccountIo): Promise<OnlineView> {
   const now = io.now();
   if (!result.ok) {
     if (result.refusal.reason === "unauthorized") return { ...EMPTY_VIEW, auto, now };
-    return { read: { kind: "failed", say: failed(refusalText(result.refusal.reason, result.refusal.retryAfter)), change }, auto, uploadedAt, now };
+    return { read: { kind: "failed", say: failed(readFailed(refusalText(result.refusal.reason, result.refusal.retryAfter))), change }, auto, uploadedAt, now };
   }
   const online = result.value.save;
   return { read: { kind: "ready", online, change, latest: latestOf(change, await io.tokens.read(), online) }, auto, uploadedAt, now };
@@ -86,7 +86,7 @@ export async function answerJoin(user: Db, io: AccountIo, ticket: string, keep: 
   return settled(user, io, await join(io, ticket, keep));
 }
 
-/** Uploads the device's saves. With an answer it replaces online changes the device never had. A refusal because the online save moved is a sentence and a fresh read. */
+/** Uploads the device's saves. With an answer it replaces the online save the question showed (`seen`); an online save that moved since is a sentence and a fresh read. */
 export async function uploadSaves(user: Db, io: AccountIo, replace?: Answered): Promise<Outcome> {
   const result = await upload(user, io, replace);
   return settled(user, io, result.say);

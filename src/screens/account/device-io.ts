@@ -7,6 +7,7 @@ import { webAppBuild } from "../nav/webapp";
 import type { AccountIo } from "./io";
 import { openAfterSaving, openInSystemBrowser } from "./open";
 import { openInThisTab, pageRandom, pageSha256, pendingFor, platformFetch } from "./real-io";
+import { THIS_PLACE } from "../settings/web/where";
 import { sessionStore } from "./session";
 import { deviceTokenStore } from "./token-store";
 
@@ -30,6 +31,7 @@ export function makeDeviceIo(webApp: boolean): AccountIo {
     now: () => Date.now(),
     client: webApp ? "web" : "desktop",
     appVersion: APP_VERSION,
+    place: THIS_PLACE,
     reload: reloadPage,
   };
 }

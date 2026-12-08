@@ -1,4 +1,4 @@
-// What the device keeps about its account, outside user.db so no backup file holds it and a restore cannot change who is signed in (docs/plans/accounts.md, What must stay true).
+// What the device keeps about its account, outside user.db so no backup file holds it and a restore cannot change who is signed in (docs/architecture.md, Accounts).
 // One record: the session token, the label the Saves page shows, the sync state (the revision of the online save the device last synced with, and the device's change marker at that
 // sync, device-change.ts), the time of the last upload and the Upload automatically switch. Pure: token-store.ts and token-store.native.ts keep it.
 import { asRecord, isProvider, parseProviders, type Provider } from "./facts";

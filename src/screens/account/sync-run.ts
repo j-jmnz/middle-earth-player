@@ -13,10 +13,13 @@ import { downloadOnline, putOnline } from "./api";
 import { readDeviceChange } from "./device-change";
 import type { SaveFacts } from "./facts";
 import type { AccountIo } from "./io";
-import { failed, NOT_ASKED, refusalText, RESTORED, said, UPLOADED, type Say } from "./words";
+import { CHANGED_AGAIN, failed, NOT_ASKED, refusalText, RESTORED, said, UPLOADED, type Say } from "./words";
 
-/** The player's answer to a question that said what would be replaced. Only the control that asked makes one; no run function makes it for itself. */
-export type Answered = { readonly asked: true };
+/**
+ * The player's answer to a question that said what would be replaced. Only the control that asked makes one; no run function makes it for itself. `seen` is the revision of the online save
+ * the question showed (null when it showed none), so the upload that follows replaces that save and no later one.
+ */
+export type Answered = { readonly asked: true; readonly seen: string | null };
 
 export type UploadResult =
   | { kind: "done"; say: Say; online: SaveFacts }
@@ -38,7 +41,8 @@ async function fileOf(user: ExpoSQLiteDatabase): Promise<Uint8Array | null> {
 
 /**
  * Uploads the device's saves. The runs still queued are written first, so the file holds them. The request names the revision the device last synced with; when the online save is at
- * another one the server refuses and nothing is uploaded: the result is `conflict`, with what the server holds. `replace` is the player's answer that the online changes may be replaced.
+ * another one the server refuses and nothing is uploaded: the result is `conflict`, with what the server holds. `replace` is the player's answer that the online save the question showed may be
+ * replaced: the request then names that revision, so an online save that changed after the question is refused like any other.
  * On success the device stores the new revision, its change marker and the time.
  */
 export async function upload(user: ExpoSQLiteDatabase, io: AccountIo, replace?: Answered): Promise<UploadResult> {
@@ -47,13 +51,13 @@ export async function upload(user: ExpoSQLiteDatabase, io: AccountIo, replace?: 
   const change = readDeviceChange(user);
   const bytes = await fileOf(user);
   if (!bytes) return { kind: "failed", say: failed("Your saves could not be read for the upload.") };
-  const result = await putOnline(io, bytes, { base: stored.revision, changedAt: change.changedAt ?? io.now(), replace: replace?.asked === true });
+  const result = await putOnline(io, bytes, { base: replace?.asked === true ? replace.seen : stored.revision, changedAt: change.changedAt ?? io.now() });
   if (result.ok) {
     await io.tokens.merge({ revision: result.value.revision, marker: change.marker, uploadedAt: io.now() });
     return { kind: "done", say: said(UPLOADED), online: result.value };
   }
   const { reason, retryAfter, online } = result.refusal;
-  if (reason === "conflict") return { kind: "conflict", say: failed(refusalText(reason)), online: online ?? null };
+  if (reason === "conflict") return { kind: "conflict", say: failed(replace ? CHANGED_AGAIN : refusalText(reason)), online: online ?? null };
   return { kind: "failed", say: failed(refusalText(reason, retryAfter)) };
 }
 

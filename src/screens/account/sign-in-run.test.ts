@@ -23,7 +23,7 @@ describe("signing in", () => {
       const opened = new URL(io.opened[0] ?? "");
       expect(`${opened.origin}${opened.pathname}`).toBe(`${ACCOUNT_HOST}/sign-in/google`);
       expect(opened.searchParams.get("return")).toBe(returnKind);
-      const verifier = io.pending.peek()?.verifier ?? "";
+      const verifier = (await io.pending.peek())?.verifier ?? "";
       expect(verifier).toMatch(/^[A-Za-z0-9_-]{43}$/);
       expect(opened.searchParams.get("challenge")).not.toContain(verifier);
       const claim = await browser(server, io.opened[0] ?? "", "g-1");
@@ -33,14 +33,14 @@ describe("signing in", () => {
       expect(io.session.getState().state).toMatchObject({ kind: "signed-in", label: "frodo@shire.example", provider: "google", providers: ["google"] });
       expect(await io.tokens.read()).toMatchObject({ label: "frodo@shire.example" });
       expect((await io.tokens.read()).token).toMatch(/^[A-Za-z0-9_-]{30,}$/);
-      expect(io.pending.peek()).toBeNull();
+      expect(await io.pending.peek()).toBeNull();
     }
   });
 
   it("never puts the token or the verifier in an address the client opens or reads", async () => {
     const io = serverIo(server, { returnKind: "app" });
     await signIn(io, "discord");
-    const verifier = io.pending.peek()?.verifier ?? "";
+    const verifier = (await io.pending.peek())?.verifier ?? "";
     expect(io.opened[0]).not.toContain(verifier);
     const claim = await browser(server, io.opened[0] ?? "", "d-1");
     await finishSignIn(io, claim);
@@ -56,7 +56,7 @@ describe("signing in", () => {
     await signIn(desktop, "discord");
     const code = await browser(server, desktop.opened[0] ?? "", "d-1");
     expect(code).toMatch(/^[2-9A-Z]{4} [2-9A-Z]{4}$/);
-    expect((await finishSignIn(desktop, code.toLowerCase())).failed).toBe(false);
+    expect((await finishSignIn(desktop, code.toLowerCase()))?.failed).toBe(false);
   });
 
   it("holds the sign-in for another try after a wrong code, and drops it when the server deleted the grant", async () => {
@@ -65,9 +65,9 @@ describe("signing in", () => {
     const code = await browser(server, io.opened[0] ?? "", "g-1");
     const wrong = await finishSignIn(io, "AAAA BBBB");
     expect(wrong).toEqual({ text: "That code did not work. Check it and try again, or start the sign-in again.", failed: true });
-    expect(io.pending.peek()).not.toBeNull();
+    expect(await io.pending.peek()).not.toBeNull();
     expect(io.session.getState().state.kind).toBe("signing-in");
-    expect((await finishSignIn(io, code)).failed).toBe(false);
+    expect((await finishSignIn(io, code))?.failed).toBe(false);
   });
 
   it("says no sign-in waits when there is none, and sends nothing", async () => {
@@ -79,10 +79,10 @@ describe("signing in", () => {
     const io = serverIo(server, { returnKind: "app" });
     await signIn(io, "google");
     expect(await browser(server, io.opened[0] ?? "", "wrong-code")).toBe("");
-    expect((await finishSignIn(io, "nothing")).failed).toBe(true);
+    expect((await finishSignIn(io, "nothing"))?.failed).toBe(true);
     expect(await cancelSignIn(io)).toEqual({ text: "The sign-in was cancelled.", failed: false });
     expect(io.session.getState().state).toEqual({ kind: "signed-out" });
-    expect(io.pending.peek()).toBeNull();
+    expect(await io.pending.peek()).toBeNull();
   });
 
   it("says so when this device has no random source or the browser cannot open, and keeps no pending sign-in", async () => {
@@ -92,14 +92,14 @@ describe("signing in", () => {
       },
     });
     expect((await signIn(noRandom, "google"))?.failed).toBe(true);
-    expect(noRandom.pending.peek()).toBeNull();
+    expect(await noRandom.pending.peek()).toBeNull();
     const noBrowser = serverIo(server, {
       open: async () => {
         throw new Error("no browser");
       },
     });
     expect(await signIn(noBrowser, "google")).toEqual({ text: "The browser could not be opened.", failed: true });
-    expect(noBrowser.pending.peek()).toBeNull();
+    expect(await noBrowser.pending.peek()).toBeNull();
     expect(noBrowser.session.getState().state).toEqual({ kind: "signed-out" });
   });
 
@@ -110,7 +110,7 @@ describe("signing in", () => {
     io.tokens.merge = async () => {
       throw new Error("blocked");
     };
-    expect((await finishSignIn(io, claim)).failed).toBe(true);
+    expect((await finishSignIn(io, claim))?.failed).toBe(true);
     expect(io.session.getState().state.kind).toBe("signed-out");
   });
 });
@@ -137,6 +137,21 @@ describe("the second provider", () => {
     expect(server.kit.db.rows("SELECT id FROM accounts")).toHaveLength(1);
   });
 
+  it("says an account has one sign-in of each kind when the link meets a second identity of a provider it has", async () => {
+    const io = await signedIn("google", "g-1");
+    await addProvider(io, "google");
+    const said = await finishSignIn(io, await browser(server, io.opened[1] ?? "", "g-2"));
+    expect(said).toEqual({ text: "Your account has a different Google sign-in already. An account has one sign-in of each kind.", failed: true });
+    expect(server.kit.db.rows("SELECT * FROM identities")).toHaveLength(1);
+  });
+
+  it("adds nothing to the account when the sign-in is never collected", async () => {
+    const io = await signedIn("google", "g-1");
+    await addProvider(io, "discord");
+    expect(await browser(server, io.opened[1] ?? "", "d-1")).not.toBe("");
+    expect(server.kit.db.rows("SELECT * FROM identities")).toHaveLength(1);
+  });
+
   it("says the session ended when adding is asked with a token the server no longer knows", async () => {
     const io = await signedIn("google", "g-1");
     await send(server.kit.env, "DELETE", "/session", { token: (await io.tokens.read()).token ?? "" });
@@ -149,7 +164,8 @@ describe("the second provider", () => {
     const discord = await signedIn("discord", "d-1");
     await addProvider(google, "discord");
     const said = await finishSignIn(google, await browser(server, google.opened[1] ?? "", "d-1"));
-    expect(said.failed).toBe(false);
+    // The join row says what it asks, so the sentence is not said a second time under it.
+    expect(said).toBeNull();
     const state = google.session.getState().state;
     expect(state.kind).toBe("joining");
     if (state.kind !== "joining") return;
@@ -187,7 +203,7 @@ describe("the session", () => {
     const io = await signedIn("google", "g-1");
     const token = (await io.tokens.read()).token ?? "";
     await io.tokens.merge({ revision: "r", auto: true });
-    expect(await signOut(io)).toEqual({ text: "You are signed out. The saves on this device and the online save are as they were.", failed: false });
+    expect(await signOut(io)).toEqual({ text: "You are signed out. Your saves and the online save are as they were.", failed: false });
     expect(io.session.getState().state).toEqual({ kind: "signed-out" });
     expect(await io.tokens.read()).toMatchObject({ token: null, revision: null, auto: false });
     expect((await send(server.kit.env, "GET", "/session", { token })).status).toBe(401);

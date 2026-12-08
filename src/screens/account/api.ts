@@ -5,6 +5,7 @@ import { parseFileHeaders, parseGrant, parseJoined, parseLink, parseWho, type Gr
 import { asRecord, parseSaveField, type SaveFacts } from "./facts";
 import { ACCOUNT_HOST } from "./host";
 import type { AccountIo, AccountResponse } from "./io";
+import type { Stored } from "./stored";
 
 /** Why a call did not give its value. */
 export type Reason =
@@ -76,9 +77,12 @@ async function refusalOf(response: AccountResponse): Promise<Refusal> {
   return refusal;
 }
 
-/** The end of a session the server refused: the token and the label go, the sync state stays for the next sign-in, and the page says it ended. */
+/** What a record forgets when a session ends or a new one starts: the token, the label and the sync state (the revision, the change marker and the time of the last upload belong to one account's online save, so another account never reads them). The Upload automatically switch is the device's and stays. */
+export const NO_SESSION: Partial<Stored> = { token: null, expiresAt: null, label: null, provider: null, providers: [], revision: null, marker: null, uploadedAt: null };
+
+/** The end of a session the server refused: the token, the label and the sync state go, and the page says it ended. */
 export async function endSession(io: AccountIo): Promise<void> {
-  await io.tokens.merge({ token: null, expiresAt: null, label: null, provider: null, providers: [] });
+  await io.tokens.merge(NO_SESSION);
   io.session.getState().set({ kind: "ended" });
 }
 
@@ -128,12 +132,11 @@ export const readOnline = (io: AccountIo) => run(io, { method: "GET", route: "/s
   return save === undefined ? null : { save };
 });
 
-export type UploadQuery = { base: string | null; changedAt: number; replace: boolean };
+export type UploadQuery = { base: string | null; changedAt: number };
 
-/** `PUT /save`: the file, naming the revision the device last synced with. A 409 is the refusal `conflict` with the online facts. */
+/** `PUT /save`: the file, naming the revision the device last synced with, or the one a question showed the player. A 409 is the refusal `conflict` with the online facts. */
 export function putOnline(io: AccountIo, bytes: Uint8Array, query: UploadQuery): Promise<ApiResult<SaveFacts>> {
   const params = new URLSearchParams({ base: query.base ?? "none", changedAt: String(Math.round(query.changedAt)), client: io.client, appVersion: io.appVersion });
-  if (query.replace) params.set("replace", "1");
   return run(io, { method: "PUT", route: `/save?${params}`, signedIn: true, bytes, ms: FILE_TIMEOUT_MS }, async (response) => parseSaveField(await response.json()) ?? null);
 }
 

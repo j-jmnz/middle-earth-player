@@ -1,11 +1,11 @@
-// What the Saves page's Online save group shows, as plain functions of what was read (docs/plans/accounts.md, sections 5 and 6): the state of the comparison, the lines with the word Latest on the
+// What the Saves page's Online save group shows, as plain functions of what was read (docs/architecture.md, Accounts): the state of the comparison, the lines with the word Latest on the
 // later side, the button or the two choices, the other provider's button, and the join's two choices. The page draws a plan and writes no sentence of its own (words.ts has them all).
 import type { DeviceChange } from "../../account/device-change";
 import type { Provider, SaveFacts } from "../../account/facts";
 import { compareLatest, laterSide, type Latest } from "../../account/latest";
 import type { SessionState } from "../../account/session";
 import type { Stored } from "../../account/stored";
-import { CHECKING_LINE, deviceLine, joinChoice, onlineLine, otherProvider, stateWords, uploadedLine, withLatest, type Say, type StateWords } from "../../account/words";
+import { CHECKING_LINE, deviceLine, joinSide, onlineLine, otherProvider, stateWords, uploadedLine, withLatest, type Place, type Say, type StateWords } from "../../account/words";
 
 /** What the group read the last time it looked. `none` is before it read, or while signed out. */
 export type OnlineRead =
@@ -45,28 +45,45 @@ export type SignedInPlan = {
   retry: boolean;
   /** The provider whose button the page offers, or null once both are added. */
   add: Provider | null;
+  /** The side that changed later when both did, which the questions of the two choices name; null in every other state. */
+  later: "device" | "online" | null;
 };
 
-export function planOf({ read, now, uploadedAt }: Pick<OnlineView, "read" | "now"> & { uploadedAt?: number | null }, provider: Provider, providers: readonly Provider[]): SignedInPlan {
+export function planOf({ read, now, uploadedAt }: Pick<OnlineView, "read" | "now"> & { uploadedAt?: number | null }, provider: Provider, providers: readonly Provider[], place: Place): SignedInPlan {
   const add = providers.length < 2 ? otherProvider(provider) : null;
-  const uploaded = uploadedAt === undefined || uploadedAt === null ? null : uploadedLine(uploadedAt, now);
-  if (read.kind === "none") return { device: null, online: null, uploaded, line: { text: CHECKING_LINE, failed: false }, words: null, retry: false, add };
-  const device = deviceLine(read.change.changedAt, now);
-  if (read.kind === "failed") return { device, online: null, uploaded, line: read.say, retry: true, words: null, add };
+  const uploaded = uploadedAt === undefined || uploadedAt === null ? null : uploadedLine(uploadedAt, now, place);
+  if (read.kind === "none") return { device: null, online: null, uploaded, line: { text: CHECKING_LINE, failed: false }, words: null, retry: false, add, later: null };
+  const device = deviceLine(read.change.changedAt, now, place);
+  if (read.kind === "failed") return { device, online: null, uploaded, line: read.say, retry: true, words: null, add, later: null };
   const side = latestSide(read.latest);
-  const words = stateWords(read.latest, providers);
-  return { device: withLatest(device, side === "device"), online: withLatest(onlineLine(read.online, now), side === "online"), uploaded, line: { text: words.line, failed: false }, words, retry: false, add };
+  const words = stateWords(read.latest, providers, place);
+  return { device: withLatest(device, side === "device"), online: withLatest(onlineLine(read.online, now), side === "online"), uploaded, line: { text: words.line, failed: false }, words, retry: false, add, later: read.latest.state === "both" ? read.latest.later : null };
 }
 
 export type JoinState = Extract<SessionState, { kind: "joining" }>;
 
-export type JoinPlan = { side: "mine" | "theirs"; text: string; latest: boolean };
+export type JoinPlan = {
+  side: "mine" | "theirs";
+  /** `Your Google account: 14:05, from the web app`, with `· Latest` on the later one. */
+  text: string;
+  latest: boolean;
+  /** The providers of the account whose online save the choice deletes, and that save (null when it has none). */
+  deleted: readonly Provider[];
+  deletedFacts: SaveFacts | null;
+};
 
-/** The join's two online saves, the later one first and marked Latest (a tie goes to the account that is signed in; with no save on either side nothing is marked). */
+/** The join's two online saves, each named by its account's provider, the later one first and marked Latest (a tie goes to the account that is signed in; with no save on either side nothing is marked). */
 export function joinPlan(state: JoinState, now: number): JoinPlan[] {
   const times = { mine: state.mine?.changedAt ?? null, theirs: state.other?.changedAt ?? null };
   const later: "mine" | "theirs" = times.mine !== null && (times.theirs === null || laterSide(times.mine, times.theirs) === "device") ? "mine" : "theirs";
   const hasLatest = times.mine !== null || times.theirs !== null;
+  // The signed-in account holds the providers it had before this sign-in; the other account is the one the new sign-in met.
+  const own = state.providers.filter((provider) => provider !== state.provider);
+  const providersOf = { mine: own, theirs: [state.provider] } as const;
+  const factsOf = { mine: state.mine, theirs: state.other } as const;
   const order: ("mine" | "theirs")[] = later === "mine" ? ["mine", "theirs"] : ["theirs", "mine"];
-  return order.map((side) => ({ side, text: withLatest(joinChoice(side, side === "mine" ? state.mine : state.other, now), hasLatest && side === later), latest: hasLatest && side === later }));
+  return order.map((side) => {
+    const gone = side === "mine" ? "theirs" : "mine";
+    return { side, text: withLatest(joinSide(providersOf[side], factsOf[side], now), hasLatest && side === later), latest: hasLatest && side === later, deleted: providersOf[gone], deletedFacts: factsOf[gone] };
+  });
 }

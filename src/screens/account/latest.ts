@@ -1,4 +1,4 @@
-// Which save is the latest (docs/plans/accounts.md, section 6), a pure comparison of the device's saves with the online save and with the state the device last synced at. One of five
+// Which save is the latest (docs/architecture.md, Accounts), a pure comparison of the device's saves with the online save and with the state the device last synced at. One of five
 // states; each has one line and at most one button in words.ts. Nothing here reads a database or the network.
 import type { SaveFacts } from "./facts";
 

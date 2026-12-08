@@ -40,7 +40,7 @@ describe("what a call sends", () => {
     expect(await whoAmI(signedOut)).toEqual({ ok: false, refusal: { reason: "unauthorized" } });
   });
 
-  it("puts the file with the revision, the change time, the client and the version in the query, and `replace` only when asked", async () => {
+  it("puts the file with the revision, the change time, the client and the version in the query, and no `replace`", async () => {
     const urls: string[] = [];
     const io = await signedInIo({
       fetch: async (url, init) => {
@@ -50,10 +50,10 @@ describe("what a call sends", () => {
       },
     });
     const bytes = new Uint8Array([1, 2, 3]);
-    expect(await putOnline(io, bytes, { base: null, changedAt: 1234.6, replace: false })).toEqual({ ok: true, value: facts });
-    await putOnline(io, bytes, { base: "r0", changedAt: 99, replace: true });
+    expect(await putOnline(io, bytes, { base: null, changedAt: 1234.6 })).toEqual({ ok: true, value: facts });
+    await putOnline(io, bytes, { base: "r0", changedAt: 99 });
     expect(urls[0]).toBe(`${ACCOUNT_HOST}/save?base=none&changedAt=1235&client=phone&appVersion=1.2.3`);
-    expect(urls[1]).toBe(`${ACCOUNT_HOST}/save?base=r0&changedAt=99&client=phone&appVersion=1.2.3&replace=1`);
+    expect(urls[1]).toBe(`${ACCOUNT_HOST}/save?base=r0&changedAt=99&client=phone&appVersion=1.2.3`);
   });
 });
 
@@ -85,10 +85,10 @@ describe("what a call reads", () => {
 describe("how a call refuses", () => {
   it("names the server's error, a rate limit with its wait, and a conflict with the online facts", async () => {
     const answer = (status: number, body: unknown, headers?: Record<string, string>) => signedInIo({ fetch: async () => reply(status, body, headers) });
-    expect(await putOnline(await answer(413, { error: "too_large", message: "m" }), new Uint8Array(1), { base: null, changedAt: 1, replace: false })).toEqual({ ok: false, refusal: { reason: "too_large" } });
-    expect(await putOnline(await answer(422, { error: "not_a_backup", message: "m" }), new Uint8Array(1), { base: null, changedAt: 1, replace: false })).toEqual({ ok: false, refusal: { reason: "not_a_backup" } });
+    expect(await putOnline(await answer(413, { error: "too_large", message: "m" }), new Uint8Array(1), { base: null, changedAt: 1 })).toEqual({ ok: false, refusal: { reason: "too_large" } });
+    expect(await putOnline(await answer(422, { error: "not_a_backup", message: "m" }), new Uint8Array(1), { base: null, changedAt: 1 })).toEqual({ ok: false, refusal: { reason: "not_a_backup" } });
     expect(await makeLink(await answer(429, { error: "rate_limited", message: "m" }, { "retry-after": "120" }))).toEqual({ ok: false, refusal: { reason: "rate_limited", retryAfter: 120 } });
-    expect(await putOnline(await answer(409, { error: "conflict", message: "m", save: facts }), new Uint8Array(1), { base: "r0", changedAt: 1, replace: false })).toEqual({ ok: false, refusal: { reason: "conflict", online: facts } });
+    expect(await putOnline(await answer(409, { error: "conflict", message: "m", save: facts }), new Uint8Array(1), { base: "r0", changedAt: 1 })).toEqual({ ok: false, refusal: { reason: "conflict", online: facts } });
     expect(await collectGrant(testIo({ fetch: async () => reply(404, { error: "not_ready", message: "m" }) }), "v".repeat(43), "x")).toEqual({ ok: false, refusal: { reason: "not_ready" } });
     expect(await readOnline(await answer(500, { error: "internal", message: "m" }))).toEqual({ ok: false, refusal: { reason: "failed" } });
     expect(await readOnline(await answer(502, null))).toEqual({ ok: false, refusal: { reason: "failed" } });
@@ -133,11 +133,11 @@ describe("a 401", () => {
     }
   });
 
-  it("keeps the sync state, so the next sign-in knows what the device last synced", async () => {
+  it("forgets the sync state with the token, so another account never reads it, and keeps the switch", async () => {
     const io = await signedInIo({ fetch: async () => reply(401, { error: "unauthorized", message: "m" }) });
     await io.tokens.merge({ revision: "r1", marker: "m1", auto: true });
     await readOnline(io);
-    expect(await io.tokens.read()).toMatchObject({ revision: "r1", marker: "m1", auto: true });
+    expect(await io.tokens.read()).toMatchObject({ token: null, revision: null, marker: null, uploadedAt: null, auto: true });
   });
 
   it("on a call with no session (the sign-in's own) changes nothing", async () => {

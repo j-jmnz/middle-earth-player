@@ -96,7 +96,7 @@ describe("when it does nothing", () => {
     // The online save changed since the last sync, the device did not.
     const b = await device(2000);
     const second = await signedIn("desktop");
-    await upload(b.db, second.io, { asked: true });
+    await upload(b.db, second.io, { asked: true, seen: (await first.io.tokens.read()).revision });
     await second.io.tokens.merge({ auto: true, uploadedAt: 0 });
     // The first device never synced since: it holds an old revision and an unchanged marker.
     expect(await autoUpload(a.db, first.io)).toBe("idle");
@@ -169,7 +169,7 @@ describe("when it fails", () => {
     io.fetch = async (url, init) => {
       if (init.method === "PUT") {
         puts.push(url);
-        await upload(other.db, second.io, { asked: true });
+        await upload(other.db, second.io, { asked: true, seen: (await io.tokens.read()).revision });
       }
       return real(url, init);
     };

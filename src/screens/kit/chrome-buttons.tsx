@@ -116,6 +116,7 @@ export function SearchField({
   search = true,
   minWidth,
   onFocus,
+  onSubmit,
 }: {
   value: string;
   onChangeText: (next: string) => void;
@@ -129,6 +130,8 @@ export function SearchField({
   // The narrowest the field gets: in a row that wraps, the field then moves to its own line instead of shrinking to nothing.
   minWidth?: number;
   onFocus?: () => void;
+  // Runs when the player presses Enter or the keyboard's Done (a field that takes a value and then finishes, like a typed code).
+  onSubmit?: () => void;
 }) {
   const palette = usePalette();
   const t = useTableTokens();
@@ -147,6 +150,7 @@ export function SearchField({
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
         onFocus={onFocus}
+        {...(onSubmit ? { onSubmitEditing: onSubmit, returnKeyType: "done" as const } : {})}
         className="min-h-touch min-w-0 flex-1 text-body text-bone"
       />
       {clears ? (

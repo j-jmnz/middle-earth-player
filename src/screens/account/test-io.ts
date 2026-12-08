@@ -26,7 +26,7 @@ export function testIo(over: Partial<AccountIo> & { fetch?: AccountFetch } = {})
         kept.value = null;
       },
     }),
-    pending: memoryPending(),
+    pending: memoryPending(() => clock.at),
     session: createSessionStore(),
     open: async (url) => {
       opened.push(url);
@@ -37,6 +37,7 @@ export function testIo(over: Partial<AccountIo> & { fetch?: AccountFetch } = {})
     now: () => clock.at,
     client: "phone",
     appVersion: "1.2.3",
+    place: "this device",
     reload: () => {
       state.reloads += 1;
     },

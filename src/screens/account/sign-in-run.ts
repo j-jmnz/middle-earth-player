@@ -1,7 +1,7 @@
 // The sign-in, as plain async functions over an `AccountIo` (docs/architecture.md, Accounts; the way phone-backup-run.ts runs over `PhoneIo`). Each returns the sentence to show, or null
 // when there is nothing to say, and moves the session store (session.ts) as the page should draw it. The server's half is accounts/routes-signin.ts and routes-session.ts: the sign-in
 // opens the provider's page by way of the server with the hash of a verifier, the browser comes back with a claim, and the verifier and the claim together collect the session.
-import { collectGrant, endOnServer, joinAccounts, makeLink, removeAccount, whoAmI, type ApiResult } from "./api";
+import { collectGrant, endOnServer, joinAccounts, makeLink, NO_SESSION, removeAccount, whoAmI, type ApiResult } from "./api";
 import type { Grant } from "./answers";
 import { ACCOUNT_HOST } from "./host";
 import type { AccountIo } from "./io";
@@ -12,9 +12,9 @@ import {
   DELETED,
   failed,
   JOINED,
-  joinLine,
   NO_SIGN_IN_WAITING,
   providerAdded,
+  providerTaken,
   refusalText,
   said,
   SIGN_IN_CANCELLED,
@@ -45,7 +45,7 @@ async function settle(io: AccountIo): Promise<void> {
 export async function loadSession(io: AccountIo): Promise<void> {
   const stored = await io.tokens.read();
   if (stored.token && stored.expiresAt !== null && stored.expiresAt <= io.now()) {
-    await io.tokens.merge({ token: null, expiresAt: null, label: null, provider: null, providers: [] });
+    await io.tokens.merge(NO_SESSION);
     setState(io, { kind: "ended" });
     return;
   }
@@ -73,7 +73,7 @@ async function makePkce(io: AccountIo): Promise<{ verifier: string; challenge: s
 async function begin(io: AccountIo, provider: Provider, adding: boolean, link: string | null): Promise<Say | null> {
   const pkce = await makePkce(io);
   if (!pkce) return failed("This device cannot start a sign-in: it has no secure random source.");
-  io.pending.keep({ verifier: pkce.verifier, provider, returnKind: io.returnKind, adding, startedAt: io.now() });
+  await io.pending.keep({ verifier: pkce.verifier, provider, returnKind: io.returnKind, adding, startedAt: io.now() });
   setState(io, { kind: "signing-in", provider, returnKind: io.returnKind, adding });
   const query = new URLSearchParams({ challenge: pkce.challenge, return: io.returnKind });
   if (link !== null) query.set("link", link);
@@ -81,7 +81,7 @@ async function begin(io: AccountIo, provider: Provider, adding: boolean, link: s
     await io.open(`${ACCOUNT_HOST}/sign-in/${provider}?${query}`);
     return null;
   } catch {
-    io.pending.take();
+    await io.pending.take();
     await settle(io);
     return failed("The browser could not be opened.");
   }
@@ -97,14 +97,16 @@ export async function addProvider(io: AccountIo, provider: Provider): Promise<Sa
   return begin(io, provider, true, link.value.code);
 }
 
-// The record after a grant: a session keeps the token and the label, a link keeps the providers, a conflict keeps nothing until the player answers.
-async function keep(io: AccountIo, grant: Grant): Promise<Say> {
+// The record after a grant: a session keeps the token and the label (and no sync state), a link keeps the providers, a conflict keeps nothing until the player answers.
+async function keep(io: AccountIo, grant: Grant): Promise<Say | null> {
   if (grant.kind === "conflict") {
     setState(io, { kind: "joining", ticket: grant.ticket, expiresAt: grant.expiresAt, label: grant.label, provider: grant.provider, providers: grant.providers, mine: grant.mine, other: grant.other });
-    return said(joinLine(grant.provider));
+    // The join row says what it asks (settings/online-save/join.tsx), so no sentence is added under it.
+    return null;
   }
   try {
-    if (grant.kind === "session") await io.tokens.merge({ token: grant.token, expiresAt: grant.expiresAt, label: grant.label, provider: grant.provider, providers: grant.providers });
+    // A new session starts from no sync state: the revision and the marker of an earlier account's online save would read as this account's.
+    if (grant.kind === "session") await io.tokens.merge({ ...NO_SESSION, token: grant.token, expiresAt: grant.expiresAt, label: grant.label, provider: grant.provider, providers: grant.providers });
     else await io.tokens.merge({ providers: grant.providers });
   } catch {
     await settle(io);
@@ -121,24 +123,28 @@ const retryable = (result: Extract<ApiResult<Grant>, { ok: false }>): boolean =>
  * Finishes the sign-in with the claim the browser handed back (the address's `claim`, or the code the player typed). The sign-in that waits is read, not taken: a wrong code leaves it for
  * another try, and the server deletes the grant itself after a few wrong ones, so the player starts again.
  */
-export async function finishSignIn(io: AccountIo, claim: string): Promise<Say> {
-  const pending = io.pending.peek();
-  if (!pending) return failed(NO_SIGN_IN_WAITING);
+export async function finishSignIn(io: AccountIo, claim: string): Promise<Say | null> {
+  const pending = await io.pending.peek();
+  if (!pending) {
+    await settle(io);
+    return failed(NO_SIGN_IN_WAITING);
+  }
   const result = await collectGrant(io, pending.verifier, claim);
   if (!result.ok) {
     if (!retryable(result)) {
-      io.pending.take();
+      await io.pending.take();
       await settle(io);
     }
-    return failed(refusalText(result.refusal.reason, result.refusal.retryAfter));
+    // A 409 on a collection is a link the account cannot take (it has a sign-in of that provider already), not an online save that changed.
+    return failed(result.refusal.reason === "conflict" ? providerTaken(pending.provider) : refusalText(result.refusal.reason, result.refusal.retryAfter));
   }
-  io.pending.take();
+  await io.pending.take();
   return keep(io, result.value);
 }
 
 /** Drops a sign-in that waits, or a join the player does not answer, and goes back to what the device holds. */
 export async function cancelSignIn(io: AccountIo): Promise<Say> {
-  io.pending.take();
+  await io.pending.take();
   await settle(io);
   return said(SIGN_IN_CANCELLED);
 }

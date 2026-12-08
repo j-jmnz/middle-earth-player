@@ -1,5 +1,5 @@
 // The Saves page of Settings on a phone and a tablet (docs/brief.md, Persistence and shipping; user decision, 2026-11-23): Back up and Restore, in the words of the web's page, with the
-// file the web and the desktop make (web/backup-group.tsx is their page), so a game moves between every client. Restore asks in place before it replaces anything. The Online save group (online-save-group.tsx) stands under them.
+// file the web and the desktop make (web/backup-group.tsx is their page), so a game moves between every client. Restore asks in place before it replaces anything. The Online save group (online-save/group.tsx) stands under them.
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -8,7 +8,7 @@ import { useDatabases } from "../data/databases";
 import { AskInPlace } from "../kit/ask-in-place";
 import { Label, SecondaryButton, TextButton } from "../kit/chrome";
 // A phone-only file with no web sibling, so it is named whole.
-import { OnlineSave } from "./online-save-group";
+import { OnlineSave } from "./online-save/group";
 import { PHONE_IO } from "./phone-backup-io.native";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./phone-backup-run";
 
