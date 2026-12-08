@@ -9,6 +9,7 @@ import type { Effect } from "../../catalog/boundary.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
 import { heldAmount } from "../../rules/core/state.ts";
+import { attackDamageAmount } from "../../rules/families/encounter/discard-check.ts";
 import { stagingThreat } from "../../rules/quest/quest.ts";
 import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
@@ -265,6 +266,17 @@ describe("Deeping Bowman (300005:A:2)", () => {
     run = send(run, { type: "DeclareAttackers", enemyId: frail, attackerIds: [idsOf(tab, HERUBRAND)] }, tab.ctx);
     run = passAll(run, tab.ctx, { responses: true });
     expect(run.state.cards[frail]?.zone).toBe("encounterDiscard");
+  });
+
+  // The damage an attack would deal (attackDamageAmount, The Watcher in the Water) reads the uncounted Defense as 0. The readout's
+  // test is src/play/readouts/defense-uncounted.test.ts.
+  it("300005:A:2 Deeping Bowman: the attack damage amount does not count the Defense", () => {
+    const tab = bowman(EFFECTS);
+    const [frail, herubrand] = [idsOf(tab, FRAIL), idsOf(tab, HERUBRAND)];
+    const damage = (run: Run) => attackDamageAmount(run.state, { attackDamage: true }, { actor: 0, sourceId: frail, participants: [herubrand] }, tab.ctx);
+    const before = combat(tab.state, tab);
+    expect(damage(before)).toBe(0);
+    expect(damage(trigger(before, tab, idsOf(tab, BOWMAN), "300005:action:1"))).toBe(2);
   });
 
   // "Until the end of the phase": the Frail's Defense counts again once the combat phase ends.
