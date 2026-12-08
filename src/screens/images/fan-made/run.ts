@@ -1,5 +1,5 @@
 // The fan-made download queue of the phone and the desktop app (docs/architecture.md, Fan-made pictures on the phone and the desktop): what is on the device, one run for each publisher that the player
-// starts on the Storage page, and Remove. Nothing here starts by itself: a launch reads the folder and makes no request, and a run fetches only the files of a publisher with a set on in the Collection.
+// starts on the Storage page or the Scenarios tab, and Remove. Nothing here starts by itself: a launch reads the folder and makes no request, and only Download fetches. A download does not need a set on in the Collection.
 // A backend is the seam to the platform (the phone's file system, the desktop's main process); this file is pure over it, so run.test.ts runs it with a fake one.
 import { createStore, type StoreApi } from "zustand/vanilla";
 
@@ -38,13 +38,11 @@ const AT_ONCE = 3;
 export type FanMadeDeps = {
   files: readonly FanMadeFile[];
   backend: Backend;
-  /** The publishers with a set on in the Collection. */
-  publishersOn: () => ReadonlySet<string>;
   /** A picture arrived or was found: the screens draw it from `uri`. */
   show: (file: FanMadeFile, uri: string) => void;
   /** A picture left the device. */
   hide: (key: string) => void;
-  /** A run ended by itself: with the failure that stopped it, or with null when its last file came. Not called for Pause, Remove or a publisher whose last set went off. The screens say it aloud. */
+  /** A run ended by itself: with the failure that stopped it, or with null when its last file came. Not called for Pause or Remove. The screens say it aloud. */
   ended?: (publisher: string, failure: Failure | null) => void;
 };
 
@@ -52,12 +50,10 @@ export type FanMade = {
   store: StoreApi<FanMadeState>;
   /** Reads the folder, removes what the list no longer names and shows what is held. Makes no request. */
   scan(): Promise<void>;
-  /** Starts, or resumes, a publisher's download; nothing for a publisher with no set on. It waits for the launch scan, and for a run that is ending (after Pause or a failure), so Resume and Download work at once. */
+  /** Starts, or resumes, a publisher's download. It waits for the launch scan, and for a run that is ending (after Pause or a failure), so Resume and Download work at once. */
   start(publisher: string): Promise<void>;
   /** Sets a publisher's download aside; Resume is `start`. */
   pause(publisher: string): void;
-  /** Stops the publishers whose sets went off (the Collection changed). */
-  follow(): void;
   /** Deletes a publisher's files (every file, with no publisher), after its run has stopped. */
   remove(publisher: string | null): Promise<void>;
 };
@@ -117,15 +113,11 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
     setRun(publisher, { failure, running: false });
   }
 
-  // One worker: takes the next wanted file until the run is stopped, the publisher's last set goes off, a file fails or the queue is empty. The first failure stops the run and says why.
+  // One worker: takes the next wanted file until the run is stopped, a file fails or the queue is empty. The first failure stops the run and says why.
   async function worker(publisher: string, queue: FanMadeFile[], run: Run): Promise<void> {
     for (;;) {
       const file = queue.shift();
       if (!file || run.stopped) return;
-      if (!deps.publishersOn().has(publisher)) {
-        run.stopped = true;
-        return;
-      }
       const free = await deps.backend.free();
       if (free !== null && free < file.size + ROOM_MARGIN) {
         stopWith(publisher, run, "no-room");
@@ -142,13 +134,13 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
   }
 
   async function start(publisher: string): Promise<void> {
-    if (!deps.publishersOn().has(publisher) || !(await scanned())) return;
+    if (!(await scanned())) return;
     const ending = working.get(publisher);
     if (ending) {
       // A run that goes on is the one asked for; one that was stopped (Pause, a failure) is waited for.
       if (!ending.stopped) return;
       await ending.done;
-      if (working.has(publisher) || !deps.publishersOn().has(publisher)) return;
+      if (working.has(publisher)) return;
     }
     const queue = wantedOf(deps.files, publisher, store.getState().held);
     setRun(publisher, { running: queue.length > 0, paused: false, failure: null });
@@ -170,15 +162,6 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
     setRun(publisher, { paused: true });
   }
 
-  function follow(): void {
-    for (const publisher of [...working.keys()]) {
-      if (!deps.publishersOn().has(publisher)) {
-        const run = working.get(publisher);
-        if (run) run.stopped = true;
-      }
-    }
-  }
-
   async function remove(publisher: string | null): Promise<void> {
     await scanned();
     const publishers = publisher === null ? [...working.keys()] : [publisher];
@@ -195,5 +178,5 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
     for (const each of publisher === null ? Object.keys(store.getState().runs) : [publisher]) setRun(each, { ...IDLE });
   }
 
-  return { store, scan, start, pause, follow, remove };
+  return { store, scan, start, pause, remove };
 }

@@ -1,27 +1,24 @@
 // The Storage page of the phone and the desktop app (docs/design-system.md, Pictures on this device): the fan-made pictures only, since every official picture is in the app. A Fan-made group with each publisher's
-// row (the sets it covers, its size, Download, Pause, Resume, Remove) and the line a stopped download leaves. Nothing downloads until the player taps Download, and only for a publisher with a set on in the
-// Collection; Remove deletes the files and works with every set off (images/fan-made/run.ts). No count shows until the launch scan has read the folder. The web app's page is web/storage-page.tsx.
-import { useRouter } from "expo-router";
+// row (the sets it covers, its size, Download, Pause, Resume, Remove) and the line a stopped download leaves. Nothing downloads until the player taps Download; no set needs to be on in the Collection. The row's
+// Remove deletes its files, and the group's Remove fan-made, shown when several publishers have a row, deletes them all (images/fan-made/run.ts). No count shows until the launch scan has read the folder. The web
+// app's page is web/storage-page.tsx.
 import { useState } from "react";
 import { View } from "react-native";
 import { useStore } from "zustand";
 
 import { useUiScale } from "../../ui/ui-scale";
-import { openFanMadeCollection } from "../collection/open";
-import { collectionStore } from "../collection/store";
-import { namesWords, publisherName, setName } from "../data/fan-made";
+import { namesWords, setName } from "../data/fan-made";
 import { useDatabases } from "../data/databases";
 import { FAN_MADE_FILES } from "../images/fan-made/list";
-import { countOf, heldBytesOf, publishersOf } from "../images/fan-made/plan";
-import { IDLE, type FanMade } from "../images/fan-made/run";
+import { heldBytesOf, publishersOf } from "../images/fan-made/plan";
+import type { FanMade } from "../images/fan-made/run";
 import { fanMadeQueue } from "../images/fan-made/session";
-import { failureLine, OFFICIAL_NOTE, READING_LINE, SET_OFF_LINE } from "../images/fan-made/words";
-import type { RowCount } from "../images/storage/rows";
+import { OFFICIAL_NOTE, READING_LINE } from "../images/fan-made/words";
 import { GROUP_NAME, type Freed } from "../images/storage/words";
 import { Label } from "../kit/chrome";
 import { poolOf } from "../pool/cache";
 import { StorageGroup } from "./storage-group";
-import { StorageRow } from "./storage-row";
+import { FanMadePublisherRow } from "./fan-made-publisher-row";
 
 const PUBLISHERS = publishersOf(FAN_MADE_FILES);
 const GROUP = "fan-made";
@@ -38,58 +35,15 @@ function setsOf(packs: readonly { name: string; publisher: string }[], publisher
 
 function Page({ queue }: { queue: FanMade }) {
   const s = useUiScale();
-  const router = useRouter();
   const { catalog } = useDatabases();
   const scanned = useStore(queue.store, (state) => state.scanned);
   const held = useStore(queue.store, (state) => state.held);
-  const runs = useStore(queue.store, (state) => state.runs);
-  const on = useStore(collectionStore, (state) => state.publishersOn);
-  // The row whose Remove question is open (a publisher's id, or the group's), with what it frees.
-  const [asking, setAsking] = useState<{ id: string; freed: Freed } | null>(null);
+  // The group's Remove question, with what it frees, or null while it is closed (each publisher's row keeps its own).
+  const [asking, setAsking] = useState<Freed | null>(null);
   const bytes = heldBytesOf(held);
-  const counts: RowCount[] = PUBLISHERS.map((publisher) => countOf(FAN_MADE_FILES, publisher, held));
   const packs = poolOf(catalog).fanMade.packs;
-  // One publisher: the group's Remove is the only one. Several: each publisher's row keeps its own.
-  const single = PUBLISHERS.length === 1;
-
-  const publisherRow = (count: RowCount) => {
-    const run = runs[count.id] ?? IDLE;
-    const name = publisherName(count.id);
-    const offered = on.has(count.id);
-    const failure = run.failure;
-    return (
-      <View key={count.id} style={{ gap: 4 * s }}>
-        <StorageRow
-          row={count}
-          name={name}
-          covers={setsOf(packs, count.id)}
-          what={{ kind: "campaign", name }}
-          keep={run.paused ? "stopped" : run.running ? "kept" : "none"}
-          busy={run.running && !run.paused}
-          everything={false}
-          offered={offered}
-          reason={offered ? null : SET_OFF_LINE}
-          hideRemove={single}
-          onOpenCollection={offered ? undefined : () => openFanMadeCollection((href) => router.push(href))}
-          asking={asking?.id === count.id ? asking.freed : null}
-          onStart={() => void queue.start(count.id)}
-          onResume={() => void queue.start(count.id)}
-          onStop={() => queue.pause(count.id)}
-          onAsk={() => setAsking({ id: count.id, freed: { bytes: count.heldBytes, held: count.held > 0 } })}
-          onConfirm={() => {
-            setAsking(null);
-            void queue.remove(count.id);
-          }}
-          onKeep={() => setAsking(null)}
-        />
-        {failure ? (
-          <Label tone="danger" testID={`pictures-failure-${count.id}`}>
-            {failureLine(failure, count.held > 0)}
-          </Label>
-        ) : null}
-      </View>
-    );
-  };
+  // Each publisher's row has its own Remove beside its Download; the group's Remove fan-made, which takes every publisher's, shows only when there are several.
+  const several = PUBLISHERS.length > 1;
 
   return (
     <View testID="app-settings-storage" style={{ gap: 4 * s }}>
@@ -100,17 +54,19 @@ function Page({ queue }: { queue: FanMade }) {
           title={GROUP_NAME[GROUP]}
           what={{ kind: "group", name: GROUP }}
           bytes={bytes}
-          removable={held.size > 0}
+          removable={several && held.size > 0}
           stops={false}
-          asking={asking?.id === GROUP ? asking.freed : null}
-          onAsk={() => setAsking({ id: GROUP, freed: { bytes, held: held.size > 0 } })}
+          asking={asking}
+          onAsk={() => setAsking({ bytes, held: held.size > 0 })}
           onConfirm={() => {
             setAsking(null);
             void queue.remove(null);
           }}
           onKeep={() => setAsking(null)}
         >
-          {counts.map(publisherRow)}
+          {PUBLISHERS.map((publisher) => (
+            <FanMadePublisherRow key={publisher} queue={queue} publisher={publisher} covers={setsOf(packs, publisher)} />
+          ))}
         </StorageGroup>
       ) : (
         <Label testID="fan-made-storage-reading">{READING_LINE}</Label>

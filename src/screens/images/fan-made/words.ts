@@ -30,5 +30,6 @@ export const READING_LINE = "Reading what is on this device.";
 /** The pointer on the Collection's Fan-made side while a set is on and none of its pictures is on the device. */
 export const downloadPointerLabel = (size: string): string => `Download pictures (${size})`;
 
-/** Said while a publisher's sets are all off in the Collection: the row has no Download and keeps its Remove. */
-export const SET_OFF_LINE = "No fan-made set is on. Turn one on in the Collection to download these.";
+
+/** The name of a publisher's pictures row under its panel on the Scenarios tab. */
+export const PICTURES_ROW_NAME = "Card pictures";
