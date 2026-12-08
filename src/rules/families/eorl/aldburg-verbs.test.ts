@@ -16,7 +16,7 @@ const HEROES = ["300001", "300002", "300003"];
 describe("The Spy Master (301020:A:1, blankShadowRevealed)", () => {
   const fight = (shadow: string) => fightEnemy((layout) => table(layout), shadow, "301020", {});
 
-  it("a shadow card with no shadow effect deals 1 damage to the defender and another shadow card, twice an attack at most", () => {
+  it("301020:A:1: a shadow card with no shadow effect deals 1 damage to the defender and another shadow card, a second time again for the card it deals, and no third time in one attack", () => {
     // False Lead (301033) and the filler cards of the deck have no shadow effect: the first shadow card and the two it is dealt after are blank, and the limit stops a third.
     const done = fight("301033");
     const before = done.made.state.cards[done.made.hero]?.damage ?? 0;

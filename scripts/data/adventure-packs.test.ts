@@ -76,7 +76,7 @@ describe("the Adventure Pack scenarios", () => {
     expect(scenario.cards.filter((card) => card.pile === "quest")).toHaveLength(want.stages);
   });
 
-  it("are not playable: their ledger and engine half are not built", () => {
-    for (const id of Object.keys(SCENARIOS)) expect(PLAYABLE_SCENARIOS.includes(id), id).toBe(false);
+  it("are not playable: their ledger and engine half are not built (The Aldburg Plot, built, is)", () => {
+    for (const id of Object.keys(SCENARIOS).filter((one) => one !== "the-aldburg-plot")) expect(PLAYABLE_SCENARIOS.includes(id), id).toBe(false);
   });
 });
