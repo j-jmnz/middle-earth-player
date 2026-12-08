@@ -8,7 +8,7 @@ import { STAGE_1, STAGE_2, STAGE_3, EACH_PLAYER, EACH_SEAT_RAISES, FIRST_PLAYER,
 const CLAIMS_CLUES: Effect["instructions"][number] = { verb: "ModifyStat", stat: "claimsClues", amount: 1, until: "whileSourceInPlay", target: "table" };
 
 export const STAGES: readonly Effect[] = [
-  // 301035 Evil Under the Moon (stage 1). A:1 Setup: the first player searches the encounter deck for an enemy and adds it to the staging area, not revealed (2 different enemies with 3 or more players); the deck is shuffled. B:1 enemies cannot be optionally engaged. B:2 each player raises their
+  // 301035 Evil Under the Moon (stage 1). A:1 Setup: the first player searches the encounter deck for an enemy and adds it to the staging area, not revealed (2 different enemies with 3 or more players); each enemy found enters the staging area, so its own Forced "enters the staging area" hears it (300039:A:1, the Recreant Rider attacks the first player); the deck is shuffled. B:1 enemies cannot be optionally engaged. B:2 each player raises their
   // threat by 1 at the end of the round. B:3 with 1 or more Clue objectives the stage advances at once (`advanceNow`, a constant "if").
   {
     id: "301035:setup:1",
@@ -17,8 +17,10 @@ export const STAGES: readonly Effect[] = [
     timing: "setup",
     instructions: [
       EACH_PLAYER([
-        { verb: "SearchMove", type: "enemy", to: "staging", deckOnly: true, when: FIRST_PLAYER },
-        { verb: "SearchMove", type: "enemy", to: "staging", deckOnly: true, different: true, when: { kind: "all", conditions: [FIRST_PLAYER, MANY_PLAYERS] } },
+        { verb: "SearchMove", type: "enemy", to: "staging", deckOnly: true, remember: true, when: FIRST_PLAYER },
+        { verb: "AnnounceAddedToStaging", when: FIRST_PLAYER },
+        { verb: "SearchMove", type: "enemy", to: "staging", deckOnly: true, different: true, remember: true, when: { kind: "all", conditions: [FIRST_PLAYER, MANY_PLAYERS] } },
+        { verb: "AnnounceAddedToStaging", when: { kind: "all", conditions: [FIRST_PLAYER, MANY_PLAYERS] } },
       ]),
       { verb: "ShuffleEncounterDeck" },
     ],

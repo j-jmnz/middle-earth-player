@@ -277,10 +277,13 @@ describe("the shadow cards and the treacheries", () => {
 
 describe("the quest cards", () => {
   lineSpec("301035:A:1", "with two players the first player searches for one enemy only, and the searched Recreant Rider attacks at once", (effects) => {
+    // "Forced: When Recreant Rider enters the staging area, it makes an immediate attack against the first player." (300039:A:1): the Setup search adds the enemy to the staging area, so it enters it.
     const made = table({ seats: 2, side: "A", deck: ["300039", "f3", "f0"] }, effects);
     const frame = resolveRecords(made.state, made.ctx, "301035", "setup", idOf(made.state, "301035"), (state) => (state.window?.kind === "choose" ? (state.window.options.find((option) => state.cards[option]?.code === "300039") ?? state.window.options[0] ?? "") : ""));
     expect(cardOf(frame.state, "300039")?.zone).toBe("staging");
-    expect(frame.state.cards[idOf(frame.state, "f3")]?.zone, "only one enemy is searched").toBe("encounterDeck");
+    // The Recreant Rider enters the staging area by the search, so its Forced effect (300039:A:1) attacks the first player at once; the shadow card it is dealt is the next card of the deck, so only one enemy was searched.
+    expect(frame.state.pendingAttack, "the searched Recreant Rider attacks the first player in the Setup").toMatchObject({ enemyId: idOf(frame.state, "300039"), seat: frame.state.firstPlayer });
+    expect(frame.state.cards[idOf(frame.state, "f3")]?.zone, "only one enemy is searched; the next card is its shadow card").not.toBe("staging");
   });
 
   lineSpec("301035:B:1", "enemies cannot be optionally engaged", (effects) => {
