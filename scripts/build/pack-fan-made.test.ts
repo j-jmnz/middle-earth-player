@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { FAN_MADE_PATH, FAN_MADE_SITE } from "../../src/screens/images/fan-made/files.ts";
 import { sha256 } from "../data/sources/fetch.ts";
-import { ASK_VARIABLE, SITE, fanMadeRows, fetchFromSite, listSource, type GetFetch, type HeadFetch, type Row } from "./pack-fan-made.ts";
+import { ASK_VARIABLE, SITE, fanMadeRows, fillCache, listSource, siteStore, type GetFetch, type HeadFetch, type Row } from "./pack-fan-made.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 
@@ -30,7 +30,8 @@ const siteHolding = (held: readonly string[]) => {
     asked.push({ url, method: init.method });
     return Promise.resolve({ status: held.some((hash) => url.endsWith(`/${hash.repeat(64)}`)) ? 200 : 404 });
   };
-  return { asked, doFetch };
+  const noGet: GetFetch = () => Promise.reject(new Error("read a file"));
+  return { asked, store: siteStore(noGet, doFetch) };
 };
 
 describe("the fan-made list source", () => {
@@ -61,7 +62,7 @@ describe("the rows a pack writes", () => {
   it("writes none and asks nothing when the release did not ask", async () => {
     const site = siteHolding(["a"]);
     const { log } = logOf();
-    const rows = await fanMadeRows({ asked: false, load: () => { throw new Error("read the pictures"); }, doFetch: site.doFetch, log });
+    const rows = await fanMadeRows({ asked: false, load: () => { throw new Error("read the pictures"); }, store: site.store, log });
     expect(rows).toEqual([]);
     expect(site.asked).toEqual([]);
   });
@@ -69,7 +70,7 @@ describe("the rows a pack writes", () => {
   it("keeps every row when the site holds every file, one HEAD for each file", async () => {
     const site = siteHolding(["a", "b", "c"]);
     const { log, lines } = logOf();
-    const rows = await fanMadeRows({ asked: true, load: () => [A, B, C, { ...C, key: "01235.B" }], doFetch: site.doFetch, log });
+    const rows = await fanMadeRows({ asked: true, load: () => [A, B, C, { ...C, key: "01235.B" }], store: site.store, log });
     expect(rows.map((each) => each.key)).toEqual(["01234", "01234.B", "01235", "01235.B"]);
     expect(site.asked).toHaveLength(3);
     expect(site.asked.every((each) => each.method === "HEAD" && each.url.startsWith(`${SITE}/fan-made/`))).toBe(true);
@@ -79,38 +80,39 @@ describe("the rows a pack writes", () => {
   it("leaves out the rows the site lacks, with one warning that counts them", async () => {
     const site = siteHolding(["b"]);
     const { log, lines } = logOf();
-    const rows = await fanMadeRows({ asked: true, load: () => [A, B, C], doFetch: site.doFetch, log });
+    const rows = await fanMadeRows({ asked: true, load: () => [A, B, C], store: site.store, log });
     expect(rows).toEqual([B]);
     expect(lines.warn).toHaveLength(1);
-    expect(lines.warn[0]).toContain("2 of 3 fan-made picture files are not on");
+    expect(lines.warn[0]).toContain(`2 of 3 fan-made picture files are not in ${SITE}`);
   });
 
   it("writes an empty list when the site holds none", async () => {
     const site = siteHolding([]);
     const { log, lines } = logOf();
-    expect(await fanMadeRows({ asked: true, load: () => [A, B], doFetch: site.doFetch, log })).toEqual([]);
+    expect(await fanMadeRows({ asked: true, load: () => [A, B], store: site.store, log })).toEqual([]);
     expect(lines.warn).toHaveLength(1);
   });
 
   it("fails with a clear message when the network fails, never an empty list", async () => {
     const { log } = logOf();
     const doFetch: HeadFetch = () => Promise.reject(new Error("getaddrinfo ENOTFOUND ringsplayer.app"));
-    await expect(fanMadeRows({ asked: true, load: () => [A], doFetch, log })).rejects.toThrow(/could not be asked.*ENOTFOUND.*must not ship without its fan-made pictures/s);
+    await expect(fanMadeRows({ asked: true, load: () => [A], store: siteStore(() => Promise.reject(new Error("read a file")), doFetch), log })).rejects.toThrow(/could not be asked.*ENOTFOUND.*must not ship without its fan-made pictures/s);
   });
 
   it("fails on an answer that is neither held nor missing", async () => {
     const { log } = logOf();
     const doFetch: HeadFetch = () => Promise.resolve({ status: 503 });
-    await expect(fanMadeRows({ asked: true, load: () => [A], doFetch, log })).rejects.toThrow(/answered 503/);
+    await expect(fanMadeRows({ asked: true, load: () => [A], store: siteStore(() => Promise.reject(new Error("read a file")), doFetch), log })).rejects.toThrow(/answered 503/);
   });
 });
 
-describe("the files a release's pack takes from the site", () => {
+describe("the files a release's pack takes from its store", () => {
   const body = (text: string) => new TextEncoder().encode(text);
   const ONE = body("one");
   const TWO = body("two");
   const THREE = body("three");
   const pinOf = (file: string, bytes: Uint8Array) => ({ sha256: sha256(bytes), file });
+  const noHead: HeadFetch = () => Promise.reject(new Error("asked whether a file is held"));
 
   /** A site that stores the given files under their SHA-256 and answers 404 for the rest; `asked` lists every URL. */
   const siteStoring = (files: readonly Uint8Array[]) => {
@@ -120,45 +122,43 @@ describe("the files a release's pack takes from the site", () => {
       const found = files.find((file) => url.endsWith(`/${sha256(file)}`));
       return Promise.resolve({ status: found ? 200 : 404, arrayBuffer: () => Promise.resolve(Uint8Array.from(found ?? []).buffer) });
     };
-    return { asked, doFetch };
+    return { asked, store: siteStore(doFetch, noHead) };
   };
 
-  it("asks only for the files the cache lacks, once a file, and writes what the site holds", async () => {
+  it("asks only for the files the cache lacks, once a file, writes what the store holds and returns the rest", async () => {
     const site = siteStoring([TWO]);
     const written: Record<string, Uint8Array> = {};
     const { log, lines } = logOf();
     const pins = [pinOf("a.png", ONE), pinOf("b.png", TWO), pinOf("c.png", TWO), pinOf("d.png", THREE)];
-    await fetchFromSite({ pins, cached: (file) => file === "a.png", write: (file, bytes) => (written[file] = bytes), doFetch: site.doFetch, log });
+    const write = (file: string, bytes: Uint8Array) => {
+      written[file] = bytes;
+    };
+    const absent = await fillCache({ pins, cached: (file) => file === "a.png", write, store: site.store, log });
     expect(site.asked).toEqual([`${SITE}/fan-made/${sha256(TWO)}`, `${SITE}/fan-made/${sha256(THREE)}`]);
     expect(Object.keys(written)).toEqual(["b.png"]);
-    expect(lines.warn).toHaveLength(1);
-    expect(lines.warn[0]).toContain("1 fan-made picture file is neither in .cache/pictures nor on");
-  });
-
-  it("returns the hashes the site lacks, and warns of none when the caller takes them elsewhere", async () => {
-    const site = siteStoring([ONE]);
-    const { log, lines } = logOf();
-    const absent = await fetchFromSite({ pins: [pinOf("a.png", ONE), pinOf("b.png", TWO)], cached: () => false, write: () => {}, doFetch: site.doFetch, log, warnMissing: false });
-    expect(absent).toEqual([sha256(TWO)]);
-    expect(lines.warn).toEqual([]);
+    expect(absent).toEqual([sha256(THREE)]);
+    expect(lines.info[0]).toContain(`1 fan-made picture file taken from ${SITE}`);
   });
 
   it("asks nothing when the cache holds every file", async () => {
     const site = siteStoring([]);
-    const { log, lines } = logOf();
-    await fetchFromSite({ pins: [pinOf("a.png", ONE)], cached: () => true, write: () => {}, doFetch: site.doFetch, log });
+    const { log } = logOf();
+    expect(await fillCache({ pins: [pinOf("a.png", ONE)], cached: () => true, write: () => {}, store: site.store, log })).toEqual([]);
     expect(site.asked).toEqual([]);
-    expect(lines.warn).toEqual([]);
   });
 
-  it("fails on a file that is not at its pin, an unexpected answer and a network failure", async () => {
+  it("reads any store, a bucket included, and fails on a file that is not at its pin", async () => {
+    const { log } = logOf();
+    const bucket = { name: "ringsplayer-fan-made", get: (hash: string) => Promise.resolve(hash === sha256(ONE) ? TWO : null) };
+    await expect(fillCache({ pins: [pinOf("a.png", ONE)], cached: () => false, write: () => {}, store: bucket, log })).rejects.toThrow(/ringsplayer-fan-made gave a file .* not at that pin/);
+  });
+
+  it("fails on an unexpected answer and a network failure", async () => {
     const { log } = logOf();
     const pins = [pinOf("a.png", ONE)];
-    const wrong: GetFetch = () => Promise.resolve({ status: 200, arrayBuffer: () => Promise.resolve(Uint8Array.from(TWO).buffer) });
-    await expect(fetchFromSite({ pins, cached: () => false, write: () => {}, doFetch: wrong, log })).rejects.toThrow(/not at its pin/);
     const busy: GetFetch = () => Promise.resolve({ status: 503, arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) });
-    await expect(fetchFromSite({ pins, cached: () => false, write: () => {}, doFetch: busy, log })).rejects.toThrow(/answered 503/);
+    await expect(fillCache({ pins, cached: () => false, write: () => {}, store: siteStore(busy, noHead), log })).rejects.toThrow(/answered 503/);
     const down: GetFetch = () => Promise.reject(new Error("getaddrinfo ENOTFOUND ringsplayer.app"));
-    await expect(fetchFromSite({ pins, cached: () => false, write: () => {}, doFetch: down, log })).rejects.toThrow(/could not be asked.*ENOTFOUND.*must not ship/s);
+    await expect(fillCache({ pins, cached: () => false, write: () => {}, store: siteStore(down, noHead), log })).rejects.toThrow(/could not be asked.*ENOTFOUND.*must not ship/s);
   });
 });

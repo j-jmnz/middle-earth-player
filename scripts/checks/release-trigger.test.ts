@@ -359,10 +359,11 @@ describe("release.yml web app jobs", () => {
     expect(mark).toContain('"$1" = keep');
   });
 
-  it("reads the Cloudflare secrets in the plan, the two web app jobs and the add-desktop notes only", () => {
+  // The assets job reads them to list the fan-made pictures the production bucket holds (scripts/webapp/fan-made-data.ts, releaseStore).
+  it("reads the Cloudflare secrets in the plan, the assets job, the two web app jobs and the add-desktop notes only", () => {
     const readers: string[] = [];
     for (const [name, body] of all) if (/secrets\.CLOUDFLARE_/.test(body)) readers.push(name);
-    expect(readers.sort()).toEqual(["add-desktop", "plan", "webapp", "webapp-deploy"]);
+    expect(readers.sort()).toEqual(["add-desktop", "assets", "plan", "webapp", "webapp-deploy"]);
     for (const file of workflows(GITHUB).filter((entry) => path.basename(entry) !== "release.yml")) expect(readFileSync(file, "utf8")).not.toContain("CLOUDFLARE_");
   });
 

@@ -4,10 +4,12 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { fetchFromSite, type GetFetch } from "../build/pack-fan-made.ts";
+import { fillCache, siteStore, type FanMadeStore, type GetFetch, type HeadFetch } from "../build/pack-fan-made.ts";
 import { DATA_DIR, PICTURE_CACHE_DIR } from "../data/paths.ts";
 import { fetchAtPin, fetchBytesRetrying, sha256 } from "../data/sources/fetch.ts";
 import type { Log } from "../log.ts";
+import { FAN_MADE_BUCKETS } from "./deploy-config.ts";
+import { objectBody } from "./wrangler-run.ts";
 import { fanMadePins, planFanMade, type FanMadeCard, type FanMadePin, type FanMadePlan } from "./fan-made-pictures.ts";
 
 type CampaignRow = { id: string; origin?: { publisher: string } | undefined };
@@ -65,11 +67,29 @@ const writeCached = (file: string, body: Uint8Array): void => {
 const fileOf = (pins: readonly FanMadePin[]) => pins.map((each) => ({ sha256: each.pin.sha256, file: each.file }));
 
 /**
- * A release pack's plan, on a runner whose cache is empty (the asset mirror holds no fan-made file): each pinned file the cache lacks is first taken from the site (scripts/build/pack-fan-made.ts,
- * `fetchFromSite`), and a file neither holds is left out with one warning. The pack then keeps only the rows the site holds, so a phone or desktop build never offers a Download that fails.
+ * The store a release's pack reads: the production fan-made bucket when the environment has the Cloudflare secrets, so a release lists every pushed picture before its own web deploy makes the site
+ * serve them (the release's web app job deploys after the builds); else the site. A file taken from the bucket is held, so `holds` asks the bucket again only for a file the cache had.
  */
-export async function loadHeldFanMade(log: Pick<Log, "info" | "warn">, doFetch: GetFetch = (url, init) => fetch(url, init)): Promise<FanMadePlan> {
-  await fetchFromSite({ pins: fileOf(loadFanMadePins()), cached: cachedAtPin, write: writeCached, doFetch, log });
+export function releaseStore(env: Readonly<Record<string, string | undefined>> = process.env, getFetch: GetFetch = (url, init) => fetch(url, init), headFetch: HeadFetch = (url, init) => fetch(url, init)): FanMadeStore {
+  if (!env["CLOUDFLARE_API_TOKEN"] || !env["CLOUDFLARE_ACCOUNT_ID"]) return siteStore(getFetch, headFetch);
+  const bucket = FAN_MADE_BUCKETS.production;
+  const wranglerEnv: NodeJS.ProcessEnv = { ...process.env, ...env, WRANGLER_SEND_METRICS: "false", CI: "1" };
+  const taken = new Set<string>();
+  const get = async (hash: string): Promise<Uint8Array | null> => {
+    const body = await objectBody(bucket, hash, wranglerEnv);
+    if (body) taken.add(hash);
+    return body;
+  };
+  return { name: bucket, get, holds: async (hash) => taken.has(hash) || (await get(hash)) !== null };
+}
+
+/**
+ * A release pack's plan, on a runner whose cache is empty (the asset mirror holds no fan-made file): each pinned file the cache lacks is first taken from the store, and a file neither holds is left
+ * out with one warning. The pack then keeps only the rows the store holds, so a phone or desktop build never offers a Download that fails.
+ */
+export async function loadHeldFanMade(store: FanMadeStore, log: Pick<Log, "info" | "warn">): Promise<FanMadePlan> {
+  const absent = await fillCache({ pins: fileOf(loadFanMadePins()), cached: cachedAtPin, write: writeCached, store, log });
+  if (absent.length > 0) log.warn(`${absent.length} fan-made picture file${absent.length === 1 ? " is" : "s are"} neither in .cache/pictures nor in ${store.name}, so ${absent.length === 1 ? "it is" : "they are"} not offered: run pnpm webapp fan-made push first`);
   return loadFanMade({ skipMissing: true });
 }
 
@@ -80,7 +100,7 @@ export async function loadHeldFanMade(log: Pick<Log, "info" | "warn">, doFetch: 
  */
 export async function loadSourcedFanMade(log: Log, doFetch: GetFetch = (url, init) => fetch(url, init)): Promise<FanMadePlan> {
   const pins = loadFanMadePins();
-  const absent = new Set(await fetchFromSite({ pins: fileOf(pins), cached: cachedAtPin, write: writeCached, doFetch, log, warnMissing: false }));
+  const absent = new Set(await fillCache({ pins: fileOf(pins), cached: cachedAtPin, write: writeCached, store: siteStore(doFetch, (url, init) => fetch(url, init)), log }));
   const fromSource = [...new Map(pins.filter((each) => absent.has(each.pin.sha256)).map((each) => [each.pin.sha256, each] as const)).values()];
   for (const each of fromSource) {
     const { body, hash } = await fetchAtPin(each.pin.url, each.pin.sha256, (url) => fetchBytesRetrying(url, undefined, log), log);
