@@ -41,7 +41,8 @@
     "desktop/build/**",
     "desktop/out/**",
     "webapp/build/**",
-    "webapp/.wrangler/**"
+    "webapp/.wrangler/**",
+    "accounts/.wrangler/**"
   ],
   "rules": {
     "import/namespace": "error",

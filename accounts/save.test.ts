@@ -128,7 +128,8 @@ describe("PUT /save", () => {
   });
 
   it("refuses a query that is missing or wrong", async () => {
-    for (const query of <Record<string, string>[]>[{ base: "" }, { changedAt: "soon" }, { changedAt: String(Date.now() + 10 * 24 * 3600 * 1000) }, { changedAt: "-5" }, { client: "<script>" }, { appVersion: "" }, { client: "x".repeat(40) }]) {
+    const wrong: Record<string, string>[] = [{ base: "" }, { changedAt: "soon" }, { changedAt: String(Date.now() + 10 * 24 * 3600 * 1000) }, { changedAt: "-5" }, { client: "<script>" }, { appVersion: "" }, { client: "x".repeat(40) }];
+    for (const query of wrong) {
       expect((await upload(kit.env, token, backup(), query)).status, JSON.stringify(query)).toBe(400);
     }
     expect((await send(kit.env, "PUT", "/save", { token, body: backup() })).status).toBe(400);

@@ -89,6 +89,7 @@
     "game": "node scripts/cli.ts game",
     "browser": "node scripts/cli.ts browser",
     "desktop": "node scripts/cli.ts desktop",
+    "accounts": "node scripts/cli.ts accounts",
     "webapp": "node scripts/cli.ts webapp",
     "release": "node scripts/cli.ts release",
     "worktree": "node scripts/cli.ts worktree",
