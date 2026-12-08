@@ -63,6 +63,8 @@ export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
   "controlSeat",
   // The quest card being attempted. Kept when unsure: the Angmar and night-quest families clear it themselves.
   "currentQuest",
+  // The steeds a card holds (Fire on the Eastemnet, families/eorl/steeds.ts): read after the holder left play, until the settle sweep moves them to Wild or Captured Steeds.
+  "steeds",
 ]);
 
 // Effects of an ability that engine code makes under a name of its own. Each ends when its holder leaves play; one held by the table or a seat is no
@@ -76,6 +78,10 @@ export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierSt
   "nextEngagedMarked",
   // The Horse Lord's Ire (families/eorl/mount-held.ts): the seat that holds a Mount objective, kept on the Mount by the settle sweep so it can announce `mountLost`; it ends with the Mount, which leaves the game with the mark.
   "mountHeldBy",
+  // Fire on the Eastemnet (families/eorl/steeds-sweep.ts): the notes of the settle sweep on a card that holds steeds or on an enemy that took its steed; each ends with the card, so a card that enters play again is read as new.
+  "steedsPlaced",
+  "steedTaken",
+  "steedDue",
   // Danger in Dorwinion (families/mordor): the damage bar on the first player's engaged enemies this round, a seat's note that it raised its threat this round, and the mark that keeps a dealt shadow card faceup on Black Númenórean. Each is read while it lasts and ends with its holder or its round.
   "noDamageToEngaged",
   "raisedThreat",

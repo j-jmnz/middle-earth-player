@@ -434,6 +434,9 @@ export const pickSchema = z.strictObject({
   clue: z.boolean().optional(),
   hasClue: z.boolean().optional(),
   fewestClues: z.literal(true).optional(),
+  // The steeds of Fire on the Eastemnet (alep.steeds): `hasSteeds` a card holding at least one steed (`false`: none). `awaitsSteed` an enemy the settle sweep or a move owes a steed (Panicked Horses; eorl/steeds-reads.ts).
+  hasSteeds: z.boolean().optional(),
+  awaitsSteed: z.literal(true).optional(),
   // Among the allies the card's controller controls (the card itself counting), the one with the `lowest` or `highest` printed cost (an X cost or none counts 0); cards that tie all match, and the player who picks chooses among them (301018:A:2, 301029:A:1).
   printedCost: z.enum(["lowest", "highest"]).optional(),
   // Among the ready characters the card's controller controls, the one with the highest current `defense` or `willpower`; cards that tie all match (301024:A:2, 301032:A:1, 301034:A:1).

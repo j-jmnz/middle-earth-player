@@ -20,6 +20,7 @@ import { healingSource } from "../families/mordor/fury.ts";
 import { resourcesRead } from "../families/grapple/values.ts";
 import { shuffleBackInstead, shufflesInsteadOfDestroyed } from "../families/nightmare/shuffle-back.ts";
 import { clueFlip } from "../families/eorl/clue-flip.ts";
+import { steedsToWild } from "../families/eorl/steeds.ts";
 
 // A hero, ally or enemy whose damage reached its hit points: the cards attached to it hear it ("When attached enemy is destroyed", families/attachments/hold.ts), it is
 // destroyed, and Responses and Forced effects hear that a hero or ally (rr.destroy) or an enemy was destroyed. Damage and the sweep below both end this way.
@@ -176,6 +177,7 @@ export function destroyCard(
   if (explored && isLocationCard(printed) && instance.zone === "staging") next = releaseGrappled(next, id);
   next = noteExplored(next, id, explored, cards);
   if (stays) return addModifier(next, id, id, "exploredHeld", 1, "whileSourceInPlay");
+  next = steedsToWild(next, id, explored, byDamage);
   next = releaseAttachments(next, id, cards, steps);
   const latest = next.cards[id] ?? instance;
   // "Add each ally that leaves play to its owner's hand instead of placing it in the discard pile" (families/deck/rules.ts).

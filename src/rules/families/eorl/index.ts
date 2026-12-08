@@ -27,6 +27,10 @@ import { engageDiscardedAndAttack } from "./discard-attack.ts";
 import { takeAllyFromCollection } from "./ally-search.ts";
 import { grantNextSecrecy } from "./next-secrecy.ts";
 import { takesSecondSlot, travelAsSecond } from "./travel-second.ts";
+import { steedsSweep } from "./steeds-sweep.ts";
+import { steedsVerdict } from "./steeds-verdict.ts";
+import { captureSteedsVerb, moveSteedsVerb } from "./steeds-verbs.ts";
+import { steedsAmount, steedsTravelUnpayable } from "./steeds-reads.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
@@ -64,19 +68,29 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return grantNextSecrecy(state, instruction, focus);
     case "TravelAsSecond":
       return travelAsSecond(state, focus, ctx, steps);
+    case "MoveSteeds":
+      return moveSteedsVerb(state, instruction, focus, ctx, steps);
+    case "CaptureSteeds":
+      return captureSteedsVerb(state, instruction, focus, ctx, steps);
     default:
       return null;
   }
 }
 
+/** The settle hook: the sweeps and notes of the family's cards, each stopping at its own first check in a game that deals none of them. */
+function settleBefore(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const swept = clueSweep(mountSweep(orphanPiles(vastResponse(flipFullReclaim(state, steps), ctx, steps), ctx, steps), ctx, steps), ctx, steps);
+  return steedsVerdict(steedsSweep(swept, ctx, steps), ctx);
+}
+
 export const manifest: RulesFamily = {
   name: "eorl",
-  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond"],
+  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds"],
   run,
-  settle: { before: (state, ctx, steps) => clueSweep(mountSweep(orphanPiles(vastResponse(flipFullReclaim(state, steps), ctx, steps), ctx, steps), ctx, steps), ctx, steps) },
-  travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId), forced: nonVastTravel, second: takesSecondSlot },
+  settle: { before: settleBefore },
+  travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) || steedsTravelUnpayable(state, instruction, ctx), forced: nonVastTravel, second: takesSecondSlot },
   combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => attackLimitReason(state, attackerId), defense: defenseLimitReason },
   pool: lootPool,
   pick: (state, id, spec, _at, ctx) => eorlPick(state, id, spec, ctx),
-  amount: lootAmount,
+  amount: (state, amount, scope, ctx) => lootAmount(state, amount, scope, ctx) ?? steedsAmount(state, amount, scope),
 };
