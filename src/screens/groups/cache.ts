@@ -102,7 +102,14 @@ function build<TRun>(catalog: Db<TRun>, fanMade: boolean): GroupData {
   const scenarios = new Map<string, ScenarioGroup | null>();
   let scenarioFactsRead: ScenarioFacts | null = null;
   const facts = () => (scenarioFactsRead ??= scenarioFacts(fanMade));
-  const packList = () => (packRows ??= catalog.select({ code: packs.code, name: packs.name }).from(packs).where(fanMade ? undefined : isNull(packs.origin)).all());
+  // A fan-made pack is named as the Collection names its set, without the publisher's prefix.
+  const packList = () =>
+    (packRows ??= catalog
+      .select({ code: packs.code, name: packs.name, origin: packs.origin })
+      .from(packs)
+      .where(fanMade ? undefined : isNull(packs.origin))
+      .all()
+      .map((pack) => ({ code: pack.code, name: pack.origin === null ? pack.name : setName(pack.name) })));
   const fanPacks = () => (fanMade ? catalog.select({ code: packs.code, name: packs.name }).from(packs).where(isNotNull(packs.origin)).orderBy(asc(packs.cyclePosition), asc(packs.position)).all() : []);
   let products: readonly { id: string; title: string; packs: readonly string[] }[] | null = null;
   const productList = () => (products ??= [...collectionSets(), ...fanMadeProducts(fanPacks())]);
