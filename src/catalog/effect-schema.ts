@@ -11,10 +11,32 @@ import { pickSchema, sphereSchema, whoSchema } from "./effect-schema-pick.ts";
 import { modifierStatSchema, modifierUntilSchema } from "./effect-schema-stats.ts";
 import { verbFlags } from "./verb-flags.ts";
 import { simpleVerbs } from "./effect-schema-verbs.ts";
-import type { MergedVerbs } from "./family-manifest.ts";
 import { FAMILY_TRIGGERS } from "./families/index.ts";
 
-/** The verb list typed for the unions (family-manifest.ts, MergedVerbs); the same array at run time. */
+// The type of the verb list the instruction unions are built from (MergedVerbs, the list of effect-schema-verbs.ts as the unions see it). The type checker removes subtypes from a union that a ternary, an array literal or a narrowing joins with another type, and
+// it refuses a union of about a thousand members (TS2590). The verbs that hold no field but `when`, and those that hold a `code` and `when`, each read as one member whose `verb` is the union of
+// their names, so the Instruction union has far fewer members. Only the type changes: the list at run time is the one of effect-schema-verbs.ts, and `verb === "Name"` narrows to the same shape.
+type WhenShape = typeof when;
+type CodeShape = { readonly code: z.ZodString } & WhenShape;
+// A schema whose shape is `verb` and the fields of `Extra` only: its verb name, else never.
+type NameIfShape<Schema, Extra> = Schema extends z.ZodObject<infer Shape, z.core.$strict>
+  ? [Shape] extends [{ readonly verb: z.ZodLiteral<infer Name extends string> } & Extra]
+    ? [Exclude<keyof Shape, "verb" | keyof Extra>] extends [never]
+      ? [keyof Extra] extends [keyof Shape]
+        ? Name
+        : never
+      : never
+    : never
+  : never;
+
+type Merged<Names extends string, Extra extends z.core.$ZodShape> = z.ZodObject<{ readonly verb: z.ZodEnum<{ [Name in Names]: Name }> } & Extra, z.core.$strict>;
+
+type Rest<List extends readonly unknown[]> = { [Index in keyof List]: [NameIfShape<List[Index], WhenShape>] extends [never] ? ([NameIfShape<List[Index], CodeShape>] extends [never] ? List[Index] : never) : never };
+
+/** The verb list as the unions see it: the plain and the code verbs merged, the others as they are. */
+type MergedVerbs<List extends readonly unknown[]> = readonly [...Rest<List>, Merged<NameIfShape<List[number], WhenShape>, WhenShape>, Merged<NameIfShape<List[number], CodeShape>, CodeShape>];
+
+/** The verb list typed for the unions (MergedVerbs); the same array at run time. */
 const unionVerbs = simpleVerbs as unknown as MergedVerbs<typeof simpleVerbs>;
 const simpleInstructionSchema = z.discriminatedUnion("verb", unionVerbs);
 
