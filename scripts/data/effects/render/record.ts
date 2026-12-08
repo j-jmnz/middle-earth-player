@@ -58,6 +58,7 @@ const TRIGGER: Readonly<Record<string, string>> = {
   guardLeftPlay: "after the guard of this objective (the card attached to it by the Guarded keyword) leaves play, destroyed or discarded by the Discard verb, or explored (heard by the objective, while the guard is still its guard)",
   played: "after this card is played",
   enteredPlay: "after a card enters play",
+  enteredPlayArea: "after a card enters a player's play area: it enters play, or another player takes control of it (a change of control is heard here and by no other trigger)",
   committed: "after a card is committed to the quest",
   damaged: "after a card takes damage",
   endOfPhase: "at the end of the phase",

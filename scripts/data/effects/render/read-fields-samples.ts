@@ -128,7 +128,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   RecordStartingThreat: [{ verb: "RecordStartingThreat", amount: -2 }],
   RecordDetermined: [{ verb: "RecordDetermined", code: "10172" }],
   GainsDoomed: [{ verb: "GainsDoomed", amount: 1, pick: HERO }, { verb: "GainsDoomed", amount: { stat: "progress", of: "self" }, pick: HERO, byEncounterDeck: true }],
-  ChangeControl: [{ verb: "ChangeControl", to: "eventSeat" }],
+  ChangeControl: [{ verb: "ChangeControl", to: "eventSeat" }, { verb: "ChangeControl", card: "picked", to: "picked" }],
   EngageNextPlayer: [{ verb: "EngageNextPlayer" }, { verb: "EngageNextPlayer", announces: true, target: "subject" }],
   DealShadowTo: [{ verb: "DealShadowTo", target: "picked" }, { verb: "DealShadowTo", target: "attacker", from: "encounter" }, { verb: "DealShadowTo", target: "attacker", from: "raven" }, { verb: "DealShadowTo", target: "attacker", inPlay: true }, { verb: "DealShadowTo", target: "attacker", times: 2 }],
   AttachSourceTo: [{ verb: "AttachSourceTo", card: "picked" }, { verb: "AttachSourceTo", card: "previous", attachment: "picked" }],

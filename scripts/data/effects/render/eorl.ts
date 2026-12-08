@@ -69,6 +69,9 @@ export const EORL_TEMPLATES: Templates = {
     read: ["trait", "reduceCost"],
   }),
   GrantNextSecrecy: (i) => ({ text: `the next card the acting player plays this phase gains Secrecy ${String(i.amount)}: it costs ${String(i.amount)} less while the player's threat is 20 or less, on top of any printed Secrecy; the gain lapses at the end of the phase`, read: ["amount"] }),
+  GrantNoResourceMatch: (i) => ({ text: `the card picked last, a card in the acting player's hand, needs no resource match to be played until ${i.until === "endOfPhase" ? "the end of the phase" : str(i.until)}: a hero of any sphere pays its cost (the cost is still paid)`, read: ["until"] }),
+  GrantTraitUntil: (i) => ({ text: `the card picked last gains the trait ${str(i.trait)} until ${i.until === "endOfRound" ? "the end of the round" : str(i.until)}, besides its own traits`, read: ["trait", "until"] }),
+  ShuffleDiscardIntoTop: (i) => ({ text: `the top card of the encounter discard pile is shuffled with the top ${str(i.top)} cards of the encounter deck and the ${Number(i.top) + 1} cards go back on top of it, in the order the shuffle gives`, read: ["top"] }),
   TravelAsSecond: () => ({ text: "the picked staging-area location is traveled to as a second active location, when exactly 1 location is active: its Travel cost is paid and its Travel effect resolves, and the first active location stays", read: [] }),
   // VictoryLimit (sidequests family) and WatchReveals (encounter family) are read here with the player cards that use them (301007:A:1, 301011:A:2); the engine is src/rules/families/sidequests/victory.ts and encounter/reveal.ts.
   VictoryLimit: (i) => ({ text: `the victory display holds at most ${String(i.copies)} cards with this card's printed title: a copy that would be added when that many are there is not added, and a cost that adds this card to the display cannot be paid then`, read: ["copies"] }),
@@ -98,4 +101,7 @@ export const EORL_SAMPLES: Samples = {
   TakeAllyFromCollection: [{ verb: "TakeAllyFromCollection", trait: "Creature" }, { verb: "TakeAllyFromCollection", trait: "Creature", reduceCost: 2 }],
   GrantNextSecrecy: [{ verb: "GrantNextSecrecy", amount: 1 }],
   TravelAsSecond: [{ verb: "TravelAsSecond" }],
+  GrantNoResourceMatch: [{ verb: "GrantNoResourceMatch", until: "endOfPhase" }],
+  GrantTraitUntil: [{ verb: "GrantTraitUntil", trait: "Forest", until: "endOfRound" }],
+  ShuffleDiscardIntoTop: [{ verb: "ShuffleDiscardIntoTop", top: 5 }],
 };
