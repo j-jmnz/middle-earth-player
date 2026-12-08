@@ -24,11 +24,16 @@ export const ROOSTS = "302048";
 export const BREATH = "302049";
 export const CROWN = "302050";
 export const FATE = "302051";
-// Stand-ins: a Leadership hero, a Noble hero, an Eagle hero, a Noldor hero; an Eagle ally of cost 2 and one of cost 3; a Leadership Creature ally that is no Eagle, a Lore Creature ally no stand-in hero can match; a far enemy and two locations.
+// Real cards the tests play: A Lesson in Caution lowers a threat, Flight of the Eagles shuffles the set-aside Eagle of the North (an Encounter card) into the encounter deck.
+export const LESSON = "301004";
+export const FLIGHT = "19032";
+export const NORTH = "19035";
+// Stand-ins: a Leadership hero, a Noble hero, an Eagle hero, a Noldor hero and a Lore hero that is no Noldor; an Eagle ally of cost 2 and one of cost 3; a Leadership Creature ally that is no Eagle, a Lore Creature ally no stand-in hero can match; a far enemy and two locations.
 export const PAL = "pal";
 export const NOBLE = "noble";
 export const EAGLEHERO = "eaglehero";
 export const SAGE = "sage";
+export const SCHOLAR = "scholar";
 export const EAGLE = "eagle";
 export const BIGEAGLE = "bigeagle";
 export const HOUND = "hound";
@@ -45,10 +50,11 @@ export const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([ALAGOS, FAUNITH, MESSENGER, VETERAN, CHIEFTAIN, BOX, HERBMASTER, GRIP, FANG, WOLF, ROOSTS, BREATH, CROWN, FATE]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([ALAGOS, FAUNITH, MESSENGER, VETERAN, CHIEFTAIN, BOX, HERBMASTER, GRIP, FANG, WOLF, ROOSTS, BREATH, CROWN, FATE, LESSON, FLIGHT, NORTH]))]);
   cards.set(NOBLE, definePrinted({ code: NOBLE, name: "Noble", type: "hero", sphere: "leadership", threat: 7, willpower: 1, attack: 1, defense: 1, health: 3, traits: ["Noble"] }));
   cards.set(EAGLEHERO, definePrinted({ code: EAGLEHERO, name: "Eagle Hero", type: "hero", sphere: "tactics", threat: 8, willpower: 2, attack: 1, defense: 1, health: 3, traits: ["Eagle"] }));
   cards.set(SAGE, definePrinted({ code: SAGE, name: "Sage", type: "hero", sphere: "lore", threat: 5, willpower: 1, attack: 1, defense: 1, health: 3, traits: ["Noldor"] }));
+  cards.set(SCHOLAR, definePrinted({ code: SCHOLAR, name: "Scholar", type: "hero", sphere: "lore", threat: 5, willpower: 1, attack: 1, defense: 1, health: 3, traits: ["Dwarf"] }));
   cards.set(EAGLE, definePrinted({ code: EAGLE, name: "Eagle Ally", type: "ally", sphere: "leadership", cost: 2, willpower: 1, attack: 1, defense: 1, health: 2, traits: ["Creature", "Eagle"] }));
   cards.set(BIGEAGLE, definePrinted({ code: BIGEAGLE, name: "Big Eagle", type: "ally", sphere: "leadership", cost: 3, willpower: 2, attack: 2, defense: 2, health: 3, isUnique: true, traits: ["Creature", "Eagle"] }));
   cards.set(CRITTER, definePrinted({ code: CRITTER, name: "Critter", type: "ally", sphere: "leadership", cost: 1, willpower: 1, attack: 1, defense: 1, health: 1, traits: ["Creature"] }));
