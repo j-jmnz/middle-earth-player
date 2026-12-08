@@ -46,6 +46,12 @@ describe("the settings search on the web", () => {
     for (const query of ["pictures", "download", "offline", "storage", "install fog"]) expect(searchSettings(query, COMPUTER), query).not.toContainEqual(saves);
   });
 
+  // The Online save group is on the Saves page (docs/plans/accounts.md, section 5): its words find the page (the page's line in the list keeps its summary and does not name the account).
+  it("finds the Saves page by the online save's words", () => {
+    const saves = { kind: "category", id: "saves" };
+    for (const query of ["account", "sign in", "online", "cloud", "google", "discord", "sync"]) expect(searchSettings(query, COMPUTER), query).toContainEqual(saves);
+  });
+
   it("finds Storage by the download words where the platform shows it, and never Saves by them", () => {
     const storage = { kind: "category", id: "storage" };
     const webApp: SettingsPlatform = { ...COMPUTER, storage: true };

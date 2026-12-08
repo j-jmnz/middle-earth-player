@@ -70,11 +70,13 @@ describe("the five states", () => {
     expect(choiceAsk("online")).toMatch(/replaces everything on this device/);
   });
 
-  it("names the other provider in the both-changed state while the account has one provider only", () => {
-    expect(words({ state: "both", later: "device" }, ["discord"]).extra).toBe("If you signed in with Google before, sign in with Google.");
-    expect(words({ state: "both", later: "device" }, ["google"]).extra).toBe("If you signed in with Discord before, sign in with Discord.");
-    expect(words({ state: "both", later: "device" }, ["google", "discord"]).extra).toBeNull();
-    expect(words({ state: "device" }, ["google"]).extra).toBeNull();
+  it("names the other provider in the no-online-save state while the account has one provider only", () => {
+    const none = { state: "none-online", hasSaves: true } as const;
+    expect(words(none, ["discord"]).extra).toBe("If you signed in with Google before, sign in with Google.");
+    expect(words(none, ["google"]).extra).toBe("If you signed in with Discord before, sign in with Discord.");
+    expect(words(none, ["google", "discord"]).extra).toBeNull();
+    expect(words({ state: "none-online", hasSaves: false }, ["google"]).extra).toBe("If you signed in with Discord before, sign in with Discord.");
+    for (const other of [{ state: "device" }, { state: "same" }, { state: "online" }, { state: "both", later: "device" }] as const) expect(words(other, ["google"]).extra).toBeNull();
     expect(otherProviderLine("google")).toBe("If you signed in with Google before, sign in with Google.");
   });
 });

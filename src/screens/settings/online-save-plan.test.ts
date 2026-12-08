@@ -1,0 +1,104 @@
+// The Online save group's plan (online-save-plan.ts): which side carries Latest, what each state offers, the other provider's button and the join's order. Times are compared through the
+// same words the page uses, so the test holds in any time zone.
+import { describe, expect, it } from "vitest";
+
+import type { DeviceChange } from "../account/device-change";
+import type { SaveFacts } from "../account/facts";
+import { NOW } from "../account/test-io";
+import { deviceLine, onlineLine, withLatest } from "../account/words";
+import { joinPlan, latestOf, latestSide, planOf, type JoinState } from "./online-save-plan";
+
+const T1 = NOW - 3_600_000;
+const T2 = NOW - 60_000;
+const change = (changedAt: number | null): DeviceChange => ({ changedAt, marker: "m", hasSaves: true });
+const online = (changedAt: number): SaveFacts => ({ revision: "r1", changedAt, size: 10, client: "web", appVersion: "1.0.0", uploadedAt: changedAt, previous: null });
+
+describe("latestOf and latestSide", () => {
+  it("compares through the comparison of section 6 and names the side that is the latest", () => {
+    expect(latestOf(change(T1), { revision: null, marker: null }, null)).toEqual({ state: "none-online", hasSaves: true });
+    expect(latestOf(change(T1), { revision: "r1", marker: "m" }, online(T1))).toEqual({ state: "same" });
+    expect(latestOf(change(T1), { revision: "r1", marker: "old" }, online(T1))).toEqual({ state: "device" });
+    expect(latestOf(change(T1), { revision: "r0", marker: "m" }, online(T2))).toEqual({ state: "online" });
+    expect(latestOf(change(T1), { revision: "r0", marker: "old" }, online(T2))).toEqual({ state: "both", later: "online" });
+    expect(latestSide({ state: "device" })).toBe("device");
+    expect(latestSide({ state: "online" })).toBe("online");
+    expect(latestSide({ state: "both", later: "device" })).toBe("device");
+    expect(latestSide({ state: "same" })).toBeNull();
+    expect(latestSide({ state: "none-online", hasSaves: true })).toBeNull();
+  });
+});
+
+describe("planOf", () => {
+  it("says it is checking before the first read, with nothing to press", () => {
+    const plan = planOf({ read: { kind: "none" }, now: NOW }, "google", ["google"]);
+    expect(plan).toMatchObject({ device: null, online: null, words: null, retry: false, add: "discord", line: { text: "Checking the online save.", failed: false } });
+  });
+
+  it("offers Check again with the sentence and the device's line after a failed read", () => {
+    const plan = planOf({ read: { kind: "failed", say: { text: "The account server cannot be reached.", failed: true }, change: change(T1) }, now: NOW }, "google", ["google", "discord"]);
+    expect(plan).toMatchObject({ device: deviceLine(T1, NOW), online: null, retry: true, words: null, add: null, line: { failed: true } });
+  });
+
+  it("marks the later side Latest in text, in the states that have one, with one line and at most one button", () => {
+    const base = { change: change(T1), now: NOW } as const;
+    const device = planOf({ read: { kind: "ready", online: online(T1), latest: { state: "device" }, change: base.change }, now: base.now }, "google", ["google", "discord"]);
+    expect([device.device, device.online]).toEqual([withLatest(deviceLine(T1, NOW), true), onlineLine(online(T1), NOW)]);
+    expect(device.device).toContain("Latest");
+    expect(device.words?.button).toEqual({ label: "Upload these saves", ask: null });
+    const onlineLater = planOf({ read: { kind: "ready", online: online(T2), latest: { state: "online" }, change: base.change }, now: base.now }, "google", ["google", "discord"]);
+    expect(onlineLater.online).toContain("Latest");
+    expect(onlineLater.device).not.toContain("Latest");
+    expect(onlineLater.words?.button?.label).toBe("Get the online save");
+    expect(onlineLater.words?.button?.ask).toMatch(/replaces everything on this device/);
+    const same = planOf({ read: { kind: "ready", online: online(T1), latest: { state: "same" }, change: base.change }, now: base.now }, "google", ["google", "discord"]);
+    expect([same.device, same.online].join()).not.toContain("Latest");
+    expect(same.words?.button).toBeNull();
+    expect(same.line?.text).toBe("Both are the same.");
+  });
+
+  it("gives the both-changed state two choices, the later one first and marked", () => {
+    const plan = planOf({ read: { kind: "ready", online: online(T2), latest: { state: "both", later: "online" }, change: change(T1) }, now: NOW }, "google", ["google", "discord"]);
+    expect(plan.words?.button).toBeNull();
+    expect(plan.words?.choices?.map((choice) => [choice.side, choice.latest])).toEqual([["online", true], ["device", false]]);
+    expect(plan.online).toContain("Latest");
+  });
+
+  it("names the other provider when nothing is online and the account has one provider, and offers the other one's button", () => {
+    const none = { kind: "ready", online: null, latest: { state: "none-online", hasSaves: true }, change: change(T1) } as const;
+    const one = planOf({ read: none, now: NOW }, "google", ["google"]);
+    expect(one.words?.extra).toBe("If you signed in with Discord before, sign in with Discord.");
+    expect(one.words?.button).toEqual({ label: "Upload these saves", ask: null });
+    expect(one.online).toBe("Online: nothing yet");
+    expect(one.add).toBe("discord");
+    const two = planOf({ read: none, now: NOW }, "discord", ["google", "discord"]);
+    expect(two.words?.extra).toBeNull();
+    expect(two.add).toBeNull();
+    expect(planOf({ read: none, now: NOW }, "discord", ["discord"]).add).toBe("google");
+  });
+
+  it("says no changes yet for a device with none", () => {
+    const plan = planOf({ read: { kind: "ready", online: null, latest: { state: "none-online", hasSaves: false }, change: { changedAt: null, marker: "m", hasSaves: false } }, now: NOW }, "google", ["google"]);
+    expect(plan.device).toBe("This device: No changes yet");
+    expect(plan.words?.button).toBeNull();
+  });
+});
+
+describe("joinPlan", () => {
+  const state = (mine: SaveFacts | null, other: SaveFacts | null): JoinState => ({ kind: "joining", ticket: "t", expiresAt: NOW + 1000, label: "Frodo", provider: "discord", providers: ["google"], mine, other });
+
+  it("puts the later online save first and marks it", () => {
+    const plan = joinPlan(state(online(T1), online(T2)), NOW);
+    expect(plan.map((choice) => [choice.side, choice.latest])).toEqual([["theirs", true], ["mine", false]]);
+    expect(plan[0]?.text).toContain("Latest");
+    expect(plan[1]?.text).not.toContain("Latest");
+  });
+
+  it("gives a tie to the account that is signed in, and a missing save never wins", () => {
+    expect(joinPlan(state(online(T1), online(T1)), NOW)[0]?.side).toBe("mine");
+    expect(joinPlan(state(null, online(T1)), NOW)[0]).toMatchObject({ side: "theirs", latest: true });
+    expect(joinPlan(state(online(T1), null), NOW)[0]).toMatchObject({ side: "mine", latest: true });
+    const none = joinPlan(state(null, null), NOW);
+    expect(none.map((choice) => choice.latest)).toEqual([false, false]);
+    expect(none[0]?.text).toContain("nothing online");
+  });
+});

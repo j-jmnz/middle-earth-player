@@ -8,6 +8,7 @@ import { useDatabases } from "../data/databases";
 import { AskInPlace } from "../kit/ask-in-place";
 import { Label, SecondaryButton, TextButton } from "../kit/chrome";
 // A phone-only file with no web sibling, so it is named whole.
+import { OnlineSave } from "./online-save-group";
 import { PHONE_IO } from "./phone-backup-io.native";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./phone-backup-run";
 
@@ -69,6 +70,7 @@ export function PhoneSaves() {
           {said.text}
         </Label>
       ) : null}
+      <OnlineSave />
     </View>
   );
 }

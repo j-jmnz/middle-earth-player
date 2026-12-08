@@ -60,6 +60,11 @@ export const deviceLine = (changedAt: number | null, now: number): string => `Th
 export const onlineLine = (online: SaveFacts | null, now: number): string => (online ? `Online: ${whenText(online.changedAt, now)}, from ${clientName(online.client)}` : "Online: nothing yet");
 /** The word beside the later side. It is text, so the page never says it by colour alone. */
 export const LATEST = "Latest";
+/** A time line with the word Latest after it when it is the later side. */
+export const withLatest = (line: string, latest: boolean): string => (latest ? `${line} · ${LATEST}` : line);
+export const CHECKING_LINE = "Checking the online save.";
+export const CHECK_AGAIN = "Check again";
+export const REPLACE = "Replace";
 
 // --- The five states of section 6 ---
 export type StateWords = {
@@ -75,7 +80,10 @@ const REPLACE_ONLINE_ASK = "This replaces the online save with the saves on this
 
 const KEEP: Record<"device" | "online", string> = { device: "Keep this device's saves", online: "Keep the online save" };
 
-/** The line and the button of a state; `providers` lets the both-changed line name the other provider while the account has one. */
+// The line that helps a player who made two accounts find the first one: only while the account has one provider.
+const otherProviderExtra = (providers: readonly Provider[]): string | null => (providers.length === 1 && providers[0] ? otherProviderLine(otherProvider(providers[0])) : null);
+
+/** The line and the button of a state; `providers` lets the no-online-save line name the other provider while the account has one (docs/plans/accounts.md, section 6). */
 export function stateWords(latest: Latest, providers: readonly Provider[]): StateWords & { extra: string | null } {
   const none = { choices: null, extra: null };
   switch (latest.state) {
@@ -86,14 +94,14 @@ export function stateWords(latest: Latest, providers: readonly Provider[]): Stat
     case "online":
       return { line: "The online save is the latest.", button: { label: "Get the online save", ask: REPLACE_DEVICE_ASK }, ...none };
     case "none-online":
-      return { line: "Nothing is online yet.", button: latest.hasSaves ? { label: "Upload these saves", ask: null } : null, ...none };
+      return { line: "Nothing is online yet.", button: latest.hasSaves ? { label: "Upload these saves", ask: null } : null, choices: null, extra: otherProviderExtra(providers) };
     case "both": {
       const sides: ("device" | "online")[] = latest.later === "device" ? ["device", "online"] : ["online", "device"];
       return {
         line: `Both changed since the last sync. ${latest.later === "device" ? "This device changed later." : "The online save changed later."}`,
         button: null,
         choices: sides.map((side) => ({ side, label: KEEP[side], latest: side === latest.later })),
-        extra: providers.length === 1 && providers[0] ? otherProviderLine(otherProvider(providers[0])) : null,
+        extra: null,
       };
     }
   }

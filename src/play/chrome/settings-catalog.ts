@@ -149,7 +149,7 @@ export const CATEGORIES: readonly Category[] = [
   { id: "playing", title: "Gameplay", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "always"], words: "playing game table play" },
   { id: "accessibility", title: "Accessibility", note: ACCESSIBILITY_LINE, rows: ["tableList", "scale", "contrast", "reduceMotion", "confirmTime"], words: "a11y access" },
   { id: "performance", title: "Performance", note: PERFORMANCE_LINE, rows: ["quality", "fog"], words: "battery speed slow lag stutter hot" },
-  { id: "saves", title: "Saves", rows: [], words: "backup back up restore export import file" },
+  { id: "saves", title: "Saves", rows: [], words: "backup back up restore export import file account sign in online cloud google discord sync" },
   { id: "storage", title: "Storage", rows: [], words: "pictures download offline storage music booklets space" },
   { id: "about", title: "About", rows: ["checkUpdates", "debugTools"], words: "version update privacy support credits licence license restore defaults reset" },
 ];
