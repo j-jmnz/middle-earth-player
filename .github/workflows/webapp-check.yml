@@ -78,7 +78,11 @@ jobs:
           if [ "$BROWSER" = all ]; then engines="chromium webkit"; else engines="$BROWSER"; fi
           pnpm exec playwright install $engines
           if [ "$BROWSER" != webkit ]; then .github/scripts/linux-browser-deps.sh "$(node -e 'console.log(require("playwright").chromium.executablePath())')"; fi
-          if [ "$BROWSER" != chromium ]; then pnpm exec playwright install-deps webkit; fi
+      # The release's web app jobs run this same action: the packages from a cache, a time limit and a retry.
+      - if: ${{ inputs.browser != 'chromium' }}
+        name: Install WebKit's libraries
+        timeout-minutes: 15
+        uses: ./.github/actions/webkit-libraries
       - name: Export the web app
         timeout-minutes: 30
         run: |

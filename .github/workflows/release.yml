@@ -630,7 +630,7 @@ jobs:
       # The runner's cache holds no fan-made file: the build fetches each pinned one first and lists them all (docs/development.md, Fan-made pictures in a build).
       PACK_FAN_MADE: "1"
     outputs:
-      caches: ${{ steps.install.outputs.key }} ${{ steps.metro.outputs.key }}
+      caches: ${{ steps.install.outputs.key }} ${{ steps.metro.outputs.key }} ${{ steps.webkit.outputs.key }}
     steps:
       # The export of about 1.25 GB, the packed assets and their download, the dependencies and two browsers need more room than the runner leaves free (docs/releasing.md, Web app).
       - name: Free disk space
@@ -643,12 +643,16 @@ jobs:
         with:
           platform: webapp
       # Both browsers while the assets are packed. WebKit is Playwright's own build of Safari's engine, which is not iOS (docs/development.md, The web app on Cloudflare); its system libraries come from
-      # apt, and Chromium's only when the runner image lacks them.
+      # apt, from a cache of their packages and under a time limit (.github/actions/webkit-libraries), and Chromium's only when the runner image lacks them.
       - name: Install the browsers
+        timeout-minutes: 10
         run: |
           pnpm exec playwright install chromium webkit
           .github/scripts/linux-browser-deps.sh "$(node -e 'console.log(require("playwright").chromium.executablePath())')"
-          pnpm exec playwright install-deps webkit
+      - id: webkit
+        name: Install WebKit's libraries
+        timeout-minutes: 15
+        uses: ./.github/actions/webkit-libraries
       - name: Wait for the assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -736,10 +740,14 @@ jobs:
         run: .github/scripts/mark-webapp.sh skipped
       - if: ${{ steps.gate.outputs.deploy == 'true' }}
         name: Install the browsers
+        timeout-minutes: 10
         run: |
           pnpm exec playwright install chromium webkit
           .github/scripts/linux-browser-deps.sh "$(node -e 'console.log(require("playwright").chromium.executablePath())')"
-          pnpm exec playwright install-deps webkit
+      - if: ${{ steps.gate.outputs.deploy == 'true' }}
+        name: Install WebKit's libraries
+        timeout-minutes: 15
+        uses: ./.github/actions/webkit-libraries
       - if: ${{ steps.gate.outputs.deploy == 'true' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
