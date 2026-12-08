@@ -2,7 +2,7 @@
 // with every console error and warning, uncaught error and failed request the page had. An agent reads the PNGs to see a screen and the list to see what
 // broke. It fails when a page throws, a wait times out or a tap finds nothing; console messages are printed, not failed on.
 //
-//   pnpm browser shot /settings /decks --dark                   # two screens in the dark theme
+//   pnpm browser shot /settings /decks --dark                   # two screens in the dark theme (--light, the default, and --both write the app's theme setting too)
 //   pnpm browser shot --fixture duo /table/{save} --landscape   # a campaign fixture save (src/campaign/fixtures/registry.ts) on its table
 //   pnpm browser shot --fixture isen-lost --landscape           # a standalone fixture: no route, or /standalone/table/{save}
 //   pnpm browser shot --fixture mirkwood-lost --at 40 /table/{save} --landscape   # the moment `pnpm game show mirkwood-lost --at 40` prints

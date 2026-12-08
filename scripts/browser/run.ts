@@ -1,4 +1,4 @@
-// `pnpm browser run <script.ts> [--dark] [--landscape] [--size WxH] [--net] [--base <url>] [--out <dir>] [--fresh | --reuse]`: runs an agent's scratch
+// `pnpm browser run <script.ts> [--light | --dark] [--landscape] [--size WxH] [--net] [--base <url>] [--out <dir>] [--fresh | --reuse]`: runs an agent's scratch
 // Playwright script against the web build, for a check `pnpm browser shot` cannot express (a flow of taps and assertions, a scroll, a typed search).
 // The script lives in the session scratchpad, not in the repository, and default-exports one function that takes the App (scripts/browser/app.ts):
 //
@@ -9,7 +9,7 @@
 //     console.log(await app.shot(page, "after-open"), app.problems(page));
 //   }
 //
-// It is served and launched as `pnpm browser shot` is; a throw from the script fails the run.
+// It is served and launched as `pnpm browser shot` is, with the app's theme setting written first (`app.theme`: --light, the default, or --dark); a throw from the script fails the run.
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
