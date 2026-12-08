@@ -40,8 +40,6 @@ Opening the web app, or adding it to your Home Screen or installing it from your
 
 The desktop installers (a Windows installer or zip, a Mac disk image, a Linux AppImage or `.deb`) come from this project's GitHub Releases page, are not signed by Microsoft or Apple, and send this project nothing when you run them. A Windows or Mac system may check an unsigned download with its own services under its vendor's policy; that is the system's check, not the app's.
 
-If you install through TestFlight, Apple handles that under [Apple's privacy policy](https://www.apple.com/legal/privacy/). Any feedback or crash reports you send through TestFlight go to the maintainer and are used only to fix the app.
-
 ## Children
 
 The app collects no data from anyone, children included.

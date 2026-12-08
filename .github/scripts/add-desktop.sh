@@ -5,7 +5,7 @@
 # three OSes' installers with their .sha256 files. It writes the notes again with the desktop files (pnpm release plan
 # --released), uploads the installers and a new source.json over the old ones, and replaces the notes.
 # A line the release's notes carry about a web app that was not updated stays (mark-webapp.sh keep).
-# Needs TAG, OUT, GH_TOKEN with contents: write, and pnpm and Node on the path; WINDOWS_SIGNED, WEBAPP and TESTFLIGHT_URL as in publish.
+# Needs TAG, OUT, GH_TOKEN with contents: write, and pnpm and Node on the path; WINDOWS_SIGNED and WEBAPP as in publish.
 set -euo pipefail
 
 gh release view "$TAG" --json tagName > /dev/null

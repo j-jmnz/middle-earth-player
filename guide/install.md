@@ -55,8 +55,6 @@ Or download the `.ipa` from the [latest release](https://github.com/j-jmnz/middl
 
 A free Apple ID signs the app for 7 days. SideStore and AltStore refresh it in the background, or tap Refresh All in My Apps. A free Apple ID allows 3 sideloaded apps, SideStore or AltStore included. Updates appear in the source and keep your saves. Deleting the app deletes them.
 
-If a release's notes have a TestFlight link, you can use that instead: install [TestFlight](https://apps.apple.com/app/testflight/id899247664), open the link, tap Accept, then Install. TestFlight builds never need refreshing but expire after 90 days.
-
 </details>
 
 <a name="windows-macos-and-linux"></a>
@@ -117,7 +115,6 @@ com.middleearth.player
 - **The Linux AppImage won't start:** install FUSE 2 (`libfuse2`), or run it with `--appimage-extract-and-run`.
 - **The iOS app stops opening after a few days:** its signature expired. Refresh it in SideStore or AltStore (with AltServer running, for AltStore).
 - **You've hit the 3-app limit:** remove a sideloaded app you don't use.
-- **The TestFlight beta is full:** use SideStore or AltStore.
 - **Anything else:** [open an issue](https://github.com/j-jmnz/middle-earth-player/issues/new/choose) with your device, its OS version and the app version from Settings.
 
 </details>
