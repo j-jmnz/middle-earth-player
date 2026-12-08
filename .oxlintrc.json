@@ -248,6 +248,11 @@
             "message": "desktop/ (the Electron shell) imports nothing from src/: it runs outside the app's bundle."
           },
           {
+            "target": "./accounts",
+            "from": "./src",
+            "message": "accounts/ (the account server's Cloudflare Worker) imports nothing from src/: it runs outside the app's bundle."
+          },
+          {
             "target": "./discord",
             "from": "./src",
             "message": "discord/ (the Discord issue bot) imports nothing from src/: it runs as a Cloudflare Worker."

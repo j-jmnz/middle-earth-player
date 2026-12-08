@@ -1,0 +1,75 @@
+// The account server: a Cloudflare Worker at account.ringsplayer.app (docs/architecture.md, Accounts) that signs a player in with Google or Discord and keeps one online copy of their
+// saves. It is called by the app's Saves page and nowhere else. D1 holds the rows, R2 the files; it stores no email, no name and no picture, sets no cookie and keeps no request log
+// (wrangler.toml). A Worker module exports its handlers and nothing else, so each route is in its own file.
+import type { Call } from "./auth.ts";
+import { originAllowed, preflight, withCors } from "./cors.ts";
+import type { Context, Env } from "./env.ts";
+import { fail } from "./http.ts";
+import { isProvider } from "./providers.ts";
+import { purgeRates } from "./rates.ts";
+import { deleteAccount, join } from "./routes-account.ts";
+import { getFacts, getFile, getPrevious, putFile } from "./routes-save.ts";
+import { createFromGrant, makeLink, signOut, whoAmI } from "./routes-session.ts";
+import { callback, signIn } from "./routes-signin.ts";
+import { purgePending } from "./store-pending.ts";
+import { purgeSafetyCopies } from "./store-saves.ts";
+
+type Handler = (call: Call) => Promise<Response>;
+
+/** The API routes by path, each with the handler of its methods. */
+const API: Record<string, Partial<Record<string, Handler>>> = {
+  "/session": { GET: whoAmI, POST: createFromGrant, DELETE: signOut },
+  "/session/link": { POST: makeLink },
+  "/account/join": { POST: join },
+  "/account": { DELETE: deleteAccount },
+  "/save": { GET: getFacts, PUT: putFile },
+  "/save/file": { GET: getFile },
+  "/save/previous": { GET: getPrevious },
+};
+
+// The routes a browser is sent to, not called from a page: a top-level navigation has no CORS origin to check.
+const BROWSER = /^\/(sign-in|callback)\/([a-z]+)$/;
+
+function notAllowed(methods: string[]): Response {
+  const response = fail(405, "method_not_allowed", `Use ${methods.join(", ")}`);
+  response.headers.set("allow", methods.join(", "));
+  return response;
+}
+
+async function route(call: Call): Promise<Response> {
+  const { request, url } = call;
+  const browser = BROWSER.exec(url.pathname);
+  if (browser) {
+    const provider = browser[2] ?? "";
+    if (!isProvider(provider)) return fail(404, "not_found", "No such provider");
+    if (request.method !== "GET") return notAllowed(["GET"]);
+    return browser[1] === "sign-in" ? signIn(call, provider) : callback(call, provider);
+  }
+  const methods = Object.prototype.hasOwnProperty.call(API, url.pathname) ? API[url.pathname] : undefined;
+  if (!methods) return fail(404, "not_found", "No such route");
+  const handler = methods[request.method];
+  if (!handler) return notAllowed(Object.keys(methods));
+  return handler(call);
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") return preflight(env, request);
+    const call: Call = { env, request, url, now: Date.now() };
+    if (!BROWSER.test(url.pathname) && !originAllowed(env, request)) return fail(403, "forbidden", "This origin may not use the account server");
+    try {
+      const response = await route(call);
+      return BROWSER.test(url.pathname) ? response : withCors(env, request, response);
+    } catch {
+      // The cause is not logged (no request logs): a client gets a plain failure and tries again.
+      return withCors(env, request, fail(500, "internal", "The account server failed: try again"));
+    }
+  },
+
+  /** The daily run (wrangler.toml, `triggers`): deletes what expired, so no row or file outlives its time. */
+  async scheduled(_event: unknown, env: Env, context: Context): Promise<void> {
+    const now = Date.now();
+    context.waitUntil(Promise.all([purgePending(env.DB, now), purgeRates(env.DB, now), purgeSafetyCopies(env, now)]));
+  },
+};

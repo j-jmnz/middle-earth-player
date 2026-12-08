@@ -1,0 +1,44 @@
+// The account routes: `POST /account/join` confirms the join of the account an identity already had into the signed-in one, and `DELETE /account` deletes everything of the account.
+import { limited, signedIn } from "./auth.ts";
+import { fail, json, readObject } from "./http.ts";
+import { accountRows, providersOf } from "./store-accounts.ts";
+import { takeJoin } from "./store-pending.ts";
+import { deleteFiles, putSave, readFacts, readFile } from "./store-saves.ts";
+
+const NO_CONTENT = (): Response => new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+
+/**
+ * Joins the account named by a ticket (`POST /session`'s `conflict` answer) into the signed-in account. `keep` says whose online save stays: `mine` (the signed-in account's) or `theirs`
+ * (the other account's file replaces it, and the file it replaced is the safety copy). The identity moves; so does any other identity of the other account whose provider the signed-in
+ * account lacks. The other account's sessions, other rows and files are deleted, so a device signed in to it is signed out.
+ */
+export const join = signedIn(async (call) => {
+  const refused = await limited(call, "join");
+  if (refused) return refused;
+  const { env, session, now } = call;
+  const body = await readObject(call.request);
+  const ticket = typeof body?.["ticket"] === "string" ? body["ticket"] : "";
+  const keep = body?.["keep"];
+  if (!ticket || (keep !== "mine" && keep !== "theirs")) return fail(400, "bad_request", "ticket and keep (mine or theirs) are needed");
+  const from = await takeJoin(env.DB, ticket, session.accountId, now);
+  if (!from) return fail(404, "not_found", "The join ticket is unknown, used or expired: sign in with the provider again");
+  if (keep === "theirs") {
+    const file = await readFile(env, from, "current", now);
+    if (file) await putSave(env, session.accountId, file.bytes, { changedAt: file.changedAt, client: file.client, appVersion: file.appVersion }, null, true, now);
+  }
+  const have = new Set<string>(await providersOf(env.DB, session.accountId));
+  const theirs = await env.DB.prepare("SELECT provider, provider_id FROM identities WHERE account_id = ?").bind(from).all<{ provider: string; provider_id: string }>();
+  const moves = theirs.results.filter((row) => !have.has(row.provider)).map((row) => env.DB.prepare("UPDATE identities SET account_id = ? WHERE provider = ? AND provider_id = ?").bind(session.accountId, row.provider, row.provider_id));
+  // The identities left on the other account (a provider this account has) are deleted with it.
+  await env.DB.batch([...moves, ...accountRows(env.DB, from)]);
+  await deleteFiles(env, from);
+  return json({ providers: await providersOf(env.DB, session.accountId), save: await readFacts(env.DB, session.accountId, now) });
+});
+
+/** Deletes the account: its sessions, identities, rows and files. The files go before the rows, so no row names a file that outlives it, and once more after, for an upload that was running. */
+export const deleteAccount = signedIn(async ({ env, session }) => {
+  await deleteFiles(env, session.accountId);
+  await env.DB.batch(accountRows(env.DB, session.accountId));
+  await deleteFiles(env, session.accountId);
+  return NO_CONTENT();
+});
