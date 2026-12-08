@@ -81,7 +81,7 @@ function dropCandidates(state: ScenarioState, sourceId: string, keep: string | n
 // Makes a candidate card of each code, set aside and marked as the source's. One candidate is taken without asking; several are
 // offered to the actor. Returns the state and the chosen card, or null when the actor was asked (the instruction runs again with
 // the answer) or none fits.
-function choose(state: ScenarioState, codes: readonly string[], instruction: Instruction, focus: Focus): { state: ScenarioState; chosen: string | null; asked: boolean } {
+export function choose(state: ScenarioState, codes: readonly string[], instruction: Instruction, focus: Focus): { state: ScenarioState; chosen: string | null; asked: boolean } {
   const sourceId = focus.sourceId;
   if (!sourceId) return { state, chosen: null, asked: false };
   if (focus.chosen && candidatesOf(state, sourceId).includes(focus.chosen)) return { state: dropCandidates(state, sourceId, focus.chosen), chosen: focus.chosen, asked: false };

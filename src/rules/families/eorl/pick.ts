@@ -3,17 +3,28 @@
 import type { PickSpec } from "../../../catalog/boundary.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
-import { restrictedLoad } from "../../interpret/restrictions.ts";
+import { restrictedLoad, travelBlocked, travelCostUnpayable } from "../../interpret/restrictions.ts";
 import { restrictedLimit } from "../../player/attach.ts";
 import { isVast } from "./vast.ts";
 import { clueFilter } from "./clue-pick.ts";
+import { printedOf } from "../../core/printed.ts";
+import { traitsOf } from "../misc/traits.ts";
 
 /** Whether the hero holds fewer Restricted attachments than its limit, so one more is no discard (rr.restricted). */
 export const hasRestrictedRoom = (state: ScenarioState, id: string, ctx: ReduceContext): boolean => restrictedLoad(state, id, ctx) < restrictedLimit(state, id);
+
+/** Whether the card shares a Trait with an enemy in the victory display (301006:A:2); a card in the display is not compared with itself. */
+function sharesWithVictoryEnemy(state: ScenarioState, id: string, ctx: ReduceContext): boolean {
+  const mine = traitsOf(state, id, ctx);
+  if (mine.length === 0) return false;
+  return state.victory.some((other) => other !== id && printedOf(ctx.cards, state.cards[other]?.code ?? "").type === "enemy" && traitsOf(state, other, ctx).some((trait) => mine.includes(trait)));
+}
 
 /** The family's filters: false takes the card out of the pick; a pick that names neither filter is left to the core. */
 export function eorlPick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext): boolean {
   if (spec.vast != null && isVast(state, id, ctx) !== spec.vast) return false;
   if (!clueFilter(state, id, spec, ctx)) return false;
+  if (spec.travelable === true && (travelBlocked(state, ctx, id) || travelCostUnpayable(state, ctx, id))) return false;
+  if (spec.sharesTraitWithVictory === true && !sharesWithVictoryEnemy(state, id, ctx)) return false;
   return spec.restrictedRoom !== true || hasRestrictedRoom(state, id, ctx);
 }

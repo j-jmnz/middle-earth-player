@@ -15,6 +15,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, inPlay, updateCard, withMode } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
+import { lastPickedCard } from "../play/refs.ts";
 import { listens } from "../encounter/reveal.ts";
 import { currentSideQuest } from "../wilderland/night-quest.ts";
 import { stepCursor } from "../../interpret/new-steps.ts";
@@ -59,7 +60,8 @@ export function passFirstPlayer(state: ScenarioState): ScenarioState {
 // SetStatUntil: the stat of each card that matches is set, and stays set until the phase or the round ends.
 export function setStatUntil(state: ScenarioState, instruction: Extract<Instruction, { verb: "SetStatUntil" }>, focus: Focus, ctx: ReduceContext): ScenarioState {
   const sourceId = focus.sourceId ?? "table";
-  const holders = pickCandidates(state, instruction.holders, focus.seat, [], focus.sourceId, ctx);
+  const picked = instruction.target === "picked" ? lastPickedCard(state) : null;
+  const holders = instruction.holders ? pickCandidates(state, instruction.holders, focus.seat, [], focus.sourceId, ctx) : picked ? [picked] : [];
   return { ...state, modifiers: [...state.modifiers, ...holders.map((instanceId) => ({ instanceId, sourceId, stat: instruction.stat, amount: instruction.value, until: instruction.until, set: true }))] };
 }
 

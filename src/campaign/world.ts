@@ -153,6 +153,19 @@ function namesCollectionEvents(effects: readonly Effect[], codes: ReadonlySet<st
   });
 }
 
+// The Traits the allies of the collection a record names are searched for (`collection: "ally"`): Widfast's Creature allies. Empty when no card among these codes has such a record.
+function collectionAllyTraits(effects: readonly Effect[], codes: ReadonlySet<string>): string[] {
+  const allyVerbs = collectionVerbs("ally");
+  const traits = new Set<string>();
+  for (const effect of effects) {
+    if (!codes.has(effect.cardCode)) continue;
+    walkInstructions(effect.instructions, (instruction) => {
+      if (typeof instruction.verb === "string" && allyVerbs.has(instruction.verb) && typeof instruction.trait === "string") traits.add(instruction.trait);
+    });
+  }
+  return [...traits];
+}
+
 // Whether a card among these codes has a record, at any depth, with a verb that draws from the treasures of the catalog (`collection: "treasure"`, src/catalog/verb-flags.ts).
 export function namesTreasures(effects: readonly Effect[], codes: ReadonlySet<string>): boolean {
   const treasureVerbs = collectionVerbs("treasure");
@@ -210,8 +223,12 @@ export function loadWorld<TRun>(
   // tracks no collection, so that is every deck-legal hero (families/misc/collection.ts).
   // A card that chooses an event of the collection (Silent Mist) needs every deck-legal event: the app tracks no collection either.
   const withEvents = namesCollectionEvents(effects, new Set(codes)) ? [...withTreasures, ...catalog.select().from(cards).where(and(eq(cards.typeCode, "event"), eq(cards.deckLegal, true))).all().filter((row) => !loaded.has(row.code))] : withTreasures;
-  if (!namesCollection(effects, new Set(codes))) return worldFrom(campaign, scenario, effects, withEvents);
-  const known = new Set(withEvents.map((row) => row.code));
+  // A card that searches the collection for an ally with a Trait (Widfast) needs every deck-legal ally with it.
+  const allyTraits = collectionAllyTraits(effects, new Set(codes));
+  const allies = allyTraits.length > 0 ? catalog.select().from(cards).where(and(eq(cards.typeCode, "ally"), eq(cards.deckLegal, true))).all().filter((row) => allyTraits.some((trait) => (row.traits ?? "").includes(`"${trait}"`))) : [];
+  const withAllies = allies.length > 0 ? [...withEvents, ...allies.filter((row) => !withEvents.some((other) => other.code === row.code))] : withEvents;
+  if (!namesCollection(effects, new Set(codes))) return worldFrom(campaign, scenario, effects, withAllies);
+  const known = new Set(withAllies.map((row) => row.code));
   const heroes = catalog.select().from(cards).where(and(eq(cards.typeCode, "hero"), eq(cards.deckLegal, true))).all();
-  return worldFrom(campaign, scenario, effects, [...withEvents, ...heroes.filter((row) => !known.has(row.code))]);
+  return worldFrom(campaign, scenario, effects, [...withAllies, ...heroes.filter((row) => !known.has(row.code))]);
 }

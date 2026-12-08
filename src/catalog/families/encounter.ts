@@ -123,6 +123,8 @@ const VERBS = [
     verb: z.literal("WatchReveals"),
     effect: z.enum(["threatZero", "damage", "discard", "readyHost"]),
     type: encounterType.optional(),
+    // With `type`: the cards that are not of that type ("If the next encounter card revealed is not a location, discard it", 301011:A:2).
+    not: z.literal(true).optional(),
     amount: z.number().int().positive().optional(),
     until: z.enum(["endOfPhase", "endOfRound"]),
     ...when,

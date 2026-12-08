@@ -52,7 +52,9 @@ export function familyPickNotes(pick: Obj, note: Note): void {
   note(["uncharted"], pick.uncharted === true ? "that is a double-sided location lying on its Lost Island side (Uncharted)" : pick.uncharted === false ? "that is not an Uncharted location" : null);
   note(["doubleSided"], pick.doubleSided === true ? "that is a double-sided location, whichever side it shows" : pick.doubleSided === false ? "that is not a double-sided location" : null);
   note(["nemesis"], pick.nemesis === true ? "that is the nemesis (the enemy the stage named, until it leaves play)" : null);
-  note(["sameTitleAs"], pick.sameTitleAs === "activeLocation" ? "with the same title as the active location" : pick.sameTitleAs === "picked" ? "with the same title as the last card picked, never that card itself" : null);
+  note(["sameTitleAs"], pick.sameTitleAs === "activeLocation" ? "with the same title as the active location" : pick.sameTitleAs === "picked" ? "with the same title as the last card picked, never that card itself" : pick.sameTitleAs === "subject" ? "with the same title as the card the event is about (that card itself counts, for a card that left play and lies in a hand or a discard pile)" : null);
+  note(["sharesTraitWithVictory"], pick.sharesTraitWithVictory === true ? "that shares a Trait with an enemy in the victory display (an enemy there never counts)" : null);
+  note(["travelable"], pick.travelable === true ? "that the players can travel to now: its Travel cost can be paid and nothing bars the travel" : null);
   note(["stacked"], pick.stacked === true ? "with a facedown card underneath it (an Underworld stack card or a card placed there)" : null);
   note(["assassinated"], pick.assassinated === true ? "that is the hero Assassination is attached to, whoever controls it (a hero of the first player when none carries it)" : null);
   note(["earlierCopy"], pick.earlierCopy === true ? "that is another copy of this card's code coming before this copy in card order" : null);

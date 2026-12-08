@@ -24,6 +24,9 @@ import { eorlPick } from "./pick.ts";
 import { nonVastTravel } from "./vast-reads.ts";
 import { clueSweep } from "./clue-sweep.ts";
 import { engageDiscardedAndAttack } from "./discard-attack.ts";
+import { takeAllyFromCollection } from "./ally-search.ts";
+import { grantNextSecrecy } from "./next-secrecy.ts";
+import { takesSecondSlot, travelAsSecond } from "./travel-second.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
@@ -55,6 +58,12 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return discardHeldCopies(state, focus, ctx, steps);
     case "EngageDiscardedAndAttack":
       return engageDiscardedAndAttack(state, instruction, focus, ctx, steps);
+    case "TakeAllyFromCollection":
+      return takeAllyFromCollection(state, instruction, focus, ctx);
+    case "GrantNextSecrecy":
+      return grantNextSecrecy(state, instruction, focus);
+    case "TravelAsSecond":
+      return travelAsSecond(state, focus, ctx, steps);
     default:
       return null;
   }
@@ -62,10 +71,10 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "eorl",
-  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack"],
+  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond"],
   run,
   settle: { before: (state, ctx, steps) => clueSweep(mountSweep(orphanPiles(vastResponse(flipFullReclaim(state, steps), ctx, steps), ctx, steps), ctx, steps), ctx, steps) },
-  travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId), forced: nonVastTravel },
+  travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId), forced: nonVastTravel, second: takesSecondSlot },
   combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => attackLimitReason(state, attackerId), defense: defenseLimitReason },
   pool: lootPool,
   pick: (state, id, spec, _at, ctx) => eorlPick(state, id, spec, ctx),

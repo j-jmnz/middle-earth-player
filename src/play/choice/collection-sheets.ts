@@ -8,9 +8,9 @@ import type { SheetNames } from "./sheet-types.ts";
 
 const SPHERE_WORDS: Readonly<Record<string, string>> = { leadership: "Leadership", tactics: "Tactics", spirit: "Spirit", lore: "Lore", neutral: "Neutral", fellowship: "Fellowship", baggins: "Baggins" };
 
-/** Whether a pick asks for a hero of the collection. */
+/** Whether a pick asks for a card of the collection (a hero, or the ally Widfast searches for). */
 export function asksCollection(instruction: Instruction | undefined): boolean {
-  return instruction?.verb === "TakeHeroFromCollection" || instruction?.verb === "SwapHero";
+  return instruction?.verb === "TakeHeroFromCollection" || instruction?.verb === "SwapHero" || instruction?.verb === "TakeAllyFromCollection";
 }
 
 /** The options of a collection pick by name, ties kept in the engine's order. */

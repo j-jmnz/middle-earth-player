@@ -117,7 +117,7 @@ export function encounterWords(instruction: Instruction): string | null {
       const during = verb.until === "endOfPhase" ? "this phase" : "this round";
       switch (verb.effect) {
         case "discard":
-          return `discard the next encounter card revealed if it is ${article(type)}`;
+          return `discard the next encounter card revealed if it is ${verb.not === true ? `not ${article(type)}` : article(type)}`;
         case "readyHost":
           return `when ${article(type)} is revealed ${during}, exhaust this card to ready the attached hero`;
         case "damage":

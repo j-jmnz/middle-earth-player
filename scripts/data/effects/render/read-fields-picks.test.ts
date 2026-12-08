@@ -158,6 +158,9 @@ describe("effects render read fields, picks", () => {
     { type: "card", control: "any", island: "here", sharesTrait: "self", onSubject: true },
     { type: "card", control: "any", sharesTrait: "subject", isSubject: true },
     { type: "ally", control: "you", sharesTrait: "eachHero" },
+    { type: "enemy", control: "any", sharesTraitWithVictory: true },
+    { type: "location", control: "any", stagingOnly: true, travelable: true },
+    { type: "card", control: "you", from: "hand", sameTitleAs: "subject" },
   ];
   const render: Render = (value, ctx) => renderPick(value, ctx);
 

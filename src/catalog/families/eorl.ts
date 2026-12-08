@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { CatalogFamily } from "../family-manifest.ts";
 import { positiveAmountSchema, cardRefSchema } from "../effect-schema-amount.ts";
 import { when } from "../effect-schema-conditions.ts";
+import { verbFlags } from "../verb-flags.ts";
 
 const VERBS = [
   // Looter X (alep.looter-x): "After you engage an enemy with the looter keyword, place a random card from your hand and the top X cards of your deck into that enemy's loot pile." The frame's source is the enemy, its actor the player it engaged.
@@ -38,6 +39,14 @@ const VERBS = [
   // "The topmost enemy in the encounter discard pile engages you and makes an immediate attack" (301034:A:1): the enemy lying highest in the encounter discard pile engages the actor and attacks at once; none: nothing. `defender: highestWillpower`: the defending player must declare a ready character with the highest Willpower, if able. With an attack in progress (a Shadow effect) it
   // engages at once and attacks when that attack has ended. `enemy` is the engine's own: the enemy that attacks then (eorl/discard-attack.ts).
   z.strictObject({ verb: z.literal("EngageDiscardedAndAttack"), defender: z.literal("highestWillpower").optional(), enemy: z.string().min(1).optional(), ...when }),
+  // "Search your collection for a Creature ally and add it to your hand. For the first round, reduce its cost by 2" (301002:A:1): the actor chooses an ally of the collection (every deck-legal ally with this Trait the game knows; the app tracks no collection)
+  // of which they do not already hold the deck limit in their deck, hand, discard pile and play area, and it is added to their hand. With `reduceCost` that card, and no other, costs that much less (not below 0) until the end of the round.
+  verbFlags(z.strictObject({ verb: z.literal("TakeAllyFromCollection"), trait: z.string().min(1), reduceCost: z.number().int().positive().optional(), ...when }), { collection: "ally" }),
+  // "The next card you play this phase gains Secrecy 1" (301004:A:2): the next card the actor plays costs `amount` less, as Secrecy does (only while the actor's threat is 20 or less), until the end of the phase; the card spends it as it is played.
+  z.strictObject({ verb: z.literal("GrantNextSecrecy"), amount: z.number().int().positive(), ...when }),
+  // "Travel to another location, resolving its Travel effect" while 1 location is active (301002:A:2): the location the effect picked travels as a second active location. Its Travel cost and Travel effect resolve first, in the frame a Travel intent makes,
+  // and the location then becomes active beside the one already there. Nothing happens with 2 locations active, or when the players cannot travel to the location.
+  z.strictObject({ verb: z.literal("TravelAsSecond"), ...when }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
@@ -74,6 +83,10 @@ const FLAGS = [
   // On a double-sided card showing side A, the constant of its "when explored" or "when defeated" Forced effect: the card flips instead of leaving play (eorl/clue-flip.ts). On a card that has just flipped, until the sweep has resolved its When Revealed (`clueRevealed`).
   // On the table, a constant of Decrepit Hovel (301031:A:1): an ally card is paid for from a single hero's pool (eorl/single-pool.ts).
   "allyOneHero",
+  // On a location in the staging area (a modifier of the Widfast action 301002:A:2, until the end of the phase): it travels into the second active slot (eorl/travel-second.ts, read by the family's travel hook).
+  "travelsSecond",
+  // On a card in play, until the end of the round: it entered play this round (301010:A:1: "During the round that Young Tom enters play"), read by a `flag` condition on his constant.
+  "enteredThisRound",
   "claimsClues",
   "flipsClue",
   "clueRevealed",

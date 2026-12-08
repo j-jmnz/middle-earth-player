@@ -119,7 +119,8 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "RevealMore":
       return addTableModifier(state, { stat: "revealMore", amount: instruction.perPlayer ? instruction.amount * livingSeats(state).length : instruction.amount, until: "endOfPhase" }, focus);
     case "WatchReveals": {
-      const when = instruction.type ? { when: { kind: "matches" as const, card: "subject" as const, pick: { type: instruction.type, control: "any" as const } } } : {};
+      const matches = instruction.type ? { kind: "matches" as const, card: "subject" as const, pick: { type: instruction.type, control: "any" as const } } : null;
+      const when = matches ? { when: instruction.not === true ? { kind: "not" as const, condition: matches } : matches } : {};
       return addTableModifier(state, { stat: WATCH_STATS[instruction.effect], amount: instruction.amount ?? 1, until: instruction.until, seat: focus.seat, ...when }, focus);
     }
     case "TravelTo": {

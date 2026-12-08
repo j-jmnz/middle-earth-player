@@ -368,7 +368,12 @@ export const pickSchema = z.strictObject({
   // The sidequests family's filters (src/rules/families/sidequests/pick.ts).
   // A card with the same title as the active location ("each location in the staging area with the same title as the active location").
   // `picked`: a card with the same title as the last card the running effect picked, never that card itself ("if there is a copy of that enemy in the staging area", 146019:A:1; Pick, canPick and matches read it).
-  sameTitleAs: z.enum(["activeLocation", "picked"]).optional(),
+  // `subject`: a card with the title of the card the answered event is about, that card itself too ("search your hand and discard pile for a copy of that ally", 301005:A:2).
+  sameTitleAs: z.enum(["activeLocation", "picked", "subject"]).optional(),
+  // An enemy that shares at least one Trait with an enemy in the victory display, itself not in it ("an enemy that shares a Trait with an enemy in the victory display", 301006:A:2). Read by the eorl family (src/rules/families/eorl/pick.ts).
+  sharesTraitWithVictory: z.literal(true).optional(),
+  // A location the players may travel to now: nothing bars the travel and its Travel cost can be paid ("to travel to another location", 301002:A:2). Read by the eorl family (src/rules/families/eorl/pick.ts).
+  travelable: z.literal(true).optional(),
   // A character committed to a side quest (`sideQuest`), or to the current quest (`mainQuest`).
   committedTo: z.enum(["sideQuest", "mainQuest"]).optional(),
   // With `from: loot`, only the loot guarding the card the answered event is about.

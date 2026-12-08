@@ -7,7 +7,7 @@ const codes = (value: unknown): string => joinAnd((Array.isArray(value) ? value 
 export const BURDEN_TEMPLATES: Templates = {
   ReduceLife: (i, ctx) => ({ text: `the Ring-bearer's life goes down by ${amt(i.amount, ctx)}, to a minimum of 0, and the step names its cause (healing never raises it; at 0 the players lose the game; nothing in a game with no life number)`, read: ["amount"] }),
   MoveBurden: (i) => ({ text: `the top card of the burden deck ${i.to === "encounterTop" ? "is placed on top of the encounter deck" : "is shuffled into the encounter deck"} (nothing when the burden deck is empty)`, read: ["to"] }),
-  SetStatUntil: (i, ctx) => ({ text: `each ${pck(i.holders, ctx)} now: ${str(i.stat)} is set to ${str(i.value)} until ${i.until === "endOfRound" ? "the end of the round" : i.until === "endOfPhase" ? "the end of the phase" : str(i.until)}, whatever else modifies it (the most recent set wins)`, read: ["stat", "value", "until", "holders"] }),
+  SetStatUntil: (i, ctx) => ({ text: `${i.target === "picked" ? "the picked card" : `each ${pck(i.holders, ctx)} now`}: ${str(i.stat)} is set to ${str(i.value)} until ${i.until === "endOfRound" ? "the end of the round" : i.until === "endOfPhase" ? "the end of the phase" : str(i.until)}, whatever else modifies it (the most recent set wins)`, read: ["stat", "value", "until", "holders", "target"] }),
   AttachSelfToRingBearer: () => ({ text: "this treachery is attached to the Ring-bearer, the hero with the Ring-bearer trait (it stays in the encounter discard pile when there is no Ring-bearer in play)", read: [] }),
   ShuffleBurdenDeck: () => ({ text: "Setup: the burden deck is shuffled", read: [] }),
   SetLife: (i) => ({ text: `Setup: the Ring-bearer's life is set to ${str(i.value)} (the scenario's definition already starts the game with it)`, read: ["value"] }),
@@ -24,7 +24,7 @@ export const BURDEN_TEMPLATES: Templates = {
 export const BURDEN_SAMPLES: Samples = {
   ReduceLife: [{ verb: "ReduceLife", amount: 1 }],
   MoveBurden: [{ verb: "MoveBurden", to: "encounterTop" }],
-  SetStatUntil: [{ verb: "SetStatUntil", stat: "willpower", value: 0, until: "endOfPhase", holders: { type: "hero", control: "any", trait: "Ring-bearer" } }, { verb: "SetStatUntil", stat: "attack", value: 1, until: "endOfRound", holders: { type: "hero", control: "any" } }],
+  SetStatUntil: [{ verb: "SetStatUntil", stat: "willpower", value: 0, until: "endOfPhase", holders: { type: "hero", control: "any", trait: "Ring-bearer" } }, { verb: "SetStatUntil", stat: "attack", value: 1, until: "endOfRound", holders: { type: "hero", control: "any" } }, { verb: "SetStatUntil", stat: "threat", value: 0, until: "endOfPhase", target: "picked" }],
   AttachSelfToRingBearer: [{ verb: "AttachSelfToRingBearer" }],
   ShuffleBurdenDeck: [{ verb: "ShuffleBurdenDeck" }],
   SetLife: [{ verb: "SetLife", value: 15 }],

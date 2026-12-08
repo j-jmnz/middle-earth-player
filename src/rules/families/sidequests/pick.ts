@@ -9,11 +9,17 @@ import type { PickContext } from "../../interpret/pick.ts";
 import { printedOf } from "../../core/printed.ts";
 import { restrictedAttachments } from "../../interpret/restrictions.ts";
 import type { ScenarioState } from "../../core/state.ts";
+import { topFrame } from "../../windows/windows.ts";
 import { currentSideQuest } from "../wilderland/night-quest.ts";
 
-// The card a `sharesTrait` (activeLocation, attackingEnemy) or `sameTitleAs` (activeLocation, picked) filter compares with.
-function comparedWith(state: ScenarioState, which: "activeLocation" | "attackingEnemy" | "picked", at: PickContext): string | null {
+// The card a `sharesTrait` (activeLocation, attackingEnemy) or `sameTitleAs` (activeLocation, picked, subject) filter compares with.
+function comparedWith(state: ScenarioState, which: "activeLocation" | "attackingEnemy" | "picked" | "subject", at: PickContext): string | null {
   if (which === "picked") return at.picked?.at(-1) ?? null;
+  // The answered event's card comes from the condition being read, else from the running effect (as the attack family reads it).
+  if (which === "subject") {
+    const data = topFrame(state)?.data;
+    return at.subject ?? (data?.kind === "effect" ? (data.subject ?? null) : null);
+  }
   return which === "activeLocation" ? state.activeLocation : (state.pendingAttack?.enemyId ?? state.pendingStrike?.enemyId ?? null);
 }
 
@@ -37,7 +43,8 @@ export function sidequestsPickMatches(state: ScenarioState, id: string, spec: Pi
     const other = comparedWith(state, spec.sameTitleAs, at);
     const instance = state.cards[id];
     const compared = other ? state.cards[other] : undefined;
-    if (!instance || !compared || other === id) return false;
+    // The card the event is about counts as a copy of itself ("a copy of that ally" in a hand it was just returned to, 301005:A:2); the other readings never match the card itself.
+    if (!instance || !compared || (other === id && spec.sameTitleAs !== "subject")) return false;
     if (printedOf(ctx.cards, instance.code).name !== printedOf(ctx.cards, compared.code).name) return false;
   }
   if (spec.restrictedAttachments != null && restrictedAttachments(state, id, ctx).length < spec.restrictedAttachments) return false;

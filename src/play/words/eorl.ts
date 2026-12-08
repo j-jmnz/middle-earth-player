@@ -7,6 +7,7 @@ import { topFrame } from "../../rules/windows/windows.ts";
 export function eorlPickWords(instruction: Instruction): { verb: string; prompt: string } | null {
   if (instruction.verb === "ExhaustMountOrHero") return { verb: "Exhaust", prompt: "Choose a Mount attachment or a hero you control to exhaust to travel here." };
   if (instruction.verb === "PlaceVastProgress") return { verb: "Place", prompt: `Choose a vast location to place ${instruction.amount} progress token${instruction.amount === 1 ? "" : "s"} on.` };
+  if (instruction.verb === "TakeAllyFromCollection") return { verb: "Take", prompt: `Choose a ${instruction.trait} ally from your collection to add to your hand.` };
   return null;
 }
 
@@ -20,10 +21,27 @@ function lootBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optio
   return optionId === "discard" ? `Leave ${card} in your discard pile` : optionId === "play" ? `Play ${card} for no cost` : null;
 }
 
+/** The eorl instructions of The Aldburg Plot's player cards in words, or null when the instruction is not one of them. */
+export function eorlWords(instruction: Instruction): string | null {
+  switch (instruction.verb) {
+    case "TakeAllyFromCollection":
+      return `take a ${instruction.trait} ally from your collection into your hand${instruction.reduceCost == null ? "" : `, costing ${instruction.reduceCost} less in the first round`}`;
+    case "GrantNextSecrecy":
+      return `the next card you play this phase gains Secrecy ${instruction.amount}`;
+    case "TravelAsSecond":
+      return "travel to the location as a second active location";
+    default:
+      return null;
+  }
+}
+
 /** The two options of the Vast Response (alep.vast, optional by rr.triggered-ability) and of a pile card, or null when the choice is not one of them. */
 export function eorlBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optionId: string, game: ScenarioState, name: (id: string) => string): string | null {
   const loot = lootBranchWords(choose, optionId, game, name);
   if (loot) return loot;
+  // There and Back Again (301005:A:2): the copy comes from the hand or from the discard pile.
+  const source = choose.options.find((option) => option.id === optionId)?.instructions[0];
+  if ((optionId === "hand" || optionId === "discard") && source?.verb === "Pick" && source.pick.sameTitleAs === "subject") return `Put the copy from your ${optionId === "hand" ? "hand" : "discard pile"} into play`;
   const place = choose.options.find((option) => option.id === "place")?.instructions[0];
   if (place?.verb !== "PlaceVastProgress") return null;
   if (optionId === "decline") return "Place no progress";

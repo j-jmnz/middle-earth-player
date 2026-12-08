@@ -46,6 +46,7 @@ import * as packRtR from "./RtR.ts";
 import * as packSaF from "./SaF.ts";
 import * as packSoCH from "./SoCH.ts";
 import * as packTAC from "./TAC.ts";
+import * as packTAP from "./TAP.ts";
 import * as packTBR from "./TBR.ts";
 import * as packTBS from "./TBS.ts";
 import * as packTCoU from "./TCoU.ts";
@@ -129,6 +130,7 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packSaF,
   packSoCH,
   packTAC,
+  packTAP,
   packTBR,
   packTBS,
   packTCoU,

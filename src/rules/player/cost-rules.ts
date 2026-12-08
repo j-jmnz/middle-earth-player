@@ -13,6 +13,7 @@ import type { ReduceContext } from "../interpret/interpret.ts";
 import { effectsOf } from "../windows/listen.ts";
 import { devotedNeedsNoMatch } from "../families/eorl/devoted.ts";
 import { allyOneHero } from "../families/eorl/single-pool.ts";
+import { seatThreat } from "../families/play/hooks.ts";
 import { spendsAsSphere } from "../families/misc/cost.ts";
 import { hostDiscount } from "../families/sidequests/contract.ts";
 import { matchesPick } from "../interpret/pick.ts";
@@ -36,7 +37,7 @@ function playedMatching(state: ScenarioState, seat: number, pick: PickSpec, card
 
 // The first discount of the seat the card would spend.
 export function discountFor(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): Discount | undefined {
-  return (state.discounts ?? []).find((discount) => (discount.seat === seat || discount.anySeat) && fits(state, cardId, discount.pick, seat, ctx));
+  return (state.discounts ?? []).find((discount) => (discount.seat === seat || discount.anySeat) && (discount.cardId == null || discount.cardId === cardId) && (discount.round == null || discount.round === state.round) && fits(state, cardId, discount.pick, seat, ctx));
 }
 
 type CostRule = Extract<Instruction, { verb: "ReduceCostOf" | "IgnoreResourceMatch" | "PaysFor" }>;
@@ -63,7 +64,7 @@ export function costReduction(state: ScenarioState, cardId: string, seat: number
   let min = 0;
   const discount = discountFor(state, cardId, seat, ctx);
   if (discount) {
-    amount += discount.amount;
+    if (discount.secrecy !== true || seatThreat(state, seat) <= 20) amount += discount.amount;
     min = Math.max(min, discount.min ?? 0);
   }
   for (const { sourceId, rule } of rules(state, "ReduceCostOf", cardId, seat, ctx)) {

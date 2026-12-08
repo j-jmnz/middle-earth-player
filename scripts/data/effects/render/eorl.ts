@@ -36,6 +36,12 @@ export const EORL_TEMPLATES: Templates = {
   }),
   PlayFromLoot: () => ({ text: "the picked loot pile card goes to its owner's discard pile, and its owner chooses: leave it there, or play it from there for no cost (a card with no legal play stays discarded; a card played has its printed text again)", read: [] }),
   DamageOrExhaustEach: (i, ctx) => ({ text: `each character, any player's, with more than 1 hit point left (fixed before any damage) takes ${amt(i.amount, ctx)} damage; each other character, one whose damage was prevented too, is exhausted`, read: ["amount"] }),
+  TakeAllyFromCollection: (i) => ({
+    text: `the acting player chooses a ${str(i.trait)} ally of their collection (every deck-legal one in the card table, any sphere, unique or not, that their deck, hand, discard pile and play area hold fewer copies of than the deck allows) and adds it to their hand outside their deck${i.reduceCost == null ? "" : `; that card costs ${String(i.reduceCost)} less (never below 0) in the round it is added, round 1 for a Setup, and only that card spends the reduction`}`,
+    read: ["trait", "reduceCost"],
+  }),
+  GrantNextSecrecy: (i) => ({ text: `the next card the acting player plays this phase gains Secrecy ${String(i.amount)}: it costs ${String(i.amount)} less while the player's threat is 20 or less, on top of any printed Secrecy; the gain lapses at the end of the phase`, read: ["amount"] }),
+  TravelAsSecond: () => ({ text: "the picked staging-area location is traveled to as a second active location, when exactly 1 location is active: its Travel cost is paid and its Travel effect resolves, and the first active location stays", read: [] }),
   CheckSubjectEngagement: () => ({ text: "the enemy the event is about, if it is in the staging area, makes engagement checks: each player in turn from the first, the first whose threat reaches its engagement cost engages it (a table that bars engagement checks bars this one); the record's condition is read when the enemy is added, at the event, not when this step resolves", read: [] }),
 };
 
@@ -46,4 +52,7 @@ export const EORL_SAMPLES: Samples = {
   PlayFromLoot: [{ verb: "PlayFromLoot" }],
   DamageOrExhaustEach: [{ verb: "DamageOrExhaustEach", amount: 1 }],
   CheckSubjectEngagement: [{ verb: "CheckSubjectEngagement" }],
+  TakeAllyFromCollection: [{ verb: "TakeAllyFromCollection", trait: "Creature" }, { verb: "TakeAllyFromCollection", trait: "Creature", reduceCost: 2 }],
+  GrantNextSecrecy: [{ verb: "GrantNextSecrecy", amount: 1 }],
+  TravelAsSecond: [{ verb: "TravelAsSecond" }],
 };
