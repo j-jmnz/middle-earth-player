@@ -108,6 +108,8 @@ The device keeps, outside `user.db`, the revision of the online save it last syn
 | Both changed since the last sync | Both changed; the line names the later one. | Two choices in place: keep this device's saves, or keep the online save. The later one is first and marked Latest. |
 | No online save | Nothing is online yet. | Upload these saves. |
 
+In the last state, while the account has one provider only, the page adds a line that names the other one: "If you signed in with Google before, sign in with Google." It is how a player who made two accounts finds the first one.
+
 A device that never synced and has saves is in the fourth state when an online save exists, so a first sign-in on a second device never replaces anything without a choice. After a sync both sides hold the same file, and the device stores the new revision. The times are shown in the device's own time, with the date when it is not today.
 
 ## 7. Automatic upload
