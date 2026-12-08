@@ -3,7 +3,7 @@ import type { Effect, PickSpec } from "../../../catalog/boundary.ts";
 import { copyLine, withCopies } from "../reprint.ts";
 import { RECORDS as TOS } from "./ToS.ts";
 
-// Records for the player cards of A Long-extended Party's Fire on the Eastemnet (302038 to 302051), fan-made: the lines no template reads (data/cards/FotE.json). The readings are in docs/brief.md, Fire on the Eastemnet player card readings.
+// Records for the player cards of A Long-extended Party's Fire on the Eastemnet (302038 to 302051), fan-made: the lines no template reads (data/cards/FotE.json). The readings are in docs/brief.md, Fire on the Eastemnet player card readings (the section).
 // Box of Earth's and Guided by Fate's "Attach to a hero." (302043:A:2, 302051:A:1) are the generated records.
 
 // An Eagle ally, any player's, entering a player's play area (Alagos): a hero of the player it entered goes to the Eagle's controller's pick.

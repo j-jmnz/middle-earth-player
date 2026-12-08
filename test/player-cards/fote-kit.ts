@@ -6,9 +6,9 @@ import { beforeAll } from "vitest";
 import type { Effect } from "../../src/catalog/boundary.ts";
 import { definePrinted } from "../../src/rules/core/printed.ts";
 import { starterBase } from "../scenarios/a-shadow-of-the-past/starter-scene.ts";
-import { loadPrinted } from "./catalog.ts";
-import { type Run, type Table, send } from "./scene.ts";
-import { playerTableFor } from "./player-table.ts";
+import { loadPrinted } from "../harness/catalog.ts";
+import { type Run, type Table, send } from "../harness/scene.ts";
+import { playerTableFor } from "../harness/player-table.ts";
 
 export const ALAGOS = "302038";
 export const FAUNITH = "302039";

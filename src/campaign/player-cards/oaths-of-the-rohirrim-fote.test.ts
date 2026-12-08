@@ -1,6 +1,6 @@
 // Rules: rr.response, rr.limits, rr.ownership-and-control, rr.restricted, rr.cannot, rr.then, rr.cost, rr.resource-match, rr.lasting-effects (data/rules/entries.json).
 // The heroes and allies of Fire on the Eastemnet (302038 to 302042; A Long-extended Party, fan-made: docs/brief.md, Fire on the Eastemnet player card readings), written from their printed lines
-// (data/printed/player-cards.json). The table kit is test/harness/fote-kit.ts; the attachments and events are in oaths-of-the-rohirrim-fote-cards.test.ts, the dogs in oaths-of-the-rohirrim-fote-dogs.test.ts.
+// (data/printed/player-cards.json). The table kit is test/player-cards/fote-kit.ts; the attachments and events are in oaths-of-the-rohirrim-fote-cards.test.ts, the dogs in oaths-of-the-rohirrim-fote-dogs.test.ts.
 import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../catalog/boundary.ts";
@@ -10,7 +10,7 @@ import { legalTargets } from "../../rules/engine/reduce.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, begin, idsOf } from "../../../test/harness/scene.ts";
 import { updateCard } from "../../rules/core/state.ts";
-import { ALAGOS, CHIEFTAIN, EAGLE, EAGLEHERO, FAUNITH, CRITTER, LURKER, MESSENGER, NOBLE, PAL, SADDLE, VETERAN, table, used } from "../../../test/harness/fote-kit.ts";
+import { ALAGOS, CHIEFTAIN, EAGLE, EAGLEHERO, FAUNITH, CRITTER, LURKER, MESSENGER, NOBLE, PAL, SADDLE, VETERAN, table, used } from "../../../test/player-cards/fote-kit.ts";
 import { atDefense, choices, endRound, hosts, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
 
 // "Cannot have restricted attachments.": a Restricted attachment in hand is offered the heroes and the allies in play, not the card; one that is not Restricted is.
@@ -41,7 +41,7 @@ describe("Messenger of Manwë (302040:A:1)", () => {
 const played = (tab: ReturnType<typeof table>, code: string, run: Run = begin(tab.state)): Run => play(run, tab, tab.ids[code]?.find((id) => run.state.cards[id]?.zone === "hand") ?? "");
 const answered = (run: Run, tab: ReturnType<typeof table>, optionId: string): Run => sendUnledgered(run, { type: "Choose", optionId }, tab.ctx);
 
-describe("Alagos (302038:A:2)", () => {
+describe("Alagos (302038:A:2: once per round, a second Eagle in the round is not offered it)", () => {
   // "Response: After an Eagle ally enters a player's play area, add 1 resource to the pool of a hero that player controls.": the controller of Alagos picks one of the heroes of the player the Eagle entered for.
   lineSpec("302038:A:2", "Alagos: a resource goes to a hero of the player the Eagle entered for", (effects) => {
     const tab = table(effects, { seats: 2, heroes: [{ code: ALAGOS, seat: 0 }, { code: PAL, seat: 0 }, { code: NOBLE, seat: 1 }], hand: [{ code: EAGLE, seat: 0 }] });
@@ -57,7 +57,7 @@ describe("Alagos (302038:A:2)", () => {
   });
 
   // "(Limit once per round.)": after one use a second Eagle that enters is not offered it; the next round it is.
-  it("302038:A:2 Alagos: once per round", () => {
+  it("302038:A:2 Alagos: a second Eagle in the same round is not offered it", () => {
     const tab = table(EFFECTS, { heroes: [{ code: ALAGOS, seat: 0 }, { code: PAL, seat: 0 }], hand: [{ code: EAGLE, seat: 0 }, { code: EAGLE, seat: 0 }] });
     const alagos = idsOf(tab, ALAGOS);
     let run = used(played(tab, EAGLE), tab, alagos, "302038:response:1");
@@ -125,7 +125,7 @@ describe("Faunith (302039:A:2)", () => {
   });
 });
 
-describe("Messenger of Manwë (302040:A:2, A:3)", () => {
+describe("Messenger of Manwë (302040:A:2: the bonus ends with the round; 302040:A:3)", () => {
   // "Response: After Messenger of Manwë enters your play area, give an Eagle or Noble hero you control +1 Willpower until the end of the round.": the Eagle and the Noble hero are offered, the Leadership hero with neither trait is not.
   lineSpec("302040:A:2", "Messenger of Manwë: +1 Willpower on an Eagle or Noble hero until the end of the round", (effects) => {
     const tab = table(effects, { heroes: [{ code: PAL, seat: 0 }, { code: NOBLE, seat: 0 }, { code: EAGLEHERO, seat: 0 }], hand: [{ code: MESSENGER, seat: 0 }] });
@@ -172,7 +172,7 @@ describe("Messenger of Manwë (302040:A:2, A:3)", () => {
   });
 });
 
-describe("Veteran Eagle (302041:A:2)", () => {
+describe("Veteran Eagle (302041:A:2: the bonus ends with the round)", () => {
   // "each copy of Veteran Eagle you control gets +1 Willpower, +1 Attack and +1 Defense until the end of the round": the copy in play and the one that entered both get them; a copy that enters later does not, and its own Response gives the bonus again to every copy.
   lineSpec("302041:A:2", "Veteran Eagle: every copy in play gets +1/+1/+1 until the end of the round", (effects) => {
     const tab = table(effects, { heroes: [{ code: PAL, seat: 0 }], allies: [{ code: VETERAN, seat: 0 }], hand: [{ code: VETERAN, seat: 0 }, { code: VETERAN, seat: 0 }] });

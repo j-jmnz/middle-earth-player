@@ -1,6 +1,6 @@
 // Rules: rr.response, rr.limits, rr.enters-play, rr.restricted, rr.cost, rr.resource-match, rr.lasting-effects, rr.search (data/rules/entries.json).
 // Grip, Fang and Wolf (302045 to 302047; A Long-extended Party, fan-made: docs/brief.md, Fire on the Eastemnet player card readings), written from their printed lines (data/printed/player-cards.json).
-// The three dogs print the same lines, so each check runs for all three. The table kit is test/harness/fote-kit.ts.
+// Records 302045:constant:1, 302045:response:1, 302046:constant:1, 302046:response:1, 302047:constant:1 and 302047:response:1. The three dogs print the same lines, so each check runs for all three. The table kit is test/player-cards/fote-kit.ts.
 import { describe, expect, it } from "vitest";
 
 import { deckSaveRefusal } from "../../catalog/deck-save.ts";
@@ -8,12 +8,13 @@ import type { Effect } from "../../catalog/boundary.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, idsOf } from "../../../test/harness/scene.ts";
-import { CRITTER, EAGLEHERO, FANG, GRIP, HOUND, LURKER, PAL, SADDLE, WOLF, table, used } from "../../../test/harness/fote-kit.ts";
+import { CRITTER, EAGLEHERO, FANG, GRIP, HOUND, LURKER, PAL, SADDLE, WOLF, table, used } from "../../../test/player-cards/fote-kit.ts";
 import { canPlay, deckSaveFacts, endRound, fillers, hosts, packRow, play, stat, triggers } from "../../../test/harness/player-table.ts";
 
 const DOGS = [GRIP, FANG, WOLF] as const;
 
-describe.each(DOGS)("Dog %s (A:1)", (dog) => {
+describe("Grip, Fang and Wolf (302045:A:1, 302046:A:1, 302047:A:1, 302045:A:2, 302046:A:2, 302047:A:2: the resource match ends with the phase)", () => {
+describe.each(DOGS)("Dog %s", (dog) => {
   // "Limit 1 per deck.": the deck check reads the card's deck limit (data/cards/FotE.json), which the DeckLimit record restates.
   it(`${dog}:A:1 a deck holds at most 1 copy`, () => {
     const row = packRow("FotE", dog);
@@ -82,4 +83,5 @@ describe.each(DOGS)("Dog %s (A:1)", (dog) => {
     const run = used(play(begin(tab.state), tab, idsOf(tab, dog)), tab, idsOf(tab, dog), `${dog}:response:1`);
     expect((run.state.discounts ?? []).filter((discount) => discount.noMatch).map((discount) => discount.cardId)).toEqual([idsOf(tab, CRITTER)]);
   });
+});
 });

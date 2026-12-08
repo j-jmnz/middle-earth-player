@@ -1,6 +1,6 @@
 // Rules: rr.action, rr.response, rr.cost, rr.then, rr.limits, rr.ownership-and-control, rr.play-restrictions-and-permissions, rr.lasting-effects, rr.encounter-deck, hrd.encounter-keyword (data/rules/entries.json).
 // The attachments and events of Fire on the Eastemnet (302043 to 302044, 302048 to 302051; A Long-extended Party, fan-made: docs/brief.md, Fire on the Eastemnet player card readings), written from their printed lines
-// (data/printed/player-cards.json). Box of Earth 302043:A:2 and Guided by Fate 302051:A:1 are in oaths-of-the-rohirrim.test.ts. The table kit is test/harness/fote-kit.ts.
+// (data/printed/player-cards.json). Box of Earth 302043:A:2 and Guided by Fate 302051:A:1 are in oaths-of-the-rohirrim.test.ts. The table kit is test/player-cards/fote-kit.ts.
 import { describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";
@@ -8,13 +8,13 @@ import { updateCard, withThreat } from "../../rules/core/state.ts";
 import { hasTrait } from "../../rules/interpret/conditions.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, begin, idsOf } from "../../../test/harness/scene.ts";
-import { BOX, CROWN, EAGLE, EAGLEHERO, FATE, FLIGHT, HERBMASTER, LESSON, LURKER, NOBLE, NORTH, PAL, PLACE, ROAD, SAGE, SCHOLAR, ROOSTS, BIGEAGLE, BREATH, CRITTER, table, used } from "../../../test/harness/fote-kit.ts";
+import { BOX, CROWN, EAGLE, EAGLEHERO, FATE, FLIGHT, HERBMASTER, LESSON, LURKER, NOBLE, NORTH, PAL, PLACE, ROAD, SAGE, SCHOLAR, ROOSTS, BIGEAGLE, BREATH, CRITTER, table, used } from "../../../test/player-cards/fote-kit.ts";
 import { canPlay, choices, endRound, fillers, play, sendUnledgered, triggers } from "../../../test/harness/player-table.ts";
 
 const answered = (run: Run, tab: ReturnType<typeof table>, optionId: string): Run => sendUnledgered(run, { type: "Choose", optionId }, tab.ctx);
 const handOf = (tab: ReturnType<typeof table>, code: string, run: Run = begin(tab.state)): string => tab.ids[code]?.find((id) => run.state.cards[id]?.zone === "hand") ?? "";
 
-describe("Box of Earth (302043:A:1, A:3)", () => {
+describe("Box of Earth (302043:A:1; 302043:A:3: the Forest trait ends with the round)", () => {
   // "Play only if you control a Noldor or Silvan hero.": the Noldor hero lets it be played, a Lore hero of another Trait does not.
   lineSpec("302043:A:1", "Box of Earth: played only with a Noldor or Silvan hero", (effects) => {
     const noldor = table(effects, { heroes: [{ code: PAL, seat: 0 }, { code: SAGE, seat: 0 }], hand: [{ code: BOX, seat: 0 }] });
@@ -55,7 +55,7 @@ describe("Box of Earth (302043:A:1, A:3)", () => {
   });
 });
 
-describe("Roving Herbmaster (302044:A:1)", () => {
+describe("Roving Herbmaster (302044:A:1: the limit once per round holds again after a change of control)", () => {
   // Two players: seat 0 holds the Herbmaster and a damaged Leadership hero, and plays A Lesson in Caution (draw, then lower the threat by 2), which lowers its threat.
   const lowered = (effects: readonly import("../../catalog/boundary.ts").Effect[], seats: 1 | 2 = 2, damage = 1) => {
     const heroes = [{ code: PAL, seat: 0 }, ...(seats === 2 ? [{ code: NOBLE, seat: 1 }] : [])];

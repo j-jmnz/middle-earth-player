@@ -9,8 +9,7 @@ import { EFFECTS } from "../../effects/index.ts";
 import { blankScenario } from "../../rules/core/state.ts";
 import { loadCards } from "../../../scripts/data/load-cards.ts";
 import { loadAnyScenario, loadCampaigns } from "../../../scripts/data/load-scenarios.ts";
-import { walk } from "../../../test/harness/record-walk.ts";
-import { judgeBranch, judgePick } from "../../../test/harness/words-judge.ts";
+import { judgeRecords } from "../../../test/harness/words-judge.ts";
 
 import type { ChoiceNames } from "./choice.ts";
 
@@ -29,32 +28,14 @@ afterAll(() => {
 });
 
 describe("the words of the Aldburg Plot player cards", () => {
+  const judged = judgeRecords({ game, ctx, names }, records, lines);
+
   it("names the number, the side and whose deck in every pick", () => {
-    const problems: string[] = [];
-    for (const effect of records) {
-      walk(effect.instructions, (instruction, next, after, path) => {
-        const verdict = judgePick({ game, ctx, names }, effect, instruction, next, after, path);
-        if (!verdict) return;
-        lines.push(verdict.line);
-        if (verdict.problem !== null) problems.push(`${verdict.key}: ${verdict.problem}`);
-      });
-    }
-    expect(problems).toEqual([]);
+    expect(judged.picks).toEqual([]);
   });
 
   it("names every branch of every Choose in a sentence of its own", () => {
-    const problems: string[] = [];
-    for (const effect of records) {
-      walk(effect.instructions, (instruction, _next, _after, path) => {
-        if (instruction.verb !== "Choose") return;
-        for (const option of instruction.options) {
-          const verdict = judgeBranch({ game, ctx, names }, effect, instruction, option.id, path);
-          lines.push(verdict.line);
-          if (verdict.problem !== null) problems.push(`${verdict.key}: ${verdict.problem}`);
-        }
-      });
-    }
-    expect(problems).toEqual([]);
+    expect(judged.branches).toEqual([]);
   });
 
   // The sentence the player sees for each pick of the 11 cards that the generic reading leaves vague (src/play/words/eorl.ts, eorlPickSentence).
