@@ -127,6 +127,7 @@ import nurnFixtures from "./fixtures/the-fortress-of-nurn.json";
 import erelasFixtures from "./fixtures/ambush-at-erelas.json";
 import beaconFixtures from "./fixtures/the-battle-for-the-beacon.json";
 import ireFixtures from "./fixtures/the-horse-lords-ire.json";
+import plotFixtures from "./fixtures/the-aldburg-plot.json";
 
 import type { PlayerIntent } from "../rules/core/intents.ts";
 import { ENGINE_VERSION } from "../rules/engine/version.ts";
@@ -272,6 +273,7 @@ const FILES: Readonly<Record<FixtureScenarioId, unknown>> = {
   "ambush-at-erelas": erelasFixtures,
   "the-battle-for-the-beacon": beaconFixtures,
   "the-horse-lords-ire": ireFixtures,
+  "the-aldburg-plot": plotFixtures,
 };
 
 const STORED: Readonly<Partial<Record<FixtureName, StoredFixture>>> = Object.fromEntries(
