@@ -77,9 +77,10 @@ export const pickSchema = z.strictObject({
   // source's host (`host`: "if that character shares at least one trait with the attached hero"), or the answered event's
   // other card (`other`: "another enemy that shares a Trait with the enemy just destroyed"), the active location
   // (`activeLocation`: "a location in the victory display that shares a Trait with the active location") or the enemy of the
-  // attack in progress (`attackingEnemy`); never that card itself. A Trait gained from an attachment counts
+  // attack in progress (`attackingEnemy`), the card the answered event is about (`subject`: "an ally that shares a Trait with the discarded ally", 300003:A:1)
+  // or, card by card, each hero the chooser controls (`eachHero`: "an ally that shares a Trait with each of your heroes", 300006:A:1; none with no hero); never that card itself. A Trait gained from an attachment counts
   // (src/rules/families/play/pick.ts, src/rules/families/attack/pick.ts, src/rules/families/sidequests/pick.ts).
-  sharesTrait: z.enum(["self", "host", "other", "activeLocation", "attackingEnemy"]).optional(),
+  sharesTrait: z.enum(["self", "host", "other", "activeLocation", "attackingEnemy", "subject", "eachHero"]).optional(),
   // The printed card type, and a printed cost at most this, for a card picked from a hand, a discard pile or a deck.
   cardType: z.enum(["ally", "attachment", "event", "hero", "player-side-quest", "encounter-side-quest", "treasure", "quest"]).optional(),
   // A side quest of either kind, a player side quest or an encounter side quest ("for each side quest in the victory display", 17117:A:2): the rules call both side quests (mec108.side-quests).
@@ -232,6 +233,8 @@ export const pickSchema = z.strictObject({
   engagedWith: z.enum(["picked", "notYou", "host"]).optional(),
   // An attachment on the card the answered event is about ("a Weapon attached to that character").
   onSubject: z.boolean().optional(),
+  // Only the card the answered event is about ("return it to your hand. Then, play it from your hand", 300011:A:1). Read by the attack family's pick filter.
+  isSubject: z.literal(true).optional(),
   // A card with at least this many printed hit points ("an enemy with 5 or more printed hit points").
   minHitPoints: z.number().int().positive().optional(),
   // The top card of its discard pile ("While the top card of your discard pile is an ally").

@@ -62,6 +62,8 @@ const FLAGS = [
   // On an attacking character: the enemy it attacks does not count its Defense against this attack ("While ~ is attacking alone,
   // the defending enemy does not count its Defense").
   "ignoresDefense",
+  // On an enemy, until the modifier ends: it does not count its Defense while combat damage of an attack against it is determined ("Until the end of the phase, that enemy does not count its Defense while determining combat damage", 300005:A:2). Read by countsDefense (families/attack/strike.ts).
+  "defenseUncounted",
   // On a character: Attack it gets for its next attack this phase (19090:A:1). It becomes a for-this-attack modifier when the
   // character is declared as an attacker.
   "nextAttackBonus",

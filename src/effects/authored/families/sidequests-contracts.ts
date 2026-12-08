@@ -1,7 +1,8 @@
 import type { Effect } from "../../../catalog/boundary.ts";
 
 // Records of the sidequests family's contracts whose rules reach past the table: The Burglar's Turn builds a loot deck from the side
-// deck (src/catalog/loot.ts) and Messenger of the King turns an ally from the deck into a hero. sidequests.ts takes them into its list.
+// deck (src/catalog/loot.ts), Messenger of the King turns an ally from the deck into a hero and The Last Alliance reads Traits chosen at
+// deckbuilding. sidequests.ts takes them into its list.
 const SIDE_B = { kind: "faceUp", side: "B" } as const;
 // Messenger of the King's Setup goes on only once it has put an ally into play (none in the deck: nothing more happens).
 const PICKED_IN_PLAY = { kind: "matches", card: "picked", pick: { type: "ally", control: "you" }, inPlay: true } as const;
@@ -83,4 +84,7 @@ export const CONTRACT_RECORDS: readonly Effect[] = [
   { id: "22134:constant:4", cardCode: "22134", lines: ["22134:B:3"], timing: "constant", condition: SIDE_B, instructions: [{ verb: "ModifyStat", stat: "immuneToCardEffects", amount: 1, until: "whileSourceInPlay" }] },
   // It goes out of the game in place of the discard pile an attachment goes to with its host (rr.attachment-cards).
   { id: "22134:constant:5", cardCode: "22134", lines: ["22134:B:4"], timing: "constant", condition: SIDE_B, instructions: [{ verb: "ModifyStat", stat: "removedWithHost", amount: 1, until: "whileSourceInPlay" }] },
+  // The Last Alliance (A Long-extended Party, fan-made). Side A: "Setup: Flip this card over." Its deckbuilding line (300085:A:1) and side B
+  // (300085:B:1, B:2) name two Traits, A and B, the player chooses at deckbuilding: no deck or record holds that choice, so they stay open.
+  { id: "300085:setup:1", cardCode: "300085", lines: ["300085:A:2"], timing: "setup", instructions: [{ verb: "FlipCard" }] },
 ];

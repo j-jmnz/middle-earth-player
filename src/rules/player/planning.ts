@@ -3,7 +3,7 @@
 import { withPlayed } from "../core/played.ts";
 import type { Effect } from "../../catalog/boundary.ts";
 
-import { attachmentHostIds, enforceRestricted, hostTakesControl, playCost } from "./attach.ts";
+import { enforceRestricted, hostTakesControl, playCost } from "./attach.ts";
 import { discardGrantHosts, discardGranted, spendDiscardGrant } from "../families/angmar/discard-play.ts";
 import { discardsLocked } from "../families/angmar/lock.ts";
 import { announceEventAction } from "../families/deck/pressure.ts";
@@ -15,7 +15,7 @@ import { familyPlayRefusal } from "../interpret/family-hooks.ts";
 import { effectsOf } from "../windows/listen.ts";
 import { distinctHeroesReason, spendDiscount } from "./cost-rules.ts";
 import { pushEffectFrame } from "../interpret/effect-frames.ts";
-import { playElsewhere, playTargets } from "../families/attachments/play.ts";
+import { playElsewhere, playPlaces } from "../families/attachments/play.ts";
 import { payerOk } from "../families/costs/pay.ts";
 import { exhaustSlack, extraCostReason } from "../families/costs/play.ts";
 import { alternativeActions, eventLimitReason, noteEventLimits, payingSlack } from "../families/deck/play.ts";
@@ -269,7 +269,7 @@ export function playReason(
 // The hosts the engine accepts for this attachment card: the staging area or a seat's play area for a card that goes there (families/attachments/play.ts),
 // else the cards it may attach to. One played from the discard pile by Stalwart goes onto that hero only (the permission is the hero's).
 function playHosts(state: ScenarioState, instance: { code: string; zone: string }, ctx: ReduceContext): readonly string[] {
-  const targets = playTargets(state, state.activeSeat, instance.code, ctx) ?? attachmentHostIds(state, state.activeSeat, instance.code, ctx);
+  const targets = playPlaces(state, state.activeSeat, instance.code, ctx);
   const grantOnly = instance.zone === "discard" && !discardPlay(ctx, instance.code).allowed;
   if (!grantOnly) return targets;
   const granted = discardGrantHosts(state, state.activeSeat);

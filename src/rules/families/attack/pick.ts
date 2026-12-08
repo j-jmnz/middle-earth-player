@@ -1,7 +1,7 @@
 // Rules: rr.ranged, rr.qualifiers, rr.discard-pile-and-victory-display (data/rules/entries.json).
 //
-// The Pick filters the attack family adds (effect-schema-pick.ts): `printedKeyword`, `engagedWith`, `sharesTrait`,
-// `onSubject`, `minHitPoints` and `topOfDiscard`. The answered event's subject and other card come from the condition being
+// The Pick filters the attack family adds (effect-schema-pick.ts): `printedKeyword`, `engagedWith`, `sharesTrait` (`other`, `subject`),
+// `onSubject`, `isSubject`, `minHitPoints` and `topOfDiscard`. The answered event's subject and other card come from the condition being
 // read, else from the running effect.
 import type { PickSpec } from "../../../catalog/boundary.ts";
 
@@ -28,7 +28,7 @@ export function attackPickMatches(state: ScenarioState, id: string, spec: PickSp
   if (spec.printedKeyword && !printed.keywords[spec.printedKeyword]) return false;
   if (spec.minHitPoints != null && (printed.health ?? 0) < spec.minHitPoints) return false;
   if (spec.topOfDiscard && !state.seats.some((seat) => seat.discard.at(-1) === id)) return false;
-  if (!spec.engagedWith && spec.sharesTrait !== "other" && !spec.onSubject && !spec.notOther) return true;
+  if (!spec.engagedWith && spec.sharesTrait !== "other" && spec.sharesTrait !== "subject" && !spec.onSubject && !spec.isSubject && !spec.notOther) return true;
   const data = topFrame(state)?.data;
   const frame = data?.kind === "effect" ? data : undefined;
   if (spec.notOther && id === (at.other ?? frame?.other)) return false;
@@ -44,14 +44,14 @@ export function attackPickMatches(state: ScenarioState, id: string, spec: PickSp
     const asking = spec.who === "firstPlayer" ? state.firstPlayer : at.seat;
     if (instance.zone === "engaged" && instance.controller === asking) return false;
   }
-  if (spec.sharesTrait === "other") {
-    const other = at.other ?? frame?.other;
+  if (spec.sharesTrait === "other" || spec.sharesTrait === "subject") {
+    const other = spec.sharesTrait === "other" ? (at.other ?? frame?.other) : (at.subject ?? frame?.subject);
     const traits = other ? traitsOf(state, other, ctx) : [];
     if (!other || other === id || !traits.some((trait) => hasTrait(state, id, trait, ctx))) return false;
   }
-  if (spec.onSubject) {
+  if (spec.onSubject || spec.isSubject) {
     const subject = at.subject ?? frame?.subject;
-    if (!subject || instance.host !== subject) return false;
+    if (!subject || (spec.onSubject && instance.host !== subject) || (spec.isSubject && id !== subject)) return false;
   }
   return true;
 }

@@ -4,6 +4,7 @@
 // way, and Send for Help (Leadership)'s search of the top 10 cards of a deck. The Upgraded clauses of the four events never apply (their Upgraded sides are in none of the sources).
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { loadPrinted } from "../../../../test/harness/catalog.ts";
 import { addStandIns } from "../../../../test/harness/scene-kit.ts";
 import { CODES, havenTable, idOf, idsOf, legalIntents, loadHavenWorld, resolveRecords, send, type HavenLayout, type HavenWorld } from "../../../../test/scenarios/a-storm-on-cobas-haven/scene.ts";
 import { destroyCard } from "../../core/keywords.ts";
@@ -12,11 +13,14 @@ import { settle } from "../../engine/machine.ts";
 import { syncConstants } from "../../interpret/constants.ts";
 
 const SEND_FOR_HELP = ["11211", "11212", "11213", "11214"];
+// Ranger Spikes (05017): "Play Ranger Spikes into the staging area unattached."
+const SPIKES = "05017";
 
 let world: HavenWorld;
 beforeAll(async () => {
   world = await loadHavenWorld();
   addStandIns(world.cards, ["mild"]);
+  for (const [code, card] of await loadPrinted([SPIKES])) world.cards.set(code, card);
 });
 const make = (layout: HavenLayout = {}) => havenTable(world, layout);
 const settled = (state: ScenarioState, ctx: ReturnType<typeof make>["ctx"]) => syncConstants(settle({ ...state, window: state.window }, ctx, []), ctx);
@@ -100,6 +104,21 @@ describe("11211:A:2 Send for Help (Leadership): search the top 10 cards of a dec
     expect(ally).toBeDefined();
     expect(done.state.seats[0]?.deck).toEqual([]);
     expect(done.state.cards[done.id]?.zone).toBe("removed");
+  });
+
+  // Ranger Spikes is played into the staging area unattached: PlayFrom without `placed` does not play such a card, so with the ally beside
+  // it in the top 10 the ally is the one card to play, played with no question.
+  it("plays the ally with no question when the top 10 holds it and Ranger Spikes", () => {
+    const made = withDeck({ staging: ["11211"], deckOf: ["ally", SPIKES] });
+    const asked: string[][] = [];
+    const done = resolveRecords(made.state, made.ctx, "11211", "whenRevealed", idOf(made.state, "11211"), (current) => {
+      const options = current.window?.kind === "choose" ? current.window.options : [];
+      asked.push([...options]);
+      return ["seat:0", "play"].find((answer) => options.includes(answer)) ?? options[0] ?? "";
+    });
+    expect(asked.every((options) => options.every((option) => option === "seat:0" || option === "draw" || option === "play"))).toBe(true);
+    expect(idsOf(done.state, "ally").some((id) => done.state.cards[id]?.zone === "play")).toBe(true);
+    expect(done.state.cards[idOf(done.state, SPIKES)]?.zone).toBe("deck");
   });
 
   it("11211:A:3 Shadow: resolves its when revealed effect (and the other three print the same line)", () => {

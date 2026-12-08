@@ -1,7 +1,7 @@
 // Rules: rr.traits (data/rules/entries.json).
 //
-// The Pick filter the play family adds: `sharesTrait` `self` and `host` ("if that character shares at least one Trait with the attached
-// hero", 22035:A:2). A trait the card gains counts, from an attachment or a modifier (traitsOf: "Lothíriel gains the Rohan trait", 22027:A:2).
+// The Pick filter the play family adds: `sharesTrait` `self`, `host` ("if that character shares at least one Trait with the attached
+// hero", 22035:A:2) and `eachHero`. A trait the card gains counts, from an attachment or a modifier (traitsOf: "Lothíriel gains the Rohan trait", 22027:A:2).
 import type { PickSpec } from "../../../catalog/boundary.ts";
 
 import { characters } from "../../combat/combat.ts";
@@ -29,9 +29,16 @@ function hasMostDamage(state: ScenarioState, id: string, ctx: ReduceContext): bo
   return true;
 }
 
+// `sharesTrait: eachHero`: the card shares at least one Trait with each hero `seat` controls, hero by hero ("an ally that shares a Trait with each of your heroes", 300006:A:1); a seat with no hero matches none.
+function sharesWithEachHero(state: ScenarioState, id: string, seat: number, ctx: ReduceContext): boolean {
+  const heroes = (state.seats[seat]?.heroes ?? []).filter((hero) => hero !== id);
+  return heroes.length > 0 && heroes.every((hero) => traitsOf(state, hero, ctx).some((trait) => hasTrait(state, id, trait, ctx)));
+}
+
 export function playPickMatches(state: ScenarioState, id: string, spec: PickSpec, sourceId: string | null, ctx: ReduceContext, seat: number): boolean {
   if (spec.soleMostDamaged && !hasMostDamage(state, id, ctx)) return false;
   if (spec.heroSphere && !matchesHeroSphere(state, id, seat, ctx)) return false;
+  if (spec.sharesTrait === "eachHero") return sharesWithEachHero(state, id, seat, ctx);
   if (spec.sharesTrait !== "self" && spec.sharesTrait !== "host") return true;
   const source = sourceId ? state.cards[sourceId] : undefined;
   const other = spec.sharesTrait === "self" ? source : source?.host ? state.cards[source.host] : undefined;

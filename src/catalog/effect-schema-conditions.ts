@@ -169,6 +169,7 @@ const atomSchema = z.discriminatedUnion("kind", [
   // The heal or ready the effect answers was made by a player card's effect (11217:B:3), not by a rule, the refresh phase or an encounter card.
   z.strictObject({ kind: z.literal("byPlayerCard") }),
   // The engagement the Forced effect answers was from the staging area ("When Corsair Skiff engages you from the staging area", 12022:A:3): known only in a game with ships (dcce.boarding).
+  // The enemy the answered `enemyDestroyed` event is about was destroyed in the staging area ("After an enemy in the staging area is destroyed", 300004:A:2).
   z.strictObject({ kind: z.literal("fromStaging") }),
   // The declaredDefender event the Response answers exhausted its character: "After ~ exhausts to defend" (131020:A:3), not a defender that stayed ready or was exhausted already.
   z.strictObject({ kind: z.literal("exhaustedToDefend") }),

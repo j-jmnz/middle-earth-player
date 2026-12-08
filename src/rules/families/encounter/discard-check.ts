@@ -5,6 +5,7 @@
 import type { Amount, Condition } from "../../../catalog/boundary.ts";
 
 import { attackStrength } from "../../combat/combat.ts";
+import { countsDefense } from "../attack/strike.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -57,10 +58,12 @@ export function discardCondition(state: ScenarioState, condition: Condition, sco
   return null;
 }
 
-/** The damage the player attack the effect answers would deal its enemy, the source: the attackers' total Attack less its Defense (`attackDamage`). Null for any other amount. */
+/** The damage the player attack the effect answers would deal its enemy, the source: the attackers' total Attack less its Defense, unless the enemy does not count it against this attack (`countsDefense`) (`attackDamage`). Null for any other amount. */
 export function attackDamageAmount(state: ScenarioState, amount: Exclude<Amount, number>, scope: AmountScope, ctx: ReduceContext): number | null {
   if (amount.attackDamage !== true) return null;
   const enemy = scope.sourceId ? state.cards[scope.sourceId] : undefined;
   if (!enemy) return 0;
-  return Math.max(0, attackStrength(state, scope.participants ?? [], enemy.id, ctx.cards) - modifiedStat(state, enemy, "defense", ctx.cards));
+  const attackers = scope.participants ?? [];
+  const defense = countsDefense(state, enemy.id, attackers) ? modifiedStat(state, enemy, "defense", ctx.cards) : 0;
+  return Math.max(0, attackStrength(state, attackers, enemy.id, ctx.cards) - defense);
 }

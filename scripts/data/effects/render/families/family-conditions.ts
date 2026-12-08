@@ -32,7 +32,7 @@ export const FAMILY_CONDITION_TEMPLATES: ConditionTemplates = {
     read: ["flippedAtMost", "movedRight", "movedFromHost", "activeRow", "revealed"],
   }),
   discoverUnavailable: () => ({ text: "the active location has no Discover keyword to resolve (none printed, or the keyword is ignored)", read: [] }),
-  fromStaging: () => ({ text: "the engagement the Forced effect answers was from the staging area (known only in a game with ships)", read: [] }),
+  fromStaging: () => ({ text: "the enemy of the answered event came from the staging area: an engagement from there (known only in a game with ships), or an enemy destroyed while it lay there", read: [] }),
   exhaustedToDefend: () => ({ text: "the declaration of the defender the Response answers exhausted it (it did not stay ready, and was not exhausted already)", read: [] }),
   corsairHas: () => ({ text: "the Corsair deck or its discard pile holds a card", read: [] }),
   burdenDeck: (c) => ({ text: `the burden deck holds at least ${typeof c.min === "number" ? c.min : 1} card(s)`, read: ["min"] }),

@@ -50,9 +50,10 @@ export function attackingHolds(state: ScenarioState, condition: Attacking, holde
 }
 
 // The enemy counts its Defense against this attack unless an attacker says it does not ("While ~ is attacking alone, the
-// defending enemy does not count its Defense": ignoresDefense, set while the constant's condition holds).
-export function countsDefense(state: ScenarioState, attackerIds: readonly string[]): boolean {
-  return !attackerIds.some((id) => flagged(state, id, "ignoresDefense"));
+// defending enemy does not count its Defense": ignoresDefense, set while the constant's condition holds), or the enemy holds
+// defenseUncounted ("that enemy does not count its Defense while determining combat damage", 300005:A:2).
+export function countsDefense(state: ScenarioState, enemyId: string, attackerIds: readonly string[]): boolean {
+  return !flagged(state, enemyId, "defenseUncounted") && !attackerIds.some((id) => flagged(state, id, "ignoresDefense"));
 }
 
 // What the attack's combat damage leads to (rr.step-6-8-3). The excess damage a card sends on (08004:A:3) goes to that enemy;
