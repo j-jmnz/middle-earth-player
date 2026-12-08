@@ -143,26 +143,13 @@ function removalTile(world: World, optionId: string, tally: Readonly<Record<stri
   return { optionId, code, name, hero: null, label: shared && seat != null ? `${name} (Player ${seat + 1})` : name };
 }
 
-/** What a choosing instruction's tiles pick: the kind of the `to` field of the view. */
-function tileTarget(instruction: Instruction): "hero" | "captive" | "ally" | "removal" | "treasure" | "location" | "hazard" | "pool" | "hand" | "player" {
-  switch (instruction.verb) {
-    case "NameCaptives":
-      return "captive";
-    case "BoonAllyOrLogLine":
-      return "ally";
-    case "RemoveFromPool":
-      return "removal";
-    case "ChooseStagedLocationForPool":
-      return "location";
-    case "ChooseRandomTreasure":
-      return "treasure";
-    case "ChooseHazardForPool":
-      return "hazard";
-    case "ChooseCards":
-      return instruction.to;
-    default:
-      throw new Error(`Not a Resolution choice: ${instruction.verb}`);
-  }
+/** What the tiles of a choosing instruction pick: the `to` of the view. */
+const TARGET: Readonly<Record<string, "captive" | "ally" | "removal" | "location" | "treasure" | "hazard">> = { NameCaptives: "captive", BoonAllyOrLogLine: "ally", RemoveFromPool: "removal", ChooseStagedLocationForPool: "location", ChooseRandomTreasure: "treasure", ChooseHazardForPool: "hazard" };
+function tileTarget(instruction: Instruction): "captive" | "ally" | "removal" | "location" | "treasure" | "hazard" | "pool" | "hand" | "hero" | "player" {
+  const target = TARGET[instruction.verb];
+  if (target) return target;
+  if (instruction.verb !== "ChooseCards") throw new Error(`Not a Resolution choice: ${instruction.verb}`);
+  return instruction.to;
 }
 
 // `logged`: the boxes beside Beldis the campaign log holds before this game (the save's log), so the view names only the marks this game adds.

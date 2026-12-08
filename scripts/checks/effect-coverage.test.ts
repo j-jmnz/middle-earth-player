@@ -140,6 +140,9 @@ const ANNOUNCEMENT_FLAG_RECORDS: ReadonlySet<string> = new Set(["05023:constant:
   // "+1 Attack for each character not currently committed" while the flag holds, because a modifier made by the When Revealed effect fixes its amount when it resolves.
   const LASTING_CONSTANT_RECORDS: ReadonlySet<string> = new Set(["05049:constant:1"]);
 
+  // A record that carries out a second line of its card with the first, in one verb: 301029:whenRevealed:1 holds the ally under Misty Street (A:1) and returns it ready when the location leaves play (the Forced A:2), both by HoldPickedUnder `returnsReady` (families/wizards-quest/held.ts), so no record of its own hears A:2.
+  const CARRIED_OUT_WITH_RECORDS: ReadonlySet<string> = new Set(["301029:whenRevealed:1"]);
+
   const lineOf = (id: string): string => printedLine(lines, id) ?? "";
 
   it("has a record that names a line of its own card, for every shipped record", () => {
@@ -154,7 +157,7 @@ const ANNOUNCEMENT_FLAG_RECORDS: ReadonlySet<string> = new Set(["05023:constant:
         // unlabeled line it carries out with its labeled one (Close Call's "Doomed X." raised by its Response, 08005).
         const timings = lineTimings(line ?? "");
         const alongside = timings.has("constant") && effect.lines.some((other) => other !== id && lineTimings(lineOf(other)).has(effect.timing));
-        if (!alongside && !REPLACEMENT_RECORDS.has(effect.id) && !ANNOUNCEMENT_FLAG_RECORDS.has(effect.id) && !LASTING_CONSTANT_RECORDS.has(effect.id) && !isCampaignMarker(effect, line ?? "")) expect(timings, `${effect.id} (${effect.timing}) claims ${id}: ${line}`).toContain(effect.timing);
+        if (!alongside && !CARRIED_OUT_WITH_RECORDS.has(effect.id) && !REPLACEMENT_RECORDS.has(effect.id) && !ANNOUNCEMENT_FLAG_RECORDS.has(effect.id) && !LASTING_CONSTANT_RECORDS.has(effect.id) && !isCampaignMarker(effect, line ?? "")) expect(timings, `${effect.id} (${effect.timing}) claims ${id}: ${line}`).toContain(effect.timing);
       }
     }
   });
