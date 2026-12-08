@@ -6509,6 +6509,273 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null
+    },
+    {
+      "code": "302038",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Hkzi6Wz68opZi1xETVLsDTIvvr6l9Ksc&export=download&confirm=t",
+        "sha256": "e914935951ff686732918af655228a236ac09842d8a6cd6877f8d5f253b4ed53"
+      },
+      "lines": [
+        "Cannot have restricted attachments.",
+        "Response: After an Eagle ally enters a player's play area, add 1 resource to the pool of a hero that player controls. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302039",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1vcFfnRoOCtnHk_DgOA4_yKarglvGnzJn&export=download&confirm=t",
+        "sha256": "138957190135d2e94b89361cda1f30effcabad9b918c66a2b923a837f5718234"
+      },
+      "lines": [
+        "Cannot have restricted attachments.",
+        "Quest Action: Play an Eagle ally from your hand. Then, you may exhaust that ally to either commit it to the quest or deal 1 damage to an enemy in the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302040",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ucC8joSguyNvqSofe1B1IJO7xqmdZVYU&export=download&confirm=t",
+        "sha256": "ffac6e7cce27d0cc1a717bf302c56940f97aa66eed7b8fee5a95d2a4fed6b07c"
+      },
+      "lines": [
+        "Cannot defend or have restricted attachments.",
+        "Response: After Messenger of Manwë enters your play area, give an Eagle or Noble hero you control +1 Willpower until the end of the round.",
+        "Response: After Messenger of Manwë commits to the quest, give control of it to another player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302041",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Hg2gZm74EHVlCuFNR4VjlT2qxaNd06LN&export=download&confirm=t",
+        "sha256": "e22077d85863b4bf4f338315890ca03dd35f759c1f34709274b5bc1a73721159"
+      },
+      "lines": [
+        "Cannot have restricted attachments.",
+        "Response: After Veteran Eagle enters your play area, each copy of Veteran Eagle you control gets +1 Willpower, +1 Attack and +1 Defense until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302042",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1CmIucZrgQyoMNTDHw1DHHWuoxib7HDtx&export=download&confirm=t",
+        "sha256": "ae3a2e1720acb02399e3a96cb8f0823eab033d87be66148c34c5285ffe62b375"
+      },
+      "lines": [
+        "Devoted.",
+        "Cannot have restricted attachments.",
+        "Response: After Chieftain of the Skies enters your play area, ready an ally you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302043",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1UrR5yqktGI_UuztnJ-ST5gGMv0JYOLQM&export=download&confirm=t",
+        "sha256": "d5287bbf6fd9d69c8ac68a1807546b0ae6b1fbac561ed695142afb8f6c28576a"
+      },
+      "lines": [
+        "Play only if you control a Noldor or Silvan hero.",
+        "Attach to a hero.",
+        "Action: Exhaust Box of Earth to choose a location. Place 1 progress on that location and give it the Forest trait until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302044",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1MDFQxST4Dg2rpZrmv-07mkUFXBj3l8tE&export=download&confirm=t",
+        "sha256": "61fed5548afb030e8a012a16a17c461c62abf4cce9182b0e2307d5a1a08cf3a5"
+      },
+      "lines": [
+        "Response: After a player reduces their threat, heal 1 damage from a character you control. Then, you may give control of Roving Herbmaster to another player. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302045",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=17K2WgtRok4m-HndJTiLjxw-pO2MtLC3t&export=download&confirm=t",
+        "sha256": "5aa0f8b34ceb71395629876124aa6c255fb48d0f5544e07aebfee1e7fc3d753b"
+      },
+      "lines": [
+        "Limit 1 per deck. Cannot have attachments. Each enemy in play gets +1 engagement cost.",
+        "Response: After Grip enters play, search your deck for a Creature ally and add it to your hand. Until the end of the phase, that ally does not require a resource match. Shuffle your deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302046",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1yoES2DmJueANf7s1WtVswSFT1IWafRXa&export=download&confirm=t",
+        "sha256": "b523e2e7ddb760e47867048173af3b7b34347bad17c4ac7d4413d93ec88d88d3"
+      },
+      "lines": [
+        "Limit 1 per deck. Cannot have attachments. Each enemy in play gets +1 engagement cost.",
+        "Response: After Fang enters play, search your deck for a Creature ally and add it to your hand. Until the end of the phase, that ally does not require a resource match. Shuffle your deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302047",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1pOn3fqjH6mAXHYlzqWAv-xIgu92Trb2B&export=download&confirm=t",
+        "sha256": "7c02aaf66fefe24317eafce6bb30ce7c46b52be57b72a88906e28567bac70ef3"
+      },
+      "lines": [
+        "Limit 1 per deck. Cannot have attachments. Each enemy in play gets +1 engagement cost.",
+        "Response: After Wolf enters play, search your deck for a Creature ally and add it to your hand. Until the end of the phase, that ally does not require a resource match. Shuffle your deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302048",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1IpJrpUT1MrZfMJOu0SoctiXMBUjwUfTt&export=download&confirm=t",
+        "sha256": "30112156b2f83a8b6e677b394a1e7f16bbad44e4527af87342c94a8a6a1d8192"
+      },
+      "lines": [
+        "Response: When an Eagle ally leaves play, that ally's controller reduces their threat by X, where X is the printed cost of the ally. If X is 2 or less, that player also draws 1 card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302049",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qSY79bsFnMGjxvL1zX5rN0pF6zwLA5Ez&export=download&confirm=t",
+        "sha256": "b943a2615daf7de77448a5502ab0077802b7f9eb77608103dd78b2eb4355b52e"
+      },
+      "lines": [
+        "Encounter Action: Return X Eagle allies you own (under any player's control) to your hand. Then, put each of those allies into play under any player's control, one at a time. Remove Breath of Arda from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302050",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1svftu9FPa53SLUlYgMKIOEr-zDDx0rsR&export=download&confirm=t",
+        "sha256": "c781ce26c3dadf7d594d113c73c1c0c07c21b0e741b2c2384f506c8652ff5a6c"
+      },
+      "lines": [
+        "Attach to an Eagle hero. Attached hero gains the Noble trait.",
+        "Action: Exhaust Golden Crown to choose an Eagle ally you own under any player's control. Either discard that ally from play to add 1 resource to attached hero's pool, or give control of that ally to a different player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302051",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qKiTW7GkEOHO0N0eCClLyuKu28f7YH0M&export=download&confirm=t",
+        "sha256": "aa8a10e1b3e074f74b3a86fb17867097b6403e105afe44d73288595bbb9a8b0b"
+      },
+      "lines": [
+        "Attach to a hero.",
+        "Response: When you would shuffle a set-aside card with the encounter keyword into the encounter deck, shuffle it into the top 5 cards instead.",
+        "Action: If the encounter deck has 5 or more cards in it, exhaust Guided by Fate and raise your threat by 1 to shuffle the top card of the encounter discard pile into the top 5 cards of the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
     }
   ]
 }

@@ -2270,6 +2270,427 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null
+    },
+    {
+      "code": "302052",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=17z63OYK6Yes0ncF7pUmyZplygD4XNNmg&export=download&confirm=t",
+        "sha256": "e39fd7cb82497b0ab6c6c8b2aa17b079ad9283b066b1da53767ca35403e4a3b0"
+      },
+      "lines": [
+        "Forced: After an enemy enters play, move a steed from Wild Steeds to that enemy.",
+        "At the end of the round, if there are no steeds on Wild Steeds, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302053",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1CSrZU9N1AvI3rhIqsxkyN_kKDCIG55oF&export=download&confirm=t",
+        "sha256": "7561688e702572134351759e5589f9db346544540c8bd63be527418757d645fa"
+      },
+      "lines": [
+        "Forced: When an enemy leaves play by any means other than being defeated, move all steeds from that enemy onto Captured Steeds.",
+        "Forced: When a location leaves play by any means other than being explored, move all steeds from that location onto Captured Steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302054",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1NDP_kqJj32J5P9-6mNppHxBkzi_IHsga&export=download&confirm=t",
+        "sha256": "a059f00076c9a08e2760b3634a5f994e5d59110f85f9f75ac38e8ade43556b90"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Forced: At the beginning of the quest phase, Morgahk makes an immediate attack against the first player.",
+        "Forced: After Morgahk attacks and destroys a character, each enemy in the staging area captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302055",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11BSoz6T7CqsBWACR15gucxbjgVWA3AmO&export=download&confirm=t",
+        "sha256": "47f9abdee3baf76fa4ce2b4611d1656518689deb9528546e30f736ddef6b3276"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "While Shores of Anduin is in the victory display, the current quest gains: \"Response: When an enemy is destroyed, move X steeds from Captured Steeds to Wild Steeds. X is the destroyed enemy's printed Threat.\"",
+        "Travel: Each enemy in the staging area captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302056",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1PbFj9tKQZqudQlKdT2v7ug1v0wn3aSno&export=download&confirm=t",
+        "sha256": "4edd401109dbf12d91f2bc21e08ce6dd4baee7747b470e79489fff69fe12f439"
+      },
+      "lines": [
+        "Forced: After White Mountain Beastmaster engages you, either it makes an immediate attack, or it captures its steeds.",
+        "Shadow: Either the attacking enemy makes an additional attack after this one, or it captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302057",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1dMiims5PbV6BiBmO4JNJ2gXBoO5jEnmg&export=download&confirm=t",
+        "sha256": "7e2c2a0a3858f79fa41187aaacaee41efa85e6949392a16ac4bf1898d823c9a1"
+      },
+      "lines": [
+        "Forced: At the end of the combat phase, Orc Lookout captures its steeds.",
+        "Shadow: Either the attacking enemy cannot take damage this round, or it captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302058",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1DlmSewJUPNk0cfXJDqBjGKwKYpmZVfDV&export=download&confirm=t",
+        "sha256": "485d2fcd65ff1a765c01cbb60b0485768e6fcb7cb935aeddd00b77f5a2c01cf4"
+      },
+      "lines": [
+        "Surge.",
+        "Forced: When Orcish Wrangler attacks, move a steed from the active location to Orcish Wrangler.",
+        "Shadow: If there are more steeds on Wild Steeds than on Captured Steeds, attacking enemy captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302059",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1mUP1MeRbkeI9o7zIIhTA4i6zCwSQi4b6&export=download&confirm=t",
+        "sha256": "66944184620084db6043a1cceea072780b04ff7a377467176eae3ff72262aec6"
+      },
+      "lines": [
+        "Steeds 2.",
+        "While Open Meadows is in the staging area, it gains: \"Forced: At the end of the combat phase, add the topmost enemy in the encounter discard pile to the staging area.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302060",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=17NBVGqSXQDT00sSCo0dtca-G2oTRCZQh&export=download&confirm=t",
+        "sha256": "37e1959cd9402bf0d462d15fbccc3c1235d9b669d13e7c597d682ef2a0b23659"
+      },
+      "lines": [
+        "Steeds 3.",
+        "Travel: Search the encounter discard pile for an enemy and put it into play engaged with the first player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302061",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13krwCkG4RUNlyti7sHalwMspPpBMtSjB&export=download&confirm=t",
+        "sha256": "557118bd3b17c0e82d9afd305c2edd18d09df65f5507f0eb8d3c4019c412a6d6"
+      },
+      "lines": [
+        "Steeds 1 Per Player.",
+        "Progress cannot be placed on locations in the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302062",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1k0dkR_LhtoFtZi5jDoC5UvYcJMgFoYDY&export=download&confirm=t",
+        "sha256": "64d2d49fe9156065cac43b066c880dab34f237b33d9ee7a81ccd167a7af1f401"
+      },
+      "lines": [
+        "Steeds 4.",
+        "Forced: At the end of the round, if there are any steeds remaining on Pillaged Stables, move 1 steed from Pillaged Stables to Captured Steeds. The first player may raise their threat by 2 to cancel this effect.",
+        "Shadow: If this attack destroys a character, the attacking enemy captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302063",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1pzcF8tlf4q7Zioz7S7Jevh48TR2nQoc_&export=download&confirm=t",
+        "sha256": "ed87a01608712498ee3181290a87a05f1419ffb1a56c513d8bd5636cef18f761"
+      },
+      "lines": [
+        "Steeds 1.",
+        "Hidden Orc Camp gets +1 Threat for each steed on it.",
+        "Forced: At the end of the combat phase, move a steed from a non-Camp location to Hidden Orc Camp.",
+        "Travel: Each player exhausts a character they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302064",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1-h9ONRsxh9iJGMC4J-UN8WPDl5jDOrP4&export=download&confirm=t",
+        "sha256": "2f967e03df687341e52f71fb6c30550ea7535f408bd3f837fa1128de6e9194b5"
+      },
+      "lines": [
+        "When Revealed: Move a steed from Wild Steeds to each enemy in play. If there are fewer than 1 Per Player enemies in play, search the encounter deck and discard pile for an enemy and add it to the staging area. Shuffle the encounter deck if searched.",
+        "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if there are more steeds on Wild Steeds than on Captured Steeds)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302065",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZYKGn3464lMt4UYDMmj1T-AjsyYND9BZ&export=download&confirm=t",
+        "sha256": "5f0358f33b806c9c9bb2bcd0049d589b8feb8fbd799a25c2a2449fceefde6c1f"
+      },
+      "lines": [
+        "When Revealed: For each ready character a player controls, they must choose: either exhaust that character, or deal 1 damage to it. If there are more steeds on Wild Steeds than on Captured Steeds, Cracking Horse Whip gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302066",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1f5NRoN0AgNXJXN2tdXlDiu_q8TB_tFyt&export=download&confirm=t",
+        "sha256": "4bb15df56410a1d5761628a72bd9f1c20db1e7e9921020c37fd9ce0a7d2865ae"
+      },
+      "lines": [
+        "When Revealed: Either each enemy in play captures its steeds, or exhaust each ready damaged character.",
+        "Shadow: Exhaust a damaged character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302067",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1PT8tJogwbRVjH84hqcOkhU5b3rlQj5Zc&export=download&confirm=t",
+        "sha256": "86a722d2090fa50d5d44b6d1e72f4658d40e392cf26f2af98a4fdaf30d285e25"
+      },
+      "lines": [
+        "Forced: After an enemy is engaged, either move a steed from Wild Steeds to Captured Steeds or that enemy gets +3 Attack until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302068",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1kflbCXcl5X1tPuZ9INkxtOIyBtI9XjBG&export=download&confirm=t",
+        "sha256": "31c5490fca7b3239c1a753c32111f6f9efb428536bb04b7a27db9f101cab8eb0"
+      },
+      "lines": [
+        "Setup: Set Shores of Anduin, Orc Battalion, and Morgahk aside, out of play. Make a copy of Pillaged Stables the active location. Add Wild Steeds, Captured Steeds, and 1 copy of Eastemnet Pasture to the staging area. Place 1 plus 3 Per Player steeds on Wild Steeds. Each player searches the encounter deck for a different enemy and adds it to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302068",
+      "side": "B",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sT8b3BSnux_g-Ti-YsMuH2kBXW2599e0&export=download&confirm=t",
+        "sha256": "b49c300e568311c6d5ac5af61d3c571d44b23d472ef403efb7d8e41cfa918547"
+      },
+      "lines": [
+        "Steeds 3 Per Player.",
+        "Forced: At the end of the round, move 1 Per Player steeds from this stage to Captured Steeds. If there are no steeds remaining here, advance to the next stage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302069",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10Z2PtkEiYHvZq3VR4wlZ5pkOc2LEij8u&export=download&confirm=t",
+        "sha256": "28daa01eb994d32c5b10e838bc087230477c3e600ca81fc1ce81d10621fd34d1"
+      },
+      "lines": [
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck. The first player adds Orc Battalion to the staging area. Each other player discards cards from the top of the encounter deck until an enemy is discarded and adds that enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302069",
+      "side": "B",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1oFdBOSbwa97h_EkPe0KVikApShuHLemj&export=download&confirm=t",
+        "sha256": "fdeb67ffdf5d7a9ee614c7208202a2cbdfbdb1f9bc33b433ae6e86ba4b626bab"
+      },
+      "lines": [
+        "Steeds 3 Per Player.",
+        "Forced: At the end of the round, if there are any enemies in play, move 1 Per Player steeds from this stage to Captured Steeds.",
+        "This stage cannot be defeated while Orc Battalion is in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302070",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ff88BlOXw8ONpDFdeCBVsQDPpOubu4l8&export=download&confirm=t",
+        "sha256": "c99aca4af353bc39ea205ccf97d975ac4f32d87da7dac241b524124bd777e8b3"
+      },
+      "lines": [
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck. The first player adds Shores of Anduin and Morgahk to the staging area. Each other player discards cards from the top of the encounter deck until an enemy is discarded and adds that enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302070",
+      "side": "B",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XRJBHsxVRoomTc3J52ipXRX5Fcbrz3Xx&export=download&confirm=t",
+        "sha256": "99217960af3e00e1102eebb1a0a68a9668bc1d9e051f6c88e14aad9c8e6891aa"
+      },
+      "lines": [
+        "Morgahk cannot leave the staging area unless there are at least 15 progress tokens here.",
+        "Forced: At the end of the round, return each engaged enemy to the staging area. If there are more steeds on Wild Steeds than on Captured Steeds, each enemy in the staging area captures its steeds.",
+        "The players cannot defeat this stage while Morgahk is in play. After Morgahk is destroyed, if there are more steeds on Wild Steeds than on Captured Steeds, the players win the game. Otherwise, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
     }
   ]
 }
