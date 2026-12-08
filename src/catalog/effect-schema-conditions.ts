@@ -170,7 +170,7 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("byPlayerCard") }),
   // The engagement the Forced effect answers was from the staging area ("When Corsair Skiff engages you from the staging area", 12022:A:3): known only in a game with ships (dcce.boarding).
   // The enemy the answered `enemyDestroyed` event is about was destroyed in the staging area ("After an enemy in the staging area is destroyed", 300004:A:2). On a shadow effect: the attack it is dealt for is made from the staging area ("if this enemy is attacking from the staging area", 301032:A:2).
-  z.strictObject({ kind: z.literal("fromStaging") }),
+  z.strictObject({ kind: z.literal("fromStaging"), attacking: z.literal(true).optional() }),
   // The declaredDefender event the Response answers exhausted its character: "After ~ exhausts to defend" (131020:A:3), not a defender that stayed ready or was exhausted already.
   z.strictObject({ kind: z.literal("exhaustedToDefend") }),
   z.strictObject({ kind: z.literal("excess"), min: z.number().int().positive() }),

@@ -27,10 +27,12 @@ export function advanceWhenFlagged(state: ScenarioState, ctx: ReduceContext, ste
   return afterProgress(advanced, before, ctx, steps);
 }
 
-/** RemoveSideQuestsFromGame: each card in the staging area with one of the titles (an encounter side quest, quest side up) leaves the game, not the victory display: its attachments are discarded, its progress and the current quest mark go with it. */
+/** RemoveSideQuestsFromGame: each card in the staging area (with `everywhere`, in the deck, the discard pile and the set-aside cards too) with one of the titles (an encounter side quest, quest side up) leaves the game, not the victory display: its attachments are discarded, its progress and the current quest mark go with it. */
 export function removeSideQuestsFromGame(state: ScenarioState, instruction: Verb<"RemoveSideQuestsFromGame">, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   let next = state;
-  for (const id of state.staging) {
+  // `everywhere`: the side quests of the encounter deck, the discard pile and the set-aside cards leave the game too (301037:A:1).
+  const ids = instruction.everywhere === true ? Object.values(state.cards).filter((card) => ["staging", "setAside", "encounterDeck", "encounterDiscard"].includes(card.zone)).map((card) => card.id) : state.staging;
+  for (const id of ids) {
     const card = next.cards[id];
     if (!card || !isSideQuest(next, id, ctx) || !instruction.names.includes(printedOf(ctx.cards, card.code).name)) continue;
     const released = releaseAttachments(next, id, ctx.cards, steps);

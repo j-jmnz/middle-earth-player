@@ -136,7 +136,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   RemoveAllQuestProgress: [{ verb: "RemoveAllQuestProgress", of: "stage" }],
   PutTopmostFromEncounterDiscard: [{ verb: "PutTopmostFromEncounterDiscard", type: "enemy", trait: "Warg", dealShadow: true }],
   StageLooked: [{ verb: "StageLooked", trait: "Undead", type: "enemy" }, { verb: "StageLooked", trait: "Undead", type: "enemy", own: true }],
-  RemoveSideQuestsFromGame: [{ verb: "RemoveSideQuestsFromGame", names: ["Quiet the Spirits", "Sift through the Debris"] }],
+  RemoveSideQuestsFromGame: [{ verb: "RemoveSideQuestsFromGame", names: ["Quiet the Spirits", "Sift through the Debris"] }, { verb: "RemoveSideQuestsFromGame", names: ["Red Harvest"], everywhere: true }],
   FlipWhenDefeated: [{ verb: "FlipWhenDefeated", into: "10110" }],
   RemoveProgressAmong: [{ verb: "RemoveProgressAmong", amount: 3 }],
   RemoveProgressFromQuest: [{ verb: "RemoveProgressFromQuest", amount: 2 }, { verb: "RemoveProgressFromQuest", amount: 2, each: true }, { verb: "RemoveProgressFromQuest", amount: 2, current: true }],

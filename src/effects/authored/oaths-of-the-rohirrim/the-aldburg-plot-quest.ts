@@ -23,7 +23,7 @@ export const STAGES: readonly Effect[] = [
       { verb: "ShuffleEncounterDeck" },
     ],
   },
-  { id: "301035:constant:1", cardCode: STAGE_1, lines: ["301035:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotBeOptionallyEngaged", amount: 1, until: "whileSourceInPlay" }] },
+  { id: "301035:constant:1", cardCode: STAGE_1, lines: ["301035:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotBeOptionallyEngaged", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   { id: "301035:forced:1", cardCode: STAGE_1, lines: ["301035:B:2"], timing: "forced", trigger: "endOfRound", instructions: [EACH_SEAT_RAISES(1)] },
   { id: "301035:constant:2", cardCode: STAGE_1, lines: ["301035:B:3"], timing: "constant", instructions: [CLAIMS_CLUES] },
   { id: "301035:constant:3", cardCode: STAGE_1, lines: ["301035:B:3"], timing: "constant", condition: clues(1), instructions: [{ verb: "ModifyStat", stat: "advanceNow", amount: 1, until: "whileSourceInPlay", target: "self" }] },
@@ -42,7 +42,7 @@ export const STAGES: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       { verb: "RemoveTraitFromGame", traits: ["Suspicious"] },
-      { verb: "RemoveSideQuestsFromGame", names: [...SIDE_QUESTS] },
+      { verb: "RemoveSideQuestsFromGame", names: [...SIDE_QUESTS], everywhere: true },
       { verb: "AddSetAsideToStaging", trait: "Dunland", all: true },
       { verb: "AddSetAsideToStaging", trait: "Garrison", all: true },
     ],

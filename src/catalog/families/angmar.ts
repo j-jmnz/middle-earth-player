@@ -91,7 +91,7 @@ const VERBS = [
   // a copy set aside, in the staging area or attached does not count. Run by the Resolution (src/rules/setup/resolution.ts).
   z.strictObject({ verb: z.literal("EarnEncounterCopies"), codes: z.array(code).min(1), ...when }),
   // Stage 1 of The Treachery of Rhudaur ("remove each Treachery of Rhudaur side quest from the game", 10094:B:2): each card in the staging area with one of these titles, quest side up, leaves the game (not the victory display); its attachments are discarded with it. A card flipped into its Clue objective has another title and stays.
-  z.strictObject({ verb: z.literal("RemoveSideQuestsFromGame"), names: z.array(z.string().min(1)).min(1), ...when }),
+  z.strictObject({ verb: z.literal("RemoveSideQuestsFromGame"), names: z.array(z.string().min(1)).min(1), everywhere: z.literal(true).optional(), ...when }),
   // The actor removes `amount` progress from among the quest cards in play, one token at a time from the quest card they choose; with fewer than `amount` on them all of it comes off ("remove X progress from among the quests in play", 10107:A:1). `left` is engine use: the tokens still to go.
   z.strictObject({ verb: z.literal("RemoveProgressAmong"), amount: positiveAmountSchema, left: z.number().int().min(1).optional(), ...when }),
   // A constant marker on a side quest ("When this quest is defeated, flip it over", 10109:A:3): when it is defeated it is not added to the victory display but flips into the objective with this code and stays in the staging area, faceup and unclaimed (mec108.the-investigation).

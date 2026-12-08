@@ -48,7 +48,7 @@ const ENCOUNTER: readonly Effect[] = [
   { id: "301031:shadow:1", cardCode: "301031", lines: ["301031:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", hasResources: true } }, { verb: "DiscardResources", amount: 1, target: "picked" }] },
   // 301032 Taken by the Night. A:1 When Revealed: each player discards the ally they control with the lowest printed cost; with no ally of printed cost 2 or more discarded it gains surge. A:2 Shadow: +1 Attack (+2 attacking from the staging area).
   { id: "301032:whenRevealed:1", cardCode: "301032", lines: ["301032:A:1"], timing: "whenRevealed", instructions: [LOWEST_ALLY_DISCARDED, { verb: "GainSurge", when: { kind: "noneDiscarded" } }] },
-  { id: "301032:shadow:1", cardCode: "301032", lines: ["301032:A:2"], timing: "shadow", instructions: [ATTACKER_PLUS(1), ATTACKER_PLUS(1, { kind: "fromStaging" })] },
+  { id: "301032:shadow:1", cardCode: "301032", lines: ["301032:A:2"], timing: "shadow", instructions: [ATTACKER_PLUS(1), ATTACKER_PLUS(1, { kind: "fromStaging", attacking: true })] },
   // 301034 Sudden Ambush. A:1 When Revealed: the first player chooses to raise their threat by 4 or the topmost enemy in the encounter discard pile engages them and attacks at once, the ready character with the highest Willpower defending. A:2 Shadow: resolve that When Revealed effect.
   {
     id: "301034:whenRevealed:1",

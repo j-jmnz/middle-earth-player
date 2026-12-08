@@ -26,14 +26,8 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 301013:A:1 (front): The players cannot travel to locations or make locations active with player card effects.
   301013:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the players cannot travel to the location with code 301022 while this holds
-    - the players cannot travel to the location with code 301023 while this holds
-    - the players cannot travel to the location with code 301024 while this holds
-    - the players cannot travel to the location with code 301025 while this holds
-    - the players cannot travel to the location with code 301029 while this holds
-    - the players cannot travel to the location with code 301030 while this holds
-    - the players cannot travel to the location with code 301031 while this holds
-    - the players cannot travel to the location with code 300031 while this holds
+    - the players cannot travel to any location while this holds (the active location already in play stays)
+    - player card effects cannot make a location the active location while this holds (an encounter card effect still can)
 
 301013:A:2 (front): Forced: After this stage is defeated, add Ossian to the staging area.
   301013:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
@@ -121,7 +115,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301018:B:1 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
   301018:constant:8: Constant
-    - this card: stat returnsToStagingArea (a claimed objective: when it is discarded, or the card or hero it lies on leaves play, it goes back to the staging area faceup, not to a discard pile) 1, while this card is in play
+    - this card: stat attachesClue 1, while this card is in play
 
 301018:B:2 (back): Forced: After attached hero readies, discard the top 4 cards of your deck.
   301018:forced:3: Forced on the event readied (heard about the host)
@@ -136,6 +130,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - return this card to the staging area
+    - this card: stat phantom (its attacks' damage is canceled and the defending player raises his threat by as much instead) 1, until the end of the attack
     - this enemy, in the staging area or engaged with any player, attacks the first player now, dealt a shadow card for the attack
 
 301019:A:2 (front): Forced: When The Whisperer is defeated, flip this card over and reveal it.
@@ -150,7 +145,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301019:B:2 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
   301019:constant:8: Constant
-    - this card: stat returnsToStagingArea (a claimed objective: when it is discarded, or the card or hero it lies on leaves play, it goes back to the staging area faceup, not to a discard pile) 1, while this card is in play
+    - this card: stat attachesClue 1, while this card is in play
 
 301019:B:3 (back): Forced: After attached hero readies, deal 1 damage to it.
   301019:forced:2: Forced on the event readied (heard about the host)
@@ -179,7 +174,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301020:B:2 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
   301020:constant:8: Constant
-    - this card: stat returnsToStagingArea (a claimed objective: when it is discarded, or the card or hero it lies on leaves play, it goes back to the staging area faceup, not to a discard pile) 1, while this card is in play
+    - this card: stat attachesClue 1, while this card is in play
 
 301020:B:3 (back): Forced: After attached hero readies, discard a non-Clue attachment from it.
   301020:forced:1: Forced on the event readied (heard about the host)
@@ -205,7 +200,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301021:B:1 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
   301021:constant:8: Constant
-    - this card: stat returnsToStagingArea (a claimed objective: when it is discarded, or the card or hero it lies on leaves play, it goes back to the staging area faceup, not to a discard pile) 1, while this card is in play
+    - this card: stat attachesClue 1, while this card is in play
 
 301021:B:2 (back): Forced: After attached hero readies, discard a card at random from your hand.
   301021:forced:1: Forced on the event readied (heard about the host)
@@ -234,7 +229,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301022:B:2 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
   301022:constant:8: Constant
-    - this card: stat returnsToStagingArea (a claimed objective: when it is discarded, or the card or hero it lies on leaves play, it goes back to the staging area faceup, not to a discard pile) 1, while this card is in play
+    - this card: stat attachesClue 1, while this card is in play
 
 301022:B:3 (back): Forced: After attached hero readies, discard all resources in its resource pool.
   301022:forced:1: Forced on the event readied (heard about the host)
@@ -263,7 +258,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301023:B:2 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
   301023:constant:8: Constant
-    - this card: stat returnsToStagingArea (a claimed objective: when it is discarded, or the card or hero it lies on leaves play, it goes back to the staging area faceup, not to a discard pile) 1, while this card is in play
+    - this card: stat attachesClue 1, while this card is in play
 
 301023:B:3 (back): Forced: After attached hero readies, exhaust another character you control.
   301023:forced:1: Forced on the event readied (heard about the host)
@@ -291,7 +286,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301024:B:1 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
   301024:constant:8: Constant
-    - this card: stat returnsToStagingArea (a claimed objective: when it is discarded, or the card or hero it lies on leaves play, it goes back to the staging area faceup, not to a discard pile) 1, while this card is in play
+    - this card: stat attachesClue 1, while this card is in play
 
 301024:B:2 (back): Forced: After attached hero readies, raise your threat by 1.
   301024:forced:1: Forced on the event readied (heard about the host)
@@ -314,13 +309,14 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301025:B:1 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
   301025:constant:8: Constant
-    - this card: stat returnsToStagingArea (a claimed objective: when it is discarded, or the card or hero it lies on leaves play, it goes back to the staging area faceup, not to a discard pile) 1, while this card is in play
+    - this card: stat attachesClue 1, while this card is in play
 
 301025:B:2 (back): Forced: After attached hero readies, discard 2 progress from each location and quest card.
   301025:forced:1: Forced on the event readied (heard about the host)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - for each location (any player controls):
-      - remove 2 progress from the picked card
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - remove up to 2 progress from each location (any player controls) (the number of tokens removed in all is the effect's X)
+    - remove 2 progress from each quest card in play (the main quest card, each encounter side quest in the staging area and each player side quest) (all of it when it holds less)
 
 ## 301026 Town Guard
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -393,7 +389,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 301030:A:1 (front): While Well-lit Hall is in the staging area, no more than 3 progress can be placed on a quest card as a result of questing successfully.
   301030:constant:1: Constant
     only if this card is in the staging area
-    - the table: stat questProgressCap (no more than this much progress can be placed on the current quest in all each round; progress that goes to the active location first does not count) 3, while this card is in play
+    - the table: stat questingProgressCap 3, while this card is in play
 
 301030:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if the defending character has a Clue attachment).
   301030:shadow:1: Shadow
@@ -421,16 +417,19 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301032:A:1 (front): When Revealed: Each player must discard the lowest printed cost ally they control. If no allies with a printed cost of 2 or higher were discarded this way, Taken by the Night gains surge.
   301032:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - choose ally (you control) with the lowest printed cost among the allies its controller controls
-      - discard the picked card
+      - then, if the picked card is a ally (you control) with a printed cost of at least 2 (a card with no printed cost never matches) (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card (a card discarded out of play counts for the effect's noneDiscarded condition: the part after "then" resolves only if the discard did)
+      - then, if not (the picked card is a ally (you control) with a printed cost of at least 2 (a card with no printed cost never matches)) (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+    - then, if the running effect has discarded no card (with DiscardEach) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
 301032:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if this enemy is attacking from the staging area).
   301032:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the attacking enemy: stat attack 1, until the end of the attack
-    - then, if the enemy of the answered event came from the staging area: an engagement from there (known only in a game with ships), or an enemy destroyed while it lay there (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 1, until the end of the attack
+    - then, if the attack this shadow effect is dealt for is made from the staging area: an immediate attack made from there by an effect (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 1, until the end of the attack
 
 ## 301033 False Lead
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -480,7 +479,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301035:B:1 (back): Enemies cannot be optionally engaged.
   301035:constant:1: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - the table: stat cannotBeOptionallyEngaged 1, while this card is in play
 
 301035:B:2 (back): Forced: At the end of the round, raise each player's threat by 1.
   301035:forced:1: Forced at the end of the round
@@ -511,7 +510,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
   301037:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - every card with the trait Suspicious leaves the game wherever it lies, its attachments with it
-    - each card in the staging area titled "Red Harvest" or "The Prisoner in White" or "The Man with the Twisted Lip" or "A Fire Rises" or "A Case of Identity" or "Whisperer in the Darkness" (an encounter side quest, quest side up) is removed from the game, not added to the victory display; its attachments are discarded
+    - each card in the staging area, the encounter deck, the encounter discard pile or set aside titled "Red Harvest" or "The Prisoner in White" or "The Man with the Twisted Lip" or "A Fire Rises" or "A Case of Identity" or "Whisperer in the Darkness" (an encounter side quest, quest side up) is removed from the game, not added to the victory display; its attachments are discarded
     - every set-aside card with the trait Dunland joins the staging area (it is not revealed)
     - every set-aside card with the trait Garrison joins the staging area (it is not revealed)
 
@@ -538,4 +537,4 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
     who acts: the acting player is the first player (a phase has no player of its own)
     - the table: stat roundEnding 1, until the end of the round
 
-(rendered pieces: 283 by template, 1 as JSON)
+(rendered pieces: 286 by template, 1 as JSON)

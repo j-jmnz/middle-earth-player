@@ -35,13 +35,15 @@ export function clueSweep(state: ScenarioState, ctx: ReduceContext, steps: Engin
   if (fresh) {
     const cleared = { ...state, modifiers: state.modifiers.filter((modifier) => !(modifier.stat === "clueRevealed" && modifier.instanceId === fresh.id)) };
     const revealed = recordsOfFace(fresh, effectsOf(ctx, fresh.code)).filter((effect) => effect.timing === "whenRevealed");
-    return pushCardEffects(cleared, "whenRevealed", fresh.id, state.firstPlayer, false, revealed, ctx, steps);
+    // A side B with no When Revealed (Ossian, The Armoury, Great Mead Hall) has nothing to resolve: the Clue is attached in the same sweep.
+    return revealed.length > 0 ? pushCardEffects(cleared, "whenRevealed", fresh.id, state.firstPlayer, false, revealed, ctx, steps) : clueSweep(cleared, ctx, steps);
   }
   const clue = loose[0];
   const heroes = clue ? fewestClues(state) : [];
   if (!clue || clueHeroes(state).length === 0) return state;
   const unclaimed = clue.claimed === true || clue.controller != null ? updateCard(state, clue.id, { claimed: undefined, controller: null }) : state;
   const only = heroes[0];
-  if (heroes.length === 1 && only != null) return attachClue(unclaimed, clue.id, only);
+  // Each loose Clue is attached in the same sweep, the next one (if any) after this one.
+  if (heroes.length === 1 && only != null) return clueSweep(attachClue(unclaimed, clue.id, only), ctx, steps);
   return pushEffectFrame(unclaimed, { frame: "ResolveEffect", sourceId: clue.id, actor: state.firstPlayer, peril: false, effectId: `${clue.code}:attach`, instructions: CHOOSE_HOST, picked: [], cancel: null, blockCancel: null, cause: ruleCause("rr.objective-cards") }, steps);
 }
