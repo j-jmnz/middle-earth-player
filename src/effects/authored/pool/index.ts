@@ -9,6 +9,7 @@ import * as packBtS from "./BtS.ts";
 import * as packCS from "./CS.ts";
 import * as packCatC from "./CatC.ts";
 import * as packCoC from "./CoC.ts";
+import * as packCoE from "./CoE.ts";
 import * as packCoP from "./CoP.ts";
 import * as packCore from "./Core.ts";
 import * as packCotW from "./CotW.ts";
@@ -91,6 +92,7 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packCS,
   packCatC,
   packCoC,
+  packCoE,
   packCoP,
   packCore,
   packCotW,

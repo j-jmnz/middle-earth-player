@@ -190,10 +190,13 @@ export function putAttachmentIntoPlay(state: ScenarioState, instruction: PutInto
   return owner !== seat && placed.cards[id]?.owner == null ? updateCard(placed, id, { owner }) : placed;
 }
 
-// AttachSourceTo: the source attachment goes onto the card the reference names, if that card is in play and may have it.
+// AttachSourceTo: the source attachment (or the last picked one) goes onto the card the reference names, if that card is in play and may have it.
 export function attachSourceTo(state: ScenarioState, instruction: Extract<Instruction, { verb: "AttachSourceTo" }>, focus: Focus, ctx: ReduceContext): ScenarioState {
-  const source = focus.sourceId ? state.cards[focus.sourceId] : undefined;
-  const targetId = refCard(state, instruction.card, frameScope(state, focus.seat, focus.sourceId));
+  const scope = frameScope(state, focus.seat, focus.sourceId);
+  const sourceId = instruction.attachment === "picked" ? refCard(state, "picked", scope) : focus.sourceId;
+  const source = sourceId ? state.cards[sourceId] : undefined;
+  if (instruction.attachment === "picked" && (source == null || printedOf(ctx.cards, source.code).type !== "attachment")) return state;
+  const targetId = refCard(state, instruction.card, scope);
   const target = targetId ? state.cards[targetId] : undefined;
   if (!source || !target || target.id === source.id || target.id === source.host || !inPlay(source.zone) || !inPlay(target.zone)) return state;
   // A Trap waiting in a staging area takes only an enemy that enters that area once stages are separate (mec109.multiple-staging-areas).

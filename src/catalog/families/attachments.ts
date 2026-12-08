@@ -24,8 +24,9 @@ const VERBS = [
   // The source attachment is attached to the card the reference names ("attach Ranger Spikes to the next eligible enemy that
   // enters the staging area": `subject`), when that card is in play and may have it (not immune to player card effects, not
   // barred from having attachments). It leaves the staging area, a play area or its old host and goes into its controller's
-  // play area on that card; the `attached` event is announced.
-  z.strictObject({ verb: z.literal("AttachSourceTo"), card: cardRefSchema, ...when }),
+  // play area on that card; the `attached` event is announced. `attachment: picked`: the last picked attachment goes in place of the source ("attach an
+  // unattached Trap attachment you control to that enemy", 300018:A:2, with `card: previous` the enemy picked before it).
+  z.strictObject({ verb: z.literal("AttachSourceTo"), card: cardRefSchema, attachment: z.literal("picked").optional(), ...when }),
   // Constant on an attachment, the Guarded (X) keyword (wor.guarded-x): when the card is played or put into play, its player
   // discards encounter cards until one of these types is discarded and adds that card to the staging area; the attachment is then
   // guarded by that card: out of play, shown attached to it, until it leaves play. Then its player puts the attachment into

@@ -346,8 +346,8 @@ export function strikeEnemy(
   // 10118:A:2) adds nothing and takes no part in the attack's damage or its events.
   const attacking = attackerIds.filter((id) => inPlay(state.cards[id]?.zone ?? "removed"));
   const attack = attackStrength(next, attacking, enemyId, ctx.cards);
-  // An attacker may say the enemy does not count its Defense (families/attack/strike.ts).
-  const defense = countsDefense(next, attacking) ? modifiedStat(next, enemy, "defense", ctx.cards) : 0;
+  // An attacker, or the enemy itself, may say the enemy does not count its Defense (families/attack/strike.ts).
+  const defense = countsDefense(next, enemyId, attacking) ? modifiedStat(next, enemy, "defense", ctx.cards) : 0;
   steps.push({ kind: "attack", side: "player", seat, enemyId, attackerIds: [...attacking] });
   const enemyNow = next.cards[enemyId];
   if (!enemyNow) return next;

@@ -206,8 +206,13 @@ export function addToX(state: ScenarioState, instruction: Verb<"AddToX">, focus:
   return patchData(state, { x: (scope.x ?? 0) + resolveAmount(state, instruction.amount, scope, ctx) });
 }
 
-function actingSeat(state: ScenarioState, actor: number, who: Verb<"ActAs">["who"], player: string | undefined, sourceId: string | null): number | null {
+function actingSeat(state: ScenarioState, actor: number, who: Verb<"ActAs">["who"], player: string | undefined, sourceId: string | null, subject: string | undefined): number | null {
   switch (who) {
+    // "that ally's owner" (300003:A:1): the seat whose deck the event's card came from.
+    case "subjectOwner": {
+      const card = subject ? state.cards[subject] : undefined;
+      return card ? ownerOf(card) : null;
+    }
     // "your hand" on an enemy: the player the enemy is engaged with, whoever the event happened to (903102:A:1).
     case "sourceEngaged": {
       const source = sourceId ? state.cards[sourceId] : undefined;
@@ -228,12 +233,12 @@ export function reseatQueue(state: ScenarioState, seat: number): ScenarioState {
   return data ? patchTop(state, { data: { ...data, queue: data.queue.map((item) => ({ ...item, seat })) } }) : state;
 }
 
-// ActAs: the rest of the effect resolves for the last picked player, the first player (rr.first-player), or the effect's actor again.
+// ActAs: the rest of the effect resolves for the last picked player, the first player (rr.first-player), the effect's actor again, or the owner of the event's card.
 export function actAs(state: ScenarioState, instruction: Verb<"ActAs">, focus: Focus): ScenarioState {
   const data = effectData(state);
   if (!data) return state;
   const player = [...(data.picked ?? [])].reverse().find((entry) => seatOf(entry) != null);
-  const seat = actingSeat(state, data.actor, instruction.who, player, focus.sourceId);
+  const seat = actingSeat(state, data.actor, instruction.who, player, focus.sourceId, data.subject);
   if (seat == null || !state.seats[seat] || state.seats[seat]?.eliminated) return state;
   return reseatQueue(state, seat);
 }

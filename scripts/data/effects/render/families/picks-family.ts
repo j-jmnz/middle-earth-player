@@ -17,7 +17,7 @@ const CAPTURED: Readonly<Record<string, string>> = {
   rescued: "that the last rescue put into a hand and is still there",
   hosts: "among the encounter cards in play in the asking player's staging area (the staged cards, the active location and the enemies engaged with a player there)",
 };
-const SHARES: Readonly<Record<string, string>> = { self: "this card", host: "this card's host", other: "the event's other card", activeLocation: "the active location", attackingEnemy: "the enemy making the attack in progress" };
+const SHARES: Readonly<Record<string, string>> = { self: "this card", host: "this card's host", other: "the event's other card", activeLocation: "the active location", attackingEnemy: "the enemy making the attack in progress", subject: "the card the event is about", eachHero: "each hero the chooser controls, hero by hero (none with no hero)" };
 const EMBASSY: Readonly<Record<string, string>> = { player: "a player card of the Embassy's faceup row that is not paired yet", encounter: "an encounter card of the Embassy's faceup row that is not paired yet" };
 
 function costBound(value: unknown): string | null {

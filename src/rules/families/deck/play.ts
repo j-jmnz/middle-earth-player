@@ -28,6 +28,7 @@ import { distinctChoices, inPlay, updateCard } from "../../core/state.ts";
 import { limitSpent, payUsage, usable } from "../../player/usage.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 import { moveCard } from "../../core/zones.ts";
+import { playTargets } from "../attachments/play.ts";
 import { afterPlay, eventPlayReason } from "../costs/play.ts";
 import { allyPools, payerOk } from "../costs/pay.ts";
 import type { Focus } from "../index.ts";
@@ -55,12 +56,18 @@ function payable(state: ScenarioState, seat: number, cardId: string, ctx: Reduce
     .reduce((sum, id) => sum + (state.cards[id]?.resources ?? 0), 0);
 }
 
+// Where an attachment may be played: a card's host, or the staging area or a play area for a card played unattached ("Play into your
+// play area unattached", Followed, played again by It Should Be Spared, 300011:A:1).
+function placesFor(state: ScenarioState, seat: number, code: string, ctx: ReduceContext): string[] {
+  return playTargets(state, seat, code, ctx) ?? attachmentHostIds(state, seat, code, ctx);
+}
+
 // Whether the seat could play the card now under PlayFrom's terms.
 export function playableFrom(state: ScenarioState, id: string, instruction: PlayFrom, seat: number, ctx: ReduceContext): boolean {
   const card = state.cards[id];
   if (!card) return false;
   const printed = printedOf(ctx.cards, card.code);
-  if (printed.type === "attachment") return instruction.free === true && !uniqueBlocked(state, printed, ctx.cards) && attachmentHostIds(state, seat, card.code, ctx).length > 0;
+  if (printed.type === "attachment") return instruction.free === true && !uniqueBlocked(state, printed, ctx.cards) && placesFor(state, seat, card.code, ctx).length > 0;
   // An ally is played only for free too ("draw it or play it at no cost", 11211:A:2); a unique one with a copy in play stays where it is.
   if (printed.type === "ally") return instruction.free === true && !uniqueBlocked(state, printed, ctx.cards);
   if (printed.type !== "event" || (printed.costX && !instruction.free)) return false;
@@ -102,7 +109,7 @@ export function playFrom(state: ScenarioState, instruction: PlayFrom, focus: Foc
   if (instruction.card) {
     const card = state.cards[instruction.card];
     if (!card || inPlay(card.zone)) return state;
-    const hosts = attachmentHostIds(state, seat, card.code, ctx);
+    const hosts = placesFor(state, seat, card.code, ctx);
     const host = focus.chosen && hosts.includes(focus.chosen) ? focus.chosen : hosts.length === 1 ? hosts[0] : undefined;
     if (!host) return hosts.length > 1 ? askTarget(state, { instruction, seat, chosen: null }, hosts) : state;
     return playForFree(state, card.id, host, seat, ctx, steps);

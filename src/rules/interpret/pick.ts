@@ -152,7 +152,9 @@ function pool(state: ScenarioState, spec: PickSpec, asking: number, ctx: ReduceC
   } else if (from === "deck") for (const index of seats) raw.push(...deckPool(state, index, spec));
   else if (spec.type === "attachment") {
     for (const instance of Object.values(state.cards)) {
-      if (instance.host == null || (instance.zone !== "play" && instance.zone !== "attached")) continue;
+      // `attached: false`: an attachment played unattached, waiting in the staging area or its player's play area ("an unattached Trap attachment you control", 300018:A:1).
+      const loose = spec.attached === false && instance.host == null && (instance.zone === "staging" || instance.zone === "play") && printedOf(ctx.cards, instance.code).type === "attachment";
+      if (!loose && (instance.host == null || (instance.zone !== "play" && instance.zone !== "attached"))) continue;
       // A boon guarded on an enemy is held for its owner, not an attachment any player controls (146069:B:1).
       if (instance.held === true) continue;
       // A player card lying on a Nameless enemy is no attachment a player controls (rr.ownership-and-control).
