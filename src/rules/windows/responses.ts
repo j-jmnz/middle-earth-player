@@ -96,7 +96,7 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, onl
       // Only an event used from the hand has a Response there; any other listens in play, or from wherever its card went
       // for an event about itself ("After ~ leaves play").
       const fromHand = costOfKind(effect, "playEvent") != null || effect.fromHand === true;
-      if (fromHand ? !inHand : !(inPlay(instance.zone) || hearsFromAnywhere(effect, instance, event))) continue;
+      if (fromHand ? !inHand : !(inPlay(instance.zone) || hearsFromAnywhere(effect, instance, event) || (effect.fromVictory === true && instance.zone === "victory"))) continue;
       // A card whose own effect is resolving (an event just played) cannot answer its own play from the hand.
       if (fromHand && resolving(state, instance.id)) continue;
       // "The engaged player may ...": the seat the event happened to answers it, whoever controls the card (12125:A:3).

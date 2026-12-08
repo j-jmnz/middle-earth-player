@@ -1,7 +1,7 @@
 // Amount shapes only one family or box reads (src/catalog/effect-schema-amount.ts; each says where the engine reads it): the captured counts, the excess damage, the island and Stormcaller values and the recorded count.
 import { str, type Obj } from "../kit.ts";
 import { cardRef } from "../amounts.ts";
-import { lootAmountText } from "../eorl.ts";
+import { lootAmountText, steedsAmountText } from "../eorl.ts";
 
 type Made = { text: string; read: string[] };
 
@@ -15,6 +15,7 @@ const CAPTURED: Readonly<Record<string, string>> = {
 /** The value of an amount expression that only a family reads, or null when the expression is none of them. */
 export function familyAmount(expr: Obj): Made | null {
   if (expr.loot != null && typeof expr.loot === "object") return { text: lootAmountText(expr), read: ["loot"] };
+  if (typeof expr.steeds === "string") return { text: steedsAmountText(expr.steeds), read: ["steeds"] };
   if (typeof expr.captured === "string") return { text: CAPTURED[expr.captured] ?? str(expr.captured), read: ["captured"] };
   if (expr.excessOf === "subject") return { text: "the damage the card the event is about took beyond its remaining hit points when it was dealt (its hit points as the table shows them, a boost counts)", read: ["excessOf"] };
   if (expr.stagingEnemyThreat === true) return { text: "the total Threat of each enemy in the staging area as the table shows it (no location; an enemy in the staging area counts even when it adds no Threat there, the Champion considered engaged included)", read: ["stagingEnemyThreat"] };

@@ -31,7 +31,28 @@ const WATCH: Readonly<Record<string, string>> = {
   readyHost: "when such a card is revealed while the source is ready and its host exhausted, the source exhausts and its host readies",
 };
 
+const STEED_HOLDER: Readonly<Record<string, string>> = { wild: "Wild Steeds", captured: "Captured Steeds", self: "this card", picked: "the picked card", subject: "the card the event is about", attacker: "the attacking enemy", activeLocation: "the active location", bank: "the supply", eachEnemy: "each enemy in play" };
+
+/** The words for the amount `steeds`: the steeds on a card. */
+export const steedsAmountText = (ref: unknown): string => `the number of steeds on ${STEED_HOLDER[str(ref)] ?? str(ref)} (a steed is a token of its own, not a resource)`;
+
+/** The words for the pick keys `hasSteeds` and `awaitsSteed`. */
+export function steedsPickNotes(pick: Obj): { hasSteeds: string | null; awaitsSteed: string | null } {
+  return {
+    hasSteeds: pick.hasSteeds === true ? "that holds at least 1 steed" : pick.hasSteeds === false ? "that holds no steed" : null,
+    awaitsSteed: pick.awaitsSteed === true ? "that is owed a steed now (the settle sweep or a move asks the first player which enemy is next when Wild Steeds holds fewer steeds than enemies)" : null,
+  };
+}
+
 export const EORL_TEMPLATES: Templates = {
+  MoveSteeds: (i, ctx) => ({
+    text: `${i.all === true ? "every steed" : i.amount == null ? "1 steed" : `${amt(i.amount, ctx)} steed(s)`} moves from ${STEED_HOLDER[str(i.from)] ?? str(i.from)} to ${i.to === "eachEnemy" ? "each enemy in play, staged or engaged, the oldest first, 1 steed each while the source holds any (when it holds fewer steeds than there are enemies, the first player chooses which enemy is next, one at a time)" : (STEED_HOLDER[str(i.to)] ?? str(i.to))}; as many move as the source holds, none is no failure, an enemy that gets one has its own (the settle sweep gives it no other); a steed on a card is no resource`,
+    read: ["from", "to", "amount", "all"],
+  }),
+  CaptureSteeds: (i) => ({
+    text: `${i.each === "enemyInPlay" ? "each enemy in play" : i.each === "enemyInStaging" ? "each enemy in the staging area" : cardRef(i.of ?? "self")} captures its steeds: all its steeds move to Captured Steeds, then 1 steed moves from Wild Steeds to it (none when Wild Steeds holds none)${i.each == null ? "" : "; the oldest enemy goes first, and when Wild Steeds holds fewer steeds than there are enemies the first player chooses which enemy is next, one at a time"}`,
+    read: ["of", "each"],
+  }),
   ResolveLooter: () => ({ text: "the Looter keyword resolves: a random card from the engaged player's hand and the top cards of their deck go into the enemy's loot pile", read: [] }),
   AddToLootPile: (i, ctx) => ({
     text: `${i.from === "deckTop" ? `the top ${i.amount == null ? "1" : amt(i.amount, ctx)} card(s) of the acting player's deck (the defending player's, in a Shadow line)` : i.from === "subject" ? "the card the event is about (in play, it leaves play first: its attachments are discarded and its leaving is heard; or from its owner's discard pile)" : i.from === "picked" ? "the picked card (from play, a hand, a discard pile or another loot pile)" : str(i.from)} go${i.from === "deckTop" && i.amount == null ? "es" : i.from === "deckTop" ? "" : "es"} into the loot pile of ${cardRef(i.to ?? "self")}, faceup, in no player's control, still owned by the seat it came from`,
@@ -63,6 +84,8 @@ export const EORL_TEMPLATES: Templates = {
 };
 
 export const EORL_SAMPLES: Samples = {
+  MoveSteeds: [{ verb: "MoveSteeds", from: "wild", to: "captured" }, { verb: "MoveSteeds", from: "bank", to: "wild", amount: { players: true, times: 3, plus: 1 } }, { verb: "MoveSteeds", from: "wild", to: "eachEnemy" }, { verb: "MoveSteeds", from: "activeLocation", to: "self", all: true }],
+  CaptureSteeds: [{ verb: "CaptureSteeds" }, { verb: "CaptureSteeds", of: "attacker" }, { verb: "CaptureSteeds", each: "enemyInPlay" }, { verb: "CaptureSteeds", each: "enemyInStaging" }],
   ResolveLooter: [{ verb: "ResolveLooter" }],
   AddToLootPile: [{ verb: "AddToLootPile", from: "deckTop" }, { verb: "AddToLootPile", from: "deckTop", amount: 2, to: "attacker" }, { verb: "AddToLootPile", from: "subject" }, { verb: "AddToLootPile", from: "picked", to: "host" }],
   MoveLoot: [{ verb: "MoveLoot", to: "hand", which: "picked" }, { verb: "MoveLoot", to: "discard", which: "pile", of: "subject" }],

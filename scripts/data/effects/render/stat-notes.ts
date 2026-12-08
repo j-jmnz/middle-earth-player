@@ -60,6 +60,14 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   attachesClue: " (a Clue with side B up that lies in the staging area is attached to the hero with the fewest Clue objectives attached, of any player, the first player choosing among the heroes tied; with no hero it waits there; its controller claims it; only the card leaving play returns it to the staging area)",
   claimsClues: " (the table sweeps the Clue objectives once nothing is resolving: it resolves the When Revealed of a card that just flipped and attaches each loose Clue; the Clues the players control are the claimed ones)",
   clueRevealed: " (the card has just flipped to its Clue side and its When Revealed has not resolved yet; noted by the engine)",
+  // The steeds of Fire on the Eastemnet (src/rules/families/eorl/steeds.ts, steeds-sweep.ts, steeds-verdict.ts).
+  steeds: " (the steeds the card holds: tokens of their own, no resource; the count is kept by the table for the card, also after the card has left play until the settle sweep has moved them)",
+  steedsPlaced: " (the card has placed its Steeds X tokens in this stay in play; noted by the engine, lost when the card leaves play)",
+  steedTaken: " (the enemy has taken its steed from Wild Steeds in this stay in play; noted by the engine, lost when the enemy leaves play)",
+  steedDue: " (the enemy is owed a steed now and the first player has not chosen it yet; noted by the engine while that choice is open)",
+  claimsSteeds: " (the table sweeps the steeds once nothing is resolving: each card in play that prints Steeds X and has not placed them places them, and each enemy in play that took no steed takes one from Wild Steeds, the oldest first, the first player choosing when Wild Steeds holds fewer steeds than enemies; the steeds of a quest stage that left play go to Wild Steeds, those of any other card that left play to Captured Steeds)",
+  capturesLeavers: " (a location explored or an enemy defeated sends its steeds to Wild Steeds as it leaves; a card that leaves play any other way sends them to Captured Steeds)",
+  morgahkDown: " (Morgahk was destroyed: once nothing is resolving and no window is open the players win with more steeds on Wild Steeds than on Captured Steeds, otherwise they lose; noted by the stage's triggered record, cleared by the verdict)",
   allyOneHero: " (an ally card is paid for from the resource pool of one hero alone, a hero whose sphere matches, or any hero for a Neutral ally; the pools of several heroes are not added together)",
   // Combat and damage.
   damageCap: " (it takes no more than this much damage each round; damage past it is not placed)",

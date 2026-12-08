@@ -1,6 +1,6 @@
 // The pick keys only one family or box reads, each worded from where the engine reads it (src/rules/interpret/pick.ts and src/rules/families/*/pick.ts; the key's comment in src/catalog/effect-schema-pick.ts). picks.ts calls this with its `note`.
 import { isObj, str, type Obj } from "../kit.ts";
-import { lootPileText } from "../eorl.ts";
+import { lootPileText, steedsPickNotes } from "../eorl.ts";
 
 type Note = (keys: readonly string[], text: string | null) => void;
 
@@ -35,6 +35,9 @@ export function attachmentWords(value: unknown): string | null {
 
 export function familyPickNotes(pick: Obj, note: Note): void {
   note(["lootPile"], typeof pick.lootPile === "string" ? lootPileText(pick.lootPile) : null);
+  const steeds = steedsPickNotes(pick);
+  note(["hasSteeds"], steeds.hasSteeds);
+  note(["awaitsSteed"], steeds.awaitsSteed);
   note(["vast"], pick.vast === true ? "that has the Vast keyword" : pick.vast === false ? "that does not have the Vast keyword" : null);
   note(["restrictedRoom"], pick.restrictedRoom === true ? "that holds fewer Restricted attachments than it may (a Mount can be attached to it without discarding another)" : null);
   note(["clue"], pick.clue === true ? "that is a Clue objective" : pick.clue === false ? "that is not a Clue objective" : null);
