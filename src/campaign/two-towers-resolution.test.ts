@@ -36,7 +36,8 @@ const BRACE = "144014";
 const EYE = "144015";
 const GATE = "144027";
 const HARAD = "144040";
-const CARDS = [...HEROES, THEODRED, "143022", ...BOONS, HOPE, PALANTIR, COUNSELS, VOICE, BRACE, EYE, GATE, HARAD, "141001", "141002", "141003"];
+const BOND = "22147";
+const CARDS = [...HEROES, THEODRED, BOND, "143022", ...BOONS, HOPE, PALANTIR, COUNSELS, VOICE, BRACE, EYE, GATE, HARAD, "141001", "141002", "141003"];
 
 let scene: SceneWorld;
 let cards: Map<string, PrintedCard>;
@@ -146,6 +147,27 @@ describe("143071 The Uruk-hai: Beyond All Hope", () => {
     const trimmed = choose(revived, ctx, ELROND);
     expect(trimmed.resolutionLog.removedHeroes).toEqual([{ seat: 0, hero: ELROND }]);
     expect(resolutionResult(trimmed)).not.toBeNull();
+  });
+
+  // Bond of Friendship lets its player start with 4 heroes (22147:A), so the trim keeps 4 (docs/scenarios/the-two-towers/the-uruk-hai.md, Contracts in the Uruk-hai's hero trim).
+  describe("with Bond of Friendship in the player's play area", () => {
+    const bonded = (heroes: readonly string[]) => won("143071", 1, (s) => ({ ...spawn(s, BOND, { zone: "play", seat: 0 }, "A").state, pursuit: 25, campaignFacts: facts({ heroes: [heroes], fallen: [[THEODRED]], fellowship: [] }) }));
+
+    it("asks no hero to be removed while the player lists 4 heroes", () => {
+      const { state, ctx } = bonded([...listed, ARAGORN]);
+      const revived = choose(state, ctx, "boons");
+      expect(options(revived, ctx).filter((option) => HEROES.includes(option))).toEqual([]);
+      expect(revived.resolutionLog.removedHeroes).toBeUndefined();
+    });
+
+    it("has the player remove a hero over four", () => {
+      const { state, ctx } = bonded([...listed, ARAGORN]);
+      const revived = choose(choose(state, ctx, "hope"), ctx, `0:${THEODRED}`);
+      expect(options(revived, ctx).sort()).toEqual([...HEROES, THEODRED].sort());
+      const trimmed = choose(revived, ctx, ELROND);
+      expect(trimmed.resolutionLog.removedHeroes).toEqual([{ seat: 0, hero: ELROND }]);
+      expect(resolutionResult(trimmed)).not.toBeNull();
+    });
   });
 
   it("never counts or removes a Fellowship hero", () => {

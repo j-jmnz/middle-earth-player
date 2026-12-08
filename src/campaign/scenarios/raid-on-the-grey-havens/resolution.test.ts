@@ -104,7 +104,7 @@ describe("the cards the Resolution earns (11182:B:1, 11182:B:2)", () => {
     const second = idOf(run.state, "dh3");
     expect(intents).toContain(`${CODES.axe}>${second}`);
     expect(intents).toContain(`${CODES.cutlass}>${run.made.hero}`);
-    const done = applyResolution(run.state, `${CODES.axe}>${second}`);
+    const done = applyResolution(run.state, `${CODES.axe}>${second}`, run.made.ctx);
     expect(resolutionResult(openResolution(done, run.made.ctx))?.earned).toEqual([expect.objectContaining({ code: CODES.axe, to: "hero", seat: 1, hero: "dh3" })]);
   });
 });

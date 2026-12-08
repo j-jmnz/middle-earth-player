@@ -15,6 +15,10 @@
   - A Captive rescued back to a seat that was eliminated scores as that seat's other heroes do: its threat cost, as a destroyed hero (`src/campaign/score.ts`; user ruling, 2026-11-10).
   - An additional attack (Strange Weariness' Shadow) is dealt a new shadow card (`faq.additional-attacks`). A location the progress explores hears nothing, as Ettenmoors does (Banks of Entwash, 143029:A:1).
 
+## Contracts in the Uruk-hai's hero trim
+
+The Resolution's trim (143071:B:1) has a player with more than 3 non-Fellowship heroes remove heroes from the Campaign Log "until he controls only 3 heroes". A player whose contract sets a different hero limit keeps that many instead: 4 under Bond of Friendship ("you may choose 4 heroes instead of 3", 22147:A), 1 under a one-hero contract (`trimLimit`, `src/rules/families/campaign/resolution.ts`). Contracts may be used in the saga boxes (ruling 3.324, item 4), the campaign log binds a player to the heroes it lists at the next Setup, and the loadout already admits the contract's limit (`src/campaign/loadout.ts`), so a trim to 3 would take a hero from a legal Bond of Friendship deck that no rule asks it to lose. `recommended`, agent recommendation: no official ruling, FAQ entry or forum answer names the trim with a contract (web search of the Hall of Beorn rulings, the A Long-extended Party FAQ at https://alongextendedparty.com/semi-official-errata-faq-1-10/ and the lotrlcg forums, 2026-12-08).
+
 ## The Uruk-hai Nightmare
 
 Deck 9067 (`src/effects/authored/nightmare/the-two-towers/the-uruk-hai.ts`). Every line of the deck has a record; the pictures were read against `data/cards/Nightmare.json` and match it. Readings:
