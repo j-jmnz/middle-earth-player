@@ -61,6 +61,18 @@ describe("pageCss", () => {
     expect(view).toContain("zIndex: isFocused ? 0 : -1");
   });
 
+  it("keeps the layout of a screen under a pushed one, and paints none of it", () => {
+    expect(pageCss()).toContain('[inert][style*="display: none"] { display: flex !important; visibility: hidden; }');
+  });
+
+  it("names a screen under a pushed one by what the stack navigator writes on it", () => {
+    // The rule's selector follows these lines of the navigator and of its screen: when they change, the selector changes with them.
+    const stack = readFileSync(new URL("../../../node_modules/expo-router/build/react-navigation/native-stack/views/NativeStackView.js", import.meta.url), "utf8");
+    expect(stack).toContain("&& !routeIsPreloaded ? 'flex' : 'none'");
+    const screen = readFileSync(new URL("../../../node_modules/expo-router/build/react-navigation/elements/getUnfocusedScreenProps.js", import.meta.url), "utf8");
+    expect(screen).toContain("inert: !focused");
+  });
+
   it("adds the touch rules only when asked (the web app and the desktop)", () => {
     expect(pageCss()).not.toContain("overscroll-behavior");
     const css = pageCss(true);

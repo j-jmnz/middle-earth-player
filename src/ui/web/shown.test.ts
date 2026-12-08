@@ -9,4 +9,9 @@ describe("shown", () => {
     expect(shown({ checkVisibility: () => true })).toBe(true);
     expect(shown({})).toBe(true);
   });
+
+  it("asks the browser to count a hidden element as not shown", () => {
+    // A screen under a pushed one is displayed and hidden (page-styles.ts), which checkVisibility counts only when asked.
+    expect(shown({ checkVisibility: (options) => options?.visibilityProperty !== true })).toBe(false);
+  });
 });
