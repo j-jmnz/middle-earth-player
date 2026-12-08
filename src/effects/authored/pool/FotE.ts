@@ -183,7 +183,7 @@ export const RECORDS: readonly Effect[] = withCopies([
       instructions: [
         { verb: "Pick", pick: CREATURE_IN_DECK, when: { kind: "canPick", pick: CREATURE_IN_DECK } },
         { verb: "MovePicked", to: "hand", when: { kind: "canPick", pick: CREATURE_IN_DECK } },
-        { verb: "GrantNoResourceMatch", until: "endOfPhase", when: { kind: "canPick", pick: CREATURE_IN_DECK } },
+        { verb: "GrantNoResourceMatch", until: "endOfPhase", when: { kind: "thenResolves" } },
         { verb: "ShuffleDeck" },
       ],
     },
