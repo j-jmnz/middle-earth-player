@@ -70,6 +70,8 @@ export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
 export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
   // The Aldburg Plot (families/eorl/clue-flip.ts): the note on a Clue that has just flipped, kept until the settle sweep resolves its When Revealed effects.
   "clueRevealed",
+  // The Aldburg Plot's Widfast (families/eorl/travel-second.ts): the note on the location a Travel Action is about to travel to, read by the same resolution; it lapses with the phase.
+  "travelsSecond",
   // The Battle for the Beacon (families/eorl/engage.ts): the table's note that the next enemy engaged this round is marked (Surprise Attack, 300037:A:2); held by the table, so no card's leaving play meets it, and it lapses with the round.
   "nextEngagedMarked",
   // The Horse Lord's Ire (families/eorl/mount-held.ts): the seat that holds a Mount objective, kept on the Mount by the settle sweep so it can announce `mountLost`; it ends with the Mount, which leaves the game with the mark.
