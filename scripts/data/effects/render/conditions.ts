@@ -82,7 +82,7 @@ const OWN_TEMPLATES: Readonly<Record<string, Template>> = {
   inPlay: (c) => ({ text: `the card with code ${str(c.code)} ${c.is === true ? "is" : "is not"} in play`, read: ["code", "is"] }),
   faceUp: (c) => ({ text: `this card shows side ${str(c.side)}`, read: ["side"] }),
   freeOfEncounters: () => ({ text: "no encounter card is attached to this card (it is free of encounters)", read: [] }),
-  firstPlayer: () => ({ text: "the actor holds the first player token", read: [] }),
+  firstPlayer: (c) => ({ text: c.is === false ? "the actor does not hold the first player token" : "the actor holds the first player token", read: ["is"] }),
   lastPlayer: () => ({ text: "the actor is the last player (to the first player's right; the only player of a solo game)", read: [] }),
   otherPlayer: () => ({ text: "another player is still in the game", read: [] }),
   handHasCard: () => ({ text: "the actor has a card in hand", read: [] }),
