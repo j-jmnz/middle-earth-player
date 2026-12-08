@@ -40,6 +40,7 @@ const LIMITS: Readonly<Record<Limit, LimitRule>> = {
   thricePerPhase: { times: 3, per: "phase" },
   fivePerPhase: { times: 5, per: "phase" },
   oncePerAttack: { times: 1, per: "attack" },
+  twicePerAttack: { times: 2, per: "attack" },
   oncePerGame: { times: 1, per: "game" },
   oncePerCampaign: { times: 1, per: "game", campaign: true },
   oncePerGameGroup: { times: 1, per: "game", group: true },

@@ -35,11 +35,15 @@ const VERBS = [
   z.strictObject({ verb: z.literal("MarkNextEngaged"), ...when }),
   // "Discard 1 random card from your hand. Then, discard each other copy of that card that is in your hand or under your control" (300033:A:1): after DiscardRandomFromHand with `remember`, every other card with the title of the discarded card in the actor's hand or in play under their control is discarded.
   z.strictObject({ verb: z.literal("DiscardHeldCopies"), ...when }),
+  // "The topmost enemy in the encounter discard pile engages you and makes an immediate attack" (301034:A:1): the enemy lying highest in the encounter discard pile engages the actor and attacks at once; none: nothing. `defender: highestWillpower`: the defending player must declare a ready character with the highest Willpower, if able. With an attack in progress (a Shadow effect) it
+  // engages at once and attacks when that attack has ended. `enemy` is the engine's own: the enemy that attacks then (eorl/discard-attack.ts).
+  z.strictObject({ verb: z.literal("EngageDiscardedAndAttack"), defender: z.literal("highestWillpower").optional(), enemy: z.string().min(1).optional(), ...when }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
 // `mountLost`: a player lost control of a Mount objective (its host left play, or it was attached to an enemy as a guarded objective); the seat is that player, the subject the Mount (300080:A:2).
-const TRIGGERS = ["lootResolved", "mountLost"] as const;
+// `blankShadowRevealed`: a shadow card with no shadow effect was revealed in an attack; the subject is the attacking enemy, the other card the defending character (none when undefended; 301020:A:1, eorl/blank-shadow.ts).
+const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed"] as const;
 
 const FLAGS = [
   // On the objective Erelas Beacon (300059:A:2): the card the beacon's verbs and the loss check find, so the core names no card code (eorl/beacon-held.ts).
@@ -68,6 +72,8 @@ const FLAGS = [
   "mustTravelNonVast",
   // The Clue objectives of The Aldburg Plot. On the table, a constant of the three quest cards (301035 to 301037): the settle sweep attaches loose Clues and the engine flips a double-sided card in place (eorl/clue-sweep.ts, eorl/clue-flip.ts).
   // On a double-sided card showing side A, the constant of its "when explored" or "when defeated" Forced effect: the card flips instead of leaving play (eorl/clue-flip.ts). On a card that has just flipped, until the sweep has resolved its When Revealed (`clueRevealed`).
+  // On the table, a constant of Decrepit Hovel (301031:A:1): an ally card is paid for from a single hero's pool (eorl/single-pool.ts).
+  "allyOneHero",
   "claimsClues",
   "flipsClue",
   "clueRevealed",

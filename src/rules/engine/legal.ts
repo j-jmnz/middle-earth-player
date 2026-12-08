@@ -349,7 +349,7 @@ function declarableDefenders(state: ScenarioState, ctx: ReduceContext): string[]
 // The attack must be defended while a character can defend it (Ravenous Warg, 132059:A:1). An attack already considered undefended (its defender left play, rr.step-6-4-3) has no defender to force. The offer and the refusal both read this.
 function mustDefend(state: ScenarioState, ctx: ReduceContext): boolean {
   const attack = state.pendingAttack;
-  return attack?.mustDefend === true && attack.undefended !== true && declarableDefenders(state, ctx).length > 0;
+  return attack?.mustDefend != null && attack.undefended !== true && declarableDefenders(state, ctx).length > 0;
 }
 
 function undefendedReason(state: ScenarioState, intent: Extract<PlayerIntent, { type: "Undefended" }>, ctx: ReduceContext): string | null {

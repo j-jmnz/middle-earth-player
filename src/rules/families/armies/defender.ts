@@ -2,6 +2,7 @@
 // "The defending player must declare the character he controls with the most damage as the defender. (Even if exhausted.)": the attack in progress holds `mustDefend`, so only the most damaged characters of the defending seat may be declared (an exhausted one too) and the attack
 // cannot be left undefended while one can defend.
 import { isAllyLike, printedOf, type PrintedCard } from "../../core/printed.ts";
+import { modifiedStat } from "../../core/keywords.ts";
 import type { ScenarioState } from "../../core/state.ts";
 
 /** MustDefendMostDamaged: the attack in progress must be defended by the most damaged character of the defending seat. */
@@ -15,6 +16,12 @@ function mostDamaged(state: ScenarioState, cards: ReadonlyMap<string, PrintedCar
   if (!attack?.mustDefend) return null;
   const seat = state.seats[attack.seat];
   const ids = [...(seat?.heroes ?? []), ...(seat?.play ?? []).filter((id) => state.cards[id] != null && state.cards[id].host == null && isAllyLike(printedOf(cards, state.cards[id].code)))];
+  // `willpower` (The Aldburg Plot, 301034:A:1): the ready characters with the highest Willpower.
+  if (attack.mustDefend === "willpower") {
+    const ready = ids.filter((id) => state.cards[id]?.exhausted !== true);
+    const top = Math.max(0, ...ready.map((id) => modifiedStat(state, state.cards[id]!, "willpower", cards)));
+    return ready.filter((id) => modifiedStat(state, state.cards[id]!, "willpower", cards) === top);
+  }
   const most = Math.max(0, ...ids.map((id) => state.cards[id]?.damage ?? 0));
   return ids.filter((id) => (state.cards[id]?.damage ?? 0) === most);
 }

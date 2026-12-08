@@ -12,6 +12,7 @@ import { holds } from "../interpret/conditions.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { effectsOf } from "../windows/listen.ts";
 import { devotedNeedsNoMatch } from "../families/eorl/devoted.ts";
+import { allyOneHero } from "../families/eorl/single-pool.ts";
 import { spendsAsSphere } from "../families/misc/cost.ts";
 import { hostDiscount } from "../families/sidequests/contract.ts";
 import { matchesPick } from "../interpret/pick.ts";
@@ -126,6 +127,7 @@ export function distinctHeroesReason(state: ScenarioState, cardId: string, payme
   const code = state.cards[cardId]?.code ?? "";
   const heroes = new Set(payments.filter((payment) => payment.amount > 0).map((payment) => payment.heroId)).size;
   const scope = { actor: state.activeSeat, sourceId: cardId, returned: 0 };
+  if (heroes > 1 && allyOneHero(state, cardId, ctx)) return SINGLE_HERO_REASON;
   for (const effect of effectsOf(ctx, code)) {
     if (effect.timing !== "constant") continue;
     for (const instruction of effect.instructions) {

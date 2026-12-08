@@ -19,6 +19,7 @@ import type { GameEvent, ScenarioState } from "../../core/state.ts";
 import { heldAmount, inPlay, updateCard } from "../../core/state.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { openPool } from "../misc/guards.ts";
+import { allyOneHero } from "../eorl/single-pool.ts";
 import { resourcesLocked } from "../pelargir/spending.ts";
 
 const ICON_FLAGS = [
@@ -97,6 +98,7 @@ export function payingIcons(state: ScenarioState, heroId: string, cardId: string
 // resource pool"), for the table's first guess at a payment.
 export function distinctRule(state: ScenarioState, cardId: string, ctx: ReduceContext): { min?: number; max?: number } | undefined {
   const rule = cardRules(state, cardId, "PayDistinctHeroes", ctx)[0];
+  if (!rule && allyOneHero(state, cardId, ctx)) return { max: 1 };
   return rule ? { ...(rule.min != null ? { min: rule.min } : {}), ...(rule.max != null ? { max: rule.max } : {}) } : undefined;
 }
 

@@ -51,6 +51,7 @@ export const CLUE_CARDS: readonly Effect[] = [
   readied("301019", "301019:B:3", [{ verb: "DamageCard", amount: 1, target: "host" }], 2),
 
   // 301020 The Spy Master. A:1 dealt a shadow card with no shadow effect: 1 damage to the defender and another shadow card (twice an attack at most). A:2 flips when defeated. B:1 When Revealed. B:3 the hero's controller discards a non-Clue attachment from the hero.
+  { id: "301020:forced:2", cardCode: "301020", lines: ["301020:A:1"], timing: "forced", trigger: "blankShadowRevealed", subject: "self", limit: "twicePerAttack", instructions: [{ verb: "DamageCard", amount: 1, target: "other" }, { verb: "DealShadow", additional: true }] },
   FLIPS_IN_PLACE("301020", "301020:A:2"),
   { id: "301020:whenRevealed:1", cardCode: "301020", lines: ["301020:B:1"], timing: "whenRevealed", instructions: [{ verb: "AddSetAsideToStaging", code: "301015" }, { verb: "AddSetAsideToStaging", code: "301013" }] },
   ATTACHES("301020", "301020:B:2"),

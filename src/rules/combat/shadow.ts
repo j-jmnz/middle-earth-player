@@ -1,5 +1,6 @@
 // Rules: rr.step-6-2, rr.step-6-4-2, rr.step-6-4-3, rr.shadow-effects, rr.cancel, rr.attacks-outside-the-combat-phase,
 // faq.enemy-attacks-outside-combat, faq.additional-attacks, ltp.shadow-discard (data/rules/entries.json).
+import { blankShadowHeld } from "../families/eorl/blank-shadow.ts";
 import { undefendedToCity } from "../families/pelennor/combat.ts";
 import { verbsRunningInFrame, type Effect, type Instruction } from "../../catalog/boundary.ts";
 
@@ -183,6 +184,8 @@ function resolveExtraShadows(state: ScenarioState, ctx: ReduceContext, steps: En
     const settled: ScenarioState = { ...next, pendingAttack: rest };
     next = canceled ? updateCard(settled, shadowId, { face: "up" }) : resolveShadowCard(settled, shadowId, attack.seat, ctx, steps);
     if (next.lost || next.failure || next.pendingAttack?.shadowFrame != null) return { state: next, waits: true };
+    const blank = canceled ? null : blankShadowHeld(next, shadowId, ctx);
+    if (blank) return { state: blank, waits: true };
   }
   return { state: next, waits: false };
 }
@@ -211,6 +214,8 @@ export function resolveAttack(state: ScenarioState, ctx: ReduceContext, steps: E
     next = { ...next, pendingAttack: { ...current, shadowResolved: true } };
     if (!current.shadowCanceled) next = resolveShadow(next, begun.enemyId, begun.seat, ctx, steps);
     if (next.lost || next.failure || next.pendingAttack?.shadowFrame != null) return next;
+    const blank = current.shadowCanceled ? null : blankShadowHeld(next, next.cards[begun.enemyId]?.shadowId, ctx);
+    if (blank) return blank;
   }
   // A shadow frame that asked a player has popped: the attack goes on, and the card stays with the enemy.
   if (next.pendingAttack?.shadowFrame != null) {

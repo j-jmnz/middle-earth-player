@@ -38,10 +38,30 @@ const ENCOUNTER: readonly Effect[] = [
   { id: "301030:constant:1", cardCode: "301030", lines: ["301030:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "staging" }, instructions: [{ verb: "ModifyStat", stat: "questProgressCap", amount: 3, until: "whileSourceInPlay", target: "table" }] },
   { id: "301030:shadow:1", cardCode: "301030", lines: ["301030:A:2"], timing: "shadow", instructions: [ATTACKER_PLUS(1), ATTACKER_PLUS(1, { kind: "matches", card: "defender", pick: { type: "character", control: "any", hasClue: true } })] },
   // 301031 Decrepit Hovel. A:1 ally resource costs are paid from a single hero's pool. A:2 Shadow: the defending player discards 1 resource from a hero they control.
+  { id: "301031:constant:1", cardCode: "301031", lines: ["301031:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "allyOneHero", amount: 1, until: "whileSourceInPlay", target: "table" }] },
   { id: "301031:shadow:1", cardCode: "301031", lines: ["301031:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", hasResources: true } }, { verb: "DiscardResources", amount: 1, target: "picked" }] },
   // 301032 Taken by the Night. A:1 When Revealed: each player discards the ally they control with the lowest printed cost; with no ally of printed cost 2 or more discarded it gains surge. A:2 Shadow: +1 Attack (+2 attacking from the staging area).
   { id: "301032:whenRevealed:1", cardCode: "301032", lines: ["301032:A:1"], timing: "whenRevealed", instructions: [LOWEST_ALLY_DISCARDED] },
   { id: "301032:shadow:1", cardCode: "301032", lines: ["301032:A:2"], timing: "shadow", instructions: [ATTACKER_PLUS(1), ATTACKER_PLUS(1, { kind: "fromStaging" })] },
+  // 301034 Sudden Ambush. A:1 When Revealed: the first player chooses to raise their threat by 4 or the topmost enemy in the encounter discard pile engages them and attacks at once, the ready character with the highest Willpower defending. A:2 Shadow: resolve that When Revealed effect.
+  {
+    id: "301034:whenRevealed:1",
+    cardCode: "301034",
+    lines: ["301034:A:1"],
+    timing: "whenRevealed",
+    instructions: [
+      { verb: "ActAs", who: "firstPlayer" },
+      {
+        verb: "Choose",
+        who: "actor",
+        options: [
+          { id: "threat", instructions: [{ verb: "RaiseThreat", amount: 4, who: "actor" }] },
+          { id: "attack", requires: { kind: "canPick", pick: { type: "enemy", control: "any", from: "encounterDiscard" } }, instructions: [{ verb: "EngageDiscardedAndAttack", defender: "highestWillpower" }] },
+        ],
+      },
+    ],
+  },
+  { id: "301034:shadow:1", cardCode: "301034", lines: ["301034:A:2"], timing: "shadow", instructions: [{ verb: "ResolveWhenRevealed", card: "self" }] },
   // 301033 False Lead. A:2 When Revealed: each player removes a hero they control with a Clue from the quest, then exhausts a ready hero that is not committed.
   { id: "301033:whenRevealed:1", cardCode: "301033", lines: ["301033:A:2"], timing: "whenRevealed", instructions: [EACH_PLAYER([{ verb: "Pick", pick: { ...HERO_WITH_CLUE, committed: true } }, { verb: "RemoveFromQuest" }]), EACH_PLAYER([{ verb: "Pick", pick: { type: "hero", control: "you", state: "ready", committed: false } }, { verb: "Exhaust", target: { kind: "picked" } }])] },
 ];
