@@ -3,7 +3,6 @@ import type { InstructionOf } from "../../catalog/boundary.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { printedOf } from "../core/printed.ts";
 import { updateCard, type ScenarioState } from "../core/state.ts";
-import { markSideQuests } from "../families/wilderland/night-quest.ts";
 import { attachTo, moveCard, spawn, turnedUp, type Destination } from "../core/zones.ts";
 
 export type SetupInstruction = InstructionOf<"AddToStaging" | "MakeActiveLocation" | "SetAside" | "AttachToRingBearer">;
@@ -22,8 +21,7 @@ export function runSetupVerb(state: ScenarioState, instruction: SetupInstruction
     case "MakeActiveLocation":
       return place({ zone: "activeLocation" });
     case "SetAside":
-      // An encounter side quest set aside by a Setup line (The Aldburg Plot) makes the game one that reads the side quest rules (the current quest is asked each round).
-      return own ? state : markSideQuests(spawn(state, instruction.code, { zone: "setAside" }, "down").state, ctx.cards);
+      return own ? state : spawn(state, instruction.code, { zone: "setAside" }, "down").state;
     case "AttachToRingBearer":
       return attachToRingBearer(state, instruction.code, ctx, own);
     default:

@@ -34,7 +34,6 @@ describe("The Aldburg Plot golden", () => {
         expect(zoneOf(state, "301022"), golden.name).toEqual(["staging"]);
         expect(zoneOf(state, "301023"), golden.name).toEqual(["staging"]);
         for (const code of ["301012", "301014", "301017", "301019", "301020", "301021", "301024", "301025"]) expect(zoneOf(state, code), `${golden.name} ${code}`).toEqual(["setAside"]);
-        expect(state.sideQuests, golden.name).toBe(true);
         expect(cluesHeld(state), golden.name).toBe(0);
       },
     },
