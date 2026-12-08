@@ -4,7 +4,9 @@ import { useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState,
 import { Pressable, ScrollView, View } from "react-native";
 
 import { BodyText, ListRow, Screen, SearchField, Section, TwoPane } from "../kit/chrome";
-import { BOOKLETS } from "../booklets/books";
+import { FAN_MADE_BOOKLETS, OFFICIAL_BOOKLETS, type Booklet } from "../booklets/books";
+import { fanMadeShown, publisherName } from "../data/fan-made";
+import { FanMadeMark } from "../kit/fan-made-parts";
 import { GameIcon } from "../../ui/game-icon";
 import { tileSurface } from "../../ui/surfaces";
 import { useTableTokens } from "../../ui/use-table-tokens";
@@ -37,21 +39,22 @@ const BOOK_SCENE: Readonly<Record<string, string>> = {
 };
 
 // The books as tiles 150 pt tall: the scene of the book dimmed under its name, the Lore book glowing in the corner. Two to a row at
-// phone width (and in the expanded right pane), four to a row in a medium window.
-function BookCovers({ cover }: { cover: string }) {
+// phone width (and in the expanded right pane), four to a row in a medium window. A fan-made book (a publisher's rules sheet) has no
+// scene and carries the Fan-made mark in its corner.
+function BookCovers({ cover, books }: { cover: string; books: readonly Booklet[] }) {
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
   const router = useRouter();
   return (
     <View className="flex-row flex-wrap gap-2.5">
-      {BOOKLETS.map((book) => (
+      {books.map((book) => (
         <Pressable
           key={book.id}
           testID={BOOK_TEST_IDS[book.id] ?? `booklet-open-${book.id}`}
           collapsable={false}
           accessibilityRole="button"
-          accessibilityLabel={`Open ${book.name}`}
+          accessibilityLabel={book.publisher === undefined ? `Open ${book.name}` : `Open ${book.name}, fan-made by ${publisherName(book.publisher)}`}
           onPress={() => router.push({ pathname: "/booklet/[id]", params: { id: book.id } })}
           className={cover}
         >
@@ -59,8 +62,11 @@ function BookCovers({ cover }: { cover: string }) {
             <View className="overflow-hidden rounded-item" style={{ height: 150 * s, ...tileSurface(pressed, t) }}>
               {BOOK_SCENE[book.id] ? <SceneArt scenarioId={BOOK_SCENE[book.id]} height={150 * s} fade={0.25} fadeTo={palette.dusk} /> : null}
               <View className="absolute bottom-0 left-0 right-0 top-0 justify-between p-3">
-                <View style={{ filter: `drop-shadow(0 0 6px ${withAlphaHex(palette.glow, 0.7)})` }}>
-                  <GameIcon name="lore" size={22 * s} tint="accent" />
+                <View className="flex-row items-start justify-between">
+                  <View style={{ filter: `drop-shadow(0 0 6px ${withAlphaHex(palette.glow, 0.7)})` }}>
+                    <GameIcon name="lore" size={22 * s} tint="accent" />
+                  </View>
+                  {book.publisher === undefined ? null : <FanMadeMark testID={`booklet-fan-made-${book.id}`} />}
                 </View>
                 <Text className="font-display text-heading text-bone" numberOfLines={3}>
                   {book.name}
@@ -71,6 +77,23 @@ function BookCovers({ cover }: { cover: string }) {
         </Pressable>
       ))}
     </View>
+  );
+}
+
+// The official books, then, where the screens show fan-made content, the fan-made rules sheets under a heading of their own.
+function Books({ cover }: { cover: string }) {
+  const fanMade = fanMadeShown() && FAN_MADE_BOOKLETS.length > 0;
+  return (
+    <>
+      <Section title="Books" />
+      <BookCovers cover={cover} books={OFFICIAL_BOOKLETS} />
+      {fanMade ? (
+        <View testID="rules-fan-made-books" className="mt-4">
+          <Section title="Fan-made rules sheets" />
+          <BookCovers cover={cover} books={FAN_MADE_BOOKLETS} />
+        </View>
+      ) : null}
+    </>
   );
 }
 
@@ -125,8 +148,7 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
             {books && expanded ? <ListRow testID="rules-books-row" label="Books" detail="The rule books and the campaign books" selected={picked === null} onPress={() => setPicked(null)} /> : null}
             {books && !expanded && search.trim() === "" ? (
               <View className="mt-4">
-                <Section title="Books" />
-                <BookCovers cover={cover} />
+                <Books cover={cover} />
               </View>
             ) : null}
             <Section title="Glossary" className="mt-4" />
@@ -171,8 +193,7 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
                   <RuleBody entry={entry} onSeeAlso={setPicked} reading />
                 ) : books ? (
                   <View testID="rules-books">
-                    <Section title="Books" />
-                    <BookCovers cover={cover} />
+                    <Books cover={cover} />
                   </View>
                 ) : (
                   <BodyText testID="rules-pick" tone="muted">
