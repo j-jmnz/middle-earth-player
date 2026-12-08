@@ -78,7 +78,9 @@ export function joinPlan(state: JoinState, now: number): JoinPlan[] {
   const later: "mine" | "theirs" = times.mine !== null && (times.theirs === null || laterSide(times.mine, times.theirs) === "device") ? "mine" : "theirs";
   const hasLatest = times.mine !== null || times.theirs !== null;
   // The signed-in account holds the providers it had before this sign-in; the other account is the one the new sign-in met.
-  const own = state.providers.filter((provider) => provider !== state.provider);
+  // An account that met a conflict holds the other provider, so a list that names only the new one still gives the signed-in side a name.
+  const before = state.providers.filter((provider) => provider !== state.provider);
+  const own = before.length > 0 ? before : [otherProvider(state.provider)];
   const providersOf = { mine: own, theirs: [state.provider] } as const;
   const factsOf = { mine: state.mine, theirs: state.other } as const;
   const order: ("mine" | "theirs")[] = later === "mine" ? ["mine", "theirs"] : ["theirs", "mine"];

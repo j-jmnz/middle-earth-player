@@ -111,6 +111,11 @@ describe("joinPlan", () => {
     expect(plan[1]).toMatchObject({ side: "mine", deleted: ["discord"], deletedFacts: online(T2) });
   });
 
+  it("names the signed-in side by the other provider when the list holds only the new one", () => {
+    const plan = joinPlan({ ...state(online(T1), online(T2)), providers: ["discord"] }, NOW);
+    expect(plan.find((choice) => choice.side === "mine")?.text).toMatch(/^Your Google account: /);
+  });
+
   it("gives a tie to the account that is signed in, and a missing save never wins", () => {
     expect(joinPlan(state(online(T1), online(T1)), NOW)[0]?.side).toBe("mine");
     expect(joinPlan(state(null, online(T1)), NOW)[0]).toMatchObject({ side: "theirs", latest: true });
