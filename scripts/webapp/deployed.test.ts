@@ -27,9 +27,9 @@ function site(homes: string[], held: readonly string[]): { fetch: Fetch; asked: 
   return { fetch, asked };
 }
 
-function clock() {
+function clock(inARow = 1) {
   let t = 0;
-  return { timeoutMs: 60_000, everyMs: 5_000, now: () => t, sleep: async (ms: number) => void (t += ms) };
+  return { timeoutMs: 60_000, everyMs: 5_000, inARow, now: () => t, sleep: async (ms: number) => void (t += ms) };
 }
 
 describe("the scripts a page names", () => {
@@ -69,6 +69,16 @@ describe("whether the site serves the build", () => {
 describe("the wait", () => {
   it("asks again until the new page is served", async () => {
     expect(await waitForBuild("https://app.example", NEW, ALL, site([page(...OLD), page(...OLD), page(...NEW)], ALL).fetch, clock())).toBe(3);
+  });
+
+  it("asks until the build is served the asked number of times in a row, and starts the count again after a miss", async () => {
+    const homes = [page(...NEW), page(...OLD), page(...NEW), page(...NEW), page(...NEW)];
+    expect(await waitForBuild("https://app.example", NEW, ALL, site(homes, ALL).fetch, clock(3))).toBe(5);
+  });
+
+  it("names the last miss when the time runs out on a count not yet reached", async () => {
+    const homes = [page(...OLD), ...Array.from({ length: 12 }, () => page(...NEW))];
+    await expect(waitForBuild("https://app.example", NEW, ALL, site(homes, ALL).fetch, clock(20))).rejects.toThrow(/within 60 s: served it 12 of 20 times in a row; it last failed with .*entry-old\.js/);
   });
 
   it("fails with the last reason once the time is out", async () => {
