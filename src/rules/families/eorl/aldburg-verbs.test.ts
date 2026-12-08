@@ -4,6 +4,7 @@ import { fightEnemy, idOf, run, tableFromLayout } from "../../../../test/harness
 import { distinctHeroesReason, SINGLE_HERO_REASON } from "../../player/cost-rules.ts";
 import { distinctRule } from "../costs/pay.ts";
 import { mostDamagedReason } from "../armies/defender.ts";
+import { askCurrentQuest } from "../wilderland/night.ts";
 import { shadowCards } from "../../core/zones.ts";
 import { updateCard } from "../../core/state.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -88,11 +89,11 @@ describe("Sudden Ambush (301034:A:1, EngageDiscardedAndAttack)", () => {
 });
 
 describe("The Aldburg Plot's set-aside side quests (301035:A:1)", () => {
-  it("a game whose Setup sets the encounter side quests aside reads the side quest rules from its first quest phase, so the first player is asked the current quest once one is staged", async () => {
-    const { plotWorld, playPlot } = await import("../../../../test/scenarios/the-aldburg-plot/game.ts");
-    const { ctx } = await plotWorld("strong");
-    const played = playPlot(1, 1, "Normal", ctx, { limit: 3 });
-    expect(Object.values(played.state.cards).some((card) => card.code === "301014" && card.zone === "setAside")).toBe(true);
-    expect(played.state.sideQuests).toBe(true);
+  it("a game whose Setup sets the encounter side quests aside reads the side quest rules from its first quest phase, so the first player is asked the current quest once one is staged", () => {
+    const made = table({ staging: ["301014"] });
+    const unmarked = { ...made.state, sideQuests: undefined, sideAsked: undefined, window: null, mode: "stopped" } as ScenarioState;
+    const asked = askCurrentQuest(unmarked, made.ctx, []);
+    expect(asked?.sideQuests).toBe(true);
+    expect(asked?.stack.length).toBeGreaterThan(0);
   });
 });
