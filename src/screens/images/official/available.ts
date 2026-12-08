@@ -4,4 +4,9 @@ import { webAppBuild } from "../../nav/webapp";
 import { officialBackend } from "./backend";
 import { OFFICIAL_FILES } from "./list";
 
+const KEYS = new Set(OFFICIAL_FILES.map((file) => file.key));
+
+/** Whether the build downloads a picture under this key (`<code>`, `<code>.B`, `<code>.scene`), which its scan map then does not hold. */
+export const officialKey = (key: string): boolean => KEYS.has(key);
+
 export const officialDownloads = (): boolean => !webAppBuild() && OFFICIAL_FILES.length > 0 && officialBackend !== null;

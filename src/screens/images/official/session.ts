@@ -18,7 +18,13 @@ import { DONE_LINE, failureLine } from "./words";
 /** The rows as the queue reads them, made once: the Storage row and the sheet count over the same array. */
 export const OFFICIAL_QUEUE_FILES = queueFiles(OFFICIAL_FILES);
 
-const say = (_group: string, failure: Failure | null): void => announce(failure === null ? DONE_LINE : failureLine(failure));
+// A launch's own run does not say again that the site lacks a picture of this version: the Storage row keeps the line, and the player heard it when they asked for the download.
+let atLaunch = false;
+
+function say(_group: string, failure: Failure | null): void {
+  if (atLaunch && failure === "missing") return;
+  announce(failure === null ? DONE_LINE : failureLine(failure));
+}
 
 /** The queue; null in a build that bundles every official picture. */
 export const officialQueue: FanMade | null =
@@ -43,7 +49,11 @@ export function startOfficial<TRun>(user: BaseSQLiteDatabase<"sync", TRun>): voi
   const answer = bindOfficialPrefs(user);
   queue
     .scan()
-    .then(() => (answer === "download" ? queue.start(OFFICIAL) : undefined))
+    .then(() => {
+      if (answer !== "download") return undefined;
+      atLaunch = true;
+      return queue.start(OFFICIAL);
+    })
     .catch((error: unknown) => console.warn(`Card pictures were not read (${error instanceof Error ? error.message : "unknown error"})`));
 }
 
@@ -51,6 +61,7 @@ export function startOfficial<TRun>(user: BaseSQLiteDatabase<"sync", TRun>): voi
 export function downloadOfficial(): void {
   if (!officialQueue) return;
   answerOfficial("download");
+  atLaunch = false;
   void officialQueue.start(OFFICIAL);
 }
 
