@@ -612,6 +612,8 @@ jobs:
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       APP_VERSION: ${{ needs.plan.outputs.version }}
+      # The build lists a fan-made picture only when ringsplayer.app holds its file, as the assets job's pack does (docs/development.md, Fan-made pictures in a build).
+      PACK_FAN_MADE: "1"
     outputs:
       caches: ${{ steps.install.outputs.key }} ${{ steps.metro.outputs.key }}
     steps:

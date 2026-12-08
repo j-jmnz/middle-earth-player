@@ -49,6 +49,8 @@ jobs:
       VERBOSE: ${{ inputs.verbose }}
       STAND_IN_AUDIO: ${{ inputs.stand_in_audio }}
       DIAGNOSE: ${{ inputs.diagnose }}
+      # As the release: the runner's cache holds no fan-made file, so the pack and the build take them from ringsplayer.app and list only what it holds (docs/development.md, Fan-made pictures in a build).
+      PACK_FAN_MADE: "1"
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

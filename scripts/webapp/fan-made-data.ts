@@ -1,10 +1,14 @@
 // Reads what `planFanMade` (fan-made-pictures.ts) needs from the checkout: the cards of data/cards that carry an origin, the pins of data/sources.json, the campaigns of data/campaigns/index.json and
-// the pinned files in `.cache/pictures`. `pnpm webapp build`, `pnpm webapp fan-made push` and a release's pack (scripts/build/pack-scans.ts) read it. With no fan-made card the plan is empty and
+// the pinned files in `.cache/pictures`. `pnpm webapp build`, `pnpm webapp fan-made push` and a release's pack (scripts/build/pack-scans.ts) read it; a release's pack and web build read it
+// through `loadHeldFanMade`. With no fan-made card the plan is empty and
 // nothing else is read.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { fetchFromSite, type GetFetch } from "../build/pack-fan-made.ts";
 import { DATA_DIR, PICTURE_CACHE_DIR } from "../data/paths.ts";
+import { sha256 } from "../data/sources/fetch.ts";
+import type { Log } from "../log.ts";
 import { fanMadePins, planFanMade, type FanMadeCard, type FanMadePin, type FanMadePlan } from "./fan-made-pictures.ts";
 
 type CampaignRow = { id: string; origin?: { publisher: string } | undefined };
@@ -47,4 +51,25 @@ export function loadFanMade(options: { dataDir?: string; cacheDir?: string; skip
     },
     skipMissing: options.skipMissing ?? false,
   });
+}
+
+/**
+ * A release's plan, on a runner whose cache is empty (the asset mirror holds no fan-made file): each pinned file the cache lacks is first taken from the site (scripts/build/pack-fan-made.ts,
+ * `fetchFromSite`), and a file neither holds is left out with one warning. A release's pack and web build (`PACK_FAN_MADE=1`) read this, so both list only what the site holds.
+ */
+export async function loadHeldFanMade(log: Pick<Log, "info" | "warn">, doFetch: GetFetch = (url, init) => fetch(url, init)): Promise<FanMadePlan> {
+  await fetchFromSite({
+    pins: loadFanMadePins().map((each) => ({ sha256: each.pin.sha256, file: each.file })),
+    cached: (file, hash) => {
+      const at = path.join(PICTURE_CACHE_DIR, file);
+      return existsSync(at) && sha256(readFileSync(at)) === hash;
+    },
+    write: (file, body) => {
+      mkdirSync(PICTURE_CACHE_DIR, { recursive: true });
+      writeFileSync(path.join(PICTURE_CACHE_DIR, file), body);
+    },
+    doFetch,
+    log,
+  });
+  return loadFanMade({ skipMissing: true });
 }
