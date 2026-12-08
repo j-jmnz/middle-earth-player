@@ -30,6 +30,7 @@ async function main(log: Log): Promise<void> {
   const served = args.base ? null : await serveExport(ensureExport(log, { fresh: args.fresh, reuse: args.reuse }));
   const app = await openApp({ base: args.base ?? served?.base ?? "", scheme: args.schemes[0], size: args.size, network: args.network, out: args.out });
   try {
+    await app.theme(args.schemes[0] ?? "light");
     await script.default(app, log);
   } finally {
     await app.close();

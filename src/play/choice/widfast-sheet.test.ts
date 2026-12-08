@@ -16,7 +16,7 @@ describe("the Setup sheet of Widfast", () => {
     expect(sheet?.kind).toBe("pick");
     if (sheet?.kind !== "pick") return;
     expect(sheet.title).toBe("Widfast");
-    expect(sheet.note).toBe("Choose a Creature ally from your collection to add to your hand.");
+    expect(sheet.note).toBe("Choose a Creature ally from your collection to add to your hand. It costs 2 less to play in the first round.");
     expect(sheet.verb).toBe("Take");
     const rows = sheet.options.map((option) => option.code ?? "");
     for (const code of rows) {

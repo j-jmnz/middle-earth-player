@@ -9,7 +9,7 @@ import { questPointsOf } from "../../../rules/quest/quest.ts";
 import { ownerWords } from "../../words/owner.ts";
 
 import type { TableDial } from "../dials.ts";
-import { clueAttachedWords, clueLooseWords, cluesLimitWords, cluesLines, hallCapWords, heldAllyWords, heldPill, ossianLimitWords, ossianNoneWords, ossianPreview, ossianWords } from "./aldburg-words.ts";
+import { clueAttachedWords, clueLooseWords, cluesLimitWords, cluesLines, hallCapWords, heldAllyWords, heldPill, hostHoldsWords, ossianLimitWords, ossianNoneWords, ossianPreview, ossianWords } from "./aldburg-words.ts";
 
 const SCENARIO = "the-aldburg-plot";
 const STAGES: readonly string[] = ["301035", "301036", "301037"];
@@ -45,6 +45,7 @@ export function aldburgDials(game: ScenarioState, ctx: ReduceContext, nameOf: (c
       goal: true,
       limitWords: cluesLimitWords(CLUE_CODES.size),
       note: `${lines.join(". ")}.`,
+      foot: `${lines[1] ?? ""}.`,
       lists: [
         ...attached.map((card) => ({ heading: clueName(ctx, card), lines: [`On ${nameOf(game.cards[card.host ?? ""]?.code ?? "")}${game.seatCount > 1 && card.controller != null ? `, Player ${card.controller + 1}'s hero` : ""}`] })),
         ...all.filter((card) => card.zone === "staging").map((card) => ({ heading: clueName(ctx, card), lines: ["In the staging area: counts for nothing"] })),
@@ -61,7 +62,7 @@ export function aldburgDials(game: ScenarioState, ctx: ReduceContext, nameOf: (c
       id: "ossian",
       testID: "aldburg-ossian",
       label: "Ossian",
-      name: "Damage Ossian can take this round:",
+      name: "Damage Ossian took this round:",
       value: none ? 0 : taken,
       ...(none ? { word: "None" } : { limit: Math.max(cap, 1), limitWords: ossianLimitWords(cap), ...(taken >= cap ? { warn: { level: "near" as const, words: ossianWords(taken, cap) } } : {}) }),
       cardId: ossian.id,
@@ -85,12 +86,17 @@ export function aldburgDetail(game: ScenarioState, cardId: string, name: (id: st
   const card = game.cards[cardId];
   if (!card || !live(game)) return null;
   if (card.zone === "under" && card.host != null && game.cards[card.host]?.code === MISTY_STREET) return heldAllyWords(name(card.host), ownerWords(game.seatCount, card.owner ?? card.controller) ?? "an unknown player's");
+  const held = heldUnder(game, cardId);
+  if (held) return hostHoldsWords(name(cardId), name(held.id), ownerWords(game.seatCount, held.owner ?? held.controller) ?? "an unknown player's");
   if (card.code === OSSIAN && card.face !== "B" && flagged(game, cardId, "cannotTakeDamage")) return ossianNoneWords;
   if (card.code === OSSIAN && card.face !== "B" && (card.zone === "staging" || card.zone === "engaged")) return ossianPreview(game.roundDamage?.[cardId] ?? 0, heldAmount(game, cardId, "damageCap"));
   if (!isClue(game, cardId)) return null;
   const host = card.host != null ? game.cards[card.host] : undefined;
   return card.zone === "attached" && host ? clueAttachedWords(name(host.id), ownerWords(game.seatCount, host.controller) ?? "an unknown player's") : clueLooseWords;
 }
+
+/** The role a Clue shows in its hero's preview strip: the Clue side is an objective whatever its side A prints (an enemy, a location), as Ruby Cloak-pin's printed line says. Null for any other card and game. */
+export const clueRole = (game: ScenarioState, cardId: string): string | null => (live(game) && isClue(game, cardId) ? "Objective" : null);
 
 /** What the quest result line adds while Well-lit Hall is in the staging area and a successful quest would place more than its cap. Null otherwise. */
 export function aldburgCapWords(game: ScenarioState, margin: number): string | null {

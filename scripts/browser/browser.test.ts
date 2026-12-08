@@ -59,6 +59,11 @@ describe("parseShotArgs", () => {
     expect(parseShotArgs(["--size", "1280x800"], "/repo").size).toEqual({ width: 1280, height: 800 });
   });
 
+  it("reads --light and --dark as one theme each", () => {
+    expect(parseShotArgs(["--light"], "/repo").schemes).toEqual(["light"]);
+    expect(parseShotArgs(["--dark"], "/repo").schemes).toEqual(["dark"]);
+  });
+
   it("refuses an unknown flag, a flag with no value and a bad size", () => {
     expect(() => parseShotArgs(["--nope"], "/repo")).toThrow("unknown flag --nope");
     expect(() => parseShotArgs(["--tap"], "/repo")).toThrow("--tap needs a value");

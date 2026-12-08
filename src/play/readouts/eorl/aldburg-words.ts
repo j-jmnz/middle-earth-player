@@ -16,7 +16,7 @@ export function cluesLines(count: number, loose: number, stage: string, name: st
           ? `${name}: at the end of the round the players may advance, with 4 or more Clue objectives`
           : `${name}: at the end of the round the players may advance with 4 or more Clue objectives (${4 - count} more needed)`
         : `${name} has 5 fewer quest points for each${points != null ? `, ${points} now` : ""}. It can be defeated only at the end of the round`;
-  return [held, stageLine, ...(loose > 0 ? [`${plural(loose, "Clue", "Clues")} in the staging area count for nothing until a hero holds ${loose === 1 ? "it" : "them"}`] : [])];
+  return [held, stageLine, ...(loose > 0 ? [`${plural(loose, "Clue", "Clues")} in the staging area ${loose === 1 ? "counts" : "count"} for nothing until a hero holds ${loose === 1 ? "it" : "them"}`] : [])];
 }
 
 /** Ossian's cap (301021:A:1): the damage he took this round against the Clue objectives the players control. */
@@ -31,9 +31,12 @@ export const heldPill = (name: string, owner: string): { text: string; loses: bo
 /** The preview of the ally under Misty Street (301029:A:2): where it lies, whose it is, and when it returns. */
 export const heldAllyWords = (host: string, owner: string): string => `Held facedown under ${host}, out of play, ${owner} ally. When ${host} leaves play it returns to its owner's control, faceup and ready.`;
 
+/** The preview of Misty Street itself (301029:A:2): the ally it holds, whose it is, and that it returns when the location leaves play. */
+export const hostHoldsWords = (host: string, ally: string, owner: string): string => `Holds ${ally}, ${owner} ally, facedown. It returns to its owner's control, faceup and ready, when ${host} leaves play.`;
+
 /** The line of the quest result while Well-lit Hall is in the staging area (301030:A:1): the progress a successful quest can place. */
 export const hallCapWords = (cap: number, margin: number): string => `Well-lit Hall allows ${cap} of the ${margin} progress on the quest card`;
 
 /** The preview of a Clue card (301018:B:1 and its seven twins): attached to a hero it counts, loose in the staging area it counts for nothing. */
-export const clueAttachedWords = (hero: string, owner: string): string => `A Clue objective attached to ${hero}, ${owner} hero, under their control. It counts toward the Clue objectives the players control.`;
+export const clueAttachedWords = (hero: string, owner: string): string => `A Clue objective attached to ${hero}, ${owner} hero. It counts toward the Clue objectives the players control.`;
 export const clueLooseWords = "A Clue objective in the staging area: it counts for nothing. It attaches to the hero with the fewest Clue objectives; the first player chooses among heroes tied.";

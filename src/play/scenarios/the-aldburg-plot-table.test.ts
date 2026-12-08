@@ -8,6 +8,7 @@ import { idOf, resolveRecords, tableFromLayout, type Layout } from "../../../tes
 
 import { aldburgCapWords, aldburgDetail, aldburgHeldMark } from "../readouts/eorl/aldburg.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
+import { previewCards } from "../cards/table-preview.ts";
 import { zoneSelector } from "../store/selectors.ts";
 
 const ID = "the-aldburg-plot";
@@ -45,8 +46,19 @@ describe("the Clues dial", () => {
     expect(points).toBeGreaterThan(10);
     const note = dial(t, "aldburg-clues")?.note ?? "";
     expect(note).toContain(`The Uncertain Dawn has 5 fewer quest points for each, ${points - 10} now. It can be defeated only at the end of the round.`);
-    expect(note).toContain("1 Clue in the staging area count for nothing");
+    expect(note).toContain("1 Clue in the staging area counts for nothing");
     expect(stage).not.toBe("");
+  });
+
+  it("301018:B:1 shows every Clue in its hero's strip as an Objective, a Clue whose side A is an enemy (Prison Key) and one whose side A is an objective (Ruby Cloak-pin) alike", () => {
+    const t = at({ claimed: [clue("301018"), clue("301020")] });
+    const roles = previewCards(t.state, t.ctx, idOf(t.state, "dh1"), (code) => ({ name: code, source: null }), (id) => id, [], () => null).cards.map((card) => card.role ?? null);
+    expect(roles).toEqual([null, "Objective", "Objective"]);
+  });
+
+  it("301035:B:3 and 301036:B:1 put the stage line at the foot of the Clues panel, which is the only text of it the screen shows", () => {
+    const t = at({ stage: "301036", claimed: [clue("301018")] });
+    expect(dial(t, "aldburg-clues")?.foot).toBe("Gathering Clues: at the end of the round the players may advance with 4 or more Clue objectives (3 more needed).");
   });
 
   it("301018:B:1 draws a Clue under its hero and names it by its side B title", () => {
@@ -54,7 +66,7 @@ describe("the Clues dial", () => {
     const heroes = zoneSelector("play", 0)(t.state).entries.find((one) => one.card.id === idOf(t.state, "dh1"));
     expect(heroes?.attached.map((card) => card.id)).toContain(idOf(t.state, "301022"));
     expect(dial(t, "aldburg-clues")?.lists?.[0]).toEqual({ heading: "Raven Signet Ring", lines: ["On dh1"] });
-    expect(aldburgDetail(t.state, idOf(t.state, "301022"), nameOf(t.state))).toBe("A Clue objective attached to dh1, your hero, under their control. It counts toward the Clue objectives the players control.");
+    expect(aldburgDetail(t.state, idOf(t.state, "301022"), nameOf(t.state))).toBe("A Clue objective attached to dh1, your hero. It counts toward the Clue objectives the players control.");
     const pair = at({ seats: 2, claimed: [clue("301022", "dh3")] });
     expect(dial(pair, "aldburg-clues")?.lists?.[0]?.lines[0]).toContain("Player 2's hero");
     const loose = at({ staging: [LOOSE("301022")] });
@@ -91,6 +103,9 @@ describe("Misty Street's held ally", () => {
     expect(aldburgHeldMark(held, t.ctx, street)?.speech).toContain("held facedown underneath");
     expect(aldburgDetail(held, ally, nameOf(held))).toBe("Held facedown under Misty Street, out of play, your ally. When Misty Street leaves play it returns to its owner's control, faceup and ready.");
     expect(aldburgHeldMark(held, t.ctx, ally)).toBeNull();
+    // The host's own preview says the ally returns to its owner's control, faceup and ready, not "back to hand" (Lost in Mirkwood's hands).
+    expect(aldburgDetail(held, street, nameOf(held))).toBe("Holds 300009, your ally, facedown. It returns to its owner's control, faceup and ready, when Misty Street leaves play.");
+
   });
 });
 

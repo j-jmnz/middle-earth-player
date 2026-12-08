@@ -7,7 +7,7 @@ import { topFrame } from "../../rules/windows/windows.ts";
 export function eorlPickWords(instruction: Instruction): { verb: string; prompt: string } | null {
   if (instruction.verb === "ExhaustMountOrHero") return { verb: "Exhaust", prompt: "Choose a Mount attachment or a hero you control to exhaust to travel here." };
   if (instruction.verb === "PlaceVastProgress") return { verb: "Place", prompt: `Choose a vast location to place ${instruction.amount} progress token${instruction.amount === 1 ? "" : "s"} on.` };
-  if (instruction.verb === "TakeAllyFromCollection") return { verb: "Take", prompt: `Choose a ${instruction.trait} ally from your collection to add to your hand.` };
+  if (instruction.verb === "TakeAllyFromCollection") return { verb: "Take", prompt: `Choose a ${instruction.trait} ally from your collection to add to your hand.${instruction.reduceCost == null ? "" : ` It costs ${instruction.reduceCost} less to play in the first round.`}` };
   return null;
 }
 

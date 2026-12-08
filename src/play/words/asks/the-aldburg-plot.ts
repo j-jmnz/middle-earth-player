@@ -14,10 +14,10 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 301018:forced:1 (Spreading Inferno): at the start of the travel phase it discards the location it guards, each player raises their threat by 1 and discards their lowest printed cost ally.
   "301018:forced:1 @0 Pick": { note: "Spreading Inferno: choose the location it guards to discard.", verb: "Discard" },
   "301018:forced:1 @3.0 Pick": { owned: true, note: "Spreading Inferno: choose your ally with the lowest printed cost to discard. A tie is yours to break.", verb: "Discard" },
-  // 301020:forced:1 (The Spy Master, Clue side): after the attached hero readies, discard a non-Clue attachment from it.
-  "301020:forced:1 @0 Pick": { owned: true, note: "The Spy Master Clue: the hero it is attached to readied. Choose a non-Clue attachment on that hero to discard.", verb: "Discard" },
-  // 301023:forced:1 (The Horse's Tail, Clue side): after the attached hero readies, exhaust another character its controller controls.
-  "301023:forced:1 @0 Pick": { owned: true, note: "The Horse's Tail Clue: the hero it is attached to readied. Choose another character you control to exhaust.", verb: "Exhaust" },
+  // 301020:forced:1 (The Spy Master, Clue side; its side B title is Prison Key, which the sheet's title shows): after the attached hero readies, discard a non-Clue attachment from it.
+  "301020:forced:1 @0 Pick": { owned: true, note: "Prison Key Clue: the hero it is attached to readied. Choose a non-Clue attachment on that hero to discard.", verb: "Discard" },
+  // 301023:forced:1 (The Horse's Tail, Clue side; its side B title is Rohirric Coins): after the attached hero readies, exhaust another character its controller controls.
+  "301023:forced:1 @0 Pick": { owned: true, note: "Rohirric Coins Clue: the hero it is attached to readied. Choose another character you control to exhaust.", verb: "Exhaust" },
   // 301024:travel:1 (The Armoury): each player exhausts the ready character they control with the highest Defense.
   "301024:travel:1 @0.0 Pick": { owned: true, note: "The Armoury, Travel: choose your ready character with the highest Defense to exhaust. A tie is yours to break.", verb: "Exhaust" },
   // 301029:whenRevealed:1 (Misty Street): the first player's highest cost ally is stripped and lies facedown under Misty Street until it leaves play.

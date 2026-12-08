@@ -102,6 +102,8 @@ async function main(log: Log): Promise<void> {
     for (const scheme of args.schemes) {
       const app = await openApp({ base, scheme, size: args.size, network: args.network, out: args.out });
       try {
+        // The theme setting, not only the browser's colour scheme: the setting's default is Dark.
+        await app.theme(scheme);
         // A fixture is written once per context: each scheme's context has its own storage.
         const landed = args.fixture ? await app.seed(args.fixture, args.at) : null;
         const suffix = args.schemes.length > 1 ? `-${scheme}` : "";

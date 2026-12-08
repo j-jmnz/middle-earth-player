@@ -32,7 +32,7 @@ export type ShotArgs = {
 };
 
 const VALUED = new Set(["--fixture", "--scene", "--scene-file", "--moment", "--at", "--wait", "--tap", "--size", "--settle", "--base", "--out"]);
-const BARE = new Set(["--dark", "--both", "--landscape", "--full-page", "--ids", "--text", "--net", "--fresh", "--reuse", "--verbose", "--quiet"]);
+const BARE = new Set(["--dark", "--light", "--both", "--landscape", "--full-page", "--ids", "--text", "--net", "--fresh", "--reuse", "--verbose", "--quiet"]);
 
 function sizeOf(value: string): Size {
   const match = /^(\d+)x(\d+)$/.exec(value);

@@ -30,7 +30,7 @@ export const screens: ScreenMoment[] = [
   {
     name: "ossian-cap",
     layout: { stage: STAGE_1, phase: "Combat", engaged: [{ code: "301021", seat: 0 }], claimed: [{ code: "301018", by: "dh1", clue: true }, { code: "301019", by: "dh2", clue: true }] },
-    note: '301021:A:1: Ossian engaged with 2 Clue objectives held. The "Ossian" dial reads 0 of 2, the damage he can still take this round (1 for each Clue objective); with no Clue held the dial says None.',
+    note: '301021:A:1: Ossian engaged with 2 Clue objectives held. The "Ossian" dial reads 0 of 2, the damage he took this round against his cap (1 for each Clue objective); with no Clue held the dial says None.',
   },
   {
     name: "misty-street-held-ally",
