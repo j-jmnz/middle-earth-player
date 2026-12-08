@@ -125,19 +125,22 @@
       "code": "301028",
       "normal": 1,
       "easy": 1,
-      "pile": "staging"
+      "pile": "staging",
+      "searched": true
     },
     {
       "code": "300039",
       "normal": 1,
       "easy": 1,
-      "pile": "staging"
+      "pile": "staging",
+      "searched": true
     },
     {
       "code": "300040",
       "normal": 1,
       "easy": 1,
-      "pile": "staging"
+      "pile": "staging",
+      "searched": true
     },
     {
       "code": "301012",

@@ -219,6 +219,102 @@
     },
     {
       "match": {
+        "code": "301018"
+      },
+      "set": {
+        "back": {
+          "name": "Ruby Cloak-pin"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Ruby Cloak-pin on side B (card 18b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan 22fffee3-e5d9-4159-82d6-c946d875b6e7.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301019"
+      },
+      "set": {
+        "back": {
+          "name": "Silver Dagger"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Silver Dagger on side B (card 19b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan eb65adff-1355-4525-bdc9-2ae6e96bbb36.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301020"
+      },
+      "set": {
+        "back": {
+          "name": "Prison Key"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Prison Key on side B (card 20b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan 17fe0f1e-fcca-401f-88b7-6edae12be418.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301021"
+      },
+      "set": {
+        "back": {
+          "name": "Traitor’s Confession"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Traitor’s Confession on side B (card 21b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan b7a162d6-96af-4188-95b9-c018ae9b0365.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301022"
+      },
+      "set": {
+        "back": {
+          "name": "Raven Signet Ring"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Raven Signet Ring on side B (card 22b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan 22cf4d32-7934-45e4-9f0a-1846d4714d07.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301023"
+      },
+      "set": {
+        "back": {
+          "name": "Rohirric Coins"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Rohirric Coins on side B (card 23b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan a2278bfd-906a-46a0-bdd2-21b70a376e9e.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301024"
+      },
+      "set": {
+        "back": {
+          "name": "Red Fletched Arrow"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Red Fletched Arrow on side B (card 24b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan 06c1fa99-16b4-4eff-8eed-2d3aee161ca9.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301025"
+      },
+      "set": {
+        "back": {
+          "name": "Letter from Dunland"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Letter from Dunland on side B (card 25b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan fe25197e-cd1a-4088-998b-5b371cd70f94.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
         "code": "901807"
       },
       "set": {
