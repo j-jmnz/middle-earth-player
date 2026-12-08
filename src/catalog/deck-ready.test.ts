@@ -26,5 +26,9 @@ describe("hrd.encounter-keyword: the cards with the Encounter keyword are outsid
     expect(deckReadyRefusal(["h0"], [...short.cards, { code: RANGER, count: 3 }], short.facts, [ENCOUNTER], [])?.rule).toBe("At least 50 cards.");
     const full = deckOf(50);
     expect(deckReadyRefusal(["h0"], [...full.cards, { code: RANGER, count: 3 }], full.facts, [ENCOUNTER], [])).toBeNull();
+    // A lower minimum counts the same cards: 29 cards and 3 Rangers are short of a casual deck's 30.
+    const casual = deckOf(29);
+    expect(deckReadyRefusal(["h0"], [...casual.cards, { code: RANGER, count: 3 }], casual.facts, [ENCOUNTER], [], 30)?.rule).toBe("At least 30 cards.");
+    expect(deckReadyRefusal(["h0"], [...short.cards, { code: RANGER, count: 3 }], short.facts, [ENCOUNTER], [], 30)).toBeNull();
   });
 });

@@ -29,3 +29,8 @@ export const CHANNEL_FAN_MADE_HELD = "desktop:fan-made-held";
 export const CHANNEL_FAN_MADE_FETCH = "desktop:fan-made-fetch";
 export const CHANNEL_FAN_MADE_REMOVE = "desktop:fan-made-remove";
 export const CHANNEL_FAN_MADE_FREE = "desktop:fan-made-free";
+// The official pictures' four calls in a build that downloads them (desktop/preload.ts, `pictures`).
+export const CHANNEL_PICTURES_HELD = "desktop:pictures-held";
+export const CHANNEL_PICTURES_FETCH = "desktop:pictures-fetch";
+export const CHANNEL_PICTURES_REMOVE = "desktop:pictures-remove";
+export const CHANNEL_PICTURES_FREE = "desktop:pictures-free";

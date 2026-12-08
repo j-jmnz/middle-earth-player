@@ -1,5 +1,5 @@
 import { deckReadyRefusal, encounterKeywordCodes } from "../../catalog/deck-ready";
-import { formatDeckRefusal, type DeckSaveCard, type DeckSaveRefusal } from "../../catalog/deck-save";
+import { DECK_MINIMUM, formatDeckRefusal, type DeckSaveCard, type DeckSaveRefusal } from "../../catalog/deck-save";
 import { lootCodes, lootRuleOf, lootWords, type LootRule } from "../../catalog/loot";
 import { EFFECTS } from "../../effects";
 import { fanMadeShown, namesWords, publisherName } from "../data/fan-made";
@@ -30,7 +30,7 @@ export type DeckContent = {
   side?: readonly { code: string; count: number }[];
 };
 
-export const DECK_MINIMUM = 50;
+// Every count and check below takes the deck's `minimum` (minimum.ts, deckMinimum): 50 where the caller names none.
 
 // What a deck line needs of a card to count it: its type.
 type CountFaces = ReadonlyMap<string, Pick<DeckSaveCard, "typeCode">>;
@@ -53,8 +53,8 @@ export function deckCardCount(cards: DeckContent["cards"], faces: CountFaces): n
  * The first rule the deck breaks (rr.deckbuilding), or null when it is ready to play. The name is not a rule. A contract that builds a
  * loot deck (The Burglar's Turn) also needs its cards in the side deck (src/catalog/loot.ts).
  */
-export function deckRefusal(deck: DeckContent, faces: ReadonlyMap<string, DeckSaveCard>): DeckSaveRefusal | null {
-  return deckReadyRefusal(deck.heroes, deck.cards, faces, EFFECTS, deck.side ?? []);
+export function deckRefusal(deck: DeckContent, faces: ReadonlyMap<string, DeckSaveCard>, minimum: number = DECK_MINIMUM): DeckSaveRefusal | null {
+  return deckReadyRefusal(deck.heroes, deck.cards, faces, EFFECTS, deck.side ?? [], minimum);
 }
 
 /** The loot deck the deck's contract builds from its side deck (The Burglar's Turn), or null when it has no such contract. */
@@ -83,12 +83,12 @@ export type DeckReadiness = { ready: true; text: string } | { ready: false; text
  * (`saga` false: the briefing of a campaign or box that is not one) a Fellowship-sphere hero makes the deck not ready too
  * (mec109.the-fellowship-sphere).
  */
-export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, DeckSaveCard>, saga = true): DeckReadiness {
+export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, DeckSaveCard>, saga = true, minimum: number = DECK_MINIMUM): DeckReadiness {
   if (!saga) {
     const fellowship = deck.heroes.map((code) => faces.get(code)).find((face) => face?.sphereCode === "fellowship");
     if (fellowship) return { ready: false, text: `${fellowship.name}: Fellowship heroes only in a saga` };
   }
-  const refusal = deckRefusal(deck, faces);
+  const refusal = deckRefusal(deck, faces, minimum);
   if (!refusal) return { ready: true, text: "" };
   // "At least 50 cards." (100 with A Perilous Voyage): a contract and an Encounter card are not counted (deckCardCount).
   const short = /^At least (\d+) cards\.$/.exec(refusal.rule);
@@ -104,17 +104,34 @@ function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-/** "3 heroes · 47 of 50 cards". */
-export function deckCountLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: CountFaces): string {
+/** "3 heroes · 47 of 50 cards"; "3 heroes · 47 cards, As printed" for a deck with a size mark (deckSizeMark), so the spoken count says it too. */
+export function deckCountLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: CountFaces, minimum: number = DECK_MINIMUM): string {
   const total = deckCardCount(deck.cards, faces);
-  const cards = total < DECK_MINIMUM ? `${total} of ${DECK_MINIMUM} cards` : plural(total, "card", "cards");
-  return `${plural(deck.heroes.length, "hero", "heroes")} · ${cards}`;
+  const cards = total < minimum ? `${total} of ${minimum} cards` : plural(total, "card", "cards");
+  const mark = total >= minimum && total < DECK_MINIMUM ? `, ${minimum === 0 ? AS_PRINTED : CASUAL_SIZE}` : "";
+  return `${plural(deck.heroes.length, "hero", "heroes")} · ${cards}${mark}`;
 }
 
-/** "48 of 50 cards" while the deck is short of its minimum, else null: a cover or row shows the count only then. */
-export function deckShortLine(deck: Pick<DeckContent, "cards">, faces: CountFaces): string | null {
+/** The mark on a deck that is under 50 cards and not short of its own minimum: a printed list, or a deck under the Casual deck size setting. */
+export const AS_PRINTED = "As printed";
+export const CASUAL_SIZE = "Casual size";
+
+/** "48 of 50 cards" while the deck is short of its minimum, else null. */
+export function deckShortLine(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number = DECK_MINIMUM): string | null {
   const total = deckCardCount(deck.cards, faces);
-  return total < DECK_MINIMUM ? `${total} of ${DECK_MINIMUM} cards` : null;
+  return total < minimum ? `${total} of ${minimum} cards` : null;
+}
+
+/** "47 cards · As printed" or "42 cards · Casual size" for a deck under 50 that is not short of its own minimum (a printed list has none), else null. */
+export function deckSizeMark(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number): string | null {
+  const total = deckCardCount(deck.cards, faces);
+  if (total < minimum || total >= DECK_MINIMUM) return null;
+  return `${plural(total, "card", "cards")} · ${minimum === 0 ? AS_PRINTED : CASUAL_SIZE}`;
+}
+
+/** The count line a cover or row shows under a deck: its short line, or its size mark. */
+export function deckSizeLine(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number): string | null {
+  return deckShortLine(deck, faces, minimum) ?? deckSizeMark(deck, faces, minimum);
 }
 
 /** The count line a cover or row shows: "47 of 50 cards" says what "Needs 3 more cards" says, so a deck that shows the latter shows one of the two. */

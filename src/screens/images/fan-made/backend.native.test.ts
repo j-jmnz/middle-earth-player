@@ -139,3 +139,35 @@ describe("the phone's fan-made backend", () => {
     expect(await backend.free()).toBe(5_000_000_000);
   });
 });
+
+// The official pictures' backend is the same folder code over its own folder and address (../official/backend.native.ts).
+describe("the phone's official backend", () => {
+  const NAME = `01001.${"0".repeat(32)}.jpg`;
+  const PICTURES = "file:///docs/pictures/";
+  const loadOfficial = async (size = BODY.length) => {
+    vi.doMock("../official/list", () => ({ OFFICIAL_FILES: [{ key: "01001", name: NAME, sha256: SHA, size, width: 1, height: 1 }] }));
+    return (await import("../official/backend.native")).officialBackend;
+  };
+
+  it("asks a listed picture at its site name, keeps it under its hash in its own folder, and never asks for a hash the list does not name", async () => {
+    const backend = await loadOfficial();
+    expect(await backend.fetch(SHA, BODY.length)).toBeNull();
+    expect(disk.asked).toEqual([`https://ringsplayer.app/assets/assets/scans/${NAME}`]);
+    expect([...disk.files.keys()]).toEqual([`${PICTURES}${SHA}`]);
+    expect(disk.excluded).toEqual([PICTURES]);
+    expect(await backend.fetch("b".repeat(64), 10)).toBe("failed");
+    expect(disk.asked).toHaveLength(1);
+  });
+
+  it("takes a listed file's size from the list when it reads the folder", async () => {
+    const backend = await loadOfficial(4242);
+    disk.files.set(`${PICTURES}${SHA}`, BODY);
+    disk.files.set(`${PICTURES}${"c".repeat(64)}`, new Uint8Array([1, 2]));
+    expect(await backend.held()).toEqual(
+      new Map([
+        [SHA, 4242],
+        ["c".repeat(64), 2],
+      ]),
+    );
+  });
+});

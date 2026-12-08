@@ -1,6 +1,6 @@
-// The URL a screen or the download queue may fetch a card's picture from (docs/brief.md, Card images). A release build fetches none:
-// every card's picture is bundled (scripts/build/pack-scans.ts) and a card without one is drawn as its text, so the RingsDB deck import
-// is the app's only network request (PRIVACY.md). A development build, which may run without `pnpm assets scans`, downloads the rest.
+// The URL a screen or the download queue may fetch a card's picture from its source (docs/brief.md, Card images). A release build fetches none
+// there: its pictures are bundled (scripts/build/pack-scans.ts) or come from the app's own site (images/official), and a card without one is drawn
+// as its text (PRIVACY.md). A development build, which may run without `pnpm assets scans`, downloads the rest.
 import { cardImageUrl } from "./policy";
 
 export const REMOTE_PICTURES = __DEV__;

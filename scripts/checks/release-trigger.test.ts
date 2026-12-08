@@ -285,6 +285,23 @@ describe("release.yml web app jobs", () => {
     expect(deploy).not.toContain("webapp build");
   });
 
+  // The Ubuntu mirror once gave WebKit's 176 MB of packages at a few kB a second, and the deploy job ran its whole hour (.github/scripts/webkit-libraries.sh).
+  it("installs WebKit's libraries from a cache of their packages, under a time limit, in each job that runs WebKit", () => {
+    const check = readFileSync(path.join(GITHUB, "webapp-check.yml"), "utf8");
+    for (const [name, body] of [["webapp", webapp], ["webapp-deploy", deploy], ["webapp-check", check]] as const) {
+      expect(body, name).toMatch(/timeout-minutes: \d+\n\s+uses: \.\/\.github\/actions\/webkit-libraries\n/);
+      expect(body, name).not.toMatch(/playwright install-deps|--with-deps/);
+    }
+    expect(webapp).toMatch(/caches: .*\$\{\{ steps\.webkit\.outputs\.key \}\}/);
+    const action = readFileSync(path.join(ROOT, ".github", "actions", "webkit-libraries", "action.yml"), "utf8");
+    expect(action).toContain(".github/scripts/webkit-libraries.sh /var/cache/webkit-libraries");
+    expect(action.match(/path: \/var\/cache\/webkit-libraries\/\*\.deb/g)).toHaveLength(2);
+    const script = readFileSync(path.join(ROOT, ".github", "scripts", "webkit-libraries.sh"), "utf8");
+    expect(script).toMatch(/sudo timeout --kill-after=\d+ "\$limit" .*install-deps webkit/);
+    expect(script).toContain('Acquire::Retries "3";');
+    expect(readFileSync(path.join(ROOT, ".github", "scripts", "prune-caches.sh"), "utf8")).toContain(" webkit-libraries-\n");
+  });
+
   it("loads each deployed site in both browsers at once: the test site on a dry run and the public site after the deploy", () => {
     expect(webapp).toContain('pnpm webapp smoke --url "$SITE" --browser all');
     expect(deploy).toContain("pnpm webapp smoke --url https://ringsplayer.app --browser all");

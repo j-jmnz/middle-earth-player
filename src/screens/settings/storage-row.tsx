@@ -15,12 +15,12 @@ import { Label, ProgressBar, SecondaryButton, TextButton } from "../kit/chrome";
 const STATE_TONE: Record<RowState, "bone" | "muted"> = { ready: "bone", downloading: "muted", paused: "muted", partly: "muted", none: "muted" };
 
 /** The Remove question in place, for a row or for Remove all. */
-export function RemoveAsk({ id, what, freed, stops, onConfirm, onKeep }: { id: string; what: Removed; freed: Freed; stops: boolean; onConfirm: () => void; onKeep: () => void }) {
+export function RemoveAsk({ id, what, freed, stops, also, onConfirm, onKeep }: { id: string; what: Removed; freed: Freed; stops: boolean; also?: string; onConfirm: () => void; onKeep: () => void }) {
   const labels = removeLabels(what);
   return (
     <AskInPlace
       testID={`pictures-ask-${id}`}
-      sentence={removeAsk(what, freed, stops)}
+      sentence={also ? `${removeAsk(what, freed, stops)} ${also}` : removeAsk(what, freed, stops)}
       confirm={{ label: "Remove", testID: `pictures-confirm-${id}`, accessibilityLabel: labels.confirm, onPress: onConfirm }}
       keep={{ testID: `pictures-keep-${id}`, accessibilityLabel: labels.keep, onPress: onKeep }}
     />
@@ -41,6 +41,7 @@ export function StorageRow({
   covers,
   onOpenCollection,
   asking,
+  also,
   onStart,
   onResume,
   onStop,
@@ -69,6 +70,8 @@ export function StorageRow({
   onOpenCollection?: () => void;
   // What the open Remove question says it frees, or null while the row is not asking.
   asking: Freed | null;
+  // A sentence the Remove question ends with, for a row whose Remove does more than free space.
+  also?: string;
   // Download takes the whole group; Resume goes on with the group as it is kept.
   onStart: () => void;
   onResume: () => void;
@@ -114,7 +117,7 @@ export function StorageRow({
           <TextButton label="Open Collection" tone="accent" testID={`pictures-open-collection-${row.id}`} accessibilityLabel="Open the Collection to turn on a fan-made set" onPress={onOpenCollection} />
         </View>
       ) : null}
-      {asking === null ? null : <RemoveAsk id={row.id} what={what} freed={asking} stops={everything} onConfirm={onConfirm} onKeep={onKeep} />}
+      {asking === null ? null : <RemoveAsk id={row.id} what={what} freed={asking} stops={everything} also={also} onConfirm={onConfirm} onKeep={onKeep} />}
     </View>
   );
 }

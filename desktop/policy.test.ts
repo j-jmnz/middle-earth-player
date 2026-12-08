@@ -7,7 +7,9 @@ import { describe, expect, it } from "vitest";
 import { LATEST_RELEASE_URL as CHECKED_URL, releasePageUrl } from "../src/ui/update/offer.ts";
 import { FAN_MADE_PUBLISHERS } from "../src/catalog/publishers.ts";
 import { FAN_MADE_PATH as APP_FAN_MADE_PATH, FAN_MADE_SITE as APP_FAN_MADE_SITE } from "../src/screens/images/fan-made/files.ts";
-import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, LATEST_RELEASE_URL, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
+import { PICTURES_PATH as APP_PICTURES_PATH } from "../src/screens/images/official/backend.canvaskit.ts";
+import { isPictureName as appIsPictureName, OFFICIAL_PATH as APP_OFFICIAL_PATH, OFFICIAL_SITE as APP_OFFICIAL_SITE, officialUrl as appOfficialUrl } from "../src/screens/images/official/files.ts";
+import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isPictureName, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const APP = "app://middle-earth-player";
@@ -85,6 +87,34 @@ describe("allowExternal", () => {
     const links = [...readFileSync(path.join(ROOT, "src/screens/settings/links.ts"), "utf8").matchAll(/= "(https:\/\/[^"]+)"/g)].map((match) => match[1] ?? "");
     expect(links.length).toBe(2);
     for (const link of links) expect(allowExternal(link), link).toBe(true);
+  });
+
+  // The official pictures' one address (docs/architecture.md, Official pictures on the phone and the desktop): the site's origin, the folder of its packed pictures and one file name, equal to the one the phone asks.
+  it("lets one official picture's address through and nothing wider on the site", () => {
+    const md5 = "0123456789abcdef0123456789abcdef";
+    const name = `01001.B.${md5}.jpg`;
+    expect([FAN_MADE_SITE, OFFICIAL_PATH, PICTURES_PATH]).toEqual([APP_OFFICIAL_SITE, APP_OFFICIAL_PATH, APP_PICTURES_PATH]);
+    expect(officialUrl(name)).toBe(appOfficialUrl(name));
+    expect(allowRequest(officialUrl(name), false)).toBe(true);
+    for (const url of [
+      "https://ringsplayer.app/assets/assets/scans/",
+      "https://ringsplayer.app/assets/assets/scans/01001.jpg",
+      `https://ringsplayer.app/assets/assets/scans/01001.${md5}.gif`,
+      `https://ringsplayer.app/assets/assets/scans/x/${name}`,
+      `https://ringsplayer.app/assets/assets/scans/${name}?x=1`,
+      `https://ringsplayer.app/assets/assets/scans/${name}#x`,
+      `https://ringsplayer.app/assets/assets/scans/../${name}`,
+      `https://ringsplayer.app/assets/assets/music/${name}`,
+      `https://ringsplayer.app/assets/${name}`,
+      "https://ringsplayer.app/offline-files.json",
+      `http://ringsplayer.app/assets/assets/scans/${name}`,
+      `https://www.ringsplayer.app/assets/assets/scans/${name}`,
+      `https://user@ringsplayer.app/assets/assets/scans/${name}`,
+      `https://ringsplayer.app:8443/assets/assets/scans/${name}`,
+      `https://other.test/assets/assets/scans/${name}`,
+    ])
+      expect(allowRequest(url, false), url).toBe(false);
+    for (const each of [name, "01001.jpg", `../x.${md5}.jpg`, `a/b.${md5}.jpg`, `01001.${md5.toUpperCase()}.jpg`, ""]) expect(isPictureName(each), each).toBe(appIsPictureName(each));
   });
 
   it("opens the fan-made publishers' site and support page, and no other page of theirs", () => {

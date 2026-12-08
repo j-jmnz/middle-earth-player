@@ -12,6 +12,7 @@ import { announce } from "../../ui/announce";
 import { CrossMark, GlassIconButton, TextButton } from "../../ui/buttons";
 import { GameIcon } from "../../ui/game-icon";
 import { RibbonRoom } from "../../ui/update/ribbon-room";
+import { OfficialAsk } from "../images/official/ask-sheet";
 import { floatingSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
@@ -91,6 +92,8 @@ export function UpdateFrame({ children }: { children: ReactNode }) {
   return (
     <View style={{ flex: 1 }}>
       {shown ? <UpdateRibbon version={shown} top={topInsetOf(insets.top, s)} left={insets.left} right={insets.right} onLayout={(event) => setRibbonHeight(event.nativeEvent.layout.height)} /> : null}
+      {/* The one question of a build that downloads its official pictures (images/official/ask-sheet.tsx); nothing in a build that bundles them, and never in the web app, which has no such queue. */}
+      <OfficialAsk />
       <SafeAreaInsetsContext.Provider value={below}>
         <RibbonRoom.Provider value={room}>
           <View style={{ flex: 1 }}>{children}</View>
