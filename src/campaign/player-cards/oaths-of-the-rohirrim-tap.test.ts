@@ -309,19 +309,48 @@ describe("Weep No More! (301007:A:1, A:2)", () => {
     const tab = table(effects, { start: "quest", heroes: [{ code: SAGE, seat: 0 }], hand: [{ code: WEEP, seat: 0 }], deck: [GRIEF, GRIEF], victory: Array.from({ length: copies }, () => WEEP) });
     const run = revealed(tab);
     const card = tab.ids[WEEP]?.find((id) => tab.state.cards[id]?.zone === "hand") ?? "";
+    const offered = triggers(run.state, tab).includes("301007:response:1");
+    if (!offered) return { offered, weep: tab.state.cards[card]?.zone, grief: run.state.cards[tab.ids[GRIEF]?.[0] ?? ""]?.zone };
     const done = trigger(run, tab, card, "301007:response:1", pay(run, tab, card));
-    return { weep: done.state.cards[card]?.zone, grief: done.state.cards[tab.ids[GRIEF]?.[0] ?? ""]?.zone };
+    return { offered, weep: done.state.cards[card]?.zone, grief: done.state.cards[tab.ids[GRIEF]?.[0] ?? ""]?.zone };
   };
 
-  // "Limit 3 copies of Weep No More! in the victory display.": with 2 there the event is the third and the treachery follows it; with 3 the event cannot be added (it goes to the discard pile, `hrd.limit-one-in-victory-display`), so the treachery is not added either.
+  // "Limit 3 copies of Weep No More! in the victory display.": with 2 there the event is the third and the treachery follows it. "Add ~ to the victory display" is the cost (the text before "to", `rr.cost`); with 3 there the cost cannot be
+  // paid (`hrd.limit-one-in-victory-display`), so the Response is not offered: the event stays in the hand and the treachery goes to the encounter discard pile as any revealed treachery does.
   lineSpec("301007:A:1", "Weep No More!: limit 3 copies in the victory display", (effects) => {
-    expect(played(effects, 2)).toEqual({ weep: "victory", grief: "victory" });
-    expect(played(effects, 3)).toEqual({ weep: "discard", grief: "encounterDiscard" });
+    expect(played(effects, 2)).toEqual({ offered: true, weep: "victory", grief: "victory" });
+    expect(played(effects, 3).offered).toBe(false);
   });
 
-  it("301007:A:1 Weep No More!: the third copy is added to the victory display and a fourth is not", () => {
+  it("301007:A:1 Weep No More!: the third copy is added to the victory display and with three there the Response is not offered", () => {
     expect(played(EFFECTS, 2).weep).toBe("victory");
-    expect(played(EFFECTS, 3).weep).toBe("discard");
+    expect(played(EFFECTS, 3)).toMatchObject({ offered: false, weep: "hand" });
+  });
+
+  it("301007:A:2 Weep No More!: the Response sent with three copies in the victory display is refused", () => {
+    const tab = table(EFFECTS, { start: "quest", heroes: [{ code: SAGE, seat: 0 }], hand: [{ code: WEEP, seat: 0 }], deck: [GRIEF, GRIEF], victory: [WEEP, WEEP, WEEP] });
+    const run = revealed(tab);
+    const card = tab.ids[WEEP]?.find((id) => tab.state.cards[id]?.zone === "hand") ?? "";
+    expect(() => trigger(run, tab, card, "301007:response:1", pay(run, tab, card))).toThrow(/refused/);
+  });
+
+  // "after a "when revealed" effect ... resolves": a canceled effect is not resolved (`rr.cancel`), so the Response is not offered for it. The stand-in treachery has a When Revealed effect (raise threat 1) and a stand-in Response cancels it.
+  it("301007:A:2 Weep No More!: not offered for a treachery whose when revealed effect was canceled", () => {
+    const sting: Effect = { id: "grief:whenRevealed:1", cardCode: GRIEF, lines: ["fixture:A:2"], timing: "whenRevealed", instructions: [{ verb: "RaiseThreat", amount: 1 }] };
+    const veto: Effect = { id: "sage:response:1", cardCode: SAGE, lines: ["fixture:A:3"], timing: "response", trigger: "whenRevealedPending", subject: { type: "treachery", control: "any" }, cost: { kind: "exhaustSelf" }, instructions: [{ verb: "CancelEffect" }] };
+    const tab = table([...EFFECTS, sting, veto], { start: "quest", heroes: [{ code: SAGE, seat: 0 }], hand: [{ code: WEEP, seat: 0 }], deck: [GRIEF, GRIEF] });
+    const sage = idsOf(tab, SAGE);
+    const pending = revealed(tab);
+    expect(triggers(pending.state, tab)).toContain("sage:response:1");
+    const canceled = trigger(pending, tab, sage, "sage:response:1");
+    expect(canceled.state.seats[0]?.threat, "the canceled effect did not resolve").toBe(tab.state.seats[0]?.threat);
+    expect(triggers(canceled.state, tab)).not.toContain("301007:response:1");
+    // Left to resolve, the same effect hears the Response.
+    // (a stand-in record names no ledger line, so the step is read without the cause check)
+    const passed = reduce(pending.state, { type: "Pass" }, tab.ctx);
+    const resolved = passed.ok ? passed.state : pending.state;
+    expect(resolved.seats[0]?.threat).toBe((tab.state.seats[0]?.threat ?? 0) + 1);
+    expect(triggers(resolved, tab)).toContain("301007:response:1");
   });
 });
 

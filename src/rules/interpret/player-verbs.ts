@@ -38,6 +38,7 @@ import { addToVictory } from "../families/sidequests/victory.ts";
 import { placeSideQuest } from "../families/sidequests/play.ts";
 import { isQuestSource } from "../families/wilderland/night-quest.ts";
 import { announceCanceled } from "../families/nightmare/index.ts";
+import { noteRevealCanceled } from "../families/encounter/cancel.ts";
 import { touchableStagingLocations } from "./immune-targets.ts";
 
 // Verbs of the player cards. A Pick (effect-frames.ts) chooses a card or a player and the verbs after it act on the choice.
@@ -331,7 +332,7 @@ function cancelAnswered(state: ScenarioState, shadowAction: boolean): ScenarioSt
     const target = state.stack[index - 1];
     if (target?.data.kind !== "effect") return state;
     const stack = state.stack.map((entry, at) => (at === index - 1 && entry.data.kind === "effect" ? { ...entry, data: { ...entry.data, canceled: true } } : entry));
-    return { ...state, stack };
+    return noteRevealCanceled({ ...state, stack }, index - 1);
   }
   // No Response is open: a When Revealed effect that cancels itself ("spend 1 Fellowship resource and exhaust The One Ring to cancel this effect", 144055:A:2) is the one running on top (rr.cancel).
   const running = state.stack.at(-1);
@@ -343,7 +344,7 @@ function cancelAnswered(state: ScenarioState, shadowAction: boolean): ScenarioSt
     return shadowId ? updateCard(canceled, shadowId, { face: "up" }) : canceled;
   }
   // A Shadow effect that any player may cancel by discarding a hero (50209:A:2, 50210:A:2) is the one running on top too.
-  if ((running?.frame === "whenRevealed" || running?.frame === "shadow") && running.data.kind === "effect") return patchTop(state, { data: { ...running.data, canceled: true } });
+  if ((running?.frame === "whenRevealed" || running?.frame === "shadow") && running.data.kind === "effect") return noteRevealCanceled(patchTop(state, { data: { ...running.data, canceled: true } }), state.stack.length - 1);
   return state;
 }
 

@@ -94,7 +94,8 @@ export const triggerSchema = z.enum([
 // effect, with a condition that the choice can be made.
 export const costSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("exhaustSelf") }),
-  z.strictObject({ kind: z.literal("addSelfToVictory") }),
+  // `fromHand`: an event played from the hand adds itself to the victory display as a cost ("add ~ to the victory display to ...", 301007:A:2). It cannot be paid when the display already holds as many copies as its limit allows (rr.cost, hrd.limit-one-in-victory-display).
+  z.strictObject({ kind: z.literal("addSelfToVictory"), fromHand: z.literal(true).optional() }),
   z.strictObject({ kind: z.literal("discardSelf") }),
   // The card the source is attached to exhausts too ("Exhaust ~ and attached hero").
   z.strictObject({ kind: z.literal("exhaustHost") }),
@@ -351,6 +352,8 @@ export const effectSchema = z.strictObject({
   byEncounterDeck: z.literal(true).optional(),
   // A "revealed" event is not heard when the card was found in the encounter discard pile by a search ("revealed from the encounter deck" counts a search of the deck, 09016:A:3).
   notFromDiscard: z.literal(true).optional(),
+  // A "revealed" event is not heard when a Response canceled the card's When Revealed effects: "after a 'when revealed' effect resolves" (rr.cancel, 301007:A:2).
+  notCanceled: z.literal(true).optional(),
   // An "attached" event is heard only when a player played the attachment onto its host, from a hand or from another zone by an effect that says play (rr.play-and-put-into-play), not when an effect moved it, put it into play or a Setup attached it ("After you play an attachment on a Dale character", 18001:A:2).
   byPlay: z.literal(true).optional(),
   // This Forced effect initiates only after the Forced effects on the card with this code (or on a card with any of these codes), in the same moment, have resolved: "After resolving the Forced effect on Dol Guldur" (50907:A:1 after each stage 3, 50931:B:2, docs/scenarios/standalone-scenarios/attack-on-dol-guldur.md, Attack on Dol Guldur, reading 5). The first player's choice of order (OrderForced, families/encounter/forced-order.ts) does not offer it before them.

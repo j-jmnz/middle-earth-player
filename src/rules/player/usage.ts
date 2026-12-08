@@ -12,7 +12,7 @@ import { hasResourceMatch, heroPays, validatePayments } from "./payments.ts";
 import { distinctHeroesReason } from "./cost-rules.ts";
 import { allyPools, noteSpent } from "../families/costs/pay.ts";
 import { noChangeReason } from "./potential.ts";
-import { addToVictory } from "../families/sidequests/victory.ts";
+import { addToVictory, victoryFull } from "../families/sidequests/victory.ts";
 import { eventPlayReason } from "../families/costs/play.ts";
 import { printedOf, type Sphere } from "../core/printed.ts";
 import type { CardInstance, GameEvent, ScenarioState } from "../core/state.ts";
@@ -116,6 +116,7 @@ function payable(state: ScenarioState, cost: Cost, source: CardInstance, seat: n
       return readyNamedCard(state, ctx, { kind: "byName", name: cost.name }, seat) != null;
     // An attachment whose host just left play answers from its owner's discard pile (families/attachments/hold.ts hostDefeated).
     case "addSelfToVictory":
+      if (cost.fromHand === true) return source.zone === "hand" && !victoryFull(state, source.id, ctx);
       return inPlay(source.zone) || source.zone === "discard";
     case "discardSelf":
     case "damageSelf":
@@ -179,6 +180,8 @@ export function usageReason(
     if (refused) return refused;
     const price = playCost(state, sourceId, seat, ctx);
     if (price == null) return "That card has no printed cost";
+    // A cost that goes with the event's own ("add ~ to the victory display to ...") must be payable too.
+    for (const cost of costs) if (cost.kind === "addSelfToVictory" && !payable(state, cost, source, seat, ctx)) return "That cost cannot be paid";
     return validatePayments(state, payments, { seat, sphere: printedOf(ctx.cards, source.code).sphere, amount: price, forCard: sourceId }, ctx) ?? distinctHeroesReason(state, sourceId, payments, ctx);
   }
   for (const cost of costs) if (cost.kind !== "resources" && !payable(state, cost, source, seat, ctx)) return "That cost cannot be paid";

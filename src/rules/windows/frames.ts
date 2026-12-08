@@ -211,7 +211,7 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       return runRevealed(patchTop(state, { step: 4 }), id, seat, frame.peril, ctx, steps);
     case 4:
       // The Responses "after an enemy is revealed" (142067:B:2) are offered once the Forced effects of the reveal have resolved: their frame goes under those.
-      const heard = { trigger: "revealed", seat, cardId: id, ...(frame.data.fromDeck ? { fromDeck: true } : {}), ...(frame.data.kind === "reveal" && frame.data.fromDiscard ? { fromDiscard: true as const } : {}) } as const;
+      const heard = { trigger: "revealed", seat, cardId: id, ...(frame.data.fromDeck ? { fromDeck: true } : {}), ...(frame.data.kind === "reveal" && frame.data.fromDiscard ? { fromDiscard: true as const } : {}), ...(frame.data.kind === "reveal" && frame.data.effectCanceled ? { revealCanceled: true as const } : {}) } as const;
       return fireForced(offerResponses(patchTop(state, { step: 5 }), heard, ctx, steps), heard, ctx, steps);
     case 5: {
       // A revealed treachery is resolved, then placed in the encounter discard pile unless its text says otherwise

@@ -231,7 +231,7 @@ export type BurgleData = {
 // `occurrence`: events one game occurrence created share it (each character of one commit), and are announced together in
 // a single response window (rr.triggering-condition). `fromDeck`: a "revealed" card the encounter deck itself revealed. `byPlay`: an "attached" event of an attachment a player played onto its host (not a move, a put into play or a Setup attach). `fromStaging`: an
 // "engaged" enemy that came from the staging area, kept only in a game with ships (Boarding, families/sea/boarding.ts), or an "enemyDestroyed" enemy destroyed in the staging area (core/destroy.ts). `exhaustedToDefend`: a "declaredDefender" character the declaration exhausted (not one that stayed ready or was exhausted already).
-export type GameEvent = { trigger: Trigger; seat: number | null; phase?: string; cardId?: string; subject?: string; other?: string; participants?: readonly string[]; explored?: boolean; byPlayerCard?: true; amount?: number; subjectThreat?: number; attachments?: readonly string[]; occurrence?: string; fromDeck?: boolean; fromDiscard?: true; byPlay?: true; fromStaging?: boolean; exhaustedToDefend?: true; shadowBlank?: true; attackDestroyed?: true; uncancelable?: true; at?: number; asActive?: true };
+export type GameEvent = { trigger: Trigger; seat: number | null; phase?: string; cardId?: string; subject?: string; other?: string; participants?: readonly string[]; explored?: boolean; byPlayerCard?: true; amount?: number; subjectThreat?: number; attachments?: readonly string[]; occurrence?: string; fromDeck?: boolean; fromDiscard?: true; byPlay?: true; fromStaging?: boolean; exhaustedToDefend?: true; shadowBlank?: true; attackDestroyed?: true; uncancelable?: true; revealCanceled?: true; at?: number; asActive?: true };
 
 // A Response a player may use after an event. It is offered once and may be passed. `event` is the one it answers, when a
 // window answers several events of one occurrence.
@@ -246,7 +246,7 @@ export type FrameData =
   // effects of the card just revealed (Frodo Baggins). `discard`: and the card is discarded, not shuffled back (The Master Ring).
   // `chainMark`: the table as the reset of an empty deck last found it inside this reveal's surge chain (quest/surge-chain.ts `repeatsChain`).
   // `guards`: the card is revealed as the guard of this objective (rr.guarded): it is attached to it as it is placed in the staging area. `engage`: an enemy found by a search is put into play engaged with the revealing seat instead (SearchReveal `to: engaged`).
-  | { kind: "reveal"; hide: HideResult | null; surge: boolean; extraSurge?: number; extraDoomed?: number; surgeLeft?: number; fromDeck?: boolean; fromDiscard?: true; canceled?: boolean; discard?: boolean; guards?: string; engage?: true; chainMark?: string; cause?: Cause }
+  | { kind: "reveal"; hide: HideResult | null; surge: boolean; extraSurge?: number; extraDoomed?: number; surgeLeft?: number; fromDeck?: boolean; fromDiscard?: true; canceled?: boolean; effectCanceled?: true; discard?: boolean; guards?: string; engage?: true; chainMark?: string; cause?: Cause }
   | HideData
   | FortitudeData
   | EscapeData

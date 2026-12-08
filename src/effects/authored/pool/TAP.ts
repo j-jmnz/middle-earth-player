@@ -114,7 +114,7 @@ export const RECORDS: readonly Effect[] = [
     condition: { kind: "matches", card: "self", pick: { type: "ally", control: "any", intoPlay: true } },
     instructions: [{ verb: "PutIntoPlay" }],
   },
-  // 301007 Weep No More!: Limit 3 in the victory display (an event beyond it goes to its owner's discard pile, and the treachery is added only "to" the event's own addition); after the When Revealed effect of a treachery resolves (the reveal frame hears it before the card is discarded), or the shadow effect of one resolves, the event and the treachery go to the victory display.
+  // 301007 Weep No More!: Limit 3 in the victory display (the event's own addition is the cost, the text before "to": with the display full the cost cannot be paid and the Response is not offered, rr.cost); after the When Revealed effect of a treachery resolves (the reveal frame hears it before the card is discarded), or the shadow effect of one resolves, the event and the treachery go to the victory display.
   { id: "301007:constant:1", cardCode: "301007", lines: ["301007:A:1"], timing: "constant", instructions: [{ verb: "VictoryLimit", copies: 3 }] },
   {
     id: "301007:response:1",
@@ -123,8 +123,9 @@ export const RECORDS: readonly Effect[] = [
     timing: "response",
     trigger: "revealed",
     subject: TREACHERY,
-    cost: { kind: "playEvent" },
-    instructions: [{ verb: "AddSourceToVictory" }, { verb: "AddToVictory", target: "subject", when: { kind: "sourceIn", zone: "victory" } }],
+    notCanceled: true,
+    cost: [{ kind: "playEvent" }, { kind: "addSelfToVictory", fromHand: true }],
+    instructions: [{ verb: "AddToVictory", target: "subject" }],
   },
   {
     id: "301007:response:2",
@@ -134,8 +135,8 @@ export const RECORDS: readonly Effect[] = [
     trigger: "shadowEffectResolved",
     subject: { type: "enemy", control: "any" },
     condition: { kind: "matches", card: "other", pick: TREACHERY },
-    cost: { kind: "playEvent" },
-    instructions: [{ verb: "AddSourceToVictory" }, { verb: "AddToVictory", target: "other", when: { kind: "sourceIn", zone: "victory" } }],
+    cost: [{ kind: "playEvent" }, { kind: "addSelfToVictory", fromHand: true }],
+    instructions: [{ verb: "AddToVictory", target: "other" }],
   },
   // 301008 Fear! Fire! Foes!: the attribute is set to 0 (rr.modifiers: a set modifier overrides the others); the play restriction is checked as the event is played (rr.play-restrictions-and-permissions).
   { id: "301008:constant:1", cardCode: "301008", lines: ["301008:A:1"], timing: "constant", instructions: [{ verb: "PlayOnlyIf", condition: { kind: "count", pick: { type: "hero", control: "you", trait: "Warrior" }, max: 0 } }] },

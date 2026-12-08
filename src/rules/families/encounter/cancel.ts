@@ -42,3 +42,11 @@ function treacheryBarred(state: ScenarioState, event: GameEvent, ctx: ReduceCont
   const id = event.trigger === "whenRevealedPending" ? (event.subject ?? event.cardId) : event.trigger === "shadowPending" ? state.cards[state.pendingAttack?.enemyId ?? ""]?.shadowId : null;
   return id != null && printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "treachery";
 }
+
+// A Response or the effect itself canceled the When Revealed effects of the card the reveal frame under it is staging: the reveal remembers it, so "after a 'when revealed' effect resolves" is not heard for the card (`notCanceled`, 301007:A:2).
+export function noteRevealCanceled(state: ScenarioState, effectFrameIndex: number): ScenarioState {
+  const effect = state.stack[effectFrameIndex];
+  const below = state.stack[effectFrameIndex - 1];
+  if (effect?.frame !== "whenRevealed" || below?.data.kind !== "reveal" || below.cardId !== effect.cardId) return state;
+  return { ...state, stack: state.stack.map((entry, at) => (at === effectFrameIndex - 1 && entry.data.kind === "reveal" ? { ...entry, data: { ...entry.data, effectCanceled: true as const } } : entry)) };
+}
