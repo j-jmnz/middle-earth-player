@@ -8,7 +8,7 @@ import { printedOf, isLocationCard, type PrintedCard } from "../../core/printed.
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, updateCard } from "../../core/state.ts";
 import { addModifier } from "../../core/modified-stat.ts";
-import { attachmentsOn, moveCard } from "../../core/zones.ts";
+import { attachmentsOn, moveCard, unhost } from "../../core/zones.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { holdsClues } from "./clues.ts";
 
@@ -21,13 +21,15 @@ export function clueFlip(state: ScenarioState, id: string, explored: boolean, ca
   const printed = printedOf(cards, card.code);
   const location = isLocationCard(printed);
   if (location ? !explored : printed.type !== "enemy") return null;
-  let next = state;
+  // A guard that flips in place leaves its objective's side: the objective hears it, and the Clue keeps no guard link (the sweep attaches it to a hero).
+  let next = explored ? announceGuardLeaving(state, id, true) : state;
   // The explored location is heard as any other: "After a location is explored" (301017:A:1) counts one that flips too.
   if (location && (state.activeLocation === id || state.secondActiveLocation === id)) next = queueEvent(next, { trigger: "activeExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length });
   if (location && card.zone === "staging") next = queueEvent(next, { trigger: "locationExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length });
   if (card.zone !== "staging") next = moveCard(next, id, { zone: "staging" });
   // A Clue objective is no location: the progress the explored location held goes with its side A (else the sweep that explores a full location would explore it again).
   if (card.progress > 0) steps.push({ kind: "progress", targetId: id, amount: -card.progress, cause: ruleCause(explored ? "rr.explored" : "rr.destroy") });
+  if (card.guard) next = unhost(next, id);
   next = updateCard(next, id, { face: "B", controller: null, exhausted: false, progress: 0, damage: 0 });
   steps.push({ kind: "flipsOver", cardId: id, cause: ruleCause(explored ? "rr.explored" : "rr.destroy") });
   return addModifier(next, id, id, "clueRevealed", 1, "whileSourceInPlay");

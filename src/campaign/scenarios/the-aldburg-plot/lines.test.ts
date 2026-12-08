@@ -104,6 +104,24 @@ describe("301018:A:3 Spreading Inferno flips when the location it guards is expl
   });
 });
 
+describe("301018:A:3 Spreading Inferno guards a Suspicious location", () => {
+  lineSpec("301018:A:3", "the guard is a Suspicious location that flips in place on explore: the Inferno flips and the Clue it became keeps no guard link", (effects) => {
+    const made = table({ stage: "301037", phase: "Travel", staging: ["301018"], attached: [{ code: "301024", to: "301018", guard: true }] }, effects);
+    let run = opened(made, settle({ ...made.state, ...opening("Travel") }, made.ctx, []));
+    run = send(run, { type: "Travel", locationId: idOf(run.state, "301024") }, made.ctx);
+    // Two heroes tie for the highest Defense: the first of the options is taken for the Travel cost.
+    for (let guard = 0; guard < 30 && cardOf(run.state, "301024")?.face !== "B" && cardOf(run.state, "301024")?.zone !== "encounterDiscard"; guard += 1) {
+      const intents = legalIntents(run.state, made.ctx);
+      const tie = intents.find((intent) => intent.type === "Choose");
+      run = send(run, tie && !intents.some((intent) => intent.type === "Pass") ? tie : nextIntent(run.state, intents), made.ctx);
+    }
+    expect(cardOf(run.state, "301024")?.face, "the Armoury flipped to its Clue side").toBe("B");
+    expect(cardOf(run.state, "301018")?.face, "the Inferno flipped").toBe("B");
+    expect(cardOf(run.state, "301024")?.guard, "the Clue guards nothing").toBeFalsy();
+    expect(cardOf(run.state, "301024")?.host ?? null, "the Clue has no host").toBeNull();
+  });
+});
+
 describe("the Clues attach to the hero with the fewest Clues (the B lines)", () => {
   lineSpec("301018:B:1", "with heroes tied for the fewest Clues the first player chooses among them, and the Clue waits in the staging area until then", (effects) => {
     const made = table({ seats: 2, firstPlayer: 1, staging: [LOOSE("301018")], claimed: [clue("301019", "dh1")] }, effects);
@@ -177,15 +195,6 @@ describe("the travel and quest rules of the locations", () => {
     expect(travelCostUnpayable(tired.state, tired.ctx, idOf(tired.state, "301024"))).toBe(true);
   });
 
-  lineSpec("301030:A:1", "the cap binds the progress of questing successfully and not the progress a card effect places", (effects) => {
-    const made = table({ stage: "301036", staging: ["301030"] }, effects);
-    const done = inFrame(made, [{ verb: "ProgressQuest", amount: 5 }]);
-    expect(cardOf(done, "301036")?.progress, "an effect places all 5").toBe(5);
-    const questing = table({ stage: "301036", staging: ["301030"], modified: [{ code: "dh1", from: "301030", stats: [["willpower", 5]] }] }, effects);
-    expect(cardOf(questing.state, "301036")?.progress).toBe(0);
-    expect(questing.state.modifiers.some((modifier) => modifier.stat === "questingProgressCap" && modifier.amount === 3)).toBe(true);
-  });
-
   lineSpec("301030:A:1", "the cap binds a side quest that is the current quest as it binds the main quest: 8 Willpower of questing places 3 on each", (effects) => {
     const quested = (current: boolean): { side: number; main: number } => {
       const made = table({ stage: "301036", phase: "Planning", staging: ["301030", "301014"], modified: [{ code: "dh1", from: "301030", stats: [["willpower", 8]] }] }, effects);
@@ -198,6 +207,19 @@ describe("the travel and quest rules of the locations", () => {
     };
     expect(quested(true), "the side quest is current").toEqual({ side: 3, main: 0 });
     expect(quested(false), "the main quest is current").toEqual({ side: 0, main: 3 });
+  });
+
+  lineSpec("301030:A:1", "a card effect places all its progress on the main quest and on a side quest that is the current quest: the cap binds only questing", (effects) => {
+    const made = table({ stage: "301036", phase: "Planning", staging: ["301030", "301014"], modified: [{ code: "dh1", from: "301030", stats: [["willpower", 8]] }] }, effects);
+    expect(made.state.modifiers.some((modifier) => modifier.stat === "questingProgressCap" && modifier.amount === 3)).toBe(true);
+    const main = inFrame(made, [{ verb: "ProgressQuest", amount: 5 }]);
+    expect(cardOf(main, "301036")?.progress, "an effect places all 5 on the main quest").toBe(5);
+    let run = opened(made, settle({ ...made.state, ...opening("Planning") }, made.ctx, []));
+    const sideId = idOf(run.state, "301014");
+    for (let guard = 0; guard < 20 && !legalIntents(run.state, made.ctx).some((intent) => intent.type === "Choose" && intent.optionId === sideId); guard += 1) run = send(run, nextIntent(run.state, legalIntents(run.state, made.ctx)), made.ctx);
+    run = send(run, { type: "Choose", optionId: sideId }, made.ctx);
+    const side = inFrame(made, [{ verb: "ProgressQuest", amount: 5 }], null, run.state);
+    expect(cardOf(side, "301014")?.progress, "an effect places all 5 on the current side quest").toBe(5);
   });
 
   lineSpec("301029:A:1", "a tie for the highest printed cost is the first player's choice, and the ally lies under the location with no token or attachment", (effects) => {

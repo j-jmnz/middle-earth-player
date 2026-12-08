@@ -140,7 +140,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
   }
   if (input.unchartedDeck && input.unchartedDeck.length > 0) state = dealUnchartedDeck(state, input.unchartedDeck, ctx);
   if (input.doubleSided && input.doubleSided.length > 0) state = dealDoubleSided(state, input.doubleSided, ctx);
-  // A game that deals encounter side quests in its encounter deck reads the side quest rules (families/wilderland/night-quest.ts).
+  // A game that deals encounter side quests in its encounter deck reads the side quest rules (families/wilderland/night-quest.ts); the call after the Setup instructions covers the ones they set aside, and this one serves the reads between the deal and those instructions.
   state = markSideQuests(state, ctx.cards);
   state = markProgressNoted(state, ctx);
   state = markProgressHeld(state, ctx);

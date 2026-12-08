@@ -220,7 +220,7 @@ export function placeQuestProgress(
   // The stage's own replacements: discards, rescues, an event its record hears, Assault (quest/progress-replaced.ts).
   if (remaining > 0 && !onSide) ({ state: next, remaining } = replaceStageProgress(next, remaining, questing));
   // A side quest that is the current quest takes it instead of the main quest card; what it cannot take is discarded (emce.side-quests-in-play, families/wilderland/night-quest.ts).
-  if (remaining > 0 && onSide) ({ state: next, remaining } = placeOnCurrentSideQuest(next, remaining, cards, steps, questing));
+  if (remaining > 0 && onSide) ({ state: next, remaining } = placeOnCurrentSideQuest(next, remaining, cards, steps, questing ? ruleCause("rr.step-3-4") : currentCause(steps, ruleCause("rr.step-3-4"))));
   // The main quest card takes none while barred as the current quest with no side quest chosen (10094:B:3).
   if (remaining > 0 && next.questStage && !next.stageCleared && !mainQuestBarred(next)) {
     const stageId = next.questStage;
