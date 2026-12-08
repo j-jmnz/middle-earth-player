@@ -1,102 +1,19 @@
 // Rules: rr.cancel, rr.response, rr.action, rr.then, rr.limits, rr.search, rr.modifiers, rr.victory, rr.discard-pile-and-victory-display (data/rules/entries.json).
 // The player cards of The Aldburg Plot (301001 to 301011; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), written from their printed lines
-// (data/printed/player-cards.json, read against the publisher's pictures). Gavin's first line (301011:A:1) is in oaths-of-the-rohirrim.test.ts.
-import { beforeAll, describe, expect, it } from "vitest";
+// (data/printed/player-cards.json, read against the publisher's pictures). Gavin's first line (301011:A:1) is in oaths-of-the-rohirrim.test.ts. The table kit is test/scenarios/the-aldburg-plot/player-kit.ts.
+import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../catalog/boundary.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
 import { updateCard } from "../../rules/core/state.ts";
-import type { ScenarioState } from "../../rules/core/state.ts";
-import { fixtureDefinition } from "../../rules/core/test-fixture.ts";
-import { reduce, startScenario } from "../../rules/engine/reduce.ts";
-import { SIDE_CARDS } from "../../rules/families/sidequests/fixture.ts";
+import { reduce } from "../../rules/engine/reduce.ts";
 import { playCost } from "../../rules/player/attach.ts";
-import { payFor, starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
-import { loadPrinted } from "../../../test/harness/catalog.ts";
+import { payFor } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
-import { type Run, type Scene, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { atDefense, canPlay, hosts, playerTable, choices, destroyed, enter, fillers, passAll, play, playerTableFor, sendUnledgered, stat, threatened, triggers } from "../../../test/harness/player-table.ts";
-
-const FATTY = "301001";
-const WIDFAST = "301002";
-const LILY = "301003";
-const LESSON = "301004";
-const THERE = "301005";
-const SHIRRIFF = "301006";
-const WEEP = "301007";
-const FEAR = "301008";
-const HORN = "301009";
-const TOM = "301010";
-const GAVIN = "301011";
-// A stand-in enemy that is non-unique with Threat 2, Attack 2 and Defense 1 (engagement cost 50: it stays in the staging area), a unique one, and an Orc of the same Trait as the Goblin in the victory display.
-const LURKER = "lurker";
-const UNIQUE = "unique";
-const ORC = "orc";
-const GOBLIN = "goblin";
-const HOBBIT = "hobbit";
-const CREATURE = "creature";
-const SAGE = "sage";
-const GRIEF = "grief";
-const SCOUT = "scout";
-const WARRIOR = "warrior";
-const SPIRIT = "spirit";
-const BOOST = "boost";
-const BRUTE = "brute";
-const PLACE = "place";
-const ROAD = "road";
-const DOCK = "dock";
-const PAL = "pal";
-const CARD = "card";
-
-let base: Awaited<ReturnType<typeof starterBase>>;
-
-// A treachery whose shadow effect gives the attacker +3 Attack (a fixture record, line fixture:A:1).
-const boostShadow: Effect = { id: "boost:shadow:1", cardCode: BOOST, lines: ["fixture:A:1"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 3, until: "endOfAttack", target: "attacker" }] };
-
-const plain = playerTableFor(() => base);
-const table = (effects: readonly Effect[], scene: Scene = {}, resources = 6): Table => plain([...effects, boostShadow], scene, resources);
-
-beforeAll(async () => {
-  const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([FATTY, WIDFAST, LILY, LESSON, THERE, SHIRRIFF, WEEP, FEAR, HORN, TOM, GAVIN]))]);
-  cards.set(LURKER, definePrinted({ code: LURKER, name: "Lurker", type: "enemy", threat: 2, engagementCost: 50, attack: 2, defense: 1, health: 9 }));
-  cards.set(UNIQUE, definePrinted({ code: UNIQUE, name: "Unique", type: "enemy", isUnique: true, threat: 2, engagementCost: 50, attack: 2, defense: 1, health: 9 }));
-  cards.set(ORC, definePrinted({ code: ORC, name: "Orc", type: "enemy", threat: 1, engagementCost: 50, attack: 1, defense: 1, health: 9, traits: ["Orc"] }));
-  cards.set(GOBLIN, definePrinted({ code: GOBLIN, name: "Goblin", type: "enemy", threat: 1, engagementCost: 50, attack: 1, defense: 1, health: 9, traits: ["Goblin", "Orc"] }));
-  cards.set(HOBBIT, definePrinted({ code: HOBBIT, name: "Hobbit Ally", type: "ally", sphere: "lore", cost: 1, willpower: 1, attack: 2, defense: 3, health: 2, traits: ["Hobbit"] }));
-  cards.set(CREATURE, definePrinted({ code: CREATURE, name: "Hunting Hound", type: "ally", sphere: "lore", cost: 3, willpower: 1, attack: 1, defense: 1, health: 2, traits: ["Creature"] }));
-  cards.set(SAGE, definePrinted({ code: SAGE, name: "Sage", type: "hero", sphere: "lore", threat: 5, willpower: 1, attack: 1, defense: 1, health: 3, traits: ["Noldor"] }));
-  cards.set(WARRIOR, definePrinted({ code: WARRIOR, name: "Warrior", type: "hero", sphere: "tactics", threat: 6, willpower: 1, attack: 2, defense: 1, health: 3, traits: ["Warrior"] }));
-  cards.set(SPIRIT, definePrinted({ code: SPIRIT, name: "Spirit", type: "hero", sphere: "spirit", threat: 5, willpower: 1, attack: 1, defense: 1, health: 3 }));
-  cards.set(SCOUT, definePrinted({ code: SCOUT, name: "Scout", type: "hero", sphere: "tactics", threat: 6, willpower: 1, attack: 1, defense: 1, health: 3, traits: ["Scout"] }));
-  cards.set(GRIEF, definePrinted({ code: GRIEF, name: "Grief", type: "treachery" }));
-  cards.set(BOOST, definePrinted({ code: BOOST, name: "Boost", type: "treachery" }));
-  cards.set(BRUTE, definePrinted({ code: BRUTE, name: "Brute", type: "enemy", threat: 1, engagementCost: 50, attack: 2, defense: 0, health: 9 }));
-  cards.set(PLACE, definePrinted({ code: PLACE, name: "Place", type: "location", threat: 1, questPoints: 3 }));
-  cards.set(ROAD, definePrinted({ code: ROAD, name: "Road", type: "location", threat: 1, questPoints: 2 }));
-  cards.set(DOCK, definePrinted({ code: DOCK, name: "Dock", type: "location", threat: 1, questPoints: 2 }));
-  base = { ...starter, cards };
-});
-
-const trigger = (run: Run, tab: Table, cardId: string, effectId: string, payments?: { heroId: string; amount: number }[]): Run => send(run, { type: "Trigger", cardId, effectId, ...(payments ? { payments } : {}) }, tab.ctx);
-
-// The quest phase from the commit step: nothing commits, Pass reveals the encounter deck's top card (the staging step) and stops where the engine asks for a Response.
-function revealed(tab: Table, state = tab.state): Run {
-  const open = { ...state, phase: "Quest" as const, boundaryPhase: "Quest" as const, mode: "questCommit" as const, window: { kind: "pass" as const }, activeSeat: 0 };
-  return send(begin(open), { type: "Pass" }, tab.ctx);
-}
-
-// A game of the fixture quest as it starts: the heroes and the deck of one player, the opening hand kept so that the Setup lines of the heroes resolve (src/rules/families/sidequests/setup.ts).
-function started(effects: readonly Effect[], heroes: readonly string[], deck: readonly string[], seed = 4): { state: ScenarioState; ctx: { effects: readonly Effect[]; cards: typeof base.cards } } {
-  const ctx = { effects, cards: new Map([...SIDE_CARDS, ...base.cards]) };
-  let state = startScenario({ seatCount: 1, seed, threatModifier: 0, definition: fixtureDefinition(["stage"]), seats: [{ heroes: [...heroes], deck: [...deck] }], encounterDeck: [], questDeck: ["stage"] }, ctx);
-  for (let guard = 0; guard < 6 && state.window?.kind === "mulligan"; guard += 1) {
-    const kept = reduce(state, { type: "Keep" }, ctx);
-    if (kept.ok) state = kept.state;
-  }
-  return { state, ctx };
-}
+import { type Run, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
+import { atDefense, canPlay, hosts, playerTable, choices, destroyed, enter, fillers, passAll, play, sendUnledgered, stat, threatened, triggers } from "../../../test/harness/player-table.ts";
+import { BOOST, BRUTE, CARD, CREATURE, FATTY, FEAR, GAVIN, GOBLIN, GRIEF, HOBBIT, HORN, LESSON, LILY, LURKER, ORC, PAL, PLACE, ROAD, SAGE, SCOUT, SHIRRIFF, SPIRIT, THERE, TOM, UNIQUE, WARRIOR, WEEP, WIDFAST, base, boostShadow, revealed, started, table, trigger } from "../../../test/scenarios/the-aldburg-plot/player-kit.ts";
 
 describe("Fatty Bolger (301001:A:1, A:2)", () => {
   // "Setup: Reduce your threat by 2.": the heroes' starting threat is 20 with the stand-in's 8 on the table; the record lowers it by 2.
