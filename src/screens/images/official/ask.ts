@@ -1,4 +1,4 @@
-// When the first-launch sheet about the official pictures shows (ask-sheet.tsx). Pure, so ask.test.ts reads it.
+// When the first-launch sheet about the official pictures shows (ask-sheet.tsx). Pure, so official.test.ts reads it.
 
 export type AskInput = {
   /** The stored answer was read. */

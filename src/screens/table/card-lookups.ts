@@ -7,6 +7,7 @@ import { notAppliedCodes } from "../../play/cards/not-applied";
 import { shownName } from "../../play/cards/shown-name";
 import type { SheetNames } from "../../play/choice/sheet-types";
 import type { TableStore } from "../../play/store/store";
+import { officialKey } from "../images/official/available";
 import { scanAssets } from "../images/scan-map";
 import { cachedImage } from "../images/store";
 import type { OpenedTable } from "./view";
@@ -47,8 +48,8 @@ export function useCardLookups(session: OpenedTable, store: TableStore) {
   const sphereOf = useCallback((code: string) => (session.world.cards.get(code) ?? session.world.cards.get(pictureCode(code)))?.sphere ?? null, [session]);
   // A Lost Island lying on its Lost Island side is drawn from its own picture only.
   const lostIsland = useCallback((key: string) => key !== pictureCode(key) && session.world.cards.get(pictureCode(key))?.keywords.uncharted === true, [session]);
-  // A card on its B side with a side B picture to download (a quest stage after setup) is drawn from that picture only, never side A's (picture, above).
-  const ownSide = useCallback((key: string) => lostIsland(key) || (key !== pictureCode(key) && session.facts.get(pictureCode(key))?.backImagesrc != null), [lostIsland, session]);
+  // A card on its B side with a side B picture to download (a quest stage after setup; a side B the build lists, images/official) is drawn from that picture only, never side A's (picture, above).
+  const ownSide = useCallback((key: string) => lostIsland(key) || (key !== pictureCode(key) && (session.facts.get(pictureCode(key))?.backImagesrc != null || officialKey(key))), [lostIsland, session]);
   const pictureOf = useCallback((key: string) => picture(key, ownSide(key)), [ownSide]);
   const names: SheetNames = useMemo(
     () => ({

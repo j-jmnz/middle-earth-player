@@ -15,7 +15,7 @@
 // The app is opened by scripts/desktop/launch.ts. A packed app's version is read from its app.asar (scripts/desktop/asar.ts), and the save-dialog check, which needs the main
 // process, runs on the checkout's shell only.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -95,11 +95,18 @@ function assert(condition: boolean, message: string): asserts condition {
 
 const scansPacked = () => existsSync(path.join(ROOT, "assets", "scans", ".packed.json"));
 // Whether the export this run checks downloads its official pictures: the checkout's list names some, or, on a release leg (`releaseLeg`: --require-bundle, whose checkout has the packed web export and
-// no list), the export holds no picture of the card the picture check opens.
+// no list), the export's own code holds the row of the card the picture check opens (its site name, `01001.<md5>.jpg`) and the export holds no such file. An export with neither the picture nor
+// its row downloads nothing, and the picture check fails it.
+const ROW_NAME = /["'`]01001\.[0-9a-f]{32}\.(?:jpg|png)["'`]/;
+const scripts = (folder: string): string[] =>
+  existsSync(folder) ? readdirSync(folder, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? scripts(path.join(folder, entry.name)) : entry.name.endsWith(".js") ? [path.join(folder, entry.name)] : [])) : [];
 const downloadsPictures = (releaseLeg: boolean): boolean => {
   if (listNamesOfficial()) return true;
-  const scans = path.join(ROOT, "desktop", "build", "web", "assets", "assets", "scans");
-  return releaseLeg && existsSync(path.join(ROOT, "desktop", "build", "web", "index.html")) && !(existsSync(scans) && readdirSync(scans).some((name) => name.startsWith("01001.")));
+  if (!releaseLeg) return false;
+  const web = path.join(ROOT, "desktop", "build", "web");
+  const scans = path.join(web, "assets", "assets", "scans");
+  if (existsSync(scans) && readdirSync(scans).some((name) => name.startsWith("01001."))) return false;
+  return scripts(path.join(web, "_expo")).some((file) => ROW_NAME.test(readFileSync(file, "utf8")));
 };
 const bookletsPacked = () => existsSync(path.join(ROOT, "assets", "booklets", "learn-to-play.pdf"));
 
