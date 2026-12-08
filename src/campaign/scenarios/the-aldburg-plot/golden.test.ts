@@ -42,6 +42,11 @@ describe("The Aldburg Plot golden", () => {
       // Stage 3B: its quest points drop by 5 for each Clue the players hold.
       expect(state.cards[state.questStage ?? ""]?.code, golden.name).toBe("301037");
       expect(cluesHeld(state), golden.name).toBeGreaterThanOrEqual(1);
+      // 301018:A:3: the golden that travels to the location Spreading Inferno guards and explores it ends with the Inferno turned over to its Clue side and attached to a hero (only that Forced effect turns it).
+      if (golden.inferno) {
+        const inferno = Object.values(state.cards).find((card) => card.code === "301018");
+        expect([inferno?.face, inferno?.zone], golden.name).toEqual(["B", "attached"]);
+      }
     },
     lost(state, golden) {
       const seats = state.seats.slice(0, golden.seatCount);

@@ -50,11 +50,31 @@ export const DEFAULT_POLICY: PlotPolicy = { choose: "first" };
 const SUSPICIOUS_LOCATIONS = ["301022", "301023", "301024", "301025"];
 const SUSPICIOUS_ENEMIES = ["301019", "301020", "301021"];
 const WHISPERER = "301019";
+const INFERNO = "301018";
 const codeOf = (state: ScenarioState, id: string): string => state.cards[id]?.code ?? "";
 const rank = (state: ScenarioState, id: string) => (SUSPICIOUS_ENEMIES.includes(codeOf(state, id)) ? 0 : 1);
 
 // A side quest is the current quest when the first player may choose (options "main" and the side quests); a Sudden Ambush is answered with the attack; any other choice takes the first option.
-const wantedOption = (_state: ScenarioState, options: readonly string[]) => (options.includes("attack") ? "attack" : options.includes("main") ? options.find((id) => id !== "main") : undefined);
+// While Spreading Inferno guards a location, The Prisoner in White (301013, "The players cannot travel to locations") is the side quest to defeat first, so the players can travel to the guard.
+const PRISONER = "301013";
+const FIRE_RISES = "301015";
+const infernoGuarded = (state: ScenarioState): boolean => Object.values(state.cards).some((card) => card.guard === true && card.zone === "staging" && card.host != null && codeOf(state, card.host) === INFERNO && state.cards[card.host]?.face !== "B");
+const wantedOption = (state: ScenarioState, options: readonly string[]) => {
+  if (options.includes("attack")) return "attack";
+  if (!options.includes("main")) return undefined;
+  const sideQuests = options.filter((id) => id !== "main");
+  const first = (code: string) => sideQuests.find((id) => codeOf(state, id) === code);
+  return (infernoGuarded(state) ? first(PRISONER) : first(FIRE_RISES)) ?? sideQuests[0];
+};
+// Spreading Inferno's guard: while the Inferno shows side A it guards a location, and exploring that location flips it into a Clue. The players travel there first (the side quest that bars travel, The Prisoner in White, is made the current quest while the Inferno guards; A Fire Rises, whose defeat reveals the Inferno, first).
+const travelToInfernoGuard: Rule = (state, ctx) => {
+  if (state.window?.kind !== "travel") return null;
+  const target = legalTargets(state, { type: "Travel" }, ctx).find((id) => {
+    const host = state.cards[id]?.host;
+    return state.cards[id]?.guard === true && host != null && codeOf(state, host) === INFERNO && state.cards[host]?.face !== "B";
+  });
+  return target ? { type: "Travel", locationId: target } : null;
+};
 const travelToSuspicious: Rule = (state, ctx) => {
   if (state.window?.kind !== "travel") return null;
   const target = legalTargets(state, { type: "Travel" }, ctx).find((id) => SUSPICIOUS_LOCATIONS.includes(codeOf(state, id)));
@@ -82,6 +102,7 @@ const rules = (policy: PlotPolicy): Policy => [
   chooseOption(wantedOption, policy.choose),
   triggerActions(["301036:response:1"]),
   questers,
+  travelToInfernoGuard,
   travelToSuspicious,
   travelFewestQuestPoints(),
   engageUpTo(10, { rank }),
@@ -99,14 +120,14 @@ export function plotIntent(state: ScenarioState, ctx: ReduceContext, memory: Set
 export type PlotGame = PlayedGame;
 
 // The goldens (src/campaign/scenarios/the-aldburg-plot/golden.test.ts). A standalone game has no earlier parts, Upgraded sides or Mode card.
-export type PlotGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: PlotDecks; outcome: "won" | "lost"; policy?: Partial<PlotPolicy>; lossReason?: string };
+export type PlotGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: PlotDecks; outcome: "won" | "lost"; policy?: Partial<PlotPolicy>; lossReason?: string; inferno?: true };
 
-// The games to pin (at most 3000 intents in all, .claude/rules/code-standards.md, Test cost): a true solo win and two wins two-handed (Normal and Easy), which gather Clues, win stage 2B at the end of a round and defeat stage 3B at the end of a round; the allied decks
+// The games to pin (at most 3000 intents in all, .claude/rules/code-standards.md, Test cost): a true solo win, which also explores the location Spreading Inferno guards and flips it, and two wins two-handed (Normal and Easy), which gather Clues, win stage 2B at the end of a round and defeat stage 3B at the end of a round; the allied decks
 // stand in for the allies that defend while the heroes quest and attack. The losses: every player's threat at 50 (heroes too small to quest, solo) and every hero dead (two-handed).
 export const PLOT_GOLDENS: readonly PlotGolden[] = [
-  { name: "solo win: Clues gathered, stage 3B defeated at the end of a round", seatCount: 1, seed: 1, difficulty: "Normal", decks: "allied", outcome: "won" },
+  { name: "solo win: Spreading Inferno flipped, Clues gathered, stage 3B defeated at the end of a round", seatCount: 1, seed: 1, difficulty: "Normal", decks: "allied", outcome: "won", inferno: true },
   { name: "two-handed win: Clues gathered, stage 3B defeated at the end of a round", seatCount: 2, seed: 2, difficulty: "Normal", decks: "allied", outcome: "won" },
-  { name: "two-handed win on Easy", seatCount: 2, seed: 4, difficulty: "Easy", decks: "allied", outcome: "won" },
+  { name: "two-handed win on Easy", seatCount: 2, seed: 2, difficulty: "Easy", decks: "allied", outcome: "won" },
   { name: "solo loss: threat 50", seatCount: 1, seed: 4, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
   { name: "two-handed loss: every hero dead", seatCount: 2, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
 ];
