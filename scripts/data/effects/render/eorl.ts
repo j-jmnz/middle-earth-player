@@ -24,6 +24,13 @@ const HOLDER: Readonly<Record<string, string>> = { any: "of any enemy or objecti
 /** The words for the pick key `lootPile`. */
 export const lootPileText = (value: unknown): string => `in the loot pile ${HOLDER[str(value)] ?? str(value)} (a card there is faceup, in no player's control and not in play; its text is blank)`;
 
+const WATCH: Readonly<Record<string, string>> = {
+  discard: "the next encounter card revealed is discarded without resolving its effects, not even its keywords or When Revealed, as soon as it is revealed",
+  threatZero: "the next such card added to the staging area has Threat 0",
+  damage: "the first such card revealed takes damage from the source",
+  readyHost: "when such a card is revealed while the source is ready and its host exhausted, the source exhausts and its host readies",
+};
+
 export const EORL_TEMPLATES: Templates = {
   ResolveLooter: () => ({ text: "the Looter keyword resolves: a random card from the engaged player's hand and the top cards of their deck go into the enemy's loot pile", read: [] }),
   AddToLootPile: (i, ctx) => ({
@@ -42,6 +49,16 @@ export const EORL_TEMPLATES: Templates = {
   }),
   GrantNextSecrecy: (i) => ({ text: `the next card the acting player plays this phase gains Secrecy ${String(i.amount)}: it costs ${String(i.amount)} less while the player's threat is 20 or less, on top of any printed Secrecy; the gain lapses at the end of the phase`, read: ["amount"] }),
   TravelAsSecond: () => ({ text: "the picked staging-area location is traveled to as a second active location, when exactly 1 location is active: its Travel cost is paid and its Travel effect resolves, and the first active location stays", read: [] }),
+  // VictoryLimit (sidequests family) and WatchReveals (encounter family) are read here with the player cards that use them (301007:A:1, 301011:A:2); the engine is src/rules/families/sidequests/victory.ts and encounter/reveal.ts.
+  VictoryLimit: (i) => ({ text: `the victory display holds at most ${String(i.copies)} cards with this card's printed title: a copy that would be added when that many are there is not added, and a cost that adds this card to the display cannot be paid then`, read: ["copies"] }),
+  WatchReveals: (i) => ({
+    text: `${WATCH[str(i.effect)] ?? str(i.effect)}${typeof i.amount === "number" ? ` (${String(i.amount)})` : ""}${i.type == null ? "" : i.not === true ? `, for a card that is not a ${str(i.type)}` : `, for a ${str(i.type)} card`}: only the next card revealed is watched, whichever card it is (the watch ends with that reveal), and the watch lapses at the end of the ${i.until === "endOfRound" ? "round" : i.until === "endOfPhase" ? "phase" : str(i.until)} when none is revealed`,
+    read: ["effect", "type", "not", "amount", "until"],
+  }),
+  EngageDiscardedAndAttack: (i) => ({
+    text: `${i.enemy == null ? "the topmost enemy in the encounter discard pile (the one discarded last; nothing happens with no enemy there)" : `the enemy ${str(i.enemy)} (the one that engaged already, when this effect resumes after the attack in progress)`} engages the acting player and makes an immediate attack against them${i.defender === "highestWillpower" ? ", and the defending player must declare as defender a ready character they control with the highest Willpower among those that can, if able (a character with less Willpower is not a legal defender while one can defend)" : ""}`,
+    read: ["defender", "enemy"],
+  }),
   CheckSubjectEngagement: () => ({ text: "the enemy the event is about, if it is in the staging area, makes engagement checks: each player in turn from the first, the first whose threat reaches its engagement cost engages it (a table that bars engagement checks bars this one); the record's condition is read when the enemy is added, at the event, not when this step resolves", read: [] }),
 };
 
@@ -52,6 +69,9 @@ export const EORL_SAMPLES: Samples = {
   PlayFromLoot: [{ verb: "PlayFromLoot" }],
   DamageOrExhaustEach: [{ verb: "DamageOrExhaustEach", amount: 1 }],
   CheckSubjectEngagement: [{ verb: "CheckSubjectEngagement" }],
+  VictoryLimit: [{ verb: "VictoryLimit", copies: 3 }],
+  WatchReveals: [{ verb: "WatchReveals", effect: "discard", type: "location", not: true, until: "endOfPhase" }, { verb: "WatchReveals", effect: "damage", amount: 2, until: "endOfRound" }],
+  EngageDiscardedAndAttack: [{ verb: "EngageDiscardedAndAttack", defender: "highestWillpower" }, { verb: "EngageDiscardedAndAttack", enemy: "id" }],
   TakeAllyFromCollection: [{ verb: "TakeAllyFromCollection", trait: "Creature" }, { verb: "TakeAllyFromCollection", trait: "Creature", reduceCost: 2 }],
   GrantNextSecrecy: [{ verb: "GrantNextSecrecy", amount: 1 }],
   TravelAsSecond: [{ verb: "TravelAsSecond" }],
