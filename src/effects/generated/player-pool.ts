@@ -138,7 +138,7 @@ export const POOL_GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"304108:constant:1","cardCode":"304108","lines":["304108:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"defense","amount":1,"until":"whileSourceInPlay","target":"host"}]},
   {"id":"304109:constant:1","cardCode":"304109","lines":["304109:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero","trait":"Warrior"}}]},
   {"id":"304109:action:1","cardCode":"304109","lines":["304109:A:2"],"timing":"action","cost":{"kind":"exhaustSelf"},"instructions":[{"verb":"Ready","target":"host"}],"condition":{"kind":"phase","is":"Encounter"}},
-  {"id":"305148:constant:1","cardCode":"305148","lines":["305148:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
+  {"id":"305148:constant:1","cardCode":"305148","lines":["305148:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
   {"id":"305149:constant:1","cardCode":"305149","lines":["305149:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
   {"id":"306187:constant:1","cardCode":"306187","lines":["306187:A:2"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero"}}]},
   {"id":"306191:action:1","cardCode":"306191","lines":["306191:A:4"],"timing":"action","cost":{"kind":"exhaustSelf"},"instructions":[{"verb":"Ready","target":"host"}]},

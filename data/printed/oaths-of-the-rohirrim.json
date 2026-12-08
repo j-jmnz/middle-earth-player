@@ -3772,6 +3772,1058 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null
+    },
+    {
+      "code": "305155",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sPZtNI4UKv_uqutU9eAe4HeFeFWLA6tB&export=download&confirm=t",
+        "sha256": "2ec2b3bd5325792cd31364c6ba6f6222338d224dbad1afb77a94d3b5da7a4429"
+      },
+      "lines": [
+        "Cannot have attachments.",
+        "Forced: When Raven Clan Warchief attacks, place 1 damage token on Massing at the Isen.",
+        "Forced: When Raven Clan Warchief is defeated, shuffle him and the encounter discard pile into the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305156",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sL5jN-lVn6d65KAl5udJ-BX59gYSWiG_&export=download&confirm=t",
+        "sha256": "1051ed2f284c543f1528e5a98463db408c221b26dbe6a24db703926f95e466a0"
+      },
+      "lines": [
+        "Immune to player card effects. The players cannot travel to The Far Bank.",
+        "Enemies in play get +5 engagement cost.",
+        "Forced: After a player optionally engages an enemy, that enemy makes an immediate attack against them."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305157",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sDvefuuShsHbE5Cpwr5JwAAiN59zarku&export=download&confirm=t",
+        "sha256": "e4ed873c8bf907005f48b7e02b4b59d06786980a38db98b088184a0022b58169"
+      },
+      "lines": [
+        "When Revealed: The highest cost ally each player controls makes an immediate attack against the player that controls it. Until the end of these attacks, each of these cards loses the ally card type and gains the enemy card type. Then, remove those allies from the game. Add Bitter Betrayal to the victory display. This effect cannot be canceled."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305158",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1s9_TAYVClsA6TN9VxLLl4IQ8_jpIyTlX&export=download&confirm=t",
+        "sha256": "b2c75f28f2b05284970b277bfbbf6b2211c367b297dfbe5ab92b41f7ffa6b2c8"
+      },
+      "lines": [
+        "When Revealed: Each player must choose: either raise your threat by 6, or discard a hero you control from play. Add Coup to the victory display. This effect cannot be canceled."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305159",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1s6iZCf5VypeFPlzeI8zq6HXsyldAZq7l&export=download&confirm=t",
+        "sha256": "f36842bffee65b595195f7cda909d85bb9588bf5bb292ddfb1adbc981d04ddd7"
+      },
+      "lines": [
+        "When Revealed: Each player chooses half the non-objective allies they control (rounded up) and shuffles them into their owner's deck. Add Scattered to the Winds to the victory display. This effect cannot be canceled."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305160",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1s66AtadC7DhGAtAuUwaFRk939jwbMiRs&export=download&confirm=t",
+        "sha256": "6db55fc7e60474c382502d3d2b19048e1abbf3763f95b895b004b47f8276343c"
+      },
+      "lines": [
+        "X is the number of damage tokens on Orc-host Remnant. Cannot have attachments. Only the engaged player may declare attackers or defenders against Orc-host Remnant.",
+        "Forced: After Orc-host Remnant takes any amount of damage, return it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305161",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t5RcEAW8NBU4l1yhPArb35pjl-_Hs7MF&export=download&confirm=t",
+        "sha256": "66b86cb68b27efec38983cc208958b4ffc90f3e1c06367a1417aa5225350414e"
+      },
+      "lines": [
+        "Forced: At the beginning of the encounter phase, Curuwyn the Whisperer engages the player with the highest threat.",
+        "Forced: After Curuwyn the Whisperer attacks, the defending player must either place 1 damage token on Massing at the Isen, or raise their threat by 4."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305162",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t47TyF6WpGcDR0bhMLrlBV2U6_6fcZWq&export=download&confirm=t",
+        "sha256": "ce1f8a629b471bb81ba7f166fc3b9ddde1552896c031fd8389d1e96df9a782ee"
+      },
+      "lines": [
+        "Forced: At the beginning of the encounter phase, Felberen Scion of Freca engages the player with the most cards in hand.",
+        "Forced: After Felberen Scion of Freca attacks, the defending player must either place 1 damage token on Massing at the Isen, or discard their hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305163",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t42Vx0jl7Ev1G_fS6TfaQcM-AvbVxDe8&export=download&confirm=t",
+        "sha256": "e35016a0fe230b7246e847853984dde0595d9da2b42a34d328185f7f9506c3d6"
+      },
+      "lines": [
+        "Forced: At the beginning of the encounter phase, Smeóhbrand Rogue of Orthanc engages the player who controls the fewest characters.",
+        "Forced: After Smeóhbrand Rogue of Orthanc attacks for the first time each round, he makes an additional attack. The engaged player may place 1 damage token on Massing at the Isen to cancel this effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305164",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t05r_e5qG-1AIYnAmyFE1dpM6rpN_A_B&export=download&confirm=t",
+        "sha256": "4c04097785c478b4bae1c54928c70c90187128fbbf64b04957681d55f702b1d0"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Írensaga gets +2 Per Player quest points. While Írensaga is the active location, players cannot play allies.",
+        "Forced: At the end of the round, if Írensaga is in the staging area, place 1 damage token on Massing at the Isen."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305165",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sulxNDeG4Kfg4Ibw5ROyJ6YZoy7G24Lp&export=download&confirm=t",
+        "sha256": "4e4229a2f00618a45f5087cfa62cdeb1184ba0020e3a11a5bef7d8ce8a2bda65"
+      },
+      "lines": [
+        "When Revealed: The first player randomly selects a set-aside Assassin enemy and adds it to the staging area. Each other player reveals an encounter card.",
+        "Assassin enemies are immune to player card effects. While Assassin at Edoras has any remaining quest points, Assassin enemies cannot take damage.",
+        "This stage cannot be defeated while an Assassin enemy is in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305165",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sqFRHn2D3Ew1l-CFRwVrStHUVk_xFpg8&export=download&confirm=t",
+        "sha256": "d070e2da9685c73feb9fefd2173bcc41866b497c1fb7367fc79c0289e949506a"
+      },
+      "lines": [
+        "Sentinel.",
+        "Immune to player card effects.",
+        "The first player gains control of Host of Rohan.",
+        "Action: The players as a group may spend 2 resources to ready Host of Rohan. (Limit once per phase.)",
+        "If Host of Rohan leaves play, remove it from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305166",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1spZA7JZa7HsBHc-aOYvdkNbQx0DiFPaU&export=download&confirm=t",
+        "sha256": "505cc2a17a7223d65b7cc48f272136bd94a5365bf7d46f2ded8c075823e2835e"
+      },
+      "lines": [
+        "When Revealed: The first player adds Orc-host Remnant to the staging area and deals 4 damage to it. Each other player reveals an encounter card.",
+        "Forced: At the end of the round, deal 1 damage to Orc-host Remnant.",
+        "This stage cannot be defeated unless Orc-host Remnant is in the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305166",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1smXKRJ4a994_Mt2YmlfromKz8MbUr5Q3&export=download&confirm=t",
+        "sha256": "1aac9a4aed9003bfebe8d07310d9357080dab1af92967066c368a09b73ad8345"
+      },
+      "lines": [
+        "When Revealed: The first player chooses a player to take control of Folcwine. That player attaches Folcwine to a hero they control.",
+        "Action: Exhaust Folcwine to either ready attached hero, or give attached hero +1 Willpower, +1 Attack, and +1 Defense until the end of the phase.",
+        "If Folcwine leaves play, remove it from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305167",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sfI70kK_-qt1L6I41AT-ydq2KBmnuQEj&export=download&confirm=t",
+        "sha256": "32563f49576b85af06a175f02d5ae48c9ef9f8865db4354641d2f4016e48d753"
+      },
+      "lines": [
+        "When Revealed: The first player adds Írensaga to the staging area. Each other player reveals an encounter card.",
+        "Enemies get +1 Threat and do not make engagement checks.",
+        "This stage cannot be defeated unless Írensaga is in the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305167",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1scBYUCISA9YqSqFH9XvV8JwijOLKmh9G&export=download&confirm=t",
+        "sha256": "3297cb23e00c82d35cf90c1848da2538c0414e500d965912afb934f22d30f493"
+      },
+      "lines": [
+        "The first ally played by each player each round does not require a resource match."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305168",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tbDKhYnN9dvhMDSX_uK1bgrWS0aZZX9v&export=download&confirm=t",
+        "sha256": "03aa13f779067bf2e142028cf164a922c4a7294123499521fb71ae2de6899777"
+      },
+      "lines": [
+        "Forced: At the end of the round, place 1 damage token here.",
+        "If there are 5 or more damage tokens here, remove 5 of them and reveal the top card of the Massing deck. If you cannot, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305169",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tZuRbLkmH-gldYF70GtNpnxOmxj0OXt8&export=download&confirm=t",
+        "sha256": "8c77d50170dd22e0979bf7ef23419d4a3f743766fa72becb7e19e5ea7979cad0"
+      },
+      "lines": [
+        "Deeping-stream gets +3 Per Player quest points.",
+        "Forced: At the end of the round, place 1 damage token on Massing at the Isen."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305170",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tPenMvCGA77fuJmTBu7ypOMyKqx68oIh&export=download&confirm=t",
+        "sha256": "5bd2aa945f576d15323f85348c4afadd3571158eb7052fccfd6bf706d916953c"
+      },
+      "lines": [
+        "Each card played by the engaged player gains doomed 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305171",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tP9-5JN_CdW2JuTVkyMEKdh_Czy3nO7T&export=download&confirm=t",
+        "sha256": "2c17f77b503430f9a7bd77813fb7e066f0cc65c16d59b7efdb009b1cf0cf6328"
+      },
+      "lines": [
+        "Forced: At the end of the round, place 1 damage token on Massing at the Isen.",
+        "Shadow: Either place 1 damage token on Massing at the Isen, or return attacking enemy to the staging area after this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305172",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tLumj5JU1he6OJ4al7sNym6yYROMLzTc&export=download&confirm=t",
+        "sha256": "9f7f4c7b4bfbc64e8ceff04aaacbc051824f7f19748146308cded2297709c725"
+      },
+      "lines": [
+        "Indestructible.",
+        "Forced: After Sniveling Courtier makes an undefended attack against you, either place 1 damage token on Massing at the Isen, or raise your threat by 3.",
+        "Refresh Action: The engaged player may spend 2 resources to discard Sniveling Courtier."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305173",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t9xxguLdlz6wv917WojWukasR6Vh5i7Y&export=download&confirm=t",
+        "sha256": "47aa0c4c910f78a4ef879fb5f12783dc9776d1309855ea0eb288328ae7621b08"
+      },
+      "lines": [
+        "Spiteful Hunter gets +1 Attack for each exhausted hero controlled by the defending player.",
+        "Shadow: Either place 1 damage token on Massing at the Isen, or attacking enemy gets +3 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305174",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t7YTdD1JbdHpBW37kpqJdyos4WJAiPWq&export=download&confirm=t",
+        "sha256": "51012ae4a1b7eda66c164c43867121149f010efae3531879ba11ac41403d24ef"
+      },
+      "lines": [
+        "While any player has 3 or more cards in hand, Raven Clan Sharpshooter gains archery 3.",
+        "While any player has 5 or more cards in hand, Raven Clan Sharpshooter cannot be optionally engaged.",
+        "Shadow: Attacking enemy gets +2 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305175",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t6kPDSBs3z_FQK3WEROeVg6SdJNEoyEN&export=download&confirm=t",
+        "sha256": "ee67d29a52ef0e04b1c29fdb2f1f4085f20826ad4fcce90d06cd07db7d05829a"
+      },
+      "lines": [
+        "The players cannot travel to Orator's Hall. Progress cannot be placed here by player card effects.",
+        "Planning Action: Exhaust a hero you control to place progress on Orator's Hall equal to that hero's printed Willpower. If Orator's Hall is explored by this effect, remove 1 damage token from Massing at the Isen. Any player may trigger this effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305176",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t6Wp6spHmVjV6R1KOl7MtG0iQ4ISRVLz&export=download&confirm=t",
+        "sha256": "c3b9c478d31dc098fc639807a30a434160910f08777d69e61d604fb082abce0e"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Travel: Each player searches the encounter deck and discard pile for a Traitor enemy and puts it into play engaged with them.",
+        "Response: When Traitor's Redoubt leaves play as an explored location, remove 1 damage token from Massing at the Isen."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305177",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t5g169bnmM8FQsBDlAQvOHRt1Cgo_d5X&export=download&confirm=t",
+        "sha256": "6b6e4e25b604541dac7c79fa1c5af3f948b9d43a99212b84d2d3c188d5e31265"
+      },
+      "lines": [
+        "Vast.",
+        "While Plains of Strife is in the staging area, Rohan enemies get +1 Threat.",
+        "While Plains of Strife is the active location, Rohan enemies get +1 Attack.",
+        "Shadow: If attacking enemy has the Rohan trait, it makes an additional attack against you after this one."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305178",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1uIt3BnQ7RuD9sXGOFb_WwX44fgixJzAL&export=download&confirm=t",
+        "sha256": "77b86cc2b0e028859a0bf6047bd7e769f0c9511d5bec24ad8ac5cddff0ceb7c6"
+      },
+      "lines": [
+        "Surge.",
+        "While attached to an enemy, counts as a Condition attachment with the text: \"Forced: When attached enemy attacks, it gets +5 Attack for that attack. Then, discard Cutthroat's Strike.\"",
+        "When Revealed: Attach to the enemy in play with the lowest engagement cost without a copy of Cutthroat's Strike attached."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305179",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1u9k-IyHBi5RyuGMQgioCEHZL1hMqRYgk&export=download&confirm=t",
+        "sha256": "063fbfd7a25998ccae0ace978881aeede87710a75d412bd89ca4f9fbecfd1884"
+      },
+      "lines": [
+        "Setup: Shuffle the 5 cards with the Massing trait together into a Massing deck. Search the encounter deck for Írensaga, Orc-host Remnant, each Assassin enemy, and each Mustering side quest and set them aside, out of play. The first player adds Massing at the Isen to the staging area and makes Deeping-stream the active location. Each player searches the encounter deck for a different Traitor enemy and adds it to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305179",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tvajbo8nz0l23v9smc4smQnly8WjUgeI&export=download&confirm=t",
+        "sha256": "c119af85043b07bee843ee3f34e1d8060fa8229f951bbd7a687ddd9592513963"
+      },
+      "lines": [
+        "When Revealed: Each player must choose: either place 1 damage token on Massing at the Isen, or reveal an encounter card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305180",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tv2Q04bb5NxxWlSjiom0InxdK0naD-sA&export=download&confirm=t",
+        "sha256": "cfca7dd5b575a4cbe210445e372f1f123a9ddae1c9534f2c2e86b159de42f874"
+      },
+      "lines": [
+        "When Revealed: The first player chooses a set-aside Mustering side quest and reveals it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305180",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tr926Ch38VH1GMCfssaOvBTReh7Ynp_p&export=download&confirm=t",
+        "sha256": "319ad3f09429c3576af2b33c39bd225a13baf35fbe90e90a97c6c7d4e4684665"
+      },
+      "lines": [
+        "Seeking Support cannot be chosen as the current quest during the quest phase.",
+        "Forced: When a Mustering side quest is defeated, flip it over and reveal it. Then, the first player chooses another set-aside Mustering side quest and reveals it. If the first player is unable to do so, advance to stage 3A."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305181",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tkrgZ5n1JzGE_oLY1nVxwdLQqMHUKjAw&export=download&confirm=t",
+        "sha256": "0f1540594d63baa560b2f7acdd214e27d850b198a06f92314d8c1450f66ae8f2"
+      },
+      "lines": [
+        "When Revealed: Place 1 Per Player damage tokens on Massing at the Isen. Add the remaining set-aside Assassin enemies to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305181",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tkeFuixaE8YAUWTg9bfJH-K0PSOm7pIy&export=download&confirm=t",
+        "sha256": "be2b87b4047f360c89a88a333ad63b451264b781bf61b24d2767b7788f5e770f"
+      },
+      "lines": [
+        "Assassin enemies are immune to player card effects.",
+        "This stage cannot be defeated while an Assassin enemy is in play. When this stage is defeated, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306192",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Q6fTD4G7rtLW0rXls3S-_jQJaa8snkNo&export=download&confirm=t",
+        "sha256": "180fd47897cd658ef1f8aa00d072a40a8e74116b59ea46b0a5c0dab61f1c6e2b"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Ealdwulf gets +2 hit points for each resource token on him.",
+        "Forced: When a resource token would be removed from Hasty Pursuit, move it to Ealdwulf instead."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306193",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Q6CfKNIeQPJk2uYaRWE-h5K_V4Gf_k0I&export=download&confirm=t",
+        "sha256": "9944760209e6e3570a612b218374b1da13e4fbf52e69493502978f7419f889a1"
+      },
+      "lines": [
+        "Forced: At the end of the planning phase, the first player places 3 resource tokens on Narrow Crossing.",
+        "Forced: After resolving the above Forced effect, if the total printed cost of all cards you control is greater than the number of resource tokens here, raise your threat by the difference. (Each player must resolve this effect.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306193",
+      "side": "B",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Qj30Q67OX9s5Qw6bT8JsFpgV6TEXOw90&export=download&confirm=t",
+        "sha256": "636577eb65feea1206c6628095cb68605562d4c8699d067cbba9120023aa507e"
+      },
+      "lines": [
+        "Forced: At the end of the planning phase, the first player removes 1 resource token from Hasty Pursuit.",
+        "Forced: After resolving the above Forced effect, if the total printed cost of all cards you control is greater than the number of resource tokens here, raise your threat by the difference. (Each player must resolve this effect.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306194",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QdazeJI1jeX-dT7fHHWLVo6FPdoTZcm0&export=download&confirm=t",
+        "sha256": "a138f27eac21549b438895858f3fa1d1718dba2a69254d2ae953651d893a3afb"
+      },
+      "lines": [
+        "X is 1 Per Player. Immune to player card effects. Each player's threat cannot be reduced by more than 1 each round.",
+        "Forced: When any number of resource tokens would be placed on the Fords objective, reduce that number by 1 unless each player deals 1 damage to an undamaged character they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306195",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QctOAv9UcOT3mWE9hNqjbqZnQzBjGBZB&export=download&confirm=t",
+        "sha256": "2fcd2fb830751177291fc8162fe6249bc9e33c03c74ff0ba09385ff4915ba62a"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Narrow Crossing cannot have more than 10 resource tokens on it.",
+        "Forced: At the end of the round, raise each player's threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306196",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QcMTeCJH20Qxd5kRLAe5SaYMEQSIJO0q&export=download&confirm=t",
+        "sha256": "615c5ce1d3e363ba0bcf769fb05185d92a74bf21fb51acd7d67c5df2bb07efad"
+      },
+      "lines": [
+        "While a hero is defending against Rohan Renegade, that hero does not count its Defense.",
+        "Shadow: After this attack, attacking enemy engages the next player, then makes an immediate attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306197",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QbzVAQmELTOmrra1OmEkTXcVL15s0ONa&export=download&confirm=t",
+        "sha256": "d2ac342b8c0258db0492a79e2b4dc99b6bce6fbcf88fe7564f3168d969e3d1df"
+      },
+      "lines": [
+        "Forced: After Dunland Axe-hand engages you, either remove 1 resource token from the Fords objective, or deal 2 damage among characters you control.",
+        "Shadow: Attacking enemy gets +3 Attack. You may discard X cards from your hand to reduce this amount by X."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306198",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QXD2ncdBCkgRZ3fVyzJR0mjeEShy8iLW&export=download&confirm=t",
+        "sha256": "bedf69c959c9e183fade4797932892fe91069730281a9e9c182aa95d38ecdcb3"
+      },
+      "lines": [
+        "Forced: After Fleet-footed Dunlending engages you, discard an attachment you control.",
+        "Shadow: Discard the highest cost attachment attached to the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306199",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QWiSyVQWZpViPa2KSbamAbk9DMlyiebu&export=download&confirm=t",
+        "sha256": "02d1a9bd87af0f7bd52ca9d05182d8c57386ea95cc0ab7e8b69fa6552cd733b5"
+      },
+      "lines": [
+        "Doomed 1.",
+        "Forced: After Spurned Hillman engages you, raise your threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306200",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QVO4Cie0WFoBtQ41tLA0ixOexTUD1fio&export=download&confirm=t",
+        "sha256": "95cc2d72b017ca75c11d2f7450eb8fa6b897c7d075717381c635560efdf9997d"
+      },
+      "lines": [
+        "Doomed 1.",
+        "Forced: After Contested Battleground becomes the active location, either remove 1 resource token from the Fords objective, or the current quest gains battle until Contested Battleground leaves play.",
+        "Shadow: After this attack, raise your threat by X, where X is the amount of damage dealt by this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306201",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QVHHbvwz6sLNaa8BlitAp_nIrfjqHo6O&export=download&confirm=t",
+        "sha256": "d1951bcd6218efa8c39ad188c46ef0985c19b60f72cd1f677c800849ee5d0ef4"
+      },
+      "lines": [
+        "Dunland enemies get +1 Defense. This ability does not stack with other copies of Defensive Outcrop.",
+        "While Defensive Outcrop is the active location, Dunland enemies get +1 Attack.",
+        "Shadow: Until the end of the phase, when a character is declared as an attacker against this enemy, deal 1 damage to that character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306202",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QV-oo7qf4reDpL1_Kh4pOFUEIegc_FJs&export=download&confirm=t",
+        "sha256": "413202e56a52bfa29767523c31ccf8f5814319dc91d08ae4a25d352a3ec5ab91"
+      },
+      "lines": [
+        "Travel: Each player deals 1 damage to a character they control.",
+        "Response: After North-South Road leaves play as an explored location, place 1 resource token on the Fords objective."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306203",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RTmWjYFLTumo2_H5HJJmtVdlCHP5PSvW&export=download&confirm=t",
+        "sha256": "9c9e2d0a079147ef7a0828a142fc43c2621d998054fbec13aa50631a29329042"
+      },
+      "lines": [
+        "When Revealed: The first player must choose 3 different things they control to discard: 1 resource, 1 ally, 1 character attachment, 1 enemy attachment, 1 location attachment, 1 player side quest in the staging area, or 1 random card from their hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306204",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RTUDaod6lGn0zyRwWxZn_rSJysNNxFCb&export=download&confirm=t",
+        "sha256": "be93f5135c8b45a9acf869da35816427db3a7aeaad5fb575f2d4d60e15a7a8a0"
+      },
+      "lines": [
+        "When Revealed: Each player may discard any number of characters they control. Then, each player raises their threat by 1 for each damaged character they control. Each player that did not raise their threat this way must deal 1 damage to 3 different characters they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306205",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RSyH9Dlt1KQxILZTvtSvkGDOTcnnzlj1&export=download&confirm=t",
+        "sha256": "b03f897db0b2864c8f508b724c9409774c1f7d5d94d1d93d46872a1c726bd591"
+      },
+      "lines": [
+        "When Revealed: The first player deals 1 damage to each hero they control with at least 1 resource in its pool, then raises their threat by 1 for each Noble hero damaged this way.",
+        "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if the defending character is Noble)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306206",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RAtFAc9Peo_-IFZgoHF1MndzZRTWOTeV&export=download&confirm=t",
+        "sha256": "7ffdeaa8b89317c31beb979f18fc27a2b79e714607cc8a34fd3e12d7325ec507"
+      },
+      "lines": [
+        "Forced: After engaging a Dunland enemy causes its Forced effect to trigger, resolve that Forced effect a second time. (Limit once per enemy per phase.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306207",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1R2zAnzl2rJSnHYT6OLbhdueW4vbOAfId&export=download&confirm=t",
+        "sha256": "911786002e0502c54ad0aeebab84f80f0d9e234448946aeafd355c6704f146f6"
+      },
+      "lines": [
+        "Setup: Set Ealdwulf aside, out of play. Add the Fords objective to the staging area, Narrow Crossing side faceup. The first player adds Grimrede and West Bank to the staging area. Each other player searches the encounter deck for a different enemy and adds it to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306207",
+      "side": "B",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1R2o4sAbs8zfZAoSDHI7Hcvwilogve6j_&export=download&confirm=t",
+        "sha256": "cea35dffc9713ec76bfb9caeb83ea2fc0e126ff8e396c89dc91233ee48e1b8df"
+      },
+      "lines": [
+        "Grimrede cannot be optionally engaged or take damage.",
+        "This stage cannot be defeated while West Bank is in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306208",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QzbXSPwh4AfD8VGFxtXYIXdJyhAQggKU&export=download&confirm=t",
+        "sha256": "a8690ef311da0bf2a6fbc54ae4f51f4d8f277cfa4f66c731c7768beb25829672"
+      },
+      "lines": [
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck and discard cards until X enemies are discarded. X is 1 less than the number of players. Add each enemy discarded this way to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306208",
+      "side": "B",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QyobrKat-cIrxpVrPwD6jaD4kwfdZvaO&export=download&confirm=t",
+        "sha256": "a3401aa0f3aca423cc53c28a76579898061128c7f24e8f9bcedce41826c63ea5"
+      },
+      "lines": [
+        "Grimrede engages the first player. Enemies get -10 engagement cost and cannot be optionally engaged.",
+        "Narrow Crossing cannot have more than 15 resource tokens on it.",
+        "Grimrede cannot be defeated while this stage has any quest points remaining. This stage cannot be defeated unless Grimrede is in the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306209",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QwIs9fZgjF30CUCTA2mFhf0aVhjyH2Em&export=download&confirm=t",
+        "sha256": "c27000f0c83daf4f9908b6a584eb2b6e96e10fb60d713a2a69c209871b2466b2"
+      },
+      "lines": [
+        "When Revealed: End the current phase. The first player adds Ealdwulf to the staging area. Each other player searches the encounter deck and discard pile for a copy of Rohan Renegade and engages it, if able. Shuffle the encounter deck. Flip Narrow Crossing over, keeping any resource tokens on it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306209",
+      "side": "B",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QvyjYTlPckpFxmA79lNpQEOk5BHptlDf&export=download&confirm=t",
+        "sha256": "074c2c884133dde70d65456d343dc6e8593b3174dd291025c9673641a193a057"
+      },
+      "lines": [
+        "Ealdwulf cannot be optionally engaged while this stage has any quest points remaining.",
+        "Forced: After a player reduces their threat by any amount, that player must distribute an equal amount of damage among characters they control.",
+        "This stage cannot be defeated while Ealdwulf is in play. When Ealdwulf is defeated, the players have thwarted the traitor's plot and win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
     }
   ]
 }

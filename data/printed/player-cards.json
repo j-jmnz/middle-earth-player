@@ -7213,6 +7213,428 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null
+    },
+    {
+      "code": "305144",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1s1e-tqdZ35htQJYkiV0qZiLbOpb3NGVE&export=download&confirm=t",
+        "sha256": "98177286d882920c02d0925e70c740e1adfa4e1c0e1696618ff6e671b0c92d38"
+      },
+      "lines": [
+        "Sentinel.",
+        "Response: After you play an attachment on a location, add 1 resource to the pool of a hero you control. (Limit once per round.)",
+        "Quest Action: Choose a player to take control of the first player token. Each player can only be chosen once per game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305145",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1s-ZC2L5YhtCKdVcSTyWSP0BaGRoSrgcJ&export=download&confirm=t",
+        "sha256": "7c82edc2482f99f821b81b0ebbeabe029e9745a3a23cdf0d45b124cbb110d886"
+      },
+      "lines": [
+        "Reduce the total Threat in the staging area by 1 for each damaged Beorning character you control (limit -5 Threat).",
+        "Response: After you engage an enemy, spend 1 resource from Osbera's pool to flip her."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305145",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1s-XJri-5RVqC8PNz-Tg8NCkdcj_Ty-Fp&export=download&confirm=t",
+        "sha256": "5443fd604bf1356901b623d2fa1019dc609f1a6e77d182f29cdb3b54d5845e43"
+      },
+      "lines": [
+        "Cannot have restricted attachments. If you are not engaged with an enemy, flip Osbera.",
+        "Response: Deal 1 damage to a Beorning character you control to cancel 2 points of damage just dealt to a character you control. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305146",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1rqC4T3es4y03nz9xxA3-jfcs-Z9jGwnR&export=download&confirm=t",
+        "sha256": "ae7de1f76da9ee609abc96fd2088d4da77dd22def86e572e282ba6964253152b"
+      },
+      "lines": [
+        "Attach to a location. Limit 1 per location.",
+        "Response: After attached location is explored, each character controlled by the first player gets +1 Attack and +1 Defense until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305147",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1roc2yIdCpkUeSdpCy8Ujes4WUUDFaAvV&export=download&confirm=t",
+        "sha256": "48bcf2f9707126450b9abbf333a9204c8c75346fc14c8c7c0b4eae082c2cdb79"
+      },
+      "lines": [
+        "Attach to a location.",
+        "Action: Exhaust a Scout character to place 1 progress on attached location. If that location is not explored by this effect, you may attach Lie of the Land to another location."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305148",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1rlGYC0v-pxChU7YkJFYoChGq-ns972s8&export=download&confirm=t",
+        "sha256": "2c5bfc5d0c474d8220fde18c92c6c3c9c765b0e641d6a3ec88621c5299dff982"
+      },
+      "lines": [
+        "Devoted.",
+        "Cannot have attachments.",
+        "Response: After a location with an attachment is explored, ready Hunting Dogs."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305149",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1rjuL40ZlgJ5zJW3em3wmak7yXNV56K7l&export=download&confirm=t",
+        "sha256": "c315b2ab37f318ad42f922d2658ada221ab480d8b550a4501da011837cfa4cde"
+      },
+      "lines": [
+        "Cannot have attachments.",
+        "Response: After Beorning Pony enters play, discard the top 5 cards of your deck. Then, you may spend 1 Tactics resource to add one of the cards discarded by this effect to your hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305150",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1raswb02pbOEM2Zm0hkhs_KNPN5GjPX93&export=download&confirm=t",
+        "sha256": "ca3e3f4d7202db19af5a897793ffe08569571593957223ab4e043791a9ade3e1"
+      },
+      "lines": [
+        "Action: Exhaust Birna and spend 1 Tactics resource to put a Beorning ally from your discard pile into play. At the end of the phase, if that ally is still in play or in your discard pile, shuffle it into your deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305151",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sbYA45EckPIDblAx0gZC-95J2-F67WdH&export=download&confirm=t",
+        "sha256": "86cca28484f454da39edb1edad14f4e682d974442397adb1dd2585019c8af5e7"
+      },
+      "lines": [
+        "Response: When a Beorning ally you control leaves play, add 1 resource to a Beorning hero's pool for each damage token that was on that ally (up to that ally's printed hit points)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305152",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1s_0BRx0gHEFBvTpmvCdcFxFV8--KNfbx&export=download&confirm=t",
+        "sha256": "43863541bdeb1d533bb72138de5fe9421073a6780732f541fe524d2608c7a4b1"
+      },
+      "lines": [
+        "Play only if you control a Beorning hero. Attach to a hero. Limit 1 per hero.",
+        "Response: After you spend any resources from attached hero's pool for a purpose other than paying to play a card, exhaust Beorn's Welcome to add 1 resource to attached hero's pool."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305153",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sUTA1ZNGXqZ_JhN_03arkXD5Up6AAz5o&export=download&confirm=t",
+        "sha256": "8cd72991cde1106ca530c0528736813040d224069eb21c0f1be44ce2b0e7b625"
+      },
+      "lines": [
+        "Attach to a damaged enemy engaged with you. Limit 1 per enemy.",
+        "Attached enemy gets -4 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305154",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sSYv2mIjKhxWo3inE3U5G8rKA9u4T_fi&export=download&confirm=t",
+        "sha256": "7244206a22a3cd72289a097e3cc6b3367747a679ca8d828fb8a85b4436034d82"
+      },
+      "lines": [
+        "Limit 1 copy of Without My Hat in the victory display.",
+        "Action: Add Without My Hat to the victory display to search your collection for an attachment. If no copy of that attachment was in your deck during setup, add it to your hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306182",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1PFp6FbXEnhEyztUwwV8yP7gNjAqlhDRe&export=download&confirm=t",
+        "sha256": "efeaddbe32977bf685a9142e1c24a7c4de39ad540605de78a4a9026103a68144"
+      },
+      "lines": [
+        "Setup: You may choose to give Gilraen -2 Willpower and up to 2 other Dúnedain heroes +2 Willpower until the end of the game.",
+        "Action: Turn a shadow card dealt to an enemy faceup. Then, you may deal that enemy 1 additional faceup shadow card to draw 1 card. (Limit once per phase.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306183",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1PDKAd7ABn9i6enim5CDkg_vIqZI3aPZq&export=download&confirm=t",
+        "sha256": "c116405e844acecd67bd531f129a5fbfaa16984fda85f98820a2788815c078c1"
+      },
+      "lines": [
+        "Aragorn gains a resource icon matching each Title attachment attached to him.",
+        "Setup: Search your collection for a Title attachment with a printed cost of 1 and attach it to Aragorn.",
+        "Action: Ready a Title attachment with a printed cost of 1 attached to Aragorn. (Limit once per round.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306184",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QQD6owTtba6YmNuVWaqdPs0-utrBI6hD&export=download&confirm=t",
+        "sha256": "cc6679ec85c99547d80be895d7f4bdcf1575f9c1f8a765af1393ef45430b4934"
+      },
+      "lines": [
+        "Action: Discard a unique card from your hand that shares a title with a card in play to search your deck for a different unique card and add it to your hand. Shuffle your deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306185",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QPtInIKWVhPIVwHazkKJQ_DqK3k3BP94&export=download&confirm=t",
+        "sha256": "1ec7acef96fd878364c0dd9ea859e1a86ba02ceef28586f4cc5219556ee049ab"
+      },
+      "lines": [
+        "Attach to a Noble hero or Aragorn. Attached character gains the Gondor trait. If attached character is Aragorn, he gains the Noble trait.",
+        "Action: Exhaust Elessar to choose an ally that is defending an attack and shares a Trait with the attached character. Either ready that ally or give it +1 Defense for that attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306186",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QOqSYLpaNczkDdeuQOdU8Rxcjx-CyoL0&export=download&confirm=t",
+        "sha256": "b5b793f1c41f297673e89d1475a21552167d5f296f19e9dd0051e87fa8357fd2"
+      },
+      "lines": [
+        "Attach to a Gondor hero or Aragorn. Attached character gains the Healer trait.",
+        "Action: Exhaust The Renewer to choose a questing ally that shares a Trait with the attached character. Either ready that ally and heal 1 damage from it or give it +1 Willpower until the end of the phase."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306187",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QJ7buJikTMrEithtkvRi8Jk7ryqtHJUv&export=download&confirm=t",
+        "sha256": "b77bea5eeab97c33cf42a47baba275d56e744a48aeaf3d73e7a4b8244d3d93bb"
+      },
+      "lines": [
+        "Guarded (location).",
+        "Attach to a hero.",
+        "Replace each instance of \"once per phase\" or \"once per round\" in the attached character's text box with \"twice per phase\" or \"twice per round\" respectively.",
+        "Action: Exhaust Aragorn to discard the location guarding Elendilmir. Then, attach Elendilmir to Aragorn."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306188",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QIC3HWu6FrxZMCeAsDC0O1vLUdVKSVrn&export=download&confirm=t",
+        "sha256": "cac86eae39e738eaa8c3d32cbf4cfd4de12000c26253a60615e9b70342fb7332"
+      },
+      "lines": [
+        "Attach to a Dúnedain hero or Aragorn. Attached character gains the Noldor trait.",
+        "Action: Exhaust Estel and discard 1 card from your hand to search the top X cards of your deck for 1 card and add it to your hand. Shuffle your deck. X is the number of Traits on the attached character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306189",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QFs5JmaJze3iRy_THnaCej3r60zESM30&export=download&confirm=t",
+        "sha256": "3d04ae11325e69897fe3d99ebf23c39284492e666f8a3139a8f9bbbb45d8c1ad"
+      },
+      "lines": [
+        "Attach to a Ranger hero or Aragorn. Attached character gains the Warrior trait.",
+        "Action: Exhaust Chieftain of the North to choose an attacking ally that shares a Trait with the attached character. Either ready that ally or give it +1 Attack for that attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306190",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QDE0DJHwT2qHTwV10Tz1xbh6jhn_u8rg&export=download&confirm=t",
+        "sha256": "0007d5ee3fdf9ffb4546ad6d171aaa8ab7d8643a2902c3f75389c0e9a9d0b8d3"
+      },
+      "lines": [
+        "Sentinel.",
+        "Response: When you play Grey Companion from your hand, exhaust X Title attachments you control to reduce its cost by X."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306191",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QCYRJiQd11ZFOXW2TDIOSG7h6QbFfQ99&export=download&confirm=t",
+        "sha256": "633124322da2d7aa272c75f97e1d14fa67ff98240388d8106830eff92b535dcb"
+      },
+      "lines": [
+        "Attach to a hero with 4 or more Traits.",
+        "Restricted. If attached hero is Aragorn, he gains a Leadership resource icon.",
+        "Attached hero gets +1 Willpower, +1 Attack, and +1 Defense.",
+        "Action: Exhaust Andúril to ready attached hero."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
     }
   ]
 }
