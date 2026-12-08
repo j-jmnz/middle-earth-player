@@ -23,8 +23,10 @@ import type { World } from "./world.ts";
 import type { ModeCard } from "./xp.ts";
 
 // `side`: the saved deck's side deck, one code per copy. A new deal always carries it (empty for none); a loadout stored before side
-// decks has none, and its loot deck is not asked for (src/catalog/deck-ready.ts).
-export type BriefingSeat = { deckId: string | null; heroes: readonly string[]; deck: readonly string[]; side?: readonly string[] | undefined };
+// decks has none, and its loot deck is not asked for (src/catalog/deck-ready.ts). `minimum`: the deck's least number of cards when it is
+// under 50, a casual deck's or a printed list's (docs/brief.md, Deckbuilding); the loadout keeps it, so the game opens again whatever
+// the setting says later.
+export type BriefingSeat = { deckId: string | null; heroes: readonly string[]; deck: readonly string[]; side?: readonly string[] | undefined; minimum?: number | undefined };
 
 export type BriefingInput = {
   world: World;
@@ -156,7 +158,7 @@ export function loadoutProblems(input: LoadoutInput, fallen: readonly string[], 
       // A treasure is no deck card for this check: it is outside the 50 card minimum (emce.treasure, hob.treasure-ohauh, hob.treasure-otd); validateLoadout admits or refuses it.
       // A contract that builds a loot deck needs it in the side deck (src/catalog/loot.ts).
       const side = seat.side ? deckCounts(seat.side) : undefined;
-      const refusal = deckReadyRefusal(seat.heroes, deckCounts(seat.deck.filter((code) => world.cards.get(code)?.type !== "treasure")), world.deckFacts, world.effects, side);
+      const refusal = deckReadyRefusal(seat.heroes, deckCounts(seat.deck.filter((code) => world.cards.get(code)?.type !== "treasure")), world.deckFacts, world.effects, side, seat.minimum);
       if (refusal) problems.push({ rule: "The deck is ready to play", message: `${label} is not ready to play: ${formatDeckRefusal(refusal)}` });
     }
     for (const code of seat.heroes) {

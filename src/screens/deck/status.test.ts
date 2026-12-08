@@ -31,6 +31,9 @@ describe("deckReadiness", () => {
     expect(deckReadiness({ name: "x", heroes: ["h1"], cards: allies.slice(0, 15) }, facts)).toEqual({ ready: false, text: "Needs 5 more cards" });
     expect(deckReadiness({ name: "x", heroes: ["h1"], cards: [...allies.slice(0, 16), { code: "a16", count: 1 }] }, facts)).toEqual({ ready: false, text: "Needs 1 more card" });
     expect(deckReadiness({ name: "x", heroes: [], cards: allies }, facts)).toEqual({ ready: false, text: "Needs a hero" });
+    // With a lower minimum (minimum.ts) the same 45 cards are ready, and 27 need three more.
+    expect(deckReadiness({ name: "x", heroes: ["h1"], cards: allies.slice(0, 15) }, facts, true, 30)).toEqual({ ready: true, text: "" });
+    expect(deckReadiness({ name: "x", heroes: ["h1"], cards: allies.slice(0, 9) }, facts, true, 30)).toEqual({ ready: false, text: "Needs 3 more cards" });
   });
 
   it("leaves Encounter cards out of the count it says is missing (hrd.encounter-keyword)", () => {
@@ -85,6 +88,13 @@ describe("deck lines", () => {
   it("shows the card count on a cover or row only while the deck is short", () => {
     expect(deckShortLine({ cards: [{ code: "a0", count: 48 }] }, facts)).toBe("48 of 50 cards");
     expect(deckShortLine({ cards: allies }, facts)).toBeNull();
+    // Under 50 and not short of its own minimum: the count with why the deck is ready.
+    expect(deckShortLine({ cards: [{ code: "a0", count: 42 }] }, facts, 30)).toBe("42 cards · Casual size");
+    expect(deckShortLine({ cards: [{ code: "a0", count: 29 }] }, facts, 30)).toBe("29 of 30 cards");
+    expect(deckShortLine({ cards: [{ code: "a0", count: 47 }] }, facts, 0)).toBe("47 cards · As printed");
+    expect(deckShortLine({ cards: allies }, facts, 30)).toBeNull();
+    expect(deckCountLine({ heroes: ["h1"], cards: [{ code: "a0", count: 3 }] }, facts, 30)).toBe("1 hero · 3 of 30 cards");
+    expect(deckCountLine({ heroes: ["h1"], cards: [{ code: "a0", count: 47 }] }, facts, 0)).toBe("1 hero · 47 cards");
   });
 
   // Bond of Friendship (22147) is a contract: it is no deck card, so 49 cards and the contract are 49 of 50, not 50 (#349).

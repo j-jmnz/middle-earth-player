@@ -13,7 +13,7 @@ import { CardThumb, useCardPreview } from "../images/picture";
 import { longPressA11y } from "../../ui/long-press-action";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { ArcRing } from "../../ui/arc-ring";
-import { costCurve, CURVE_LABELS, deckCardCount, DECK_MINIMUM, sphereSplit, type DeckFace } from "./status";
+import { costCurve, CURVE_LABELS, deckCardCount, sphereSplit, type DeckFace } from "./status";
 import { JumpChips, type Jump } from "./grid";
 import type { HeroFace } from "../art/hero-tile";
 import { usePalette } from "../kit/palette-hook";
@@ -116,11 +116,14 @@ export function DeckAnalytics({
   cards,
   faces,
   ready,
+  minimum,
   countLine,
 }: {
   cards: readonly { code: string; count: number }[];
   faces: ReadonlyMap<string, Pick<DeckFace, "cost" | "sphereCode" | "sphereName" | "typeCode">>;
   ready: boolean;
+  // The deck's minimum (deck/minimum.ts): the ring says "of 50" while the deck is short of it.
+  minimum: number;
   // "3 heroes · 50 cards": spoken with the ring, which shows the count alone.
   countLine: string;
 }) {
@@ -143,7 +146,7 @@ export function DeckAnalytics({
             </Text>
             {/* "cards" under the number; "of 50" instead while the deck is short of its minimum. */}
             <Text testID="deck-card-count-word" className="text-micro text-muted" style={{ lineHeight: 12 * s }}>
-              {cardCount < DECK_MINIMUM ? `of ${DECK_MINIMUM}` : "cards"}
+              {cardCount < minimum ? `of ${minimum}` : "cards"}
             </Text>
           </ArcRing>
         </View>
@@ -202,6 +205,7 @@ export function DeckGlance({
   name,
   onName,
   ready,
+  minimum,
   threat,
   countLine,
   notApplied,
@@ -224,6 +228,7 @@ export function DeckGlance({
   name: string;
   onName: (next: string) => void;
   ready: boolean;
+  minimum: number;
   threat: number | null;
   // "3 heroes · 50 cards": spoken with the analytics' ring, not shown (the fan shows the heroes, the ring the count).
   countLine: string;
@@ -293,7 +298,7 @@ export function DeckGlance({
         ) : null}
         {/* A tablet in portrait keeps the analytics to a reading width, so its bars and words stay in proportion. */}
         <View className="mt-3" style={{ width: "100%", maxWidth: 560 * s, alignSelf: "center" }}>
-          <DeckAnalytics cards={cards} faces={faces} ready={ready} countLine={countLine} />
+          <DeckAnalytics cards={cards} faces={faces} ready={ready} minimum={minimum} countLine={countLine} />
         </View>
         {notApplied ? (
           <Label testID="deck-not-applied" tone="muted" className="mt-1">

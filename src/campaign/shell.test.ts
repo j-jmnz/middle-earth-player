@@ -113,6 +113,8 @@ describe("briefing", () => {
     const short = briefing(inputOf(past, { seats: [seat([SAM, MERRY, PIPPIN], deck.slice(1))] }));
     expect(short.dealable).toBe(false);
     expect(short.problems).toEqual([{ rule: "The deck is ready to play", message: "The deck is not ready to play: At least 50 cards." }]);
+    // The seat's own minimum (a casual deck, a printed list) is the one the deal checks.
+    expect(briefing(inputOf(past, { seats: [{ ...seat([SAM, MERRY, PIPPIN], deck.slice(1)), minimum: 30 }] })).problems).toEqual([]);
     const fourth = briefing(inputOf(past, { seats: [seat([SAM, MERRY, PIPPIN], [...deck, filler, filler, filler, filler])] }));
     expect(fourth.dealable).toBe(false);
     expect(fourth.problems[0]?.message).toMatch(/^The deck is not ready to play: .+: At most three copies\.$/);

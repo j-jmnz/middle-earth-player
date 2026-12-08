@@ -49,6 +49,7 @@ export const STOP_OTHER_AUDIO_LINE = "On: your music or podcast stops when the g
 export const GUIDE_LINE = "Shows a short hint the first two times you reach each step of a round.";
 export const STOPS_LINE = "The game pauses at the steps where you can play a card. Choose the steps on the side rail of the table.";
 export const TIMING_TIPS_LINE = "When you enlarge a card, words such as Response, Shadow and Forced get a label. Tap a label to read its rule.";
+export const CASUAL_DECKS_LINE = "A deck is ready to play with 30 cards. The rules ask for 50.";
 export const DEBUG_LABEL = "Bug report tools";
 export const DEBUG_LINE = "Adds Copy game state to the table menu, so you can paste a game into a bug report. The copy shows hidden cards and the deck order.";
 export const AWAKE_LINE = "Stops the screen from turning off during a game. Uses more battery.";

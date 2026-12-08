@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, Segmented, TextButton, ToggleChip } from "../kit/chrome";
 import { draftAddRefused, draftCopyCount, setDraftTarget, targetPicks, useDeckDraft, type DraftPile, type TitleLookup } from "../deck/draft";
+import { deckMinimum, useCasualDecks } from "../deck/minimum";
 import { cardCopies, deckCardCount, deckCountLine, deckLootRule, DECK_MINIMUM } from "../deck/status";
 import { lootCodes } from "../../catalog/loot";
 import { useDatabases } from "../data/databases";
@@ -380,6 +381,7 @@ export function CardPool({
   const heroes = useDeckDraft((current) => current.heroes);
   const deckCards = useDeckDraft((current) => current.cards);
   const sideCards = useDeckDraft((current) => current.side);
+  const minimum = deckMinimum({ heroes, cards: deckCards }, useCasualDecks());
   const side = useDeckDraft((current) => current.target === "side");
   const preview = useListPreview();
   const { catalog } = useDatabases();
@@ -401,12 +403,12 @@ export function CardPool({
                 <View className="flex-row items-center justify-between">
                   <Text className="text-label text-muted">{side ? "Side deck" : "Deck"}</Text>
                   <Text testID="pool-deck-count" className="text-label text-bone" numberOfLines={1}>
-                    {side ? sideDeckLine(sideCount, loot ? { found: lootFound, size: loot.size } : null) : deckCountLine({ heroes, cards: deckCards }, byCode)}
+                    {side ? sideDeckLine(sideCount, loot ? { found: lootFound, size: loot.size } : null) : deckCountLine({ heroes, cards: deckCards }, byCode, minimum)}
                   </Text>
                 </View>
                 {side && !loot ? null : (
                   <View className="mt-1.5">
-                    <ProgressBar value={side ? lootFound : deckCardCount(deckCards, byCode)} max={side && loot ? loot.size : DECK_MINIMUM} />
+                    <ProgressBar value={side ? lootFound : deckCardCount(deckCards, byCode)} max={side && loot ? loot.size : minimum > 0 ? minimum : DECK_MINIMUM} />
                   </View>
                 )}
               </View>
