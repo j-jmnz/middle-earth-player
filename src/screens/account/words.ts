@@ -24,7 +24,7 @@ export const DELETE_ACCOUNT = "Delete account and online save";
 export const DELETE_ASK = "This deletes your account and the online save. The saves on this device stay. You cannot undo it.";
 export const DELETE_CONFIRM = "Delete everything online";
 export const AUTO_LABEL = "Upload automatically";
-export const AUTO_HELP = "When you leave the app, it uploads your saves if only this device changed. It never replaces the saves on this device.";
+export const AUTO_HELP = "Uploads your saves when you leave the app (in a browser, when the app or this page opens), only if just this device changed, and never replaces anything on this device.";
 export const CANCEL = "Cancel";
 
 export const signedInLine = (provider: Provider, label: string): string => `Signed in with ${PROVIDER_NAME[provider]} as ${label}`;
@@ -58,6 +58,8 @@ export const NO_CHANGES_YET = "No changes yet";
 export const deviceLine = (changedAt: number | null, now: number): string => `This device: ${changedAt === null ? NO_CHANGES_YET : whenText(changedAt, now)}`;
 /** `Online: 14:05, from the web app`, or `Online: nothing yet`. */
 export const onlineLine = (online: SaveFacts | null, now: number): string => (online ? `Online: ${whenText(online.changedAt, now)}, from ${clientName(online.client)}` : "Online: nothing yet");
+/** `Last upload from this device: 14:05`, the time of the last upload that worked. */
+export const uploadedLine = (uploadedAt: number, now: number): string => `Last upload from this device: ${whenText(uploadedAt, now)}`;
 /** The word beside the later side. It is text, so the page never says it by colour alone. */
 export const LATEST = "Latest";
 /** A time line with the word Latest after it when it is the later side. */

@@ -18,6 +18,9 @@ const MAY_IMPORT: readonly RegExp[] = [
   /^scripts\/checks\/account-contained\.test\.ts$/,
 ];
 
+/** The one file outside those that may import the module, and the one module file it may import: the app's root starts the automatic upload there (auto-mount.ts). */
+const ENTRY: Readonly<Record<string, string>> = { "src/screens/routes/_layout.tsx": "src/screens/account/auto-mount" };
+
 /** The files that may write the account server's address: the host constant, the desktop shell's request policy and server headers, the web app's site headers, the deploy script, and this test. */
 const MAY_NAME_HOST: readonly RegExp[] = [
   /^src\/screens\/account\/host\.ts$/,
@@ -62,9 +65,15 @@ describe("accounts stay contained", () => {
       .filter((file) => !MAY_IMPORT.some((allowed) => allowed.test(file)))
       .filter((file) => specifiersOf(readFileSync(path.join(ROOT, file), "utf8")).some((specifier) => {
         const target = resolveSpecifier(file, specifier);
-        return target !== null && insideModule(target);
+        return target !== null && insideModule(target) && target !== ENTRY[file];
       }));
     expect(offenders, `only the Saves pages may import src/screens/account: ${offenders.join(", ")}`).toEqual([]);
+  });
+
+  it("is started from the app's root through its one entry file", () => {
+    const root = "src/screens/routes/_layout.tsx";
+    const targets = specifiersOf(readFileSync(path.join(ROOT, root), "utf8")).map((specifier) => resolveSpecifier(root, specifier)).filter((target) => target !== null && insideModule(target));
+    expect(targets).toEqual([ENTRY[root]]);
   });
 
   it("is named by one file as the account server's host, besides the few places that must write it", () => {

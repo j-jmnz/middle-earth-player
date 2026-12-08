@@ -9,6 +9,8 @@ import { readDeviceChange } from "../account/device-change";
 import type { Provider } from "../account/facts";
 import type { AccountIo } from "../account/io";
 import { isSignedIn } from "../account/session";
+import { autoUpload } from "../account/auto";
+import { webAppBuild } from "../nav/webapp";
 import { addProvider, cancelSignIn, deleteAccount, finishSignIn, join, loadSession, signIn, signOut } from "../account/sign-in-run";
 import { get, upload, type Answered } from "../account/sync-run";
 import { failed, refusalText, type Say } from "../account/words";
@@ -21,17 +23,17 @@ export type Outcome = { say: Say | null; view: OnlineView };
 
 /** What the group reads: nothing while signed out; signed in, the online save once and the comparison with the device. A refused session reads as nothing (the session store says it ended). */
 export async function viewOf(user: Db, io: AccountIo): Promise<OnlineView> {
-  const auto = (await io.tokens.read()).auto;
+  const { auto, uploadedAt } = await io.tokens.read();
   if (!isSignedIn(io.session.getState().state)) return { ...EMPTY_VIEW, auto, now: io.now() };
   const change = readDeviceChange(user);
   const result = await readOnline(io);
   const now = io.now();
   if (!result.ok) {
     if (result.refusal.reason === "unauthorized") return { ...EMPTY_VIEW, auto, now };
-    return { read: { kind: "failed", say: failed(refusalText(result.refusal.reason, result.refusal.retryAfter)), change }, auto, now };
+    return { read: { kind: "failed", say: failed(refusalText(result.refusal.reason, result.refusal.retryAfter)), change }, auto, uploadedAt, now };
   }
   const online = result.value.save;
-  return { read: { kind: "ready", online, change, latest: latestOf(change, await io.tokens.read(), online) }, auto, now };
+  return { read: { kind: "ready", online, change, latest: latestOf(change, await io.tokens.read(), online) }, auto, uploadedAt, now };
 }
 
 async function settled(user: Db, io: AccountIo, say: Say | null): Promise<Outcome> {
@@ -52,6 +54,8 @@ export async function enterPage(user: Db, io: AccountIo, shown: OnlineView): Pro
   if (!waiting(io)) await loadSession(io);
   const read = shown.read.kind === "ready" || shown.read.kind === "failed";
   if (read && isSignedIn(io.session.getState().state) && io.now() - shown.now < FRESH_MS) return { say: null, view: shown };
+  // The web app has no reliable leave event, so its automatic upload also runs here, before the page reads the online save it is about to show (account/auto-mount.ts).
+  if (webAppBuild()) await autoUpload(user, io);
   return settled(user, io, null);
 }
 
@@ -99,7 +103,7 @@ export async function checkAgain(user: Db, io: AccountIo): Promise<Outcome> {
   return settled(user, io, null);
 }
 
-/** The Upload automatically switch, kept on the device outside the backup. It uploads nothing yet. */
+/** The Upload automatically switch, kept on the device outside the backup. The automatic upload reads it (account/auto.ts). */
 export async function setAuto(user: Db, io: AccountIo, on: boolean): Promise<Outcome> {
   await io.tokens.merge({ auto: on });
   return settled(user, io, null);

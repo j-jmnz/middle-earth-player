@@ -7,6 +7,7 @@ import type { SaveFacts } from "./facts";
 import type { Latest } from "./latest";
 import {
   addLabel,
+  AUTO_HELP,
   clientName,
   choiceAsk,
   deviceLine,
@@ -17,6 +18,7 @@ import {
   signInLabel,
   signedInLine,
   stateWords,
+  uploadedLine,
   whenText,
 } from "./words";
 
@@ -26,6 +28,19 @@ const YESTERDAY = new Date(2026, 11, 7, 18, 30, 0).getTime();
 const online = (changedAt: number, client = "web"): SaveFacts => ({ revision: "r", changedAt, size: 1, client, appVersion: "1", uploadedAt: changedAt, previous: null });
 
 afterEach(() => vi.useRealTimers());
+
+describe("the automatic upload's words", () => {
+  it("say in one sentence what it does and what it never does", () => {
+    expect(AUTO_HELP.match(/[.!?](\s|$)/g)).toHaveLength(1);
+    expect(AUTO_HELP).toMatch(/leave the app/);
+    expect(AUTO_HELP).toMatch(/only if just this device changed/);
+    expect(AUTO_HELP).toMatch(/never replaces anything on this device/);
+  });
+
+  it("show the time of the last upload", () => {
+    expect(uploadedLine(EARLIER, NOON)).toBe(`Last upload from this device: ${whenText(EARLIER, NOON)}`);
+  });
+});
 
 describe("the times", () => {
   it("are the time alone today and the date with the time on another day, in the device's own locale", () => {

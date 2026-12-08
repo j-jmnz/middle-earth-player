@@ -73,6 +73,7 @@ export function SignedInRow({ state, view, busy, onUpload, onGet, onAuto, onAdd,
       <SettingChoice title={TITLE} detail={signedInLine(state.provider, state.label)} testID="app-settings-online-row">
         {plan.device ? <Label testID="app-settings-online-device">{plan.device}</Label> : null}
         {plan.online ? <Label testID="app-settings-online-online">{plan.online}</Label> : null}
+        {plan.uploaded ? <Label testID="app-settings-online-uploaded">{plan.uploaded}</Label> : null}
         {plan.line ? (
           <BodyText testID="app-settings-online-state" tone={plan.line.failed ? "danger" : "bone"}>
             {plan.line.text}

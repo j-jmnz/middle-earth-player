@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { DeviceChange } from "../account/device-change";
 import type { SaveFacts } from "../account/facts";
 import { NOW } from "../account/test-io";
-import { deviceLine, onlineLine, withLatest } from "../account/words";
+import { deviceLine, onlineLine, uploadedLine, withLatest } from "../account/words";
 import { joinPlan, latestOf, latestSide, planOf, type JoinState } from "./online-save-plan";
 
 const T1 = NOW - 3_600_000;
@@ -32,6 +32,14 @@ describe("planOf", () => {
   it("says it is checking before the first read, with nothing to press", () => {
     const plan = planOf({ read: { kind: "none" }, now: NOW }, "google", ["google"]);
     expect(plan).toMatchObject({ device: null, online: null, words: null, retry: false, add: "discord", line: { text: "Checking the online save.", failed: false } });
+  });
+
+  it("shows the time of the last upload that worked, and nothing before the first", () => {
+    const read = { kind: "ready", online: online(T1), latest: { state: "same" }, change: change(T1) } as const;
+    expect(planOf({ read, now: NOW }, "google", ["google"]).uploaded).toBeNull();
+    expect(planOf({ read, now: NOW, uploadedAt: null }, "google", ["google"]).uploaded).toBeNull();
+    expect(planOf({ read, now: NOW, uploadedAt: T2 }, "google", ["google"]).uploaded).toBe(uploadedLine(T2, NOW));
+    expect(planOf({ read: { kind: "none" }, now: NOW, uploadedAt: T2 }, "google", ["google"]).uploaded).toBe(uploadedLine(T2, NOW));
   });
 
   it("offers Check again with the sentence and the device's line after a failed read", () => {

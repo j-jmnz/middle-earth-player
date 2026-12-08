@@ -69,6 +69,25 @@ describe("the page opening", () => {
     expect(asked).toHaveLength(1);
   });
 
+  it("runs the automatic upload in the web app only, before it reads the online save, and shows the time of the last upload", async () => {
+    const { db, saveId } = await device(1000);
+    const io = serverIo(server, { returnKind: "app" });
+    await startSignIn(db, io, "google");
+    await takeClaim(db, io, await browser(server, io.opened[0] ?? "", "g-1"));
+    await uploadSaves(db, io);
+    await setAuto(db, io, true);
+    await io.tokens.merge({ uploadedAt: 0 });
+    writeActive(db, { id: saveId, active: null }, 5000);
+    io.clock.at += FRESH_MS + 1;
+    // Not the web app: the page's opening uploads nothing.
+    expect((await enterPage(db, io, EMPTY_VIEW)).view.read).toMatchObject({ kind: "ready", latest: { state: "device" } });
+    vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+    const outcome = await enterPage(db, io, EMPTY_VIEW);
+    vi.unstubAllEnvs();
+    expect(outcome.view.read).toMatchObject({ kind: "ready", latest: { state: "same" } });
+    expect(outcome.view.uploadedAt).toBe(io.now());
+  });
+
   it("leaves a sign-in that waits where it is", async () => {
     const { db } = await device(1000);
     const io = serverIo(server, { returnKind: "poll" });
