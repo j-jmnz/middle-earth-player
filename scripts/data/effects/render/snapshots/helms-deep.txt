@@ -25,7 +25,7 @@ Scenario piles that place cards with no record (setAside: 143038 Deeping Wall; q
     (steps run in order; a step depends on an earlier one only through its own condition)
     - 1 resource token(s) are placed on this card
     - then, if the card with code 143033 in play holds at least 8 resource token(s) (checked when this step runs, after the steps above; not tied to whether they did anything): this card is added to the victory display (the players' own, the group's)
-    - then, if the card with code 143033 is in the victory display (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player's stage leaves the quest (its attachments are released and it is set aside) and the quest deck's card with code 143076 becomes the stage, side B up with no progress, its When Revealed effects resolving (nothing when no such card is there)
+    - then, if the card with code 143033 is in the victory display (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player's stage leaves the quest (its attachments are released and it is set aside) and the quest deck's card with code 143076 becomes the stage, side B up with no progress, its When Revealed effects resolving (nothing when no such card is there); the stage left is not defeated: no 'after a quest card is defeated' effect hears it, and its attachments are not told their host was defeated
 
 143033:A:3 (front): If there are 8 resource tokens here, add The Defense of Helm's Deep to the victory display and advance to stage 5A.
   143033:forced:1: Forced at the end of the phase (record also names 143033:A:2)
@@ -34,7 +34,7 @@ Scenario piles that place cards with no record (setAside: 143038 Deeping Wall; q
     (steps run in order; a step depends on an earlier one only through its own condition)
     - 1 resource token(s) are placed on this card
     - then, if the card with code 143033 in play holds at least 8 resource token(s) (checked when this step runs, after the steps above; not tied to whether they did anything): this card is added to the victory display (the players' own, the group's)
-    - then, if the card with code 143033 is in the victory display (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player's stage leaves the quest (its attachments are released and it is set aside) and the quest deck's card with code 143076 becomes the stage, side B up with no progress, its When Revealed effects resolving (nothing when no such card is there)
+    - then, if the card with code 143033 is in the victory display (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player's stage leaves the quest (its attachments are released and it is set aside) and the quest deck's card with code 143076 becomes the stage, side B up with no progress, its When Revealed effects resolving (nothing when no such card is there); the stage left is not defeated: no 'after a quest card is defeated' effect hears it, and its attachments are not told their host was defeated
 
 ## 143034 Wild Hillman
 (the scenario deals it into the encounter pile; the piles place it, no record does)
