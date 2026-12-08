@@ -1561,6 +1561,715 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null
+    },
+    {
+      "code": "301012",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1xmNNoEUh7AdlMNaLKw5hz48XSEYryeWo&export=download&confirm=t",
+        "sha256": "72c8b67eb248a3ea7f014a7f2c57c119faec33b94718e57175ef190121793144"
+      },
+      "lines": [
+        "Forced: After an enemy engages a player, that player deals 2 damage to a character they control.",
+        "Forced: After this stage is defeated, shuffle the encounter discard pile into the encounter deck. Each player discards cards from the encounter deck until an enemy is discarded and adds that enemy to the staging area. Add The Armoury to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301013",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1dPtIAnnrG0uwZr8J3yosMFEDkMCRhtlP&export=download&confirm=t",
+        "sha256": "a9cb4bdf81d03afc6a9e6c9a7777ce2c85f7243f8ac785abca495137c373f092"
+      },
+      "lines": [
+        "The players cannot travel to locations or make locations active with player card effects.",
+        "Forced: After this stage is defeated, add Ossian to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301014",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1-ckPxp63o6-smitPs1iws7MvjY1u3-Y9&export=download&confirm=t",
+        "sha256": "b7995824170731f359f3d24dd4d845590b60dc735663fd1e0ed7f0022a491aa6"
+      },
+      "lines": [
+        "Forced: At the end of the round, raise each player's threat by 1.",
+        "Forced: After this stage is defeated, add The Spy Master to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301015",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1dc6V4OiWSGEqTvgrYlGnuGGTCA6C5eIG&export=download&confirm=t",
+        "sha256": "b0a5b5d5fd59353fffb711edec474ea4f4b3066fffa0a2154ba2ae75655040eb"
+      },
+      "lines": [
+        "Increase the cost to play each event by 1.",
+        "Forced: After this stage is defeated, reveal Spreading Inferno."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301016",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1J1KHiw6qT5w9JVluXG65__RCJG82DwtR&export=download&confirm=t",
+        "sha256": "7ebc3457e571488441b3d40a01670a76ffa64b7354fc948fe2d9d881a755ba66"
+      },
+      "lines": [
+        "Forced: At the end of the staging step, discard cards from the top of the encounter deck until an enemy is discarded. Reveal that enemy.",
+        "Forced: After this stage is defeated, add Great Mead Hall to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301017",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SXfgyApp4lx1D8bz1t8jhxHqOgHncVSz&export=download&confirm=t",
+        "sha256": "2a60f63a37fb872c03691c4d8efabef7436778273288ba6f8998e62689e5df61"
+      },
+      "lines": [
+        "Forced: After a location is explored, raise each player's threat by 1.",
+        "Forced: After this stage is defeated, add The Whisperer to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301018",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1rjdvqrnBhsNOY2wn61En-aBrWO6uVkLL&export=download&confirm=t",
+        "sha256": "1a325f679081a685b82dfde342c974e5843c80326d38bfed6f3ac384bf2210d4"
+      },
+      "lines": [
+        "Guarded (location).",
+        "Forced: At the beginning of the travel phase, discard the attached location, raise each player's threat by 1, and discard the lowest printed cost ally controlled by each player. Trigger the Guarded (location) keyword of Spreading Inferno.",
+        "Forced: When the attached location is explored, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301018",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Z3KrjaGD1usAJoioJjp0jU_fqJ_781JD&export=download&confirm=t",
+        "sha256": "ebed56554cde3120d85fa60ef41e4db150c54805275f713f3a531e11b0a3c1d4"
+      },
+      "lines": [
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, discard the top 4 cards of your deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301019",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1yJBc8APfAYToYd-Z6sOZejvd5UWBxo07&export=download&confirm=t",
+        "sha256": "d9e5544ddfbd4fe7e2301d10f13ff3be7c4251bc03476856b5b398732f49a8ff"
+      },
+      "lines": [
+        "Forced: At the end of the round, return The Whisperer to the staging area, if able. The Whisperer makes an immediate attack against the first player. Damage that would be dealt by this attack is instead assigned as an increase to the first player's threat.",
+        "Forced: When The Whisperer is defeated, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301019",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ud50aZlpMDKpKkcmWSHijssQLV85eSjB&export=download&confirm=t",
+        "sha256": "ce2d16ce89222589d2ac0a1502707536b070ee11c1e3ac30d812eefd0cf133ae"
+      },
+      "lines": [
+        "When Revealed: Add A Case of Identity and Red Harvest to the staging area.",
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, deal 1 damage to it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301020",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZDBX1XF7luzAgEKvjtkUTwug1gwMLt0B&export=download&confirm=t",
+        "sha256": "ed413151e72e240e124a6db45abb6e03083498e1627331579864774471f726fd"
+      },
+      "lines": [
+        "Forced: When The Spy Master is dealt a shadow card with no shadow effect, deal 1 damage to the defending character and deal The Spy Master another shadow card. (Limit twice per attack.)",
+        "Forced: When The Spy Master is defeated, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301020",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ajP7Rv5M8hdW4EeX2GWGH0MRcWkAN73T&export=download&confirm=t",
+        "sha256": "0bec988f4e54b27c46d338c3302ee77d561c600f449ac76b7925488d32efc436"
+      },
+      "lines": [
+        "When Revealed: Add A Fire Rises and The Prisoner in White to the staging area.",
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, discard a non-Clue attachment from it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301021",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13_xUOkLnccE0CV5VjV2ymjG7fKxUpz33&export=download&confirm=t",
+        "sha256": "302f2814794b505d33eaaf110cec4d690946b45d9b6ce506806518b55de06225"
+      },
+      "lines": [
+        "Immune to player card effects. Ossian cannot take more than X damage each round, where X is the number of Clue objectives controlled by the players.",
+        "Forced: When Ossian is defeated, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301021",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1DhOom8j_NPDjimjYIj0PQQGAPg0a4XA7&export=download&confirm=t",
+        "sha256": "b939fa9fd058953ea301e0bff1894902858f12364d19152b41006af04b37843f"
+      },
+      "lines": [
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, discard a card at random from your hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301022",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qH8PgLmAT7svw41QEujGJyxNYGsuvMah&export=download&confirm=t",
+        "sha256": "23e6a0f5fece6d113c4bea8815bb7ef1adc5beaf1bf43253f9300b1422b598a1"
+      },
+      "lines": [
+        "Immune to player card effects. X is twice the number of Clue objectives controlled by the players.",
+        "Travel: Shuffle all set-aside Dunland enemies into the encounter deck.",
+        "Forced: When Garrison Barracks is explored, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301022",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ebxeXpTDjkARMm3NYGRZFKw3ZB4cafL2&export=download&confirm=t",
+        "sha256": "f09a39b4afeb0e42e9144185d9366bd12b40e40785fe9339e8916b909249cdba"
+      },
+      "lines": [
+        "When Revealed: Add The Man with the Twisted Lip to the staging area.",
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, discard all resources in its resource pool."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301023",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1MR-NlGYgvmmacStZY2aSNTqiO92CKm0C&export=download&confirm=t",
+        "sha256": "07df0503ef3dc8c0c4bf58c006eefcc33fa3b148f5651312fbc3fc094f1447e1"
+      },
+      "lines": [
+        "Immune to player card effects. X is twice the number of Clue objectives controlled by the players.",
+        "Travel: Shuffle all set-aside Garrison enemies into the encounter deck.",
+        "Forced: When The Horse's Tail is explored, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301023",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1z9rA-Nv_PoFTZRFHaPd-_jbd1XigtpmW&export=download&confirm=t",
+        "sha256": "e354306e456e4b79817acff7451a22120db7c694ea1a0f2099a00729b96c3a67"
+      },
+      "lines": [
+        "When Revealed: Add Whisperer in the Darkness to the staging area.",
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, exhaust another character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301024",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1mHNJu3a14TLE7BbNECwyREg-p6x8O8Mr&export=download&confirm=t",
+        "sha256": "1e271094a0ab4db5486f970902ff40c0f1eafed47e2771e318ab2536de2230b9"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Travel: Each player must exhaust the ready character they control with the highest Defense.",
+        "Forced: When The Armoury is explored, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301024",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ea0fe9MJc_zXM_PL3uX3ZpP9B6sBGCDK&export=download&confirm=t",
+        "sha256": "d3801cb85b52c0e43cbf381bc63058a52587bdd370bc12e18fd397fad703090b"
+      },
+      "lines": [
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, raise your threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301025",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1JQWU_H2zbcfk38_PKo7DCYGikoqcmEY0&export=download&confirm=t",
+        "sha256": "72654ee61260e35106da7859e39d3df90c12976d4b380f0b11b03f8da1b27340"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Travel: The players must raise their threat by X where X is the number of enemies in the staging area.",
+        "Forced: When Great Mead Hall is explored, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301025",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1eiSbK_igiVkZ5UkPYr-8DY7ynjlnBDbu&export=download&confirm=t",
+        "sha256": "b2e647f424e3105a9dec6b339be80ff12472e5efe0e173a21ad03f1239360257"
+      },
+      "lines": [
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, discard 2 progress from each location and quest card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301026",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1vf1qR9iIsD71AQZCL6In5-MN4VWDy24Q&export=download&confirm=t",
+        "sha256": "c565de62104d4800a078f7e8c0291b39aec17508a743b4d71a2927eb663caacc"
+      },
+      "lines": [
+        "If the players control 2 or more Clue objectives, Town Guard gets +2 Threat.",
+        "Forced: After Town Guard attacks and destroys a character you control, discard 1 resource from each hero you control with a Clue objective."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301027",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=17ZO1J05WagVi97tOjqIzrklf3DodN_On&export=download&confirm=t",
+        "sha256": "c2e6243cfb076a9e5268a4d5002211a47f1f868a9ad40d33467dab8a0015e293"
+      },
+      "lines": [
+        "If the players control 2 or more Clue objectives, Dunlending Agents gets +2 Attack.",
+        "Forced: After Dunlending Agents attacks and destroys a character you control, deal 1 damage to each hero you control with a Clue objective."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301028",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=17IOzcPyZtGOC26KlBEan9NPd4EBUXRS2&export=download&confirm=t",
+        "sha256": "15c003a29bbe9b7cde378d50d26f33d55e99731540e5853f888a5e807c1e832f"
+      },
+      "lines": [
+        "When Revealed: If the players control 3 or more Clue objectives, Aldburg Malcontent gains surge.",
+        "Shadow: If the players control 2 or more Clue objectives, return attacking enemy to the staging area after this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301029",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1PIFVYbcvdSHJCFIDJUjutRa8dVmdD1XU&export=download&confirm=t",
+        "sha256": "33f3a6516d02efe244b84e3adb88aac545e6891b184691dbef645e8173326935"
+      },
+      "lines": [
+        "When Revealed: Discard all attachments and tokens from the highest cost ally the first player controls and attach that ally facedown under Misty Street.",
+        "Forced: After Misty Street leaves play, return the attached ally to its owner's control, faceup and ready.",
+        "Shadow: Discard a non-Clue attachment you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301030",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1uYoyUvVthPwXo_1LkVBM-m3Aim8m10Oe&export=download&confirm=t",
+        "sha256": "6098cdfa4a98b58e5fc4d4d18624e2a3ca996aeccd94a4dccd5e35df3ff82bdd"
+      },
+      "lines": [
+        "While Well-lit Hall is in the staging area, no more than 3 progress can be placed on a quest card as a result of questing successfully.",
+        "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if the defending character has a Clue attachment)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301031",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1JzjRF2G5H6mbOeT1kN24EtEpKL_hvvwz&export=download&confirm=t",
+        "sha256": "c91602ec6894b310f067701303ca977c2aa36d8175f01704bdfe946f65eaa10f"
+      },
+      "lines": [
+        "Ally resource costs must be paid from a single hero's resource pool.",
+        "Shadow: Discard 1 resource from a hero you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301032",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1aU-gwQFu_oUxmucaBbiFJRiGAbwS5Vqh&export=download&confirm=t",
+        "sha256": "7f69353aa21da6e85e7b8952e1ee9131c2ae2878332c93c9329d9f7e7d11fdfb"
+      },
+      "lines": [
+        "When Revealed: Each player must discard the lowest printed cost ally they control. If no allies with a printed cost of 2 or higher were discarded this way, Taken by the Night gains surge.",
+        "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if this enemy is attacking from the staging area)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301033",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TA8-jNM455AOf2UbBzchVJ6e8B_skEZp&export=download&confirm=t",
+        "sha256": "59d46d2baf32a518f5e498106d4b54b903bfcd10e1ac9c57932f9636ac0314bb"
+      },
+      "lines": [
+        "Doomed 1.",
+        "When Revealed: Each player removes a hero they control with an attached Clue objective from the quest, if able. Then, each player exhausts a hero they control that is not committed to the quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301034",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XApVHj-lgfy9zRnW4pp-jDsESvhPvxmD&export=download&confirm=t",
+        "sha256": "8f4660172b046780fb4c05f120dd700215f277fa991b9e6e6c10c9dad51b4d72"
+      },
+      "lines": [
+        "When Revealed: The first player must choose: either raise your threat by 4, or the topmost enemy in the encounter discard pile engages you and makes an immediate attack. You must declare the ready character you control with the highest Willpower as the defender for this attack, if able.",
+        "Shadow: Resolve this card's \"when revealed\" effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301035",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RoBgfZsWhsDEOIOMxqANUsZEp6suxpLi&export=download&confirm=t",
+        "sha256": "bb15d73a88f8d98f81e08b09abb928523533611a0c30e32e3667f54785bf509b"
+      },
+      "lines": [
+        "Setup: Set each encounter side quest, each copy of Town Guard, and each copy of Dunlending Agents aside, out of play. Set each double-sided encounter card aside, out of play, Clue side facedown. Add Garrison Barracks and The Horse's Tail to the staging area. Search the encounter deck for an enemy and add it to the staging area (2 different enemies instead if there are 3 or more players). Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301035",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ghsmyI_9qe8CtrP_mdqdGph006x0P2IU&export=download&confirm=t",
+        "sha256": "fff2912ea6e21400acc4ec5aeaeb8086722394447b2f8d5fc567ec771914f7d7"
+      },
+      "lines": [
+        "Enemies cannot be optionally engaged.",
+        "Forced: At the end of the round, raise each player's threat by 1.",
+        "If the players control 1 or more Clue objectives, advance to the next stage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301036",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1IbvDzKQNyt5X0OMM7_8_iEcUYq3ckb1l&export=download&confirm=t",
+        "sha256": "e0e1a940a89317a0be1e9b4756b4910af4ecf7b015736fb9c24877045d0b0b61"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301036",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1E8XAijxCivuuLdSL81yFDfmsIoh-nKcL&export=download&confirm=t",
+        "sha256": "a88b9202dff45a3fa5a3778bf807ddd174538a76dafa4454338a74641e6e8fde"
+      },
+      "lines": [
+        "Response: At the end of the round, if the players control at least 4 Clue objectives, they may advance to stage 3A."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301037",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1h1J6gcMGNcFYGEjG4eqNwjn-1hPquxnJ&export=download&confirm=t",
+        "sha256": "8dbfc46bff91d4782bc81d4b5623e7f47cbe04ed743e7817bf46ec7a204404fd"
+      },
+      "lines": [
+        "When Revealed: Remove all Suspicious cards and encounter side quests from the game. Add any set aside Dunland or Garrison enemies to the staging area, if able."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301037",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1pEKKKMe99SnPSTB6c8qg2TnSWOSRL9Ly&export=download&confirm=t",
+        "sha256": "15d6f5d30d187e79f8c8e2ac7ed419ea62b454f7b9743d0b3aa219ee2eb4750e"
+      },
+      "lines": [
+        "The Uncertain Dawn gets -5 quest points for each Clue objective the players control.",
+        "Forced: At the beginning of the quest phase, discard cards from the top of the encounter deck until an enemy is discarded. Reveal that enemy and add it to the staging area.",
+        "This stage cannot be defeated except at the end of the round. If the players defeat this stage, they win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
     }
   ]
 }
