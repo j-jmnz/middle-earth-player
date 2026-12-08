@@ -135,6 +135,15 @@ describe("damage moved to another character", () => {
     expect(moved.cards[ids.warrior!]?.damage).toBe(1);
   });
 
+  // "When another character would be assigned any amount of damage": damage dealt to the host itself is not offered to Vigilant Guard.
+  it("does not offer Vigilant Guard for damage dealt to its own host", () => {
+    const { state, ctx } = undefendedOn(
+      { cards: [hero("thorin", { health: 10 }), definePrinted({ code: "12113", name: "Vigilant Guard", type: "attachment", sphere: "tactics", cost: 3 }), orc, shade], effects: recordsOf(RECORDS, "12113"), heroes: [{ code: "thorin" }], attachments: [{ code: "12113", host: "thorin" }], enemies: [{ code: "orc" }], encounter: ["shade"] },
+      "thorin",
+    );
+    expect(offered(legalIntents(state, ctx), "12113:response:1")).toBe(false);
+  });
+
   it("gives Song of Mocking's host all the damage assigned to the chosen hero until the end of the phase", () => {
     const built = table({ cards: [hero("host", { health: 10 }), hero("chosen", { health: 10 }), definePrinted({ code: "02099", name: "Song of Mocking", type: "attachment", sphere: "tactics", cost: 1 }), orc, shade], effects: recordsOf(RECORDS, "02099"), heroes: [{ code: "host" }, { code: "chosen" }], attachments: [{ code: "02099", host: "host" }], enemies: [{ code: "orc" }], encounter: ["shade"] });
     const { ids, ctx } = built;
