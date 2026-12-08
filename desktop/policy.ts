@@ -1,5 +1,5 @@
-// What the desktop app may reach and open (docs/architecture.md, Desktop, Policy: the only requests that leave the computer are the RingsDB deck import and the
-// once-a-day update check). Pure, so
+// What the desktop app may reach and open (docs/architecture.md, Desktop, Policy: the only requests that leave the computer are the RingsDB deck import, the
+// once-a-day update check and, once a player signed in, the account server). Pure, so
 // desktop/policy.test.ts runs it; desktop/main.ts applies it to the session, to navigation, to new windows and to permission requests.
 import { APP_HOST, APP_SCHEME } from "./identity.ts";
 

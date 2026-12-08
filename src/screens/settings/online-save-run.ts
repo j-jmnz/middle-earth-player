@@ -4,7 +4,7 @@
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 
 import { readOnline } from "../account/api";
-import { claimFromAddress, typedClaim } from "../account/claim";
+import { typedClaim } from "../account/claim";
 import { readDeviceChange } from "../account/device-change";
 import type { Provider } from "../account/facts";
 import type { AccountIo } from "../account/io";
@@ -18,11 +18,6 @@ type Db = ExpoSQLiteDatabase;
 
 /** What a control did: the sentence to show (null for none) and what the group reads now. */
 export type Outcome = { say: Say | null; view: OnlineView };
-
-/** The claim a route's `claim` parameter holds, or null: one value, in the form the server hands out. Anything else is no claim. */
-export function claimParam(value: string | string[] | undefined): string | null {
-  return typeof value === "string" ? claimFromAddress(`?claim=${encodeURIComponent(value)}`) : null;
-}
 
 /** What the group reads: nothing while signed out; signed in, the online save once and the comparison with the device. A refused session reads as nothing (the session store says it ended). */
 export async function viewOf(user: Db, io: AccountIo): Promise<OnlineView> {
@@ -49,9 +44,14 @@ const waiting = (io: AccountIo): boolean => {
   return kind === "signing-in" || kind === "joining";
 };
 
-/** The page opens: the device's record is read into the session store (no request), and a signed-in player's online save is read once. */
-export async function enterPage(user: Db, io: AccountIo): Promise<Outcome> {
+/** A read of the online save this recent stands when the page opens again: a page mounted afresh by the router, or shown again at once, asks the server nothing. */
+export const FRESH_MS = 5000;
+
+/** The page opens: the device's record is read into the session store (no request), and a signed-in player's online save is read once. `shown` is what the group reads now. */
+export async function enterPage(user: Db, io: AccountIo, shown: OnlineView): Promise<Outcome> {
   if (!waiting(io)) await loadSession(io);
+  const read = shown.read.kind === "ready" || shown.read.kind === "failed";
+  if (read && isSignedIn(io.session.getState().state) && io.now() - shown.now < FRESH_MS) return { say: null, view: shown };
   return settled(user, io, null);
 }
 

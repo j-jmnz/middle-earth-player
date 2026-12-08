@@ -9,7 +9,9 @@ import { createSave, writeActive } from "../data/campaign-store";
 import { browser, serverIo, startServer, stopServer, type Server } from "../account/test-server";
 import { testIo } from "../account/test-io";
 import type { Answered } from "../account/sync-run";
-import { claimParam, answerJoin, cancel, checkAgain, enterPage, erase, getSaves, leave, setAuto, startAdd, startSignIn, takeClaim, typedCode, uploadSaves, viewOf } from "./online-save-run";
+import { claimParam } from "./online-save-claim";
+import { EMPTY_VIEW } from "./online-save-plan";
+import { FRESH_MS, answerJoin, cancel, checkAgain, enterPage, erase, getSaves, leave, setAuto, startAdd, startSignIn, takeClaim, typedCode, uploadSaves, viewOf } from "./online-save-run";
 
 vi.mock("expo-sqlite", async () => ({ deserializeDatabaseAsync: (await import("../../../test/harness/sqlite-async")).deserializeDatabaseAsync }));
 vi.mock("drizzle-orm/expo-sqlite", async () => ({ drizzle: (await import("../../../test/harness/sqlite-async")).drizzleOf }));
@@ -30,19 +32,12 @@ async function device(now: number) {
   return { db: db as never as Parameters<typeof enterPage>[0], saveId: save.id };
 }
 
-describe("claimParam", () => {
-  it("takes one value in the server's form and nothing else", () => {
-    expect(claimParam("abcDEF_123-xyz")).toBe("abcDEF_123-xyz");
-    for (const bad of [undefined, "", ["a", "b"], "a b", "a%20b", "x".repeat(129), "../x", "a&b=c"]) expect(claimParam(bad), String(bad)).toBeNull();
-  });
-});
-
 describe("the page opening", () => {
   it("sends no request signed out, and reads the device's own record", async () => {
     const { db } = await device(1000);
     const fetched: string[] = [];
     const io = testIo({ fetch: async (url) => (fetched.push(url), Promise.reject(new Error("no network"))) });
-    const outcome = await enterPage(db, io);
+    const outcome = await enterPage(db, io, EMPTY_VIEW);
     expect(fetched).toEqual([]);
     expect(io.session.getState().state).toEqual({ kind: "signed-out" });
     expect(outcome).toMatchObject({ say: null, view: { read: { kind: "none" }, auto: false } });
@@ -53,16 +48,32 @@ describe("the page opening", () => {
     const fetched: string[] = [];
     const io = testIo({ fetch: async (url) => (fetched.push(url), Promise.reject(new Error("no network"))) });
     await io.tokens.merge({ token: "t", expiresAt: io.now() - 1, label: "a", provider: "google", providers: ["google"] });
-    await enterPage(db, io);
+    await enterPage(db, io, EMPTY_VIEW);
     expect(io.session.getState().state).toEqual({ kind: "ended" });
     expect(fetched).toEqual([]);
+  });
+
+  it("asks the server nothing when a read of a few seconds ago stands, and again when it is older", async () => {
+    const { db } = await device(1000);
+    const io = serverIo(server, { returnKind: "app" });
+    await startSignIn(db, io, "google");
+    await takeClaim(db, io, await browser(server, io.opened[0] ?? "", "g-1"));
+    const shown = await viewOf(db, io);
+    const real = io.fetch;
+    const asked: string[] = [];
+    io.fetch = async (url, init) => (asked.push(url), real(url, init));
+    expect((await enterPage(db, io, shown)).view).toBe(shown);
+    expect(asked).toEqual([]);
+    io.clock.at += FRESH_MS + 1;
+    expect((await enterPage(db, io, shown)).view).not.toBe(shown);
+    expect(asked).toHaveLength(1);
   });
 
   it("leaves a sign-in that waits where it is", async () => {
     const { db } = await device(1000);
     const io = serverIo(server, { returnKind: "poll" });
     await startSignIn(db, io, "google");
-    await enterPage(db, io);
+    await enterPage(db, io, EMPTY_VIEW);
     expect(io.session.getState().state).toMatchObject({ kind: "signing-in", provider: "google" });
     expect(io.pending.peek()).not.toBeNull();
   });

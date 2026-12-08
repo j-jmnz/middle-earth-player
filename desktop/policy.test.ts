@@ -1,4 +1,4 @@
-// What the desktop app may reach and open (desktop/policy.ts): the bundle, the RingsDB deck import and the update check, the project's own pages in the system browser, nothing else.
+// What the desktop app may reach and open (desktop/policy.ts): the bundle, the RingsDB deck import, the update check and the account server's API, the project's own pages and the sign-in address in the system browser, nothing else.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
