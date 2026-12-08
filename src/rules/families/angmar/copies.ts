@@ -1,5 +1,5 @@
 // Rules: rr.search, rr.unique-cards, rr.destroy, rr.printed (data/rules/entries.json); ledger lines 10136:A:1, 10137:A:1, 10137:A:2. The cards of a player's deck that share a title with a card just discarded or destroyed, and the printed cost of the dearest card in their discard pile.
-import type { Amount, Instruction } from "../../../catalog/boundary.ts";
+import type { Amount, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -12,7 +12,7 @@ import { lastPicked } from "../../interpret/player-verbs.ts";
 import { shuffleSeatDeck } from "../deck/moves.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The ally the attack that left the running effect destroyed (the frame carries it from shadow.ts), or null for any other frame.
 function destroyedAllyOf(state: ScenarioState): string | null {

@@ -1,7 +1,7 @@
 // Rules: rr.step-6-2, rr.shadow-effects, rr.travel, rr.cost, rr.in-play-and-out-of-play, mec108.thaurdir (data/rules/entries.json); ledger lines 10125:B:2, 10125:B:3, 10126:A:1, 10127:A:4, 10131:A:1, 10134:A:2, 10138:A:1.
 // The shadow cards the enemies in play hold outside an attack: dealt to every enemy at once (Thaurdir's Captain side, Blight of Carn Dûm's Travel) or to one enemy wherever it is (the Werewolf), counted for Midwinter's Crux, kept at the end of the combat phase while stage 1B says so, and
 // the flip of a card whose two sides are two cards (Thaurdir 10127 Captain / 10128 Champion).
-import type { Amount, Instruction } from "../../../catalog/boundary.ts";
+import type { Amount, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -14,7 +14,7 @@ import type { Focus } from "../index.ts";
 import { flipInPlace } from "../wilderland/gundabad.ts";
 import { keptShadow } from "../mordor/shadows.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The enemies in play: the staging area's first, then each player's engaged enemies in seat order. */
 export function enemiesInPlay(state: ScenarioState, ctx: ReduceContext, trait?: string): string[] {

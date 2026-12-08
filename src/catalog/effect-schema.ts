@@ -10,8 +10,13 @@ import { targetSchema } from "./effect-schema-targets.ts";
 import { pickSchema, sphereSchema, whoSchema } from "./effect-schema-pick.ts";
 import { modifierStatSchema, modifierUntilSchema } from "./effect-schema-stats.ts";
 import { verbFlags } from "./verb-flags.ts";
-import { simpleInstructionSchema, simpleVerbs } from "./effect-schema-verbs.ts";
+import { simpleVerbs } from "./effect-schema-verbs.ts";
+import type { MergedVerbs } from "./family-manifest.ts";
 import { FAMILY_TRIGGERS } from "./families/index.ts";
+
+/** The verb list typed for the unions (family-manifest.ts, MergedVerbs); the same array at run time. */
+const unionVerbs = simpleVerbs as unknown as MergedVerbs<typeof simpleVerbs>;
+const simpleInstructionSchema = z.discriminatedUnion("verb", unionVerbs);
 
 export { isStatCondition, phaseNameSchema, type Condition } from "./effect-schema-conditions.ts";
 export { amountExprSchema, amountSchema, cardRefSchema, conditionSchema, modifierStatSchema, modifierUntilSchema, pickSchema, sphereSchema, targetSchema };
@@ -139,7 +144,7 @@ const simpleChoiceSchema = z.strictObject({
 const optionEachSchema = z.strictObject({
   verb: z.literal("Each"),
   pick: pickSchema,
-  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, simpleChoiceSchema])),
+  instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, simpleChoiceSchema])),
   upTo: z.union([z.number().int().positive(), z.literal("any"), amountExprSchema]).optional(),
   taken: z.array(z.string()).optional(),
   ...when,
@@ -163,7 +168,7 @@ const choiceSchema = verbFlags(z.strictObject({
       z.strictObject({
         id: z.string().min(1),
         requires: conditionSchema.optional(),
-        instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, simpleChoiceSchema, optionEachSchema, optionAfterAttackSchema])),
+        instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, simpleChoiceSchema, optionEachSchema, optionAfterAttackSchema])),
       }),
     )
     .min(1),
@@ -196,7 +201,7 @@ const eachSchema = verbFlags(z.strictObject({
   verb: z.literal("Each"),
   pick: pickSchema,
   // A Delay here is made once for each card ("If any of those allies are still in play at the end of the round, discard them").
-  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, choiceSchema, delaySchema])),
+  instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, choiceSchema, delaySchema])),
   // The actor chooses up to this many (`any`: any number, an amount: the number it reads, "Choose up to X characters", 11195:A:1) of the matching cards, one at a time, and may stop ("search the top
   // 10 cards for up to 4 Rohan allies"); the instructions then run for each chosen card, and the effect's X becomes how many
   // were chosen. `totalCost`: the chosen cards' printed costs add up to at most this. `taken` is engine use: the cards chosen
@@ -205,7 +210,7 @@ const eachSchema = verbFlags(z.strictObject({
   totalCost: amountSchema.optional(),
   taken: z.array(z.string()).optional(),
   // With `upTo`: the actor must choose that many (or all of them when fewer match: nothing is asked then), and `rest` runs for each matching card he did not choose, as the picked card ("Discard all but X allies you control", 148004:A:1). The chosen cards get `instructions`.
-  rest: z.array(z.discriminatedUnion("verb", simpleVerbs)).optional(),
+  rest: z.array(z.discriminatedUnion("verb", unionVerbs)).optional(),
   ...when,
 }), { runsInFrame: true });
 
@@ -223,14 +228,14 @@ const forEachPlayerSchema = verbFlags(z.strictObject({
   // At most this many players, in the order the effect runs ("one different 0 cost location per player (limit 2)", 51048:A:1).
   limit: z.number().int().positive().optional(),
   // An Each runs for the player acting: "deal 1 damage to each character controlled by the player guarding Gollum" is an Each of the characters he controls (02138:A:2).
-  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, choiceSchema, eachSchema])),
+  instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, choiceSchema, eachSchema])),
 }), { runsInFrame: true });
 
 // Instructions that run, with the attacking enemy as the source, once the attack in progress ends (a ForEachPlayer among them: "Captain Sahír makes an attack ... Each player searches ...", 12093:A:1). `when` is read as the shadow effect
 // resolves, while the attack is still in progress ("If undefended, move the damage to the hero damaged by this attack", 900209:A:2).
 const afterAttackSchema = z.strictObject({
   verb: z.literal("AfterAttack"),
-  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, forEachPlayerSchema, choiceSchema])),
+  instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, forEachPlayerSchema, choiceSchema])),
   ...when,
 });
 
@@ -238,10 +243,13 @@ const afterAttackSchema = z.strictObject({
 const repeatSchema = verbFlags(z.strictObject({
   verb: z.literal("Repeat"),
   times: amountSchema,
-  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, choiceSchema])),
+  instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, choiceSchema])),
 }), { runsInFrame: true });
 
-export const instructionSchema = z.discriminatedUnion("verb", [...simpleVerbs, choiceSchema, delaySchema, afterAttackSchema, forEachPlayerSchema, eachSchema, repeatSchema]);
+const structuralVerbs = [choiceSchema, delaySchema, afterAttackSchema, forEachPlayerSchema, eachSchema, repeatSchema] as const;
+export const instructionSchema = z.discriminatedUnion("verb", [...unionVerbs, ...structuralVerbs]);
+/** Every top-level instruction schema as it is at run time, one for each verb (`instructionSchema` is typed with the merged verbs, family-manifest.ts, MergedVerbs). */
+export const instructionVerbSchemas = [...simpleVerbs, ...structuralVerbs] as const;
 
 export const timingSchema = z.enum([
   "setup",
@@ -377,6 +385,12 @@ export const effectSchema = z.strictObject({
 
 export type Instruction = z.infer<typeof instructionSchema>;
 export type SimpleInstruction = z.infer<typeof simpleInstructionSchema>;
+/**
+ * The instruction of the verbs `Name` names, as `Extract<Instruction, { verb: Name }>` reads for a verb with fields of its own. A verb that holds only `when` (or `code` and `when`) is one member
+ * with the others of its kind (family-manifest.ts, MergedVerbs), so `Extract` finds nothing for it; this gives that member, whose `verb` is the names of all of them. `From` is `SimpleInstruction` for the verbs of a Choose.
+ */
+type InstructionByVerb<From extends { readonly verb: string }> = { [Member in From as Member["verb"]]: Member };
+export type InstructionOf<Name extends string, From extends { readonly verb: string } = Instruction> = InstructionByVerb<From>[Name & From["verb"]];
 export type PickSpec = z.infer<typeof pickSchema>;
 export type Target = z.infer<typeof targetSchema>;
 export type Trigger = z.infer<typeof triggerSchema>;

@@ -2,7 +2,7 @@
 //
 // What the Escape from Mount Gram Nightmare deck adds to the captured cards: the heroes of every captured deck taken under Jailor Gornákh, a random card rescued from under a card by an Action (with the threat its cost raises), random cards of a hand captured
 // under a quest card, the enemy or the source, and the cards a rescue put into hands discarded unless they are Items.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, ruleCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -22,7 +22,7 @@ import { currentSideQuest } from "../wilderland/night-quest.ts";
 import { announceCaptured, captureCard, capturedDeck, capturedUnder, isCapturedHero, setCapturedDeck } from "./pile.ts";
 import { rescueCards } from "./rescue.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // CaptureHeroesFromDeck: each player, the first player first, takes every hero out of their captured deck and captures it underneath the source; the deck is shuffled after the search (rr.search).
 export function captureHeroesFromDeck(state: ScenarioState, focus: Focus): ScenarioState {

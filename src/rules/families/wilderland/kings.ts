@@ -1,7 +1,7 @@
 // Rules: emce.caves-deck, emce.deep, emce.guarded-x, emce.treasure, emce.campaign-pool-encounter, rr.search, rr.then (data/rules/entries.json); ledger lines 12170:A:2, 12172:A:1, 18045:A:2, 18043:A:3, 18048:A:1, 18050:A:2, 18055:A:2, 18078:A:1, 18079:A:1, 18079:B:2, 18080:A:1, 18080:B:2.
 // The verbs The King's Quest adds to the wilderland family: the card placed with resources on it, the search that stops at two card types, the Caves deck looked at and rearranged, a card sent to its bottom, the questing hero a Condition
 // attaches to, the Dragon treachery searched for, the Artifact the Dragon Hoard guards, the card Hobgoblin holds, and the player attack that is canceled.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import { gameReads } from "../../core/game-reads.ts";
@@ -23,7 +23,7 @@ import { discardUntilType } from "../encounter/discard-until.ts";
 import { effectData } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** AddToStagingWithResources: the card enters the staging area (a copy the Setup search found is placed, as AddToStaging places it) and holds `amount` resource tokens. */
 export function addToStagingWithResources(state: ScenarioState, instruction: Verb<"AddToStagingWithResources">, focus: Focus, ctx: ReduceContext): ScenarioState {

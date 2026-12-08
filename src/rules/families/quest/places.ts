@@ -2,7 +2,7 @@
 // Locations and progress for the quest family: making a location the active location (not traveling), traveling without the
 // Travel effect, moving progress, and a Threat reduction that reports whether it reached 0.
 import { immuneToSource } from "../misc/guards.ts";
-import type { Instruction, SimpleInstruction } from "../../../catalog/boundary.ts";
+import type { Instruction, SimpleInstruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -27,7 +27,7 @@ import { removeProgressFromEachQuest } from "../angmar/excess.ts";
 import { makeActiveIn } from "../south/locations.ts";
 import { currentQuestId } from "../wilderland/night-quest.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The location becomes the active location; another active location goes back to the staging area with its progress. This is
 // not traveling, so no Travel cost or effect resolves and nothing hears "traveled"; a Forced effect "after it becomes the active

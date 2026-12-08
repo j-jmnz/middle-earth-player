@@ -1,6 +1,6 @@
 // Rules: dcce.from-sea-to-land, rr.victory, rr.destroy, rr.discard-pile-and-victory-display (data/rules/entries.json); ledger lines 12148:A:1, 12148:B:1 and 11215:B:1. The Coast of Umbar's second encounter deck takes the place of the
 // first at stage 2B: the first deck and its discard pile are set aside, inactive, with the cards the stage's search carries across, and the ships and the sea leave play.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { AmountScope } from "../../interpret/amounts.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -13,7 +13,7 @@ import { moveCard } from "../../core/zones.ts";
 import { moveEncounter } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** SetAsideEncounterDeck: the encounter deck and its discard pile are set aside, facedown, inactive (the Corsair piles are not part of them). The copies of the `carry` codes found there stay in the encounter deck,
  * those from the discard pile moving to it: "search the encounter deck and discard pile for each copy of Battle-hardened and each copy of Watch Tower, and shuffle them into the second encounter deck" (12148:B:1).

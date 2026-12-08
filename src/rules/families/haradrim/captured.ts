@@ -3,7 +3,7 @@
 // The captives of The Dungeons of Cirith Gurat. A character attached to an encounter card is a Captive (families/captives): a hero or an ally in the captive zone, in play, faceup, controlled by nobody, hosted by the encounter card that guards it, still
 // its owner's (`owner`; a hero also remembers its place, `heroSlot`). Abaan, an objective with no owner, lies the same way under Dungeon Cell. The Captives objective's records blank each one and strip it; the encounter card leaving play announces `leftPlay`
 // (core/zones.ts), which RescueCaptured answers: a hero returns among its owner's heroes (families/captives releaseCaptive, the code Lost in Mirkwood's Carried Away uses), an ally to its owner's play area, both exhausted; an owner who left the game takes the card to its discard pile.
-import type { Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import type { Instruction, PickSpec, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { destroyCard, releaseAttachments } from "../../core/destroy.ts";
@@ -20,7 +20,7 @@ import { captivesHeldBy, captivesOf } from "../captives/values.ts";
 import { pushPicked } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The seat a card belongs to: its owner, the seat that controls it, or the seat whose discard pile holds it. Undefined for a card no seat has (Abaan).
 function seatOf(state: ScenarioState, card: CardInstance): number | undefined {

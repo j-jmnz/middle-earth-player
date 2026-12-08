@@ -2,7 +2,7 @@
 //
 // The player cards attached to a Nameless enemy. A card taken from the top of a deck lies faceup on the enemy as an attachment with no title and no game text (`CardInstance.nameless`, zone attached, host the enemy, owner the deck's seat, nobody controls it): its printed
 // cost, a hero, an event with an X cost or a card with no printed cost counting 0, is its only active part. It goes to its owner's discard pile when the enemy leaves play (families/play/zones.ts leaveWith).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf, type PrintedCard } from "../../core/printed.ts";
@@ -14,7 +14,7 @@ import { lastPicked } from "../../interpret/player-verbs.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** Whether the card is a player card lying on an enemy as one of its nameless attachments. */
 export function isNamelessCard(state: ScenarioState, id: string): boolean {

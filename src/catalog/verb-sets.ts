@@ -1,9 +1,9 @@
 // The verbs that carry each flag of verb-flags.ts, read off every top-level instruction schema (the simple verbs of each family and the structural ones in effect-schema.ts). Built on first use.
-import { instructionSchema } from "./effect-schema.ts";
+import { instructionVerbSchemas } from "./effect-schema.ts";
 import { verbFlagsOf, type CollectionUse, type SetupRole, type SetupRuns } from "./verb-flags.ts";
 
 function verbsWhere(test: (flags: ReturnType<typeof verbFlagsOf>) => boolean): ReadonlySet<string> {
-  return new Set(instructionSchema.options.filter((schema) => test(verbFlagsOf(schema))).map((schema) => schema.shape.verb.value));
+  return new Set(instructionVerbSchemas.filter((schema) => test(verbFlagsOf(schema))).map((schema) => schema.shape.verb.value));
 }
 
 const memo = new Map<string, ReadonlySet<string>>();

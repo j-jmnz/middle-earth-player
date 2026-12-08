@@ -1,6 +1,6 @@
 // Rules: rr.travel, faq.enemy-attacks-outside-combat, rr.attacks-outside-the-combat-phase, rr.search, rr.guarded, mec108.objective-locations, rr.running-out-of-cards (data/rules/entries.json); ledger lines 904201:A:2, 904203:A:1, 904205:A:1.
 // The steps of the Across the Ettenmoors Nightmare cards that move or attack: the engagement and the attack paid as a Travel cost (safe-travel.ts builds them), and the safe location discarded for and attached to the side quest the stage revealed.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { beginEnemyAttack } from "../../combat/combat.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -18,7 +18,7 @@ import { isSafeLocation } from "../angmar/safe.ts";
 import { moveEncounter } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** SafeTravelCost with a card: `engage` the player the last pick chose engages the enemy (no check; nothing when it is no longer in the staging area), `attack` the enemy makes an immediate attack against the player it is engaged with, with a shadow card of its own. A marker with no card does nothing. */
 export function safeTravelStep(state: ScenarioState, instruction: Verb<"SafeTravelCost">, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

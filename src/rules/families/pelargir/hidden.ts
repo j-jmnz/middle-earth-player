@@ -1,7 +1,7 @@
 // Rules: ats.hidden-cards, rr.running-out-of-cards, rr.in-play-and-out-of-play, rr.travel (data/rules/entries.json); ledger lines 06117:B:1, 06122:A:1, 06123:A:3, 06128:A:3, 06130:A:2.
 // The hidden cards of The Blood of Gondor. A hidden card is the top card of the encounter deck set aside facedown in a player's play area: zone setAside, `face` down, `owner` the seat, `hiddenAt` the order in which cards were taken. It is out of play, so its text is inert, and it is controlled by
 // nobody, so no sweep of an eliminated seat moves it. Hidden information: no EngineStep names a card of a hidden list, and the table lists the cards as facedown (AsideSecret in the family manifest). All randomness comes from the game's seed.
-import type { AmountExpr, Instruction } from "../../../catalog/boundary.ts";
+import type { AmountExpr, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { shuffleIds } from "../../core/seed.ts";
@@ -14,7 +14,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { reshuffleDiscard, seatFor } from "../../interpret/verbs.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The hidden cards of a seat (every seat with `undefined`), the card taken first first. */
 export function hiddenIds(state: ScenarioState, seat?: number): string[] {

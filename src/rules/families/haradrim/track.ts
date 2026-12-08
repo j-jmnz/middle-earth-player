@@ -3,7 +3,7 @@
 // Beneath the Sands' Search objective: one card, Off Track (17079) on one side and On Track (17080) on the other. A flip changes the code the card shows and keeps it where it lies; the flip to On Track discards each resource on it. While the table holds
 // `cannotFlipSearch` (Lost Underground, a constant of its own) the objective does not flip, unless the flip is the card's own text (`despiteBlock`), and Track does not resolve at all ("Do not resolve the Track keyword"). A flip to Off Track queues `searchFlippedOff` about the objective, which the cards that hear "after the Search objective is flipped to Off Track" answer (a flip to On Track queues nothing).
 // Track X (ResolveTrack) discards X cards from the encounter deck, shuffling the discard pile into the deck each time it runs out, and flips the objective to On Track when a discarded card is one of `marked` (the cards that print "On Track" in the lower right corner).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -17,7 +17,7 @@ import { moveEncounter } from "../encounter/moves.ts";
 import { discardTopCards } from "../uncharted/cards.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 const OFF_TRACK = "17079";
 const ON_TRACK = "17080";

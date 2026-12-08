@@ -1,7 +1,7 @@
 // Rules: ats.hidden-cards-turn-faceup, faq.blood-of-gondor-hidden-cards, rr.engaged, rr.damage, rr.surge (data/rules/entries.json); ledger lines 06117:B:2, 06118:A:1, 06121:A:1, 06129:A:1, 06132:A:2.
 // Turning hidden cards faceup, one card at a time. The cards held when the turn starts are the ones turned: a card taken during it (Evil Crow) stays facedown. An enemy engages the player whatever its engagement cost, a treachery goes to the encounter discard pile, a location goes there too
 // or, for Lying in Wait, to the staging area when it is turned. The card is not revealed (hidden.turn-enemy-not-revealed): no When Revealed effect and no surge, but Lying in Wait names the When Revealed effects of the cards it turns, enemies included (each after it has engaged), which resolve once the turn is done, the first card first.
-import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import type { Effect, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -21,7 +21,7 @@ import type { Focus } from "../index.ts";
 import { hiddenIds, randomHidden, unhide } from "./hidden.ts";
 import { announceTurnedCards, announceTurnedEnemy } from "./nightmare/hidden.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 type Turn = { readonly resolve?: boolean; readonly shadow?: boolean; readonly damage?: number; readonly sourceId?: string | null };
 // `discard`: a treachery waits in the staging area while its When Revealed effect resolves and goes to the encounter discard pile after it (rr.step-3-3).

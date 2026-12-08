@@ -1,6 +1,6 @@
 // Rules: dcce.island-map, dcce.exploration, dcce.uncharted, rr.play-and-put-into-play, rr.cannot (data/rules/entries.json); ledger lines 905101:A:3, 905103:A:1, 905107:A:2, 905108:A:1. What the Temple of the Deceived Nightmare deck adds to the Island Map:
 // the swap of the active location with a neighbor, the number of locations to the left, the bar on playing a second card in a round, and the announcement that a location was explored.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { askTarget } from "../../windows/choices.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -13,7 +13,7 @@ import type { Focus } from "../index.ts";
 import { effectData } from "../encounter/moves.ts";
 import { cardAt, cellOf, colsOf, islandOf, leftOf } from "./map.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The locations the active location may be switched with: the card above, below and to the left of it on the map. */
 function switchable(state: ScenarioState): string[] {

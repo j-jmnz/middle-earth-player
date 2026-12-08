@@ -1,6 +1,6 @@
 // Rules: rr.the-word-choose, rr.first-player, rr.in-play-and-out-of-play, rr.victory, rr.engaged, rr.attachment-cards, rr.then (data/rules/entries.json); ledger lines 902906:A:1, 902909:A:1.
 // The two verbs To Catch an Orc Nightmare adds for Mugash and the Orcs out of play: the first player's choice of an Orc set aside or in the victory display, and the enemy that lies attached to a hero as an attachment (Mugash) engaging the hero's controller and attacking him.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -17,7 +17,7 @@ import { returnAttachedEnemy } from "../angmar/reanimate/attached.ts";
 import { effectData, pushPicked } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /**
  * PickOutOfPlayEnemy ("choose an out of play Orc enemy, either set aside or in the victory display", 902906:A:1): the acting seat chooses among the enemies with the Trait that are set aside or in the victory display (copies with one title are one choice); one is taken without a question. The card becomes

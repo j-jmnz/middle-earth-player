@@ -1,6 +1,6 @@
 // Rules: mec113.saga-staging-rules, rr.in-player-order, rr.first-player, rr.reveal (data/rules/entries.json); ledger line 146072:B:1. The Embassy from the Dark Tower: the top cards of the players' decks and of the encounter deck lie faceup, are paired, and for each pair the
 // first player chooses to discard both or to reveal the encounter card and play the player card at no cost. The row lies set aside (faceup, out of the decks) while it lasts; `state.embassy` remembers it.
-import type { Condition, Instruction } from "../../../catalog/boundary.ts";
+import type { Condition, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -113,7 +113,7 @@ export function embassyHolds(state: ScenarioState, condition: Condition, ctx: Re
   return player?.controller != null && canPlayFree(state, pair.player, player.controller, ctx);
 }
 
-export type EmbassyInstruction = Extract<Instruction, { verb: "EmbassyDeal" | "EmbassyPair" | "EmbassyNext" | "EmbassyDiscard" | "EmbassyReveal" | "EmbassyEnd" }>;
+export type EmbassyInstruction = InstructionOf<"EmbassyDeal" | "EmbassyPair" | "EmbassyNext" | "EmbassyDiscard" | "EmbassyReveal" | "EmbassyEnd">;
 
 /** The family's verbs. */
 export function runEmbassy(state: ScenarioState, instruction: EmbassyInstruction, _focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
@@ -130,5 +130,7 @@ export function runEmbassy(state: ScenarioState, instruction: EmbassyInstruction
       return embassyReveal(state, ctx, steps);
     case "EmbassyEnd":
       return embassyEnd(state);
+    default:
+      return state;
   }
 }

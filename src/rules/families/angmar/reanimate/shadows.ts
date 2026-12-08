@@ -1,7 +1,7 @@
 // Rules: rr.shadow-effects, rr.step-6-4-2, rr.reveal, rr.in-play-and-out-of-play, rr.explored (data/rules/entries.json); ledger lines 101156:A:1, 101158:A:1, 101158:A:2, 21032:A:3.
 // Cards that go facedown onto an enemy or are read after they leave the encounter deck: the shadow cards of an attack whose "when revealed" effects the Witch of Angmar resolves, the cards a shadow effect discards from the top of the encounter deck, and Sinister Dungeon dealt to the
 // Reanimated Dead its exploring made.
-import type { Instruction } from "../../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../../core/intents.ts";
 import { printedOf } from "../../../core/printed.ts";
@@ -16,7 +16,7 @@ import { listened, queueHeard } from "../../defense/listen.ts";
 import type { Focus } from "../../index.ts";
 import { holdsKeptShadow } from "../../mordor/shadows.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The attack's shadow cards have resolved (their shadow effects first): announced once about the attacking enemy when it holds a shadow card and some card hears it, and before damage is dealt (`shadowsResolved`, the Witch of Angmar's Forced and Black Númenórean's, which resolves the shadow cards he keeps: it is announced when the new card's effect was canceled only for an enemy that keeps some). */
 export function announceShadowsResolved(state: ScenarioState, ctx: ReduceContext): ScenarioState {

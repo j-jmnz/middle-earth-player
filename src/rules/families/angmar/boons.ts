@@ -1,5 +1,5 @@
 // Rules: rr.first-player, rr.the-word-choose, rr.campaign-pool, ltp.permanent (data/rules/entries.json); ledger line 10160:A:3. Mysterious Omens' reward: starting with the first player, each player may choose 1 of the boons not yet in the game (or set aside) and attach it to a hero they control.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -11,7 +11,7 @@ import type { Focus } from "../index.ts";
 import { seatTurn } from "./in-turn.ts";
 import { freeCodes, takeOrSpawnSetAside } from "./set-aside.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /**
  * ChooseBoon: the player whose turn it is (the first living seat first) is asked which of the boons still to take (set aside, or none yet in the game), or none. A boon is picked by its code; the player then picks the hero that carries it (a hero that can hold it) and a set-aside copy is attached; the next player

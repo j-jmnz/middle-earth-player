@@ -28,6 +28,7 @@ export type {
   Cost,
   Effect,
   Instruction,
+  InstructionOf,
   ModifierStat,
   PickSpec,
   ModifierUntil,

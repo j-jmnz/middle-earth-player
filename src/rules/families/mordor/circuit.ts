@@ -1,7 +1,7 @@
 // Rules: vom.the-circuit, vom.race-keyword, vom.racing-x-tests-example (data/rules/entries.json); ledger lines 22064:A:1, 22064:A:2, 22065:A:1, 22065:A:2, 22075:A:1, 22075:B:1, 22080:B:2 (docs/scenarios/vengeance-of-mordor/challenge-of-the-wainriders.md, Readings).
 // The circuit of Challenge of the Wainriders. The six quest stages hold `circuitStage` (1 to 6); the stage The Challengers is at is the current quest (`questStage`), the other five lie in the quest deck with their progress and damage. The objectives hold
 // `circuitSteps`, the stages each has gone through (a lap is 6, two laps end the game). Every call returns at once unless the table holds `circuit`, which only BuildCircuit sets, so no other game changes.
-import type { Condition, Instruction } from "../../../catalog/boundary.ts";
+import type { Condition, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -18,7 +18,7 @@ import { effectsOf } from "../../windows/listen.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 type Stat = Parameters<typeof heldAmount>[2];
 
 export const CHALLENGERS = "22065";

@@ -1,7 +1,7 @@
 // Rules: mec108.side-quests-in-play, mec108.the-investigation, rr.quest-advancement, rr.constant-ability, rr.attachment-cards (data/rules/entries.json); ledger lines 10094:B:2, 10094:B:4, 10109:A:3, 10111:A:3, 10113:A:3.
 // The Treachery of Rhudaur's stage 1: its side quests are removed from the game when time runs out, the quest advances at once when none is left in play (a constant "if", checked at each settle), and a side quest defeated is flipped over
 // into its Clue objective in the staging area instead of joining the victory display.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { releaseAttachments } from "../../core/keywords.ts";
@@ -15,7 +15,7 @@ import { afterProgress } from "../../quest/stage-reveal.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import { isSideQuest } from "../wilderland/night-quest.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The settle sweep: the main quest card holds `advanceNow` (its constant "if there are no Treachery of Rhudaur side quests in play, immediately advance", 10094:B:4) once nothing is resolving, so the quest advances and the next stage's When Revealed effects resolve. */
 export function advanceWhenFlagged(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

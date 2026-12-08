@@ -1,7 +1,7 @@
 // Rules: dcce.stormcallers-area, dcce.stormcallers-area-stages, dcce.campaign-mode (data/rules/entries.json). The Stormcaller's area: the Setup that prepares it, and the cards that belong to it. While
 // the players are at another quest stage than the Stormcaller they are in the `stormcallerArea` zone, which is in play and not the staging area, so no rule that reads the staging area reaches
 // them and no player card effect can choose one (they are immune); at the same stage they stand in the staging area and are cards of the game as any other (syncStormcallerArea, run by settle).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -13,7 +13,7 @@ import { moveCard } from "../../core/zones.ts";
 import { atStormcallersStage } from "./values.ts";
 import { areaOf } from "./zone.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** PrepareStormcallerArea: the set-aside quest cards named become the Stormcaller's quest deck in order, the top one its current stage with its D side up, and the set-aside Stormcaller joins the area. */
 export function prepareStormcallerArea(state: ScenarioState, instruction: Verb<"PrepareStormcallerArea">, ctx: ReduceContext): ScenarioState {

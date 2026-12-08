@@ -1,6 +1,6 @@
 // Rules: hob.riddle-area, hob.setup-dungeons-deep-and-caverns-dim (data/rules/entries.json); ledger lines 131029:A:1, 131030:A:1, 131031:B:1. The riddle area of Dungeons Deep and Caverns Dim: stage 2 (Riddles in the Dark) and the Gollum enemy lie in the zone `riddleArea`, in play outside the staging area, and Bilbo Baggins
 // stays among his seat's heroes with Bilbo's Magic Ring attached; they are "in the area" while stage 2 is. Stage 2 is no quest stage of `ScenarioState.stages`: the quest advances from stage 1 to stage 3 past it (advanceStage asks `skipAreaStage`).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -46,7 +46,7 @@ export function skipAreaStage(state: ScenarioState, index: number): string | und
   return held != null && next === held.code ? state.stages[index + 2]?.code : next;
 }
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** CreateRiddleArea: the quest deck's card with this code goes into the riddle area, side B up, and its Setup records resolve (131030:A:1, in a frame of their own). */
 export function createRiddleArea(state: ScenarioState, instruction: Verb<"CreateRiddleArea">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

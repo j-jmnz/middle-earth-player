@@ -1,7 +1,7 @@
 // Rules: rr.player-elimination, rr.drawing-cards, rr.printed, rr.the-word-choose (data/rules/entries.json); ledger lines 04124:A:1, 901703:A:1.
 //
 // Lost and Alone shuffles a hero into its owner's deck (`ScenarioState.heroesInDeck`, written only by that verb) and the hero is put into play when it is drawn; the Giant Cave Centipede shuffles the hand card with the highest printed cost back.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { currentCause, ruleCause } from "../../core/cause.ts";
@@ -14,7 +14,7 @@ import { lastPicked, putOnDeck } from "../../interpret/player-verbs.ts";
 import { askTarget } from "../../windows/choices.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** ShuffleHeroIntoDeck: the picked hero, in play under the actor, is shuffled into its owner's deck and marked. */
 export function shuffleHeroIntoDeck(state: ScenarioState): ScenarioState {

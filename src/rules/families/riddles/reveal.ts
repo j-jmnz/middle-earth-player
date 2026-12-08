@@ -1,5 +1,5 @@
 // Rules: hob.riddles, rr.encounter-deck (data/rules/entries.json); ledger lines 131081:A:1, 131084:A:1. The riddle cards as they are revealed: the first player's choice between resolving the card and answering its riddle, the discards of It Likes Riddles? and Not Fair! Not Fair!.
-import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import type { Effect, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import { takeProgressOff } from "../../core/progress.ts";
@@ -20,7 +20,7 @@ import type { Focus } from "../index.ts";
 import { areaStage } from "./area.ts";
 import { riddleOf } from "./conditions.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The record that offers the choice: its top-level Choose has an option that answers the riddle.
 const offers = (effect: Effect): boolean => effect.instructions.some((instruction) => instruction.verb === "Choose" && instruction.options.some((option) => option.instructions.some((inner) => inner.verb === "AnswerRiddle")));

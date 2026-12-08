@@ -1,6 +1,6 @@
 // Rules: rr.in-play-and-out-of-play, rr.ownership-and-control, rr.destroy (data/rules/entries.json); ledger lines 145074:A:1, 145074:B:1, 145074:B:2, 145075:A:1.
 // The allies of Retreat from Osgiliath: discarded from a player's deck into the staging area, under nobody's control, and taken back by their owners at stage 3A.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { uniqueBlocked } from "../../core/keywords.ts";
@@ -12,7 +12,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** DiscardAllyToStaging: the actor's top cards are discarded until an ally that is not in play is discarded; it joins the staging area, faceup, its owner's and nobody's to control, with its text box blank until the end of the phase. */
 export function discardAllyToStaging(state: ScenarioState, _instruction: Verb<"DiscardAllyToStaging">, focus: Focus, ctx: ReduceContext, _steps: EngineStep[]): ScenarioState {

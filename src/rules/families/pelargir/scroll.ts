@@ -1,6 +1,6 @@
 // Rules: rr.attachment-cards, rr.objective-cards, rr.ownership-and-control, rr.damage, rr.step-6-4-3, rr.attacks-outside-the-combat-phase, faq.enemy-attacks-outside-combat (data/rules/entries.json); ledger lines 05019:A:1, 05019:A:2, 05020:A:2, 05024:A:2, 05066:B:3, 05067:B:2.
 // Alcaron's Scroll, the objective that hops from a hero to the enemy that damages him: where it goes, the hero that takes the damage of an attack that says so, and the player an enemy in the staging area attacks for it.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard } from "../../interpret/amounts.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -16,7 +16,7 @@ import { attachTo, moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 import { attackNowFromStaging } from "../south/watcher.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The card in play with this printed code.
 function inPlayWith(state: ScenarioState, code: string): string | undefined {

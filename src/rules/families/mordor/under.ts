@@ -1,6 +1,6 @@
 // Rules: rr.in-play-and-out-of-play, rr.reveal, rr.discard-pile-and-victory-display (data/rules/entries.json); ledger lines 21033:A:2, 21047:A:2, 21047:A:3.
 // The cards Bribes counts as events discarded from the players' decks and the encounter cards that lie facedown under Seedy Tavern (PlaceUnderSelf is the encounter family's).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -12,7 +12,7 @@ import { effectData } from "../encounter/moves.ts";
 import { startReveal } from "../../windows/frames.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** PlaceResourcePerDiscarded: one resource on the source for each card of the type that the running effect discarded from the top of the decks of the players it acted for. */
 export function placeResourcePerDiscarded(state: ScenarioState, instruction: Verb<"PlaceResourcePerDiscarded">, focus: Focus, ctx: ReduceContext): ScenarioState {

@@ -1,7 +1,7 @@
 // Rules: rr.attachment-cards, rr.destroy, rr.first-player, rr.removed-from-game (data/rules/entries.json); ledger lines 101157:A:1, 101162:A:2.
 // Two cards of The Dread Realm that change what they are while they lie on another card: the Wraith of Carn Dûm, an enemy that attaches itself to a character instead of staying out of play and returns to the staging area as an enemy when that character leaves play, and Possession, which
 // destroys the dearest ally and takes the card it is attached to with it when it is discarded.
-import type { Instruction } from "../../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../../core/intents.ts";
 import { destroyCard } from "../../../core/keywords.ts";
@@ -20,7 +20,7 @@ import { patchTop } from "../../../windows/windows.ts";
 import { stagingDest } from "../../breaking/areas.ts";
 import type { Focus } from "../../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** AttachEnemyToPicked: the source, an enemy that has left play, attaches to the card the effect picked last as an attachment (`asAttachment`): it has no enemy text while it lies there, and returns to the staging area as an enemy when its host leaves play ("attach it to a character in play", 101157:A:1). Nothing happens with no card picked. */
 export function attachEnemyToPicked(state: ScenarioState, instruction: Verb<"AttachEnemyToPicked">, focus: Focus, ctx: ReduceContext): ScenarioState {

@@ -1,6 +1,6 @@
 // Rules: dcce.uncharted, rr.when, rr.forced, rr.the-letter-x, rr.first-player, rr.effects (data/rules/entries.json); ledger lines 904701:A:3, 904709:A:1, 904711:A:1, 904712:A:1 (The Fate of Númenor Nightmare). What the Nightmare cards of the Uncharted deck add: an interrupt of the
 // travel to a location, a Lost Island flipped as if it were active, and characters removed from an attack or from the quest until the printed cost of a card they were told to look at or discard.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import { gameReads } from "../../core/game-reads.ts";
@@ -23,7 +23,7 @@ import { forgetCommitted } from "../costs/pay.ts";
 import { makeActiveIn } from "../south/locations.ts";
 import { isLostIsland } from "./pick.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The travel hook `divert` (quest/travel.ts): a Forced effect that hears `wouldTravel` for the location resolves in place of the travel (904701:A:3). Null with no such record in the game, or when none holds its condition. */
 export function divertTravel(state: ScenarioState, ctx: ReduceContext, locationId: string, steps: EngineStep[]): ScenarioState | null {

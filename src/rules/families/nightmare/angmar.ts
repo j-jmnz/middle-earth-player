@@ -1,7 +1,7 @@
 // Rules: rr.attachment-cards, rr.cannot, rr.shadow-effects, rr.removed-from-game, rr.in-play-and-out-of-play, rr.replacement-effects, mec108.thaurdir, mec108.side-quests-in-play, mec108.reanimated-dead (data/rules/entries.json); ledger lines 904309:A:1, 904309:A:2, 904408:A:1, 904408:A:2,
 // 904503:A:1, 904506:A:3, 904509:A:3, 904502:A:1 (docs/scenarios/angmar-awakened/, Nightmare).
 // What the Angmar Awakened Nightmare decks add to the nightmare family: the attachments that go onto Thaurdir or the main quest, the shadow cards one enemy hands to another, and the side quest that returns to the encounter discard pile when defeated.
-import type { Condition, Instruction } from "../../../catalog/boundary.ts";
+import type { Condition, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -16,7 +16,7 @@ import { enemiesInPlay } from "../angmar/shadows.ts";
 import { markPicked } from "../play/refs.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /**
  * AttachCard: the card attaches faceup to its host, though the host prints "Cannot have attachments" (the card's own order wins: Thaurdir, docs/scenarios/angmar-awakened/deadmens-dike.md, reading 1). The card is the source (a treachery being revealed, or a shadow

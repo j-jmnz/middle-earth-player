@@ -5,7 +5,7 @@
 // (CannotPayFor), and allies whose own pool pays for some cards (PaysFor on an ally: "Radagast collects 1 resource each
 // resource phase. These resources can be used to pay for Creature cards played from your hand"). Resources spent this round
 // are noted for "each hero that did not spend any resources this round".
-import type { Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import type { Instruction, PickSpec, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { Cause } from "../../core/cause.ts";
 import { grantedIcons, holds } from "../../interpret/conditions.ts";
@@ -53,7 +53,7 @@ function fits(state: ScenarioState, cardId: string, pick: PickSpec, seat: number
   return matchesPick(state, cardId, pick, { seat, sourceId: null, counting: true }, ctx);
 }
 
-type Rule<V extends Instruction["verb"]> = Extract<Instruction, { verb: V }>;
+type Rule<V extends Instruction["verb"]> = InstructionOf<V>;
 
 // The constant instructions of one verb on one card in play whose conditions hold.
 function ownRules<V extends Instruction["verb"]>(state: ScenarioState, cardId: string, verb: V, ctx: ReduceContext): Rule<V>[] {

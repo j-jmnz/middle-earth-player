@@ -1,7 +1,7 @@
 // Rules: rr.attachment-cards, rr.ownership-and-control, rr.engaged, rr.player-elimination, rr.discard-pile-and-victory-display (data/rules/entries.json); ledger line 21039:A:1.
 // Secret Cultist: the ally it attaches to loses the ally card type and gains the enemy card type (the code `<code>~enemy`, rules/core/printed.ts: the printed card is made from the ally's, its text box blank), engaged with its owner. When the Cultist leaves play, or the owner is eliminated, the
 // ally is its owner's card again in the owner's discard pile.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { fallenBase, FALLEN_SUFFIX, printedOf } from "../../core/printed.ts";
@@ -15,7 +15,7 @@ import type { Focus } from "../index.ts";
 /** The code of Secret Cultist (21039). */
 export const SECRET_CULTIST = "21039";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The card is an ally made an enemy by Secret Cultist (its printed card is an ally's). */
 const converted = (state: ScenarioState, id: string, ctx: ReduceContext): boolean => {

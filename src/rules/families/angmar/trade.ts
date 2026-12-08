@@ -1,5 +1,5 @@
 // Rules: rr.campaign-setup-checklist, rr.damage, rr.first-player (data/rules/entries.json); ledger line 10156:A:2. The campaign card's Setup: Iârion's Pendant goes on Iârion, and each player may trade damage on Protect the Innocent for resources.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -11,7 +11,7 @@ import type { Focus } from "../index.ts";
 import { seatTurn } from "./in-turn.ts";
 import { askTradeOrKeep } from "../encounter/trade.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** AttachNewTo: a copy of the card from the supply goes into play attached to the card in play with the title, under that card's controller. With no such host nothing is attached. */
 export function attachNewTo(state: ScenarioState, instruction: Verb<"AttachNewTo">, ctx: ReduceContext): ScenarioState {

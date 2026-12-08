@@ -496,5 +496,3 @@ export const simpleVerbs = [
   // The verbs each mechanic family adds (src/catalog/families).
   ...FAMILY_VERBS,
 ] as const;
-
-export const simpleInstructionSchema = z.discriminatedUnion("verb", simpleVerbs);

@@ -3,7 +3,7 @@
 // Ambush: when an enemy with the keyword enters play, each player in turn, the first player first, makes an engagement check against that enemy alone, and the first to engage it ends the checks. The enemy is added to the staging area first
 // (reveal, search, return from the discard pile): the engine puts the checks on the stack under the Forced effects and Responses that hear it enter, so a card that answers "enters the staging area" acts before them. An enemy put into play
 // engaged, or one already in play that moves to the staging area, makes no check. The check is the encounter phase's own (quest/quest.ts checkEngages): the cost against the Threat the seat counts for checks.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { ruleCause } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -21,7 +21,7 @@ import { queueFront } from "../play/refs.ts";
 import type { Focus } from "../index.ts";
 import { effectData, moveEncounter, typeOf } from "./moves.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The ambush keyword has no effect while the table holds `ignoreAmbush` (Barren Hills 04045:A:1): no check is made. The enemy keeps the keyword for the cards that read it. */
 export function ambushIgnored(state: ScenarioState): boolean {

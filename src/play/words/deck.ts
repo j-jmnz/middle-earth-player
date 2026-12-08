@@ -1,15 +1,11 @@
 // The words of the deck family's verbs (src/catalog/families/deck.ts) inside a choice: what a branch of a Choose does ("Shuffle
 // that player's discard pile into their deck"), and what a choosing
 // verb asks for (a card to play from a discard pile, cards chosen up to a number).
-import type { Instruction } from "../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../catalog/boundary.ts";
 
 import type { PickWords } from "./choice.ts";
 
-type DeckVerb = Extract<
-  Instruction,
-  {
-    verb:
-      | "MoveCard"
+type DeckVerb = InstructionOf<| "MoveCard"
       | "GivePicked"
       | "SwapPicked"
       | "ShuffleDiscardIntoDeck"
@@ -21,9 +17,7 @@ type DeckVerb = Extract<
       | "PlayFrom"
       | "ReduceNextDoomed"
       | "KeepOpeningHand"
-      | "ReducePlayCost";
-  }
->;
+      | "ReducePlayCost">;
 
 function cardWords(card: string | undefined): string {
   switch (card) {
@@ -113,7 +107,7 @@ export function deckPickWords(asked: Instruction, cardName?: (cardId: string) =>
   }
 }
 
-type PickInstruction = Extract<Instruction, { verb: "Pick" }>;
+type PickInstruction = InstructionOf<"Pick">;
 
 // A pick of the top cards of the picker's own deck (Send for Help (Leadership), 11211:A:2): its size, or null when the pick is not one.
 const topOfDeck = (instruction: Instruction | undefined): number | null => (instruction?.verb === "Pick" && instruction.pick.from === "deck" && instruction.pick.top != null ? instruction.pick.top : null);

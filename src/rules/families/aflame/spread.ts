@@ -1,6 +1,6 @@
 // Rules: rr.effects, rr.first-player, rr.the-word-choose (data/rules/entries.json); ledger line 904811:A:1 (Infiltration, Raid on the Grey Havens Nightmare). "Remove 1 resource from each hero in play. Distribute those resources as evenly as possible among Raider enemies in play or set aside":
 // each hero with a resource gives one; every Raider enemy in the staging area, engaged or set aside gets the same share, and the first player chooses who gets each resource that is left over, one at a time. With no Raider anywhere the resources are lost.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -12,7 +12,7 @@ import { askTarget } from "../../windows/choices.ts";
 import type { Focus } from "../index.ts";
 import { queueFront } from "../play/refs.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The Raider enemies in the staging area, engaged with a player, or set aside, in a fixed order.
 function raiders(state: ScenarioState, ctx: ReduceContext): string[] {

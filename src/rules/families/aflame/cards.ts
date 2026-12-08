@@ -1,6 +1,6 @@
 // Rules: dcce.aflame, dcce.stormcaller-elite, rr.search, rr.first-player (data/rules/entries.json); ledger line 00002:A:1. The verbs of the aflame family that move cards: the Setup's discards, a search for an Aflame
 // location, an enemy that engages the first player, the stage that turns progress into healing, and the cards a Resolution earns by being in the game.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import { askTarget } from "../../windows/choices.ts";
@@ -22,7 +22,7 @@ import type { Focus } from "../index.ts";
 import { markPicked, queueFront } from "../play/refs.ts";
 import { aflameOf } from "./values.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** DiscardUntilAflame: the top cards of the encounter deck are discarded until `perPlayer` Aflame locations for each player have been; each of those goes to the staging area instead of staying in the discard
  * pile (11036:A:1). The deck can run out first. */

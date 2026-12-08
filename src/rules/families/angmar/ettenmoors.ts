@@ -1,6 +1,6 @@
 // Rules: mec108.objective-locations, mec108.safe, rr.guarded, rr.reveal, rr.search, rr.setup (data/rules/entries.json); ledger lines 10064:A:1, 10064:B:1, 10065:A:1, 10066:A:1, 10182:A:3, 10182:B:1.
 // The verbs of Across the Ettenmoors: the Setup pair (a random side quest guarding a random safe location), the reveal of a card an effect found (a discarded side quest, a set-aside Losing Time) and the Resolution's count of the copies lying in the encounter deck or discard pile.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard } from "../../interpret/amounts.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -12,7 +12,7 @@ import { startReveal } from "../../windows/frames.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The set-aside cards that are encounter side quests, and those that are objective-locations, in the order the deal set them aside. */
 function setAsidePools(state: ScenarioState, ctx: ReduceContext): { sideQuests: string[]; locations: string[] } {

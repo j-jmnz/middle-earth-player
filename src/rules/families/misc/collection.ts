@@ -4,7 +4,7 @@
 // Thorongil. The app tracks no collection (docs/brief.md), so the collection is every hero card the game's card table holds
 // (src/campaign/world.ts loads them all when a deck has a card that names the collection). The candidates are made as cards set
 // aside, the actor chooses one, and the others are dropped again.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { attachmentHostIds } from "../../player/attach.ts";
 import { askTarget } from "../../windows/choices.ts";
@@ -19,7 +19,7 @@ import { attachTo, moveCard, spawn } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 import { lastPickedCard, markPicked } from "../play/refs.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // A hero card of a sphere of influence (the Fellowship and Baggins cards of the sagas are not in the collection a card names).
 function plainHero(printed: PrintedCard): boolean {

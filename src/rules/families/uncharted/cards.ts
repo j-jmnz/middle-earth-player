@@ -1,7 +1,7 @@
 // Rules: dcce.encounter-cards, dcce.scalable-upgradable, rr.campaign-setup-checklist, rr.player-deck (data/rules/entries.json); ledger lines 11025:A:1, 11179:A:2, 11181:A:4, 110013:A:2, 110013:B:3,
 // 11033:A:2, 11034:A:1. What the scenario's cards do beyond the Uncharted deck: Calphon coming into play, the campaign card's Setup (Spyglass on Calphon, damage traded for threat), a
 // resource on the campaign card, and the bottom of a deck (looked at, discarded).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { reshuffleDiscard, resetEncounterDeck } from "../../interpret/verbs.ts";
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
@@ -29,7 +29,7 @@ import { queueHeard } from "../quest/events.ts";
 import { lastPlayer } from "../sea/players.ts";
 import { stage } from "./deck.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** PutSetAsideInPlay: the set-aside copy of the card with this name comes into play, ready, under the first player, on the side the campaign deals it. `actor`: under the player who used the effect. `anyPlayer`: the first player chooses which
  * player takes it (a game with one player asks nobody). */

@@ -1,7 +1,7 @@
 // Rules: rr.first-player, rr.campaign-pool, rr.burdens, rr.blank (data/rules/entries.json); ledger lines 10166:A:3, 10167:A:1, 10168:A:1, 10168:A:2, 10169:A:2, 10170:A:2.
 // Thaurdir's burdens (Deadmen's Dike): one of the three set-aside burdens is picked at random and attached to Thaurdir when he enters play (AttachRandomBurden), then follows each Sorcery treachery to the hero with the most of something (MoveToHero); a burden in the pool
 // attaches to the card with a title when a later scenario sets up, or leaves the game when there is none (AttachSelfToNamed).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -19,7 +19,7 @@ import { frameScope, refCard } from "../../interpret/amounts.ts";
 import type { Focus } from "../index.ts";
 import { freeCodes, takeOrSpawnSetAside } from "./set-aside.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // A burden is an encounter card attached to a card, faceup and controlled by nobody (a Condition attachment), whoever carries it.
 function attachBurden(state: ScenarioState, id: string, hostId: string): ScenarioState {

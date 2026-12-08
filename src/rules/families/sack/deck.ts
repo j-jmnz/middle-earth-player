@@ -1,6 +1,6 @@
 // Rules: hob.sack-deck, hob.sack-x, hob.sack-x-example (data/rules/entries.json); ledger lines 131023:A:1, 131032:A:2, 131033:A:2, 131034:A:2, 131051:A:1. The Sack deck (the zone `sackDeck`, in `piles`) and Sack X: the first player draws the top X cards one at a time and each card's When Sacked
 // effect resolves before the next is drawn. A Sack card that leaves play is shuffled into the deck by moveCard (zones.ts, with the `deck: "sack"` mark and DECKS.sack in core/piles.ts).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import { pushCardEffects } from "../../interpret/effect-frames.ts";
@@ -15,7 +15,7 @@ import { queueFront } from "../play/refs.ts";
 import { effectData } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** PrepareSackDeck: every set-aside card with the Sack trait joins the Sack deck, facedown; the deck is shuffled (hob.sack-deck). */
 export function prepareSackDeck(state: ScenarioState, ctx: ReduceContext): ScenarioState {

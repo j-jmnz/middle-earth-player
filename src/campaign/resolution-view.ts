@@ -6,7 +6,7 @@
 // 141044:B:1 does), or, once every choice is answered, what confirming will write. The options are the ChooseResolution
 // intents the reducer lists; the screen sends the one the player picks and nothing else. A choice the card lets a seat pass
 // ("each player may choose") lists the reducer's `skip` as `decline`, a visible "No boon", not as one more tile.
-import type { Instruction } from "../catalog/boundary.ts";
+import type { InstructionOf } from "../catalog/boundary.ts";
 import type { CampaignEnd } from "../catalog/campaign-record.ts";
 import { andList, carryVerb, carryWords } from "./carry-words.ts";
 import { endedInDefeat } from "../rules/core/eliminate.ts";
@@ -293,7 +293,7 @@ export function resolutionView(state: ScenarioState, world: World, logged: reado
     ...(thenDeclined.length > 0 ? { thenDeclined } : {}),
     tiles,
     decline,
-    to: instruction.verb === "NameCaptives" ? "captive" : instruction.verb === "BoonAllyOrLogLine" ? "ally" : instruction.verb === "RemoveFromPool" ? "removal" : instruction.verb === "ChooseStagedLocationForPool" ? "location" : instruction.verb === "ChooseRandomTreasure" ? "treasure" : instruction.verb === "ChooseHazardForPool" ? "hazard" : instruction.to,
+    to: instruction.verb === "NameCaptives" ? "captive" : instruction.verb === "BoonAllyOrLogLine" ? "ally" : instruction.verb === "RemoveFromPool" ? "removal" : instruction.verb === "ChooseStagedLocationForPool" ? "location" : instruction.verb === "ChooseRandomTreasure" ? "treasure" : instruction.verb === "ChooseHazardForPool" ? "hazard" : instruction.verb === "ChooseCards" ? instruction.to : "hero",
   };
 }
 
@@ -306,7 +306,7 @@ export function gameIsOn(state: ScenarioState, world: World, logged: readonly nu
 }
 
 // The choosing view of one of The Two Towers' own choices (resolution-two-towers.ts words them).
-function twoTowersView(state: ScenarioState, world: World, instruction: Extract<Instruction, { verb: "ChooseOption" | "ReviveFallenHero" | "TrimHeroes" }>, window: { step: number; seat: number }): ResolutionView {
+function twoTowersView(state: ScenarioState, world: World, instruction: InstructionOf<"ChooseOption" | "ReviveFallenHero" | "TrimHeroes">, window: { step: number; seat: number }): ResolutionView {
   const optionIds = legalIntents(state, contextOf(world)).flatMap((intent) => (intent.type === "ChooseResolution" ? [intent.optionId] : []));
   const words = twoTowersChoosing(state, instruction, window.seat, optionIds, (code) => nameOf(world, code));
   const first = window.seat === state.firstPlayer ? " (first player)" : "";

@@ -1,6 +1,6 @@
 // Rules: rr.damage, rr.setup, rr.the-word-choose, rr.first-player, emce.side-quests-in-play (data/rules/entries.json); ledger lines 22157:A:1, 22159:A:1, 22159:B:2 (docs/scenarios/vengeance-of-mordor/the-fortress-of-nurn.md, Readings).
 // What The Fortress of Nurn reads of the decks and the characters: the deck limit of the Setup, the damage of The Dark Lord's Reach with the attachment it takes from each character it hurt, and the question of the current quest without the main quest.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -18,7 +18,7 @@ import { effectData } from "../encounter/moves.ts";
 import { queueFront } from "../play/refs.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** LimitDeckSize: a deck (the cards in the deck and the hand) over `max` cards is brought down to it by discarding cards from the top of the deck (or removing them from the game with `outOfGame`), as TrimDeck trims a deck; a smaller one is left as it is. */
 export function limitDeckSize(state: ScenarioState, instruction: Verb<"LimitDeckSize">, focus: Focus): ScenarioState {

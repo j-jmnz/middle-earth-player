@@ -2,7 +2,7 @@
 // or whose keyword an effect resolves, attaches facedown to the location in the staging area the keyword names. While grappled with a location an enemy is in play, not in the staging area: it cannot
 // be engaged, no player card effect can choose it (it is immune: no filter looks at its zone) and it adds 2 Threat to its location (grapple/values.ts). When the location becomes the active location, or is
 // explored from the staging area, the enemies grappled with it are detached, flipped faceup and added to the staging area (zones.ts releaseGrappled); any other exit discards them with it (discardGrappled).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { askTarget } from "../../windows/choices.ts";
 import { currentCause, ruleCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -19,7 +19,7 @@ import { effectData, moveEncounter } from "../encounter/moves.ts";
 import { grappledWith } from "./values.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The locations in the staging area the keyword names: the highest or lowest printed Threat or quest points among those there. More than one when they are tied. */
 export function grappleTargets(state: ScenarioState, rule: NonNullable<PrintedCard["keywords"]["grapple"]>, ctx: ReduceContext, except?: string): string[] {

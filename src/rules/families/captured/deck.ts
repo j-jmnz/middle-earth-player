@@ -2,7 +2,7 @@
 //
 // The captured deck and what is done with it: prepared at Setup (the allies and Items, Mounts and Artifacts of the player's deck, the heroes but the starting one), captured from the top or the bottom underneath a card, discarded from the top (Interrogation) or from underneath a card
 // (Stop the Executioners), and the Loot the Dungeons boons taken into a hand.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { ruleCause } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -23,7 +23,7 @@ import { freeCodes, takeOrSpawnSetAside } from "../angmar/set-aside.ts";
 import { sharing } from "../breaking/areas.ts";
 import { announceCaptured, captureCard, captureFromDeck, capturedDeck, capturedUnder, setCapturedDeck } from "./pile.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // Runs a move that must not announce that a card left play: the setup moves of a player's heroes were never played (mec108.captured-deck).
 function silently(state: ScenarioState, move: (current: ScenarioState) => ScenarioState): ScenarioState {

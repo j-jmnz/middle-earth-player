@@ -1,7 +1,7 @@
 // Rules: ats.underworld, ats.underworld-example, ats.setup-the-stewards-fear-underworld-deck, rr.in-play-and-out-of-play, rr.reveal (data/rules/entries.json); ledger lines 06011:A:1, 06013:B:1, 06018:A:2, 06022:A:1, 06023:A:2.
 // The underworld deck of The Steward's Fear: set-aside cards that hold `stackedAt` (0 for the top), facedown, out of play, apart from the encounter deck. It is built by the Setup, the top cards are stacked under a location that enters play (Underworld X), the top card is revealed by
 // Unwelcome Discovery, and the deck is shuffled into the encounter deck at stage 3. No card of the deck is dealt a shadow card, searched or shuffled before that. Hidden information: no EngineStep names a card of the deck, and the table lists the cards as facedown (AsideSecret in the family manifest).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -18,7 +18,7 @@ import { patchTop, pushFrame, topFrame } from "../../windows/windows.ts";
 import { ruleCause } from "../../core/cause.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The cards of the underworld deck, the top one first: the set-aside cards that hold a place in the stack. */
 export function underworldDeck(state: ScenarioState): string[] {

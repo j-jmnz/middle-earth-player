@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Instruction } from "../../catalog/boundary.ts";
 import { CATALOG_FAMILIES, FAMILY_VERBS } from "../../catalog/families/index.ts";
-import { simpleInstructionSchema } from "../../catalog/effect-schema-verbs.ts";
+import { simpleVerbs } from "../../catalog/effect-schema-verbs.ts";
 import { fixtureDefinition } from "../core/test-fixture.ts";
 import { blankScenario } from "../core/state.ts";
 import { rulesFamilies } from "../families/index.ts";
@@ -53,7 +53,7 @@ describe("mechanic family manifests", () => {
   });
 
   it("declares every verb a runner answers", () => {
-    const coreVerbs = new Set<string>(simpleInstructionSchema.options.map((schema) => schema.shape.verb.value));
+    const coreVerbs = new Set<string>(simpleVerbs.map((schema) => schema.shape.verb.value));
     const undeclared = answered.filter((verb) => !declared.includes(verb) && !DECLARED_BY_CORE.includes(verb));
     expect(undeclared).toEqual([]);
     for (const verb of DECLARED_BY_CORE) {

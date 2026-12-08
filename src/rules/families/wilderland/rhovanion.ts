@@ -1,6 +1,6 @@
 // Rules: rr.objective-cards, rr.guarded, rr.ownership-and-control, rr.quest-advancement, emce.campaign-pool-encounter (data/rules/entries.json); ledger lines 12184:A:2, 12184:B:1, 19036:A:1, 19037:A:1, 19044:A:1, 19047:B:2, 19051:A:1.
 // The verbs Roam Across Rhovanion adds to the wilderland family: the quest advanced to a random stage, an objective ally flipped to its enemy side, the trust put in Urdug, an objective claimed once nothing guards it, and Urdug put back under a location as a guarded objective.
-import type { Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import type { Instruction, PickSpec, InstructionOf } from "../../../catalog/boundary.ts";
 import { randomNextOf } from "../../../catalog/random-next.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -22,7 +22,7 @@ import { pushFirstPlayerClaim } from "../objectives/stage-claim.ts";
 import { queueFront } from "../play/refs.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /**
  * AdvanceToRandomStage: run on the stage the quest is at, the quest advances now (19047:B:2); run on a stage already defeated, the quest has taken its random stage (advanceStage), so nothing happens. A record with `stageSet` advances by the stage's own set; one without it names a set of its own
