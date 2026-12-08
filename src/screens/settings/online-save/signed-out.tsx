@@ -2,11 +2,11 @@
 import { useState } from "react";
 import { View } from "react-native";
 
-import { PROVIDERS, type Provider } from "../account/facts";
-import type { SessionState } from "../account/session";
-import { CANCEL, CODE_BUTTON, CODE_HELP, CODE_LABEL, ENDED_LINE, signInLabel, SIGNED_OUT_LINE, signingInLine, TITLE } from "../account/words";
-import { SettingChoice } from "../../play/chrome/setting-row";
-import { Label, SearchField, SecondaryButton, TextButton } from "../kit/chrome";
+import { PROVIDERS, type Provider } from "../../account/facts";
+import type { SessionState } from "../../account/session";
+import { CANCEL, CODE_BUTTON, CODE_HELP, CODE_LABEL, ENDED_LINE, signInLabel, SIGNED_OUT_LINE, signingInLine, TITLE } from "../../account/words";
+import { SettingChoice } from "../../../play/chrome/setting-row";
+import { Label, SearchField, SecondaryButton, TextButton } from "../../kit/chrome";
 
 type Props = {
   state: Extract<SessionState, { kind: "signed-out" | "ended" | "signing-in" }>;

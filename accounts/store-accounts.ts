@@ -10,6 +10,10 @@ export async function accountOfIdentity(db: D1Db, provider: Provider, providerId
   return row?.account_id ?? null;
 }
 
+export async function accountExists(db: D1Db, accountId: string): Promise<boolean> {
+  return (await db.prepare("SELECT 1 AS found FROM accounts WHERE id = ?").bind(accountId).first<{ found: number }>()) !== null;
+}
+
 /** The providers an account can sign in with, in the order they were added. */
 export async function providersOf(db: D1Db, accountId: string): Promise<Provider[]> {
   const rows = await db.prepare("SELECT provider FROM identities WHERE account_id = ? ORDER BY rowid").bind(accountId).all<{ provider: string }>();
@@ -80,6 +84,8 @@ export function accountRows(db: D1Db, accountId: string): D1Statement[] {
   return [
     db.prepare("DELETE FROM sessions WHERE account_id = ?").bind(accountId),
     db.prepare("DELETE FROM links WHERE account_id = ?").bind(accountId),
+    db.prepare("DELETE FROM states WHERE link_account_id = ?").bind(accountId),
+    db.prepare("DELETE FROM rates WHERE key LIKE ? ESCAPE '\\'").bind(`${accountId.replace(/[\\%_]/g, "\\$&")}:%`),
     db.prepare("DELETE FROM grants WHERE account_id = ? OR other_account_id = ?").bind(accountId, accountId),
     db.prepare("DELETE FROM joins WHERE into_account_id = ? OR from_account_id = ?").bind(accountId, accountId),
     db.prepare("DELETE FROM identities WHERE account_id = ?").bind(accountId),

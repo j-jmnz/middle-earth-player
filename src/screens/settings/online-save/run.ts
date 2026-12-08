@@ -3,18 +3,18 @@
 // request: the page opening only reads the device's own record.
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 
-import { readOnline } from "../account/api";
-import { typedClaim } from "../account/claim";
-import { readDeviceChange } from "../account/device-change";
-import type { Provider } from "../account/facts";
-import type { AccountIo } from "../account/io";
-import { isSignedIn } from "../account/session";
-import { autoUpload } from "../account/auto";
-import { webAppBuild } from "../nav/webapp";
-import { addProvider, cancelSignIn, deleteAccount, finishSignIn, join, loadSession, signIn, signOut } from "../account/sign-in-run";
-import { get, upload, type Answered } from "../account/sync-run";
-import { failed, refusalText, type Say } from "../account/words";
-import { EMPTY_VIEW, latestOf, type OnlineView } from "./online-save-plan";
+import { readOnline } from "../../account/api";
+import { typedClaim } from "../../account/claim";
+import { readDeviceChange } from "../../account/device-change";
+import type { Provider } from "../../account/facts";
+import type { AccountIo } from "../../account/io";
+import { isSignedIn } from "../../account/session";
+import { autoUpload } from "../../account/auto";
+import { webAppBuild } from "../../nav/webapp";
+import { addProvider, cancelSignIn, deleteAccount, finishSignIn, join, loadSession, signIn, signOut } from "../../account/sign-in-run";
+import { get, upload, type Answered } from "../../account/sync-run";
+import { failed, refusalText, type Say } from "../../account/words";
+import { EMPTY_VIEW, latestOf, type OnlineView } from "./plan";
 
 type Db = ExpoSQLiteDatabase;
 

@@ -5,17 +5,17 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useEffectEvent } from "react";
 import { Platform, View } from "react-native";
 
-import { deviceIo } from "../account/device-io";
-import { useSession } from "../account/session";
-import type { Say } from "../account/words";
-import { useDatabases } from "../data/databases";
-import { Label } from "../kit/chrome";
-import { claimParam, removeClaim, takeOnce } from "./online-save-claim";
-import { JoinRow } from "./online-save-join";
-import * as run from "./online-save-run";
-import { enqueue, onlineStore, pressed, useShown } from "./online-save-store";
-import { SignedInRow } from "./online-save-signed-in";
-import { SignedOutRow } from "./online-save-signed-out";
+import { deviceIo } from "../../account/device-io";
+import { useSession } from "../../account/session";
+import type { Say } from "../../account/words";
+import { useDatabases } from "../../data/databases";
+import { Label } from "../../kit/chrome";
+import { claimParam, removeClaim, takeOnce } from "./claim";
+import { JoinRow } from "./join";
+import * as run from "./run";
+import { enqueue, onlineStore, pressed, useShown } from "./store";
+import { SignedInRow } from "./signed-in";
+import { SignedOutRow } from "./signed-out";
 
 export function OnlineSave() {
   const { user } = useDatabases();

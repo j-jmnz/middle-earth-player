@@ -1,11 +1,11 @@
 // What the Saves page's Online save group shows, as plain functions of what was read (docs/plans/accounts.md, sections 5 and 6): the state of the comparison, the lines with the word Latest on the
 // later side, the button or the two choices, the other provider's button, and the join's two choices. The page draws a plan and writes no sentence of its own (words.ts has them all).
-import type { DeviceChange } from "../account/device-change";
-import type { Provider, SaveFacts } from "../account/facts";
-import { compareLatest, laterSide, type Latest } from "../account/latest";
-import type { SessionState } from "../account/session";
-import type { Stored } from "../account/stored";
-import { CHECKING_LINE, deviceLine, joinChoice, onlineLine, otherProvider, stateWords, uploadedLine, withLatest, type Say, type StateWords } from "../account/words";
+import type { DeviceChange } from "../../account/device-change";
+import type { Provider, SaveFacts } from "../../account/facts";
+import { compareLatest, laterSide, type Latest } from "../../account/latest";
+import type { SessionState } from "../../account/session";
+import type { Stored } from "../../account/stored";
+import { CHECKING_LINE, deviceLine, joinChoice, onlineLine, otherProvider, stateWords, uploadedLine, withLatest, type Say, type StateWords } from "../../account/words";
 
 /** What the group read the last time it looked. `none` is before it read, or while signed out. */
 export type OnlineRead =

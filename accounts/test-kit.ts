@@ -191,6 +191,8 @@ export async function send(env: Env, method: string, route: string, options: { t
   const headers = new Headers(options.headers);
   if (options.token) headers.set("authorization", `Bearer ${options.token}`);
   if (options.json !== undefined) headers.set("content-type", "application/json");
+  // A request from the network carries its length; a Request made here does not, so the header is set as a client sets it.
+  if (options.body instanceof Uint8Array && !headers.has("content-length")) headers.set("content-length", String(options.body.byteLength));
   const request = new Request(`${HOST}${route}`, { method, headers, redirect: "manual", body: options.json !== undefined ? JSON.stringify(options.json) : (options.body ?? null) });
   const response = await worker.fetch(request, env);
   const bytes = new Uint8Array(await response.arrayBuffer());

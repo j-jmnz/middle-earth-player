@@ -24,12 +24,46 @@ export function goBackPage(claim: string | null): Response {
   return new Response(page, { status: 200, headers: { ...BASE, "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'" } });
 }
 
+/** The declared length of a request's body, or null when the header is missing or is not a count. */
+export function declaredLength(request: Request): number | null {
+  const header = request.headers.get("content-length");
+  if (header === null || !/^\d{1,15}$/.test(header)) return null;
+  return Number(header);
+}
+
+/** The body of a request when it is at most `limit` bytes, or null when it is longer. A declared length over the limit is refused before a byte is read; a stream is read with the cap, so a body that lies stops at it. */
+export async function readCapped(request: Request, limit: number): Promise<Uint8Array | null> {
+  const declared = declaredLength(request);
+  if (declared !== null && declared > limit) return null;
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return bytes;
+}
+
 /** The JSON body of a request, or null when it is missing, too long for a small request or not an object. */
 export async function readObject(request: Request, limit = 4096): Promise<Record<string, unknown> | null> {
-  const text = await request.text();
-  if (text.length === 0 || text.length > limit) return null;
+  const bytes = await readCapped(request, limit);
+  if (!bytes || bytes.byteLength === 0) return null;
   try {
-    const value: unknown = JSON.parse(text);
+    const value: unknown = JSON.parse(new TextDecoder().decode(bytes));
     return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
   } catch {
     return null;

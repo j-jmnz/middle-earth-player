@@ -1,12 +1,12 @@
-// The Online save group's plan (online-save-plan.ts): which side carries Latest, what each state offers, the other provider's button and the join's order. Times are compared through the
+// The Online save group's plan (online-save/plan.ts): which side carries Latest, what each state offers, the other provider's button and the join's order. Times are compared through the
 // same words the page uses, so the test holds in any time zone.
 import { describe, expect, it } from "vitest";
 
-import type { DeviceChange } from "../account/device-change";
-import type { SaveFacts } from "../account/facts";
-import { NOW } from "../account/test-io";
-import { deviceLine, onlineLine, uploadedLine, withLatest } from "../account/words";
-import { joinPlan, latestOf, latestSide, planOf, type JoinState } from "./online-save-plan";
+import type { DeviceChange } from "../../account/device-change";
+import type { SaveFacts } from "../../account/facts";
+import { NOW } from "../../account/test-io";
+import { deviceLine, onlineLine, uploadedLine, withLatest } from "../../account/words";
+import { joinPlan, latestOf, latestSide, planOf, type JoinState } from "./plan";
 
 const T1 = NOW - 3_600_000;
 const T2 = NOW - 60_000;

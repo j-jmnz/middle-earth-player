@@ -2,10 +2,10 @@
 // choice for each. The line above them says the other one is deleted, so a choice is the player's answer.
 import { View } from "react-native";
 
-import { CANCEL, joinLine, JOIN_TITLE } from "../account/words";
-import { SettingChoice } from "../../play/chrome/setting-row";
-import { Label, SecondaryButton, TextButton } from "../kit/chrome";
-import { joinPlan, type JoinState } from "./online-save-plan";
+import { CANCEL, joinLine, JOIN_TITLE } from "../../account/words";
+import { SettingChoice } from "../../../play/chrome/setting-row";
+import { Label, SecondaryButton, TextButton } from "../../kit/chrome";
+import { joinPlan, type JoinState } from "./plan";
 
 type Props = { state: JoinState; now: number; busy: boolean; onChoose: (side: "mine" | "theirs") => void; onCancel: () => void };
 

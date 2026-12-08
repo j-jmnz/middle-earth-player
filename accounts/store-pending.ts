@@ -42,21 +42,23 @@ export async function takeState(db: D1Db, state: string, now: number): Promise<P
   return row ? { provider: row.provider, challenge: row.challenge, returnKind: row.return_kind, linkAccountId: row.link_account_id } : null;
 }
 
-export type GrantKind = "session" | "linked" | "conflict";
+/** `link` is a callback of a sign-in that asked to add an identity: nothing is added or joined until the grant is collected. */
+export type GrantKind = "session" | "link";
 
 export interface Grant {
   kind: GrantKind;
   provider: Provider;
   accountId: string;
-  otherAccountId: string | null;
+  /** The provider's id of the identity a `link` grant adds; null for a `session` grant. */
+  providerId: string | null;
   labelSealed: string;
 }
 
 /** Leaves the result of a callback under the app's challenge, with the hash of the claim the browser is handed. A second callback for the same challenge replaces the first. */
 export async function putGrant(db: D1Db, challenge: string, grant: Grant, claim: string, now: number): Promise<void> {
   await db
-    .prepare("INSERT OR REPLACE INTO grants (challenge, provider, kind, account_id, other_account_id, label_sealed, claim_hash, tries, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)")
-    .bind(challenge, grant.provider, grant.kind, grant.accountId, grant.otherAccountId, grant.labelSealed, await sha256hex(normalizeClaim(claim)), now + GRANT_MS)
+    .prepare("INSERT OR REPLACE INTO grants (challenge, provider, kind, account_id, provider_id, label_sealed, claim_hash, tries, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)")
+    .bind(challenge, grant.provider, grant.kind, grant.accountId, grant.providerId, grant.labelSealed, await sha256hex(normalizeClaim(claim)), now + GRANT_MS)
     .run();
 }
 
@@ -64,7 +66,7 @@ interface GrantRow {
   kind: GrantKind;
   provider: Provider;
   account_id: string;
-  other_account_id: string | null;
+  provider_id: string | null;
   label_sealed: string;
 }
 
@@ -74,14 +76,15 @@ interface GrantRow {
  */
 export async function takeGrant(db: D1Db, challenge: string, claim: string, now: number): Promise<Grant | null> {
   const row = await db
-    .prepare("DELETE FROM grants WHERE challenge = ? AND claim_hash = ? AND expires_at > ? RETURNING kind, provider, account_id, other_account_id, label_sealed")
-    .bind(challenge, await sha256hex(normalizeClaim(claim)), now)
+    .prepare("DELETE FROM grants WHERE challenge = ? AND claim_hash = ? AND expires_at > ? AND tries < ? RETURNING kind, provider, account_id, provider_id, label_sealed")
+    .bind(challenge, await sha256hex(normalizeClaim(claim)), now, MAX_CLAIM_TRIES)
     .first<GrantRow>();
   if (!row) {
-    await db.prepare("UPDATE grants SET tries = tries + 1 WHERE challenge = ? AND expires_at > ?").bind(challenge, now).run();
+    // One statement spends the try and deletes the grant at the limit, so parallel wrong claims cannot all pass the check.
+    await db.prepare("UPDATE grants SET tries = tries + 1 WHERE challenge = ? AND expires_at > ? AND tries < ?").bind(challenge, now, MAX_CLAIM_TRIES).run();
     await db.prepare("DELETE FROM grants WHERE challenge = ? AND tries >= ?").bind(challenge, MAX_CLAIM_TRIES).run();
   }
-  return row ? { kind: row.kind, provider: row.provider, accountId: row.account_id, otherAccountId: row.other_account_id, labelSealed: row.label_sealed } : null;
+  return row ? { kind: row.kind, provider: row.provider, accountId: row.account_id, providerId: row.provider_id, labelSealed: row.label_sealed } : null;
 }
 
 /** A ticket for the join of `from` into `into`, which only a request signed in as `into` can confirm. */

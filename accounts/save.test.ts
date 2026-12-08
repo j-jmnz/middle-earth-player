@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MAX_SAVE_BYTES, RATES, SAFETY_COPY_MS } from "./limits.ts";
-import { backup, makeKit, send, signIn, stubProviders, upload, type Kit } from "./test-kit.ts";
+import { readCapped } from "./http.ts";
+import { backup, HOST, makeKit, send, signIn, stubProviders, upload, type Kit } from "./test-kit.ts";
 
 let kit: Kit;
 let token: string;
@@ -80,12 +81,26 @@ describe("PUT /save", () => {
     expect(text((await send(kit.env, "GET", "/save/file", { token })).bytes)).toBe(text(backup("second")));
   });
 
-  it("replaces online changes the device never had when the request says the player chose to", async () => {
-    await upload(kit.env, token, backup("online"));
-    const forced = await upload(kit.env, token, backup("mine"), { base: "none", replace: "1" });
-    expect(forced.status).toBe(200);
-    expect(text((await send(kit.env, "GET", "/save/file", { token })).bytes)).toBe(text(backup("mine")));
-    expect(text((await send(kit.env, "GET", "/save/previous", { token })).bytes)).toBe(text(backup("online")));
+  it("replaces online changes the player was asked about only while the revision the question showed is still online", async () => {
+    const shown = await upload(kit.env, token, backup("online"));
+    // The online save changed after the question was shown: the answer names the old revision, so it uploads nothing.
+    await upload(kit.env, token, backup("changed again"), { base: String(shown.at("save.revision")) });
+    const stale = await upload(kit.env, token, backup("mine"), { base: String(shown.at("save.revision")) });
+    expect(stale.status).toBe(409);
+    expect(text((await send(kit.env, "GET", "/save/file", { token })).bytes)).toBe(text(backup("changed again")));
+    // `replace` is not a query the route reads: an upload naming another revision is refused whatever it adds.
+    expect((await upload(kit.env, token, backup("mine"), { base: "none", replace: "1" })).status).toBe(409);
+    const current = await send(kit.env, "GET", "/save", { token });
+    const replaced = await upload(kit.env, token, backup("mine"), { base: String(current.at("save.revision")) });
+    expect(replaced.status).toBe(200);
+    expect(text((await send(kit.env, "GET", "/save/previous", { token })).bytes)).toBe(text(backup("changed again")));
+  });
+
+  it("clamps a time of change ahead of the server's clock to the server's now, so a fast clock can upload", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const ahead = await upload(kit.env, token, backup("fast clock"), { changedAt: String(Date.now() + 10 * 24 * 3600 * 1000) });
+    expect(ahead.status).toBe(200);
+    expect(ahead.at("save.changedAt")).toBe(Date.now());
   });
 
   it("keeps one safety copy: a third upload drops the file two replacements back", async () => {
@@ -128,11 +143,26 @@ describe("PUT /save", () => {
   });
 
   it("refuses a query that is missing or wrong", async () => {
-    const wrong: Record<string, string>[] = [{ base: "" }, { changedAt: "soon" }, { changedAt: String(Date.now() + 10 * 24 * 3600 * 1000) }, { changedAt: "-5" }, { client: "<script>" }, { appVersion: "" }, { client: "x".repeat(40) }];
+    const wrong: Record<string, string>[] = [{ base: "" }, { changedAt: "soon" }, { changedAt: "-5" }, { client: "<script>" }, { appVersion: "" }, { client: "x".repeat(40) }];
     for (const query of wrong) {
       expect((await upload(kit.env, token, backup(), query)).status, JSON.stringify(query)).toBe(400);
     }
     expect((await send(kit.env, "PUT", "/save", { token, body: backup() })).status).toBe(400);
+  });
+
+  it("needs a content-length, and reads a body that lies about its length only up to the limit", async () => {
+    const query = "/save?base=none&changedAt=1&client=web&appVersion=1";
+    const noLength = await send(kit.env, "PUT", query, { token, body: backup(), headers: { "content-length": "" } });
+    expect(noLength.status).toBe(411);
+    const reader = new Request(`${HOST}/x`, { method: "POST", body: new Uint8Array(100) });
+    expect(await readCapped(reader, 50)).toBeNull();
+    expect((await readCapped(new Request(`${HOST}/x`, { method: "POST", body: new Uint8Array(40) }), 50))?.byteLength).toBe(40);
+    // A declared length over the cap is refused before the body is read.
+    let touched = false;
+    const lying = new Request(`${HOST}/x`, { method: "POST", body: new Uint8Array(10), headers: { "content-length": "9999" } });
+    Object.defineProperty(lying, "body", { get: () => ((touched = true), null) });
+    expect(await readCapped(lying, 50)).toBeNull();
+    expect(touched).toBe(false);
   });
 
   it("limits the uploads of an account in a window, and counts no address", async () => {

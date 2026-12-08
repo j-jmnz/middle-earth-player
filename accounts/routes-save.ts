@@ -1,7 +1,7 @@
 // The online save: `GET /save` (its facts), `PUT /save` (replace it), `GET /save/file` and `GET /save/previous` (the file and the safety copy). Each call needs a session.
 import { limited, signedIn, type SignedIn } from "./auth.ts";
-import { CLOCK_SKEW_MS, MAX_SAVE_BYTES } from "./limits.ts";
-import { fail, json } from "./http.ts";
+import { MAX_SAVE_BYTES } from "./limits.ts";
+import { declaredLength, fail, json, readCapped } from "./http.ts";
 import { startsAsSqlite } from "./sqlite.ts";
 import { putSave, readFacts, readFile, type UploadMeta } from "./store-saves.ts";
 
@@ -13,7 +13,6 @@ export const getFacts = signedIn(async ({ env, session, now }) => json({ save: a
 interface Query {
   /** The revision the device last synced with, null when it never did. */
   base: string | null;
-  replace: boolean;
   meta: UploadMeta;
 }
 
@@ -24,26 +23,29 @@ function readQuery({ url, now }: SignedIn): Query | Response {
   const client = params.get("client") ?? "";
   const appVersion = params.get("appVersion") ?? "";
   if (!base || base.length > 100) return fail(400, "bad_request", "base is the revision the device last synced with, or none");
-  if (!Number.isInteger(changedAt) || changedAt < 0 || changedAt > now + CLOCK_SKEW_MS) return fail(400, "bad_request", "changedAt is the device's time of last change, in milliseconds since 1970");
+  if (!Number.isInteger(changedAt) || changedAt < 0) return fail(400, "bad_request", "changedAt is the device's time of last change, in milliseconds since 1970");
   if (!CLIENT.test(client) || !APP_VERSION.test(appVersion)) return fail(400, "bad_request", "client and appVersion are short plain text");
-  return { base: base === "none" ? null : base, replace: params.get("replace") === "1", meta: { changedAt, client, appVersion } };
+  return { base: base === "none" ? null : base, meta: { changedAt: Math.min(changedAt, now), client, appVersion } };
 }
 
 /**
  * Replaces the online save with the request body, a backup file. The query names `base` (the revision the device last synced with, or `none`), `changedAt` (the device's time of last
- * change), `client`, `appVersion` and, when the player chose to replace online changes the device never had, `replace=1`. Another revision online is a 409 with the current facts.
+ * change; a time ahead of the server's clock is clamped to it), `client` and `appVersion`. A device that asked the player whether to replace online changes names the revision the question showed as `base`, so an online save that changed after the question is a 409 with the current facts, like any other revision.
  */
 export const putFile = signedIn(async (call) => {
   const refused = await limited(call, "upload");
   if (refused) return refused;
   const query = readQuery(call);
   if (query instanceof Response) return query;
-  const declared = Number(call.request.headers.get("content-length") ?? "0");
+  // The length is declared first, so a missing or too large one is refused before a byte is read; the stream is then read with the same cap.
+  const declared = declaredLength(call.request);
+  if (declared === null) return fail(411, "bad_request", "The request needs a content-length");
   if (declared > MAX_SAVE_BYTES) return fail(413, "too_large", `The save is over ${MAX_SAVE_BYTES} bytes`);
-  const bytes = await call.request.arrayBuffer();
-  if (bytes.byteLength > MAX_SAVE_BYTES) return fail(413, "too_large", `The save is over ${MAX_SAVE_BYTES} bytes`);
+  const read = await readCapped(call.request, MAX_SAVE_BYTES);
+  if (!read) return fail(413, "too_large", `The save is over ${MAX_SAVE_BYTES} bytes`);
+  const bytes = read.buffer.slice(read.byteOffset, read.byteOffset + read.byteLength) as ArrayBuffer;
   if (!startsAsSqlite(new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 16)))) return fail(422, "not_a_backup", "The file is not a backup: it does not start as a SQLite database");
-  const result = await putSave(call.env, call.session.accountId, bytes, query.meta, query.base, query.replace, call.now);
+  const result = await putSave(call.env, call.session.accountId, bytes, query.meta, query.base, false, call.now);
   if (!result.ok) return fail(409, "conflict", "The online save is at another revision: ask the player which to keep", { save: result.current });
   return json({ save: result.save });
 });

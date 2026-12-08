@@ -3,9 +3,9 @@
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 
-import type { Say } from "../account/words";
-import { EMPTY_VIEW, type OnlineView } from "./online-save-plan";
-import type { Outcome } from "./online-save-run";
+import type { Say } from "../../account/words";
+import { EMPTY_VIEW, type OnlineView } from "./plan";
+import type { Outcome } from "./run";
 
 export type Shown = { view: OnlineView; said: Say | null; busy: boolean };
 

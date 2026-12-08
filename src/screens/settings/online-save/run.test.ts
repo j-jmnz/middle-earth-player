@@ -1,20 +1,20 @@
-// What the Online save group's controls do (online-save-run.ts) against the real account server with no network: the page opening sends nothing signed out, a claim from the address or a typed
+// What the Online save group's controls do (online-save/run.ts) against the real account server with no network: the page opening sends nothing signed out, a claim from the address or a typed
 // code finishes the sign-in once, the comparison follows an upload and a change, and the answer that replaces saves is taken only with the player's tap.
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import migrations from "../../../drizzle/migrations";
-import { drizzleOf, openMemory } from "../../../test/harness/sqlite-async";
-import { createSave, writeActive } from "../data/campaign-store";
-import { browser, serverIo, startServer, stopServer, type Server } from "../account/test-server";
-import { testIo } from "../account/test-io";
-import type { Answered } from "../account/sync-run";
-import { claimParam } from "./online-save-claim";
-import { EMPTY_VIEW } from "./online-save-plan";
-import { FRESH_MS, answerJoin, cancel, checkAgain, enterPage, erase, getSaves, leave, setAuto, startAdd, startSignIn, takeClaim, typedCode, uploadSaves, viewOf } from "./online-save-run";
+import migrations from "../../../../drizzle/migrations";
+import { drizzleOf, openMemory } from "../../../../test/harness/sqlite-async";
+import { createSave, writeActive } from "../../data/campaign-store";
+import { browser, serverIo, startServer, stopServer, type Server } from "../../account/test-server";
+import { testIo } from "../../account/test-io";
+import type { Answered } from "../../account/sync-run";
+import { claimParam } from "./claim";
+import { EMPTY_VIEW } from "./plan";
+import { FRESH_MS, answerJoin, cancel, checkAgain, enterPage, erase, getSaves, leave, setAuto, startAdd, startSignIn, takeClaim, typedCode, uploadSaves, viewOf } from "./run";
 
-vi.mock("expo-sqlite", async () => ({ deserializeDatabaseAsync: (await import("../../../test/harness/sqlite-async")).deserializeDatabaseAsync }));
-vi.mock("drizzle-orm/expo-sqlite", async () => ({ drizzle: (await import("../../../test/harness/sqlite-async")).drizzleOf }));
+vi.mock("expo-sqlite", async () => ({ deserializeDatabaseAsync: (await import("../../../../test/harness/sqlite-async")).deserializeDatabaseAsync }));
+vi.mock("drizzle-orm/expo-sqlite", async () => ({ drizzle: (await import("../../../../test/harness/sqlite-async")).drizzleOf }));
 
 const ASKED: Answered = { asked: true };
 
@@ -94,7 +94,7 @@ describe("the page opening", () => {
     await startSignIn(db, io, "google");
     await enterPage(db, io, EMPTY_VIEW);
     expect(io.session.getState().state).toMatchObject({ kind: "signing-in", provider: "google" });
-    expect(io.pending.peek()).not.toBeNull();
+    expect(await io.pending.peek()).not.toBeNull();
   });
 });
 
@@ -127,7 +127,7 @@ describe("signing in and syncing", () => {
     const wrong = await typedCode(db, io, "ZZZZ ZZZZ");
     expect(wrong.say).toMatchObject({ failed: true });
     expect(io.session.getState().state).toMatchObject({ kind: "signing-in" });
-    expect(io.pending.peek()).not.toBeNull();
+    expect(await io.pending.peek()).not.toBeNull();
     const right = await typedCode(db, io, ` ${code.toLowerCase()} `);
     expect(right.say).toEqual({ text: "You are signed in.", failed: false });
     expect(io.session.getState().state).toMatchObject({ kind: "signed-in", provider: "discord" });
@@ -186,7 +186,7 @@ describe("signing in and syncing", () => {
     const outcome = await cancel(db, io);
     expect(outcome.say).toEqual({ text: "The sign-in was cancelled.", failed: false });
     expect(io.session.getState().state).toEqual({ kind: "signed-out" });
-    expect(io.pending.peek()).toBeNull();
+    expect(await io.pending.peek()).toBeNull();
   });
 
   it("deletes the account and shows the signed-out group", async () => {

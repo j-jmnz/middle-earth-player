@@ -227,6 +227,15 @@ describe("the claim", () => {
     expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(404);
   });
 
+  it("holds the limit when wrong claims arrive in parallel", async () => {
+    const flow = await browse(kit.env, "google", "g-1", { kind: "poll" });
+    await Promise.all(Array.from({ length: 12 }, () => send(kit.env, "POST", "/session", { json: { verifier: flow.verifier, claim: "AAAA BBBB" } })));
+    const tries = kit.db.rows<{ tries: number }>("SELECT tries FROM grants");
+    expect(tries.length === 0 || (tries[0]?.tries ?? 0) <= MAX_CLAIM_TRIES).toBe(true);
+    // At the limit even the right claim gets nothing.
+    expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(404);
+  });
+
   it("takes the short code with or without the space and in any case", async () => {
     const flow = await browse(kit.env, "google", "g-1", { kind: "poll" });
     expect((await send(kit.env, "POST", "/session", { json: { verifier: flow.verifier, claim: flow.claim.replace(" ", "").toLowerCase() } })).status).toBe(200);

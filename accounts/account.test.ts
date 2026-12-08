@@ -1,8 +1,8 @@
 // Adding the second provider, joining two accounts, and deleting an account.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LINK_MS } from "./limits.ts";
-import { backup, browse, collect, makeKit, send, signIn, stubProviders, upload, type Kit } from "./test-kit.ts";
+import { GRANT_MS, LINK_MS } from "./limits.ts";
+import { backup, browse, collect, makeKit, pkce, send, signIn, stubProviders, upload, type Kit } from "./test-kit.ts";
 
 let kit: Kit;
 
@@ -62,11 +62,42 @@ describe("adding the second provider", () => {
     expect((await send(kit.env, "POST", "/session/link")).status).toBe(401);
   });
 
-  it("leaves a second identity of a provider the account has unlinked: one each", async () => {
+  it("leaves a second identity of a provider the account has unlinked: one each, decided when the grant is collected", async () => {
     const { token } = await signIn(kit.env, "google", "g-1");
     const flow = await browse(kit.env, "google", "g-2", { link: await linkCode(token) });
+    expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(409);
+    expect(count("identities")).toBe(1);
+  });
+
+  it("adds no identity at the callback: a link nobody collects, or that expires, adds nothing", async () => {
+    const { token } = await signIn(kit.env, "google", "g-1");
+    // The attack: the link address goes to someone else, who signs in with their own Discord account. The browser finishes; the app that asked never collects.
+    const flow = await browse(kit.env, "discord", "d-1", { link: await linkCode(token) });
+    expect(flow.claim).not.toBe("");
+    expect(count("identities")).toBe(1);
+    expect(kit.db.rows("SELECT * FROM grants")).toHaveLength(1);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.now() + GRANT_MS + 1000);
     expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).status).toBe(404);
     expect(count("identities")).toBe(1);
+    // The victim's later sign-in lands in the victim's own account, not the attacker's.
+    const victim = await signIn(kit.env, "discord", "d-1");
+    expect(victim.answer.at("providers")).toEqual(["discord"]);
+    expect(count("accounts")).toBe(2);
+  });
+
+  it("fails cleanly when the account was deleted before the grant was collected", async () => {
+    const { token } = await signIn(kit.env, "google", "g-1");
+    const flow = await browse(kit.env, "discord", "d-1", { link: await linkCode(token) });
+    // The delete removes the grant too; a callback that was still running when it ran leaves one behind, which is put back here.
+    const grant = kit.db.sqlite.prepare("SELECT * FROM grants").get() as Record<string, string | number | null>;
+    expect((await send(kit.env, "DELETE", "/account", { token })).status).toBe(204);
+    expect((await send(kit.env, "POST", "/session", { json: collect(flow) })).at("error")).toBe("not_ready");
+    kit.db.sqlite.prepare(`INSERT INTO grants (${Object.keys(grant).join(", ")}) VALUES (${Object.keys(grant).map(() => "?").join(", ")})`).run(...Object.values(grant));
+    const answer = await send(kit.env, "POST", "/session", { json: collect(flow) });
+    expect(answer.status).toBe(404);
+    expect(answer.at("error")).toBe("not_found");
+    expect(count("identities")).toBe(0);
   });
 });
 
@@ -132,6 +163,16 @@ describe("an identity that has an account of its own", () => {
     expect(kit.bucket.files.size).toBe(2);
   });
 
+  it("leaves no pending state or request count of the account the join deleted", async () => {
+    const open = await pkce();
+    await send(kit.env, "GET", `/sign-in/google?challenge=${open.challenge}&return=app&link=${await linkCode(discord)}`);
+    const discordAccount = kit.db.rows<{ account_id: string }>("SELECT account_id FROM identities WHERE provider_id = 'discord-id-1'")[0]?.account_id ?? "none";
+    const ticket = String((await conflict()).at("ticket"));
+    await send(kit.env, "POST", "/account/join", { token: google, json: { ticket, keep: "mine" } });
+    expect(kit.db.rows(`SELECT * FROM states WHERE link_account_id = '${discordAccount}'`)).toHaveLength(0);
+    expect(kit.db.rows<{ key: string }>("SELECT key FROM rates").filter((row) => row.key.startsWith(`${discordAccount}:`))).toHaveLength(0);
+  });
+
   it("uses a ticket once, and only for the account it was made for", async () => {
     const ticket = String((await conflict()).at("ticket"));
     expect((await send(kit.env, "POST", "/account/join", { token: discord, json: { ticket, keep: "mine" } })).status).toBe(404);
@@ -173,13 +214,21 @@ describe("DELETE /account", () => {
     const sam = await signIn(kit.env, "google", "g-2");
     revision = String((await upload(kit.env, sam.token, backup("sam"))).at("save.revision"));
     expect(kit.bucket.files.size).toBe(3);
+    // A sign-in that left for the provider to add an identity to this account, and the request counts of the account.
+    const open = await pkce();
+    await send(kit.env, "GET", `/sign-in/discord?challenge=${open.challenge}&return=app&link=${await linkCode(token)}`);
+    const accountOfFrodo = kit.db.rows<{ account_id: string }>("SELECT account_id FROM identities WHERE provider_id = 'google-sub-1'")[0]?.account_id ?? "none";
+    expect(kit.db.rows("SELECT * FROM states WHERE link_account_id IS NOT NULL")).toHaveLength(1);
+    expect(kit.db.rows<{ key: string }>("SELECT key FROM rates").some((row) => row.key.startsWith(`${accountOfFrodo}:`))).toBe(true);
 
     expect((await send(kit.env, "DELETE", "/account", { token })).status).toBe(204);
+    expect(kit.db.rows("SELECT * FROM states WHERE link_account_id IS NOT NULL")).toHaveLength(0);
     expect((await send(kit.env, "GET", "/session", { token })).status).toBe(401);
     for (const table of ["accounts", "identities", "sessions", "saves"]) expect(count(table), table).toBe(1);
-    for (const table of ["links", "grants", "joins"]) expect(count(table), table).toBe(0);
+    for (const table of ["links", "grants", "joins", "states"]) expect(count(table), table).toBe(0);
     expect(kit.db.rows<{ provider_id: string }>("SELECT provider_id FROM identities")).toEqual([{ provider_id: "google-sub-2" }]);
     expect([...kit.bucket.files.keys()]).toHaveLength(1);
+    expect(kit.db.rows<{ key: string }>("SELECT key FROM rates").every((row) => !row.key.startsWith(`${accountOfFrodo}:`))).toBe(true);
     expect(text((await send(kit.env, "GET", "/save/file", { token: sam.token })).bytes)).toBe(text(backup("sam")));
     // The same identity signs in to a new, empty account.
     const back = await signIn(kit.env, "google", "g-1");

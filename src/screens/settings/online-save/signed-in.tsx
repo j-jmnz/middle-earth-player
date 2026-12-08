@@ -3,14 +3,14 @@
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
-import type { Provider } from "../account/facts";
-import type { SessionState } from "../account/session";
-import type { Answered } from "../account/sync-run";
-import { addLabel, AUTO_HELP, AUTO_LABEL, CHECK_AGAIN, choiceAsk, DELETE_ACCOUNT, DELETE_ASK, DELETE_CONFIRM, REPLACE, SIGN_OUT, signedInLine, TITLE, withLatest } from "../account/words";
-import { SettingChoice } from "../../play/chrome/setting-row";
-import { AskInPlace } from "../kit/ask-in-place";
-import { BodyText, Label, SecondaryButton, SettingSwitch, TextButton } from "../kit/chrome";
-import { planOf, type OnlineView } from "./online-save-plan";
+import type { Provider } from "../../account/facts";
+import type { SessionState } from "../../account/session";
+import type { Answered } from "../../account/sync-run";
+import { addLabel, AUTO_HELP, AUTO_LABEL, CHECK_AGAIN, choiceAsk, DELETE_ACCOUNT, DELETE_ASK, DELETE_CONFIRM, REPLACE, SIGN_OUT, signedInLine, TITLE, withLatest } from "../../account/words";
+import { SettingChoice } from "../../../play/chrome/setting-row";
+import { AskInPlace } from "../../kit/ask-in-place";
+import { BodyText, Label, SecondaryButton, SettingSwitch, TextButton } from "../../kit/chrome";
+import { planOf, type OnlineView } from "./plan";
 
 /** The player's answer to a question that said what would be replaced: made only here, by the Replace beside an in-place question. */
 const ANSWERED: Answered = { asked: true };

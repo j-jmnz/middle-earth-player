@@ -20,8 +20,6 @@ export const LINK_MS = 5 * MINUTE;
 export const JOIN_MS = 15 * MINUTE;
 /** How long a session lasts. A session is not extended: the player signs in again after it. */
 export const SESSION_MS = 90 * DAY;
-/** How far ahead of the server's clock a device's time of last change may be (clocks differ). */
-export const CLOCK_SKEW_MS = DAY;
 
 /** A request rate limit: at most `max` requests of one kind for one account in each `windowMs`. No address is stored. */
 export interface Rate {
