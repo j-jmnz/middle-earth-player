@@ -19,6 +19,7 @@ import { addModifier, modifiedStat } from "./modified-stat.ts";
 import { healingSource } from "../families/mordor/fury.ts";
 import { resourcesRead } from "../families/grapple/values.ts";
 import { shuffleBackInstead, shufflesInsteadOfDestroyed } from "../families/nightmare/shuffle-back.ts";
+import { clueFlip } from "../families/eorl/clue-flip.ts";
 
 // A hero, ally or enemy whose damage reached its hit points: the cards attached to it hear it ("When attached enemy is destroyed", families/attachments/hold.ts), it is
 // destroyed, and Responses and Forced effects hear that a hero or ally (rr.destroy) or an enemy was destroyed. Damage and the sweep below both end this way.
@@ -162,6 +163,8 @@ export function destroyCard(
   const stays = held;
   // "X is its Threat" of a Forced effect that hears the exploring reads the Threat as it stood in play (City Forum: +1 for each resource), gone once the card left play; noted only in a game with a card that reads it (`notesExploredThreat`, Bribes 21033:A:2).
   const threatInPlay = explored && isLocationCard(printed) && flagged(state, "table", "notesExploredThreat") ? { subjectThreat: modifiedStat(state, instance, "threat", cards) } : {};
+  const flipped = clueFlip(state, id, explored, cards, steps);
+  if (flipped) return flipped;
   let next = announceHostLeaving(state, id, cards, explored);
   // The active location explored: every card hears it, with the number of attachments it had (10006:A:1, 19026:A:2).
   if (explored && isLocationCard(printed) && (state.activeLocation === id || state.secondActiveLocation === id)) next = queueEvent(next, { trigger: "activeExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length, ...threatInPlay });

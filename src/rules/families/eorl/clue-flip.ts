@@ -1,0 +1,31 @@
+// Rules: rr.explored, rr.destroy, rr.in-play-and-out-of-play (data/rules/entries.json); ledger lines 301018:A:3, 301019:A:2, 301020:A:2, 301021:A:2, 301022:A:3, 301023:A:3, 301024:A:3, 301025:A:3.
+// "Forced: When <this> is explored (defeated), flip this card over and reveal it": the card holds the flag `flipsClue` (the constant that implements the line). When the engine would explore the location or destroy the enemy it flips in place instead (docs/scenarios/oaths-of-the-rohirrim/
+// the-aldburg-plot.md, Readings, the flips): it stays in play with its tokens and attachments, is no longer engaged or the active location, goes to no discard pile and no victory display, and the explored events are still heard. `clueRevealed` marks it until the settle sweep resolves the
+// When Revealed of its side B (clue-sweep.ts).
+import { ruleCause } from "../../core/cause.ts";
+import type { EngineStep } from "../../core/intents.ts";
+import { printedOf, isLocationCard, type PrintedCard } from "../../core/printed.ts";
+import type { ScenarioState } from "../../core/state.ts";
+import { flagged, updateCard } from "../../core/state.ts";
+import { addModifier } from "../../core/modified-stat.ts";
+import { attachmentsOn, moveCard } from "../../core/zones.ts";
+import { queueEvent } from "../../windows/queue.ts";
+
+/**
+ * The state after the card flipped in place, or null when it does not flip: it holds no `flipsClue`, shows side B already, or is a location that was not explored. Called where the engine destroys a card (core/destroy.ts, destroyCard).
+ */
+export function clueFlip(state: ScenarioState, id: string, explored: boolean, cards: ReadonlyMap<string, PrintedCard>, steps: EngineStep[]): ScenarioState | null {
+  const card = state.cards[id];
+  if (!card || card.face === "B" || state.modifiers.length === 0 || !flagged(state, id, "flipsClue")) return null;
+  const printed = printedOf(cards, card.code);
+  const location = isLocationCard(printed);
+  if (location ? !explored : printed.type !== "enemy") return null;
+  let next = state;
+  // The explored location is heard as any other: "After a location is explored" (301017:A:1) counts one that flips too.
+  if (location && (state.activeLocation === id || state.secondActiveLocation === id)) next = queueEvent(next, { trigger: "activeExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length });
+  if (location && card.zone === "staging") next = queueEvent(next, { trigger: "locationExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length });
+  if (card.zone !== "staging") next = moveCard(next, id, { zone: "staging" });
+  next = updateCard(next, id, { face: "B", controller: null, exhausted: false });
+  steps.push({ kind: "flipsOver", cardId: id, cause: ruleCause(explored ? "rr.explored" : "rr.destroy") });
+  return addModifier(next, id, id, "clueRevealed", 1, "whileSourceInPlay");
+}

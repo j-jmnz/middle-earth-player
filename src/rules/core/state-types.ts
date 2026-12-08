@@ -135,8 +135,8 @@ export type CardInstance = {
   heldTitle?: true;
   // With `heldTitle`: the title cannot be put into play either (Narrow Paths' guarded attachments, 51205:B:1: "cannot play or put into play").
   heldPutting?: true;
-  // With `heldTitle`: the card returns to its owner's control in play, exhausted, when its holder leaves play (Goblin Dungeon's ally, 51340:A:1), not to the hand.
-  heldExhausted?: true;
+  // With `heldTitle`: the card returns to its owner's control in play when its holder leaves play, not to the hand: exhausted when true (Goblin Dungeon's ally, 51340:A:1), ready when false (Misty Street's ally, 301029:A:2).
+  heldExhausted?: boolean;
   // A card the encounter deck found and Hidden Threat placed facedown under the main quest (families/wizards-quest/hidden.ts, 51241:A:1): it is revealed after the next time the players quest successfully. The number is the order it was placed in.
   hiddenAt?: number;
   // A card stacked facedown in a stack with an order, 0 for the top: under its host in play (The Lonely Mountain's treasures, families/burgle/stack.ts), or set aside in the underworld deck of The Steward's Fear (families/pelargir/underworld.ts). The cards stay out of play.

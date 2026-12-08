@@ -6,6 +6,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { restrictedLoad } from "../../interpret/restrictions.ts";
 import { restrictedLimit } from "../../player/attach.ts";
 import { isVast } from "./vast.ts";
+import { clueFilter } from "./clue-pick.ts";
 
 /** Whether the hero holds fewer Restricted attachments than its limit, so one more is no discard (rr.restricted). */
 export const hasRestrictedRoom = (state: ScenarioState, id: string, ctx: ReduceContext): boolean => restrictedLoad(state, id, ctx) < restrictedLimit(state, id);
@@ -13,5 +14,6 @@ export const hasRestrictedRoom = (state: ScenarioState, id: string, ctx: ReduceC
 /** The family's filters: false takes the card out of the pick; a pick that names neither filter is left to the core. */
 export function eorlPick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext): boolean {
   if (spec.vast != null && isVast(state, id, ctx) !== spec.vast) return false;
+  if (!clueFilter(state, id, spec, ctx)) return false;
   return spec.restrictedRoom !== true || hasRestrictedRoom(state, id, ctx);
 }

@@ -27,7 +27,7 @@ export function sendAway(state: ScenarioState, id: string, otherwise: Destinatio
   const discarded = discardedDetached(state, id);
   if (discarded) return discarded;
   if (!returnsToStaging(state, state.cards[id])) return moveCard(state, id, otherwise);
-  return updateCard(moveCard(state, id, { zone: "staging" }), id, { face: "up" });
+  return updateCard(moveCard(state, id, { zone: "staging" }), id, { face: state.cards[id]?.face === "B" ? "B" : "up" });
 }
 
 // DiscardRestricted: the card goes to its controller's discard pile, or back to the staging area when its text returns it.

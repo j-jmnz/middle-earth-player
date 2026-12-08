@@ -66,6 +66,11 @@ const FLAGS = [
   // On a card (300041:A:1): its combat damage is barred while fewer characters than the amount attack it (eorl/attackers.ts). On the table while the Horse Thieves' Hovel or the Horse Lord's Lodge is in play (300081:A:1): the players must travel to a non-vast location (eorl/vast-reads.ts).
   "needsAttackers",
   "mustTravelNonVast",
+  // The Clue objectives of The Aldburg Plot. On the table, a constant of the three quest cards (301035 to 301037): the settle sweep attaches loose Clues and the engine flips a double-sided card in place (eorl/clue-sweep.ts, eorl/clue-flip.ts).
+  // On a double-sided card showing side A, the constant of its "when explored" or "when defeated" Forced effect: the card flips instead of leaving play (eorl/clue-flip.ts). On a card that has just flipped, until the sweep has resolved its When Revealed (`clueRevealed`).
+  "claimsClues",
+  "flipsClue",
+  "clueRevealed",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

@@ -37,6 +37,11 @@ export function familyPickNotes(pick: Obj, note: Note): void {
   note(["lootPile"], typeof pick.lootPile === "string" ? lootPileText(pick.lootPile) : null);
   note(["vast"], pick.vast === true ? "that has the Vast keyword" : pick.vast === false ? "that does not have the Vast keyword" : null);
   note(["restrictedRoom"], pick.restrictedRoom === true ? "that holds fewer Restricted attachments than it may (a Mount can be attached to it without discarding another)" : null);
+  note(["clue"], pick.clue === true ? "that is a Clue objective" : pick.clue === false ? "that is not a Clue objective" : null);
+  note(["hasClue"], pick.hasClue === true ? "with a Clue objective attached" : pick.hasClue === false ? "with no Clue objective attached" : null);
+  note(["fewestClues"], pick.fewestClues === true ? "among the heroes of any player with the fewest Clue objectives attached" : null);
+  note(["printedCost"], pick.printedCost === "lowest" ? "with the lowest printed cost among the allies its controller controls" : pick.printedCost === "highest" ? "with the highest printed cost among the allies its controller controls" : null);
+  note(["mostStat"], typeof pick.mostStat === "string" ? `with the highest ${pick.mostStat === "defense" ? "Defense" : "Willpower"} among the ready characters its controller controls` : null);
   note(["unique"], pick.unique === false ? "(unique: false filters nothing: the engine reads only unique: true)" : null);
   note(["lootKeyword"], pick.lootKeyword === true ? "that prints the Loot keyword" : null);
   note(["minProgress"], typeof pick.minProgress === "number" ? `with at least ${pick.minProgress} progress on it` : null);

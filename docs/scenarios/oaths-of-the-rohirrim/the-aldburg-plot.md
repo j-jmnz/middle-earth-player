@@ -2,7 +2,7 @@
 
 Adventure Pack 1 of Oaths of the Rohirrim (`TAP`, codes 301001 to 301037; QA1.4, EA1.4; difficulty level 5, `alep.difficulty-the-aldburg-plot`). Encounter sets The Aldburg Plot, Faithless Rohirrim and Rohan Encampment (`alep.setup-the-aldburg-plot`; the last two are in Children of Eorl). The scenario prints no keyword of its own. The rules it owns are the double-sided Suspicious cards and their Clue objectives, the six encounter side quests that chain them, Guarded (location) on Spreading Inferno, and a stage that is defeated only at the end of the round. The box file (`docs/scenarios/oaths-of-the-rohirrim.md`) holds the Easy counts. Status words are those of the box file, Readings: `literal`, `span-settled`, `researched`, `recommended`. Each key is the scan-read ledger line (`data/printed/oaths-of-the-rohirrim.json`), `<code>:<side>:<line>`.
 
-- ALEP = https://alongextendedparty.com/alep-errata-faq/ (snapshot `data/raw/alep/errata-faq.html`): holds `alep.errata.301018` and no other entry for this scenario.
+- ALEP = https://alongextendedparty.com/alep-errata-faq/ (the snapshot in `data/raw/alep/`): holds `alep.errata.301018` and no other entry for this scenario.
 - SOF = https://alongextendedparty.com/semi-official-errata-faq-1-10/ (the community FAQ on the official cards, hosted by ALeP), cited by item number.
 - VOP = https://visionofthepalantir.com/2026/02/28/qotw-the-aldburg-plot (player reports, no rulings).
 - No BoardGameGeek or lotrlcg subreddit page on this scenario was found (two searches). Every `recommended` line below has one reason: ALEP, SOF and VOP are silent on it.

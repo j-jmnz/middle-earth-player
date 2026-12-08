@@ -1,5 +1,6 @@
 import type { Card } from "../../catalog/card-facts.ts";
 import type { UpgradedStats } from "../../catalog/schema.ts";
+import { clueType } from "../families/eorl/clues.ts";
 
 // The part of a data/cards record the engine reads. A catalog row maps onto it (src/campaign/cards.ts).
 export type PrintedSource = Pick<
@@ -203,8 +204,8 @@ export function isLocationId(state: { cards: Readonly<Record<string, { code: str
 
 // The card type a card in play has: an ally among its controller's heroes (the zone heroType puts it in, families/play/sweep.ts) lost
 // the ally type and gained the hero type (rr.card-types: Sword-thain, Prince Imrahil). Everything else has its printed type.
-export function cardTypeOf(instance: { zone: string }, printed: PrintedCard): CardType {
-  return instance.zone === "heroes" ? "hero" : printed.type;
+export function cardTypeOf(instance: { zone: string; code?: string; face?: string }, printed: PrintedCard): CardType {
+  return instance.zone === "heroes" ? "hero" : (clueType(instance) ?? printed.type);
 }
 
 export function definePrinted(

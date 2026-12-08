@@ -424,6 +424,15 @@ export const pickSchema = z.strictObject({
   vast: z.boolean().optional(),
   // A hero that can hold one more Restricted attachment: it holds fewer than its limit ("a hero with at most 1 other Restricted attachment", the claim of a Mount objective, 300071:A:1). Read by the eorl family (src/rules/families/eorl/pick.ts).
   restrictedRoom: z.literal(true).optional(),
+  // The Clue objectives of The Aldburg Plot (docs/scenarios/oaths-of-the-rohirrim/the-aldburg-plot.md): `clue` a card of the eight double-sided cards that shows its Clue side (`false`: any other card, so "a non-Clue attachment"); `hasClue` a hero with a Clue attached (`false`: with none);
+  // `fewestClues` the heroes of any player with the fewest Clues attached. Read by the eorl family (src/rules/families/eorl/pick.ts).
+  clue: z.boolean().optional(),
+  hasClue: z.boolean().optional(),
+  fewestClues: z.literal(true).optional(),
+  // Among the allies the card's controller controls (the card itself counting), the one with the `lowest` or `highest` printed cost (an X cost or none counts 0); cards that tie all match, and the player who picks chooses among them (301018:A:2, 301029:A:1).
+  printedCost: z.enum(["lowest", "highest"]).optional(),
+  // Among the ready characters the card's controller controls, the one with the highest current `defense` or `willpower`; cards that tie all match (301024:A:2, 301032:A:1, 301034:A:1).
+  mostStat: z.enum(["defense", "willpower"]).optional(),
 });
 
 export type PickSpec = z.infer<typeof pickSchema>;
