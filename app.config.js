@@ -1,9 +1,8 @@
 // The app config is app.json; a release build stamps its version from APP_VERSION, which the release workflow sets from
-// the tag (docs/agents/release-standards.md, Versioning), and the iOS signing team from APPLE_TEAM_ID (docs/releasing.md,
-// Signing). Without them the build keeps app.json's 0.0.0 and Xcode's own team, a development build.
+// the tag (docs/agents/release-standards.md, Versioning). Without it the build keeps app.json's 0.0.0, a development build.
 // Android's versionCode must grow with every release that installs over the last: major, minor and patch each get three
 // digits, so 1.2.3 is 1002003 and the largest major that fits Android's limit (2100000000) is 2100. iOS takes the same
-// number as its build number, which TestFlight needs to grow too.
+// number as its build number.
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function versionCodeOf(version) {
@@ -14,18 +13,17 @@ function versionCodeOf(version) {
   return major * 1_000_000 + minor * 1_000 + patch;
 }
 
-function stamp(config, version, appleTeamId) {
-  const teamed = appleTeamId ? { ...config, ios: { ...config.ios, appleTeamId } } : config;
-  if (!version) return teamed;
+function stamp(config, version) {
+  if (!version) return config;
   const versionCode = versionCodeOf(version);
   return {
-    ...teamed,
+    ...config,
     version,
-    android: { ...teamed.android, versionCode },
-    ios: { ...teamed.ios, buildNumber: String(versionCode) },
+    android: { ...config.android, versionCode },
+    ios: { ...config.ios, buildNumber: String(versionCode) },
   };
 }
 
-module.exports = ({ config }) => stamp(config, process.env.APP_VERSION, process.env.APPLE_TEAM_ID);
+module.exports = ({ config }) => stamp(config, process.env.APP_VERSION);
 module.exports.stamp = stamp;
 module.exports.versionCodeOf = versionCodeOf;

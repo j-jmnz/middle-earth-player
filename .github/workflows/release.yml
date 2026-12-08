@@ -2,7 +2,7 @@ name: release
 
 # Cuts a release: the next version from the commits since the last tag, the same checks as test.yml, a signed Android APK,
 # an iOS IPA that players sign with SideStore or AltStore and the desktop installers for Windows, macOS and Linux, then the tag
-# and a GitHub release with generated notes and the SideStore/AltStore source; and, when the Apple signing is set up, the iOS build on TestFlight as an optional extra.
+# and a GitHub release with generated notes and the SideStore/AltStore source.
 # The web app is built and checked beside them, and, when the Cloudflare secrets are set, deployed to the test site by a dry run and to the public site after a release is made.
 # docs/agents/release-standards.md sets the rules; docs/releasing.md says how to start it and what each job does. Start it
 # from the Actions tab, with `gh workflow run release.yml --ref main -f bump=auto -f dry_run=false`, or with the GitHub
@@ -17,7 +17,7 @@ on:
         options: [auto, patch, minor, major]
         default: auto
       dry_run:
-        description: "Build and check only: the builds are workflow artifacts, no tag, release or TestFlight upload is made"
+        description: "Build and check only: the builds are workflow artifacts, no tag or release is made"
         type: boolean
         default: true
       add_desktop_from_run:
@@ -47,7 +47,6 @@ jobs:
       tag: ${{ steps.plan.outputs.tag }}
       version: ${{ steps.plan.outputs.version }}
       android_signed: ${{ steps.signing.outputs.android }}
-      ios_signed: ${{ steps.signing.outputs.ios }}
       desktop_signed: ${{ steps.signing.outputs.desktop }}
       webapp_cloudflare: ${{ steps.signing.outputs.webapp }}
     steps:
@@ -63,33 +62,22 @@ jobs:
         env:
           BUMP: ${{ inputs.bump }}
           DRY_RUN: ${{ inputs.dry_run }}
-          TESTFLIGHT_URL: ${{ vars.TESTFLIGHT_URL }}
         run: pnpm --silent release plan --bump "$BUMP" --github-output $([ "$DRY_RUN" = "true" ] && echo --dry-run)
-      # A release needs the Android key; the Apple signing is optional and turns on TestFlight (docs/releasing.md, Signing).
+      # A release needs the Android key (docs/releasing.md, Signing).
       - name: Signing
         id: signing
         env:
           ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           WINDOWS_CERT: ${{ secrets.WINDOWS_CERT_BASE64 }}
           WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
           CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          android=false; ios=false; desktop=false; webapp=false
+          android=false; desktop=false; webapp=false
           if [ -n "$ANDROID_KEYSTORE" ]; then android=true
           elif [ "$DRY_RUN" = "true" ]; then echo "::warning::No ANDROID_* secrets: the dry-run APK is signed with the debug key."
           else echo "::error::A release needs the ANDROID_* secrets (docs/releasing.md, Android key)."; exit 1; fi
-          apple=0
-          for value in "$ASC_KEY" "$ASC_KEY_ID" "$ASC_ISSUER_ID" "$TEAM_ID"; do
-            if [ -n "$value" ]; then apple=$((apple + 1)); fi
-          done
-          if [ "$apple" = 4 ]; then ios=true
-          elif [ "$apple" -gt 0 ]; then echo "::warning::The Apple signing is only partly set up, so TestFlight is skipped (docs/releasing.md, TestFlight (optional))."; fi
           # The desktop installers are unsigned unless the optional Windows certificate is set (docs/releasing.md, Desktop signing).
           if [ -n "$WINDOWS_CERT" ] && [ -n "$WINDOWS_CERT_PASSWORD" ]; then desktop=true
           elif [ -n "$WINDOWS_CERT$WINDOWS_CERT_PASSWORD" ]; then echo "::warning::The Windows certificate is only partly set up, so the Windows installer is unsigned (docs/releasing.md, Desktop signing)."; fi
@@ -98,7 +86,6 @@ jobs:
           elif [ -n "$CLOUDFLARE_TOKEN$CLOUDFLARE_ACCOUNT" ]; then echo "::warning::The Cloudflare settings are only partly set up, so the web app is built and checked but not deployed (docs/releasing.md, Web app)."
           elif [ "$DRY_RUN" != "true" ]; then echo "::warning::No Cloudflare settings: this release does not update the web app (docs/releasing.md, Web app)."; fi
           echo "android=$android" >> "$GITHUB_OUTPUT"
-          echo "ios=$ios" >> "$GITHUB_OUTPUT"
           echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
           echo "webapp=$webapp" >> "$GITHUB_OUTPUT"
 
@@ -327,10 +314,8 @@ jobs:
       actions: read
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
-      # app.config.js stamps the version, the build number and, for TestFlight, the signing team from these.
+      # app.config.js stamps the version and the build number from this.
       APP_VERSION: ${{ needs.plan.outputs.version }}
-      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-      SIGNED: ${{ needs.plan.outputs.ios_signed }}
       IPA_NAME: middle-earth-player${{ inputs.dry_run && '-dry-run' || '' }}.ipa
       MIN_IOS_SDK: "27.1"
     outputs:
@@ -384,23 +369,13 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: assets
-      # One archive. Without the Apple signing it is unsigned; with it, Xcode signs it automatically through the App Store
-      # Connect API key (docs/releasing.md, TestFlight (optional)). SideStore and AltStore re-sign either with the player's Apple ID.
+      # One unsigned archive: SideStore and AltStore sign it with the player's Apple ID.
       - name: Archive
-        env:
-          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
         run: |
           workspace=$(ls -d ios/*.xcworkspace | head -1)
           scheme=$(basename "$workspace" .xcworkspace)
           archive="$RUNNER_TEMP/app.xcarchive"
-          if [ "$SIGNED" = "true" ]; then
-            echo "$ASC_KEY" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
-            signing=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          else
-            signing=(CODE_SIGNING_ALLOWED=NO)
-          fi
+          signing=(CODE_SIGNING_ALLOWED=NO)
           # On the command line, so they reach every target, the pods included. Xcode 26's compilation cache works with
           # its explicit modules, which ccache cannot cache; the archive needs no editor index.
           set -o pipefail
@@ -423,23 +398,6 @@ jobs:
           # A GitHub release asset is at most 2 GiB.
           if [ "$size" -ge 2147483648 ]; then echo "::error::$IPA_NAME is over the 2 GiB release asset limit"; exit 1; fi
           (cd "$RUNNER_TEMP/out" && shasum -a 256 "$IPA_NAME" > "$IPA_NAME.sha256")
-          if [ "$SIGNED" != "true" ]; then exit 0; fi
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>export</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>teamID</key><string>$APPLE_TEAM_ID</string>
-            <key>manageAppVersionAndBuildNumber</key><false/>
-          </dict></plist>
-          PLIST
-          xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" "${signing[@]}"
-          mkdir -p "$RUNNER_TEMP/testflight"
-          mv "$RUNNER_TEMP"/export/*.ipa "$RUNNER_TEMP/testflight/middle-earth-player-${{ needs.plan.outputs.tag }}-testflight.ipa"
-          rm -f "$RUNNER_TEMP/AuthKey.p8"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios
@@ -451,13 +409,6 @@ jobs:
         with:
           path: ${{ steps.metro.outputs.path }}
           key: ${{ steps.metro.outputs.key }}
-      - if: env.SIGNED == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: testflight
-          path: ${{ runner.temp }}/testflight/
-          retention-days: 14
-          compression-level: 0
 
   # The web export every desktop installer carries, built once: it is the same on every OS (docs/releasing.md, Jobs). Like the native builds it starts
   # beside the assets job and waits for them; CanvasKit's wasm and pdf.js are copied from node_modules, so only the pictures, booklets, catalog, sounds and music come from the artifact.
@@ -803,9 +754,6 @@ jobs:
     permissions:
       contents: write
       issues: write
-    outputs:
-      # A rerun that found its release already out and only added the desktop app; TestFlight has had that build already.
-      added: ${{ steps.released.outputs.released }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -845,7 +793,6 @@ jobs:
         env:
           BUMP: ${{ inputs.bump }}
           TAG: ${{ needs.plan.outputs.tag }}
-          TESTFLIGHT_URL: ${{ vars.TESTFLIGHT_URL }}
           WINDOWS_SIGNED: ${{ needs.plan.outputs.desktop_signed }}
           WEBAPP: ${{ needs.plan.outputs.webapp_cloudflare }}
           DESKTOP_RESULT: ${{ needs.desktop.result }}
@@ -889,7 +836,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.plan.outputs.tag }}
           OUT: ${{ runner.temp }}/out
-          TESTFLIGHT_URL: ${{ vars.TESTFLIGHT_URL }}
           WINDOWS_SIGNED: ${{ needs.plan.outputs.desktop_signed }}
           WEBAPP: ${{ needs.plan.outputs.webapp_cloudflare }}
         run: .github/scripts/add-desktop.sh
@@ -908,59 +854,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/publish-installs.sh
-      # The TestFlight job reads the same notes; the tag now exists, so it cannot plan them again.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: notes
-          path: ${{ runner.temp }}/notes.md
-          retention-days: 14
-          overwrite: true
-
-  # The optional TestFlight channel, only when the Apple signing is set up. After the release, so a rerun of this job alone
-  # finishes a release whose upload failed.
-  testflight:
-    needs: [plan, ios, publish]
-    # An explicit test: the implicit success() would also skip it when the optional desktop build, upstream of publish, failed.
-    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.publish.outputs.added != 'true' && needs.plan.outputs.ios_signed == 'true' }}
-    runs-on: macos-latest
-    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
-    timeout-minutes: 90
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: testflight
-          path: ${{ runner.temp }}/ios
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: notes
-          path: ${{ runner.temp }}
-      # fastlane's pilot uploads the build, waits for Apple to process it, sets What to Test from the notes and gives it to
-      # the external group, which sends the first build of each version to Beta App Review.
-      - name: Upload to TestFlight
-        env:
-          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          PILOT_GROUPS: ${{ vars.TESTFLIGHT_GROUP || 'Players' }}
-          PILOT_DISTRIBUTE_EXTERNAL: "true"
-          PILOT_NOTIFY_EXTERNAL_TESTERS: "true"
-          FASTLANE_SKIP_UPDATE_CHECK: "1"
-          FASTLANE_HIDE_CHANGELOG: "1"
-          # The pinned fastlane gem, checked against the sha256 RubyGems lists for it. Its dependencies resolve at install.
-          FASTLANE_VERSION: 2.242.0
-          FASTLANE_SHA256: c1df04d5ba83049b239c9979727c2adf05f19e8bd8ad9e183a3df27029d16d2e
-        run: |
-          (cd "$RUNNER_TEMP" && gem fetch fastlane -v "$FASTLANE_VERSION")
-          echo "$FASTLANE_SHA256  $RUNNER_TEMP/fastlane-$FASTLANE_VERSION.gem" | shasum -a 256 -c -
-          export GEM_HOME="$RUNNER_TEMP/gems" GEM_PATH="$RUNNER_TEMP/gems"
-          gem install "$RUNNER_TEMP/fastlane-$FASTLANE_VERSION.gem" --no-document --install-dir "$GEM_HOME"
-          fastlane() { "$GEM_HOME/bin/fastlane" "$@"; }
-          node -e 'const fs = require("node:fs"); fs.writeFileSync(process.argv[1], JSON.stringify({ key_id: process.env.ASC_KEY_ID, issuer_id: process.env.ASC_ISSUER_ID, key: Buffer.from(process.env.ASC_KEY, "base64").toString("utf8"), in_house: false }))' "$RUNNER_TEMP/asc-key.json"
-          # What to Test is the notes' player part (scripts/release/player-notes.ts: up to the first closed block or How to
-          # update) and holds at most 4000 characters.
-          export PILOT_CHANGELOG="$(awk '/^<details>$/ || /^## How to update$/ { exit } { print }' "$RUNNER_TEMP/notes.md" | head -c 3900)"
-          fastlane pilot upload --api_key_path "$RUNNER_TEMP/asc-key.json" --ipa "$(ls "$RUNNER_TEMP"/ios/*.ipa)"
-          rm -f "$RUNNER_TEMP/asc-key.json"
 
   # Adds the desktop app to a release that went out without it, from the installers a later attempt of that release's run
   # built and launched (docs/releasing.md, Add the desktop app to a release). A rerun of an old run uses that run's workflow,
@@ -1024,7 +917,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
           OUT: ${{ runner.temp }}/out
-          TESTFLIGHT_URL: ${{ vars.TESTFLIGHT_URL }}
           WINDOWS_SIGNED: ${{ secrets.WINDOWS_CERT_BASE64 != '' && secrets.WINDOWS_CERT_PASSWORD != '' }}
           WEBAPP: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
         run: .github/scripts/add-desktop.sh

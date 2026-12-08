@@ -85,10 +85,6 @@ describe("release.yml desktop jobs", () => {
     expect(publish).toContain("needs.desktop.result == 'success'");
     expect(publish).toContain("--desktop-missing");
     expect(all.get("cleanup")).toContain("if: ${{ !cancelled() && inputs.add_desktop_from_run == '' }}");
-    // TestFlight follows publish alone: the implicit success() would skip it when the desktop build failed.
-    const tfCond = /^\s*if: (.*)$/m.exec(all.get("testflight") ?? "")?.[1] ?? "";
-    expect(tfCond).toContain("!cancelled()");
-    expect(tfCond).toContain("needs.publish.result == 'success'");
   });
 
   // docs/releasing.md, Add the desktop app to a release: a rerun adds the desktop files to the release it finds out, and a run
@@ -97,8 +93,6 @@ describe("release.yml desktop jobs", () => {
     const publish = all.get("publish") ?? "";
     expect(publish).toContain('git rev-parse --verify --quiet "refs/tags/$TAG"');
     expect(publish).toContain("run: .github/scripts/add-desktop.sh");
-    expect(publish).toContain("overwrite: true");
-    expect(/^\s*if: (.*)$/m.exec(all.get("testflight") ?? "")?.[1]).toContain("needs.publish.outputs.added != 'true'");
     expect(all.get("plan")).toContain("if: ${{ inputs.add_desktop_from_run == '' }}");
     const add = all.get("add-desktop") ?? "";
     expect(add).toContain("if: ${{ inputs.add_desktop_from_run != '' }}");
@@ -297,12 +291,11 @@ describe("release.yml web app jobs", () => {
     for (const body of [webapp, deploy]) expect(body).not.toMatch(/webapp smoke[^\n]*--browser (chromium|webkit)/);
   });
 
-  it("holds nothing back: neither web app job is in publish's needs or condition, nor in what TestFlight waits for", () => {
+  it("holds nothing back: neither web app job is in publish's needs or condition", () => {
     const publish = all.get("publish") ?? "";
     const cond = /^\s*if: (.*)$/m.exec(publish)?.[1] ?? "";
     expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).not.toMatch(/webapp/);
     expect(cond).not.toMatch(/webapp/);
-    expect(/^\s*needs: (.*)$/m.exec(all.get("testflight") ?? "")?.[1]).not.toMatch(/webapp/);
     for (const job of ["android", "ios", "desktop"]) expect(all.get(job) ?? "", job).not.toMatch(/needs:[^\n]*webapp/);
   });
 

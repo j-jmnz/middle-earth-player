@@ -29,8 +29,6 @@ export type NotesInput = {
   windowsSigned?: boolean;
   /** The web app's address, given only while the web app is part of the pipeline (the plan job's webapp output: the Cloudflare secrets are set). The release workflow deploys it after the release is made. */
   webappUrl?: string;
-  /** The TestFlight public link (the repository variable TESTFLIGHT_URL), set only while the optional TestFlight channel runs. */
-  testflightUrl?: string;
 };
 
 // The sections a player reads, in order, each listing every commit of its type.
@@ -89,7 +87,6 @@ function installLines(input: NotesInput): string[] {
       ? "- Windows, Mac and Linux: the desktop app is not part of this release, because its build did not finish. The next release brings it."
       : "- Windows, Mac and Linux: download the installer for your computer below and install it as before.",
     ...(input.webappUrl ? [`- Web app: open ${input.webappUrl}. It takes the new version by itself once this release is made.`] : []),
-    ...(input.testflightUrl ? [`- TestFlight: the update reaches [the beta](${input.testflightUrl}) once Apple has reviewed the build.`] : []),
   ];
   const first = [
     "- Android: download the `.apk` below and open it. Allow your browser or file manager to install unknown apps when it asks. It installs over an earlier release and keeps your campaigns.",
@@ -106,7 +103,6 @@ function installLines(input: NotesInput): string[] {
         "- The desktop app plays fully offline and keeps your campaigns on that computer; Settings can back them up to a file.",
       ]),
     ...(input.webappUrl ? [`- Web app, for any phone, tablet or computer with a recent browser: open ${input.webappUrl}, with nothing to install. On an iPhone or iPad, Share, then Add to Home Screen. It plays offline once opened, and keeps your campaigns in that browser: Settings, Saves can back them up.`] : []),
-    ...(input.testflightUrl ? [`- Or join the TestFlight beta through [its public link](${input.testflightUrl}); a release reaches it once Apple has reviewed the build.`] : []),
   ];
   return [
     `## ${HOW_TO_UPDATE}`,

@@ -4,7 +4,7 @@ import { FAN_MADE_PUBLISHERS, type PublisherId } from "../../catalog/publishers"
 import { releasePageUrl } from "../../ui/update/offer";
 
 // The pages Settings, About opens in the browser: the project's GitHub, and a fan-made publisher's site and support page (src/catalog/publishers.ts).
-// The privacy policy (PRIVACY.md, linked from App Store Connect as well: docs/releasing.md, TestFlight (optional)).
+// The privacy policy (PRIVACY.md).
 // Guideline 5.1.1 of Apple's App Review asks for the link inside the app as well as in the store metadata.
 export const PRIVACY_POLICY_URL = "https://github.com/j-jmnz/middle-earth-player/blob/main/PRIVACY.md";
 // The README's Support section: how to support the app's development.

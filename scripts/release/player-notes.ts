@@ -1,6 +1,5 @@
 // The part of the release notes (notes.ts) a player reads in an app's update text: SideStore and AltStore show it from
-// source.json (sideload-source.ts), and release.yml's testflight job cuts What to Test the same way, with awk, before the
-// first closed block or How to update (docs/releasing.md, Jobs).
+// source.json (sideload-source.ts), before the first closed block or How to update (docs/releasing.md, Jobs).
 
 /** The heading of the part of the notes that says how to update. */
 export const HOW_TO_UPDATE = "How to update";
