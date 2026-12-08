@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hubItems, searchHub, type HubItemsInput } from "./hub-items";
+import { hubItems, picturesPlace, searchHub, type HubItemsInput } from "./hub-items";
 
 const entries = (ids: string[]) => ids.map((id, index) => ({ id, number: index + 1 }));
 const input = (over: Partial<HubItemsInput> = {}): HubItemsInput => ({
@@ -25,15 +25,61 @@ describe("hubItems", () => {
     expect(shape(hubItems(input())).filter((word) => word === "source" || word === "publisher")).toEqual([]);
   });
 
-  it("heads each publisher's boxes with its panel, and keeps the panel of a publisher with no playable box", () => {
+  describe("the Fan-made side", () => {
     const boxes = [
       { box: { id: "a1", name: "A one", group: "cycle", publisher: "alep" }, playable: entries(["x"]) },
-      { box: { id: "b1", name: "B one", group: "cycle", publisher: "other" }, playable: entries(["y"]) },
+      { box: { id: "a2", name: "A two", group: "cycle", publisher: "alep" }, playable: entries(["y", "z"]) },
+      { box: { id: "b1", name: "B one", group: "cycle", publisher: "other" }, playable: entries(["w"]) },
     ];
     const groups = [{ id: "cycle", title: "Cycles" }];
-    expect(shape(hubItems(input({ boxes, groups, publishers: ["alep", "other", "empty"], waiting: 0 })))).toEqual(["search", "fold-all", "publisher", "group", "box", "tiles:x", "publisher", "group", "box", "tiles:y", "publisher"]);
-    // A search keeps only the panels of the publishers that keep a box.
-    expect(shape(hubItems(input({ boxes: boxes.slice(1), groups, publishers: ["alep", "other"], waiting: 0, searching: true })))).toEqual(["search", "publisher", "group", "box", "tiles:y"]);
+    const sources = (...ids: string[]) => ids.map((id) => ({ id, waiting: 0 }));
+    const open = (over: Partial<HubItemsInput> = {}) => hubItems(input({ boxes, groups, publishers: sources("alep", "other", "empty"), waiting: 0, folded: () => false, ...over }));
+
+    it("is one fold for each source, with its line, its pictures' two places and its boxes inside, and no group heading or Collapse all", () => {
+      expect(shape(open())).toEqual(["search", "publisher", "notice", "pictures", "box", "tiles:x", "box", "tiles:y", "tiles:z", "pictures", "publisher", "notice", "pictures", "box", "tiles:w", "pictures", "publisher", "notice", "pictures", "pictures"]);
+      expect(open().flatMap((item) => (item.type === "pictures" ? [`${item.publisher}:${item.place}`] : [])).slice(0, 2)).toEqual(["alep:top", "alep:bottom"]);
+      expect(open()[1]).toMatchObject({ id: "publisher-alep", count: 3, folded: false });
+    });
+
+    it("starts the first source open and the others folded, and a folded source is its header alone", () => {
+      const items = open({ folded: (_id, defaultFolded = false) => defaultFolded });
+      expect(shape(items)).toEqual(["search", "publisher", "notice", "pictures", "box", "tiles:x", "box", "tiles:y", "tiles:z", "pictures", "publisher", "publisher"]);
+      expect(items.flatMap((item) => (item.type === "publisher" ? [item.defaultFolded] : []))).toEqual([false, true, true]);
+    });
+
+    it("folds a box only when its source has several", () => {
+      const plain = open().flatMap((item) => (item.type === "box" ? [`${item.boxId}:${item.plain}`] : []));
+      expect(plain).toEqual(["a1:false", "a2:false", "b1:true"]);
+      // The only box of a source shows its tiles whatever its stored fold says.
+      expect(shape(open({ publishers: sources("other"), folded: (id) => id === "box-b1" }))).toEqual(["search", "publisher", "notice", "pictures", "box", "tiles:w", "pictures"]);
+    });
+
+    it("puts a source's Coming later inside its fold, folded until the viewer opens it", () => {
+      const publishers = [{ id: "alep", waiting: 2 }, { id: "other", waiting: 0 }];
+      const folded = open({ publishers, folded: (id, defaultFolded = false) => (id === "publisher-other" ? false : defaultFolded) });
+      expect(shape(folded).slice(8, 11)).toEqual(["tiles:z", "coming", "pictures"]);
+      expect(folded[9]).toMatchObject({ id: "scenarios-coming-alep", publisher: "alep", count: 2, folded: true, defaultFolded: true });
+      expect(shape(open({ publishers })).slice(9, 12)).toEqual(["coming", "locked", "pictures"]);
+    });
+
+    it("keeps, under a search, only the sources that keep a box or a waiting scenario, open and without their pictures", () => {
+      const kept = open({ boxes: boxes.slice(2), publishers: [{ id: "alep", waiting: 1 }, { id: "other", waiting: 0 }, { id: "empty", waiting: 0 }], searching: true, folded: () => true });
+      expect(shape(kept)).toEqual(["search", "publisher", "notice", "coming", "locked", "publisher", "notice", "box", "tiles:w"]);
+      // A source that keeps only waiting scenarios says no count of playable ones.
+      expect(kept[1]).toMatchObject({ publisher: "alep" });
+      expect(kept[1]).not.toHaveProperty("count", 0);
+      expect(kept[1]).toHaveProperty("count", undefined);
+      expect(shape(open({ boxes: [], searching: true }))).toEqual(["search", "empty"]);
+    });
+
+    it("gives every item its own key", () => {
+      const ids = open({ publishers: [{ id: "alep", waiting: 2 }, { id: "other", waiting: 1 }] }).map((item) => item.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it("places the Card pictures row over the boxes while pictures are to come or a download runs, else under them", () => {
+      expect([picturesPlace(3, false), picturesPlace(0, true), picturesPlace(0, false)]).toEqual(["top", "top", "bottom"]);
+    });
   });
 
   it("puts `posters` tiles in each row on a tablet, the last row short", () => {
@@ -131,6 +177,12 @@ describe("searchHub", () => {
     expect(waiting("standalone")).toEqual(["x"]);
     expect(waiting("dream")).toEqual(["y"]);
     expect([waiting("min"), waiting("soon"), waiting("coming"), waiting("scenarios 9")]).toEqual([[], [], [], []]);
+  });
+
+  it("finds a box by its source's names (`find`), alone or with a word of a scenario", () => {
+    const boxes = [{ box: { id: "oaths", name: "Oaths", find: "ALeP A Long-extended Party" }, playable: entries(["a", "e"]) }];
+    const by = (text: string) => searchHub(boxes, [], text, (id) => names[id] ?? id).boxes.map(({ playable }) => playable.map((entry) => entry.id).join(""));
+    expect([by("alep"), by("party gollum"), by("core")]).toEqual([["ae"], ["e"], []]);
   });
 
   it("opens every fold, leaves Collapse all out and says when nothing matches", () => {

@@ -1,5 +1,5 @@
 // One fan-made publisher's pictures as a Storage row (docs/design-system.md, Pictures on this device): its state, its size, Download, Pause or Resume, Remove with its question in place, and the line a stopped
-// download leaves. The phone's and the desktop app's Storage page lists one for each publisher, and the Scenarios tab puts one under each publisher's panel, so a player downloads there too. No set needs to be on in
+// download leaves. The phone's and the desktop app's Storage page lists one for each publisher, and the Scenarios tab puts one inside each source's fold, so a player downloads there too. No set needs to be on in
 // the Collection (images/fan-made/run.ts).
 import { useState } from "react";
 import { View } from "react-native";
