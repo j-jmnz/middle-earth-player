@@ -408,7 +408,7 @@ Scenario piles that place cards with no record (quest: 12147 The Coast of Umbar;
     - choose Raider enemy (any player controls) in the staging area only
     - place 2 resource tokens on the picked card
     - for each Raider enemy (any player controls) in the staging area only:
-      - the picked card: stat threat resources of the picked card, until the end of the phase
+      - the picked card: stat threat resources of the picked card (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
     - then, if the number of Raider enemy (any player controls) in the staging area only is at most 0 (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
 ## 12164 Umbar Patrol
@@ -418,7 +418,7 @@ Scenario piles that place cards with no record (quest: 12147 The Coast of Umbar;
   12164:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - return one enemy engaged with a player (that player picks which) to the staging area
-    - the table: stat cannotBeOptionallyEngaged 1, until the end of the round
+    - the table: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, until the end of the round
     - then, if the number of enemy (any player controls) in the staging area only is at most 0 (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player finds one enemy in the encounter deck or its discard pile and adds it to the staging area (it is not revealed)
 
 ## 12165 Fury and Malice

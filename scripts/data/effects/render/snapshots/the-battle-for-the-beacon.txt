@@ -4,7 +4,7 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 300033:A:1 (front): Forced: After Dunland Chieftain engages you, discard 1 random card from your hand. Then, discard each other copy of that card that is in your hand or under your control.
-  300033:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  300033:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the acting player discards 1 random card(s) from hand (the last card discarded becomes the picked card)
@@ -28,7 +28,7 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 300035:A:1 (front): Forced: After Dunlending Berserker engages you, deal 1 damage to a hero you control and 1 damage to a non-unique enemy engaged with you.
-  300035:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  300035:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose hero (you control)
@@ -43,7 +43,7 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 300036:A:2 (front): Forced: After Hillman Scout engages you, exhaust the ready ally you control with the highest printed cost.
-  300036:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  300036:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose ready ally (you control) with the highest printed cost of those (no printed cost counts as 0; ties: the chooser decides)
@@ -73,7 +73,7 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 300038:A:2 (front): Each Dunland enemy gains: "Forced: After this enemy engages you, discard a resource from a hero you control."
-  300038:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about Dunland enemy (any player controls))
+  300038:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about Dunland enemy (any player controls))
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose hero (you control) with resources on it
@@ -145,7 +145,7 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
 (the scenario deals it into the staging pile, 1 copy for each player, the other copies stay in the encounter deck; the piles place it, no record does)
 
 300061:A:1 (front): Forced: After Enraged Dunlending engages you, deal 1 damage to Erelas Beacon.
-  300061:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  300061:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - [json DamageBeacon {"verb":"DamageBeacon","amount":1}]
 
@@ -357,7 +357,7 @@ Scenario piles that place cards with no record (activeLocation: 300065 Surroundi
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the table: stat dunlendingsControlBeacon 1, while this card is in play
     - each enemy (any player controls) in the staging area only: stat cannotTakeDamage 1, while this card is in play
-    - each enemy (any player controls) in the staging area only: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - each enemy (any player controls) in the staging area only: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 300070:A:2 (front): Cannot have more than X progress, where X is equal to 2, plus 1 Per Player. If Reclaim the Beacon has X progress on it, flip it over (keeping all progress).
   300070:constant:3: Constant (record also names 300070:B:2)

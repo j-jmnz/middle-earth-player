@@ -62,7 +62,7 @@ Scenario piles that place cards with no record (quest: 17026 Welcome to the Jung
 
 17016:A:1 (front): Cannot be optionally engaged.
   17016:constant:1: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 17016:A:2 (front): Forced: After Harad Tiger attacks and destroys a character, return it to the staging area.
   17016:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))

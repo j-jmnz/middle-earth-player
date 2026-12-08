@@ -50,7 +50,9 @@ const TRIGGER: Readonly<Record<string, string>> = {
   progressPlaced: "after progress is placed on a card in play (X is the amount placed by that one placement)",
   attacks: "when this enemy attacks, before the defender is declared",
   revealed: "after a card is revealed",
-  engaged: "after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)",
+  engaged: "after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)",
+  encounterRevealed: "after an encounter card is revealed from the encounter deck, before any of its effects (its keywords included) resolve; a Response here can cancel all of them",
+  blankShadowRevealed: "when a shadow card with no shadow effect is revealed in an attack (the subject is the attacking enemy; the event's other card is the defending character, none when the attack is undefended)",
   traveled: "after the players travel",
   leftPlay: "after a card leaves play",
   guardLeftPlay: "after the guard of this objective (the card attached to it by the Guarded keyword) leaves play, destroyed, discarded or explored (heard by the objective, while the guard is still its guard)",
@@ -184,7 +186,7 @@ export function renderRecord(effect: Obj, ctx: Ctx): string[] {
   const printedWin = ctx.finalStage === true && effect.timing === "constant" && instructions.length > 0 && Array.isArray(effect.lines) && effect.lines.some((id) => typeof id === "string" && /they win the game/i.test(ctx.lineTexts?.get(id) ?? ""));
   if (printedWin) lines.push("  note: this is the quest's last stage, so when the players defeat it no stage follows and the engine ends the game as a win by its own rule");
   if (instructions.length > 1) lines.push("  (steps run in order; a step depends on an earlier one only through its own condition)");
-  const inner = { ...ctx, timing: typeof effect.timing === "string" ? effect.timing : undefined, ...(effect.trigger === "engaged" ? { engagedSeat: true } : {}), ...(effect.trigger === "attacks" ? { attacking: true } : {}) };
+  const inner = { ...ctx, timing: typeof effect.timing === "string" ? effect.timing : undefined, ...(typeof effect.trigger === "string" ? { trigger: effect.trigger } : {}), ...(effect.trigger === "engaged" ? { engagedSeat: true } : {}), ...(effect.trigger === "attacks" ? { attacking: true } : {}) };
   instructions.forEach((instruction, at) => lines.push(...renderInstruction(instruction, { ...inner, before: objOrNone(instructions[at - 1]) }, 1, at > 0)));
   return lines;
 }

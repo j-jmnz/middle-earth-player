@@ -578,7 +578,7 @@ Scenario piles that place cards with no record (quest: 12092 The Grotto; quest: 
     - if the active location is a Underwater location (any player controls): the rest of the effect is carried out by the first player
     - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player chooses X, from 0 to 10
     - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by X (each player)
-    - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the table: stat underwaterProgressLimit X x 2 + 1, until the end of the phase
+    - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the table: stat underwaterProgressLimit X x 2 + 1 (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
     - then, if not (the active location is a Underwater location (any player controls)) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
 (rendered pieces: 411 by template, 0 as JSON)

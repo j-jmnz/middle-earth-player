@@ -11,7 +11,7 @@ Scenario piles that place cards with no record (quest: 12067 Searching the Islan
 
 110077:A:3 (front): Cannot be optionally engaged.
   110077:constant:2: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 110077:A:4 (front): Temple Guardian gets -50 engagement cost while Cursed Temple is the active location.
   110077:constant:3: Constant
@@ -33,7 +33,7 @@ Scenario piles that place cards with no record (quest: 12067 Searching the Islan
 
 110077:B:4 (back): Cannot be optionally engaged.
   110077:constant:5: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 110077:B:5 (back): Temple Guardian gets -50 engagement cost while Cursed Temple is the active location.
   110077:constant:6: Constant
@@ -262,7 +262,7 @@ RECORD NAMING NO LINE OF THIS CARD (12069:B:2)
 
 12070:A:3 (front): Cannot be optionally engaged.
   12070:constant:2: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 12070:A:4 (front): Temple Guardian gets -50 engagement cost while Cursed Temple is the active location.
   12070:constant:3: Constant
@@ -409,7 +409,7 @@ RECORD NAMING NO LINE OF THIS CARD (12069:B:2)
 
 12076:A:1 (front): Island Watcher cannot be optionally engaged.
   12076:constant:1: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 12076:A:2 (front): While Island Watcher is in the staging area, it gains: "Forced: At the beginning of the encounter phase, if the active location has the Ruins trait, Island Watcher engages the player with the highest threat. Then, deal it 2 shadow cards."
   12076:forced:1: Forced when a phase begins
@@ -682,8 +682,8 @@ RECORD NAMING NO LINE OF THIS CARD (12069:B:2)
 905108:A:1 (front): When Revealed: Until the end of the round, each Undead enemy gets +X Attack and +X Defense. X is the number of locations to the left of the active location (in its row). If X is 0 or 1, Call of the Curse gains surge.
   905108:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - every enemy in play, staged or engaged, now and entering later while the effect lasts (Undead only): stat attack the number of locations to the left of the active location, in its row on the Island Map (the active location not counted), until the end of the round
-    - every enemy in play, staged or engaged, now and entering later while the effect lasts (Undead only): stat defense the number of locations to the left of the active location, in its row on the Island Map (the active location not counted), until the end of the round
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts (Undead only): stat attack the number of locations to the left of the active location, in its row on the Island Map (the active location not counted) (read once, when this step resolves: it does not follow the stat afterwards), until the end of the round
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts (Undead only): stat defense the number of locations to the left of the active location, in its row on the Island Map (the active location not counted) (read once, when this step resolves: it does not follow the stat afterwards), until the end of the round
     - then, if the number of locations to the left of the active location, in its row on the Island Map (the active location not counted) is less than 2 (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
 905108:A:2 (shadow): Shadow: Resolve the 'when revealed' effect of Call of the Curse.

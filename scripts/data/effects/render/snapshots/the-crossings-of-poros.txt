@@ -50,7 +50,7 @@ Scenario piles that place cards with no record (quest: 17157 Flight to Gondor; q
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 17147:A:1 (front): Forced: After Southron Outrider engages you, either place a random enemy from the set aside Harad Soldiers set into the encounter discard pile, or Southron Outrider gets +3 Attack this round.
-  17147:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  17147:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose 1 random card that is an enemy of the set aside Harad Soldiers set, drawn by the game seed (nothing when none is left): it becomes the last picked card and stays set aside (an option that reads it is offered only while there is one)
@@ -293,7 +293,7 @@ Scenario piles that place cards with no record (quest: 17157 Flight to Gondor; q
     - each enemy (any player controls) in the staging area only: stat cannotTakeDamage 1, while this card is in play
 
 17160:B:2 (back): Forced: After an enemy engages a player, deal 1 damage to a hero that player controls.
-  17160:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about enemy (any player controls))
+  17160:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about enemy (any player controls))
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose hero (you control)
@@ -316,7 +316,7 @@ Scenario piles that place cards with no record (quest: 17157 Flight to Gondor; q
     - each enemy (any player controls) in the staging area only: stat engagementCost -10, while this card is in play
 
 17161:B:2 (back): Forced: After an enemy engages a player, remove 1 progress from this stage.
-  17161:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about enemy (any player controls))
+  17161:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about enemy (any player controls))
     who acts: the acting player is the player the enemy engaged
     - remove 1 progress from the main quest (all of it when it holds less)
 
@@ -337,7 +337,7 @@ Scenario piles that place cards with no record (quest: 17157 Flight to Gondor; q
     - this card: stat questPoints the number of enemy (any player controls) in the staging area only x 2, while this card is in play
 
 17162:B:2 (back): Forced: After an enemy engages a player, raise that player's threat by 1.
-  17162:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about enemy (any player controls))
+  17162:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about enemy (any player controls))
     who acts: the acting player is the player the enemy engaged
     - raise threat by 1 (the player the event is about)
 

@@ -576,7 +576,7 @@ Scenario piles that place cards with no record (activeLocation: 145047 Pelennor 
 145079:A:2 (front): Cannot be optionally engaged or take damage.
   145079:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
     - this card: stat cannotTakeDamage 1, while this card is in play
 
 145079:A:3 (front): Forced: At the beginning of the quest phase, discard cards from the encounter deck until an enemy is discarded. Add the discarded enemy to the staging area.

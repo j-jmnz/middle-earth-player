@@ -4,7 +4,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 (the scenario deals it into the setAside pile; the piles place it, no record does)
 
 301012:A:1 (front): Forced: After an enemy engages a player, that player deals 2 damage to a character they control.
-  301012:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)
+  301012:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose character (you control)
@@ -156,7 +156,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 (the scenario deals it into the setAside pile; the piles place it, no record does)
 
 301020:A:1 (front): Forced: When The Spy Master is dealt a shadow card with no shadow effect, deal 1 damage to the defending character and deal The Spy Master another shadow card. (Limit twice per attack.)
-  301020:forced:2: Forced on the event blankShadowRevealed (heard about this card; limit twicePerAttack)
+  301020:forced:2: Forced when a shadow card with no shadow effect is revealed in an attack (the subject is the attacking enemy; the event's other card is the defending character, none when the attack is undefended) (heard about this card; limit twicePerAttack)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - deal 1 damage to the event's other card
@@ -485,7 +485,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301035:B:1 (back): Enemies cannot be optionally engaged.
   301035:constant:1: Constant
-    - the table: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - the table: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 301035:B:2 (back): Forced: At the end of the round, raise each player's threat by 1.
   301035:forced:1: Forced at the end of the round
@@ -515,7 +515,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 301037:A:1 (front): When Revealed: Remove all Suspicious cards and encounter side quests from the game. Add any set aside Dunland or Garrison enemies to the staging area, if able.
   301037:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - every card with the trait Suspicious leaves the game wherever it lies, its attachments with it
+    - every card with the trait Suspicious leaves the game wherever it lies, its attachments with it (a card counts by its faceup side: a Clue objective lying side B up holds none of these traits and stays)
     - each card in the staging area, the encounter deck, the encounter discard pile or set aside titled "Red Harvest" or "The Prisoner in White" or "The Man with the Twisted Lip" or "A Fire Rises" or "A Case of Identity" or "Whisperer in the Darkness" (an encounter side quest, quest side up) is removed from the game, not added to the victory display; its attachments are discarded
     - every set-aside card with the trait Dunland joins the staging area (it is not revealed)
     - every set-aside card with the trait Garrison joins the staging area (it is not revealed)

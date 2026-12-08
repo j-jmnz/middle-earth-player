@@ -75,7 +75,7 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
   51105:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - each enemy (any player controls) in the staging area only: stat engagementCost -10, while this card is in play
-    - each enemy (any player controls) in the staging area only: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - each enemy (any player controls) in the staging area only: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
     - each enemy (any player controls) in the staging area only: stat cannotTakeDamage 1, while this card is in play
 
 51105:B:2 (back): Forced: After characters are committed to the quest, no more than 5 progress can be placed here this round (10 progress instead if Mendor is committed to the quest).
@@ -235,7 +235,7 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
     - this card: stat cannotTakeNonCombatDamage 1, while this card is in play
 
 51115:A:2 (front): Forced: After Chieftain Ufthak engages you, the opposing team searches the encounter deck and discard pile for an Orc enemy of cost 1 or less and puts it into play engaged with you. Shuffle the encounter deck.
-  51115:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  51115:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the acting player finds one Orc enemy with a printed cost of 1 or less in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed); the opposing team finds it, so nobody is asked: of enemies and locations the one with the highest printed Threat (enemies: then the highest Attack), then the one nearest the top of the deck; of any other card the one nearest the top
@@ -317,7 +317,7 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 51121:A:1 (front): Forced: After Spiders of Mirkwood engages you, exhaust a character you control.
-  51121:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  51121:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose ready character (you control)
@@ -488,7 +488,7 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
 51132:A:3 (shadow): Shadow: Attacking enemy gets +X Attack, where X is the stage number of the current quest.
   51132:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy: stat attack the stage number of the main quest (also while a side quest is the current quest), until the end of the attack
+    - the attacking enemy: stat attack the stage number of the main quest (also while a side quest is the current quest) (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
 
 ## 51133 Mirkwood Patrol
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -496,7 +496,7 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
 51133:A:1 (front): While Mirkwood Patrol is in the staging area, enemies cannot be optionally engaged.
   51133:constant:1: Constant
     only if this card is in the staging area
-    - the table: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - the table: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 51133:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if it was engaged this round).
   51133:shadow:1: Shadow
@@ -552,7 +552,7 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
 51136:A:2 (shadow): Shadow: Attacking enemy gets +X Defense until the end of the phase, where X is the stage number of the main quest.
   51136:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy: stat defense the stage number of the main quest (also while a side quest is the current quest), until the end of the phase
+    - the attacking enemy: stat defense the stage number of the main quest (also while a side quest is the current quest) (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
 
 ## 51137 Labyrinthine Woods
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -710,7 +710,7 @@ Scenario piles that place cards with no record (quest: 51101 Captured by Spiders
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 51148:A:1 (front): Forced: After Wicked Spider engages you, discard an exhausted character you control.
-  51148:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  51148:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose exhausted character (you control)

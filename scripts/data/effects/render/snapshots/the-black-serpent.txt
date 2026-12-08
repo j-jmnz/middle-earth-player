@@ -105,7 +105,7 @@ Scenario piles that place cards with no record (quest: 17106 The Crossroads Fort
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 17095:A:1 (front): Forced: After Serpent Guard engages you, either remove 2 progress from the main quest, or enemies engaged with you cannot take damage this round.
-  17095:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  17095:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
       * option "progress" (only if the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 1 progress):
@@ -172,7 +172,7 @@ Scenario piles that place cards with no record (quest: 17106 The Crossroads Fort
 17098:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack for each Harad objective the players control.
   17098:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy: stat attack the number of Harad objective (any player controls) that is claimed (attached to a character a player controls), until the end of the attack
+    - the attacking enemy: stat attack the number of Harad objective (any player controls) that is claimed (attached to a character a player controls) (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
 
 ## 17099 Southron Camp
 (the scenario deals it into the encounter pile; the piles place it, no record does)

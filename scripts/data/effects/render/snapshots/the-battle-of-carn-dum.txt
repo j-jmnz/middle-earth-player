@@ -119,7 +119,7 @@ Scenario piles that place cards with no record (activeLocation: 10132 Accursed B
 10129:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack for each shadow card currently dealt to it.
   10129:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy: stat attack shadowCards of the attacking enemy, until the end of the attack
+    - the attacking enemy: stat attack shadowCards of the attacking enemy (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
 
 ## 10130 Orc Grunts
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -280,7 +280,7 @@ Scenario piles that place cards with no record (activeLocation: 10132 Accursed B
 ## 10189 Elrond's Champion
 
 10189:A:1 (front): Response: After an enemy engages you, ready Elrond's Champion.
-  10189:response:1: Response after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (event happened to the controller)
+  10189:response:1: Response after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (event happened to the controller)
     only if this card is a exhausted character (any player controls)
     - ready this card
 

@@ -277,7 +277,7 @@ Scenario piles that place cards with no record (activeLocation: 05028 Ithilien R
   05070:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the table: stat noEngagementChecks (no engagement check engages it; held by the table, no engagement check is made at all and Ambush does nothing) 1, while this card is in play
-    - the table: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - the table: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 ## 05071 Approaching Cair Andros
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -440,7 +440,7 @@ Scenario piles that place cards with no record (activeLocation: 05028 Ithilien R
 902008:A:2 (shadow): Shadow: Attacking enemy gets +X Attack. X is that enemy's archery value.
   902008:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy: stat attack the total archery value (printed, gained and what the card gives itself) of the card with the most among enemy (any player controls) that is the enemy making the attack in progress, 0 when none, until the end of the attack
+    - the attacking enemy: stat attack the total archery value (printed, gained and what the card gives itself) of the card with the most among enemy (any player controls) that is the enemy making the attack in progress, 0 when none (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
 
 ## 902009 Savage Fray
 

@@ -113,7 +113,7 @@ Scenario piles that place cards with no record (activeLocation: 09048 Shrouded H
 (the scenario deals it into the setAside pile; the piles place it, no record does)
 
 10016:A:1 (front): Response: After an enemy engages a player, give control of Amarthiúl to that player.
-  10016:response:1: Response after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (event happened to another player)
+  10016:response:1: Response after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (event happened to another player)
     - control of this card goes to the player the event happened to
 
 10016:A:2 (front): If Amarthiúl leaves play, the players lose the game.
@@ -130,10 +130,10 @@ Scenario piles that place cards with no record (activeLocation: 09048 Shrouded H
 
 10017:A:2 (front): Cannot be optionally engaged.
   10017:constant:2: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 10017:A:3 (front): Forced: After Pack Leader engages you, exhaust a character you control for each Warg enemy engaged with you.
-  10017:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  10017:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - repeat the number of Warg enemy (any player controls) engaged with you times:
       - choose ready character (you control)
@@ -179,7 +179,7 @@ Scenario piles that place cards with no record (activeLocation: 09048 Shrouded H
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 10021:A:1 (front): Forced: After White Warg engages you, deal 1 damage to a character you control (2 damage instead if it is Night).
-  10021:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  10021:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose character (you control)
@@ -378,7 +378,7 @@ Scenario piles that place cards with no record (activeLocation: 09048 Shrouded H
     - this card: stat engagementCost -30, while this card is in play
 
 904002:A:2 (front): Forced: When you engage Pack Hunters, search the top 5 cards of the encounter deck for a Warg enemy, and put it into play engaged with you (top 10 cards instead if it is Night). Shuffle the encounter deck.
-  904002:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  904002:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if not (it is Night (Nightfall is faceup)): choose a Warg enemy among the top 5 cards of the encounter deck (none when no card matches)
@@ -430,7 +430,7 @@ Scenario piles that place cards with no record (activeLocation: 09048 Shrouded H
     - its host: stat questPoints 3, while this card is in play
   904005:constant:3: Constant
     only if this card is attached to a card
-    - each Warg enemy (any player controls) or in the staging area: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - each Warg enemy (any player controls) or in the staging area: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 904005:A:2 (shadow): Shadow: If it is Night, deal attacking enemy 2 additional shadow cards
   904005:shadow:1: Shadow

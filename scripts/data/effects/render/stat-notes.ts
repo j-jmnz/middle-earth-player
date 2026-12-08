@@ -1,5 +1,6 @@
 // What a stat flag means where its bare name would not say it, each read from where the engine handles it (the family's flag comment in src/catalog/families/ names the file). The amount follows the note in the text.
 export const FLAG_NOTES: Readonly<Record<string, string>> = {
+  cannotBeOptionallyEngaged: " (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage)",
   commitDiscardsRandom: " (a player who commits characters to the quest first discards 1 card at random from his hand, once for each commit; a player with an empty hand cannot commit)",
   cannotGainResourcesByPlayerCard: " (a player card's effect gains no resources; the resource phase still collects)",
   cannotDrawByPlayerCard: " (a player card's effect draws no cards; the draw phase still draws)",

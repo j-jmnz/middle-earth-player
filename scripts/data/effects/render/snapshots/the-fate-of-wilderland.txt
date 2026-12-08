@@ -66,7 +66,7 @@ Scenario piles that place cards with no record (quest: 19168 Urdug's Assault; qu
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - discard 1 card(s) from the top of the encounter deck
-    - this card: stat attack printed threat of the top card of the encounter discard pile, until the end of the attack
+    - this card: stat attack printed threat of the top card of the encounter discard pile (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
 
 19157:A:3 (front): When Urdug is destroyed, the players win the game.
   19157:triggered:1: Triggered (mandatory, not printed as Forced) after an enemy is destroyed (heard about this card)
@@ -77,7 +77,7 @@ Scenario piles that place cards with no record (quest: 19168 Urdug's Assault; qu
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 19158:A:1 (front): Forced: After Urdug's Elite engages you, either exhaust a character you control, or place 1 progress on The Goblins' Assault.
-  19158:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  19158:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
       * option "exhaust" (only if there is a ready character (you control) to choose):
@@ -98,7 +98,7 @@ Scenario piles that place cards with no record (quest: 19168 Urdug's Assault; qu
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 19159:A:1 (front): Forced: After Fierce Vanguard engages you, either it gets +2 Attack until the end of the round, or place 1 progress on The Goblins' Assault.
-  19159:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  19159:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
       * option "attack":
@@ -211,7 +211,7 @@ Scenario piles that place cards with no record (quest: 19168 Urdug's Assault; qu
 19165:A:3 (shadow): Shadow: Attacking enemy gets +X Attack, where X is the stage number of the main quest.
   19165:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy: stat attack the stage number of the main quest (also while a side quest is the current quest), until the end of the attack
+    - the attacking enemy: stat attack the stage number of the main quest (also while a side quest is the current quest) (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
 
 ## 19166 Urdug's Command
 (the scenario deals it into the encounter pile; the piles place it, no record does)

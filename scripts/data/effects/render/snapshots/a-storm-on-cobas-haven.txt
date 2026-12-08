@@ -151,7 +151,7 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; qu
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 12120:B:2 (back): Forced: When a Ship enemy engages you, if you are off-course (Cloud, Rain, or Storm), deal 2 damage to a Ship objective you control. If you are on-course (Sun), deal 2 damage to that Ship enemy instead.
-  12120:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about Ship enemy (any player controls) or in the staging area)
+  12120:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about Ship enemy (any player controls) or in the staging area)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if the Heading card shows Cloud, Rain or Storm (off-course) (false while the game has no Heading card): choose Ship character (you control)
@@ -558,7 +558,7 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; qu
     - this card: stat cannotHaveAttachments 1, while this card is in play
 
 905304:A:2 (front): Forced: After Ramming Ship engages you, it gets +4 Attack until the end of the round.
-  905304:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
+  905304:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
     who acts: the acting player is the player the enemy engaged
     - this card: stat attack 4, until the end of the round
 
@@ -570,7 +570,7 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; qu
 ## 905305 Fang of Sahír
 
 905305:A:1 (front): Forced: When Fang of Sahír engages you, either deal 3 damage to a Ship objective you control, or Fang of Sahír makes an immediate attack.
-  905305:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
+  905305:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
       * option "damage" (only if there is a Ship character (you control) to choose):
@@ -605,7 +605,7 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; qu
 905307:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack for each objective guarded by an encounter card.
   905307:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy: stat attack the number of objective (any player controls) in the staging area only, that has an encounter card attached as its guard, until the end of the attack
+    - the attacking enemy: stat attack the number of objective (any player controls) in the staging area only, that has an encounter card attached as its guard (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
 
 ## 905308 War-torn Waters
 

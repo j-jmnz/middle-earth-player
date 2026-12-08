@@ -470,7 +470,7 @@ RECORD NAMING NO LINE OF THIS CARD (50621:A:2)
 50622:A:3 (front): Forced: When resolving the Discover keyword on Abandoned Mine, look at X additional cards where X is the number of players in the game.
   50622:forced:2: Forced after this location becomes the active location (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this card: stat discoverLooked (the Discover keyword of this location looks at this many cards more than its value, while it resolves) the number of players, until the end of the phase
+    - this card: stat discoverLooked (the Discover keyword of this location looks at this many cards more than its value, while it resolves) the number of players (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
 
 ## 50623 Flooded Hall
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -488,7 +488,7 @@ RECORD NAMING NO LINE OF THIS CARD (50621:A:2)
 50623:A:3 (front): Forced: When resolving the Discover keyword on Flooded Hall, the first player reveals an additional looked at Hazard card for each other player in the game.
   50623:forced:2: Forced after this location becomes the active location (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this card: stat discoverHazards (the Discover keyword of this location reveals this many more of the looked-at Hazard cards, one at a time, at random) the number of players - 1, until the end of the phase
+    - this card: stat discoverHazards (the Discover keyword of this location reveals this many more of the looked-at Hazard cards, one at a time, at random) the number of players - 1 (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
 
 ## 50624 Darkened Tunnel
 (the scenario deals it into the encounter pile; the piles place it, no record does)
