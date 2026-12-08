@@ -71,6 +71,10 @@ export const printedKeywordsSchema = z.strictObject({
   devoted: z.boolean().optional(),
   vast: z.boolean().optional(),
   looter: z.number().int().min(0).optional(),
+  // Steeds X (Fire on the Eastemnet) and Frostbite X (The Gap of Rohan): the numbers the cards print; `steedsPerPlayer` is the per-player icon after a Steeds X ("Steeds 3[pp]"). Read as data only until the cycle's family runs them.
+  steeds: z.number().int().positive().optional(),
+  steedsPerPlayer: z.boolean().optional(),
+  frostbite: z.number().int().positive().optional(),
   // Secrecy X: the card costs X less to play while its player's threat is 20 or less.
   secrecy: z.number().int().positive().optional(),
   // Leaving play ends the game (flag).

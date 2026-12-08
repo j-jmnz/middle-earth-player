@@ -52,7 +52,7 @@ export function pileAccepts(args: { code: string; pile: string; printed: Card | 
   const fleet = stepExists("prepareFleet") && (/Fleet/.test(printed?.encounterSet ?? "") || printed?.type === "ship-objective");
   switch (pile) {
     case "setAside":
-      return said(["aside", "putIntoPlay"]) || putEngaged || steps("takeControl", "attach", "prepareStormcallerArea", "attachToDifferentHeroes", "attachToThreatDial", "secrets", "shuffleIntoDecks", "buildUnderworldDeck", "hideOneAside", "shuffleIntoOutOfPlayDecks", "buildRavenDeck", "takeObjectiveHero", "createOrcsArea", "revealRandomAsideObjective", "placeCircuitObjectives", "attachRandomCaptives", "placeWardensUnderCamps", "putCopyEngagedEachPlayer") || setAsideBySet || loggedHarad(quest, printed) || (fleet && (printed?.type === "ship-objective" || printed?.type === "objective")) || (stepExists("asideEachOtherObjective") && printed?.type === "objective") || steps("hideLoot", "hideSuspectAndHideout", "buildInvestigationDeck");
+      return said(["aside", "putIntoPlay"]) || putEngaged || steps("takeControl", "attach", "prepareStormcallerArea", "attachToDifferentHeroes", "attachToThreatDial", "secrets", "shuffleIntoDecks", "buildUnderworldDeck", "hideOneAside", "shuffleIntoOutOfPlayDecks", "buildRavenDeck", "takeObjectiveHero", "createOrcsArea", "revealRandomAsideObjective", "placeCircuitObjectives", "attachRandomCaptives", "placeWardensUnderCamps", "putCopyEngagedEachPlayer", "setUpCavesMap", "buildMassingDeck") || setAsideBySet || loggedHarad(quest, printed) || (fleet && (printed?.type === "ship-objective" || printed?.type === "objective")) || (stepExists("asideEachOtherObjective") && printed?.type === "objective") || steps("hideLoot", "hideSuspectAndHideout", "buildInvestigationDeck");
     case "activeLocation":
       return said(["active"]);
     case "attachedChosen":
@@ -63,8 +63,9 @@ export function pileAccepts(args: { code: string; pile: string; printed: Card | 
       const eachPlayer = clausesOf(quest, "stage").some((clause) => clause.perPlayer != null && clause.codes.includes(code));
       const explorers = clausesOf(quest, "eachPlayerAddsLocation").length > 0 && printed?.type === "location";
       const searched = clausesOf(quest, "searchObjectives").length > 0 && printed?.type === "objective";
-      const enemies = stepExists("eachPlayerAddsEnemy") && printed?.type === "enemy";
-      return said(["stage"]) || eachPlayer || explorers || searched || enemies || fleet || /Setup: Add .* to the staging area/.test(own);
+      const enemies = stepExists("eachPlayerAddsEnemy", "searchEnemyToStaging", "eachOtherPlayerAddsEnemy") && printed?.type === "enemy";
+      const traitEnemies = clausesOf(quest, "step").some((clause) => clause.step === "eachPlayerAddsTraitEnemy" && printed?.type === "enemy" && printed.traits.includes(clause.trait ?? "\u0000"));
+      return said(["stage"]) || eachPlayer || explorers || searched || enemies || traitEnemies || fleet || /Setup: Add .* to the staging area/.test(own);
     }
     case "burden":
       return true;
@@ -79,7 +80,7 @@ export function pileAccepts(args: { code: string; pile: string; printed: Card | 
     case "stormcallerQuests":
       return stepExists("prepareStormcallerArea");
     case "encounterDeck2":
-      return stepExists("secondDeck", "buildDeck", "setSetsAside") && setAsideBySet;
+      return stepExists("secondDeck", "buildDeck", "setSetsAside", "setUpCavesMap") && setAsideBySet;
     // The Temple of Doom and The Fortress of Nurn's Power of Mordor deck: built by their Setup step (vom.power-of-mordor-deck-the-temple-of-doom).
     case "powerOfMordorDeck":
       return stepExists("buildPowerOfMordorDeck") && setAsideBySet;

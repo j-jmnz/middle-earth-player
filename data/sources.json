@@ -8478,9 +8478,9 @@
       "site": "https://hallofbeorn.com",
       "pin": {
         "kind": "sha256",
-        "value": "30155157bac3e92e15178e11f7a8c5e33bfbff43857958be74d62b8136b35869"
+        "value": "95d739ec7a885a602e63fdc6b03fabe2e2c6ccee37df14fe54d825e619b755e8"
       },
-      "fetchedAt": "2026-11-27T21:37:55.289Z",
+      "fetchedAt": "2026-12-08T13:11:51.548Z",
       "files": [
         {
           "path": "raw/hallofbeorn/EncounterCards.json",
@@ -9249,6 +9249,42 @@
           "url": "https://hallofbeorn.com/Export/Scenarios/The-Horse-Lord's-Ire",
           "sha256": "fb8949de63f9a8fa2a8eb346185cc0b25143f2ec159ee49ad209e77dc7c70aaf",
           "bytes": 12433
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/The-Aldburg-Plot.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/The-Aldburg-Plot",
+          "sha256": "8f6e5854e44de33f78fd60f85230e082aa252c6878a6300c6786a76ba3343ec2",
+          "bytes": 14056
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Fire-on-the-Eastemnet.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Fire-on-the-Eastemnet",
+          "sha256": "9b842b29e937d82a3f8aa31e6f1a819dc82e1a3263979ae830dcb4bf11eb59b4",
+          "bytes": 11944
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/The-Gap-of-Rohan.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/The-Gap-of-Rohan",
+          "sha256": "39df7909248c383edb715e70b370eb285f312b0de675f85a2bd2287782625af1",
+          "bytes": 13072
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/The-Glittering-Caves.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/The-Glittering-Caves",
+          "sha256": "3628dd9ffeac9f80e43239060f9ecca12ab8587ae2343e7611b55cfa1a193536",
+          "bytes": 12986
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Mustering-of-the-Rohirrim.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Mustering-of-the-Rohirrim",
+          "sha256": "3415876ec005962754535663bea3ef821e1693a8d946a4bb156c22c552928c44",
+          "bytes": 15222
+        },
+        {
+          "path": "raw/hallofbeorn/Scenarios/Blood-in-the-Isen.json",
+          "url": "https://hallofbeorn.com/Export/Scenarios/Blood-in-the-Isen",
+          "sha256": "d2cf8f2848b1972cdbcda60592e55b6e37ea878bd32e8f94ba2df6c950495ba4",
+          "bytes": 11900
         }
       ]
     },
@@ -39199,9 +39235,9 @@
       "site": "https://ringsdb.com",
       "pin": {
         "kind": "sha256",
-        "value": "dfdbabe45ec93404e71c0745f5811a92d3528c970c682861e5760de689e69c30"
+        "value": "ce1a2e48e4879b7c9f7c5a8be5241985d9ba567ee9f89ddecc5190e74ee2130d"
       },
-      "fetchedAt": "2026-12-06T22:48:16.943Z",
+      "fetchedAt": "2026-12-08T13:06:42.556Z",
       "files": [
         {
           "path": "raw/ringsdb/packs.json",
@@ -39748,6 +39784,42 @@
           "url": "https://ringsdb.com/api/public/cards/CoE.json",
           "sha256": "433e5f6562feae8414e3371b316add9a88e8485d5af5228b6088e6d91da1c5d6",
           "bytes": 23635
+        },
+        {
+          "path": "raw/ringsdb/cards/TAP.json",
+          "url": "https://ringsdb.com/api/public/cards/TAP.json",
+          "sha256": "ea00c7ef293f49d4fb1d91b9c58052e5ba3ba3fc3ebf3a075e3b82a0b6983eff",
+          "bytes": 12202
+        },
+        {
+          "path": "raw/ringsdb/cards/FotE.json",
+          "url": "https://ringsdb.com/api/public/cards/FotE.json",
+          "sha256": "037303f2b009377ad8913dbce7c6da269776b2543bfd9c072b49615ced6cc30e",
+          "bytes": 15817
+        },
+        {
+          "path": "raw/ringsdb/cards/TGoR.json",
+          "url": "https://ringsdb.com/api/public/cards/TGoR.json",
+          "sha256": "faf9c3b4439f59721d0999d92c0113840942bffcf810c5277e7f4d20d6e76821",
+          "bytes": 14152
+        },
+        {
+          "path": "raw/ringsdb/cards/TGC.json",
+          "url": "https://ringsdb.com/api/public/cards/TGC.json",
+          "sha256": "a9e8b533b25640eabaa3da40db33096a2e692f828f455e43d9f1de25f67ad13c",
+          "bytes": 10957
+        },
+        {
+          "path": "raw/ringsdb/cards/MotR.json",
+          "url": "https://ringsdb.com/api/public/cards/MotR.json",
+          "sha256": "b8dacfb57fb84de50a8b9add759b30601ad4694ca597f9a18a0db2faf66af04b",
+          "bytes": 12556
+        },
+        {
+          "path": "raw/ringsdb/cards/BitI.json",
+          "url": "https://ringsdb.com/api/public/cards/BitI.json",
+          "sha256": "3dde5d935acae07b1482e9662dbfe94c7b464dffcbadf622035da5988c7dd87c",
+          "bytes": 11650
         },
         {
           "path": "raw/ringsdb/cards/RevCore.json",

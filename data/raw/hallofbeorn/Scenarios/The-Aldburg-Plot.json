@@ -1,0 +1,459 @@
+{
+  "Title": "The Aldburg Plot",
+  "Slug": "The-Aldburg-Plot",
+  "Product": "The Aldburg Plot",
+  "Number": 1,
+  "QuestCards": [
+    {
+      "Title": "Evil Under the Moon",
+      "Slug": "Evil-Under-the-Moon-TAP",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Aldburg-Plot/Evil-Under-the-Moon-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Set each encounter side quest, each copy of Town Guard, and each copy of Dunlending Agents aside, out of play. Set each double-sided encounter card aside, out of play, Clue side facedown. Add Garrison Barracks and The Horse\u2019s Tail to the staging area. Search the encounter deck for an enemy and add it to the staging area (2 different enemies instead if there are 3 or more players). Shuffle the encounter deck\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "With the knowledge that a faction of rebels has taken up residence in Aldburg, Ealdwulf entreats you to root them out."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Aldburg-Plot/Evil-Under-the-Moon-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Enemies cannot be optionally engaged.\nForced: At the end of the round, raise each player\u0060s threat by 1.\nIf the players control 1 or more Clue objectives, advance to the next stage.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Where to begin the hunt? Will you seek the help of the town guards or investigate the criminal underworld as a seedy tavern?"
+      },
+      "CardSet": "The Aldburg Plot",
+      "EncounterInfo": {
+        "EncounterSet": "The Aldburg Plot",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Rohan Encampment",
+          "Faithless Rohirrim"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 35,
+      "Quantity": 1,
+      "Artist": "Nick Silva",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Gathering Clues",
+      "Slug": "Gathering-Clues-TAP",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Aldburg-Plot/Gathering-Clues-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [],
+        "Shadow": null,
+        "FlavorText": "The Rohirric town of Aldburg is rife with mystery. Around every corner waits a new riddle, and behind every riddle a sharpened, desperate blade. Before the sun rises, you will have to go deeper to uncover the truth."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Aldburg-Plot/Gathering-Clues-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Response: At the end of the round, if the players contol at least 4 Clue objectives, they may advance to stage 3A.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "It appears Aldburg is playing host to a twin-headed mystery. If you can only graps a single thread, you may be able to untangle this corrupt and biter web. It is past midnight. Time is drawing thin."
+      },
+      "CardSet": "The Aldburg Plot",
+      "EncounterInfo": {
+        "EncounterSet": "The Aldburg Plot",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Rohan Encampment",
+          "Faithless Rohirrim"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 36,
+      "Quantity": 1,
+      "Artist": "Igor Kieryluk",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Uncertain Dawn",
+      "Slug": "The-Uncertain-Dawn-TAP",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Aldburg-Plot/The-Uncertain-Dawn-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Remove all Suspicious cards and encounter side quests from the game. Add any set aside Dunland or Garrison enemies to the staging area, if able.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "As sun breaks over the streets of Aldburg, your cornered foes reveal themselves. You have gathered your clues. Now, bring them to bear as you battle for your lives - and for the soul of Rohan."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Aldburg-Plot/The-Uncertain-Dawn-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "45"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "The Uncertain Dawn gets -5 quest points for each Clue objective the players control.\nForced: At the beginning of the quest phase, discard cards from the top of the encounter deck until an enemy is discarded. Reveal that enemy and add it to the staging area.\nThis stage cannot be defeated except at the end of the round. If the players defeat this stage, they win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Aldburg Plot",
+      "EncounterInfo": {
+        "EncounterSet": "The Aldburg Plot",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Rohan Encampment",
+          "Faithless Rohirrim"
+        ],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 37,
+      "Quantity": 1,
+      "Artist": "Min Bak",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Faithless Rohirrim",
+      "Title": "Deadly Defector",
+      "Slug": "Deadly-Defector-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Faithless Rohirrim",
+      "Title": "Recreant Rider",
+      "Slug": "Recreant-Rider-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Rohan Encampment",
+      "Title": "Abandoned Mill",
+      "Slug": "Abandoned-Mill-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Encampment",
+      "Title": "Old Farmhouse",
+      "Slug": "Old-Farmhouse-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "A Case of Identity",
+      "Slug": "A-Case-of-Identity-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "A Fire Rises",
+      "Slug": "A-Fire-Rises-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Aldburg Malcontent",
+      "Slug": "Aldburg-Malcontent-TAP",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Decrepit Hovel",
+      "Slug": "Decrepit-Hovel-TAP",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Dunlending Agents",
+      "Slug": "Dunlending-Agents-TAP",
+      "NormalQuantity": 3,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "False Lead",
+      "Slug": "False-Lead-TAP",
+      "NormalQuantity": 3,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Garrison Barracks",
+      "Slug": "Garrison-Barracks-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Great Mead Hall",
+      "Slug": "Great-Mead-Hall-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Letter from Dunland",
+      "Slug": "Letter-from-Dunland-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Misty Street",
+      "Slug": "Misty-Street-TAP",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Ossian",
+      "Slug": "Ossian-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Prison Key",
+      "Slug": "Prison-Key-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Raven Signet Ring",
+      "Slug": "Raven-Signet-Ring-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Red Fletched Arrow",
+      "Slug": "Red-Fletched-Arrow-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Red Harvest",
+      "Slug": "Red-Harvest-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Rohirric Coins",
+      "Slug": "Rohirric-Coins-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Ruby Cloak-pin",
+      "Slug": "Ruby-Cloak-pin-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Silver Dagger",
+      "Slug": "Silver-Dagger-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Spreading Inferno",
+      "Slug": "Spreading-Inferno-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Sudden Ambush",
+      "Slug": "Sudden-Ambush-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Taken by the Night",
+      "Slug": "Taken-by-the-Night-TAP",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "The Armoury",
+      "Slug": "The-Armoury-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "The Horse\u0027s Tail",
+      "Slug": "The-Horse\u0027s-Tail-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "The Man with the Twisted Lip",
+      "Slug": "The-Man-with-the-Twisted-Lip-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "The Prisoner in White",
+      "Slug": "The-Prisoner-in-White-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "The Spy Master",
+      "Slug": "The-Spy-Master-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "The Whisperer",
+      "Slug": "The-Whisperer-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Town Guard",
+      "Slug": "Town-Guard-TAP",
+      "NormalQuantity": 3,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Traitor\u0027s Confession",
+      "Slug": "Traitor\u0027s-Confession-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Well-lit Hall",
+      "Slug": "Well-lit-Hall-TAP",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Aldburg Plot",
+      "Title": "Whisperer in the Darkness",
+      "Slug": "Whisperer-in-the-Darkness-TAP",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "Title": "Fire on the Eastemnet",
+  "Slug": "Fire-on-the-Eastemnet",
+  "Product": "Fire on the Eastemnet",
+  "Number": 2,
+  "QuestCards": [
+    {
+      "Title": "Poachers in the Night",
+      "Slug": "Poachers-in-the-Night-FotE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fire-on-the-Eastemnet/Poachers-in-the-Night-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [
+          "Steeds 3 Per Player."
+        ],
+        "Text": [
+          "Setup: Set Shores of Anduin, Orc Battalion, and Morgahk aside, out of play. Make a copy of Pillaged Stables the active location. Add Wild Steeds, Captured Steeds, and 1 copy of Eastemnet Pastures to the staging area. Place 1 plus 3Per Player steeds on Wild Steeds. Each player searches the encounter deck for a different enemy and adds it to the staging area. Shuffle the encounter deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Side A: With fire and whip, the orc-host has regrouped to rob Rohan of its prized steeds. Side B: Setting out from the stables, you attack the horse-thieves head on! Push them back from the fields before they make away with their stolen beasts."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fire-on-the-Eastemnet/Poachers-in-the-Night-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "8"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Steeds 3Per Player.\nForced: At the end of the round, move 1Per Player steed from this stage to Captured Steeds. If there are no steeds remaining here, advance to the next stage.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Fire on the Eastemnet",
+      "EncounterInfo": {
+        "EncounterSet": "Fire on the Eastemnet",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Orc-host"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 68,
+      "Quantity": 1,
+      "Artist": "Brian Vadell",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Relentless Forces",
+      "Slug": "Relentless-Forces-FotE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fire-on-the-Eastemnet/Relentless-Forces-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [
+          "Steeds 3 Per Player."
+        ],
+        "Text": [
+          "When Revealed: Shuffle the encounter discard pile into the encounter deck. The first player adds Orc Battalion to the staging area. Each other player discards cards from the top of the encounter deck until an enemy is discarded and adds that enemy to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Side A: Raging after the defeat of warchief Thruk, the orc-host masses over the countryside, wreaking havoc. \u201COn, on!\u201D they cry, baying for horse-meat. Side B: The orcs will not be satisfied until they reap the fields of stallion and mare. Flank them and scatter them to the east!"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fire-on-the-Eastemnet/Relentless-Forces-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "12"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Steeds 3Per Player.\nForced: At the end of the round, if there are any enemies in play, move 1Per Player steeds from this stage to Captured Steeds.\nThis stage cannot be defeated while Orc Battalion is in play.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Fire on the Eastemnet",
+      "EncounterInfo": {
+        "EncounterSet": "Fire on the Eastemnet",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Orc-host"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 69,
+      "Quantity": 1,
+      "Artist": "B\u00F6rkur Eir\u00EDksson",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "To the River!",
+      "Slug": "To-the-River-FotE",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fire-on-the-Eastemnet/To-the-River-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Shuffle the encounter discard pile into the encounter deck. The first player adds Shores of Anduin and Morgahk to the staging area. Each other player discards cards from the top of the encounter deck until an enemy is discarded and adds that enemy to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "The last of the orcs rally to their leader, the warchief Morgahk. Now is the moment to break their formation and press them with force of arms and strength of will."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fire-on-the-Eastemnet/To-the-River-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "15"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Morgahk cannot leave the staging area unless there are at least 15 progress tokens here.\nForced: At the end of the round, return each engaged enemy to the staging area. If there are more steeds on Wild Steeds than on Captured Steeds, each enemy in the staging area captures its steeds.\nThe players cannot defeat this stage while Morgahk is in play. After Morgahk is destroyed, if there are more steeds on Wild Steeds than on Captured Steeds, the players win the game. Otherwise, the players lose the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Fire on the Eastemnet",
+      "EncounterInfo": {
+        "EncounterSet": "Fire on the Eastemnet",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Orc-host"
+        ],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 70,
+      "Quantity": 1,
+      "Artist": "Wouter Florusse",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Captured Steeds",
+      "Slug": "Captured-Steeds-FotE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Cracking Horse Whip",
+      "Slug": "Cracking-Horse-Whip-FotE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Eastemnet Pasture",
+      "Slug": "Eastemnet-Pasture-FotE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Entwash Crossings",
+      "Slug": "Entwash-Crossings-FotE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Exhausted Pursuit",
+      "Slug": "Exhausted-Pursuit-FotE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Expanded Search",
+      "Slug": "Expanded-Search-FotE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Hidden Orc Camp",
+      "Slug": "Hidden-Orc-Camp-FotE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Morgahk",
+      "Slug": "Morgahk-FotE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Open Meadows",
+      "Slug": "Open-Meadows-FotE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Orc Lookout",
+      "Slug": "Orc-Lookout-FotE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Orcish Wrangler",
+      "Slug": "Orcish-Wrangler-FotE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Panicked Horses",
+      "Slug": "Panicked-Horses-FotE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Pillaged Stables",
+      "Slug": "Pillaged-Stables-FotE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Shores of Anduin",
+      "Slug": "Shores-of-Anduin-FotE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "White Mountain Beastmaster",
+      "Slug": "White-Mountain-Beastmaster-FotE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fire on the Eastemnet",
+      "Title": "Wild Steeds",
+      "Slug": "Wild-Steeds-FotE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "Black Land Scouts",
+      "Slug": "Black-Land-Scouts-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "Crimson Banner",
+      "Slug": "Crimson-Banner-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "Orc Battalion",
+      "Slug": "Orc-Battalion-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "Orcish Horse-butcher",
+      "Slug": "Orcish-Horse-butcher-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "Servant of the Eye",
+      "Slug": "Servant-of-the-Eye-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Orc-host",
+      "Title": "White Mountain Reinforcements",
+      "Slug": "White-Mountain-Reinforcements-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    }
+  ]
+}

@@ -434,7 +434,9 @@ export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: 
       // Hall of Beorn's count against the load list's: a difference is a problem; an override settles it (overrides.scenarioCounts, scenarioEasy).
       if (normalCount !== item.NormalQuantity) local.push(`${id}: ${item.Title} Normal ${normalCount}, Hall of Beorn ${item.NormalQuantity}`);
       // An override is the recorded decision, so its count is not compared with Hall of Beorn's again (The Two Towers keeps DragnCards' E0C counts where the two differ).
-      if (fixed == null && easyCount !== item.EasyQuantity) local.push(`${id}: ${item.Title} Easy ${easyCount}, Hall of Beorn ${item.EasyQuantity}`);
+      // A card the Setup stages per player sits in two piles, so Hall of Beorn's Easy count cannot hold its staged copies (The Gap of Rohan's Snowbank): a count rule for its encounter pile is the recorded decision.
+      const countRule = mine.length > 1 && overrides.scenarioCounts.some((rule) => rule.scenario === id && rule.code === card.code && rule.easy != null);
+      if (fixed == null && !countRule && easyCount !== item.EasyQuantity) local.push(`${id}: ${item.Title} Easy ${easyCount}, Hall of Beorn ${item.EasyQuantity}`);
       if (fixed != null) for (const p of mine) p.easy = Math.min(fixed, p.normal);
     }
 
