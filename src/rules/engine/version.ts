@@ -242,9 +242,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 76, scenarios: "all", note: "A player card that discards several cards from the top of your deck discards them one at a time while you have a card that answers such a discard: Dwarf Pipe, Hidden Cache and Ered Luin Miner are used right after their card, before you see the next one." },
   { version: 77, scenarios: ["journey-along-the-anduin"], note: "In Nightmare mode, each Brown Water Rats is discarded on stage 3 when the last enemy without the Rat trait leaves play, so the stage can be won." },
   { version: 78, scenarios: "all", note: "Vigilant Guard is no longer offered for damage dealt to the character it is attached to; it answers damage to another character only." },
+  { version: 79, scenarios: ["the-crossings-of-poros"], note: "A side quest that the Setup sets aside, like those of The Crossings of Poros, counts as a side quest in play: when one is in the staging area the first player may make it the current quest at the start of the quest phase." },
 ];
 
-export const ENGINE_VERSION = 78;
+export const ENGINE_VERSION = 79;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

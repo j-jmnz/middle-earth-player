@@ -238,6 +238,8 @@ export function finishSetup(state: ScenarioState, ctx: ReduceContext, steps: Eng
     );
     if (next.failure || next.lost) return next;
   }
+  // A game whose Setup sets its encounter side quests aside (The Aldburg Plot, The Crossings of Poros) dealt none before these instructions ran: note them now (emce.side-quests-in-play).
+  next = markSideQuests(next, ctx.cards);
   // The scenario's mode card with a Setup of its own comes before the quest card's, once the piles have put Annúminas in the staging area (setup/mode-card.ts).
   next = modeCardSetup(next, ctx, steps);
   if (next.failure || next.lost) return next;

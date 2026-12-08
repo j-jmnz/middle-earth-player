@@ -17,8 +17,7 @@ import { startReveal } from "../../windows/frames.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { lastPicked } from "../../interpret/player-verbs.ts";
 import { defeatSideQuest } from "../sidequests/quest.ts";
-import { holdsClues } from "../eorl/clues.ts";
-import { hasSideQuests, markSideQuests, isSideQuest, sideQuestPoints, stagedSideQuests } from "./night-quest.ts";
+import { hasSideQuests, isSideQuest, sideQuestPoints, stagedSideQuests } from "./night-quest.ts";
 import { mordorMainChoosable } from "../mordor/castle.ts";
 import { attackNowFromStaging } from "../south/watcher.ts";
 import type { Focus } from "../index.ts";
@@ -41,9 +40,7 @@ export function revealSideQuest(state: ScenarioState, focus: Focus, ctx: ReduceC
 /** The effect frame of the first player's choice of the current quest (askCurrentQuest). */
 export const CURRENT_QUEST_FRAME = "sideQuests:current";
 
-export function askCurrentQuest(from: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
-  // A game whose Setup sets its encounter side quests aside (The Aldburg Plot) deals none before the Setup instructions run: the first ask notes them (markSideQuests).
-  const state = holdsClues(from) ? markSideQuests(from, ctx.cards) : from;
+export function askCurrentQuest(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   if (state.sideAsked === state.round || !hasSideQuests(state)) return null;
   const marked: ScenarioState = { ...state, sideAsked: state.round };
   // A side quest that holds `cannotBeCurrentQuest` is not offered ("This stage cannot be the active quest while Thane Ulchor has any hit points remaining", 21053:A:2).
