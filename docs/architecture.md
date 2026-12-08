@@ -396,6 +396,14 @@ Opening a screen does as little as it can before the first paint:
 - **The briefing's world** is rebuilt only when the scenario or the set of codes it is built from changes, not each time the deck list is read again.
 - **The backdrop** draws each fog texture once into a tile and only slides the tiles after (`docs/design-system.md`, Performance).
 
+## Accounts
+
+Not built. An account exists for the online save only, and later for achievements and feats (`docs/brief.md`, Persistence and shipping; user instruction, 2026-12-08).
+
+- **The Worker** (`accounts/`, a third Worker beside `webapp/` and `discord/`, tested with Vitest as `discord/worker.test.ts` is). Its D1 rows hold accounts, identities, sessions and saves, and R2 holds each account's file. Its routes are in three groups: sign-in (the OAuth exchange, the one-use grant, the session), the online save (read its facts, replace it, read the file or the safety copy) and the account (sign out, delete). It stores no email, no name and no picture.
+- **The client module** (`src/screens/account/`). Plain async functions over an `AccountIo` (the fetch, the token store, the browser opener), so tests run them with no network: the session store, the token store, the calls to the server, the comparison of which save is the latest, the sync run and the words. The token lives outside `user.db`.
+- **Containment** (`scripts/checks/account-contained.test.ts`). It fails when a file outside `src/screens/account/` and the two Saves pages imports the module, or when a file outside the module names the account host. Nothing else in the app knows that accounts exist.
+
 ## Desktop
 
 The desktop app is Electron around the web export (`expo export -p web` with `EXPO_PUBLIC_DESKTOP=1`), on Windows, macOS and Linux; it plays offline. `desktop/` is the shell; esbuild bundles `desktop/main.ts` and `preload.ts` into `desktop/build/app`, with a generated `package.json`, and `pnpm desktop` (`dev`, `build`, `pack`, `smoke`; `docs/development.md`, Commands) runs it. The shell is not part of the app's Metro bundle (`metro.config.js` blocks the folder), `.oxlintrc.json` forbids it any import from `src/`, and the phone's files are untouched by it.
