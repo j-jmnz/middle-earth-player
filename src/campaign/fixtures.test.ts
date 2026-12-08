@@ -31,8 +31,8 @@ const COMMITTED = FIXTURE_NAMES.filter((name) => hasFixture(name) && fixtureKind
 const STANDALONE_ENTRIES = FIXTURE_REGISTRY.filter((entry) => entry.names.some((name) => fixtureKindOf(name) === "standalone"));
 const WON = hasFixture("won");
 const KNIFE = hasFixture("knife-lost");
-// The only names the registry may hold with no committed game (docs/architecture.md, Tests).
-const OPEN: readonly FixtureName[] = ["won", "knife-lost"];
+// The only names the registry may hold with no committed game (docs/architecture.md, Tests). `eastemnet-lost` stays here until the Games task of Fire on the Eastemnet writes it.
+const OPEN: readonly FixtureName[] = ["won", "knife-lost", "eastemnet-lost"];
 
 const campaign = loadCampaign();
 
@@ -312,5 +312,5 @@ describe("standalone fixtures (a cycle's scenarios)", () => {
 function standaloneFixtureCycle(entry: { scenarioId: string; names: readonly string[] }): string {
   const first = (entry.names as readonly FixtureName[]).find((name) => hasFixture(name));
   if (first) return standaloneFixture(first).campaignId;
-  return ["shadows-of-mirkwood", "dwarrowdelf"].find((id) => loadCampaign(id).scenarios.includes(entry.scenarioId)) ?? "shadows-of-mirkwood";
+  return ["shadows-of-mirkwood", "dwarrowdelf", "oaths-of-the-rohirrim"].find((id) => loadCampaign(id).scenarios.includes(entry.scenarioId)) ?? "shadows-of-mirkwood";
 }
