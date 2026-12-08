@@ -86,3 +86,16 @@ describe("Sudden Ambush (301034:A:1, EngageDiscardedAndAttack)", () => {
     expect(shadowCards(done.cards[attacking])).toHaveLength(0);
   });
 });
+
+describe("The Aldburg Plot's set-aside side quests (301035:A:1)", () => {
+  it("a game whose Setup sets the encounter side quests aside reads the side quest rules, so the first player is asked the current quest", async () => {
+    const { plotStart, plotWorld } = await import("../../../../test/scenarios/the-aldburg-plot/game.ts");
+    const { reduce, startScenario } = await import("../../engine/reduce.ts");
+    const { ctx } = await plotWorld("strong");
+    const kept = reduce(startScenario(plotStart(1, 1, "Normal"), ctx), { type: "Keep" }, ctx);
+    if (!kept.ok) throw new Error(kept.reason);
+    const opened = kept.state;
+    expect(Object.values(opened.cards).some((card) => card.code === "301014" && card.zone === "setAside")).toBe(true);
+    expect(opened.sideQuests).toBe(true);
+  });
+});

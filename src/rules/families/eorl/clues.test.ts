@@ -40,6 +40,14 @@ describe("a double-sided card that flips (the eorl family)", () => {
     expect(next.victory).not.toContain(clue?.id);
   });
 
+  it("an enemy defeated with damage past its hit points stays a Clue: the damage does not destroy the Clue again", () => {
+    const made = holding({ engaged: [{ code: "301019", seat: 0 }], setAside: ["301016", "301012"] });
+    const hurt = { ...made, state: updateCard(made.state, idOf(made.state, "301019"), { damage: 30 }) };
+    const next = flipped(hurt, "301019", false);
+    expect(next.cards[idOf(next, "301019")]).toMatchObject({ face: "B", zone: "attached", damage: 0 });
+    expect(next.encounterDiscard).not.toContain(idOf(next, "301019"));
+  });
+
   it("a location explored in the staging area flips instead of going to the discard pile", () => {
     const made = holding({ staging: ["301022"], setAside: ["301014"] });
     const next = flipped(made, "301022", true);

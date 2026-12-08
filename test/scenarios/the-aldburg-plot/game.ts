@@ -1,53 +1,99 @@
 import type { Difficulty } from "../../../src/catalog/scenario-data.ts";
-import type { PlayerIntent, ReduceContext, ScenarioState } from "../../../src/rules/engine/reduce.ts";
+import type { LoadoutSeat } from "../../../src/campaign/loadout.ts";
+import { legalIntents, legalTargets, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../../src/rules/engine/reduce.ts";
 
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
-import { fillerLoadout, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
-import { chooseFirstOrLast, policyIntent, type Policy } from "../../harness/policy-kit.ts";
+import { fillerLoadout, HERO_STATS, STRONG_HEROES, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
+import { allyCard } from "../../harness/scene-kit.ts";
+import { attackAllTogether, chooseOption, declineAttack, engageUpTo, policyIntent, travelFewestQuestPoints, triggerActions, undefendedLeastDamaged, type Policy, type Rule } from "../../harness/policy-kit.ts";
 
 const cycle = loadCampaign("oaths-of-the-rohirrim");
 const plot = loadAnyScenario("the-aldburg-plot");
 
-// Test helper. A whole standalone game of The Aldburg Plot played by the auto-player, true solo or two-handed. The heroes are big numbers (or too small to quest, or too brittle to survive an attack) and the decks free
-// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. TODO: say how the players travel, engage and answer the choices this scenario asks.
+// Test helper. A whole standalone game of The Aldburg Plot, true solo or two-handed, on a policy of its own (the simple test player is eliminated by its threat before it gathers a second Clue). There is no campaign: no checklist, no log, no earlier part,
+// no Resolution. The heroes are big numbers (or too small to quest, or too brittle to survive an attack) and the decks free events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play.
+// The players gather Clues: the first ready hero of a seat quests (a second one when the staging area's threat is more than 14), the others stay ready to attack. The first player makes a side quest the current quest each round (a side quest defeated adds the next
+// Suspicious card; the Man with the Twisted Lip adds The Spy Master, Whisperer in the Darkness The Whisperer) and a Sudden Ambush is answered with the attack. The players travel to a Suspicious location (Garrison Barracks, The Horse's Tail, The Armoury, Great Mead Hall) first,
+// engage every enemy, attack the Suspicious enemies (The Whisperer, The Spy Master, Ossian) first with every ready character together, defend with an ally when one is ready (an attack that must be defended takes the defender the engine lists; The Whisperer's
+// attack, whose damage raises the threat, is defended by a hero when no ally is ready), else the attack falls on the least damaged hero. Stage 2B's Response (advance with 4 Clues) is taken at once.
 export const PLOT_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", play: false, act: false };
-// "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
-export type PlotDecks = "strong" | "weak" | "brittle";
+// "strong": big-number heroes and no allies; "allied": the same heroes with a stand-in ally deck, which wins; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
+export type PlotDecks = "strong" | "allied" | "weak" | "brittle";
 
+// The "allied" decks stand in for a whole ally deck, as The Horse Lord's Ire's do: 30 copies of one free ally of 2 attack, 2 defense and 4 hit points (no willpower: the heroes quest). The allies defend, so the heroes stay ready to attack the Suspicious enemies and
+// to quest; the other decks hold the free event.
+export const ALLY = "ally1";
 export const plotLoadout = fillerLoadout;
+export function alliedLoadout(seatCount: 1 | 2): LoadoutSeat[] {
+  const deck = Array.from({ length: 30 }, () => ALLY);
+  const first = { heroes: STRONG_HEROES.slice(0, 3), deck };
+  return seatCount === 1 ? [first] : [first, { heroes: STRONG_HEROES.slice(3, 6), deck }];
+}
+const ALLY_CARD = allyCard(ALLY, 0, { willpower: 0, attack: 2, defense: 2, health: 4 });
 
 // The goldens' world and the start of a game: the seeded game's parts every scenario shares (test/harness/game-kit.ts).
-export const plotWorld = (decks: PlotDecks = "strong") => game.world(decks);
+export async function plotWorld(decks: PlotDecks = "strong") {
+  const world = await game.world(decks);
+  world.cards.set(ALLY, ALLY_CARD);
+  return world;
+}
 export const plotStart = (seatCount: 1 | 2, seed: number, difficulty: Difficulty) => game.start(seatCount, seed, difficulty);
 
 export type PlotPolicy = {
-  // The option a Choose window with these answers takes: the first or the last.
+  // The option a Choose window with these answers takes when the policy has no answer: the first or the last.
   choose: "first" | "last";
 };
 export const DEFAULT_POLICY: PlotPolicy = { choose: "first" };
 
-// The policy (test/harness/policy-kit.ts): a list of rules tried in order, then the auto-player's answer with PLOT_POLICY. A rule answers its own window and returns null for any other. The kit's rules:
-//   chooseFirstOrLast(which)  a Choose window takes the first or the last option
-//   chooseOption(wanted, otherwise)  a Choose window takes the option `wanted` names for the options offered, else the first or last
-//   commitAllBut(reserve, keepHome)  the quest commit: every character but the last `reserve` heroes (and those `keepHome` names)
-//   travelFewestQuestPoints(allow)  a travel window: the location with the fewest quest points (one `allow` permits), else decline
-//   declineTravel()  a travel window: decline
-//   defendFirst(perRound)  a defense window: the first character who may defends (the first `perRound` attacks of a seat's round), else the first hero is undefended
-//   undefendedLeastDamaged(except)  a defense window: nobody defends, the least damaged hero takes the attack (the others stay ready to attack)
-//   archeryLeastDamaged(skip)  an archery window: all the damage to the least damaged character
-//   attackAllTogether(rank, may)  the player attack window: every ready character attacks the enemy of the lowest `rank` (else the first) together
-//   attackEach(options)  the player attack window: the first ready character attacks alone, the enemy of the lowest `rank` (else the first); each takes a different enemy when `once`
-//   declineAttack()  the player attack window: decline to attack
-//   engageUpTo(most, options)  the optional engagement step: engage the enemy of the lowest `rank` (`allow` permits) while engaged with fewer than `most`
-//   triggerActions(effectIds, oncePerRound)  an Action or Response of the records named, each time (or once a round) the engine offers it and the seat can pay
-//   passCommitWhile(when)  the quest commit: pass without committing while `when` holds
-// TODO: the scenario's own answers (where the players travel, who defends, which locations they explore) go in the list, before the auto-player's.
-const rules = (policy: PlotPolicy): Policy => [chooseFirstOrLast(policy.choose)];
+// The Suspicious cards the players explore or defeat to gather Clues: the locations and the enemies.
+const SUSPICIOUS_LOCATIONS = ["301022", "301023", "301024", "301025"];
+const SUSPICIOUS_ENEMIES = ["301019", "301020", "301021"];
+const WHISPERER = "301019";
+const codeOf = (state: ScenarioState, id: string): string => state.cards[id]?.code ?? "";
+const rank = (state: ScenarioState, id: string) => (SUSPICIOUS_ENEMIES.includes(codeOf(state, id)) ? 0 : 1);
 
-// Every intent is one the reducer listed.
+// A side quest is the current quest when the first player may choose (options "main" and the side quests); a Sudden Ambush is answered with the attack; any other choice takes the first option.
+const wantedOption = (_state: ScenarioState, options: readonly string[]) => (options.includes("attack") ? "attack" : options.includes("main") ? options.find((id) => id !== "main") : undefined);
+const travelToSuspicious: Rule = (state, ctx) => {
+  if (state.window?.kind !== "travel") return null;
+  const target = legalTargets(state, { type: "Travel" }, ctx).find((id) => SUSPICIOUS_LOCATIONS.includes(codeOf(state, id)));
+  return target ? { type: "Travel", locationId: target } : null;
+};
+// The quest commit: the first ready hero quests and the others stay ready to attack; a second joins when the staging area's threat is more than 14.
+const questers: Rule = (state, ctx) => {
+  if (state.mode !== "questCommit" || state.window?.kind !== "pass") return null;
+  if (Object.values(state.cards).some((card) => card.committed && card.controller === state.activeSeat)) return null;
+  const ready = legalTargets(state, { type: "Commit" }, ctx).filter((id) => state.cards[id]?.zone === "heroes");
+  const threat = state.staging.reduce((sum, id) => sum + (ctx.cards.get(codeOf(state, id))?.threat ?? 0), 0);
+  return ready.length > 0 ? { type: "Commit", cardIds: ready.slice(0, threat > 14 ? 2 : 1) } : null;
+};
+// A defense window: an attack that must be defended (Recreant Rider: the most damaged character, Sudden Ambush: the highest Willpower) takes the defender the engine lists; else a ready ally defends; else a hero defends The Whisperer (its damage raises the threat).
+const defend: Rule = (state, ctx) => {
+  if (state.window?.kind !== "defense" || !legalIntents(state, ctx).some((intent) => intent.type === "DeclareDefender")) return null;
+  const defenders = legalTargets(state, { type: "DeclareDefender" }, ctx);
+  const ally = defenders.find((id) => state.cards[id]?.zone !== "heroes");
+  const forced = state.pendingAttack?.mustDefend ? defenders[0] : undefined;
+  const hero = codeOf(state, state.pendingAttack?.enemyId ?? "") === WHISPERER ? defenders[0] : undefined;
+  const pick = forced ?? ally ?? hero;
+  return pick ? { type: "DeclareDefender", defenderId: pick } : null;
+};
+const rules = (policy: PlotPolicy): Policy => [
+  chooseOption(wantedOption, policy.choose),
+  triggerActions(["301036:response:1"]),
+  questers,
+  travelToSuspicious,
+  travelFewestQuestPoints(),
+  engageUpTo(10, { rank }),
+  attackAllTogether(rank),
+  declineAttack(),
+  defend,
+  undefendedLeastDamaged(),
+];
+
+// Every intent is one the reducer listed. The allied decks play the ally in hand at each planning pass (the options' `play`).
 export function plotIntent(state: ScenarioState, ctx: ReduceContext, memory: Set<string>, policy: PlotPolicy = DEFAULT_POLICY): PlayerIntent {
-  return policyIntent(rules(policy), PLOT_POLICY, state, ctx, memory);
+  return policyIntent(rules(policy), { ...PLOT_POLICY, play: Object.values(state.cards).some((card) => card.code === ALLY) }, state, ctx, memory);
 }
 
 export type PlotGame = PlayedGame;
@@ -55,18 +101,28 @@ export type PlotGame = PlayedGame;
 // The goldens (src/campaign/scenarios/the-aldburg-plot/golden.test.ts). A standalone game has no earlier parts, Upgraded sides or Mode card.
 export type PlotGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: PlotDecks; outcome: "won" | "lost"; policy?: Partial<PlotPolicy>; lossReason?: string };
 
-// TODO: the games to pin (at most 3000 intents in all, .claude/rules/code-standards.md, Test cost), a few wins (true solo and two-handed, Normal and Nightmare) and a few losses (each way the scenario can be lost), each on a fixed seed.
-export const PLOT_GOLDENS: readonly PlotGolden[] = [];
+// The games to pin (at most 3000 intents in all, .claude/rules/code-standards.md, Test cost): a true solo win and two wins two-handed (Normal and Easy), which gather Clues, win stage 2B at the end of a round and defeat stage 3B at the end of a round; the allied decks
+// stand in for the allies that defend while the heroes quest and attack. The losses: every player's threat at 50 (heroes too small to quest, solo) and every hero dead (two-handed).
+export const PLOT_GOLDENS: readonly PlotGolden[] = [
+  { name: "solo win: Clues gathered, stage 3B defeated at the end of a round", seatCount: 1, seed: 1, difficulty: "Normal", decks: "allied", outcome: "won" },
+  { name: "two-handed win: Clues gathered, stage 3B defeated at the end of a round", seatCount: 2, seed: 2, difficulty: "Normal", decks: "allied", outcome: "won" },
+  { name: "two-handed win on Easy", seatCount: 2, seed: 4, difficulty: "Easy", decks: "allied", outcome: "won" },
+  { name: "solo loss: threat 50", seatCount: 1, seed: 4, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
+  { name: "two-handed loss: every hero dead", seatCount: 2, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
+];
 
 const game = standaloneGame<PlotDecks, PlotPolicy>({
   campaign: cycle,
   scenario: plot,
-  stats: HERO_STATS,
-  // TODO: the cards a game loads besides the scenario's piles and its Nightmare deck.
+  stats: { ...HERO_STATS, allied: HERO_STATS.strong },
   codes: [...plot.cards.map((card) => card.code)],
   intent: plotIntent,
   policy: DEFAULT_POLICY,
   limit: 6000,
 });
 
-export const playGolden = (golden: PlotGolden, ctx: ReduceContext): PlotGame => game.playGolden(golden, ctx);
+export function playGolden(golden: PlotGolden, ctx: ReduceContext, options: { trail?: boolean } = {}): PlotGame {
+  return game.playGolden(golden, ctx, { trail: options.trail, loadout: golden.decks === "allied" ? alliedLoadout(golden.seatCount) : undefined });
+}
+export const playPlot = (seatCount: 1 | 2, seed: number, difficulty: Difficulty, ctx: ReduceContext, options: { limit?: number; trail?: boolean; decks?: PlotDecks } = {}): PlotGame =>
+  game.play(seatCount, seed, difficulty, ctx, { limit: options.limit, trail: options.trail, loadout: options.decks === "allied" ? alliedLoadout(seatCount) : undefined });
