@@ -71,6 +71,16 @@ export function playTargets(state: ScenarioState, seat: number, code: string, ct
   return guardedRule(ctx, code) ? [STAGING_HOST] : null;
 }
 
+/**
+ * The places an attachment card may be played or put: where its PlayInto rule puts it (the staging area, a play area, a threat dial) or
+ * the staging area of a Guarded card, else the cards it may be attached to for the seat (`attachmentHostIds`, with its options).
+ * `guarded: false` leaves the Guarded card's staging area out (a card put into play is guarded first, putAttachmentIntoPlay).
+ */
+export function playPlaces(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: { byEffect?: boolean; anySeat?: boolean; guarded?: false } = {}): string[] {
+  const pseudo = options.guarded === false && !playIntoRule(ctx, code) ? null : playTargets(state, seat, code, ctx);
+  return pseudo ?? attachmentHostIds(state, seat, code, ctx, { ...(options.byEffect != null ? { byEffect: options.byEffect } : {}), ...(options.anySeat != null ? { anySeat: options.anySeat } : {}) });
+}
+
 // Moves an attachment where a pseudo host puts it: the staging area, unattached, or a seat's play area (that seat controls it).
 function placeUnattached(state: ScenarioState, id: string, hostId: string, seat: number): ScenarioState {
   if (hostId === STAGING_HOST) return updateCard(moveCard(state, id, stagingDest(state, seat)), id, { controller: seat, face: "up", exhausted: false });
@@ -154,7 +164,7 @@ function putOn(state: ScenarioState, id: string, hostId: string, seat: number, c
 // seat, that match the instruction's `host` filter (its `control` read from the actor's side; a filter that names no seat (`any`, `other`), or no filter, lets a card with no "Attach to" record go on a character of any seat).
 function hostsFor(state: ScenarioState, instruction: PutIntoPlay, card: CardInstance, seat: number, focus: Focus, ctx: ReduceContext): string[] {
   const filter = instruction.host;
-  const base = (playIntoRule(ctx, card.code) ? playTargets(state, seat, card.code, ctx) : null) ?? attachmentHostIds(state, seat, card.code, ctx, { anySeat: filter?.control !== "you" });
+  const base = playPlaces(state, seat, card.code, ctx, { anySeat: filter?.control !== "you", guarded: false });
   return base.filter((hostId) => {
     if (hostId === card.id) return false;
     if (!filter) return true;

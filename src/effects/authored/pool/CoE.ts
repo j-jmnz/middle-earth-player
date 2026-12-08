@@ -157,7 +157,7 @@ export const RECORDS: readonly Effect[] = [
     ...TRAP_ATTACHED,
     cost: { kind: "playEvent" },
     condition: ON_ENEMY,
-    instructions: [{ verb: "ReturnToHand", target: "subject" }, { verb: "PlayFrom", pick: { type: "card", control: "you", from: "hand", isSubject: true }, free: true }],
+    instructions: [{ verb: "ReturnToHand", target: "subject" }, { verb: "PlayFrom", pick: { type: "card", control: "you", from: "hand", isSubject: true }, free: true, placed: true }],
   },
   // 300012 Spring the Trap
   {
@@ -259,7 +259,8 @@ export const RECORDS: readonly Effect[] = [
     cardCode: "300019",
     lines: ["300019:A:1"],
     timing: "action",
-    condition: { kind: "all", conditions: [{ kind: "phase", is: "Combat" }, { kind: "canPick", pick: { type: "ally", control: "you", trait: "Rohan" } }] },
+    // The ally is discarded "to choose an enemy": with no enemy in play nothing can be chosen (as Deeping Bowman, 300005:action:1).
+    condition: { kind: "all", conditions: [{ kind: "phase", is: "Combat" }, { kind: "canPick", pick: { type: "ally", control: "you", trait: "Rohan" } }, { kind: "canPick", pick: { type: "enemy", control: "any", staging: true } }] },
     instructions: [
       { verb: "Pick", pick: { type: "ally", control: "you", trait: "Rohan" } },
       { verb: "Discard", target: { kind: "picked" } },
@@ -268,7 +269,8 @@ export const RECORDS: readonly Effect[] = [
       { verb: "DamageCard", amount: 4, when: { kind: "matches", card: "previous", pick: { type: "ally", control: "any", unique: true } } },
     ],
   },
-  // 300020 Need Brooks No Delay: a non-unique card of printed cost 2 or less, or a unique one of 3 or less, played from the top 10 for no cost.
+  // 300020 Need Brooks No Delay: a non-unique card of printed cost 2 or less, or a unique one of 3 or less, from the top 10. The card is set
+  // aside, the deck shuffled, then the card played for no cost (PlayFrom `shuffleFirst`), so what the card does reads the shuffled deck.
   { id: "300020:constant:1", cardCode: "300020", lines: ["300020:A:1"], timing: "constant", instructions: [{ verb: "ReduceCost", amount: { count: { type: "hero", control: "you", trait: "Rohan" } } }] },
   {
     id: "300020:action:1",
@@ -281,11 +283,10 @@ export const RECORDS: readonly Effect[] = [
         verb: "Choose",
         who: "actor",
         options: [
-          { id: "nonUnique", requires: { kind: "canPick", pick: { type: "card", control: "you", from: "deck", top: 10, nonUnique: true, maxCost: 2 } }, instructions: [{ verb: "PlayFrom", pick: { type: "card", control: "you", from: "deck", top: 10, nonUnique: true, maxCost: 2 }, free: true }] },
-          { id: "unique", requires: { kind: "canPick", pick: { type: "card", control: "you", from: "deck", top: 10, unique: true, maxCost: 3 } }, instructions: [{ verb: "PlayFrom", pick: { type: "card", control: "you", from: "deck", top: 10, unique: true, maxCost: 3 }, free: true }] },
+          { id: "nonUnique", requires: { kind: "canPick", pick: { type: "card", control: "you", from: "deck", top: 10, nonUnique: true, maxCost: 2 } }, instructions: [{ verb: "PlayFrom", pick: { type: "card", control: "you", from: "deck", top: 10, nonUnique: true, maxCost: 2 }, free: true, shuffleFirst: true }] },
+          { id: "unique", requires: { kind: "canPick", pick: { type: "card", control: "you", from: "deck", top: 10, unique: true, maxCost: 3 } }, instructions: [{ verb: "PlayFrom", pick: { type: "card", control: "you", from: "deck", top: 10, unique: true, maxCost: 3 }, free: true, shuffleFirst: true }] },
         ],
       },
-      { verb: "ShuffleDeck" },
     ],
   },
 ];

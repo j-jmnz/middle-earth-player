@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Effect } from "../../catalog/boundary.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
+import { shuffleIds } from "../../rules/core/seed.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { fixtureDefinition } from "../../rules/core/test-fixture.ts";
 import { reduce, startScenario } from "../../rules/engine/reduce.ts";
@@ -17,7 +18,7 @@ import { starterBase, refusal } from "../../../test/scenarios/a-shadow-of-the-pa
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { canPlay, choices, combat, endRound, fillers, passAll, passWhile, play, playerTableFor, playRefusal, triggers } from "../../../test/harness/player-table.ts";
+import { canPlay, choices, combat, endRound, fillers, passAll, passWhile, play, playerTableFor, playRefusal, sendUnledgered, triggers } from "../../../test/harness/player-table.ts";
 
 const INGOLD = "300001";
 const CELADOR = "300002";
@@ -42,6 +43,8 @@ const SILVERLODE = "01017";
 const FARAMIR = "01014";
 const TRACKER = "01045";
 const FOLLOWED = "17139";
+// Campfire Tales (Leadership event, cost 1): "Action: Each player draws 1 card."
+const CAMPFIRE = "02003";
 const PAL = "pal";
 const CARD = "card";
 // Stand-in enemies that engage nobody: Frail (2 hit points), Lurker (9 hit points), and a unique Chief.
@@ -55,7 +58,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const codes = [INGOLD, CELADOR, THENGEL, HERUBRAND, BOWMAN, GATES, WEALTH, FEAST, SPARED, SPRING, THEODWYN, BAIT, WORTHY, BROOKS, ALLIANCE, GUARD, SCOUT, SILVERLODE, FARAMIR, TRACKER, FOLLOWED];
+  const codes = [INGOLD, CELADOR, THENGEL, HERUBRAND, BOWMAN, GATES, WEALTH, FEAST, SPARED, SPRING, THEODWYN, BAIT, WORTHY, BROOKS, ALLIANCE, GUARD, SCOUT, SILVERLODE, FARAMIR, TRACKER, FOLLOWED, CAMPFIRE];
   const cards = new Map([...starter.cards, ...(await loadPrinted(codes))]);
   cards.set(FRAIL, definePrinted({ code: FRAIL, name: "Frail", type: "enemy", threat: 2, engagementCost: 50, attack: 1, defense: 0, health: 2 }));
   cards.set(LURKER, definePrinted({ code: LURKER, name: "Lurker", type: "enemy", threat: 1, engagementCost: 50, attack: 1, defense: 0, health: 9 }));
@@ -250,6 +253,12 @@ describe("Worthy of Remembrance (300019:A:1)", () => {
     expect(run.state.cards[idsOf(tab, LURKER)]?.damage).toBe(2 + 4);
   });
 
+  // "to choose an enemy": with no enemy in play it cannot be played, so no ally is discarded for nothing.
+  it("300019:A:1 Worthy of Remembrance: not played with no enemy to choose", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: HERUBRAND, seat: 0 }], allies: [{ code: SCOUT, seat: 0 }], hand: [{ code: WORTHY, seat: 0 }], playerDeck: fillers(CARD, 2) });
+    expect(canPlay(combat(tab.state, tab).state, tab, idsOf(tab, WORTHY))).toBe(false);
+  });
+
   // "Combat Action": it cannot be played in the planning phase.
   it("300019:A:1 Worthy of Remembrance: only in the combat phase", () => {
     const tab = worthy(EFFECTS);
@@ -290,6 +299,29 @@ describe("Need Brooks No Delay (300020:A:1, A:2)", () => {
     const other = pick(send(play(begin(tab.state), tab, idsOf(tab, BROOKS)), { type: "Choose", optionId: "nonUnique" }, tab.ctx), tab, idsOf(tab, GUARD));
     expect(other.state.cards[idsOf(tab, GUARD)]?.zone).toBe("play");
     expect(other.state.cards[idsOf(tab, SCOUT)]?.zone).toBe("deck");
+  });
+
+  // "set it aside. Shuffle your deck. Then, play the set aside card": Campfire Tales (each player draws 1 card) is played after the shuffle,
+  // so its draw takes the top card of the shuffled deck, not the Guard that was on top before.
+  it("300020:A:2 Need Brooks No Delay: the played card's draw comes after the shuffle", () => {
+    const made = table(EFFECTS, {
+      heroes: [{ code: HERUBRAND, seat: 0 }, { code: THENGEL, seat: 0 }],
+      hand: [{ code: BROOKS, seat: 0 }],
+      playerDeck: [GUARD, SCOUT, CAMPFIRE, ...Array.from({ length: 8 }, () => CARD)].map((code) => ({ code, seat: 0 })),
+    });
+    // The seed cursor is moved on to a point where the shuffle changes the top card.
+    const tab = { ...made, state: { ...made.state, seedCursor: 5 } };
+    const campfire = idsOf(tab, CAMPFIRE);
+    const rest = (tab.state.seats[0]?.deck ?? []).filter((id) => id !== campfire);
+    const shuffled = shuffleIds(rest, tab.state.seed, tab.state.seedCursor).ids;
+    expect(shuffled[0]).not.toBe(rest[0]);
+    // Only the non-unique option has a card, so the option is not asked; the card is.
+    let run = play(begin(tab.state), tab, idsOf(tab, BROOKS));
+    expect(choices(run.state, tab)).toContain(campfire);
+    // Campfire Tales has no ledger entry, so its draw goes through sendUnledgered.
+    run = passAll(sendUnledgered(run, { type: "Choose", optionId: campfire }, tab.ctx), tab.ctx, { responses: true });
+    expect(run.state.cards[campfire]?.zone).toBe("discard");
+    expect(run.state.seats[0]?.hand).toEqual([shuffled[0]]);
   });
 
   // "Planning Action": it cannot be played in the combat phase.

@@ -78,8 +78,11 @@ const VERBS = [
   // an event resolves its Action and goes to its owner's discard pile, an attachment goes on a host the actor chooses. It is
   // paid for from the actor's heroes, or costs nothing with `free` (an attachment or an ally is played only for free). Copies of one card
   // are one choice. The played card is picked for the instructions after it ("Then, place that event on the bottom of your
-  // deck"). `card` is engine use: the attachment chosen, waiting for its host.
-  z.strictObject({ verb: z.literal("PlayFrom"), pick: pickSchema, free: z.boolean().optional(), card: z.string().optional(), ...when }),
+  // deck"). `card` is engine use: the attachment chosen, waiting for its host. `placed`: an attachment that is played unattached (into the
+  // staging area or a play area, "Play into your play area unattached") may be played too, into that place ("play it from your hand for no
+  // cost", It Should Be Spared, 300011:A:1). `shuffleFirst`: the chosen card is set aside as if in the hand, the actor's deck is shuffled,
+  // then the card is played ("set it aside. Shuffle your deck. Then, play the set aside card", Need Brooks No Delay, 300020:A:2).
+  z.strictObject({ verb: z.literal("PlayFrom"), pick: pickSchema, free: z.boolean().optional(), card: z.string().optional(), placed: z.literal(true).optional(), shuffleFirst: z.literal(true).optional(), ...when }),
   // The next event with the Doomed keyword the actor plays before `until` raises each player's threat by `amount` less
   // (not below 0): "Reduce the X value of the next Doomed X event you play this phase by 2".
   z.strictObject({ verb: z.literal("ReduceNextDoomed"), amount: z.number().int().positive(), until: z.enum(["endOfPhase", "endOfRound"]), ...when }),

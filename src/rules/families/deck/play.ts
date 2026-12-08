@@ -28,7 +28,8 @@ import { distinctChoices, inPlay, updateCard } from "../../core/state.ts";
 import { limitSpent, payUsage, usable } from "../../player/usage.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 import { moveCard } from "../../core/zones.ts";
-import { playTargets } from "../attachments/play.ts";
+import { shuffleSeatDeck } from "./moves.ts";
+import { playPlaces } from "../attachments/play.ts";
 import { afterPlay, eventPlayReason } from "../costs/play.ts";
 import { allyPools, payerOk } from "../costs/pay.ts";
 import type { Focus } from "../index.ts";
@@ -56,10 +57,9 @@ function payable(state: ScenarioState, seat: number, cardId: string, ctx: Reduce
     .reduce((sum, id) => sum + (state.cards[id]?.resources ?? 0), 0);
 }
 
-// Where an attachment may be played: a card's host, or the staging area or a play area for a card played unattached ("Play into your
-// play area unattached", Followed, played again by It Should Be Spared, 300011:A:1).
-function placesFor(state: ScenarioState, seat: number, code: string, ctx: ReduceContext): string[] {
-  return playTargets(state, seat, code, ctx) ?? attachmentHostIds(state, seat, code, ctx);
+// Where an attachment may be played: a card's host; with `placed`, also the place of a card played unattached or guarded (playPlaces).
+function placesFor(state: ScenarioState, seat: number, code: string, instruction: PlayFrom, ctx: ReduceContext): string[] {
+  return instruction.placed ? playPlaces(state, seat, code, ctx) : attachmentHostIds(state, seat, code, ctx);
 }
 
 // Whether the seat could play the card now under PlayFrom's terms.
@@ -67,7 +67,7 @@ export function playableFrom(state: ScenarioState, id: string, instruction: Play
   const card = state.cards[id];
   if (!card) return false;
   const printed = printedOf(ctx.cards, card.code);
-  if (printed.type === "attachment") return instruction.free === true && !uniqueBlocked(state, printed, ctx.cards) && placesFor(state, seat, card.code, ctx).length > 0;
+  if (printed.type === "attachment") return instruction.free === true && !uniqueBlocked(state, printed, ctx.cards) && placesFor(state, seat, card.code, instruction, ctx).length > 0;
   // An ally is played only for free too ("draw it or play it at no cost", 11211:A:2); a unique one with a copy in play stays where it is.
   if (printed.type === "ally") return instruction.free === true && !uniqueBlocked(state, printed, ctx.cards);
   if (printed.type !== "event" || (printed.costX && !instruction.free)) return false;
@@ -109,7 +109,7 @@ export function playFrom(state: ScenarioState, instruction: PlayFrom, focus: Foc
   if (instruction.card) {
     const card = state.cards[instruction.card];
     if (!card || inPlay(card.zone)) return state;
-    const hosts = placesFor(state, seat, card.code, ctx);
+    const hosts = placesFor(state, seat, card.code, instruction, ctx);
     const host = focus.chosen && hosts.includes(focus.chosen) ? focus.chosen : hosts.length === 1 ? hosts[0] : undefined;
     if (!host) return hosts.length > 1 ? askTarget(state, { instruction, seat, chosen: null }, hosts) : state;
     return playForFree(state, card.id, host, seat, ctx, steps);
@@ -120,11 +120,13 @@ export function playFrom(state: ScenarioState, instruction: PlayFrom, focus: Foc
   const options = distinctChoices(state, found);
   const chosen = focus.chosen && found.includes(focus.chosen) ? focus.chosen : options.length === 1 ? options[0] : undefined;
   if (!chosen) return options.length > 1 ? askTarget(state, { instruction, seat, chosen: null }, options) : state;
-  const printed = printedOf(ctx.cards, state.cards[chosen]?.code ?? "");
-  if (printed.type === "attachment") return playFrom(state, { ...instruction, card: chosen }, { seat, sourceId: focus.sourceId }, ctx, steps);
-  if (printed.type === "ally") return playForFree(state, chosen, undefined, seat, ctx, steps);
+  // `shuffleFirst`: the card waits as if in the hand while the deck is shuffled, and is played after.
+  const ready = instruction.shuffleFirst ? shuffleSeatDeck(intoHand(state, chosen, seat), seat) : state;
+  const printed = printedOf(ctx.cards, ready.cards[chosen]?.code ?? "");
+  if (printed.type === "attachment") return playFrom(ready, { ...instruction, card: chosen }, { seat, sourceId: focus.sourceId }, ctx, steps);
+  if (printed.type === "ally") return playForFree(ready, chosen, undefined, seat, ctx, steps);
   // The event is the picked card, for the instructions that follow the play (Book of Eldacar puts it on the bottom of the deck).
-  const marked = frame ? patchTop(state, { data: { ...frame, picked: [...(frame.picked ?? []), chosen] } }) : state;
+  const marked = frame ? patchTop(ready, { data: { ...frame, picked: [...(frame.picked ?? []), chosen] } }) : ready;
   return queueFront(intoHand(marked, chosen, seat), seat, [{ verb: "PayToPlay", card: chosen, ...(instruction.free ? { free: true } : {}), paid: [] }]);
 }
 
