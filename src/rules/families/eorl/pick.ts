@@ -10,6 +10,7 @@ import { clueFilter } from "./clue-pick.ts";
 import { printedOf } from "../../core/printed.ts";
 import { traitsOf } from "../misc/traits.ts";
 import { steedsPick } from "./steeds-reads.ts";
+import { playOptions } from "../costs/play.ts";
 
 /** Whether the hero holds fewer Restricted attachments than its limit, so one more is no discard (rr.restricted). */
 export const hasRestrictedRoom = (state: ScenarioState, id: string, ctx: ReduceContext): boolean => restrictedLoad(state, id, ctx) < restrictedLimit(state, id);
@@ -22,8 +23,17 @@ function sharesWithVictoryEnemy(state: ScenarioState, id: string, ctx: ReduceCon
 }
 
 /** The family's filters: false takes the card out of the pick; a pick that names neither filter is left to the core. */
-export function eorlPick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext): boolean {
+export function eorlPick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext, seat?: number, sourceId?: string | null): boolean {
+  // `owned`: the chooser owns the card, whoever controls it (a card that changed control keeps its owner, rr.ownership-and-control; 302049:A:1, 302050:A:2).
+  if (spec.owned === true) {
+    const card = state.cards[id];
+    if (!card || (card.owner ?? card.controller) !== seat) return false;
+  }
   if (spec.vast != null && isVast(state, id, ctx) !== spec.vast) return false;
+  if (spec.playable === true) {
+    const { playable: _playable, ...pick } = spec;
+    if (seat == null || !playOptions(state, { verb: "PlayFromHand", pick }, seat, sourceId ?? null, ctx).includes(id)) return false;
+  }
   if (!clueFilter(state, id, spec, ctx) || !steedsPick(state, id, spec)) return false;
   if (spec.travelable === true && (travelBlocked(state, ctx, id) || travelCostUnpayable(state, ctx, id))) return false;
   if (spec.sharesTraitWithVictory === true && !sharesWithVictoryEnemy(state, id, ctx)) return false;

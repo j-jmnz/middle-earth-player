@@ -14,6 +14,7 @@ import { shuffleIntoEncounterDeck } from "../../interpret/verbs.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 import { lastPickedSeat } from "../play/refs.ts";
+import { shuffleSetAsideIntoTop } from "../eorl/fote.ts";
 
 // Whether the card prints the Encounter keyword (an `EncounterKeyword` constant).
 export function hasEncounterKeyword(ctx: Pick<ReduceContext, "effects">, code: string): boolean {
@@ -39,13 +40,14 @@ export function discardsAfterReveal(printed: PrintedCard): boolean {
 }
 
 // ShuffleSetAsideIntoEncounterDeck: one set-aside copy of the card (every copy with `all`) (the actor's own with `own`) is shuffled into the encounter deck.
-export function shuffleSetAside(state: ScenarioState, instruction: Extract<Instruction, { verb: "ShuffleSetAsideIntoEncounterDeck" }>, focus: Focus): ScenarioState {
+export function shuffleSetAside(state: ScenarioState, instruction: Extract<Instruction, { verb: "ShuffleSetAsideIntoEncounterDeck" }>, focus: Focus, ctx: ReduceContext): ScenarioState {
   const matches = state.setAside.filter((id) => {
     const card = state.cards[id];
     return card != null && card.code === instruction.code && (!instruction.own || (card.owner ?? card.controller) === focus.seat);
   });
   // `all`: every set-aside copy ("each copy of Great Barrow", 148003:A:1); otherwise the first.
-  return (instruction.all ? matches : matches.slice(0, 1)).reduce(shuffleIntoEncounterDeck, state);
+  // Guided by Fate (302051:A:2): the card is shuffled into the top cards of the deck instead (eorl/fote.ts).
+  return (instruction.all ? matches : matches.slice(0, 1)).reduce((next, id) => shuffleSetAsideIntoTop(next, id, focus.seat, ctx) ?? shuffleIntoEncounterDeck(next, id), state);
 }
 
 // TakeRevealedCard: the source card, an Encounter-keyword player card just revealed into the staging area, enters the chosen

@@ -23,6 +23,7 @@ import * as packEMCE from "./EMCE.ts";
 import * as packEfMG from "./EfMG.ts";
 import * as packFitN from "./FitN.ts";
 import * as packFoS from "./FoS.ts";
+import * as packFotE from "./FotE.ts";
 import * as packFotS from "./FotS.ts";
 import * as packFotW from "./FotW.ts";
 import * as packHfG from "./HfG.ts";
@@ -107,6 +108,7 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packEfMG,
   packFitN,
   packFoS,
+  packFotE,
   packFotS,
   packFotW,
   packHfG,

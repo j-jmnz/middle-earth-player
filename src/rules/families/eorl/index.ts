@@ -30,6 +30,7 @@ import { takesSecondSlot, travelAsSecond } from "./travel-second.ts";
 import { steedsSweep } from "./steeds-sweep.ts";
 import { steedsVerdict } from "./steeds-verdict.ts";
 import { captureSteedsVerb, moveSteedsVerb } from "./steeds-verbs.ts";
+import { grantNoResourceMatch, grantTraitUntil, shuffleDiscardIntoTop } from "./fote.ts";
 import { steedsAmount, steedsTravelUnpayable } from "./steeds-reads.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -72,6 +73,12 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return moveSteedsVerb(state, instruction, focus, ctx, steps);
     case "CaptureSteeds":
       return captureSteedsVerb(state, instruction, focus, ctx, steps);
+    case "GrantNoResourceMatch":
+      return grantNoResourceMatch(state, instruction, focus);
+    case "GrantTraitUntil":
+      return grantTraitUntil(state, instruction, focus);
+    case "ShuffleDiscardIntoTop":
+      return shuffleDiscardIntoTop(state, instruction);
     default:
       return null;
   }
@@ -85,12 +92,12 @@ function settleBefore(state: ScenarioState, ctx: ReduceContext, steps: EngineSte
 
 export const manifest: RulesFamily = {
   name: "eorl",
-  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds"],
+  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop"],
   run,
   settle: { before: settleBefore },
   travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) || steedsTravelUnpayable(state, instruction, ctx), forced: nonVastTravel, second: takesSecondSlot },
   combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => attackLimitReason(state, attackerId), defense: defenseLimitReason },
   pool: lootPool,
-  pick: (state, id, spec, _at, ctx) => eorlPick(state, id, spec, ctx),
+  pick: (state, id, spec, at, ctx) => eorlPick(state, id, spec, ctx, at.seat, at.sourceId),
   amount: (state, amount, scope, ctx) => lootAmount(state, amount, scope, ctx) ?? steedsAmount(state, amount, scope),
 };

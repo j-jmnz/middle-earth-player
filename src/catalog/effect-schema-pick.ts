@@ -247,7 +247,12 @@ export const pickSchema = z.strictObject({
   // 142087:A:2). `nonObjective`: not a card whose printed type is objective ("a non-objective attachment", 142052:A:2: the burden objectives that
   // count as attachments are left out).
   // `actor`: controlled by the seat the effect picks for. `source`: controlled by the player the source (an enemy engaged with him) is controlled by, whoever picks ("a character the defending player controls", 901504:A:1, with `who: firstPlayer` choosing). `attackers`: controlled by a player whose character took part in the player attack the effect answers ("1 character an attacking player controls", 04074:A:1). `firstPlayer`: controlled by the first player, whoever the effect runs for ("each character controlled by the first player", 50627:A:2).
-  controlledBy: z.enum(["picked", "host", "actor", "attackers", "source", "firstPlayer"]).optional(),
+  controlledBy: z.enum(["picked", "host", "actor", "attackers", "source", "firstPlayer", "eventSeat"]).optional(),
+  // The eorl family's filters (Fire on the Eastemnet; src/rules/families/eorl/pick.ts, seat-pick.ts). `controlledBy: eventSeat`: a card controlled by the player the answered event happened to ("a hero that player controls", 302038:A:2). `owned`: a card the chooser owns, whoever controls it now (owner, else controller; "an Eagle ally you own under any player's control", 302049:A:1). On a player pick, `notControllerOfPicked`: not the player who controls the card picked last ("give control of that ally to a different player", 302050:A:2).
+  owned: z.literal(true).optional(),
+  // From a hand: a card the chooser could play now (its cost paid, its resource match met, its play restrictions kept), as a PlayFromHand with the same pick would offer it ("Play an Eagle ally from your hand", 302039:A:2: the Action is not offered while none can be played).
+  playable: z.literal(true).optional(),
+  notControllerOfPicked: z.literal(true).optional(),
   nonObjective: z.literal(true).optional(),
   // A card whose printed type is objective ("each hero and objective ally", 12081:A:2: Captain Sahír and Na'asiyah on their objective ally sides).
   objective: z.literal(true).optional(),

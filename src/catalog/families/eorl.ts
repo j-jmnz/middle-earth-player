@@ -57,13 +57,20 @@ const VERBS = [
   // "Captures its steeds" (alep.capturing-steeds): the enemy moves all its steeds to Captured Steeds, then one steed moves from Wild Steeds to it (none when Wild Steeds holds none). `of` is the enemy (the source by default); `each` every enemy in play, or every enemy in the staging area, the oldest first (a record
   // lets the first player order them when Wild Steeds holds fewer steeds than they are).
   z.strictObject({ verb: z.literal("CaptureSteeds"), of: z.enum(["self", "picked", "subject", "attacker"]).optional(), each: z.enum(["enemyInPlay", "enemyInStaging"]).optional(), ...when }),
+  // "Until the end of the phase, that ally does not require a resource match" (302045:A:2, Fire on the Eastemnet): the card picked last, in a hand, needs no resource match when its controller plays it until the end of the phase `until` (eorl/fote.ts). The card still costs its cost, paid by any hero.
+  z.strictObject({ verb: z.literal("GrantNoResourceMatch"), until: z.enum(["endOfPhase", "endOfRound"]), ...when }),
+  // "Give it the Forest trait until the end of the round" (302043:A:3): the card picked last has the Trait `trait` as a lasting effect of the card, until `until` (the `traitGained` modifier, as GainChosenTrait writes it; eorl/fote.ts).
+  z.strictObject({ verb: z.literal("GrantTraitUntil"), trait: z.string().min(1), until: z.enum(["endOfPhase", "endOfRound"]), ...when }),
+  // "Shuffle the top card of the encounter discard pile into the top 5 cards of the encounter deck" (302051:A:3): the card and the top `top` cards of the encounter deck are shuffled together and put back on top, in the seed's order (eorl/fote.ts); nothing with an empty discard pile.
+  z.strictObject({ verb: z.literal("ShuffleDiscardIntoTop"), top: z.number().int().positive(), ...when }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
 // `mountLost`: a player lost control of a Mount objective (its host left play, or it was attached to an enemy as a guarded objective); the seat is that player, the subject the Mount (300080:A:2).
 // `blankShadowRevealed`: a shadow card with no shadow effect was revealed in an attack; the subject is the attacking enemy, the other card the defending character (none when undefended; 301020:A:1, eorl/blank-shadow.ts).
 // `guardLeftPlay`: the guard of an objective leaves play, heard by the objective (the event's card; the guard is its subject, `explored` set for a location explored): Spreading Inferno flips when its guard location is explored (301018:A:3, eorl/clue-flip.ts).
-const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed", "guardLeftPlay"] as const;
+// `enteredPlayArea`: a card entered a player's play area, by entering play or by a change of control; the seat is that player ("After an Eagle ally enters a player's play area", 302038:A:2; the word "play area", not "play", docs/brief.md, Fire on the Eastemnet player card readings).
+const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed", "guardLeftPlay", "enteredPlayArea"] as const;
 
 const FLAGS = [
   // On the objective Erelas Beacon (300059:A:2): the card the beacon's verbs and the loss check find, so the core names no card code (eorl/beacon-held.ts).
@@ -115,6 +122,8 @@ const FLAGS = [
   "claimsSteeds",
   "capturesLeavers",
   "morgahkDown",
+  // On a card in play (the constant of Guided by Fate, 302051:A:2): its controller shuffles a set-aside card with the encounter keyword into the top 5 cards of the encounter deck, not the whole deck (eorl/fote.ts, read by sidequests/encounter.ts).
+  "shufflesIntoTop",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;
