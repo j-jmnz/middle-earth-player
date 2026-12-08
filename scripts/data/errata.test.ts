@@ -11,7 +11,7 @@ import { DATA_DIR } from "./paths.ts";
 // An erratum replaces its card's printed wording (docs/brief.md, Data sources); the game follows it only because the source text has it applied. The FAQ's errata section is in data/rules as one span per card
 // (`faq.errata.<card code>`; the Core Set rulebook's is `faq.errata.core-rulebook-quest-phase`, which names no card). This test reads each erratum's
 // "Should read" wording from the span and finds it in the card's `text` (its other side's and its shadow text too), compared with quotes, tags,
-// dashes and whitespace made alike and icons as words. A difference is a finding for the user, not for this test to fix: it is listed at its
+// dashes and whitespace made alike (a space before punctuation dropped) and icons as words. A difference is a finding for the user, not for this test to fix: it is listed at its
 // code with its reason, none may be added, and an entry the card no longer differs on is stale and goes. An erratum with no wording to compare
 // (a clarification, "Omit the parenthetical") and a card that is not in data/cards are counted, not compared.
 const DIFFERENCES: Readonly<Record<string, string>> = {
@@ -41,6 +41,7 @@ function normalized(text: string, icons = true): string {
     .replace(/[–—]/g, "-")
     .replace(/…/g, "...")
     .replace(/\s+/g, " ")
+    .replace(/ ([:;,.!?])/g, "$1")
     .trim()
     .toLowerCase();
 }
@@ -63,7 +64,10 @@ function missing(card: Card, text: string): string[] {
   const out: string[] = [];
   const icons = !hasGlyph;
   const have = printed(card).map((value) => normalized(value, icons));
-  for (const piece of pieces) if (!have.some((value) => value.includes(normalized(piece, icons)))) out.push(piece);
+  // `[name]` stands for the card's own name, which a back with no name or a differently named side does not give: the words around it are compared.
+  for (const piece of pieces.flatMap((item) => item.split(/\[name\]/i).map((part) => part.trim()).filter((part) => part.length > 0))) {
+    if (!have.some((value) => value.includes(normalized(piece, icons)))) out.push(piece);
+  }
   if (title !== null && normalized(card.name) !== normalized(title)) out.push(`title ${title}`);
   return out;
 }
@@ -111,5 +115,11 @@ describe("errata spans", () => {
     const should = "Should read: “Action: Exhaust Beravor to choose\na player. That player draws 2 cards. Limit once per round.”";
     expect(missing(card, should)).toEqual([]);
     expect(missing({ ...card, text: "Exhaust Beravor to choose a player. That player draws 3 cards." } as Card, should)).toHaveLength(1);
+  });
+
+  it("compares the words around [name] and a tag before a colon", () => {
+    const card = { name: "Road to Ruin", text: "When Revealed: x.", back: { text: "<b>Action</b>: Exhaust Folcwine to ready attached hero." }, shadowText: null } as unknown as Card;
+    expect(missing(card, "Should read: “Action: Exhaust [name] to ready attached hero.”")).toEqual([]);
+    expect(missing(card, "Should read: “Action: Exhaust [name] to ready attached enemy.”")).toHaveLength(1);
   });
 });
