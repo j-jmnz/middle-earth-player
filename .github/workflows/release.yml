@@ -307,7 +307,6 @@ jobs:
     # The Xcode 27 image: an app built with an SDK older than iOS 27.1 runs letterboxed on a folding iPhone's inner screen,
     # in a compatibility window that also ignores the table's landscape lock. macos-latest has only Xcode 26.
     runs-on: xcode-27
-    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
     timeout-minutes: 180
     permissions:
       contents: read
@@ -375,12 +374,11 @@ jobs:
           workspace=$(ls -d ios/*.xcworkspace | head -1)
           scheme=$(basename "$workspace" .xcworkspace)
           archive="$RUNNER_TEMP/app.xcarchive"
-          signing=(CODE_SIGNING_ALLOWED=NO)
           # On the command line, so they reach every target, the pods included. Xcode 26's compilation cache works with
           # its explicit modules, which ccache cannot cache; the archive needs no editor index.
           set -o pipefail
           xcodebuild -quiet -workspace "$workspace" -scheme "$scheme" -configuration Release -destination generic/platform=iOS \
-            -archivePath "$archive" archive "${signing[@]}" \
+            -archivePath "$archive" archive CODE_SIGNING_ALLOWED=NO \
             COMPILATION_CACHE_ENABLE_CACHING=YES COMPILER_INDEX_STORE_ENABLE=NO \
             2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
           du -sh ~/Library/Developer/Xcode/DerivedData/CompilationCache.noindex || true

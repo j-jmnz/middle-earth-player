@@ -13,7 +13,6 @@
       "requireFullScreen": true,
       "bundleIdentifier": "com.middleearth.player",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false,
         "UIStatusBarHidden": true
       }
     },
