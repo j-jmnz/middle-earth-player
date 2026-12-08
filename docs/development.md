@@ -179,6 +179,21 @@ pnpm webapp deploy --target test --dry-run
 
 The test site is the default environment of `webapp/wrangler.toml` (a `workers.dev` name, bucket `ringsplayer-files-test`); `--target production` goes to `https://ringsplayer.app`, the permanent origin, with its own bucket; a game saved on one origin is not on the other. The site is public (user decisions, 2026-11-23), and its pages carry `X-Robots-Tag: noindex`, so search engines do not list it.
 
+## The account server on Cloudflare
+
+`accounts/` is the Worker behind the online save (`docs/architecture.md`, Accounts), at `account.ringsplayer.app` in production and a `workers.dev` name for the test target. `pnpm vitest run accounts` tests it with D1 over `node:sqlite` (the real migration runs on it), an R2 bucket in memory and the two providers stubbed; no test reaches the network. `pnpm accounts deploy --target test --dry-run` builds the Worker and checks `accounts/wrangler.toml`; without `--dry-run` it first applies `accounts/migrations/` to the target's database, then runs `wrangler deploy`, and it refuses a target whose `wrangler.toml` still holds a placeholder. The release workflow does not run it yet.
+
+Steps only the owner can do, once for each target (the test target and production each have their own database, bucket and OAuth apps, so a test never touches the permanent server's files):
+
+1. **Cloudflare resources.** `wrangler d1 create ringsplayer-accounts-test` and `ringsplayer-accounts`, and `wrangler r2 bucket create ringsplayer-saves-test` and `ringsplayer-saves` (the names are in `accounts/wrangler.toml`). Put each database id in the target's `database_id`. In production, `account.ringsplayer.app` must be a name in the zone that `ringsplayer.app` is in.
+2. **Google.** In the Google Cloud console make an OAuth client of type Web application. Its authorised redirect URIs are `https://account.ringsplayer.app/callback/google` and, for the test target, `https://<the test Worker's workers.dev name>/callback/google`. The consent screen asks for `openid` and `email` only, and needs the privacy policy's URL. Put the client id in `GOOGLE_CLIENT_ID` of the target.
+3. **Discord.** In the Discord developer portal make an application. Under OAuth2 add the redirects `https://account.ringsplayer.app/callback/discord` and the test target's `/callback/discord`. The scope used is `identify`. Put the application id in `DISCORD_CLIENT_ID` of the target.
+4. **The web app's origin.** `WEB_ORIGIN` of each target is the origin of the web app that target serves (`https://ringsplayer.app` in production; the test web app's `workers.dev` origin for the test target). It is where `return=web` goes back to and the one browser origin CORS allows besides `app://middle-earth-player`.
+5. **Secrets.** From `accounts/`, for each target (add `--env production` for production): `wrangler secret put GOOGLE_CLIENT_SECRET`, `wrangler secret put DISCORD_CLIENT_SECRET` and `wrangler secret put GRANT_KEY` (a long random string, for example `openssl rand -base64 48`; it seals the sign-in's label for the few minutes before the app collects it). No secret is in a file of the repository.
+6. **Migrations and deploy.** `pnpm accounts deploy --target test`, with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set (the token needs Workers, D1 and R2 edit rights).
+
+The limits are constants in `accounts/limits.ts`. A provider whose secret or id is unset answers 503 at its sign-in, so a server with one provider set up works with that one.
+
 ## Asset mirror
 
 The asset mirror is a private Cloudflare R2 bucket that holds every file `data/sources.json` pins in `.cache/` (the card scans, the pictures, the PDFs, the sound effects and the music loops), each at `sha256/<hash>` (`scripts/data/mirror/client.ts`). It is a cache in front of the sources, not a source: the pins keep the original URLs, and `data sync` still reads the sources. The sound effects and the music loops are the exception (user decision, 2026-11-21): cut from the player's own files, they have no URL, so the mirror is their only copy online, and `pnpm assets sounds` and `pnpm assets music` read them only from `.cache/audio` and the mirror.
