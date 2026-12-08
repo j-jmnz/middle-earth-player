@@ -13,6 +13,7 @@ import { CardThumb, useCardPreview } from "../images/picture";
 import { longPressA11y } from "../../ui/long-press-action";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { ArcRing } from "../../ui/arc-ring";
+import { CASUAL_HINT_ACTION } from "./minimum";
 import { costCurve, CURVE_LABELS, deckCardCount, sphereSplit, type DeckFace } from "./status";
 import { JumpChips, type Jump } from "./grid";
 import type { HeroFace } from "../art/hero-tile";
@@ -213,6 +214,8 @@ export function DeckGlance({
   starterNote,
   notOwnedNote,
   onEditCollection,
+  casualNote,
+  onOpenSettings,
   onShare,
   onCopy,
   jumps,
@@ -238,6 +241,9 @@ export function DeckGlance({
   // The cards outside the player's collection, named (notOwnedNote in src/screens/collection/view.ts), and Edit collection's tap.
   notOwnedNote: string | null;
   onEditCollection: () => void;
+  // The Casual deck size setting would make the deck ready (deck/minimum.ts, casualWouldHelp): its line, and the tap that opens Settings, Gameplay.
+  casualNote: string | null;
+  onOpenSettings: () => void;
   // Share as text and Copy text: the deck as RingsDB's text export (export-text.ts, send-text.ts).
   onShare: () => void;
   onCopy: () => void;
@@ -322,6 +328,14 @@ export function DeckGlance({
               {notOwnedNote}
             </Label>
             <TextButton testID="deck-edit-collection" label="Edit collection" tone="accent" small onPress={onEditCollection} />
+          </View>
+        ) : null}
+        {casualNote ? (
+          <View className="mt-2 items-start">
+            <Label testID="deck-casual-hint" tone="muted">
+              {casualNote}
+            </Label>
+            <TextButton testID="deck-casual-settings" label={CASUAL_HINT_ACTION} tone="accent" small onPress={onOpenSettings} />
           </View>
         ) : null}
         {/* Jump to a heading: the deck stays one list (every card reachable by scrolling), and these shorten the trip. */}

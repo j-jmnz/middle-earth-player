@@ -9,7 +9,7 @@ import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
 import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
 import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, moveRefusedCodes, refusedCodes, refusedKey, sideRows, TYPE_NOUN, type EditorCard, type EditorRow, type Jump } from "../../deck/grid";
 import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft, type DraftCard, type DraftPile, type TitleLookup } from "../../deck/draft";
-import { deckMinimum, useCasualDecks } from "../../deck/minimum";
+import { CASUAL_HINT, casualWouldHelp, deckMinimum, useCasualDecks } from "../../deck/minimum";
 import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat, type DeckFace } from "../../deck/status";
 import { deckFaces, isStarterDeck, listDecks, notAppliedIn, readDeck, writeDeck } from "../../deck/store";
 import { notAppliedWords } from "../../../play/cards/not-applied";
@@ -147,7 +147,8 @@ export default function DeckEditor() {
     ...gridRows(sections, cols),
     ...sideRows(sideCards, cols, sideDeckNote(loot, draft.side, faces), loot != null),
   ];
-  const minimum = deckMinimum(draft, useCasualDecks());
+  const casual = useCasualDecks();
+  const minimum = deckMinimum(draft, casual);
   const readiness = deckReadiness(draft, faces, true, minimum);
   // The cards whose printed text the app does not apply: a line under the readiness, and the loss on each row.
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
@@ -267,6 +268,8 @@ export default function DeckEditor() {
       starterNote={isStarterDeck(draft.id) ? STARTER_NOTE : null}
       notOwnedNote={notOwnedWords}
       onEditCollection={() => router.push("/collection")}
+      casualNote={casualWouldHelp(draft, faces, casual) ? CASUAL_HINT : null}
+      onOpenSettings={() => router.push({ pathname: "/settings/[category]", params: { category: "playing" } })}
       onShare={() => void sendDeck("share")}
       onCopy={() => void sendDeck("copy")}
       jumps={expanded ? [] : jumps}

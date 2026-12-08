@@ -12,7 +12,7 @@ import { editSavedDeck } from "../deck/draft";
 import { emptyDeckListFilter, useDeckListView } from "../deck/list";
 import { FoldHeader, FoldSection, useFolds } from "../kit/fold-section";
 import { DeckListBar } from "../deck/list-bar";
-import { deckMinimum, useCasualDecks } from "../deck/minimum";
+import { CASUAL_HINT, CASUAL_HINT_ACTION, casualWouldHelp, deckMinimum, useCasualDecks } from "../deck/minimum";
 import { deckCountLine, deckNote, deckReadiness, deckShortLine, notAppliedCards } from "../deck/status";
 import type { SavedDeck } from "../deck/store";
 import { DeckCover, DeckRow, heroFace, type HeroFace } from "../art/hero-tile";
@@ -153,6 +153,17 @@ export function SeatPicker({
           // The list folds on its own, so a long one never keeps the player from what is under it: the seat itself stays open while it needs a deck.
           <FoldSection id={decksFoldId} title="Decks" folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit="deck">
             {pickedDeck ? <Label>Pick another deck for this seat.</Label> : null}
+            {/* A listed deck is not ready only for the 50 card minimum: the setting that makes it ready, one tap away. */}
+            {listed.some((deck) => casualWouldHelp({ ...deck, heroes: heroesOf(deck) }, faces, casual, saga)) ? (
+              <View className="items-start">
+                <Label testID={`briefing-casual-hint-${index}`} tone="muted">
+                  {CASUAL_HINT}
+                </Label>
+                <View className="-mx-3">
+                  <TextButton testID={`briefing-casual-settings-${index}`} label={CASUAL_HINT_ACTION} tone="accent" onPress={() => router.push({ pathname: "/settings/[category]", params: { category: "playing" } })} />
+                </View>
+              </View>
+            ) : null}
             <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={savedDecks.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} />
             <View
               className={wide ? "mt-3 flex-row flex-wrap" : "mt-3"}

@@ -3,9 +3,10 @@
 // prints (the Learn to Play's core decks have 47 cards).
 import { useStore } from "zustand";
 
-import { CASUAL_DECK_MINIMUM, DECK_MINIMUM } from "../../catalog/deck-save";
+import { CASUAL_DECK_MINIMUM, DECK_MINIMUM, type DeckSaveCard } from "../../catalog/deck-save";
 import { tableSettings } from "../../ui/table-settings";
 import { prebuiltDecks } from "./import";
+import { deckReadiness, type DeckContent } from "./status";
 
 type Listed = { heroes: readonly string[]; cards: readonly { code: string; count: number }[] };
 
@@ -35,6 +36,20 @@ export function deckMinimum(deck: Listed, casual: boolean): number {
 export function seatMinimum(deck: Listed | undefined, casual: boolean): { minimum?: number } {
   const minimum = deck ? deckMinimum(deck, casual) : DECK_MINIMUM;
   return minimum < DECK_MINIMUM ? { minimum } : {};
+}
+
+/** What the editor and the briefing say where the setting would make a deck ready, over a button that opens Settings, Gameplay. */
+export const CASUAL_HINT = "Casual deck size in Settings makes a deck of 30 or more cards ready to play.";
+export const CASUAL_HINT_ACTION = "Open Gameplay settings";
+
+/**
+ * Whether turning Casual deck size on would make the deck ready: the setting is off, and the one rule the deck breaks is the 50 card
+ * minimum, with 30 cards or more. Not a deck that needs a hero, breaks another rule or is short of its contract's size: the setting
+ * would not help there, so nothing points to it.
+ */
+export function casualWouldHelp(deck: DeckContent, faces: ReadonlyMap<string, DeckSaveCard>, casual: boolean, saga = true): boolean {
+  if (casual || isPrintedList(deck)) return false;
+  return !deckReadiness(deck, faces, saga, DECK_MINIMUM).ready && deckReadiness(deck, faces, saga, CASUAL_DECK_MINIMUM).ready;
 }
 
 /** Whether the Casual deck size setting is on. */
