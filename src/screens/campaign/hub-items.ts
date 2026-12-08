@@ -13,7 +13,8 @@ export type HubItem =
   | { type: "search"; id: "scenarios-search" }
   | { type: "source"; id: "scenarios-source" }
   // A fan-made source's fold header; everything of the source is the items after it, left out while it is folded.
-  | { type: "publisher"; id: string; publisher: string; count: number; folded: boolean; defaultFolded: boolean }
+  // `count` is its playable scenarios, left out when it has none (a source whose scenarios all wait under Coming later).
+  | { type: "publisher"; id: string; publisher: string; count?: number; folded: boolean; defaultFolded: boolean }
   | { type: "notice"; id: string; publisher: string }
   | { type: "pictures"; id: string; publisher: string; place: PicturesPlace }
   | { type: "empty"; id: "scenarios-empty" }
@@ -100,7 +101,8 @@ export function hubItems({ boxes, waiting, posters, folded, groups = [], searchi
       const id = sourceFoldId(run.id);
       const defaultFolded = run.id !== publishers[0]?.id;
       const shut = !searching && folded(id, defaultFolded);
-      items.push({ type: "publisher", id, publisher: run.id, count: run.boxes.reduce((sum, { playable }) => sum + playable.length, 0), folded: shut, defaultFolded });
+      const playable = run.boxes.reduce((sum, entry) => sum + entry.playable.length, 0);
+      items.push({ type: "publisher", id, publisher: run.id, count: playable > 0 ? playable : undefined, folded: shut, defaultFolded });
       if (shut) continue;
       items.push({ type: "notice", id: `notice-${run.id}`, publisher: run.id });
       if (!searching) items.push({ type: "pictures", id: `pictures-top-${run.id}`, publisher: run.id, place: "top" });

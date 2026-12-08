@@ -19,7 +19,7 @@ export function campaignListQueries<TCatalogRun>(catalog: BaseSQLiteDatabase<"sy
 
 export type CampaignRow = { id: string; name: string; scenarioCount: number; playable: boolean; kind: "campaign" | "cycle"; box: string | null };
 
-export type LockedTile = { id: string; name: string; caption: string };
+export type LockedTile = { id: string; name: string; caption: string; /** Words a search also finds the tile by (its box, its source), never shown. */ find?: string };
 
 // "6 scenarios", "1 scenario": what a campaign's or a cycle's tile says under its name.
 export function scenarioWords(count: number): string {

@@ -98,7 +98,9 @@ export function FoldHeader({ id, title, folded, onFold, count, unit, summary, le
   const counted = summary != null ? (lead ? `${lead}, ${summary}` : summary) : count == null ? null : unit ? plural(count, unit) : String(count);
   const summaryTone = attention ? "text-danger" : "text-muted";
   const titleTone = major ? "text-heading text-bone" : "text-moon";
-  const titleStyle = major ? undefined : sectionTitleStyle(s, plain);
+  // Under the Plain title face a section title is already 17 pt, so the major title goes to 20 to stay over it.
+  const majorStyle = plain ? { fontSize: 20 * s, lineHeight: 26 * s } : undefined;
+  const titleStyle = major ? majorStyle : sectionTitleStyle(s, plain);
   if (!onFold) {
     const shown = count == null ? null : counted;
     return (

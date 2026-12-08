@@ -119,20 +119,21 @@ export default function Scenarios() {
   const posters = size === "expanded" ? 6 : size === "medium" ? 4 : 0;
   const listed = listedBoxes(source);
   // The fan-made side groups its boxes by publisher, each inside its source's fold; a box with nothing playable is left out of the list but its publisher keeps its fold.
-  const publishers: readonly string[] | undefined = source === "Fan-made" ? [...new Set(listed.flatMap((box) => publisherOfCampaign(box.campaignId) ?? []))] : undefined;
+  // A publisher is listed for a box or for a campaign row with no box yet, which then waits under its Coming later.
+  const rows = campaignListQueries(catalog, source).campaigns.all();
+  const publishers: readonly string[] | undefined = source === "Fan-made" ? [...new Set([...listed.map((box) => box.campaignId), ...rows.map((row) => row.id)].flatMap((id) => publisherOfCampaign(id) ?? []))] : undefined;
+  const sourceWords = (publisher: string | undefined) => (publisher ? `${publisherShortName(publisher)} ${publisherName(publisher)}` : undefined);
   const boxes = listed.flatMap((box) => {
     const playable = box.scenarios.flatMap((id, index) => (isPlayable(id) ? [{ id, number: index + 1 }] : []));
     const publisher = publisherOfCampaign(box.campaignId) ?? undefined;
     // A search also finds a fan-made box by its source's names.
-    const find = publisher ? `${publisherShortName(publisher)} ${publisherName(publisher)}` : undefined;
-    return playable.length > 0 ? [{ box: { ...box, publisher, find }, playable }] : [];
+    return playable.length > 0 ? [{ box: { ...box, publisher, find: sourceWords(publisher) }, playable }] : [];
   });
   // Coming later: the scenarios no box can deal yet and the locked campaigns and cycles, in the campaigns table's order (no card is read for them). A fan-made source has its own, of its boxes and campaigns.
-  const rows = campaignListQueries(catalog, source).campaigns.all();
   const waitingOf = (publisher: string | undefined) => {
     const mine = (campaignId: string) => publisher === undefined || publisherOfCampaign(campaignId) === publisher;
     const tiles = comingLater(listed.filter((box) => mine(box.campaignId)), rows.filter((row) => mine(row.id)), isPlayable, scenarioName);
-    return tiles.map((tile) => ({ ...tile, publisher }));
+    return tiles.map((tile) => ({ ...tile, publisher, find: [tile.find, sourceWords(publisher)].filter((words) => words != null).join(" ") }));
   };
   const waiting = publishers ? publishers.flatMap(waitingOf) : waitingOf(undefined);
   // What the search keeps of them. While it narrows the list every fold is open, and a tap on a fold header changes no stored fold.

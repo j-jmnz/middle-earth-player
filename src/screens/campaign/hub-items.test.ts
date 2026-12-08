@@ -65,6 +65,10 @@ describe("hubItems", () => {
     it("keeps, under a search, only the sources that keep a box or a waiting scenario, open and without their pictures", () => {
       const kept = open({ boxes: boxes.slice(2), publishers: [{ id: "alep", waiting: 1 }, { id: "other", waiting: 0 }, { id: "empty", waiting: 0 }], searching: true, folded: () => true });
       expect(shape(kept)).toEqual(["search", "publisher", "notice", "coming", "locked", "publisher", "notice", "box", "tiles:w"]);
+      // A source that keeps only waiting scenarios says no count of playable ones.
+      expect(kept[1]).toMatchObject({ publisher: "alep" });
+      expect(kept[1]).not.toHaveProperty("count", 0);
+      expect(kept[1]).toHaveProperty("count", undefined);
       expect(shape(open({ boxes: [], searching: true }))).toEqual(["search", "empty"]);
     });
 
