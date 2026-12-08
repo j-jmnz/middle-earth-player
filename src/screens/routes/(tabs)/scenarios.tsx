@@ -6,10 +6,10 @@ import { View } from "react-native";
 import { isPlayable } from "../../../campaign/playable";
 import { isOpenStatus, standaloneStatus, type ListedStandalone } from "../../../campaign/standalone";
 import { BOX_GROUPS, boxOf, hasFanMadeBox, listedBoxes, publisherOfCampaign, scenarioName, scenarioOf } from "../../data/campaign-data";
-import { fanMadeShown } from "../../data/fan-made";
+import { fanMadeShown, publisherName, publisherShortName, sourceLine } from "../../data/fan-made";
 import { scenariosSource } from "../../data/source-view";
 import { campaignListQueries } from "../../campaign/list";
-import { BodyText, Eyebrow, PillButton, PrimaryButton, PublisherPanel, SearchField, SourceControl, TextButton } from "../../kit/chrome";
+import { BodyText, Eyebrow, PillButton, PrimaryButton, SearchField, SourceControl, TextButton } from "../../kit/chrome";
 import { deckFaces } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
@@ -34,7 +34,7 @@ import { useSizeClass } from "../../../ui/use-size-class";
 // Standalone play (mec109.campaign-mode: "players can still play the scenarios as standalone adventures"). The Scenarios hub
 // (docs/design-system.md, Scenarios): the game in progress dealt last as the hero over its scenario's scene, the
 // other games in progress as rows, the search of the catalog, a heading per group, one fold per box holding the scenarios it can deal, then Coming later; the boxes and Coming later
-// are the items of one FlashList under the head (HubListPage). Finished and archived games
+// are the items of one FlashList under the head (HubListPage). The Fan-made side is one fold for each source, with that source's line, pictures, boxes and Coming later inside it. Finished and archived games
 // are in History. Reads the scenario files, user.db and the campaigns and heroes the catalog names.
 export default function Scenarios() {
   const palette = usePalette();
@@ -118,18 +118,27 @@ export default function Scenarios() {
   // A tablet shows each box as poster tiles: six across in landscape, four in portrait. A phone lists them as 64 pt rows.
   const posters = size === "expanded" ? 6 : size === "medium" ? 4 : 0;
   const listed = listedBoxes(source);
-  // The fan-made side groups its boxes by publisher, each under its panel; a box with nothing playable is left out of the list but its publisher keeps its panel.
-  const publishers = source === "Fan-made" ? [...new Set(listed.flatMap((box) => publisherOfCampaign(box.campaignId) ?? []))] : undefined;
+  // The fan-made side groups its boxes by publisher, each inside its source's fold; a box with nothing playable is left out of the list but its publisher keeps its fold.
+  const publishers: readonly string[] | undefined = source === "Fan-made" ? [...new Set(listed.flatMap((box) => publisherOfCampaign(box.campaignId) ?? []))] : undefined;
   const boxes = listed.flatMap((box) => {
     const playable = box.scenarios.flatMap((id, index) => (isPlayable(id) ? [{ id, number: index + 1 }] : []));
-    return playable.length > 0 ? [{ box: { ...box, publisher: publisherOfCampaign(box.campaignId) ?? undefined }, playable }] : [];
+    const publisher = publisherOfCampaign(box.campaignId) ?? undefined;
+    // A search also finds a fan-made box by its source's names.
+    const find = publisher ? `${publisherShortName(publisher)} ${publisherName(publisher)}` : undefined;
+    return playable.length > 0 ? [{ box: { ...box, publisher, find }, playable }] : [];
   });
-  // Coming later: the scenarios no box can deal yet and the locked campaigns and cycles, in the campaigns table's order (no card is read for them).
-  const waiting = comingLater(listed, campaignListQueries(catalog, source).campaigns.all(), isPlayable, scenarioName);
+  // Coming later: the scenarios no box can deal yet and the locked campaigns and cycles, in the campaigns table's order (no card is read for them). A fan-made source has its own, of its boxes and campaigns.
+  const rows = campaignListQueries(catalog, source).campaigns.all();
+  const waitingOf = (publisher: string | undefined) => {
+    const mine = (campaignId: string) => publisher === undefined || publisherOfCampaign(campaignId) === publisher;
+    const tiles = comingLater(listed.filter((box) => mine(box.campaignId)), rows.filter((row) => mine(row.id)), isPlayable, scenarioName);
+    return tiles.map((tile) => ({ ...tile, publisher }));
+  };
+  const waiting = publishers ? publishers.flatMap(waitingOf) : waitingOf(undefined);
   // What the search keeps of them. While it narrows the list every fold is open, and a tap on a fold header changes no stored fold.
   const found = searchHub(boxes, waiting, query, scenarioName);
   // Such a header is a plain heading with its count of matches (FoldHeader with no `onFold`).
-  const listFold = (id: string) => (found.searching ? { folded: false } : fold(id));
+  const listFold = (id: string, defaultFolded = false) => (found.searching ? { folded: false } : fold(id, defaultFolded));
   // A screen reader hears what each search kept, once the list has caught up with the field.
   const sayFound = useEffectEvent(() => {
     if (!found.searching) return;
@@ -142,7 +151,16 @@ export default function Scenarios() {
   const list = useRef<FlashListRef<HubItem>>(null);
   const toSearch = () => void list.current?.scrollToIndex({ index: 0, animated: true, viewOffset: -8 * s });
   // The catalog is the list's items (hub-items.ts): a folded box mounts its header alone.
-  const items = hubItems({ boxes: found.boxes, groups: BOX_GROUPS, waiting: found.waiting.length, posters, folded: (id) => folds.folded(id, false), searching: found.searching, source: sourced, publishers });
+  const items = hubItems({
+    boxes: found.boxes,
+    groups: BOX_GROUPS,
+    waiting: found.waiting.length,
+    posters,
+    folded: (id, defaultFolded = false) => folds.folded(id, defaultFolded),
+    searching: found.searching,
+    source: sourced,
+    publishers: publishers?.map((id) => ({ id, waiting: found.waiting.filter((tile) => tile.publisher === id).length })),
+  });
   // The scenarios list's folds, each box and Coming later: Collapse all folds every one while any is open, else Expand all opens them.
   const listFolds = [...boxes.map(({ box }) => ({ id: boxFoldId(box.id), defaultFolded: false })), ...(waiting.length > 0 ? [{ id: "scenarios-coming", defaultFolded: false }] : [])];
   const offer = foldAllOffer(listFolds.map(({ id, defaultFolded }) => folds.folded(id, defaultFolded)));
@@ -162,7 +180,7 @@ export default function Scenarios() {
         return (
           // On a tablet the field keeps the hero's measure.
           <View className="flex-row" style={{ ...(lead ? undefined : section), ...(size === "expanded" ? { maxWidth: 620 * s } : undefined) }}>
-            <SearchField testID="scenarios-search" value={search} onChangeText={setSearch} onFocus={toSearch} placeholder="Search scenario or box" accessibilityLabel="Search scenarios" accessibilityHint="Searches scenario and box names" />
+            <SearchField testID="scenarios-search" value={search} onChangeText={setSearch} onFocus={toSearch} placeholder={publishers ? "Search scenario, box or source" : "Search scenario or box"} accessibilityLabel="Search scenarios" accessibilityHint={publishers ? "Searches scenario, box and source names" : "Searches scenario and box names"} />
           </View>
         );
       case "source":
@@ -173,11 +191,19 @@ export default function Scenarios() {
         );
       case "publisher":
         return (
-          <View style={section}>
-            <PublisherPanel publisher={item.publisher} testID={item.id} />
-            <FanMadePictures publisher={item.publisher} />
+          // A source's fold, in the heading size over the box titles inside it.
+          <View testID={item.id} style={section}>
+            <FoldHeader id={item.id} title={publisherShortName(item.publisher)} count={item.count} unit="scenario" major {...listFold(item.id, item.defaultFolded)} />
           </View>
         );
+      case "notice":
+        return (
+          <BodyText testID={item.id} tone="muted">
+            {sourceLine(item.publisher)}
+          </BodyText>
+        );
+      case "pictures":
+        return <FanMadePictures publisher={item.publisher} place={item.place} />;
       case "empty":
         return (
           <BodyText testID="scenarios-empty" tone="muted" className="mt-6">
@@ -209,7 +235,7 @@ export default function Scenarios() {
       case "box":
         return (
           <View testID={item.id} style={section}>
-            <FoldHeader id={item.id} title={item.name} count={item.count} unit="scenario" {...listFold(item.id)} />
+            <FoldHeader id={item.id} title={item.name} count={item.count} unit="scenario" {...(item.plain ? { folded: false } : listFold(item.id))} />
           </View>
         );
       case "tiles": {
@@ -225,11 +251,11 @@ export default function Scenarios() {
       case "coming":
         return (
           <View style={section}>
-            <FoldHeader id="scenarios-coming" title="Coming later" count={item.count} {...listFold("scenarios-coming")} />
+            <FoldHeader id={item.id} title="Coming later" count={item.count} {...listFold(item.id, item.defaultFolded)} />
           </View>
         );
       case "locked":
-        return <LockedTiles tiles={found.waiting} testID="locked-scenarios" />;
+        return <LockedTiles tiles={found.waiting.filter((tile) => tile.publisher === item.publisher)} testID={item.id} />;
     }
   };
 

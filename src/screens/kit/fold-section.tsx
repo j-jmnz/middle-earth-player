@@ -84,23 +84,27 @@ export type FoldHeaderProps = {
   summary?: string;
   lead?: string;
   attention?: boolean;
+  // A fold that holds other folds (a fan-made source on the Scenarios tab): its title in the heading size and the text colour, over the section titles inside it.
+  major?: boolean;
   testID?: string;
 };
 
 /** The header alone: a FlashList row (History) folds a group without mounting its rows, so the header cannot own the body. */
-export function FoldHeader({ id, title, folded, onFold, count, unit, summary, lead, attention, testID }: FoldHeaderProps) {
+export function FoldHeader({ id, title, folded, onFold, count, unit, summary, lead, attention, major, testID }: FoldHeaderProps) {
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
   const plain = usePlainTitles();
   const counted = summary != null ? (lead ? `${lead}, ${summary}` : summary) : count == null ? null : unit ? plural(count, unit) : String(count);
   const summaryTone = attention ? "text-danger" : "text-muted";
+  const titleTone = major ? "text-heading text-bone" : "text-moon";
+  const titleStyle = major ? undefined : sectionTitleStyle(s, plain);
   if (!onFold) {
     const shown = count == null ? null : counted;
     return (
       <View testID={testID ?? `section-${id}`} accessible accessibilityRole="header" accessibilityLabel={foldWords(title, false, shown)} className="min-h-touch flex-row items-center gap-3">
         <View className="w-3" />
-        <Text className="shrink font-display text-moon" style={sectionTitleStyle(s, plain)}>
+        <Text className={`shrink font-display ${titleTone}`} style={titleStyle}>
           {title}
         </Text>
         <View className="min-w-3 flex-1" />
@@ -129,10 +133,10 @@ export function FoldHeader({ id, title, folded, onFold, count, unit, summary, le
           <View className="min-h-touch justify-center rounded-item" style={textSurface(pressed, t)}>
             <View className="flex-row items-center gap-3">
               <View className="w-3 items-center">
-                <Chevron direction={folded ? "right" : "down"} color={palette.moon} size={8} />
+                <Chevron direction={folded ? "right" : "down"} color={major ? palette.bone : palette.moon} size={8} />
               </View>
               {/* Beside a `lead`, the title keeps its words and the lead shrinks; otherwise a long title wraps. */}
-              <Text className={`${lead && folded ? "shrink-0" : "shrink"} font-display text-moon`} style={sectionTitleStyle(s, plain)}>
+              <Text className={`${lead && folded ? "shrink-0" : "shrink"} font-display ${titleTone}`} style={titleStyle}>
                 {title}
               </Text>
               <View className="min-w-3 flex-1" />

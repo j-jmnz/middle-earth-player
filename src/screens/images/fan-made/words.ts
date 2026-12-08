@@ -31,5 +31,5 @@ export const READING_LINE = "Reading what is on this device.";
 export const downloadPointerLabel = (size: string): string => `Download pictures (${size})`;
 
 
-/** The name of a publisher's pictures row under its panel on the Scenarios tab. */
+/** The name of a publisher's pictures row inside its source's fold on the Scenarios tab. */
 export const PICTURES_ROW_NAME = "Card pictures";
