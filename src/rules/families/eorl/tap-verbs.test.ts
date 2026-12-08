@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Discount } from "../../core/discount-types.ts";
+import { withThreat } from "../../core/state.ts";
 import { playCost } from "../../player/attach.ts";
 import { idOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 
@@ -38,8 +39,8 @@ describe("Discount fields of the Aldburg Plot player cards", () => {
     const t = table();
     const plain = playCost(t.state, t.defender, 0, t.ctx) ?? 0;
     const state = { ...t.state, discounts: [{ ...base(t.defender), secrecy: true as const }] };
-    const low = { ...state, seats: state.seats.map((seat) => ({ ...seat, threat: 20 })) };
-    const high = { ...state, seats: state.seats.map((seat) => ({ ...seat, threat: 21 })) };
+    const low = withThreat(state, 0, 20);
+    const high = withThreat(state, 0, 21);
     expect(playCost(low, t.defender, 0, t.ctx)).toBe(plain - 1);
     expect(playCost(high, t.defender, 0, t.ctx)).toBe(plain);
   });
