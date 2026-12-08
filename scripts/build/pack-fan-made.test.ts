@@ -135,6 +135,14 @@ describe("the files a release's pack takes from the site", () => {
     expect(lines.warn[0]).toContain("1 fan-made picture file is neither in .cache/pictures nor on");
   });
 
+  it("returns the hashes the site lacks, and warns of none when the caller takes them elsewhere", async () => {
+    const site = siteStoring([ONE]);
+    const { log, lines } = logOf();
+    const absent = await fetchFromSite({ pins: [pinOf("a.png", ONE), pinOf("b.png", TWO)], cached: () => false, write: () => {}, doFetch: site.doFetch, log, warnMissing: false });
+    expect(absent).toEqual([sha256(TWO)]);
+    expect(lines.warn).toEqual([]);
+  });
+
   it("asks nothing when the cache holds every file", async () => {
     const site = siteStoring([]);
     const { log, lines } = logOf();

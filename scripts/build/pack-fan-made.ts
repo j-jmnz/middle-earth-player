@@ -77,7 +77,8 @@ async function download(doFetch: GetFetch, hash: string): Promise<Uint8Array | n
 
 /**
  * Takes each pinned file the cache lacks at its pin from the site, which stores a file under its SHA-256, and writes it to the cache, so the plan can read its size and pixels. A file the site
- * does not hold stays missing, and the plan leaves it out (`skipMissing`); one warning counts those. Each file is asked once. A network failure throws.
+ * does not hold stays missing: the pack's plan leaves it out (`skipMissing`) with one warning that counts those, and the web build takes it from its source (`warnMissing: false`,
+ * scripts/webapp/fan-made-data.ts). Each file is asked once. Returns the hashes still missing. A network failure throws.
  */
 export async function fetchFromSite(options: {
   pins: readonly { sha256: string; file: string }[];
@@ -85,22 +86,25 @@ export async function fetchFromSite(options: {
   write: (file: string, body: Uint8Array) => void;
   doFetch: GetFetch;
   log: Pick<Log, "info" | "warn">;
-}): Promise<void> {
+  warnMissing?: boolean;
+}): Promise<string[]> {
   const byHash = new Map<string, string>();
   for (const pin of options.pins) if (!byHash.has(pin.sha256) && !options.cached(pin.file, pin.sha256)) byHash.set(pin.sha256, pin.file);
   const wanted = [...byHash];
-  let missing = 0;
+  const absent: string[] = [];
   for (let at = 0; at < wanted.length; at += AT_ONCE) {
     const batch = wanted.slice(at, at + AT_ONCE);
     const bodies = await Promise.all(batch.map(([hash]) => download(options.doFetch, hash)));
-    batch.forEach(([, file], index) => {
+    batch.forEach(([hash, file], index) => {
       const body = bodies[index];
       if (body) options.write(file, body);
-      else missing += 1;
+      else absent.push(hash);
     });
   }
+  const missing = absent.length;
   if (wanted.length > 0) options.log.info(`${wanted.length - missing} fan-made picture file${wanted.length - missing === 1 ? "" : "s"} taken from ${SITE} into .cache/pictures`);
-  if (missing > 0) options.log.warn(`${missing} fan-made picture file${missing === 1 ? " is" : "s are"} neither in .cache/pictures nor on ${SITE}, so ${missing === 1 ? "it is" : "they are"} not offered: run pnpm webapp fan-made push first`);
+  if (missing > 0 && options.warnMissing !== false) options.log.warn(`${missing} fan-made picture file${missing === 1 ? " is" : "s are"} neither in .cache/pictures nor on ${SITE}, so ${missing === 1 ? "it is" : "they are"} not offered: run pnpm webapp fan-made push first`);
+  return absent;
 }
 
 /**

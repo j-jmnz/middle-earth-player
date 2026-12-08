@@ -16,7 +16,7 @@ import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.t
 import { BIG_FILES_FILE, bigFileList, bigFilesText } from "./big-files.ts";
 import { filesIn } from "./export-files.ts";
 import { ASK_VARIABLE } from "../build/pack-fan-made.ts";
-import { loadFanMade, loadHeldFanMade } from "./fan-made-data.ts";
+import { loadFanMade, loadSourcedFanMade } from "./fan-made-data.ts";
 import { offlineList } from "./offline-list.ts";
 import { removeStandIns, writeStandIns } from "./stand-in-audio.ts";
 import { writeServiceWorker } from "./worker-file.ts";
@@ -75,8 +75,8 @@ async function main(log: Log): Promise<void> {
   writeFileSync(path.join(dir, BIG_FILES_FILE), bigFilesText(await bigFileList(dir, large)));
   // The sizes of the large files the page downloads (the picture queue), the oversize ones too. A shell file: the worker keeps it at install.
   // A fan-made picture is in no bundle and no file of the export: the list names it by its hash, with the size of its pinned file in `.cache/pictures` (the build fails, naming the sync command, when it is not there).
-  // A release's build (PACK_FAN_MADE=1) runs on an empty cache: it takes the files from the site and lists only what the site holds (fan-made-data.ts, loadHeldFanMade).
-  const fanMade = process.env[ASK_VARIABLE] === "1" ? await loadHeldFanMade(log) : loadFanMade();
+  // A release's build (PACK_FAN_MADE=1) runs on an empty cache: it takes each file from the site or its source first (fan-made-data.ts, loadSourcedFanMade), and still lists every pinned picture.
+  const fanMade = process.env[ASK_VARIABLE] === "1" ? await loadSourcedFanMade(log) : loadFanMade();
   if (fanMade.shared.length > 0) log.warn(`${fanMade.shared.length} fan-made pictures have the same bytes as another one's, which holds their file: ${fanMade.shared.join(", ")} draw as text`);
   writeFileSync(path.join(dir, OFFLINE_LIST_FILE), `${JSON.stringify(offlineList(files, fanMade))}\n`);
   for (const file of large) log.notice(`${file.path} is ${bytes(file.size)}, over Cloudflare's 25 MiB for a static asset: it is served from R2`);
