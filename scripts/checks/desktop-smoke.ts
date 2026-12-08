@@ -3,10 +3,10 @@
 // profile. Each check prints ok, FAIL with its message, or skipped; the run fails if any failed:
 //   - the page is cross-origin isolated (expo-sqlite's synchronous calls need SharedArrayBuffer), and the preload exposes only the accessibility flag, the window's full screen and the two picture folders (fan-made, and official in a build that downloads them);
 //   - /e2e/duo seeds a save and /table/save-e2e-duo draws the table on a canvas (a pixel read of a screenshot, not the reader table);
-//   - a card picture loads from the bundle, and a booklet page renders (skipped when the export carries no pictures or no booklets: the release job packs them);
+//   - a card picture loads from the bundle, and a booklet page renders (skipped when the export carries no pictures or no booklets: the release job packs them; the picture is also skipped for a build that downloads its official pictures);
 //   - a Blob download (the Settings backup) is offered through a save dialog with its name;
 //   - the page puts the window in full screen (Settings, Appearance), and hears the window leave it by the shell's own means (F11, the menu);
-//   - a fan-made picture planted in the profile's folder is read at app://.../fan-made/<sha256> (or removed as stale when the build's list names pictures), and a part file is gone (desktop/fan-made.ts);
+//   - a fan-made picture planted in the profile's folder is read at app://.../fan-made/<sha256> (or removed as stale when the build's list names pictures), and a part file is gone (desktop/fan-made.ts); the same for an official picture at app://.../pictures/<sha256>;
 //   - no request left app:// but a packed release build's update check (every request the window made is counted), no CSP violation or page error came up, and then a navigation away and a request to another host are refused;
 //   - after closing and opening the app again on the same profile, the campaign list still shows the seeded save.
 // Flags (scripts/desktop/smoke-args.ts): --skip-build reuses the last export and bundle; --app <path> launches a packed app (an installer's unpacked app or an AppImage)
@@ -15,7 +15,7 @@
 // The app is opened by scripts/desktop/launch.ts. A packed app's version is read from its app.asar (scripts/desktop/asar.ts), and the save-dialog check, which needs the main
 // process, runs on the checkout's shell only.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -27,7 +27,7 @@ import { LATEST_RELEASE_URL } from "../../desktop/policy.ts";
 import { duration, runScript, type Log } from "../log.ts";
 import { packedVersion } from "../desktop/asar.ts";
 import { openChecked, openPacked, type Opened } from "../desktop/launch.ts";
-import { fanMadeCheck, listNamesPictures, plantFanMade } from "../desktop/smoke-fan-made.ts";
+import { fanMadeCheck, listNamesOfficial, listNamesPictures, OFFICIAL, plantFanMade } from "../desktop/smoke-fan-made.ts";
 import { parseSmokeArgs } from "../desktop/smoke-args.ts";
 import { bundleShell, desktopVersion, exportDesktopWeb, packAssets, ROOT, WEB_E2E_DIR } from "../desktop/shell.ts";
 
@@ -94,6 +94,13 @@ function assert(condition: boolean, message: string): asserts condition {
 }
 
 const scansPacked = () => existsSync(path.join(ROOT, "assets", "scans", ".packed.json"));
+// Whether the export this run checks downloads its official pictures: the checkout's list names some, or, on a release leg (`releaseLeg`: --require-bundle, whose checkout has the packed web export and
+// no list), the export holds no picture of the card the picture check opens.
+const downloadsPictures = (releaseLeg: boolean): boolean => {
+  if (listNamesOfficial()) return true;
+  const scans = path.join(ROOT, "desktop", "build", "web", "assets", "assets", "scans");
+  return releaseLeg && existsSync(path.join(ROOT, "desktop", "build", "web", "index.html")) && !(existsSync(scans) && readdirSync(scans).some((name) => name.startsWith("01001.")));
+};
 const bookletsPacked = () => existsSync(path.join(ROOT, "assets", "booklets", "learn-to-play.pdf"));
 
 async function isolation(session: Session): Promise<string> {
@@ -259,6 +266,7 @@ async function main(log: Log): Promise<void> {
   }
   const userData = mkdtempSync(path.join(tmpdir(), "middle-earth-player-smoke-"));
   plantFanMade(userData);
+  plantFanMade(userData, OFFICIAL);
   const results: Result[] = [];
   const started = performance.now();
   let session: Session | null = null;
@@ -291,11 +299,14 @@ async function main(log: Log): Promise<void> {
     } else {
       skip(results, log, "seed and table", "a packed app carries no seeded export");
     }
-    if (requireBundle || scansPacked()) await check(results, log, "picture from the bundle", () => picture(first));
+    // A build that downloads its official pictures bundles only the ones the site lacks, so the card's picture is not in it (docs/architecture.md, Official pictures on the phone and the desktop).
+    if (downloadsPictures(requireBundle)) skip(results, log, "picture from the bundle", "this build downloads its official pictures");
+    else if (requireBundle || scansPacked()) await check(results, log, "picture from the bundle", () => picture(first));
     else skip(results, log, "picture from the bundle", "no scans packed");
     if (requireBundle || bookletsPacked()) await check(results, log, "booklet page renders", () => booklet(first));
     else skip(results, log, "booklet page renders", "no booklets packed");
     await check(results, log, "fan-made pictures over app://", () => fanMadeCheck(first.page, userData, packed === null ? listNamesPictures() : null));
+    await check(results, log, "official pictures over app://", () => fanMadeCheck(first.page, userData, packed === null ? listNamesOfficial() : null, OFFICIAL));
     // A packed release build (a stamped version) also makes the update check's one request (docs/architecture.md, Update check); nothing else may leave.
     await check(results, log, "no request left app://", async () => {
       const left = first.requests.filter((url) => !url.startsWith(`${APP_ORIGIN}/`) && !url.startsWith("data:") && !url.startsWith("blob:") && url !== LATEST_RELEASE_URL);

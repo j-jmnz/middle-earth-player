@@ -84,27 +84,30 @@ describe("the official download list", () => {
   const run = (asked: boolean, list: () => Promise<unknown>) => {
     const { lines, log } = logOf();
     const listPath = path.join(dir, "list.ts");
+    const thinListPath = path.join(dir, "thin-list.ts");
     const thinMapPath = path.join(dir, "thin-map.ts");
-    return packOfficial({ asked, packed: PACKED, read, siteList: list, listPath, thinMapPath, writeMap: writeScanMap, log }).then((rows) => ({ rows, lines, listPath, thinMapPath }));
+    return packOfficial({ asked, packed: PACKED, read, siteList: list, listPath, thinListPath, thinMapPath, writeMap: writeScanMap, log }).then((rows) => ({ rows, lines, listPath, thinListPath, thinMapPath }));
   };
 
-  it("asked: writes the rows and a scan map of the rest only", async () => {
-    const { rows, lines, listPath, thinMapPath } = await run(true, () => Promise.resolve(siteList));
+  it("asked: writes the rows and a scan map of the rest beside the pictures, and the empty list", async () => {
+    const { rows, lines, listPath, thinListPath, thinMapPath } = await run(true, () => Promise.resolve(siteList));
     expect(rows).toHaveLength(3);
-    expect(readFileSync(listPath, "utf8")).toContain(`name: "${nameOf("01001.B.jpg")}"`);
+    expect(readFileSync(listPath, "utf8")).toBe(listSource([]));
+    expect(readFileSync(thinListPath, "utf8")).toContain(`name: "${nameOf("01001.B.jpg")}"`);
     const map = readFileSync(thinMapPath, "utf8");
     expect(map).toContain('require("../../../assets/scans/22001.png")');
     expect(map).not.toContain("01001");
     expect(lines.warn).toEqual([]);
-    expect(lines.notice[0]).toMatch(/^3 official pictures .* listed for download; 1 the site does not serve yet stay bundled$/);
+    expect(lines.notice[0]).toMatch(/^3 official pictures .* listed for download; 1 the site does not serve yet stay bundled/);
   });
 
-  it("not asked: writes the empty list, deletes an earlier second map and asks nothing", async () => {
+  it("not asked: writes the empty list, deletes earlier rows and second map and asks nothing", async () => {
     writeFileSync(path.join(dir, "thin-map.ts"), "old");
-    const { rows, listPath, thinMapPath } = await run(false, () => Promise.reject(new Error("asked")));
+    writeFileSync(path.join(dir, "thin-list.ts"), "old");
+    const { rows, listPath, thinListPath, thinMapPath } = await run(false, () => Promise.reject(new Error("asked")));
     expect(rows).toEqual([]);
     expect(readFileSync(listPath, "utf8")).toBe(listSource([]));
-    expect(existsSync(thinMapPath)).toBe(false);
+    expect([existsSync(thinListPath), existsSync(thinMapPath)]).toEqual([false, false]);
   });
 
   it("a site that does not answer leaves every picture bundled, with one warning", async () => {

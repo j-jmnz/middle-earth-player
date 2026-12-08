@@ -2,8 +2,9 @@
 // static file, `assets/assets/scans/<key>.<md5>.<ext>`, and lists them in `offline-files.json` (scripts/webapp/offline-list.ts). A release's pack asks the site for that list (`PACK_DOWNLOADS=1`,
 // docs/development.md, Official pictures in a build) and splits its packed pictures in two: one the site serves under the same name and size becomes a row of src/screens/images/official/list.ts (key, site
 // name, SHA-256, size, pixels), which the app downloads once and keeps through every update; one the site does not serve yet (a new card, a changed scan) stays bundled, so a release never offers a
-// download that fails. The bundled rest is written as a second scan map beside the packed pictures (`THIN_MAP`), which `pnpm assets thin` puts in the scan map's place in the builds that download
-// (scripts/build/thin-map.ts); the web app's build keeps the whole map. A plain pack asks nothing, writes the empty list and no second map. Pure over its inputs, so pack-official.test.ts runs it.
+// download that fails. The rows and a second scan map of the bundled rest are written beside the packed pictures (`THIN_LIST`, `THIN_MAP`), and `pnpm assets thin` puts them in the list's and the scan
+// map's place in the builds that download (scripts/build/thin-map.ts); the web app's build keeps the whole map and the empty list. A plain pack asks nothing and writes neither file. Every pack writes the
+// empty list, as it writes the whole scan map. Pure over its inputs, so pack-official.test.ts runs it.
 import { createHash } from "node:crypto";
 import { rmSync, writeFileSync } from "node:fs";
 
@@ -18,7 +19,8 @@ export const SITE = "https://ringsplayer.app";
 export const SCANS_FOLDER = "assets/assets/scans/";
 export const LIST_URL = `${SITE}/offline-files.json`;
 
-/** The second scan map's file name, in the folder of the packed pictures (assets/scans), so the release's artifact carries it. */
+/** The file names of the rows and of the second scan map, in the folder of the packed pictures (assets/scans), so the release's artifact carries them. */
+export const THIN_LIST = "thin-list.ts";
 export const THIN_MAP = "thin-map.ts";
 
 /** A packed picture, as pack-scans.ts writes it: the scan map's key, its file in assets/scans and its pixels. */
@@ -76,7 +78,9 @@ export type OfficialPackOptions = {
   read: (filename: string) => Uint8Array;
   /** The site's list of files, parsed; throws when the site does not answer. */
   siteList: () => Promise<unknown>;
+  /** src/screens/images/official/list.ts: every pack writes it empty, beside the whole scan map. */
   listPath: string;
+  thinListPath: string;
   thinMapPath: string;
   /** Writes a scan map of these pictures to a path (pack-scans.ts, `writeScanMap`). */
   writeMap: (mapPath: string, packed: readonly Packed[]) => void;
@@ -84,12 +88,13 @@ export type OfficialPackOptions = {
 };
 
 /**
- * Writes the download list and the second scan map. Not asked: the empty list, no second map (an earlier one is deleted) and no request. Asked: the rows of the pictures the site serves and a map of the
- * rest. A site that does not answer, or that serves none of the pictures, leaves every picture bundled with one warning: the installers are then as large as before, and nothing a player needs is missing.
+ * Writes the empty list, and when asked the rows and the second scan map beside the packed pictures. Not asked: neither file (earlier ones are deleted) and no request. Asked: the rows of the pictures the
+ * site serves and a map of the rest. A site that does not answer, or that serves none of the pictures, leaves every picture bundled with one warning: the installers are then as large as before, and nothing a player needs is missing.
  */
 export async function packOfficial(options: OfficialPackOptions): Promise<OfficialRow[]> {
+  writeFileSync(options.listPath, listSource([]));
   if (!options.asked) {
-    writeFileSync(options.listPath, listSource([]));
+    rmSync(options.thinListPath, { force: true });
     rmSync(options.thinMapPath, { force: true });
     return [];
   }
@@ -101,9 +106,9 @@ export async function packOfficial(options: OfficialPackOptions): Promise<Offici
   }
   const { rows, bundled } = splitPacked(options.packed, options.read, served);
   if (rows.length === 0) options.log.warn(`${SITE} serves none of the ${options.packed.length} packed pictures, so every picture stays bundled and the installers keep their full size`);
-  writeFileSync(options.listPath, listSource(rows));
+  writeFileSync(options.thinListPath, listSource(rows));
   options.writeMap(options.thinMapPath, bundled);
   const bytes = rows.reduce((total, row) => total + row.size, 0);
-  options.log.notice(`${rows.length} official picture${rows.length === 1 ? "" : "s"} (${Math.round(bytes / 1048576)} MB) listed for download; ${bundled.length} the site does not serve yet stay bundled`);
+  options.log.notice(`${rows.length} official picture${rows.length === 1 ? "" : "s"} (${Math.round(bytes / 1048576)} MB) listed for download; ${bundled.length} the site does not serve yet stay bundled (pnpm assets thin applies it to a build)`);
   return rows;
 }
