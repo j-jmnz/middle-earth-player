@@ -104,7 +104,7 @@ const COSTS: Readonly<Record<string, (c: Obj) => string | null>> = {
   returnSelfToHand: () => "return this card to hand",
   resources: (c) => `pay ${str(c.amount)} ${typeof c.sphere === "string" ? `${c.sphere} ` : ""}resource(s)${c.from === "self" ? " from this card's pool" : c.from === "host" ? " from the host's pool" : ""}`,
   playEvent: () => "pay the event's printed cost",
-  addSelfToVictory: () => "add this card to the victory display (payable too from its owner's discard pile, when its host just left play)",
+  addSelfToVictory: (c) => (c.fromHand === true ? "add this card, played from the hand, to the victory display (the cost cannot be paid when the display already holds as many copies as its limit allows, so the card is not offered)" : "add this card to the victory display (payable too from its owner's discard pile, when its host just left play)"),
   exhaustCode: (c) => `exhaust the card in play with code ${str(c.code)} that the acting player controls`,
   exhaustNamed: (c) => `exhaust the card titled ${str(c.name)} in play that the acting player controls`,
   discardDeckTop: (c) => `discard the top ${str(c.amount)} card(s) of your deck`,
@@ -114,7 +114,7 @@ export function renderCost(value: unknown, ctx: Ctx): string {
   if (Array.isArray(value)) return value.map((one) => renderCost(one, ctx)).join(" and ");
   if (!isObj(value) || typeof value.kind !== "string") return jsonOf(ctx, "cost", value);
   const said = COSTS[value.kind]?.(value);
-  return said ? done(ctx, said, value, ["kind", "amount", "sphere", "from", "code", "name", "each"]) : jsonOf(ctx, "cost", value);
+  return said ? done(ctx, said, value, ["kind", "amount", "sphere", "from", "code", "name", "each", "fromHand"]) : jsonOf(ctx, "cost", value);
 }
 
 function renderSubject(value: unknown, ctx: Ctx, trigger?: unknown): string {
@@ -154,6 +154,7 @@ export function renderRecord(effect: Obj, ctx: Ctx): string[] {
   if (effect.fromVictory === true) notes.push("used from the victory display");
   if (effect.byEncounterDeck === true) notes.push("only when the encounter deck revealed it");
   if (effect.notFromDiscard === true) notes.push("not for a card found in the encounter discard pile");
+  if (effect.notCanceled === true) notes.push("not heard when a Response canceled the When Revealed effects of the card revealed");
   if (effect.byPlay === true) notes.push("only when a player played the attachment");
   if (effect.afterForcedOn !== undefined) {
     const named = [effect.afterForcedOn].flat().map((code) => (typeof code === "string" ? (ctx.nameOf?.(code) ?? code) : str(code)));
@@ -162,7 +163,7 @@ export function renderRecord(effect: Obj, ctx: Ctx): string[] {
   if (effect.holdsEvents === true) notes.push("the Forced effects that hear what it does (a draw, the last time counter taken off the stage) resolve after the whole effect has finished, not between its steps or between two players' turns in it");
   if (isObj(effect.cancel)) notes.push(`may be canceled by paying ${str(effect.cancel.cost)}`);
   if (isObj(effect.uncancelable)) notes.push(`cannot be canceled while ${renderCondition(effect.uncancelable, ctx)}`);
-  const head = done(ctx, `${timing}${trigger}${notes.length > 0 ? ` (${notes.join("; ")})` : ""}`, effect, ["id", "cardCode", "lines", "timing", "trigger", "subject", "eventSeat", "limit", "cost", "anyPlayer", "answeredBy", "whenFirst", "holdsEvents", "fromHand", "fromVictory", "byEncounterDeck", "notFromDiscard", "byPlay", "afterForcedOn", "cancel", "uncancelable", "condition", "instructions"]);
+  const head = done(ctx, `${timing}${trigger}${notes.length > 0 ? ` (${notes.join("; ")})` : ""}`, effect, ["id", "cardCode", "lines", "timing", "trigger", "subject", "eventSeat", "limit", "cost", "anyPlayer", "answeredBy", "whenFirst", "holdsEvents", "fromHand", "fromVictory", "byEncounterDeck", "notFromDiscard", "notCanceled", "byPlay", "afterForcedOn", "cancel", "uncancelable", "condition", "instructions"]);
   const lines = [`${str(effect.id)}: ${head}`];
   if (effect.condition !== undefined) lines.push(`  only if ${renderCondition(effect.condition, ctx)}`);
   const instructions = Array.isArray(effect.instructions) ? effect.instructions : [];
