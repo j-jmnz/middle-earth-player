@@ -18,9 +18,11 @@ const STORE = QUEUE ? QUEUE.store : INERT;
 const HAS_QUEUE = QUEUE !== null;
 const FILES = officialQueue ? OFFICIAL_QUEUE_FILES : FAN_MADE_FILES;
 const TITLE = officialQueue ? OFFICIAL_TITLE : undefined;
+// The first-launch sheet's Later points here, so the row says the official pictures are not on the device.
+const EMPTY = officialQueue ? "Not downloaded" : "";
 
 export function useFanMadeSummary(): string | null {
-  const line = useStore(STORE, (state) => storageSummary(FILES, state, TITLE));
+  const line = useStore(STORE, (state) => storageSummary(FILES, state, TITLE, EMPTY));
   return HAS_QUEUE ? line : null;
 }
 

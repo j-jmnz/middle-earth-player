@@ -12,7 +12,7 @@ export const DOWNLOADS_NOTE = "Card pictures download from ringsplayer.app and s
 export const ASK_TITLE = "Card pictures";
 /** The sheet's one paragraph; `bytes` is what the device still lacks. */
 export const askSentence = (bytes: number): string =>
-  `The card pictures are not in the app, so an update stays small. They download one time from ringsplayer.app (${sizeWords(bytes)}) and stay on this device through every update. Until a picture is here, its card shows as text.`;
+  `The card pictures are not in the app, so an update stays small. They download from ringsplayer.app (${sizeWords(bytes)}, so Wi-Fi is best) and stay on this device. After an update, only new or changed pictures download. Until a picture is here, its card shows as text.`;
 export const ASK_DOWNLOAD = "Download now";
 export const ASK_LATER = "Later";
 export const ASK_LATER_NOTE = "You can start it in Settings, Storage.";
