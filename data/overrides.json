@@ -5900,7 +5900,7 @@
       "code": "300040",
       "pile": "encounter",
       "easy": 0,
-      "reason": "Hall of Beorn and DragnCards (EA1.4) disagree on the Easy count of Deadly Defector; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The Setup stages 1 (the load list's staged copy stays in the staging pile), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
+      "reason": "Hall of Beorn and DragnCards (EA1.4) disagree on the Easy count of Deadly Defector; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
@@ -5908,7 +5908,7 @@
       "code": "300039",
       "pile": "encounter",
       "easy": 1,
-      "reason": "Hall of Beorn and DragnCards (EA1.4) disagree on the Easy count of Recreant Rider; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The Setup stages 1 (the load list's staged copy stays in the staging pile), so the encounter pile holds 1 of Hall of Beorn's total of 2. Normal mode is unaffected.",
+      "reason": "Hall of Beorn and DragnCards (EA1.4) disagree on the Easy count of Recreant Rider; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 1 of Hall of Beorn's total of 2. Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
@@ -5948,6 +5948,7 @@
       "code": "303088",
       "pile": "encounter",
       "easy": 1,
+      "easyNotTotal": true,
       "reason": "Hall of Beorn lists 1 Snowbank at Easy and 6 at Normal, but the Setup stages 1 Per Player (4 in the load list) at either difficulty, so a total of 1 cannot be dealt. Hall of Beorn's 1 is read as the copies that stay in the encounter deck, which is what DragnCards' EA1.6 holds (1 in the encounter deck and 4 staged). The staged copies are kept (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
@@ -5964,7 +5965,7 @@
       "code": "305170",
       "pile": "encounter",
       "easy": 0,
-      "reason": "Hall of Beorn and DragnCards (EA1.8) disagree on the Easy count of Aldburg Provocateur; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The Setup stages 1 (the load list's staged copy stays in the staging pile), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
+      "reason": "Hall of Beorn and DragnCards (EA1.8) disagree on the Easy count of Aldburg Provocateur; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
@@ -5972,7 +5973,7 @@
       "code": "305171",
       "pile": "encounter",
       "easy": 0,
-      "reason": "Hall of Beorn and DragnCards (EA1.8) disagree on the Easy count of Pernicious Plotter; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The Setup stages 1 (the load list's staged copy stays in the staging pile), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
+      "reason": "Hall of Beorn and DragnCards (EA1.8) disagree on the Easy count of Pernicious Plotter; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
@@ -6004,7 +6005,7 @@
       "code": "306197",
       "pile": "encounter",
       "easy": 1,
-      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Dunland Axe-hand; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The Setup stages 1 (the load list's staged copy stays in the staging pile), so the encounter pile holds 1 of Hall of Beorn's total of 2. Normal mode is unaffected.",
+      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Dunland Axe-hand; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 1 of Hall of Beorn's total of 2. Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
@@ -6028,7 +6029,7 @@
       "code": "306199",
       "pile": "encounter",
       "easy": 0,
-      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Spurned Hillman; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The Setup stages 1 (the load list's staged copy stays in the staging pile), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
+      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Spurned Hillman; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     },
     {
@@ -6036,7 +6037,7 @@
       "code": "300034",
       "pile": "encounter",
       "easy": 0,
-      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Wild Ravager; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The Setup stages 1 (the load list's staged copy stays in the staging pile), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
+      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Wild Ravager; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     }
   ],

@@ -1,6 +1,6 @@
 // Rules: alep.steeds, alep.frostbite, alep.setup-the-aldburg-plot, alep.setup-fire-on-the-eastemnet, alep.setup-the-gap-of-rohan, alep.setup-the-glittering-caves, alep.setup-mustering-of-the-rohirrim, alep.setup-blood-in-the-isen (data/rules/entries.json).
 // The six Adventure Packs of A Long-extended Party as data (docs/scenarios/oaths-of-the-rohirrim.md): their cards carry the publisher, the Steeds and Frostbite tokens
-// and the Cave type are read, and each scenario builds with Hall of Beorn's Normal and Easy counts. None is playable yet: the ledger and the engine half come later.
+// and the Cave type are read, and each scenario builds with Hall of Beorn's Normal and Easy counts. The ledger holds their printed lines; a scenario is playable once its engine half is done (src/campaign/playable.ts), which this test does not read.
 import { describe, expect, it } from "vitest";
 
 import { PLAYABLE_SCENARIOS } from "../../src/campaign/playable.ts";
@@ -74,6 +74,15 @@ describe("the Adventure Pack scenarios", () => {
     expect(dealt.reduce((sum, card) => sum + card.normal, 0)).toBe(want.normal);
     expect(dealt.reduce((sum, card) => sum + card.easy, 0)).toBe(want.easy);
     expect(scenario.cards.filter((card) => card.pile === "quest")).toHaveLength(want.stages);
+  });
+
+  it("marks the enemies a Setup searches for as searched, so they leave the encounter deck's own total", () => {
+    // Blood in the Isen and Mustering of the Rohirrim stage enemies by the Setup's search steps (alep.setup-blood-in-the-isen, alep.setup-mustering-of-the-rohirrim).
+    for (const id of ["blood-in-the-isen", "mustering-of-the-rohirrim"]) {
+      const staged = loadAnyScenario(id).cards.filter((card) => card.pile === "staging");
+      expect(staged.length, id).toBeGreaterThan(0);
+      expect(staged.some((card) => card.searched === true), id).toBe(true);
+    }
   });
 
   it("are not playable: their ledger and engine half are not built (The Aldburg Plot, built, is)", () => {

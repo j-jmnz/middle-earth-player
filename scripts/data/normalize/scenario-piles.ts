@@ -40,6 +40,16 @@ export function loggedHarad(setup: ParsedSetup, printed: Card | undefined): bool
   return clausesOf(setup, "step").some((clause) => clause.step === "asideLogged") && printed?.traits.includes("Harad") === true;
 }
 
+// The Setup steps that find an enemy in the encounter deck and add it to the staging area: each player (or each other player) searches for a different enemy, one of a Trait, or the Setup searches for one. The enemy is dealt in the encounter deck at the printed totals and found by the step,
+// so a load list that stages it (DragnCards deals the finished table) is read as the search's result, not as a staged card (`pileAccepts`, the `searched` mark of normalize/scenarios.ts).
+const ENEMY_SEARCH_STEPS = ["eachPlayerAddsEnemy", "searchEnemyToStaging", "eachOtherPlayerAddsEnemy"] as const;
+
+/** Whether the quest's Setup finds this enemy by a search: one of the enemy-search steps, or the search for an enemy with the Trait the step `eachPlayerAddsTraitEnemy` names. */
+export function searchesEnemy(quest: ParsedSetup, facts: QuestFacts, printed: Card | undefined): boolean {
+  if (printed?.type !== "enemy") return false;
+  return facts.stepExists(...ENEMY_SEARCH_STEPS) || clausesOf(quest, "step").some((clause) => clause.step === "eachPlayerAddsTraitEnemy" && printed.traits.includes(clause.trait ?? "\u0000"));
+}
+
 // A pile a card sits in must be one a Setup line of the quest card puts it in (the campaign card's lines are checked by the caller). The
 // Dream-chaser decks are dealt by their "Prepare the ... deck" step, the fleet by "Players prepare their fleet", the second encounter deck
 // by the encounter set the Setup sets aside.
@@ -63,9 +73,7 @@ export function pileAccepts(args: { code: string; pile: string; printed: Card | 
       const eachPlayer = clausesOf(quest, "stage").some((clause) => clause.perPlayer != null && clause.codes.includes(code));
       const explorers = clausesOf(quest, "eachPlayerAddsLocation").length > 0 && printed?.type === "location";
       const searched = clausesOf(quest, "searchObjectives").length > 0 && printed?.type === "objective";
-      const enemies = stepExists("eachPlayerAddsEnemy", "searchEnemyToStaging", "eachOtherPlayerAddsEnemy") && printed?.type === "enemy";
-      const traitEnemies = clausesOf(quest, "step").some((clause) => clause.step === "eachPlayerAddsTraitEnemy" && printed?.type === "enemy" && printed.traits.includes(clause.trait ?? "\u0000"));
-      return said(["stage"]) || eachPlayer || explorers || searched || enemies || traitEnemies || fleet || /Setup: Add .* to the staging area/.test(own);
+      return said(["stage"]) || eachPlayer || explorers || searched || searchesEnemy(quest, facts, printed) || fleet || /Setup: Add .* to the staging area/.test(own);
     }
     case "burden":
       return true;

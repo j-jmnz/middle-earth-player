@@ -14,7 +14,7 @@ import { CAMPAIGNS, CAMPAIGN_SUFFIX, scenarioDefs, scenarioSlug, type CampaignDe
 import { productOf } from "../product-defs.ts";
 import { PLAYER_TYPES, type Overrides } from "./cards.ts";
 import { clausesOf, codesOf, nameIndex, parseSetup, type ParsedSetup } from "./setup-text.ts";
-import { dealtSide, loggedHarad, pileAccepts, questFacts, stagedPerPlayer } from "./scenario-piles.ts";
+import { dealtSide, loggedHarad, pileAccepts, questFacts, searchesEnemy, stagedPerPlayer } from "./scenario-piles.ts";
 import { bookletSetsOf, setupOf } from "./scenario-text.ts";
 import { burdenSetProblems, crossCheckProblems, easyRemovals, easySheetProblem, plain, PLAYER_GROUP, type Deck } from "./scenario-checks.ts";
 import { pilesFromSetup, type Loaded } from "./setup-piles.ts";
@@ -307,7 +307,7 @@ export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: 
       // "Each player sets 1 copy of X aside" (143072:A:1, an `aside` clause with `eachPlayer`) places one copy for each player, as the `stage` clauses of a per-player Setup do.
       const perPlayer = clausesOf(quest, "stage").find((clause) => clause.perPlayer != null && clause.codes.includes(code))?.perPlayer ?? clausesOf(quest, "aside").find((clause) => clause.eachPlayer != null && clause.codes.includes(code))?.eachPlayer;
       // A location the quest's Setup has each player add (found in the encounter deck): dealt with the deck, found by the Setup record (so is an enemy the Setup searches for, searchEnemyToStaging). A location the Setup stages (Mount Doom) is staged as it says; one it makes the active location (Brake of Thorns, of which the set holds more copies) is made active by one copy, and its other copies are found like any location.
-      const searched = pile === "staging" && !facts.said(["stage"]) && ((printed?.type === "location" && clausesOf(quest, "eachPlayerAddsLocation").length > 0) || (printed?.type === "enemy" && facts.stepExists("searchEnemyToStaging")));
+      const searched = pile === "staging" && !facts.said(["stage"]) && ((printed?.type === "location" && clausesOf(quest, "eachPlayerAddsLocation").length > 0) || searchesEnemy(quest, facts, printed));
       // "(2 copies instead if there are 3 or more players in the game)": the copies of this card the Setup stages.
       const staged = pile === "staging" ? clausesOf(quest, "stage").find((clause) => clause.many != null && clause.codes.includes(code)) : undefined;
       const byPlayers = staged?.many ? { few: staged.count, many: staged.many.count, from: staged.many.from } : undefined;
@@ -434,8 +434,8 @@ export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: 
       // Hall of Beorn's count against the load list's: a difference is a problem; an override settles it (overrides.scenarioCounts, scenarioEasy).
       if (normalCount !== item.NormalQuantity) local.push(`${id}: ${item.Title} Normal ${normalCount}, Hall of Beorn ${item.NormalQuantity}`);
       // An override is the recorded decision, so its count is not compared with Hall of Beorn's again (The Two Towers keeps DragnCards' E0C counts where the two differ).
-      // A card the Setup stages per player sits in two piles, so Hall of Beorn's Easy count cannot hold its staged copies (The Gap of Rohan's Snowbank): a count rule for its encounter pile is the recorded decision.
-      const countRule = mine.length > 1 && overrides.scenarioCounts.some((rule) => rule.scenario === id && rule.code === card.code && rule.easy != null);
+      // A card the Setup stages per player sits in two piles, so Hall of Beorn's Easy count cannot hold its staged copies (The Gap of Rohan's Snowbank): the count rule for its encounter pile that says `easyNotTotal` is the recorded decision.
+      const countRule = mine.length > 1 && overrides.scenarioCounts.some((rule) => rule.scenario === id && rule.code === card.code && rule.easy != null && rule.easyNotTotal === true);
       if (fixed == null && !countRule && easyCount !== item.EasyQuantity) local.push(`${id}: ${item.Title} Easy ${easyCount}, Hall of Beorn ${item.EasyQuantity}`);
       if (fixed != null) for (const p of mine) p.easy = Math.min(fixed, p.normal);
     }

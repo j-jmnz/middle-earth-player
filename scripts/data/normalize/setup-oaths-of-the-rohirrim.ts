@@ -41,7 +41,7 @@ export function readOathsOfTheRohirrim(sentence: string, names: NameIndex, after
   if (/^(?:Then, )?each other player discards cards from the encounter deck until a location or enemy is discarded and adds it to the staging area$/i.test(sentence)) {
     return [{ kind: "discardToStaging", types: ["enemy", "location"], amount: "playersLessOne", eachPlayer: true, shuffleFirst: false }];
   }
-  // The Adventure Packs' stage 1A cards (the sentences are the source's text until the ledger prints them; each pattern also reads the printed form).
+  // The Adventure Packs' stage 1A cards (the sentences are the ledger's printed lines, data/printed/oaths-of-the-rohirrim.json).
   // The Aldburg Plot: "Set each encounter side quest, each copy of Town Guard, and each copy of Dunlending Agents aside, out of play."
   if ((match = /^Set each encounter side quest, (.+?) aside,? out of play$/i.exec(sentence))) {
     const codes = [...names.cards.filter((card) => card.type === "encounter-side-quest").map((card) => card.code), ...names.allCodesOf(match[1] ?? "")];

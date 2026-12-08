@@ -167,25 +167,29 @@
       "code": "305170",
       "normal": 1,
       "easy": 1,
-      "pile": "staging"
+      "pile": "staging",
+      "searched": true
     },
     {
       "code": "305171",
       "normal": 1,
       "easy": 1,
-      "pile": "staging"
+      "pile": "staging",
+      "searched": true
     },
     {
       "code": "305172",
       "normal": 1,
       "easy": 1,
-      "pile": "staging"
+      "pile": "staging",
+      "searched": true
     },
     {
       "code": "305173",
       "normal": 1,
       "easy": 1,
-      "pile": "staging"
+      "pile": "staging",
+      "searched": true
     },
     {
       "code": "305169",

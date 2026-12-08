@@ -52,6 +52,8 @@ const overridesSchema = z.object({
         easy: z.number().int().nonnegative().optional(),
         // The load list has no line for the card, though the printed encounter set holds it (Wrath and Ruin's Warriors of the East): the rule adds the placement.
         add: z.boolean().optional(),
+        // Hall of Beorn's Easy count is not a total of the card's piles: the build does not compare the dealt Easy count with it (The Gap of Rohan's Snowbank, whose staged copies the Setup fixes at either difficulty).
+        easyNotTotal: z.boolean().optional(),
         reason: z.string().min(1),
         source: z.string().min(1),
       }),
