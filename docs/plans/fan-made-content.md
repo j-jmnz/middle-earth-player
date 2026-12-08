@@ -122,7 +122,7 @@ Built (`docs/architecture.md`, Fan-made pictures on the phone and the desktop; `
 
 Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario through `docs/agents/agent-brief.md` (Scenario procedure), in the roadmap's order: Oaths of the Rohirrim (Children of Eorl, then its six Adventure Packs), the standalone scenarios, then Fell Summer as ALeP releases it. A set's player cards are automated with the set, since every deck-legal card has effect records.
 
-Built: the three scenarios of Children of Eorl (`src/campaign/playable.ts`; their readings are in `docs/scenarios/oaths-of-the-rohirrim/`), with the cycle's close (soak, coverage checks, audit sample). Built as data only: the six Adventure Packs. Not built: their engine half, the standalone scenarios and Fell Summer.
+Built: the three scenarios of Children of Eorl (`src/campaign/playable.ts`; their readings are in `docs/scenarios/oaths-of-the-rohirrim/`), with the cycle's close (soak, coverage checks, audit sample). Built: The Aldburg Plot, with its eleven player cards (`TAP`, codes 301001 to 301011; readings in `docs/scenarios/oaths-of-the-rohirrim/the-aldburg-plot.md`). Built as data only: the other five Adventure Packs. Not built: their engine half, the standalone scenarios and Fell Summer.
 
 ## Open for the user
 
