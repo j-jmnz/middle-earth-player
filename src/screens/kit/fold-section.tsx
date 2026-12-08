@@ -84,27 +84,29 @@ export type FoldHeaderProps = {
   summary?: string;
   lead?: string;
   attention?: boolean;
-  // A fold that holds other folds (a fan-made source on the Scenarios tab): its title in the heading size and the text colour, over the section titles inside it.
+  // A fold that holds other folds (a fan-made source on the Scenarios tab): its title in the title size and the text colour, over the section titles inside it.
   major?: boolean;
+  // What a screen reader hears in place of a title that is an abbreviation ("A Long-extended Party" for "ALeP").
+  spokenTitle?: string;
   testID?: string;
 };
 
 /** The header alone: a FlashList row (History) folds a group without mounting its rows, so the header cannot own the body. */
-export function FoldHeader({ id, title, folded, onFold, count, unit, summary, lead, attention, major, testID }: FoldHeaderProps) {
+export function FoldHeader({ id, title, folded, onFold, count, unit, summary, lead, attention, major, spokenTitle, testID }: FoldHeaderProps) {
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
   const plain = usePlainTitles();
   const counted = summary != null ? (lead ? `${lead}, ${summary}` : summary) : count == null ? null : unit ? plural(count, unit) : String(count);
   const summaryTone = attention ? "text-danger" : "text-muted";
-  const titleTone = major ? "text-heading text-bone" : "text-moon";
-  // Under the Plain title face a section title is already 17 pt, so the major title goes to 20 to stay over it.
-  const majorStyle = plain ? { fontSize: 20 * s, lineHeight: 26 * s } : undefined;
-  const titleStyle = major ? majorStyle : sectionTitleStyle(s, plain);
+  // The title size (19) is a step over a section title in both title faces (15 and 17).
+  const titleTone = major ? "text-title text-bone" : "text-moon";
+  const titleStyle = major ? undefined : sectionTitleStyle(s, plain);
+  const said = spokenTitle ?? title;
   if (!onFold) {
     const shown = count == null ? null : counted;
     return (
-      <View testID={testID ?? `section-${id}`} accessible accessibilityRole="header" accessibilityLabel={foldWords(title, false, shown)} className="min-h-touch flex-row items-center gap-3">
+      <View testID={testID ?? `section-${id}`} accessible accessibilityRole="header" accessibilityLabel={foldWords(said, false, shown)} className="min-h-touch flex-row items-center gap-3">
         <View className="w-3" />
         <Text className={`shrink font-display ${titleTone}`} style={titleStyle}>
           {title}
@@ -122,11 +124,11 @@ export function FoldHeader({ id, title, folded, onFold, count, unit, summary, le
         collapsable={false}
         accessibilityRole="button"
         accessibilityState={{ expanded: !folded }}
-        accessibilityLabel={foldWords(title, folded, counted)}
+        accessibilityLabel={foldWords(said, folded, counted)}
         onPress={() => {
           playSound(folded ? "ui.unfold" : "ui.fold");
           onFold(!folded);
-          announce(`${title} ${folded ? "unfolded" : "folded"}`);
+          announce(`${said} ${folded ? "unfolded" : "folded"}`);
         }}
         className="flex-1"
       >

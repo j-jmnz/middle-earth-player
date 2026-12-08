@@ -192,14 +192,15 @@ export default function Scenarios() {
         );
       case "publisher":
         return (
-          // A source's fold, in the heading size over the box titles inside it.
+          // A source's fold, in the title size over the box titles inside it.
           <View testID={item.id} style={section}>
-            <FoldHeader id={item.id} title={publisherShortName(item.publisher)} count={item.count} unit="scenario" major {...listFold(item.id, item.defaultFolded)} />
+            <FoldHeader id={item.id} title={publisherShortName(item.publisher)} count={item.count} unit="scenario" major spokenTitle={publisherName(item.publisher)} {...listFold(item.id, item.defaultFolded)} />
           </View>
         );
       case "notice":
         return (
-          <BodyText testID={item.id} tone="muted">
+          // Indented to the title's edge, past the header's chevron.
+          <BodyText testID={item.id} tone="muted" className="pl-6">
             {sourceLine(item.publisher)}
           </BodyText>
         );
