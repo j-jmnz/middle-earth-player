@@ -13,20 +13,32 @@ import { isScenarioRow } from "./scenario-tree.ts";
 describe("the group cache", () => {
   const database = new Database(temporaryCatalog(), { readonly: true });
   const catalog = drizzle(database);
-  // The Encounter cards view is official only: the rows hold no card with an origin.
+  // A build that shows no fan-made content lists no card with an origin; one that shows it lists them under their own product.
   const fanMadeCodes = new Set((database.prepare("select code from cards where origin is not null").all() as { code: string }[]).map((row) => row.code));
-  const data = groupDataOf(catalog);
+  const data = groupDataOf(catalog, false);
+  const withFanMade = groupDataOf(catalog, true);
 
   it("reads once per catalog handle and holds no deck-legal card", () => {
-    expect(groupDataOf(catalog)).toBe(data);
+    expect(groupDataOf(catalog, false)).toBe(data);
     expect(data.scenario()).toBe(data.scenario());
     expect(data.rows.length).toBeGreaterThan(1500);
     expect(data.rows.some((row) => row.typeCode === "hero" && row.packCode !== "MotKA")).toBe(false);
   });
 
-  it("holds no fan-made card", () => {
+  it("holds no fan-made card where the screens show no fan-made content", () => {
     expect(fanMadeCodes.size).toBeGreaterThan(0);
     expect(data.rows.filter((row) => fanMadeCodes.has(row.code))).toEqual([]);
+  });
+
+  it("lists the fan-made encounter cards under a product of their own where the screens show fan-made content", () => {
+    const listed = new Set(withFanMade.scenario().products.flatMap((product) => product.packs.flatMap((pack) => pack.sets.flatMap((set) => set.groups.flatMap((group) => group.cards.map((card) => card.code))))));
+    const encounter = withFanMade.rows.filter((row) => fanMadeCodes.has(row.code));
+    expect(encounter.length).toBeGreaterThan(0);
+    expect(encounter.filter((row) => isScenarioRow(row) && !listed.has(row.code)).map((row) => row.code)).toEqual([]);
+    const product = withFanMade.scenario().products.find((each) => each.id === "fan-made-coe");
+    expect(product?.title).toBe("Children of Eorl · Fan-made");
+    // The official products are the same with or without the fan-made ones.
+    expect(withFanMade.scenario().products.filter((each) => !each.id.startsWith("fan-made-")).map((each) => each.id)).toEqual(data.scenario().products.map((each) => each.id));
   });
 
   it("lists every card in exactly one place", () => {

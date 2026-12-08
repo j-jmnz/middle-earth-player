@@ -32,15 +32,14 @@ describe("setKeyFor", () => {
 });
 
 describe("every scenario's Encounter sets", () => {
-  const data = groupDataOf(drizzle(new Database(temporaryCatalog(), { readonly: true })));
+  const data = groupDataOf(drizzle(new Database(temporaryCatalog(), { readonly: true })), true);
   it("resolve to a set that holds at least one card the scenario deals", () => {
     const scenarioTree = data.scenario();
     const missing: string[] = [];
     for (const id of campaignIds()) {
       for (const scenarioId of campaignOf(id)?.scenarios ?? []) {
         const scenario = scenarioOf(scenarioId);
-        // The Encounter cards view is official only: the group rows hold none of a fan-made scenario's cards.
-        if (!scenario || scenario.origin !== undefined) continue;
+        if (!scenario) continue;
         const codes = dealtCodes(scenario);
         // The briefing names a numbered packet by its printed set (printedSetName).
         const listed = new Set(scenario.encounterSets.map((set) => set.name));
