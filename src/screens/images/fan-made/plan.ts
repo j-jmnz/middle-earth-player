@@ -60,7 +60,7 @@ export function offerBytes(files: readonly FanMadeFile[], on: ReadonlySet<string
 /** The part of the queue's state the Settings summary reads. */
 export type SummaryInput = { scanned: boolean; held: Held; runs: Readonly<Record<string, { running: boolean; paused: boolean; failure: Failure | null }>> };
 
-/** The Storage row's line on the Settings first page: the title (the fan-made pictures' unless another is given), then the state of the downloads (stopped, downloading, paused, ready offline, or the size on the device; with nothing on the device, `empty` where one is given). */
+/** The Storage row's line on the Settings first page: the title (the fan-made pictures' unless another is given), then the state of the downloads (stopped, but not by a picture the site lacks, which leaves every other picture here; downloading, paused, ready offline, or the size on the device; with nothing on the device, `empty` where one is given). */
 export function storageSummary(files: readonly FanMadeFile[], state: SummaryInput, title: string = FAN_MADE_TITLE, empty = ""): string {
   if (!state.scanned) return title;
   const runs = Object.values(state.runs);
@@ -68,7 +68,7 @@ export function storageSummary(files: readonly FanMadeFile[], state: SummaryInpu
   const on = [...named].filter((sha256) => state.held.has(sha256));
   const bytes = heldBytesOf(new Map(on.map((sha256) => [sha256, state.held.get(sha256) ?? 0])));
   let line = empty;
-  if (runs.some((run) => run.failure !== null)) line = "Download stopped";
+  if (runs.some((run) => run.failure !== null && run.failure !== "missing")) line = "Download stopped";
   else if (runs.some((run) => run.running && !run.paused)) line = "Downloading";
   else if (runs.some((run) => run.paused)) line = "Paused";
   else if (named.size > 0 && on.length === named.size) line = "Ready offline";

@@ -6,6 +6,7 @@ import { officialAskShows } from "./ask";
 import { OFFICIAL, isPictureName, namesOf, officialUrl, queueFiles, type OfficialFile } from "./files";
 import { OFFICIAL_FILES } from "./list";
 import { parseAnswer } from "./prefs";
+import { askSentence, runLine } from "./words";
 
 const MD5 = "0123456789abcdef0123456789abcdef";
 const file = (key: string, letter: string): OfficialFile => ({ key, name: `${key}.${MD5}.jpg`, sha256: letter.repeat(64), size: 1000, width: 800, height: 1200 });
@@ -37,6 +38,16 @@ describe("the first-launch question", () => {
   it("shows once the answer and the folder are read, with no answer and a picture to fetch, and never on the table", () => {
     expect(officialAskShows(ready)).toBe(true);
     for (const change of [{ loaded: false }, { answered: true }, { scanned: false }, { wanted: 0 }, { onTable: true }]) expect(officialAskShows({ ...ready, ...change }), JSON.stringify(change)).toBe(false);
+  });
+
+  it("gives the size, advises Wi-Fi only for a large download, and says the run's share", () => {
+    expect(askSentence(1100 * 1024 * 1024)).toContain("(1.1 GB, so Wi-Fi is best)");
+    expect(askSentence(12 * 1024 * 1024)).toContain("(12 MB)");
+    expect(askSentence(1000)).toContain("(under 1 MB)");
+    expect(runLine(0, 0, false)).toBe("Downloading 0%");
+    expect(runLine(999, 1000, false)).toBe("Downloading 99%");
+    expect(runLine(400, 1000, false, true)).toBe("Download stopped at 40%");
+    expect(runLine(1000, 1000, true)).toBe("Card pictures downloaded.");
   });
 
   it("reads a stored answer, and anything else as none", () => {

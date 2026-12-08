@@ -11,7 +11,7 @@ import { IDLE, type FanMade } from "../images/fan-made/run";
 import { READING_LINE } from "../images/fan-made/words";
 import { OFFICIAL } from "../images/official/files";
 import { OFFICIAL_QUEUE_FILES, downloadOfficial, pauseOfficial, removeOfficial } from "../images/official/session";
-import { OFFICIAL_ROW_NAME, failureLine } from "../images/official/words";
+import { OFFICIAL_ROW_NAME, REMOVE_ALSO, failureLine } from "../images/official/words";
 import { GROUP_NAME, type Freed } from "../images/storage/words";
 import { Label } from "../kit/chrome";
 import { StorageGroup } from "./storage-group";
@@ -40,6 +40,7 @@ export function OfficialStorage({ queue }: { queue: FanMade }) {
           busy={run.running && !run.paused}
           everything={false}
           asking={asking}
+          also={REMOVE_ALSO}
           onStart={downloadOfficial}
           onResume={downloadOfficial}
           onStop={pauseOfficial}

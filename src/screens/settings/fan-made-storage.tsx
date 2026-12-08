@@ -55,7 +55,8 @@ function FanMadeGroup({ queue }: { queue: FanMade }) {
   // Each publisher's row has its own Remove beside its Download; the group's Remove fan-made, which takes every publisher's, shows only when there are several.
   const several = PUBLISHERS.length > 1;
 
-  if (!scanned) return <Label testID="fan-made-storage-reading">{READING_LINE}</Label>;
+  // The Official group above says it is reading where the build has one, so the page says it once.
+  if (!scanned) return officialQueue ? null : <Label testID="fan-made-storage-reading">{READING_LINE}</Label>;
   return (
         <StorageGroup
           id="fan-made"

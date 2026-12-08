@@ -64,6 +64,7 @@ describe("the fan-made plan", () => {
     expect(storageSummary(FILES, { ...base, held: some, runs: { alep: { ...idle, running: true } } })).toBe("Fan-made pictures · Downloading");
     expect(storageSummary(FILES, { ...base, held: some, runs: { alep: { running: true, paused: true, failure: null } } })).toBe("Fan-made pictures · Paused");
     expect(storageSummary(FILES, { ...base, held: some, runs: { alep: { ...idle, failure: "offline" } } })).toBe("Fan-made pictures · Download stopped");
+    expect(storageSummary(FILES, { ...base, held: some, runs: { alep: { ...idle, failure: "missing" } } })).toBe("Fan-made pictures · Under 1 MB");
   });
 
   it("says one phrase more when a download stopped after some pictures came", () => {
