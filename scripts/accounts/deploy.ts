@@ -4,7 +4,7 @@
 //   3. `wrangler deploy` uploads the Worker. The test target is the default environment, a `workers.dev` name with its own database and bucket; production is `--env production`,
 //      `account.ringsplayer.app`.
 // `--dry-run` runs Wrangler's own dry run (it builds the Worker and checks `wrangler.toml`) and applies and deploys nothing. The secrets are not set here: `wrangler secret put` does that
-// (docs/development.md). Wrangler reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from the environment. The release workflow does not run this yet.
+// (docs/development.md). Wrangler reads CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID from the environment. `--skip-unfilled` is the release workflow's flag: a placeholder then skips the deploy with a notice instead of failing, so a release still works before the owner has made the resources.
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -27,12 +27,19 @@ async function main(log: Log): Promise<void> {
   const target = flagValue(args, "--target");
   if (target !== "test" && target !== "production") throw new Error("--target is test or production");
   const dryRun = args.includes("--dry-run");
+  const skipUnfilled = args.includes("--skip-unfilled");
   const env: NodeJS.ProcessEnv = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" };
   if (!dryRun && (!env["CLOUDFLARE_API_TOKEN"] || !env["CLOUDFLARE_ACCOUNT_ID"])) throw new Error("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set");
 
   const missing = unfilled(readFileSync(path.join(ACCOUNTS, "wrangler.toml"), "utf8"), target);
   if (missing.length > 0) {
     const message = `accounts/wrangler.toml still holds a placeholder for the ${target} target: ${missing.join(", ")} (docs/development.md, The account server on Cloudflare)`;
+    if (skipUnfilled && !dryRun) {
+      log.notice(`The account server was not deployed. ${message}`);
+      // A workflow annotation, so the run's page shows the skip.
+      if (process.env["GITHUB_ACTIONS"] === "true") process.stdout.write(`::notice::The account server was not deployed to the ${target} target: ${missing.join(", ")} still hold a placeholder in accounts/wrangler.toml (docs/releasing.md, Account server)\n`);
+      return;
+    }
     if (!dryRun) throw new Error(message);
     log.warn(message);
   }

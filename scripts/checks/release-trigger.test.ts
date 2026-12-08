@@ -360,15 +360,44 @@ describe("release.yml web app jobs", () => {
   });
 
   // The assets job reads them to list the fan-made pictures the production bucket holds (scripts/webapp/fan-made-data.ts, releaseStore).
-  it("reads the Cloudflare secrets in the plan, the assets job, the two web app jobs and the add-desktop notes only", () => {
+  it("reads the Cloudflare secrets in the plan, the assets job, the account server's job, the two web app jobs and the add-desktop notes only", () => {
     const readers: string[] = [];
     for (const [name, body] of all) if (/secrets\.CLOUDFLARE_/.test(body)) readers.push(name);
-    expect(readers.sort()).toEqual(["add-desktop", "assets", "plan", "webapp", "webapp-deploy"]);
+    expect(readers.sort()).toEqual(["accounts", "add-desktop", "assets", "plan", "webapp", "webapp-deploy"]);
     for (const file of workflows(GITHUB).filter((entry) => path.basename(entry) !== "release.yml")) expect(readFileSync(file, "utf8")).not.toContain("CLOUDFLARE_");
   });
 
   it("is run for the public site by release.yml alone", () => {
     for (const file of workflows(GITHUB).filter((entry) => path.basename(entry) !== "release.yml")) expect(readFileSync(file, "utf8")).not.toMatch(/webapp deploy|wrangler/);
+  });
+});
+
+// The account server's job (docs/releasing.md, Account server): the web app's Cloudflare settings, the test target on a dry run, production only on a real release and only for the highest released
+// version, a skip with a notice while the placeholders stand, and nothing held back by its result.
+describe("release.yml account server job", () => {
+  const all = jobs(path.join(GITHUB, "release.yml"));
+  const accounts = all.get("accounts") ?? "";
+
+  it("is gated on the same Cloudflare settings and on the checks, and reads only the token and the account id", () => {
+    const cond = /^\s*if: (.*)$/m.exec(accounts)?.[1] ?? "";
+    for (const part of ["!cancelled()", "needs.checks.result == 'success'", "needs.plan.outputs.webapp_cloudflare == 'true'"]) expect(cond, part).toContain(part);
+    expect([...accounts.matchAll(/secrets\.([A-Z_]+)/g)].map((match) => match[1]).sort()).toEqual(["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"]);
+    expect(accounts).toContain("permissions:\n      contents: read");
+  });
+
+  it("deploys the test target on a dry run, production on a real release after the version gate, and skips while a placeholder stands", () => {
+    expect(accounts).toContain("DEPLOY_TARGET: ${{ inputs.dry_run && 'test' || 'live' }}");
+    expect(accounts).toContain('pnpm accounts deploy --target "$target" --skip-unfilled');
+    expect(accounts).toMatch(/id: gate\n\s+name: [^\n]*\n\s+if: \$\{\{ !inputs\.dry_run \}\}\n[\s\S]*webapp gate --tag "\$TAG" --subject "The account server"/);
+    expect(accounts).toContain("if: ${{ inputs.dry_run || steps.gate.outputs.deploy == 'true' }}");
+  });
+
+  it("comes before the release and holds nothing back: publish waits for it to end, never for its success", () => {
+    const publish = all.get("publish") ?? "";
+    expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).toContain("accounts");
+    expect(/^\s*if: (.*)$/m.exec(publish)?.[1] ?? "").not.toContain("accounts");
+    expect(/^\s*needs: (.*)$/m.exec(all.get("testflight") ?? "")?.[1]).not.toContain("accounts");
+    for (const job of ["android", "ios", "desktop"]) expect(all.get(job) ?? "", job).not.toMatch(/needs:[^\n]*accounts/);
   });
 });
 

@@ -767,6 +767,41 @@ jobs:
           echo "::error::The web app was not updated for $TAG: the release stands, the site still runs the version before (docs/releasing.md, Web app)."
           .github/scripts/mark-webapp.sh failed
 
+  # The account server (docs/releasing.md, Account server): deployed with the web app's Cloudflare settings, to the test target on a dry run and to production on a real release, before `publish`
+  # makes the release that names it. Production takes only the highest released version, as the public site does, so an older release never puts an older Worker over a newer schema. While
+  # `accounts/wrangler.toml` holds a placeholder (the owner has not made the resources yet) the step skips with a notice instead of failing, and nothing waits for the result: `publish` only
+  # waits for the job to end, so a skipped or failed deploy leaves the APK, the IPA and the desktop files as they are.
+  accounts:
+    needs: [plan, checks]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.plan.outputs.webapp_cloudflare == 'true' }}
+    runs-on: ubuntu-latest
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/install
+      - id: gate
+        name: Check that this is the highest released version
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git fetch --tags --force --quiet origin
+          pnpm --silent webapp gate --tag "$TAG" --subject "The account server"
+      - name: Deploy the account server
+        if: ${{ inputs.dry_run || steps.gate.outputs.deploy == 'true' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_TARGET: ${{ inputs.dry_run && 'test' || 'live' }}
+        run: |
+          target=test
+          if [ "$DEPLOY_TARGET" = live ]; then target=production; fi
+          pnpm accounts deploy --target "$target" --skip-unfilled
+
   # Deletes the cache entries this run's keys replaced, on this run's branch only, once both builds have saved theirs; a
   # dry run tidies its own branch (docs/releasing.md, Caches).
   cleanup:
@@ -795,8 +830,8 @@ jobs:
 
   publish:
     # The desktop build and the web export it needs are not waited on for success: a failed leg must not hold back the APK and the IPA
-    # (docs/releasing.md, Jobs). The phone builds and the checks must all have succeeded.
-    needs: [plan, checks, assets, android, ios, desktop]
+    # (docs/releasing.md, Jobs). The phone builds and the checks must all have succeeded. The `accounts` job only orders the release after the account server's deploy and never holds it back.
+    needs: [plan, checks, assets, android, ios, desktop, accounts]
     if: ${{ !cancelled() && !inputs.dry_run && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30

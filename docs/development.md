@@ -181,7 +181,7 @@ The test site is the default environment of `webapp/wrangler.toml` (a `workers.d
 
 ## The account server on Cloudflare
 
-`accounts/` is the Worker behind the online save (`docs/architecture.md`, Accounts), at `account.ringsplayer.app` in production and a `workers.dev` name for the test target. `pnpm vitest run accounts` tests it with D1 over `node:sqlite` (the real migration runs on it), an R2 bucket in memory and the two providers stubbed; no test reaches the network. `pnpm accounts deploy --target test --dry-run` builds the Worker and checks `accounts/wrangler.toml`; without `--dry-run` it first applies `accounts/migrations/` to the target's database, then runs `wrangler deploy`, and it refuses a target whose `wrangler.toml` still holds a placeholder. The release workflow does not run it yet.
+`accounts/` is the Worker behind the online save (`docs/architecture.md`, Accounts), at `account.ringsplayer.app` in production and a `workers.dev` name for the test target. `pnpm vitest run accounts` tests it with D1 over `node:sqlite` (the real migration runs on it), an R2 bucket in memory and the two providers stubbed; no test reaches the network. `pnpm accounts deploy --target test --dry-run` builds the Worker and checks `accounts/wrangler.toml`; without `--dry-run` it first applies `accounts/migrations/` to the target's database, then runs `wrangler deploy`, and it refuses a target whose `wrangler.toml` still holds a placeholder (`--skip-unfilled`, which only the release workflow passes, skips with a notice instead; `docs/releasing.md`, Account server).
 
 Steps only the owner can do, once for each target (the test target and production each have their own database, bucket and OAuth apps, so a test never touches the permanent server's files):
 
