@@ -9,6 +9,7 @@ import { definePrinted } from "../../rules/core/printed.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { reduce } from "../../rules/engine/reduce.ts";
 import { playCost } from "../../rules/player/attach.ts";
+import { spendDiscount } from "../../rules/player/cost-rules.ts";
 import { payFor } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
@@ -62,6 +63,7 @@ describe("Widfast (301002:A:1, A:2)", () => {
     const hand = (state.seats[0]?.hand ?? []).map((id) => state.cards[id]?.code);
     expect(hand).toContain(CREATURE);
     expect((state.discounts ?? []).map((discount) => discount.amount)).toEqual([2]);
+    expect((state.discounts ?? []).every((discount) => discount.stacks === true), "the cut stacks with a Secrecy gain").toBe(true);
   });
 
   // "Travel Action: If there is 1 active location, spend 1 resource from Widfast's pool to travel to another location, resolving its Travel effect. (There are now 2 active locations.)":
@@ -144,6 +146,21 @@ describe("A Lesson in Caution (301004:A:2)", () => {
     expect(playCost(done.state, ally, 0, tab.ctx)).toBe(0);
     const high = sendUnledgered(lesson(EFFECTS, 25).run, { type: "Choose", optionId: "secrecy" }, tab.ctx);
     expect(playCost(high.state, ally, 0, tab.ctx)).toBe(1);
+  });
+});
+
+describe("Widfast's discount and A Lesson in Caution's Secrecy in one round (301002:A:1, 301004:A:2)", () => {
+  // Round 1: Widfast's Setup gave the Creature ally it fetched a 2 cost cut for that card; A Lesson in Caution gives "the next card you play this phase" Secrecy 1 at a threat of 20 or less. Both reduce that ally: 3 - 2 - 1 = 0.
+  it("301004:A:2 301002:A:1 the fetched Creature ally costs 3 less with both, and playing it spends both", () => {
+    const tab = threatened(table(EFFECTS, { heroes: [{ code: PAL, seat: 0 }], hand: [{ code: LESSON, seat: 0 }, { code: CREATURE, seat: 0 }], playerDeck: fillers(CARD, 3) }), 8);
+    const ally = idsOf(tab, CREATURE);
+    // The cut Widfast's Setup puts on the ally it fetched (TakeAllyFromCollection, families/eorl/ally-search.ts), laid on the creature of the hand.
+    const fetched = { ...tab.state, discounts: [{ seat: 0, sourceId: idsOf(tab, PAL), pick: { type: "card", control: "you" } as const, amount: 2, until: "used" as const, round: tab.state.round, cardId: ally, stacks: true as const }] };
+    expect(playCost(fetched, ally, 0, tab.ctx), "Widfast's cut only").toBe(1);
+    const played = sendUnledgered(play(begin(fetched), tab, idsOf(tab, LESSON)), { type: "Choose", optionId: "secrecy" }, tab.ctx);
+    expect(playCost(played.state, ally, 0, tab.ctx), "with the Secrecy too").toBe(0);
+    expect(played.state.discounts, "Widfast's cut and the Secrecy gain").toHaveLength(2);
+    expect(spendDiscount(played.state, ally, 0, tab.ctx).discounts ?? [], "playing the ally spends both").toEqual([]);
   });
 });
 

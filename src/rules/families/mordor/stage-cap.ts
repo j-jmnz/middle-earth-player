@@ -19,10 +19,17 @@ export function stageCapOf(state: ScenarioState, stageId: string): { cap: number
 export function stageCapRoom(state: ScenarioState, stageId: string, cause: Cause, cards: ReadonlyMap<string, PrintedCard>): number {
   if (playerCardBarred(state, stageId, cause, cards)) return 0;
   const held = stageCapOf(state, stageId);
-  // "No more than 3 progress can be placed on a quest card as a result of questing successfully" (301030:A:1): the cap binds the quest resolution's placement only, not progress a card effect places.
-  const questing = "rule" in cause && cause.rule === "rr.step-3-4" ? heldLeast(state, "table", "questingProgressCap") : 0;
   const room = held == null ? Number.MAX_SAFE_INTEGER : Math.max(0, held.cap - held.placed);
-  return questing > 0 ? Math.min(room, questing) : room;
+  return Math.min(room, questingCapRoom(state, cause));
+}
+
+/**
+ * "No more than 3 progress can be placed on a quest card as a result of questing successfully" (301030:A:1): the cap binds the quest resolution's placement only, not progress a card effect places, and it binds the main quest stage and the current side quest alike
+ * ("each quest card takes at most 3", docs/scenarios/oaths-of-the-rohirrim/the-aldburg-plot.md). Number.MAX_SAFE_INTEGER with no cap or for another cause.
+ */
+export function questingCapRoom(state: ScenarioState, cause: Cause): number {
+  const questing = "rule" in cause && cause.rule === "rr.step-3-4" ? heldLeast(state, "table", "questingProgressCap") : 0;
+  return questing > 0 ? questing : Number.MAX_SAFE_INTEGER;
 }
 
 /** Notes the progress the stage took, for its cap this round. */

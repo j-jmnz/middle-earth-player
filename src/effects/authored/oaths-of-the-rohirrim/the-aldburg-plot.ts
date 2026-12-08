@@ -30,15 +30,14 @@ const ENCOUNTER: readonly Effect[] = [
   // 301028 Aldburg Malcontent. A:1 When Revealed: with 3 or more Clues it gains surge. A:2 Shadow: with 2 or more Clues it returns to the staging area after the attack.
   { id: "301028:whenRevealed:1", cardCode: "301028", lines: ["301028:A:1"], timing: "whenRevealed", instructions: [{ verb: "GainSurge", when: clues(3) }] },
   { id: "301028:shadow:1", cardCode: "301028", lines: ["301028:A:2"], timing: "shadow", instructions: [{ verb: "AfterAttack", when: clues(2), instructions: [{ verb: "ReturnToStaging", target: { kind: "self" } }] }] },
-  // 301029 Misty Street. A:1 When Revealed: the first player's highest printed cost ally loses its attachments and tokens and lies facedown under this location. A:2 after it leaves play the ally returns, ready. A:3 Shadow: the defending player discards a non-Clue attachment they control.
+  // 301029 Misty Street. A:1 When Revealed: the first player's highest printed cost ally loses its attachments and tokens and lies facedown under this location. A:2 after it leaves play the ally returns, ready (the same record: HoldPickedUnder `returnsReady` holds the ally under the location and returns it when the location leaves play). A:3 Shadow: the defending player discards a non-Clue attachment they control.
   {
     id: "301029:whenRevealed:1",
     cardCode: "301029",
-    lines: ["301029:A:1"],
+    lines: ["301029:A:1", "301029:A:2"],
     timing: "whenRevealed",
     instructions: [{ verb: "ActAs", who: "firstPlayer" }, { verb: "Pick", pick: { type: "ally", control: "you", printedCost: "highest" } }, { verb: "HoldPickedUnder", returnsReady: true, copiesAllowed: true }],
   },
-  { id: "301029:forced:1", cardCode: "301029", lines: ["301029:A:2"], timing: "forced", trigger: "leftPlay", subject: "self", instructions: [] },
   { id: "301029:shadow:1", cardCode: "301029", lines: ["301029:A:3"], timing: "shadow", instructions: [{ verb: "Pick", pick: { type: "attachment", control: "you", clue: false } }, { verb: "DiscardPicked" }] },
   // 301030 Well-lit Hall. A:1 while in the staging area no quest card takes more than 3 progress in a quest resolution. A:2 Shadow: +1 Attack (+2 against a defender with a Clue attachment).
   { id: "301030:constant:1", cardCode: "301030", lines: ["301030:A:1"], timing: "constant", condition: { kind: "sourceIn", zone: "staging" }, instructions: [{ verb: "ModifyStat", stat: "questingProgressCap", amount: 3, until: "whileSourceInPlay", target: "table" }] },

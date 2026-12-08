@@ -7,7 +7,7 @@ import { fightEnemy, idOf, legalIntents, opened, opening, resolveRecords, reveal
 import { EFFECTS } from "../../../effects/index.ts";
 import { ruleCause } from "../../../rules/core/cause.ts";
 import { destroyCard } from "../../../rules/core/destroy.ts";
-import type { EngineStep } from "../../../rules/core/intents.ts";
+import type { EngineStep, LegalIntent, PlayerIntent } from "../../../rules/core/intents.ts";
 import { updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { pushEffectFrame } from "../../../rules/interpret/effect-frames.ts";
@@ -16,7 +16,7 @@ import { travelBlocked, travelCostUnpayable } from "../../../rules/interpret/res
 import { costIncrease, distinctHeroesReason, SINGLE_HERO_REASON } from "../../../rules/player/cost-rules.ts";
 import { distinctRule } from "../../../rules/families/costs/pay.ts";
 import { optionalEnemies } from "../../../rules/quest/quest.ts";
-import { cluesOn } from "../../../rules/families/eorl/clues.ts";
+import { cluesOn, isClue } from "../../../rules/families/eorl/clues.ts";
 import { titleHeld } from "../../../rules/families/wizards-quest/held.ts";
 
 // What a spec row cannot hold: the false case of a condition, a tie asked of the first player, a limit, a flow over several windows, a card outside the scenario. Each test starts its title with the line id it covers (`lineSpec` runs it on the records and again
@@ -28,6 +28,15 @@ const settled = (made: { ctx: ReduceContext }, state: ScenarioState, steps: Engi
 const clue = (code: string, by = "dh1") => ({ code, by, clue: true as const });
 const LOOSE = (code: string) => ({ code, upgraded: true as const });
 const cardOf = (state: ScenarioState, code: string) => state.cards[idOf(state, code)];
+
+/** The next intent of a walk through the turn: the option `chosen` of a Choose, the commit of every hero once, else the first way to pass. */
+function nextIntent(state: ScenarioState, intents: readonly LegalIntent[], chosen?: string): PlayerIntent {
+  if (chosen != null && intents.some((intent) => intent.type === "Choose" && intent.optionId === chosen)) return { type: "Choose", optionId: chosen };
+  if (!Object.values(state.cards).some((card) => card.committed) && intents.some((intent) => intent.type === "Commit")) return { type: "Commit", cardIds: Object.values(state.cards).filter((card) => card.zone === "heroes").map((card) => card.id) };
+  const pass = intents.find((intent) => intent.type === "Pass" || intent.type === "DeclineAttack" || intent.type === "DeclineEngage" || intent.type === "DeclineTravel")?.type;
+  if (pass !== "Pass" && pass !== "DeclineAttack" && pass !== "DeclineEngage" && pass !== "DeclineTravel") throw new Error(`no way to pass in phase ${state.phase}`);
+  return { type: pass };
+}
 
 /** The instructions as one effect frame of the first player (of the card `sourceId` when given), settled: the way a card's own record runs them. */
 function inFrame(made: { state: ScenarioState; ctx: ReduceContext }, instructions: readonly Instruction[], sourceId: string | null = null, state: ScenarioState = made.state): ScenarioState {
@@ -79,6 +88,22 @@ describe("the double-sided cards flip where they lie (the A lines)", () => {
 
 });
 
+describe("301018:A:3 Spreading Inferno flips when the location it guards is explored", () => {
+  lineSpec("301018:A:3", "the players travel to the guard location, quest and explore it, so the Inferno flips over to its Clue side", (effects) => {
+    const made = table({ stage: "301037", phase: "Travel", staging: ["301018"], attached: [{ code: "place", to: "301018", guard: true }] }, effects);
+    let run = opened(made, settle({ ...made.state, ...opening("Travel") }, made.ctx, []));
+    const place = idOf(run.state, "place");
+    expect(cardOf(run.state, "301018")?.face).not.toBe("B");
+    run = send(run, { type: "Travel", locationId: place }, made.ctx);
+    for (let guard = 0; guard < 30 && cardOf(run.state, "place")?.zone !== "encounterDiscard" && cardOf(run.state, "301018")?.face !== "B"; guard += 1) {
+      const intents = legalIntents(run.state, made.ctx);
+      run = send(run, nextIntent(run.state, intents), made.ctx);
+    }
+    expect(cardOf(run.state, "place")?.zone, "the location was explored").toBe("encounterDiscard");
+    expect(cardOf(run.state, "301018")?.face, "the Inferno flipped").toBe("B");
+  });
+});
+
 describe("the Clues attach to the hero with the fewest Clues (the B lines)", () => {
   lineSpec("301018:B:1", "with heroes tied for the fewest Clues the first player chooses among them, and the Clue waits in the staging area until then", (effects) => {
     const made = table({ seats: 2, firstPlayer: 1, staging: [LOOSE("301018")], claimed: [clue("301019", "dh1")] }, effects);
@@ -104,6 +129,14 @@ describe("the Clues attach to the hero with the fewest Clues (the B lines)", () 
     const id = idOf(made.state, "301020");
     const done = inFrame(made, [{ verb: "Pick", pick: { type: "objective", control: "any", clue: true } }, { verb: "DiscardPicked" }], idOf(made.state, "ally"));
     expect(done.cards[id]).toMatchObject({ zone: "encounterDiscard", face: "up" });
+  });
+
+  lineDefault("301020:B:2", "a Clue discarded through the Discard verb (the path that destroys the card) also lies in the encounter discard pile with its side A up, so it is no Clue there and a reshuffle returns it as its Suspicious side", (effects) => {
+    const made = table({ claimed: [clue("301020", "dh1")], play: ["ally"] }, effects);
+    const id = idOf(made.state, "301020");
+    const done = inFrame(made, [{ verb: "Pick", pick: { type: "objective", control: "any", clue: true } }, { verb: "Discard", target: { kind: "picked" } }], idOf(made.state, "ally"));
+    expect(done.cards[id]).toMatchObject({ zone: "encounterDiscard", face: "up" });
+    expect(isClue(done, id)).toBe(false);
   });
 
   lineSpec("301022:B:2", "a hero that has a Clue is not chosen while another hero holds fewer: the Clues spread over the heroes", (effects) => {
@@ -153,6 +186,20 @@ describe("the travel and quest rules of the locations", () => {
     expect(questing.state.modifiers.some((modifier) => modifier.stat === "questingProgressCap" && modifier.amount === 3)).toBe(true);
   });
 
+  lineSpec("301030:A:1", "the cap binds a side quest that is the current quest as it binds the main quest: 8 Willpower of questing places 3 on each", (effects) => {
+    const quested = (current: boolean): { side: number; main: number } => {
+      const made = table({ stage: "301036", phase: "Planning", staging: ["301030", "301014"], modified: [{ code: "dh1", from: "301030", stats: [["willpower", 8]] }] }, effects);
+      let run = opened(made, settle({ ...made.state, ...opening("Planning") }, made.ctx, []));
+      for (let guard = 0; guard < 20 && run.state.phase !== "Travel" && run.state.phase !== "Encounter"; guard += 1) {
+        const intents = legalIntents(run.state, made.ctx);
+        run = send(run, nextIntent(run.state, intents, current ? idOf(run.state, "301014") : "main"), made.ctx);
+      }
+      return { side: cardOf(run.state, "301014")?.progress ?? 0, main: cardOf(run.state, "301036")?.progress ?? 0 };
+    };
+    expect(quested(true), "the side quest is current").toEqual({ side: 3, main: 0 });
+    expect(quested(false), "the main quest is current").toEqual({ side: 0, main: 3 });
+  });
+
   lineSpec("301029:A:1", "a tie for the highest printed cost is the first player's choice, and the ally lies under the location with no token or attachment", (effects) => {
     const made = table({ staging: ["301029"], play: [{ code: "300009", damage: 1 }, "300005", "ally"], attached: [{ code: "attachment", to: "300009" }] }, effects, ["300009", "300005"]);
     let offered: string[] = [];
@@ -168,8 +215,7 @@ describe("the travel and quest rules of the locations", () => {
     expect(cardOf(chosen, "300005")?.zone).toBe("play");
   });
 
-  it("301029:A:2 when Misty Street leaves play the ally returns to its owner's control, faceup, ready and with no token", () => {
-    const effects = EFFECTS;
+  lineSpec("301029:A:2", "when Misty Street leaves play the ally returns to its owner's control, faceup, ready and with no token", (effects) => {
     const made = table({ staging: ["301029"], play: [{ code: "300009", damage: 1 }] }, effects, ["300009"]);
     const held = resolveRecords(made.state, made.ctx, "301029", "whenRevealed", idOf(made.state, "301029")).state;
     expect(cardOf(held, "300009")?.zone).toBe("under");

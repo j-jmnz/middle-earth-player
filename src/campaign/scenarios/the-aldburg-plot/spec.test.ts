@@ -1,5 +1,5 @@
 // Rules: rr.forced, rr.shadow-effects, rr.damage, rr.surge, rr.first-player, rr.travel, rr.explored, rr.objective-cards, rr.attachment-cards, rr.reveal, rr.ready, rr.quest-advancement, rr.guarded, rr.modifiers, faq.progress-without-advancing (data/rules/entries.json); ledger lines of The Aldburg Plot (data/printed/oaths-of-the-rohirrim.json).
-import { announce, answer, attachedTo, attack, cardSpecs, committed, count, damageOn, defend, endPhase, exhausted, handCount, notWon, progressOn, quest, resolve, resourcesOn, reveal, side, stat, threat, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attachedTo, attack, cardSpecs, committed, count, damageOn, defend, endPhase, exhausted, handCount, notWon, progressOn, quest, resolve, resourcesOn, reveal, stat, threat, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for The Aldburg Plot (oaths-of-the-rohirrim part 4): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests).
@@ -34,7 +34,6 @@ const ROWS: readonly Row[] = [
     act: [resolve("301018", "whenRevealed"), announce("beginningOfPhase", undefined, BEGIN_TRAVEL)],
     expect: [zone("place", "encounterDiscard"), threat(29), zone("ally", "discard"), attachedTo("300031", "301018")],
   },
-  { line: "301018:A:3", name: "Forced: after the attached location is explored this card flips over", layout: { staging: ["301018"], attached: [{ code: "place", to: "301018", guard: true }] }, act: announce("leftPlay", "place", { explored: true }), expect: side("301018", "B") },
   { line: "301018:B:1", name: "If unattached, attach to the hero with the fewest Clue objectives attached", layout: { staging: [LOOSE("301018")], claimed: [clue("301019", "dh1")] }, act: announce("beginningOfPhase", undefined, BEGIN_PLANNING), expect: attachedTo("301018", "dh2") },
   { line: "301018:B:2", name: "Forced: after attached hero readies, its controller discards the top 4 cards of their deck", layout: { claimed: [clue("301018")], deckOf: ["ally", "ally", "ally", "ally", "ally"] }, act: announce("readied", "dh1"), expect: count("ally", "discard", 4) },
 

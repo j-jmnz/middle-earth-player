@@ -12,7 +12,7 @@ import { pushCardEffects, pushEffectFrame } from "../../interpret/effect-frames.
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import { recordsOfFace } from "../dreamchaser/faces.ts";
-import { clueHeroes, fewestClues, isClue } from "./clues.ts";
+import { CLUE_CODES, clueHeroes, fewestClues, isClue } from "./clues.ts";
 
 /** The first player chooses among the heroes tied for the fewest Clues (the pick filter `fewestClues`), then the Clue is claimed onto it (ClaimObjective keeps side B). */
 const CHOOSE_HOST: Instruction[] = [{ verb: "Pick", pick: { type: "hero", control: "any", fewestClues: true } }, { verb: "ClaimObjective" }];
@@ -25,10 +25,17 @@ export function attachClue(state: ScenarioState, id: string, heroId: string): Sc
   return updateCard(attached, id, { face: "B", controller: hero.controller, claimed: true });
 }
 
+/** A Clue that lies in the encounter discard pile or deck shows its side A again, a card of no one's (a card effect that discards a Clue, the `Discard` verb, sends it there still face B): it is no Clue there, and a reshuffle returns it as its Suspicious side. */
+function turnedUp(state: ScenarioState): ScenarioState {
+  const stale = Object.values(state.cards).filter((card) => card.face === "B" && CLUE_CODES.has(card.code) && (card.zone === "encounterDiscard" || card.zone === "encounterDeck"));
+  return stale.reduce((next, card) => updateCard(next, card.id, { face: "up", claimed: undefined, controller: null }), state);
+}
+
 /** The settle hook: with nothing resolving, the first flipped Clue resolves its When Revealed, then the first loose Clue is attached. A game whose records hold no `claimsClues` stops at the first check. */
-export function clueSweep(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  if (!gameReads(state, ctx, '"claimsClues"') || !flagged(state, "table", "claimsClues")) return state;
-  if (state.stack.length > 0 || state.lost || state.failure || state.stageCleared || state.seats[state.firstPlayer]?.eliminated) return state;
+export function clueSweep(from: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  if (!gameReads(from, ctx, '"claimsClues"') || !flagged(from, "table", "claimsClues")) return from;
+  if (from.stack.length > 0 || from.lost || from.failure || from.stageCleared || from.seats[from.firstPlayer]?.eliminated) return from;
+  const state = turnedUp(from);
   const loose = Object.values(state.cards).filter((card) => card.zone === "staging" && isClue(state, card.id) && flagged(state, card.id, "attachesClue"));
   if (loose.length === 0) return state;
   const fresh = loose.find((card) => flagged(state, card.id, "clueRevealed"));

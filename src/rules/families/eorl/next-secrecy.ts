@@ -8,6 +8,6 @@ import type { Focus } from "../index.ts";
 
 /** GrantNextSecrecy: a Secrecy discount for the next card the actor plays this phase. */
 export function grantNextSecrecy(state: ScenarioState, instruction: Extract<Instruction, { verb: "GrantNextSecrecy" }>, focus: Focus): ScenarioState {
-  const discount = { seat: focus.seat, sourceId: focus.sourceId ?? "", pick: { type: "card", control: "you" } as const, amount: instruction.amount, until: "endOfPhase", secrecy: true } as const;
+  const discount = { seat: focus.seat, sourceId: focus.sourceId ?? "", pick: { type: "card", control: "you" } as const, amount: instruction.amount, until: "endOfPhase", secrecy: true, stacks: true } as const;
   return { ...state, discounts: [...(state.discounts ?? []), discount] };
 }

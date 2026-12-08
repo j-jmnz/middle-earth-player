@@ -53,6 +53,7 @@ const TRIGGER: Readonly<Record<string, string>> = {
   engaged: "after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)",
   traveled: "after the players travel",
   leftPlay: "after a card leaves play",
+  guardLeftPlay: "after the guard of this objective (the card attached to it by the Guarded keyword) leaves play, destroyed, discarded or explored (heard by the objective, while the guard is still its guard)",
   played: "after this card is played",
   enteredPlay: "after a card enters play",
   committed: "after a card is committed to the quest",

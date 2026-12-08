@@ -10,6 +10,7 @@ import { flagged, updateCard } from "../../core/state.ts";
 import { addModifier } from "../../core/modified-stat.ts";
 import { attachmentsOn, moveCard } from "../../core/zones.ts";
 import { queueEvent } from "../../windows/queue.ts";
+import { holdsClues } from "./clues.ts";
 
 /**
  * The state after the card flipped in place, or null when it does not flip: it holds no `flipsClue`, shows side B already, or is a location that was not explored. Called where the engine destroys a card (core/destroy.ts, destroyCard).
@@ -30,4 +31,14 @@ export function clueFlip(state: ScenarioState, id: string, explored: boolean, ca
   next = updateCard(next, id, { face: "B", controller: null, exhausted: false, progress: 0, damage: 0 });
   steps.push({ kind: "flipsOver", cardId: id, cause: ruleCause(explored ? "rr.explored" : "rr.destroy") });
   return addModifier(next, id, id, "clueRevealed", 1, "whileSourceInPlay");
+}
+
+/**
+ * The objective a guard card guarded hears that the guard leaves play, as the guard's destruction or exploring begins, while the link still holds (the move that follows unhosts the guard): `guardLeftPlay` is about the objective (cardId), the guard is its subject and `explored` says whether the location was explored
+ * ("When the attached location is explored, flip this card over", 301018:A:3). Only a game that deals Clues asks for it (the table flag `claimsClues`).
+ */
+export function announceGuardLeaving(state: ScenarioState, id: string, explored: boolean): ScenarioState {
+  const guard = state.cards[id];
+  if (!guard || guard.guard !== true || guard.host == null || state.modifiers.length === 0 || !holdsClues(state)) return state;
+  return queueEvent(state, { trigger: "guardLeftPlay", seat: null, cardId: guard.host, subject: id, ...(explored ? { explored: true } : {}) });
 }

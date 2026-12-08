@@ -40,7 +40,7 @@ export const CLUE_CARDS: readonly Effect[] = [
       { verb: "GuardObjective", types: ["location"] },
     ],
   },
-  { id: "301018:forced:2", cardCode: "301018", lines: ["301018:A:3"], timing: "forced", trigger: "leftPlay", subject: GUARD_LOCATION, condition: { kind: "subjectExplored" }, instructions: [{ verb: "FlipCard" }] },
+  { id: "301018:forced:2", cardCode: "301018", lines: ["301018:A:3"], timing: "forced", trigger: "guardLeftPlay", condition: { kind: "subjectExplored" }, instructions: [{ verb: "FlipCard" }] },
   ATTACHES("301018", "301018:B:1"),
   readied("301018", "301018:B:2", [{ verb: "DiscardFromDeck", amount: 4 }], 3),
 

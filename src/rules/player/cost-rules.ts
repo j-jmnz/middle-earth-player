@@ -35,9 +35,21 @@ function playedMatching(state: ScenarioState, seat: number, pick: PickSpec, card
   );
 }
 
-// The first discount of the seat the card would spend.
+// The discounts of the seat the card would spend that fit it now.
+function fittingDiscounts(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): Discount[] {
+  return (state.discounts ?? []).filter((discount) => (discount.seat === seat || discount.anySeat) && (discount.cardId == null || discount.cardId === cardId) && (discount.round == null || discount.round === state.round) && fits(state, cardId, discount.pick, seat, ctx));
+}
+
+// The first discount of the seat the card would spend, among those that do not stack.
 export function discountFor(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): Discount | undefined {
-  return (state.discounts ?? []).find((discount) => (discount.seat === seat || discount.anySeat) && (discount.cardId == null || discount.cardId === cardId) && (discount.round == null || discount.round === state.round) && fits(state, cardId, discount.pick, seat, ctx));
+  return fittingDiscounts(state, cardId, seat, ctx).find((discount) => discount.stacks !== true);
+}
+
+// Every discount the card spends: the first that does not stack, and each one that does (a Secrecy gain and a search's cost cut both reduce the next card, 301004:A:2, 301002:A:1).
+function discountsFor(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): Discount[] {
+  const fitting = fittingDiscounts(state, cardId, seat, ctx);
+  const first = fitting.find((discount) => discount.stacks !== true);
+  return first ? [first, ...fitting.filter((discount) => discount.stacks === true)] : fitting;
 }
 
 type CostRule = Extract<Instruction, { verb: "ReduceCostOf" | "IgnoreResourceMatch" | "PaysFor" }>;
@@ -62,8 +74,7 @@ function rules(state: ScenarioState, verb: CostRule["verb"], cardId: string, sea
 export function costReduction(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext, hostId?: string | null): { amount: number; min: number } {
   let amount = 0;
   let min = 0;
-  const discount = discountFor(state, cardId, seat, ctx);
-  if (discount) {
+  for (const discount of discountsFor(state, cardId, seat, ctx)) {
     if (discount.secrecy !== true || seatThreat(state, seat) <= 20) amount += discount.amount;
     min = Math.max(min, discount.min ?? 0);
   }
@@ -89,9 +100,9 @@ export function costIncrease(state: ScenarioState, cardId: string, seat: number,
 
 // The card a seat just played spends the discount it used.
 export function spendDiscount(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): ScenarioState {
-  const discount = discountFor(state, cardId, seat, ctx);
-  if (!discount) return state;
-  return { ...state, discounts: (state.discounts ?? []).filter((entry) => entry !== discount) };
+  const spent = discountsFor(state, cardId, seat, ctx);
+  if (spent.length === 0) return state;
+  return { ...state, discounts: (state.discounts ?? []).filter((entry) => !spent.includes(entry)) };
 }
 
 // Whether this hero's resources may pay for the card regardless of sphere: the card needs no resource match, or the hero
@@ -102,7 +113,7 @@ export function heroPaysFor(state: ScenarioState, heroId: string, cardId: string
   const seat = hero.controller;
   if (rules(state, "IgnoreResourceMatch", cardId, seat, ctx).length > 0) return true;
   // The discount the card would spend says it needs no resource match ("That ally does not require a resource match").
-  if (discountFor(state, cardId, seat, ctx)?.noMatch) return true;
+  if (discountsFor(state, cardId, seat, ctx).some((discount) => discount.noMatch)) return true;
   // Devoted (alep.devoted): the card needs no match while each hero shares a Trait with it.
   if (devotedNeedsNoMatch(state, seat, cardId, ctx)) return true;
   const sphere = printedOf(ctx.cards, state.cards[cardId]?.code ?? "").sphere;

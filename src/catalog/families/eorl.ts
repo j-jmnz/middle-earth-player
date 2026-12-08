@@ -52,7 +52,8 @@ const VERBS = [
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
 // `mountLost`: a player lost control of a Mount objective (its host left play, or it was attached to an enemy as a guarded objective); the seat is that player, the subject the Mount (300080:A:2).
 // `blankShadowRevealed`: a shadow card with no shadow effect was revealed in an attack; the subject is the attacking enemy, the other card the defending character (none when undefended; 301020:A:1, eorl/blank-shadow.ts).
-const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed"] as const;
+// `guardLeftPlay`: the guard of an objective leaves play, heard by the objective (the event's card; the guard is its subject, `explored` set for a location explored): Spreading Inferno flips when its guard location is explored (301018:A:3, eorl/clue-flip.ts).
+const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed", "guardLeftPlay"] as const;
 
 const FLAGS = [
   // On the objective Erelas Beacon (300059:A:2): the card the beacon's verbs and the loss check find, so the core names no card code (eorl/beacon-held.ts).

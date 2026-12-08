@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import { fightEnemy, idOf, run, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import { distinctHeroesReason, SINGLE_HERO_REASON } from "../../player/cost-rules.ts";
 import { distinctRule } from "../costs/pay.ts";
-import { mostDamagedReason } from "../armies/defender.ts";
+import { requiredDefenderReason } from "../armies/defender.ts";
 import { askCurrentQuest } from "../wilderland/night.ts";
+import { reduce, startScenario } from "../../engine/reduce.ts";
+import { expectOk } from "../../core/test-fixture.ts";
 import { shadowCards } from "../../core/zones.ts";
 import { updateCard } from "../../core/state.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -62,11 +64,20 @@ describe("Sudden Ambush (301034:A:1, EngageDiscardedAndAttack)", () => {
     const enemy = done.cards[idOf(done, "301028")];
     expect(enemy).toMatchObject({ zone: "engaged", controller: 0 });
     expect(done.pendingAttack).toMatchObject({ enemyId: enemy?.id, mustDefend: "willpower" });
-    expect(mostDamagedReason(done, idOf(done, "300001"), t.ctx.cards)).toBeNull();
-    expect(mostDamagedReason(done, idOf(done, "300002"), t.ctx.cards)).not.toBeNull();
+    expect(requiredDefenderReason(done, idOf(done, "300001"), t.ctx.cards)).toBeNull();
+    expect(requiredDefenderReason(done, idOf(done, "300002"), t.ctx.cards)).not.toBeNull();
     // An exhausted Ingold is not ready: Celador, the next highest, is the one to declare.
     const tired = updateCard(done, idOf(done, "300001"), { exhausted: true });
-    expect(mostDamagedReason(tired, idOf(done, "300002"), t.ctx.cards)).toBeNull();
+    expect(requiredDefenderReason(tired, idOf(done, "300002"), t.ctx.cards)).toBeNull();
+  });
+
+  it("rr.defending-player: the refusals name the highest Willpower, not the most damage, for a defender that may not be declared and for an attack left undefended", () => {
+    const t = tableFromLayout("the-aldburg-plot", { stage: "301035", phase: "Encounter", heroes: HEROES.slice(0, 2).map((code) => ({ code, seat: 0, resources: 2 })), discard: ["300039", "301028", "301033"] } as never, { extra: HEROES });
+    const done = run(t, t.state, instruction);
+    const wrong = reduce(done, { type: "DeclareDefender", defenderId: idOf(done, "300002") }, t.ctx);
+    const none = reduce(done, { type: "Undefended" }, t.ctx);
+    expect(wrong.ok ? "" : wrong.reason).toMatch(/highest Willpower/);
+    expect(none.ok ? "" : none.reason).toMatch(/highest Willpower/);
   });
 
   it("does nothing with no enemy in the discard pile", () => {
@@ -89,11 +100,15 @@ describe("Sudden Ambush (301034:A:1, EngageDiscardedAndAttack)", () => {
 });
 
 describe("The Aldburg Plot's set-aside side quests (301035:A:1)", () => {
-  it("a game whose Setup sets the encounter side quests aside reads the side quest rules from its first quest phase, so the first player is asked the current quest once one is staged", () => {
+  it("the Setup notes the side quests it sets aside, so the first player is asked the current quest once one is staged", async () => {
+    const { plotStart, plotWorld } = await import("../../../../test/scenarios/the-aldburg-plot/game.ts");
+    const { ctx } = await plotWorld("strong");
+    let dealt = startScenario(plotStart(1, 1, "Normal"), ctx);
+    while (dealt.window?.kind === "mulligan") dealt = expectOk(reduce(dealt, { type: "Keep" }, ctx)).state;
+    expect(Object.values(dealt.cards).some((card) => card.code === "301014" && card.zone === "setAside")).toBe(true);
+    expect(dealt.sideQuests).toBe(true);
     const made = table({ staging: ["301014"] });
-    const unmarked = { ...made.state, sideQuests: undefined, sideAsked: undefined, window: null, mode: "stopped" } as ScenarioState;
-    const asked = askCurrentQuest(unmarked, made.ctx, []);
-    expect(asked?.sideQuests).toBe(true);
+    const asked = askCurrentQuest({ ...made.state, sideQuests: true, sideAsked: undefined, window: null, mode: "stopped" } as ScenarioState, made.ctx, []);
     expect(asked?.stack.length).toBeGreaterThan(0);
   });
 });
