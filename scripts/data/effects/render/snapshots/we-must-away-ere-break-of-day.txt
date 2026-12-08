@@ -41,7 +41,7 @@ Scenario piles that place cards with no record (quest: 131023 An Unexpected Part
 
 131025:B:1 (back): When Revealed: Remove all Troll enemies and Sack cards from the game. If Troll Cave is in the victory display, the players have discovered the treasure cards Sting, Glamdring, and Orcrist.
   131025:whenRevealed:1: When revealed
-    - every card with the trait Troll or Sack leaves the game wherever it lies, its attachments with it (a card counts by its faceup side: a Clue objective lying side B up holds none of these traits and stays)
+    - every card with the trait Troll or Sack leaves the game wherever it lies, its attachments with it (a Clue objective lying side B up holds none of these traits and stays)
 
 131025:B:2 (back): The players have won the game.
   131025:constant:1: Constant

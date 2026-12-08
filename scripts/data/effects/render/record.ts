@@ -55,7 +55,7 @@ const TRIGGER: Readonly<Record<string, string>> = {
   blankShadowRevealed: "when a shadow card with no shadow effect is revealed in an attack (the subject is the attacking enemy; the event's other card is the defending character, none when the attack is undefended)",
   traveled: "after the players travel",
   leftPlay: "after a card leaves play",
-  guardLeftPlay: "after the guard of this objective (the card attached to it by the Guarded keyword) leaves play, destroyed, discarded or explored (heard by the objective, while the guard is still its guard)",
+  guardLeftPlay: "after the guard of this objective (the card attached to it by the Guarded keyword) leaves play, destroyed or discarded by the Discard verb, or explored (heard by the objective, while the guard is still its guard)",
   played: "after this card is played",
   enteredPlay: "after a card enters play",
   committed: "after a card is committed to the quest",
