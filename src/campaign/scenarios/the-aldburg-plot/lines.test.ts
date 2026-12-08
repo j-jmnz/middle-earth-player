@@ -167,7 +167,8 @@ describe("the travel and quest rules of the locations", () => {
     expect(cardOf(chosen, "300005")?.zone).toBe("play");
   });
 
-  lineDefault("301029:A:2", "when Misty Street leaves play the ally returns to its owner's control, faceup, ready and with no token", (effects) => {
+  it("301029:A:2 when Misty Street leaves play the ally returns to its owner's control, faceup, ready and with no token", () => {
+    const effects = EFFECTS;
     const made = table({ staging: ["301029"], play: [{ code: "300009", damage: 1 }] }, effects, ["300009"]);
     const held = resolveRecords(made.state, made.ctx, "301029", "whenRevealed", idOf(made.state, "301029")).state;
     expect(cardOf(held, "300009")?.zone).toBe("under");
