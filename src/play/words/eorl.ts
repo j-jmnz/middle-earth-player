@@ -58,5 +58,13 @@ export function eorlPickSentence(pick: Extract<Instruction, { verb: "Pick" }>, n
   if (pick.pick.type === "enemy" && pick.pick.nonUnique === true && next?.verb === "Choose") return { verb: "Reduce", prompt: "Choose a non-unique enemy to reduce one attribute of to 0 until the end of the phase." };
   if (pick.pick.type === "ally" && pick.pick.trait === "Hobbit" && pick.pick.other === true && next?.verb === "Ready") return { verb: "Ready", prompt: "Choose another Hobbit ally you control to ready." };
   if (pick.pick.type === "hero" && pick.pick.trait === "Scout" && next?.verb === "AddResources" && typeof next.amount === "number") return { verb: "Add", prompt: `Choose a Scout hero you control to add ${next.amount} resource${next.amount === 1 ? "" : "s"} to.` };
+  // Fire on the Eastemnet (302038 to 302051).
+  if (pick.pick.type === "player" && next?.verb === "ChangeControl") return { verb: "Give", prompt: pick.pick.notControllerOfPicked === true ? "Choose a player other than its controller to give control of the ally to." : "Choose another player to give control of this card to." };
+  if (pick.pick.type === "ally" && pick.pick.owned === true && next?.verb === "Choose") return { verb: "Choose", prompt: "Choose an Eagle ally you own to discard, or to give to another player." };
+  if (pick.pick.type === "ally" && pick.pick.owned === true && next?.verb === "ReturnToHand") return { verb: "Return", prompt: "Choose an Eagle ally you own to return to your hand, then put into play." };
+  if (pick.pick.from === "deck" && pick.pick.trait === "Creature" && next?.verb === "MovePicked") return { verb: "Take", prompt: "Choose a Creature ally from your deck to add to your hand." };
+  if (pick.pick.type === "hero" && pick.pick.controlledBy === "eventSeat" && next?.verb === "AddResources") return { verb: "Add", prompt: "Choose a hero of the player whose ally entered play to add 1 resource to." };
+  if (pick.pick.type === "hero" && pick.pick.traits?.includes("Noble") === true && next?.verb === "ModifyStat") return { verb: "Boost", prompt: "Choose an Eagle or Noble hero you control to give 1 willpower until the end of the round." };
+  if (pick.pick.type === "character" && pick.pick.control === "you" && pick.pick.damaged === true && next?.verb === "Heal" && next.amount === 1) return { verb: "Heal", prompt: "Choose a character you control to heal 1 damage from." };
   return null;
 }
