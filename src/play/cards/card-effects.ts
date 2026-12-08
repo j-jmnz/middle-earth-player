@@ -27,6 +27,7 @@ import { alleywayMark, championMark, seizeMark } from "../readouts/haradrim/umba
 import { heldSeatChip } from "../readouts/haradrim/captured.ts";
 import { surpriseMark } from "../readouts/eorl/beacon.ts";
 import { attackersMark } from "../readouts/eorl/mounts.ts";
+import { aldburgHeldMark } from "../readouts/eorl/aldburg.ts";
 import { valeShieldMark } from "../readouts/against-the-shadow/vale.ts";
 import { stagedSeatChip } from "../readouts/haradrim/staged.ts";
 import { consideredChip, guardedChip } from "../readouts/haradrim/serpent.ts";
@@ -404,6 +405,8 @@ function heldMark(game: ScenarioState, ctx: ReduceContext, cardId: string): Unde
   const owners = game.capture != null ? capturedOwners(game, cardId) : [];
   if (owners.length > 0) return capturedPill(owners);
   // The player cards Carried Away, Necromancer's Pass and Nameless Thing hold faceup under them, and the cards Hidden Threat lays facedown under the main quest (readouts/standalone-scenarios/wizards-quest.ts): a card with both shows both.
+  const facedown = aldburgHeldMark(game, ctx, cardId);
+  if (facedown) return facedown;
   const kept = keptMark(game, ctx, cardId, isHeldFaceup);
   const hidden = hiddenMark(game, cardId);
   if (kept && hidden) return { text: `${kept.text} · ${hidden.text}`, loses: false, speech: `${kept.speech}. ${hidden.speech}`, count: kept.count + hidden.count };

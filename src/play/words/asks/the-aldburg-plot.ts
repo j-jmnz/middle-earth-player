@@ -8,7 +8,7 @@ import { ELIMINATION_LEVEL } from "../../../rules/core/eliminate.ts";
 export const ASKS: Readonly<Record<string, Ask>> = {
   // 301035:setup:1 (Evil Under the Moon): search the encounter deck for 1 enemy (2 different enemies with 3 or more players) and add it to the staging area; the deck is shuffled after.
   "301035:setup:1 @0.0 SearchMove": { owned: true, note: "Evil Under the Moon, Setup: search the encounter deck and choose an enemy to add to the staging area. The encounter deck is shuffled after.", verb: "Add" },
-  "301035:setup:1 @0.1 SearchMove": { owned: true, note: "Evil Under the Moon, Setup, with 3 or more players: choose a second, different enemy from the encounter deck to add to the staging area. The encounter deck is shuffled after.", verb: "Add" },
+  "301035:setup:1 @0.1 SearchMove": { owned: true, note: "Evil Under the Moon, Setup, 3 or more players: add a second, different enemy from the encounter deck to the staging area.", verb: "Add" },
   // 301012:forced:1 (Red Harvest): after an enemy engages a player, that player deals 2 damage to a character they control.
   "301012:forced:1 @0 Pick": { owned: true, note: "Red Harvest: an enemy engaged you. Choose a character you control to take 2 damage.", verb: "Damage" },
   // 301018:forced:1 (Spreading Inferno): at the start of the travel phase it discards the location it guards, each player raises their threat by 1 and discards their lowest printed cost ally.

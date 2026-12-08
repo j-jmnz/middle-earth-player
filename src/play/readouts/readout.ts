@@ -37,6 +37,7 @@ import { addsNoThreatNotes } from "./haradrim/serpent.ts";
 import { seatLevel } from "./threat-level.ts";
 import { beaconHoldWords } from "./eorl/beacon.ts";
 import { attackersShortLine, forcedTravelWords, mountHoldWords, noVastShortWarning } from "./eorl/mounts.ts";
+import { aldburgCapWords } from "./eorl/aldburg.ts";
 import { pelennorQuestWords } from "./pelennor.ts";
 import { undefendedLocationsReadout } from "./against-the-shadow/osgiliath.ts";
 import { bloodDockClause, bloodLossNote, bloodTravel } from "./against-the-shadow/blood.ts";
@@ -257,7 +258,7 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     const siege = siegeProgressWords(game, ctx, willpower - threat) ?? (villagers ? `${villagers} if nothing changes` : null);
     // The Old Forest's stage 3B: progress that would fill it, and the card that holds the win.
     // Fog on the Barrow-downs' stage 3B: the progress it takes none of while a Great Barrow is in play, and the defeat it holds until every player is at it with Standing Stones in the victory display.
-    const holds = forestHoldWords(game, ctx, willpower - threat) ?? downsHoldWords(game, ctx, willpower - threat) ?? beaconHoldWords(game, ctx, willpower - threat) ?? mountHoldWords(game, ctx, willpower - threat, (code) => ctx.cards.get(code)?.name ?? code);
+    const holds = forestHoldWords(game, ctx, willpower - threat) ?? downsHoldWords(game, ctx, willpower - threat) ?? beaconHoldWords(game, ctx, willpower - threat) ?? mountHoldWords(game, ctx, willpower - threat, (code) => ctx.cards.get(code)?.name ?? code) ?? aldburgCapWords(game, willpower - threat);
     return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${siege ?? (held ? `${held} if nothing changes` : questResult(willpower, threat))}${holds ? `; ${holds}` : ""}${eliminationWords(game, ctx, threat - willpower, seat)}${blackGateQuestEnd(game)}${mountDoomQuestNote(game, ctx)}${addsNoThreatNotes(game, seat ?? 0, cardName)}` };
   }
   return null;

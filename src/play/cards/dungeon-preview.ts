@@ -44,6 +44,7 @@ import { valeDetail } from "../readouts/against-the-shadow/vale.ts";
 import { nurnDetail } from "../readouts/mordor/nurn-cards.ts";
 import { beaconDetail } from "../readouts/eorl/beacon.ts";
 import { attackersLine } from "../readouts/eorl/mounts.ts";
+import { aldburgDetail } from "../readouts/eorl/aldburg.ts";
 import { erelasDetail } from "../readouts/eorl/erelas.ts";
 
 /**
@@ -120,6 +121,9 @@ function ownDetail(game: ScenarioState, ctx: ReduceContext, cardId: string, name
   if (stone) return stone;
   const flame = flameDetail(game, cardId, name);
   if (flame) return flame;
+  // The ally under Misty Street lies facedown and returns ready: told before the held-title words, which say faceup and the hand.
+  const aldburg = aldburgDetail(game, cardId, name);
+  if (aldburg) return aldburg;
   const kept = keptDetail(game, cardId, name);
   if (kept) return kept;
   // The heroes in the staging area, the heroes an Orc guards and the objective-heroes (The Long Arm of Mordor) are told before the Captives' words, which would call them Captives of The Uruk-hai.
