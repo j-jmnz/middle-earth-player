@@ -21,7 +21,7 @@ export function SourceControl({ value, onChange, testIDPrefix }: { value: Source
   return <Segmented options={SOURCES} value={value} onChange={onChange} testIDPrefix={testIDPrefix} accessibilityLabel="Source" />;
 }
 
-/** A publisher's panel on the Fan-made side: its name under the mark, and the one line that says it is not an official product. */
+/** A publisher's panel on the Campaigns tab's Fan-made side: its name under the mark, and the one line that says it is not an official product. */
 export function PublisherPanel({ publisher, testID }: { publisher: string; testID?: string }) {
   const s = useUiScale();
   const t = useTableTokens();

@@ -39,6 +39,16 @@ export function publisherName(id: string): string {
   return isPublisherId(id) ? FAN_MADE_PUBLISHERS[id].name : id;
 }
 
+/** A publisher's short name ("ALeP"), the title of its fold on the Scenarios tab; its id for one this build does not declare. */
+export function publisherShortName(id: string): string {
+  return isPublisherId(id) ? FAN_MADE_PUBLISHERS[id].shortName : id;
+}
+
+/** The first line inside a source's fold on the Scenarios tab: "A Long-extended Party. Made by fans. Not an official product." */
+export function sourceLine(id: string): string {
+  return `${publisherName(id)}. ${NOT_OFFICIAL_LINE}`;
+}
+
 /** A set's name as the screens say it: the pack's name without its publisher's short prefix ("ALeP - Children of Eorl" is "Children of Eorl"). */
 export function setName(packName: string): string {
   return packName.replace(/^[A-Za-z]{2,6} - /, "");
