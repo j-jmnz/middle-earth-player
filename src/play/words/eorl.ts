@@ -47,3 +47,16 @@ export function eorlBranchWords(choose: Extract<Instruction, { verb: "Choose" }>
   if (optionId === "decline") return "Place no progress";
   return optionId === "place" ? `Place ${place.amount} progress token${place.amount === 1 ? "" : "s"} on a vast location` : null;
 }
+
+/**
+ * The picks of the player cards of The Aldburg Plot whose generic sentence leaves out what the card says (Widfast's location, There and Back Again's copy, Fear! Fire! Foes!'s enemy, Lily Cotton's ally, Gavin's hero), or null for any other pick.
+ * Each names its result: the card kind, the owner and what happens to it (docs/design-system-table.md, Choice tray).
+ */
+export function eorlPickSentence(pick: Extract<Instruction, { verb: "Pick" }>, next: Instruction | undefined): { verb: string; prompt: string } | null {
+  if (next?.verb === "TravelAsSecond") return { verb: "Travel", prompt: "Choose a location in the staging area to travel to as a second active location." };
+  if (pick.pick.sameTitleAs === "subject" && next?.verb === "PutIntoPlay") return { verb: "Put into play", prompt: "Choose a copy of the ally that left play to put into play." };
+  if (pick.pick.type === "enemy" && pick.pick.nonUnique === true && next?.verb === "Choose") return { verb: "Reduce", prompt: "Choose a non-unique enemy to reduce one attribute of to 0 until the end of the phase." };
+  if (pick.pick.type === "ally" && pick.pick.trait === "Hobbit" && pick.pick.other === true && next?.verb === "Ready") return { verb: "Ready", prompt: "Choose another Hobbit ally you control to ready." };
+  if (pick.pick.type === "hero" && pick.pick.trait === "Scout" && next?.verb === "AddResources" && typeof next.amount === "number") return { verb: "Add", prompt: `Choose a Scout hero you control to add ${next.amount} resource${next.amount === 1 ? "" : "s"} to.` };
+  return null;
+}

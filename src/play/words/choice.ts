@@ -16,7 +16,7 @@ import { burdenBranchWords, burdenPickWords } from "./scenarios/burden.ts";
 import { amountWords, article, instructionWords, PICK_NOUNS } from "./instruction.ts";
 import { capital } from "./list.ts";
 import { miscPickWords } from "./misc.ts";
-import { eorlBranchWords, eorlPickWords } from "./eorl.ts";
+import { eorlBranchWords, eorlPickSentence, eorlPickWords } from "./eorl.ts";
 import { playPickWords } from "./play.ts";
 import { oathPickWords } from "./scenarios/oath.ts";
 import { stageNumber } from "../../rules/families/caves/progress.ts";
@@ -152,7 +152,7 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
   const burden = burdenPickWords(pick, next) ?? moriaPickWords(next, names) ?? breakingPickWords(pick, next, game, after) ?? attackPickWords(pick, next);
   if (burden) return burden;
   if (pick.verb !== "Pick") return unchartedPickWords(pick, next, names, sourceId) ?? islandPickWords(pick, next, names, sourceId, game) ?? angmarPickWords(pick) ?? aflamePickWords(pick, next, names, sourceId, undefined, game) ?? cavesAttachWords(pick, sourceId ? names.card(sourceId) : null) ?? attachEnemyWords(pick, sourceId ? names.card(sourceId) : null) ?? oathPickWords(pick, names.code, sourceId ? names.card(sourceId) : null, game) ?? cavesPickWords(pick, next) ?? encounterPickWords(pick, next) ?? attachmentPickWords(pick) ?? deckPickWords(pick, names.card) ?? miscPickWords(pick) ?? eorlPickWords(pick) ?? { verb: "Choose", prompt: "Choose one." };
-  const family = aflamePickWords(pick, next, names, sourceId, amountNow, game) ?? islandPickWords(pick, next, names, sourceId, game) ?? activePickWords(pick, next);
+  const family = aflamePickWords(pick, next, names, sourceId, amountNow, game) ?? islandPickWords(pick, next, names, sourceId, game) ?? activePickWords(pick, next) ?? eorlPickSentence(pick, next);
   if (family) return family;
   const noun = `${pick.pick.committed === true ? "questing " : ""}${PICK_NOUNS[pick.pick.type] ?? "card"}`;
   const one = article(noun);
