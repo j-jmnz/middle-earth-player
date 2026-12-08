@@ -9,6 +9,7 @@
 import { flagged, updateCard, type CardInstance, type ScenarioState } from "../../core/state.ts";
 import type { Destination } from "../../core/zones.ts";
 import { moveCard } from "../../core/zones.ts";
+import { clueType } from "../eorl/clues.ts";
 
 // The card is a claimed objective whose printed text returns it to the staging area, or an unclaimed one that hangs on its host and returns when it is released.
 function returnsToStaging(state: ScenarioState, card: CardInstance | undefined): boolean {
@@ -27,7 +28,7 @@ export function sendAway(state: ScenarioState, id: string, otherwise: Destinatio
   const discarded = discardedDetached(state, id);
   if (discarded) return discarded;
   if (!returnsToStaging(state, state.cards[id])) return moveCard(state, id, otherwise);
-  return updateCard(moveCard(state, id, { zone: "staging" }), id, { face: state.cards[id]?.face === "B" ? "B" : "up" });
+  return updateCard(moveCard(state, id, { zone: "staging" }), id, { face: clueType(state.cards[id] ?? {}) ? "B" : "up" });
 }
 
 // DiscardRestricted: the card goes to its controller's discard pile, or back to the staging area when its text returns it.
