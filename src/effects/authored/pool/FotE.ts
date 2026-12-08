@@ -203,7 +203,7 @@ export const RECORDS: readonly Effect[] = withCopies([
       { verb: "Draw", amount: 1, who: "eventSeat", when: { kind: "matches", card: "subject", pick: { type: "card", control: "any", maxCost: 2 } } },
     ],
   },
-  // 302049 Breath of Arda: X Eagle allies the actor owns return to the hand and enter play at once under a player the actor chooses, one at a time (rr.play-and-put-into-play); the event is then removed from the game.
+  // 302049 Breath of Arda: X is what the player paid (as Men of the West, 06083): X Eagle allies the actor owns return to the hand and enter play at once under a player the actor chooses, one at a time (rr.play-and-put-into-play); the event is then removed from the game.
   {
     id: "302049:action:1",
     cardCode: "302049",
@@ -211,7 +211,6 @@ export const RECORDS: readonly Effect[] = withCopies([
     timing: "action",
     condition: { kind: "all", conditions: [{ kind: "phase", is: "Encounter" }, { kind: "canPick", pick: OWNED_EAGLE }] },
     instructions: [
-      { verb: "ChooseX", min: 1, max: [{ count: OWNED_EAGLE }] },
       {
         verb: "Repeat",
         times: { x: true },
