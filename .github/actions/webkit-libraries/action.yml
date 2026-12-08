@@ -1,0 +1,37 @@
+name: Install WebKit's system libraries
+description: Installs the libraries Playwright's WebKit needs on an Ubuntu runner, from a cache of their packages, with a time limit and a retry (.github/scripts/webkit-libraries.sh; docs/releasing.md, Caches). Run it after the dependencies are installed.
+
+outputs:
+  key:
+    description: The cache key the packages are kept under, which the release workflow's cleanup job keeps.
+    value: ${{ steps.key.outputs.key }}
+
+runs:
+  using: composite
+  steps:
+    # The runner image names its Ubuntu and its own version; a new image or Playwright may want other packages. The newest
+    # entry under the prefix is restored when this key has none, and apt then downloads only the packages that changed.
+    - id: key
+      shell: bash
+      run: |
+        sudo mkdir -p /var/cache/webkit-libraries
+        sudo chown "$(id -u):$(id -g)" /var/cache/webkit-libraries
+        {
+          echo "prefix=webkit-libraries-${ImageOS:-linux}-"
+          echo "key=webkit-libraries-${ImageOS:-linux}-${ImageVersion:-0}-$(node -p 'require("playwright/package.json").version')"
+        } >> "$GITHUB_OUTPUT"
+    - id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: /var/cache/webkit-libraries/*.deb
+        key: ${{ steps.key.outputs.key }}
+        restore-keys: ${{ steps.key.outputs.prefix }}
+    - id: install
+      shell: bash
+      run: .github/scripts/webkit-libraries.sh /var/cache/webkit-libraries
+    # Saved after a failure too, under a key of its own: a later run then downloads only what this one did not finish.
+    - if: always() && steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: /var/cache/webkit-libraries/*.deb
+        key: ${{ steps.install.outcome == 'success' && steps.key.outputs.key || format('{0}partial-{1}-{2}', steps.key.outputs.prefix, github.run_id, github.run_attempt) }}
