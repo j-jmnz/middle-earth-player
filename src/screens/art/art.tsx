@@ -24,6 +24,7 @@ import { useDatabases } from "../data/databases";
 import { enqueueImageDownloads } from "../images/queue";
 import { useCardPreview } from "../images/picture";
 import { scanAssets } from "../images/scan-map";
+import { useCachedImage } from "../images/store";
 import { usePalette } from "../kit/palette-hook";
 import { ITEM_RADIUS } from "../../ui/radius";
 import { useTheme } from "../../ui/theme";
@@ -128,11 +129,13 @@ export function useSceneCard(scenarioId: string | null | undefined): ArtCard | n
  */
 export function useScenePicture(scenarioId: string | null | undefined): { card: ArtCard | null; region: Region; aspect: number; sourceWidth: number | null } {
   const card = useSceneCard(scenarioId);
+  const kept = useCachedImage(card ? `${card.code}.scene` : "");
   return useMemo(() => {
-    const scene = card ? scanAssets[`${card.code}.scene`] : undefined;
+    // A scene the build downloads (images/official) is in the image store once its file is kept, with its pixels.
+    const scene = card ? (scanAssets[`${card.code}.scene`] ?? kept ?? undefined) : undefined;
     if (!card || !scene) return { card, region: SCENE, aspect: QUEST_CARD_ASPECT, sourceWidth: null };
     return { card: { code: `${card.code}.scene`, imagesrc: null }, region: WHOLE, aspect: scene.width / scene.height, sourceWidth: scene.width };
-  }, [card]);
+  }, [card, kept]);
 }
 
 /** How tall a scenario's scene is drawn across a box of `width` × `height` (sceneBand): the box's height without a bundled scene. */

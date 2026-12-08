@@ -9,8 +9,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FAILURES as PAGE_FAILURES } from "../src/screens/images/fan-made/keep.ts";
 import { fanMadeUrl as pageUrl, FAN_MADE_PATH as PAGE_PATH, isSha256 as pageIsSha256 } from "../src/screens/images/fan-made/files.ts";
-import { createFanMadeStore, FAILURES, failureOf, fanMadeHash, mediaTypeOf, MAX_BYTES, type FetchLike } from "./fan-made.ts";
-import { fanMadeUrl, isSha256 } from "./policy.ts";
+import { createFanMadeStore, FAILURES, failureOf, fanMadeHash, mediaTypeOf, MAX_BYTES, officialAddress, officialHash, type FetchLike } from "./fan-made.ts";
+import { fanMadeUrl, isSha256, officialUrl } from "./policy.ts";
 
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const hashOf = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
@@ -183,5 +183,37 @@ describe("the desktop's twin of the page's code", () => {
     for (const name of names) expect(isSha256(name), name).toBe(pageIsSha256(name));
     expect(fanMadeUrl("a".repeat(64))).toBe(pageUrl("a".repeat(64)));
     expect(fanMadeHash(`${PAGE_PATH}${"a".repeat(64)}`)).toBe("a".repeat(64));
+  });
+});
+
+// The official pictures of a build that downloads them: the same store over its own folder, asked at a picture's file name on the site.
+describe("the desktop's official store", () => {
+  const NAME = `01001.${"0".repeat(32)}.jpg`;
+
+  it("asks a picture at its site name, checks it against its hash and keeps it under the hash", async () => {
+    const sha = hashOf(PNG_BYTES);
+    const asked: string[] = [];
+    const store = createFanMadeStore(dir, (url) => (asked.push(url), answer(200, PNG_BYTES)), undefined, officialAddress);
+    expect(await store.fetch(sha, NAME)).toBeNull();
+    expect(asked).toEqual([officialUrl(NAME)]);
+    expect(readdirSync(dir)).toEqual([sha]);
+    // The body of another picture under this name is not kept.
+    expect(await store.fetch("f".repeat(64), NAME)).toBe("damaged");
+    expect(readdirSync(dir)).toEqual([sha]);
+  });
+
+  it("asks nothing without a file name of the site's form", async () => {
+    const doFetch = vi.fn<FetchLike>(() => answer(200, PNG_BYTES));
+    const store = createFanMadeStore(dir, doFetch, undefined, officialAddress);
+    for (const name of [undefined, null, 7, "", "01001.jpg", `../${NAME}`, `x/${NAME}`, `${NAME}?x=1`, `https://other.test/${NAME}`]) expect(await store.fetch(hashOf(PNG_BYTES), name), String(name)).toBe("failed");
+    expect(doFetch).not.toHaveBeenCalled();
+    expect(readdirSync(dir)).toEqual([]);
+  });
+
+  it("names a kept picture's path /pictures/<sha256> and nothing else", () => {
+    const sha = "a".repeat(64);
+    expect(officialHash(`/pictures/${sha}`)).toBe(sha);
+    for (const path of [`/fan-made/${sha}`, `/pictures/${sha}/x`, "/pictures/", `/pictures/${sha.toUpperCase()}`, `/x/pictures/${sha}`]) expect(officialHash(path), path).toBeNull();
+    expect(fanMadeHash(`/pictures/${sha}`)).toBeNull();
   });
 });

@@ -11,6 +11,7 @@ import { bindTableSettings as bindPhoneSettings, readTableSettings as readPhoneS
 import { parseSettings, tableSettings, type TableSettings, type UiScaleOption } from "../../ui/table-settings";
 import { settings } from "../data/user-schema";
 import { startFanMade } from "../images/fan-made/session";
+import { startOfficial } from "../images/official/session";
 import { startPictures } from "../images/web/controller";
 import { desktopBuild } from "../nav/desktop";
 import { webAppBuild } from "../nav/webapp";
@@ -52,7 +53,11 @@ export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) 
   // The web app's picture settings are read and its queue starts here: the root layout starts no downloads on the web (it does so for the phone's own queue only).
   if (webAppBuild()) startPictures(user);
   // The desktop app reads its fan-made pictures here and makes no request (images/fan-made/session.ts); the phone does so from the root layout.
-  else startFanMade();
+  else {
+    startFanMade();
+    // The desktop app's official pictures, where the build downloads them: the folder is read, and the missing ones are fetched only when the stored answer is Download (images/official/session.ts).
+    startOfficial(user);
+  }
   // The web app's own settings (the install steps' answer, `installNotNow`, the Android notice's answer, `androidNotNow`, and the time of the last backup: browser/prefs.ts).
   const unbindWeb = webAppBuild() ? bindWebPrefs(user, warn) : null;
   const scale = readScale(user, warn);

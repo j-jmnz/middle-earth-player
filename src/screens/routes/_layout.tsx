@@ -15,6 +15,7 @@ import { DatabaseProvider } from "../data/databases";
 import { bindTableSettings, readTableSettings } from "../settings/store";
 import { bindCollection } from "../collection/store";
 import { startFanMade } from "../images/fan-made/session";
+import { startOfficial } from "../images/official/session";
 import { fanMadePackPublishers } from "../pool/cache";
 import { startImageDownloads } from "../images/queue";
 import { completeStarterInsert, insertStarterDecks } from "../deck/starter-decks";
@@ -87,6 +88,8 @@ function startDownloads(databases: AppDatabases): void {
     startImageDownloads(databases.user);
     // Reads the fan-made pictures on the device and makes no request: a download starts only from the Storage page (images/fan-made/session.ts).
     startFanMade();
+    // Reads the official pictures on the device, and fetches the ones it lacks only when the player's stored answer is Download (images/official/session.ts); nothing in a build that bundles them.
+    startOfficial(databases.user);
   } catch (error: unknown) {
     const reason = error instanceof Error ? error : new Error("Image downloads did not start");
     console.warn(reason.message);

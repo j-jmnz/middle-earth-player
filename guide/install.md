@@ -13,7 +13,7 @@ The app isn't in any app store. Get it from the [Releases page](https://github.c
 | Linux (experimental) | 64-bit x86 | `.AppImage` or `.deb` |
 | Web app | A recent Safari, Chrome, Edge or Firefox | [ringsplayer.app](https://ringsplayer.app) |
 
-Use Wi-Fi, and have twice the download size free. The desktop downloads are large because every card picture and booklet is inside.
+Use Wi-Fi, and have twice the download size free. The card pictures are not in the download: at its first launch the app asks to download them, about 1.1 GB, one time. They stay through every update, so an update is a small download. Until a picture is on your device, its card shows as text.
 
 <a name="android"></a>
 <details open>

@@ -58,11 +58,13 @@ describe("the fan-made plan", () => {
     const base = { scanned: true, held: new Map<string, number>(), runs: {} };
     expect(storageSummary(FILES, { ...base, scanned: false })).toBe("Fan-made pictures");
     expect(storageSummary(FILES, base)).toBe("Fan-made pictures");
+    expect(storageSummary(FILES, base, "Card pictures", "Not downloaded")).toBe("Card pictures · Not downloaded");
     expect(storageSummary(FILES, { ...base, held: some })).toBe("Fan-made pictures · Under 1 MB");
     expect(storageSummary(FILES, { ...base, held: all })).toBe("Fan-made pictures · Ready offline");
     expect(storageSummary(FILES, { ...base, held: some, runs: { alep: { ...idle, running: true } } })).toBe("Fan-made pictures · Downloading");
     expect(storageSummary(FILES, { ...base, held: some, runs: { alep: { running: true, paused: true, failure: null } } })).toBe("Fan-made pictures · Paused");
     expect(storageSummary(FILES, { ...base, held: some, runs: { alep: { ...idle, failure: "offline" } } })).toBe("Fan-made pictures · Download stopped");
+    expect(storageSummary(FILES, { ...base, held: some, runs: { alep: { ...idle, failure: "missing" } } })).toBe("Fan-made pictures · Under 1 MB");
   });
 
   it("says one phrase more when a download stopped after some pictures came", () => {

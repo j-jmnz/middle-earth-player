@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 
 import { protocol } from "electron";
 
-import { fanMadeHash, pictureAnswer, type FanMadeStore } from "./fan-made.ts";
+import { fanMadeHash, officialHash, pictureAnswer, type FanMadeStore } from "./fan-made.ts";
 import { APP_HOST, APP_SCHEME } from "./identity.ts";
 import { answerFor, parseRange, responseHeaders } from "./serve.ts";
 
@@ -20,16 +20,16 @@ function plain(status: number, text: string): Response {
   return new Response(text, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 }
 
-// A kept fan-made picture, at `/fan-made/<sha256>` (fan-made.ts): the same origin as the page, with the page's headers and the type read from the file's own bytes.
-async function fanMadePicture(request: Request, store: FanMadeStore, sha256: string): Promise<Response> {
+// A kept fan-made picture, at `/fan-made/<sha256>`, or a kept official one, at `/pictures/<sha256>` (fan-made.ts): the same origin as the page, with the page's headers and the type read from the file's own bytes.
+async function keptPicture(request: Request, store: FanMadeStore, sha256: string): Promise<Response> {
   const picture = await pictureAnswer(store, sha256);
   if (!picture) return plain(404, "Not found");
   const headers = { ...responseHeaders(picture.file, picture.size), "content-type": picture.type, "cache-control": "no-store" };
   return new Response(request.method === "HEAD" ? null : (Readable.toWeb(createReadStream(picture.file)) as ReadableStream), { status: 200, headers });
 }
 
-/** Answers every app:// request from the export in `root`, and a fan-made picture from the profile's folder; any other host of the scheme is refused. */
-export function serveApp(root: string, fanMade: FanMadeStore): void {
+/** Answers every app:// request from the export in `root`, and a fan-made or a downloaded official picture from its folder in the profile; any other host of the scheme is refused. */
+export function serveApp(root: string, fanMade: FanMadeStore, official: FanMadeStore): void {
   protocol.handle(APP_SCHEME, async (request) => {
     const url = new URL(request.url);
     if (url.hostname !== APP_HOST) return plain(404, "Not found");
@@ -40,7 +40,9 @@ export function serveApp(root: string, fanMade: FanMadeStore): void {
       return plain(400, "Bad request");
     }
     const picture = fanMadeHash(pathname);
-    if (picture !== null) return fanMadePicture(request, fanMade, picture);
+    if (picture !== null) return keptPicture(request, fanMade, picture);
+    const own = officialHash(pathname);
+    if (own !== null) return keptPicture(request, official, own);
     const { file, status } = answerFor(root, pathname);
     const size = statSync(file).size;
     const range = parseRange(request.headers.get("range"), size);

@@ -13,6 +13,7 @@ import { mirrorFromEnv, mirrorReader } from "../data/mirror/client.ts";
 import { renderPdfPage } from "../data/sources/pictures.ts";
 import { loadHeldFanMade, releaseStore } from "../webapp/fan-made-data.ts";
 import { ASK_VARIABLE, fanMadeRows, writeFanMadeList } from "./pack-fan-made.ts";
+import { ASK_VARIABLE as ASK_DOWNLOADS, LIST_URL, THIN_LIST, THIN_MAP, packOfficial } from "./pack-official.ts";
 import { bundledRows } from "./pack-origin.ts";
 import { bytes, duration, isDirectRun, runPack, type Log } from "../log.ts";
 
@@ -391,7 +392,7 @@ function writeScan(code: string, body: Uint8Array, scansDir: string): PackedScan
   return { code, filename, width: media.width, height: media.height };
 }
 
-function writeScanMap(mapPath: string, packed: readonly PackedScan[]): void {
+export function writeScanMap(mapPath: string, packed: readonly PackedScan[]): void {
   const lines = [...packed]
     .sort((left, right) => left.code.localeCompare(right.code))
     .map(
@@ -413,14 +414,15 @@ function repoRoot(): string {
 if (isDirectRun(import.meta.url)) {
   runPack("pack-scans", "pictures not packed, so this bundle keeps the last pack's", async (log) => {
     const root = repoRoot();
-    await packScans(
+    const scansDir = path.join(root, "assets/scans");
+    const packed = await packScans(
       {
         catalogDb: path.join(root, "assets/catalog.db"),
         sourcesPath: path.join(DATA_DIR, "sources.json"),
         scanCacheDir: SCAN_CACHE_DIR,
         pictureCacheDir: PICTURE_CACHE_DIR,
         pdfCacheDir: PDF_CACHE_DIR,
-        scansDir: path.join(root, "assets/scans"),
+        scansDir,
         mapPath: path.join(root, "src/screens/images/scan-map.ts"),
         sceneCodes: sceneCodesOf(path.join(DATA_DIR, "scenarios")),
         mirror: mirrorReader(mirrorFromEnv(), log),
@@ -432,5 +434,17 @@ if (isDirectRun(import.meta.url)) {
     const store = releaseStore();
     const rows = await fanMadeRows({ asked: process.env[ASK_VARIABLE] === "1", load: async () => (await loadHeldFanMade(store, log)).pictures, store, log });
     writeFanMadeList(path.join(root, "src/screens/images/fan-made/list.ts"), rows);
+    // The rows of the official pictures a phone or desktop build downloads, and the scan map of the rest, written beside the packed pictures only when the release asks (pack-official.ts).
+    await packOfficial({
+      asked: process.env[ASK_DOWNLOADS] === "1",
+      packed,
+      read: (filename) => new Uint8Array(readFileSync(path.join(scansDir, filename))),
+      siteList: async () => JSON.parse(Buffer.from(await fetchBytesRetrying(LIST_URL, 60_000, log)).toString("utf8")) as unknown,
+      listPath: path.join(root, "src/screens/images/official/list.ts"),
+      thinListPath: path.join(scansDir, THIN_LIST),
+      thinMapPath: path.join(scansDir, THIN_MAP),
+      writeMap: writeScanMap,
+      log,
+    });
   });
 }

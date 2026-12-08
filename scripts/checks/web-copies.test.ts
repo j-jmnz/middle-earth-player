@@ -135,10 +135,11 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     phone: "src/screens/art/art.tsx",
     web: "src/screens/art/art.canvaskit.tsx",
     edits: [
-      ["import { scanAssets } from \"../images/scan-map\";\n", "import { scanAssets } from \"../images/scan-map\";\nimport { webAppBuild } from \"../nav/webapp\";\nimport { useHere } from \"../images/web/here-hooks\";\n"],
+      ["import { scanAssets } from \"../images/scan-map\";\nimport { useCachedImage } from \"../images/store\";\n", "import { scanAssets } from \"../images/scan-map\";\nimport { useCachedImage } from \"../images/store\";\nimport { webAppBuild } from \"../nav/webapp\";\nimport { useHere } from \"../images/web/here-hooks\";\n"],
       ["/**\n * A scenario's picture:", "// Whether the scene's file can be shown now; in the web app's build the component renders again when that changes (web/here.ts), in every other build it never does.\nconst useSceneHere: (key: string) => boolean = webAppBuild() ? useHere : () => true;\n\n/**\n * A scenario's picture:"],
-      ["  const card = useSceneCard(scenarioId);\n  return useMemo(() => {\n    const scene = card ? scanAssets[`${card.code}.scene`] : undefined;", "  const card = useSceneCard(scenarioId);\n  const here = useSceneHere(card ? `${card.code}.scene` : \"\");\n  return useMemo(() => {\n    const scene = card && here ? scanAssets[`${card.code}.scene`] : undefined;"],
-      ["  }, [card]);\n}\n\n/** How tall", "  }, [card, here]);\n}\n\n/** How tall"],
+      ["  const card = useSceneCard(scenarioId);\n  const kept = useCachedImage(card ? `${card.code}.scene` : \"\");", "  const card = useSceneCard(scenarioId);\n  const here = useSceneHere(card ? `${card.code}.scene` : \"\");\n  const kept = useCachedImage(card ? `${card.code}.scene` : \"\");"],
+      ["    const scene = card ? (scanAssets", "    const scene = card && here ? (scanAssets"],
+      ["  }, [card, kept]);\n}\n\n/** How tall", "  }, [card, here, kept]);\n}\n\n/** How tall"],
     ],
   },
   {
