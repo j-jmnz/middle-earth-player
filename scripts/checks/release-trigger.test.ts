@@ -373,7 +373,7 @@ describe("release.yml web app jobs", () => {
 });
 
 // The account server's job (docs/releasing.md, Account server): the web app's Cloudflare settings, the test target on a dry run, production only on a real release and only for the highest released
-// version, a skip with a notice while the placeholders stand, and nothing held back by its result.
+// version, after the builds it ships with, a skip with a notice while the placeholders stand, and the release held back by a failed deploy and by nothing else of it.
 describe("release.yml account server job", () => {
   const all = jobs(path.join(GITHUB, "release.yml"));
   const accounts = all.get("accounts") ?? "";
@@ -381,6 +381,10 @@ describe("release.yml account server job", () => {
   it("is gated on the same Cloudflare settings and on the checks, and reads only the token and the account id", () => {
     const cond = /^\s*if: (.*)$/m.exec(accounts)?.[1] ?? "";
     for (const part of ["!cancelled()", "needs.checks.result == 'success'", "needs.plan.outputs.webapp_cloudflare == 'true'"]) expect(cond, part).toContain(part);
+    // Production is deployed only after the builds the release ships with succeeded: the same ones `publish` needs.
+    for (const part of ["needs.assets.result == 'success'", "needs.android.result == 'success'", "needs.ios.result == 'success'"]) expect(cond, part).toContain(part);
+    const needs = /^\s*needs: (.*)$/m.exec(accounts)?.[1] ?? "";
+    for (const job of ["plan", "checks", "assets", "android", "ios"]) expect(needs, job).toContain(job);
     expect([...accounts.matchAll(/secrets\.([A-Z_]+)/g)].map((match) => match[1]).sort()).toEqual(["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"]);
     expect(accounts).toContain("permissions:\n      contents: read");
   });
@@ -392,12 +396,16 @@ describe("release.yml account server job", () => {
     expect(accounts).toContain("if: ${{ inputs.dry_run || steps.gate.outputs.deploy == 'true' }}");
   });
 
-  it("comes before the release and holds nothing back: publish waits for it to end, never for its success", () => {
+  it("comes before the release: publish waits for it and does not run after a failed deploy, and a skipped one is fine", () => {
     const publish = all.get("publish") ?? "";
     expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).toContain("accounts");
-    expect(/^\s*if: (.*)$/m.exec(publish)?.[1] ?? "").not.toContain("accounts");
+    expect(/^\s*if: (.*)$/m.exec(publish)?.[1] ?? "").toContain("needs.accounts.result != 'failure'");
+    expect(/^\s*if: (.*)$/m.exec(publish)?.[1] ?? "").not.toContain("needs.accounts.result == 'success'");
+  });
+
+  it("changes nothing in how the signing jobs run: no phone build, the desktop build or the test-flight job waits for it", () => {
     expect(/^\s*needs: (.*)$/m.exec(all.get("testflight") ?? "")?.[1]).not.toContain("accounts");
-    for (const job of ["android", "ios", "desktop"]) expect(all.get(job) ?? "", job).not.toMatch(/needs:[^\n]*accounts/);
+    for (const job of ["android", "ios", "desktop", "assets", "checks"]) expect(all.get(job) ?? "", job).not.toMatch(/needs:[^\n]*accounts/);
   });
 });
 

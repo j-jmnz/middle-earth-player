@@ -4,7 +4,7 @@ import { View } from "react-native";
 
 import { PROVIDERS, type Provider } from "../../account/facts";
 import type { SessionState } from "../../account/session";
-import { CANCEL, CODE_BUTTON, CODE_LABEL, codeWaitingLine, ENDED_LINE, signInLabel, SIGNED_OUT_LINE, signingInLine, TITLE, type Say } from "../../account/words";
+import { CANCEL, CODE_BUTTON, CODE_LABEL, CODE_PLACEHOLDER, codeWaitingLine, ENDED_LINE, signInLabel, SIGNED_OUT_LINE, signingInLine, TITLE, type Say } from "../../account/words";
 import { SettingChoice } from "../../../play/chrome/setting-row";
 import { Label, SearchField, SecondaryButton, TextButton } from "../../kit/chrome";
 import { Said } from "./said";
@@ -30,7 +30,7 @@ export function SignedOutRow({ state, said, busy, onSignIn, onCancel, onCode }: 
         {/* The desktop's page stays where it is: the player types the code the browser's page shows. The web app and the phone are brought back with the code in the address. */}
         {state.returnKind === "poll" ? (
           <View className="flex-row flex-wrap items-center gap-3">
-            <SearchField search={false} value={code} onChangeText={setCode} placeholder="Code" testID="app-settings-online-code" accessibilityLabel={CODE_LABEL} accessibilityHint="Type the code the browser shows" minWidth={160} onSubmit={finish} />
+            <SearchField search={false} value={code} onChangeText={setCode} placeholder={CODE_PLACEHOLDER} testID="app-settings-online-code" accessibilityLabel={CODE_LABEL} accessibilityHint="Type the code the browser shows" minWidth={160} onSubmit={finish} />
             <SecondaryButton label={CODE_BUTTON} testID="app-settings-online-code-go" accessibilityHint="Finishes the sign-in with the code" disabled={busy || code.trim() === ""} onPress={finish} />
           </View>
         ) : null}

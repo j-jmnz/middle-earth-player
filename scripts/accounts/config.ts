@@ -1,4 +1,4 @@
-// What `pnpm accounts deploy` (deploy.ts) reads from `accounts/wrangler.toml`, and the Wrangler commands it runs. Pure, so deploy.test.ts runs it. The Wrangler release is the web app's
+// What `pnpm accounts deploy` (deploy.ts) reads from `accounts/wrangler.toml`, and the Wrangler commands it runs. Pure, so config.test.ts runs it. The Wrangler release is the web app's
 // (scripts/webapp/wrangler.ts): one pinned version for every deploy.
 import type { Target } from "../webapp/wrangler.ts";
 

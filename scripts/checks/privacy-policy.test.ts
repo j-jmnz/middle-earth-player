@@ -1,7 +1,7 @@
 // PRIVACY.md and SECURITY.md state a few numbers and names that the account server's code owns: the account server's address, the provider scopes, how long the safety copy, a session, the
 // sign-in's label and the automatic upload's interval last. This test reads each from its file and fails when a doc says another, so a change to the code names the doc that must follow
 // (docs/architecture.md, Accounts). It also keeps the docs from saying again that the app has no accounts or no server, or that a TestFlight build exists.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -67,9 +67,19 @@ describe("the privacy policy and the account server's code", () => {
     expect(privacy).toContain("turns the server's request logs off (`accounts/wrangler.toml`)");
   });
 
-  it("stores no email, name or picture: no table has a column for one", () => {
-    const sql = readFileSync(path.join(ROOT, "accounts/migrations/0001_accounts.sql"), "utf8").replace(/--[^\n]*/g, "");
-    expect(sql).not.toMatch(/\b(email|name|picture|avatar|username|ip|address)\b/i);
+  it("stores no email, name or picture: no table of any migration has a column for one", () => {
+    const files = readdirSync(path.join(ROOT, "accounts/migrations")).filter((name) => name.endsWith(".sql"));
+    expect(files.length).toBeGreaterThan(1);
+    for (const file of files) {
+      const sql = readFileSync(path.join(ROOT, "accounts/migrations", file), "utf8").replace(/--[^\n]*/g, "");
+      expect(sql, file).not.toMatch(/\b(email|name|picture|avatar|username|ip|address)\b/i);
+    }
+  });
+
+  it("says the short-lived rows hold no readable email or name, and that the label waits encrypted in one", () => {
+    expect(privacy).toContain("which hold no email or name that can be read (the sign-in's label, described below, waits in one of them encrypted)");
+    expect(privacy).toContain("that label waits in a row encrypted with a key only the Worker holds");
+    expect(read("accounts/store-pending.ts")).toContain("label_sealed");
   });
 });
 

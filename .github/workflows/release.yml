@@ -767,13 +767,13 @@ jobs:
           echo "::error::The web app was not updated for $TAG: the release stands, the site still runs the version before (docs/releasing.md, Web app)."
           .github/scripts/mark-webapp.sh failed
 
-  # The account server (docs/releasing.md, Account server): deployed with the web app's Cloudflare settings, to the test target on a dry run and to production on a real release, before `publish`
-  # makes the release that names it. Production takes only the highest released version, as the public site does, so an older release never puts an older Worker over a newer schema. While
-  # `accounts/wrangler.toml` holds a placeholder (the owner has not made the resources yet) the step skips with a notice instead of failing, and nothing waits for the result: `publish` only
-  # waits for the job to end, so a skipped or failed deploy leaves the APK, the IPA and the desktop files as they are.
+  # The account server (docs/releasing.md, Account server): deployed with the web app's Cloudflare settings, to the test target on a dry run and to production on a real release. It waits for the
+  # checks, the assets and the two phone builds `publish` needs, so a release whose builds failed never changes the production server, and `publish` waits for it: a deploy that FAILED holds the
+  # release back (a release that names a server which is not there), a skipped one does not. Production takes only the highest released version, as the public site does, so an older release never
+  # puts an older Worker over a newer schema. While `accounts/wrangler.toml` holds a placeholder (the owner has not made the resources yet) the step skips with a notice instead of failing.
   accounts:
-    needs: [plan, checks]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.plan.outputs.webapp_cloudflare == 'true' }}
+    needs: [plan, checks, assets, android, ios]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.plan.outputs.webapp_cloudflare == 'true' }}
     runs-on: ubuntu-latest
     environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
     timeout-minutes: 20
@@ -830,9 +830,9 @@ jobs:
 
   publish:
     # The desktop build and the web export it needs are not waited on for success: a failed leg must not hold back the APK and the IPA
-    # (docs/releasing.md, Jobs). The phone builds and the checks must all have succeeded. The `accounts` job only orders the release after the account server's deploy and never holds it back.
+    # (docs/releasing.md, Jobs). The phone builds and the checks must all have succeeded. The account server's deploy must not have failed (skipped is fine: no server was set up, or no Cloudflare settings).
     needs: [plan, checks, assets, android, ios, desktop, accounts]
-    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' }}
+    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.accounts.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

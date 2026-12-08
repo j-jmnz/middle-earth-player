@@ -41,6 +41,7 @@ export const CODE_LABEL = "Code from the page";
 /** The line of a desktop sign-in that waits: the browser's page shows the code. */
 export const codeWaitingLine = (provider: Provider, adding: boolean): string => `${adding ? "Add" : "Sign in with"} ${PROVIDER_NAME[provider]} in your browser, then type the code it shows.`;
 export const CODE_BUTTON = "Finish signing in";
+export const CODE_PLACEHOLDER = "Code";
 
 // --- Times ---
 const sameDay = (a: Date, b: Date): boolean => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
