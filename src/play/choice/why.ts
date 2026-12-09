@@ -22,7 +22,7 @@ const PLANNING_PLAYED: Readonly<Record<string, string>> = { ally: "Allies", atta
 // A Fellowship-sphere card is paid only by a Fellowship hero, and such a hero is used only in the saga scenarios
 // (mec109.the-fellowship-sphere), where the first player always has one. With none at the table the card can never be paid
 // for in this game, so the note says why instead of only that no hero matches (a saga deck dealt in another scenario).
-const FELLOWSHIP_OUTSIDE_SAGA = "Only a Fellowship hero can pay for it. Fellowship heroes play only in the Lord of the Rings saga scenarios.";
+const FELLOWSHIP_OUTSIDE_SAGA = "Only a Fellowship hero can pay for it, and those play only in the Lord of the Rings saga scenarios.";
 
 function fellowshipHeroInPlay(game: ScenarioState, ctx: ReduceContext): boolean {
   return game.seats.some((seat) => seat.heroes.some((id) => {
@@ -58,13 +58,13 @@ export function whyNotPlayable(game: ScenarioState, ctx: ReduceContext, cardId: 
       case "No hero matches that card's sphere":
         return printed.sphere === "fellowship" && !fellowshipHeroInPlay(game, ctx) ? FELLOWSHIP_OUTSIDE_SAGA : `No ${sphere} hero is in play to pay for it.`;
       case "That card cannot be played":
-        return printed.type === "event" ? "It is played as a Response, when its moment comes." : "It cannot be played.";
+        return printed.type === "event" ? "It's a Response. Play it when its moment comes." : "It cannot be played.";
       case "That card is not in hand":
         return "It is not in your hand.";
       case "The top card of the deck was already played from this phase":
-        return "A card was already played from the top of your deck this phase. It can be again next phase.";
+        return "You already played a card from the top of your deck this phase. Try again next phase.";
       case "That card cannot be played now":
-        return "Its condition does not hold now.";
+        return "Its condition isn't met right now.";
       case "That card has no legal target":
         return `It has no legal target now.${valeRefusal(game, ctx, cardId, printed.type === "attachment")}`;
       default:

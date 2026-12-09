@@ -52,10 +52,10 @@ export function responseNote(game: ScenarioState, names: SheetNames, offers: rea
   // At the end of the round, a card that counts tokens says what the count leads to (41050:B:1).
   const leads = event?.trigger === "endOfRound" ? offers.flatMap((offer) => tokenOutcome(ctx, game.cards[offer.cardId]?.code ?? "")).slice(0, 1) : [];
   const night = nightResponseNote(game, names, event, listed.map((item) => item.cardId)) ?? framsburgResponseNote(game, ctx, names, event, listed.map((item) => item.cardId)) ?? gundabadResponseNote(game, ctx, names, event, listed.map((item) => item.cardId)) ?? fateResponseNote(game, ctx, names, event, listed.map((item) => item.cardId)) ?? villagerResponseNote(game, names.card, event);
-  const base = night ?? ["A Response may be used now, or passed.", ...leads, ...discardsToCome(game, event)].join(" ");
+  const base = night ?? ["You can use a Response now, or pass.", ...leads, ...discardsToCome(game, event)].join(" ");
   if (waiting.length === 0) return base;
   // The side quest's sentence already says that passing gives it up.
-  return `${base} Waiting for its cost, and offered once it can be paid: ${waiting.map((offer) => names.card(offer.cardId)).join(", ")}.${night ? "" : " Passing gives it up too."}`;
+  return `${base} Offered once its cost can be paid: ${waiting.map((offer) => names.card(offer.cardId)).join(", ")}.${night ? "" : " Passing gives it up too."}`;
 }
 
 // What the optional engagement is against: the seat's threat, and which enemies the engagement checks engage anyway or
@@ -102,9 +102,9 @@ export function lookNote(game: ScenarioState, cardIds: readonly string[], seat: 
 // The Hide sheet's note, with the most characters a card lets commit ("players cannot commit more than 2 characters to a Hide test",
 // 906106:A:1).
 export function hideCommitNote(limit: number | null): string {
-  const base = "Commit characters to the Hide test. Their willpower is compared with the threat of the cards discarded.";
+  const base = "Commit characters to the Hide test. Their willpower goes against the threat of the discarded cards.";
   return limit == null ? base : `${base} No more than ${limit} can commit.`;
 }
 
 /** The armed confirm of no one committed to a Hide X test (X above 0): the test fails when the cards discarded add any threat. */
-export const hideNoneCaution = (): string => "Tap again: no one is committed, so the Hide test fails if the cards discarded add any threat";
+export const hideNoneCaution = (): string => "Tap again: no one commits, so the Hide test fails if the discarded cards add any threat";

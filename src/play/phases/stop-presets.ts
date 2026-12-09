@@ -16,10 +16,10 @@ const LISTS: Readonly<Record<Exclude<StopPreset, "every">, readonly string[]>> =
 
 // The one-line result each preset has: what a screen reader hears after its word, and the line under each answer of the first-game question.
 export const PRESET_NOTES: Readonly<Record<StopPreset, string>> = {
-  every: "The table pauses at each step where a card can be played.",
-  key: "The table pauses only at the steps most decks use.",
-  combat: "The table pauses only during the enemies' attacks and your own.",
-  planning: "The table pauses only for planning, the quest commit, Responses and choices.",
+  every: "Pauses at every step where you can play a card.",
+  key: "Only the steps most decks use.",
+  combat: "Only during enemy attacks and your own.",
+  planning: "Only planning, the quest commit, Responses and choices.",
 };
 
 export const PRESET_WORDS: Readonly<Record<StopPreset, string>> = { every: "Every step", key: "Key moments", combat: "Combat", planning: "Fewest" };

@@ -131,7 +131,7 @@ const ASKS: Readonly<Record<string, string>> = { "2.P": "pass", "3.2": "pass", "
  * and what an action window is for. Null when the moment has no line. `key` counts how often it was shown.
  */
 export function guideLine(game: ScenarioState, window: boolean, stat?: QuestStat): { key: string; text: string } | null {
-  if (window) return { key: "window", text: "An action window: play an event or use an Action now, or pass and the game moves on." };
+  if (window) return { key: "window", text: "An action window: play an event or use an Action, or pass to move on." };
   const step = stepOf(game);
   const decision = step ? decisionOf(step, stat, game) : undefined;
   if (!step || !decision || game.window?.kind == null || ASKS[step] !== game.window.kind) return null;

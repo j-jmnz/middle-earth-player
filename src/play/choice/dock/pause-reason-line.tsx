@@ -29,7 +29,7 @@ export function PauseReasonLine({ reason, onButton }: { reason: DockReason; onBu
       {...ring.props}
       testID={button.testID}
       accessibilityRole="button"
-      accessibilityLabel={off ? "Your pause. Turn off the pause at this step, in every round" : "Pause off. Put the pause at this step back"}
+      accessibilityLabel={off ? "Your pause. Stop pausing at this step every round" : "Pause off. Pause at this step again"}
       hitSlop={{ top: slop, bottom: slop }}
       onPress={() => onButton(button)}
       style={{ minHeight: REASON_PT * s, justifyContent: "center", borderRadius: CONTROL_RADIUS, ...ring.style }}

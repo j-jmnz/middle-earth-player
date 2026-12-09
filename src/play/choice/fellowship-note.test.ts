@@ -14,7 +14,7 @@ describe("the hand note of a Fellowship-sphere card", () => {
   it("says that only a saga scenario has a Fellowship hero to pay for it", () => {
     const table = tableFromLayout("passage-through-mirkwood", { phase: "Planning", hand: [INTUITION], heroResources: 4 }, { extra: [INTUITION, FELLOWSHIP_FRODO] });
     expect(whyNotPlayable(table.state, table.ctx, idOf(table.state, INTUITION), (id) => id)).toBe(
-      "Only a Fellowship hero can pay for it. Fellowship heroes play only in the Lord of the Rings saga scenarios.",
+      "Only a Fellowship hero can pay for it, and those play only in the Lord of the Rings saga scenarios.",
     );
   });
 
