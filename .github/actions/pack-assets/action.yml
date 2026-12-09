@@ -1,6 +1,16 @@
 name: Pack the app's assets
 description: Installs the dependencies and packs the catalog, the booklets, every card picture, the sound effects and the music into assets/, as each native build needs (docs/releasing.md, Jobs).
 
+inputs:
+  cloudflare-api-token:
+    description: The Cloudflare token the pack reads the fan-made bucket with (PACK_FAN_MADE). Only the pack step holds it, never the install; without it the pack asks the public site.
+    required: false
+    default: ""
+  cloudflare-account-id:
+    description: The Cloudflare account id that goes with the token.
+    required: false
+    default: ""
+
 outputs:
   caches:
     description: The cache keys a successful pack used (the pnpm store and the pictures), which the release workflow's cleanup job keeps.
@@ -32,6 +42,9 @@ runs:
     - id: pack
       name: Catalog, booklets, pictures, sounds and music
       shell: bash
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
       run: pnpm assets --quiet
     # What the pack fetched from the sources goes to the asset mirror, after a failure too, so the next machine reads it from
     # there (docs/development.md, Asset mirror). Only with the mirror's secrets; a failed push warns and never fails the pack.

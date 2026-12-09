@@ -1,20 +1,15 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { GITHUB, jobs, workflows } from "./release-jobs.ts";
 import { ROOT } from "./tracked.ts";
 
 // A release is only ever started by hand (docs/agents/release-standards.md, Who releases): release.yml runs on
 // workflow_dispatch alone, and no other workflow makes a tag or a GitHub release.
-const GITHUB = path.join(ROOT, ".github", "workflows");
-
-function workflows(dir: string): string[] {
-  return readdirSync(dir).filter((name) => /\.ya?ml$/.test(name)).map((name) => path.join(dir, name));
-}
-
 /** The event names under a workflow's top-level `on:` block (the keys indented one level below it). */
 function triggers(file: string): string[] {
   const lines = readFileSync(file, "utf8").split("\n");
@@ -36,24 +31,6 @@ describe("release trigger", () => {
     expect(releasing.map((file) => path.basename(file))).toEqual([]);
   });
 });
-
-// The release workflow's desktop jobs (docs/releasing.md, Jobs). Read as text, with no YAML dependency: a job is the lines from its two-space key to the next one.
-function jobs(file: string): Map<string, string> {
-  const lines = readFileSync(file, "utf8").split("\n");
-  const out = new Map<string, string>();
-  let name: string | undefined;
-  let inJobs = false;
-  for (const line of lines) {
-    if (/^jobs:\s*$/.test(line)) inJobs = true;
-    else if (inJobs && /^\S/.test(line)) inJobs = false;
-    const key = inJobs ? /^ {2}([a-z][a-z0-9_-]*):\s*$/.exec(line)?.[1] : undefined;
-    if (key) {
-      name = key;
-      out.set(name, "");
-    } else if (name && inJobs) out.set(name, `${out.get(name)}${line}\n`);
-  }
-  return out;
-}
 
 describe("release.yml desktop jobs", () => {
   const all = jobs(path.join(GITHUB, "release.yml"));
@@ -325,14 +302,18 @@ describe("release.yml web app jobs", () => {
     expect(deploy).toContain("pnpm webapp deploy --target production");
   });
 
-  it("deploys to the public origin nowhere else: a dry run goes to the test site, and only with the secrets", () => {
+  it("deploys to a public origin in two jobs only: the site in webapp-deploy, the account server in accounts", () => {
     for (const file of workflows(GITHUB)) {
       for (const [name, body] of jobs(file)) {
-        if (name === "webapp-deploy") continue;
+        if (name === "webapp-deploy" || (name === "accounts" && path.basename(file) === "release.yml")) continue;
         const code = body.split("\n").filter((line) => !/^\s*#/.test(line)).join("\n");
-        expect(code, `${path.basename(file)} ${name}`).not.toMatch(/--target production|--env production|ringsplayer\.app/);
+        expect(code, `${path.basename(file)} ${name}`).not.toMatch(/--target production|--env production|target=production|ringsplayer\.app/);
       }
     }
+    // The account server goes to production only from the branch of a real release: the dry-run input picks the test target, and the one production assignment sits under the test that names `live`.
+    const accounts = jobs(path.join(GITHUB, "release.yml")).get("accounts") ?? "";
+    expect(accounts).toMatch(/if \[ "\$DEPLOY_TARGET" = live \]; then target=production; fi/);
+    expect(accounts.match(/target=production/g)).toHaveLength(1);
     expect(webapp).toContain("pnpm webapp deploy --target test");
     expect(webapp).toMatch(/name: Deploy to the test site\n\s+if: \$\{\{ inputs\.dry_run && needs\.plan\.outputs\.webapp_cloudflare == 'true' \}\}/);
   });
@@ -370,11 +351,26 @@ describe("release.yml web app jobs", () => {
   });
 
   // The assets job reads them to list the fan-made pictures the production bucket holds (scripts/webapp/fan-made-data.ts, releaseStore).
-  it("reads the Cloudflare secrets in the plan, the assets job, the two web app jobs and the add-desktop notes only", () => {
+  it("reads the Cloudflare secrets in the plan, the assets job, the account server's job, the two web app jobs and the add-desktop notes only", () => {
     const readers: string[] = [];
     for (const [name, body] of all) if (/secrets\.CLOUDFLARE_/.test(body)) readers.push(name);
-    expect(readers.sort()).toEqual(["add-desktop", "assets", "plan", "webapp", "webapp-deploy"]);
+    expect(readers.sort()).toEqual(["accounts", "accounts-check", "add-desktop", "assets", "plan", "webapp", "webapp-deploy"]);
     for (const file of workflows(GITHUB).filter((entry) => path.basename(entry) !== "release.yml")) expect(readFileSync(file, "utf8")).not.toContain("CLOUDFLARE_");
+  });
+
+  // A job-level `env` is in every step, `pnpm install` and its lifecycle scripts included (docs/releasing.md, Web app). The token goes to the step that calls Cloudflare, or to the pack action's input.
+  it("holds no Cloudflare token in a job's env or in an install step, only in the steps that call Cloudflare", () => {
+    for (const [name, body] of all) {
+      const jobEnv = /^ {4}env:\n((?: {6}.*\n)+)/m.exec(body)?.[1] ?? "";
+      expect(jobEnv, name).not.toMatch(/CLOUDFLARE|secrets\.CLOUDFLARE_/);
+      const steps = body.split(/\n {6}- /).slice(1);
+      for (const step of steps) if (/actions\/install|pnpm install/.test(step)) expect(step, name).not.toMatch(/CLOUDFLARE/);
+    }
+    const pack = readFileSync(path.join(ROOT, ".github", "actions", "pack-assets", "action.yml"), "utf8");
+    const parts = pack.split(/\n {4}(?:- )?(?=id:|if:|shell:|uses:)/);
+    const holders = parts.filter((part) => /CLOUDFLARE_API_TOKEN: \$\{\{ inputs\./.test(part));
+    expect(holders).toHaveLength(1);
+    expect(holders[0]).toContain("pnpm assets --quiet");
   });
 
   it("is run for the public site by release.yml alone", () => {

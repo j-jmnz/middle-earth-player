@@ -1,4 +1,4 @@
-// What the desktop app may reach and open (desktop/policy.ts): the bundle, the RingsDB deck import and the update check, the project's own pages in the system browser, nothing else.
+// What the desktop app may reach and open (desktop/policy.ts): the bundle, the RingsDB deck import, the update check and the account server's API, the project's own pages and the sign-in address in the system browser, nothing else.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -9,7 +9,7 @@ import { FAN_MADE_PUBLISHERS } from "../src/catalog/publishers.ts";
 import { FAN_MADE_PATH as APP_FAN_MADE_PATH, FAN_MADE_SITE as APP_FAN_MADE_SITE } from "../src/screens/images/fan-made/files.ts";
 import { PICTURES_PATH as APP_PICTURES_PATH } from "../src/screens/images/official/backend.canvaskit.ts";
 import { isPictureName as appIsPictureName, OFFICIAL_PATH as APP_OFFICIAL_PATH, OFFICIAL_SITE as APP_OFFICIAL_SITE, officialUrl as appOfficialUrl } from "../src/screens/images/official/files.ts";
-import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isPictureName, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
+import { ACCOUNT_API_PATHS, ACCOUNT_SITE, allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isPictureName, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const APP = "app://middle-earth-player";
@@ -57,6 +57,39 @@ describe("allowRequest", () => {
       `https://other.test/fan-made/${sha}`,
     ];
     for (const url of wider) expect(allowRequest(url, false), url).toBe(false);
+  });
+
+  // The account server (docs/architecture.md, Accounts): the host and the routes are read from the client module's source, since desktop/ imports nothing from src/.
+  it("lets the account server's API calls through, on its exact paths", () => {
+    expect(readFileSync(path.join(ROOT, "src/screens/account/host.ts"), "utf8")).toContain(`"${ACCOUNT_SITE}"`);
+    const routes = [...readFileSync(path.join(ROOT, "src/screens/account/api.ts"), "utf8").matchAll(/route: [`"](\/[a-z/]+)/g)].map((match) => (match[1] ?? "").replace(/\/$/, ""));
+    expect(routes.length).toBeGreaterThanOrEqual(8);
+    for (const route of routes) expect(ACCOUNT_API_PATHS, route).toContain(route);
+    for (const route of ACCOUNT_API_PATHS) expect(allowRequest(`${ACCOUNT_SITE}${route}`, false), route).toBe(true);
+    expect(allowRequest(`${ACCOUNT_SITE}/save?base=none&changedAt=1&client=desktop&appVersion=1.0.0`, false)).toBe(true);
+  });
+
+  it("refuses every other path and host near the account server", () => {
+    const refused = [
+      `${ACCOUNT_SITE}/`,
+      `${ACCOUNT_SITE}/sign-in/google?challenge=x&return=poll`,
+      `${ACCOUNT_SITE}/callback/google`,
+      `${ACCOUNT_SITE}/save/other`,
+      `${ACCOUNT_SITE}/session/`,
+      `${ACCOUNT_SITE}/Save`,
+      `${ACCOUNT_SITE}/save#x`,
+      `${ACCOUNT_SITE}/x/../x`,
+      "http://account.ringsplayer.app/save",
+      "https://user@account.ringsplayer.app/save",
+      "https://user:pw@account.ringsplayer.app/save",
+      "https://account.ringsplayer.app:8443/save",
+      "https://www.account.ringsplayer.app/save",
+      "https://account.ringsplayer.app.evil.test/save",
+      "https://evilaccount.ringsplayer.app/save",
+      "https://ringsplayer.app/save",
+      "https://account.ringsplayer.app@evil.test/save",
+    ];
+    for (const url of refused) expect(allowRequest(url, false), url).toBe(false);
   });
 
   it("cancels everything else: other hosts, other apps' schemes, files, devtools, a bad URL", () => {
@@ -122,6 +155,32 @@ describe("allowExternal", () => {
     expect([...PUBLISHER_PAGES].sort()).toEqual([...pages].sort());
     for (const page of pages) expect(allowExternal(page), page).toBe(true);
     for (const url of ["https://alongextendedparty.com/other/", "http://alongextendedparty.com/", "https://alongextendedparty.com.evil.test/", "https://user@alongextendedparty.com/", "https://alongextendedparty.com:8443/"]) expect(allowExternal(url), url).toBe(false);
+  });
+
+  // The sign-in is the one address on the account host that opens in the system browser (src/screens/account/sign-in-run.ts): its path and its query keys are exact.
+  it("opens the account server's sign-in address and nothing else on that host", () => {
+    const challenge = "a".repeat(43);
+    for (const url of [`${ACCOUNT_SITE}/sign-in/google?challenge=${challenge}&return=poll`, `${ACCOUNT_SITE}/sign-in/discord?challenge=${challenge}&return=poll`, `${ACCOUNT_SITE}/sign-in/discord?challenge=${challenge}&return=poll&link=abc_DEF-123`]) expect(allowExternal(url), url).toBe(true);
+    const refused = [
+      `${ACCOUNT_SITE}/sign-in/google`,
+      `${ACCOUNT_SITE}/sign-in/google?return=poll`,
+      `${ACCOUNT_SITE}/sign-in/github?challenge=${challenge}&return=poll`,
+      `${ACCOUNT_SITE}/sign-in/google/?challenge=${challenge}&return=poll`,
+      `${ACCOUNT_SITE}/sign-in/google?challenge=${challenge}&return=poll&next=https://evil.test`,
+      `${ACCOUNT_SITE}/sign-in/google?challenge=${challenge}&challenge=${challenge}&return=poll`,
+      `${ACCOUNT_SITE}/sign-in/google?challenge=${challenge}&return=poll#x`,
+      `${ACCOUNT_SITE}/callback/google?challenge=${challenge}&return=poll`,
+      `${ACCOUNT_SITE}/save`,
+      `${ACCOUNT_SITE}/`,
+      `http://account.ringsplayer.app/sign-in/google?challenge=${challenge}&return=poll`,
+      `https://user@account.ringsplayer.app/sign-in/google?challenge=${challenge}&return=poll`,
+      `https://account.ringsplayer.app:8443/sign-in/google?challenge=${challenge}&return=poll`,
+      `https://account.ringsplayer.app.evil.test/sign-in/google?challenge=${challenge}&return=poll`,
+      `https://www.account.ringsplayer.app/sign-in/google?challenge=${challenge}&return=poll`,
+      `https://ringsplayer.app/sign-in/google?challenge=${challenge}&return=poll`,
+    ];
+    for (const url of refused) expect(allowExternal(url), url).toBe(false);
+    expect(allowRequest(`${ACCOUNT_SITE}/sign-in/google?challenge=${challenge}&return=poll`, false)).toBe(false);
   });
 
   it("refuses every other link", () => {

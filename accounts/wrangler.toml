@@ -1,0 +1,65 @@
+# The account server's Worker (docs/architecture.md, Accounts; docs/development.md, The account server on Cloudflare). Deploy with pnpm accounts deploy --target test|production,
+# which applies the migrations and runs wrangler deploy from this folder. Only the release workflow deploys the public server (docs/releasing.md, Web app).
+#
+# Secrets (wrangler secret put <NAME> [--env production]; the values are never in this file): GOOGLE_CLIENT_SECRET, DISCORD_CLIENT_SECRET, and GRANT_KEY (a long random string that seals
+# the sign-in's label while the app collects it).
+# The user creates the databases and buckets named below before the first deploy: the database ids are placeholders until then (docs/development.md, The account server on Cloudflare).
+name = "middle-earth-accounts"
+main = "worker.ts"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+
+# The test target is the default environment: a workers.dev name, its own database and bucket, apart from the permanent server's. A binding or variable is not inherited by an
+# environment, so each target names its own.
+[vars]
+# The origin of the web app the test target sends a browser back to, and the one browser origin CORS allows (besides the desktop app's). Set it to the test web app's workers.dev origin.
+WEB_ORIGIN = "https://middle-earth-player.example.workers.dev"
+# The public ids of the OAuth apps. Not secrets.
+GOOGLE_CLIENT_ID = "set-the-test-google-client-id"
+DISCORD_CLIENT_ID = "set-the-test-discord-application-id"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ringsplayer-accounts-test"
+database_id = "00000000-0000-0000-0000-000000000000" # placeholder: wrangler d1 create ringsplayer-accounts-test prints the id
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "SAVES"
+bucket_name = "ringsplayer-saves-test"
+
+# Once a day: deletes the sign-ins, codes and sessions that expired, the counts of ended windows and the safety copies past their time.
+[triggers]
+crons = ["17 4 * * *"]
+
+# No request logs: PRIVACY.md says the project keeps no record of who asked for what, and Workers Logs would hold each request's address and headers. `wrangler tail` still shows a live request.
+[observability]
+enabled = false
+
+# The permanent server: pnpm accounts deploy --target production. A deploy with no --env goes to the workers.dev name, for a test.
+[env.production]
+name = "ringsplayer-accounts"
+workers_dev = false
+routes = [{ pattern = "account.ringsplayer.app", custom_domain = true }]
+
+[env.production.triggers]
+crons = ["17 4 * * *"]
+
+[env.production.observability]
+enabled = false
+
+[env.production.vars]
+WEB_ORIGIN = "https://ringsplayer.app"
+GOOGLE_CLIENT_ID = "set-the-production-google-client-id"
+DISCORD_CLIENT_ID = "set-the-production-discord-application-id"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "ringsplayer-accounts"
+database_id = "00000000-0000-0000-0000-000000000000" # placeholder: wrangler d1 create ringsplayer-accounts prints the id
+migrations_dir = "migrations"
+
+[[env.production.r2_buckets]]
+binding = "SAVES"
+bucket_name = "ringsplayer-saves"

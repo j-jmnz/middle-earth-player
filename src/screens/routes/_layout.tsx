@@ -28,6 +28,7 @@ import { useIsTablet } from "../../ui/use-size-class";
 import { PicturesReady } from "../../ui/showcase/pictures-ready";
 import { SplashGlow } from "../kit/splash-glow";
 import { startUpdateChecks } from "../update/check";
+import { startAutoUpload } from "../account/auto-mount";
 import { notePlayer } from "../../ui/fog/use-player-idle";
 import { setTableMusic, startMusic } from "../../ui/sound/music";
 import { SCREEN_SOUNDS } from "../../ui/sound/slots";
@@ -182,6 +183,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (!databases) return;
     return startUpdateChecks(databases.user, { current: APP_VERSION, warn: (message) => console.warn(message) });
+  }, [databases]);
+
+  // The automatic upload of the online save (src/screens/account/auto-mount.ts): one listener, and nothing else happens until the app leaves the foreground.
+  useEffect(() => {
+    if (!databases) return;
+    return startAutoUpload(databases.user);
   }, [databases]);
 
   // The audio of other apps is stopped, on a phone and when the setting says so, once the stored settings are read (src/ui/sound/other-apps.ts).

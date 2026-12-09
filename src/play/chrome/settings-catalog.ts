@@ -40,7 +40,11 @@ export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibilit
 // What a platform draws: the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
 // music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is where the app backs up its own saves; Storage is where the app downloads its
 // files, the web app (settings-platform.ts).
-export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: string };
+export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: string; accounts?: boolean };
+
+// The words that find the Saves page for its Online save group. They are searched only where the platform says the account server is live (`accounts`, set by screens/settings/platform.ts),
+// so a player finds no trace of accounts before it is.
+const ACCOUNT_WORDS = "account sign in online cloud google discord sync";
 
 // The name of each setting and what the search reads besides its detail: the words a player may type for it.
 export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
@@ -297,7 +301,7 @@ export function searchSettings(query: string, platform: SettingsPlatform): Searc
     }
   }
   const categories: SearchHit[] = categoriesFor(platform)
-    .filter((category) => matches(`${category.title} ${category.words}`))
+    .filter((category) => matches(`${category.title} ${category.words}${category.id === "saves" && platform.accounts === true ? ` ${ACCOUNT_WORDS}` : ""}`))
     .map((category) => ({ kind: "category", id: category.id }));
   return [...named, ...described, ...categories];
 }

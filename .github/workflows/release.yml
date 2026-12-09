@@ -49,6 +49,7 @@ jobs:
       android_signed: ${{ steps.signing.outputs.android }}
       desktop_signed: ${{ steps.signing.outputs.desktop }}
       webapp_cloudflare: ${{ steps.signing.outputs.webapp }}
+      accounts_live: ${{ steps.live.outputs.live }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,6 +58,13 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+      # The app's switch for the account server (src/screens/account/host.ts): when it is on, this release must ship with a working server (docs/releasing.md, Account server).
+      - name: Read the account server switch
+        id: live
+        run: |
+          live=false
+          if grep -qx 'export const ACCOUNT_SERVER_LIVE = true;' src/screens/account/host.ts; then live=true; fi
+          echo "live=$live" >> "$GITHUB_OUTPUT"
       - name: Plan the version and notes
         id: plan
         env:
@@ -113,9 +121,6 @@ jobs:
       # The pack lists for download each official picture the public site serves, and writes the scan map of the rest beside the pictures (docs/development.md, Official pictures in a build): the
       # phone and desktop builds apply both with `pnpm assets thin` and bundle only the pictures the site lacks. When the site does not answer, every picture stays bundled.
       PACK_DOWNLOADS: "1"
-      # The pack reads the fan-made files from that bucket through Wrangler, so the builds list them before this release's web deploy makes the site serve them. Without the secrets it asks the site.
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     # The cache keys this job used, which the cleanup job keeps.
     outputs:
       caches: ${{ steps.pack.outputs.caches }}
@@ -124,8 +129,13 @@ jobs:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The pack reads the fan-made files from that bucket through Wrangler, so the builds list them before this release's web deploy makes the site serve them. Without the secrets it asks the site.
+      # The token goes to the pack step alone: the install step and every other step of the job never hold it (docs/releasing.md, Web app).
       - id: pack
         uses: ./.github/actions/pack-assets
+        with:
+          cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: assets
@@ -736,6 +746,84 @@ jobs:
           echo "::error::The web app was not updated for $TAG: the release stands, the site still runs the version before (docs/releasing.md, Web app)."
           .github/scripts/mark-webapp.sh failed
 
+  # The account server's own Cloudflare token and account id must exist when the app's switch is on: a release then fails here, early, and says why (docs/releasing.md, Account server). No
+  # checkout and no install, so nothing but this step sees the token.
+  accounts-check:
+    needs: plan
+    if: ${{ needs.plan.result == 'success' && !inputs.dry_run && needs.plan.outputs.accounts_live == 'true' }}
+    runs-on: ubuntu-latest
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check that the account server's settings are set
+        env:
+          ACCOUNTS_TOKEN: ${{ secrets.ACCOUNTS_CLOUDFLARE_API_TOKEN }}
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$ACCOUNTS_TOKEN" ] || [ -z "$ACCOUNT_ID" ]; then
+            echo "::error::ACCOUNT_SERVER_LIVE is true, so this release must ship with the account server, and the secrets ACCOUNTS_CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID of the release environment are not both set (docs/releasing.md, Account server)."
+            exit 1
+          fi
+
+  # The account server (docs/releasing.md, Account server): deployed with its own Cloudflare token, which no other job reads, to the test target on a dry run and to production on a real release. It
+  # waits for the checks, the assets and the two phone builds `publish` needs, so a release whose builds failed never changes the production server, and `publish` waits for it. While the app's
+  # switch is on, `publish` needs the deploy to have succeeded (a server that is not up holds the release back); while it is off, a skipped deploy does not hold it. Production takes only the
+  # highest released version, as the public site does, so an older release never puts an older Worker over a newer schema. While the app's switch is off and `accounts/wrangler.toml` holds a
+  # placeholder, or the token is not set, the step skips with a notice instead of failing, so a release works before the owner has made the resources.
+  accounts:
+    needs: [plan, accounts-check, checks, assets, android, ios]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.accounts-check.result != 'failure' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      TAG: ${{ needs.plan.outputs.tag }}
+      LIVE: ${{ needs.plan.outputs.accounts_live }}
+    steps:
+      # The settings come first, so a release with no account token waits for no checkout and no install.
+      - id: settings
+        name: Check that the account server's settings are set
+        env:
+          ACCOUNTS_TOKEN: ${{ secrets.ACCOUNTS_CLOUDFLARE_API_TOKEN }}
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ -n "$ACCOUNTS_TOKEN" ] && [ -n "$ACCOUNT_ID" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          if [ "$LIVE" = true ] && [ "$DRY_RUN" != true ]; then
+            echo "::error::ACCOUNT_SERVER_LIVE is true and the account server's secrets are not set (docs/releasing.md, Account server)."
+            exit 1
+          fi
+          echo "::notice::The account server was not deployed: ACCOUNTS_CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set (docs/releasing.md, Account server)."
+      - if: ${{ steps.settings.outputs.ready == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: ${{ steps.settings.outputs.ready == 'true' }}
+        uses: ./.github/actions/install
+      - id: gate
+        name: Check that this is the highest released version
+        if: ${{ !inputs.dry_run && steps.settings.outputs.ready == 'true' }}
+        run: |
+          git fetch --tags --force --quiet origin
+          pnpm --silent webapp gate --tag "$TAG" --subject "The account server"
+      - name: Deploy the account server
+        if: ${{ steps.settings.outputs.ready == 'true' && (inputs.dry_run || steps.gate.outputs.deploy == 'true') }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ACCOUNTS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_TARGET: ${{ inputs.dry_run && 'test' || 'live' }}
+        run: |
+          target=test
+          if [ "$DEPLOY_TARGET" = live ]; then target=production; fi
+          # A placeholder skips the deploy only while the app's switch is off: with it on the release needs the server.
+          flags=--skip-unfilled
+          if [ "$LIVE" = true ] && [ "$target" = production ]; then flags=; fi
+          pnpm accounts deploy --target "$target" $flags
+
   # Deletes the cache entries this run's keys replaced, on this run's branch only, once both builds have saved theirs; a
   # dry run tidies its own branch (docs/releasing.md, Caches).
   cleanup:
@@ -764,9 +852,9 @@ jobs:
 
   publish:
     # The desktop build and the web export it needs are not waited on for success: a failed leg must not hold back the APK and the IPA
-    # (docs/releasing.md, Jobs). The phone builds and the checks must all have succeeded.
-    needs: [plan, checks, assets, android, ios, desktop]
-    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' }}
+    # (docs/releasing.md, Jobs). The phone builds and the checks must all have succeeded. The account server's deploy must not have failed, and while the app's switch is on it must have succeeded (skipped is fine only while the switch is off).
+    needs: [plan, checks, assets, android, ios, desktop, accounts]
+    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.accounts.result != 'failure' && (needs.plan.outputs.accounts_live != 'true' || needs.accounts.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
