@@ -7,11 +7,14 @@ import { Children, type ReactNode } from "react";
 import { useFocusRing } from "../../ui/focus-ring";
 import { CONTROL_RADIUS } from "../../ui/radius";
 import { withSound } from "../../ui/sound/sound";
-import { DISABLED_OPACITY, panelSurface, rowSurface, selectedWash } from "../../ui/surfaces";
+import { DISABLED_OPACITY, panelSurface, raisedEdgeOf, rowSurface, selectedWash } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { Chevron } from "./chrome-marks";
+
+// A tile is the Pauses rows' dark wash with the panel's lit 1 pt top edge, so it stands out of the panel's dark foot as well as out of its lit top.
+export const tileFill = (pressed: boolean, t: ReturnType<typeof useTableTokens>) => ({ ...rowSurface(pressed, t), boxShadow: raisedEdgeOf(t) });
 
 /** A panel: its title in the display face (a screen reader hears a heading), `right` in muted at the title's end, and the tiles under it. */
 export function TilePanel({ title, right, testID, children }: { title: string; right?: string; testID?: string; children: ReactNode }) {
@@ -43,7 +46,7 @@ export function SideTile({ name, time, source, latest, said, testID }: { name: s
   const t = useTableTokens();
   const s = useUiScale();
   return (
-    <View testID={testID} accessible accessibilityRole="text" accessibilityLabel={said} className="min-w-0 flex-1 rounded-item" style={{ padding: 12 * s, gap: 3 * s, ...(latest ? selectedWash(t) : rowSurface(false, t)) }}>
+    <View testID={testID} accessible accessibilityRole="text" accessibilityLabel={said} className="min-w-0 flex-1 rounded-item" style={{ padding: 12 * s, gap: 3 * s, ...(latest ? selectedWash(t) : tileFill(false, t)) }}>
       <Text importantForAccessibility="no" className="text-body font-semibold text-bone">
         {name}
       </Text>
@@ -91,7 +94,7 @@ export function TileButton({ label, onPress, testID, tone, accessibilityLabel, a
     >
       {({ pressed }) => (
         <View style={{ borderRadius: CONTROL_RADIUS, ...ring.style }}>
-          <View className="items-center justify-center" style={{ minHeight: touch(s, 48), paddingHorizontal: 18 * s, borderRadius: CONTROL_RADIUS, ...rowSurface(pressed && !disabled, t), ...(disabled ? { opacity: DISABLED_OPACITY } : {}) }}>
+          <View className="items-center justify-center" style={{ minHeight: touch(s, 48), paddingHorizontal: 18 * s, borderRadius: CONTROL_RADIUS, ...tileFill(pressed && !disabled, t), ...(disabled ? { opacity: DISABLED_OPACITY } : {}) }}>
             <Text className="text-center text-body font-semibold" style={{ color: toneColor(t, tone) }}>
               {label}
             </Text>
@@ -120,7 +123,7 @@ export function TileRow({ label, detail, chevron = false, onPress, testID, tone,
       onPress={withSound(onPress, "ui.confirm")}
     >
       {({ pressed }) => (
-        <View className="flex-row items-center rounded-item" style={{ minHeight: touch(s, 52), gap: 10 * s, paddingVertical: 8 * s, paddingHorizontal: 12 * s, ...rowSurface(pressed && !disabled, t), ...ring.style, ...(disabled ? { opacity: DISABLED_OPACITY } : {}) }}>
+        <View className="flex-row items-center rounded-item" style={{ minHeight: touch(s, 52), gap: 10 * s, paddingVertical: 8 * s, paddingHorizontal: 12 * s, ...tileFill(pressed && !disabled, t), ...ring.style, ...(disabled ? { opacity: DISABLED_OPACITY } : {}) }}>
           <View className="min-w-0 flex-1" style={{ gap: 1 * s }}>
             <Text className="text-body font-semibold" style={{ color: toneColor(t, tone) }}>
               {label}
@@ -139,7 +142,7 @@ export function SwitchTile({ children }: { children: ReactNode }) {
   const t = useTableTokens();
   const s = useUiScale();
   return (
-    <View className="overflow-hidden rounded-item" style={{ paddingHorizontal: 12 * s, ...rowSurface(false, t) }}>
+    <View className="overflow-hidden rounded-item" style={{ paddingHorizontal: 12 * s, ...tileFill(false, t) }}>
       {children}
     </View>
   );

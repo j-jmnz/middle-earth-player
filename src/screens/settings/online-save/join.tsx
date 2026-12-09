@@ -5,8 +5,8 @@ import { View } from "react-native";
 
 import { CANCEL, JOIN_CONFIRM, joinAsk, joinLine, JOIN_TITLE, KEEP_THIS, type Say } from "../../account/words";
 import { AskInPlace } from "../../kit/ask-in-place";
-import { BodyText, Label, PrimaryButton, TileButton, TilePanel } from "../../kit/chrome";
-import { rowSurface, selectedWash } from "../../../ui/surfaces";
+import { BodyText, Label, PrimaryButton, tileFill, TileButton, TilePanel } from "../../kit/chrome";
+import { selectedWash } from "../../../ui/surfaces";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { useUiScale } from "../../../ui/ui-scale";
 import { joinPlan, type JoinState } from "./plan";
@@ -26,10 +26,12 @@ export function JoinRow({ state, now, said, busy, onChoose, onCancel }: Props) {
       {plan.map((choice) => {
         const keep = { label: KEEP_THIS, testID: `app-settings-online-join-${choice.side}`, accessibilityLabel: `Keep this online save. ${choice.text}`, accessibilityHint: "Asks before it deletes the other online save", disabled: busy, onPress: () => setChoosing(choice.side) };
         return (
-          <View key={choice.side} className="rounded-item" style={{ padding: 12 * s, gap: 8 * s, ...(choice.latest ? selectedWash(t) : rowSurface(false, t)) }}>
-            <Label tone="bone" testID={`app-settings-online-join-${choice.side}-line`}>
-              {choice.text}
-            </Label>
+          <View key={choice.side} style={{ gap: 8 * s }}>
+            <View className="rounded-item" style={{ padding: 12 * s, ...(choice.latest ? selectedWash(t) : tileFill(false, t)) }}>
+              <Label tone="bone" testID={`app-settings-online-join-${choice.side}-line`}>
+                {choice.text}
+              </Label>
+            </View>
             {chosen ? null : choice.latest ? <PrimaryButton {...keep} /> : <TileButton {...keep} />}
           </View>
         );
