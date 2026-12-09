@@ -8,6 +8,8 @@ import { definePrinted } from "../../src/rules/core/printed.ts";
 import { starterBase } from "../scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../harness/catalog.ts";
 import { type Run, type Table, send } from "../harness/scene.ts";
+import { playCost } from "../../src/rules/player/attach.ts";
+import { paymentsFor } from "../harness/auto-player.ts";
 import { combat, passAll, playerTableFor, sendUnledgered, triggers } from "../harness/player-table.ts";
 
 export const BARLIMAN = "303071";
@@ -25,6 +27,8 @@ export const GIFT = "303082";
 export const ARCHET = "303083";
 // Real cards the tests play: A Lesson in Caution lowers a threat; Frodo's pal "Test of Will"-like helpers are not needed.
 export const LESSON = "301004";
+// Steward of Gondor adds 2 resources to the hero it is attached to: the player card effect that Seasoned Forager bars.
+export const STEWARD = "01026";
 // Stand-ins. Heroes: a Bree hero of Spirit (unique) and one of Tactics, a Dwarf of Leadership, a Hobbit of Lore with 3 printed Willpower, one with only 1. Allies: a unique Bree ally, a Dúnedain ally, a Pony ally, a Hobbit ally. Attachments: two Item attachments, an
 // attachment with no trait, a Mount. Enemies: a Brute (Attack 2, Defense 0, 9 hit points) and a Lurker far from engagement. A treachery whose shadow effect gives +3 Attack, and one whose shadow effect deals 1 damage to the defending character.
 export const BREEHERO = "breehero";
@@ -57,7 +61,7 @@ export const table = (effects: readonly Effect[], scene: Parameters<typeof built
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([BARLIMAN, NOB, HARRY, BOB, PONY, HALFPINT, FORAGER, PINT, STADDLER, PROTECTOR, STOUT, GIFT, ARCHET, LESSON]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([BARLIMAN, NOB, HARRY, BOB, PONY, HALFPINT, FORAGER, PINT, STADDLER, PROTECTOR, STOUT, GIFT, ARCHET, LESSON, STEWARD]))]);
   const hero = (code: string, name: string, sphere: "leadership" | "tactics" | "spirit" | "lore", traits: string[], willpower = 1) => cards.set(code, definePrinted({ code, name, type: "hero", sphere, threat: 7, willpower, attack: 1, defense: 1, health: 3, isUnique: true, traits }));
   hero(BREEHERO, "Bree Hero", "spirit", ["Bree"], 2);
   hero(WARDEN, "Warden", "tactics", ["Dúnedain"], 1);
@@ -104,3 +108,12 @@ export function toDefense(run: Run, tab: Table): Run {
 
 /** The combat phase of the table up to the defense window of its first attack (`toDefense`). */
 export const firstDefense = (tab: Table, state = tab.state): Run => toDefense(combat(state, tab), tab);
+
+/** The resources the card `cardId` costs to play on `hostId` (an attachment's cost can depend on its host). */
+export const costOn = (run: Run, tab: Table, cardId: string, hostId?: string): number => playCost(run.state, cardId, 0, tab.ctx, hostId ?? null) ?? 0;
+
+/** Plays the card from hand on `hostId`, paying the cost that host sets (the harness `play` pays the cost with no host). */
+export function playOn(run: Run, tab: Table, cardId: string, hostId: string): Run {
+  const payments = paymentsFor(run.state, tab.ctx, 0, cardId, costOn(run, tab, cardId, hostId)) ?? [];
+  return sendUnledgered(run, { type: "PlayCard", cardId, payments, hostId }, tab.ctx);
+}
