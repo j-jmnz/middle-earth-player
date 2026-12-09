@@ -6,14 +6,16 @@
 // The fades are equal-power. With Pause other apps' audio off, the music does not start while another app's audio plays (other-audio.native.ts); it pauses while the app is not in
 // front. The Music setting and its volume apply at once; a screen reader halves the volume. A bundle packed without the loops plays
 // none; the web and the desktop play the same loops (bundled.canvaskit.ts), and the desktop app starts them before a click (desktop/main.ts).
+// With Shuffle menu music on, each menu section plays a loop drawn at random in place of the menu's (menu-shuffle.ts).
 import { createAudioPlayer, type AudioPlayer } from "./audio-player";
 import { AppState } from "react-native";
 
 import { accessibility } from "../accessibility.ts";
 import { tableSettings } from "../table-settings.ts";
 import { bundledMusic } from "./bundled";
+import { shuffleLoop } from "./menu-shuffle.ts";
 import { MUSIC_LEAD_SECONDS } from "./music-lead.ts";
-import type { MusicLoop } from "./music-map.ts";
+import { isMusicLoop, type MusicLoop } from "./music-map.ts";
 import { otherAudioPlaying } from "./other-audio";
 import { audioFailed, startAudioSession, stopsOtherAudio } from "./session.ts";
 
@@ -35,6 +37,9 @@ type Voice = { loop: MusicLoop; player: AudioPlayer; gain: number; target: 0 | 1
 let voices: Voice[] = [];
 let parked: Voice[] = [];
 let appLoop: MusicLoop | null = null;
+// The menu section the screens show and the loop drawn for it, heard in place of appLoop while Shuffle menu music is on.
+let menuSection: string | null = null;
+let shuffledLoop: MusicLoop | null = null;
 let tableLoop: MusicLoop | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 let quietTimer: ReturnType<typeof setTimeout> | null = null;
@@ -51,10 +56,13 @@ function otherAudioNow(): boolean {
 
 // The loop that should be heard now, or null for silence.
 function wanted(): MusicLoop | null {
-  const { music, musicVolume } = tableSettings.getState().settings;
+  const { music, musicVolume, menuShuffle } = tableSettings.getState().settings;
   if (!MUSIC_BUNDLED || !music || musicVolume <= 0 || otherAudio || Date.now() < quietUntil) return null;
-  return tableLoop ?? appLoop;
+  return tableLoop ?? (menuShuffle && appLoop ? (shuffledLoop ?? appLoop) : appLoop);
 }
+
+// The loops this bundle carries, for the shuffle to draw from.
+const BUNDLED_LOOPS: readonly MusicLoop[] = Object.keys(bundledMusic).filter(isMusicLoop);
 
 function newPlayer(loop: MusicLoop): AudioPlayer | null {
   const source = bundledMusic[loop];
@@ -202,6 +210,14 @@ export function setAppMusic(loop: MusicLoop | null): void {
   sync();
 }
 
+/** The menu section the screens show (a tab, or a screen's first path part): entering another draws the loop Shuffle menu music plays. */
+export function setMenuSection(section: string): void {
+  if (section === menuSection) return;
+  menuSection = section;
+  shuffledLoop = shuffleLoop(BUNDLED_LOOPS, shuffledLoop);
+  sync();
+}
+
 /** The loop an open table asks for, or null when the player has left the table. */
 export function setTableMusic(loop: MusicLoop | null): void {
   tableLoop = loop;
@@ -245,7 +261,7 @@ export function startMusic(): () => void {
   otherAudio = otherAudioNow();
   const settings = tableSettings.subscribe((state, before) => {
     if (state.settings.stopOtherAudio !== before.settings.stopOtherAudio) otherAudio = otherAudioNow();
-    if (state.settings.stopOtherAudio !== before.settings.stopOtherAudio || state.settings.music !== before.settings.music || (state.settings.musicVolume > 0) !== (before.settings.musicVolume > 0)) sync();
+    if (state.settings.stopOtherAudio !== before.settings.stopOtherAudio || state.settings.menuShuffle !== before.settings.menuShuffle || state.settings.music !== before.settings.music || (state.settings.musicVolume > 0) !== (before.settings.musicVolume > 0)) sync();
     else if (state.settings.musicVolume !== before.settings.musicVolume) startClock();
   });
   const appState = AppState.addEventListener("change", onAppState);
@@ -262,6 +278,8 @@ export function startMusic(): () => void {
     parked = [];
     appLoop = null;
     tableLoop = null;
+    menuSection = null;
+    shuffledLoop = null;
     started = false;
   };
 }

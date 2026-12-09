@@ -30,11 +30,11 @@ import { SplashGlow } from "../kit/splash-glow";
 import { startUpdateChecks } from "../update/check";
 import { startAutoUpload } from "../account/auto-mount";
 import { notePlayer } from "../../ui/fog/use-player-idle";
-import { setTableMusic, startMusic } from "../../ui/sound/music";
+import { setMenuSection, setTableMusic, startMusic } from "../../ui/sound/music";
 import { SCREEN_SOUNDS } from "../../ui/sound/slots";
 import { watchOtherAudio } from "../../ui/sound/other-apps";
 import { primeSounds } from "../../ui/sound/sound";
-import { keepsTableMusic } from "../nav/route-music";
+import { keepsTableMusic, musicSection } from "../nav/route-music";
 import { hubsWarm, opensOnHubs, subscribeHubsWarm, WARM_CAP_MS } from "../nav/tabs-warm";
 import { APP_VERSION } from "../update/offer";
 import { UpdateFrame } from "../update/ribbon";
@@ -205,10 +205,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (databases) primeSounds(SCREEN_SOUNDS);
   }, [databases]);
-  // A screen that is neither the table nor one read from it hands the music back to the menu's loop (route-music.ts).
+  // A screen that is neither the table nor one read from it hands the music back to the menu's loop (route-music.ts); each section
+  // it enters draws the loop Shuffle menu music plays.
   const pathname = usePathname();
   useEffect(() => {
     if (!keepsTableMusic(pathname)) setTableMusic(null);
+    setMenuSection(musicSection(pathname));
   }, [pathname]);
 
   useEffect(() => {

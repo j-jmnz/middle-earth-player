@@ -46,7 +46,7 @@ vi.mock("./audio-player", () => ({
   },
 }));
 
-const { fadeLevel, MUSIC_TICK_MS, quietMusic, setTableMusic, startMusic } = await import("./music.ts");
+const { fadeLevel, MUSIC_TICK_MS, quietMusic, setMenuSection, setTableMusic, startMusic } = await import("./music.ts");
 
 // Long enough for any fade (1.5 s) to finish.
 const FADE = MUSIC_TICK_MS * 20;
@@ -60,7 +60,7 @@ beforeEach(() => {
   audio.other = false;
   audio.reader = false;
   audio.stops = false;
-  tableSettings.getState().update({ music: true, musicVolume: 0.5 });
+  tableSettings.getState().update({ music: true, musicVolume: 0.5, menuShuffle: false });
   stop = startMusic();
 });
 
@@ -71,6 +71,31 @@ afterEach(() => {
 });
 
 describe("music", () => {
+  it("plays a loop drawn at random in each menu section while Shuffle menu music is on, and the menu's loop again once it is off", () => {
+    setMenuSection("");
+    tableSettings.getState().update({ menuShuffle: true });
+    vi.advanceTimersByTime(FADE);
+    const first = playing().map((player) => player.source);
+    expect(first).toHaveLength(1);
+    // Moving within the section keeps its loop; another section draws one that is not the loop heard just before.
+    setMenuSection("");
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual(first);
+    setMenuSection("decks");
+    vi.advanceTimersByTime(FADE);
+    const second = playing().map((player) => player.source);
+    expect(second).toHaveLength(1);
+    expect(second).not.toEqual(first);
+    // A table's loop still wins over the shuffle.
+    setTableMusic("nazgul");
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([3]);
+    setTableMusic(null);
+    tableSettings.getState().update({ menuShuffle: false });
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([1]);
+  });
+
   it("fades the menu's loop in to the music volume, equal-power", () => {
     expect(playing().map((player) => player.source)).toEqual([1]);
     vi.advanceTimersByTime(FADE);
