@@ -8,6 +8,7 @@ The plan is `docs/plans/achievements-and-feats.md` on branch `feat/achievements`
 - No code and no implementation until the user asks (user instruction, 2026-12-09).
 - The system is engaging and satisfying, with nothing predatory, obscure or based on time (user instruction, 2026-12-09). The plan's Decisions and The test of a feat hold this.
 - A Hundred Victories and the Slayer family count repetition because the user asked for them. No other feat does.
+- Kindred is what the user meant by feats for a deck family: a win with heroes of one people only (user instruction, 2026-12-09).
 
 ## What exists
 
@@ -41,7 +42,6 @@ Higgsfield, `generate_image_batch`, model `gpt_image_2_6`, `quality: max`, `reso
 
 ## Open
 
-- **Deck family.** The user asked for feats for "winning games with a deck family". Kindred reads this as a deck whose heroes are all of one people. The user has not said that this is the meaning.
 - **Canvas edits.** Two canvas versions were not this agent's (about 11:13 and 12:50 on 2026-12-09), and a publish went over each. The user has not said whether an edit of theirs was lost.
 - **Counts and easy feats.** The Slayer counts and the numbers in the other conditions are first values. Lone Wanderer may be too easy. The plan's section 3 sets them from real games.
 - **Rendering.** The published artifacts were checked in a local preview and on contact sheets, never in the artifact viewer.

@@ -150,7 +150,7 @@ A family of its own for the scenarios that have a Nightmare deck (`src/campaign/
 
 ### Slayer, in old bronze
 
-A family for the enemies a player destroys, counted by the enemy's printed trait across all games (user instruction, 2026-12-09). Common traits need high counts and rare ones low counts. An enemy with two traits counts for both.
+A family for the enemies a player destroys, counted by the enemy's printed trait across all games (user instruction, 2026-12-09). Common traits need high counts and rare ones low counts. An enemy with two traits counts for both. Each Balrog that a playable scenario deals is Indestructible, so Flame of Udûn asks for a win over one, not its destruction.
 
 | Id | Name | Condition |
 | --- | --- | --- |
@@ -163,7 +163,7 @@ A family for the enemies a player destroys, counted by the enemy's printed trait
 | `scourge-of-the-corsairs` | Scourge of the Corsairs | Destroy 50 Corsair enemies. |
 | `ringwraith-slayer` | Ringwraith Slayer | Destroy 10 Nazgûl enemies. |
 | `dragon-slayer` | Dragon Slayer | Destroy a Dragon enemy. |
-| `flame-of-udun` | Flame of Udûn | Destroy a Balrog enemy. |
+| `flame-of-udun` | Flame of Udûn | Win a game with a Balrog enemy in play at the end. |
 | `foe-hammer` | Foe-hammer | Earn every other Slayer feat. |
 
 ### Kindred, in carved bone
@@ -196,7 +196,7 @@ A family for a win with a deck of one people (user instruction, 2026-12-09). As 
 Not built. A run (`RunRecord`, `src/campaign/runs.ts`) says who won, the heroes, the rounds, the threats and the score. The feats also need what happened during the game and how it was set up.
 
 - **Setup facts on the run**: the difficulty, the mode cards, and for each seat the deck's id, whether it is a pre-built deck unchanged, and the products its player cards come from (for a small-pool win). `runOf` takes them from the dealt loadout. A run written before this has none, and a feat that needs one is not given for it.
-- **Play facts**: a pure fold over the engine's steps (`EngineStep`, `src/rules/core/intents.ts`) that keeps only what a condition reads: the largest quest margin, enemies destroyed by phase and by attack with the attackers and the attack total, enemies destroyed by printed trait, the characters committed to each quest, each defence with its defender's owner and the attacked player, defences with no damage by round, locations explored, characters destroyed, heroes left. A printed achievement adds its own counter beside these (section 6).
+- **Play facts**: a pure fold over the engine's steps (`EngineStep`, `src/rules/core/intents.ts`) that keeps only what a condition reads: the largest quest margin, enemies destroyed by phase and by attack with the attackers and the attack total, enemies destroyed by printed trait, the traits of the enemies in play at the end, the characters committed to each quest, each defence with its defender's owner and the attacked player, defences with no damage by round, locations explored, characters destroyed, heroes left. A printed achievement adds its own counter beside these (section 6).
 - **Where the fold runs**: over a replay of the finished game (`replay` with its observer, `src/campaign/replay.ts`), after the first paint of the Resolution, in slices of a few milliseconds, cached by the save. It reads the steps and changes nothing, so an Undo needs no care, the engine version does not move and every golden stays as it is. The facts are stored on the run as one JSON column.
 - **Exit**: the fold has a test for each fact on a scene-kit layout; the golden suite checks that the fold over each golden's trail gives the same facts twice; the replay's time on the longest golden is measured and is in the commit body.
 
