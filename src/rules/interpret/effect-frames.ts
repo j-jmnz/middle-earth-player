@@ -76,6 +76,8 @@ export type EffectSpec = {
   // The ally that attack destroyed, for the copies search of 10137:A:2.
   destroyedAlly?: string;
   destroyedCharacter?: string;
+  // The cards the `different` searches of this effect have found: their titles stay taken after AnnounceAddedToStaging takes a card out of `picked`.
+  found?: readonly string[];
   hold?: string;
   holdsEvents?: true;
   orderEvent?: GameEvent;

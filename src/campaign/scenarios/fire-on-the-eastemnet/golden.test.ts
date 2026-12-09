@@ -27,7 +27,7 @@ const zoneOf = (state: ScenarioState, code: string) => Object.values(state.cards
 
 // A permanent golden: whole standalone games of Fire on the Eastemnet played on the scenario's own policy (test/scenarios/fire-on-the-eastemnet/game.ts) on fixed seeds. A cycle has no Campaign Mode, so a win settles at once with a score and earns nothing.
 // The wins defeat Morgahk on stage 3B with more steeds on Wild Steeds than on Captured Steeds. The solo win and the Easy win hold real cards (the Learn to Play's tactics allies and events, this pack's Grip, Fang and Wolf) beside the stand-in allies: the heroes are stand-in
-// heroes of big numbers, because a deck of the real heroes of the boxes has too little willpower and defense to hold the table (it lost every game in four rounds or less). One win has the second player eliminated, and shows Per Player counting one player.
+// heroes of big numbers, because a deck of the real heroes of the boxes has too little willpower and defense to hold the table. One win has the second player eliminated, and shows Per Player counting one player.
 // The losses are Wild Steeds empty at the end of a round, Morgahk destroyed with as many steeds captured as free, and every seat eliminated. Update the snapshot only when the change is meant.
 describe("Fire on the Eastemnet golden", () => {
   goldenSuite<EastemnetGolden, EastemnetDecks>({

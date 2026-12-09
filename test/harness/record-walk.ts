@@ -46,12 +46,12 @@ function asksWithOption(instruction: Instruction): boolean {
       return instruction.chooseForHand === true;
     case "Each":
       return instruction.upTo != null;
-    // The first player orders the Scour effects in play; the topmost card of the discard pile is one card.
     // The first player orders the enemies that owe a steed move or a capture (Fire on the Eastemnet, eorl/steeds-verbs.ts).
     case "MoveSteeds":
       return instruction.to === "eachEnemy";
     case "CaptureSteeds":
       return instruction.each != null;
+    // The first player orders the Scour effects in play; the topmost card of the discard pile is one card.
     case "TriggerScour":
       return instruction.scope === "inPlay";
     // Of several sets the one with the most cards left is drawn from, and the first player chooses among tied sets (hrd.multiple-encounter-sets).

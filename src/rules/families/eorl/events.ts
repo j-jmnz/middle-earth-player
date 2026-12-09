@@ -19,7 +19,10 @@ export function eorlEngagedSilently(state: ScenarioState, enemyId: string, seat:
   return eorlEngagement(state, { trigger: "engaged", seat, subject: enemyId }, ctx, steps);
 }
 
-/** An enemy a search puts into play engaged with the first player. It raises no `engaged` event, except in a game whose table holds `claimsSteeds` (Fire on the Eastemnet): the enemy has engaged the player (rr.engaged), so the Forced effects that hear an engagement (302052:A:1, 302056:A:1, 302067:A:1) hear it, and the event itself resolves the family's marks. */
+/** An enemy a search puts into play engaged with the first player. It raises no `engaged` event, except in a game whose table holds `claimsSteeds` (Fire on the Eastemnet): the enemy has engaged the player (rr.engaged), so the Forced effects that hear an engagement (302052:A:1, 302056:A:1, 302067:A:1) hear it, and the event itself resolves the family's marks and the engage step names the engagement. */
 export function eorlPutEngaged(state: ScenarioState, enemyId: string, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  return flagged(state, "table", "claimsSteeds") ? queueEvent(state, { trigger: "engaged", seat, subject: enemyId }) : eorlEngagedSilently(state, enemyId, seat, ctx, steps);
+  if (!flagged(state, "table", "claimsSteeds")) return eorlEngagedSilently(state, enemyId, seat, ctx, steps);
+  // The engagement shows in the last move's line, as an engagement check's does (the event marks the round when it is drained).
+  steps.push({ kind: "engage", seat, enemyId });
+  return queueEvent(state, { trigger: "engaged", seat, subject: enemyId });
 }

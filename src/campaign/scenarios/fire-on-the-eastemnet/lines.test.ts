@@ -5,10 +5,10 @@ import type { Effect, Instruction } from "../../../catalog/boundary.ts";
 import { answer, endPhase, endRound, quest, resolve, reveal, travel as travelAct, type Act } from "../../../../test/harness/card-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { fight, fightEnemy, idOf, legalIntents, legalTargets, resolveRecords, send, start, statOf, tableFromLayout, zoneOf, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { fight, fightEnemy, idOf, idsOf, legalIntents, legalTargets, resolveRecords, send, start, statOf, tableFromLayout, zoneOf, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { CAPTURED, OBJECTIVES, WILD, held } from "../../../../test/scenarios/fire-on-the-eastemnet/steeds-kit.ts";
 import { ruleCause } from "../../../rules/core/cause.ts";
-import { destroyAndAnnounce, destroyCard } from "../../../rules/core/destroy.ts";
+import { destroyAndAnnounce } from "../../../rules/core/destroy.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import { updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { settle } from "../../../rules/engine/machine.ts";
@@ -41,6 +41,15 @@ describe("302052:A:1, an enemy takes its steed as it enters play", () => {
   lineSpec("302052:A:1", "an enemy takes one steed as it enters play and none when it engages from the staging area afterwards", (effects) => {
     const done = played(effects, { phase: "Encounter", threat: [50, 28], modified: [held(WILD, 5)] }, [reveal("302057"), endPhase]).run.state;
     expect([zoneOf(done, "302057"), on(done, "302057"), on(done, WILD)]).toEqual(["engaged", 1, 4]);
+  });
+
+  lineSpec("302052:A:1", "an enemy that is announced as added to the staging area again takes no second steed", (effects) => {
+    const made = make(effects)({ staging: [...OBJECTIVES, "f3"], modified: [held(WILD, 5)] });
+    const announce: readonly Instruction[] = [{ verb: "Pick", pick: ENEMY }, { verb: "AnnounceAddedToStaging" }];
+    const once = inFrame(made, announce);
+    expect([on(once, "f3"), on(once, WILD)]).toEqual([1, 4]);
+    const twice = inFrame(made, announce, null, once);
+    expect([on(twice, "f3"), on(twice, WILD)]).toEqual([1, 4]);
   });
 
   lineSpec("302052:A:1", "an enemy with Surge takes its steed before the surge card is revealed: Orcish Wrangler with Panicked Horses holds 2 steeds", (effects) => {
@@ -96,19 +105,29 @@ describe("302053:A:1 and 302053:A:2, a card that leaves play other than defeated
 });
 
 describe("302054:A:3, Morgahk destroys characters", () => {
-  // Morgahk (Attack 6) attacks the first player in the combat phase. The attack destroys dh1; dh2 is destroyed by it too (the damage a second defender took) when `both` holds.
+  // Morgahk (Attack 6) attacks the first player in the combat phase. The attack destroys dh1; with `both` the first player may declare any number of defenders (Stand Together), dh2 defends too, and the damage dealt to dh1 sets off a test Forced effect
+  // of dh1 that destroys dh2 as well: the attack destroys two characters.
+  // The test record takes the id and line of a record this table does not use (302066:A:1), so its damage step has a cause the harness verifies.
+  const BORROWED = "302066:whenRevealed:1";
+  const ALSO: Effect = { id: BORROWED, cardCode: "dh2", lines: ["302066:A:1"], timing: "forced", trigger: "damagedByAttack", subject: { type: "hero", control: "any" }, instructions: [{ verb: "DamageCard", amount: 40, target: "self" }] };
   const kill = (effects: readonly Effect[], both: boolean) => {
-    const made = make(effects)({ phase: "Combat", heroes: [{ code: "dh2", seat: 0 }], staging: [...OBJECTIVES, "302057"], engaged: ["302054"], modified: [held("302057", 2), held(WILD, 5)] });
+    const made = make(both ? [...effects.filter((effect) => effect.id !== BORROWED), ALSO] : effects)({ phase: "Combat", heroes: [{ code: "dh2", seat: 0 }], staging: [...OBJECTIVES, "302057"], engaged: ["302054"], modified: [held("302057", 2), held(WILD, 5)] });
     const settled = settle(syncConstants(made.state, made.ctx), made.ctx, []);
-    const reached = fight(made, start(settled), (state) => state.window?.kind === "defense");
-    const [first, second] = [legalTargets(reached.state, { type: "DeclareDefender" }, made.ctx)[0]!, reached.state.seats[0]!.heroes.find((id) => id !== legalTargets(reached.state, { type: "DeclareDefender" }, made.ctx)[0])!];
-    let table = updateCard(reached.state, first, { damage: 40 });
-    if (both) {
-      const gone = destroyCard(updateCard(table, second, { damage: 40 }), second, made.ctx.cards, [] as EngineStep[]);
-      table = { ...gone, pendingAttack: { ...reached.state.pendingAttack!, defense: { hit: [second] } as never } };
-    }
+    const many = both ? { ...settled, modifiers: [...settled.modifiers, { instanceId: "seat:0", sourceId: "seat:0", stat: "declaresManyDefenders" as const, amount: 1, until: "endOfPhase" as const }] } : settled;
+    const reached = fight(made, start(many), (state) => state.window?.kind === "defense");
+    const first = legalTargets(reached.state, { type: "DeclareDefender" }, made.ctx)[0]!;
+    // dh1 holds 5 damage of its 6 hit points, so the 4 damage Morgahk deals past a Defense of 2 destroy it.
+    const table = updateCard(reached.state, first, { damage: 5 });
     const next = send({ ...reached, state: table }, { type: "DeclareDefender", defenderId: first }, made.ctx);
-    return fight(made, next, (state) => state.window?.kind !== "defense" && state.pendingAttack == null && state.stack.length === 0 && (state.pendingEvents?.length ?? 0) === 0).state;
+    const second = idOf(settled, "dh2");
+    // The other defender is declared once, then the damage goes to dh1 (the first of the two options).
+    const choose = (state: ScenarioState): string => {
+      const options = state.window?.kind === "choose" ? state.window.options : [];
+      return options.includes("done") ? (state.pendingAttack?.defense?.extra?.includes(second) ? "done" : second) : (options[0] ?? "");
+    };
+    const done = fight(made, next, (state) => state.window?.kind !== "defense" && state.pendingAttack == null && state.stack.length === 0 && (state.pendingEvents?.length ?? 0) === 0, { choose }).state;
+    if (both) expect([zoneOf(done, "dh1"), zoneOf(done, "dh2")]).toEqual(["discard", "discard"]);
+    return done;
   };
   lineSpec("302054:A:3", "an attack that destroys two characters makes the enemies capture once, not once for each character", (effects) => {
     const done = kill(effects, true);
@@ -304,6 +323,11 @@ describe("the quest cards", () => {
     const done = played(effects, { seats: 2, stage: "302068", side: "A", deck: ["f3", "f0", "f3"] }, resolve("302068", "setup")).run.state;
     expect([zoneOf(done, "f3"), zoneOf(done, "f0"), on(done, "f3"), on(done, "f0"), on(done, WILD)]).toEqual(["staging", "staging", 1, 1, 5]);
   });
+  lineSpec("302068:A:1", "the second player's search finds an enemy with another title, though the first found one that is announced as added to the staging area", (effects) => {
+    const done = played(effects, { seats: 2, stage: "302068", side: "A", deck: ["302056", "302056", "302057", "f3"] }, resolve("302068", "setup")).run.state;
+    const staged = ["302056", "302057", "f3"].map((code) => idsOf(done, code).filter((id) => done.cards[id]?.zone === "staging").length);
+    expect(staged.slice(0, 2)).toEqual([1, 1]);
+  });
   lineSpec("302068:B:2", "Forced: when the move leaves no steed on this stage the stage advances, and with steeds left it does not", (effects) => {
     const round = (left: number) => played(effects, { stage: "302068", modified: [held("302068", left, true), held(WILD, 3)] }, endRound).run.state;
     const last = round(1);
@@ -348,6 +372,13 @@ describe("302070:B:3, the end of To the River!", () => {
     expect([!!state.stageCleared, !!state.lost, state.window?.kind]).toEqual([false, false, "response"]);
     const used = send(start(state), { type: "Trigger", cardId: idOf(state, "302055"), effectId: "302055:response:1" }, made.ctx).state;
     expect([on(used, WILD), on(used, CAPTURED), !!used.stageCleared]).toEqual([4, 0, true]);
+  });
+  lineSpec("302070:B:3", "the verdict is given as Morgahk falls to a player attack, before a ready attacker can destroy the enemy that holds steeds", (effects) => {
+    // Morgahk (8 hit points, defense 4) holds 5 damage; the first hero attacks with 7 and destroys him. Wild Steeds and Captured Steeds hold 1 each, so the players lose: the second hero, still ready, could destroy Beastmaster (2 steeds) afterwards.
+    const made = make(effects)({ phase: "PlayerAttacks", stage: "302070", staging: OBJECTIVES, engaged: [{ code: "302054", damage: 5 }, "302057"], modified: [held("302057", 2), held(WILD, 1), held(CAPTURED, 1), { code: "dh1", from: WILD, stats: [["attack", 5]] }] });
+    const settled = settle(syncConstants(made.state, made.ctx), made.ctx, []);
+    const attacked = send(start(settled), { type: "DeclareAttackers", enemyId: idOf(settled, "302054"), attackerIds: [idOf(settled, "dh1")] }, made.ctx).state;
+    expect([zoneOf(attacked, "302054"), !!attacked.lost, !!attacked.stageCleared, attacked.cards[idOf(attacked, "dh2")]?.exhausted]).toEqual(["victory", true, false, false]);
   });
   lineSpec("302070:B:3", "the players cannot defeat the stage while Morgahk is in play", (effects) => {
     // 15 progress tokens are on the stage, as many as its quest points. Without the line the stage is defeated as the quest phase begins, so the quest is never compared.

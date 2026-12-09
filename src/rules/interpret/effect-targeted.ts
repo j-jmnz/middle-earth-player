@@ -113,7 +113,7 @@ function candidates(state: ScenarioState, item: QueueItem, sourceId: string | nu
       if (instruction.verb !== "SearchMove" || !instruction.different) return found;
       // A different title: not one an earlier search of this effect has found.
       // An empty Pick leaves "" in `picked`: only a card in the game has a title.
-      const taken = new Set((data?.kind === "effect" ? (data.picked ?? []) : []).flatMap((id) => { const picked = state.cards[id]; return picked == null ? [] : [printedOf(ctx.cards, picked.code).name]; }));
+      const taken = new Set((data?.kind === "effect" ? [...(data.picked ?? []), ...(data.found ?? [])] : []).flatMap((id) => { const picked = state.cards[id]; return picked == null ? [] : [printedOf(ctx.cards, picked.code).name]; }));
       return found.filter((id) => !taken.has(printedOf(ctx.cards, state.cards[id]?.code ?? "").name));
     }
     case "ShuffleIntoDeck":
@@ -243,7 +243,7 @@ function applyTargeted(
       // A `different` search tells the next one which titles are taken.
       const data = topFrame(next)?.data;
       const moved = instruction.each ? ids : ids.slice(0, 1);
-      return (instruction.different || instruction.remember || instruction.require) && data?.kind === "effect" ? patchTop(next, { data: { ...data, picked: [...(data.picked ?? []), ...moved] } }) : next;
+      return (instruction.different || instruction.remember || instruction.require) && data?.kind === "effect" ? patchTop(next, { data: { ...data, picked: [...(data.picked ?? []), ...moved], ...(instruction.different ? { found: [...(data.found ?? []), ...moved] } : {}) } }) : next;
     }
     case "SearchReveal":
       return first ? startReveal(state, seatFor(state, instruction.who, item.seat), ctx, steps, first, undefined, instruction.to === "engaged", state.cards[first]?.zone === "encounterDiscard" || state.cards[first]?.zone === "victory") : state;

@@ -141,6 +141,8 @@ export type EffectData = {
   destroyedCharacter?: string;
   // The seat that controlled the ally DestroyHighestCostAlly destroyed, so "that ally's controller" reanimates it (101162:A:2).
   destroyedController?: number;
+  // The cards the `different` searches of this effect have found: their titles stay taken after AnnounceAddedToStaging takes a card out of `picked`.
+  found?: readonly string[];
   hold?: string;
   // The events the effect queues wait until it has resolved completely (Effect.holdsEvents).
   holdsEvents?: true;

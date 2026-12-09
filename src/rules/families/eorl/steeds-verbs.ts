@@ -43,7 +43,7 @@ function inOrder(state: ScenarioState, instruction: Instruction, focus: Focus, i
   const left = chosen == null ? ids : ids.filter((id) => id !== chosen && flagged(next, id, "steedDue"));
   const scarce = (list: readonly string[]): boolean => list.length > 1 && supply(next) > 0 && supply(next) < list.length;
   if (scarce(left)) {
-    if (chosen == null) left.forEach((id) => (next = noteCard(next, id, "steedDue")));
+    if (chosen == null) for (const id of left) next = noteCard(next, id, "steedDue");
     return askTarget(next, { instruction, seat: next.firstPlayer, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, left);
   }
   for (const id of left) next = act(clearNote(next, id, "steedDue"), id);

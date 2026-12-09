@@ -112,8 +112,8 @@ const FLAGS = [
   "attachesClue",
   // On the table, a constant of Well-lit Hall in the staging area (301030:A:1): the most progress a quest card takes as a result of questing successfully (mordor/stage-cap.ts, stageCapRoom).
   "questingProgressCap",
-  // Fire on the Eastemnet (docs/scenarios/oaths-of-the-rohirrim/fire-on-the-eastemnet.md, Steeds). `steeds`: the count of steeds a card holds, one modifier for each holder, sourced by Wild Steeds (eorl/steeds.ts); `steedsPlaced`, `steedTaken`, `steedDue`: the settle sweep's notes on a card (placed its Steeds X tokens in this stay,
-  // an enemy took the steed it takes on entering play, an enemy that waits in a capture order the first player is choosing), ended with the card. On the table, constants of the objectives: `claimsSteeds` (Wild Steeds: the sweep places Steeds X tokens), `capturesLeavers` and `capturesLocations` (Captured Steeds, the enemy line and the location line: a card that leaves play other than defeated or
+  // Fire on the Eastemnet (docs/scenarios/oaths-of-the-rohirrim/fire-on-the-eastemnet.md, Steeds). `steeds`: the count of steeds a card holds, one modifier for each holder, sourced by Wild Steeds (eorl/steeds.ts); `steedsPlaced`, `steedTaken`, `steedDue`: notes on a card, ended with it: `steedsPlaced` (the settle sweep placed its Steeds X tokens in this stay),
+  // `steedTaken` (the verb MoveSteeds `entering` noted that an enemy took the steed it takes on entering play) and `steedDue` (an enemy waits in a capture order the first player is choosing; the verbs note it). On the table, constants of the objectives: `claimsSteeds` (Wild Steeds: the sweep places Steeds X tokens), `capturesLeavers` and `capturesLocations` (Captured Steeds, the enemy line and the location line: a card that leaves play other than defeated or
   // explored sends its steeds to Captured Steeds, a defeated or explored one to Wild Steeds); `morgahkDown` is set when Morgahk is destroyed and read by the verdict of stage 3B (eorl/steeds-verdict.ts).
   "steeds",
   "steedsPlaced",
