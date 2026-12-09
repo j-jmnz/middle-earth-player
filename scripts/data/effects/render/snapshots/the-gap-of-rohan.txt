@@ -27,7 +27,7 @@ Scenario piles that place cards with no record (staging: 303088 Snowbank (1 per 
 
 303085:A:2 (front): Damage that would be dealt to Gálmód's Escort must first be dealt as progress to copies of Snowbank in the staging area, if able.
   303085:constant:2: Constant
-    - this card: stat damageToSnowbank (damage that would be dealt to it is dealt as progress to a copy of Snowbank in the staging area first: the player who deals it chooses the copy, one dealing goes whole on one copy, and what exceeds its quest points is lost) 1, while this card is in play
+    - this card: stat damageToSnowbank (damage that would be dealt to it is dealt as progress to a copy of Snowbank in the staging area first: the player who deals it chooses the copy, one point at a time, and what exceeds its quest points is lost) 1, while this card is in play
 
 ## 303086 Frantic Dunlending
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -62,7 +62,7 @@ Scenario piles that place cards with no record (staging: 303088 Snowbank (1 per 
 
 303088:A:1 (front): Forced: When progress would be placed on a quest card or on the active location, place it on a copy of Snowbank instead.
   303088:constant:1: Constant
-    - this card: stat progressToSnowbank (progress that would be placed on a quest card or the active location goes on a copy of Snowbank in the staging area instead: the first player chooses the copy at the quest, one placement goes whole on one copy, and what exceeds its quest points is lost) 1, while this card is in play
+    - this card: stat progressToSnowbank (progress that would be placed on a quest card or the active location goes on a copy of Snowbank instead (a staged copy, or the active one): the first player chooses the copy at the quest, one placement goes whole on one copy, and what exceeds its quest points is lost) 1, while this card is in play
 
 303088:A:2 (front): Quest Action: Exhaust a hero you control to place X progress on this location, where X is the exhausted hero's printed Attack.
   303088:action:1: Action
@@ -97,7 +97,9 @@ Scenario piles that place cards with no record (staging: 303088 Snowbank (1 per 
 303090:A:1 (front): While Frozen Lake is the active location, treat the text box of each copy of Snowbank in the staging area as if it were blank.
   303090:constant:1: Constant
     only if this card is the active location
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - each location (any player controls) in the staging area only, named "Snowbank": stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
+    - each location (any player controls) in the staging area only, named "Snowbank": stat blanksTraits 1, while this card is in play
 
 303090:A:2 (front): Forced: After Frozen Lake leaves play as an explored location, discard the top card of the encounter deck. If that card is a treachery, each player discards an ally they control.
   303090:forced:1: Forced after a card leaves play (heard about this card)
@@ -306,4 +308,4 @@ Scenario piles that place cards with no record (staging: 303088 Snowbank (1 per 
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 205 by template, 0 as JSON)
+(rendered pieces: 207 by template, 0 as JSON)

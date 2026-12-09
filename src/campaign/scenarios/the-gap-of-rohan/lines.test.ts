@@ -10,6 +10,7 @@ import { idOf, idsOf, legalTargets, opened, run as runInstruction, send, tableFr
 import { type ScenarioState } from "../../../rules/core/state.ts";
 import { readyBarred } from "../../../rules/core/holder-classes.ts";
 import { hasKeyword } from "../../../rules/core/keywords.ts";
+import { traitsOf } from "../../../rules/families/misc/traits.ts";
 import { attachTo, spawn } from "../../../rules/core/zones.ts";
 
 // What a spec row cannot hold: the false case of a condition, a flow over several windows, the order of Forced effects, the end of a duration, a second player. Each test starts its title with the line id it covers (`lineSpec` runs it on the records and again
@@ -193,5 +194,17 @@ describe("303098:B:2 and 303092:A:1, the false cases and the second player", () 
   lineSpec("303092:A:1", "with fewer than 2 copies in the discard pile Snow Squall gains surge: the next card is revealed", (effects) => {
     const state = played(effects, { stage: "303098", discard: ["303088"], deck: ["f3", "f0"] }, reveal("303092"));
     expect([state.cards[idOf(state, "f3")]?.zone, idsOf(state, "303088").filter((id) => state.cards[id]?.zone === "staging").length]).toEqual(["staging", 1]);
+  });
+});
+
+describe("303090:A:1, Frozen Lake blanks the text box of the staged Snowbanks, their Traits included", () => {
+  // rr.blank: the text box is its abilities, keywords and traits. A Snowbank keeps Westfold and Snow while Frozen Lake is only staged, and loses them while it is the active location.
+  lineSpec("303090:A:1", "a staged Snowbank has no Traits while Frozen Lake is the active location, and keeps them with Frozen Lake only in the staging area", (effects) => {
+    const traits = (layout: Layout) => {
+      const made = tableFromLayout(ID, { stage: "303098", staging: [GALMOD, "303088"], ...layout } as Layout, { effects });
+      return traitsOf(made.state, idOf(made.state, "303088"), made.ctx);
+    };
+    expect(traits({ active: "303090" })).toEqual([]);
+    expect(traits({ staging: [GALMOD, "303090", "303088"] })).toEqual(["Westfold", "Snow"]);
   });
 });

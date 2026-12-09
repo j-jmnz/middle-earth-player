@@ -78,7 +78,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     lines: ["303090:A:1"],
     timing: "constant",
     condition: { kind: "sourceIn", zone: "activeLocation" },
-    instructions: [{ verb: "ModifyStat", stat: "blankText", amount: 1, until: HOLD, holders: SNOWBANK_PICK }],
+    // The text box includes its Traits (rr.blank), as for 10168's burden.
+    instructions: [{ verb: "ModifyStat", stat: "blankText", amount: 1, until: HOLD, holders: SNOWBANK_PICK }, { verb: "ModifyStat", stat: "blanksTraits", amount: 1, until: HOLD, holders: SNOWBANK_PICK }],
   },
   {
     id: "303090:forced:1",
