@@ -1,10 +1,12 @@
 // Rules: alep.cave, alep.caves-movement, alep.search-this-cave (data/rules/entries.json); ledger lines of the quest cards and the caves of The Glittering Caves. The `cave` condition kind: questions the records ask of the Caves Map.
 import type { Condition } from "../../../../catalog/boundary.ts";
 import { printedOf } from "../../../core/printed.ts";
-import { livingSeats, type ScenarioState } from "../../../core/state.ts";
+import { flagged, livingSeats, type ScenarioState } from "../../../core/state.ts";
+import { cardsUnder } from "../../../core/zones.ts";
 import type { Scope } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { caveOfSeat } from "./map.ts";
+import { destinations } from "./move.ts";
 
 /** The caves that hold no damage token. */
 export function undamagedCaves(state: ScenarioState): string[] {
@@ -13,14 +15,14 @@ export function undamagedCaves(state: ScenarioState): string[] {
 
 /** The clue cards attached to a cave (facedown, hosted by it): the Search for the Horn cards and Helm's Horn once attached. */
 export function cluesOn(state: ScenarioState, caveId: string): string[] {
-  return Object.values(state.cards).filter((card) => card.zone === "under" && card.host === caveId).map((card) => card.id);
+  return cardsUnder(state, caveId);
 }
 
-function holdsCave(state: ScenarioState, where: Extract<Condition, { kind: "cave" }>["where"], scope: Scope, ctx: ReduceContext): boolean {
+function holdsCave(state: ScenarioState, condition: Extract<Condition, { kind: "cave" }>, scope: Scope, ctx: ReduceContext): boolean {
   const caves = state.caves;
   if (!caves) return false;
   const here = caveOfSeat(state, scope.actor);
-  switch (where) {
+  switch (condition.where) {
     case "atSource":
       return here != null && here === scope.sourceId;
     case "oneUndamaged":
@@ -35,9 +37,16 @@ function holdsCave(state: ScenarioState, where: Extract<Condition, { kind: "cave
       const card = here ? state.cards[here] : undefined;
       return card != null && printedOf(ctx.cards, card.code).traits.includes("Stream");
     }
-    case "hasClue": {
+    case "progressHere":
+      return here != null && (state.cards[here]?.progress ?? 0) >= (condition.atLeast ?? 1);
+    case "canMove":
+      return destinations(state, scope.actor, "connected", ctx).length > 0;
+    case "canSearch": {
       const on = scope.sourceId != null && caves.cells.includes(scope.sourceId) ? scope.sourceId : here;
-      return on != null && cluesOn(state, on).length > 0;
+      if (on == null || cluesOn(state, on).length === 0) return false;
+      // "All players must be at the undamaged cave before a player can search that cave" (304143:B:1).
+      const [only] = undamagedCaves(state);
+      return !flagged(state, "table", "searchNeedsAllPlayers") || only !== on || livingSeats(state).every((seat) => caveOfSeat(state, seat) === only);
     }
   }
 }
@@ -45,5 +54,5 @@ function holdsCave(state: ScenarioState, where: Extract<Condition, { kind: "cave
 /** The family's condition hook: true or false for the `cave` kind, null for any other. */
 export function caveCondition(state: ScenarioState, condition: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
   if (condition.kind !== "cave") return null;
-  return holdsCave(state, condition.where, scope, ctx) === (condition.is !== false);
+  return holdsCave(state, condition, scope, ctx) === (condition.is !== false);
 }

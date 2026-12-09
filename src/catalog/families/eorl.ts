@@ -85,6 +85,15 @@ const VERBS = [
   verbFlags(z.strictObject({ verb: z.literal("SetUpCavesMap") }), { setupRuns: "top" }),
   verbFlags(z.strictObject({ verb: z.literal("SetUpClues") }), { setupRuns: "top" }),
   // "Move to a connected cave" and the other moves of a player's token (alep.caves-movement; eorl/caves/move.ts): the actor chooses the destination among the caves connected to their cave (`connected`), next to it (`adjacent`) or up to 2 grid steps away (`within2`).
+  // "Search this cave" (alep.search-this-cave; eorl/caves/search.ts): the clue attached to the cave the record is on (the actor's cave when it is on another card) is revealed as an encounter card; `CompleteSearch` follows it in the record: a damage token on the cave the clue names and the event `caveSearched`.
+  z.strictObject({ verb: z.literal("SearchThisCave"), ...when }),
+  z.strictObject({ verb: z.literal("CompleteSearch"), ...when }),
+  // "Attach Helm's Horn facedown as a clue to the remaining undamaged cave" (304143:A:1): the set-aside card with the code `code` goes under the one undamaged cave.
+  z.strictObject({ verb: z.literal("AttachHornToUndamaged"), code: z.string().min(1), ...when }),
+  // The cost of a cave's or a stage's Travel Action (304142:B:2, 304137, 304134, 304138): the actor's cave loses `amount` progress; the record's condition `progressHere` says it holds that many.
+  z.strictObject({ verb: z.literal("RemoveProgressFromCave"), amount: z.number().int().positive(), ...when }),
+  // Engine use, in the frame the redirect of the stage pushes (eorl/caves/progress.ts): the actor splits `amount` progress among the caves one point at a time; `any`: every cave may take it, else the caves with a player's token.
+  z.strictObject({ verb: z.literal("DistributeCaveProgress"), amount: z.number().int().positive(), any: z.literal(true).optional() }),
   z.strictObject({ verb: z.literal("MovePlayerToken"), to: z.enum(["connected", "adjacent", "within2"]), ...when }),
 ] as const;
 
@@ -94,8 +103,8 @@ const VERBS = [
 // `guardLeftPlay`: the guard of an objective leaves play, heard by the objective (the event's card; the guard is its subject, `explored` set for a location explored): Spreading Inferno flips when its guard location is explored (301018:A:3, eorl/clue-flip.ts).
 // `enteredPlayArea`: a card entered a player's play area, by entering play or by a change of control; the seat is that player ("After an Eagle ally enters a player's play area", 302038:A:2; the word "play area", not "play", docs/brief.md, Fire on the Eastemnet player card readings).
 // `undefendedDamaged`: a character took combat damage from an undefended attack (the damage was above 0); the subject is the character, the other card the attacking enemy ("After an undefended attack damages a hero you control", 303079:A:1; eorl/bree/undefended.ts).
-// The Glittering Caves (eorl/caves/move.ts): `playerMoved`, a player's token moved to another cave (the seat is that player, the subject the cave it reached); `movedToCave`, the same event heard by the cave card that was reached ("After you move to Fork", the subject).
-const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed", "guardLeftPlay", "enteredPlayArea", "undefendedDamaged", "playerMoved", "movedToCave"] as const;
+// The Glittering Caves: `caveSearched`, a player searched a cave and its clue was staged (eorl/caves/search.ts; the first stage hears it). (eorl/caves/move.ts): `playerMoved`, a player's token moved to another cave (the seat is that player, the subject the cave it reached); `movedToCave`, the same event heard by the cave card that was reached ("After you move to Fork", the subject).
+const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed", "guardLeftPlay", "enteredPlayArea", "undefendedDamaged", "playerMoved", "movedToCave", "caveSearched"] as const;
 
 const FLAGS = [
   // On the objective Erelas Beacon (300059:A:2): the card the beacon's verbs and the loss check find, so the core names no card code (eorl/beacon-held.ts).
@@ -161,6 +170,10 @@ const FLAGS = [
   // The Caves Map (alep.caves-movement). On a seat until the end of the round: that player's token moved this round. On the table, the constant of Helm's Horn (304111:A:1): player tokens cannot move.
   "movedThisRound",
   "playerTokensCannotMove",
+  // On a quest stage, the constant of 304142:B:1 (amount 1: the caves with a player token) and 304143:B:1 (amount 2: any cave): the progress that would be placed on it is distributed among caves (eorl/caves/progress.ts, read by the redirect in families/quest/blizzard.ts).
+  "progressToCaves",
+  // On the table, the constant of 304143:B:1: the cave that is the one undamaged cave can be searched only while every player is at it (condition cave canSearch).
+  "searchNeedsAllPlayers",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

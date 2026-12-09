@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { openCaves } from "../../../../../test/harness/caves-kit.ts";
 import { idOf } from "../../../../../test/harness/scene-kit.ts";
+import { spawn } from "../../../core/zones.ts";
 import { holds } from "../../../interpret/conditions.ts";
 import type { Condition } from "../../../../catalog/boundary.ts";
 
@@ -40,5 +41,27 @@ describe("the cave condition", () => {
   it("atStream: the actor's cave has the trait Stream", () => {
     expect(ask(openCaves({ caves: { at: ["304132"] } }), "atStream")).toBe(true);
     expect(ask(openCaves({ caves: { at: ["304130"] } }), "atStream")).toBe(false);
+  });
+
+  it("canSearch: the cave holds a clue, and the Horn's cave needs every player at it once stage 2B holds the table flag", () => {
+    const undamagedOnly = Array.from({ length: 11 }, (_, at) => String(304130 + at));
+    const base = openCaves({ seats: 2, caves: { damage: undamagedOnly, at: ["304141", "304130"] } });
+    const horn = spawn(base.state, "304111", { zone: "under", locationId: idOf(base.state, "304141") }, "down");
+    const table = { ...base, state: horn.state };
+    const scope = { sourceId: idOf(table.state, "304141") };
+    expect(ask(table, "canSearch", scope)).toBe(true);
+    const bare = openCaves();
+    expect(ask(bare, "canSearch", { sourceId: idOf(bare.state, "304141") })).toBe(false);
+    const barred = { ...table, state: { ...table.state, modifiers: [...table.state.modifiers, { instanceId: "table", sourceId: "table", stat: "searchNeedsAllPlayers", amount: 1, until: "endOfGame" }] } } as typeof table;
+    expect(ask(barred, "canSearch", scope)).toBe(false);
+  });
+
+  it("progressHere and canMove read the actor's cave", () => {
+    const table = openCaves({ caves: { at: ["304130"], progress: { "304130": 4 } } });
+    expect(ask(table, "progressHere")).toBe(true);
+    expect(holds(table.state, { kind: "cave", where: "progressHere", atLeast: 5 } as never, { actor: 0, sourceId: null, returned: 0 } as never, table.ctx)).toBe(false);
+    expect(ask(table, "canMove")).toBe(true);
+    // Dead End in the top-left corner connects only west, and nothing lies there.
+    expect(ask(openCaves({ caves: { at: ["304131"], cells: ["304131", "304130", ...["304132", "304133", "304134", "304135", "304136", "304137", "304138", "304139", "304140", "304141"]] } }), "canMove")).toBe(false);
   });
 });

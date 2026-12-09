@@ -113,8 +113,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // for not): "You can only choose each option once per round" records an option as taken on the seat until the end of the round.
   z.strictObject({ kind: z.literal("flag"), stat: z.string().min(1), holder: z.enum(["seat", "self", "table"]), is: z.boolean().optional() }),
   // The Caves Map of The Glittering Caves (eorl/caves/condition.ts; `is` false for not): `atSource` the actor's token is on the cave the record is on, `oneUndamaged` exactly 1 cave holds no damage token, `helmAtPlayer` Helm's token is on a cave a player's token is on,
-  // `allAtUndamaged` every player in the game is at the one undamaged cave, `atStream` the actor's cave has the trait Stream, `hasClue` the cave the record is on (the actor's cave when the record is on a card that is no cave) holds a clue.
-  z.strictObject({ kind: z.literal("cave"), where: z.enum(["atSource", "oneUndamaged", "helmAtPlayer", "allAtUndamaged", "atStream", "hasClue"]), is: z.boolean().optional() }),
+  // `allAtUndamaged` every player in the game is at the one undamaged cave, `atStream` the actor's cave has the trait Stream, `canSearch` the cave the record is on (the actor's cave when the record is on a card that is no cave) holds a clue and, while the table holds `searchNeedsAllPlayers`, the cave is not the one undamaged cave or every player is at it, `progressHere` the actor's cave holds at least `atLeast` progress, `canMove` the actor may move to a connected cave now (no bar, one is connected).
+  z.strictObject({ kind: z.literal("cave"), where: z.enum(["atSource", "oneUndamaged", "helmAtPlayer", "allAtUndamaged", "atStream", "canSearch", "progressHere", "canMove"]), atLeast: z.number().int().positive().optional(), is: z.boolean().optional() }),
   // A card with this code is in the victory display (`is`) or is not.
   z.strictObject({ kind: z.literal("inVictory"), code: z.string().min(1), is: z.boolean() }),
   // The victory display holds a copy (a card with the same title) of the source, the card the answered event is about, the last

@@ -19,7 +19,7 @@ import { areaHeadOf, headOf, isolatedAreas, stageSeat } from "../families/breaki
 type TriggerIntent = Extract<PlayerIntent, { type: "Trigger" }>;
 
 // The cards whose Actions any player may use while they are in play: an objective, quest or location ability (rr.action).
-const SHARED_TYPES: ReadonlySet<string> = new Set(["objective", "quest", "location"]);
+const SHARED_TYPES: ReadonlySet<string> = new Set(["objective", "quest", "location", "cave"]);
 
 function inTriggerWindow(state: ScenarioState): boolean {
   return state.window?.kind === "pass" || state.window?.kind === "frameAction";

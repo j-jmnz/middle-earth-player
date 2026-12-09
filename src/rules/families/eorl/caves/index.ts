@@ -6,10 +6,12 @@ import type { ReduceContext } from "../../../interpret/interpret.ts";
 import type { Focus } from "../../index.ts";
 import { setUpClues } from "./clue-setup.ts";
 import { movePlayerToken } from "./move.ts";
+import { distributeCaveProgress } from "./progress.ts";
+import { attachHorn, completeSearch, removeProgressFromCave, searchThisCave } from "./search.ts";
 import { setUpCavesMap } from "./setup.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const CAVES_VERBS = ["SetUpCavesMap", "SetUpClues", "MovePlayerToken"] as const;
+export const CAVES_VERBS = ["SetUpCavesMap", "SetUpClues", "MovePlayerToken", "SearchThisCave", "CompleteSearch", "AttachHornToUndamaged", "RemoveProgressFromCave", "DistributeCaveProgress"] as const;
 
 /** Runs a verb of The Glittering Caves, or returns null when the instruction is not one of them. */
 export function runCaves(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -20,6 +22,16 @@ export function runCaves(state: ScenarioState, instruction: Instruction, focus: 
       return setUpClues(state, focus, ctx, steps);
     case "MovePlayerToken":
       return movePlayerToken(state, instruction, focus, ctx, steps);
+    case "SearchThisCave":
+      return searchThisCave(state, focus, ctx, steps);
+    case "CompleteSearch":
+      return completeSearch(state, focus, ctx);
+    case "AttachHornToUndamaged":
+      return attachHorn(state, instruction);
+    case "RemoveProgressFromCave":
+      return removeProgressFromCave(state, instruction, focus);
+    case "DistributeCaveProgress":
+      return distributeCaveProgress(state, instruction, focus, ctx, steps);
     default:
       return null;
   }

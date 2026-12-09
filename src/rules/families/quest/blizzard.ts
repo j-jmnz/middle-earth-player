@@ -13,6 +13,7 @@ import { destroyCard } from "../../core/keywords.ts";
 import { isLocationCard, printedOf, type PrintedCard } from "../../core/printed.ts";
 import { flagged, updateCard, type ScenarioState } from "../../core/state.ts";
 import { snowbankRedirect } from "../eorl/gap/snowbank.ts";
+import { cavesRedirect } from "../eorl/caves/progress.ts";
 
 /** The progress tokens that discard a Blinding Blizzard. */
 export const BLIZZARD_LIMIT = 5;
@@ -23,6 +24,9 @@ export function redirectProgress(state: ScenarioState, targetId: string, amount:
   // A copy of Snowbank in the staging area takes what would go on a quest card or the active location (303088:A:1).
   const snow = snowbankRedirect(state, targetId, amount, cards, steps);
   if (snow.remaining !== amount) return snow;
+  // The stage of The Glittering Caves places it on caves instead (304142:B:1, 304143:B:1).
+  const caves = cavesRedirect(state, targetId, amount, cards, steps);
+  if (caves.remaining !== amount) return caves;
   const target = state.cards[targetId];
   if (!target) return { state, remaining: amount };
   const printed = printedOf(cards, target.code);
