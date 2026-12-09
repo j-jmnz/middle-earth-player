@@ -40,7 +40,7 @@ Read online on 2026-12-09. A page that could not be opened is not listed.
 
 ## The first set of feats
 
-Four tiers by how long a feat takes. The numbers in a condition are first values; section 3 tries each against the golden games and the runs of a real save, and a feat that almost every win or almost no win earns is changed there. The picture of each is `assets/images/feats/<id>.png`.
+Four tiers by how long a feat takes, and one family for Nightmare. The numbers in a condition are first values; section 3 tries each against the golden games and the runs of a real save, and a feat that almost every win or almost no win earns is changed there. The picture of each is `assets/images/feats/<id>.png`.
 
 ### Stone, for the first games
 
@@ -78,7 +78,6 @@ Four tiers by how long a feat takes. The numbers in a condition are first values
 | `a-better-road` | A Better Road | Win a scenario again with a better score than your best. |
 | `back-again` | Back Again | Win a scenario again with no hero of your earlier win. |
 | `many-paths` | Many Paths | Win with five different decks. |
-| `into-the-dark` | Into the Dark | Win a Nightmare game. |
 | `journeys-end` | Journey's End | Complete a campaign. |
 | `a-cycle-complete` | A Cycle Complete | Win every scenario of one cycle. |
 
@@ -88,8 +87,6 @@ Four tiers by how long a feat takes. The numbers in a condition are first values
 | --- | --- | --- |
 | `a-hundred-victories` | A Hundred Victories | Win 100 games. Marks at 10, 25 and 50. |
 | `the-free-peoples` | The Free Peoples | Win with 40 different heroes. |
-| `through-shadow` | Through Shadow | Win 10 different Nightmare scenarios. |
-| `unbroken-by-shadow` | Unbroken by Shadow | Win every scenario of the set that has a Nightmare deck, in Nightmare. |
 | `no-one-left-behind` | No One Left Behind | Complete a campaign with no fallen hero. |
 | `faithful-company` | Faithful Company | Complete a campaign with the heroes you began it with. |
 | `the-saga-entire` | The Saga Entire | Complete the three campaigns of The Lord of the Rings saga. |
@@ -97,11 +94,28 @@ Four tiers by how long a feat takes. The numbers in a condition are first values
 | `keeper-of-the-red-book` | Keeper of the Red Book | Complete every campaign of the set. |
 | `captain-of-the-west` | Captain of the West | Win every scenario of the set. |
 
+### Nightmare, in black iron
+
+A family of its own for the scenarios that have a Nightmare deck (`src/campaign/playable.ts`). It runs from a first Nightmare win to all of them, so it has feats for the middle and the long term. A player who never plays Nightmare sees it as one closed section.
+
+| Id | Name | Condition |
+| --- | --- | --- |
+| `into-the-dark` | Into the Dark | Win a Nightmare game. |
+| `alone-in-the-night` | Alone in the Night | Win a Nightmare game with one deck. |
+| `not-one-lost` | Not One Lost | Win a Nightmare game with no hero destroyed. |
+| `before-the-dawn` | Before the Dawn | Win a Nightmare game in six rounds or fewer. |
+| `under-the-eye` | Under the Eye | Win a Nightmare game with each player's threat at 35 or lower. |
+| `one-banner-in-the-night` | One Banner in the Night | Win a Nightmare game with heroes of one sphere only. |
+| `the-same-company` | The Same Company | Win a scenario in Normal and in Nightmare with the same heroes. |
+| `a-cycle-of-nights` | A Cycle of Nights | Win every Nightmare scenario of one cycle or campaign. |
+| `through-shadow` | Through Shadow | Win 10 different Nightmare scenarios. |
+| `unbroken-by-shadow` | Unbroken by Shadow | Win every Nightmare scenario of the set. |
+
 ### Mithril, the last one
 
 | Id | Name | Condition |
 | --- | --- | --- |
-| `true-silver` | True-silver | Earn every other feat of the first set. |
+| `true-silver` | True-silver | Earn every other feat of the first set, the Nightmare family included. |
 
 "Of the set" is the list of scenarios and campaigns playable when the set is released, written into the catalogue then, so later content does not move a finished feat.
 
@@ -138,7 +152,7 @@ Not built.
 
 Not built. `designer` writes the design first (section 5), then `implementer` builds, and `ux` reviews.
 
-- **Feats** is a pushed route beside History, opened by a pill next to the History pill on Campaigns and Scenarios. Tiers are sections in the order stone, silver, gold, mithril; in a tier, earned feats are in the order earned, then the others in the order of the common path. A row is the picture, the name, the condition, and either the date earned or a progress line with its marks. The printed lists follow, one parchment sheet for each booklet (section 6).
+- **Feats** is a pushed route beside History, opened by a pill next to the History pill on Campaigns and Scenarios. Tiers are sections in the order stone, silver, gold, Nightmare, mithril; in a tier, earned feats are in the order earned, then the others in the order of the common path. A row is the picture, the name, the condition, and either the date earned or a progress line with its marks. The printed lists follow, one parchment sheet for each booklet (section 6).
 - **At the end of a game** the Resolution and the standalone outcome show a Feats earned group under the score: the picture, the name and the condition of each, and for a counted feat the progress this game added. It appears when the facts are ready and moves no control that is already on the screen.
 - **Outside a game** (a deck feat, the first award) the toast (`src/screens/kit/toast.ts`) carries one line; the screen reader hears it through the polite live region.
 - **The setting** Feats (On, Off) under Playing hides the group and the toast. The Feats screen stays.
@@ -146,10 +160,10 @@ Not built. `designer` writes the design first (section 5), then `implementer` bu
 
 ## 5. The pictures
 
-Built: 44 pictures in `assets/images/feats/`, 384 px PNG with a clear background, made with Higgsfield (GPT Image 2.6) on 2026-12-09 from four style samples, then trimmed and reduced in colours. A feat's file is its id; `seal-ered-mithrin`, `seal-dream-chaser` and `seal-campaign` are the printed lists' seals.
+Built: a picture for each feat of the first set and three seals for the printed lists, in `assets/images/feats/`, PNG with a clear background, made with Higgsfield on 2026-12-09 (GPT Image 2.6 at its highest quality and size), then trimmed and reduced. A feat's file is its id; `seal-ered-mithrin`, `seal-dream-chaser` and `seal-campaign` are the printed lists' seals.
 
-- **The recipe.** Each is one object, front view, centred, with no words, people or faces, so it stays within `docs/design-system.md` (Direction): objects, not scenes. Stone is a chipped slate disc with a silver inlay and a notched ring. Silver is a hand-struck silver medallion with a plain rim. Gold is the same in antique gold with a beaded rim. Mithril is a bright disc in an eight-pointed star. A printed list is a wax seal on a scrap of parchment, since parchment is what gets recorded. Ember red appears only on the two Nightmare feats.
-- **A new picture** is made from an earlier one of its tier as the reference image, with the prompt "Same badge as the reference image … Replace the emblem with: <one object>", so a later set matches.
+- **The recipe** (user instruction, 2026-12-09: rough, with no glimmer, as if dug out of a lost civilization). Each is one object, front view, centred, with no words, people or faces, so it stays within `docs/design-system.md` (Direction): objects, not scenes. Each looks like a find in a museum: pitted, chipped, with earth in the hollows, matte, with no glow and no shine. Stone is a weathered slate disc with a worn pale inlay and a notched ring. Silver is a corroded hand-struck medallion, black with tarnish and pale where it is rubbed. Gold is the same in dull, dirty gold with a worn beaded rim. Nightmare is a rusted black iron disc with a broken spiked rim and dull red enamel in its grooves; red is the enemy's (`docs/design-system.md`, Direction). Mithril is a pale scuffed disc in an eight-pointed star. A printed list is a dried, cracked wax seal on a scrap of parchment, since parchment is what gets recorded.
+- **A new picture** is made from an earlier one of its tier as the reference image, with the prompt "Same excavated artefact as the reference image … Replace the emblem with: <one object>", so a later set matches.
 - **Tier and state without colour**: the rim's shape tells the tier, and its word is in the row. A feat not earned is its picture in grey at part strength with the words Not earned; a counted feat shows its progress line.
 - **Not built**: a Feats section in `docs/design-system.md` (sizes, the locked treatment, the Resolution group, the Light theme's ground under a dark medallion); a contrast check of each locked picture against both grounds; the pictures' credit line on the About page; smaller files for the list rows if the web export's size test asks for them.
 
@@ -175,7 +189,7 @@ Not built, and built only after the online save is live (`docs/phases/STATUS.md`
 
 ## 8. A list for each campaign and cycle
 
-Not built. After sections 1 to 7, each campaign and cycle with no printed list gets a feat set of the app's own in the booklets' pattern: one twist for each scenario that suggests another deck or style, a few across its scenarios, and for a campaign the limits Faithful Company and No One Left Behind already name. The sets for Ered Mithrin and Dream-chaser are their printed lists. Each set is its own section of the Feats screen with its own seal, is closed when released, and follows The first set of feats' rules. A twist is written from the scenario's own cards and its file in `docs/scenarios/`, and each needs one fact at most.
+Not built. After sections 1 to 7, each campaign and cycle with no printed list gets a feat set of the app's own in the booklets' pattern: one twist for each scenario that suggests another deck or style, a few across its scenarios, and for a campaign the limits Faithful Company and No One Left Behind already name. The sets for Ered Mithrin and Dream-chaser are their printed lists. Each set is its own section of the Feats screen with its own seal, is closed when released, and follows The first set of feats' rules. A twist is written from the scenario's own cards and its file in `docs/scenarios/`, and each needs one fact at most. A scenario with a Nightmare deck may get a second twist that only its Nightmare cards make possible, in the Nightmare family's iron.
 
 ## Open for the user
 
