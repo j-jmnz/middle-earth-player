@@ -15,7 +15,7 @@ const caveId = (state: ScenarioState, code: string): string => idOf(state, code)
 const tokenAt = (state: ScenarioState, seat = 0): string | null | undefined => state.caves?.at[seat];
 const moves = (steps: readonly { kind: string }[]): number => steps.filter((step) => step.kind === "caveMove").length;
 
-describe("the Travel Action of a stage", () => {
+describe("the Travel Action of a stage (304142:action:1 and 304143:action:1 again and again, the second use after the first)", () => {
   for (const [line, stage] of [["304142:B:2", "304142"], ["304143:B:2", "304143"]] as const) {
     lineSpec(line, `any player removes 4 progress from their cave to move to a connected cave, again and again: two uses in a row, the second from the cave reached, each leaves a step in the log (${stage})`, (effects) => {
       const at = atTravel({ stage, caves: { at: ["304130"], progress: { "304130": 4, "304134": 4 } } }, effects);
@@ -45,7 +45,7 @@ describe("the Travel Action of a stage", () => {
   });
 });
 
-describe("Lurking Ghûl", () => {
+describe("Lurking Ghûl (304113:forced:1 once a round: a second move, and again the next round)", () => {
   lineSpec("304113:A:1", "in the staging area it attacks the player who moved, once each round: a second move in the same round draws no attack, and it attacks again the next round", (effects) => {
     const layout: Layout = { stage: "304142", staging: ["304113"], deck: ["f0", "f0", "f0", "f0"], caves: { at: ["304130"], progress: { "304130": 8, "304134": 4 } } };
     const at = atTravel(layout, effects);
