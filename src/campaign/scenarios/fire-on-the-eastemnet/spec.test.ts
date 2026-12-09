@@ -1,6 +1,6 @@
 // Rules: alep.steeds, alep.wild-steeds, alep.capturing-steeds, rr.forced, rr.shadow-effects, rr.travel, rr.setup, rr.first-player, rr.engaged, rr.attacks-outside-the-combat-phase, rr.surge, rr.modifiers, faq.progress-without-advancing (data/rules/entries.json); ledger lines of Fire on the Eastemnet (data/printed/oaths-of-the-rohirrim.json).
 import { CAPTURED, OBJECTIVES, WILD, held } from "../../../../test/scenarios/fire-on-the-eastemnet/steeds-kit.ts";
-import { answer, attack, cardSpecs, damageOn, endPhase, endRound, lostBecause, resolve, reveal, stat, travel, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { answer, attack, cardSpecs, count, damageOn, endPhase, endRound, lostBecause, resolve, reveal, stat, threat, travel, zone, type Row } from "../../../../test/harness/card-spec.ts";
 
 // Card specs for Fire on the Eastemnet (oaths-of-the-rohirrim part 5): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
 // `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests).
@@ -38,6 +38,10 @@ const ROWS: readonly Row[] = [
   // 302064 Panicked Horses, 302067 Expanded Search.
   { line: "302064:A:1", name: "When Revealed: a steed moves from Wild Steeds to each enemy in play", layout: { stage: "302069", staging: [...OBJECTIVES, "302057"], engaged: ["f3"], modified: [held(WILD, 5)] }, act: resolve("302064", "whenRevealed"), expect: [steeds("302057", 1), steeds("f3", 1), steeds(WILD, 3)] },
   { line: "302064:A:2", name: "Shadow: the attacking enemy gets +1 Attack", layout: { stage: "302069", staging: OBJECTIVES, engaged: ["f3"] }, act: attack("f3", { shadow: "302064", undefended: true }), expect: damageOn("dh1", 2) },
+
+  // 300044 Orcish Horse-butcher, an Orc-host enemy this scenario deals (its record is the Horse Lord's Ire's).
+  { line: "300044:A:1", name: "Forced: when Orcish Horse-butcher deals damage to a character you discard an attachment of it", layout: { stage: "302069", staging: OBJECTIVES, engaged: ["300044"], attached: [{ code: "attachment", to: "dh1" }] }, act: [attack("300044", { undefended: true }), answer("discard")], expect: [count("attachment", "discard", 1), threat(28)] },
+  { line: "300044:A:1", name: "Forced: or you raise your threat by 1", layout: { stage: "302069", staging: OBJECTIVES, engaged: ["300044"], attached: [{ code: "attachment", to: "dh1" }] }, act: [attack("300044", { undefended: true }), answer("raiseThreat")], expect: [count("attachment", "discard", 0), threat(29)] },
 
   // 302068 to 302070, the quest cards.
   { line: "302068:A:1", name: "Setup: 1 plus 3 Per Player steeds are placed on Wild Steeds, each player searches for a different enemy and the deck is shuffled", layout: { stage: "302068", side: "A", staging: OBJECTIVES, deck: ["f3", "f0"] }, act: resolve("302068", "setup"), expect: [zone("f3", "staging"), steeds(WILD, 3), steeds("f3", 1)] },
